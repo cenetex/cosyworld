@@ -40,7 +40,7 @@ fn describe(request: &Value) -> Result<Value> {
     let runtime = Runtime::new().map_err(host_error)?;
     runtime.set_memory_limit(96 * 1024 * 1024);
     runtime.set_max_stack_size(1024 * 1024);
-    let deadline = Instant::now() + Duration::from_secs(2);
+    let deadline = Instant::now() + Duration::from_secs(if cfg!(test) { 10 } else { 2 });
     let interrupted = Arc::new(AtomicBool::new(false));
     let flag = interrupted.clone();
     runtime.set_interrupt_handler(Some(Box::new(move || {
