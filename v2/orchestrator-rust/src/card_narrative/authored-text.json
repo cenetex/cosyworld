@@ -5454,7 +5454,6 @@
 [["item "," is food or drink, so it needs a home to go back to"],31,"a"],
 [["item "," is invalid"],31,"a"],
 [["item "," is used up by "," but still needed, so it must renew"],31,"aa"],
-[["item "," landsHome must be true on a scattered item"],31,"a"],
 [["item "," locked needs a maker of the pack, a home and homed things it consumes"],31,"a"],
 [["item "," recoverTo needs a known place"],31,"a"],
 [["item "," requires"],31,"a"],

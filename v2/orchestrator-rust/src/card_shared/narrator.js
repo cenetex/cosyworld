@@ -20508,7 +20508,6 @@
               "willows-landing",
               "forest-cottage"
             ],
-            landsHome: true,
             art: "assets/hoppycat-archive/hoppycat-red-thread-spool-cutout.png"
           },
           "hoppycat-provenance-card": {
@@ -28417,10 +28416,6 @@
         `item ${id} scatterOutside must be true or list distinct places outside its pack`
       );
       check(
-        i.landsHome === void 0 || i.landsHome === true && scatter !== void 0,
-        `item ${id} landsHome must be true on a scattered item`
-      );
-      check(
         !["food", "drink"].some((tag) => i.tags?.includes(tag)) || owns3(places2, i.home),
         `item ${id} is food or drink, so it needs a home to go back to`
       );
@@ -29392,7 +29387,6 @@
           "reservedUntil",
           "recoverTo",
           "scatterOutside",
-          "landsHome",
           "legend"
         ]) && (i.legend === void 0 || textOk(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk3)) && textOk(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
