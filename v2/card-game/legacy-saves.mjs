@@ -19,6 +19,7 @@ import { installQuestFacts } from "./quest-learn.mjs";
 import { compactTrust } from "./world/company.mjs";
 import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-travel.mjs";
 import { leftHome, moveHomes } from "./world/moved-homes.mjs";
+import { reconcileThebanRoads } from "./world/greek-roads.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
   laneEdges,
@@ -166,6 +167,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
         host.crossed = 0;
       }
     }
+    if (greekRevision < 51) reconcileThebanRoads(s);
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);

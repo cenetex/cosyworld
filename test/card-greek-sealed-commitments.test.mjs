@@ -3,7 +3,7 @@ import { availableCards } from "../v2/card-game/cards.mjs";
 import { isLockedBox } from "../v2/card-game/locked-box.mjs";
 import { sealedWays } from "../v2/card-game/world/geography.mjs";
 import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
-import { greekStart, traveler } from "./helpers/open-door.mjs";
+import { greekStart, seaRoad, traveler } from "./helpers/open-door.mjs";
 
 const STALL = "greek-acharnae-stall";
 const SEAL = "greek-story-aristophanes-acharnians-object";
@@ -48,7 +48,7 @@ describe("sealed Greek ways after a commitment", () => {
   });
 
   it("keeps the shoreline walk to Corinth and Troezen open before any settlement", () => {
-    const t = traveler(greekStart()).move("harbor", CROSSROADS);
+    const t = seaRoad(traveler(greekStart())).move("road-saronic", CROSSROADS);
     for (const target of [
       ALTAR,
       "greek-corinth",
@@ -66,17 +66,17 @@ describe("sealed Greek ways after a commitment", () => {
   it.each(ATREID_ROUTES)(
     "retains only the chosen road to %s",
     (destination, keeper, home, origin) => {
-      const road = traveler(greekStart()).move("harbor", CROSSROADS);
+      const road = seaRoad(traveler(greekStart())).move("road-saronic", CROSSROADS);
       const shutYard = road.fork().move(ALTAR, JURY).s;
       for (const [id, , , from] of ATREID_ROUTES)
         expectOffer(from === CROSSROADS ? road.s : shutYard, id, "shut");
 
       road
         .take("atreid-record")
-        .move(home)
+        .move("road-saronic", "piraeus", "harbor", home)
         .waitFor(keeper)
         .give("atreid-record", keeper)
-        .move(CROSSROADS);
+        .move("harbor", "piraeus", "road-saronic", CROSSROADS);
       const settledYard = road.fork().move(ALTAR, JURY).s;
       for (const [id, , , from] of ATREID_ROUTES)
         expectOffer(
