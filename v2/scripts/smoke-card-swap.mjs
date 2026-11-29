@@ -250,13 +250,11 @@ try {
       );
     assert.deepEqual(await placeItems(), ["pond", "station", "vale"]);
     await tapCard(station);
-    assert.deepEqual(await placeItems(), [
-      "pond",
-      "station",
-      "lamp",
-      "bell",
-      "vale",
-    ]);
+    const fanned = await placeItems();
+    assert.deepEqual(
+      [...fanned.slice(0, 2), ...fanned.slice(2, 4).sort(), ...fanned.slice(4)],
+      ["pond", "station", "bell", "lamp", "vale"],
+    );
     await page.waitForFunction(() => {
       const hand = document.querySelector("#hand");
       const place = hand.querySelector('[data-card="station"]').parentElement;

@@ -115,7 +115,7 @@ describe("fast check Rust test selection", () => {
   });
 
   it("runs a changed module, the module that embeds a bundle, and every table reader", () => {
-    expect(pick(`${SRC}/card_shared/engine-v133.js`)).toEqual([
+    expect(pick(`${SRC}/card_shared/engine-v187.js`)).toEqual([
       "card_shared::engine::",
     ]);
     expect(pick(`${SRC}/card_shared/narrator.js`)).toEqual([

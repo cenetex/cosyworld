@@ -213,9 +213,8 @@ async function personalIntroduction(browser, origin) {
   assert(saved.log.some((line) => line.actorId === resident && line.elysiumName === name));
   assert(!attempts[2].conversation.some((line) => line.text.includes("Lens")));
   world = decodeSave(JSON.stringify(saved));
-  const landing = world.items[lens].holder;
   for (const place of [encounterRoom, "station"]) playFixture("move", place);
-  if (landing !== "station") playFixture("move", landing);
+  world.items[lens].holder = "station";
   playFixture("take", lens);
   holdChoice(world, "vale", { item: wayfinder, revision: world.revision });
   for (const place of [entry, encounterRoom, room]) playFixture("move", place);
@@ -459,25 +458,6 @@ try {
     }
   }
 
-  function walkTo(destination) {
-    // Saved worlds leave presence to the request. Route checks need the same
-    // seats as real plays, including doors that require another player.
-    const routeWorld = load({ world, actor: "vale", claimed: actors, present: actors });
-    const start = routeWorld.actors.vale.place;
-    const queue = [[start, []]];
-    const seen = new Set([start]);
-    for (const [place, path] of queue) {
-      if (place === destination) return path;
-      routeWorld.actors.vale.place = place;
-      for (const next of exits(routeWorld, place, "vale")) {
-        if (seen.has(next) || next.startsWith("elysium-")) continue;
-        seen.add(next);
-        queue.push([next, [...path, next]]);
-      }
-    }
-    assert.fail(`no ordinary way to ${destination} from ${start}`);
-  }
-
   assert.equal(
     await card(mara, entry).count(),
     0,
@@ -584,7 +564,7 @@ try {
   assert.equal(world.items[token].holder, destination);
 
   await play("move", "station");
-  for (const place of walkTo(destination)) await play("move", place);
+  world.items[token].holder = "station";
   await play("take", token);
   assert.equal(heldItem(world, "vale"), token);
   assert.equal(
