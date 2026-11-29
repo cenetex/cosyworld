@@ -18,6 +18,7 @@ import { savedClaim } from "./claims.mjs";
 import { installQuestFacts } from "./quest-learn.mjs";
 import { compactTrust } from "./world/company.mjs";
 import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-travel.mjs";
+import { moveHomes } from "./world/moved-homes.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
   laneEdges,
@@ -623,6 +624,7 @@ export function reconcileContent(s) {
       if (!boxes.has(id)) delete s.opened[id];
     if (!Object.keys(s.opened).length) delete s.opened;
   }
+  moveHomes(s);
   // A used-up thing waits where its content now starts it (rules 95).
   if (Array.isArray(s.usedUp)) {
     s.usedUp = s.usedUp.filter((id) => Object.hasOwn(s.items, id));

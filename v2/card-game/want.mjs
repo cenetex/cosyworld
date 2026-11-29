@@ -376,37 +376,47 @@ export function wantCandidates(
   anywhere = false,
 ) {
   const a = s.actors[actor];
-  const held = api.carried(actor);
+  const carried = api.carried(actor);
   // Something valued at the minimum is never wanted.
   const floor = Math.max(
     1,
-    ...(held.length
-      ? [Math.min(...held.map((id) => api.valueOf(actor, id)))]
+    ...(carried.length
+      ? [Math.min(...carried.map((id) => api.valueOf(actor, id)))]
       : []),
   );
-  // Only what can be reached from here: the open routes, or this place for
-  // a resident who keeps to its scene.
-  // A resident kept to a range (rules 100) reaches what lies within it.
-  const reach =
-    travels(actor, s) || api.wanders?.(actor) ? api.reachable(actor) : [];
+  // Only what can be reached from here by the open routes. An item is never
+  // wanted from the asker's own room: a resident who keeps to its scene wants
+  // one held elsewhere in its world, for someone to bring.
+  const roams = travels(actor, s) || Boolean(api.wanders?.(actor));
+  const reach = roams ? api.reachable(actor) : [];
   const near = new Set([a.place, ...reach]);
   // A resident kept to a range wants within it (rules 100).
   const inRange = anywhere ? null : api.rangeTest?.(actor);
   const within = (place) =>
     (wide || near.has(place)) && (!inRange || inRange(place));
-  const items = Object.keys(s.items).filter((id) => {
+  const world = roams || anywhere ? null : api.worldOf?.(actor);
+  const afield = (place) =>
+    place !== a.place &&
+    (roams ? within(place) : !world || api.worldOf(place) === world);
+  const free = Object.keys(s.items).filter((id) => {
     const owner = api.rootHolder(id);
     const person = Object.hasOwn(s.actors, owner);
     return (
       entityActive(s, id) &&
       owner !== actor &&
       person &&
-      within(s.actors[owner].place) &&
+      entityActive(s, owner) &&
+      afield(s.actors[owner].place) &&
       !matchesWantedItem(s.actors[owner].want, id) &&
       api.valueOf(actor, id) > floor &&
       (wide || !api.obtainable || api.obtainable(actor, id))
     );
   });
+  const gated = free.filter((id) => {
+    const owner = api.rootHolder(id);
+    return s.actors[owner].want && !humanAvatarIds.includes(owner);
+  });
+  const items = gated.length ? gated : free;
   // A place is wanted only while a route to it is open.
   const places = reach.filter((id) => wide || !a.visited.includes(id));
   const people = [

@@ -194,7 +194,7 @@ describe("one want per avatar", () => {
   it("leaves out an item nobody would part with (#1781)", () => {
     const s = createWorld();
     s.actors.moth.place = "station";
-    s.actors.keeper.place = "station";
+    s.actors.keeper.place = "attic";
     for (const id of ["oil", "bell", "cloth"]) s.items[id].holder = "keeper";
     s.items.lamp.holder = "station";
     s.actors.keeper.want = newWant("place", "attic", 0);
@@ -202,16 +202,74 @@ describe("one want per avatar", () => {
       carried: () => [],
       rootHolder: (id) => s.items[id].holder,
       valueOf: () => 5,
-      reachable: () => [],
+      reachable: () => ["attic"],
       obtainable: (_, id) => id === "cloth",
     };
-    const pool = wantCandidates(s, "moth", api).filter((c) =>
-      c.startsWith("item:"),
-    );
+    const items = (...args) =>
+      wantCandidates(s, "moth", api, ...args).filter((c) => c.startsWith("item:"));
     // Empty-handed Pip can hope only for what the keeper would give.
-    expect(pool).toEqual(["item:cloth"]);
+    expect(items()).toEqual(["item:cloth"]);
     // With nothing near, the wide pool may still hold a mystery.
-    expect(wantCandidates(s, "moth", api, null, true)).toContain("item:oil");
+    expect(items(null, true)).toContain("item:oil");
+    s.actors.keeper.place = "station";
+    expect(items()).toEqual([]);
+    for (const pool of [items(null, true), items(null, true, true)])
+      for (const id of ["oil", "bell", "cloth"]) expect(pool).not.toContain(`item:${id}`);
+  });
+
+  it("lets a resident who keeps to its scene want an item held elsewhere in its world", () => {
+    const s = baseCreateWorld();
+    const api = wantAPI(s);
+    const still = Object.keys(packPeople).filter(
+      (id) => entityActive(s, id) && !api.wanders(id) && !humanAvatarIds.includes(id) &&
+        api.reachable(id).length === 0,
+    );
+    const holderOf = (c) => api.rootHolder(c.slice("item:".length));
+    const wanted = still.flatMap((id) =>
+      wantCandidates(s, id, { ...api, obtainable: () => true })
+        .filter((c) => c.startsWith("item:"))
+        .map((c) => [id, holderOf(c), c.slice("item:".length)]),
+    );
+    expect(wanted.length).toBeGreaterThan(0);
+    for (const [id, holder] of wanted) {
+      expect(s.actors[holder].place, `${id} wants from ${holder}`).not.toBe(s.actors[id].place);
+      expect(api.worldOf(holder)).toBe(api.worldOf(id));
+    }
+    const [id, , item] = wanted[0];
+    const waiting = structuredClone(s);
+    waiting.actors[id].want = newWant("item", item, 0);
+    expect(plan(waiting, id).action?.kind).not.toBe("move");
+    const brought = structuredClone(waiting);
+    brought.items[item].holder = id;
+    expect(wantMet(brought, id)).toBe(true);
+    waiting.packs[packPeople[id].packId].met[id] = 0;
+    waiting.turn = waiting.revision = STALL_TURNS + CONTENT_TURNS;
+    reviseStalledWants(waiting, [], wantAPI(waiting));
+    expect(waiting.actors[id].gaveUp).toEqual({ target: item, turn: waiting.turn });
+    expect(waiting.actors[id].want?.target).not.toBe(item);
+  });
+
+  it("prefers an item whose holder has a want of its own", () => {
+    const s = createWorld();
+    s.actors.moth.place = "station";
+    s.actors.keeper.place = "attic";
+    s.actors.vale.place = "pond";
+    s.items.oil.holder = "keeper";
+    s.items.cloth.holder = "vale";
+    s.items.lamp.holder = "station";
+    s.items.bell.holder = "station";
+    s.actors.keeper.want = newWant("place", "pond", 0);
+    const api = {
+      carried: () => [],
+      rootHolder: (id) => s.items[id].holder,
+      valueOf: () => 5,
+      reachable: () => ["attic", "pond"],
+    };
+    const items = () =>
+      wantCandidates(s, "moth", api).filter((c) => c.startsWith("item:"));
+    expect(items()).toEqual(["item:oil"]);
+    s.actors.keeper.want = null;
+    expect(items()).toEqual(["item:cloth", "item:oil"]);
   });
 
   it("keeps an authored want asleep until a player meets its resident", () => {
