@@ -5,6 +5,7 @@ import {
   legalActions,
 } from "../v2/card-game/world.mjs";
 import {
+  entityActive,
   packDefinition,
   packFacts,
   packSceneFacts,
@@ -89,10 +90,12 @@ describe("Hoppy Cat refresh", () => {
   it("walks the guests to tea and keeps every deed through a save", () => {
     let world = createLandingWorld(pack, 7);
     const steps = [
+      ["take", "red-thread-spool"],
       ["visit", "halfway-tea-garden"],
-      ["take", "halfway-cup"],
       ["talk", "hoppy-cat"],
-      ["take", "loop-token"],
+      ["give", "red-thread-spool", "hoppy-cat"],
+      ["ask", "halfway-cup", "hoppy-cat"],
+      ["ask", "loop-token", "hoppy-cat"],
       ["visit", "goldfish-tank"],
       ["talk", "phase-two"],
       ["give", "loop-token", "glim-twice"],
@@ -104,12 +107,18 @@ describe("Hoppy Cat refresh", () => {
       ["wait"],
       ["visit", "meraki-atelier"],
       ["talk", "mira-meraki"],
-      ["take", "meraki-brush"],
+      ["talk", "ledger-opus"],
+      ["visit", "halfway-tea-garden"],
+      ["talk", "tapi-lilt"],
+      ["ask", "provenance-card", "tapi-lilt"],
+      ["visit", "signal-jetty"],
+      ["talk", "staticwashere"],
+      ["ask", "meraki-brush", "staticwashere"],
+      ["ask", "unfinished-prism", "staticwashere"],
+      ["visit", "meraki-atelier"],
       ["give", "meraki-brush", "mira-meraki"],
       ["wait"],
       ["take", "evening-programme"],
-      ["talk", "ledger-opus"],
-      ["take", "provenance-card"],
       ["give", "provenance-card", "penny-vellum"],
       ["take", "provenance-card"],
       ["talk", "mira-meraki"],
@@ -118,7 +127,6 @@ describe("Hoppy Cat refresh", () => {
       ["give", "evening-programme", "hoppy-cat"],
       ["give", "provenance-card", "hoppy-cat"],
       ["visit", "prism-foundry"],
-      ["take", "unfinished-prism"],
       ["give", "unfinished-prism", "lumen-facet"],
       ["wait"],
       ["take", "unfinished-prism"],
@@ -139,7 +147,9 @@ describe("Hoppy Cat refresh", () => {
       ["talk", "arc"],
       ["visit", "halfway-tea-garden"],
       ["give", "concordance-compass", "hoppy-cat"],
+      ["take", "red-thread-spool"],
       ["visit", "settled-light-theatre"],
+      ["drop", "red-thread-spool"],
       ["talk", "solwashere"],
       ["wait"],
       ["take", "sol-programme"],
@@ -180,7 +190,13 @@ describe("Hoppy Cat refresh", () => {
     const offer = expect.stringContaining("draft to Fable");
     expect(packFacts(world, mira)).toContainEqual(offer);
     expect(packSceneFacts(world, atelier)).toContainEqual(offer);
-    world = act(world, "take", { item: id("draft-page") });
+    expect(world.items[id("draft-page")].holder).toBe(id("tapi-lilt"));
+    world = visit(world, id("halfway-tea-garden"));
+    world = act(world, "ask", { item: id("draft-page") });
+    expect(world.items[id("draft-page")].holder).toBe(id("tapi-lilt"));
+    world = act(world, "talk", { target: id("tapi-lilt") });
+    world = act(world, "ask", { item: id("draft-page") });
+    world = visit(world, atelier);
     world = act(world, "give", { item: id("draft-page"), target: id("fable") });
     world = act(world, "wait");
     expect(world.packs[pack.id].choices[id("table-piece")]).toBe("draft");
@@ -198,7 +214,10 @@ describe("Hoppy Cat refresh", () => {
     const endings = {
       "meraki-atelier": [
         ["talk", "mira-meraki"],
-        ["take", "meraki-brush"],
+        ["visit", "signal-jetty"],
+        ["talk", "staticwashere"],
+        ["ask", "meraki-brush", "staticwashere"],
+        ["visit", "meraki-atelier"],
         ["give", "meraki-brush", "mira-meraki"],
         ["wait"],
         ["take", "evening-programme"],
@@ -206,7 +225,10 @@ describe("Hoppy Cat refresh", () => {
         ["give", "evening-programme", "hoppy-cat"],
       ],
       "prism-foundry": [
-        ["take", "unfinished-prism"],
+        ["visit", "signal-jetty"],
+        ["talk", "staticwashere"],
+        ["ask", "unfinished-prism", "staticwashere"],
+        ["visit", "prism-foundry"],
         ["give", "unfinished-prism", "lumen-facet"],
         ["wait"],
         ["take", "unfinished-prism"],
@@ -214,8 +236,15 @@ describe("Hoppy Cat refresh", () => {
         ["give", "unfinished-prism", "hoppy-cat"],
       ],
       "goldfish-tank": [
-        ["take", "concordance-compass"],
+        ["visit", "signal-jetty"],
+        ["take", "red-thread-spool"],
+        ["visit", "halfway-tea-garden"],
+        ["give", "red-thread-spool", "hoppy-cat"],
+        ["ask", "loop-token", "hoppy-cat"],
+        ["visit", "goldfish-tank"],
         ["talk", "phase-two"],
+        ["give", "loop-token", "glim-twice"],
+        ["take", "concordance-compass"],
         ["talk", "rill-current"],
         ["visit", "signal-jetty"],
         ["talk", "staticwashere"],
@@ -241,12 +270,11 @@ describe("Hoppy Cat refresh", () => {
       if (pairs.has(pair)) continue;
       pairs.add(pair);
       start.actors.vale.place = id("halfway-tea-garden");
+      start.items[id("red-thread-spool")].holder = id("signal-jetty");
 
-      expect(
-        legalActions(start).some(
-          (a) => a.kind === "take" && a.item === id("loop-token"),
-        ),
-      ).toBe(rooms.includes(id("goldfish-tank")));
+      expect(entityActive(start, id("loop-token"))).toBe(
+        rooms.includes(id("goldfish-tank")),
+      );
       for (const room of rooms) {
         let world = act(act(start, "wait"), "talk", {
           target: id("hoppy-cat"),
@@ -265,6 +293,87 @@ describe("Hoppy Cat refresh", () => {
       }
     }
     expect(pairs.size).toBe(6);
+  }, 90000);
+
+  it("keeps each asked-for thing out of reach until its errand is run", () => {
+    const holder = (world, item) => world.items[id(item)].holder;
+    const can = (world, kind, item) =>
+      legalActions(world).some((a) => a.kind === kind && a.item === id(item));
+    const refused = (world, item, from) => {
+      const next = act(world, "ask", { item: id(item) });
+      expect(holder(next, item)).toBe(id(from));
+      return next;
+    };
+    let world = createLandingWorld(pack, 7);
+    expect(can(world, "take", "return-path-checklist")).toBe(false);
+    world = runSteps(world, [["wait"], ["talk", "staticwashere"]]);
+    world = refused(world, "meraki-brush", "staticwashere");
+    world = refused(world, "unfinished-prism", "staticwashere");
+    world = visit(world, id("settled-light-theatre"));
+    expect(can(world, "take", "fermata-clapper")).toBe(false);
+    world = visit(world, id("goldfish-tank"));
+    expect(can(world, "take", "concordance-compass")).toBe(false);
+    world = visit(world, id("prism-foundry"));
+    expect(can(world, "take", "context-seed")).toBe(false);
+    world = visit(world, id("halfway-tea-garden"));
+    world = refused(world, "halfway-cup", "hoppy-cat");
+    world = refused(world, "loop-token", "hoppy-cat");
+    world = refused(world, "provenance-card", "tapi-lilt");
+    expect(can(world, "ask", "draft-page")).toBe(false);
+
+    world = runSteps(world, [
+      ["talk", "hoppy-cat"],
+      ["visit", "signal-jetty"],
+      ["talk", "staticwashere"],
+      ["ask", "unfinished-prism", "staticwashere"],
+      ["take", "red-thread-spool"],
+      ["visit", "settled-light-theatre"],
+    ]);
+    expect(holder(world, "unfinished-prism")).toBe("vale");
+    expect(can(world, "take", "fermata-clapper")).toBe(true);
+    world = runSteps(world, [
+      ["take", "fermata-clapper"],
+      ["visit", "halfway-tea-garden"],
+      ["drop", "red-thread-spool"],
+      ["visit", "prism-foundry"],
+    ]);
+    expect(holder(world, "fermata-clapper")).toBe("vale");
+    expect(can(world, "take", "context-seed")).toBe(true);
+    world = runSteps(world, [
+      ["drop", "fermata-clapper"],
+      ["drop", "unfinished-prism"],
+      ["visit", "halfway-tea-garden"],
+    ]);
+    expect(holder(world, "red-thread-spool")).toBe(id("hoppy-cat"));
+    world = refused(world, "loop-token", "hoppy-cat");
+    world = runSteps(world, [
+      ["ask", "red-thread-spool", "hoppy-cat"],
+      ["give", "red-thread-spool", "hoppy-cat"],
+      ["ask", "loop-token", "hoppy-cat"],
+      ["ask", "halfway-cup", "hoppy-cat"],
+      ["visit", "goldfish-tank"],
+      ["give", "loop-token", "glim-twice"],
+    ]);
+    expect(holder(world, "halfway-cup")).toBe("vale");
+    expect(can(world, "take", "concordance-compass")).toBe(true);
+  });
+
+  it("trades the red thread for the cup while Hoppy wants it", () => {
+    let world = runSteps(createLandingWorld(pack, 7), [
+      ["take", "red-thread-spool"],
+      ["visit", "halfway-tea-garden"],
+      ["wait"],
+    ]);
+    world = act(world, "trade", {
+      item: id("red-thread-spool"),
+      receive: id("halfway-cup"),
+    });
+    expect(world.items[id("halfway-cup")].holder).toBe("vale");
+    expect(world.items[id("red-thread-spool")].holder).toBe(id("hoppy-cat"));
+    world = act(world, "ask", { item: id("loop-token") });
+    expect(world.items[id("loop-token")].holder).toBe("vale");
+    world = act(world, "ask", { item: id("red-thread-spool") });
+    expect(world.items[id("red-thread-spool")].holder).toBe("vale");
   });
 
 });

@@ -38,8 +38,10 @@ it.each(migrations)(
     t.s.actors.vale.place = place;
     t.s.actors.vale.visited.push(place);
     t.talk(`${episode}-first`);
-    if (work === "hippolytus") t.talk(`${episode}-second`);
-    else t.take(`${episode}-object`).give(`${episode}-object`, `${episode}-${answer}`);
+    t.take(`${episode}-object`);
+    if (work === "hippolytus")
+      t.drop(`${episode}-object`).talk(`${episode}-second`);
+    else t.give(`${episode}-object`, `${episode}-${answer}`);
     t.act("read", { item: record });
 
     const old = structuredClone(t.s);

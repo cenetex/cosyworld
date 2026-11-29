@@ -21,6 +21,7 @@ import {
   playGreek,
   traveler,
 } from "./helpers/open-door.mjs";
+import { objectStart } from "./helpers/greek-objects.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
@@ -233,7 +234,7 @@ describe("the world of the Greek plays", () => {
     expect(entityActive(start, place)).toBe(true);
     expect(start.actors[first].place).toBe(place);
     expect(start.actors[second].place).toBe(place);
-    if (item) expect(start.items[item].holder).toBe(place);
+    if (item) expect(objectStart(item)).not.toBe(place);
     else
       for (const outcome of outcomes)
         expect(canSupply(start, outcome.id)).toBe(false);

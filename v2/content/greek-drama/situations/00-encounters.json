@@ -83,7 +83,7 @@
     },
     "sophocles-women-of-trachis": {
       "at": "greek-trachis",
-      "opening": "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I have shut a robe in this chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering. Put the chest back in Deianeira’s hands. Send the sealed chest with Lichas.",
+      "opening": "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering. Put the chest back in Deianeira’s hands. Send the sealed chest with Lichas.",
       "outcomes": [
         {
           "text": "Deianeira sets the chest beside her door and calls off the delivery. She asks Iole where she wants to stay before anyone assigns her a bed."
@@ -96,7 +96,7 @@
     },
     "sophocles-oedipus-tyrannus": {
       "at": "greek-oedipus-court",
-      "opening": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd’s name is on this summons. I ask for a word with him before the herald reads it out. Give Jocasta the summons for a private hearing. Give Oedipus the summons to post.",
+      "opening": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd’s name is on the summons. I ask for a word with him before the herald reads it out. Give Jocasta the summons for a private hearing. Give Oedipus the summons to post.",
       "outcomes": [
         {
           "text": "Jocasta sets the summons by the side door and has the shepherd shown into a private room. The herald waits to call the hearing until she has heard him."
@@ -122,7 +122,7 @@
     },
     "euripides-alcestis": {
       "at": "greek-pherae",
-      "opening": "I keep watch beside Alcestis, who died in Admetus’s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth lies next to the bier.",
+      "opening": "I keep watch beside Alcestis, who died in Admetus’s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
       "outcomes": [
         {
           "text": "The servant folds the cloth around Alcestis and brings her children to sit beside her. Admetus keeps the guest room shut while the household holds its vigil.",
@@ -162,7 +162,7 @@
     },
     "euripides-hecuba": {
       "at": "greek-thrace",
-      "opening": "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. This purse bears my household seal, and the woman who found it is afraid to speak alone. Give Hecuba the purse to keep with her son’s burial goods. Give Agamemnon the purse and ask for a hearing.",
+      "opening": "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The purse found with him bears my household seal, and the woman who found it is afraid to speak alone. Give Hecuba the purse to keep with her son’s burial goods. Give Agamemnon the purse and ask for a hearing.",
       "outcomes": [
         {
           "text": "Hecuba folds the purse into Polydorus’s burial cloth. The woman who found it walks beside her in the funeral party and tells the Trojan mourners where it lay.",
@@ -216,7 +216,7 @@
     },
     "euripides-ion": {
       "at": "greek-ion-court",
-      "opening": "I raised Ion here after finding him in this basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
+      "opening": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
       "outcomes": [
         {
           "text": "The Pythia sets the basket on the temple bench and calls Ion to stand beside Creusa. Creusa recognizes what she left with her infant, and Ion hears her account himself."
@@ -241,7 +241,7 @@
     },
     "euripides-orestes": {
       "at": "greek-argive-jury",
-      "opening": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard with a written appeal for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
+      "opening": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard without the written appeal that asks for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
       "outcomes": [
         {
           "text": "Electra lays the board before the herald and reads the appeal aloud. The herald holds the vote until the jurors hear what she has to say."
@@ -267,7 +267,7 @@
     },
     "euripides-iphigenia-at-aulis": {
       "at": "greek-aulis",
-      "opening": "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I have my husband’s promise in my hand. Give Clytemnestra the summons to show Iphigenia in private. Give Achilles the summons to challenge the wedding in public.",
+      "opening": "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I came on my husband’s written promise. Give Clytemnestra the summons to show Iphigenia in private. Give Achilles the summons to challenge the wedding in public.",
       "outcomes": [
         {
           "text": "Clytemnestra stops the wedding party at her tent and puts the summons in her daughter’s hands. Iphigenia keeps it and calls for her father to come to her.",
@@ -295,7 +295,7 @@
     },
     "aristophanes-knights": {
       "at": "greek-demos-house",
-      "opening": "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is here, and whoever keeps the pantry key feeds us tonight. Bring Demos his basket for a private supper. Give the seller the basket to check in public.",
+      "opening": "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is gone from my pantry, and whoever keeps the pantry key feeds us tonight. Bring Demos his basket for a private supper. Give the seller the basket to check in public.",
       "outcomes": [
         {
           "text": "Demos keeps the basket for supper and leaves the pantry key with the Paphlagonian, whose kitchen hands get a speech about loyalty for their meal.",
@@ -363,7 +363,7 @@
     "aristophanes-women-at-the-thesmophoria": {
       "stem": "aristophanes-thesmophoria",
       "at": "greek-festival",
-      "opening": "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here in Agathon's gown to tell us we're the liars. Set the gown before the assembly, or hand it back and hear who told him to wear it. Give the assembly its evidence. Return the gown for an honest answer.",
+      "opening": "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here dressed as one of us to tell us we're the liars. Set Agathon's gown before the assembly, or hand it back and hear who told him to wear it. Give the assembly its evidence. Return the gown for an honest answer.",
       "outcomes": [
         {
           "text": "The First Woman spreads Agathon's gown across the speakers' bench. She gives the witness Mnesilochus interrupted her turn back and puts the question of Euripides' conduct to the assembly."

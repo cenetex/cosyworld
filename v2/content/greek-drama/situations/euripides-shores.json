@@ -311,7 +311,7 @@
       "subject": "greek-story-euripides-cyclops-first",
       "at": "greek-sicily",
       "on": "talk",
-      "text": "I’ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine from the Theban City Gate.",
+      "text": "I’ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
       "requires": [],
       "effects": [{ "kind": "set_flag", "key": "greek-story-euripides-cyclops-heard", "value": true }],
       "recap": {

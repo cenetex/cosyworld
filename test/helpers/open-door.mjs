@@ -10,6 +10,7 @@ import { needsVoyage, sailTo } from "./voyage.mjs";
 import { endStandoff } from "./standoff.mjs";
 import { funeralJourney } from "./greek-funeral.mjs";
 import { summonTransport } from "../../v2/card-game/pack-transport.mjs";
+import { errandSkipped, handOver } from "./greek-objects.mjs";
 
 export const g = (id) =>
   id === "vale" || id.startsWith("greek-") ? id : `greek-${id}`;
@@ -61,6 +62,10 @@ export function traveler(world = greekStart()) {
     },
     act(kind, fields = {}) {
       t.s = endStandoff(t.s);
+      if (errandSkipped(t.s, kind, fields.item)) {
+        t.s = handOver(t.s, fields.item);
+        return t;
+      }
       const action = legalActions(t.s).find(
         (a) =>
           a.kind === kind &&

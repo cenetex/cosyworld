@@ -41,12 +41,15 @@ const SHOVEL = "greek-shovel",
 const at = (item, place) => [{ kind: "item_at", item, place }];
 packThings[SHOVEL].requires = at(FIGS, gate);
 packThings[SHOVEL].sealed = {};
+for (const token of [packThings[TOKEN], packDefinition("greek-drama").items[TOKEN]])
+  token.holder = sanctuary;
 packThings[TOKEN].requires = at(SKIN, sanctuary);
 packThings[TOKEN].sealed = {};
 
 const world = (place = gate) => {
   const s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
   s.actors.vale.place = place;
+  s.items[TOKEN].holder = sanctuary;
   return s;
 };
 const touches = (s, id) =>

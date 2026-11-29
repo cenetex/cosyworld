@@ -279,7 +279,7 @@ describe("comedy aftermath cards", () => {
     expect(t.s.items[bread].holder).toBe("greek-courtyard");
     expect(t.s.usedUp).toContain(bread);
     expect(t.s.gone || []).not.toContain(bread);
-    expect(t.s.items[key].holder).toBe(treasury);
+    expect(t.s.items[key].holder).toBe(choices.get(`${stemFor("knights")}-hear`).subject);
     expect(t.s.packs[PACK].choices[`${lysistrata}-outcome`]).toBeUndefined();
     expect(t.s.packs[PACK].receipts[`${lysistrata}-hear`]).toBeUndefined();
     expect(t.s.packs[PACK].receipts[breadAtTheTable]).toBe(t.s.turn);

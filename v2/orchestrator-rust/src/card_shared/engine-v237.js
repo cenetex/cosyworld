@@ -2607,7 +2607,7 @@
     const thin = (key2) => near.filter(
       (o) => s.actors[o].want?.from === HEARD_FROM && keyOf(s.actors[o].want.kind, s.actors[o].want.target) === key2
     ).length;
-    const open = (kind, target) => target !== id && !skip.includes(target) && api.active(target) && !api.gone(target) && (kind === "item" ? Object.hasOwn(s.items, target) && root(s, target) !== id : kind === "person" ? Object.hasOwn(s.actors, target) : roams && api.kindOf(target) === "place" && target !== a.place);
+    const open = (kind, target) => target !== id && !skip.includes(target) && api.active(target) && !api.gone(target) && (kind === "item" ? Object.hasOwn(s.items, target) && root(s, target) !== id && (s.actors[root(s, target)]?.place ?? root(s, target)) !== a.place : kind === "person" ? Object.hasOwn(s.actors, target) : roams && api.kindOf(target) === "place" && target !== a.place);
     const hash = (key2) => runHash(s, `heard:${id}:${key2}:${day}`);
     const pick2 = [...scores].map(([key2, n]) => [key2.slice(0, key2.indexOf(":")), key2.slice(key2.indexOf(":") + 1), n, key2]).filter(([kind, target, , key2]) => open(kind, target) && thin(key2) < cap).sort((x, y) => y[2] - x[2] || hash(x[3]) - hash(y[3]))[0];
     if (!pick2) return null;
@@ -2849,20 +2849,28 @@
   }
   function wantCandidates(s, actor, api, previous = null, wide = false, anywhere = false) {
     const a = s.actors[actor];
-    const held = api.carried(actor);
+    const carried3 = api.carried(actor);
     const floor = Math.max(
       1,
-      ...held.length ? [Math.min(...held.map((id) => api.valueOf(actor, id)))] : []
+      ...carried3.length ? [Math.min(...carried3.map((id) => api.valueOf(actor, id)))] : []
     );
-    const reach = travels(actor, s) || api.wanders?.(actor) ? api.reachable(actor) : [];
+    const roams = travels(actor, s) || Boolean(api.wanders?.(actor));
+    const reach = roams ? api.reachable(actor) : [];
     const near = /* @__PURE__ */ new Set([a.place, ...reach]);
     const inRange2 = anywhere ? null : api.rangeTest?.(actor);
     const within = (place2) => (wide || near.has(place2)) && (!inRange2 || inRange2(place2));
-    const items2 = Object.keys(s.items).filter((id) => {
+    const world = roams || anywhere ? null : api.worldOf?.(actor);
+    const afield = (place2) => place2 !== a.place && (roams ? within(place2) : !world || api.worldOf(place2) === world);
+    const free = Object.keys(s.items).filter((id) => {
       const owner2 = api.rootHolder(id);
       const person = Object.hasOwn(s.actors, owner2);
-      return entityActive(s, id) && owner2 !== actor && person && within(s.actors[owner2].place) && !matchesWantedItem(s.actors[owner2].want, id) && api.valueOf(actor, id) > floor && (wide || !api.obtainable || api.obtainable(actor, id));
+      return entityActive(s, id) && owner2 !== actor && person && entityActive(s, owner2) && afield(s.actors[owner2].place) && !matchesWantedItem(s.actors[owner2].want, id) && api.valueOf(actor, id) > floor && (wide || !api.obtainable || api.obtainable(actor, id));
     });
+    const gated = free.filter((id) => {
+      const owner2 = api.rootHolder(id);
+      return s.actors[owner2].want && !humanAvatarIds.includes(owner2);
+    });
+    const items2 = gated.length ? gated : free;
     const places2 = reach.filter((id) => wide || !a.visited.includes(id));
     const people2 = [
       .../* @__PURE__ */ new Set([
@@ -8588,6 +8596,29 @@
     return true;
   }
 
+  // card-content:v2/card-game/moved-homes.json
+  var moved_homes_default = globalThis.cardContent.files["v2/card-game/moved-homes.json"];
+
+  // v2/card-game/world/moved-homes.mjs
+  var authoredHolder = (id) => packThings[id]?.holder ?? forest_default.initialState.items[id]?.holder;
+  var leftHome = (place2, item) => moved_homes_default?.[item] === place2 && authoredHolder(item) !== place2;
+  var homesMoved = (homes2 = moved_homes_default) => Object.keys(homes2 ?? {}).sort();
+  function moveHomes(world, homes2 = moved_homes_default ?? {}) {
+    const done = new Set(Array.isArray(world.homesMoved) ? world.homesMoved : []);
+    const movedNow = [];
+    for (const id of homesMoved(homes2)) {
+      if (done.has(id)) continue;
+      done.add(id);
+      const item = world.items?.[id], home = authoredHolder(id);
+      if (!item || !home || home === homes2[id] || item.holder !== homes2[id] || item.history.length || usedUp(world, id))
+        continue;
+      item.holder = home;
+      movedNow.push(id);
+    }
+    world.homesMoved = [...done].sort();
+    return movedNow;
+  }
+
   // v2/card-game/world/create.mjs
   function createWorld({ opening = false, packScopes = {}, seed } = {}) {
     const world = {
@@ -8623,6 +8654,7 @@
     installKnowledge(world);
     scatterWayfinder(world);
     world.voidTokensSpread = true;
+    world.homesMoved = homesMoved();
     fillWants(world, wantAPI(world), true);
     rememberEvent(world, world.log[0]);
     seedCallLead(world, addLog);
@@ -9696,7 +9728,7 @@
   var carried2 = (s, actor) => carried(s, actor, ids);
   var keepsForGood = (id) => forest_default.people[id]?.keepsForGood === true;
   var openingPlace = (place2) => Boolean(homeGates[place2]?.opening) || ["pond", "station"].includes(place2);
-  var leftHome = (s) => s.opening?.leftHome === true || crossings.some(
+  var leftHome2 = (s) => s.opening?.leftHome === true || crossings.some(
     (c) => homeGates[c.from]?.opening && s.crossings?.[c.id]?.discovered
   );
   function meetPackCast(s, player) {
@@ -11695,7 +11727,8 @@
     const active = knownActors2(next);
     const residents2 = [
       .../* @__PURE__ */ new Set([
-        ...active.filter((id) => Object.hasOwn(forest_default.people, id) && !humanAvatar(id) && travels(id, next)),
+        "moth",
+        "keeper",
         ...active.filter((id) => id === BOARDY && !controlledByHuman(next, id)),
         ...active.filter(
           (id) => residentAvatar(next, id) && (next.actors[id].place === next.actors[actor].place || unplayedAvatar(next, id) || awayAvatar(next, id))
@@ -11885,9 +11918,9 @@
       const o = s.opening;
       if (!o || ![1, 2].includes(o.version) || typeof o.crossed !== "boolean" || o.leftHome !== void 0 && typeof o.leftHome !== "boolean" || !o.met || o.met.vale !== 0 || Object.keys(o.met).some((id) => !actorIds.includes(id)) || Object.values(o.met).some(
         (turn) => !Number.isSafeInteger(turn) || turn < 0 || turn > s.turn
-      ) || !sharedEnabled(s) && o.met.keeper !== void 0 && o.met.moth === void 0 && !leftHome(s) || !o.crossed && (!openingPlace(s.actors?.vale?.place) || Object.keys(o.met).some(
+      ) || !sharedEnabled(s) && o.met.keeper !== void 0 && o.met.moth === void 0 && !leftHome2(s) || !o.crossed && (!openingPlace(s.actors?.vale?.place) || Object.keys(o.met).some(
         (id) => id !== "vale" && !roamingActors.includes(id)
-      )) || o.version === 1 && o.crossed && !s.locations?.attic.anchored || o.crossed && o.met.moth === void 0 && !leftHome(s) || o.version === 2 && !o.crossed)
+      )) || o.version === 1 && o.crossed && !s.locations?.attic.anchored || o.crossed && o.met.moth === void 0 && !leftHome2(s) || o.version === 2 && !o.crossed)
         fail("opening");
     }
     if (Object.keys(s.actors || {}).sort().join() !== sortedActorKeys || Object.keys(s.items || {}).sort().join() !== sortedItemKeys)
@@ -12475,6 +12508,7 @@
         }
       }
     }
+    forgetPlaceCards(s, leftHome);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);
     for (const [id, fact] of Object.entries(s?.knowledge?.facts || {})) {
       if (fact?.source?.kind !== "lane") continue;
@@ -12865,6 +12899,7 @@
         if (!boxes.has(id)) delete s.opened[id];
       if (!Object.keys(s.opened).length) delete s.opened;
     }
+    moveHomes(s);
     if (Array.isArray(s.usedUp)) {
       s.usedUp = s.usedUp.filter((id) => Object.hasOwn(s.items, id));
       for (const pack of packDefinitions)
