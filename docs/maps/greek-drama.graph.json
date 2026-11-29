@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 50,
+  "revision": 51,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -62,7 +62,6 @@
           "greek-argos-sanctuary",
           "greek-argos-tomb",
           "greek-corinth",
-          "greek-harbor",
           "greek-mycenae-palace",
           "greek-troezen"
         ]
@@ -79,18 +78,24 @@
         "name": "The Exposed Battlefield",
         "places": [
           "greek-battlefield",
-          "greek-cadmea-street",
-          "greek-cithaeron-shrine",
           "greek-courtyard",
           "greek-gate",
-          "greek-heracles-altar",
-          "greek-jocasta-rooms",
-          "greek-oedipus-court",
           "greek-palace",
           "greek-polynices-hollow",
           "greek-sanctuary",
-          "greek-seven-gates",
           "greek-well"
+        ]
+      },
+      {
+        "id": "d-greek-cithaeron-shrine",
+        "name": "The Hillside Sanctuary of Cithaeron",
+        "places": [
+          "greek-cadmea-street",
+          "greek-cithaeron-shrine",
+          "greek-heracles-altar",
+          "greek-jocasta-rooms",
+          "greek-oedipus-court",
+          "greek-seven-gates"
         ]
       },
       {
@@ -119,6 +124,13 @@
           "greek-trojan-camp",
           "greek-trojan-camp-lane",
           "greek-troy"
+        ]
+      },
+      {
+        "id": "d-greek-harbor",
+        "name": "The Wine-Dark Harbor",
+        "places": [
+          "greek-harbor"
         ]
       },
       {
@@ -321,7 +333,7 @@
         "id": "greek-cadmea-street",
         "name": "Cadmea Street",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-cithaeron",
@@ -332,7 +344,7 @@
         "id": "greek-cithaeron-shrine",
         "name": "The Hillside Sanctuary of Cithaeron",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-city-road-fork",
@@ -423,13 +435,13 @@
         "id": "greek-harbor",
         "name": "The Wine-Dark Harbor",
         "kind": "place",
-        "district": "d-greek-argive-jury"
+        "district": "d-greek-harbor"
       },
       {
         "id": "greek-heracles-altar",
         "name": "Zeus’s Altar in the House of Heracles",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-ion-court",
@@ -441,7 +453,7 @@
         "id": "greek-jocasta-rooms",
         "name": "Theban Palace Court",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-jury-house",
@@ -478,7 +490,7 @@
         "id": "greek-oedipus-court",
         "name": "Oedipus’s Palace Forecourt",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-oeta",
@@ -531,6 +543,11 @@
         "kind": "road"
       },
       {
+        "id": "greek-road-cithaeron-eleusis",
+        "name": "The Eleusis Pass",
+        "kind": "road"
+      },
+      {
         "id": "greek-road-royal",
         "name": "The Royal Road",
         "kind": "road"
@@ -538,6 +555,11 @@
       {
         "id": "greek-road-sacred-way",
         "name": "The Road to Delphi",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-saronic",
+        "name": "The Saronic Road",
         "kind": "road"
       },
       {
@@ -571,7 +593,7 @@
         "id": "greek-seven-gates",
         "name": "The Seventh Gate of Thebes",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-ship",
@@ -787,7 +809,7 @@
       },
       {
         "from": "greek-argolid-road",
-        "to": "greek-harbor",
+        "to": "greek-road-saronic",
         "kind": "exit",
         "gate": null
       },
@@ -931,8 +953,14 @@
         "gate": null
       },
       {
-        "from": "greek-cadmea-street",
-        "to": "greek-well",
+        "from": "greek-cithaeron-shrine",
+        "to": "greek-cithaeron",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-cithaeron-shrine",
+        "to": "greek-road-cithaeron-eleusis",
         "kind": "exit",
         "gate": null
       },
@@ -950,7 +978,7 @@
       },
       {
         "from": "greek-cithaeron",
-        "to": "greek-eleusis",
+        "to": "greek-cithaeron-shrine",
         "kind": "exit",
         "gate": null
       },
@@ -1083,12 +1111,6 @@
       },
       {
         "from": "greek-eleusis",
-        "to": "greek-cithaeron",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-eleusis",
         "to": "greek-eleusis-lower-precinct",
         "kind": "exit",
         "gate": null
@@ -1096,6 +1118,12 @@
       {
         "from": "greek-eleusis",
         "to": "greek-road-athens-eleusis",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-eleusis",
+        "to": "greek-road-cithaeron-eleusis",
         "kind": "exit",
         "gate": null
       },
@@ -1132,12 +1160,6 @@
       {
         "from": "greek-greek-camp",
         "to": "greek-troy",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-harbor",
-        "to": "greek-argolid-road",
         "kind": "exit",
         "gate": null
       },
@@ -1361,6 +1383,12 @@
       },
       {
         "from": "greek-piraeus",
+        "to": "greek-road-saronic",
+        "kind": "route",
+        "gate": null
+      },
+      {
+        "from": "greek-piraeus",
         "to": "hoppycat-signal-jetty",
         "kind": "lane",
         "transport": "greek-ship",
@@ -1417,6 +1445,18 @@
         "gate": null
       },
       {
+        "from": "greek-road-cithaeron-eleusis",
+        "to": "greek-cithaeron-shrine",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-cithaeron-eleusis",
+        "to": "greek-eleusis",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-road-royal",
         "to": "greek-susa",
         "kind": "exit",
@@ -1437,6 +1477,18 @@
       {
         "from": "greek-road-sacred-way",
         "to": "greek-delphi",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-saronic",
+        "to": "greek-argolid-road",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-saronic",
+        "to": "greek-piraeus",
         "kind": "exit",
         "gate": null
       },
@@ -1616,12 +1668,6 @@
       {
         "from": "greek-underworld",
         "to": "greek-eleusis-lower-precinct",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-well",
-        "to": "greek-cadmea-street",
         "kind": "exit",
         "gate": null
       },

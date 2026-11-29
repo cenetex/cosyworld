@@ -2370,7 +2370,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 50,
+        revision: 51,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2413,8 +2413,7 @@
           "greek-harbor": {
             name: "The Wine-Dark Harbor",
             exits: [
-              "greek-road-thebes",
-              "greek-argolid-road"
+              "greek-road-thebes"
             ],
             backdrop: "assets/greek-drama/harbor-open-berth.webp",
             seed: "The Charybdis serves Black Pond and Piraeus, while the harbor roads lead inland toward the Scylla\u2019s berth at Pagasae."
@@ -2432,8 +2431,7 @@
             name: "Theban Market Well",
             exits: [
               "greek-courtyard",
-              "greek-palace",
-              "greek-cadmea-street"
+              "greek-palace"
             ],
             backdrop: "assets/greek-drama/market-well-day.webp"
           },
@@ -2502,13 +2500,26 @@
             name: "The Cithaeron Road",
             exits: [
               "greek-battlefield",
-              "greek-eleusis"
+              "greek-cithaeron-shrine"
             ],
             backdrop: "assets/greek-drama/bacchae-cithaeron-day.webp",
             road: [
               "greek-battlefield",
-              "greek-eleusis"
+              "greek-cithaeron-shrine"
             ]
+          },
+          "greek-road-cithaeron-eleusis": {
+            name: "The Eleusis Pass",
+            seed: "The road comes down from the slopes of Cithaeron to the Eleusinian Sanctuary.",
+            exits: [
+              "greek-cithaeron-shrine",
+              "greek-eleusis"
+            ],
+            road: [
+              "greek-cithaeron-shrine",
+              "greek-eleusis"
+            ],
+            backdrop: "assets/greek-drama/attic-road.webp"
           },
           "greek-aulis": {
             name: "Aulis Anchorage",
@@ -2640,7 +2651,7 @@
           "greek-eleusis": {
             name: "Eleusinian Sanctuary",
             exits: [
-              "greek-cithaeron",
+              "greek-road-cithaeron-eleusis",
               "greek-road-athens-eleusis",
               "greek-eleusis-lower-precinct"
             ],
@@ -2678,7 +2689,7 @@
           "greek-argolid-road": {
             name: "The Argolid Crossroads",
             exits: [
-              "greek-harbor",
+              "greek-road-saronic",
               "greek-argos-sanctuary"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp"
@@ -3270,6 +3281,19 @@
             backdrop: "assets/greek-drama/colonists-road.svg",
             retired: true
           },
+          "greek-road-saronic": {
+            name: "The Saronic Road",
+            seed: "The road runs west along the gulf from Piraeus Quays to the Argolid Crossroads.",
+            exits: [
+              "greek-piraeus",
+              "greek-argolid-road"
+            ],
+            road: [
+              "greek-piraeus",
+              "greek-argolid-road"
+            ],
+            backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp"
+          },
           "greek-road-coast": {
             name: "The Coast Road",
             exits: [
@@ -3461,7 +3485,6 @@
           "greek-cadmea-street": {
             name: "Cadmea Street",
             exits: [
-              "greek-well",
               "greek-seven-gates",
               "greek-oedipus-court"
             ],
@@ -3506,7 +3529,9 @@
           "greek-cithaeron-shrine": {
             name: "The Hillside Sanctuary of Cithaeron",
             exits: [
-              "greek-seven-gates"
+              "greek-cithaeron",
+              "greek-seven-gates",
+              "greek-road-cithaeron-eleusis"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-cithaeron-shrine.webp",
             seed: "On Cithaeron the new rites have reached Pentheus\u2019s Thebes."
@@ -4100,14 +4125,11 @@
               path: [
                 "greek-argos-tomb",
                 "greek-argolid-road",
-                "greek-harbor",
-                "greek-road-thebes",
-                "greek-courtyard",
-                "greek-gate",
-                "greek-battlefield",
-                "greek-cithaeron",
-                "greek-eleusis",
-                "greek-road-athens-eleusis",
+                "greek-road-saronic",
+                "greek-piraeus",
+                "greek-road-athens-piraeus",
+                "greek-city-road-fork",
+                "greek-civic-avenue",
                 "greek-athens",
                 "greek-acropolis",
                 "greek-areopagus"
@@ -9627,6 +9649,10 @@
           {
             from: "greek-piraeus",
             to: "greek-road-athens-piraeus"
+          },
+          {
+            from: "greek-piraeus",
+            to: "greek-road-saronic"
           },
           {
             from: "greek-acharnae",
@@ -18669,6 +18695,8 @@
             "greek-eleusis-lower-precinct",
             "greek-road-thebes",
             "greek-road-athens-piraeus",
+            "greek-road-saronic",
+            "greek-road-cithaeron-eleusis",
             "greek-road-athens-eleusis",
             "greek-road-athens-marathon",
             "greek-cithaeron",
@@ -32201,21 +32229,30 @@
 
   // v2/card-game/moved-homes.json
   var moved_homes_default = {
+    "greek-ajax-plea": "greek-greek-camp",
+    "greek-egypt-testimony": "greek-egypt-tomb",
+    "greek-farm-testimony": "greek-argive-farm",
+    "greek-helen-accounts": "greek-harbor",
     "greek-household-token": "greek-sanctuary",
+    "greek-marathon-captive-bond": "greek-marathon",
+    "greek-palace-testimony": "greek-mycenae-palace",
     "greek-story-aeschylus-agamemnon-object": "greek-argos-palace",
     "greek-story-aeschylus-eumenides-object": "greek-areopagus",
     "greek-story-aeschylus-persians-object": "greek-susa",
     "greek-story-aeschylus-seven-thebes-object": "greek-seven-gates",
     "greek-story-aeschylus-suppliant-women-object": "greek-argos-sanctuary",
     "greek-story-aristophanes-acharnians-object": "greek-acharnae",
+    "greek-story-aristophanes-birds-speaking-sprig": "greek-bird-wilderness",
     "greek-story-aristophanes-clouds-object": "greek-thinkery",
     "greek-story-aristophanes-frogs-object": "greek-underworld",
     "greek-story-aristophanes-knights-object": "greek-demos-house",
     "greek-story-aristophanes-lysistrata-object": "greek-acropolis",
     "greek-story-aristophanes-peace-object": "greek-divine-heights",
     "greek-story-aristophanes-thesmophoria-object": "greek-festival",
+    "greek-story-aristophanes-wasps-licked-bowl": "greek-jury-house",
     "greek-story-aristophanes-wasps-object": "greek-jury-house",
     "greek-story-aristophanes-wealth-object": "greek-attic-farm",
+    "greek-story-aristophanes-wealth-sowing-seed": "greek-attic-farm",
     "greek-story-euripides-alcestis-object": "greek-pherae",
     "greek-story-euripides-andromache-object": "greek-thetis",
     "greek-story-euripides-bacchae-object": "greek-cithaeron-shrine",
@@ -32233,6 +32270,8 @@
     "greek-story-sophocles-oedipus-tyrannus-object": "greek-oedipus-court",
     "greek-story-sophocles-philoctetes-object": "greek-lemnos",
     "greek-story-sophocles-women-of-trachis-object": "greek-trachis",
+    "greek-tomb-testimony": "greek-argos-tomb",
+    "greek-troy-testimony": "greek-troy-beach",
     "hoppycat-draft-page": "hoppycat-meraki-atelier",
     "hoppycat-halfway-cup": "hoppycat-halfway-tea-garden",
     "hoppycat-loop-token": "hoppycat-halfway-tea-garden",
