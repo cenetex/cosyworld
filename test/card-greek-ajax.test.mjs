@@ -16,8 +16,8 @@ import {
 import { greekStart, playGreek as playOpenDoor } from "./helpers/open-door.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { learnLane } from "../v2/card-game/pack-transport.mjs";
-import { MAX_DWELL } from "../v2/card-game/world/dwell.mjs";
 import {
+  AJAX_RESIDENT_WAIT,
   ajaxStart,
   ajaxCamp,
   ajaxShieldKeeper,
@@ -380,7 +380,7 @@ describe("shared Ajax testimony", () => {
     for (const target of greekTravelTargets("greek-pagasae", "greek-courtyard"))
       act("mara", "move", { target });
     const handoff = { item: "greek-ajax-plea", target: "greek-baker" };
-    for (let n = 0; n < 2 * MAX_DWELL && !available("mara", "give", handoff); n++)
+    for (let n = 0; n < AJAX_RESIDENT_WAIT && !available("mara", "give", handoff); n++)
       act("mara", "wait");
     act("mara", "give", handoff);
     expect(world.items["greek-ajax-plea"].holder).toBe("greek-courtyard");
