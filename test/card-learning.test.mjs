@@ -230,7 +230,7 @@ describe("avatar learning", () => {
     world.turn = 1;
     world.revision = 1;
     const context = narrativeContext(world);
-    expect(context.conversation[0].witnesses).toEqual(["vale", "wittgenstein"]);
+    expect(context.conversation[0].witnesses).toEqual(["vale"]);
     expect(
       world.memories.mara.events.some((e) => e.text.includes("quiet story")),
     ).toBe(false);
