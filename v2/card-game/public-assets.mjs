@@ -148,6 +148,7 @@ const files = [
   "assets/combat/pose-fit.json",
   ...castCombatAssets,
   "level-tiers.mjs",
+  "loaded-world.mjs",
   "rarity.mjs",
   "rarity-portraits.mjs",
   ...rarityPortraitAssets,

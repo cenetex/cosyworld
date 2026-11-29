@@ -37,6 +37,7 @@
 "v2/card-game/legacy-saves.mjs",
 "v2/card-game/level-tiers.mjs",
 "v2/card-game/life.mjs",
+"v2/card-game/loaded-world.mjs",
 "v2/card-game/memory.mjs",
 "v2/card-game/mood.mjs",
 "v2/card-game/motives.mjs",

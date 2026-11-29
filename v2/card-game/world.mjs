@@ -18,7 +18,6 @@ import { validStationExitOrder } from "./station-exits.mjs";
 import {
   recordConversation,
   settleCompany,
-  installConversations,
   validConversations,
 } from "./conversation.mjs";
 import { authoredKnowledgeTopics, talkKnowledge } from "./world/talk-knowledge.mjs";
@@ -28,7 +27,7 @@ import {
   validHandover,
   validThreatSource,
 } from "./handover.mjs";
-import { installJourneyProgress } from "./pack-journeys.mjs";
+import { upgradeLoaded } from "./loaded-world.mjs";
 import { levelTier } from "./level-tiers.mjs";
 import { recordLearning, beginLearning, reconsiderPlan } from "./learning.mjs";
 import {
@@ -222,7 +221,7 @@ import {
   VOYAGE,
   laneEdges,
 } from "./pack-transport.mjs";
-import { SAVE_SCHEMA, canBackfillPackResidents, upgradeSave } from "./legacy-saves.mjs";
+import { SAVE_SCHEMA, canBackfillPackResidents } from "./legacy-saves.mjs";
 import { settleVisitSpeech, validVisitSpeech } from "./visit-speech.mjs";
 import { togglePack, validDisabledPacks } from "./pack-toggle.mjs";
 import {
@@ -532,7 +531,6 @@ import {
   baseExits,
   stationCandidates,
   settleStationExits,
-  restoreStationExits,
   limitedExits,
   stationTargets,
 } from "./world/station.mjs";
@@ -3947,17 +3945,7 @@ export function decodeSave(text) {
         (!validLampRoomFuel(lamp) || !Object.hasOwn(places, lamp.fuelPlace) ||
          lamp.fuel !== lamp.fuelRooms * 4))
       throw new Error("Invalid saved lamp room fuel.");
-    upgradeSave(s, {
-      actorIds,
-      installPacks,
-      laneText: laneFactText,
-    });
-    installJourneyProgress(s, packDefinitions);
-    installConversations(s);
-    settleGuards(s);
-    settleHeldItems(s);
-    settleLamp(s);
-    restoreStationExits(s);
+    upgradeLoaded(s, installPacks);
     validateWorld(s);
   } catch (error) {
     // A save that cannot be read starts fresh; it never surfaces a crash.

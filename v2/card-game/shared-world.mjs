@@ -1,5 +1,6 @@
 import { isArcanum } from "./world/arcana-record.mjs";
 import { settleLamp } from "./lamp-state.mjs";
+import { checkpointed, upgradeLoaded } from "./loaded-world.mjs";
 import { privateView } from "./learning.mjs";
 import { settleHeldItems } from "./held-item.mjs";
 import { expressionKind, validExpression } from "./expression.mjs";
@@ -9,6 +10,7 @@ import {
   holdChoice,
   decodeSave,
   validateWorld,
+  installPacks,
   settleStationExits,
   legalActions,
   matchingActions,
@@ -75,21 +77,30 @@ function contextual(world, request) {
   return seatActors(world, claimed, present);
 }
 function stored(world) {
-  const result = structuredClone(world);
   // These fields describe the current request, not the saved simulation.
-  delete result.playerActorId;
-  delete result.controlledActors;
-  delete result.presentActors;
-  delete result.heldActors;
-  return result;
+  delete world.playerActorId;
+  delete world.controlledActors;
+  delete world.presentActors;
+  delete world.heldActors;
+  return world;
 }
 // The saved world with this request's actor, claims and presence.
 export function load(request) {
   if (!request.world || typeof request.world !== "object")
     throw new Error("Load a saved world first.");
+  if (checkpointed(request)) return loadCheckpoint(request);
   const world = contextual(structuredClone(request.world), request);
   const loaded = decodeSave(JSON.stringify(world));
   return loaded;
+}
+function loadCheckpoint(request) {
+  const world = contextual(request.world, request);
+  try {
+    return upgradeLoaded(world, installPacks);
+  } catch (error) {
+    if (error instanceof TypeError) return validateWorld(null);
+    throw error;
+  }
 }
 function response(world, extra = {}) {
   settleHeldItems(world);
@@ -247,11 +258,11 @@ export function dispatchShared(request) {
     validateTransition(world);
     return response(world);
   }
-  if (request.op === "view")
-    return {
-      ...response(world, view(world, actor)),
-      world: privateView(world, actor),
-    };
+  if (request.op === "view") {
+    const seen = view(world, actor);
+    settleHeldItems(world);
+    return { ok: true, world: privateView(world, actor), ...seen };
+  }
   if (request.op === "play") {
     if (
       !world.controlledActors.includes(actor) ||
