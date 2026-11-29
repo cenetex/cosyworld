@@ -120,7 +120,7 @@ it.each(["opening", "full"])(
       if (art) expect(burialCard(world)?.art).toContain(`polynices-${art}`);
     }
     expect(burialCard(world)?.target).not.toBe(hollow);
-    expect(world.items[oil].holder).toBe("greek-colonus");
+    expect(world.usedUp).toContain(oil);
     expect(world.gone).toEqual([cloth]);
     expect(world.items[shovel].holder).toBe(hollow);
     const saved = decodeSave(encodeSave(world)).packs[pack].flags;

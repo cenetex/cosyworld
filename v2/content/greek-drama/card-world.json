@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 49,
+  "revision": 50,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1074,7 +1074,8 @@
         "greek-decree": 5,
         "greek-bread": 2,
         "greek-creon-writ": 7,
-        "greek-olive-branch": 6
+        "greek-olive-branch": 6,
+        "greek-wine-skin": 3
       },
       "seed": "The Gate Guard of Thebes.",
       "portrait": "assets/greek-drama/chthonic-guard.png",
@@ -1225,7 +1226,9 @@
       "place": "greek-athens",
       "home": "greek-athens",
       "values": {
-        "greek-bread": 2
+        "greek-bread": 2,
+        "greek-oil-flask": 3,
+        "greek-wine-skin": 2
       },
       "seed": "The Agora Neighbor, a potter of Athens.",
       "portrait": "assets/greek-drama/chthonic-neighbor.png",
@@ -2483,6 +2486,10 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Andromache asks for help with the dispute at Thetis’s Altar in Phthia.",
+      "values": {
+        "greek-oil-flask": 2,
+        "greek-cloth": 2
+      },
       "text": "I hold Thetis’s altar because Hermione demands my life and Menelaus searches for my son. I can still claim sanctuary here, and old Peleus has come close enough to hear me.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2901,6 +2908,9 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Dicaeopolis asks for help with the dispute at Acharnae Market.",
+      "values": {
+        "greek-wine-skin": 4
+      },
       "text": "Athens is still at war, and my truce covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3268,6 +3278,10 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Chremylus asks for help with the dispute at The Attic Farm.",
+      "values": {
+        "greek-oil-flask": 2,
+        "greek-wine-skin": 2
+      },
       "text": "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a fee for telling the city what has happened.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3400,16 +3414,24 @@
       "name": "Wine",
       "holder": "greek-gate",
       "art": "assets/greek-drama/wine-skin.png",
-      "home": "greek-gate",
+      "home": "greek-attic-farm",
       "tags": ["drink", "staple"],
+      "locked": {
+        "by": "greek-story-aristophanes-wealth-first",
+        "consumes": ["greek-grapes", "greek-press"]
+      },
       "absentReturn": true
     },
     "greek-oil-flask": {
       "name": "Olive Oil",
       "holder": "greek-courtyard",
       "art": "assets/greek-drama/oil-lekythos.png",
-      "home": "greek-colonus",
+      "home": "greek-attic-farm",
       "tags": ["staple"],
+      "locked": {
+        "by": "greek-story-aristophanes-wealth-first",
+        "consumes": ["greek-olives", "greek-press"]
+      },
       "absentReturn": true
     },
     "greek-shovel": {
@@ -6925,9 +6947,19 @@
           "role": "actor"
         },
         {
-          "kind": "item_present",
-          "item": "cloth",
-          "place": "greek-polynices-hollow"
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_present",
+              "item": "cloth",
+              "place": "greek-polynices-hollow"
+            },
+            {
+              "kind": "item_present",
+              "item": "greek-cloth",
+              "place": "greek-polynices-hollow"
+            }
+          ]
         },
         {
           "kind": "item_near",
@@ -6943,8 +6975,7 @@
       "effects": [
         {
           "kind": "retire_item",
-          "item": "greek-oil-flask",
-          "waitAtHome": true
+          "item": "greek-oil-flask"
         },
         {
           "kind": "set_flag",

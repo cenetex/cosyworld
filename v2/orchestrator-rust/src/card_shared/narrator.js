@@ -2356,7 +2356,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 49,
+        revision: 50,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3715,7 +3715,8 @@
               "greek-decree": 5,
               "greek-bread": 2,
               "greek-creon-writ": 7,
-              "greek-olive-branch": 6
+              "greek-olive-branch": 6,
+              "greek-wine-skin": 3
             },
             seed: "The Gate Guard of Thebes.",
             portrait: "assets/greek-drama/chthonic-guard.png",
@@ -3870,7 +3871,9 @@
             place: "greek-athens",
             home: "greek-athens",
             values: {
-              "greek-bread": 2
+              "greek-bread": 2,
+              "greek-oil-flask": 3,
+              "greek-wine-skin": 2
             },
             seed: "The Agora Neighbor, a potter of Athens.",
             portrait: "assets/greek-drama/chthonic-neighbor.png",
@@ -5136,6 +5139,10 @@
             standoffs: false,
             personalQuests: false,
             seed: "Andromache asks for help with the dispute at Thetis\u2019s Altar in Phthia.",
+            values: {
+              "greek-oil-flask": 2,
+              "greek-cloth": 2
+            },
             text: "I hold Thetis\u2019s altar because Hermione demands my life and Menelaus searches for my son. I can still claim sanctuary here, and old Peleus has come close enough to hear me.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5554,6 +5561,9 @@
             standoffs: false,
             personalQuests: false,
             seed: "Dicaeopolis asks for help with the dispute at Acharnae Market.",
+            values: {
+              "greek-wine-skin": 4
+            },
             text: "Athens is still at war, and my truce covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5928,6 +5938,10 @@
             standoffs: false,
             personalQuests: false,
             seed: "Chremylus asks for help with the dispute at The Attic Farm.",
+            values: {
+              "greek-oil-flask": 2,
+              "greek-wine-skin": 2
+            },
             text: "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a fee for telling the city what has happened.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6074,21 +6088,35 @@
             name: "Wine",
             holder: "greek-gate",
             art: "assets/greek-drama/wine-skin.png",
-            home: "greek-gate",
+            home: "greek-attic-farm",
             tags: [
               "drink",
               "staple"
             ],
+            locked: {
+              by: "greek-story-aristophanes-wealth-first",
+              consumes: [
+                "greek-grapes",
+                "greek-press"
+              ]
+            },
             absentReturn: true
           },
           "greek-oil-flask": {
             name: "Olive Oil",
             holder: "greek-courtyard",
             art: "assets/greek-drama/oil-lekythos.png",
-            home: "greek-colonus",
+            home: "greek-attic-farm",
             tags: [
               "staple"
             ],
+            locked: {
+              by: "greek-story-aristophanes-wealth-first",
+              consumes: [
+                "greek-olives",
+                "greek-press"
+              ]
+            },
             absentReturn: true
           },
           "greek-shovel": {
@@ -8616,6 +8644,89 @@
               "greek-helen-egypt-report-pagasae": "Philon received the Egyptian passage mark and posted Menelaus\u2019s agreement at the Pagasae berth."
             }
           },
+          "greek-olives": {
+            name: "Olives",
+            holder: "greek-colonus",
+            art: "assets/greek-drama/olive-branch.webp",
+            home: "greek-colonus",
+            tags: [
+              "staple"
+            ],
+            regrow: "dawn",
+            absentReturn: true
+          },
+          "greek-grapes": {
+            name: "Grapes",
+            holder: "greek-acharnae",
+            art: "assets/greek-drama/provision-basket.png",
+            home: "greek-acharnae",
+            tags: [
+              "staple"
+            ],
+            regrow: "dawn",
+            absentReturn: true
+          },
+          "greek-wool": {
+            name: "Wool",
+            holder: "greek-pherae",
+            art: "assets/greek-drama/return-cloths.png",
+            home: "greek-pherae",
+            tags: [
+              "staple"
+            ],
+            regrow: "dawn",
+            absentReturn: true
+          },
+          "greek-press": {
+            name: "Press",
+            holder: "greek-attic-farm",
+            art: "assets/greek-drama/ajax-tools.png",
+            home: "greek-attic-farm",
+            tags: [
+              "staple"
+            ],
+            locked: {
+              by: "greek-story-aristophanes-wealth-first",
+              consumes: [
+                "greek-bread"
+              ]
+            },
+            absentReturn: true
+          },
+          "greek-loom": {
+            name: "Loom",
+            holder: "greek-thetis",
+            art: "assets/greek-drama/ajax-tools.png",
+            home: "greek-thetis",
+            tags: [
+              "staple"
+            ],
+            locked: {
+              by: "greek-story-euripides-andromache-first",
+              consumes: [
+                "greek-bread"
+              ]
+            },
+            absentReturn: true
+          },
+          "greek-cloth": {
+            name: "Cloth",
+            holder: "greek-thetis",
+            art: "assets/greek-drama/funeral-cloth.png",
+            home: "greek-thetis",
+            tags: [
+              "staple"
+            ],
+            startsUsed: true,
+            locked: {
+              by: "greek-story-euripides-andromache-first",
+              consumes: [
+                "greek-wool",
+                "greek-loom"
+              ]
+            },
+            absentReturn: true
+          },
           "greek-susa-council-barley": {
             name: "Council Ration of Barley",
             holder: "greek-susa",
@@ -10759,9 +10870,19 @@
                 role: "actor"
               },
               {
-                kind: "item_present",
-                item: "cloth",
-                place: "greek-polynices-hollow"
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "item_present",
+                    item: "cloth",
+                    place: "greek-polynices-hollow"
+                  },
+                  {
+                    kind: "item_present",
+                    item: "greek-cloth",
+                    place: "greek-polynices-hollow"
+                  }
+                ]
               },
               {
                 kind: "item_near",
@@ -10777,8 +10898,7 @@
             effects: [
               {
                 kind: "retire_item",
-                item: "greek-oil-flask",
-                waitAtHome: true
+                item: "greek-oil-flask"
               },
               {
                 kind: "set_flag",
@@ -16323,6 +16443,247 @@
             ]
           },
           {
+            id: "greek-press-olive-oil",
+            subject: "greek-story-aristophanes-wealth-first",
+            at: "greek-attic-farm",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-olives",
+                role: "actor"
+              },
+              {
+                kind: "item_at",
+                item: "greek-press",
+                place: "greek-attic-farm"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-olives"
+              },
+              {
+                kind: "retire_item",
+                item: "greek-press"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-oil-flask"
+              }
+            ]
+          },
+          {
+            id: "greek-press-wine",
+            subject: "greek-story-aristophanes-wealth-first",
+            at: "greek-attic-farm",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-grapes",
+                role: "actor"
+              },
+              {
+                kind: "item_at",
+                item: "greek-press",
+                place: "greek-attic-farm"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-grapes"
+              },
+              {
+                kind: "retire_item",
+                item: "greek-press"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-wine-skin"
+              }
+            ]
+          },
+          {
+            id: "greek-press-bread-upkeep",
+            subject: "greek-story-aristophanes-wealth-first",
+            at: "greek-attic-farm",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-bread",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-bread"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-press"
+              }
+            ]
+          },
+          {
+            id: "greek-press-figs-upkeep",
+            subject: "greek-story-aristophanes-wealth-first",
+            at: "greek-attic-farm",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-figs",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-figs"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-press"
+              }
+            ]
+          },
+          {
+            id: "greek-loom-weave-cloth",
+            subject: "greek-story-euripides-andromache-first",
+            at: "greek-thetis",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-wool",
+                role: "actor"
+              },
+              {
+                kind: "item_at",
+                item: "greek-loom",
+                place: "greek-thetis"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-wool"
+              },
+              {
+                kind: "retire_item",
+                item: "greek-loom"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-cloth"
+              }
+            ]
+          },
+          {
+            id: "greek-loom-bread-upkeep",
+            subject: "greek-story-euripides-andromache-first",
+            at: "greek-thetis",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-bread",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-bread"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-loom"
+              }
+            ]
+          },
+          {
+            id: "greek-loom-figs-upkeep",
+            subject: "greek-story-euripides-andromache-first",
+            at: "greek-thetis",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-figs",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-figs"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-loom"
+              }
+            ]
+          },
+          {
+            id: "greek-shroud-polynices-woven",
+            subject: "greek-antigone",
+            at: "greek-polynices-hollow",
+            on: "give",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-polynices-anointed",
+                value: true
+              },
+              {
+                kind: "holding",
+                item: "greek-cloth",
+                role: "actor"
+              },
+              {
+                kind: "item_near",
+                item: "greek-shovel",
+                place: "greek-polynices-hollow"
+              },
+              {
+                kind: "flag",
+                key: "greek-polynices-veiled",
+                value: false
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-cloth"
+              },
+              {
+                kind: "set_flag",
+                key: "greek-polynices-veiled",
+                value: true
+              }
+            ]
+          },
+          {
             id: "greek-danaids-bake-for-road",
             subject: "greek-story-aeschylus-suppliant-women-second",
             at: "greek-argos-sanctuary",
@@ -18427,6 +18788,12 @@
             "greek-cyclops-silenus-cheese",
             "greek-cyclops-chorus-milk",
             "greek-helen-pagasae-report",
+            "greek-olives",
+            "greek-grapes",
+            "greek-wool",
+            "greek-press",
+            "greek-loom",
+            "greek-cloth",
             "greek-susa-council-barley",
             "greek-danaids-vote-writ",
             "greek-crag-fork-marker",
@@ -18674,6 +19041,14 @@
             "greek-argos-hear-tomb-witness",
             "greek-ajax-household-receives-traveler",
             "greek-colonus-welcome-at-watch",
+            "greek-press-olive-oil",
+            "greek-press-wine",
+            "greek-press-bread-upkeep",
+            "greek-press-figs-upkeep",
+            "greek-loom-weave-cloth",
+            "greek-loom-bread-upkeep",
+            "greek-loom-figs-upkeep",
+            "greek-shroud-polynices-woven",
             "greek-danaids-bake-for-road",
             "greek-polynices-grave-offering",
             "greek-electra-tomb-offering",

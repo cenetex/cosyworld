@@ -144,7 +144,7 @@ describe("Greek Dried Figs", () => {
     });
     expect(t.s.actors.vale.place).toBe("greek-piraeus");
     expect(t.s.usedUp).toContain(FIGS);
-    expect(t.s.usedUp).not.toContain("greek-wine-skin");
+    expect(t.s.usedUp).toContain("greek-wine-skin");
     expect(entityActive(decodeSave(encodeSave(t.s)), FIGS)).toBe(false);
     const atCrag = t.fork();
     arrive(atCrag.s, "vale", CRAG);

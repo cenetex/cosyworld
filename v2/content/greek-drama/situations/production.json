@@ -1,0 +1,201 @@
+{
+  "items": {
+    "greek-olives": {
+      "name": "Olives",
+      "holder": "greek-colonus",
+      "art": "assets/greek-drama/olive-branch.webp",
+      "home": "greek-colonus",
+      "tags": ["staple"],
+      "regrow": "dawn",
+      "absentReturn": true
+    },
+    "greek-grapes": {
+      "name": "Grapes",
+      "holder": "greek-acharnae",
+      "art": "assets/greek-drama/provision-basket.png",
+      "home": "greek-acharnae",
+      "tags": ["staple"],
+      "regrow": "dawn",
+      "absentReturn": true
+    },
+    "greek-wool": {
+      "name": "Wool",
+      "holder": "greek-pherae",
+      "art": "assets/greek-drama/return-cloths.png",
+      "home": "greek-pherae",
+      "tags": ["staple"],
+      "regrow": "dawn",
+      "absentReturn": true
+    },
+    "greek-press": {
+      "name": "Press",
+      "holder": "greek-attic-farm",
+      "art": "assets/greek-drama/ajax-tools.png",
+      "home": "greek-attic-farm",
+      "tags": ["staple"],
+      "locked": {
+        "by": "greek-story-aristophanes-wealth-first",
+        "consumes": ["greek-bread"]
+      },
+      "absentReturn": true
+    },
+    "greek-loom": {
+      "name": "Loom",
+      "holder": "greek-thetis",
+      "art": "assets/greek-drama/ajax-tools.png",
+      "home": "greek-thetis",
+      "tags": ["staple"],
+      "locked": {
+        "by": "greek-story-euripides-andromache-first",
+        "consumes": ["greek-bread"]
+      },
+      "absentReturn": true
+    },
+    "greek-cloth": {
+      "name": "Cloth",
+      "holder": "greek-thetis",
+      "art": "assets/greek-drama/funeral-cloth.png",
+      "home": "greek-thetis",
+      "tags": ["staple"],
+      "startsUsed": true,
+      "locked": {
+        "by": "greek-story-euripides-andromache-first",
+        "consumes": ["greek-wool", "greek-loom"]
+      },
+      "absentReturn": true
+    }
+  },
+  "choices": [
+    {
+      "id": "greek-press-olive-oil",
+      "subject": "greek-story-aristophanes-wealth-first",
+      "at": "greek-attic-farm",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-olives", "role": "actor" },
+        { "kind": "item_at", "item": "greek-press", "place": "greek-attic-farm" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-olives" },
+        { "kind": "retire_item", "item": "greek-press" },
+        { "kind": "drop_item", "item": "greek-oil-flask" }
+      ]
+    },
+    {
+      "id": "greek-press-wine",
+      "subject": "greek-story-aristophanes-wealth-first",
+      "at": "greek-attic-farm",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-grapes", "role": "actor" },
+        { "kind": "item_at", "item": "greek-press", "place": "greek-attic-farm" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-grapes" },
+        { "kind": "retire_item", "item": "greek-press" },
+        { "kind": "drop_item", "item": "greek-wine-skin" }
+      ]
+    },
+    {
+      "id": "greek-press-bread-upkeep",
+      "subject": "greek-story-aristophanes-wealth-first",
+      "at": "greek-attic-farm",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-bread", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-bread" },
+        { "kind": "drop_item", "item": "greek-press" }
+      ]
+    },
+    {
+      "id": "greek-press-figs-upkeep",
+      "subject": "greek-story-aristophanes-wealth-first",
+      "at": "greek-attic-farm",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-figs", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-figs" },
+        { "kind": "drop_item", "item": "greek-press" }
+      ]
+    },
+    {
+      "id": "greek-loom-weave-cloth",
+      "subject": "greek-story-euripides-andromache-first",
+      "at": "greek-thetis",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-wool", "role": "actor" },
+        { "kind": "item_at", "item": "greek-loom", "place": "greek-thetis" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-wool" },
+        { "kind": "retire_item", "item": "greek-loom" },
+        { "kind": "drop_item", "item": "greek-cloth" }
+      ]
+    },
+    {
+      "id": "greek-loom-bread-upkeep",
+      "subject": "greek-story-euripides-andromache-first",
+      "at": "greek-thetis",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-bread", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-bread" },
+        { "kind": "drop_item", "item": "greek-loom" }
+      ]
+    },
+    {
+      "id": "greek-loom-figs-upkeep",
+      "subject": "greek-story-euripides-andromache-first",
+      "at": "greek-thetis",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-figs", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-figs" },
+        { "kind": "drop_item", "item": "greek-loom" }
+      ]
+    },
+    {
+      "id": "greek-shroud-polynices-woven",
+      "subject": "greek-antigone",
+      "at": "greek-polynices-hollow",
+      "on": "give",
+      "requires": [
+        { "kind": "flag", "key": "greek-polynices-anointed", "value": true },
+        { "kind": "holding", "item": "greek-cloth", "role": "actor" },
+        {
+          "kind": "item_near",
+          "item": "greek-shovel",
+          "place": "greek-polynices-hollow"
+        },
+        { "kind": "flag", "key": "greek-polynices-veiled", "value": false }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-cloth" },
+        { "kind": "set_flag", "key": "greek-polynices-veiled", "value": true }
+      ]
+    }
+  ]
+}

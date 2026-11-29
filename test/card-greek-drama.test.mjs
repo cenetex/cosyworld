@@ -360,6 +360,8 @@ describe("Greek choices and their receipts", () => {
     world.actors["greek-antigone"].place = hollow;
     for (const item of ["greek-oil-flask", "greek-shovel"])
       world.items[item].holder = hollow;
+    // A flask pressed since the rite, not the one the rite used up.
+    world.usedUp = world.usedUp.filter((id) => id !== "greek-oil-flask");
     expect(stateOf(world).flags["greek-burial-performed"]).toBe(true);
     expect(
       legalActions(reload(world)).filter(
@@ -452,12 +454,14 @@ describe("Before the Burial", () => {
       beforeAnoint.turn + 2,
       beforeAnoint.turn + 3,
     ]);
-    expect(anointed.items["greek-oil-flask"].holder).toBe("greek-colonus");
+    expect(anointed.usedUp).toContain("greek-oil-flask");
+    expect(anointed.gone ?? []).not.toContain("greek-oil-flask");
     expect(veiled.gone).toEqual(["cloth"]);
     expect(entityActive(buried, "greek-colonus")).toBe(true);
     expect(entityActive(buried, "greek-eleusis")).toBe(true);
-    const oilAgain = take(move(buried, "greek-colonus"), "greek-oil-flask");
-    expect(oilAgain.items["greek-oil-flask"].holder).toBe("vale");
+    // The spent Oil is pressed again from the grove's Olives.
+    const olives = take(move(buried, "greek-colonus"), "greek-olives");
+    expect(olives.items["greek-olives"].holder).toBe("vale");
     expect(buried.items["greek-shovel"].holder).toBe("greek-polynices-hollow");
     expect(stateOf(buried).flags).toMatchObject({
       "greek-burial-performed": true,

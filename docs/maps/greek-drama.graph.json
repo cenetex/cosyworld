@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 49,
+  "revision": 50,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -2364,6 +2364,8 @@
           "item": [
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
+            "greek-press",
             "greek-provisions",
             "greek-water-jar",
             "greek-wheat",
@@ -2829,7 +2831,12 @@
         ],
         "prerequisites": {
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ]
         }
       },
@@ -2906,9 +2913,14 @@
         "prerequisites": {
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-aethra",
@@ -2949,9 +2961,14 @@
         "prerequisites": {
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-aethra",
@@ -3027,7 +3044,12 @@
         ],
         "prerequisites": {
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ]
         }
       },
@@ -3064,9 +3086,14 @@
         "prerequisites": {
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-aethra",
@@ -3239,7 +3266,8 @@
             "greek-anoint-polynices",
             "greek-bury-polynices",
             "greek-meet-patroclus",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-burial-performed",
@@ -3250,13 +3278,19 @@
           "item": [
             "cloth",
             "greek-bread",
+            "greek-cloth",
             "greek-figs",
+            "greek-grapes",
+            "greek-loom",
             "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
             "greek-provisions",
             "greek-shovel",
             "greek-water-jar",
             "greek-wheat",
-            "greek-wine-skin"
+            "greek-wine-skin",
+            "greek-wool"
           ],
           "resident": [
             "greek-polynices-shade"
@@ -4206,7 +4240,12 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-colonus-keeper"
@@ -4240,6 +4279,64 @@
         }
       },
       {
+        "id": "item:greek-wine-skin",
+        "kind": "recipe",
+        "title": "Wine is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-aristophanes-wealth-first",
+          "consumes": [
+            "greek-grapes",
+            "greek-press"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-grapes",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-oil-flask",
+        "kind": "recipe",
+        "title": "Olive Oil is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-aristophanes-wealth-first",
+          "consumes": [
+            "greek-olives",
+            "greek-press"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        }
+      },
+      {
         "id": "item:greek-provisions",
         "kind": "recipe",
         "title": "Travel Provisions is made",
@@ -4263,6 +4360,8 @@
           "item": [
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
+            "greek-press",
             "greek-water-jar",
             "greek-wheat",
             "greek-wine-skin"
@@ -4484,9 +4583,14 @@
         },
         "prerequisites": {
           "item": [
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-aethra",
@@ -4657,7 +4761,8 @@
           "act": [
             "greek-anoint-polynices",
             "greek-bury-polynices",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-burial-performed",
@@ -4666,8 +4771,16 @@
           ],
           "item": [
             "cloth",
+            "greek-bread",
+            "greek-cloth",
+            "greek-loom",
             "greek-oil-flask",
-            "greek-shovel"
+            "greek-olives",
+            "greek-press",
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool"
           ],
           "resident": [
             "greek-polynices-shade"
@@ -5885,7 +5998,12 @@
             "greek-story-euripides-cyclops-heard"
           ],
           "item": [
+            "greek-bread",
+            "greek-grapes",
+            "greek-press",
             "greek-story-euripides-cyclops-object",
+            "greek-water-jar",
+            "greek-wheat",
             "greek-wine-skin"
           ]
         }
@@ -7504,9 +7622,14 @@
           ],
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-aethra",
@@ -7748,7 +7871,9 @@
             "greek-bread",
             "greek-egypt-testimony",
             "greek-figs",
+            "greek-grapes",
             "greek-helen-accounts",
+            "greek-press",
             "greek-provisions",
             "greek-troy-testimony",
             "greek-water-jar",
@@ -8118,6 +8243,11 @@
             "greek-story-euripides-cyclops-outcome=second"
           ],
           "item": [
+            "greek-bread",
+            "greek-grapes",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat",
             "greek-wine-skin"
           ]
         }
@@ -8175,8 +8305,10 @@
             "greek-bread",
             "greek-egypt-testimony",
             "greek-figs",
+            "greek-grapes",
             "greek-helen-accounts",
             "greek-helen-egypt-passage-mark",
+            "greek-press",
             "greek-provisions",
             "greek-troy-testimony",
             "greek-water-jar",
@@ -8192,6 +8324,87 @@
             "greek-helen-troy",
             "greek-menelaus-egypt",
             "greek-menelaus-troy"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-press",
+        "kind": "recipe",
+        "title": "Press is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-aristophanes-wealth-first",
+          "consumes": [
+            "greek-bread"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-loom",
+        "kind": "recipe",
+        "title": "Loom is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-euripides-andromache-first",
+          "consumes": [
+            "greek-bread"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-cloth",
+        "kind": "recipe",
+        "title": "Cloth is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-euripides-andromache-first",
+          "consumes": [
+            "greek-wool",
+            "greek-loom"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-loom",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool"
           ]
         }
       },
@@ -8603,6 +8816,7 @@
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -8620,10 +8834,18 @@
           "item": [
             "cloth",
             "greek-atreid-record",
+            "greek-bread",
+            "greek-cloth",
+            "greek-loom",
             "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-tomb-testimony"
+            "greek-tomb-testimony",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool"
           ],
           "place": [
             "greek-argos-tomb"
@@ -8897,7 +9119,12 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-colonus-keeper",
@@ -9181,7 +9408,9 @@
             "greek-bread",
             "greek-egypt-testimony",
             "greek-figs",
+            "greek-grapes",
             "greek-helen-accounts",
+            "greek-press",
             "greek-provisions",
             "greek-water-jar",
             "greek-wheat",
@@ -9378,7 +9607,9 @@
           "item": [
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
             "greek-helen-accounts",
+            "greek-press",
             "greek-provisions",
             "greek-troy-testimony",
             "greek-water-jar",
@@ -12030,8 +12261,17 @@
               "atom": "holding(item=greek-oil-flask,role=actor)"
             },
             {
-              "op": "atom",
-              "atom": "item_present(item=cloth,place=greek-polynices-hollow)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_present(item=cloth,place=greek-polynices-hollow)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "item_present(item=greek-cloth,place=greek-polynices-hollow)"
+                }
+              ]
             },
             {
               "op": "atom",
@@ -12043,8 +12283,8 @@
             }
           ]
         },
-        "words": "greek-burial-performed is not set and the traveler holds Olive Oil and Black cloth is in Polynices' Hollow and Burial Shovel is in Polynices' Hollow and greek-polynices-anointed is not set",
-        "ids": "greek-burial-performed is not set and the traveler holds greek-oil-flask and cloth is in greek-polynices-hollow and greek-shovel is in greek-polynices-hollow and greek-polynices-anointed is not set",
+        "words": "greek-burial-performed is not set and the traveler holds Olive Oil and (Black cloth is in Polynices' Hollow or Cloth is in Polynices' Hollow) and Burial Shovel is in Polynices' Hollow and greek-polynices-anointed is not set",
+        "ids": "greek-burial-performed is not set and the traveler holds greek-oil-flask and (cloth is in greek-polynices-hollow or greek-cloth is in greek-polynices-hollow) and greek-shovel is in greek-polynices-hollow and greek-polynices-anointed is not set",
         "latch": [
           "flag(key=greek-burial-performed,value=false)",
           "flag(key=greek-polynices-anointed,value=false)"
@@ -12052,13 +12292,22 @@
         "live": [
           "holding(item=greek-oil-flask,role=actor)",
           "item_near(item=greek-shovel,place=greek-polynices-hollow)",
-          "item_present(item=cloth,place=greek-polynices-hollow)"
+          "item_present(item=cloth,place=greek-polynices-hollow)",
+          "item_present(item=greek-cloth,place=greek-polynices-hollow)"
         ],
         "prerequisites": {
           "item": [
             "cloth",
+            "greek-bread",
+            "greek-cloth",
+            "greek-loom",
             "greek-oil-flask",
-            "greek-shovel"
+            "greek-olives",
+            "greek-press",
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -12117,8 +12366,16 @@
           ],
           "item": [
             "cloth",
+            "greek-bread",
+            "greek-cloth",
+            "greek-loom",
             "greek-oil-flask",
-            "greek-shovel"
+            "greek-olives",
+            "greek-press",
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -12166,7 +12423,8 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-polynices-anointed",
@@ -12174,8 +12432,16 @@
           ],
           "item": [
             "cloth",
+            "greek-bread",
+            "greek-cloth",
+            "greek-loom",
             "greek-oil-flask",
-            "greek-shovel"
+            "greek-olives",
+            "greek-press",
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -12238,7 +12504,8 @@
           "act": [
             "greek-anoint-polynices",
             "greek-bury-polynices",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-burial-performed",
@@ -12249,13 +12516,19 @@
           "item": [
             "cloth",
             "greek-bread",
+            "greek-cloth",
             "greek-figs",
+            "greek-grapes",
+            "greek-loom",
             "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
             "greek-provisions",
             "greek-shovel",
             "greek-water-jar",
             "greek-wheat",
-            "greek-wine-skin"
+            "greek-wine-skin",
+            "greek-wool"
           ],
           "resident": [
             "greek-patroclus",
@@ -12290,7 +12563,12 @@
         "live": [],
         "prerequisites": {
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-aethra"
@@ -12332,9 +12610,14 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -12380,9 +12663,14 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -12434,9 +12722,14 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -12546,9 +12839,14 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -12603,9 +12901,14 @@
           ],
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -12664,9 +12967,14 @@
           ],
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -12738,9 +13046,14 @@
           ],
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -12774,7 +13087,12 @@
         "live": [],
         "prerequisites": {
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-colonus-keeper"
@@ -12823,7 +13141,12 @@
             "greek-open-door-colonus-entered"
           ],
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-colonus-keeper"
@@ -12868,7 +13191,12 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-colonus-keeper"
@@ -12915,7 +13243,12 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-colonus-keeper",
@@ -12970,7 +13303,12 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-colonus-keeper",
@@ -13249,9 +13587,14 @@
           ],
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -13311,9 +13654,14 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -13375,9 +13723,14 @@
           ],
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -13457,9 +13810,14 @@
           ],
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -13520,7 +13878,12 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-colonus-keeper",
@@ -13634,9 +13997,14 @@
           ],
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -13714,9 +14082,14 @@
           ],
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-adrastus",
@@ -17936,7 +18309,12 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-colonus-keeper",
@@ -19717,6 +20095,8 @@
           "item": [
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
+            "greek-press",
             "greek-provisions",
             "greek-water-jar",
             "greek-wheat",
@@ -19954,9 +20334,14 @@
           ],
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-aethra",
@@ -20058,9 +20443,14 @@
         "prerequisites": {
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-aethra",
@@ -20106,9 +20496,14 @@
         "prerequisites": {
           "item": [
             "greek-ash-urn",
+            "greek-bread",
             "greek-burial-petition",
             "greek-oil-flask",
-            "greek-olive-branch"
+            "greek-olive-branch",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-aethra",
@@ -20321,6 +20716,11 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-bread",
+            "greek-grapes",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat",
             "greek-wine-skin"
           ]
         },
@@ -20516,8 +20916,10 @@
             "greek-bread",
             "greek-egypt-testimony",
             "greek-figs",
+            "greek-grapes",
             "greek-helen-accounts",
             "greek-helen-egypt-passage-mark",
+            "greek-press",
             "greek-provisions",
             "greek-troy-testimony",
             "greek-water-jar",
@@ -21200,7 +21602,12 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
-            "greek-oil-flask"
+            "greek-bread",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ],
           "resident": [
             "greek-colonus-keeper",
@@ -21215,6 +21622,346 @@
         "chooses": [],
         "gives": [],
         "retires": []
+      },
+      {
+        "id": "act:greek-press-olive-oil",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-olives,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "item_at(item=greek-press,place=greek-attic-farm)"
+            }
+          ]
+        },
+        "words": "the traveler holds Olives and Press lies at The Attic Farm",
+        "ids": "the traveler holds greek-olives and greek-press lies at greek-attic-farm",
+        "latch": [],
+        "live": [
+          "holding(item=greek-olives,role=actor)",
+          "item_at(item=greek-press,place=greek-attic-farm)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-olives",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        },
+        "at": "greek-attic-farm",
+        "subject": "greek-story-aristophanes-wealth-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-olives",
+          "greek-press"
+        ]
+      },
+      {
+        "id": "act:greek-press-wine",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-grapes,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "item_at(item=greek-press,place=greek-attic-farm)"
+            }
+          ]
+        },
+        "words": "the traveler holds Grapes and Press lies at The Attic Farm",
+        "ids": "the traveler holds greek-grapes and greek-press lies at greek-attic-farm",
+        "latch": [],
+        "live": [
+          "holding(item=greek-grapes,role=actor)",
+          "item_at(item=greek-press,place=greek-attic-farm)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-grapes",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        },
+        "at": "greek-attic-farm",
+        "subject": "greek-story-aristophanes-wealth-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-grapes",
+          "greek-press"
+        ]
+      },
+      {
+        "id": "act:greek-press-bread-upkeep",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-bread,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Bread",
+        "ids": "the traveler holds greek-bread",
+        "latch": [],
+        "live": [
+          "holding(item=greek-bread,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        },
+        "at": "greek-attic-farm",
+        "subject": "greek-story-aristophanes-wealth-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-bread"
+        ]
+      },
+      {
+        "id": "act:greek-press-figs-upkeep",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-figs,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Dried Figs",
+        "ids": "the traveler holds greek-figs",
+        "latch": [],
+        "live": [
+          "holding(item=greek-figs,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-figs"
+          ]
+        },
+        "at": "greek-attic-farm",
+        "subject": "greek-story-aristophanes-wealth-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-figs"
+        ]
+      },
+      {
+        "id": "act:greek-loom-weave-cloth",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-wool,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "item_at(item=greek-loom,place=greek-thetis)"
+            }
+          ]
+        },
+        "words": "the traveler holds Wool and Loom lies at Thetis’s Altar in Phthia",
+        "ids": "the traveler holds greek-wool and greek-loom lies at greek-thetis",
+        "latch": [],
+        "live": [
+          "holding(item=greek-wool,role=actor)",
+          "item_at(item=greek-loom,place=greek-thetis)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-loom",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool"
+          ]
+        },
+        "at": "greek-thetis",
+        "subject": "greek-story-euripides-andromache-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-loom",
+          "greek-wool"
+        ]
+      },
+      {
+        "id": "act:greek-loom-bread-upkeep",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-bread,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Bread",
+        "ids": "the traveler holds greek-bread",
+        "latch": [],
+        "live": [
+          "holding(item=greek-bread,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        },
+        "at": "greek-thetis",
+        "subject": "greek-story-euripides-andromache-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-bread"
+        ]
+      },
+      {
+        "id": "act:greek-loom-figs-upkeep",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-figs,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Dried Figs",
+        "ids": "the traveler holds greek-figs",
+        "latch": [],
+        "live": [
+          "holding(item=greek-figs,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-figs"
+          ]
+        },
+        "at": "greek-thetis",
+        "subject": "greek-story-euripides-andromache-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-figs"
+        ]
+      },
+      {
+        "id": "act:greek-shroud-polynices-woven",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-polynices-anointed,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-cloth,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "item_near(item=greek-shovel,place=greek-polynices-hollow)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-polynices-veiled,value=false)"
+            }
+          ]
+        },
+        "words": "greek-polynices-anointed is set and the traveler holds Cloth and Burial Shovel is in Polynices' Hollow and greek-polynices-veiled is not set",
+        "ids": "greek-polynices-anointed is set and the traveler holds greek-cloth and greek-shovel is in greek-polynices-hollow and greek-polynices-veiled is not set",
+        "latch": [
+          "flag(key=greek-polynices-anointed,value=true)",
+          "flag(key=greek-polynices-veiled,value=false)"
+        ],
+        "live": [
+          "holding(item=greek-cloth,role=actor)",
+          "item_near(item=greek-shovel,place=greek-polynices-hollow)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices"
+          ],
+          "flag": [
+            "greek-polynices-anointed"
+          ],
+          "item": [
+            "cloth",
+            "greek-bread",
+            "greek-cloth",
+            "greek-loom",
+            "greek-oil-flask",
+            "greek-olives",
+            "greek-press",
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool"
+          ]
+        },
+        "at": "greek-polynices-hollow",
+        "subject": "greek-antigone",
+        "on": "give",
+        "sets": [
+          "greek-polynices-veiled"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-cloth"
+        ]
       },
       {
         "id": "act:greek-danaids-bake-for-road",
@@ -21274,7 +22021,8 @@
           "act": [
             "greek-anoint-polynices",
             "greek-bury-polynices",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-burial-performed",
@@ -21283,8 +22031,16 @@
           ],
           "item": [
             "cloth",
+            "greek-bread",
+            "greek-cloth",
+            "greek-loom",
             "greek-oil-flask",
-            "greek-shovel"
+            "greek-olives",
+            "greek-press",
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool"
           ],
           "resident": [
             "greek-polynices-shade"
@@ -22602,7 +23358,8 @@
             "greek-anoint-polynices",
             "greek-bury-polynices",
             "greek-polynices-grave-offering",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-burial-performed",
@@ -22612,8 +23369,16 @@
           ],
           "item": [
             "cloth",
+            "greek-bread",
+            "greek-cloth",
+            "greek-loom",
             "greek-oil-flask",
-            "greek-shovel"
+            "greek-olives",
+            "greek-press",
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool"
           ],
           "resident": [
             "greek-polynices-shade"
@@ -24212,7 +24977,8 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-anoint-polynices",
-          "act:greek-shroud-polynices"
+          "act:greek-shroud-polynices",
+          "act:greek-shroud-polynices-woven"
         ],
         "gates": [
           "resident:greek-patroclus",
@@ -24223,6 +24989,7 @@
           "act:greek-shroud-polynices",
           "act:greek-bury-polynices",
           "act:greek-meet-patroclus",
+          "act:greek-shroud-polynices-woven",
           "act:greek-polynices-grave-offering",
           "act:greek-antigone-grave-honey-supply"
         ]
@@ -24258,12 +25025,14 @@
       "greek-polynices-veiled": {
         "kind": "latch",
         "setBy": [
-          "act:greek-shroud-polynices"
+          "act:greek-shroud-polynices",
+          "act:greek-shroud-polynices-woven"
         ],
         "clearedBy": [],
         "readBy": [
           "act:greek-bury-polynices",
-          "act:greek-shroud-polynices"
+          "act:greek-shroud-polynices",
+          "act:greek-shroud-polynices-woven"
         ],
         "gates": [
           "resident:greek-patroclus",
@@ -25097,7 +25866,9 @@
         "home": "greek-courtyard",
         "consumedBy": [
           "greek-acropolis-lampito-shares-bread",
-          "greek-pherae-share-bread"
+          "greek-loom-bread-upkeep",
+          "greek-pherae-share-bread",
+          "greek-press-bread-upkeep"
         ],
         "readBy": [
           "act:greek-acharnae-quay-bread-ready",
@@ -25105,7 +25876,9 @@
           "act:greek-acropolis-lampito-shares-bread",
           "act:greek-assembly-register-bread",
           "act:greek-dione-recover-wheat",
-          "act:greek-pherae-share-bread"
+          "act:greek-loom-bread-upkeep",
+          "act:greek-pherae-share-bread",
+          "act:greek-press-bread-upkeep"
         ]
       },
       {
@@ -25123,14 +25896,20 @@
         "name": "Dried Figs",
         "holder": "greek-sanctuary",
         "home": "greek-sanctuary",
-        "consumedBy": [],
-        "readBy": []
+        "consumedBy": [
+          "greek-loom-figs-upkeep",
+          "greek-press-figs-upkeep"
+        ],
+        "readBy": [
+          "act:greek-loom-figs-upkeep",
+          "act:greek-press-figs-upkeep"
+        ]
       },
       {
         "id": "greek-wine-skin",
         "name": "Wine",
         "holder": "greek-gate",
-        "home": "greek-gate",
+        "home": "greek-attic-farm",
         "consumedBy": [
           "greek-story-euripides-cyclops-second-answer"
         ],
@@ -25142,7 +25921,7 @@
         "id": "greek-oil-flask",
         "name": "Olive Oil",
         "holder": "greek-courtyard",
-        "home": "greek-colonus",
+        "home": "greek-attic-farm",
         "consumedBy": [
           "greek-anoint-polynices"
         ],
@@ -25163,7 +25942,8 @@
         "readBy": [
           "act:greek-anoint-polynices",
           "act:greek-bury-polynices",
-          "act:greek-shroud-polynices"
+          "act:greek-shroud-polynices",
+          "act:greek-shroud-polynices-woven"
         ]
       },
       {
@@ -26370,6 +27150,81 @@
         "readBy": []
       },
       {
+        "id": "greek-olives",
+        "name": "Olives",
+        "holder": "greek-colonus",
+        "home": "greek-colonus",
+        "consumedBy": [
+          "greek-press-olive-oil"
+        ],
+        "readBy": [
+          "act:greek-press-olive-oil"
+        ]
+      },
+      {
+        "id": "greek-grapes",
+        "name": "Grapes",
+        "holder": "greek-acharnae",
+        "home": "greek-acharnae",
+        "consumedBy": [
+          "greek-press-wine"
+        ],
+        "readBy": [
+          "act:greek-press-wine"
+        ]
+      },
+      {
+        "id": "greek-wool",
+        "name": "Wool",
+        "holder": "greek-pherae",
+        "home": "greek-pherae",
+        "consumedBy": [
+          "greek-loom-weave-cloth"
+        ],
+        "readBy": [
+          "act:greek-loom-weave-cloth"
+        ]
+      },
+      {
+        "id": "greek-press",
+        "name": "Press",
+        "holder": "greek-attic-farm",
+        "home": "greek-attic-farm",
+        "consumedBy": [
+          "greek-press-olive-oil",
+          "greek-press-wine"
+        ],
+        "readBy": [
+          "act:greek-press-olive-oil",
+          "act:greek-press-wine"
+        ]
+      },
+      {
+        "id": "greek-loom",
+        "name": "Loom",
+        "holder": "greek-thetis",
+        "home": "greek-thetis",
+        "consumedBy": [
+          "greek-loom-weave-cloth"
+        ],
+        "readBy": [
+          "act:greek-loom-weave-cloth"
+        ]
+      },
+      {
+        "id": "greek-cloth",
+        "name": "Cloth",
+        "holder": "greek-thetis",
+        "home": "greek-thetis",
+        "consumedBy": [
+          "greek-shroud-polynices-woven"
+        ],
+        "readBy": [
+          "act:greek-anoint-polynices",
+          "act:greek-shroud-polynices-woven"
+        ]
+      },
+      {
         "id": "greek-susa-council-barley",
         "name": "Council Ration of Barley",
         "holder": "greek-susa",
@@ -26737,6 +27592,7 @@
       ],
       "act:greek-anoint-polynices": [
         "item:cloth",
+        "item:greek-cloth",
         "item:greek-oil-flask",
         "item:greek-shovel",
         "place:greek-polynices-hollow",
@@ -27124,6 +27980,22 @@
         "resident:greek-story-euripides-phoenician-women-second",
         "topic:claim:greek-drama:greek-story-euripides-phoenician-women-record:greek-story-euripides-phoenician-women-second-answer"
       ],
+      "act:greek-loom-bread-upkeep": [
+        "item:greek-bread",
+        "place:greek-thetis",
+        "resident:greek-story-euripides-andromache-first"
+      ],
+      "act:greek-loom-figs-upkeep": [
+        "item:greek-figs",
+        "place:greek-thetis",
+        "resident:greek-story-euripides-andromache-first"
+      ],
+      "act:greek-loom-weave-cloth": [
+        "item:greek-loom",
+        "item:greek-wool",
+        "place:greek-thetis",
+        "resident:greek-story-euripides-andromache-first"
+      ],
       "act:greek-marathon-household-custody": [
         "flag:greek-open-door-marathon-captive-heard",
         "item:greek-marathon-captive-bond",
@@ -27290,6 +28162,28 @@
         "place:greek-polynices-hollow",
         "resident:greek-polynices-hollow"
       ],
+      "act:greek-press-bread-upkeep": [
+        "item:greek-bread",
+        "place:greek-attic-farm",
+        "resident:greek-story-aristophanes-wealth-first"
+      ],
+      "act:greek-press-figs-upkeep": [
+        "item:greek-figs",
+        "place:greek-attic-farm",
+        "resident:greek-story-aristophanes-wealth-first"
+      ],
+      "act:greek-press-olive-oil": [
+        "item:greek-olives",
+        "item:greek-press",
+        "place:greek-attic-farm",
+        "resident:greek-story-aristophanes-wealth-first"
+      ],
+      "act:greek-press-wine": [
+        "item:greek-grapes",
+        "item:greek-press",
+        "place:greek-attic-farm",
+        "resident:greek-story-aristophanes-wealth-first"
+      ],
       "act:greek-return-water-jar": [
         "item:greek-water-jar",
         "place:greek-courtyard",
@@ -27309,6 +28203,13 @@
       "act:greek-shroud-polynices": [
         "flag:greek-polynices-anointed",
         "item:cloth",
+        "item:greek-shovel",
+        "place:greek-polynices-hollow",
+        "resident:greek-antigone"
+      ],
+      "act:greek-shroud-polynices-woven": [
+        "flag:greek-polynices-anointed",
+        "item:greek-cloth",
         "item:greek-shovel",
         "place:greek-polynices-hollow",
         "resident:greek-antigone"
@@ -28456,7 +29357,8 @@
         "act:greek-polynices-grave-offering"
       ],
       "flag:greek-polynices-veiled": [
-        "act:greek-shroud-polynices"
+        "act:greek-shroud-polynices",
+        "act:greek-shroud-polynices-woven"
       ],
       "flag:greek-rhesus-bedside-posted": [
         "act:greek-story-euripides-rhesus-first-answer"
@@ -28650,6 +29552,11 @@
       "item:greek-burial-account": [
         "flag:greek-burial-performed"
       ],
+      "item:greek-cloth": [
+        "item:greek-loom",
+        "item:greek-wool",
+        "resident:greek-story-euripides-andromache-first"
+      ],
       "item:greek-colonus-private-household-seal": [
         "flag:greek-colonus-household-welcome",
         "flag:greek-open-door-colonus-done"
@@ -28709,6 +29616,10 @@
       "item:greek-lemnos-neoptolemus-water": [
         "choice:greek-story-sophocles-philoctetes-outcome=second"
       ],
+      "item:greek-loom": [
+        "item:greek-bread",
+        "resident:greek-story-euripides-andromache-first"
+      ],
       "item:greek-marathon-captive-bond": [
         "flag:greek-open-door-marathon-captive-heard"
       ],
@@ -28725,6 +29636,11 @@
       "item:greek-oedipus-public-witness-list": [
         "choice:greek-story-sophocles-oedipus-tyrannus-outcome=second"
       ],
+      "item:greek-oil-flask": [
+        "item:greek-olives",
+        "item:greek-press",
+        "resident:greek-story-aristophanes-wealth-first"
+      ],
       "item:greek-olive-branch": [
         "item:greek-olive-branch",
         "place:greek-athens",
@@ -28735,6 +29651,10 @@
       ],
       "item:greek-phthia-peleus-surety": [
         "choice:greek-story-euripides-andromache-outcome=second"
+      ],
+      "item:greek-press": [
+        "item:greek-bread",
+        "resident:greek-story-aristophanes-wealth-first"
       ],
       "item:greek-provisions": [
         "item:greek-bread",
@@ -28955,6 +29875,11 @@
       ],
       "item:greek-troy-testimony": [
         "choice:greek-helen-account=troy"
+      ],
+      "item:greek-wine-skin": [
+        "item:greek-grapes",
+        "item:greek-press",
+        "resident:greek-story-aristophanes-wealth-first"
       ],
       "lane:greek-ship:greek-harbor>greek-piraeus": [
         "item:greek-provisions",
@@ -30706,6 +31631,11 @@
       "class": "live",
       "words": "the traveler holds greek-bread"
     },
+    "holding(item=greek-cloth,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-cloth"
+    },
     "holding(item=greek-egypt-testimony,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -30715,6 +31645,16 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-farm-testimony"
+    },
+    "holding(item=greek-figs,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-figs"
+    },
+    "holding(item=greek-grapes,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-grapes"
     },
     "holding(item=greek-helen-accounts,role=actor)": {
       "kind": "holding",
@@ -30735,6 +31675,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-oil-flask"
+    },
+    "holding(item=greek-olives,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-olives"
     },
     "holding(item=greek-palace-testimony,role=actor)": {
       "kind": "holding",
@@ -30946,6 +31891,11 @@
       "class": "live",
       "words": "the traveler holds greek-wine-skin"
     },
+    "holding(item=greek-wool,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-wool"
+    },
     "in_hand(item=cloth)": {
       "kind": "in_hand",
       "class": "live",
@@ -30966,6 +31916,11 @@
       "class": "live",
       "words": "greek-ash-urn lies at greek-piraeus"
     },
+    "item_at(item=greek-loom,place=greek-thetis)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "greek-loom lies at greek-thetis"
+    },
     "item_at(item=greek-marathon-captive-bond,place=greek-marathon)": {
       "kind": "item_at",
       "class": "live",
@@ -30980,6 +31935,11 @@
       "kind": "item_at",
       "class": "live",
       "words": "greek-olive-branch lies at greek-athens"
+    },
+    "item_at(item=greek-press,place=greek-attic-farm)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "greek-press lies at greek-attic-farm"
     },
     "item_at(item=greek-provisions,place=greek-ship)": {
       "kind": "item_at",
@@ -31040,6 +32000,11 @@
       "kind": "item_present",
       "class": "live",
       "words": "cloth is in greek-polynices-hollow"
+    },
+    "item_present(item=greek-cloth,place=greek-polynices-hollow)": {
+      "kind": "item_present",
+      "class": "live",
+      "words": "greek-cloth is in greek-polynices-hollow"
     },
     "item_used_up(item=greek-bread)": {
       "kind": "item_used_up",

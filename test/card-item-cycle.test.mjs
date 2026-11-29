@@ -62,11 +62,14 @@ import { exits } from "../v2/card-game/world.mjs";
 import { summonTransport } from "../v2/card-game/pack-transport.mjs";
 
 const LOOP = ["greek-bread", "greek-test-figs", "greek-test-wine"];
-// The Open Door's urn waits, made by nobody yet, at Eleusis: outside this loop.
+// The Open Door's urn at Eleusis and the Cloth at Thetis's altar wait, made by
+// nobody yet: outside this loop.
 const unmade = (id) =>
   !LOOP.includes(id) && !packDefinition("greek-drama").items[id]?.locked;
 const inLoop = (used) =>
-  used.filter((id) => id !== "greek-ash-urn" && !unmade(id));
+  used.filter(
+    (id) => !["greek-ash-urn", "greek-cloth"].includes(id) && !unmade(id),
+  );
 const act = (s, kind, fields = {}, actor = "vale") =>
   reload(playOne(s, { kind, ...fields }, actor));
 const wait = (s) => act(s, "wait", { sleep: undefined });
@@ -129,15 +132,19 @@ describe("rules 95 item cycle", () => {
       edit(copy);
       return packProblems(copy, hub, places).join("; ");
     };
-    for (const edit of [
-      (p) => delete p.items["greek-oil-flask"].home,
-      (p) => (p.items["greek-oil-flask"].regrow = "dawn"),
-      (p) =>
-        (p.choices.find(
-          (c) => c.id === "greek-anoint-polynices",
-        ).effects[0].waitAtHome = "yes"),
-    ])
-      expect(broken(edit)).toMatch(/greek-anoint-polynices/);
+    expect(broken((p) => delete p.items["greek-oil-flask"].home)).toMatch(
+      /greek-oil-flask locked needs/u,
+    );
+    // The pressed Oil waits for its maker, so a rite cannot send it home.
+    for (const wait of ["yes", true])
+      expect(
+        broken(
+          (p) =>
+            (p.choices.find(
+              (c) => c.id === "greek-anoint-polynices",
+            ).effects[0].waitAtHome = wait),
+        ),
+      ).toMatch(/greek-anoint-polynices/);
     expect(broken((p) => delete p.items["greek-test-figs"].home)).toMatch(
       /regrow need|must renew/u,
     );

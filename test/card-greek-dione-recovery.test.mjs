@@ -27,8 +27,11 @@ const bake = (t) =>
     .waitFor(DIONE).give(WATER, DIONE)
     .take(BREAD);
 
+// The first Wine lies at the gate. A later skin is pressed in Attica and
+// carried home.
 function packCargo(t) {
-  t.move("gate").take("wine-skin").move(COURTYARD, "harbor");
+  if (!t.hands().includes("greek-wine-skin")) t.move("gate").take("wine-skin");
+  t.move(COURTYARD, "harbor");
   t.waitFor("shipmaster").give(BREAD, "shipmaster");
   t.waitFor("shipmaster").give("wine-skin", "shipmaster");
   t.move("well", "palace", "sanctuary").take("figs").move("harbor");
@@ -97,7 +100,10 @@ describe("Dione's wheat recovery", () => {
     expect(t.s.usedUp).toContain(PROVISIONS);
     expect(t.s.items[WHEAT].holder).toBe(PIRAEUS);
     expect(exits(t.s, "greek-gate", "vale")).not.toContain("greek-battlefield");
-    t.move(SCYLLA, PAGASAE, PIRAEUS, SHIP, "harbor", COURTYARD).waitFor(DIONE);
+    t.move(SCYLLA, PAGASAE, PIRAEUS);
+    t.move("attic-farm", "acharnae").take("grapes").move("attic-farm");
+    t.give("grapes", "story-aristophanes-wealth-first").take("wine-skin");
+    t.move(PIRAEUS, SHIP, "harbor", COURTYARD).waitFor(DIONE);
     expect(recovery(t.s)).toBe(true);
     t.act("talk", { target: DIONE });
     packCargo(bake(t));
