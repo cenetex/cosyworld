@@ -46,6 +46,7 @@ const completeQuest = (world) => {
     kind: "narration",
     actorId: "moth",
     verb: "want_met",
+    ownerId: "vale",
     wantMet: { kind: "item", target: "lamp" },
     itemId: "lamp",
     locationId: world.actors.vale.place,
