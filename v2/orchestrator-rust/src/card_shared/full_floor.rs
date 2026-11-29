@@ -1,9 +1,7 @@
-//! The rules floor (rules 133, "we can reset"). A shared world saved under
-//! rules older than `FLOOR` is retired: it is never opened or replayed, so no
-//! frozen bundle runs for it. Retiring is non-destructive. It sets the same
-//! `retired_at` mark a closed world has and keeps every row (journal,
-//! checkpoint, plays, bindings, members). The traveler is offered a new world
-//! through the usual create.
+//! The rules floor: a shared world saved under rules older than `FLOOR` is
+//! retired, never opened or replayed, so no frozen bundle runs for it. It sets
+//! the `retired_at` mark a closed world has and keeps every row; the traveler
+//! is offered a new world through the usual create.
 //!
 //! What a traveler keeps lives outside the journal, per passkey: unlocked
 //! avatars (`card_unlocks`), cosmetic upgrades (`card_avatar_upgrades`) and
@@ -17,9 +15,8 @@ use super::{
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
 
-/// The oldest rules a shared world may still run on. Raise it deliberately
-/// and never together with a new rules version in one change: doing both would
-/// retire every live world at once.
+/// The oldest rules a world may run on. Raise it only as
+/// docs/design/rules-version-retention.md says.
 pub(super) const FLOOR: u32 = 133;
 pub(super) const CLOSED: &str = "This world has closed.";
 
@@ -144,4 +141,46 @@ pub(super) fn sweep(c: &Connection, user: &str, time: i64) -> Result<usize> {
         n += usize::from(retire(c, &id, time)?);
     }
     Ok(n)
+}
+/// The lowest rules the worlds not yet retired open on and were seeded on;
+/// worlds below the floor are only counted. Only versions are read.
+#[derive(Debug, Default, PartialEq)]
+pub(super) struct InUse {
+    pub worlds: usize,
+    pub below_floor: usize,
+    pub opens: Option<u32>,
+    pub began: Option<u32>,
+}
+pub(super) fn in_use(c: &Connection) -> Result<InUse> {
+    let number = |v: &str| v.strip_prefix("full-card-world/")?.parse::<u32>().ok();
+    let low = |a: Option<u32>, b: Option<u32>| a.into_iter().chain(b).min();
+    let mut q = c
+        .prepare(
+            "SELECT (SELECT json_extract(state,'$.version') FROM card_full_checkpoints \
+             WHERE world=t.id), (SELECT json_extract(command,'$.state.version') FROM \
+             card_full_log WHERE world=t.id AND json_extract(command,'$.op')='seed' \
+             ORDER BY seq LIMIT 1) FROM card_tables t WHERE t.retired_at IS NULL",
+        )
+        .map_err(sql_error)?;
+    let rows = q
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, Option<String>>(0)?,
+                r.get::<_, Option<String>>(1)?,
+            ))
+        })
+        .map_err(sql_error)?;
+    let mut found = InUse::default();
+    for row in rows {
+        let (opens, began) = row.map_err(sql_error)?;
+        found.worlds += 1;
+        match opens.or_else(|| began.clone()).filter(|v| !old(v)) {
+            None => found.below_floor += 1,
+            Some(opens) => {
+                found.opens = low(found.opens, number(&opens));
+                found.began = low(found.began, began.as_deref().and_then(number));
+            }
+        }
+    }
+    Ok(found)
 }

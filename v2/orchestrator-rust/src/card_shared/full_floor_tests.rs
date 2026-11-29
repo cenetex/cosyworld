@@ -55,12 +55,43 @@ fn retired(c: &Connection, id: &str) -> bool {
 }
 
 #[test]
-fn only_rules_before_133_are_old() {
-    assert!(floor::old("full-card-world/132"));
+fn only_rules_before_the_floor_are_old() {
+    let at = |n: u32| format!("full-card-world/{n}");
+    assert!(floor::old(&at(floor::FLOOR - 1)));
     assert!(floor::old("full-card-world/2"));
     assert!(floor::old("something else"));
-    assert!(!floor::old("full-card-world/133"));
-    assert!(!floor::old("full-card-world/134"));
+    assert!(!floor::old(&at(floor::FLOOR)));
+    assert!(!floor::old(&at(floor::FLOOR + 1)));
+}
+
+#[test]
+fn the_rules_in_use_name_the_oldest_live_checkpoint_and_seed() {
+    let (path, c) = open();
+    assert_eq!(floor::in_use(&c).unwrap(), floor::InUse::default());
+    let at = |n: u32| format!("full-card-world/{n}");
+    old_world(&c, "old", &at(floor::FLOOR - 1));
+    old_world(&c, "kept", &at(floor::FLOOR));
+    old_world(&c, "moved", &at(floor::FLOOR - 1));
+    c.execute(
+        "UPDATE card_full_checkpoints SET state=json_set(state,'$.version',?) WHERE world='moved'",
+        [at(floor::FLOOR + 1)],
+    )
+    .unwrap();
+    old_world(&c, "closed", &at(floor::FLOOR - 2));
+    c.execute("UPDATE card_tables SET retired_at=1 WHERE id='closed'", [])
+        .unwrap();
+    let found = floor::in_use(&c).unwrap();
+    assert_eq!(
+        found,
+        floor::InUse {
+            worlds: 3,
+            below_floor: 1,
+            opens: Some(floor::FLOOR),
+            began: Some(floor::FLOOR - 1),
+        }
+    );
+    drop(c);
+    std::fs::remove_file(path).unwrap();
 }
 
 #[test]

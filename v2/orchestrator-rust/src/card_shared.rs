@@ -22,6 +22,25 @@ pub(crate) fn rules_version() -> &'static str {
     engine::version()
 }
 pub(crate) use engine::check_rules;
+pub(crate) fn log_rules_in_use(path: &std::path::Path) {
+    let found = store::open(path).and_then(|c| {
+        full_store::schema(&c)?;
+        full_floor::in_use(&c)
+    });
+    match found {
+        Ok(u) => tracing::info!(
+            event = "rules_in_use",
+            floor = full_floor::FLOOR,
+            newest = engine::version(),
+            worlds = u.worlds,
+            below_floor = u.below_floor,
+            lowest_opened = u.opens,
+            lowest_seeded = u.began,
+            "rules versions the stored shared worlds use"
+        ),
+        Err(error) => tracing::warn!(%error, "could not read the stored worlds' rules versions"),
+    }
+}
 mod full;
 pub(crate) use full::elysium_models::{
     coordinate_name, elysium_face_path, elysium_look, elysium_model, elysium_model_mismatch,

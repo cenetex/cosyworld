@@ -297,8 +297,12 @@ mod tests {
                 "{version}"
             );
         }
-        assert_ne!(source("full-card-world/203"), source(version()));
-        assert!(source("full-card-world/132").is_none());
+        let floor = super::super::full_floor::FLOOR;
+        assert_ne!(
+            source(&format!("full-card-world/{floor}")),
+            source(version())
+        );
+        assert!(source(&format!("full-card-world/{}", floor - 1)).is_none());
     }
 
     #[test]
