@@ -48,6 +48,7 @@ import {
   controlledByHuman,
 } from "../human-cast.mjs";
 import { guardOf } from "../resident-guard.mjs";
+import { barGoal, barrableWays, barredWay } from "../faction.mjs";
 import { life } from "../resident-home.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { goalsOf, MOST_GOALS } from "./lock-goals.mjs";
@@ -88,6 +89,7 @@ function wayDefs() {
     put(from, to, { guard: { post: from, beyond: to } });
     put(to, from, { guard: { post: from, beyond: to } });
   }
+  for (const { from, to } of barrableWays()) put(from, to, { bar: true });
   return ways;
 }
 function itemDefs() {
@@ -205,6 +207,8 @@ const routeHolds = (s, def, actor) =>
 // The guard is met when he still stands at his post and the order lifts his
 // bar (the Writ in his hands, or a pass he gives this traveller). A guard who
 // has walked off, or been knocked through, is not met by anyone.
+const barred = (s, def, actor) =>
+  Boolean(def.bar && barredWay(s, def.at, def.id, actor));
 const guardMet = (s, def, actor) =>
   Object.values(s.actors).some(
     (a) => a.guarding === def.guard.beyond && a.place === def.guard.post,
@@ -367,6 +371,8 @@ function wantOf(s, def, actor) {
   switch (def.kind) {
     case "way": {
       const guarded = def.guard && guardOf(s, def.at, def.id, actor);
+      if (!guarded && barred(s, def, actor))
+        return barGoal(s, def.at, def.id, actor);
       if (def.route?.sealed.quest && !guarded)
         return questGoal(def.route.sealed.quest);
       // A guarded way is opened by what its route asks, from either side.
@@ -414,6 +420,8 @@ export function goalsFor(s, def, actor) {
     case "way": {
       const guard = def.guard && guardOf(s, def.at, def.id, actor);
       if (guard) return [wantOf(s, def, actor) ?? { kind: "person", target: guard }];
+      if (barred(s, def, actor) || (def.bar && !def.route && !def.guard))
+        return [barGoal(s, def.at, def.id, actor)].filter(Boolean);
       return goalsOf(
         s,
         def.pack,
@@ -516,12 +524,13 @@ export function boxesAt(s, place, actor = currentActor(s)) {
     switch (def.kind) {
       case "way": {
         if (!entityShown(s, def.id)) break;
-        if (!def.route && !(def.guard && guardOf(s, def.at, def.id, actor)))
-          break;
+        const shut = barred(s, def, actor) ||
+          (def.guard && guardOf(s, def.at, def.id, actor));
+        if (!def.route && !shut) break;
         const open = boxOpen(s, def, actor);
         if (
           !open && def.route && !sealedRouteCanOpen(s, def.pack, def.route) &&
-          !(def.guard && guardOf(s, def.at, def.id, actor))
+          !shut
         )
           break;
         add(def, open);
@@ -602,6 +611,7 @@ export function creditOpened(before, next, actor) {
     // The post he guards is where the traveller already stands: the bar seen
     // from the far side is the same lock, and pays on the card beyond.
     if (def.guard && !def.route && def.id === def.guard.post) continue;
+    if (def.bar && !def.route && !def.guard) continue;
     if (next.opened?.[def.id]?.includes(actor)) continue;
     // Opening a way back into a place the avatar has already stood in pays
     // nothing: the mirror to the attic does not pay Vale for coming home

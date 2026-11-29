@@ -8,6 +8,7 @@ import {
 import { grievanceActive } from "./knowledge.mjs";
 import { matchesWantedItem } from "./want.mjs";
 import forest from "./forest.json" with { type: "json" };
+import { hoardGift, hoardTrade } from "./faction.mjs";
 // Personal interests are derived from the shared world. Grievances retain the
 // witnessed incident, so a reload and a later visit preserve the same opinion.
 // The hub cast's tastes are authored in forest.json beside the pack residents'.
@@ -91,6 +92,8 @@ function bundleValue(s, actor, item) {
   );
 }
 export function tradeDecision(s, requester, give, receive) {
+  const hoard = hoardTrade(s, requester, give, receive);
+  if (hoard !== null) return { accepted: hoard };
   const seller = owner(s, receive);
   const premium = resentment(s, seller, requester) * 2;
   const favour = Math.min(2, s.actors[seller].trust[requester] || 0);
@@ -104,6 +107,8 @@ export function tradeDecision(s, requester, give, receive) {
 }
 export function giftDecision(s, giver, item, recipient) {
   const annoyed = resentment(s, giver, recipient);
+  const served = hoardGift(s, item, recipient);
+  if (served !== null) return { accepted: !annoyed && served };
   const spare = bundleValue(s, giver, item) <= 3;
   const favour =
     s.actors[giver].trust[recipient] > 0 && bundleValue(s, giver, item) <= 6;

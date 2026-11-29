@@ -6,6 +6,7 @@ import { RARITY_WEIGHTS } from "./pack-specials.mjs";
 import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect } from "./pack-items-schema.mjs";
 import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, validChoiceReceipt } from "./pack-choice-schema.mjs";
 import { laneProblems } from "./pack-transport-schema.mjs";
+import { factionProblems } from "./faction-schema.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
@@ -312,6 +313,7 @@ export function packProblems(
       "specials",
       "hiding",
       "kits",
+      "factions",
     ]),
     "has an unknown top-level field",
   );
@@ -946,15 +948,13 @@ export function packProblems(
             c.conditions.every((r) => condition(r, what, depth + 1));
           break;
         case "choice":
-          ok =
-            keysOk(c, ["kind", "key", "value"]) && idOk(c.key) && idOk(c.value);
+          ok = keysOk(c, ["kind", "key", "value"]) && idOk(c.key) && idOk(c.value);
           break;
         case "choice_unset":
           ok = keysOk(c, ["kind", "key"]) && idOk(c.key);
           break;
         case "daylight":
-          ok =
-            keysOk(c, ["kind", "phase"]) && ["day", "night"].includes(c.phase);
+          ok = keysOk(c, ["kind", "phase"]) && ["day", "night"].includes(c.phase);
           break;
         case "clock":
           ok =
@@ -2061,7 +2061,7 @@ export function packProblems(
   );
   for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
     requirements(kit?.requires, `kit ${kit?.id} requires`);
-  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || []), ...bookProblems(pack));
+  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || []), ...bookProblems(pack), ...factionProblems(pack, hub));
   return problems;
 }
 

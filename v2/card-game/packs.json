@@ -17117,6 +17117,51 @@
           "choiceId": "greek-ajax-learn-shield-tecmessa"
         }
       ],
+      "factions": {
+        "greek-thebes": {
+          "name": "Creon’s Thebes",
+          "members": [
+            "greek-creon",
+            "greek-guard",
+            "greek-elder"
+          ],
+          "holds": [
+            "greek-gate",
+            "greek-palace",
+            "greek-guard"
+          ],
+          "claims": [
+            "greek-sanctuary"
+          ],
+          "want": "greek-decree",
+          "forbids": "greek-shovel"
+        },
+        "greek-house-of-oedipus": {
+          "name": "The House of Oedipus",
+          "members": [
+            "greek-antigone",
+            "greek-ismene"
+          ],
+          "holds": [
+            "greek-polynices-hollow",
+            "greek-sanctuary"
+          ],
+          "want": "greek-household-token",
+          "forbids": "greek-decree"
+        },
+        "greek-piraeus-quay": {
+          "name": "The Piraeus Quay",
+          "members": [
+            "greek-quay-host",
+            "greek-piraeus-pilot"
+          ],
+          "holds": [
+            "greek-quay-host"
+          ],
+          "want": "greek-wheat",
+          "forbids": "greek-decree"
+        }
+      },
       "bridge": {
         "id": "shore-greek-drama",
         "description": "The Charybdis sails from Black Pond to the Wine-Dark Harbor and takes provisions to reach Piraeus. The Signal Jetty takes a Hoppy Cat thing aboard. To call the Charybdis, lay the burning Lamp at Black Pond while holding the Black cloth. Walk to Pagasae from Pherae to board the Scylla for Aulis, Lemnos, Thrace, Tauris and Sicily. The remaining berths open through local stories."

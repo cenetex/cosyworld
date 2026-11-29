@@ -73,6 +73,8 @@ pub(crate) struct Pack {
     pub topics: Vec<Record>,
     #[serde(default)]
     pub kits: Vec<Record>,
+    #[serde(default)]
+    pub factions: Records,
     pub tone: Option<String>,
     pub coverage: Option<Record>,
     pub continuity: Option<Record>,

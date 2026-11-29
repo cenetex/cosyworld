@@ -17,6 +17,8 @@ const RULES = [
   "lamp-state.mjs",
   "lamp-room-fuel.mjs",
   "expression.mjs",
+  "faction.mjs",
+  "faction-schema.mjs",
   "glimpse.mjs",
   "handover.mjs",
   "hidden-avatar.mjs",

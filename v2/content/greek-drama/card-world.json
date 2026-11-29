@@ -9706,5 +9706,29 @@
       ],
       "choiceId": "greek-ajax-learn-shield-tecmessa"
     }
-  ]
+  ],
+  "factions": {
+    "greek-thebes": {
+      "name": "Creon’s Thebes",
+      "members": ["greek-creon", "greek-guard", "greek-elder"],
+      "holds": ["greek-gate", "greek-palace", "greek-guard"],
+      "claims": ["greek-sanctuary"],
+      "want": "greek-decree",
+      "forbids": "greek-shovel"
+    },
+    "greek-house-of-oedipus": {
+      "name": "The House of Oedipus",
+      "members": ["greek-antigone", "greek-ismene"],
+      "holds": ["greek-polynices-hollow", "greek-sanctuary"],
+      "want": "greek-household-token",
+      "forbids": "greek-decree"
+    },
+    "greek-piraeus-quay": {
+      "name": "The Piraeus Quay",
+      "members": ["greek-quay-host", "greek-piraeus-pilot"],
+      "holds": ["greek-quay-host"],
+      "want": "greek-wheat",
+      "forbids": "greek-decree"
+    }
+  }
 }
