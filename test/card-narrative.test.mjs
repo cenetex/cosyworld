@@ -1218,7 +1218,7 @@ describe("speech grounding in resolved card plays", () => {
     expect(outcome.card.kind).toBe("arrive");
     expect(outcome.avatars).toHaveLength(4);
     expect(avatar(outcome, "wittgenstein")).toMatchObject({
-      location: "station",
+      location: "behind-station",
       travel: null,
     });
     expect(outcome.items.map((item) => item.id).sort()).toEqual([
