@@ -75,7 +75,7 @@ A main push that changes no image input deploys .dev without an image: the runne
 
 ### Rust changes ship the server on the volume
 
-Most changes touch Rust now, and each one used to build and push an image and roll it out (about 8 minutes). A change whose image inputs are only the crates (`v2/orchestrator-rust/`, `v2/rules-rust/`, `v2/ai-model-rust/`) ships its server in the release instead:
+Most changes touch Rust now, and each one used to build and push an image and roll it out (about 8 minutes). A change whose image inputs are only the crates (`v2/orchestrator-rust/`, `v2/ai-model-rust/`) ships its server in the release instead:
 
 - `image-input` also prints `server=`: `none`, `build` (a crate changed since the commit .dev serves), or `carry` (the release .dev serves already brought this server). The Dockerfile, `deploy/` and the build scripts still need an image.
 - `dev-deploy` compiles the release binary (25 MB) with `scripts/compile-release-server.sh`, in the image build's toolchain, before it stages. It restores the newest saved target and saves its own after the rollout, so the next compile starts from this one's incremental state (seconds, not the 40 s a day-old target costs). A Fly runner has no Docker, so with `DEV_DEPLOY_RUNNER=fly` such a change builds an image.
