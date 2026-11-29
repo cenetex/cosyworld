@@ -15,6 +15,7 @@ import { questsOf } from "./want.mjs";
 import { nativeDisclosure } from "./knowledge.mjs";
 import { found } from "./world/found.mjs";
 import baseProfiles from "./entity-profiles.json" with { type: "json" };
+import genericNouns from "./generic-nouns.json" with { type: "json" };
 
 export function knowsPackChoice(world, actor, pack, choice) {
   const turn = world.packs[pack.id].receipts[choice.id];
@@ -115,10 +116,7 @@ export function unfoundBlur(world, id, scene = [], isCovered = () => false) {
 
 // Item kinds by last word ("the River Map" is a map); a thought naming one never
 // near the speaker invents it. Plain nouns are neither inventions nor names.
-const GENERIC = new Set([
-  "account", "card", "list", "record", "plea", "seed",
-  "bread", "wine", "water", "milk", "honey", "watch",
-]);
+const GENERIC = new Set(genericNouns);
 const itemNouns = new Map();
 for (const [id, p] of Object.entries({ ...baseProfiles, ...packThings }))
   if (p.kind === "item" || packThings[id]) {

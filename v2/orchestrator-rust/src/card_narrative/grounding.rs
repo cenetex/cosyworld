@@ -44,13 +44,19 @@ pub(super) fn first_person(text: &str) -> bool {
 }
 
 /// Whether a text names an item kind (a name's last word) no known item shares (#1850).
-pub(super) const GENERIC_NOUNS: [&str; 12] = [
-    "account", "card", "list", "record", "plea", "seed", "bread", "wine", "water", "milk", "honey",
-    "watch",
-];
+pub(super) fn generic_noun(noun: &str) -> bool {
+    static NOUNS: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+    NOUNS
+        .get_or_init(|| {
+            serde_json::from_str(card_assets::text("card-game/generic-nouns.json"))
+                .expect("generic-nouns.json")
+        })
+        .iter()
+        .any(|n| n == noun)
+}
 
 pub(super) fn named(label: &serde_json::Value, span: &str) -> bool {
-    label.as_str() == Some(span) && !GENERIC_NOUNS.contains(&span.to_lowercase().as_str())
+    label.as_str() == Some(span) && !generic_noun(&span.to_lowercase())
 }
 
 pub(super) fn invents_item(text: &str, known: &BTreeSet<String>) -> bool {
@@ -64,7 +70,7 @@ pub(super) fn invents_item(text: &str, known: &BTreeSet<String>) -> bool {
             Some(noun) if profile["kind"] == "item" => noun.to_lowercase(),
             _ => continue,
         };
-        if noun.len() > 2 && !GENERIC_NOUNS.contains(&noun.as_str()) {
+        if noun.len() > 2 && !generic_noun(&noun) {
             *nouns.entry(noun).or_default() |= known.contains(id);
         }
     }
@@ -85,4 +91,18 @@ pub(super) fn grounded(text: &str, known: &BTreeSet<String>) -> bool {
             .all(|(id, p)| {
                 known.contains(id) || !p["name"].as_str().is_some_and(|n| mentions(text, n))
             })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plain_nouns_come_from_the_file_the_card_game_reads() {
+        let file: Vec<String> =
+            serde_json::from_str(include_str!("../../../card-game/generic-nouns.json")).unwrap();
+        assert!(file.contains(&"water".to_string()));
+        assert!(file.iter().all(|noun| generic_noun(noun)));
+        assert!(!generic_noun("map"));
+    }
 }

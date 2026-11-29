@@ -33379,6 +33379,9 @@
     return Boolean(world.items[id]) || !a?.visited || a.visited.includes(id);
   }
 
+  // v2/card-game/generic-nouns.json
+  var generic_nouns_default = ["account", "card", "list", "record", "plea", "seed", "bread", "wine", "water", "milk", "honey", "watch"];
+
   // v2/card-game/speech-knowledge.mjs
   function knowsPackChoice(world, actor, pack, choice) {
     const turn = world.packs[pack.id].receipts[choice.id];
@@ -33440,20 +33443,7 @@
       )
     };
   }
-  var GENERIC = /* @__PURE__ */ new Set([
-    "account",
-    "card",
-    "list",
-    "record",
-    "plea",
-    "seed",
-    "bread",
-    "wine",
-    "water",
-    "milk",
-    "honey",
-    "watch"
-  ]);
+  var GENERIC = new Set(generic_nouns_default);
   var itemNouns = /* @__PURE__ */ new Map();
   for (const [id, p] of Object.entries({ ...entity_profiles_default, ...packThings }))
     if (p.kind === "item" || packThings[id]) {

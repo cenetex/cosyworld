@@ -222,3 +222,13 @@ describe("speech names only what its speaker has found (#1850)", () => {
     expect(vale(narrativeContext(s)).inner_life.persona).toBeNull();
   });
 });
+
+describe("plain nouns shared with the Rust grounding check", () => {
+  it("live in one lowercase JSON list the server also reads", async () => {
+    const { default: nouns } = await import("../v2/card-game/generic-nouns.json", {
+      with: { type: "json" },
+    });
+    expect(nouns).toContain("water");
+    expect(nouns.every((n) => n === n.toLowerCase())).toBe(true);
+  });
+});

@@ -100,6 +100,7 @@ const rules = Object.keys(
 );
 const server = [
   "card-game/senses.json",
+  "card-game/generic-nouns.json",
   "card-game/assets/discord-faces.json",
   "card-game/assets/music/radio-catalog.json",
   "card_narrative/authored-text.json",
