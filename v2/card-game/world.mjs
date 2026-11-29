@@ -13,7 +13,8 @@ import {
 import { wantWords } from "./world/want-words.mjs";
 import { stepGoal } from "./world/lock-goals.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
-import { fillLampFuel, settleLamp } from "./lamp-state.mjs";
+import { settleLamp } from "./lamp-state.mjs";
+import { refuelCarried as refuelLamp } from "./lamp-refuel.mjs";
 import { validStationExitOrder } from "./station-exits.mjs";
 import {
   recordConversation,
@@ -929,40 +930,8 @@ function scatterElysiumToken(s, actor) {
     kind: "narration", actorId: actor, targetId: target, itemId: token, elysiumArrival: target,
   });
 }
-// A fuel item fills its empty target when one avatar holds both, then returns
-// full to its authored place. Forest data names the pair (oil refuels lamp).
-const fuelItems = Object.keys(forest.things).filter(
-  (id) => forest.things[id].refuels,
-);
-function refuelCarried(s) {
-  for (const id of fuelItems) {
-    const { refuels: target, returnsTo } = things[id];
-    const actor = rootHolder(s, id);
-    if (
-      !s.actors[actor] ||
-      rootHolder(s, target) !== actor ||
-      s.items[target].fuel !== 0 ||
-      !entityActive(s, id) ||
-      !entityActive(s, target)
-    )
-      continue;
-    const here = s.actors[actor].place;
-    const text = `${nameOf(actor)} empties the ${nameOf(id)} into the dry ${nameOf(target)}. The ${nameOf(target)} is full. Back at ${nameOf(returnsTo)}, the ${nameOf(id)} stands full again.`;
-    fillLampFuel(s);
-    remember(s, target, text);
-    transfer(s, id, returnsTo, text);
-    addLog(s, "World", text, {
-      kind: "narration",
-      verb: "refuel",
-      actorId: actor,
-      itemId: id,
-      targetId: target,
-      itemIds: [id, target],
-      locationId: here,
-      returnLocationId: returnsTo,
-    });
-  }
-}
+const refuelCarried = (s) =>
+  refuelLamp(s, nameOf, (text, detail) => addLog(s, "World", text, detail));
 // Hand selection is quiet, but every dependent light/gate fact is atomic.
 export function holdChoice(s, actor, choice) {
   const before = structuredClone(s);

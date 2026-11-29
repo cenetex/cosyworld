@@ -19,6 +19,7 @@ export function installLampFuel(world) {
     Object.assign(lamp, roomFuelFromTurns(lamp.fuel, itemPlace(world, "lamp")));
   if (!validLampRoomFuel(lamp)) throw new Error("Invalid lamp room fuel.");
 }
+export const lampDry = (world) => world.items.lamp.fuel === 0;
 export function fillLampFuel(world) {
   Object.assign(world.items.lamp, filledLampRoomFuel(itemPlace(world, "lamp")));
   world.items.lamp.fuel = 12;

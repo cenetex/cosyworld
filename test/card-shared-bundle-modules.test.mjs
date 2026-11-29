@@ -14,6 +14,7 @@ const RULES = [
   "conversation.mjs",
   "elysium-models.mjs",
   "held-item.mjs",
+  "lamp-refuel.mjs",
   "lamp-state.mjs",
   "lamp-room-fuel.mjs",
   "expression.mjs",

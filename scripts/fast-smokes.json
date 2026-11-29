@@ -138,7 +138,7 @@
       "smokes": ["smoke-card-ratiradio"]
     },
     {
-      "paths": "^v2/card-game/(combat|defeat-view)|^v2/card-game/(app|cards|scene|world|held-item|lamp-state|standoff[\\w-]*)\\.mjs$|^v2/card-game/style\\.css$|^v2/scripts/smoke-card-combat\\.mjs$",
+      "paths": "^v2/card-game/(combat|defeat-view)|^v2/card-game/(app|cards|scene|world|held-item|lamp-state|lamp-refuel|standoff[\\w-]*)\\.mjs$|^v2/card-game/style\\.css$|^v2/scripts/smoke-card-combat\\.mjs$",
       "smokes": ["smoke-card-combat"]
     },
     {
@@ -350,7 +350,7 @@
       },
       {
         "about": "Run consequence replay when authored card rules change, not only generated bundles.",
-        "paths": "^v2/card-game/(world/|rules/|(world|shared-world|pack-[^/]+|opening|lamp-state|held-item|knowledge|want|resident-[^/]+)\\.mjs$)",
+        "paths": "^v2/card-game/(world/|rules/|(world|shared-world|pack-[^/]+|opening|lamp-state|lamp-refuel|held-item|knowledge|want|resident-[^/]+)\\.mjs$)",
         "modules": ["card_shared/world_life_tests.rs"]
       }
     ]

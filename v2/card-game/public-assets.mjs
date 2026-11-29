@@ -22,6 +22,7 @@ const files = [
   "conversation.mjs",
   "held-item.mjs",
   "lamp-state.mjs",
+  "lamp-refuel.mjs",
   "radio-item.mjs",
   "lamp-room-fuel.mjs",
   "authoring-create-tools.mjs",

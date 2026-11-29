@@ -1277,7 +1277,7 @@ export function packProblems(
         "reservedUntil",
         "recoverTo",
         "scatterOutside",
-        "legend",
+        "legend", "refuels",
       ]) &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
         (i.tags === undefined ||

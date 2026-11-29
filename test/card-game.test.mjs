@@ -114,7 +114,7 @@ describe("the reflected shore card game", () => {
     expect(next.log.some((e) => e.verb === "refuel")).toBe(false);
   });
 
-  it("refuels a lamp that runs dry in a hand holding the flask, then returns the flask to the station", () => {
+  it("refuels a lamp that runs dry in a hand holding the flask, and the flask is spent", () => {
     let s = createWorld();
     s.items.lamp.holder = "vale";
     s.actors.vale.heldItem = "lamp";
@@ -124,7 +124,8 @@ describe("the reflected shore card game", () => {
     expect(s.items.lamp).toMatchObject({
       fuel: 12, fuelRooms: 3, lit: true, holder: "vale",
     });
-    expect(s.items.oil.holder).toBe("station");
+    expect(carried(s, "vale")).not.toContain("oil");
+    expect(s.gone).toContain("oil");
     expect(s.items.oil).not.toHaveProperty("doses");
     const dry = s.log.findIndex((e) => e.verb === "move" && e.actorId === "vale");
     expect(dry).toBeGreaterThanOrEqual(0);
@@ -141,9 +142,9 @@ describe("the reflected shore card game", () => {
       targetId: "lamp",
       itemIds: ["oil", "lamp"],
       locationId: "pond",
-      returnLocationId: "station",
       turn: s.turn,
     });
+    expect(s.log[refuel]).not.toHaveProperty("returnLocationId");
     expect(decodeSave(encodeSave(s))).toEqual(s);
   });
 
@@ -155,7 +156,7 @@ describe("the reflected shore card game", () => {
     s.items.oil.holder = "station";
     s = act(s, "take", "oil");
     expect(s.items.lamp.fuel).toBe(12);
-    expect(s.items.oil.holder).toBe("station");
+    expect(s.gone).toContain("oil");
     const take = s.log.findIndex((e) => e.verb === "take" && e.itemId === "oil");
     const refuel = s.log.findIndex((e) => e.verb === "refuel");
     expect(refuel).toBeGreaterThan(take);
@@ -171,7 +172,7 @@ describe("the reflected shore card game", () => {
     s.items.oil.holder = "keeper";
     s = act(s, "wait");
     expect(s.items.lamp.fuel).toBe(12);
-    expect(s.items.oil.holder).toBe("station");
+    expect(s.gone).toContain("oil");
     expect(s.log.find((e) => e.verb === "refuel")).toMatchObject({
       actorId: "keeper",
       locationId: "station",
