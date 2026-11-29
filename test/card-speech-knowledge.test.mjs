@@ -232,3 +232,15 @@ describe("plain nouns shared with the Rust grounding check", () => {
     expect(nouns.every((n) => n === n.toLowerCase())).toBe(true);
   });
 });
+
+describe("unfound-name phrases shared with the Rust authored check", () => {
+  it("are the blurs the speech knowledge speaks, in one JSON list", async () => {
+    const { default: blurs } = await import("../v2/card-game/unfound-blurs.json", {
+      with: { type: "json" },
+    });
+    const k = await import("../v2/card-game/speech-knowledge.mjs");
+    expect(blurs).toHaveLength(4);
+    expect(blurs.slice(0, 3)).toEqual([k.UNKNOWN_LIGHT, k.UNKNOWN_THING, k.UNKNOWN_PERSON]);
+    expect(blurs[3]).toBe(k.UNKNOWN_PLACE);
+  });
+});

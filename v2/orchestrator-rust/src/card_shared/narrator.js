@@ -33382,6 +33382,9 @@
   // v2/card-game/generic-nouns.json
   var generic_nouns_default = ["account", "card", "list", "record", "plea", "seed", "bread", "wine", "water", "milk", "honey", "watch"];
 
+  // v2/card-game/unfound-blurs.json
+  var unfound_blurs_default = ["something shining I can't make out", "something I can't make out", "someone I haven't met yet", "a place I haven't found yet"];
+
   // v2/card-game/speech-knowledge.mjs
   function knowsPackChoice(world, actor, pack, choice) {
     const turn = world.packs[pack.id].receipts[choice.id];
@@ -33398,10 +33401,8 @@
       return source?.kind === "event" && wordsMatch(source, fact.text) || source?.kind === "topic" && source.topic?.packId === pack.id && source.topic.choiceId === choice.id || source?.kind === "claim" && source.claim === choice.id && pack.items?.[source.book]?.records?.includes(choice.id);
     });
   }
-  var UNKNOWN_THING = "something I can't make out";
-  var UNKNOWN_LIGHT = "something shining I can't make out";
-  var UNKNOWN_PERSON = "someone I haven't met yet";
-  var unnamed = (world, id) => world.actors[id] ? UNKNOWN_PERSON : world.items[id] ? UNKNOWN_THING : "a place I haven't found yet";
+  var [UNKNOWN_LIGHT, UNKNOWN_THING, UNKNOWN_PERSON, UNKNOWN_PLACE] = unfound_blurs_default;
+  var unnamed = (world, id) => world.actors[id] ? UNKNOWN_PERSON : world.items[id] ? UNKNOWN_THING : UNKNOWN_PLACE;
   var escape = (text2) => text2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   var opensSentence = (text2, at) => /(?:^|[.!?…])[\s"'“”‘’(]*$/.test(text2.slice(0, at));
   function blurrer(unknown, shown = [], short = /* @__PURE__ */ new Map()) {
