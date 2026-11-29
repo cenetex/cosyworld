@@ -164,8 +164,9 @@ fn store() -> &'static Store {
     load().unwrap_or_else(|error| panic!("Card assets: {error}"))
 }
 
-const SERVER: [&str; 6] = [
+const SERVER: [&str; 7] = [
     "card-game/senses.json",
+    "card-game/generic-nouns.json",
     "card-game/assets/discord-faces.json",
     "card-game/assets/music/radio-catalog.json",
     "card_narrative/authored-text.json",
