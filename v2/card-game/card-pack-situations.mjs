@@ -1,4 +1,4 @@
-import { ITEM_IDENTITY_FIELDS, itemTypeProblem } from "./pack-items-schema.mjs";
+import { ITEM_IDENTITY_FIELDS, itemTypeProblem } from "./rules.mjs";
 
 const CATALOG = "00-encounters.json";
 const isRecord = (value) =>

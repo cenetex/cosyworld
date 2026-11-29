@@ -16,6 +16,7 @@ import { BENCH, SCENE } from "./settings-cards.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
+  "rules.mjs",
   "handover.mjs",
   "battle-context.mjs",
   "conversation.mjs",

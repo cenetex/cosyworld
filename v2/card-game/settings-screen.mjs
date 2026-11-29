@@ -8,7 +8,7 @@ import { transparentLogo } from "./title-logo.mjs";
 import { imageUrl } from "./images.mjs";
 import { hostedVoices } from "./hosted-voices.mjs";
 import { localRuntime } from "./local-service.mjs";
-import { levelTier } from "./level-tiers.mjs";
+import { levelTier } from "./rules.mjs";
 import { questScreen } from "./quest-screen.mjs";
 import { setCardLabel } from "./card-label.mjs";
 import { createCardEntries } from "./card-entry.mjs";

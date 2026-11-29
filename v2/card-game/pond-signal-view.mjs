@@ -1,5 +1,4 @@
-import { currentActor } from "./human-cast.mjs";
-import { owedPondLamp } from "./pond-lamp-loan.mjs";
+import { currentActor, owedPondLamp } from "./rules.mjs";
 
 const POND = "pond";
 const PIP = "moth";

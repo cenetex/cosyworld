@@ -1,6 +1,6 @@
 import { scaresEnabled } from "./transitions.mjs";
 import { tellGlow, turnPlan } from "./pack-opening.mjs";
-import { tiers as levelTiers } from "./level-tiers.mjs";
+import { tiers as levelTiers } from "./rules.mjs";
 
 // A covered card opens when the player first taps it. Richer level tiers
 // get a longer, warmer reveal; every reveal stays under a second, glows at

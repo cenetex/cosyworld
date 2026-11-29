@@ -2,7 +2,7 @@ import { accountStorage as localStorage } from "./account-reset-storage.mjs";
 import { mediaUrl } from "./media.mjs";
 import streams from "./music-streams.json" with { type: "json" };
 import { RETURN_FADE_SECONDS, wakeContext } from "./audio-wake.mjs";
-import { packPlaces } from "./pack-registry.mjs";
+import { packPlaces } from "./rules.mjs";
 
 // Songs that take over from the room song for a moment of play, through
 // music.cue(name) in music.mjs. Most cues loop; a performance plays through

@@ -1,4 +1,4 @@
-import { observatoryCoordinates } from "./world/elysium-coordinates.mjs";
+import { observatoryCoordinates } from "./rules.mjs";
 
 const rings = ["outer", "middle", "inner"];
 

@@ -7,7 +7,7 @@
 // (card-label-spec.md). While its words are written it is the Thinking
 // card, renamed "Dreaming…", and two taps cancel it. Words that fail, or a
 // cancel, read "…"; there is no retry.
-import { levelTier } from "./level-tiers.mjs";
+import { levelTier } from "./rules.mjs";
 
 export const DREAM_LABEL = "Dream";
 export const DREAM_TIER = levelTier(0);

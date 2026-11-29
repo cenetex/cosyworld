@@ -1,7 +1,4 @@
-import { levelOf } from "./want.mjs";
-import { things } from "./world.mjs";
-import { levelTier } from "./level-tiers.mjs";
-import { humanAvatarIds } from "./human-cast.mjs";
+import { levelOf, things, levelTier, humanAvatarIds } from "./rules.mjs";
 
 export const itemLevel = (id) => things[id]?.startLevel || 1;
 export const cardLevel = (world, id) =>

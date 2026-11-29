@@ -1,4 +1,4 @@
-import { packOf } from "../pack-registry.mjs";
+import { packOf } from "../rules.mjs";
 
 export function found(world, speaker, id) {
   const a = world.actors[speaker];

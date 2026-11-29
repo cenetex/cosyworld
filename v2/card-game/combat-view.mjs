@@ -1,7 +1,7 @@
 // Play standoff beats on the stage: telegraph, cut, strike, resolve pips,
 // floating outcome words and the loss screen (defeat-view.mjs). Presentation
 // only; the rules already committed every result before the first beat.
-import { nameOf } from "./world.mjs";
+import { nameOf } from "./rules.mjs";
 import { scaresEnabled } from "./transitions.mjs";
 import { imageUrl } from "./images.mjs";
 import { flashStage } from "./weather-view.mjs";

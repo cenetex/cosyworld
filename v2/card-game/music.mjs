@@ -1,4 +1,4 @@
-import { packPlaces } from "./pack-registry.mjs";
+import { packPlaces } from "./rules.mjs";
 import { mediaUrl } from "./media.mjs";
 import streams from "./music-streams.json" with { type: "json" };
 import {

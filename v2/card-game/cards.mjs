@@ -1,33 +1,6 @@
-import { lampRoomFlame } from "./lamp-room-fuel.mjs";
-import { RADIO_ITEM } from "./radio-item.mjs";
-import {
-  consumable,
-  entityActive,
-  packPlaces,
-  packDefinitions,
-  packThings,
-  packPeople,
-  transports,
-} from "./pack-registry.mjs";
+import { lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, transports, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, shutBoxesAt, knownActors, controlledByHuman, staysLabel, staysByRole } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
-import { joinWants } from "./world/want-words.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
-import {
-  currentActor,
-  places,
-  people,
-  things,
-  nameOf,
-  legalActions,
-  itemPlace,
-  rootHolder,
-  exits,
-  shutBoxesAt,
-  knownActors,
-} from "./world.mjs";
-import { controlledByHuman } from "./human-cast.mjs";
-import { staysLabel } from "./world/company.mjs";
-import { staysByRole } from "./resident-guard.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules

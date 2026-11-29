@@ -1,5 +1,4 @@
-import { firstFoolProgress, LISTENER, recordOf } from "./world/arcana-record.mjs";
-import { currentActor, legalActions, nameOf } from "./world.mjs";
+import { firstFoolProgress, LISTENER, recordOf, currentActor, legalActions, nameOf } from "./rules.mjs";
 
 const reading = "The Listener is here for a reading.";
 const canRead = (world, known) => known(LISTENER) && legalActions(world).some(

@@ -1,14 +1,11 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
-import { radioAudible } from "./radio-item.mjs";
-import { holdChoice } from "./world.mjs";
-import { listenerDeal } from "./world/arcana.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, enableMotives, seatActors, retiredSave, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, exits as placeExits, packOf, variantOf } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
 import { pondSignalBeat, pondSignalNote } from "./pond-signal-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
-import { heldItem } from "./held-item.mjs";
 import {
   playButtonLabel,
   renderCardDescriptor,
@@ -145,7 +142,6 @@ import { besideOwners, notBehindOwners, syncTableFold, tableBack, tableOwner, ta
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
-import { locationWeather } from "./weather.mjs";
 import { DAYLIGHT_TURNS, isNight, locationDaylight } from "./daylight.mjs";
 import { renderWeather } from "./weather-view.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
@@ -171,7 +167,6 @@ import { installSettingsCards } from "./settings-screen.mjs";
 import { newGameCard, settingsBeat } from "./settings-cards.mjs";
 import { leavePage } from "./page-fade.mjs";
 import { settle } from "./figure-settle.mjs";
-import { groupOn, packToggleBlock } from "./pack-toggle.mjs";
 import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
@@ -189,7 +184,6 @@ import {
   installCombatSpeed,
   renderStandingResolve,
 } from "./combat-view.mjs";
-import { expressionLabel, expressionOf } from "./expression.mjs";
 import {
   installSharedControls,
   renderRoomStatus,
@@ -203,17 +197,13 @@ import {
   hasSharedPlace,
   humanAvatars,
 } from "./shared.mjs";
-import { enableMotives } from "./motives.mjs";
-import { seatActors } from "./human-cast.mjs";
 import { PLAYING_KEY } from "./avatar-world.mjs";
 import { openTableSession } from "./table-session.mjs";
 import { createNarrator, requestNarrative, silentLines, silentSpeakers } from "./narrative.mjs";
 import { signedRequest } from "./signed-words.mjs";
 import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
-import { retiredSave, SAVE_SCHEMA } from "./legacy-saves.mjs";
 import { coveredText, coveredTextReader, markWaking } from "./speech-knowledge.mjs";
-import { itemCopies, packMedia } from "./pack-registry.mjs";
 import { createRadioPlayer } from "./radio-player.mjs";
 import { createRoomMusic } from "./music.mjs";
 import {
@@ -254,24 +244,6 @@ import {
 import { nameLetters, namedText } from "./card-names.mjs";
 import { createPagedReveal } from "./speech-pages.mjs";
 import { createSpeechText, REPLY_UNAVAILABLE } from "./speech-text.mjs";
-import {
-  currentActor,
-  places,
-  placeText,
-  people,
-  things,
-  nameOf,
-  itemPlace,
-  rootHolder,
-  play,
-  encodeSave,
-  decodeSave,
-  legalActions,
-  seedRun,
-  exits as placeExits,
-} from "./world.mjs";
-import { packOf } from "./pack-registry.mjs";
-import { variantOf } from "./pack-rules.mjs";
 import { hiddenFor, unlockedSince } from "./unlock-view.mjs";
 import {
   currentScene,

@@ -1,12 +1,9 @@
 import { accountRevision } from "./account-revision.mjs";
 import { accountStorage } from "./account-reset-storage.mjs";
-import { ELYSIUM_MODEL_IDS, elysiumNameIndex, elysiumTalk, isLegacyElysiumLine, legacyElysiumName, validElysiumName } from "./elysium-models.mjs";
-import { currentActor } from "./human-cast.mjs";
+import { ELYSIUM_MODEL_IDS, elysiumNameIndex, elysiumTalk, isLegacyElysiumLine, legacyElysiumName, validElysiumName, currentActor, packPeople, isCoordinateResident } from "./rules.mjs";
 import { imageUrl } from "./images.mjs";
 import { localRuntime } from "./local-service.mjs";
-import { packPeople } from "./pack-registry.mjs";
 import { hasSignedLocalIntroduction } from "./signed-words.mjs";
-import { isCoordinateResident } from "./world/elysium-coordinates.mjs";
 
 const resident = "elysium-resident";
 const spiral = "elysium-gold-spiral";

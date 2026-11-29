@@ -1,6 +1,6 @@
 // Combat keeps the wardrobe already on stage while the committed beats play.
 import variants from "./image-variants.json" with { type: "json" };
-import { humanAvatarIds } from "./human-cast.mjs";
+import { humanAvatarIds } from "./rules.mjs";
 import { imageUrl } from "./images.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
 import { portraitFormForSource } from "./rarity-portraits.mjs";

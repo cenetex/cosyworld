@@ -1,7 +1,6 @@
-import { humanAvatars } from "./human-cast.mjs";
+import { humanAvatars, levelOf } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { imageUrl } from "./images.mjs";
-import { levelOf } from "./want.mjs";
 import { installAvatarMenu } from "./avatar-menu.mjs";
 
 const icons = {

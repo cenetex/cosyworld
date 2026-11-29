@@ -1,63 +1,5 @@
-import { learningFacts } from "./learning.mjs";
-import { listenerDeal } from "./world/arcana.mjs";
-import { knowledgeDisclosures, knowledgeFacts, nativeDisclosure } from "./knowledge.mjs";
-import {
-  elysiumTalk,
-  isElysiumModel,
-  isLegacyElysiumLine,
-  isLegacyElysiumSpeech,
-  legacyElysiumName,
-  validElysiumName,
-} from "./elysium-models.mjs";
-import { coordinateNarrative, coordinateTemperament, isCoordinateResident } from "./world/elysium-coordinates.mjs";
-import { expressionKind, validExpression } from "./expression.mjs";
-import { refusalWhy, revealed, wantFact, wantHeard } from "./want-talk.mjs";
-import { BOARDY, boardyFacts } from "./boardyai.mjs";
-import { recitalContext, recitalFacts } from "./pack-recital.mjs";
-import { hasMotives, motiveFacts, tastes } from "./motives.mjs";
-import { dialogueCast, sceneChanges, speechMemories } from "./scene-cast.mjs";
-import { validReflection, saveReflection } from "./reflections.mjs";
-import { locationWeather } from "./weather.mjs";
+import { learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, signalEcho, reflectionDue, playedEntry, speechOccasions, heldItem } from "./rules.mjs";
 import { locationDaylight } from "./daylight.mjs";
-import { profiles } from "./memory.mjs";
-import {
-  entityActive,
-  packEntity,
-  packDefinitions,
-  packFacts,
-  packNarration,
-  packPeople,
-  packSceneFacts,
-  observableStates,
-  packOf,
-  packThings,
-} from "./pack-registry.mjs";
-import { rumourWords } from "./world/rumours.mjs";
-import {
-  currentActor,
-  addLog,
-  carried,
-  itemPlace,
-  rootHolder,
-  exits,
-  nameOf,
-  validateWorld,
-  standoffFor,
-  fightersOf,
-  placeText,
-  places,
-  things,
-  laneTalkFacts,
-  sealedWays,
-  REFUSED_VERBS,
-  willingToGive,
-  canTrade,
-  applyTalkDisclosure,
-} from "./world.mjs";
-import { controlledByHuman, residentAvatar } from "./human-cast.mjs";
-import { knownActors, wantOf } from "./want.mjs";
-import { stepGoal } from "./world/lock-goals.mjs";
-import { guardedFrom } from "./resident-guard.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
   forgetCovered,
@@ -65,13 +7,9 @@ import {
   groundedInner,
   knowsPackChoice,
 } from "./speech-knowledge.mjs";
-import { hasTemperament, variantOf, signalEcho } from "./pack-rules.mjs";
-import { reflectionDue } from "./reflections.mjs";
 import { betweenUs } from "./between-us.mjs";
-import { playedEntry, speechOccasions } from "./speech-occasions.mjs";
 import { perception } from "./perception.mjs";
 import { battleEvents, battleFacts } from "./battle-context.mjs";
-import { heldItem } from "./held-item.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodFact } from "./mood.mjs";
 
@@ -1330,10 +1268,4 @@ export function createNarrator({
 }
 
 // Rules halves kept under their earlier names for browser callers.
-export { speechMemories } from "./scene-cast.mjs";
-export { SPEECH_OCCASIONS, speechOccasions } from "./speech-occasions.mjs";
-export {
-  THOUGHT_GAP,
-  reflectionDue,
-  applySharedReflections,
-} from "./reflections.mjs";
+export { speechMemories, SPEECH_OCCASIONS, speechOccasions, THOUGHT_GAP, reflectionDue, applySharedReflections } from "./rules.mjs";

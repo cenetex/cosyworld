@@ -1,7 +1,7 @@
 import titleLogos from "./title-logos.json" with { type: "json" };
 import landings from "./pack-landings.json" with { type: "json" };
 import { imageUrl } from "./images.mjs";
-import { RARITY_WEIGHTS } from "./pack-specials.mjs";
+import { RARITY_WEIGHTS } from "./rules.mjs";
 import { pipEntry } from "./pip-landing.mjs";
 
 // Each world shows one Lonely Forest logo from `title-logos.json`, in its

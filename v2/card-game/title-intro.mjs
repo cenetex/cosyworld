@@ -6,7 +6,7 @@ import { imageUrl } from "./images.mjs";
 import { count } from "./metrics.mjs";
 import { revealCard } from "./card-reveal.mjs";
 import { ghostOf, releaseGhost } from "./card-ghost.mjs";
-import { tiers } from "./level-tiers.mjs";
+import { tiers } from "./rules.mjs";
 import {
   LOGOS,
   logoSite,

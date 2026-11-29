@@ -1,7 +1,7 @@
 // What the table shows of a world's hidden avatar (#1936): the menu names
 // it, the world keeps it unnamed until this avatar has met it, and the Talk
 // that unlocks it is a beat. Presentation only; the rules own the unlock.
-import { humanAvatar } from "./human-cast.mjs";
+import { humanAvatar } from "./rules.mjs";
 
 // The hidden avatar this player is still to find here, or null.
 export function hiddenFor(world, actor, unlocked = null) {

@@ -1,6 +1,4 @@
-import { carried, currentActor, nameOf } from "./world.mjs";
-import { profiles } from "./memory.mjs";
-import { humanAvatar } from "./human-cast.mjs";
+import { carried, currentActor, nameOf, profiles, humanAvatar } from "./rules.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
 
 // Screen older saved thoughts as well as new summaries.

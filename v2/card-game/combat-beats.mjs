@@ -4,7 +4,7 @@
 // wrote. Structured fields (damage, resolveBefore/After, outcome, lossCount,
 // and a "retreat" or "sent-home" move) are used when present; otherwise the
 // standoff state before the play and the rules' own English lines fill in.
-import { nameOf } from "./world.mjs";
+import { nameOf } from "./rules.mjs";
 
 export const COMBAT_VERBS = ["threaten", "guard", "intercept", "attack"];
 export const DEFEAT_MOVES = ["retreat", "sent-home"];

@@ -1,8 +1,5 @@
 import { accountStorage as localStorage } from "./account-reset-storage.mjs";
-import { humanAvatarIds } from "./human-cast.mjs";
-import { levelTier, tiers, trackLevel } from "./level-tiers.mjs";
-import { conditionsMet, packDefinitions } from "./pack-registry.mjs";
-import { levelFor, levelOf, startXp } from "./want.mjs";
+import { humanAvatarIds, levelTier, tiers, trackLevel, conditionsMet, packDefinitions, levelFor, levelOf, startXp } from "./rules.mjs";
 
 // A world levels up as it grows (owner, 2026-11-04): its level is
 // presentation, read in the browser from state the rules already keep, and

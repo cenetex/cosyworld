@@ -1,18 +1,4 @@
-import {
-  entityActive,
-  matchesChoiceWitness,
-  observableStates,
-  packThings,
-} from "./pack-registry.mjs";
-import {
-  currentActor,
-  itemPlace,
-  nameOf,
-  places,
-  rootHolder,
-} from "./world.mjs";
-import { questsOf } from "./want.mjs";
-import { nativeDisclosure } from "./knowledge.mjs";
+import { entityActive, matchesChoiceWitness, observableStates, packThings, currentActor, itemPlace, nameOf, places, rootHolder, questsOf, nativeDisclosure } from "./rules.mjs";
 import { found } from "./world/found.mjs";
 import baseProfiles from "./entity-profiles.json" with { type: "json" };
 import genericNouns from "./generic-nouns.json" with { type: "json" };

@@ -1,11 +1,6 @@
-import { currentActor, carried, nameOf, standoffFor } from "./world.mjs";
-import { humanAvatar } from "./human-cast.mjs";
+import { currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, unlockedOf, homeOf } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
-import { levelOf } from "./want.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
-import { arcanaCards } from "./world/catalog.mjs";
-import { recordOf, unlockedOf } from "./world/arcana-record.mjs";
-import { homeOf } from "./world/home.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
 import { levelCards, questCards, questCaption, questHeading } from "./quest-card.mjs";

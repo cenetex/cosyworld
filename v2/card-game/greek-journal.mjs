@@ -1,15 +1,4 @@
-import { legalActions, nameOf } from "./world.mjs";
-import { theName } from "./world/catalog.mjs";
-import {
-  conditionsMet,
-  entityActive,
-  heldSlots,
-  itemTypeMatches,
-  packDefinition,
-  packGiveChoice,
-  packTalkChoice,
-  recordedChoiceLine,
-} from "./pack-registry.mjs";
+import { legalActions, nameOf, theName, conditionsMet, entityActive, heldSlots, itemTypeMatches, packDefinition, packGiveChoice, packTalkChoice, recordedChoiceLine } from "./rules.mjs";
 
 const PACK = "greek-drama";
 const pack = packDefinition(PACK);
