@@ -324,12 +324,278 @@
         }
       },
       {
+        "id": "item:hoppycat-provenance-card",
+        "kind": "item",
+        "title": "The Maker's Label appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "drawn(id=hoppycat-meraki-atelier)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "holding(actor=hoppycat-tapi-lilt,item=hoppycat-provenance-card)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "drawn(id=hoppycat-meraki-atelier)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "item_at(item=hoppycat-provenance-card,place=hoppycat-meraki-atelier)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(hoppycat-meraki-atelier was drawn or not (Tapi Lilt holds The Maker's Label)) and (hoppycat-meraki-atelier was drawn or not (The Maker's Label lies at The Makers' Loft))",
+        "ids": "(hoppycat-meraki-atelier was drawn or not (hoppycat-tapi-lilt holds hoppycat-provenance-card)) and (hoppycat-meraki-atelier was drawn or not (hoppycat-provenance-card lies at hoppycat-meraki-atelier))",
+        "latch": [
+          "drawn(id=hoppycat-meraki-atelier)"
+        ],
+        "live": [
+          "holding(actor=hoppycat-tapi-lilt,item=hoppycat-provenance-card)",
+          "item_at(item=hoppycat-provenance-card,place=hoppycat-meraki-atelier)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "item:hoppycat-unfinished-prism",
+        "kind": "item",
+        "title": "Crooked Prism appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "drawn(id=hoppycat-prism-foundry)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "holding(actor=hoppycat-staticwashere,item=hoppycat-unfinished-prism)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "drawn(id=hoppycat-prism-foundry)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "item_at(item=hoppycat-unfinished-prism,place=hoppycat-prism-foundry)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(hoppycat-prism-foundry was drawn or not (staticwashere holds Crooked Prism)) and (hoppycat-prism-foundry was drawn or not (Crooked Prism lies at The Glasshouse))",
+        "ids": "(hoppycat-prism-foundry was drawn or not (hoppycat-staticwashere holds hoppycat-unfinished-prism)) and (hoppycat-prism-foundry was drawn or not (hoppycat-unfinished-prism lies at hoppycat-prism-foundry))",
+        "latch": [
+          "drawn(id=hoppycat-prism-foundry)"
+        ],
+        "live": [
+          "holding(actor=hoppycat-staticwashere,item=hoppycat-unfinished-prism)",
+          "item_at(item=hoppycat-unfinished-prism,place=hoppycat-prism-foundry)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "item:hoppycat-context-seed",
+        "kind": "item",
+        "title": "Visit Seed appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_near(item=hoppycat-red-thread-spool,place=hoppycat-halfway-tea-garden)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "item_at(item=hoppycat-context-seed,place=hoppycat-prism-foundry)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(Red-Thread Spool is in Halfway Tea Garden or not (Visit Seed lies at The Glasshouse))",
+        "ids": "(hoppycat-red-thread-spool is in hoppycat-halfway-tea-garden or not (hoppycat-context-seed lies at hoppycat-prism-foundry))",
+        "latch": [],
+        "live": [
+          "item_at(item=hoppycat-context-seed,place=hoppycat-prism-foundry)",
+          "item_near(item=hoppycat-red-thread-spool,place=hoppycat-halfway-tea-garden)"
+        ],
+        "prerequisites": {
+          "item": [
+            "hoppycat-red-thread-spool"
+          ]
+        }
+      },
+      {
+        "id": "item:hoppycat-concordance-compass",
+        "kind": "item",
+        "title": "Rill's Compass appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=hoppycat-glim-twice,item=hoppycat-loop-token)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "item_at(item=hoppycat-concordance-compass,place=hoppycat-goldfish-tank)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(Glim Twice holds Glim's Place Ring or not (Rill's Compass lies at The Water Garden))",
+        "ids": "(hoppycat-glim-twice holds hoppycat-loop-token or not (hoppycat-concordance-compass lies at hoppycat-goldfish-tank))",
+        "latch": [],
+        "live": [
+          "holding(actor=hoppycat-glim-twice,item=hoppycat-loop-token)",
+          "item_at(item=hoppycat-concordance-compass,place=hoppycat-goldfish-tank)"
+        ],
+        "prerequisites": {
+          "item": [
+            "hoppycat-loop-token"
+          ]
+        }
+      },
+      {
+        "id": "item:hoppycat-meraki-brush",
+        "kind": "item",
+        "title": "Mira's Worn Brush appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "drawn(id=hoppycat-meraki-atelier)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "holding(actor=hoppycat-staticwashere,item=hoppycat-meraki-brush)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "drawn(id=hoppycat-meraki-atelier)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "item_at(item=hoppycat-meraki-brush,place=hoppycat-meraki-atelier)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(hoppycat-meraki-atelier was drawn or not (staticwashere holds Mira's Worn Brush)) and (hoppycat-meraki-atelier was drawn or not (Mira's Worn Brush lies at The Makers' Loft))",
+        "ids": "(hoppycat-meraki-atelier was drawn or not (hoppycat-staticwashere holds hoppycat-meraki-brush)) and (hoppycat-meraki-atelier was drawn or not (hoppycat-meraki-brush lies at hoppycat-meraki-atelier))",
+        "latch": [
+          "drawn(id=hoppycat-meraki-atelier)"
+        ],
+        "live": [
+          "holding(actor=hoppycat-staticwashere,item=hoppycat-meraki-brush)",
+          "item_at(item=hoppycat-meraki-brush,place=hoppycat-meraki-atelier)"
+        ],
+        "prerequisites": {}
+      },
+      {
         "id": "item:hoppycat-loop-token",
         "kind": "item",
         "title": "Glim's Place Ring appears",
         "cond": {
           "op": "and",
           "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "drawn(id=hoppycat-goldfish-tank)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "holding(actor=hoppycat-hoppy-cat,item=hoppycat-loop-token)"
+                    }
+                  ]
+                }
+              ]
+            },
             {
               "op": "or",
               "of": [
@@ -350,15 +616,173 @@
             }
           ]
         },
-        "words": "(hoppycat-goldfish-tank was drawn or not (Glim's Place Ring lies at Halfway Tea Garden))",
-        "ids": "(hoppycat-goldfish-tank was drawn or not (hoppycat-loop-token lies at hoppycat-halfway-tea-garden))",
+        "words": "(hoppycat-goldfish-tank was drawn or not (Hoppy Cat holds Glim's Place Ring)) and (hoppycat-goldfish-tank was drawn or not (Glim's Place Ring lies at Halfway Tea Garden))",
+        "ids": "(hoppycat-goldfish-tank was drawn or not (hoppycat-hoppy-cat holds hoppycat-loop-token)) and (hoppycat-goldfish-tank was drawn or not (hoppycat-loop-token lies at hoppycat-halfway-tea-garden))",
         "latch": [
           "drawn(id=hoppycat-goldfish-tank)"
         ],
         "live": [
+          "holding(actor=hoppycat-hoppy-cat,item=hoppycat-loop-token)",
           "item_at(item=hoppycat-loop-token,place=hoppycat-halfway-tea-garden)"
         ],
         "prerequisites": {}
+      },
+      {
+        "id": "item:hoppycat-fermata-clapper",
+        "kind": "item",
+        "title": "The Bell's Heart appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_near(item=hoppycat-red-thread-spool,place=hoppycat-settled-light-theatre)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "item_at(item=hoppycat-fermata-clapper,place=hoppycat-settled-light-theatre)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(Red-Thread Spool is in The Bell Theatre or not (The Bell's Heart lies at The Bell Theatre))",
+        "ids": "(hoppycat-red-thread-spool is in hoppycat-settled-light-theatre or not (hoppycat-fermata-clapper lies at hoppycat-settled-light-theatre))",
+        "latch": [],
+        "live": [
+          "item_at(item=hoppycat-fermata-clapper,place=hoppycat-settled-light-theatre)",
+          "item_near(item=hoppycat-red-thread-spool,place=hoppycat-settled-light-theatre)"
+        ],
+        "prerequisites": {
+          "item": [
+            "hoppycat-red-thread-spool"
+          ]
+        }
+      },
+      {
+        "id": "item:hoppycat-return-path-checklist",
+        "kind": "item",
+        "title": "Invitation Home appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "flag(key=hoppycat-table-invitation,value=true)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "item_at(item=hoppycat-return-path-checklist,place=hoppycat-signal-jetty)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(hoppycat-table-invitation is set or not (Invitation Home lies at Signal Jetty))",
+        "ids": "(hoppycat-table-invitation is set or not (hoppycat-return-path-checklist lies at hoppycat-signal-jetty))",
+        "latch": [
+          "flag(key=hoppycat-table-invitation,value=true)"
+        ],
+        "live": [
+          "item_at(item=hoppycat-return-path-checklist,place=hoppycat-signal-jetty)"
+        ],
+        "prerequisites": {
+          "act": [
+            "hoppycat-table-credit",
+            "hoppycat-table-cup",
+            "hoppycat-table-draft-chosen",
+            "hoppycat-table-draft-ready",
+            "hoppycat-table-evening",
+            "hoppycat-table-glim-agree",
+            "hoppycat-table-glim-arrived",
+            "hoppycat-table-invitation",
+            "hoppycat-table-ledger",
+            "hoppycat-table-lumen",
+            "hoppycat-table-mira-offer",
+            "hoppycat-table-paint-chosen",
+            "hoppycat-table-paint-ready",
+            "hoppycat-table-plan",
+            "hoppycat-table-prism-ready",
+            "hoppycat-table-reading",
+            "hoppycat-table-rill",
+            "hoppycat-table-route-garden",
+            "hoppycat-table-route-jetty",
+            "hoppycat-table-route-ready",
+            "hoppycat-table-share-glim",
+            "hoppycat-table-share-ledger",
+            "hoppycat-table-share-lumen",
+            "hoppycat-table-share-mira",
+            "hoppycat-table-share-rill",
+            "hoppycat-table-share-sol",
+            "hoppycat-table-sol",
+            "hoppycat-table-welcome"
+          ],
+          "choice": [
+            "hoppycat-table-piece=draft",
+            "hoppycat-table-piece=painted"
+          ],
+          "flag": [
+            "hoppycat-table-credit",
+            "hoppycat-table-cup",
+            "hoppycat-table-draft-ready",
+            "hoppycat-table-evening",
+            "hoppycat-table-glim-agree",
+            "hoppycat-table-glim-arrived",
+            "hoppycat-table-invitation",
+            "hoppycat-table-ledger",
+            "hoppycat-table-lumen",
+            "hoppycat-table-mira-offer",
+            "hoppycat-table-paint-ready",
+            "hoppycat-table-plan",
+            "hoppycat-table-prism-ready",
+            "hoppycat-table-reading",
+            "hoppycat-table-rill",
+            "hoppycat-table-route-garden",
+            "hoppycat-table-route-jetty",
+            "hoppycat-table-route-ready",
+            "hoppycat-table-share-glim",
+            "hoppycat-table-share-ledger",
+            "hoppycat-table-share-lumen",
+            "hoppycat-table-share-mira",
+            "hoppycat-table-share-rill",
+            "hoppycat-table-share-sol",
+            "hoppycat-table-sol",
+            "hoppycat-table-welcome"
+          ],
+          "item": [
+            "hoppycat-concordance-compass",
+            "hoppycat-draft-page",
+            "hoppycat-evening-programme",
+            "hoppycat-halfway-cup",
+            "hoppycat-loop-token",
+            "hoppycat-meraki-brush",
+            "hoppycat-provenance-card",
+            "hoppycat-sol-programme",
+            "hoppycat-unfinished-prism"
+          ],
+          "resident": [
+            "hoppycat-arc",
+            "hoppycat-ledger-opus",
+            "hoppycat-penny-vellum",
+            "hoppycat-rill-current"
+          ]
+        }
       },
       {
         "id": "item:hoppycat-draft-page",
@@ -587,7 +1011,8 @@
           ],
           "item": [
             "hoppycat-context-seed",
-            "hoppycat-provenance-card"
+            "hoppycat-provenance-card",
+            "hoppycat-red-thread-spool"
           ],
           "resident": [
             "hoppycat-penny-vellum"
@@ -677,6 +1102,7 @@
           ],
           "item": [
             "hoppycat-concordance-compass",
+            "hoppycat-loop-token",
             "hoppycat-provenance-card"
           ],
           "resident": [
@@ -744,7 +1170,9 @@
           "item": [
             "hoppycat-concordance-compass",
             "hoppycat-context-seed",
+            "hoppycat-loop-token",
             "hoppycat-provenance-card",
+            "hoppycat-red-thread-spool",
             "hoppycat-unfinished-prism"
           ],
           "resident": [
@@ -810,6 +1238,7 @@
           "item": [
             "hoppycat-concordance-compass",
             "hoppycat-context-seed",
+            "hoppycat-loop-token",
             "hoppycat-provenance-card",
             "hoppycat-red-thread-spool",
             "hoppycat-unfinished-prism"
@@ -880,6 +1309,7 @@
             "hoppycat-concordance-compass",
             "hoppycat-context-seed",
             "hoppycat-fermata-clapper",
+            "hoppycat-loop-token",
             "hoppycat-provenance-card",
             "hoppycat-red-thread-spool",
             "hoppycat-unfinished-prism"
@@ -1118,23 +1548,85 @@
             "hoppycat-record",
             "hoppycat-rehearsal",
             "hoppycat-route",
+            "hoppycat-table-credit",
+            "hoppycat-table-cup",
+            "hoppycat-table-draft-chosen",
+            "hoppycat-table-draft-ready",
+            "hoppycat-table-evening",
+            "hoppycat-table-glim-agree",
+            "hoppycat-table-glim-arrived",
+            "hoppycat-table-invitation",
+            "hoppycat-table-ledger",
+            "hoppycat-table-lumen",
             "hoppycat-table-mira-offer",
-            "hoppycat-table-plan"
+            "hoppycat-table-paint-chosen",
+            "hoppycat-table-paint-ready",
+            "hoppycat-table-plan",
+            "hoppycat-table-prism-ready",
+            "hoppycat-table-reading",
+            "hoppycat-table-rill",
+            "hoppycat-table-route-garden",
+            "hoppycat-table-route-jetty",
+            "hoppycat-table-route-ready",
+            "hoppycat-table-share-glim",
+            "hoppycat-table-share-ledger",
+            "hoppycat-table-share-lumen",
+            "hoppycat-table-share-mira",
+            "hoppycat-table-share-rill",
+            "hoppycat-table-share-sol",
+            "hoppycat-table-sol",
+            "hoppycat-table-welcome"
+          ],
+          "choice": [
+            "hoppycat-table-piece=draft",
+            "hoppycat-table-piece=painted"
           ],
           "flag": [
             "hoppycat-record",
             "hoppycat-rehearsal",
             "hoppycat-route",
+            "hoppycat-table-credit",
+            "hoppycat-table-cup",
+            "hoppycat-table-draft-ready",
+            "hoppycat-table-evening",
+            "hoppycat-table-glim-agree",
+            "hoppycat-table-glim-arrived",
+            "hoppycat-table-invitation",
+            "hoppycat-table-ledger",
+            "hoppycat-table-lumen",
             "hoppycat-table-mira-offer",
-            "hoppycat-table-plan"
+            "hoppycat-table-paint-ready",
+            "hoppycat-table-plan",
+            "hoppycat-table-prism-ready",
+            "hoppycat-table-reading",
+            "hoppycat-table-rill",
+            "hoppycat-table-route-garden",
+            "hoppycat-table-route-jetty",
+            "hoppycat-table-route-ready",
+            "hoppycat-table-share-glim",
+            "hoppycat-table-share-ledger",
+            "hoppycat-table-share-lumen",
+            "hoppycat-table-share-mira",
+            "hoppycat-table-share-rill",
+            "hoppycat-table-share-sol",
+            "hoppycat-table-sol",
+            "hoppycat-table-welcome"
           ],
           "item": [
             "hoppycat-concordance-compass",
+            "hoppycat-draft-page",
+            "hoppycat-evening-programme",
+            "hoppycat-halfway-cup",
             "hoppycat-loop-token",
+            "hoppycat-meraki-brush",
             "hoppycat-provenance-card",
-            "hoppycat-return-path-checklist"
+            "hoppycat-return-path-checklist",
+            "hoppycat-sol-programme",
+            "hoppycat-unfinished-prism"
           ],
           "resident": [
+            "hoppycat-arc",
+            "hoppycat-ledger-opus",
             "hoppycat-penny-vellum",
             "hoppycat-rill-current"
           ]
@@ -1197,11 +1689,41 @@
             "hoppycat-rehearsal",
             "hoppycat-return",
             "hoppycat-route",
+            "hoppycat-table-credit",
+            "hoppycat-table-cup",
+            "hoppycat-table-draft-chosen",
+            "hoppycat-table-draft-ready",
+            "hoppycat-table-evening",
+            "hoppycat-table-glim-agree",
+            "hoppycat-table-glim-arrived",
+            "hoppycat-table-invitation",
+            "hoppycat-table-ledger",
+            "hoppycat-table-lumen",
             "hoppycat-table-mira-offer",
+            "hoppycat-table-paint-chosen",
+            "hoppycat-table-paint-ready",
             "hoppycat-table-plan",
+            "hoppycat-table-prism-ready",
+            "hoppycat-table-reading",
+            "hoppycat-table-rill",
+            "hoppycat-table-route-garden",
+            "hoppycat-table-route-jetty",
+            "hoppycat-table-route-ready",
+            "hoppycat-table-share-glim",
+            "hoppycat-table-share-ledger",
+            "hoppycat-table-share-lumen",
+            "hoppycat-table-share-mira",
+            "hoppycat-table-share-rill",
+            "hoppycat-table-share-sol",
+            "hoppycat-table-sol",
+            "hoppycat-table-welcome",
             "hoppycat-thread",
             "hoppycat-tomorrow",
             "hoppycat-welcome"
+          ],
+          "choice": [
+            "hoppycat-table-piece=draft",
+            "hoppycat-table-piece=painted"
           ],
           "flag": [
             "hoppycat-credits",
@@ -1214,8 +1736,32 @@
             "hoppycat-rehearsal",
             "hoppycat-return",
             "hoppycat-route",
+            "hoppycat-table-credit",
+            "hoppycat-table-cup",
+            "hoppycat-table-draft-ready",
+            "hoppycat-table-evening",
+            "hoppycat-table-glim-agree",
+            "hoppycat-table-glim-arrived",
+            "hoppycat-table-invitation",
+            "hoppycat-table-ledger",
+            "hoppycat-table-lumen",
             "hoppycat-table-mira-offer",
+            "hoppycat-table-paint-ready",
             "hoppycat-table-plan",
+            "hoppycat-table-prism-ready",
+            "hoppycat-table-reading",
+            "hoppycat-table-rill",
+            "hoppycat-table-route-garden",
+            "hoppycat-table-route-jetty",
+            "hoppycat-table-route-ready",
+            "hoppycat-table-share-glim",
+            "hoppycat-table-share-ledger",
+            "hoppycat-table-share-lumen",
+            "hoppycat-table-share-mira",
+            "hoppycat-table-share-rill",
+            "hoppycat-table-share-sol",
+            "hoppycat-table-sol",
+            "hoppycat-table-welcome",
             "hoppycat-thread",
             "hoppycat-tomorrow",
             "hoppycat-welcome"
@@ -1223,6 +1769,8 @@
           "item": [
             "hoppycat-concordance-compass",
             "hoppycat-context-seed",
+            "hoppycat-draft-page",
+            "hoppycat-evening-programme",
             "hoppycat-fermata-clapper",
             "hoppycat-halfway-cup",
             "hoppycat-loop-token",
@@ -1230,9 +1778,12 @@
             "hoppycat-provenance-card",
             "hoppycat-red-thread-spool",
             "hoppycat-return-path-checklist",
+            "hoppycat-sol-programme",
             "hoppycat-unfinished-prism"
           ],
           "resident": [
+            "hoppycat-arc",
+            "hoppycat-ledger-opus",
             "hoppycat-penny-vellum",
             "hoppycat-rill-current"
           ]
@@ -2048,7 +2599,8 @@
             "hoppycat-table-welcome"
           ],
           "item": [
-            "hoppycat-context-seed"
+            "hoppycat-context-seed",
+            "hoppycat-red-thread-spool"
           ]
         },
         "at": "hoppycat-prism-foundry",
@@ -2101,6 +2653,7 @@
           ],
           "item": [
             "hoppycat-context-seed",
+            "hoppycat-red-thread-spool",
             "hoppycat-unfinished-prism"
           ]
         },
@@ -2151,6 +2704,7 @@
           ],
           "item": [
             "hoppycat-context-seed",
+            "hoppycat-red-thread-spool",
             "hoppycat-unfinished-prism"
           ]
         },
@@ -2192,7 +2746,8 @@
             "hoppycat-table-plan"
           ],
           "item": [
-            "hoppycat-concordance-compass"
+            "hoppycat-concordance-compass",
+            "hoppycat-loop-token"
           ],
           "resident": [
             "hoppycat-rill-current"
@@ -2244,7 +2799,8 @@
             "hoppycat-table-rill"
           ],
           "item": [
-            "hoppycat-concordance-compass"
+            "hoppycat-concordance-compass",
+            "hoppycat-loop-token"
           ],
           "resident": [
             "hoppycat-rill-current"
@@ -2296,7 +2852,8 @@
             "hoppycat-table-rill"
           ],
           "item": [
-            "hoppycat-concordance-compass"
+            "hoppycat-concordance-compass",
+            "hoppycat-loop-token"
           ],
           "resident": [
             "hoppycat-rill-current"
@@ -2357,7 +2914,8 @@
             "hoppycat-table-route-jetty"
           ],
           "item": [
-            "hoppycat-concordance-compass"
+            "hoppycat-concordance-compass",
+            "hoppycat-loop-token"
           ],
           "resident": [
             "hoppycat-arc",
@@ -2702,7 +3260,8 @@
             "hoppycat-table-route-ready"
           ],
           "item": [
-            "hoppycat-concordance-compass"
+            "hoppycat-concordance-compass",
+            "hoppycat-loop-token"
           ],
           "resident": [
             "hoppycat-arc",
@@ -3092,6 +3651,7 @@
             "hoppycat-loop-token",
             "hoppycat-meraki-brush",
             "hoppycat-provenance-card",
+            "hoppycat-red-thread-spool",
             "hoppycat-sol-programme",
             "hoppycat-unfinished-prism"
           ],
@@ -3179,6 +3739,7 @@
             "hoppycat-table-evening",
             "hoppycat-table-glim-agree",
             "hoppycat-table-glim-arrived",
+            "hoppycat-table-invitation",
             "hoppycat-table-ledger",
             "hoppycat-table-lumen",
             "hoppycat-table-mira-offer",
@@ -3346,6 +3907,117 @@
         "chooses": [],
         "gives": [],
         "retires": []
+      },
+      {
+        "id": "act:hoppycat-table-thread",
+        "kind": "act",
+        "title": "Hoppy ties the red thread to the empty chair",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=hoppycat-red-thread-spool,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Red-Thread Spool",
+        "ids": "the traveler holds hoppycat-red-thread-spool",
+        "latch": [],
+        "live": [
+          "holding(item=hoppycat-red-thread-spool,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "hoppycat-red-thread-spool"
+          ]
+        },
+        "at": "hoppycat-halfway-tea-garden",
+        "subject": "hoppycat-hoppy-cat",
+        "on": "give",
+        "sets": [
+          "hoppycat-table-thread"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:hoppycat-table-jetty-friend",
+        "kind": "act",
+        "title": "Static hears that Hoppy keeps a place for the traveller",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=hoppycat-table-welcome,value=true)"
+            }
+          ]
+        },
+        "words": "hoppycat-table-welcome is set",
+        "ids": "hoppycat-table-welcome is set",
+        "latch": [
+          "flag(key=hoppycat-table-welcome,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "hoppycat-table-welcome"
+          ],
+          "flag": [
+            "hoppycat-table-welcome"
+          ]
+        },
+        "at": "hoppycat-signal-jetty",
+        "subject": "hoppycat-staticwashere",
+        "on": "talk",
+        "sets": [
+          "hoppycat-table-jetty-friend"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:hoppycat-table-broadcast",
+        "kind": "act",
+        "title": "Tapi hears what Mira has offered",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=hoppycat-table-mira-offer,value=true)"
+            }
+          ]
+        },
+        "words": "hoppycat-table-mira-offer is set",
+        "ids": "hoppycat-table-mira-offer is set",
+        "latch": [
+          "flag(key=hoppycat-table-mira-offer,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "hoppycat-table-mira-offer"
+          ],
+          "flag": [
+            "hoppycat-table-mira-offer"
+          ]
+        },
+        "at": "hoppycat-halfway-tea-garden",
+        "subject": "hoppycat-tapi-lilt",
+        "on": "talk",
+        "sets": [
+          "hoppycat-table-broadcast"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
       }
     ],
     "wants": [
@@ -3353,6 +4025,12 @@
         "avatar": "hoppycat-glim-twice",
         "kind": "item",
         "target": "hoppycat-loop-token",
+        "items": []
+      },
+      {
+        "avatar": "hoppycat-hoppy-cat",
+        "kind": "item",
+        "target": "hoppycat-red-thread-spool",
         "items": []
       }
     ],
@@ -3534,6 +4212,16 @@
         "gates": [],
         "acts": []
       },
+      "hoppycat-table-broadcast": {
+        "kind": "latch",
+        "setBy": [
+          "act:hoppycat-table-broadcast"
+        ],
+        "clearedBy": [],
+        "readBy": [],
+        "gates": [],
+        "acts": []
+      },
       "hoppycat-table-credit": {
         "kind": "latch",
         "setBy": [
@@ -3544,8 +4232,12 @@
           "act:hoppycat-table-mira-agree",
           "act:hoppycat-table-share-ledger"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-mira-agree",
           "act:hoppycat-table-mira-arrived",
           "act:hoppycat-table-share-ledger",
@@ -3564,8 +4256,12 @@
         "readBy": [
           "act:hoppycat-table-evening"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
           "act:hoppycat-table-invitation",
@@ -3594,9 +4290,12 @@
           "item:hoppycat-evening-programme"
         ],
         "gates": [
+          "item:hoppycat-return-path-checklist",
           "item:hoppycat-evening-programme"
         ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-mira-agree",
           "act:hoppycat-table-mira-arrived",
           "act:hoppycat-table-share-mira",
@@ -3616,8 +4315,12 @@
           "act:hoppycat-table-invitation",
           "act:hoppycat-table-tomorrow"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-tomorrow",
           "act:hoppycat-table-invitation",
           "act:hoppycat-table-signal"
@@ -3632,8 +4335,12 @@
         "readBy": [
           "act:hoppycat-table-glim-arrived"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-glim-arrived",
           "act:hoppycat-table-cup",
           "act:hoppycat-table-share-glim",
@@ -3653,8 +4360,12 @@
           "act:hoppycat-table-cup",
           "act:hoppycat-table-share-glim"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-cup",
           "act:hoppycat-table-share-glim",
           "act:hoppycat-table-evening",
@@ -3670,12 +4381,28 @@
         ],
         "clearedBy": [],
         "readBy": [
-          "act:hoppycat-table-signal"
+          "act:hoppycat-table-signal",
+          "item:hoppycat-return-path-checklist"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
+          "act:hoppycat-table-invitation",
           "act:hoppycat-table-signal"
         ]
+      },
+      "hoppycat-table-jetty-friend": {
+        "kind": "latch",
+        "setBy": [
+          "act:hoppycat-table-jetty-friend"
+        ],
+        "clearedBy": [],
+        "readBy": [],
+        "gates": [],
+        "acts": []
       },
       "hoppycat-table-ledger": {
         "kind": "latch",
@@ -3686,8 +4413,12 @@
         "readBy": [
           "act:hoppycat-table-credit"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-credit",
           "act:hoppycat-table-mira-agree",
           "act:hoppycat-table-mira-arrived",
@@ -3707,8 +4438,12 @@
         "readBy": [
           "act:hoppycat-table-prism-ready"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-prism-ready",
           "act:hoppycat-table-lumen-agree",
           "act:hoppycat-table-lumen-arrived",
@@ -3774,6 +4509,7 @@
         ],
         "clearedBy": [],
         "readBy": [
+          "act:hoppycat-table-broadcast",
           "act:hoppycat-table-draft-chosen",
           "act:hoppycat-table-paint-chosen",
           "item:hoppycat-draft-page",
@@ -3783,6 +4519,7 @@
         "gates": [
           "resident:hoppycat-penny-vellum",
           "resident:hoppycat-ledger-opus",
+          "item:hoppycat-return-path-checklist",
           "item:hoppycat-draft-page",
           "item:hoppycat-evening-programme"
         ],
@@ -3810,7 +4547,8 @@
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
           "act:hoppycat-table-invitation",
-          "act:hoppycat-table-signal"
+          "act:hoppycat-table-signal",
+          "act:hoppycat-table-broadcast"
         ]
       },
       "hoppycat-table-nix": {
@@ -3850,9 +4588,12 @@
           "item:hoppycat-evening-programme"
         ],
         "gates": [
+          "item:hoppycat-return-path-checklist",
           "item:hoppycat-evening-programme"
         ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-mira-agree",
           "act:hoppycat-table-mira-arrived",
           "act:hoppycat-table-share-mira",
@@ -3904,7 +4645,8 @@
         ],
         "gates": [
           "resident:hoppycat-rill-current",
-          "resident:hoppycat-arc"
+          "resident:hoppycat-arc",
+          "item:hoppycat-return-path-checklist"
         ],
         "acts": [
           "act:hoppycat-route",
@@ -3938,8 +4680,12 @@
           "act:hoppycat-table-lumen-agree",
           "act:hoppycat-table-share-lumen"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-lumen-agree",
           "act:hoppycat-table-lumen-arrived",
           "act:hoppycat-table-share-lumen",
@@ -3960,9 +4706,12 @@
           "item:hoppycat-sol-programme"
         ],
         "gates": [
+          "item:hoppycat-return-path-checklist",
           "item:hoppycat-sol-programme"
         ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-share-sol",
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
@@ -3980,8 +4729,12 @@
           "act:hoppycat-table-route-garden",
           "act:hoppycat-table-route-jetty"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-route-jetty",
           "act:hoppycat-table-route-garden",
           "act:hoppycat-table-route-ready",
@@ -4011,8 +4764,12 @@
         "readBy": [
           "act:hoppycat-table-route-ready"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-route-ready",
           "act:hoppycat-table-share-rill",
           "act:hoppycat-table-evening",
@@ -4030,8 +4787,12 @@
         "readBy": [
           "act:hoppycat-table-route-ready"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-route-ready",
           "act:hoppycat-table-share-rill",
           "act:hoppycat-table-evening",
@@ -4049,8 +4810,12 @@
         "readBy": [
           "act:hoppycat-table-share-rill"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-share-rill",
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
@@ -4067,8 +4832,12 @@
         "readBy": [
           "act:hoppycat-table-evening"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
           "act:hoppycat-table-invitation",
@@ -4084,8 +4853,12 @@
         "readBy": [
           "act:hoppycat-table-evening"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
           "act:hoppycat-table-invitation",
@@ -4101,8 +4874,12 @@
         "readBy": [
           "act:hoppycat-table-evening"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
           "act:hoppycat-table-invitation",
@@ -4118,8 +4895,12 @@
         "readBy": [
           "act:hoppycat-table-evening"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
           "act:hoppycat-table-invitation",
@@ -4135,8 +4916,12 @@
         "readBy": [
           "act:hoppycat-table-evening"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
           "act:hoppycat-table-invitation",
@@ -4152,8 +4937,12 @@
         "readBy": [
           "act:hoppycat-table-evening"
         ],
-        "gates": [],
+        "gates": [
+          "item:hoppycat-return-path-checklist"
+        ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
           "act:hoppycat-table-invitation",
@@ -4180,9 +4969,12 @@
           "act:hoppycat-table-reading"
         ],
         "gates": [
+          "item:hoppycat-return-path-checklist",
           "item:hoppycat-sol-programme"
         ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-reading",
           "act:hoppycat-table-share-sol",
           "act:hoppycat-table-evening",
@@ -4190,6 +4982,16 @@
           "act:hoppycat-table-invitation",
           "act:hoppycat-table-signal"
         ]
+      },
+      "hoppycat-table-thread": {
+        "kind": "latch",
+        "setBy": [
+          "act:hoppycat-table-thread"
+        ],
+        "clearedBy": [],
+        "readBy": [],
+        "gates": [],
+        "acts": []
       },
       "hoppycat-table-tomorrow": {
         "kind": "latch",
@@ -4209,14 +5011,18 @@
         "clearedBy": [],
         "readBy": [
           "act:hoppycat-table-evening",
+          "act:hoppycat-table-jetty-friend",
           "act:hoppycat-table-patch",
           "act:hoppycat-table-ring",
           "resident:hoppycat-ledger-sonnet"
         ],
         "gates": [
-          "resident:hoppycat-ledger-sonnet"
+          "resident:hoppycat-ledger-sonnet",
+          "item:hoppycat-return-path-checklist"
         ],
         "acts": [
+          "act:hoppycat-return",
+          "act:hoppycat-signal",
           "act:hoppycat-table-ring",
           "act:hoppycat-table-patch",
           "act:hoppycat-table-lumen-agree",
@@ -4224,7 +5030,8 @@
           "act:hoppycat-table-evening",
           "act:hoppycat-table-tomorrow",
           "act:hoppycat-table-invitation",
-          "act:hoppycat-table-signal"
+          "act:hoppycat-table-signal",
+          "act:hoppycat-table-jetty-friend"
         ]
       },
       "hoppycat-thread": {
@@ -4279,30 +5086,37 @@
         "holder": "hoppycat-signal-jetty",
         "consumedBy": [],
         "readBy": [
-          "act:hoppycat-thread"
+          "act:hoppycat-table-thread",
+          "act:hoppycat-thread",
+          "item:hoppycat-context-seed",
+          "item:hoppycat-fermata-clapper"
         ]
       },
       {
         "id": "hoppycat-provenance-card",
         "name": "The Maker's Label",
-        "holder": "hoppycat-meraki-atelier",
+        "holder": "hoppycat-tapi-lilt",
+        "home": "hoppycat-meraki-atelier",
         "consumedBy": [],
         "readBy": [
           "act:hoppycat-record",
           "act:hoppycat-table-credit",
-          "act:hoppycat-table-share-ledger"
+          "act:hoppycat-table-share-ledger",
+          "item:hoppycat-provenance-card"
         ]
       },
       {
         "id": "hoppycat-unfinished-prism",
         "name": "Crooked Prism",
-        "holder": "hoppycat-prism-foundry",
+        "holder": "hoppycat-staticwashere",
+        "home": "hoppycat-prism-foundry",
         "consumedBy": [],
         "readBy": [
           "act:hoppycat-facet",
           "act:hoppycat-table-lumen",
           "act:hoppycat-table-prism-ready",
-          "act:hoppycat-table-share-lumen"
+          "act:hoppycat-table-share-lumen",
+          "item:hoppycat-unfinished-prism"
         ]
       },
       {
@@ -4312,7 +5126,8 @@
         "consumedBy": [],
         "readBy": [
           "act:hoppycat-memory",
-          "act:hoppycat-table-patch"
+          "act:hoppycat-table-patch",
+          "item:hoppycat-context-seed"
         ]
       },
       {
@@ -4326,29 +5141,34 @@
           "act:hoppycat-table-route-garden",
           "act:hoppycat-table-route-jetty",
           "act:hoppycat-table-route-ready",
-          "act:hoppycat-table-share-rill"
+          "act:hoppycat-table-share-rill",
+          "item:hoppycat-concordance-compass"
         ]
       },
       {
         "id": "hoppycat-meraki-brush",
         "name": "Mira's Worn Brush",
-        "holder": "hoppycat-meraki-atelier",
+        "holder": "hoppycat-staticwashere",
+        "home": "hoppycat-meraki-atelier",
         "consumedBy": [],
         "readBy": [
           "act:hoppycat-draft",
-          "act:hoppycat-table-paint-chosen"
+          "act:hoppycat-table-paint-chosen",
+          "item:hoppycat-meraki-brush"
         ]
       },
       {
         "id": "hoppycat-loop-token",
         "name": "Glim's Place Ring",
-        "holder": "hoppycat-halfway-tea-garden",
+        "holder": "hoppycat-hoppy-cat",
+        "home": "hoppycat-halfway-tea-garden",
         "consumedBy": [],
         "readBy": [
           "act:hoppycat-rehearsal",
           "act:hoppycat-table-glim-agree",
           "act:hoppycat-table-ring",
           "act:hoppycat-table-share-glim",
+          "item:hoppycat-concordance-compass",
           "item:hoppycat-loop-token"
         ]
       },
@@ -4359,13 +5179,14 @@
         "consumedBy": [],
         "readBy": [
           "act:hoppycat-table-tomorrow",
-          "act:hoppycat-tomorrow"
+          "act:hoppycat-tomorrow",
+          "item:hoppycat-fermata-clapper"
         ]
       },
       {
         "id": "hoppycat-halfway-cup",
         "name": "Two-Handled Cup",
-        "holder": "hoppycat-halfway-tea-garden",
+        "holder": "hoppycat-hoppy-cat",
         "consumedBy": [],
         "readBy": [
           "act:hoppycat-table-cup",
@@ -4381,13 +5202,15 @@
           "act:hoppycat-return",
           "act:hoppycat-signal",
           "act:hoppycat-table-invitation",
-          "act:hoppycat-table-signal"
+          "act:hoppycat-table-signal",
+          "item:hoppycat-return-path-checklist"
         ]
       },
       {
         "id": "hoppycat-draft-page",
         "name": "Mira's Draft",
-        "holder": "hoppycat-meraki-atelier",
+        "holder": "hoppycat-tapi-lilt",
+        "home": "hoppycat-meraki-atelier",
         "consumedBy": [],
         "readBy": [
           "act:hoppycat-table-draft-chosen"
@@ -4479,6 +5302,11 @@
         "place:hoppycat-open-record-cathedral",
         "resident:hoppycat-staticwashere"
       ],
+      "act:hoppycat-table-broadcast": [
+        "flag:hoppycat-table-mira-offer",
+        "place:hoppycat-halfway-tea-garden",
+        "resident:hoppycat-tapi-lilt"
+      ],
       "act:hoppycat-table-credit": [
         "flag:hoppycat-table-ledger",
         "item:hoppycat-provenance-card",
@@ -4528,6 +5356,11 @@
       "act:hoppycat-table-invitation": [
         "flag:hoppycat-table-evening",
         "item:hoppycat-return-path-checklist",
+        "place:hoppycat-signal-jetty",
+        "resident:hoppycat-staticwashere"
+      ],
+      "act:hoppycat-table-jetty-friend": [
+        "flag:hoppycat-table-welcome",
         "place:hoppycat-signal-jetty",
         "resident:hoppycat-staticwashere"
       ],
@@ -4685,6 +5518,11 @@
         "place:hoppycat-settled-light-theatre",
         "resident:hoppycat-solwashere"
       ],
+      "act:hoppycat-table-thread": [
+        "item:hoppycat-red-thread-spool",
+        "place:hoppycat-halfway-tea-garden",
+        "resident:hoppycat-hoppy-cat"
+      ],
       "act:hoppycat-table-tomorrow": [
         "flag:hoppycat-table-evening",
         "flag:hoppycat-table-pause",
@@ -4752,6 +5590,9 @@
       "flag:hoppycat-signal": [
         "act:hoppycat-signal"
       ],
+      "flag:hoppycat-table-broadcast": [
+        "act:hoppycat-table-broadcast"
+      ],
       "flag:hoppycat-table-credit": [
         "act:hoppycat-table-credit"
       ],
@@ -4775,6 +5616,9 @@
       ],
       "flag:hoppycat-table-invitation": [
         "act:hoppycat-table-invitation"
+      ],
+      "flag:hoppycat-table-jetty-friend": [
+        "act:hoppycat-table-jetty-friend"
       ],
       "flag:hoppycat-table-ledger": [
         "act:hoppycat-table-ledger"
@@ -4860,6 +5704,9 @@
       "flag:hoppycat-table-sol": [
         "act:hoppycat-table-sol"
       ],
+      "flag:hoppycat-table-thread": [
+        "act:hoppycat-table-thread"
+      ],
       "flag:hoppycat-table-tomorrow": [
         "act:hoppycat-table-tomorrow"
       ],
@@ -4875,12 +5722,27 @@
       "flag:hoppycat-welcome": [
         "act:hoppycat-welcome"
       ],
+      "item:hoppycat-concordance-compass": [
+        "item:hoppycat-loop-token",
+        "resident:hoppycat-glim-twice"
+      ],
+      "item:hoppycat-context-seed": [
+        "item:hoppycat-red-thread-spool",
+        "place:hoppycat-halfway-tea-garden"
+      ],
       "item:hoppycat-draft-page": [
         "flag:hoppycat-table-mira-offer"
       ],
       "item:hoppycat-evening-programme": [
         "flag:hoppycat-table-draft-ready",
         "flag:hoppycat-table-paint-ready"
+      ],
+      "item:hoppycat-fermata-clapper": [
+        "item:hoppycat-red-thread-spool",
+        "place:hoppycat-settled-light-theatre"
+      ],
+      "item:hoppycat-return-path-checklist": [
+        "flag:hoppycat-table-invitation"
       ],
       "item:hoppycat-sol-programme": [
         "flag:hoppycat-table-reading"
@@ -4907,6 +5769,9 @@
       ],
       "want:hoppycat-glim-twice": [
         "resident:hoppycat-glim-twice"
+      ],
+      "want:hoppycat-hoppy-cat": [
+        "resident:hoppycat-hoppy-cat"
       ]
     }
   },
@@ -4930,6 +5795,16 @@
       "kind": "drawn",
       "class": "latch",
       "words": "hoppycat-goldfish-tank was drawn"
+    },
+    "drawn(id=hoppycat-meraki-atelier)": {
+      "kind": "drawn",
+      "class": "latch",
+      "words": "hoppycat-meraki-atelier was drawn"
+    },
+    "drawn(id=hoppycat-prism-foundry)": {
+      "kind": "drawn",
+      "class": "latch",
+      "words": "hoppycat-prism-foundry was drawn"
     },
     "flag(key=hoppycat-credits,value=true)": {
       "kind": "flag",
@@ -5156,6 +6031,26 @@
       "class": "live",
       "words": "hoppycat-glim-twice holds hoppycat-loop-token"
     },
+    "holding(actor=hoppycat-hoppy-cat,item=hoppycat-loop-token)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "hoppycat-hoppy-cat holds hoppycat-loop-token"
+    },
+    "holding(actor=hoppycat-staticwashere,item=hoppycat-meraki-brush)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "hoppycat-staticwashere holds hoppycat-meraki-brush"
+    },
+    "holding(actor=hoppycat-staticwashere,item=hoppycat-unfinished-prism)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "hoppycat-staticwashere holds hoppycat-unfinished-prism"
+    },
+    "holding(actor=hoppycat-tapi-lilt,item=hoppycat-provenance-card)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "hoppycat-tapi-lilt holds hoppycat-provenance-card"
+    },
     "holding(item=hoppycat-concordance-compass,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -5221,10 +6116,55 @@
       "class": "live",
       "words": "the traveler holds hoppycat-unfinished-prism"
     },
+    "item_at(item=hoppycat-concordance-compass,place=hoppycat-goldfish-tank)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "hoppycat-concordance-compass lies at hoppycat-goldfish-tank"
+    },
+    "item_at(item=hoppycat-context-seed,place=hoppycat-prism-foundry)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "hoppycat-context-seed lies at hoppycat-prism-foundry"
+    },
+    "item_at(item=hoppycat-fermata-clapper,place=hoppycat-settled-light-theatre)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "hoppycat-fermata-clapper lies at hoppycat-settled-light-theatre"
+    },
     "item_at(item=hoppycat-loop-token,place=hoppycat-halfway-tea-garden)": {
       "kind": "item_at",
       "class": "live",
       "words": "hoppycat-loop-token lies at hoppycat-halfway-tea-garden"
+    },
+    "item_at(item=hoppycat-meraki-brush,place=hoppycat-meraki-atelier)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "hoppycat-meraki-brush lies at hoppycat-meraki-atelier"
+    },
+    "item_at(item=hoppycat-provenance-card,place=hoppycat-meraki-atelier)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "hoppycat-provenance-card lies at hoppycat-meraki-atelier"
+    },
+    "item_at(item=hoppycat-return-path-checklist,place=hoppycat-signal-jetty)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "hoppycat-return-path-checklist lies at hoppycat-signal-jetty"
+    },
+    "item_at(item=hoppycat-unfinished-prism,place=hoppycat-prism-foundry)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "hoppycat-unfinished-prism lies at hoppycat-prism-foundry"
+    },
+    "item_near(item=hoppycat-red-thread-spool,place=hoppycat-halfway-tea-garden)": {
+      "kind": "item_near",
+      "class": "live",
+      "words": "hoppycat-red-thread-spool is in hoppycat-halfway-tea-garden"
+    },
+    "item_near(item=hoppycat-red-thread-spool,place=hoppycat-settled-light-theatre)": {
+      "kind": "item_near",
+      "class": "live",
+      "words": "hoppycat-red-thread-spool is in hoppycat-settled-light-theatre"
     },
     "item_near(item=hoppycat-return-path-checklist,place=hoppycat-signal-jetty)": {
       "kind": "item_near",
