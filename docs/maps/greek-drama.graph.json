@@ -4402,24 +4402,39 @@
             {
               "op": "atom",
               "atom": "choice(key=greek-atreid-account,value=aeschylus)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus",
-        "ids": "greek-atreid-account chosen as aeschylus",
+        "words": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set",
+        "ids": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)"
+          "choice(key=greek-atreid-account,value=aeschylus)",
+          "flag(key=greek-atreid-heard-aeschylus,value=true)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-atreid-aeschylus"
+            "greek-atreid-aeschylus",
+            "greek-hear-electra-aeschylus"
           ],
           "choice": [
             "greek-atreid-account=aeschylus"
           ],
+          "flag": [
+            "greek-atreid-heard-aeschylus"
+          ],
           "item": [
             "greek-atreid-record"
+          ],
+          "place": [
+            "greek-argos-tomb"
+          ],
+          "resident": [
+            "greek-electra-aeschylus"
           ]
         }
       },
@@ -4433,24 +4448,39 @@
             {
               "op": "atom",
               "atom": "choice(key=greek-atreid-account,value=sophocles)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-sophocles,value=true)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as sophocles",
-        "ids": "greek-atreid-account chosen as sophocles",
+        "words": "greek-atreid-account chosen as sophocles and greek-atreid-heard-sophocles is set",
+        "ids": "greek-atreid-account chosen as sophocles and greek-atreid-heard-sophocles is set",
         "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)"
+          "choice(key=greek-atreid-account,value=sophocles)",
+          "flag(key=greek-atreid-heard-sophocles,value=true)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-atreid-sophocles"
+            "greek-atreid-sophocles",
+            "greek-hear-electra-sophocles"
           ],
           "choice": [
             "greek-atreid-account=sophocles"
           ],
+          "flag": [
+            "greek-atreid-heard-sophocles"
+          ],
           "item": [
             "greek-atreid-record"
+          ],
+          "place": [
+            "greek-mycenae-palace"
+          ],
+          "resident": [
+            "greek-electra-sophocles"
           ]
         }
       },
@@ -4464,24 +4494,39 @@
             {
               "op": "atom",
               "atom": "choice(key=greek-atreid-account,value=euripides)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-euripides,value=true)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as euripides",
-        "ids": "greek-atreid-account chosen as euripides",
+        "words": "greek-atreid-account chosen as euripides and greek-atreid-heard-euripides is set",
+        "ids": "greek-atreid-account chosen as euripides and greek-atreid-heard-euripides is set",
         "latch": [
-          "choice(key=greek-atreid-account,value=euripides)"
+          "choice(key=greek-atreid-account,value=euripides)",
+          "flag(key=greek-atreid-heard-euripides,value=true)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-atreid-euripides"
+            "greek-atreid-euripides",
+            "greek-hear-electra-euripides"
           ],
           "choice": [
             "greek-atreid-account=euripides"
           ],
+          "flag": [
+            "greek-atreid-heard-euripides"
+          ],
           "item": [
             "greek-atreid-record"
+          ],
+          "place": [
+            "greek-argive-farm"
+          ],
+          "resident": [
+            "greek-electra-euripides"
           ]
         }
       },
@@ -24903,10 +24948,12 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-atreid-aeschylus-hearing",
-          "act:greek-atreid-aeschylus-refusal"
+          "act:greek-atreid-aeschylus-refusal",
+          "item:greek-tomb-testimony"
         ],
         "gates": [
           "resident:greek-cilissa",
+          "item:greek-tomb-testimony",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-story-aeschylus-agamemnon-record",
           "item:greek-areopagus-cilissa-testimony",
@@ -24946,10 +24993,12 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-atreid-euripides-hearing",
-          "act:greek-atreid-euripides-refusal"
+          "act:greek-atreid-euripides-refusal",
+          "item:greek-farm-testimony"
         ],
         "gates": [
           "resident:greek-cilissa",
+          "item:greek-farm-testimony",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-story-aeschylus-agamemnon-record",
           "item:greek-areopagus-cilissa-testimony",
@@ -24986,10 +25035,12 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-atreid-sophocles-hearing",
-          "act:greek-atreid-sophocles-refusal"
+          "act:greek-atreid-sophocles-refusal",
+          "item:greek-palace-testimony"
         ],
         "gates": [
           "resident:greek-cilissa",
+          "item:greek-palace-testimony",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-story-aeschylus-agamemnon-record",
           "item:greek-areopagus-cilissa-testimony",
@@ -26833,7 +26884,7 @@
       {
         "id": "greek-egypt-testimony",
         "name": "The Egyptian Witness Tablet",
-        "holder": "greek-egypt-tomb",
+        "holder": "greek-pagasae-pilot",
         "consumedBy": [],
         "readBy": [
           "act:greek-helen-egypt-passage",
@@ -26843,7 +26894,7 @@
       {
         "id": "greek-troy-testimony",
         "name": "The Trojan Witness Tablet",
-        "holder": "greek-troy-beach",
+        "holder": "greek-pagasae-pilot",
         "consumedBy": [],
         "readBy": [
           "act:greek-helen-troy-passage",
@@ -26853,7 +26904,7 @@
       {
         "id": "greek-tomb-testimony",
         "name": "The Tomb Witness Tablet",
-        "holder": "greek-argos-tomb",
+        "holder": "greek-argos-palace",
         "consumedBy": [],
         "readBy": [
           "act:greek-areopagus-file-atreid-evidence",
@@ -26866,7 +26917,7 @@
       {
         "id": "greek-palace-testimony",
         "name": "The Palace Witness Tablet",
-        "holder": "greek-mycenae-palace",
+        "holder": "greek-argive-jury",
         "consumedBy": [],
         "readBy": [
           "act:greek-atreid-sophocles-hearing",
@@ -26876,7 +26927,7 @@
       {
         "id": "greek-farm-testimony",
         "name": "The Farmer's Witness Tablet",
-        "holder": "greek-argive-farm",
+        "holder": "greek-argive-jury",
         "consumedBy": [],
         "readBy": [
           "act:greek-atreid-euripides-hearing",
@@ -26928,7 +26979,7 @@
       {
         "id": "greek-ajax-plea",
         "name": "Teucer’s Written Plea",
-        "holder": "greek-greek-camp",
+        "holder": "greek-ajax-tecmessa",
         "consumedBy": [],
         "readBy": [
           "act:greek-ajax-choose-appeal",
@@ -26989,7 +27040,7 @@
       {
         "id": "greek-helen-accounts",
         "name": "Helen’s Account Tablet",
-        "holder": "greek-harbor",
+        "holder": "greek-story-aeschylus-suppliant-women-second",
         "consumedBy": [],
         "readBy": [
           "act:greek-helen-egypt",
@@ -27659,7 +27710,7 @@
       {
         "id": "greek-marathon-captive-bond",
         "name": "The Captive’s Bond",
-        "holder": "greek-marathon",
+        "holder": "greek-road-athens-marathon",
         "consumedBy": [],
         "readBy": [
           "act:greek-marathon-household-custody",
@@ -27729,7 +27780,7 @@
       {
         "id": "greek-story-aristophanes-wasps-licked-bowl",
         "name": "The Dog’s Licked Bowl",
-        "holder": "greek-jury-house",
+        "holder": "greek-story-aristophanes-clouds-first",
         "consumedBy": [
           "greek-story-aristophanes-wasps-set-bowl-aside"
         ],
@@ -27761,7 +27812,7 @@
       {
         "id": "greek-story-aristophanes-birds-speaking-sprig",
         "name": "The Sparrows’ Speaking Sprig",
-        "holder": "greek-bird-wilderness",
+        "holder": "greek-story-aristophanes-peace-first",
         "consumedBy": [
           "greek-story-aristophanes-birds-mark-council-turn"
         ],
@@ -27807,7 +27858,7 @@
       {
         "id": "greek-story-aristophanes-wealth-sowing-seed",
         "name": "Chremylus’s Sowing Seed",
-        "holder": "greek-attic-farm",
+        "holder": "greek-story-aristophanes-acharnians-first",
         "consumedBy": [
           "greek-story-aristophanes-wealth-sow-last-furrow"
         ],
@@ -30449,7 +30500,8 @@
         "choice:greek-eleusis-urn-disposition=altar"
       ],
       "item:greek-farm-testimony": [
-        "choice:greek-atreid-account=euripides"
+        "choice:greek-atreid-account=euripides",
+        "flag:greek-atreid-heard-euripides"
       ],
       "item:greek-hecuba-grave-wreath": [
         "choice:greek-story-euripides-hecuba-outcome=first"
@@ -30498,7 +30550,8 @@
         "resident:greek-theseus"
       ],
       "item:greek-palace-testimony": [
-        "choice:greek-atreid-account=sophocles"
+        "choice:greek-atreid-account=sophocles",
+        "flag:greek-atreid-heard-sophocles"
       ],
       "item:greek-phthia-peleus-surety": [
         "choice:greek-story-euripides-andromache-outcome=second"
@@ -30758,7 +30811,8 @@
         "choice:greek-story-euripides-tauris-outcome=second"
       ],
       "item:greek-tomb-testimony": [
-        "choice:greek-atreid-account=aeschylus"
+        "choice:greek-atreid-account=aeschylus",
+        "flag:greek-atreid-heard-aeschylus"
       ],
       "item:greek-trachis-guard-ration": [
         "choice:greek-story-sophocles-women-of-trachis-outcome=second"

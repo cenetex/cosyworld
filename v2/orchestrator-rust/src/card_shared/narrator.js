@@ -4822,7 +4822,8 @@
             personalQuests: false,
             seed: "The Danaids\u2019 leader keeps the altar hearth and shares bread with those going on to Corinth.",
             values: {
-              "greek-story-euripides-hippolytus-object": 5
+              "greek-story-euripides-hippolytus-object": 5,
+              "greek-helen-accounts": 5
             },
             want: {
               kind: "place",
@@ -6404,7 +6405,7 @@
           "greek-egypt-testimony": {
             name: "The Egyptian Witness Tablet",
             startLevel: 6,
-            holder: "greek-egypt-tomb",
+            holder: "greek-pagasae-pilot",
             seed: "Records Helen\u2019s stay in Egypt, apart from the phantom sent to Troy.",
             art: "assets/greek-drama/testimony.png",
             requires: [
@@ -6433,7 +6434,7 @@
           },
           "greek-troy-testimony": {
             name: "The Trojan Witness Tablet",
-            holder: "greek-troy-beach",
+            holder: "greek-pagasae-pilot",
             seed: "Records Helen\u2019s journey from Troy, with no phantom in her place.",
             art: "assets/greek-drama/troy-testimony.png",
             requires: [
@@ -6462,7 +6463,7 @@
           },
           "greek-tomb-testimony": {
             name: "The Tomb Witness Tablet",
-            holder: "greek-argos-tomb",
+            holder: "greek-argos-palace",
             seed: "Its account begins with offerings and a meeting at Agamemnon\u2019s tomb.",
             art: "assets/greek-drama/tomb-testimony.png",
             requires: [
@@ -6470,6 +6471,11 @@
                 kind: "choice",
                 key: "greek-atreid-account",
                 value: "aeschylus"
+              },
+              {
+                kind: "flag",
+                key: "greek-atreid-heard-aeschylus",
+                value: true
               }
             ],
             author: "greek-electra-aeschylus",
@@ -6491,7 +6497,7 @@
           },
           "greek-palace-testimony": {
             name: "The Palace Witness Tablet",
-            holder: "greek-mycenae-palace",
+            holder: "greek-argive-jury",
             seed: "Its account begins with Electra waiting outside the Mycenaean palace.",
             art: "assets/greek-drama/palace-testimony.png",
             requires: [
@@ -6499,6 +6505,11 @@
                 kind: "choice",
                 key: "greek-atreid-account",
                 value: "sophocles"
+              },
+              {
+                kind: "flag",
+                key: "greek-atreid-heard-sophocles",
+                value: true
               }
             ],
             author: "greek-electra-sophocles",
@@ -6520,7 +6531,7 @@
           },
           "greek-farm-testimony": {
             name: "The Farmer's Witness Tablet",
-            holder: "greek-argive-farm",
+            holder: "greek-argive-jury",
             seed: "Its account begins in a poor household in the Argive countryside.",
             art: "assets/greek-drama/farm-testimony.png",
             requires: [
@@ -6528,6 +6539,11 @@
                 kind: "choice",
                 key: "greek-atreid-account",
                 value: "euripides"
+              },
+              {
+                kind: "flag",
+                key: "greek-atreid-heard-euripides",
+                value: true
               }
             ],
             author: "greek-electra-euripides",
@@ -6602,7 +6618,7 @@
           },
           "greek-ajax-plea": {
             name: "Teucer\u2019s Written Plea",
-            holder: "greek-greek-camp",
+            holder: "greek-ajax-tecmessa",
             art: "assets/greek-drama/ajax-plea.png",
             requires: [
               {
@@ -6688,7 +6704,7 @@
           },
           "greek-helen-accounts": {
             name: "Helen\u2019s Account Tablet",
-            holder: "greek-harbor",
+            holder: "greek-story-aeschylus-suppliant-women-second",
             art: "assets/greek-drama/helen-accounts.png",
             seed: "Two copied accounts of Helen: the Egyptian account and the song about Troy.",
             author: "greek-rhapsode",
@@ -8213,7 +8229,7 @@
           },
           "greek-marathon-captive-bond": {
             name: "The Captive\u2019s Bond",
-            holder: "greek-marathon",
+            holder: "greek-road-athens-marathon",
             art: "assets/greek-drama/repertoire-greek-marathon-captive-bond.webp",
             seed: "The bearer stands surety for Eurystheus while the guards hold him at the altar.",
             author: "greek-marathon-keeper",
@@ -8387,7 +8403,7 @@
           },
           "greek-story-aristophanes-wasps-licked-bowl": {
             name: "The Dog\u2019s Licked Bowl",
-            holder: "greek-jury-house",
+            holder: "greek-story-aristophanes-clouds-first",
             art: "assets/greek-drama/libation-cup.png",
             seed: "The dog licked it clean after acquittal. Bdelycleon will put it away for the next meal.",
             requires: [
@@ -8453,7 +8469,7 @@
           },
           "greek-story-aristophanes-birds-speaking-sprig": {
             name: "The Sparrows\u2019 Speaking Sprig",
-            holder: "greek-bird-wilderness",
+            holder: "greek-story-aristophanes-peace-first",
             art: "assets/greek-drama/olive-branch.webp",
             seed: "The sparrows bring this to mark their turn and ask the Hoopoe to tie it to the council perch.",
             requires: [
@@ -8562,7 +8578,7 @@
           },
           "greek-story-aristophanes-wealth-sowing-seed": {
             name: "Chremylus\u2019s Sowing Seed",
-            holder: "greek-attic-farm",
+            holder: "greek-story-aristophanes-acharnians-first",
             art: "assets/greek-drama/wheat.png",
             seed: "The last seed Chremylus bought with the coin. Take it to him for the final furrow.",
             requires: [
@@ -11892,7 +11908,7 @@
             ],
             workId: "euripides-children-of-heracles",
             on: "talk",
-            text: "The guards bring Eurystheus to the altar alive. Demophon sets the captive\u2019s bond on the altar and asks who will answer for him, while Alcmene demands custody for the family he drove from its home."
+            text: "The guards bring Eurystheus to the altar alive. Demophon has a captive\u2019s bond drawn up and asks who will answer for him, while Alcmene demands custody for the family he drove from its home."
           },
           {
             id: "greek-open-door-return-dione",
