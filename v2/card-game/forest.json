@@ -114,7 +114,7 @@
       "home": "station",
       "values": {},
       "want": { "kind": "place", "target": "pond" },
-      "portrait": "assets/wittgenstein/wittgenstein.png"
+      "portrait": "assets/wittgenstein/wittgenstein.webp"
     },
     "listener": {
       "name": "The Listener",

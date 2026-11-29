@@ -1254,6 +1254,19 @@
           { kind: "noise", on: [{ kind: "ring" }], reason: "{actor} rang the bell during a perfectly good quiet moment." }
         ]
       },
+      wittgenstein: {
+        name: "Wittgenstein",
+        text: "A vagabond philosopher in a worn jacket. He pauses over an ordinary word.",
+        tastes: {
+          likes: "Plain speech, useful work, a quiet walk",
+          sore: "Grand claims with no example"
+        },
+        place: "station",
+        home: "station",
+        values: {},
+        want: { kind: "place", target: "pond" },
+        portrait: "assets/wittgenstein/wittgenstein.webp"
+      },
       listener: {
         name: "The Listener",
         text: "A black confessional box on iron-rimmed wheels. Behind the brass grille, someone listens.",
@@ -2017,6 +2030,7 @@
         "vale",
         "moth",
         "keeper",
+        "wittgenstein",
         "listener"
       ],
       items: [
@@ -30255,6 +30269,11 @@
       name: "The keeper",
       seed: "The keeper of the empty station."
     },
+    wittgenstein: {
+      kind: "avatar",
+      name: "Wittgenstein",
+      seed: "Ludwig Wittgenstein, a vagabond philosopher."
+    },
     listener: {
       kind: "avatar",
       name: "The Listener",
@@ -33989,7 +34008,8 @@
     "greek-antigone": "assets/sleep/residents/greek-antigone-sleeping.png",
     "greek-baker": "assets/sleep/greek-baker-sleeping.png",
     "greek-patroclus": "assets/sleep/residents/greek-patroclus-sleeping.png",
-    listener: "assets/listener/listener-sleeping.webp"
+    listener: "assets/listener/listener-sleeping.webp",
+    wittgenstein: "assets/wittgenstein/wittgenstein-sleeping.webp"
   };
   var sleepPortraitAssets = [
     ...[...travelers].flatMap(
@@ -35324,6 +35344,8 @@
       ...castCombatFacings("right"),
       ...rarityPortraitAssets.filter((file) => file.startsWith("assets/combat/")),
       "assets/boardyai/boardyai.png",
+      "assets/wittgenstein/wittgenstein.webp",
+      "assets/wittgenstein/wittgenstein-sleeping.webp",
       ...["rati", "skull", "whiskerwind"].map(
         (name) => `assets/lonely-forest/${name}.png`
       ),

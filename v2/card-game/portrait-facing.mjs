@@ -25,7 +25,8 @@ const groups = {
     ...castCombatFacings("right"),
     ...rarityPortraitAssets.filter((file) => file.startsWith("assets/combat/")),
     "assets/boardyai/boardyai.png",
-    "assets/wittgenstein/wittgenstein.png",
+    "assets/wittgenstein/wittgenstein.webp",
+    "assets/wittgenstein/wittgenstein-sleeping.webp",
     ...["rati", "skull", "whiskerwind"].map(
       (name) => `assets/lonely-forest/${name}.png`,
     ),

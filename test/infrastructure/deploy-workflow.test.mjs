@@ -1112,7 +1112,7 @@ describe("deploy workflow", () => {
       `"requested_model_id":"${gemma}","provider":"openrouter"`,
     );
     const cast = (vale, moth, badger) =>
-      `COSYWORLD_CARD_CHARACTER_MODELS_JSON = '{"vale":"${vale}","moth":"${moth}","keeper":"anthropic/claude-haiku-5.5","badger":"${badger}","listener":"${vale}"}'`;
+      `COSYWORLD_CARD_CHARACTER_MODELS_JSON = '{"vale":"${vale}","moth":"${moth}","keeper":"anthropic/claude-haiku-5.5","badger":"${badger}","listener":"${vale}","wittgenstein":"thinkingmachines/inkling-2-small"}'`;
     expect(primaryFlyConfig).toContain(cast(gemma, gemma, gemma));
     expect(lonelyForestFlyConfig).toContain(cast(gemma, gemma, gemma));
   });

@@ -8872,6 +8872,24 @@
       "cardHash": "1e86395ab9425d4083a138e3e7fe2a72fbd71370685182d309c20c2b1b4c3646",
       "phone": "assets/optimized/phone/webp/willows/thicket.webp",
       "phoneHash": "1afb03661eb3af33fcde7183f480814c21051c8eaf33c7a7fdd95f91614543b0"
+    },
+    "assets/wittgenstein/wittgenstein-sleeping.webp": {
+      "sourceHash": "fe2593fbbf9b9671145bfd0fc117b6ebd6852e7f5b1aef8335a6df4393b97419",
+      "stage": "assets/wittgenstein/wittgenstein-sleeping.webp",
+      "stageHash": "fe2593fbbf9b9671145bfd0fc117b6ebd6852e7f5b1aef8335a6df4393b97419",
+      "card": "assets/optimized/card/webp/wittgenstein/wittgenstein-sleeping.webp",
+      "cardHash": "42c584d57a92758345bda15116c44ad5e3b2ec648d60f40e85f6b18b907e9870",
+      "phone": "assets/optimized/phone/webp/wittgenstein/wittgenstein-sleeping.webp",
+      "phoneHash": "a5078c4231ae27a993d3d32446ba93124edc19db0b25f72ad11a7143c74fb8c3"
+    },
+    "assets/wittgenstein/wittgenstein.webp": {
+      "sourceHash": "7a84b6a309dbf458cdd38d4289168a959586fbec42c8e0253a4dcdacb6834e20",
+      "stage": "assets/wittgenstein/wittgenstein.webp",
+      "stageHash": "7a84b6a309dbf458cdd38d4289168a959586fbec42c8e0253a4dcdacb6834e20",
+      "card": "assets/optimized/card/webp/wittgenstein/wittgenstein.webp",
+      "cardHash": "2f8d2ac19479c3d64b492080701f005a98e03818ae76c59090bff0c560412e38",
+      "phone": "assets/optimized/phone/webp/wittgenstein/wittgenstein.webp",
+      "phoneHash": "f7112e56ab328a61b397db5d3c63b05859670df00d04f908304af7ad8c9a27dc"
     }
   },
   "crops": {}

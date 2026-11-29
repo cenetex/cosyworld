@@ -3161,8 +3161,8 @@ export function play(
   const active = knownActors(next);
   const residents = [
     ...new Set([
-      "moth",
-      "keeper",
+      ...active.filter((id) => Object.hasOwn(forest.people, id) &&
+        !humanAvatar(id) && travels(id, next)),
       ...active.filter((id) => id === BOARDY && !controlledByHuman(next, id)),
       ...active.filter(
         (id) =>
