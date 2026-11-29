@@ -74,8 +74,6 @@ export function forcedChain(pack) {
     memoized(`thing|${id}`, () => {
       const t = things[id];
       if (!t) return 0;
-      // Counted from a fresh world: a made thing that starts in play is
-      // fetched as it lies. Only one that starts used up has to be made.
       const made = t.startsUsed ? t.locked : null;
       return (
         1 +

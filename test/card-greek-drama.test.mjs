@@ -360,7 +360,6 @@ describe("Greek choices and their receipts", () => {
     world.actors["greek-antigone"].place = hollow;
     for (const item of ["greek-oil-flask", "greek-shovel"])
       world.items[item].holder = hollow;
-    // A flask pressed since the rite, not the one the rite used up.
     world.usedUp = world.usedUp.filter((id) => id !== "greek-oil-flask");
     expect(stateOf(world).flags["greek-burial-performed"]).toBe(true);
     expect(
@@ -459,7 +458,6 @@ describe("Before the Burial", () => {
     expect(veiled.gone).toEqual(["cloth"]);
     expect(entityActive(buried, "greek-colonus")).toBe(true);
     expect(entityActive(buried, "greek-eleusis")).toBe(true);
-    // The spent Oil is pressed again from the grove's Olives.
     const olives = take(move(buried, "greek-colonus"), "greek-olives");
     expect(olives.items["greek-olives"].holder).toBe("vale");
     expect(buried.items["greek-shovel"].holder).toBe("greek-polynices-hollow");

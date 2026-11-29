@@ -46,7 +46,6 @@ describe("the burial supplies", () => {
   it("stay where they are laid, dawn after dawn", () => {
     let s = funeralJourney().buried;
     const grave = "greek-polynices-hollow";
-    // A flask pressed since the rite and laid at the grave.
     s.usedUp = s.usedUp.filter((id) => id !== "greek-oil-flask");
     s.items["greek-oil-flask"].holder = grave;
     for (let day = 0; day < 3; day++) {

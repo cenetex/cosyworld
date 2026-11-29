@@ -62,8 +62,6 @@ import { exits } from "../v2/card-game/world.mjs";
 import { summonTransport } from "../v2/card-game/pack-transport.mjs";
 
 const LOOP = ["greek-bread", "greek-test-figs", "greek-test-wine"];
-// The Open Door's urn at Eleusis and the Cloth at Thetis's altar wait, made by
-// nobody yet: outside this loop.
 const unmade = (id) =>
   !LOOP.includes(id) && !packDefinition("greek-drama").items[id]?.locked;
 const inLoop = (used) =>

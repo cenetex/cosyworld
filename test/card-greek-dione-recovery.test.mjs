@@ -27,8 +27,6 @@ const bake = (t) =>
     .waitFor(DIONE).give(WATER, DIONE)
     .take(BREAD);
 
-// The first Wine lies at the gate. A later skin is pressed in Attica and
-// carried home.
 function packCargo(t) {
   if (!t.hands().includes("greek-wine-skin")) t.move("gate").take("wine-skin");
   t.move(COURTYARD, "harbor");

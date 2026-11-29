@@ -116,7 +116,6 @@ describe("a retire_item marked forGood", () => {
   it("still leaves the thing to be made again when the use is not marked", () => {
     const s = given(atCourtyard(), WINE);
     expect(s.gone).toBeUndefined();
-    // The Wine is pressed, not fetched: it waits used up for its maker.
     expect(s.usedUp).toContain(WINE);
     expect(s.items[WINE].holder).toBe("greek-gate");
     expect(neverBack(s, WINE)).toBe(false);

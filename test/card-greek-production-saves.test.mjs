@@ -15,8 +15,6 @@ const NEW = [
   "greek-cloth",
 ];
 
-// A save written before the chains: none of their cards exist, and a spent
-// flask of Oil had gone straight back to Colonus.
 function before(world, { oilWaits = false } = {}) {
   const old = structuredClone(world);
   old.packs[PACK].revision = 49;
