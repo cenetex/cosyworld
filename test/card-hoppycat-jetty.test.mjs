@@ -191,9 +191,10 @@ describe("the Signal Jetty lane", () => {
 describe("the way in", () => {
   it("starts every Hoppy Cat thing inside the archive, the spool at the jetty", () => {
     const fresh = createWorld();
-    const outside = Object.keys(pack.items).filter(
-      (id) => !pack.places[fresh.items[id].holder],
-    );
+    const outside = Object.keys(pack.items).filter((id) => {
+      const holder = fresh.items[id].holder;
+      return !pack.places[fresh.actors[holder]?.place ?? holder];
+    });
     expect(outside).toEqual([]);
     expect(fresh.items[SPOOL].holder).toBe(JETTY);
     const s = setup("pond");

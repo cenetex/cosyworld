@@ -98,6 +98,10 @@ describe("want data", () => {
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
       "willows-swede": { kind: "place", target: "willows-landing" },
       "hoppycat-glim-twice": { kind: "item", target: "hoppycat-loop-token" },
+      "hoppycat-hoppy-cat": {
+        kind: "item",
+        target: "hoppycat-red-thread-spool",
+      },
       boardyai: { kind: "connect", target: "humans" },
       ...(packPeople["ratiradio-rati"] ? {
         "ratiradio-raven": { kind: "place", target: "pond" },
