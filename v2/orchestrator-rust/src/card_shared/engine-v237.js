@@ -185,45 +185,45 @@
     ).map((card) => card.id)
   );
   function recordOf(s, traveler) {
-    const record7 = s.actors?.[traveler]?.arcana;
+    const record8 = s.actors?.[traveler]?.arcana;
     return {
-      proved: record7?.proved || [],
-      did: record7?.did || [],
-      level: record7?.level ?? null,
-      calls: record7?.calls ?? 0,
-      callers: record7?.callers || [],
-      need: record7?.need || [],
-      done: record7?.done || [],
-      spread: record7?.spread || [],
-      ...record7?.offer ? { offer: record7.offer } : {},
-      sale: record7?.sale === true,
-      paid: record7?.paid === true
+      proved: record8?.proved || [],
+      did: record8?.did || [],
+      level: record8?.level ?? null,
+      calls: record8?.calls ?? 0,
+      callers: record8?.callers || [],
+      need: record8?.need || [],
+      done: record8?.done || [],
+      spread: record8?.spread || [],
+      ...record8?.offer ? { offer: record8.offer } : {},
+      sale: record8?.sale === true,
+      paid: record8?.paid === true
     };
   }
   var arcanaLevel = (s, id) => {
-    const record7 = recordOf(s, id);
-    return Math.min(LEVEL_CAP, record7.level ?? record7.proved.length);
+    const record8 = recordOf(s, id);
+    return Math.min(LEVEL_CAP, record8.level ?? record8.proved.length);
   };
   var tarotsHeld = (actor) => actor?.arcana?.spread?.length ?? 0;
   var unlockedOf = (s, traveler) => [...new Set((s.actors?.[traveler]?.upgrades || []).filter(isArcanum))].sort();
   var rewardPending = (s, traveler) => recordOf(s, traveler).spread.some((slot) => slot.face === "reward");
-  function firstFoolSlot(s, traveler, record7 = recordOf(s, traveler)) {
-    if ((record7.level ?? record7.proved.length) > 0 || !record7.need.includes(STARTER)) return null;
-    return record7.spread.find((entry) => entry.card === STARTER && ["down", "reward"].includes(entry.face)) ?? null;
+  function firstFoolSlot(s, traveler, record8 = recordOf(s, traveler)) {
+    if ((record8.level ?? record8.proved.length) > 0 || !record8.need.includes(STARTER)) return null;
+    return record8.spread.find((entry) => entry.card === STARTER && ["down", "reward"].includes(entry.face)) ?? null;
   }
   function countResidentQuest(actor, resident) {
-    const record7 = actor.arcana ??= { proved: [], did: [] };
-    const callers = record7.callers || [];
-    if (!resident || callers.includes(resident) || (record7.calls ?? 0) >= CALLS)
+    const record8 = actor.arcana ??= { proved: [], did: [] };
+    const callers = record8.callers || [];
+    if (!resident || callers.includes(resident) || (record8.calls ?? 0) >= CALLS)
       return;
-    record7.callers = [...callers, resident].sort();
-    record7.calls = (record7.calls ?? 0) + 1;
+    record8.callers = [...callers, resident].sort();
+    record8.calls = (record8.calls ?? 0) + 1;
   }
   function called(s, traveler) {
     if (!humanPresent(s, traveler) || rewardPending(s, traveler)) return false;
-    const record7 = recordOf(s, traveler);
-    if (record7.offer) return record7.offer === s.actors[traveler].place;
-    return !record7.paid && (record7.sale || record7.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP && !firstFoolSlot(s, traveler, record7));
+    const record8 = recordOf(s, traveler);
+    if (record8.offer) return record8.offer === s.actors[traveler].place;
+    return !record8.paid && (record8.sale || record8.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP && !firstFoolSlot(s, traveler, record8));
   }
   var calledTravelers = (s) => Object.keys(s.actors || {}).sort().filter((id) => called(s, id));
   var selling = (s, traveler) => humanPresent(s, traveler) && !rewardPending(s, traveler) && !recordOf(s, traveler).paid && recordOf(s, traveler).sale;
@@ -285,9 +285,9 @@
     for (const pack of packs.filter((p) => p.recital?.actor === actor)) {
       const state = world.packs[pack.id];
       for (const verse of pack.recital.verses) {
-        const record7 = state.recitals[verse.choice];
-        if (verse.summons && record7 && record7.visit === null)
-          record7.visit = world.turn;
+        const record8 = state.recitals[verse.choice];
+        if (verse.summons && record8 && record8.visit === null)
+          record8.visit = world.turn;
       }
     }
   }
@@ -536,12 +536,12 @@
     if (records === void 0) return true;
     if (!records || typeof records !== "object" || Array.isArray(records))
       return false;
-    return Object.entries(records).every(([room, record7]) => {
+    return Object.entries(records).every(([room, record8]) => {
       const route = coordinates().find((entry) => entry.room === room);
-      if (!route || !coordinateEntityActive(world, route.from) || !record7 || Object.keys(record7).sort().join() !== "model,openedAt,scenery,temperament")
+      if (!route || !coordinateEntityActive(world, route.from) || !record8 || Object.keys(record8).sort().join() !== "model,openedAt,scenery,temperament")
         return false;
       const { address } = route;
-      const { model, scenery, temperament, openedAt } = record7;
+      const { model, scenery, temperament, openedAt } = record8;
       const seeded = draw(world, address);
       const event = world.log.find((entry) => entry.seq === openedAt);
       const parentOpened = records[route.from]?.openedAt ?? 0;
@@ -566,7 +566,7 @@
   var isElysiumModel = (id) => models.has(id);
   var isElysiumModelToken = (id) => tokens.has(id);
   var elysiumModelToken = (id) => `${id}-token`;
-  var firstTalk = (record7) => record7?.talkedAt === void 0 ? record7?.scatteredAt : record7.talkedAt;
+  var firstTalk = (record8) => record8?.talkedAt === void 0 ? record8?.scatteredAt : record8.talkedAt;
   var elysiumModelTalked = (s, id) => isElysiumModel(id) && Boolean(firstTalk(s.elysiumEncounters?.[id]));
   var keepsElysiumToken = (resident, item) => isElysiumModel(resident) && elysiumModelToken(resident) === item;
   var elysiumPortraitReady = (world, id) => world?.elysiumEncounters?.[id]?.portraitReady === true;
@@ -606,9 +606,9 @@
     } else if (event.elysiumModel) {
       s.elysiumEncounters[event.elysiumModel].talkedAt = event.seq;
     } else if (event.portraitModel) {
-      const record7 = s.elysiumEncounters[event.portraitModel];
-      record7.returnedAt = event.seq;
-      record7.returnedBy = event.actorId;
+      const record8 = s.elysiumEncounters[event.portraitModel];
+      record8.returnedAt = event.seq;
+      record8.returnedBy = event.actorId;
     }
   }
   function resetImportedElysiumEncounters(s, people2) {
@@ -642,17 +642,17 @@
     if (records === void 0) return true;
     if (!records || typeof records !== "object" || Array.isArray(records)) return false;
     const seq = (n) => Number.isSafeInteger(n) && n >= 1 && n <= s.eventSeq;
-    return Object.entries(records).every(([resident, record7]) => {
-      if (!isElysiumModel(resident) || !s.actors[resident] || !s.items[elysiumModelToken(resident)] || !record7 || !seq(record7.scatteredAt))
+    return Object.entries(records).every(([resident, record8]) => {
+      if (!isElysiumModel(resident) || !s.actors[resident] || !s.items[elysiumModelToken(resident)] || !record8 || !seq(record8.scatteredAt))
         return false;
-      const { talkedAt, scatteredAt, returnedAt, returnedBy, portraitReady } = record7;
-      if (Object.hasOwn(record7, "portraitReady") && (portraitReady !== true || !returnedAt))
+      const { talkedAt, scatteredAt, returnedAt, returnedBy, portraitReady } = record8;
+      if (Object.hasOwn(record8, "portraitReady") && (portraitReady !== true || !returnedAt))
         return false;
-      const fields3 = Object.keys(record7).filter((field) => !["talkedAt", "portraitReady"].includes(field)).sort().join();
-      if (Object.hasOwn(record7, "talkedAt") && talkedAt !== null && (!seq(talkedAt) || talkedAt <= scatteredAt))
+      const fields3 = Object.keys(record8).filter((field) => !["talkedAt", "portraitReady"].includes(field)).sort().join();
+      if (Object.hasOwn(record8, "talkedAt") && talkedAt !== null && (!seq(talkedAt) || talkedAt <= scatteredAt))
         return false;
       if (fields3 === "scatteredAt") return true;
-      return fields3 === "returnedAt,returnedBy,scatteredAt" && seq(returnedAt) && seq(firstTalk(record7)) && returnedAt > firstTalk(record7) && Object.hasOwn(s.actors, returnedBy);
+      return fields3 === "returnedAt,returnedBy,scatteredAt" && seq(returnedAt) && seq(firstTalk(record8)) && returnedAt > firstTalk(record8) && Object.hasOwn(s.actors, returnedBy);
     });
   }
   function validElysiumEncounterEvent(s, e, people2) {
@@ -660,16 +660,16 @@
       return false;
     if (e.elysiumArrival === void 0 && e.elysiumModel === void 0 && e.portraitModel === void 0) return true;
     const resident = e.elysiumArrival ?? e.elysiumModel ?? e.portraitModel;
-    const record7 = s.elysiumEncounters?.[resident];
-    if (!isElysiumModel(resident) || !record7 || e.targetId !== resident || e.generated)
+    const record8 = s.elysiumEncounters?.[resident];
+    if (!isElysiumModel(resident) || !record8 || e.targetId !== resident || e.generated)
       return false;
     if (e.elysiumArrival !== void 0)
-      return e.elysiumModel === void 0 && e.portraitModel === void 0 && e.kind === "narration" && e.locationId === people2[resident].home && e.itemId === elysiumModelToken(resident) && e.seq === record7.scatteredAt && record7.talkedAt !== void 0;
+      return e.elysiumModel === void 0 && e.portraitModel === void 0 && e.kind === "narration" && e.locationId === people2[resident].home && e.itemId === elysiumModelToken(resident) && e.seq === record8.scatteredAt && record8.talkedAt !== void 0;
     if (e.kind !== "action" || e.fromLocationId !== e.locationId)
       return false;
     if (e.elysiumModel !== void 0)
-      return e.portraitModel === void 0 && e.verb === "talk" && firstTalk(record7) === e.seq;
-    return e.verb === "give" && e.accepted === true && !e.handover && e.itemId === elysiumModelToken(resident) && record7.returnedAt === e.seq && record7.returnedBy === e.actorId;
+      return e.portraitModel === void 0 && e.verb === "talk" && firstTalk(record8) === e.seq;
+    return e.verb === "give" && e.accepted === true && !e.handover && e.itemId === elysiumModelToken(resident) && record8.returnedAt === e.seq && record8.returnedBy === e.actorId;
   }
 
   // card-content:v2/card-game/packs.json
@@ -768,11 +768,11 @@
         (byPlay[`${f.source.actorId}|${f.source.turn}`] ??= []).push(f);
     const rank2 = (g) => g.repaired ? 2 : grievanceActive(world, g) ? 0 : 1;
     const grievances = world.motives?.grievances || {};
-    const standing = Object.keys(grievances).sort().flatMap((holder2) => grievances[holder2].map((g, i) => ({ holder: holder2, g, i }))).sort(
+    const standing2 = Object.keys(grievances).sort().flatMap((holder2) => grievances[holder2].map((g, i) => ({ holder: holder2, g, i }))).sort(
       (a, b) => rank2(a.g) - rank2(b.g) || (b.g.lastTouched ?? b.g.turn) - (a.g.lastTouched ?? a.g.turn) || a.holder.localeCompare(b.holder) || a.i - b.i
     );
     const pinned = /* @__PURE__ */ new Set();
-    for (const { holder: holder2, g } of standing) {
+    for (const { holder: holder2, g } of standing2) {
       const evidence = g.incident ? owns(facts, g.incident) ? [facts[g.incident]] : [] : (byPlay[`${g.other}|${g.turn}`] || []).filter(
         (f) => f.source.witnesses.includes(holder2)
       );
@@ -1305,6 +1305,256 @@
   }
   var goneSince = (s, usedBefore) => (s.usedUp || []).filter((id) => !usedBefore.has(id) && neverBack(s, id)).sort();
 
+  // v2/card-game/world/items.mjs
+  var SHORT_CHAIN = 32;
+  function rootHolder(s, id) {
+    let holder2 = s.items[id].holder;
+    for (let step = 0; step < SHORT_CHAIN; step++) {
+      if (!s.items[holder2]) return holder2;
+      if (holder2 === id) throw new Error("An item holds itself.");
+      holder2 = s.items[holder2].holder;
+    }
+    holder2 = s.items[id].holder;
+    const visited = /* @__PURE__ */ new Set([id]);
+    while (s.items[holder2]) {
+      if (visited.has(holder2)) throw new Error("An item holds itself.");
+      visited.add(holder2);
+      holder2 = s.items[holder2].holder;
+    }
+    return holder2;
+  }
+  function itemPlace(s, id) {
+    const holder2 = rootHolder(s, id);
+    return s.actors[holder2]?.place || holder2;
+  }
+  var carried = (s, actor, itemIds = Object.keys(s.items)) => itemIds.filter((id) => rootHolder(s, id) === actor);
+  var loadOf = (s, id) => 1 + (s.items.cloth.holder === id ? 1 : 0);
+  function hasSpace(s, actor, id, itemIds) {
+    const added = rootHolder(s, id) === actor ? 0 : loadOf(s, id);
+    return carried(s, actor, itemIds).length + added <= 3;
+  }
+  function hasSpaceForItems(s, actor, items2) {
+    if (items2.length === 1) return hasSpace(s, actor, items2[0]);
+    const incoming = new Set(items2);
+    if (incoming.has(s.items.cloth.holder)) incoming.add("cloth");
+    const added = [...incoming].filter((id) => rootHolder(s, id) !== actor);
+    return carried(s, actor).length + added.length <= 3;
+  }
+  var shining = (s) => entityActive(s, "lamp") && s.items.lamp.lit && s.items.lamp.fuel > 0;
+
+  // v2/card-game/faction.mjs
+  var SERVE_STANDING = 1;
+  var table = null;
+  function load() {
+    if (table) return table;
+    const list = packDefinitions.flatMap(
+      (pack) => Object.entries(pack.factions || {}).map(([id, f]) => ({
+        id,
+        packId: pack.id,
+        name: f.name,
+        members: [...f.members],
+        holds: [...f.holds],
+        claims: [...f.claims || []],
+        want: f.want,
+        forbids: f.forbids
+      }))
+    );
+    const roads2 = /* @__PURE__ */ new Set();
+    for (const [from, place2] of Object.entries(packPlaces))
+      for (const to of place2.exits || []) roads2.add(`${from}>${to}`);
+    for (const pack of packDefinitions)
+      for (const r of pack.routes || []) roads2.add(`${r.from}>${r.to}`);
+    table = {
+      list,
+      byId: new Map(list.map((f) => [f.id, f])),
+      roads: roads2,
+      nodes: new Set(list.flatMap((f) => [...f.holds, ...f.claims]))
+    };
+    return table;
+  }
+  var start = (f) => ({ holds: [...f.holds].sort(), bar: null, hoard: null });
+  var factionState = (s, id) => s.factions?.[id] ?? start(load().byId.get(id));
+  function own(s, id) {
+    s.factions ??= {};
+    return s.factions[id] ??= start(load().byId.get(id));
+  }
+  var mounted = (s, f) => Boolean(s.packs?.[f.packId]);
+  var holderOf = (s, node) => load().nodes.has(node) ? load().list.find(
+    (f) => mounted(s, f) && factionState(s, f.id).holds.includes(node)
+  )?.id ?? null : null;
+  var carries = (s, actor, item) => Boolean(s.items[item]) && !usedUp(s, item) && rootHolder(s, item) === actor;
+  function standing(s, id, actor) {
+    const f = load().byId.get(id);
+    if (!f || !s.actors[actor]) return 0;
+    if (f.members.includes(actor)) return 3;
+    let best = 0;
+    for (const member of f.members) {
+      if (!s.actors[member]) continue;
+      if ((s.motives?.grievances?.[member] || []).some(
+        (g) => g.other === actor && grievanceActive(s, g)
+      ))
+        return 0;
+      best = Math.max(best, s.actors[member].trust?.[actor] || 0);
+    }
+    return best;
+  }
+  var breaches = (s, id, actor) => !load().byId.get(id).members.includes(actor) && carries(s, actor, load().byId.get(id).forbids);
+  var serves = (s, id, actor) => Boolean(s.actors[actor]) && (load().byId.get(id).members.includes(actor) || !breaches(s, id, actor) && standing(s, id, actor) >= SERVE_STANDING);
+  var nodePlace = (s, node) => packPlaces[node] ? node : s.items[node] ? packPlaces[s.items[node].holder] ? s.items[node].holder : null : s.actors[node]?.place ?? null;
+  function wantMet(s, id) {
+    const f = load().byId.get(id);
+    if (!s.items[f.want] || usedUp(s, f.want)) return false;
+    const root2 = rootHolder(s, f.want), holds3 = factionState(s, id).holds;
+    return f.members.includes(root2) || holds3.includes(root2) || holds3.some((node) => !s.items[node] && nodePlace(s, node) === root2);
+  }
+  function barredWay(s, from, to, actor = null) {
+    if (!s.factions || from === to || !load().roads.has(`${from}>${to}`))
+      return null;
+    const f = load().list.find(
+      (f2) => mounted(s, f2) && s.factions[f2.id]?.bar === to
+    );
+    if (!f) return null;
+    if (actor && s.actors[actor] && (serves(s, f.id, actor) || packPeople[actor]?.home === to || !breaches(s, f.id, actor) && carries(s, actor, f.want)))
+      return null;
+    return f.id;
+  }
+  var barrableWays = () => [...load().roads].map((road) => road.split(">")).filter(([, to]) => load().nodes.has(to)).map(([from, to]) => ({ from, to }));
+  function barGoal(s, from, to, actor) {
+    const id = barredWay(s, from, to, actor) ?? holderOf(s, to);
+    if (!id) return null;
+    const f = load().byId.get(id);
+    if (actor && s.actors[actor] && breaches(s, id, actor))
+      return { kind: "place", target: from, step: { verb: "lay", items: [f.forbids] } };
+    if (s.items[f.want] && entityActive(s, f.want))
+      return { kind: "item", target: f.want };
+    const member = f.members.find((m) => s.actors[m] && entityActive(s, m));
+    return member ? { kind: "person", target: member } : null;
+  }
+  function hoardOf(s, item) {
+    if (!s.factions || usedUp(s, item)) return null;
+    const holder2 = s.items[item]?.holder;
+    return load().list.find(
+      (f) => s.factions[f.id]?.hoard === item && f.members.includes(holder2)
+    )?.id ?? null;
+  }
+  var hoardGift = (s, item, recipient) => {
+    const id = hoardOf(s, item);
+    return id ? serves(s, id, recipient) : null;
+  };
+  function hoardTrade(s, requester, give, receive) {
+    const id = hoardOf(s, receive);
+    if (!id) return null;
+    if (breaches(s, id, requester)) return false;
+    return give === load().byId.get(id).want ? true : null;
+  }
+  var inPlay = (s, id) => Boolean(s.actors[id]) && entityActive(s, id);
+  var standsAt = (s, f, place2) => f.members.filter(
+    (m) => inPlay(s, m) && s.actors[m].place === place2 && !s.actors[m].sleeping && !controlledByHuman(s, m)
+  );
+  function goods(s, f, state) {
+    const yields = (id) => {
+      const thing = packThings[id], at = s.items[id].holder;
+      if (state.holds.includes(id)) return Boolean(packPlaces[at]);
+      return Boolean(
+        thing && (thing.home === at && state.holds.includes(at) || state.holds.includes(thing.locked?.by) && s.actors[thing.locked.by]?.place === at)
+      );
+    };
+    return [.../* @__PURE__ */ new Set([...Object.keys(packThings), ...state.holds])].filter(
+      (id) => s.items[id] && id !== f.want && !usedUp(s, id) && entityActive(s, id) && yields(id)
+    ).sort();
+  }
+  function factionMoves(s, id) {
+    const f = load().byId.get(id), state = factionState(s, id);
+    if (!f || !mounted(s, f) || !f.members.some((m) => inPlay(s, m))) return [];
+    if (wantMet(s, id)) {
+      const keeper = hoardOf(s, state.hoard) && s.items[state.hoard].holder;
+      return keeper ? [{ kind: "release", item: state.hoard, keeper }] : [];
+    }
+    const moves = [];
+    for (const node of [.../* @__PURE__ */ new Set([...f.holds, ...f.claims])].sort()) {
+      const place2 = nodePlace(s, node), from = holderOf(s, node);
+      if (from !== id && place2 && entityActive(s, node) && standsAt(s, f, place2).length && !(from && standsAt(s, load().byId.get(from), place2).length))
+        moves.push({ kind: "claim", node, from });
+    }
+    for (const node of state.holds)
+      if (packPlaces[node] && node !== state.bar && entityActive(s, node) && standsAt(s, f, node).length)
+        moves.push({ kind: "bar", node });
+    if (!hoardOf(s, state.hoard))
+      for (const item of goods(s, f, state)) {
+        const keeper = standsAt(s, f, s.items[item].holder).find(
+          (m) => hasSpace(s, m, item)
+        );
+        if (keeper) moves.push({ kind: "hoard", item, keeper });
+      }
+    return moves;
+  }
+  var the = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
+  var within = (name) => name.replace(/^The /u, "the ");
+  var dawn = (s) => s.turn > 0 && s.turn % (2 * DAYLIGHT_TURNS) === 0;
+  function settleFactions(s, nameOf3, log) {
+    if (!dawn(s) || !load().list.length) return [];
+    const made = [];
+    const day = s.turn / (2 * DAYLIGHT_TURNS);
+    for (const f of [...load().list].sort((a, b) => a.id < b.id ? -1 : 1)) {
+      if (!mounted(s, f)) continue;
+      const state = factionState(s, f.id);
+      if (state.hoard && !hoardOf(s, state.hoard)) own(s, f.id).hoard = null;
+      const moves = factionMoves(s, f.id);
+      const move = moves.length ? moves[runHash(s, `faction:${f.id}:${day}`) % moves.length] : null;
+      if (state.bar) {
+        log(`${f.name} opens ${the(nameOf3(state.bar))}.`, state.bar);
+        own(s, f.id).bar = null;
+      }
+      if (!move) continue;
+      const mine = own(s, f.id);
+      if (move.kind === "claim") {
+        const place2 = nodePlace(s, move.node);
+        if (move.from) {
+          const theirs = own(s, move.from);
+          theirs.holds = theirs.holds.filter((node) => node !== move.node);
+          if (theirs.bar === move.node) theirs.bar = null;
+        }
+        mine.holds = [...mine.holds, move.node].sort();
+        log(
+          `${f.name} claims ${the(nameOf3(move.node))}${move.from ? ` from ${within(load().byId.get(move.from).name)}` : ""}.`,
+          place2
+        );
+      } else if (move.kind === "bar") {
+        mine.bar = move.node;
+        log(`${f.name} bars ${the(nameOf3(move.node))}.`, move.node);
+      } else {
+        const place2 = s.actors[move.keeper].place;
+        const text2 = move.kind === "hoard" ? `${nameOf3(move.keeper)} keeps ${the(nameOf3(move.item))} for ${within(f.name)}.` : `${nameOf3(move.keeper)} sets out ${the(nameOf3(move.item))} for ${within(f.name)}.`;
+        s.items[move.item].holder = move.kind === "hoard" ? move.keeper : place2;
+        mine.hoard = move.kind === "hoard" ? move.item : null;
+        s.items[move.item].history = [
+          ...s.items[move.item].history || [],
+          `Turn ${s.turn}: ${text2}`
+        ].slice(-12);
+        log(text2, place2);
+      }
+      made.push({ faction: f.id, ...move });
+    }
+    return made;
+  }
+  function validFactions(s) {
+    if (s.factions === void 0) return true;
+    if (!s.factions || typeof s.factions !== "object" || Array.isArray(s.factions))
+      return false;
+    const held = /* @__PURE__ */ new Set();
+    for (const [id, state] of Object.entries(s.factions)) {
+      const f = load().byId.get(id);
+      if (!f || !state || Object.keys(state).sort().join() !== "bar,hoard,holds" || !Array.isArray(state.holds) || state.holds.some(
+        (node, i, all) => ![...f.holds, ...f.claims].includes(node) || i && all[i - 1] >= node || held.has(node)
+      ) || state.bar !== null && !(state.holds.includes(state.bar) && packPlaces[state.bar]) || state.hoard !== null && !Object.hasOwn(s.items, state.hoard))
+        return false;
+      for (const node of state.holds) held.add(node);
+    }
+    return load().list.every(
+      (f) => s.factions[f.id] || !f.holds.some((node) => held.has(node))
+    );
+  }
+
   // v2/card-game/pack-transport.mjs
   var TRANSPORT_VERSION = 3;
   var VOYAGE = "@voyage";
@@ -1441,7 +1691,7 @@
     const state = s.transports?.[id];
     return state?.version === 2 ? upgradeTransportState(s, id, state) : state;
   };
-  var own = (s, id) => s.transports[id] = read(s, id);
+  var own2 = (s, id) => s.transports[id] = read(s, id);
   var freshState = (dock, turn = 0) => ({
     version: TRANSPORT_VERSION,
     phase: "docked",
@@ -1475,7 +1725,7 @@
     });
   }
   function summonTransport(s, id, dock) {
-    const state = own(s, id);
+    const state = own2(s, id);
     if (passengers(s, id).length) state.recall = dock;
     else {
       state.recall = dock;
@@ -1508,7 +1758,7 @@
   function setCourse(s, from, to) {
     const found = shipAt(from);
     if (!found) return null;
-    const state = own(s, found[0]);
+    const state = own2(s, found[0]);
     Object.assign(state, {
       phase: "course",
       destination: to,
@@ -1555,7 +1805,7 @@
   function callTransport(s, place2, resident = false, onApproach = null) {
     for (const [id, t] of Object.entries(transports)) {
       if (!t.docks.includes(place2)) continue;
-      const state = own(s, id);
+      const state = own2(s, id);
       if (resident && Object.entries(s.actors).some(
         ([who, a]) => a.place === state.dock && controlledByHuman(s, who)
       ))
@@ -1576,12 +1826,12 @@
   }
   var pruneRiders = (s, id) => {
     const aboard = new Set(passengerIds(s, id));
-    const state = own(s, id);
+    const state = own2(s, id);
     state.riders = state.riders.filter((a) => aboard.has(a));
   };
   function moveTransport(s, from, to) {
     for (const [id, t] of Object.entries(transports)) {
-      const state = own(s, id);
+      const state = own2(s, id);
       if (to === t.place) {
         if (state.phase === "docked" || state.phase === "arrived")
           state.since = s.turn;
@@ -1595,7 +1845,7 @@
     }
   }
   function sendShipHome(s, id) {
-    const t = transports[id], state = own(s, id), from = state.dock, ashore = [];
+    const t = transports[id], state = own2(s, id), from = state.dock, ashore = [];
     for (const actor of passengerIds(s, id))
       if (humanRoomAvailable(s, actor, t.at)) {
         s.actors[actor].place = t.at;
@@ -1614,7 +1864,7 @@
   function sailTransports(s) {
     const events = [];
     for (const id of Object.keys(transports)) {
-      const state = own(s, id);
+      const state = own2(s, id);
       pruneRiders(s, id);
       const aboard = passengerIds(s, id);
       if (state.phase === "sea") {
@@ -2126,9 +2376,9 @@
         return false;
     }
     for (const pack of packDefinitions) {
-      const record7 = s.packs[pack.id];
+      const record8 = s.packs[pack.id];
       const fixtures = Object.entries(pack.fixtures || {});
-      if (!exactKeys(record7, [
+      if (!exactKeys(record8, [
         ...pack.specials && s.run ? ["specials"] : [],
         ...pack.choices ? [
           "revision",
@@ -2140,11 +2390,11 @@
           "scope",
           ...pack.recital ? ["recitals"] : []
         ] : ["revision", "sounds"]
-      ]) || record7.revision !== pack.revision || !exactKeys(
-        record7.sounds,
+      ]) || record8.revision !== pack.revision || !exactKeys(
+        record8.sounds,
         fixtures.map(([id]) => id)
       ) || fixtures.some(
-        ([id, f]) => !whole3(record7.sounds[id], s.turn + f.sound.turns)
+        ([id, f]) => !whole3(record8.sounds[id], s.turn + f.sound.turns)
       ))
         return false;
     }
@@ -2160,7 +2410,7 @@
       if (typeof state.awake !== "boolean" || !whole3(state.irritation, t.irritation) || ![null, "voice", "sound"].includes(state.wakeCause) || !state.awake && (state.wakeCause !== null || !t.asleep) || state.awake && state.wakeCause === null && t.asleep)
         return false;
     }
-    return validatePackStates(s);
+    return validFactions(s) && validatePackStates(s);
   }
 
   // v2/card-game/glimpse.mjs
@@ -2857,11 +3107,11 @@
     const reach = travels(actor, s) || api.wanders?.(actor) ? api.reachable(actor) : [];
     const near = /* @__PURE__ */ new Set([a.place, ...reach]);
     const inRange2 = anywhere ? null : api.rangeTest?.(actor);
-    const within = (place2) => (wide || near.has(place2)) && (!inRange2 || inRange2(place2));
+    const within2 = (place2) => (wide || near.has(place2)) && (!inRange2 || inRange2(place2));
     const items2 = Object.keys(s.items).filter((id) => {
       const owner2 = api.rootHolder(id);
       const person = Object.hasOwn(s.actors, owner2);
-      return entityActive(s, id) && owner2 !== actor && person && within(s.actors[owner2].place) && !matchesWantedItem(s.actors[owner2].want, id) && api.valueOf(actor, id) > floor && (wide || !api.obtainable || api.obtainable(actor, id));
+      return entityActive(s, id) && owner2 !== actor && person && within2(s.actors[owner2].place) && !matchesWantedItem(s.actors[owner2].want, id) && api.valueOf(actor, id) > floor && (wide || !api.obtainable || api.obtainable(actor, id));
     });
     const places2 = reach.filter((id) => wide || !a.visited.includes(id));
     const people2 = [
@@ -2872,7 +3122,7 @@
         )
       ])
     ].filter(
-      (id) => id !== actor && (wide || !a.talked.includes(id)) && within(s.actors[id].place)
+      (id) => id !== actor && (wide || !a.talked.includes(id)) && within2(s.actors[id].place)
     );
     return [
       ...items2.map((target) => ["item", target]),
@@ -2965,7 +3215,7 @@
     if (verb === "rest") return false;
     return by(verb);
   }
-  var wantMet = (s, actor, talk = null, action = null) => questMet(s, actor, wantOf(s, actor), talk, action);
+  var wantMet2 = (s, actor, talk = null, action = null) => questMet(s, actor, wantOf(s, actor), talk, action);
   function knownCards(s, id, api) {
     const a = s.actors[id];
     return Object.entries(s.actors).filter(
@@ -2975,7 +3225,7 @@
     );
   }
   var staleWants = (s, ids3, actor, api) => [
-    ...ids3.filter((id) => wantMet(s, id)),
+    ...ids3.filter((id) => wantMet2(s, id)),
     ...api.player(actor) ? knownCards(s, actor, api).filter((card) => questMet(s, actor, card, null, null)).map((card) => card.from) : []
   ];
   function questMet(s, actor, want, talk, action) {
@@ -3059,16 +3309,16 @@
     }
   }
   function helped(s, owner2, api, action, met2, card) {
-    const own3 = action?.actor === owner2, helper = own3 ? action.target : action?.actor, h = s.actors[helper];
+    const own4 = action?.actor === owner2, helper = own4 ? action.target : action?.actor, h = s.actors[helper];
     if (!h || helper === owner2 || action.accepted === false || action.pressured || api.player(owner2))
       return;
     if (api.player(helper)) credit(s, owner2, helper, api, met2, card);
-    if (!own3 && api.player(helper) && !humanAvatarIds.includes(helper)) {
+    if (!own4 && api.player(helper) && !humanAvatarIds.includes(helper)) {
       h.level ??= levelFor(h.xp);
       h.xp += 1;
     }
     const o = s.actors[owner2];
-    if (!own3 && api.player(helper) && humanAvatarIds.includes(helper) && !humanAvatarIds.includes(owner2)) {
+    if (!own4 && api.player(helper) && humanAvatarIds.includes(helper) && !humanAvatarIds.includes(owner2)) {
       const rank2 = levelFor(Math.max(0, o.xp - 1));
       if (rank2 < rankOf(LEVEL_CAP)) o.xp = Math.max(o.xp, rankXp(rank2 + 1));
       if (!packPeople[owner2]?.levelAtHome)
@@ -3284,48 +3534,11 @@
       for (const event of memory.events || [])
         if (opening.has(event.seq)) event.turn = world.turn;
     for (const memory of Object.values(world.memories))
-      for (const record7 of Object.values(memory.subjects || {}))
-        for (const event of [record7.sight, ...record7.deeds || []])
+      for (const record8 of Object.values(memory.subjects || {}))
+        for (const event of [record8.sight, ...record8.deeds || []])
           if (event && opening.has(event.seq)) event.turn = world.turn;
     return world;
   }
-
-  // v2/card-game/world/items.mjs
-  var SHORT_CHAIN = 32;
-  function rootHolder(s, id) {
-    let holder2 = s.items[id].holder;
-    for (let step = 0; step < SHORT_CHAIN; step++) {
-      if (!s.items[holder2]) return holder2;
-      if (holder2 === id) throw new Error("An item holds itself.");
-      holder2 = s.items[holder2].holder;
-    }
-    holder2 = s.items[id].holder;
-    const visited = /* @__PURE__ */ new Set([id]);
-    while (s.items[holder2]) {
-      if (visited.has(holder2)) throw new Error("An item holds itself.");
-      visited.add(holder2);
-      holder2 = s.items[holder2].holder;
-    }
-    return holder2;
-  }
-  function itemPlace(s, id) {
-    const holder2 = rootHolder(s, id);
-    return s.actors[holder2]?.place || holder2;
-  }
-  var carried = (s, actor, itemIds = Object.keys(s.items)) => itemIds.filter((id) => rootHolder(s, id) === actor);
-  var loadOf = (s, id) => 1 + (s.items.cloth.holder === id ? 1 : 0);
-  function hasSpace(s, actor, id, itemIds) {
-    const added = rootHolder(s, id) === actor ? 0 : loadOf(s, id);
-    return carried(s, actor, itemIds).length + added <= 3;
-  }
-  function hasSpaceForItems(s, actor, items2) {
-    if (items2.length === 1) return hasSpace(s, actor, items2[0]);
-    const incoming = new Set(items2);
-    if (incoming.has(s.items.cloth.holder)) incoming.add("cloth");
-    const added = [...incoming].filter((id) => rootHolder(s, id) !== actor);
-    return carried(s, actor).length + added.length <= 3;
-  }
-  var shining = (s) => entityActive(s, "lamp") && s.items.lamp.lit && s.items.lamp.fuel > 0;
 
   // v2/card-game/book-schema.mjs
   var BOOK_KEYS = [
@@ -3635,8 +3848,8 @@
     const archived = choices.filter((choice) => choice.archived === true).length;
     return choices.length - archived <= ACTIVE_CHOICE_LIMIT && archived <= ARCHIVED_CHOICE_LIMIT ? null : `choices must have at most ${ACTIVE_CHOICE_LIMIT} active and ${ARCHIVED_CHOICE_LIMIT} archived entries`;
   }
-  function validChoiceReceipt(condition, choices, keysOk2, idOk4, intOk2) {
-    return keysOk2(condition, ["kind", "choiceId", "within"]) && idOk4(condition.choiceId) && (condition.within === void 0 || intOk2(condition.within, 1, 48)) && choices.some((choice) => choice.id === condition.choiceId && choice.effects.length > 0 && !choice.archived);
+  function validChoiceReceipt(condition, choices, keysOk2, idOk5, intOk2) {
+    return keysOk2(condition, ["kind", "choiceId", "within"]) && idOk5(condition.choiceId) && (condition.within === void 0 || intOk2(condition.within, 1, 48)) && choices.some((choice) => choice.id === condition.choiceId && choice.effects.length > 0 && !choice.archived);
   }
   function choicePresentationProblems(pack, choice, items2, choices, keysOk2, textOk2) {
     const problems2 = [];
@@ -3644,8 +3857,8 @@
     if (choice.fullHandsText !== void 0 && !(choice.on === "talk" && choice.humanOnly && Array.isArray(choice.effects) && choice.effects.some((effect) => effect?.kind === "give_item") && textOk2(choice.fullHandsText, 120)))
       problems2.push(`${prefix} fullHandsText needs a human Talk that hands over an item`);
     if (choice.recap === void 0) return problems2;
-    const { record: record7, answers } = choice.recap ?? {};
-    const book = Object.hasOwn(items2, record7) ? items2[record7] : null;
+    const { record: record8, answers } = choice.recap ?? {};
+    const book = Object.hasOwn(items2, record8) ? items2[record8] : null;
     const outcomes = Array.isArray(answers) && answers.length === 2 ? answers.map((id) => choices.find((answer) => answer?.id === id && answer.at === choice.at)?.effects?.find((effect) => effect?.kind === "choose")) : [];
     if (!(keysOk2(choice.recap, ["record", "answers"]) && choice.on === "talk" && choice.effects?.length > 0 && !choice.repeats && !choice.archived && !(pack.topics || []).some((topic) => topic.choiceId === choice.id) && book?.lifecycle === "fixed" && book.holder === choice.at && Array.isArray(book.records) && outcomes[0] && outcomes[1] && answers.every((id) => book.records.includes(id)) && outcomes[0].key === outcomes[1].key && outcomes[0].value !== outcomes[1].value))
       problems2.push(`${prefix} recap needs two local outcomes in a fixed record`);
@@ -3689,6 +3902,53 @@
       if (!leaving.has(dock)) warnings.push(`dock ${dock} has no lane out`);
     }
     return out;
+  }
+
+  // v2/card-game/faction-schema.mjs
+  var record4 = (v) => v && typeof v === "object" && !Array.isArray(v);
+  var idOk3 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
+  var owns4 = (o, key2) => record4(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
+  var KEYS = ["name", "members", "holds", "claims", "want", "forbids"];
+  var MAX_FACTIONS = 8;
+  var MAX_FACTION_NODES = 8;
+  var distinct = (list, min) => Array.isArray(list) && list.length >= min && list.length <= MAX_FACTION_NODES && new Set(list).size === list.length;
+  function factionProblems(pack, hub2) {
+    const factions = pack?.factions;
+    if (factions === void 0) return [];
+    if (!record4(factions) || Object.keys(factions).length > MAX_FACTIONS)
+      return [`${pack.id}: factions must map at most ${MAX_FACTIONS} ids to factions`];
+    const problems2 = [];
+    const thing = (id) => owns4(pack.items, id) || Boolean(hub2?.items?.includes(id));
+    const node = (id) => owns4(pack.places, id) || owns4(pack.avatars, id) || thing(id);
+    const member = /* @__PURE__ */ new Map(), holder2 = /* @__PURE__ */ new Map();
+    for (const [id, f] of Object.entries(factions)) {
+      const bad = (message) => problems2.push(`${pack.id}: faction ${id} ${message}`);
+      if (!idOk3(id) || !record4(f) || Object.keys(f).some((k) => !KEYS.includes(k))) {
+        bad("needs a stable id and only name, members, holds, claims, want and forbids");
+        continue;
+      }
+      if (typeof f.name !== "string" || !f.name.trim() || f.name.length > 80 || /[\u0000-\u001f]/.test(f.name))
+        bad("needs a name of at most 80 characters");
+      if (!distinct(f.members, 1) || !f.members.every((m) => owns4(pack.avatars, m)))
+        bad("members must be 1 to 8 distinct residents of the pack");
+      else
+        for (const m of f.members) {
+          if (member.has(m)) bad(`shares the member ${m} with ${member.get(m)}`);
+          member.set(m, id);
+        }
+      if (!distinct(f.holds, 1) || !f.holds.every(node))
+        bad("holds must be 1 to 8 distinct places or residents of the pack, or things");
+      else
+        for (const n of f.holds) {
+          if (holder2.has(n)) bad(`holds ${n}, which ${holder2.get(n)} holds`);
+          holder2.set(n, id);
+        }
+      if (f.claims !== void 0 && (!distinct(f.claims, 0) || !f.claims.every(node) || f.claims.some((n) => (f.holds || []).includes?.(n))))
+        bad("claims must be distinct nodes that it does not hold");
+      if (!thing(f.want) || !thing(f.forbids) || f.want === f.forbids)
+        bad("needs one thing to want and another to forbid");
+    }
+    return problems2;
   }
 
   // v2/card-game/pack-schema.mjs
@@ -3776,9 +4036,9 @@
   var WEATHER_CONDITIONS = ["clear", "cloud", "rain", "mist"];
   var TRAVELERS = ["player", "any"];
   var VARIANTS = ["asleep", "awake", "irritated"];
-  var record4 = (v) => v && typeof v === "object" && !Array.isArray(v);
-  var owns4 = (o, key2) => record4(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
-  var idOk3 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
+  var record5 = (v) => v && typeof v === "object" && !Array.isArray(v);
+  var owns5 = (o, key2) => record5(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
+  var idOk4 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
   var proseOk = (v, max = 1200) => v === void 0 || textOk(v, max);
   var textOk = (v, max = 1200) => typeof v === "string" && v.trim().length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v);
   function waitWordsOk(t) {
@@ -3787,9 +4047,9 @@
   }
   var intOk = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
   function specialsProblems(pack) {
-    const sp = pack.specials, pool = Array.isArray(sp?.pool) ? sp.pool : [], ids3 = pool.map((e) => e?.id).filter(Boolean), own3 = (id) => ["places", "avatars", "items"].some((k) => owns4(pack[k], id));
+    const sp = pack.specials, pool = Array.isArray(sp?.pool) ? sp.pool : [], ids3 = pool.map((e) => e?.id).filter(Boolean), own4 = (id) => ["places", "avatars", "items"].some((k) => owns5(pack[k], id));
     const ok = keysOk(sp, ["draw", "pool"]) && keysOk(sp.draw, ["places", "avatars", "items"]) && Object.values(sp.draw).every((n) => intOk(n, 0, 8)) && pool.length > 0 && pool.length <= 64 && new Set(ids3).size === ids3.length && !ids3.includes(pack.entry) && pool.every(
-      (e) => Object.hasOwn(RARITY_WEIGHTS, e?.rarity) && (e.none === true ? keysOk(e, ["none", "rarity"]) : keysOk(e, ["id", "rarity", "anchor"]) && own3(e.id) && (e.anchor === void 0 || owns4(pack.places, e.anchor) && !ids3.includes(e.anchor)))
+      (e) => Object.hasOwn(RARITY_WEIGHTS, e?.rarity) && (e.none === true ? keysOk(e, ["none", "rarity"]) : keysOk(e, ["id", "rarity", "anchor"]) && own4(e.id) && (e.anchor === void 0 || owns5(pack.places, e.anchor) && !ids3.includes(e.anchor)))
     );
     return ok ? [] : ["specials needs a bounded draw and a pool of own entities"];
   }
@@ -3797,11 +4057,11 @@
   function hidingProblems(pack) {
     const pool = Array.isArray(pack.hiding?.pool) ? pack.hiding.pool : [], drawn = new Set((pack.specials?.pool || []).map((e) => e?.id));
     const ok = keysOk(pack.hiding, ["pool"]) && pool.length > 0 && pool.length <= 16 && new Set(pool.map((e) => e?.id)).size === pool.length && pool.every(
-      (e) => keysOk(e, ["id", "depth"]) && owns4(pack.places, e.id) && !drawn.has(e.id) && HIDING_DEPTHS.includes(e.depth)
+      (e) => keysOk(e, ["id", "depth"]) && owns5(pack.places, e.id) && !drawn.has(e.id) && HIDING_DEPTHS.includes(e.depth)
     );
     return ok ? [] : ["hiding needs a pool of the pack's own undrawn places"];
   }
-  var keysOk = (o, allowed) => record4(o) && Object.keys(o).every((k) => allowed.includes(k));
+  var keysOk = (o, allowed) => record5(o) && Object.keys(o).every((k) => allowed.includes(k));
   var pointOk = (o) => keysOk(o, ["x", "y"]) && intOk(o.x, 0, 100) && intOk(o.y, 0, 100);
   var templateOk = (v, max, names2) => textOk(v, max) && !/[{}]/.test(
     v.replace(/\{([a-z]+)\}/g, (m, name) => names2.includes(name) ? "" : m)
@@ -3814,9 +4074,9 @@
     return definitions.flatMap((d) => {
       const source = d?.source;
       const collection = source?.kind === "actor_flag" ? "avatars" : "items";
-      const valid = keysOk(d, ["id", "entity", "subjects", "source", "values", "note"]) && idOk3(d.id) && !seen.has(d.id) && catalog[collection]?.includes(d.entity) && Array.isArray(d.subjects) && d.subjects.length > 0 && d.subjects.length <= 4 && d.subjects.every(
+      const valid = keysOk(d, ["id", "entity", "subjects", "source", "values", "note"]) && idOk4(d.id) && !seen.has(d.id) && catalog[collection]?.includes(d.entity) && Array.isArray(d.subjects) && d.subjects.length > 0 && d.subjects.length <= 4 && d.subjects.every(
         (s) => typeof s === "string" && /^[a-z]+(?: [a-z]+)*$/.test(s) && s.length <= 80
-      ) && keysOk(source, ["kind", "field"]) && ["item_flag", "item_positive", "actor_flag"].includes(source.kind) && idOk3(source.field) && keysOk(d.values, ["true", "false"]) && ["true", "false"].every((key2) => {
+      ) && keysOk(source, ["kind", "field"]) && ["item_flag", "item_positive", "actor_flag"].includes(source.kind) && idOk4(source.field) && keysOk(d.values, ["true", "false"]) && ["true", "false"].every((key2) => {
         const v = d.values[key2];
         return keysOk(v, ["fact", "claims", "legacyToken"]) && textOk(v.fact, 240) && Array.isArray(v.claims) && v.claims.length > 0 && v.claims.length <= 16 && v.claims.every(
           (s) => typeof s === "string" && /^[a-z']+(?: [a-z']+)*$/.test(s) && s.length <= 80
@@ -3841,7 +4101,7 @@
       if (!ok) warnings.push(`${pack.id}: ${message}`);
     };
     if (!check(
-      record4(pack) && pack.schemaVersion === PACK_SCHEMA_VERSION && idOk3(pack.id) && typeof pack.packId === "string" && pack.packId === `cosyworld.${pack.id}` && intOk(pack.revision, 1, 1e6),
+      record5(pack) && pack.schemaVersion === PACK_SCHEMA_VERSION && idOk4(pack.id) && typeof pack.packId === "string" && pack.packId === `cosyworld.${pack.id}` && intOk(pack.revision, 1, 1e6),
       "needs schemaVersion 1, a stable id, packId cosyworld.<id> and a revision"
     ))
       return problems2;
@@ -3878,7 +4138,8 @@
         "situations",
         "specials",
         "hiding",
-        "kits"
+        "kits",
+        "factions"
       ]),
       "has an unknown top-level field"
     );
@@ -3893,7 +4154,7 @@
       "needs a name and a short description"
     );
     check(
-      record4(hub2) && [hub2.places, hub2.avatars, hub2.items].every(Array.isArray) && typeof hub2.player === "string",
+      record5(hub2) && [hub2.places, hub2.avatars, hub2.items].every(Array.isArray) && typeof hub2.player === "string",
       "needs the hub's places, avatars, items and player"
     );
     for (const [key2, required, max] of [
@@ -3906,7 +4167,7 @@
       const map = pack[key2];
       if (map === void 0 && !required) continue;
       if (!check(
-        record4(map) && Object.keys(map).length <= max && Object.values(map).every(record4),
+        record5(map) && Object.keys(map).length <= max && Object.values(map).every(record5),
         `${key2} must be a bounded entity map`
       ))
         return problems2;
@@ -3920,7 +4181,7 @@
       ["topics", 128]
     ])
       if (pack[key2] !== void 0 && !check(
-        Array.isArray(pack[key2]) && pack[key2].length <= max && pack[key2].every(record4),
+        Array.isArray(pack[key2]) && pack[key2].length <= max && pack[key2].every(record5),
         `${key2} must be a bounded record list`
       ))
         return problems2;
@@ -3928,7 +4189,7 @@
     if (!check(!choiceLimit, choiceLimit)) return problems2;
     for (const c of pack.choices || [])
       if (!check(
-        Array.isArray(c.effects) && (c.effects.length > 0 || c.on === "talk" && c.humanOnly === true) && c.effects.length <= 12 && c.effects.every(record4),
+        Array.isArray(c.effects) && (c.effects.length > 0 || c.on === "talk" && c.humanOnly === true) && c.effects.length <= 12 && c.effects.every(record5),
         `choice ${c.id} effects must be a bounded record list`
       ))
         return problems2;
@@ -3941,35 +4202,35 @@
       ...pack.crossings || []
     ]) {
       if (e.requires !== void 0 && !check(
-        Array.isArray(e.requires) && e.requires.every(record4),
+        Array.isArray(e.requires) && e.requires.every(record5),
         "requires must be a record list"
       ))
         return problems2;
     }
     if (pack.continuity !== void 0 && !check(
-      record4(pack.continuity) && Array.isArray(pack.continuity.groups) && pack.continuity.groups.length <= 4 && pack.continuity.groups.every(
-        (g) => record4(g) && Array.isArray(g.options) && g.options.length >= 2 && g.options.length <= 4
+      record5(pack.continuity) && Array.isArray(pack.continuity.groups) && pack.continuity.groups.length <= 4 && pack.continuity.groups.every(
+        (g) => record5(g) && Array.isArray(g.options) && g.options.length >= 2 && g.options.length <= 4
       ),
       "continuity needs at most four bounded branch groups"
     ))
       return problems2;
     if (pack.release !== void 0 && !check(
-      record4(pack.release) && ["places", "avatars", "items", "choices"].every(
+      record5(pack.release) && ["places", "avatars", "items", "choices"].every(
         (k) => Array.isArray(pack.release[k])
       ),
       "release needs entity and choice lists"
     ))
       return problems2;
     if (problems2.length) return problems2;
-    const places2 = record4(pack.places) ? pack.places : {};
-    const avatars = record4(pack.avatars) ? pack.avatars : {};
+    const places2 = record5(pack.places) ? pack.places : {};
+    const avatars = record5(pack.avatars) ? pack.avatars : {};
     const items2 = pack.items === void 0 ? {} : pack.items;
-    check(record4(items2), "items must be a map");
+    check(record5(items2), "items must be a map");
     const fixtures = pack.fixtures === void 0 ? {} : pack.fixtures;
-    check(record4(places2) && Object.keys(places2).length > 0, "needs places");
-    check(record4(avatars), "avatars must be a map");
-    check(record4(fixtures), "fixtures must be a map");
-    const own3 = [
+    check(record5(places2) && Object.keys(places2).length > 0, "needs places");
+    check(record5(avatars), "avatars must be a map");
+    check(record5(fixtures), "fixtures must be a map");
+    const own4 = [
       ...Object.keys(places2),
       ...Object.keys(avatars),
       ...Object.keys(fixtures),
@@ -3981,14 +4242,14 @@
       ...hub2?.items || []
     ];
     check(
-      new Set(own3).size === own3.length && own3.every(idOk3),
+      new Set(own4).size === own4.length && own4.every(idOk4),
       "entity ids must be distinct, lowercase and hyphenated"
     );
     check(
-      own3.every((id) => !hubIds2.includes(id)),
+      own4.every((id) => !hubIds2.includes(id)),
       "entity ids must not reuse hub ids"
     );
-    check(owns4(places2, pack.entry), "entry must name one of the pack's places");
+    check(owns5(places2, pack.entry), "entry must name one of the pack's places");
     const media = (path, what) => check(
       mediaPathOk(pack.id, path),
       `${what} must be assets/${pack.id}/<file>.png`
@@ -4028,7 +4289,7 @@
         `place ${id} voice must be short text`
       );
       check(
-        Array.isArray(p.exits) && new Set(p.exits).size === p.exits.length && p.exits.every((to) => owns4(places2, to) && to !== id),
+        Array.isArray(p.exits) && new Set(p.exits).size === p.exits.length && p.exits.every((to) => owns5(places2, to) && to !== id),
         `place ${id} exits must name other places in this pack`
       );
       media(p.backdrop, `place ${id} backdrop`);
@@ -4041,7 +4302,7 @@
         );
       if (p.road !== void 0) {
         const fixed = check(
-          Array.isArray(p.road) && p.road.length === 2 && new Set(p.road).size === 2 && p.road.every((end, i) => owns4(places2, end) && p.exits[i] === end) && p.exits.length === 2,
+          Array.isArray(p.road) && p.road.length === 2 && new Set(p.road).size === 2 && p.road.every((end, i) => owns5(places2, end) && p.exits[i] === end) && p.exits.length === 2,
           `road ${id} needs two fixed ends`
         );
         warn(
@@ -4083,7 +4344,7 @@
             "player"
           ]) && [p.stage.focus, p.stage.lamp].every(
             (point) => point === void 0 || pointOk(point)
-          ) && (p.stage.mark === void 0 || intOk(p.stage.mark, 0, 100)) && (p.stage.player === void 0 || p.stage.player === false) && (p.stage.resident === void 0 ? p.stage.alt === void 0 && p.stage.sprite === void 0 : textOk(p.stage.alt, 240) && owns4(avatars, p.stage.resident) && avatars[p.stage.resident].place === id && avatars[p.stage.resident].travels === false && keysOk(p.stage.sprite, ["left", "top", "width"]) && ["left", "top", "width"].every(
+          ) && (p.stage.mark === void 0 || intOk(p.stage.mark, 0, 100)) && (p.stage.player === void 0 || p.stage.player === false) && (p.stage.resident === void 0 ? p.stage.alt === void 0 && p.stage.sprite === void 0 : textOk(p.stage.alt, 240) && owns5(avatars, p.stage.resident) && avatars[p.stage.resident].place === id && avatars[p.stage.resident].travels === false && keysOk(p.stage.sprite, ["left", "top", "width"]) && ["left", "top", "width"].every(
             (k) => intOk(p.stage.sprite?.[k], 0, 100)
           )),
           `place ${id} stage needs focus, lamp and mark percentages, player false, and a resident with alt text and sprite left/top/width percentages`
@@ -4091,7 +4352,7 @@
     }
     for (const [id, f] of Object.entries(fixtures)) {
       check(
-        keysOk(f, ["name", "at", "sound"]) && textOk(f.name, 120) && owns4(places2, f.at),
+        keysOk(f, ["name", "at", "sound"]) && textOk(f.name, 120) && owns5(places2, f.at),
         `fixture ${id} needs a name and a place in this pack`
       );
       check(
@@ -4101,8 +4362,8 @@
     }
     const wantOk = (w, id) => keysOk(w, ["kind", "target", "step", "minTrust"]) && (w.minTrust === void 0 || intOk(w.minTrust, 1, 3)) && // An eat quest (rules 102): eat or drink one, somewhere, with someone.
     (w.step === void 0 || w.kind === "place" && w.step.verb === "lay" && keysOk(w.step, ["verb", "items", "finish"]) && Array.isArray(w.step.items) && intOk(w.step.items.length, 1, 3) && new Set(w.step.items).size === w.step.items.length && w.step.items.every(
-      (item) => owns4(items2, item) || hub2.items.includes(item)
-    ) && (w.step.finish === void 0 || idOk3(w.step.finish)) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns4(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns4(places2, w.step.at))) && (w.kind === "item" ? owns4(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns4(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns4(avatars, w.target) || hub2.avatars.includes(w.target)));
+      (item) => owns5(items2, item) || hub2.items.includes(item)
+    ) && (w.step.finish === void 0 || idOk4(w.step.finish)) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns5(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns5(places2, w.step.at))) && (w.kind === "item" ? owns5(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns5(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns5(avatars, w.target) || hub2.avatars.includes(w.target)));
     for (const [id, a] of Object.entries(avatars)) {
       check(
         keysOk(a, [
@@ -4149,7 +4410,7 @@
         `avatar ${id} personalQuests needs a boolean`
       );
       check(
-        textOk(a.name, 120) && proseOk(a.text) && textOk(a.seed, 120) && owns4(places2, a.place),
+        textOk(a.name, 120) && proseOk(a.text) && textOk(a.seed, 120) && owns5(places2, a.place),
         `avatar ${id} needs a name, one seed sentence and a home place in this pack`
       );
       check(
@@ -4169,7 +4430,7 @@
         `avatar ${id} stayUntil needs a resident that keeps to its scene`
       );
       check(
-        a.previousHomes === void 0 || a.roamingQuest && Array.isArray(a.previousHomes) && a.previousHomes.length <= 8 && a.previousHomes.every((p) => owns4(places2, p)),
+        a.previousHomes === void 0 || a.roamingQuest && Array.isArray(a.previousHomes) && a.previousHomes.length <= 8 && a.previousHomes.every((p) => owns5(places2, p)),
         `avatar ${id} previous homes need authored places`
       );
       check(
@@ -4193,7 +4454,7 @@
         check(distinctQuestStages(stages), `avatar ${id} wants need distinct ids and terms for stages sharing a target`);
         for (const [n, entry] of stages.entries())
           check(
-            keysOk(entry, ["id", "want", "when"]) && record4(entry?.want) && wantOk(entry.want, id) && (entry.id === void 0 || idOk3(entry.id) && safeId(stagedQuestFactId(id, entry.want.target, entry.id))) && (entry.when === void 0 || Array.isArray(entry.when) && entry.when.length >= 1 && entry.when.length <= 4),
+            keysOk(entry, ["id", "want", "when"]) && record5(entry?.want) && wantOk(entry.want, id) && (entry.id === void 0 || idOk4(entry.id) && safeId(stagedQuestFactId(id, entry.want.target, entry.id))) && (entry.when === void 0 || Array.isArray(entry.when) && entry.when.length >= 1 && entry.when.length <= 4),
             `avatar ${id} wants[${n}] needs a want and one to four saved-state conditions in when`
           );
       }
@@ -4207,7 +4468,7 @@
         if (a.poses !== void 0)
           check(
             Array.isArray(a.poses) && a.poses.length > 0 && a.poses.length <= 8 && a.poses.every(
-              (p) => keysOk(p, ["portrait", "at", "requires", "scale"]) && mediaPathOk(pack.id, p.portrait) && (p.at !== void 0 || p.requires !== void 0) && (p.at === void 0 || owns4(places2, p.at)) && (p.scale === void 0 || typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1)
+              (p) => keysOk(p, ["portrait", "at", "requires", "scale"]) && mediaPathOk(pack.id, p.portrait) && (p.at !== void 0 || p.requires !== void 0) && (p.at === void 0 || owns5(places2, p.at)) && (p.scale === void 0 || typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1)
             ),
             `avatar ${id} poses need a portrait in this pack, a place or saved conditions, and a scale from 0.3 to 1`
           );
@@ -4231,7 +4492,7 @@
         `avatar ${id} temperament needs asleep, irritation bounds, voice/sound/calm amounts and woken/disturbed text`
       );
       check(
-        keysOk(a.variants, VARIANTS) && owns4(a.variants, "asleep") && owns4(a.variants, "awake"),
+        keysOk(a.variants, VARIANTS) && owns5(a.variants, "asleep") && owns5(a.variants, "awake"),
         `avatar ${id} variants need asleep and awake, and may add irritated`
       );
       for (const [name, v] of Object.entries(a.variants || {})) {
@@ -4244,35 +4505,35 @@
       }
     }
     check(
-      keysOk(pack.bridge, ["id", "description"]) && idOk3(pack.bridge?.id) && textOk(pack.bridge?.description, 400),
+      keysOk(pack.bridge, ["id", "description"]) && idOk4(pack.bridge?.id) && textOk(pack.bridge?.description, 400),
       "bridge needs an id and description"
     );
     const values = pack.values === void 0 ? {} : pack.values;
     check(
-      record4(values) && Object.entries(values).every(
-        ([actor, v]) => owns4(avatars, actor) && record4(v) && Object.entries(v).every(
+      record5(values) && Object.entries(values).every(
+        ([actor, v]) => owns5(avatars, actor) && record5(v) && Object.entries(v).every(
           ([item, n]) => hub2?.items?.includes(item) && intOk(n, 0, 20)
         )
       ),
       "bridge values map pack avatars to hub item values from 0 to 20"
     );
-    const anyPlace = (id) => owns4(places2, id) || hub2?.places?.includes(id) || mountedPlaces.includes(id);
-    const entity = (id) => owns4(places2, id) || owns4(avatars, id) || owns4(items2, id) || hubIds2.includes(id);
+    const anyPlace = (id) => owns5(places2, id) || hub2?.places?.includes(id) || mountedPlaces.includes(id);
+    const entity = (id) => owns5(places2, id) || owns5(avatars, id) || owns5(items2, id) || hubIds2.includes(id);
     const pattern = (p, what) => check(
-      keysOk(p, ["verb", "item", "target", "from"]) && SIGNAL_VERBS.includes(p?.verb) && (p.item === void 0 || hub2?.items?.includes(p.item) || owns4(items2, p.item)) && (p.target === void 0 || entity(p.target)) && (p.from === void 0 || entity(p.from)),
+      keysOk(p, ["verb", "item", "target", "from"]) && SIGNAL_VERBS.includes(p?.verb) && (p.item === void 0 || hub2?.items?.includes(p.item) || owns5(items2, p.item)) && (p.target === void 0 || entity(p.target)) && (p.from === void 0 || entity(p.from)),
       `${what} must match a known verb with hub items or entities`
     );
     const condition = (c, what, depth = 0) => {
-      let ok = record4(c) && CONDITION_KINDS.includes(c.kind) && depth <= 2;
+      let ok = record5(c) && CONDITION_KINDS.includes(c.kind) && depth <= 2;
       if (ok)
         switch (c.kind) {
           case "in_hand":
           case "grounded":
           case "item_used_up":
-            ok = keysOk(c, ["kind", "item"]) && (hub2.items.includes(c.item) || owns4(items2, c.item));
+            ok = keysOk(c, ["kind", "item"]) && (hub2.items.includes(c.item) || owns5(items2, c.item));
             break;
           case "receipt":
-            ok = validChoiceReceipt(c, pack.choices || [], keysOk, idOk3, intOk);
+            ok = validChoiceReceipt(c, pack.choices || [], keysOk, idOk4, intOk);
             break;
           case "actor_at":
             ok = keysOk(c, ["kind", "place"]) && anyPlace(c.place);
@@ -4281,7 +4542,7 @@
             ok = keysOk(c, ["kind", "at"]) && Array.isArray(c.at) && c.at.length > 0 && c.at.length <= 4 && new Set(c.at).size === c.at.length && c.at.every((p) => anyPlace(p) || mountedPlaces.includes(p));
             break;
           case "light":
-            ok = keysOk(c, ["kind", "item", "at", "uncovered"]) && (hub2.items.includes(c.item) || owns4(items2, c.item)) && Array.isArray(c.at) && c.at.length > 0 && c.at.length <= 4 && c.at.every((p) => anyPlace(p) || mountedPlaces.includes(p)) && (c.uncovered === void 0 || typeof c.uncovered === "boolean");
+            ok = keysOk(c, ["kind", "item", "at", "uncovered"]) && (hub2.items.includes(c.item) || owns5(items2, c.item)) && Array.isArray(c.at) && c.at.length > 0 && c.at.length <= 4 && c.at.every((p) => anyPlace(p) || mountedPlaces.includes(p)) && (c.uncovered === void 0 || typeof c.uncovered === "boolean");
             break;
           case "not":
             ok = keysOk(c, ["kind", "condition"]) && depth < 2 && condition(c.condition, what, depth + 1);
@@ -4291,10 +4552,10 @@
             ok = keysOk(c, ["kind", "conditions"]) && depth < 2 && Array.isArray(c.conditions) && c.conditions.length >= 2 && c.conditions.length <= 4 && c.conditions.every((r) => condition(r, what, depth + 1));
             break;
           case "choice":
-            ok = keysOk(c, ["kind", "key", "value"]) && idOk3(c.key) && idOk3(c.value);
+            ok = keysOk(c, ["kind", "key", "value"]) && idOk4(c.key) && idOk4(c.value);
             break;
           case "choice_unset":
-            ok = keysOk(c, ["kind", "key"]) && idOk3(c.key);
+            ok = keysOk(c, ["kind", "key"]) && idOk4(c.key);
             break;
           case "daylight":
             ok = keysOk(c, ["kind", "phase"]) && ["day", "night"].includes(c.phase);
@@ -4303,19 +4564,19 @@
             ok = keysOk(c, ["kind", "from", "to"]) && intOk(c.from, 0, 47) && intOk(c.to, 0, 47) && c.from !== c.to;
             break;
           case "flag":
-            ok = keysOk(c, ["kind", "key", "value"]) && idOk3(c.key) && typeof c.value === "boolean";
+            ok = keysOk(c, ["kind", "key", "value"]) && idOk4(c.key) && typeof c.value === "boolean";
             break;
           case "talked":
-            ok = keysOk(c, ["kind", "person"]) && owns4(avatars, c.person);
+            ok = keysOk(c, ["kind", "person"]) && owns5(avatars, c.person);
             break;
           case "trusted":
-            ok = keysOk(c, ["kind", "actor", "min"]) && owns4(avatars, c.actor) && intOk(c.min, 1, 3);
+            ok = keysOk(c, ["kind", "actor", "min"]) && owns5(avatars, c.actor) && intOk(c.min, 1, 3);
             break;
           case "holding":
-            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns4(items2, c.item) || hub2.items.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns4(avatars, c.actor) : c.role === "actor" && c.actor === void 0);
+            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns5(items2, c.item) || hub2.items.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns5(avatars, c.actor) : c.role === "actor" && c.actor === void 0);
             break;
           case "upgraded":
-            ok = keysOk(c, ["kind", "upgrade", "role"]) && idOk3(c.upgrade) && c.role === "actor";
+            ok = keysOk(c, ["kind", "upgrade", "role"]) && idOk4(c.upgrade) && c.role === "actor";
             break;
           case "shared_world":
             ok = keysOk(c, ["kind"]);
@@ -4325,7 +4586,7 @@
             break;
           // Where this world's seed put a home's door (homecoming.mjs).
           case "home_door":
-            ok = keysOk(c, ["kind", "home", "place"]) && owns4(places2, c.home) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "home", "place"]) && owns5(places2, c.home) && anyPlace(c.place);
             break;
           case "connected_humans":
             ok = keysOk(c, ["kind", "minimum"]) && intOk(c.minimum, 1, 8);
@@ -4335,26 +4596,26 @@
             ok = keysOk(c, ["kind", "place", "minimum"]) && anyPlace(c.place) && intOk(c.minimum, 1, 8);
             break;
           case "item_near":
-            ok = keysOk(c, ["kind", "item", "place"]) && owns4(items2, c.item) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "item", "place"]) && owns5(items2, c.item) && anyPlace(c.place);
             break;
           case "tag_held":
-            ok = keysOk(c, ["kind", "tag", "place"]) && idOk3(c.tag) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "tag", "place"]) && idOk4(c.tag) && anyPlace(c.place);
             break;
           // A thing from another mounted world may be named: a ship's cargo.
           case "item_present":
-            ok = keysOk(c, ["kind", "item", "place"]) && (owns4(items2, c.item) || hub2.items.includes(c.item) || mountedItems.includes(c.item)) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "item", "place"]) && (owns5(items2, c.item) || hub2.items.includes(c.item) || mountedItems.includes(c.item)) && anyPlace(c.place);
             break;
           case "item_at":
-            ok = keysOk(c, ["kind", "item", "place"]) && owns4(items2, c.item) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "item", "place"]) && owns5(items2, c.item) && anyPlace(c.place);
             break;
           case "met":
-            ok = keysOk(c, ["kind", "actor"]) && owns4(avatars, c.actor);
+            ok = keysOk(c, ["kind", "actor"]) && owns5(avatars, c.actor);
             break;
           case "drawn":
             ok = keysOk(c, ["kind", "id"]) && (pack.specials?.pool || []).some((e) => e?.id === c.id);
             break;
           case "pack_item_present":
-            ok = keysOk(c, ["kind", "pack", "place"]) && idOk3(c.pack) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "pack", "place"]) && idOk4(c.pack) && anyPlace(c.place);
             break;
           case "home_item_present":
             ok = keysOk(c, ["kind", "home", "place"]) && anyPlace(c.home) && anyPlace(c.place);
@@ -4363,10 +4624,10 @@
             ok = keysOk(c, ["kind", "place", "condition"]) && anyPlace(c.place) && WEATHER_CONDITIONS.includes(c.condition);
             break;
           case "chance":
-            ok = keysOk(c, ["kind", "key", "odds", "lasts"]) && idOk3(c.key) && intOk(c.odds, 2, 1e3) && intOk(c.lasts, 1, 24);
+            ok = keysOk(c, ["kind", "key", "odds", "lasts"]) && idOk4(c.key) && intOk(c.odds, 2, 1e3) && intOk(c.lasts, 1, 24);
             break;
           case "ship_at":
-            ok = keysOk(c, ["kind", "transport", "dock"]) && idOk3(c.transport) && (c.dock === AT_SEA || anyPlace(c.dock));
+            ok = keysOk(c, ["kind", "transport", "dock"]) && idOk4(c.transport) && (c.dock === AT_SEA || anyPlace(c.dock));
             break;
           case "knows": {
             const named2 = Array.isArray(c.topics) ? c.topics : [c.topic];
@@ -4453,40 +4714,40 @@
         if (!asks) requirements(entry?.when, `avatar ${id} wants[${n}] when`);
       }
       check(
-        a.sealed === void 0 || keysOk(a.sealed, ["at"]) && owns4(places2, a.sealed.at) && Array.isArray(a.requires) && a.requires.length > 0,
+        a.sealed === void 0 || keysOk(a.sealed, ["at"]) && owns5(places2, a.sealed.at) && Array.isArray(a.requires) && a.requires.length > 0,
         `avatar ${id} sealed card needs a place and activation requirements`
       );
       for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
         requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
       if (a.canonicalPerson !== void 0)
         check(
-          idOk3(a.canonicalPerson),
+          idOk4(a.canonicalPerson),
           `avatar ${id} canonical identity is invalid`
         );
       if (a.home !== void 0)
-        check(owns4(places2, a.home), `avatar ${id} home is invalid`);
+        check(owns5(places2, a.home), `avatar ${id} home is invalid`);
       check(
-        a.levelAtHome === void 0 || a.levelAtHome === true && !humanAvatarIds.includes(id) && owns4(places2, a.home) && places2[a.home].sanctuary === true && a.homeWhen === void 0,
+        a.levelAtHome === void 0 || a.levelAtHome === true && !humanAvatarIds.includes(id) && owns5(places2, a.home) && places2[a.home].sanctuary === true && a.homeWhen === void 0,
         `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`
       );
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
       if (a.homeWhen !== void 0) {
         check(
-          keysOk(a.homeWhen, ["place", "requires"]) && owns4(places2, a.homeWhen?.place) && Array.isArray(a.homeWhen?.requires) && a.homeWhen.requires.length >= 1 && a.homeWhen.requires.length <= 4,
+          keysOk(a.homeWhen, ["place", "requires"]) && owns5(places2, a.homeWhen?.place) && Array.isArray(a.homeWhen?.requires) && a.homeWhen.requires.length >= 1 && a.homeWhen.requires.length <= 4,
           `avatar ${id} needs a conditional home with one to four requirements`
         );
         requirements(a.homeWhen?.requires, `avatar ${id} home requires`);
       }
       if (a.values !== void 0)
         check(
-          record4(a.values) && Object.entries(a.values).every(
-            ([item, n]) => owns4(items2, item) && intOk(n, 0, 20)
+          record5(a.values) && Object.entries(a.values).every(
+            ([item, n]) => owns5(items2, item) && intOk(n, 0, 20)
           ),
           `avatar ${id} values are invalid`
         );
       check(
-        a.bonds === void 0 || record4(a.bonds) && Object.entries(a.bonds).every(
-          ([other, n]) => other !== id && owns4(avatars, other) && intOk(n, 0, 3)
+        a.bonds === void 0 || record5(a.bonds) && Object.entries(a.bonds).every(
+          ([other, n]) => other !== id && owns5(avatars, other) && intOk(n, 0, 3)
         ),
         `avatar ${id} bonds are invalid`
       );
@@ -4516,9 +4777,9 @@
           "scatterOutside",
           "legend",
           "refuels"
-        ]) && (i.legend === void 0 || textOk(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk3)) && textOk(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
+        ]) && (i.legend === void 0 || textOk(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
-        )) && (owns4(places2, i.holder) || owns4(avatars, i.holder) || hub2?.places?.includes(i.holder)),
+        )) && (owns5(places2, i.holder) || owns5(avatars, i.holder) || hub2?.places?.includes(i.holder)),
         `item ${id} is invalid`
       );
       check(
@@ -4528,7 +4789,7 @@
       media(i.art, `item ${id} art`);
       requirements(i.requires, `item ${id} requires`);
       check(
-        i.sealed === void 0 || keysOk(i.sealed, []) && Array.isArray(i.requires) && i.requires.length > 0 && owns4(places2, i.holder) && (i.home === void 0 || i.home === i.holder) && i.locked === void 0 && !i.startsUsed,
+        i.sealed === void 0 || keysOk(i.sealed, []) && Array.isArray(i.requires) && i.requires.length > 0 && owns5(places2, i.holder) && (i.home === void 0 || i.home === i.holder) && i.locked === void 0 && !i.startsUsed,
         `item ${id} sealed needs requires and a place of the pack where it lies (home, if any, the same place)`
       );
       requirements(i.reservedUntil, `item ${id} reservedUntil`);
@@ -4550,12 +4811,12 @@
           "requires",
           "travelerRequires",
           "sealed"
-        ]) && owns4(places2, r.from) && owns4(places2, r.to) && r.from !== r.to,
+        ]) && owns5(places2, r.from) && owns5(places2, r.to) && r.from !== r.to,
         "routes must stay within their pack"
       );
       const q = r.sealed?.quest;
       check(
-        r.sealed === void 0 || keysOk(r.sealed, ["quest"]) && Boolean(r.requires?.length || r.travelerRequires?.length) && keysOk(q, ["kind", "target", "to"]) && (q.kind === "item" ? owns4(items2, q.target) && (q.to === void 0 || owns4(avatars, q.to)) : q.to === void 0 && (q.kind === "place" ? owns4(places2, q.target) : q.kind === "person" && owns4(avatars, q.target))),
+        r.sealed === void 0 || keysOk(r.sealed, ["quest"]) && Boolean(r.requires?.length || r.travelerRequires?.length) && keysOk(q, ["kind", "target", "to"]) && (q.kind === "item" ? owns5(items2, q.target) && (q.to === void 0 || owns5(avatars, q.to)) : q.to === void 0 && (q.kind === "place" ? owns5(places2, q.target) : q.kind === "person" && owns5(avatars, q.target))),
         `route ${r.from}>${r.to} sealed card needs a gate and a quest`
       );
       requirements(r.requires, "route requires", true, "route");
@@ -4586,12 +4847,12 @@
           "humanOnly",
           "recap",
           "fullHandsText"
-        ]) && idOk3(c.id) && (c.on === void 0 || c.on === "meet" || c.on === "wait" || c.on === "depart" && Boolean(avatars[c.subject]) || c.on === "talk" && Boolean(avatars[c.subject]) || // A hold choice is for the one traveler its item belongs to.
+        ]) && idOk4(c.id) && (c.on === void 0 || c.on === "meet" || c.on === "wait" || c.on === "depart" && Boolean(avatars[c.subject]) || c.on === "talk" && Boolean(avatars[c.subject]) || // A hold choice is for the one traveler its item belongs to.
         c.on === "hold" && Boolean(items2[c.subject]) && c.for !== void 0 && (c.requires || []).some(
           (r) => r.kind === "holding" && r.role === "actor" && r.item === c.subject
         ) || c.on === "give" && (c.requires || []).some(
           (r) => r.kind === "holding" && r.role === "actor"
-        ) && Boolean(avatars[c.subject])) && (c.for === void 0 || humanAvatarIds.includes(c.for)) && (c.archived === void 0 || c.archived === true) && (c.humanOnly === void 0 || c.humanOnly === true) && !choiceIds.has(c.id) && own3.includes(c.subject) && owns4(places2, c.at) && proseOk(c.label, 120) && proseOk(c.text, 600) && (c.textTemplate === void 0 || templateOk(c.textTemplate, 600, ["actor"])) && (c.summary === void 0 || textOk(c.summary, 600)),
+        ) && Boolean(avatars[c.subject])) && (c.for === void 0 || humanAvatarIds.includes(c.for)) && (c.archived === void 0 || c.archived === true) && (c.humanOnly === void 0 || c.humanOnly === true) && !choiceIds.has(c.id) && own4.includes(c.subject) && owns5(places2, c.at) && proseOk(c.label, 120) && proseOk(c.text, 600) && (c.textTemplate === void 0 || templateOk(c.textTemplate, 600, ["actor"])) && (c.summary === void 0 || textOk(c.summary, 600)),
         `choice ${c.id} is invalid`
       );
       choiceIds.add(c.id);
@@ -4600,30 +4861,30 @@
       for (const e of c.effects) {
         let valid = false;
         if (e.kind === "choose") {
-          valid = keysOk(e, ["kind", "key", "value"]) && idOk3(e.key) && idOk3(e.value);
+          valid = keysOk(e, ["kind", "key", "value"]) && idOk4(e.key) && idOk4(e.value);
           if (!writes.has(e.key)) writes.set(e.key, /* @__PURE__ */ new Set());
           writes.get(e.key).add(e.value);
         }
         if (e.kind === "set_flag") {
-          valid = keysOk(e, ["kind", "key", "value"]) && idOk3(e.key) && typeof e.value === "boolean";
+          valid = keysOk(e, ["kind", "key", "value"]) && idOk4(e.key) && typeof e.value === "boolean";
           flags.add(e.key);
         }
         if (["place_item", "fetch_item"].includes(e.kind))
           valid = itemPlacementEffect(items2, places2, avatars, hub2.player, c, e);
         if (e.kind === "hide_item")
-          valid = keysOk(e, ["kind", "item"]) && owns4(items2, e.item) && c.on === "meet";
+          valid = keysOk(e, ["kind", "item"]) && owns5(items2, e.item) && c.on === "meet";
         if (e.kind === "trust")
           valid = keysOk(e, ["kind", "level"]) && intOk(e.level, 1, 3) && (c.on === "meet" || c.on === "talk" || c.on === "give" && c.humanOnly) && Boolean(avatars[c.subject]);
         if (e.kind === "give_item")
-          valid = keysOk(e, ["kind", "item"]) && owns4(items2, e.item) && c.on !== "meet";
+          valid = keysOk(e, ["kind", "item"]) && owns5(items2, e.item) && c.on !== "meet";
         if (e.kind === "upgrade")
-          valid = keysOk(e, ["kind", "upgrade"]) && idOk3(e.upgrade) && c.for !== void 0;
+          valid = keysOk(e, ["kind", "upgrade"]) && idOk4(e.upgrade) && c.for !== void 0;
         if (e.kind === "retire_item")
-          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns4(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns4(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].regrow && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
+          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns5(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns5(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].regrow && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
             (r) => r.item === e.item && (r.kind === "holding" && r.role === "actor" || ["item_near", "item_at"].includes(r.kind) && r.place === c.at)
           );
         if (e.kind === "drop_item")
-          valid = keysOk(e, ["kind", "item"]) && owns4(items2, e.item) && c.on !== "hold";
+          valid = keysOk(e, ["kind", "item"]) && owns5(items2, e.item) && c.on !== "hold";
         check(valid, `choice ${c.id} effect is unsupported or lacks custody`);
       }
     }
@@ -4632,7 +4893,7 @@
       const journey = avatar.journey;
       const agreement = choices.find((c) => c.id === journey?.after);
       check(
-        keysOk(journey, ["after", "path"]) && !hub2.avatars.includes(id) && avatar.travels === false && avatar.roamingQuest === void 0 && idOk3(journey.after) && Array.isArray(journey.path) && journey.path.length >= 2 && journey.path.length <= 13 && new Set(journey.path).size === journey.path.length && journey.path[0] === avatar.place && journey.path.every((place2) => owns4(places2, place2)) && journey.path.slice(1).every((to, i) => {
+        keysOk(journey, ["after", "path"]) && !hub2.avatars.includes(id) && avatar.travels === false && avatar.roamingQuest === void 0 && idOk4(journey.after) && Array.isArray(journey.path) && journey.path.length >= 2 && journey.path.length <= 13 && new Set(journey.path).size === journey.path.length && journey.path[0] === avatar.place && journey.path.every((place2) => owns5(places2, place2)) && journey.path.slice(1).every((to, i) => {
           const from = journey.path[i];
           return places2[from].exits.includes(to) || routes2.some((route) => route.from === from && route.to === to);
         }) && agreement?.subject === id && agreement.at === avatar.place,
@@ -4653,7 +4914,7 @@
     const topicIds = /* @__PURE__ */ new Set();
     for (const topic of pack.topics || []) {
       check(
-        keysOk(topic, ["id", "speaker", "at", "text", "requires", "choiceId"]) && idOk3(topic.id) && !topicIds.has(topic.id) && owns4(avatars, topic.speaker) && owns4(places2, topic.at) && validFactText(topic.text) && (topic.choiceId === void 0 || choiceIds.has(topic.choiceId)),
+        keysOk(topic, ["id", "speaker", "at", "text", "requires", "choiceId"]) && idOk4(topic.id) && !topicIds.has(topic.id) && owns5(avatars, topic.speaker) && owns5(places2, topic.at) && validFactText(topic.text) && (topic.choiceId === void 0 || choiceIds.has(topic.choiceId)),
         `topic ${topic.id} needs a unique id, speaker, place, sentence and valid choice`
       );
       topicIds.add(topic.id);
@@ -4682,12 +4943,12 @@
       const sectionIds = /* @__PURE__ */ new Set(), sectionPlaces = /* @__PURE__ */ new Set();
       for (const section of Array.isArray(pack.sections) ? pack.sections : []) {
         check(
-          keysOk(section, ["id", "name", "places", "requires"]) && idOk3(section.id) && !sectionIds.has(section.id) && textOk(section.name, 120) && Array.isArray(section.places) && section.places.length > 0 && section.places.length <= 16 && new Set(section.places).size === section.places.length && section.places.every(
-            (id) => owns4(places2, id) && !sectionPlaces.has(id)
+          keysOk(section, ["id", "name", "places", "requires"]) && idOk4(section.id) && !sectionIds.has(section.id) && textOk(section.name, 120) && Array.isArray(section.places) && section.places.length > 0 && section.places.length <= 16 && new Set(section.places).size === section.places.length && section.places.every(
+            (id) => owns5(places2, id) && !sectionPlaces.has(id)
           ) && Array.isArray(section.requires),
           `section ${section?.id} needs unique places and permanent requirements`
         );
-        if (!record4(section)) continue;
+        if (!record5(section)) continue;
         sectionIds.add(section.id);
         for (const id of Array.isArray(section.places) ? section.places : [])
           sectionPlaces.add(id);
@@ -4714,19 +4975,19 @@
     const groups = pack.continuity?.groups || [];
     for (const g of groups)
       check(
-        idOk3(g.key) && new Set(g.options).size === g.options.length && g.options.every((o) => writes.get(g.key)?.has(o)) && writes.get(g.key)?.size === g.options.length,
+        idOk4(g.key) && new Set(g.options).size === g.options.length && g.options.every((o) => writes.get(g.key)?.has(o)) && writes.get(g.key)?.size === g.options.length,
         "continuity options must match authored commitments"
       );
     if (pack.recital !== void 0) {
       const r = pack.recital;
       check(
-        keysOk(r, ["actor", "title", "verses", "claims"]) && owns4(avatars, r?.actor) && (avatars[r.actor].travels === false || avatars[r.actor].roamingQuest === "latest-completion") && avatars[r.actor].standoffs === false && textOk(r.title, 80) && Array.isArray(r.verses) && r.verses.length > 0 && r.verses.length <= 64,
+        keysOk(r, ["actor", "title", "verses", "claims"]) && owns5(avatars, r?.actor) && (avatars[r.actor].travels === false || avatars[r.actor].roamingQuest === "latest-completion") && avatars[r.actor].standoffs === false && textOk(r.title, 80) && Array.isArray(r.verses) && r.verses.length > 0 && r.verses.length <= 64,
         "recital needs a singer, a title and up to 64 verses"
       );
       const seen = /* @__PURE__ */ new Set();
       for (const v of Array.isArray(r?.verses) ? r.verses : []) {
         check(
-          keysOk(v, ["choice", "quest", "summons"]) && choiceIds.has(v?.choice) && !seen.has(v.choice) && idOk3(v.quest) && typeof v.summons === "boolean",
+          keysOk(v, ["choice", "quest", "summons"]) && choiceIds.has(v?.choice) && !seen.has(v.choice) && idOk4(v.quest) && typeof v.summons === "boolean",
           "recital verse needs a unique choice, quest and summons flag"
         );
         seen.add(v?.choice);
@@ -4780,7 +5041,7 @@
         ["items", items2]
       ])
         check(
-          new Set(r[key2]).size === r[key2].length && r[key2].every((id) => owns4(all, id)),
+          new Set(r[key2]).size === r[key2].length && r[key2].every((id) => owns5(all, id)),
           `release ${key2} has invalid references`
         );
       check(r.places.includes(pack.entry), "release excludes entry");
@@ -4821,7 +5082,7 @@
       const seen = /* @__PURE__ */ new Set(), counts = {};
       for (const w of pack.works) {
         check(
-          idOk3(w.id) && !seen.has(w.id) && textOk(w.title, 120) && textOk(w.premise) && Array.isArray(w.placeIds) && w.placeIds.length > 0 && w.placeIds.every((id) => owns4(places2, id)) && Array.isArray(w.hookChoiceIds) && w.hookChoiceIds.every((id) => choiceIds.has(id)) && ["opening-episode", "branching-episode", "situated-hook"].includes(
+          idOk4(w.id) && !seen.has(w.id) && textOk(w.title, 120) && textOk(w.premise) && Array.isArray(w.placeIds) && w.placeIds.length > 0 && w.placeIds.every((id) => owns5(places2, id)) && Array.isArray(w.hookChoiceIds) && w.hookChoiceIds.every((id) => choiceIds.has(id)) && ["opening-episode", "branching-episode", "situated-hook"].includes(
             w.status
           ),
           "invalid work record"
@@ -4830,7 +5091,7 @@
         counts[w.author] = (counts[w.author] || 0) + 1;
       }
       check(
-        pack.coverage?.works === seen.size && record4(pack.coverage?.authors) && Object.keys(counts).length === Object.keys(pack.coverage.authors).length && Object.entries(counts).every(
+        pack.coverage?.works === seen.size && record5(pack.coverage?.authors) && Object.keys(counts).length === Object.keys(pack.coverage.authors).length && Object.entries(counts).every(
           ([id, n]) => pack.coverage.authors[id] === n
         ),
         "repertoire counts disagree"
@@ -4844,7 +5105,7 @@
     const transportPlaces = /* @__PURE__ */ new Set();
     for (const [id, t] of Object.entries(pack.transports || {})) {
       const valid = check(
-        idOk3(id) && keysOk(t, [
+        idOk4(id) && keysOk(t, [
           "place",
           "docks",
           "at",
@@ -4852,7 +5113,7 @@
           "shipmaster",
           "waitVerb",
           "waitSentence"
-        ]) && owns4(places2, t.place) && !transportPlaces.has(t.place) && places2[t.place]?.exits.length === 0 && Array.isArray(t.docks) && t.docks.length >= 2 && t.docks.length <= 12 && new Set(t.docks).size === t.docks.length && t.docks.every((p) => anyPlace(p) && p !== t.place) && t.docks.includes(t.at),
+        ]) && owns5(places2, t.place) && !transportPlaces.has(t.place) && places2[t.place]?.exits.length === 0 && Array.isArray(t.docks) && t.docks.length >= 2 && t.docks.length <= 12 && new Set(t.docks).size === t.docks.length && t.docks.every((p) => anyPlace(p) && p !== t.place) && t.docks.includes(t.at),
         `transport ${id} needs its own place, two to twelve docks and an initial dock`
       );
       if (!valid) continue;
@@ -4919,13 +5180,13 @@
           "transport",
           "retired",
           "sealed"
-        ]) && idOk3(c.id) && (c.retired === void 0 || c.retired === true && c.transport === void 0 && c.signal === void 0) && !crossingIds.has(c.id),
+        ]) && idOk4(c.id) && (c.retired === void 0 || c.retired === true && c.transport === void 0 && c.signal === void 0) && !crossingIds.has(c.id),
         `${name} needs a distinct id and only known fields`
       );
       crossingIds.add(c?.id);
-      const fromOwnPack = owns4(places2, c.from);
-      const toOwnPack = owns4(places2, c.to);
-      const transportDocks = owns4(pack.transports, c.transport) ? pack.transports[c.transport].docks : [];
+      const fromOwnPack = owns5(places2, c.from);
+      const toOwnPack = owns5(places2, c.to);
+      const transportDocks = owns5(pack.transports, c.transport) ? pack.transports[c.transport].docks : [];
       const boardsTransport = Array.isArray(transportDocks) && c.from !== c.to && transportDocks.includes(c.from) && transportDocks.includes(c.to);
       if (c.transport !== void 0)
         check(boardsTransport, `${name} has an invalid transport`);
@@ -4976,7 +5237,7 @@
       }
       if (c.unlockMethod !== void 0)
         check(
-          Boolean(c.unlockWhen?.length) && idOk3(c.unlockMethod),
+          Boolean(c.unlockWhen?.length) && idOk4(c.unlockMethod),
           `${name} unlockMethod needs an id and unlockWhen conditions`
         );
       const s = c?.signal;
@@ -5007,7 +5268,7 @@
         `${name} signal offer, hint, progress or echo text is invalid`
       );
       check(
-        owns4(places2, c.to),
+        owns5(places2, c.to),
         `${name} signal must lead into the pack; a way back uses conditions`
       );
     }
@@ -5029,22 +5290,22 @@
       "every place must be reachable from the entry"
     );
     warn(
-      crossings2.some((c) => c?.to === pack.entry && !owns4(places2, c.from)),
+      crossings2.some((c) => c?.to === pack.entry && !owns5(places2, c.from)),
       "the bridge needs a crossing from the hub into the entry"
     );
     warn(
-      crossings2.some((c) => owns4(places2, c?.from) && !owns4(places2, c.to)),
+      crossings2.some((c) => owns5(places2, c?.from) && !owns5(places2, c.to)),
       "the bridge needs a crossing back to the hub"
     );
     for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
       requirements(kit?.requires, `kit ${kit?.id} requires`);
-    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || []), ...bookProblems(pack));
+    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || []), ...bookProblems(pack), ...factionProblems(pack, hub2));
     return problems2;
   }
 
   // v2/card-game/pack-registry.mjs
-  var owns5 = (o, key2) => typeof key2 === "string" && !!o && Object.hasOwn(o, key2);
-  var record5 = (v) => v && typeof v === "object" && !Array.isArray(v);
+  var owns6 = (o, key2) => typeof key2 === "string" && !!o && Object.hasOwn(o, key2);
+  var record6 = (v) => v && typeof v === "object" && !Array.isArray(v);
   function validatePackDefinition(pack) {
     const problems2 = packProblems(
       pack,
@@ -5136,7 +5397,7 @@
     ...packThings,
     ...packFixtures
   };
-  var packEntity = (id) => owns5(entities, id) ? entities[id] : null;
+  var packEntity = (id) => owns6(entities, id) ? entities[id] : null;
   var waitingAtHome = (world, id) => {
     const item = packEntity(id);
     return waitsAtHome.has(id) && world.items?.[id]?.holder === item.home && packDefinition(item.packId).choices.some(
@@ -5373,7 +5634,7 @@
     if (!choices) return true;
     const impossible = (condition) => {
       if (condition.kind === "any") return condition.conditions.every(impossible);
-      return condition.kind === "choice" && owns5(choices, condition.key) && choices[condition.key] !== condition.value && isChoiceCommitment(packId, condition.key);
+      return condition.kind === "choice" && owns6(choices, condition.key) && choices[condition.key] !== condition.value && isChoiceCommitment(packId, condition.key);
     };
     return !route.requires?.some(impossible) && !route.travelerRequires?.some(impossible);
   }
@@ -5398,7 +5659,7 @@
           pack.id,
           r.travelerRequires,
           actor || currentActor(world)
-        ) && (humanAvatarIds.includes(actor) || roamingQuestActor(actor) || packPeople[actor]?.personalQuests || owns5(pack.places, r.from) && owns5(pack.places, r.to))
+        ) && (humanAvatarIds.includes(actor) || roamingQuestActor(actor) || packPeople[actor]?.personalQuests || owns6(pack.places, r.from) && owns6(pack.places, r.to))
       ).map((r) => r.to)
     );
     return routes2.filter(
@@ -5431,7 +5692,7 @@
     const atTurn = turn === world.turn ? world : { ...world, turn };
     const state = packState(world, pack.id);
     if (!state || choice.archived || choice.humanOnly && !controlledByHuman(world, actor) || // A repeating give fires again once its output is used up (rules 95).
-    owns5(state.receipts, choice.id) && !choice.repeats || (choice.on ?? null) !== mode || choice.for !== void 0 && choice.for !== actor || pack.release && state.scope !== "full" && !pack.release.choices.includes(choice.id) || // A hold choice follows its item wherever its holder stands.
+    owns6(state.receipts, choice.id) && !choice.repeats || (choice.on ?? null) !== mode || choice.for !== void 0 && choice.for !== actor || pack.release && state.scope !== "full" && !pack.release.choices.includes(choice.id) || // A hold choice follows its item wherever its holder stands.
     mode !== "hold" && world.actors[actor]?.place !== choice.at || !entityActive(atTurn, choice.at) || !entityActive(atTurn, choice.subject) || !journeyChoiceReady(world, pack, choice) || !conditionsMet(atTurn, pack.id, choice.requires, actor))
       return false;
     const subject = choice.subject;
@@ -5445,7 +5706,7 @@
         return false;
     }
     return choice.effects.every(
-      (e) => e.kind === "choose" ? !owns5(state.choices, e.key) : e.kind === "place_item" ? (e.place === choice.at || mode === "give" && e.holder === subject) && Boolean(
+      (e) => e.kind === "choose" ? !owns6(state.choices, e.key) : e.kind === "place_item" ? (e.place === choice.at || mode === "give" && e.holder === subject) && Boolean(
         choiceInput(
           world,
           e.item,
@@ -5565,11 +5826,11 @@
     return c ? { packId: pack.id, choiceId: c.id, actor } : null;
   }
   var departed = (pack, state, id) => (pack.choices || []).some(
-    (c) => c.on === "depart" && c.subject === id && owns5(state.receipts, c.id)
+    (c) => c.on === "depart" && c.subject === id && owns6(state.receipts, c.id)
   );
   var spentByChoice = (world, id) => packDefinitions.some(
     (pack) => (pack.choices || []).some(
-      (c) => owns5(packState(world, pack.id)?.receipts, c.id) && c.effects.some((e) => e.kind === "retire_item" && e.item === id)
+      (c) => owns6(packState(world, pack.id)?.receipts, c.id) && c.effects.some((e) => e.kind === "retire_item" && e.item === id)
     )
   );
   function neverBack(world, id) {
@@ -5584,7 +5845,7 @@
     if (thing.home && thing.regrow) return false;
     return !packDefinitions.some(
       (pack) => (pack.choices || []).some(
-        (c) => !c.archived && (c.repeats || !owns5(packState(world, pack.id)?.receipts, c.id)) && c.effects.some((e) => e.kind === "drop_item" && e.item === id)
+        (c) => !c.archived && (c.repeats || !owns6(packState(world, pack.id)?.receipts, c.id)) && c.effects.some((e) => e.kind === "drop_item" && e.item === id)
       )
     );
   }
@@ -5599,13 +5860,13 @@
       if (item.holder === actor) item.holder = world.actors[actor].place;
   }
   function encounterRecap(world, pack, choice, actor) {
-    const { record: record7, answers } = choice.recap;
+    const { record: record8, answers } = choice.recap;
     const receipts = packState(world, pack.id).receipts;
-    const answer = answers.find((id) => owns5(receipts, id));
+    const answer = answers.find((id) => owns6(receipts, id));
     if (!answer) return choiceText(choice, actor);
-    if (!entityActive(world, record7)) return null;
-    const line = pack.items[record7].recordText?.[answer] ?? recordedChoiceLine(world, pack, pack.choices.find((c) => c.id === answer));
-    return `${nameOf(choice.subject)} points to ${theName(record7)}. ${line}`;
+    if (!entityActive(world, record8)) return null;
+    const line = pack.items[record8].recordText?.[answer] ?? recordedChoiceLine(world, pack, pack.choices.find((c) => c.id === answer));
+    return `${nameOf(choice.subject)} points to ${theName(record8)}. ${line}`;
   }
   function packTalkChoice(world, action, { turn = world.turn, topicId } = {}) {
     if (!controlledByHuman(world, action.actor)) return null;
@@ -5615,7 +5876,7 @@
       for (const c of pack.choices || []) {
         if (c.on !== "talk" || c.subject !== action.target) continue;
         const receipts = packState(world, pack.id)?.receipts;
-        if (c.recap && (owns5(receipts, c.id) || c.recap.answers.some((id) => owns5(receipts, id)))) {
+        if (c.recap && (owns6(receipts, c.id) || c.recap.answers.some((id) => owns6(receipts, id)))) {
           if (topicId === void 0 && !recap && choiceFeasible(atTurn, pack, { ...c, repeats: true }, action.actor, "talk"))
             recap = { pack, choice: c };
           continue;
@@ -5777,12 +6038,12 @@
     );
   }
   function packStatesFault(world) {
-    if (!record5(world.packs) || !validJourneyProgress(world, packDefinitions) || Object.keys(world.packs).sort().join() !== packDefinitions.map((p) => p.id).sort().join())
+    if (!record6(world.packs) || !validJourneyProgress(world, packDefinitions) || Object.keys(world.packs).sort().join() !== packDefinitions.map((p) => p.id).sort().join())
       return "packs";
     for (const pack of packDefinitions) {
       if (!pack.choices) continue;
       const state = world.packs[pack.id];
-      if (!record5(state) || !validRecitals(world, pack) || !validSpecials(world, pack) || state.revision !== pack.revision || !["opening", "full"].includes(state.scope) || Object.keys(state).sort().join() !== [
+      if (!record6(state) || !validRecitals(world, pack) || !validSpecials(world, pack) || state.revision !== pack.revision || !["opening", "full"].includes(state.scope) || Object.keys(state).sort().join() !== [
         "revision",
         "sounds",
         "choices",
@@ -5792,8 +6053,8 @@
         "scope",
         ...pack.recital ? ["recitals"] : [],
         ...pack.specials && world.run ? ["specials"] : []
-      ].sort().join() || ![state.choices, state.flags, state.receipts, state.met].every(record5) || Object.entries(state.met).some(
-        ([id, turn]) => !owns5(pack.avatars, id) || !departed(pack, state, id) && !conditionsMet(
+      ].sort().join() || ![state.choices, state.flags, state.receipts, state.met].every(record6) || Object.entries(state.met).some(
+        ([id, turn]) => !owns6(pack.avatars, id) || !departed(pack, state, id) && !conditionsMet(
           world,
           pack.id,
           (pack.avatars[id]?.requires || []).filter(
@@ -5803,7 +6064,7 @@
       ))
         return `pack:${pack.id}:record`;
       if (world.opening && !sharedEnabled(world) && Object.keys(world.opening.met || {}).some(
-        (id) => owns5(pack.avatars, id) && !owns5(state.met, id)
+        (id) => owns6(pack.avatars, id) && !owns6(state.met, id)
       ))
         return `pack:${pack.id}:met`;
       const events = Object.entries(state.receipts).sort((a, b) => a[1] - b[1]);
@@ -5819,24 +6080,24 @@
       for (const [id, turn] of events) {
         const c = pack.choices?.find((c2) => c2.id === id);
         if (!c?.effects.length || state.scope === "opening" && pack.release && !pack.release.choices.includes(id) || !Number.isSafeInteger(turn) || turn < 1 || turn > world.turn || seenTurns.has(turn) || !sectionAllows(projection, pack, c.at, conditionsMet) || !sectionAllows(projection, pack, c.subject, conditionsMet) || !progressionMet(c.requires) || !progressionMet(pack.places[c.at].requires) || !progressionMet(packEntity(c.subject)?.requires) || (c.requires || []).some(
-          (condition) => condition.kind === "met" && (!owns5(state.met, condition.actor) || state.met[condition.actor] >= turn)
+          (condition) => condition.kind === "met" && (!owns6(state.met, condition.actor) || state.met[condition.actor] >= turn)
         ))
           return `pack:${pack.id}:receipt:${id}`;
         seenTurns.add(turn);
         for (const effect of c.effects) {
           if (effect.kind === "choose") {
-            if (owns5(choices, effect.key)) return `pack:${pack.id}:choice:${id}`;
+            if (owns6(choices, effect.key)) return `pack:${pack.id}:choice:${id}`;
             choices[effect.key] = effect.value;
           }
           if (effect.kind === "set_flag") flags[effect.key] = effect.value;
         }
         receipts[id] = turn;
       }
-      const equals = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => owns5(b, k) && b[k] === v);
+      const equals = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => owns6(b, k) && b[k] === v);
       if (!equals(choices, state.choices) || !equals(flags, state.flags))
         return `pack:${pack.id}:flags`;
       for (const [id, actor] of Object.entries(pack.avatars))
-        if ((world.actors[id]?.place !== actor.place && !actor.previousHomes?.includes(world.actors[id]?.place) || world.actors[id]?.crossed !== 0 || world.actors[id]?.lastTalk !== -9 || owns5(state.met, id)) && !entityEnabled(world, id, true) && !departed(pack, state, id))
+        if ((world.actors[id]?.place !== actor.place && !actor.previousHomes?.includes(world.actors[id]?.place) || world.actors[id]?.crossed !== 0 || world.actors[id]?.lastTalk !== -9 || owns6(state.met, id)) && !entityEnabled(world, id, true) && !departed(pack, state, id))
           return `pack:${pack.id}:actor:${id}`;
       for (const [id, item] of Object.entries(pack.items || {}))
         if ((world.items[id]?.holder !== item.holder || world.items[id]?.history?.length !== 0 && !restGated(item.requires, id)) && !entityEnabled(world, id, true) && !(waitingAtHome(world, id) && world.items[id].history.length === 0) && !(gone(world, id) && world.items[id]?.holder === restForGood(id)) && !(item.home !== void 0 && world.items[id]?.holder === item.home))
@@ -6035,8 +6296,8 @@
     while (queue.length) {
       const path = queue.shift(), here = path.at(-1);
       if (here === to) return path;
-      for (const [start, end] of edges) {
-        if (start !== here || seen.has(end) || !allowed(start, end, path.at(-2)))
+      for (const [start2, end] of edges) {
+        if (start2 !== here || seen.has(end) || !allowed(start2, end, path.at(-2)))
           continue;
         seen.add(end);
         queue.push([...path, end]);
@@ -6059,7 +6320,7 @@
   var DAY_TURNS = DAYLIGHT_TURNS * 2;
   var OFFSTAGE_STEPS = 24;
   var worldLife = { on: true };
-  var own2 = (o, k) => Boolean(o) && Object.hasOwn(o, k);
+  var own3 = (o, k) => Boolean(o) && Object.hasOwn(o, k);
   var sleepOk = (z) => z === null || Boolean(z) && Object.keys(z).sort().join() === "from,to" && [z.from, z.to].every((n) => Number.isInteger(n) && n >= 0 && n < 48) && z.from !== z.to;
   var recordOk = (r, keys) => Boolean(r) && typeof r === "object" && Object.keys(r).every((k) => keys.includes(k)) && (r.range === void 0 || Number.isInteger(r.range) && r.range >= 0 && r.range <= 8) && (r.sails === void 0 || typeof r.sails === "boolean") && (r.sleep === void 0 || sleepOk(r.sleep));
   function lifeDataProblems(places2, people2) {
@@ -6070,16 +6331,16 @@
       if (!packDefinitions.some((d) => d.id === id) || !recordOk(p, ["sleep"]))
         problems2.push(`pack ${id} needs a known pack and a sleep schedule`);
     for (const r of world_life_default.guardable || [])
-      if (Object.keys(r).sort().join() !== "from,to" || !own2(places2, r.from) || !own2(places2, r.to) || !authoredRouteEdges().some(([a, b]) => a === r.from && b === r.to))
+      if (Object.keys(r).sort().join() !== "from,to" || !own3(places2, r.from) || !own3(places2, r.to) || !authoredRouteEdges().some(([a, b]) => a === r.from && b === r.to))
         problems2.push(`guardable way ${r.from}>${r.to} needs an authored route`);
     for (const [id, r] of Object.entries(world_life_default.residents || {}))
-      if (!own2(people2, id) || !recordOk(r, ["range", "sails", "sleep", "guards"]) || r.guards !== void 0 && !(world_life_default.guardable || []).some(
+      if (!own3(people2, id) || !recordOk(r, ["range", "sails", "sleep", "guards"]) || r.guards !== void 0 && !(world_life_default.guardable || []).some(
         (w) => w.from === homeOf2(id) && w.to === r.guards
       ))
         problems2.push(`resident ${id} has an unknown or invalid field`);
     return problems2;
   }
-  var lifeField = (id, key2) => own2(world_life_default.residents?.[id], key2) ? world_life_default.residents[id][key2] : void 0;
+  var lifeField = (id, key2) => own3(world_life_default.residents?.[id], key2) ? world_life_default.residents[id][key2] : void 0;
   function homeOf2(id, world) {
     const resident = packPeople[id];
     const next = resident?.homeWhen;
@@ -6089,7 +6350,7 @@
   }
   function rangeOf(s, id) {
     if (s && unplayedAvatar(s, id)) return Infinity;
-    if (own2(forest_default.people, id))
+    if (own3(forest_default.people, id))
       return id === "vale" || forest_default.people[id].stops ? null : Infinity;
     const a = packPeople[id];
     if (!a || humanAvatar(id) || id === BOARDY || roamingQuestActor(id) || a.journey || a.personalQuests || freed(s, id))
@@ -6129,8 +6390,8 @@
   function rangeTest(s, id) {
     const range = rangeOf(s, id), home = homeOf2(id, s);
     if (range === null || range === Infinity || !home) return null;
-    const table = hopsFrom(home);
-    return (place2) => (table.get(place2) ?? Infinity) <= range;
+    const table2 = hopsFrom(home);
+    return (place2) => (table2.get(place2) ?? Infinity) <= range;
   }
   function inRange(s, id, place2) {
     const range = rangeOf(s, id);
@@ -6719,19 +6980,19 @@
   var subjectId = (id) => typeof id === "string" && Object.hasOwn(profiles, id);
   var savedId = (id) => subjectId(id) || typeof id === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/.test(id);
   var subjectRef = (id) => subjectId(id) ? id : null;
-  var subjectRecency = (record7) => Math.max(record7.sight?.seq || 0, ...(record7.deeds || []).map((d) => d.seq));
+  var subjectRecency = (record8) => Math.max(record8.sight?.seq || 0, ...(record8.deeds || []).map((d) => d.seq));
   function rememberSubjects(world, actor, entry) {
     if (profiles[actor]?.kind !== "avatar" || entry.generated || !Number.isSafeInteger(entry.seq) || entry.seq < 1 || !Number.isSafeInteger(entry.turn) || entry.turn < 0) return;
     const cast = entry.cast || [], present2 = cast.includes(actor);
     const mine = entry.actorId === actor, theirs = entry.targetId === actor;
     if (entry.consequence ? !entry.witnesses?.includes(actor) : !(present2 || mine || entry.witnesses?.includes(actor))) return;
     const subjects = world.memories[actor].subjects ??= {};
-    const record7 = (id) => subjectId(id) && id !== actor ? subjects[id] ??= {} : null;
+    const record8 = (id) => subjectId(id) && id !== actor ? subjects[id] ??= {} : null;
     const stamp = { seq: entry.seq, turn: entry.turn };
     const place2 = subjectRef(entry.locationId);
     const items2 = (entry.items || []).filter((item) => subjectId(item.id) && profiles[item.id].kind === "item" && (item.holder === entry.locationId || cast.includes(item.holder)));
     const observe = (id, holder2 = null, company = [], things2 = []) => {
-      const subject = record7(id);
+      const subject = record8(id);
       if (subject && place2 && (subject.sight?.seq || 0) < entry.seq)
         subject.sight = { ...stamp, place: place2, holder: holder2, company, things: things2 };
     };
@@ -6760,12 +7021,12 @@
         accepted: typeof entry.accepted === "boolean" ? entry.accepted : null
       };
       for (const id of /* @__PURE__ */ new Set([mine ? deed.targetId : deed.actorId, deed.itemId, deed.receiveId, deed.ownerId, place2])) {
-        const subject = record7(id);
+        const subject = record8(id);
         if (!subject) continue;
         const previous = subject.deeds || [];
         if (previous.some((d) => d.seq === deed.seq)) continue;
-        const distinct = previous.filter((d) => !["verb", "actorId", "targetId", "itemId", "receiveId", "ownerId", "accepted"].every((key2) => d[key2] === deed[key2]));
-        subject.deeds = [...distinct, deed].sort((a, b) => b.seq - a.seq).slice(0, 2);
+        const distinct2 = previous.filter((d) => !["verb", "actorId", "targetId", "itemId", "receiveId", "ownerId", "accepted"].every((key2) => d[key2] === deed[key2]));
+        subject.deeds = [...distinct2, deed].sort((a, b) => b.seq - a.seq).slice(0, 2);
       }
     }
     const ranked2 = Object.entries(subjects).sort(([a, x], [b, y]) => subjectRecency(y) - subjectRecency(x) || (a < b ? -1 : a > b ? 1 : 0));
@@ -6790,7 +7051,7 @@
     const stamp = (v) => Number.isSafeInteger(v.seq) && v.seq > 0 && v.seq <= world.eventSeq && Number.isSafeInteger(v.turn) && v.turn >= 0 && v.turn <= world.turn;
     const ref = (v) => v === null || savedId(v);
     const refs = (v) => Array.isArray(v) && v.length <= 4 && v.every(savedId) && new Set(v).size === v.length;
-    return profiles[actor]?.kind === "avatar" && object(records) && Object.keys(records).length <= SUBJECT_MEMORY_LIMIT && Object.entries(records).every(([id, record7]) => savedId(id) && id !== actor && object(record7) && Object.keys(record7).length > 0 && Object.keys(record7).every((key2) => ["sight", "deeds"].includes(key2)) && (!Object.hasOwn(record7, "sight") || exact(record7.sight, ["seq", "turn", "place", "holder", "company", "things"]) && stamp(record7.sight) && savedId(record7.sight.place) && ref(record7.sight.holder) && refs(record7.sight.company) && refs(record7.sight.things)) && (!Object.hasOwn(record7, "deeds") || Array.isArray(record7.deeds) && record7.deeds.length > 0 && record7.deeds.length <= 2 && record7.deeds.every((d, index) => exact(d, ["seq", "turn", "verb", "actorId", "targetId", "itemId", "receiveId", "ownerId", "locationId", "accepted"]) && stamp(d) && MEMORY_VERBS.includes(d.verb) && (d.actorId === actor || d.targetId === actor) && ["actorId", "targetId", "itemId", "receiveId", "ownerId", "locationId"].every((key2) => ref(d[key2])) && (d.accepted === null || typeof d.accepted === "boolean") && (!index || record7.deeds[index - 1].seq > d.seq))));
+    return profiles[actor]?.kind === "avatar" && object(records) && Object.keys(records).length <= SUBJECT_MEMORY_LIMIT && Object.entries(records).every(([id, record8]) => savedId(id) && id !== actor && object(record8) && Object.keys(record8).length > 0 && Object.keys(record8).every((key2) => ["sight", "deeds"].includes(key2)) && (!Object.hasOwn(record8, "sight") || exact(record8.sight, ["seq", "turn", "place", "holder", "company", "things"]) && stamp(record8.sight) && savedId(record8.sight.place) && ref(record8.sight.holder) && refs(record8.sight.company) && refs(record8.sight.things)) && (!Object.hasOwn(record8, "deeds") || Array.isArray(record8.deeds) && record8.deeds.length > 0 && record8.deeds.length <= 2 && record8.deeds.every((d, index) => exact(d, ["seq", "turn", "verb", "actorId", "targetId", "itemId", "receiveId", "ownerId", "locationId", "accepted"]) && stamp(d) && MEMORY_VERBS.includes(d.verb) && (d.actorId === actor || d.targetId === actor) && ["actorId", "targetId", "itemId", "receiveId", "ownerId", "locationId"].every((key2) => ref(d[key2])) && (d.accepted === null || typeof d.accepted === "boolean") && (!index || record8.deeds[index - 1].seq > d.seq))));
   }
   function rememberEvent(world, entry) {
     const related2 = new Set(
@@ -6902,7 +7163,7 @@
       holder2 = s.items[holder2].holder;
     return holder2;
   }
-  var the = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
+  var the2 = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
   var capital = (text2) => text2[0].toUpperCase() + text2.slice(1);
   var note = (s, id, text2) => {
     s.items[id].history = [
@@ -6958,9 +7219,9 @@
       if (consumedIds.some((copy) => !copy) || !consumedIds.includes(a.item) || !tryBack(s, id, home))
         continue;
       for (const copy of consumedIds) consume(s, copy);
-      const used = consumedIds.map((copy) => the(nameOf3(copy)));
+      const used = consumedIds.map((copy) => the2(nameOf3(copy)));
       log(
-        `${nameOf3(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the(nameOf3(id)))} is ready.`,
+        `${nameOf3(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the2(nameOf3(id)))} is ready.`,
         home,
         {
           actorId: locked.by,
@@ -6981,7 +7242,7 @@
       const where = s.actors[root2]?.place ?? root2;
       sendHome(s, id, rest2);
       log(
-        `${capital(the(nameOf3(id)))} goes back to ${the(nameOf3(rest2))} and is sealed again.`,
+        `${capital(the2(nameOf3(id)))} goes back to ${the2(nameOf3(rest2))} and is sealed again.`,
         where
       );
     }
@@ -7038,12 +7299,12 @@
         for (const id of cargo(s, t, laneBetween(t, v.from, v.dock).opensWith)) {
           if (!packThings[id].home) continue;
           useUp(s, id, packThings[id].holder);
-          log(`The voyage uses up ${the(nameOf3(id))}.`, t.place);
+          log(`The voyage uses up ${the2(nameOf3(id))}.`, t.place);
         }
       if (v.kind === "sail" && returnVoyage(t, v.from, v.to)) {
         for (const id of homed)
           if (!usedUp(s, id) && s.items[id].holder === t.place) {
-            const text2 = `${capital(the(nameOf3(t.place)))} leaves ${the(nameOf3(id))} at ${nameOf3(v.from)}.`;
+            const text2 = `${capital(the2(nameOf3(t.place)))} leaves ${the2(nameOf3(id))} at ${nameOf3(v.from)}.`;
             s.items[id].holder = v.from;
             note(s, id, text2);
             log(text2, v.from);
@@ -7064,7 +7325,7 @@
       if (!usedUp(s, id) || !events.includes(regrow) || !entityActive(s, home))
         continue;
       if (tryBack(s, id, home))
-        log(`${capital(the(nameOf3(home)))} has ${the(nameOf3(id))} again.`, home);
+        log(`${capital(the2(nameOf3(home)))} has ${the2(nameOf3(id))} again.`, home);
     }
     if (events.includes("dawn")) {
       for (const [id, thing] of Object.entries(packThings)) {
@@ -7075,7 +7336,7 @@
         const present2 = s.actors[holder2] || packPlaces[holder2] || hub.places.includes(holder2);
         if (holder2 === to || !absent && present2 && entityActive(s, holder2)) continue;
         s.items[id].holder = to;
-        const text2 = `${capital(the(nameOf3(to)))} has ${the(nameOf3(id))} back.`;
+        const text2 = `${capital(the2(nameOf3(to)))} has ${the2(nameOf3(id))} back.`;
         note(s, id, text2);
         log(text2, to);
       }
@@ -7083,7 +7344,7 @@
         const home = packThings[id].home;
         if (usedUp(s, id) || !entityActive(s, home) || !heldByAbsent(s, id))
           continue;
-        const text2 = `${capital(the(nameOf3(home)))} has ${the(nameOf3(id))} back.`;
+        const text2 = `${capital(the2(nameOf3(home)))} has ${the2(nameOf3(id))} back.`;
         s.items[id].holder = home;
         note(s, id, text2);
         log(text2, home);
@@ -7107,7 +7368,7 @@
       if (!choices.length) continue;
       const to = choices[runHash(s, `kit:${kit.id}:${count}:${s.turn}:${id}`) % choices.length];
       left = left.filter((p) => p !== to);
-      const text2 = `${capital(the(nameOf3(home)))} no longer has ${the(nameOf3(id))}.`;
+      const text2 = `${capital(the2(nameOf3(home)))} no longer has ${the2(nameOf3(id))}.`;
       s.items[id].holder = to;
       note(s, id, text2);
       log(text2, home);
@@ -7224,9 +7485,9 @@
     if (world.voidTokensSpread) return;
     world.voidTokensSpread = true;
     const out = ELYSIUM_MODEL_IDS.filter((resident) => {
-      const record7 = world.elysiumEncounters?.[resident];
+      const record8 = world.elysiumEncounters?.[resident];
       const item = world.items[elysiumModelToken(resident)];
-      return record7 && !record7.returnedAt && item && item.holder !== resident;
+      return record8 && !record8.returnedAt && item && item.holder !== resident;
     });
     for (const resident of out) world.items[elysiumModelToken(resident)].holder = resident;
     for (const resident of out) {
@@ -7271,7 +7532,7 @@
     const ways2 = [...ordinaryExits(s, place2, actor, previous)];
     for (const to of guardedExits(s, place2))
       if (!ways2.includes(to)) ways2.push(to);
-    const usable = (to) => entityActive(s, to) && actorCanVisit(actor, to, s) && humanRoomAvailable(s, actor, to) && personalRouteOpen(s, place2, to, actor || currentActor(s)) && !guardOf(s, place2, to, actor);
+    const usable = (to) => entityActive(s, to) && actorCanVisit(actor, to, s) && humanRoomAvailable(s, actor, to) && personalRouteOpen(s, place2, to, actor || currentActor(s)) && !guardOf(s, place2, to, actor) && !barredWay(s, place2, to, actor);
     const admitted = limitedExits(s, place2, ways2.filter(usable));
     const portal = wayfinderExit(s, place2, actor);
     if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
@@ -7305,6 +7566,7 @@
       put(from, to, { guard: { post: from, beyond: to } });
       put(to, from, { guard: { post: from, beyond: to } });
     }
+    for (const { from, to } of barrableWays()) put(from, to, { bar: true });
     return ways;
   }
   function itemDefs() {
@@ -7383,6 +7645,7 @@
   };
   var holds = (s, def, conditions, actor) => conditionsMet(s, def.pack, conditions, actor);
   var routeHolds = (s, def, actor) => !def.route || holds(s, def, def.route.requires, actor) && holds(s, def, def.route.travelerRequires, actor);
+  var barred = (s, def, actor) => Boolean(def.bar && barredWay(s, def.at, def.id, actor));
   var guardMet = (s, def, actor) => Object.values(s.actors).some(
     (a) => a.guarding === def.guard.beyond && a.place === def.guard.post
   ) && (packRouteOpen(s, def.guard.post, def.guard.beyond) || !guardOf(s, def.at, def.id, actor));
@@ -7505,6 +7768,8 @@
     switch (def.kind) {
       case "way": {
         const guarded = def.guard && guardOf(s, def.at, def.id, actor);
+        if (!guarded && barred(s, def, actor))
+          return barGoal(s, def.at, def.id, actor);
         if (def.route?.sealed.quest && !guarded)
           return questGoal(def.route.sealed.quest);
         const routes2 = packDefinitions.flatMap(
@@ -7537,6 +7802,8 @@
       case "way": {
         const guard = def.guard && guardOf(s, def.at, def.id, actor);
         if (guard) return [wantOf2(s, def, actor) ?? { kind: "person", target: guard }];
+        if (barred(s, def, actor) || def.bar && !def.route && !def.guard)
+          return [barGoal(s, def.at, def.id, actor)].filter(Boolean);
         return goalsOf(
           s,
           def.pack,
@@ -7606,10 +7873,10 @@
       switch (def.kind) {
         case "way": {
           if (!entityShown(s, def.id)) break;
-          if (!def.route && !(def.guard && guardOf(s, def.at, def.id, actor)))
-            break;
+          const shut = barred(s, def, actor) || def.guard && guardOf(s, def.at, def.id, actor);
+          if (!def.route && !shut) break;
           const open = boxOpen(s, def, actor);
-          if (!open && def.route && !sealedRouteCanOpen(s, def.pack, def.route) && !(def.guard && guardOf(s, def.at, def.id, actor)))
+          if (!open && def.route && !sealedRouteCanOpen(s, def.pack, def.route) && !shut)
             break;
           add(def, open);
           break;
@@ -7662,6 +7929,7 @@
     const paid = [];
     for (const def of boxDefs()) {
       if (def.guard && !def.route && def.id === def.guard.post) continue;
+      if (def.bar && !def.route && !def.guard) continue;
       if (next.opened?.[def.id]?.includes(actor)) continue;
       if (stood(before, actor, def)) continue;
       if (boxMet(was, def, actor) || !boxMet(next, def, actor)) continue;
@@ -7857,13 +8125,13 @@
     ...Object.keys(forest_default.things),
     ...Object.keys(packThings).sort()
   ].filter(fuelOf);
-  var the2 = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
+  var the3 = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
   function refuelCarried(s, nameOf3, log) {
     for (const id of fuelItems) {
       const target = fuelOf(id), actor = s.items[id] && !usedUp(s, id) && rootHolder(s, id);
       if (!s.actors[actor] || rootHolder(s, target) !== actor || !lampDry(s) || !entityActive(s, id) || !entityActive(s, target))
         continue;
-      const text2 = `${nameOf3(actor)} empties ${the2(nameOf3(id))} into the dry ${nameOf3(target)}. The ${nameOf3(target)} is full.`;
+      const text2 = `${nameOf3(actor)} empties ${the3(nameOf3(id))} into the dry ${nameOf3(target)}. The ${nameOf3(target)} is full.`;
       fillLampFuel(s);
       s.items[target].history = [
         ...s.items[target].history,
@@ -8050,15 +8318,15 @@
   for (const c of crossings)
     if (!c.retired)
       link(c.from, c.transport ? transports[c.transport].place : c.to);
-  function placeDoors(s, own3 = null) {
+  function placeDoors(s, own4 = null) {
     const seed = s.run?.seed ?? 0, used = {}, doors = {};
     const order = [
       ...visitors.filter((a) => a.home.doors.length === 1),
-      ...visitors.filter((a) => a.id === own3 && a.home.doors.length > 1),
-      ...visitors.filter((a) => a.id !== own3 && a.home.doors.length > 1)
+      ...visitors.filter((a) => a.id === own4 && a.home.doors.length > 1),
+      ...visitors.filter((a) => a.id !== own4 && a.home.doors.length > 1)
     ];
     for (const a of order) {
-      const wanted = a.id === own3 ? lampless(a.home.doors) : a.home.doors;
+      const wanted = a.id === own4 ? lampless(a.home.doors) : a.home.doors;
       const free = wanted.filter(
         (p) => ships.has(p) || (linked.get(p)?.size ?? 0) + (used[p] || 0) < LINK_CAP
       );
@@ -8266,6 +8534,8 @@
     return valueOf(s, actor, item) + (s.items.cloth.holder === item ? valueOf(s, actor, "cloth") : 0);
   }
   function tradeDecision(s, requester, give, receive) {
+    const hoard = hoardTrade(s, requester, give, receive);
+    if (hoard !== null) return { accepted: hoard };
     const seller = owner(s, receive);
     const premium = resentment(s, seller, requester) * 2;
     const favour = Math.min(2, s.actors[seller].trust[requester] || 0);
@@ -8274,6 +8544,8 @@
   }
   function giftDecision(s, giver, item, recipient) {
     const annoyed = resentment(s, giver, recipient);
+    const served2 = hoardGift(s, item, recipient);
+    if (served2 !== null) return { accepted: !annoyed && served2 };
     const spare = bundleValue(s, giver, item) <= 3;
     const favour = s.actors[giver].trust[recipient] > 0 && bundleValue(s, giver, item) <= 6;
     return {
@@ -8599,8 +8871,8 @@
   function sleepWindow(s, id, day) {
     const z = sleepSchedule(id);
     if (!z) return null;
-    const start = day * DAY_TURNS + z.from + scatter3(s, `sleep:${id}:${day}`), end = (z.to > z.from ? day : day + 1) * DAY_TURNS + z.to + scatter3(s, `wake:${id}:${day}`);
-    return end > start ? { start, end } : null;
+    const start2 = day * DAY_TURNS + z.from + scatter3(s, `sleep:${id}:${day}`), end = (z.to > z.from ? day : day + 1) * DAY_TURNS + z.to + scatter3(s, `wake:${id}:${day}`);
+    return end > start2 ? { start: start2, end } : null;
   }
   function bedtime(s, id) {
     if (s.turn < DAY_TURNS || !worldLife.on) return null;
@@ -8640,13 +8912,13 @@
     if (seed != null && !validSeed(seed)) throw new Error("Choose a run seed.");
     if (seed != null) world.run = { seed };
     if (opening) {
-      const start = structuredClone(forest_default.opening);
-      world.opening = start.discovery;
-      for (const [id, fields3] of Object.entries(start.actors))
+      const start2 = structuredClone(forest_default.opening);
+      world.opening = start2.discovery;
+      for (const [id, fields3] of Object.entries(start2.actors))
         Object.assign(world.actors[id], fields3);
-      for (const [id, fields3] of Object.entries(start.items))
+      for (const [id, fields3] of Object.entries(start2.items))
         Object.assign(world.items[id], fields3);
-      world.log = start.log;
+      world.log = start2.log;
     }
     installPacks(world);
     installJourneyProgress(world, packDefinitions);
@@ -8988,13 +9260,13 @@
   }
   var needOf2 = (spread) => sorted(spread.filter((slot) => !slot.bonus).map((slot) => slot.card));
   function place(s, traveler, slot) {
-    const record7 = s.actors[traveler].arcana;
+    const record8 = s.actors[traveler].arcana;
     const card = slotCard(slot);
     const binding = slotBinding(s, slot, traveler);
     const fresh = new Set(
       resolve(card.proof.flatMap(didsIn), binding).map((c) => c.key)
     );
-    record7.did = record7.did.filter((key2) => !fresh.has(key2));
+    record8.did = record8.did.filter((key2) => !fresh.has(key2));
     const rising = resolve(risingIn(card), binding);
     if (rising.length)
       slot.base = Object.fromEntries(
@@ -9008,26 +9280,26 @@
     if (!slots.length) return false;
     const a = s.actors[traveler];
     while (heldOf(a).length) releaseQuest(a, heldOf(a)[0]);
-    const record7 = recordFor(s, traveler);
-    record7.spread = slots.map((slot) => place(s, traveler, slot));
-    record7.need = needOf2(record7.spread);
-    delete record7.done;
-    delete record7.sale;
-    delete record7.paid;
-    delete record7.offer;
+    const record8 = recordFor(s, traveler);
+    record8.spread = slots.map((slot) => place(s, traveler, slot));
+    record8.need = needOf2(record8.spread);
+    delete record8.done;
+    delete record8.sale;
+    delete record8.paid;
+    delete record8.offer;
     return true;
   }
   function giveFool(s, traveler) {
     const slot = firstOfferSlot(s, traveler);
     if (!slot) return false;
-    const record7 = recordFor(s, traveler);
+    const record8 = recordFor(s, traveler);
     const a = s.actors[traveler];
     while (slotsUsed(a) >= MAX_HELD && heldOf(a).length)
       releaseQuest(a, heldOf(a).at(-1));
-    record7.spread = [...record7.spread || [], place(s, traveler, slot)];
-    record7.need = [STARTER];
-    delete record7.done;
-    delete record7.offer;
+    record8.spread = [...record8.spread || [], place(s, traveler, slot)];
+    record8.need = [STARTER];
+    delete record8.done;
+    delete record8.offer;
     return true;
   }
   function firstOfferSlot(s, traveler) {
@@ -9037,8 +9309,8 @@
   function acceptTarot(s, traveler, index, say = () => {
   }) {
     const a = s.actors[traveler];
-    const record7 = a.arcana;
-    const slot = record7?.spread?.[index];
+    const record8 = a.arcana;
+    const slot = record8?.spread?.[index];
     const tell2 = (text2) => say(text2, {
       kind: "narration",
       actorId: traveler,
@@ -9070,32 +9342,32 @@
     }
     if (slot?.face !== "reward") return false;
     const id = slot.card;
-    record7.level ??= arcanaLevel(s, traveler);
-    if (slot.done) record7.proved = sorted([...record7.proved, id]);
-    if (!slot.bonus && record7.need?.includes(id))
-      record7.done = sorted([...record7.done || [], id]);
+    record8.level ??= arcanaLevel(s, traveler);
+    if (slot.done) record8.proved = sorted([...record8.proved, id]);
+    if (!slot.bonus && record8.need?.includes(id))
+      record8.done = sorted([...record8.done || [], id]);
     collect(a, [id]);
-    leave(record7, slot);
+    leave(record8, slot);
     act(`${nameOf2(traveler)} collects ${nameOf2(id)}.`);
     rise(s, traveler, tell2);
     return true;
   }
-  function leave(record7, slot) {
-    record7.spread = record7.spread.filter((other) => other !== slot);
-    if (!record7.spread.length) delete record7.spread;
+  function leave(record8, slot) {
+    record8.spread = record8.spread.filter((other) => other !== slot);
+    if (!record8.spread.length) delete record8.spread;
   }
   function visit(s, traveler, talk, tell2) {
-    const record7 = recordFor(s, traveler);
-    if (record7.offer) return;
-    if (arcanaLevel(s, traveler) === 0 && !(record7.spread || []).some((slot) => slot.card === STARTER) && !(record7.done || []).includes(STARTER)) {
+    const record8 = recordFor(s, traveler);
+    if (record8.offer) return;
+    if (arcanaLevel(s, traveler) === 0 && !(record8.spread || []).some((slot) => slot.card === STARTER) && !(record8.done || []).includes(STARTER)) {
       if (!firstOfferSlot(s, traveler)) return;
-      record7.offer = talk.locationId ?? s.actors[LISTENER].place;
+      record8.offer = talk.locationId ?? s.actors[LISTENER].place;
       tell2(listenerCardLine(traveler), {
         listenerEvent: { kind: "reading", offer: "fool", sourceSeq: talk.seq }
       });
     }
-    delete record7.calls;
-    delete record7.callers;
+    delete record8.calls;
+    delete record8.callers;
     rise(s, traveler, tell2);
   }
   var unlocks = (s, traveler) => {
@@ -9103,36 +9375,36 @@
     return recordOf(s, traveler).spread.some((slot) => slot.face === "down" && slot !== first) && holds2(s, LOCK, { traveler });
   };
   function turnOver(s, traveler) {
-    const record7 = s.actors[traveler].arcana;
+    const record8 = s.actors[traveler].arcana;
     const first = firstFoolSlot(s, traveler);
-    delete record7.calls;
-    delete record7.callers;
-    for (const slot of [...record7.spread]) {
+    delete record8.calls;
+    delete record8.callers;
+    for (const slot of [...record8.spread]) {
       if (slot.face !== "down" || slot === first) continue;
       slot.face = "reward";
     }
-    delete record7.sale;
+    delete record8.sale;
   }
   function rise(s, traveler, tell2) {
-    const record7 = s.actors[traveler].arcana;
-    const need = record7.need || [];
-    if (need.length && need.every((id) => (record7.done || []).includes(id))) {
+    const record8 = s.actors[traveler].arcana;
+    const need = record8.need || [];
+    if (need.length && need.every((id) => (record8.done || []).includes(id))) {
       const world = numbered(WORLD);
       const rises = arcanaLevel(s, traveler) + 1 < LEVEL_CAP || !world || need.includes(world) || unlockedOf(s, traveler).includes(world);
       if (rises) {
-        record7.level = Math.min(LEVEL_CAP, arcanaLevel(s, traveler) + 1);
+        record8.level = Math.min(LEVEL_CAP, arcanaLevel(s, traveler) + 1);
         tell2(`${nameOf2(traveler)} rises a level.`);
       }
-      delete record7.need;
-      delete record7.done;
+      delete record8.need;
+      delete record8.done;
       if (rises && slotsUsed(s.actors[traveler]) < MAX_HELD)
         sleepQuest(s, traveler, { home: (id) => homeOf2(id, s) });
     }
-    const held = (record7.spread || []).map((slot) => slot.card);
-    if (arcanaLevel(s, traveler) >= 1 && !(record7.need || []).some(
-      (id) => held.includes(id) && !(record7.done || []).includes(id)
+    const held = (record8.spread || []).map((slot) => slot.card);
+    if (arcanaLevel(s, traveler) >= 1 && !(record8.need || []).some(
+      (id) => held.includes(id) && !(record8.done || []).includes(id)
     ) && nextSpread(s, traveler).length)
-      record7.sale = true;
+      record8.sale = true;
   }
   var sells = (s, traveler) => recordOf(s, traveler).sale && !recordOf(s, traveler).paid && nextSpread(s, traveler).length > 0;
   var takes = (s, traveler) => sells(s, traveler) || owesGiving(s, traveler);
@@ -9140,20 +9412,20 @@
     const locationId = s.actors[traveler]?.place;
     if (!locationId || !humanPresent(s, traveler) || s.actors[LISTENER]?.place !== locationId)
       return null;
-    const record7 = recordOf(s, traveler);
-    if (record7.offer === locationId) {
-      if (record7.paid && nextSpread(s, traveler).length)
+    const record8 = recordOf(s, traveler);
+    if (record8.offer === locationId) {
+      if (record8.paid && nextSpread(s, traveler).length)
         return { actorId: LISTENER, locationId, kind: "spread", ready: true };
-      if (!record7.paid && firstOfferSlot(s, traveler))
+      if (!record8.paid && firstOfferSlot(s, traveler))
         return { actorId: LISTENER, locationId, kind: "fool", ready: true };
     }
     return sells(s, traveler) ? { actorId: LISTENER, locationId, kind: "spread", ready: false } : null;
   }
   var listenerAcceptLine = (traveler, kind) => `${nameOf2(traveler)} accepts ${kind === "fool" ? "a face-down card" : "the spread"} from ${nameOf2(LISTENER)}.`;
   function spreadOf(s, traveler) {
-    const record7 = recordOf(s, traveler);
-    const first = firstFoolSlot(s, traveler, record7);
-    return record7.spread.map((slot, index) => ({
+    const record8 = recordOf(s, traveler);
+    const first = firstFoolSlot(s, traveler, record8);
+    return record8.spread.map((slot, index) => ({
       index,
       card: slot.card,
       face: slot.face,
@@ -9189,9 +9461,9 @@
     return actions;
   }
   function discardTarot(s, traveler, index) {
-    const record7 = s.actors[traveler]?.arcana;
-    const slot = record7?.spread?.[index];
-    if (slot && slot.face !== "reward" && slot !== firstFoolSlot(s, traveler)) leave(record7, slot);
+    const record8 = s.actors[traveler]?.arcana;
+    const slot = record8?.spread?.[index];
+    if (slot && slot.face !== "reward" && slot !== firstFoolSlot(s, traveler)) leave(record8, slot);
   }
   function dreamCard(s, traveler) {
     const unlocked = unlockedOf(s, traveler);
@@ -9201,12 +9473,12 @@
     ) ?? null;
   }
   function settleSlots(s, traveler) {
-    const record7 = s.actors[traveler].arcana;
-    for (const slot of [...record7?.spread || []]) {
+    const record8 = s.actors[traveler].arcana;
+    for (const slot of [...record8?.spread || []]) {
       if (["down", "reward"].includes(slot.face)) continue;
       const binding = slotBinding(s, slot, traveler);
       if (!binding) {
-        leave(record7, slot);
+        leave(record8, slot);
         continue;
       }
       const roles = slotCard(slot).roles || [];
@@ -9218,7 +9490,7 @@
         continue;
       slot.done = true;
       slot.face = "reward";
-      delete record7.sale;
+      delete record8.sale;
     }
   }
   function settleArcana(s, actor = null, since = 0, say = null, before = s) {
@@ -9232,8 +9504,8 @@
       ])) {
         const met2 = (rule) => fresh.find((entry) => fits(entry, resolve(rule, { traveler })));
         seen.set(traveler, { visit: met2(arcana_default.visit), price: met2(arcana_default.price) });
-        const record7 = s.actors[traveler].arcana;
-        for (const slot of record7?.spread || []) {
+        const record8 = s.actors[traveler].arcana;
+        for (const slot of record8?.spread || []) {
           if (["down", "reward"].includes(slot.face)) continue;
           const binding = slotBinding(s, slot, traveler);
           if (!binding) continue;
@@ -9243,7 +9515,7 @@
                 (w) => holds2(s, w, { ...binding, played: entry })
               )
             ))
-              record7.did = sorted([...record7.did, c.key]);
+              record8.did = sorted([...record8.did, c.key]);
         }
       }
     for (const traveler of seated([
@@ -9252,9 +9524,9 @@
     ])) {
       const events = seen.get(traveler);
       if (events?.price && sells(before, traveler)) {
-        const record7 = recordFor(s, traveler);
-        record7.paid = true;
-        record7.offer = events.price.locationId ?? s.actors[LISTENER].place;
+        const record8 = recordFor(s, traveler);
+        record8.paid = true;
+        record8.offer = events.price.locationId ?? s.actors[LISTENER].place;
         events.price.listenerEvent = { kind: "offer", offer: "spread" };
       }
       settleSlots(s, traveler);
@@ -9296,61 +9568,61 @@
   var validLevel = (level) => Number.isSafeInteger(level) && level >= 0 && level <= LEVEL_CAP;
   function installArcana(s) {
     for (const actor of Object.values(s.actors || {})) {
-      const record7 = actor?.arcana;
-      if (!plainObject(record7)) continue;
-      delete record7.held;
-      delete record7.dealt;
-      delete record7.base;
-      const proved = Array.isArray(record7.proved) ? record7.proved.filter(isArcanum) : [];
-      if (record7.level === void 0 && proved.length) {
-        record7.level = Math.min(LEVEL_CAP, proved.length);
+      const record8 = actor?.arcana;
+      if (!plainObject(record8)) continue;
+      delete record8.held;
+      delete record8.dealt;
+      delete record8.base;
+      const proved = Array.isArray(record8.proved) ? record8.proved.filter(isArcanum) : [];
+      if (record8.level === void 0 && proved.length) {
+        record8.level = Math.min(LEVEL_CAP, proved.length);
         actor.upgrades = sorted([...actor.upgrades || [], ...proved]);
       }
-      if (record7.level !== void 0 && !validLevel(record7.level))
-        delete record7.level;
+      if (record8.level !== void 0 && !validLevel(record8.level))
+        delete record8.level;
       const owned = new Set(actor.upgrades || []);
-      const needed2 = Array.isArray(record7.need) ? record7.need : [];
-      for (const slot of Array.isArray(record7.spread) ? record7.spread : []) {
+      const needed2 = Array.isArray(record8.need) ? record8.need : [];
+      for (const slot of Array.isArray(record8.spread) ? record8.spread : []) {
         if (!plainObject(slot)) continue;
-        const firstFool = slot.card === STARTER && (record7.level ?? proved.length) === 0 && needed2.includes(slot.card);
+        const firstFool = slot.card === STARTER && (record8.level ?? proved.length) === 0 && needed2.includes(slot.card);
         if (slot.face === "up" && firstFool && !proved.includes(slot.card))
           slot.face = "reward";
         else if (slot.face === "down" && owned.has(slot.card) && !firstFool) {
           slot.face = slot.done ? "reward" : "up";
           slot.bonus = true;
-          if (Array.isArray(record7.need)) {
-            record7.need = record7.need.filter((id) => id !== slot.card);
-            if (!record7.need.length) delete record7.need;
+          if (Array.isArray(record8.need)) {
+            record8.need = record8.need.filter((id) => id !== slot.card);
+            if (!record8.need.length) delete record8.need;
           }
-          if (Array.isArray(record7.done)) {
-            record7.done = record7.done.filter((id) => id !== slot.card);
-            if (!record7.done.length) delete record7.done;
+          if (Array.isArray(record8.done)) {
+            record8.done = record8.done.filter((id) => id !== slot.card);
+            if (!record8.done.length) delete record8.done;
           }
         } else if (slot.face === "up" && !needed2.includes(slot.card))
           slot.bonus = true;
       }
-      if (record7.spread !== void 0 && !validSpread(record7.spread))
-        delete record7.spread;
-      const revealed2 = (record7.spread || []).filter((slot) => slot.face === "up").map((slot) => slot.card);
+      if (record8.spread !== void 0 && !validSpread(record8.spread))
+        delete record8.spread;
+      const revealed2 = (record8.spread || []).filter((slot) => slot.face === "up").map((slot) => slot.card);
       if (revealed2.length) collect(actor, revealed2);
-      if (record7.need !== void 0 && !validNeed(record7.need))
-        delete record7.need;
-      if (record7.done !== void 0 && !validDone(record7.done))
-        delete record7.done;
-      if (record7.sale !== void 0 && record7.sale !== true) delete record7.sale;
-      if (record7.paid !== void 0 && record7.paid !== true) delete record7.paid;
-      if (!validOffer(record7)) delete record7.offer;
-      if (record7.paid && !record7.offer && places[s.actors[LISTENER]?.place])
-        record7.offer = s.actors[LISTENER].place;
+      if (record8.need !== void 0 && !validNeed(record8.need))
+        delete record8.need;
+      if (record8.done !== void 0 && !validDone(record8.done))
+        delete record8.done;
+      if (record8.sale !== void 0 && record8.sale !== true) delete record8.sale;
+      if (record8.paid !== void 0 && record8.paid !== true) delete record8.paid;
+      if (!validOffer(record8)) delete record8.offer;
+      if (record8.paid && !record8.offer && places[s.actors[LISTENER]?.place])
+        record8.offer = s.actors[LISTENER].place;
     }
     return s;
   }
   function validArcana(s) {
     return Object.entries(s.actors || {}).every(([id, actor]) => {
-      const record7 = actor?.arcana;
-      if (record7 === void 0) return true;
-      if (!plainObject(record7)) return false;
-      const keys = Object.keys(record7);
+      const record8 = actor?.arcana;
+      if (record8 === void 0) return true;
+      if (!plainObject(record8)) return false;
+      const keys = Object.keys(record8);
       return Boolean(humanAvatar(id)) && keys.includes("did") && keys.includes("proved") && keys.every(
         (key2) => [
           "callers",
@@ -9365,10 +9637,10 @@
           "sale",
           "spread"
         ].includes(key2)
-      ) && (record7.calls === void 0 || Number.isSafeInteger(record7.calls) && record7.calls >= 1 && record7.calls <= CALLS) && (record7.callers === void 0 || validList(record7.callers) && record7.callers.length >= 1 && record7.callers.length <= (record7.calls ?? 0)) && (record7.sale === void 0 || record7.sale === true) && (record7.paid === void 0 || record7.paid === true) && (record7.level === void 0 || validLevel(record7.level)) && (record7.spread === void 0 || validSpread(record7.spread)) && (record7.need === void 0 || validNeed(record7.need)) && (record7.done === void 0 || validDone(record7.done)) && validOffer(record7) && validList(record7.did) && validList(record7.proved);
+      ) && (record8.calls === void 0 || Number.isSafeInteger(record8.calls) && record8.calls >= 1 && record8.calls <= CALLS) && (record8.callers === void 0 || validList(record8.callers) && record8.callers.length >= 1 && record8.callers.length <= (record8.calls ?? 0)) && (record8.sale === void 0 || record8.sale === true) && (record8.paid === void 0 || record8.paid === true) && (record8.level === void 0 || validLevel(record8.level)) && (record8.spread === void 0 || validSpread(record8.spread)) && (record8.need === void 0 || validNeed(record8.need)) && (record8.done === void 0 || validDone(record8.done)) && validOffer(record8) && validList(record8.did) && validList(record8.proved);
     });
   }
-  var validOffer = (record7) => record7.offer === void 0 || typeof record7.offer === "string" && Object.hasOwn(places, record7.offer) && (record7.paid === true || (record7.level ?? record7.proved?.length) === 0 && !(Array.isArray(record7.spread) && record7.spread.some((slot) => slot.card === STARTER)));
+  var validOffer = (record8) => record8.offer === void 0 || typeof record8.offer === "string" && Object.hasOwn(places, record8.offer) && (record8.paid === true || (record8.level ?? record8.proved?.length) === 0 && !(Array.isArray(record8.spread) && record8.spread.some((slot) => slot.card === STARTER)));
 
   // v2/card-game/world/offers.mjs
   var offerId = (kind, source) => kind === "place" ? `${PLACE_FROM}${source}` : `quest:${kind === "resident" ? "from" : kind}:${source}`;
@@ -9618,7 +9890,7 @@
     return (reads.knownActors ??= knownActors(world)).slice();
   }
   function installPacks(s) {
-    const added = [], mounted = [];
+    const added = [], mounted2 = [];
     installTransports(s);
     s.crossings ??= {};
     s.packs ??= {};
@@ -9664,7 +9936,7 @@
       if (previous && !canBackfillPackResidents(pack, previous)) continue;
       if (!previous) {
         s.packs[pack.id] = newPackRecord(pack);
-        mounted.push(pack);
+        mounted2.push(pack);
       }
       for (const [id, a] of Object.entries(pack.avatars)) {
         if (previous && s.actors[id]) continue;
@@ -9691,7 +9963,7 @@
       for (const id of Object.keys(pack.places)) s.memories[id] ??= fresh[id];
     }
     for (const pack of packDefinitions) installSpecials(s, pack);
-    for (const pack of mounted)
+    for (const pack of mounted2)
       for (const [id, a] of Object.entries(pack.avatars))
         for (const [other, n] of Object.entries(a.bonds || {}))
           if (id !== other && Object.hasOwn(s.actors, other)) s.actors[id].trust[other] = n;
@@ -9818,11 +10090,11 @@
     if (a.kind === "trade") return tradeWilling(s, a.actor, a.item, a.receive);
     return true;
   }
-  function reachable(s, actor, within = null) {
+  function reachable(s, actor, within2 = null) {
     const from = s.actors[actor].place, seen = /* @__PURE__ */ new Set([from]), queue = [from];
     for (let i = 0; i < queue.length; i++)
       for (const next of exits(s, queue[i], actor))
-        if (!seen.has(next) && entityActive(s, next) && (!within || within(next))) {
+        if (!seen.has(next) && entityActive(s, next) && (!within2 || within2(next))) {
           seen.add(next);
           queue.push(next);
         }
@@ -10557,9 +10829,9 @@
     markCrossed(s, from, destination);
     for (const actor of actors2) applyDeparture(s, actor, destination);
     for (const actor of actors2) {
-      const own3 = unplayedAvatar(s, actor) && humanAvatar(actor);
-      if (own3 && own3.home.id === from && s.items[own3.item.id]?.holder === actor)
-        s.items[own3.item.id].holder = from;
+      const own4 = unplayedAvatar(s, actor) && humanAvatar(actor);
+      if (own4 && own4.home.id === from && s.items[own4.item.id]?.holder === actor)
+        s.items[own4.item.id].holder = from;
       if (through) s.actors[actor].crossed += 1;
       s.actors[actor].place = destination;
       if (!controlledByHuman(s, actor) && !transportPlace(destination))
@@ -10791,10 +11063,10 @@
     const walkers = life.filter(
       (id) => !acted.includes(id) && !s.actors[id].sleeping && !seen(s.actors[id].place) && !standoffFor(s, id) && s.peaceUntil[id] <= s.turn && (Number.isFinite(rangeOf(s, id)) || s.actors[id].homeward) && !transportPlace(s.actors[id].place)
     );
-    const start = walkers.length ? s.turn % walkers.length : 0;
+    const start2 = walkers.length ? s.turn % walkers.length : 0;
     const moved2 = [];
     let steps = 0;
-    for (const id of [...walkers.slice(start), ...walkers.slice(0, start)]) {
+    for (const id of [...walkers.slice(start2), ...walkers.slice(0, start2)]) {
       if (steps >= OFFSTAGE_STEPS) break;
       const a = s.actors[id], here = a.place, home = homeOf2(id, s);
       if (!home || !entityActive(s, home)) {
@@ -11417,7 +11689,7 @@
       actor,
       selected,
       plannedActions(s, actor).filter(
-        (a) => a.key === selected.action.key || !["trade", "give"].includes(a.kind) || !needed(s, actor, a.item) && !keepReason(s, actor, a.item)
+        (a) => a.key === selected.action.key || !["trade", "give"].includes(a.kind) || !needed(s, actor, a.item) && !keepReason(s, actor, a.item) && !hoardOf(s, a.item)
       )
     );
   }
@@ -11798,6 +12070,7 @@
       );
     wakeSleepers(next, s, voyages);
     settleItemCycle(next, nameOf2, worldLine);
+    settleFactions(next, nameOf2, worldLine);
     reviseStalledWants(
       next,
       wantActors(next, [...residents2, ...roamingActors]).filter(
@@ -11969,14 +12242,14 @@
         fail("standoff");
     }
     const active = /* @__PURE__ */ new Map();
-    const inPlay = (id) => {
+    const inPlay2 = (id) => {
       if (!active.has(id)) active.set(id, entityActive(s, id));
       return active.get(id);
     };
     for (const [id, a] of Object.entries(s.actors)) {
       if (!validVisitSpeech(a, s.turn)) fail(`actor:${id}:speech`);
       if (!validTrust(s.actors, id, a.trust, actorIds.length)) fail(`actor:${id}:trust`);
-      if (!Object.hasOwn(places, a.place) || !actorCanVisit(id, a.place, s) || !inPlay(a.place) && inPlay(id) || !Number.isSafeInteger(a.crossed) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(
+      if (!Object.hasOwn(places, a.place) || !actorCanVisit(id, a.place, s) || !inPlay2(a.place) && inPlay2(id) || !Number.isSafeInteger(a.crossed) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(
         (x, i, all) => !actorIds.includes(x) || i && all[i - 1] >= x
       )))
         fail(`actor:${id}:place`);
@@ -11990,7 +12263,7 @@
         fail(`item:${id}:holder`);
       const root2 = rootHolder(s, id);
       itemCounts[root2] = (itemCounts[root2] ?? 0) + 1;
-      if ((!inPlay(item.holder) || !inPlay(s.actors[root2]?.place ?? root2)) && inPlay(id))
+      if ((!inPlay2(item.holder) || !inPlay2(s.actors[root2]?.place ?? root2)) && inPlay2(id))
         fail(`item:${id}:active`);
       if (!Array.isArray(item.history) || item.history.length > 12 || item.history.some((t) => typeof t !== "string" || t.length > 400))
         fail(`item:${id}:history`);
@@ -12292,7 +12565,7 @@
     const item = itemOf(packId, book), receipts = s?.packs?.[packId]?.receipts || {};
     return (item.author ? item.records || [] : []).filter((choice) => Object.hasOwn(receipts, choice)).sort((a, b) => receipts[a] - receipts[b]);
   };
-  var record6 = (packId, book, claim, fallback) => {
+  var record7 = (packId, book, claim, fallback) => {
     const item = itemOf(packId, book);
     const written = item.recordText;
     return {
@@ -12307,7 +12580,7 @@
   var recordClaims = (s, packId, book) => {
     const pack = packDefinition(packId);
     if (!pack) return [];
-    return recorded(s, packId, book).map((id) => record6(
+    return recorded(s, packId, book).map((id) => record7(
       packId,
       book,
       id,
@@ -12317,7 +12590,7 @@
   var authoredClaim = (id) => bookClaims(...id.split(":").slice(1, 3)).find((c) => c.id === id) || null;
   var savedClaim = (s, id, fact) => {
     const [, packId, book, choice] = id.split(":");
-    const claim = authoredClaim(id) ?? (recorded(s, packId, book).includes(choice) ? record6(packId, book, choice, () => fact?.text) : null);
+    const claim = authoredClaim(id) ?? (recorded(s, packId, book).includes(choice) ? record7(packId, book, choice, () => fact?.text) : null);
     return claim?.id === id ? { ...claim, settles: settles(s, id, claim.about) } : null;
   };
   var claimsIn = (book, s) => {
@@ -12922,9 +13195,9 @@
         delete state.receipts[id];
         delete state.recitals?.[id];
         for (const e of pack.choices.find((c) => c.id === id)?.effects || []) {
-          const record7 = { choose: state.choices, set_flag: state.flags }[e.kind];
+          const record8 = { choose: state.choices, set_flag: state.flags }[e.kind];
           const now = e.kind === "choose" ? choices : flags;
-          if (record7 && !Object.hasOwn(now, e.key)) delete record7[e.key];
+          if (record8 && !Object.hasOwn(now, e.key)) delete record8[e.key];
         }
       }
       if (dropped.length)
@@ -13468,11 +13741,11 @@
 
   // v2/card-game/speech-occasions.mjs
   function playedEntry(world) {
-    const own3 = world.log.filter(
+    const own4 = world.log.filter(
       (entry) => entry.turn === world.turn && !entry.generated && entry.kind === "action" && entry.actorId === currentActor(world)
     );
-    return own3.findLast(
-      (entry) => !(entry.verb === "choose" && own3.some(
+    return own4.findLast(
+      (entry) => !(entry.verb === "choose" && own4.some(
         (talk) => talk.seq < entry.seq && talk.verb === "talk" && talk.targetId === entry.targetId
       ))
     );
@@ -13619,7 +13892,7 @@
     delete world.heldActors;
     return world;
   }
-  function load(request) {
+  function load2(request) {
     if (!request.world || typeof request.world !== "object")
       throw new Error("Load a saved world first.");
     if (checkpointed(request)) return loadCheckpoint(request);
@@ -13730,7 +14003,7 @@
       return response(world2, view(world2, request.actor || "vale"));
     }
     if (request.op === "migrate") return migrate(request);
-    const world = load(request);
+    const world = load2(request);
     const actor = request.actor || "vale";
     if (request.op === "upgrade") {
       if (request.from === "full-card-world/2")

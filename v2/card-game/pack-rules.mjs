@@ -14,6 +14,7 @@ import { locationWeather } from "./weather.mjs";
 import { usedUp } from "./item-use.mjs";
 import { calledTravelers, selling } from "./world/arcana-record.mjs";
 import { restForGood } from "./world/for-good.mjs";
+import { validFactions } from "./faction.mjs";
 // General rules over world-pack data: crossings and their signals, fixtures
 // that sound, and residents with a temperament. No rule here names a pack,
 // place, resident or hub object; the compiled packs supply every name.
@@ -712,5 +713,5 @@ export function validPackState(s, senses) {
     )
       return false;
   }
-  return validatePackStates(s);
+  return validFactions(s) && validatePackStates(s);
 }

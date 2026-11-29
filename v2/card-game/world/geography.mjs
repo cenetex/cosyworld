@@ -15,6 +15,7 @@ import {
   guardedFrom,
   isGuardable,
 } from "../resident-guard.mjs";
+import { barredFrom, barredWay, factionLines } from "../faction.mjs";
 import { crossingScenery, crossingExits } from "../pack-rules.mjs";
 import { transportScenery, transportExits } from "../pack-transport.mjs";
 import { stationExits } from "../station-exits.mjs";
@@ -34,6 +35,7 @@ export const placeText = (s, place) =>
       place === "station" ? stationCandidates(s).filter((id) =>
         !stationExits(s, stationCandidates(s)).includes(id)) : []),
     ...transportScenery(s, place, nameOf),
+    ...factionLines(s, place, nameOf),
   ]
     .filter(Boolean)
     .join(" ");
@@ -61,7 +63,8 @@ export function exits(s, place, actor = null, previous = null) {
     actorCanVisit(actor, to, s) &&
     humanRoomAvailable(s, actor, to) &&
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
-    !guardOf(s, place, to, actor);
+    !guardOf(s, place, to, actor) &&
+    !barredWay(s, place, to, actor);
   const admitted = limitedExits(s, place, ways.filter(usable));
   const portal = wayfinderExit(s, place, actor);
   if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
@@ -82,6 +85,7 @@ export function sealedWays(s, actor = currentActor(s)) {
       ...sealedRoutes.filter((r) => r.from === here),
       // A guard bars his way from both sides (rules 100).
       ...guardedFrom(here).map((to) => ({ from: here, to })),
+      ...barredFrom(s, here).map((to) => ({ from: here, to, sealed: {} })),
     ]
       // The card beyond lies shut even while its own conditions fail (rules
       // 133); `exits` still uses `entityActive`, so it cannot be entered.
@@ -93,6 +97,8 @@ export function sealedWays(s, actor = currentActor(s)) {
     .filter((r) => !open.includes(r.to))
     .flatMap((r) => {
       const guard = guardOf(s, here, r.to, actor);
+      const barredBy = barredWay(s, here, r.to, actor);
+      if (barredBy && !guard) return [{ ...r, sealed: {}, barredBy }];
       if (!guard)
         return r.sealed && sealedRouteCanOpen(s, packIdOf(r.from), r) ? [r] : [];
       // The card beyond a guarded way is locked and gives no quest (rules

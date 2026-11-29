@@ -493,12 +493,9 @@ export { rootHolder, itemPlace, shining };
 export const carried = (s, actor) => carriedItems(s, actor, ids);
 import { reflectionOpen, reflectionsFrom, senses, sensesFor } from "./world/senses.mjs";
 export { reflectionOpen, senses, sensesFor };
-import {
-  placeText,
-  exits,
-  sealedWays,
-} from "./world/geography.mjs";
+import { placeText, exits, sealedWays } from "./world/geography.mjs";
 export { placeText, exits, sealedWays };
+import { hoardOf, settleFactions } from "./faction.mjs";
 import { boxIdOpen, creditOpened, validOpened } from "./world/boxes.mjs";
 import {
   acceptTarot,
@@ -2722,7 +2719,7 @@ function readPlan(s, actor) {
       (a) =>
         a.key === selected.action.key ||
         !["trade", "give"].includes(a.kind) ||
-        (!needed(s, actor, a.item) && !keepReason(s, actor, a.item)),
+        (!needed(s, actor, a.item) && !keepReason(s, actor, a.item) && !hoardOf(s, a.item)),
     ),
   );
 }
@@ -3260,6 +3257,7 @@ export function play(
   wakeSleepers(next, s, voyages);
   // Regrowth and kits follow the light and long rests.
   settleItemCycle(next, nameOf, worldLine);
+  settleFactions(next, nameOf, worldLine);
   reviseStalledWants(
     next,
     wantActors(next, [...residents, ...roamingActors]).filter(
