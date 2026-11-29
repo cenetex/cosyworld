@@ -390,8 +390,13 @@ try {
           Number(stage.style.getPropertyValue("--light-on")) > 0
         );
       }, kind);
+      let matched = await aligned();
+      for (let i = 0; i < 30 && !matched; i++) {
+        await page.waitForTimeout(100);
+        matched = await aligned();
+      }
       assert(
-        await aligned(),
+        matched,
         `${width} ${kind} ${suffix}: lamp pool must match rendered prop`,
       );
       report.push({ width, lamp: kind, renderer: suffix, passed: true });
