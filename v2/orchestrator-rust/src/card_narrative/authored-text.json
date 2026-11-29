@@ -67,6 +67,7 @@
 "v2/card-game/resident-home.mjs",
 "v2/card-game/resident-sleep.mjs",
 "v2/card-game/roaming-routes.mjs",
+"v2/card-game/rules.mjs",
 "v2/card-game/scarves.mjs",
 "v2/card-game/scene-cast.mjs",
 "v2/card-game/shared-cast.json",

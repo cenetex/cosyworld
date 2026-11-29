@@ -2,9 +2,7 @@
 // scene, built only from committed facts. It decides nothing; the story
 // service shows the entry for the person the speaker faces and uses it only
 // to shape what is said (docs/design/talk-conversation.md).
-import { ageText } from "./knowledge.mjs";
-import { lifeFacts, nameIn } from "./life.mjs";
-import { isLegacyElysiumLine } from "./elysium-models.mjs";
+import { ageText, lifeFacts, nameIn, isLegacyElysiumLine } from "./rules.mjs";
 
 const seqOf = (g) => Number(g.incident.slice("event:".length));
 

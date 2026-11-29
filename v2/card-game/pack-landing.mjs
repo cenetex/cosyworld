@@ -1,7 +1,5 @@
 import landings from "./pack-landings.json" with { type: "json" };
-import { crossings, packDefinition, transports } from "./pack-registry.mjs";
-import { validSeed } from "./pack-specials.mjs";
-import { addLog, createWorld } from "./world.mjs";
+import { crossings, packDefinition, transports, validSeed, addLog, createWorld } from "./rules.mjs";
 
 export function landingPack(url) {
   const address = new URL(url);

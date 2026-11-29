@@ -1,6 +1,5 @@
-import { bookQuestId, claimsIn } from "./claims.mjs";
+import { bookQuestId, claimsIn, nameOf, things } from "./rules.mjs";
 import { imageUrl } from "./images.mjs";
-import { nameOf, things } from "./world/catalog.mjs";
 
 export function readPage(world, actor, seen) {
   const entry = world.log.findLast(

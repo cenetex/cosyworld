@@ -5,7 +5,7 @@ import { accountStorage as localStorage } from "./account-reset-storage.mjs";
 // keeps them here, keyed by kind, speaker and exact text, and sends only
 // signed words. Words without one (older saves) stay out of the request.
 // One entry per word: the last 800 lines, thoughts, personas and dreams.
-import { profiles } from "./memory.mjs";
+import { profiles } from "./rules.mjs";
 
 const STORE = "cosyworld-card-signed-words";
 const LIMIT = 800;

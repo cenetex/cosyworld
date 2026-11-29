@@ -1,4 +1,4 @@
-import { carryLocalProgress } from "./legacy-saves.mjs";
+import { carryLocalProgress } from "./rules.mjs";
 
 // A new local game starts at level 1: a retired browser save lends it only
 // its cosmetic upgrades, never experience or level (alpha saves may be

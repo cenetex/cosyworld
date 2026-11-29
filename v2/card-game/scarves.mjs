@@ -1,7 +1,7 @@
 import { accountStorage as localStorage } from "./account-reset-storage.mjs";
 // Cosmetic portraits use the traveler's upgrades; local worlds retain that set.
 // Revealed tarot belongs to the same set, shared across local travelers.
-import { humanAvatar, humanAvatarIds } from "./human-cast.mjs";
+import { humanAvatar, humanAvatarIds } from "./rules.mjs";
 
 export const scarfItemId = (actor) => `forest-scarf-${actor}`;
 

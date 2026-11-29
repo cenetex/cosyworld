@@ -7,7 +7,7 @@
 // touches rules, saves, the journal or sync, and an entering card takes taps
 // at once, so nothing waits on it.
 
-import { questTerms } from "./want.mjs";
+import { questTerms } from "./rules.mjs";
 
 // The rise of a newly met card: 460 ms, a short overshoot, as before.
 export const ENTRY_MS = 460;

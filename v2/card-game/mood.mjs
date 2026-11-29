@@ -22,12 +22,7 @@
 //   happy: a thing returned to its home, or a trusted person arriving there;
 //   happy: waking at home after a level-up;
 //   sad:   being sent home after a third defeat.
-import { humanAvatarIds } from "./human-cast.mjs";
-import { entityActive } from "./pack-registry.mjs";
-import { standoffFor } from "./world.mjs";
-import { CONTENT_TURNS, STALL_TURNS, contentOf, wantOf } from "./want.mjs";
-import { grievanceActive } from "./knowledge.mjs";
-import { owner } from "./motives.mjs";
+import { humanAvatarIds, entityActive, standoffFor, CONTENT_TURNS, STALL_TURNS, contentOf, wantOf, grievanceActive, owner } from "./rules.mjs";
 
 const player = (world, id) =>
   humanAvatarIds.includes(id) || Boolean(world.controlledActors?.includes(id));

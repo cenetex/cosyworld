@@ -5,7 +5,7 @@
 import { isLockedBox } from "./locked-box.mjs";
 import { cardType } from "./cards.mjs";
 import { lockedStackProjection } from "./presentation.mjs";
-import { currentActor, rootHolder, things } from "./world.mjs";
+import { currentActor, rootHolder, things } from "./rules.mjs";
 
 export function tableHolder(world, id) {
   if (isLockedBox(world, id)) return world.actors[currentActor(world)].place;

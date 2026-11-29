@@ -1,18 +1,7 @@
-import { settleHeldItems, handSnapshot } from "./held-item.mjs";
-import { settleLamp } from "./lamp-state.mjs";
+import { settleHeldItems, handSnapshot, settleLamp, entityActive, packGiveChoice, accompanyDecision, expects, itemPlace, legalActions, play, willingToGive, holdsAsWanted, layItemCopies, matchesWantedItem, missingLayItems, wantedItems } from "./rules.mjs";
 // A chosen quest offers a legal act that completes its goal or authored stage.
 // The player chooses how to gather supplies and reach the goal.
-import { entityActive, packGiveChoice } from "./pack-registry.mjs";
 import { questVisible } from "./quest-card.mjs";
-import {
-  accompanyDecision,
-  expects,
-  itemPlace,
-  legalActions,
-  play,
-  willingToGive,
-} from "./world.mjs";
-import { holdsAsWanted, layItemCopies, matchesWantedItem, missingLayItems, wantedItems } from "./want.mjs";
 
 export const NOT_FOUND = {
   item: "Not found yet",

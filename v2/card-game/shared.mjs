@@ -7,9 +7,7 @@ import roster from "./shared-cast.json" with { type: "json" };
 import { worldNameOf } from "./world-name.mjs";
 import { signedEnvelopes } from "./signed-words.mjs";
 import { INVITE_KEY, PLAYING_KEY } from "./avatar-world.mjs";
-import { profiles } from "./memory.mjs";
-import { isLegacyElysiumLine } from "./elysium-models.mjs";
-import { nativeDisclosure } from "./knowledge.mjs";
+import { profiles, isLegacyElysiumLine, nativeDisclosure } from "./rules.mjs";
 
 export const humanAvatars = roster.avatars;
 const $ = (id) => document.getElementById(id);

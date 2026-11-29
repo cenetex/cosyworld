@@ -2,8 +2,7 @@
 // how much they involve it, the difference from its last visit, and a pull
 // toward its want. Ids and indices only; the server words them. Derived from
 // existing state, outside the rules engine.
-import { exits, itemPlace } from "./world.mjs";
-import { entityActive } from "./pack-registry.mjs";
+import { exits, itemPlace, entityActive } from "./rules.mjs";
 import { waySaid } from "./branch-ways.mjs";
 
 // The play itself is the conversation, or nothing happened.

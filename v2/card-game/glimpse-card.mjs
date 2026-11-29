@@ -1,7 +1,7 @@
 // The dream's glimpse card: the arcanum the dream points to, beside the
 // DREAM card, half out of the dark. Its only text is its name label.
 // Presentation only: it reads the saved `actor.glimpse`.
-import { arcanaCards } from "./world/catalog.mjs";
+import { arcanaCards } from "./rules.mjs";
 import { imageUrl } from "./images.mjs";
 
 const CARD_BACK = "./assets/card-back.webp";

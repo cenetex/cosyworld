@@ -1,13 +1,11 @@
 import { accountStorage as localStorage, accountSessionStorage as sessionStorage } from "./account-reset-storage.mjs";
 import { imageUrl } from "./images.mjs";
-import { humanAvatars, currentActor } from "./human-cast.mjs";
+import { humanAvatars, currentActor, levelOf, nameOf } from "./rules.mjs";
 import { leavePage } from "./page-fade.mjs";
 import { request } from "./shared-auth.mjs";
 import { worldName, worldNameOf } from "./world-name.mjs";
 import { INVITE_KEY, PLAYING_KEY } from "./avatar-world.mjs";
 import { queueTitleIntro } from "./title-intro.mjs";
-import { levelOf } from "./want.mjs";
-import { nameOf } from "./world.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
 import { cachedWorldTier, tintByTier, worldLevel } from "./world-level.mjs";

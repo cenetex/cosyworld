@@ -6,11 +6,9 @@
 // own. Beats are read from committed events and published speech only, so
 // local and shared play group the same events the same way, and nothing here
 // is ever saved. See v2/docs/card-table/dialogue-beats.md.
-import { currentActor, nameOf as fullName } from "./world.mjs";
+import { currentActor, nameOf as fullName, consumable, transports, refusalWhy } from "./rules.mjs";
 import { isSceneText, isSignalEcho } from "./scene.mjs";
-import { consumable, transports } from "./pack-registry.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
-import { refusalWhy } from "./want-talk.mjs";
 import { pendingEffect } from "./presentation.mjs";
 
 // Taking a quest from a card (verb "quest") is silent too: no turn, no beat.

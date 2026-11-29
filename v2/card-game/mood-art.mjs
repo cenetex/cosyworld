@@ -3,7 +3,7 @@
 // The maker's accepted poses (happy, sad, strike, brace, hit) register here
 // when a private world is opened in the table. A pack avatar may also carry
 // `moods: {happy, sad}`; that field needs the rules bump to pass the schema.
-import { packPeople } from "./pack-registry.mjs";
+import { packPeople } from "./rules.mjs";
 import { moodOf } from "./mood.mjs";
 
 export const faceArt = {};

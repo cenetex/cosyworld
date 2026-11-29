@@ -1,5 +1,4 @@
-import { listenerOffer } from "./world/arcana.mjs";
-import { LISTENER } from "./world/arcana-record.mjs";
+import { listenerOffer, LISTENER } from "./rules.mjs";
 
 export { LISTENER };
 export const LISTENER_CARD = `offer:${LISTENER}`;

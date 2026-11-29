@@ -1,5 +1,5 @@
 import { sourceEdit } from "./authoring-edits.mjs";
-import { laneProblems } from "./pack-schema.mjs";
+import { laneProblems } from "./rules.mjs";
 
 const need = (ok, text) => {
   if (!ok) throw new Error(text);

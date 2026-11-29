@@ -1,9 +1,6 @@
-import { addLog, createWorld, legalActions, play } from "./world.mjs";
-import { newMemories } from "./memory.mjs";
+import { addLog, createWorld, legalActions, play, newMemories, toldWant, learnTold } from "./rules.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import landings from "./pack-landings.json" with { type: "json" };
-import { toldWant } from "./talk-quest.mjs";
-import { learnTold } from "./quest-learn.mjs";
 
 export const pipHeard = (world) => toldWant(world, "vale", "moth");
 

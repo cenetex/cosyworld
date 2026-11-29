@@ -4,12 +4,7 @@ import { imageUrl } from "./images.mjs";
 import { LOCKED_BACK } from "./locked-box.mjs";
 import { tableHolder } from "./mystery-view.mjs";
 import { ownerCard, offerWords, questTier } from "./quest-card.mjs";
-import { questFor, toldWant } from "./talk-quest.mjs";
-import { revealed } from "./want-talk.mjs";
-import { entityActive } from "./pack-registry.mjs";
-import { itemPlace, people, places } from "./world.mjs";
-import { knowsFact, placeFactId, questFactId } from "./knowledge.mjs";
-import { callTeller, ownerWant } from "./quest-call.mjs";
+import { questFor, toldWant, revealed, entityActive, itemPlace, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant } from "./rules.mjs";
 
 export function tableQuest(world, viewer, owner) {
   const want = ownerWant(world, owner),

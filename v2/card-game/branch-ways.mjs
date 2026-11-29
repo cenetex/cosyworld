@@ -1,5 +1,4 @@
-import { claimTruth, sawBranch } from "./claims.mjs";
-import { conditionsMet, packEntity } from "./pack-registry.mjs";
+import { claimTruth, sawBranch, conditionsMet, packEntity } from "./rules.mjs";
 
 function settled(s, id, packId, key) {
   const known = s.knowledge?.known?.[id];

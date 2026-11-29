@@ -3,7 +3,7 @@
 // uses. Presentation only; the rules own the want (want.mjs).
 import { combatPortrait } from "./combat-portraits.mjs";
 import { flipStagePortrait } from "./portrait-facing.mjs";
-import { people, places, things } from "./world.mjs";
+import { people, places, things } from "./rules.mjs";
 
 const BACK = "./assets/card-back.webp";
 // Poses for verbs that have them; others use the speaking portraits.

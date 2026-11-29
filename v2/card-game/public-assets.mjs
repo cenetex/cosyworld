@@ -16,6 +16,7 @@ import { BENCH, SCENE } from "./settings-cards.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
+  "rules.mjs",
   "handover.mjs",
   "battle-context.mjs",
   "conversation.mjs",
@@ -454,6 +455,7 @@ const files = [
   "sfx.mjs",
   "combat-sfx.mjs",
   "entity-profiles.json",
+  "generic-nouns.json",
   ...new Set(
     Object.values(roomTracks)
       .flat()
