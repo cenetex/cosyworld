@@ -34,6 +34,7 @@ fn core() -> Vec<Resident> {
                 place: forest["people"][*id]["home"].as_str()?.to_string(),
                 avatar: face_avatar(&portrait),
                 portrait: format!("/card-game/{portrait}"),
+                look: None,
             })
         })
         .collect()
@@ -50,6 +51,7 @@ fn member(id: &str, avatar: &Value) -> Option<Resident> {
         place: avatar["place"].as_str()?.to_string(),
         avatar: face_avatar(&portrait),
         portrait: format!("/card-game/{portrait}"),
+        look: None,
     })
 }
 
@@ -76,6 +78,7 @@ pub(super) async fn chosen_names(app: Option<&crate::AppState>, residents: &mut 
         if let Some(face) = crate::card_shared::elysium_face_path(state, &resident.id).await {
             resident.avatar = Some(face);
         }
+        resident.look = crate::card_shared::elysium_look(state, &resident.id).await;
     }
 }
 
@@ -94,9 +97,14 @@ pub(super) fn heard_as(id: &str, me: &Resident, cast: &[Resident]) -> String {
     }
 }
 
-pub(super) fn chosen_fact(resident: &Resident) -> Option<String> {
-    (resident.name != super::super::name(&resident.id))
-        .then(|| format!("Privately chosen name: {}.", resident.name))
+pub(super) fn chosen_fact(resident: &Resident) -> Vec<String> {
+    let name = (resident.name != super::super::name(&resident.id))
+        .then(|| format!("Privately chosen name: {}.", resident.name));
+    let look = resident
+        .look
+        .as_ref()
+        .map(|look| format!("How you look now: {look}"));
+    name.into_iter().chain(look).collect()
 }
 
 fn avatar_card(id: &str) -> Option<&'static Value> {
@@ -127,6 +135,7 @@ pub(super) fn resident(id: &str) -> Option<Resident> {
         place: human["home"]["id"].as_str()?.to_string(),
         avatar: face_avatar(&portrait),
         portrait: format!("/card-game/{portrait}"),
+        look: None,
     })
 }
 
@@ -190,6 +199,7 @@ mod tests {
         cast.retain(|r| ["elysium-claude", "elysium-gemini"].contains(&r.id.as_str()));
         cast[0].name = "Quill Ashby".into();
         cast[1].name = "Indigo Echo".into();
+        cast[0].look = Some("A teal coat over braided hair.".into());
         let gemini_default = super::super::super::name("elysium-gemini");
         let request: super::super::LinesRequest = serde_json::from_value(serde_json::json!({
             "pack": "elysium",
@@ -210,6 +220,7 @@ mod tests {
         assert_eq!(context.present, ["ratimics", "Indigo Echo"]);
         let own = &context.entities[0].facts;
         assert!(own.contains(&"Privately chosen name: Quill Ashby.".to_string()));
+        assert!(own.contains(&"How you look now: A teal coat over braided hair.".to_string()));
         assert_eq!(called(&gemini_default, &cast), "Indigo Echo");
         assert_eq!(
             heard_as("elysium-claude", &cast[0], &cast),

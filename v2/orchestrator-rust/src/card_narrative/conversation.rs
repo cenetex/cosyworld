@@ -69,16 +69,17 @@ pub(super) async fn prepare_resident<'a>(
     context: &Context,
     introduction: Option<&'a Introduction>,
     deadline: tokio::time::Instant,
-) -> Option<(&'a str, Option<String>)> {
+) -> Option<(&'a str, Option<String>, Option<String>)> {
     let (state, target, world) = introduction?;
-    let name = tokio::time::timeout_at(
-        deadline,
-        elysium::prepare_name(state, context, target, world.as_deref()),
-    )
+    let (name, look) = tokio::time::timeout_at(deadline, async {
+        tokio::join!(
+            elysium::prepare_name(state, context, target, world.as_deref()),
+            crate::card_shared::elysium_look(state, target),
+        )
+    })
     .await
-    .ok()
-    .flatten();
-    Some((target, name))
+    .unwrap_or_default();
+    Some((target, name, look))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -154,11 +155,11 @@ pub(super) async fn voice_lines(
     ids: &[String],
     on_delta: Option<&(dyn Fn(&str) -> bool + Send + Sync)>,
     lines: &mut BTreeMap<String, Entry>,
-    resident: Option<(&str, Option<String>)>,
+    resident: Option<(&str, Option<String>, Option<String>)>,
 ) -> Result<(), SceneClosed> {
-    let prepared = resident.as_ref().and_then(|(target, name)| {
+    let prepared = resident.as_ref().and_then(|(target, name, look)| {
         let mut next = copy_context(context)?;
-        elysium::add_talk_facts(&mut next, target, name.as_deref());
+        elysium::add_talk_facts(&mut next, target, name.as_deref(), look.as_deref());
         Some(next)
     });
     let context = prepared.as_ref().unwrap_or(context);
@@ -188,7 +189,7 @@ pub(super) async fn voice_lines(
         let Some(mut entry) = result else {
             continue;
         };
-        if let Some((_, name)) = resident.as_ref().filter(|(target, _)| {
+        if let Some((_, name, _)) = resident.as_ref().filter(|(target, _, _)| {
             *target == entry.id && elysium::needs_introduction(context, target)
         }) {
             entry.elysium_name = Some(name.clone());
