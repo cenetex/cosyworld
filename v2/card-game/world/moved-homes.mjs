@@ -6,6 +6,9 @@ import { packThings } from "../pack-registry.mjs";
 const authoredHolder = (id) =>
   packThings[id]?.holder ?? forest.initialState.items[id]?.holder;
 
+export const leftHome = (place, item) =>
+  moved?.[item] === place && authoredHolder(item) !== place;
+
 export const homesMoved = (homes = moved) => Object.keys(homes ?? {}).sort();
 
 export function moveHomes(world, homes = moved ?? {}) {

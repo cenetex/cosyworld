@@ -18,7 +18,7 @@ import { savedClaim } from "./claims.mjs";
 import { installQuestFacts } from "./quest-learn.mjs";
 import { compactTrust } from "./world/company.mjs";
 import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-travel.mjs";
-import { moveHomes } from "./world/moved-homes.mjs";
+import { leftHome, moveHomes } from "./world/moved-homes.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
   laneEdges,
@@ -167,6 +167,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       }
     }
   }
+  forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
   // A told lane keeps its id; its words follow the lane's current conditions.
   // A lane the ship no longer sails is forgotten (Greek revision 16).
