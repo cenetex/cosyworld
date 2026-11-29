@@ -6,8 +6,6 @@ import { MAX_DWELL } from "../../v2/card-game/world/dwell.mjs";
 import { DAY_TURNS } from "../../v2/card-game/resident-home.mjs";
 import { openGreekGate } from "./greek-gate.mjs";
 
-// Dione ranges two roads from home. Allow each outward and return step its
-// dwell plus the next dawn/dusk, when an offstage resident can walk again.
 export const AJAX_RESIDENT_WAIT = 4 * (MAX_DWELL + DAY_TURNS / 2);
 
 export const ajaxState = (world) => world.packs["greek-drama"];
