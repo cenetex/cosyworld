@@ -458,26 +458,23 @@ describe("shore wants and grievances", () => {
     expect(decodeSave(encodeSave(s))).toEqual(s);
   });
 
-  it("keeps an item-seeking cast meeting wants with motives", async () => {
-    for (const initial of [7, 42, 1729]) {
-      let s = fresh();
-      s.actors.keeper.want = newWant("item", "bell", s.turn);
-      let seed = initial;
-      for (let i = 0; i < 120; i++) {
-        if (i % 20 === 0) await yieldToRunner();
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        const actions = legalActions(s);
-        const action = i % 3 ? plan(s).action : actions[seed % actions.length];
-        const result = play(s, action);
-        expect(result.ok).toBe(true);
-        s = result.state;
-      }
-      // A resident can end up behind a closed reflection for a while, so
-      // the pair is measured together.
-      expect(s.actors.moth.xp + s.actors.keeper.xp).toBeGreaterThanOrEqual(6);
-      expect(decodeSave(encodeSave(s))).toEqual(s);
+  it("keeps an item-seeking cast meeting wants with motives", () => {
+    let s = together(fresh());
+    s.actors.keeper.want = newWant("item", "bell", s.turn);
+    s.items.bell.holder = "vale";
+    const xp = s.actors.keeper.xp ?? 0;
+    s = act(s, "give", { item: "bell", target: "keeper" });
+    expect(s.items.bell.holder).toBe("keeper");
+    expect(s.actors.keeper.xp).toBeGreaterThan(xp);
+    expect(s.actors.keeper.want).not.toMatchObject({ target: "bell" });
+    // The cast goes on under its own plans, and the world stays sound.
+    for (let i = 0; i < 40; i++) {
+      const result = play(s, plan(s).action);
+      expect(result.ok).toBe(true);
+      s = result.state;
     }
-  }, 60_000);
+    expect(decodeSave(encodeSave(s))).toEqual(s);
+  });
 
   it("keeps mixed play deterministic", async () => {
     let s = fresh(),

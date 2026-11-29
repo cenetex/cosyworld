@@ -191,15 +191,15 @@ describe("selection", () => {
       const s = world(seed, turn);
       return stagedNext(s, R)?.target;
     };
-    const seeds = [1, 2, 3, 4, 5, 6, 7, 8];
+    const seeds = Array.from({ length: 24 }, (_, i) => i + 1);
     const bySeed = seeds.map((seed) => pick(seed, 0));
     expect(new Set(bySeed).size).toBe(2);
     expect(seeds.map((seed) => pick(seed, 0))).toEqual(bySeed);
     expect(seeds.map((seed) => pick(seed, 47))).toEqual(bySeed);
-    const days = Array.from({ length: 8 }, (_, d) => pick(3, d * 48));
+    const days = Array.from({ length: 24 }, (_, d) => pick(3, d * 48));
     expect(new Set(days).size).toBe(2);
     expect(days).toEqual(
-      Array.from({ length: 8 }, (_, d) => pick(3, d * 48 + 5)),
+      Array.from({ length: 24 }, (_, d) => pick(3, d * 48 + 5)),
     );
   });
   it("lets authored order break a tie", () => {
