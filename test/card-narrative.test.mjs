@@ -55,6 +55,8 @@ const wantPlace = (target) => ({ kind: "place", target, since: 0, refusals: 0 })
 // at the pond, so it leaves on the next play; the others stay put.
 function leavingStation(...leavers) {
   const world = createWorld();
+  world.actors.wittgenstein.place = "attic";
+  world.actors.wittgenstein.want = null;
   for (const id of ["moth", "keeper"]) {
     world.actors[id].place = "station";
     world.actors[id].want = leavers.includes(id) ? wantPlace("pond") : null;
@@ -182,7 +184,7 @@ describe("entity memories and model text", () => {
     expect(
       context.entities
         .find((e) => e.id === "lamp")
-        .memories.some((e) => e.text.includes("Vale takes")),
+        .memories.some((e) => e.text.includes("Vale has the Lamp at last.")),
     ).toBe(true);
     // Met, the want is paid and a player holds none until it takes another.
     const vale = context.entities.find((e) => e.id === "vale");
@@ -1214,7 +1216,11 @@ describe("speech grounding in resolved card plays", () => {
     world.items["elysium-wayfinder"].holder = "behind-station";
     const outcome = turnOutcome(world);
     expect(outcome.card.kind).toBe("arrive");
-    expect(outcome.avatars).toHaveLength(3);
+    expect(outcome.avatars).toHaveLength(4);
+    expect(avatar(outcome, "wittgenstein")).toMatchObject({
+      location: "station",
+      travel: null,
+    });
     expect(outcome.items.map((item) => item.id).sort()).toEqual([
       "bell",
       "cloth",

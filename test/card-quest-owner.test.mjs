@@ -33,7 +33,11 @@ describe("a resident's card completed by a player", () => {
 
   it("completes for its owner alone when the player never learned it", () => {
     const s = give(lampWanted());
-    expect(met(s).map((e) => [e.actorId, e.ownerId])).toEqual([["moth", "moth"]]);
+    expect(
+      met(s)
+        .filter((e) => e.ownerId === "moth")
+        .map((e) => [e.actorId, e.ownerId]),
+    ).toEqual([["moth", "moth"]]);
     expect(recordOf(s, "vale").calls).toBe(0);
   });
 

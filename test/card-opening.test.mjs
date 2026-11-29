@@ -262,7 +262,7 @@ describe("dousing the lamp in the attic", () => {
     ).not.toContain("Paths visible now: Black pond.");
   });
 
-  it("meets the keeper on reaching the station", () => {
+  it("meets the keeper and Wittgenstein on reaching the station", () => {
     let s = selectLamp(fresh());
     s = act(s, "move", { target: "pond" });
     expect(knownActors(s)).toEqual(["vale", "moth"]);
@@ -270,14 +270,16 @@ describe("dousing the lamp in the attic", () => {
     s = act(s, "move", { target: "station" });
     expect(s.actors.keeper).toEqual(keeper);
     expect(s.opening.met.keeper).toBe(2);
-    // The newcomer greets; the first arrival also captions the station.
+    expect(s.opening.met.wittgenstein).toBe(2);
+    // The newcomers greet; the first arrival also captions the station.
     expect(narrativeContext(s)).toMatchObject({
       occasion: "first_meeting",
-      speakers: ["vale", "keeper"],
+      speakers: ["vale", "keeper", "wittgenstein"],
       scenery: true,
     });
-    expect(knownActors(s)).toEqual(["vale", "moth", "keeper"]);
+    expect(knownActors(s)).toEqual(["vale", "moth", "keeper", "wittgenstein"]);
     expect(availableCards(s)).toContain("keeper");
+    expect(availableCards(s)).toContain("wittgenstein");
     expect(
       turnOutcome(s).avatars.find((a) => a.id === "keeper").travel,
     ).toBeNull();

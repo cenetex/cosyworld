@@ -26,6 +26,7 @@ describe("playing the world through cards", () => {
     s.items["elysium-wayfinder"].holder = "behind-station";
     expect(availableCards(s).filter((id) => !isArcanum(id))).toEqual([
       "vale",
+      "wittgenstein",
       "station",
       "lamp",
       "bell",

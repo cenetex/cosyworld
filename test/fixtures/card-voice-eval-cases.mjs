@@ -225,6 +225,7 @@ export function assistantRoleScenes() {
 // a want that points through an exit, and a moment alone.
 export function perceptionScenes() {
   const crowd = enableMotives(createWorld());
+  crowd.actors.wittgenstein.want = null;
   crowd.actors.keeper.want = { kind: "item", target: "bell", since: crowd.turn, refusals: 0 };
   for (const id of ["moth", "keeper"]) crowd.actors[id].place = "station";
   for (const id of ["bell", "oil", "cloth"]) crowd.items[id].holder = "station";
@@ -246,7 +247,7 @@ export function perceptionScenes() {
   back.items.bell.holder = "pond";
   back = playCard(back, "move", null, "pond");
   const alone = structuredClone(back);
-  for (const id of ["moth", "keeper"])
+  for (const id of ["moth", "keeper", "wittgenstein"])
     alone.actors[id].place = "greek-courtyard";
   return [
     {

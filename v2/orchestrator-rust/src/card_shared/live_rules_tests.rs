@@ -82,11 +82,12 @@ fn strikes_roll_by_tier_in_the_c_host_and_replay() {
 #[test]
 fn standoffs_and_battles_run_in_the_c_host_and_replay() {
     let (path, c, id) = open("card-battle", 'f');
-    let mut w = station(&c, &id, &["vale", "moth", "keeper"], true, "battle");
+    let fighters = ["vale", "moth", "keeper", "wittgenstein"];
+    let mut w = station(&c, &id, &fighters, true, "battle");
     full_store::commit(&c, &id, &mut w, play("threaten:vale:lamp:moth"), now()).unwrap();
     assert_eq!(
         w.game["standoffs"][0]["resolve"],
-        json!({"vale": 4, "moth": 4, "keeper": 4})
+        json!({"vale": 4, "moth": 4, "keeper": 4, "wittgenstein": 4})
     );
     let talk = w.apply(&play("talk:vale::moth"));
     assert!(talk.map_or(true, |r| r["ok"] == false));
