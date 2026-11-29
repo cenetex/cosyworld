@@ -117,7 +117,12 @@ try {
     assert.equal(await front(page), "Reply unavailable", "A silent reply has its own tap.");
     await open(page, url);
     assert.equal(await front(page), "Reply unavailable", "Reload preserves the silent reply status.");
-    const final = add("vale", "I hear the bell. I will wait beside the timetable.");
+    // Long enough that the card is chosen while it is still being revealed:
+    // a choice made after the whole line shows is not held.
+    const final = add(
+      "vale",
+      "I hear the bell. I will wait beside the timetable until the lamp is lit and the last ferry has gone.",
+    );
     world.revision++;
     history.push({ play: "final", room: "station", starts_at: Date.now(), lines: [final] });
     await page.locator('#dialogue-advance[aria-label="Continue to the next beat"]').waitFor();

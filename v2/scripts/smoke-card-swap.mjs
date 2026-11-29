@@ -133,6 +133,9 @@ try {
         const { motions, ghosts, watch } = window.swapWatch;
         watch.disconnect();
         Object.assign(window.swapWatch, { motions: [], ghosts: [] });
+        // The swap's clock starts at its first motion, after the rules ran.
+        const first = Math.min(...motions.map((m) => m.at));
+        for (const m of motions) m.at -= first;
         const vale = document.querySelector('#hand [data-card="vale"]');
         return {
           motions,
