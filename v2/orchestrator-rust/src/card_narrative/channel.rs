@@ -1197,7 +1197,7 @@ mod tests {
     fn the_cast_comes_from_the_pack_catalog() {
         let residents = cast("lonely-forest").unwrap();
         let find = |id: &str| residents.iter().find(|r| r.id == id).unwrap().clone();
-        assert_eq!(residents.len(), 7);
+        assert_eq!(residents.len(), 8);
         let names: std::collections::BTreeSet<_> =
             residents.iter().map(|r| r.name.to_lowercase()).collect();
         assert_eq!(names.len(), residents.len());
@@ -1287,9 +1287,9 @@ mod tests {
     fn a_character_from_any_pack_may_speak_in_the_room() {
         let ids = ["greek-antigone", "nobody", "keeper", "mara"].map(String::from);
         let all = joined(cast("lonely-forest").unwrap(), ids, false);
-        assert_eq!(all.len(), 9);
-        assert_eq!(all[7].id, "greek-antigone");
-        assert_eq!(all[8].name, "Mara");
+        assert_eq!(all.len(), 10);
+        assert_eq!(all[8].id, "greek-antigone");
+        assert_eq!(all[9].name, "Mara");
     }
 
     #[test]
@@ -2251,7 +2251,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["pack"], "lonely-forest");
         let residents = body["residents"].as_array().unwrap();
-        assert_eq!(residents.len(), 7);
+        assert_eq!(residents.len(), 8);
         assert!(residents.contains(&json!({
             "id": "rati",
             "name": "RATi",
@@ -2270,7 +2270,7 @@ mod tests {
         let guild = "/discord/cast?pack=lonely-forest&guild=100000000000000009";
         let (status, body) = read(app.clone().oneshot(get(guild, TOKEN)).await.unwrap()).await;
         assert_eq!(status, StatusCode::OK);
-        assert_eq!(body["residents"].as_array().unwrap().len(), 7);
+        assert_eq!(body["residents"].as_array().unwrap().len(), 8);
         let (status, _) = read(app.oneshot(get("/discord/cast", WRONG)).await.unwrap()).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED);
     }
