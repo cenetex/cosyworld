@@ -28,7 +28,8 @@ const world = {
   items: {
     key: { holder: "hall" },
     coin: { holder: "purse" },
-    purse: { holder: "clerk" },
+    purse: { holder: "hall" },
+    ring: { holder: "clerk" },
     seal: { holder: "vault" },
     button: { holder: "hall" },
   },
@@ -49,6 +50,7 @@ const packs = [
       choice("stamp", "hall", [holding("seal")]),
       choice("refuse", "hall", [{ kind: "not", condition: holding("key") }]),
       choice("sew", "hall", [holding("button")]),
+      choice("wed", "hall", [holding("ring")]),
     ],
   },
 ];
