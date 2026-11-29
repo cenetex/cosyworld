@@ -3,7 +3,10 @@ import { greekStart, playGreek as playOpenDoor } from "./open-door.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { packDefinition } from "../../v2/card-game/pack-registry.mjs";
 import { MAX_DWELL } from "../../v2/card-game/world/dwell.mjs";
+import { DAY_TURNS } from "../../v2/card-game/resident-home.mjs";
 import { openGreekGate } from "./greek-gate.mjs";
+
+export const AJAX_RESIDENT_WAIT = 4 * (MAX_DWELL + DAY_TURNS / 2);
 
 export const ajaxState = (world) => world.packs["greek-drama"];
 export function ajaxChoice(world, id) {
@@ -18,12 +21,12 @@ export function ajaxChoice(world, id) {
   const fields =
     on === "give" ? { item, target } : on === "talk" ? { target } : {};
   if (on === "give" || on === "talk") {
-    // The extra camp paths can land a traveler during the resident's rest.
+    // A traveler can arrive during the resident's rest or a trip away from home.
     const canAct = () => legalActions(world).some((action) =>
       action.kind === on && !action.guards &&
       Object.entries(fields).every(([key, value]) => action[key] === value),
     );
-    for (let n = 0; n < 2 * MAX_DWELL && !canAct(); n++)
+    for (let n = 0; n < AJAX_RESIDENT_WAIT && !canAct(); n++)
       world = playOpenDoor(world, "wait");
   }
   const next = playOpenDoor(world, on, fields);
