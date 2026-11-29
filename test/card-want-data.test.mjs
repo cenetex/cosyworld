@@ -5,6 +5,7 @@ import {
   hub as hubIds,
   packDefinitions,
   packPeople,
+  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import {
@@ -15,6 +16,10 @@ import {
 } from "../v2/card-game/motives.mjs";
 
 const hub = ["vale", "moth", "keeper"];
+const keepsPlayObject = (id) =>
+  Object.entries(packThings).some(
+    ([item, thing]) => thing.holder === id && item.endsWith("-object"),
+  );
 const things = ["lamp", "oil", "bell", "cloth"];
 
 // Motive decisions from the hub tastes. The wanted item is worth six more.
@@ -52,7 +57,7 @@ describe("want data", () => {
     expect(
       Object.fromEntries(
         Object.entries(packPeople)
-          .filter(([, a]) => a.want)
+          .filter(([id, a]) => a.want && !keepsPlayObject(id))
           .map(([id, a]) => [id, a.want]),
       ),
     ).toEqual({
@@ -98,6 +103,10 @@ describe("want data", () => {
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
       "willows-swede": { kind: "place", target: "willows-landing" },
       "hoppycat-glim-twice": { kind: "item", target: "hoppycat-loop-token" },
+      "hoppycat-hoppy-cat": {
+        kind: "item",
+        target: "hoppycat-red-thread-spool",
+      },
       boardyai: { kind: "connect", target: "humans" },
       ...(packPeople["ratiradio-rati"] ? {
         "ratiradio-raven": { kind: "place", target: "pond" },

@@ -116,7 +116,7 @@ describe("rumours", () => {
 
   it("scores a trusted model's want above hearsay and breaks ties the same way", () => {
     const s = calm(world({
-      x: resident(),
+      x: resident({ place: "hill" }),
       a: resident({ trust: { m: 3 }, rumours: [rumour("bell")] }),
       m: resident({ want: { kind: "item", target: "cup", since: 0, refusals: 0 } }),
     }), "a");
@@ -130,7 +130,7 @@ describe("rumours", () => {
   it("caps thin wants on one subject and never draws on a restless day", () => {
     const thin = { kind: "item", target: "cup", since: 0, refusals: 0, from: HEARD_FROM };
     const s = calm(world({
-      x: resident(),
+      x: resident({ place: "hill" }),
       a: resident({ trust: { t: 1 }, rumours: [rumour("cup", { teller: "t", hops: 1 })] }),
       b: resident({ want: thin }),
     }), "a");
@@ -143,7 +143,7 @@ describe("rumours", () => {
 
   it("never wants a lost, inactive or gone thing", () => {
     const s = calm(world({
-      x: resident(),
+      x: resident({ place: "hill" }),
       a: resident({
         trust: { t: 1 },
         rumours: ["cup", "bell", "hill"].map((id) => rumour(id, { teller: "t", kind: id === "hill" ? "gone" : "item" })),
@@ -151,6 +151,19 @@ describe("rumours", () => {
     }), "a");
     expect(heardWant(structuredClone(s), "a", api())).toMatchObject({ kind: "item" });
     expect(heardWant(s, "a", api(["cup"], {}, ["bell"]))).toBeNull();
+  });
+
+  it("never wants a thing held in its own room", () => {
+    const s = calm(world({
+      x: resident({ place: "hill" }),
+      a: resident({ trust: { t: 1 }, rumours: [rumour("cup", { teller: "t" })] }),
+    }), "a");
+    expect(heardWant(structuredClone(s), "a", api())).toMatchObject({ target: "cup" });
+    s.items.cup.holder = "glade";
+    expect(heardWant(structuredClone(s), "a", api())).toBeNull();
+    s.items.cup.holder = "x";
+    s.actors.x.place = "glade";
+    expect(heardWant(s, "a", api())).toBeNull();
   });
 
   it("passes the player's best-fitting rumour through Talk", () => {

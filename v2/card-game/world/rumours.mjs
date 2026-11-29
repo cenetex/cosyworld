@@ -186,7 +186,8 @@ export function heardWant(s, id, api, skip = [], roams = true) {
     api.active(target) &&
     !api.gone(target) &&
     (kind === "item"
-      ? Object.hasOwn(s.items, target) && root(s, target) !== id
+      ? Object.hasOwn(s.items, target) && root(s, target) !== id &&
+        (s.actors[root(s, target)]?.place ?? root(s, target)) !== a.place
       : kind === "person"
         ? Object.hasOwn(s.actors, target)
         : roams && api.kindOf(target) === "place" && target !== a.place);

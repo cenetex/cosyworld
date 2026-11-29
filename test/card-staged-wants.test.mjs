@@ -290,6 +290,8 @@ describe("a bond through staged gifts", () => {
     s.actors.vale.place = gate;
     s.actors[R].place = gate;
     s.packs["greek-drama"].met[R] = 0;
+    for (const kept of Object.values(s.items))
+      if (kept.holder === R) kept.holder = gate;
     const trusts = [];
     for (let stageNo = 0; stageNo < 3; stageNo++) {
       const want = s.actors[R].want;

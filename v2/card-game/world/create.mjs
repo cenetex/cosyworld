@@ -13,6 +13,7 @@ import forest from "../forest.json" with { type: "json" };
 import { settleGuards } from "../resident-guard.mjs";
 import { seedCallLead } from "../quest-call.mjs";
 import { scatterWayfinder } from "./elysium-travel.mjs";
+import { homesMoved } from "./moved-homes.mjs";
 import {
   installPacks,
   installRouteKnowledge,
@@ -59,6 +60,7 @@ export function createWorld({ opening = false, packScopes = {}, seed } = {}) {
   installKnowledge(world);
   scatterWayfinder(world);
   world.voidTokensSpread = true;
+  world.homesMoved = homesMoved();
   fillWants(world, wantAPI(world), true);
   rememberEvent(world, world.log[0]);
   seedCallLead(world, addLog);

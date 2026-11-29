@@ -1,0 +1,17 @@
+{
+  "about": "Read by test/card-errand-distance.test.mjs. On a fresh world an ask and its object may not share a room: a pack choice that requires holding an item may not sit in the room where that item starts, and a resident's opening item want may not be for an item that starts in its own room. An entry here excuses every item whose id starts with itemPrefix at one place, and says why. pending counts the offenders still in the content while it is re-gated; the test fails when there are more. Set both to 0 once the content has landed, and never raise them.",
+  "pending": { "choices": 31, "wants": 2 },
+  "choices": [
+    {
+      "at": "forest-cottage",
+      "itemPrefix": "forest-button-",
+      "reason": "Lonely Forest's buttons are sewn on at the Cosy Cottage where they lie: dressing, not an errand."
+    },
+    {
+      "at": "forest-cottage",
+      "itemPrefix": "forest-scarf-",
+      "reason": "Lonely Forest's scarves are put on at the Cosy Cottage where they lie: dressing, not an errand."
+    }
+  ],
+  "wants": []
+}

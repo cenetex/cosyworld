@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 49,
+  "revision": 50,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -974,7 +974,8 @@
       "home": "greek-sanctuary",
       "values": {
         "greek-household-token": 4,
-        "greek-bread": 2
+        "greek-bread": 2,
+        "greek-story-euripides-phoenician-women-object": 5
       },
       "seed": "Ismene, sister of Antigone.",
       "portrait": "assets/greek-drama/chthonic-ismene.png",
@@ -1127,7 +1128,8 @@
       "values": {
         "greek-water-jar": 5,
         "greek-wheat": 3,
-        "greek-bread": 2
+        "greek-bread": 2,
+        "greek-household-token": 4
       },
       "seed": "Dione the Baker.",
       "portrait": "assets/greek-drama/chthonic-baker.png",
@@ -2089,6 +2091,17 @@
       "personalQuests": false,
       "seed": "Theban Scout asks for help with the dispute at The Seventh Gate of Thebes.",
       "text": "I have counted a defender at each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. Give me the tally to post their names at the gatehouse, or put it in the chorus leader’s hands so she can keep track of the people coming to the shrine.",
+      "values": {
+        "greek-story-sophocles-oedipus-tyrannus-object": 5
+      },
+      "want": {
+        "kind": "place",
+        "target": "greek-seven-gates",
+        "step": {
+          "verb": "lay",
+          "items": ["greek-ember-pot"]
+        }
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2139,6 +2152,17 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "The Danaids’ leader keeps the altar hearth and shares bread with those going on to Corinth.",
+      "values": {
+        "greek-story-euripides-hippolytus-object": 5
+      },
+      "want": {
+        "kind": "place",
+        "target": "greek-argos-sanctuary",
+        "step": {
+          "verb": "lay",
+          "items": ["greek-hearth-charcoal"]
+        }
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2154,6 +2178,14 @@
       "personalQuests": false,
       "seed": "Io asks for help with the dispute at The Scythian Crag.",
       "text": "Hera’s gadfly drives me from country to country. Prometheus has written out the crossings from this crag. I can take his tablet with me, or the Oceanid can leave it at the fork and tell me where to start.",
+      "values": {
+        "greek-story-euripides-tauris-object": 5,
+        "greek-healing-earth": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-healing-earth"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2246,6 +2278,17 @@
       "personalQuests": false,
       "seed": "Athena asks for help with the dispute at The Court on the Areopagus.",
       "text": "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court’s ballot, or hand it to their leader so she can set a seal on the place I have offered her people.",
+      "values": {
+        "greek-story-euripides-ion-object": 5
+      },
+      "want": {
+        "kind": "place",
+        "target": "greek-areopagus",
+        "step": {
+          "verb": "lay",
+          "items": ["greek-olive-sprig"]
+        }
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2274,7 +2317,18 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Deianeira asks for help with the dispute at House at Trachis.",
-      "text": "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I have shut a robe in this chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
+      "text": "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
+      "values": {
+        "greek-story-euripides-alcestis-object": 5
+      },
+      "want": {
+        "kind": "place",
+        "target": "greek-trachis",
+        "step": {
+          "verb": "lay",
+          "items": ["greek-wool-bale"]
+        }
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2310,7 +2364,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Jocasta asks for help with the dispute in Oedipus’s forecourt.",
-      "text": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd’s name is on this summons. I ask for a word with him before the herald reads it out.",
+      "text": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd’s name is on the summons. I ask for a word with him before the herald reads it out.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2361,6 +2415,14 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Odysseus has a stake in the dispute at The Lemnian Cave.",
+      "values": {
+        "greek-story-euripides-cyclops-object": 5,
+        "greek-spare-oar": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-spare-oar"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2382,7 +2444,15 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "The Servant of Alcestis asks for help with the dispute at The House of Admetus at Pherae.",
-      "text": "I keep watch beside Alcestis, who died in Admetus’s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth lies next to the bier.",
+      "text": "I keep watch beside Alcestis, who died in Admetus’s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
+      "values": {
+        "greek-story-euripides-andromache-object": 5,
+        "greek-lustral-water": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-lustral-water"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2419,6 +2489,14 @@
       "personalQuests": false,
       "seed": "Medea’s Nurse asks for help with the dispute at Medea’s House in Corinth.",
       "text": "I have one day to get the children out before Creon’s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens.",
+      "values": {
+        "greek-story-aeschylus-suppliant-women-object": 5,
+        "greek-travel-cloaks": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-travel-cloaks"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2469,6 +2547,14 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Theseus has a stake in the dispute at The Palace Steps at Troezen.",
+      "values": {
+        "greek-story-euripides-orestes-object": 5,
+        "greek-oracle-wreath": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-oracle-wreath"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2484,6 +2570,17 @@
       "personalQuests": false,
       "seed": "Andromache asks for help with the dispute at Thetis’s Altar in Phthia.",
       "text": "I hold Thetis’s altar because Hermione demands my life and Menelaus searches for my son. I can still claim sanctuary here, and old Peleus has come close enough to hear me.",
+      "values": {
+        "greek-story-sophocles-philoctetes-object": 5
+      },
+      "want": {
+        "kind": "place",
+        "target": "greek-thetis",
+        "step": {
+          "verb": "lay",
+          "items": ["greek-unmixed-wine"]
+        }
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2519,7 +2616,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Hecuba asks for help with the dispute at Thracian Shore.",
-      "text": "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. This purse bears my household seal, and the woman who found it is afraid to speak alone.",
+      "text": "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The purse found with him bears my household seal, and the woman who found it is afraid to speak alone.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2534,6 +2631,14 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Agamemnon has a stake in the dispute at Thracian Shore.",
+      "values": {
+        "greek-story-euripides-iphigenia-at-aulis-object": 5,
+        "greek-muster-seal": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-muster-seal"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2556,6 +2661,14 @@
       "personalQuests": false,
       "seed": "Amphitryon asks for help with the dispute at Zeus’s Altar in the House of Heracles.",
       "text": "I wait at Zeus’s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper’s messenger wants an answer at the door.",
+      "values": {
+        "greek-story-aeschylus-seven-thebes-object": 5,
+        "greek-wool-fillets": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-wool-fillets"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2592,6 +2705,17 @@
       "personalQuests": false,
       "seed": "Andromache asks for help with the dispute at Boarding Shore Below Troy.",
       "text": "They send me to Neoptolemus, and I still wait to hear where they are taking my son. The roll names our ships and leaves room beside each one for the kin we are losing.",
+      "values": {
+        "greek-story-aeschylus-persians-object": 5
+      },
+      "want": {
+        "kind": "place",
+        "target": "greek-troy",
+        "step": {
+          "verb": "lay",
+          "items": ["greek-bordered-cloak"]
+        }
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2663,7 +2787,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "The Pythia asks for help with the dispute at Apollo’s Temple at Delphi.",
-      "text": "I raised Ion here after finding him in this basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
+      "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2700,6 +2824,14 @@
       "personalQuests": false,
       "seed": "Jocasta asks for help with the dispute at Theban Palace Court.",
       "text": "Polynices waits outside with an army, and Eteocles still refuses him the throne. The guard will respect my truce bough, but I can open only one passage before my sons meet.",
+      "values": {
+        "greek-story-euripides-bacchae-object": 5,
+        "greek-heralds-wand": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-heralds-wand"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2735,7 +2867,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Electra asks for help with the dispute at The Jury Yard of Argos.",
-      "text": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard with a written appeal for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
+      "text": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard without the written appeal that asks for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2807,7 +2939,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Clytemnestra asks for help with the dispute at Aulis Anchorage.",
-      "text": "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I have my husband’s promise in my hand.",
+      "text": "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I came on my husband’s written promise.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2872,7 +3004,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Silenus asks for help with the dispute at Sicilian Cave of Polyphemus.",
-      "text": "I’ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine from the Theban City Gate.",
+      "text": "I’ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2937,7 +3069,15 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Demos asks for help with the dispute at House of Demos.",
-      "text": "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is here, and whoever keeps the pantry key feeds us tonight.",
+      "text": "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is gone from my pantry, and whoever keeps the pantry key feeds us tonight.",
+      "values": {
+        "greek-story-aristophanes-lysistrata-object": 5,
+        "greek-honey-cake": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-honey-cake"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -3010,6 +3150,14 @@
       "personalQuests": false,
       "seed": "Philocleon asks for help with the dispute at The Juror's House.",
       "text": "I have a court right here in the kitchen, and the dog is charged with stealing cheese. My son says the accused ought to be allowed to eat while I count the votes, which shows how little he knows about juries.",
+      "values": {
+        "greek-story-aeschylus-eumenides-object": 5,
+        "greek-jurors-pay": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-jurors-pay"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -3060,6 +3208,14 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Hermes has a stake in the dispute at The Divine Heights.",
+      "values": {
+        "greek-story-aristophanes-frogs-object": 5,
+        "greek-gold-cup": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-gold-cup"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -3146,6 +3302,14 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Lampito keeps a table on the treasury steps and makes room for travelers.",
+      "values": {
+        "greek-story-aristophanes-acharnians-object": 5,
+        "greek-truce-wine": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-truce-wine"
+      },
       "tastes": {
         "likes": "a traveler who shares a loaf",
         "sore": "a promise without a deed"
@@ -3160,7 +3324,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "The First Woman asks for help with the dispute at The Thesmophorion.",
-      "text": "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here in Agathon's gown to tell us we're the liars. Set the gown before the assembly, or hand it back and hear who told him to wear it.",
+      "text": "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here dressed as one of us to tell us we're the liars. Set Agathon's gown before the assembly, or hand it back and hear who told him to wear it.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -3211,6 +3375,14 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Euripides has a stake in the dispute at The Underworld Landing.",
+      "values": {
+        "greek-story-aristophanes-thesmophoria-object": 5,
+        "greek-little-oil-flask": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-little-oil-flask"
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -3233,6 +3405,17 @@
       "personalQuests": false,
       "seed": "Praxagora asks for help with the dispute at The Assembly Hill.",
       "text": "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow’s bakers.",
+      "values": {
+        "greek-story-aristophanes-clouds-object": 5
+      },
+      "want": {
+        "kind": "place",
+        "target": "greek-assembly",
+        "step": {
+          "verb": "lay",
+          "items": ["greek-barley-sack"]
+        }
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -3337,6 +3520,14 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Nausicrates knows the Charybdis passages and directs travelers for the farther shores to Pagasae by way of Pherae.",
+      "values": {
+        "greek-story-aristophanes-peace-object": 5,
+        "greek-pitch-jar": 6
+      },
+      "want": {
+        "kind": "item",
+        "target": "greek-pitch-jar"
+      },
       "tastes": {
         "likes": "a traveler who asks about the next port",
         "sore": "setting out without a course"
@@ -3436,7 +3627,7 @@
     },
     "greek-household-token": {
       "name": "Household Token",
-      "holder": "greek-sanctuary",
+      "holder": "greek-baker",
       "seed": "A seal naming the bereaved household for a public petition.",
       "art": "assets/greek-drama/household-token.png",
       "author": "greek-ismene",
@@ -3821,7 +4012,7 @@
     },
     "greek-story-aeschylus-persians-object": {
       "name": "Salamis Roll",
-      "holder": "greek-susa",
+      "holder": "greek-story-euripides-trojan-women-first",
       "art": "assets/greek-drama/repertoire-greek-story-aeschylus-persians-object.webp",
       "seed": "The object Atossa asks you to bring to the dispute."
     },
@@ -3860,7 +4051,7 @@
     },
     "greek-story-aeschylus-seven-thebes-object": {
       "name": "Seven-Gate Tally",
-      "holder": "greek-seven-gates",
+      "holder": "greek-story-euripides-heracles-first",
       "art": "assets/greek-drama/repertoire-greek-story-aeschylus-seven-thebes-object.webp",
       "seed": "The object Theban Scout asks you to bring to the dispute."
     },
@@ -3899,7 +4090,7 @@
     },
     "greek-story-aeschylus-suppliant-women-object": {
       "name": "Danaids’ Wool-Bound Bough",
-      "holder": "greek-argos-sanctuary",
+      "holder": "greek-story-euripides-medea-first",
       "art": "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp",
       "seed": "The object Pelasgus asks you to bring to the dispute."
     },
@@ -3963,16 +4154,32 @@
     },
     "greek-story-aeschylus-agamemnon-object": {
       "name": "Purple Welcome Cloth",
-      "holder": "greek-argos-palace",
-      "art": "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-object.webp",
-      "seed": "The object Clytemnestra asks you to bring to the dispute.",
+      "holder": "greek-argos-tomb",
+      "sealed": {},
       "requires": [
         {
           "kind": "choice",
           "key": "greek-atreid-account",
           "value": "aeschylus"
+        },
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "choice",
+              "key": "greek-atreid-response",
+              "value": "hearing"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-atreid-response",
+              "value": "refusal"
+            }
+          ]
         }
-      ]
+      ],
+      "art": "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-object.webp",
+      "seed": "The object Clytemnestra asks you to bring to the dispute."
     },
     "greek-story-aeschylus-agamemnon-record": {
       "name": "Agamemnon Settlement",
@@ -4010,7 +4217,7 @@
     },
     "greek-story-aeschylus-eumenides-object": {
       "name": "Court Ballot Stone",
-      "holder": "greek-areopagus",
+      "holder": "greek-story-aristophanes-wasps-first",
       "art": "assets/greek-drama/repertoire-greek-story-aeschylus-eumenides-object.webp",
       "seed": "The object Athena asks you to bring to the dispute."
     },
@@ -4048,7 +4255,25 @@
     },
     "greek-story-sophocles-women-of-trachis-object": {
       "name": "Deianeira’s Robe Chest",
-      "holder": "greek-trachis",
+      "holder": "greek-thetis",
+      "sealed": {},
+      "requires": [
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-andromache-outcome",
+              "value": "first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-andromache-outcome",
+              "value": "second"
+            }
+          ]
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-object.webp",
       "seed": "The object Deianeira asks you to bring to the dispute."
     },
@@ -4083,7 +4308,7 @@
     },
     "greek-story-sophocles-oedipus-tyrannus-object": {
       "name": "Shepherd’s Summons",
-      "holder": "greek-oedipus-court",
+      "holder": "greek-story-aeschylus-seven-thebes-first",
       "art": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-object.webp",
       "seed": "The object Jocasta asks you to bring to the dispute."
     },
@@ -4122,7 +4347,7 @@
     },
     "greek-story-sophocles-philoctetes-object": {
       "name": "Bow of Heracles",
-      "holder": "greek-lemnos",
+      "holder": "greek-story-euripides-andromache-first",
       "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
       "seed": "The object Philoctetes asks you to bring to the dispute."
     },
@@ -4157,7 +4382,7 @@
     },
     "greek-story-euripides-alcestis-object": {
       "name": "Alcestis’s mourning cloth",
-      "holder": "greek-pherae",
+      "holder": "greek-story-sophocles-women-of-trachis-first",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-alcestis-object.webp",
       "seed": "The object The Servant of Alcestis asks you to bring to the dispute."
     },
@@ -4192,7 +4417,25 @@
     },
     "greek-story-euripides-medea-object": {
       "name": "Corinthian passage tally",
-      "holder": "greek-corinth",
+      "holder": "greek-troezen",
+      "sealed": {},
+      "requires": [
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-hippolytus-outcome",
+              "value": "first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-hippolytus-outcome",
+              "value": "second"
+            }
+          ]
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-euripides-medea-object.webp",
       "seed": "The object Medea’s Nurse asks you to bring to the dispute."
     },
@@ -4227,9 +4470,9 @@
     },
     "greek-story-euripides-hippolytus-object": {
       "name": "Phaedra’s sealed tablet",
-      "holder": "greek-troezen",
+      "holder": "greek-story-aeschylus-suppliant-women-second",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-hippolytus-object.webp",
-      "seed": "Phaedra’s sealed accusation lies on the palace steps. Its seal is unbroken."
+      "seed": "Phaedra’s sealed accusation against Hippolytus. Its seal is unbroken."
     },
     "greek-story-euripides-hippolytus-record": {
       "name": "Hippolytus Settlement",
@@ -4260,7 +4503,7 @@
     },
     "greek-story-euripides-andromache-object": {
       "name": "Thetis altar binding",
-      "holder": "greek-thetis",
+      "holder": "greek-story-euripides-alcestis-first",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-andromache-object.webp",
       "seed": "The object Andromache asks you to bring to the dispute."
     },
@@ -4299,7 +4542,25 @@
     },
     "greek-story-euripides-hecuba-object": {
       "name": "Purse with the Trojan Seal",
-      "holder": "greek-thrace",
+      "holder": "greek-tauris",
+      "sealed": {},
+      "requires": [
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-tauris-outcome",
+              "value": "first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-tauris-outcome",
+              "value": "second"
+            }
+          ]
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-euripides-hecuba-object.webp",
       "seed": "The object Hecuba asks you to bring to the dispute."
     },
@@ -4339,7 +4600,25 @@
     },
     "greek-story-euripides-heracles-object": {
       "name": "Wool-bound suppliant bough",
-      "holder": "greek-heracles-altar",
+      "holder": "greek-argos-sanctuary",
+      "sealed": {},
+      "requires": [
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "choice",
+              "key": "greek-story-aeschylus-suppliant-women-outcome",
+              "value": "first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-aeschylus-suppliant-women-outcome",
+              "value": "second"
+            }
+          ]
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-euripides-heracles-object.webp",
       "seed": "The object Amphitryon asks you to bring to the dispute."
     },
@@ -4379,7 +4658,25 @@
     },
     "greek-story-euripides-trojan-women-object": {
       "name": "Departure Roll",
-      "holder": "greek-troy",
+      "holder": "greek-trojan-camp",
+      "sealed": {},
+      "requires": [
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "flag",
+              "key": "greek-rhesus-bedside-posted",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-rhesus-stable-count-posted",
+              "value": true
+            }
+          ]
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-euripides-trojan-women-object.webp",
       "seed": "The object Andromache asks you to bring to the dispute."
     },
@@ -4417,7 +4714,7 @@
     },
     "greek-story-euripides-tauris-object": {
       "name": "Letter to Argos",
-      "holder": "greek-tauris",
+      "holder": "greek-story-aeschylus-prometheus-bound-first",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-tauris-object.webp",
       "seed": "Iphigenia’s letter bears Electra’s acknowledgment after it is delivered to her in Argos.",
       "lifecycle": "kept",
@@ -4466,7 +4763,7 @@
     },
     "greek-story-euripides-ion-object": {
       "name": "Delphic cradle basket",
-      "holder": "greek-ion-court",
+      "holder": "greek-story-aeschylus-eumenides-first",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-ion-object.webp",
       "seed": "The object The Pythia asks you to bring to the dispute."
     },
@@ -4505,7 +4802,7 @@
     },
     "greek-story-euripides-phoenician-women-object": {
       "name": "Jocasta’s Truce Bough",
-      "holder": "greek-jocasta-rooms",
+      "holder": "greek-ismene",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-object.webp",
       "seed": "The object Jocasta asks you to bring to the dispute."
     },
@@ -4544,7 +4841,7 @@
     },
     "greek-story-euripides-orestes-object": {
       "name": "Electra’s appeal board",
-      "holder": "greek-argive-jury",
+      "holder": "greek-story-euripides-hippolytus-second",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-orestes-object.webp",
       "seed": "The object Electra asks you to bring to the dispute."
     },
@@ -4583,7 +4880,7 @@
     },
     "greek-story-euripides-bacchae-object": {
       "name": "Ivy-bound fennel staff",
-      "holder": "greek-cithaeron-shrine",
+      "holder": "greek-story-euripides-phoenician-women-first",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-object.webp",
       "seed": "The object Cadmus asks you to bring to the dispute."
     },
@@ -4618,7 +4915,14 @@
     },
     "greek-story-euripides-iphigenia-at-aulis-object": {
       "name": "Wedding Summons",
-      "holder": "greek-aulis",
+      "holder": "greek-story-euripides-hecuba-second",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-story-euripides-hecuba-heard",
+          "value": true
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-object.webp",
       "seed": "The object Clytemnestra asks you to bring to the dispute."
     },
@@ -4674,7 +4978,14 @@
     },
     "greek-story-euripides-cyclops-object": {
       "name": "Wine Skin from the Ship",
-      "holder": "greek-sicily",
+      "holder": "greek-story-sophocles-philoctetes-second",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-story-sophocles-philoctetes-heard",
+          "value": true
+        }
+      ],
       "art": "assets/greek-drama/wine-skin.png",
       "seed": "The object Silenus asks you to bring to the dispute."
     },
@@ -4709,7 +5020,7 @@
     },
     "greek-story-aristophanes-acharnians-object": {
       "name": "Truce Seal",
-      "holder": "greek-acharnae",
+      "holder": "greek-story-aristophanes-lysistrata-second",
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-object.webp",
       "seed": "The object Dicaeopolis asks you to bring to the dispute."
     },
@@ -4744,7 +5055,25 @@
     },
     "greek-story-aristophanes-knights-object": {
       "name": "Covered Pantry Basket",
-      "holder": "greek-demos-house",
+      "holder": "greek-acharnae",
+      "sealed": {},
+      "requires": [
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "choice",
+              "key": "greek-story-aristophanes-acharnians-outcome",
+              "value": "first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-aristophanes-acharnians-outcome",
+              "value": "second"
+            }
+          ]
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-knights-object.webp",
       "seed": "The object Demos asks you to bring to the dispute."
     },
@@ -4779,7 +5108,7 @@
     },
     "greek-story-aristophanes-clouds-object": {
       "name": "Horse Debt Tablet",
-      "holder": "greek-thinkery",
+      "holder": "greek-story-aristophanes-assemblywomen-first",
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-object.webp",
       "seed": "The object Strepsiades asks you to bring to the dispute."
     },
@@ -4814,7 +5143,25 @@
     },
     "greek-story-aristophanes-wasps-object": {
       "name": "Kitchen Jury Pebble",
-      "holder": "greek-jury-house",
+      "holder": "greek-areopagus",
+      "sealed": {},
+      "requires": [
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "choice",
+              "key": "greek-story-aeschylus-eumenides-outcome",
+              "value": "first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-aeschylus-eumenides-outcome",
+              "value": "second"
+            }
+          ]
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-object.webp",
       "seed": "The object Philocleon asks you to bring to the dispute."
     },
@@ -4849,7 +5196,7 @@
     },
     "greek-story-aristophanes-peace-object": {
       "name": "Hauling Rope",
-      "holder": "greek-divine-heights",
+      "holder": "greek-piraeus-pilot",
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
       "seed": "The object Trygaeus asks you to bring to the dispute."
     },
@@ -4913,7 +5260,7 @@
     },
     "greek-story-aristophanes-lysistrata-object": {
       "name": "Treasury Key",
-      "holder": "greek-acropolis",
+      "holder": "greek-story-aristophanes-knights-first",
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-lysistrata-object.webp",
       "seed": "The iron key opens the treasury chest above the steps."
     },
@@ -4948,7 +5295,14 @@
     },
     "greek-story-aristophanes-thesmophoria-object": {
       "name": "Agathon's Borrowed Gown",
-      "holder": "greek-festival",
+      "holder": "greek-story-aristophanes-frogs-second",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-story-aristophanes-frogs-heard",
+          "value": true
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-object.webp",
       "seed": "The object The First Woman asks you to bring to the dispute."
     },
@@ -4983,7 +5337,14 @@
     },
     "greek-story-aristophanes-frogs-object": {
       "name": "Poet's Ferry Obol",
-      "holder": "greek-underworld",
+      "holder": "greek-story-aristophanes-peace-second",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-story-aristophanes-peace-heard",
+          "value": true
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
       "seed": "The object Aeschylus asks you to bring to the dispute."
     },
@@ -5055,7 +5416,25 @@
     },
     "greek-story-aristophanes-wealth-object": {
       "name": "Wealth's First Coin",
-      "holder": "greek-attic-farm",
+      "holder": "greek-acropolis",
+      "sealed": {},
+      "requires": [
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "choice",
+              "key": "greek-story-aristophanes-lysistrata-outcome",
+              "value": "first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-aristophanes-lysistrata-outcome",
+              "value": "second"
+            }
+          ]
+        }
+      ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-object.webp",
       "seed": "The object Chremylus asks you to bring to the dispute."
     },

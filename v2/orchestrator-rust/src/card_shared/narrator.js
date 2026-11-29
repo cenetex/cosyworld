@@ -2356,7 +2356,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 49,
+        revision: 50,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3615,7 +3615,8 @@
             home: "greek-sanctuary",
             values: {
               "greek-household-token": 4,
-              "greek-bread": 2
+              "greek-bread": 2,
+              "greek-story-euripides-phoenician-women-object": 5
             },
             seed: "Ismene, sister of Antigone.",
             portrait: "assets/greek-drama/chthonic-ismene.png",
@@ -3768,7 +3769,8 @@
             values: {
               "greek-water-jar": 5,
               "greek-wheat": 3,
-              "greek-bread": 2
+              "greek-bread": 2,
+              "greek-household-token": 4
             },
             seed: "Dione the Baker.",
             portrait: "assets/greek-drama/chthonic-baker.png",
@@ -4742,6 +4744,19 @@
             personalQuests: false,
             seed: "Theban Scout asks for help with the dispute at The Seventh Gate of Thebes.",
             text: "I have counted a defender at each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. Give me the tally to post their names at the gatehouse, or put it in the chorus leader\u2019s hands so she can keep track of the people coming to the shrine.",
+            values: {
+              "greek-story-sophocles-oedipus-tyrannus-object": 5
+            },
+            want: {
+              kind: "place",
+              target: "greek-seven-gates",
+              step: {
+                verb: "lay",
+                items: [
+                  "greek-ember-pot"
+                ]
+              }
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -4792,6 +4807,19 @@
             standoffs: false,
             personalQuests: false,
             seed: "The Danaids\u2019 leader keeps the altar hearth and shares bread with those going on to Corinth.",
+            values: {
+              "greek-story-euripides-hippolytus-object": 5
+            },
+            want: {
+              kind: "place",
+              target: "greek-argos-sanctuary",
+              step: {
+                verb: "lay",
+                items: [
+                  "greek-hearth-charcoal"
+                ]
+              }
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -4807,6 +4835,14 @@
             personalQuests: false,
             seed: "Io asks for help with the dispute at The Scythian Crag.",
             text: "Hera\u2019s gadfly drives me from country to country. Prometheus has written out the crossings from this crag. I can take his tablet with me, or the Oceanid can leave it at the fork and tell me where to start.",
+            values: {
+              "greek-story-euripides-tauris-object": 5,
+              "greek-healing-earth": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-healing-earth"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -4899,6 +4935,19 @@
             personalQuests: false,
             seed: "Athena asks for help with the dispute at The Court on the Areopagus.",
             text: "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court\u2019s ballot, or hand it to their leader so she can set a seal on the place I have offered her people.",
+            values: {
+              "greek-story-euripides-ion-object": 5
+            },
+            want: {
+              kind: "place",
+              target: "greek-areopagus",
+              step: {
+                verb: "lay",
+                items: [
+                  "greek-olive-sprig"
+                ]
+              }
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -4927,7 +4976,20 @@
             standoffs: false,
             personalQuests: false,
             seed: "Deianeira asks for help with the dispute at House at Trachis.",
-            text: "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I have shut a robe in this chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
+            text: "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
+            values: {
+              "greek-story-euripides-alcestis-object": 5
+            },
+            want: {
+              kind: "place",
+              target: "greek-trachis",
+              step: {
+                verb: "lay",
+                items: [
+                  "greek-wool-bale"
+                ]
+              }
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -4963,7 +5025,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Jocasta asks for help with the dispute in Oedipus\u2019s forecourt.",
-            text: "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd\u2019s name is on this summons. I ask for a word with him before the herald reads it out.",
+            text: "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd\u2019s name is on the summons. I ask for a word with him before the herald reads it out.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5014,6 +5076,14 @@
             standoffs: false,
             personalQuests: false,
             seed: "Odysseus has a stake in the dispute at The Lemnian Cave.",
+            values: {
+              "greek-story-euripides-cyclops-object": 5,
+              "greek-spare-oar": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-spare-oar"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5035,7 +5105,15 @@
             standoffs: false,
             personalQuests: false,
             seed: "The Servant of Alcestis asks for help with the dispute at The House of Admetus at Pherae.",
-            text: "I keep watch beside Alcestis, who died in Admetus\u2019s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth lies next to the bier.",
+            text: "I keep watch beside Alcestis, who died in Admetus\u2019s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
+            values: {
+              "greek-story-euripides-andromache-object": 5,
+              "greek-lustral-water": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-lustral-water"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5072,6 +5150,14 @@
             personalQuests: false,
             seed: "Medea\u2019s Nurse asks for help with the dispute at Medea\u2019s House in Corinth.",
             text: "I have one day to get the children out before Creon\u2019s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens.",
+            values: {
+              "greek-story-aeschylus-suppliant-women-object": 5,
+              "greek-travel-cloaks": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-travel-cloaks"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5122,6 +5208,14 @@
             standoffs: false,
             personalQuests: false,
             seed: "Theseus has a stake in the dispute at The Palace Steps at Troezen.",
+            values: {
+              "greek-story-euripides-orestes-object": 5,
+              "greek-oracle-wreath": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-oracle-wreath"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5137,6 +5231,19 @@
             personalQuests: false,
             seed: "Andromache asks for help with the dispute at Thetis\u2019s Altar in Phthia.",
             text: "I hold Thetis\u2019s altar because Hermione demands my life and Menelaus searches for my son. I can still claim sanctuary here, and old Peleus has come close enough to hear me.",
+            values: {
+              "greek-story-sophocles-philoctetes-object": 5
+            },
+            want: {
+              kind: "place",
+              target: "greek-thetis",
+              step: {
+                verb: "lay",
+                items: [
+                  "greek-unmixed-wine"
+                ]
+              }
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5172,7 +5279,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Hecuba asks for help with the dispute at Thracian Shore.",
-            text: "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. This purse bears my household seal, and the woman who found it is afraid to speak alone.",
+            text: "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The purse found with him bears my household seal, and the woman who found it is afraid to speak alone.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5187,6 +5294,14 @@
             standoffs: false,
             personalQuests: false,
             seed: "Agamemnon has a stake in the dispute at Thracian Shore.",
+            values: {
+              "greek-story-euripides-iphigenia-at-aulis-object": 5,
+              "greek-muster-seal": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-muster-seal"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5209,6 +5324,14 @@
             personalQuests: false,
             seed: "Amphitryon asks for help with the dispute at Zeus\u2019s Altar in the House of Heracles.",
             text: "I wait at Zeus\u2019s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper\u2019s messenger wants an answer at the door.",
+            values: {
+              "greek-story-aeschylus-seven-thebes-object": 5,
+              "greek-wool-fillets": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-wool-fillets"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5245,6 +5368,19 @@
             personalQuests: false,
             seed: "Andromache asks for help with the dispute at Boarding Shore Below Troy.",
             text: "They send me to Neoptolemus, and I still wait to hear where they are taking my son. The roll names our ships and leaves room beside each one for the kin we are losing.",
+            values: {
+              "greek-story-aeschylus-persians-object": 5
+            },
+            want: {
+              kind: "place",
+              target: "greek-troy",
+              step: {
+                verb: "lay",
+                items: [
+                  "greek-bordered-cloak"
+                ]
+              }
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5316,7 +5452,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "The Pythia asks for help with the dispute at Apollo\u2019s Temple at Delphi.",
-            text: "I raised Ion here after finding him in this basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
+            text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5353,6 +5489,14 @@
             personalQuests: false,
             seed: "Jocasta asks for help with the dispute at Theban Palace Court.",
             text: "Polynices waits outside with an army, and Eteocles still refuses him the throne. The guard will respect my truce bough, but I can open only one passage before my sons meet.",
+            values: {
+              "greek-story-euripides-bacchae-object": 5,
+              "greek-heralds-wand": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-heralds-wand"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5388,7 +5532,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Electra asks for help with the dispute at The Jury Yard of Argos.",
-            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard with a written appeal for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
+            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard without the written appeal that asks for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5460,7 +5604,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Clytemnestra asks for help with the dispute at Aulis Anchorage.",
-            text: "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I have my husband\u2019s promise in my hand.",
+            text: "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I came on my husband\u2019s written promise.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5525,7 +5669,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Silenus asks for help with the dispute at Sicilian Cave of Polyphemus.",
-            text: "I\u2019ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine from the Theban City Gate.",
+            text: "I\u2019ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5590,7 +5734,15 @@
             standoffs: false,
             personalQuests: false,
             seed: "Demos asks for help with the dispute at House of Demos.",
-            text: "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is here, and whoever keeps the pantry key feeds us tonight.",
+            text: "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is gone from my pantry, and whoever keeps the pantry key feeds us tonight.",
+            values: {
+              "greek-story-aristophanes-lysistrata-object": 5,
+              "greek-honey-cake": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-honey-cake"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5663,6 +5815,14 @@
             personalQuests: false,
             seed: "Philocleon asks for help with the dispute at The Juror's House.",
             text: "I have a court right here in the kitchen, and the dog is charged with stealing cheese. My son says the accused ought to be allowed to eat while I count the votes, which shows how little he knows about juries.",
+            values: {
+              "greek-story-aeschylus-eumenides-object": 5,
+              "greek-jurors-pay": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-jurors-pay"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5713,6 +5873,14 @@
             standoffs: false,
             personalQuests: false,
             seed: "Hermes has a stake in the dispute at The Divine Heights.",
+            values: {
+              "greek-story-aristophanes-frogs-object": 5,
+              "greek-gold-cup": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-gold-cup"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5806,6 +5974,14 @@
             standoffs: false,
             personalQuests: false,
             seed: "Lampito keeps a table on the treasury steps and makes room for travelers.",
+            values: {
+              "greek-story-aristophanes-acharnians-object": 5,
+              "greek-truce-wine": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-truce-wine"
+            },
             tastes: {
               likes: "a traveler who shares a loaf",
               sore: "a promise without a deed"
@@ -5820,7 +5996,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "The First Woman asks for help with the dispute at The Thesmophorion.",
-            text: "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here in Agathon's gown to tell us we're the liars. Set the gown before the assembly, or hand it back and hear who told him to wear it.",
+            text: "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here dressed as one of us to tell us we're the liars. Set Agathon's gown before the assembly, or hand it back and hear who told him to wear it.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5871,6 +6047,14 @@
             standoffs: false,
             personalQuests: false,
             seed: "Euripides has a stake in the dispute at The Underworld Landing.",
+            values: {
+              "greek-story-aristophanes-thesmophoria-object": 5,
+              "greek-little-oil-flask": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-little-oil-flask"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5893,6 +6077,19 @@
             personalQuests: false,
             seed: "Praxagora asks for help with the dispute at The Assembly Hill.",
             text: "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow\u2019s bakers.",
+            values: {
+              "greek-story-aristophanes-clouds-object": 5
+            },
+            want: {
+              kind: "place",
+              target: "greek-assembly",
+              step: {
+                verb: "lay",
+                items: [
+                  "greek-barley-sack"
+                ]
+              }
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5997,6 +6194,14 @@
             standoffs: false,
             personalQuests: false,
             seed: "Nausicrates knows the Charybdis passages and directs travelers for the farther shores to Pagasae by way of Pherae.",
+            values: {
+              "greek-story-aristophanes-peace-object": 5,
+              "greek-pitch-jar": 6
+            },
+            want: {
+              kind: "item",
+              target: "greek-pitch-jar"
+            },
             tastes: {
               likes: "a traveler who asks about the next port",
               sore: "setting out without a course"
@@ -6115,7 +6320,7 @@
           },
           "greek-household-token": {
             name: "Household Token",
-            holder: "greek-sanctuary",
+            holder: "greek-baker",
             seed: "A seal naming the bereaved household for a public petition.",
             art: "assets/greek-drama/household-token.png",
             author: "greek-ismene",
@@ -6518,7 +6723,7 @@
           },
           "greek-story-aeschylus-persians-object": {
             name: "Salamis Roll",
-            holder: "greek-susa",
+            holder: "greek-story-euripides-trojan-women-first",
             art: "assets/greek-drama/repertoire-greek-story-aeschylus-persians-object.webp",
             seed: "The object Atossa asks you to bring to the dispute."
           },
@@ -6557,7 +6762,7 @@
           },
           "greek-story-aeschylus-seven-thebes-object": {
             name: "Seven-Gate Tally",
-            holder: "greek-seven-gates",
+            holder: "greek-story-euripides-heracles-first",
             art: "assets/greek-drama/repertoire-greek-story-aeschylus-seven-thebes-object.webp",
             seed: "The object Theban Scout asks you to bring to the dispute."
           },
@@ -6596,7 +6801,7 @@
           },
           "greek-story-aeschylus-suppliant-women-object": {
             name: "Danaids\u2019 Wool-Bound Bough",
-            holder: "greek-argos-sanctuary",
+            holder: "greek-story-euripides-medea-first",
             art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp",
             seed: "The object Pelasgus asks you to bring to the dispute."
           },
@@ -6660,16 +6865,32 @@
           },
           "greek-story-aeschylus-agamemnon-object": {
             name: "Purple Welcome Cloth",
-            holder: "greek-argos-palace",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-object.webp",
-            seed: "The object Clytemnestra asks you to bring to the dispute.",
+            holder: "greek-argos-tomb",
+            sealed: {},
             requires: [
               {
                 kind: "choice",
                 key: "greek-atreid-account",
                 value: "aeschylus"
+              },
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "choice",
+                    key: "greek-atreid-response",
+                    value: "hearing"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-atreid-response",
+                    value: "refusal"
+                  }
+                ]
               }
-            ]
+            ],
+            art: "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-object.webp",
+            seed: "The object Clytemnestra asks you to bring to the dispute."
           },
           "greek-story-aeschylus-agamemnon-record": {
             name: "Agamemnon Settlement",
@@ -6707,7 +6928,7 @@
           },
           "greek-story-aeschylus-eumenides-object": {
             name: "Court Ballot Stone",
-            holder: "greek-areopagus",
+            holder: "greek-story-aristophanes-wasps-first",
             art: "assets/greek-drama/repertoire-greek-story-aeschylus-eumenides-object.webp",
             seed: "The object Athena asks you to bring to the dispute."
           },
@@ -6745,7 +6966,25 @@
           },
           "greek-story-sophocles-women-of-trachis-object": {
             name: "Deianeira\u2019s Robe Chest",
-            holder: "greek-trachis",
+            holder: "greek-thetis",
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-andromache-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-andromache-outcome",
+                    value: "second"
+                  }
+                ]
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-object.webp",
             seed: "The object Deianeira asks you to bring to the dispute."
           },
@@ -6780,7 +7019,7 @@
           },
           "greek-story-sophocles-oedipus-tyrannus-object": {
             name: "Shepherd\u2019s Summons",
-            holder: "greek-oedipus-court",
+            holder: "greek-story-aeschylus-seven-thebes-first",
             art: "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-object.webp",
             seed: "The object Jocasta asks you to bring to the dispute."
           },
@@ -6819,7 +7058,7 @@
           },
           "greek-story-sophocles-philoctetes-object": {
             name: "Bow of Heracles",
-            holder: "greek-lemnos",
+            holder: "greek-story-euripides-andromache-first",
             art: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
             seed: "The object Philoctetes asks you to bring to the dispute."
           },
@@ -6854,7 +7093,7 @@
           },
           "greek-story-euripides-alcestis-object": {
             name: "Alcestis\u2019s mourning cloth",
-            holder: "greek-pherae",
+            holder: "greek-story-sophocles-women-of-trachis-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-alcestis-object.webp",
             seed: "The object The Servant of Alcestis asks you to bring to the dispute."
           },
@@ -6889,7 +7128,25 @@
           },
           "greek-story-euripides-medea-object": {
             name: "Corinthian passage tally",
-            holder: "greek-corinth",
+            holder: "greek-troezen",
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-hippolytus-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-hippolytus-outcome",
+                    value: "second"
+                  }
+                ]
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-euripides-medea-object.webp",
             seed: "The object Medea\u2019s Nurse asks you to bring to the dispute."
           },
@@ -6924,9 +7181,9 @@
           },
           "greek-story-euripides-hippolytus-object": {
             name: "Phaedra\u2019s sealed tablet",
-            holder: "greek-troezen",
+            holder: "greek-story-aeschylus-suppliant-women-second",
             art: "assets/greek-drama/repertoire-greek-story-euripides-hippolytus-object.webp",
-            seed: "Phaedra\u2019s sealed accusation lies on the palace steps. Its seal is unbroken."
+            seed: "Phaedra\u2019s sealed accusation against Hippolytus. Its seal is unbroken."
           },
           "greek-story-euripides-hippolytus-record": {
             name: "Hippolytus Settlement",
@@ -6965,7 +7222,7 @@
           },
           "greek-story-euripides-andromache-object": {
             name: "Thetis altar binding",
-            holder: "greek-thetis",
+            holder: "greek-story-euripides-alcestis-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-andromache-object.webp",
             seed: "The object Andromache asks you to bring to the dispute."
           },
@@ -7004,7 +7261,25 @@
           },
           "greek-story-euripides-hecuba-object": {
             name: "Purse with the Trojan Seal",
-            holder: "greek-thrace",
+            holder: "greek-tauris",
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-tauris-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-tauris-outcome",
+                    value: "second"
+                  }
+                ]
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-euripides-hecuba-object.webp",
             seed: "The object Hecuba asks you to bring to the dispute."
           },
@@ -7044,7 +7319,25 @@
           },
           "greek-story-euripides-heracles-object": {
             name: "Wool-bound suppliant bough",
-            holder: "greek-heracles-altar",
+            holder: "greek-argos-sanctuary",
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-aeschylus-suppliant-women-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-aeschylus-suppliant-women-outcome",
+                    value: "second"
+                  }
+                ]
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-euripides-heracles-object.webp",
             seed: "The object Amphitryon asks you to bring to the dispute."
           },
@@ -7084,7 +7377,25 @@
           },
           "greek-story-euripides-trojan-women-object": {
             name: "Departure Roll",
-            holder: "greek-troy",
+            holder: "greek-trojan-camp",
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "flag",
+                    key: "greek-rhesus-bedside-posted",
+                    value: true
+                  },
+                  {
+                    kind: "flag",
+                    key: "greek-rhesus-stable-count-posted",
+                    value: true
+                  }
+                ]
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-euripides-trojan-women-object.webp",
             seed: "The object Andromache asks you to bring to the dispute."
           },
@@ -7122,7 +7433,7 @@
           },
           "greek-story-euripides-tauris-object": {
             name: "Letter to Argos",
-            holder: "greek-tauris",
+            holder: "greek-story-aeschylus-prometheus-bound-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-tauris-object.webp",
             seed: "Iphigenia\u2019s letter bears Electra\u2019s acknowledgment after it is delivered to her in Argos.",
             lifecycle: "kept",
@@ -7176,7 +7487,7 @@
           },
           "greek-story-euripides-ion-object": {
             name: "Delphic cradle basket",
-            holder: "greek-ion-court",
+            holder: "greek-story-aeschylus-eumenides-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-ion-object.webp",
             seed: "The object The Pythia asks you to bring to the dispute."
           },
@@ -7215,7 +7526,7 @@
           },
           "greek-story-euripides-phoenician-women-object": {
             name: "Jocasta\u2019s Truce Bough",
-            holder: "greek-jocasta-rooms",
+            holder: "greek-ismene",
             art: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-object.webp",
             seed: "The object Jocasta asks you to bring to the dispute."
           },
@@ -7254,7 +7565,7 @@
           },
           "greek-story-euripides-orestes-object": {
             name: "Electra\u2019s appeal board",
-            holder: "greek-argive-jury",
+            holder: "greek-story-euripides-hippolytus-second",
             art: "assets/greek-drama/repertoire-greek-story-euripides-orestes-object.webp",
             seed: "The object Electra asks you to bring to the dispute."
           },
@@ -7293,7 +7604,7 @@
           },
           "greek-story-euripides-bacchae-object": {
             name: "Ivy-bound fennel staff",
-            holder: "greek-cithaeron-shrine",
+            holder: "greek-story-euripides-phoenician-women-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-bacchae-object.webp",
             seed: "The object Cadmus asks you to bring to the dispute."
           },
@@ -7328,7 +7639,14 @@
           },
           "greek-story-euripides-iphigenia-at-aulis-object": {
             name: "Wedding Summons",
-            holder: "greek-aulis",
+            holder: "greek-story-euripides-hecuba-second",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-story-euripides-hecuba-heard",
+                value: true
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-object.webp",
             seed: "The object Clytemnestra asks you to bring to the dispute."
           },
@@ -7390,7 +7708,14 @@
           },
           "greek-story-euripides-cyclops-object": {
             name: "Wine Skin from the Ship",
-            holder: "greek-sicily",
+            holder: "greek-story-sophocles-philoctetes-second",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-story-sophocles-philoctetes-heard",
+                value: true
+              }
+            ],
             art: "assets/greek-drama/wine-skin.png",
             seed: "The object Silenus asks you to bring to the dispute."
           },
@@ -7425,7 +7750,7 @@
           },
           "greek-story-aristophanes-acharnians-object": {
             name: "Truce Seal",
-            holder: "greek-acharnae",
+            holder: "greek-story-aristophanes-lysistrata-second",
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-object.webp",
             seed: "The object Dicaeopolis asks you to bring to the dispute."
           },
@@ -7460,7 +7785,25 @@
           },
           "greek-story-aristophanes-knights-object": {
             name: "Covered Pantry Basket",
-            holder: "greek-demos-house",
+            holder: "greek-acharnae",
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-aristophanes-acharnians-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-aristophanes-acharnians-outcome",
+                    value: "second"
+                  }
+                ]
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-knights-object.webp",
             seed: "The object Demos asks you to bring to the dispute."
           },
@@ -7495,7 +7838,7 @@
           },
           "greek-story-aristophanes-clouds-object": {
             name: "Horse Debt Tablet",
-            holder: "greek-thinkery",
+            holder: "greek-story-aristophanes-assemblywomen-first",
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-object.webp",
             seed: "The object Strepsiades asks you to bring to the dispute."
           },
@@ -7530,7 +7873,25 @@
           },
           "greek-story-aristophanes-wasps-object": {
             name: "Kitchen Jury Pebble",
-            holder: "greek-jury-house",
+            holder: "greek-areopagus",
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-aeschylus-eumenides-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-aeschylus-eumenides-outcome",
+                    value: "second"
+                  }
+                ]
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-object.webp",
             seed: "The object Philocleon asks you to bring to the dispute."
           },
@@ -7565,7 +7926,7 @@
           },
           "greek-story-aristophanes-peace-object": {
             name: "Hauling Rope",
-            holder: "greek-divine-heights",
+            holder: "greek-piraeus-pilot",
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
             seed: "The object Trygaeus asks you to bring to the dispute."
           },
@@ -7629,7 +7990,7 @@
           },
           "greek-story-aristophanes-lysistrata-object": {
             name: "Treasury Key",
-            holder: "greek-acropolis",
+            holder: "greek-story-aristophanes-knights-first",
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-lysistrata-object.webp",
             seed: "The iron key opens the treasury chest above the steps."
           },
@@ -7664,7 +8025,14 @@
           },
           "greek-story-aristophanes-thesmophoria-object": {
             name: "Agathon's Borrowed Gown",
-            holder: "greek-festival",
+            holder: "greek-story-aristophanes-frogs-second",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-story-aristophanes-frogs-heard",
+                value: true
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-object.webp",
             seed: "The object The First Woman asks you to bring to the dispute."
           },
@@ -7699,7 +8067,14 @@
           },
           "greek-story-aristophanes-frogs-object": {
             name: "Poet's Ferry Obol",
-            holder: "greek-underworld",
+            holder: "greek-story-aristophanes-peace-second",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-story-aristophanes-peace-heard",
+                value: true
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
             seed: "The object Aeschylus asks you to bring to the dispute."
           },
@@ -7771,7 +8146,25 @@
           },
           "greek-story-aristophanes-wealth-object": {
             name: "Wealth's First Coin",
-            holder: "greek-attic-farm",
+            holder: "greek-acropolis",
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-aristophanes-lysistrata-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-aristophanes-lysistrata-outcome",
+                    value: "second"
+                  }
+                ]
+              }
+            ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-object.webp",
             seed: "The object Chremylus asks you to bring to the dispute."
           },
@@ -8186,6 +8579,132 @@
                 value: "second"
               }
             ]
+          },
+          "greek-wool-fillets": {
+            name: "Wool Fillets",
+            holder: "greek-cithaeron-shrine",
+            art: "assets/greek-drama/return-cloths.png",
+            seed: "Strips of white wool for binding a suppliant\u2019s bough."
+          },
+          "greek-heralds-wand": {
+            name: "Herald\u2019s Wand",
+            holder: "greek-seven-gates",
+            art: "assets/greek-drama/olive-branch.webp",
+            seed: "A herald\u2019s wand, respected when it is carried between two armies."
+          },
+          "greek-ember-pot": {
+            name: "Pot of Embers",
+            holder: "greek-heracles-altar",
+            art: "assets/greek-drama/libation-cup.png",
+            seed: "Embers from a sacred fire, banked in a clay pot."
+          },
+          "greek-travel-cloaks": {
+            name: "Children\u2019s Travel Cloaks",
+            holder: "greek-argive-jury",
+            art: "assets/greek-drama/shelter-blanket.png",
+            seed: "Small wool cloaks cut for a journey by sea."
+          },
+          "greek-hearth-charcoal": {
+            name: "Basket of Charcoal",
+            holder: "greek-corinth",
+            art: "assets/greek-drama/provision-basket.png",
+            seed: "A basket of charcoal for a hearth that must not go out."
+          },
+          "greek-oracle-wreath": {
+            name: "Oracle Wreath",
+            holder: "greek-argos-sanctuary",
+            art: "assets/greek-drama/olive-branch.webp",
+            seed: "A wreath a traveler wears home from an oracle."
+          },
+          "greek-jurors-pay": {
+            name: "Juror\u2019s Pay",
+            holder: "greek-assembly",
+            art: "assets/greek-drama/household-token.png",
+            seed: "Three obols, a day\u2019s pay for a seat on a jury."
+          },
+          "greek-honey-cake": {
+            name: "Honey Cake",
+            holder: "greek-festival",
+            art: "assets/greek-drama/grove-honey.png",
+            seed: "A honey cake, still warm."
+          },
+          "greek-barley-sack": {
+            name: "Sack of Barley",
+            holder: "greek-demos-house",
+            art: "assets/greek-drama/wheat.png",
+            seed: "A sack of barley that never reached the common store."
+          },
+          "greek-truce-wine": {
+            name: "Thirty-Year Truce Wine",
+            holder: "greek-attic-farm",
+            art: "assets/greek-drama/wine-skin.png",
+            seed: "A skin of the wine poured to seal a truce for thirty years."
+          },
+          "greek-pitch-jar": {
+            name: "Jar of Pitch",
+            holder: "greek-marathon",
+            art: "assets/greek-drama/water-jar.png",
+            seed: "A jar of pitch for caulking a ship\u2019s seams."
+          },
+          "greek-little-oil-flask": {
+            name: "Little Oil Flask",
+            holder: "greek-thinkery",
+            art: "assets/greek-drama/oil-lekythos.png",
+            seed: "A little flask of oil, easily lost."
+          },
+          "greek-gold-cup": {
+            name: "Gold Libation Cup",
+            holder: "greek-acropolis",
+            art: "assets/greek-drama/libation-cup.png",
+            seed: "A gold cup of the kind poured out to a god."
+          },
+          "greek-olive-sprig": {
+            name: "Sacred Olive Sprig",
+            holder: "greek-colonus",
+            art: "assets/greek-drama/olive-branch.webp",
+            seed: "A sprig cut from one of Athena\u2019s sacred olives."
+          },
+          "greek-wool-bale": {
+            name: "Bale of Wool",
+            holder: "greek-thetis",
+            art: "assets/greek-drama/funeral-cloth.png",
+            seed: "A bale of raw wool ready for the loom."
+          },
+          "greek-lustral-water": {
+            name: "Lustral Water",
+            holder: "greek-delphi",
+            art: "assets/greek-drama/water-jar.png",
+            seed: "Spring water drawn for washing before a rite."
+          },
+          "greek-unmixed-wine": {
+            name: "Unmixed Wine",
+            holder: "greek-trachis",
+            art: "assets/greek-drama/wine-skin.png",
+            seed: "Strong wine with no water in it."
+          },
+          "greek-healing-earth": {
+            name: "Healing Earth",
+            holder: "greek-lemnos",
+            art: "assets/greek-drama/grove-cup.png",
+            seed: "Red earth pressed into a cake for dressing wounds."
+          },
+          "greek-spare-oar": {
+            name: "Spare Oar",
+            holder: "greek-aulis",
+            art: "assets/greek-drama/ajax-tools.png",
+            seed: "A spare oar, planed and oiled."
+          },
+          "greek-muster-seal": {
+            name: "Fleet Muster Seal",
+            holder: "greek-pagasae",
+            art: "assets/greek-drama/household-token.png",
+            seed: "A seal used to stamp the fleet\u2019s muster orders."
+          },
+          "greek-bordered-cloak": {
+            name: "Crimson-Bordered Cloak",
+            holder: "greek-trojan-camp",
+            art: "assets/greek-drama/ajax-cloth.png",
+            seed: "A soldier\u2019s cloak with a crimson border."
           },
           "greek-corinth-nurse-berth-list": {
             name: "The Nurse\u2019s Berth List",
@@ -12242,7 +12761,7 @@
             subject: "greek-story-sophocles-women-of-trachis-first",
             at: "greek-trachis",
             workId: "sophocles-women-of-trachis",
-            text: "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I have shut a robe in this chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering. Put the chest back in Deianeira\u2019s hands. Send the sealed chest with Lichas.",
+            text: "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering. Put the chest back in Deianeira\u2019s hands. Send the sealed chest with Lichas.",
             on: "talk",
             requires: [],
             effects: [
@@ -12339,7 +12858,7 @@
             subject: "greek-story-sophocles-oedipus-tyrannus-first",
             at: "greek-oedipus-court",
             workId: "sophocles-oedipus-tyrannus",
-            text: "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd\u2019s name is on this summons. I ask for a word with him before the herald reads it out. Give Jocasta the summons for a private hearing. Give Oedipus the summons to post.",
+            text: "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd\u2019s name is on the summons. I ask for a word with him before the herald reads it out. Give Jocasta the summons for a private hearing. Give Oedipus the summons to post.",
             on: "talk",
             requires: [],
             effects: [
@@ -12533,7 +13052,7 @@
             subject: "greek-story-euripides-alcestis-first",
             at: "greek-pherae",
             workId: "euripides-alcestis",
-            text: "I keep watch beside Alcestis, who died in Admetus\u2019s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth lies next to the bier.",
+            text: "I keep watch beside Alcestis, who died in Admetus\u2019s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
             on: "talk",
             requires: [],
             effects: [
@@ -12824,7 +13343,7 @@
             subject: "greek-story-euripides-hecuba-first",
             at: "greek-thrace",
             workId: "euripides-hecuba",
-            text: "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. This purse bears my household seal, and the woman who found it is afraid to speak alone. Give Hecuba the purse to keep with her son\u2019s burial goods. Give Agamemnon the purse and ask for a hearing.",
+            text: "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The purse found with him bears my household seal, and the woman who found it is afraid to speak alone. Give Hecuba the purse to keep with her son\u2019s burial goods. Give Agamemnon the purse and ask for a hearing.",
             on: "talk",
             requires: [],
             effects: [
@@ -13212,7 +13731,7 @@
             subject: "greek-story-euripides-ion-first",
             at: "greek-ion-court",
             workId: "euripides-ion",
-            text: "I raised Ion here after finding him in this basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
+            text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
             on: "talk",
             requires: [],
             effects: [
@@ -13406,7 +13925,7 @@
             subject: "greek-story-euripides-orestes-first",
             at: "greek-argive-jury",
             workId: "euripides-orestes",
-            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard with a written appeal for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
+            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard without the written appeal that asks for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
             on: "talk",
             requires: [],
             effects: [
@@ -13600,7 +14119,7 @@
             subject: "greek-story-euripides-iphigenia-at-aulis-first",
             at: "greek-aulis",
             workId: "euripides-iphigenia-at-aulis",
-            text: "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I have my husband\u2019s promise in my hand. Give Clytemnestra the summons to show Iphigenia in private. Give Achilles the summons to challenge the wedding in public.",
+            text: "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I came on my husband\u2019s written promise. Give Clytemnestra the summons to show Iphigenia in private. Give Achilles the summons to challenge the wedding in public.",
             on: "talk",
             requires: [],
             effects: [
@@ -13796,7 +14315,7 @@
             subject: "greek-story-aristophanes-knights-first",
             at: "greek-demos-house",
             workId: "aristophanes-knights",
-            text: "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is here, and whoever keeps the pantry key feeds us tonight. Bring Demos his basket for a private supper. Give the seller the basket to check in public.",
+            text: "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is gone from my pantry, and whoever keeps the pantry key feeds us tonight. Bring Demos his basket for a private supper. Give the seller the basket to check in public.",
             on: "talk",
             requires: [],
             effects: [
@@ -14261,7 +14780,7 @@
             subject: "greek-story-aristophanes-thesmophoria-first",
             at: "greek-festival",
             workId: "aristophanes-women-at-the-thesmophoria",
-            text: "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here in Agathon's gown to tell us we're the liars. Set the gown before the assembly, or hand it back and hear who told him to wear it. Give the assembly its evidence. Return the gown for an honest answer.",
+            text: "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here dressed as one of us to tell us we're the liars. Set Agathon's gown before the assembly, or hand it back and hear who told him to wear it. Give the assembly its evidence. Return the gown for an honest answer.",
             on: "talk",
             requires: [],
             effects: [
@@ -15826,7 +16345,7 @@
             subject: "greek-story-euripides-cyclops-first",
             at: "greek-sicily",
             on: "talk",
-            text: "I\u2019ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine from the Theban City Gate.",
+            text: "I\u2019ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
             requires: [],
             effects: [
               {
@@ -18404,6 +18923,27 @@
             "greek-story-aristophanes-assemblywomen-barley-reserve",
             "greek-story-aristophanes-wealth-sowing-seed",
             "greek-story-aristophanes-wealth-grain-surety",
+            "greek-wool-fillets",
+            "greek-heralds-wand",
+            "greek-ember-pot",
+            "greek-travel-cloaks",
+            "greek-hearth-charcoal",
+            "greek-oracle-wreath",
+            "greek-jurors-pay",
+            "greek-honey-cake",
+            "greek-barley-sack",
+            "greek-truce-wine",
+            "greek-pitch-jar",
+            "greek-little-oil-flask",
+            "greek-gold-cup",
+            "greek-olive-sprig",
+            "greek-wool-bale",
+            "greek-lustral-water",
+            "greek-unmixed-wine",
+            "greek-healing-earth",
+            "greek-spare-oar",
+            "greek-muster-seal",
+            "greek-bordered-cloak",
             "greek-corinth-nurse-berth-list",
             "greek-corinth-departure-basket",
             "greek-marathon-guard-summons",
@@ -19493,8 +20033,8 @@
           "hoppycat-halfway-tea-garden": {
             sanctuary: true,
             name: "Halfway Tea Garden",
-            text: "Kettles hum in tree hollows. Hoppy has set a two-handled cup between the chairs. A brass ring marks Glim's place. Tapi hopes someone will stay after the broadcast.",
-            persona: "Kettles hum in tree hollows. Hoppy has set a two-handled cup between the chairs. A brass ring marks Glim's place. Tapi hopes someone will stay after the broadcast. Use the saved story facts for completed deeds.",
+            text: "Kettles hum in tree hollows. Hoppy keeps one chair empty at the tea table. Tapi hopes someone will stay after the broadcast.",
+            persona: "Kettles hum in tree hollows. Hoppy keeps one chair empty at the tea table. Tapi hopes someone will stay after the broadcast. Use the saved story facts for completed deeds.",
             exits: [
               "hoppycat-signal-jetty",
               "hoppycat-meraki-atelier",
@@ -19524,8 +20064,8 @@
           },
           "hoppycat-prism-foundry": {
             name: "The Glasshouse",
-            text: "Lumen polishes a prism among Patch's labelled beds. Glass scraps shine between the leaves. The short Ledger leaves space for the name of a visitor and something they did.",
-            persona: "Lumen polishes a prism among Patch's labelled beds. Glass scraps shine between the leaves. The short Ledger leaves space for the name of a visitor and something they did. Use the saved story facts for completed deeds.",
+            text: "Lumen's polishing bench stands among Patch's labelled beds. Glass scraps shine between the leaves. The short Ledger leaves space for the name of a visitor and something they did.",
+            persona: "Lumen's polishing bench stands among Patch's labelled beds. Glass scraps shine between the leaves. The short Ledger leaves space for the name of a visitor and something they did. Use the saved story facts for completed deeds.",
             exits: [
               "hoppycat-halfway-tea-garden"
             ],
@@ -19553,8 +20093,8 @@
           },
           "hoppycat-settled-light-theatre": {
             name: "The Bell Theatre",
-            text: "Sol keeps a reading chair below the disco ball. Above the stage, Nix rests beside the wrapped heart of the February Third bell. He likes having everyone nearby.",
-            persona: "Sol keeps a reading chair below the disco ball. Above the stage, Nix rests beside the wrapped heart of the February Third bell. He likes having everyone nearby. Use the saved story facts for completed deeds.",
+            text: "Sol keeps a reading chair below the disco ball. Above the stage, Nix rests under the February Third bell. He likes having everyone nearby.",
+            persona: "Sol keeps a reading chair below the disco ball. Above the stage, Nix rests under the February Third bell. He likes having everyone nearby. Use the saved story facts for completed deeds.",
             exits: [
               "hoppycat-signal-jetty"
             ],
@@ -19562,8 +20102,8 @@
           },
           "hoppycat-meraki-atelier": {
             name: "The Makers' Loft",
-            text: "Mira paints beside Fable's reading chair. Penny hangs each piece with its maker's label. The long Ledger has made the display ready and hopes someone will notice.",
-            persona: "Mira paints beside Fable's reading chair. Penny hangs each piece with its maker's label. The long Ledger has made the display ready and hopes someone will notice. Use the saved story facts for completed deeds.",
+            text: "Mira sketches beside Fable's reading chair. Penny hangs each piece and keeps its maker named. The long Ledger has made the display ready and hopes someone will notice.",
+            persona: "Mira sketches beside Fable's reading chair. Penny hangs each piece and keeps its maker named. The long Ledger has made the display ready and hopes someone will notice. Use the saved story facts for completed deeds.",
             exits: [
               "hoppycat-halfway-tea-garden"
             ],
@@ -19571,8 +20111,8 @@
           },
           "hoppycat-goldfish-tank": {
             name: "The Water Garden",
-            text: "Glim walks his six-footed bowl around the tank. Phase Two has drawn a route through the Jetty to tea. Rill lends a compass; Arc keeps each picture beside the place it shows.",
-            persona: "Glim walks his six-footed bowl around the tank. Phase Two has drawn a route through the Jetty to tea. Rill lends a compass; Arc keeps each picture beside the place it shows. Use the saved story facts for completed deeds.",
+            text: "Glim walks his six-footed bowl around the tank. Phase Two has drawn a route through the Jetty to tea. Rill knows every water road; Arc keeps each picture beside the place it shows.",
+            persona: "Glim walks his six-footed bowl around the tank. Phase Two has drawn a route through the Jetty to tea. Rill knows every water road; Arc keeps each picture beside the place it shows. Use the saved story facts for completed deeds.",
             exits: [
               "hoppycat-signal-jetty"
             ],
@@ -19586,8 +20126,8 @@
               }
             },
             name: "Signal Jetty",
-            text: "Static watches the boats from the Observatory terrace. An invitation lies beside a small route drawing. The next guest should know the way here and the way home.",
-            persona: "Static watches the boats from the Observatory terrace. An invitation lies beside a small route drawing. The next guest should know the way here and the way home.",
+            text: "Static watches the boats from the Observatory terrace. A small route drawing is pinned to the rail. The next guest should know the way here and the way home.",
+            persona: "Static watches the boats from the Observatory terrace. A small route drawing is pinned to the rail. The next guest should know the way here and the way home.",
             exits: [
               "hoppycat-halfway-tea-garden",
               "hoppycat-goldfish-tank",
@@ -19609,6 +20149,10 @@
               likes: "Have someone stay after the broadcast.",
               sore: "A rushed answer or a forgotten promise",
               reason: "Tapi wants a conversation that continues after the audience leaves."
+            },
+            values: {
+              "hoppycat-provenance-card": 5,
+              "hoppycat-draft-page": 5
             }
           },
           "hoppycat-penny-vellum": {
@@ -19785,6 +20329,15 @@
               likes: "Make a place for a guest and sit with them.",
               sore: "A rushed answer or a forgotten promise",
               reason: "Hoppy keeps preparing the welcome. She hopes the visitors will become friends."
+            },
+            values: {
+              "hoppycat-red-thread-spool": 3,
+              "hoppycat-halfway-cup": 5,
+              "hoppycat-loop-token": 5
+            },
+            want: {
+              kind: "item",
+              target: "hoppycat-red-thread-spool"
             }
           },
           "hoppycat-fable": {
@@ -19860,6 +20413,10 @@
               likes: "Give a guest a reason to return.",
               sore: "A rushed answer or a forgotten promise",
               reason: "Static writes personal invitations with a way here and a way home."
+            },
+            values: {
+              "hoppycat-unfinished-prism": 5,
+              "hoppycat-meraki-brush": 5
             }
           },
           "hoppycat-solwashere": {
@@ -19942,16 +20499,23 @@
           "hoppycat-red-thread-spool": {
             name: "Red-Thread Spool",
             startLevel: 19,
-            text: "A warm spool left on a mooring post at the jetty, its loose thread trailing toward the tea garden. It catches only on relationships someone has chosen to carry forward.",
-            persona: "A warm spool left on a mooring post at the Signal Jetty, its loose thread trailing toward a garden of kettle trees. It catches only on relationships someone has chosen to carry forward.",
+            text: "A warm spool of red thread, its loose end trailing toward company. It catches only on relationships someone has chosen to carry forward.",
+            persona: "A warm spool of red thread, its loose end trailing toward company. It catches only on relationships someone has chosen to carry forward.",
             holder: "hoppycat-signal-jetty",
+            scatterOutside: [
+              "station",
+              "greek-harbor",
+              "willows-landing",
+              "forest-cottage"
+            ],
             art: "assets/hoppycat-archive/hoppycat-red-thread-spool-cutout.png"
           },
           "hoppycat-provenance-card": {
             name: "The Maker's Label",
             text: "A small card with room for a maker's name, a drawing, and a line in their own words.",
             persona: "A small card with room for a maker's name, a drawing, and a line in their own words.",
-            holder: "hoppycat-meraki-atelier",
+            holder: "hoppycat-tapi-lilt",
+            home: "hoppycat-meraki-atelier",
             art: "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png",
             author: "hoppycat-penny-vellum",
             records: [
@@ -19959,15 +20523,88 @@
             ],
             recordText: {
               "hoppycat-table-credit": "Penny has inked Ledger\u2019s name on the Maker\u2019s Label, ready for the tea table at the Halfway Tea Garden."
-            }
+            },
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "drawn",
+                    id: "hoppycat-meraki-atelier"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "hoppycat-provenance-card",
+                      actor: "hoppycat-tapi-lilt"
+                    }
+                  }
+                ]
+              },
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "drawn",
+                    id: "hoppycat-meraki-atelier"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "hoppycat-provenance-card",
+                      place: "hoppycat-meraki-atelier"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "hoppycat-unfinished-prism": {
             name: "Crooked Prism",
             startLevel: 6,
             text: "Lumen's glass holds one uneven facet. It is ready for someone to enjoy.",
             persona: "Lumen's glass holds one uneven facet. It is ready for someone to enjoy.",
-            holder: "hoppycat-prism-foundry",
-            art: "assets/hoppycat-archive/hoppycat-unfinished-prism-cutout.png"
+            holder: "hoppycat-staticwashere",
+            home: "hoppycat-prism-foundry",
+            art: "assets/hoppycat-archive/hoppycat-unfinished-prism-cutout.png",
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "drawn",
+                    id: "hoppycat-prism-foundry"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "hoppycat-unfinished-prism",
+                      actor: "hoppycat-staticwashere"
+                    }
+                  }
+                ]
+              },
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "drawn",
+                    id: "hoppycat-prism-foundry"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "hoppycat-unfinished-prism",
+                      place: "hoppycat-prism-foundry"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "hoppycat-context-seed": {
             name: "Visit Seed",
@@ -19982,7 +20619,28 @@
             ],
             recordText: {
               "hoppycat-table-patch": "Patch planted the seed for the traveller who came to Hoppy's table, and the short Ledger fitted the visit on its label."
-            }
+            },
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "item_near",
+                    item: "hoppycat-red-thread-spool",
+                    place: "hoppycat-halfway-tea-garden"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "hoppycat-context-seed",
+                      place: "hoppycat-prism-foundry"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "hoppycat-concordance-compass": {
             name: "Rill's Compass",
@@ -19998,6 +20656,27 @@
                 text: "The compass has two names scratched into it and two stops to make, the Signal Jetty and the Halfway Tea Garden.",
                 about: "hoppycat-signal-jetty"
               }
+            ],
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "holding",
+                    item: "hoppycat-loop-token",
+                    actor: "hoppycat-glim-twice"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "hoppycat-concordance-compass",
+                      place: "hoppycat-goldfish-tank"
+                    }
+                  }
+                ]
+              }
             ]
           },
           "hoppycat-meraki-brush": {
@@ -20005,17 +20684,72 @@
             startLevel: 11,
             text: "Five bent tips leave Mira's familiar marks. She can use it to finish a playbill for tonight.",
             persona: "Five bent tips leave Mira's familiar marks. She can use it to finish a playbill for tonight.",
-            holder: "hoppycat-meraki-atelier",
-            art: "assets/hoppycat-archive/hoppycat-meraki-brush-cutout.png"
+            holder: "hoppycat-staticwashere",
+            home: "hoppycat-meraki-atelier",
+            art: "assets/hoppycat-archive/hoppycat-meraki-brush-cutout.png",
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "drawn",
+                    id: "hoppycat-meraki-atelier"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "hoppycat-meraki-brush",
+                      actor: "hoppycat-staticwashere"
+                    }
+                  }
+                ]
+              },
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "drawn",
+                    id: "hoppycat-meraki-atelier"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "hoppycat-meraki-brush",
+                      place: "hoppycat-meraki-atelier"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "hoppycat-loop-token": {
             name: "Glim's Place Ring",
             startLevel: 6,
             text: "A little brass ring holds Glim's name. Hoppy has kept a place for him at the tea table.",
             persona: "A little brass ring holds Glim's name. Hoppy has kept a place for him at the tea table.",
-            holder: "hoppycat-halfway-tea-garden",
+            holder: "hoppycat-hoppy-cat",
+            home: "hoppycat-halfway-tea-garden",
             art: "assets/hoppycat-archive/hoppycat-loop-token-cutout.png",
             requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "drawn",
+                    id: "hoppycat-goldfish-tank"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "hoppycat-loop-token",
+                      actor: "hoppycat-hoppy-cat"
+                    }
+                  }
+                ]
+              },
               {
                 kind: "any",
                 conditions: [
@@ -20038,16 +20772,37 @@
           "hoppycat-fermata-clapper": {
             name: "The Bell's Heart",
             startLevel: 15,
-            text: "The heart of the February Third bell, wrapped beside Nix's bed. He asks for a quiet pause before it is fitted.",
-            persona: "The heart of the February Third bell, wrapped beside Nix's bed. He asks for a quiet pause before it is fitted.",
+            text: "The heart of the February Third bell, wound in red thread. Nix asks for a quiet pause before it is fitted.",
+            persona: "The heart of the February Third bell, wound in red thread. Nix asks for a quiet pause before it is fitted.",
             holder: "hoppycat-settled-light-theatre",
-            art: "assets/hoppycat-archive/hoppycat-fermata-clapper-cutout.png"
+            art: "assets/hoppycat-archive/hoppycat-fermata-clapper-cutout.png",
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "item_near",
+                    item: "hoppycat-red-thread-spool",
+                    place: "hoppycat-settled-light-theatre"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "hoppycat-fermata-clapper",
+                      place: "hoppycat-settled-light-theatre"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "hoppycat-halfway-cup": {
             name: "Two-Handled Cup",
             text: "One handle is high and the other low. Hoppy sets the cup between two guests.",
             persona: "One handle is high and the other low. Hoppy sets the cup between two guests.",
-            holder: "hoppycat-halfway-tea-garden",
+            holder: "hoppycat-hoppy-cat",
             art: "assets/hoppycat-archive/hoppycat-halfway-cup-cutout.png"
           },
           "hoppycat-return-path-checklist": {
@@ -20064,11 +20819,33 @@
             recordText: {
               "hoppycat-table-invitation": "Static drew the way from Signal Jetty to the Halfway Tea Garden on the back, with a blank for his signature.",
               "hoppycat-table-signal": "Static left the signed Invitation Home on the Signal Jetty bench, so the traveller can board or stay for another cup."
-            }
+            },
+            sealed: {},
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "flag",
+                    key: "hoppycat-table-invitation",
+                    value: true
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "hoppycat-return-path-checklist",
+                      place: "hoppycat-signal-jetty"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "hoppycat-draft-page": {
             name: "Mira's Draft",
-            holder: "hoppycat-meraki-atelier",
+            holder: "hoppycat-tapi-lilt",
+            home: "hoppycat-meraki-atelier",
             text: "Mira's drawing of an empty chair, with her name below it. She has offered it for a reading.",
             persona: "Mira's drawing of an empty chair, with her name below it. She has offered it for a reading.",
             requires: [
@@ -20580,8 +21357,8 @@
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
             label: "Hoppy says a place is waiting",
-            text: "Hoppy says a place is waiting. Bring a finished piece or walk here with someone. Tapi will stay for tea after the broadcast.",
-            textTemplate: "Hoppy says a place is waiting. Bring a finished piece or walk here with someone. Tapi will stay for tea after the broadcast.",
+            text: "Hoppy says a place is waiting. Bring a finished piece or walk here with someone. Tapi will stay for tea after the broadcast. Let Static know at the Jetty that a place is kept for you.",
+            textTemplate: "Hoppy says a place is waiting. Bring a finished piece or walk here with someone. Tapi will stay for tea after the broadcast. Let Static know at the Jetty that a place is kept for you.",
             on: "talk",
             requires: [],
             effects: [
@@ -20726,8 +21503,8 @@
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-mira-meraki",
             label: "Mira offers a choice: give her draft to Fable for a reading, or give Mira the brush and wait for a painted playbill",
-            text: "Mira offers a choice: give her draft to Fable for a reading, or give Mira the brush and wait for a painted playbill. She wants her name to stay with either piece.",
-            textTemplate: "Mira offers a choice: give her draft to Fable for a reading, or give Mira the brush and wait for a painted playbill. She wants her name to stay with either piece.",
+            text: "Mira offers a choice: give her draft to Fable for a reading, or give Mira the brush and wait for a painted playbill. She wants her name to stay with either piece. Tapi will want to hear of the offer at the tea table.",
+            textTemplate: "Mira offers a choice: give her draft to Fable for a reading, or give Mira the brush and wait for a painted playbill. She wants her name to stay with either piece. Tapi will want to hear of the offer at the tea table.",
             on: "talk",
             requires: [],
             effects: [
@@ -21167,6 +21944,10 @@
                 kind: "set_flag",
                 key: "hoppycat-table-route-jetty",
                 value: true
+              },
+              {
+                kind: "trust",
+                level: 1
               }
             ]
           },
@@ -21484,8 +22265,8 @@
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
             label: "Hoppy sits down with the guests who came",
-            text: "Hoppy sits down with the guests who came. Tapi stays. The work on the table keeps its makers' names. An evening together is finished; Static has an invitation for the way home.",
-            textTemplate: "Hoppy sits down with the guests who came. Tapi stays. The work on the table keeps its makers' names. An evening together is finished; Static has an invitation for the way home.",
+            text: "Hoppy sits down with the guests who came. Tapi stays. The work on the table keeps its makers' names. An evening together is finished; Static can write the way home.",
+            textTemplate: "Hoppy sits down with the guests who came. Tapi stays. The work on the table keeps its makers' names. An evening together is finished; Static can write the way home.",
             on: "wait",
             requires: [
               {
@@ -21655,6 +22436,10 @@
                 kind: "set_flag",
                 key: "hoppycat-table-invitation",
                 value: true
+              },
+              {
+                kind: "trust",
+                level: 1
               }
             ]
           },
@@ -21688,6 +22473,93 @@
                 kind: "place_item",
                 item: "hoppycat-return-path-checklist",
                 place: "hoppycat-signal-jetty"
+              }
+            ]
+          },
+          {
+            id: "hoppycat-table-thread",
+            at: "hoppycat-halfway-tea-garden",
+            subject: "hoppycat-hoppy-cat",
+            label: "Hoppy ties the red thread to the empty chair",
+            text: "Hoppy ties the red thread to the empty chair. The traveller chose to carry it to her table, and she counts that as a friend's errand.",
+            textTemplate: "Hoppy ties the red thread to the empty chair. {actor} chose to carry it to her table, and she counts that as a friend's errand.",
+            on: "give",
+            humanOnly: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "hoppycat-red-thread-spool",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "hoppycat-table-thread",
+                value: true
+              },
+              {
+                kind: "place_item",
+                item: "hoppycat-red-thread-spool",
+                place: "hoppycat-halfway-tea-garden"
+              },
+              {
+                kind: "trust",
+                level: 1
+              }
+            ]
+          },
+          {
+            id: "hoppycat-table-jetty-friend",
+            at: "hoppycat-signal-jetty",
+            subject: "hoppycat-staticwashere",
+            label: "Static hears that Hoppy keeps a place for the traveller",
+            text: "Static hears that Hoppy keeps a place for the traveller. He counts a guest of the tea table as a friend of the Jetty.",
+            textTemplate: "Static hears that Hoppy keeps a place for the traveller. He counts a guest of the tea table as a friend of the Jetty.",
+            on: "talk",
+            requires: [
+              {
+                kind: "flag",
+                key: "hoppycat-table-welcome",
+                value: true
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "hoppycat-table-jetty-friend",
+                value: true
+              },
+              {
+                kind: "trust",
+                level: 1
+              }
+            ]
+          },
+          {
+            id: "hoppycat-table-broadcast",
+            at: "hoppycat-halfway-tea-garden",
+            subject: "hoppycat-tapi-lilt",
+            label: "Tapi hears what Mira has offered",
+            text: "Tapi hears what Mira has offered. She reads the offer out on her broadcast and counts its messenger as a friend of the makers.",
+            textTemplate: "Tapi hears what Mira has offered. She reads the offer out on her broadcast and counts its messenger as a friend of the makers.",
+            on: "talk",
+            requires: [
+              {
+                kind: "flag",
+                key: "hoppycat-table-mira-offer",
+                value: true
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "hoppycat-table-broadcast",
+                value: true
+              },
+              {
+                kind: "trust",
+                level: 1
               }
             ]
           }
@@ -31292,6 +32164,68 @@
     return true;
   }
 
+  // v2/card-game/moved-homes.json
+  var moved_homes_default = {
+    "greek-household-token": "greek-sanctuary",
+    "greek-story-aeschylus-agamemnon-object": "greek-argos-palace",
+    "greek-story-aeschylus-eumenides-object": "greek-areopagus",
+    "greek-story-aeschylus-persians-object": "greek-susa",
+    "greek-story-aeschylus-seven-thebes-object": "greek-seven-gates",
+    "greek-story-aeschylus-suppliant-women-object": "greek-argos-sanctuary",
+    "greek-story-aristophanes-acharnians-object": "greek-acharnae",
+    "greek-story-aristophanes-clouds-object": "greek-thinkery",
+    "greek-story-aristophanes-frogs-object": "greek-underworld",
+    "greek-story-aristophanes-knights-object": "greek-demos-house",
+    "greek-story-aristophanes-lysistrata-object": "greek-acropolis",
+    "greek-story-aristophanes-peace-object": "greek-divine-heights",
+    "greek-story-aristophanes-thesmophoria-object": "greek-festival",
+    "greek-story-aristophanes-wasps-object": "greek-jury-house",
+    "greek-story-aristophanes-wealth-object": "greek-attic-farm",
+    "greek-story-euripides-alcestis-object": "greek-pherae",
+    "greek-story-euripides-andromache-object": "greek-thetis",
+    "greek-story-euripides-bacchae-object": "greek-cithaeron-shrine",
+    "greek-story-euripides-cyclops-object": "greek-sicily",
+    "greek-story-euripides-hecuba-object": "greek-thrace",
+    "greek-story-euripides-heracles-object": "greek-heracles-altar",
+    "greek-story-euripides-hippolytus-object": "greek-troezen",
+    "greek-story-euripides-ion-object": "greek-ion-court",
+    "greek-story-euripides-iphigenia-at-aulis-object": "greek-aulis",
+    "greek-story-euripides-medea-object": "greek-corinth",
+    "greek-story-euripides-orestes-object": "greek-argive-jury",
+    "greek-story-euripides-phoenician-women-object": "greek-jocasta-rooms",
+    "greek-story-euripides-tauris-object": "greek-tauris",
+    "greek-story-euripides-trojan-women-object": "greek-troy",
+    "greek-story-sophocles-oedipus-tyrannus-object": "greek-oedipus-court",
+    "greek-story-sophocles-philoctetes-object": "greek-lemnos",
+    "greek-story-sophocles-women-of-trachis-object": "greek-trachis",
+    "hoppycat-draft-page": "hoppycat-meraki-atelier",
+    "hoppycat-halfway-cup": "hoppycat-halfway-tea-garden",
+    "hoppycat-loop-token": "hoppycat-halfway-tea-garden",
+    "hoppycat-meraki-brush": "hoppycat-meraki-atelier",
+    "hoppycat-provenance-card": "hoppycat-meraki-atelier",
+    "hoppycat-unfinished-prism": "hoppycat-prism-foundry"
+  };
+
+  // v2/card-game/world/moved-homes.mjs
+  var authoredHolder = (id) => packThings[id]?.holder ?? forest_default.initialState.items[id]?.holder;
+  var leftHome = (place, item) => moved_homes_default?.[item] === place && authoredHolder(item) !== place;
+  var homesMoved = (homes2 = moved_homes_default) => Object.keys(homes2 ?? {}).sort();
+  function moveHomes(world, homes2 = moved_homes_default ?? {}) {
+    const done = new Set(Array.isArray(world.homesMoved) ? world.homesMoved : []);
+    const movedNow = [];
+    for (const id of homesMoved(homes2)) {
+      if (done.has(id)) continue;
+      done.add(id);
+      const item = world.items?.[id], home = authoredHolder(id);
+      if (!item || !home || home === homes2[id] || item.holder !== homes2[id] || item.history.length || usedUp(world, id))
+        continue;
+      item.holder = home;
+      movedNow.push(id);
+    }
+    world.homesMoved = [...done].sort();
+    return movedNow;
+  }
+
   // v2/card-game/world/arcana.mjs
   var deck = { cards: arcana_default.cards };
   function resolve(value, binding) {
@@ -31847,7 +32781,7 @@
   }
   var carried2 = (s, actor) => carried(s, actor, ids);
   var openingPlace = (place) => Boolean(homeGates[place]?.opening) || ["pond", "station"].includes(place);
-  var leftHome = (s) => s.opening?.leftHome === true || crossings.some(
+  var leftHome2 = (s) => s.opening?.leftHome === true || crossings.some(
     (c) => homeGates[c.from]?.opening && s.crossings?.[c.id]?.discovered
   );
   var burden = (s, actor) => carried2(s, actor).length;
@@ -31946,9 +32880,9 @@
       const o = s.opening;
       if (!o || ![1, 2].includes(o.version) || typeof o.crossed !== "boolean" || o.leftHome !== void 0 && typeof o.leftHome !== "boolean" || !o.met || o.met.vale !== 0 || Object.keys(o.met).some((id) => !actorIds.includes(id)) || Object.values(o.met).some(
         (turn) => !Number.isSafeInteger(turn) || turn < 0 || turn > s.turn
-      ) || !sharedEnabled(s) && o.met.keeper !== void 0 && o.met.moth === void 0 && !leftHome(s) || !o.crossed && (!openingPlace(s.actors?.vale?.place) || Object.keys(o.met).some(
+      ) || !sharedEnabled(s) && o.met.keeper !== void 0 && o.met.moth === void 0 && !leftHome2(s) || !o.crossed && (!openingPlace(s.actors?.vale?.place) || Object.keys(o.met).some(
         (id) => id !== "vale" && !roamingActors.includes(id)
-      )) || o.version === 1 && o.crossed && !s.locations?.attic.anchored || o.crossed && o.met.moth === void 0 && !leftHome(s) || o.version === 2 && !o.crossed)
+      )) || o.version === 1 && o.crossed && !s.locations?.attic.anchored || o.crossed && o.met.moth === void 0 && !leftHome2(s) || o.version === 2 && !o.crossed)
         fail("opening");
     }
     if (Object.keys(s.actors || {}).sort().join() !== sortedActorKeys || Object.keys(s.items || {}).sort().join() !== sortedItemKeys)
@@ -32339,6 +33273,7 @@
         }
       }
     }
+    forgetPlaceCards(s, leftHome);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);
     for (const [id, fact] of Object.entries(s?.knowledge?.facts || {})) {
       if (fact?.source?.kind !== "lane") continue;
@@ -32729,6 +33664,7 @@
         if (!boxes.has(id)) delete s.opened[id];
       if (!Object.keys(s.opened).length) delete s.opened;
     }
+    moveHomes(s);
     if (Array.isArray(s.usedUp)) {
       s.usedUp = s.usedUp.filter((id) => Object.hasOwn(s.items, id));
       for (const pack of packDefinitions)

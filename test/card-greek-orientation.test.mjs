@@ -64,7 +64,7 @@ it.each(["first", "second"])(
   "recaps only the %s Troezen decision after reload",
   (branch) => {
     const t = reachTroezen().talk(nurse);
-    if (branch === "first") t.talk(theseus);
+    if (branch === "first") t.take(tablet).drop(tablet).talk(theseus);
     else t.take(tablet).give(tablet, theseus);
     const expected = structuredClone(storyState(t.s));
     t.s = decodeSave(encodeSave(t.s));
@@ -102,6 +102,8 @@ it("admits the nurse’s account without reading or handing over Phaedra’s sea
   expect(storyState(custodian.s).receipts[hearing]).toBeUndefined();
 
   oral.talk(theseus);
+  expect(outcome(oral)).toBeUndefined();
+  oral.take(tablet).drop(tablet).talk(theseus);
   expect(outcome(oral)).toBe("first");
   expect(oral.s.items[tablet].holder).toBe("greek-troezen");
   expect(oral.s.gone ?? []).not.toContain(tablet);
