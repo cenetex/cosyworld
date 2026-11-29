@@ -38,27 +38,11 @@ Each shared world is a SQLite journal. Writers for one database take a single tu
 
 The rules are JavaScript only. The server runs them in QuickJS, and the browser runs them natively.
 
-The same test exercises fresh and imported creation, a claimed seat's view, valid and malformed saves, and plays refused for absence, a stale revision, or an unavailable card. It compares the complete reply to the pinned QuickJS bundle. Ordinary runs report unsupported direct fixtures. The Rust rules CI check uses strict mode, which requires a match on each built-in fixture.
-
-Synthetic SQLite journals also replay accepted opening actions. One records a quest acceptance. Another records a claim with carried progress, entering, two lamp holds, leaving and returning, and a reset that clears progress and leaves the lit lamp in the attic. Dedicated journals record Vale's first Wait, lamp Drop, and bare Move to Black pond from fresh unseeded worlds and from reopened saves with a run seed and authored resident history. Three further journals cover Wait followed by Wait, lamp Drop followed by Take, and Wait followed by the bare Move to Black pond. The Move journals stow the lamp before crossing. Two journals reach Empty station, one after each fresh pond crossing. Another journal checks that Vale keeps the claim and game state when leaving and re-entering after two attic Waits.
-
-A journal claim requests `join_state` with the authenticated seat and any passkey progress. The QuickJS adapter projects the pinned `join` response to the complete journal result of `ok` and `world`. The view endpoint serves legal actions separately. The WASM candidate handles opening claims, including the arrival of absent avatars and the merge of progress earned in other worlds.
-
-With `COSYWORLD_REPLAY_ALL=1` and `COSYWORLD_REQUIRE_FULL_REPLAY=1`, set `COSYWORLD_EPOCH_PROOF` to a new JSON file path. After both parity checks succeed, the `cosyworld-epoch-readiness/v2` export records each hashed world ID, its journal head sequence as decimal text, and SHA-256 digests of its checkpoint JSON and journal rows. It also records the rule and content pins and candidate WASM digest. The export uses only digests and coverage totals and creates a new output file without writes to the SQLite copy.
-
-Set `COSYWORLD_EPOCH_CHECK` to an existing v2 proof with the same all-world and strict replay settings. The checker reruns both parity checks, reconstructs the canonical proof bytes, and compares them to the original export. Use one proof option per run. The check only reads the proof and the SQLite copy.
-
-After the v2 proof matches, `COSYWORLD_EPOCH_ANCHOR` writes a new `cosyworld-checkpoint-anchor/v1` file. It records the SHA-256 of the verified proof bytes and each active world's hashed ID, decimal head sequence, and SHA-256 of its checkpoint serialized as compact typed Rust `World` JSON. The anchor orders worlds by hashed ID. Set `COSYWORLD_EPOCH_ANCHOR_CHECK` instead to compare an existing anchor with the same snapshot and candidate. Both options require `COSYWORLD_EPOCH_CHECK` and use its read-only SQLite transaction.
-
-With `COSYWORLD_EPOCH_ANCHOR_CHECK`, set `COSYWORLD_EPOCH_SNAPSHOT` to a new SQLite file path to export the canonical checkpoints. The `epoch_metadata` table binds the export to the verified proof and anchor. `epoch_checkpoints` stores each hashed world ID, its exact integer head sequence, and its compact Rust `World` JSON and SHA-256 digest. Keep the original read-only copy for historical replay.
-
-The journal digest starts with the bytes `cosyworld-sqlite-journal-v1` followed by one zero byte. In ascending positive sequence order it hashes each row's sequence and timestamp as signed 64-bit big-endian integers, then the command's UTF-8 byte length as an unsigned 64-bit big-endian integer and the command bytes. This binds the exact journal records even when two histories replay to the same checkpoint.
-
 The browser follows a bounded, hashed chain of changes to that player's view. The chain projects the journal for that player.
 
 ## Opening history
 
-The Rust candidate creates fresh Vale openings from authored content with optional run seeds, resident history, hidden and absent visitors, and homecoming. A fresh world's seed chooses its home doors, pack specials, cross-world keepsakes, and Wayfinder landing from the mounted data. The Rust seed stage applies these choices before resident history.
+Fresh Vale openings are created from authored content with optional run seeds, resident history, hidden and absent visitors, and homecoming. A fresh world's seed chooses its home doors, pack specials, cross-world keepsakes, and Wayfinder landing from the mounted data. The seed stage applies these choices before resident history.
 
 A new shared world is created with `history: true`. The rules then apply the checked-in patch in `v2/card-game/world-history.json`.
 
