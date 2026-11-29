@@ -68,12 +68,26 @@ function played(world, wanted, actor) {
   return result.state;
 }
 
+function fetch(world, item, actor) {
+  const back = world.actors[actor].place;
+  let holder = world.items[item].holder;
+  while (world.items[holder]) holder = world.items[holder].holder;
+  const next = played(
+    stand(world, world.actors[holder]?.place ?? holder, actor),
+    (a) => ["take", "ask"].includes(a.kind) && a.item === item,
+    actor,
+  );
+  if (next.items[item].holder !== actor)
+    throw new Error(`${item} was not handed over.`);
+  return stand(next, back, actor);
+}
+
 const carry = (world, item, actor) =>
   world.items[item].holder === actor
     ? world
     : playObject(item)
       ? handOver(world, item, actor)
-      : played(world, (a) => a.kind === "take" && a.item === item, actor);
+      : fetch(world, item, actor);
 
 function settleChoice(world, choice, actor) {
   const back = world.actors[actor].place;
@@ -100,6 +114,12 @@ export function handOver(world, item, actor = "vale") {
     next = meet(next, condition, actor);
   next.items[item].holder = actor;
   return next;
+}
+
+export function earnHelenAccounts(t) {
+  t.move("argos-sanctuary", "corinth").take("hearth-charcoal");
+  t.move("argos-sanctuary").drop("hearth-charcoal");
+  return t.act("ask", { item: "greek-helen-accounts" });
 }
 
 export const errandSkipped = (world, kind, item, actor = "vale") =>

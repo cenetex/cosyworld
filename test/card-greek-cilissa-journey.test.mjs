@@ -114,7 +114,7 @@ it("finds the Argive testimony, escorts Cilissa, and lets a late arrival open th
   t.act("talk", { target: ELECTRA });
   expect(lastTalk(t.s, ELECTRA)).toContain("Eleusis");
   expect(lastTalk(t.s, ELECTRA)).toContain("Ask for Athena at the Areopagus");
-  t.take("tomb-testimony");
+  t.move("argos-palace").take("tomb-testimony");
   expect(entityActive(t.s, CILISSA)).toBe(false);
   expect(entityActive(t.s, TESTIMONY)).toBe(false);
   expect(invitations(t)).toEqual([]);

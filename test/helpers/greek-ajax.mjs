@@ -94,7 +94,9 @@ export function ajaxPlea(route = "public") {
   world = ajaxChoice(world, "deliver-shield");
   world = ajaxMove(world, "greek-greek-camp");
   world = ajaxTalk(world, "greek-ajax-plea");
-  world = playOpenDoor(world, "take", { item: "greek-ajax-plea" });
+  world = ajaxMove(world, "greek-ajax-household");
+  world = playOpenDoor(world, "ask", { item: "greek-ajax-plea" });
+  world = ajaxMove(world, "greek-greek-camp");
   world = ajaxChoice(world, "deliver-plea");
   if (route === "household") world = ajaxMove(world, "greek-ajax-household");
   world = ajaxChoice(world, `choose-${route}`);

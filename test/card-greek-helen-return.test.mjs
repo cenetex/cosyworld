@@ -7,6 +7,7 @@ import { reload } from "./helpers/play.mjs";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
+import { earnHelenAccounts } from "./helpers/greek-objects.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
 
 const pack = "greek-drama";
@@ -31,23 +32,25 @@ const sail = (t, ...docks) => {
 
 function reachBeach(t) {
   expect(exits(t.s, harbor, "vale")).not.toContain(beach);
-  t.move(pagasae);
+  t.move(pagasae).act("ask", { item: "greek-troy-testimony" });
   t.s = ajaxTalk(t.s, `lane:${pagasae}>${lemnos}`, { target: "greek-pagasae-pilot" });
   return sail(t, lemnos, beach);
 }
 
 describe("Helen’s passage records", () => {
   it("carries the Egyptian passage mark back on Scylla and posts it at Pagasae", () => {
-    const t = traveler(openGreekGate(greekStart())).move(harbor);
-    t.take("helen-accounts").give("helen-accounts", "shipmaster");
+    const t = earnHelenAccounts(traveler(openGreekGate(greekStart()))).move(harbor);
+    t.give("helen-accounts", "shipmaster");
     expect(t.s.packs[pack].choices["greek-helen-account"]).toBe("egypt");
     expect(exits(t.s, harbor, "vale")).not.toContain(egypt);
     expect(entityActive(t.s, mark)).toBe(false);
 
     stowProvisions(t.s, harbor);
     t.take("provisions").move(pagasae);
+    expect(t.s.items["greek-egypt-testimony"].holder).toBe("greek-pagasae-pilot");
+    t.act("ask", { item: "greek-egypt-testimony" });
     sail(t, egypt);
-    t.act("talk", { target: "greek-helen-egypt" }).take("egypt-testimony");
+    t.act("talk", { target: "greek-helen-egypt" });
     t.give("egypt-testimony", "menelaus-egypt");
     expect(t.s.packs[pack].choices["greek-helen-response"]).toBe("passage");
     expect(t.s.usedUp).toContain("greek-provisions");
@@ -74,7 +77,7 @@ describe("Helen’s passage records", () => {
   });
 
   it("keeps the Trojan beach and its shelter apart from the Egyptian voyage", () => {
-    const t = traveler(openGreekGate(greekStart())).move(harbor).take("helen-accounts");
+    const t = earnHelenAccounts(traveler(openGreekGate(greekStart())));
     t.move("well").give("helen-accounts", "elder").move(harbor);
     expect(t.s.packs[pack].choices["greek-helen-account"]).toBe("troy");
     expect(lanePath(t.s, scylla, pagasae, egypt)).toBeNull();
@@ -84,7 +87,7 @@ describe("Helen’s passage records", () => {
     const gateWine = structuredClone(t.s.items[wine]);
     const oldTrust = t.s.actors[troyHelen].trust.vale ?? 0;
     expect(oldTrust).toBeLessThan(2);
-    t.take("troy-testimony").give("troy-testimony", troyHelen);
+    t.give("troy-testimony", troyHelen);
     expect(t.s.packs[pack].choices["greek-helen-response"]).toBe("shelter");
     t.take("troy-testimony").act("read", { item: "greek-troy-testimony" });
     const saved = reload(t.s);
@@ -111,11 +114,11 @@ describe("Helen’s passage records", () => {
   });
 
   it("records the Trojan passage and spent provisions in the original tablet", () => {
-    const t = traveler(openGreekGate(greekStart())).move(harbor).take("helen-accounts");
+    const t = earnHelenAccounts(traveler(openGreekGate(greekStart())));
     t.move("well").give("helen-accounts", "elder").move(harbor);
     stowProvisions(t.s, harbor);
     reachBeach(t.take("provisions")).talk("helen-troy");
-    t.take("troy-testimony").give("troy-testimony", "menelaus-troy");
+    t.give("troy-testimony", "menelaus-troy");
     expect(t.s.usedUp).toContain("greek-provisions");
     expect(t.s.items["greek-troy-testimony"].holder).toBe("greek-troy-beach");
     expect(t.s.items["greek-helen-troy-return-tally"]).toBeUndefined();

@@ -50,7 +50,9 @@ function meetElectra(t = traveler(greekStart())) {
     .give("atreid-record", "ismene")
     .move("palace", "well", "courtyard", "harbor", "argolid-road", TOMB)
     .talk(ELECTRA)
+    .move("argos-palace")
     .take("tomb-testimony")
+    .move(TOMB)
     .give("tomb-testimony", ELECTRA);
 }
 

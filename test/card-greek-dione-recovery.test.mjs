@@ -81,15 +81,17 @@ describe("Dione's wheat recovery", () => {
   });
 
   it("can sail after using the first provision load for Helen's beach passage", () => {
-    const t = traveler(greekStart()).move("harbor").take("helen-accounts");
-    t.move("well").waitFor("elder").give("helen-accounts", "elder");
+    const t = traveler(greekStart());
+    t.s.items["greek-helen-accounts"].holder = "vale";
+    t.move("harbor").act("wait").move("well").waitFor("elder").give("helen-accounts", "elder");
     packCargo(bake(t)).move(COURTYARD);
     expect(recovery(t.s)).toBe(false);
     t.move("harbor", SHIP).drop(PROVISIONS).act("course", { target: PIRAEUS }).act("wait");
     t.take(PROVISIONS).act("move", { target: PIRAEUS }).move(PAGASAE);
+    t.act("ask", { item: "greek-troy-testimony" });
     t.s = ajaxTalk(t.s, `lane:${PAGASAE}>${LEMNOS}`, { target: "greek-pagasae-pilot" });
     t.move(SCYLLA, BEACH).waitFor("helen-troy").talk("helen-troy");
-    t.take("troy-testimony").waitFor("menelaus-troy");
+    t.waitFor("menelaus-troy");
     t.give("troy-testimony", "menelaus-troy");
     t.s = decodeSave(encodeSave(t.s));
 
