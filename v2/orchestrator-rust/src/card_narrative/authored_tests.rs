@@ -293,3 +293,11 @@ fn plain_choice_lines_and_retired_greek_lines_are_authored() {
         Field::Events
     ));
 }
+
+#[test]
+fn the_blur_phrases_are_the_file_the_card_game_reads() {
+    let file: Vec<String> =
+        serde_json::from_str(include_str!("../../../card-game/unfound-blurs.json")).unwrap();
+    assert_eq!(file, blurs());
+    assert_eq!(file.len(), 4);
+}

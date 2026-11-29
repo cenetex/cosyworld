@@ -2,6 +2,7 @@ import { entityActive, matchesChoiceWitness, observableStates, packThings, curre
 import { found } from "./world/found.mjs";
 import baseProfiles from "./entity-profiles.json" with { type: "json" };
 import genericNouns from "./generic-nouns.json" with { type: "json" };
+import unfoundBlurs from "./unfound-blurs.json" with { type: "json" };
 
 export function knowsPackChoice(world, actor, pack, choice) {
   const turn = world.packs[pack.id].receipts[choice.id];
@@ -35,18 +36,16 @@ export function knowsPackChoice(world, actor, pack, choice) {
 
 // A covered thing reaches the speaker as something sensed but unnamed. The
 // table's own word "covered" stays out of speech (#1665).
-export const UNKNOWN_THING = "something I can't make out";
+export const [UNKNOWN_LIGHT, UNKNOWN_THING, UNKNOWN_PERSON, UNKNOWN_PLACE] = unfoundBlurs;
 // A covered light still shines: the speaker knows it holds a light, unnamed.
-export const UNKNOWN_LIGHT = "something shining I can't make out";
 
 // Someone or somewhere a speaker has not found yet stays unnamed (#1850).
-export const UNKNOWN_PERSON = "someone I haven't met yet";
 const unnamed = (world, id) =>
   world.actors[id]
     ? UNKNOWN_PERSON
     : world.items[id]
       ? UNKNOWN_THING
-      : "a place I haven't found yet";
+      : UNKNOWN_PLACE;
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const opensSentence = (text, at) =>

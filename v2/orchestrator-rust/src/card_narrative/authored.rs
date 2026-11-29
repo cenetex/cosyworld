@@ -30,13 +30,16 @@ pub(super) const REQUEST_STEPS: usize = 80_000;
 /// captured honest scene quotes under 10,000.
 pub(super) const REQUEST_CHARS: usize = 24 * 1024;
 const MARK: char = '\u{1}';
-/// speech-knowledge.mjs: the phrases that stand for a name not yet uncovered.
-const BLURS: [&str; 4] = [
-    "something shining I can't make out",
-    "something I can't make out",
-    "someone I haven't met yet",
-    "a place I haven't found yet",
-];
+/// The phrases that stand for a name not yet uncovered (unfound-blurs.json).
+fn blurs() -> &'static [String] {
+    static BLURS: OnceLock<Vec<String>> = OnceLock::new();
+    BLURS.get_or_init(|| {
+        serde_json::from_str(cosyworld_orchestrator::card_assets::text(
+            "card-game/unfound-blurs.json",
+        ))
+        .expect("unfound-blurs.json")
+    })
+}
 const SEPARATORS: [&str; 3] = [", and ", ", ", " and "];
 
 /// The scene field a sentence came from. Each matches only its own text.
@@ -388,9 +391,9 @@ pub(super) fn matched(
     let catalog = catalog();
     let (root, view) = if text.contains(MARK) {
         (String::new(), None)
-    } else if BLURS.iter().any(|blur| text.contains(blur)) {
-        let marked = BLURS.iter().fold(text.to_string(), |t, blur| {
-            t.replace(blur, &MARK.to_string())
+    } else if blurs().iter().any(|blur| text.contains(blur.as_str())) {
+        let marked = blurs().iter().fold(text.to_string(), |t, blur| {
+            t.replace(blur.as_str(), &MARK.to_string())
         });
         budget.spend(marked.len() / 8)?;
         (
