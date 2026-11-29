@@ -748,5 +748,10 @@
   "x": 0.345,
   "y": 0.078,
   "size": 0.3
+ },
+ "assets/wittgenstein/wittgenstein.webp": {
+  "x": 0.3,
+  "y": 0,
+  "size": 0.32
  }
 }
