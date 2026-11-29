@@ -25,6 +25,17 @@ pub(super) fn actor_index(id: &str) -> Result<usize> {
         .find(|a| actor_id(*a) == id)
         .ok_or_else(|| "Choose one of the eight avatars.".into())
 }
+const CHECKPOINTED: [&str; 9] = [
+    "join_state",
+    "reset",
+    "hold",
+    "play",
+    "seek",
+    "speech",
+    "reflect",
+    "presence",
+    "view",
+];
 pub(super) fn run_seed(id: &str) -> u32 {
     let d = Sha256::digest(id.as_bytes());
     u32::from_be_bytes([d[0], d[1], d[2], d[3]])
@@ -63,9 +74,13 @@ impl World {
             .ok_or_else(|| "The avatar's place needs attention.".into())
     }
     pub fn request(&self, op: &str, a: usize) -> Value {
-        json!({"op":op,"world":self.game,"actor":actor_id(a),
+        let mut request = json!({"op":op,"world":self.game,"actor":actor_id(a),
           "claimed":(0..8).filter(|i|self.claimed[*i]==1).map(actor_id).collect::<Vec<_>>(),
-          "present":(0..8).filter(|i|self.present[*i]==1).map(actor_id).collect::<Vec<_>>()})
+          "present":(0..8).filter(|i|self.present[*i]==1).map(actor_id).collect::<Vec<_>>()});
+        if CHECKPOINTED.contains(&op) && engine::trusts_checkpoints(&self.version) {
+            request["trusted"] = json!(true);
+        }
+        request
     }
     fn session(&self) -> Result<Session<'_>> {
         let mut rooms = [""; 8];
@@ -281,5 +296,44 @@ impl World {
             }
         }
         Ok(view)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_hosts_own_checkpoint_skips_the_full_load() {
+        let mut world = World::create(None).unwrap();
+        world.claimed[0] = 1;
+        world.present[0] = 1;
+        let view = world.project(0).unwrap();
+        let wait = view["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["kind"] == "wait" && a["sleep"] != true)
+            .unwrap()["key"]
+            .clone();
+        let mut sent = Vec::new();
+        let mut reduce = |version: &str, pack: Option<&str>, request: Value| {
+            sent.push(request.clone());
+            engine::reduce_journal(version, pack, request)
+        };
+        let command = json!({"op":"play","actor":"vale","action":wait,"trusted":false});
+        world.apply_with(&command, &mut reduce).unwrap();
+        assert_eq!(sent[0]["trusted"], true);
+        for op in ["upgrade", "context"] {
+            assert!(world.request(op, 0).get("trusted").is_none(), "{op}");
+        }
+        let mut older = world.clone();
+        older.version = "full-card-world/235".into();
+        assert!(older.request("play", 0).get("trusted").is_none());
+        let mut broken = world.request("view", 0);
+        broken["world"]["turn"] = json!(-1);
+        assert!(engine::reduce(broken.clone()).is_ok());
+        broken.as_object_mut().unwrap().remove("trusted");
+        assert!(engine::reduce(broken).is_err());
     }
 }

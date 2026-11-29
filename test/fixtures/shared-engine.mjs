@@ -12,7 +12,9 @@ const read = (path) =>
   );
 
 export function currentSharedEngine(transform = (source) => source) {
-  const version = newest(read("rules.json"));
+  return sharedEngine(newest(read("rules.json")), transform);
+}
+export function sharedEngine(version, transform = (source) => source) {
   const runtime = vm.createContext({
     structuredClone,
     cardContent: JSON.parse(read("content.json")),

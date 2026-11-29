@@ -28,6 +28,7 @@ const RULES = [
   "learning.mjs",
   "legacy-saves.mjs",
   "level-tiers.mjs",
+  "loaded-world.mjs",
   "life.mjs",
   "memory.mjs",
   "motives.mjs",

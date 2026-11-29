@@ -25,6 +25,12 @@ pub(super) fn newer(version: &str) -> bool {
         .zip(number(self::version()))
         .is_some_and(|(v, ours)| v > ours)
 }
+pub(super) fn trusts_checkpoints(version: &str) -> bool {
+    let number = version
+        .strip_prefix("full-card-world/")
+        .and_then(|v| v.parse::<u32>().ok());
+    number.is_some_and(|v| v >= 236)
+}
 pub(super) fn historical(version: &str) -> bool {
     version != self::version() && versions().any(|v| v == version)
 }

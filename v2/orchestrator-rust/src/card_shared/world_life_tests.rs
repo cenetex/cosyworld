@@ -256,6 +256,34 @@ fn a_busy_played_world_plays_well_inside_the_deadline() {
     }
     eprintln!("busy played world: slowest play {slowest:?}");
     assert!(slowest < std::time::Duration::from_millis(1500));
+    let save = played_save("test/helpers/long-play.mjs", "busyDusk()");
+    let mut created = World::create(Some(&save)).unwrap();
+    created.claimed[0] = 1;
+    created.present[0] = 1;
+    for version in ["full-card-world/235", engine::version()] {
+        let mut world = World {
+            version: version.into(),
+            ..created.clone()
+        };
+        let (mut slowest, mut total) = (std::time::Duration::ZERO, std::time::Duration::ZERO);
+        let mut viewing = std::time::Duration::ZERO;
+        for _ in 0..12 {
+            let started = std::time::Instant::now();
+            let wait = pick(&world, plain_wait).unwrap();
+            viewing += started.elapsed();
+            let started = std::time::Instant::now();
+            let command = json!({"op":"play","actor":"vale","action":wait["key"]});
+            world.apply(&command).unwrap();
+            slowest = slowest.max(started.elapsed());
+            total += started.elapsed();
+        }
+        eprintln!(
+            "busy checkpoint at {version}: slowest play {slowest:?}, mean {:?}, mean view {:?}",
+            total / 12,
+            viewing / 12
+        );
+        assert!(slowest < std::time::Duration::from_millis(1500));
+    }
 }
 
 #[test]
