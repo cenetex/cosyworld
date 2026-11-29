@@ -97,8 +97,7 @@ try {
     await page.locator("#toolbar-menu-button").click();
     await menu.locator(".slot-cast").waitFor();
     assert.equal(await menu.locator("#avatar-find").count(), 0);
-    // Not yet found: six card backs, Mara among them, and no names. The
-    // menu shows seven until the list of found avatars arrives.
+    // Six card backs once the found list arrives, Mara among them; no names.
     await menu
       .locator('.slot-cast[aria-label="Your avatars, 6 still to find"]')
       .waitFor();
