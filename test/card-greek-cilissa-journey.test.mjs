@@ -15,6 +15,7 @@ import {
   legalActions,
 } from "../v2/card-game/world.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
+import { handOver } from "./helpers/greek-objects.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
@@ -238,7 +239,7 @@ it("finds the Argive testimony, escorts Cilissa, and lets a late arrival open th
   act("talk", { target: FURY }, "vale");
   expect(lastTalk(world, FURY)).toContain("Anyone may use the water");
   expect(receipts({ s: world })[BENCH]).toBe(opened);
-  act("take", { item: BALLOT });
+  world = handOver(world, BALLOT, "mara");
   act("give", { item: BALLOT, target: FURY });
   expect(ballot({ s: world })).toBe("second");
   expect(decodeSave(encodeSave(world)).packs[PACK].receipts[BENCH]).toBe(

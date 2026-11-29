@@ -13,7 +13,6 @@ const crafts = (world) => world.log.filter((entry) => entry.verb === "craft");
 
 it("records the consumed set, immediate result and witnessed source action", () => {
   const before = greekErrands().waterOffer;
-  before.items["greek-shovel"].holder = baker;
   const world = bake(before),
     event = crafts(world).at(-1);
   expect(event).toMatchObject({
@@ -37,7 +36,8 @@ it("records the consumed set, immediate result and witnessed source action", () 
     accepted: true,
   });
   expect(event.sourceSeq).toBeLessThan(event.seq);
-  expect(world.items["greek-shovel"].holder).toBe(baker);
+  expect(before.items["greek-household-token"].holder).toBe(baker);
+  expect(world.items["greek-household-token"].holder).toBe(baker);
   expect(Object.keys(world.items)).toEqual(Object.keys(before.items));
   expect(world.items[bread].holder).toBe(home);
   expect(world.usedUp).not.toContain(bread);

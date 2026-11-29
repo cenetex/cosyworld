@@ -1,0 +1,130 @@
+{
+  "items": {
+    "greek-wool-fillets": {
+      "name": "Wool Fillets",
+      "holder": "greek-cithaeron-shrine",
+      "art": "assets/greek-drama/return-cloths.png",
+      "seed": "Strips of white wool for binding a suppliant’s bough."
+    },
+    "greek-heralds-wand": {
+      "name": "Herald’s Wand",
+      "holder": "greek-seven-gates",
+      "art": "assets/greek-drama/olive-branch.webp",
+      "seed": "A herald’s wand, respected when it is carried between two armies."
+    },
+    "greek-ember-pot": {
+      "name": "Pot of Embers",
+      "holder": "greek-heracles-altar",
+      "art": "assets/greek-drama/libation-cup.png",
+      "seed": "Embers from a sacred fire, banked in a clay pot."
+    },
+    "greek-travel-cloaks": {
+      "name": "Children’s Travel Cloaks",
+      "holder": "greek-argive-jury",
+      "art": "assets/greek-drama/shelter-blanket.png",
+      "seed": "Small wool cloaks cut for a journey by sea."
+    },
+    "greek-hearth-charcoal": {
+      "name": "Basket of Charcoal",
+      "holder": "greek-corinth",
+      "art": "assets/greek-drama/provision-basket.png",
+      "seed": "A basket of charcoal for a hearth that must not go out."
+    },
+    "greek-oracle-wreath": {
+      "name": "Oracle Wreath",
+      "holder": "greek-argos-sanctuary",
+      "art": "assets/greek-drama/olive-branch.webp",
+      "seed": "A wreath a traveler wears home from an oracle."
+    },
+    "greek-jurors-pay": {
+      "name": "Juror’s Pay",
+      "holder": "greek-assembly",
+      "art": "assets/greek-drama/household-token.png",
+      "seed": "Three obols, a day’s pay for a seat on a jury."
+    },
+    "greek-honey-cake": {
+      "name": "Honey Cake",
+      "holder": "greek-festival",
+      "art": "assets/greek-drama/grove-honey.png",
+      "seed": "A honey cake, still warm."
+    },
+    "greek-barley-sack": {
+      "name": "Sack of Barley",
+      "holder": "greek-demos-house",
+      "art": "assets/greek-drama/wheat.png",
+      "seed": "A sack of barley that never reached the common store."
+    },
+    "greek-truce-wine": {
+      "name": "Thirty-Year Truce Wine",
+      "holder": "greek-attic-farm",
+      "art": "assets/greek-drama/wine-skin.png",
+      "seed": "A skin of the wine poured to seal a truce for thirty years."
+    },
+    "greek-pitch-jar": {
+      "name": "Jar of Pitch",
+      "holder": "greek-marathon",
+      "art": "assets/greek-drama/water-jar.png",
+      "seed": "A jar of pitch for caulking a ship’s seams."
+    },
+    "greek-little-oil-flask": {
+      "name": "Little Oil Flask",
+      "holder": "greek-thinkery",
+      "art": "assets/greek-drama/oil-lekythos.png",
+      "seed": "A little flask of oil, easily lost."
+    },
+    "greek-gold-cup": {
+      "name": "Gold Libation Cup",
+      "holder": "greek-acropolis",
+      "art": "assets/greek-drama/libation-cup.png",
+      "seed": "A gold cup of the kind poured out to a god."
+    },
+    "greek-olive-sprig": {
+      "name": "Sacred Olive Sprig",
+      "holder": "greek-colonus",
+      "art": "assets/greek-drama/olive-branch.webp",
+      "seed": "A sprig cut from one of Athena’s sacred olives."
+    },
+    "greek-wool-bale": {
+      "name": "Bale of Wool",
+      "holder": "greek-thetis",
+      "art": "assets/greek-drama/funeral-cloth.png",
+      "seed": "A bale of raw wool ready for the loom."
+    },
+    "greek-lustral-water": {
+      "name": "Lustral Water",
+      "holder": "greek-delphi",
+      "art": "assets/greek-drama/water-jar.png",
+      "seed": "Spring water drawn for washing before a rite."
+    },
+    "greek-unmixed-wine": {
+      "name": "Unmixed Wine",
+      "holder": "greek-trachis",
+      "art": "assets/greek-drama/wine-skin.png",
+      "seed": "Strong wine with no water in it."
+    },
+    "greek-healing-earth": {
+      "name": "Healing Earth",
+      "holder": "greek-lemnos",
+      "art": "assets/greek-drama/grove-cup.png",
+      "seed": "Red earth pressed into a cake for dressing wounds."
+    },
+    "greek-spare-oar": {
+      "name": "Spare Oar",
+      "holder": "greek-aulis",
+      "art": "assets/greek-drama/ajax-tools.png",
+      "seed": "A spare oar, planed and oiled."
+    },
+    "greek-muster-seal": {
+      "name": "Fleet Muster Seal",
+      "holder": "greek-pagasae",
+      "art": "assets/greek-drama/household-token.png",
+      "seed": "A seal used to stamp the fleet’s muster orders."
+    },
+    "greek-bordered-cloak": {
+      "name": "Crimson-Bordered Cloak",
+      "holder": "greek-trojan-camp",
+      "art": "assets/greek-drama/ajax-cloth.png",
+      "seed": "A soldier’s cloak with a crimson border."
+    }
+  }
+}

@@ -323,7 +323,7 @@ it("translates known directions in revision 47 saves and lets travelers leave th
   const shared = dispatchShared({ op: "create", save });
   expect(shared.ok, shared.error).toBe(true);
   for (const loaded of [decodeSave(save), shared.world]) {
-    expect(loaded.packs[greek].revision).toBe(49);
+    expect(loaded.packs[greek].revision).toBe(50);
     expect(loaded.items.bell.holder).toBe("vale");
     expect(loaded.actors.vale.place).toBe(walls);
     expect(knownRoute(loaded, "vale", agora, walls)).toEqual([agora, avenue, fork, walls]);
@@ -339,7 +339,7 @@ it("translates known directions in revision 47 saves and lets travelers leave th
 describe("retired Greek place cards", () => {
   const court = "greek-areopagus";
   const formerOffering = "greek-areopagus-first-offering";
-  const currentCard = "greek-story-aeschylus-eumenides-object";
+  const currentCard = "greek-story-aristophanes-wasps-object";
   const wayfinder = "elysium-wayfinder";
   const formerSave = (holder) => {
     const world = createWorld();

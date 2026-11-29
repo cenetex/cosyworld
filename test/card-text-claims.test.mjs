@@ -48,7 +48,8 @@ const sanctuary = () => {
   const here = "greek-sanctuary";
   world.actors.vale.place = here;
   world.actors.vale.visited.push(here);
-  const t = traveler(world).take(TOKEN);
+  world.items[TOKEN].holder = "vale";
+  const t = traveler(world);
   t.s.actors.moth.place = here;
   return t;
 };

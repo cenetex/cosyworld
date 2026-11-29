@@ -186,8 +186,8 @@ describe("a home behind trust three", () => {
 
 describe("ships hold only active riders", () => {
   it("does not count a resident whose condition has not yet held", () => {
-    packPeople[R].requires = [{ kind: "flag", key: "boarded", value: true }];
     const s = lifeWorld({ place: "greek-gate" });
+    packPeople[R].requires = [{ kind: "flag", key: "boarded", value: true }];
     s.actors[R].place = ship;
     expect(passengers(s, ship)).toHaveLength(0);
     s.packs["greek-drama"].flags.boarded = true;

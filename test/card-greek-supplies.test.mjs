@@ -193,10 +193,8 @@ describe("Greek supplies", () => {
   });
 
   it("packs Bread into Myrto’s provisions before a second supplier can restock it", () => {
-    const t = stock(
-      settle(at(traveler(greekStart()), HOUSE), KNIGHTS, "second"),
-      KITCHEN_SUPPLY,
-    );
+    const t = settle(at(traveler(greekStart()), MARKET), ACHARNAE, "first");
+    stock(settle(at(t, HOUSE), KNIGHTS, "second"), KITCHEN_SUPPLY);
     t.move(
       "assembly",
       "athens",
@@ -205,7 +203,6 @@ describe("Greek supplies", () => {
       "attic-farm",
       MARKET,
     );
-    settle(t, ACHARNAE, "first");
     expect(t.s.items[BREAD].holder).toBe("vale");
     expect(available(t, PRIVATE_SUPPLY)).toBeUndefined();
     const onGround = t.fork().drop(BREAD);
@@ -251,8 +248,8 @@ describe("Greek supplies", () => {
   });
 
   it("keeps a valid old loaf in the traveler’s selected hand when Bread was used up", () => {
-    const t = settle(at(traveler(greekStart()), HOUSE), KNIGHTS, "second");
-    settle(at(t, MARKET), ACHARNAE, "first");
+    const t = settle(at(traveler(greekStart()), MARKET), ACHARNAE, "first");
+    settle(at(t, HOUSE), KNIGHTS, "second");
     const old = revision40(t.s);
     expect(old.usedUp).toContain(BREAD);
     old.items[KITCHEN_LOAF] = { holder: GUARD, history: [] };
