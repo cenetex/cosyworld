@@ -210,7 +210,10 @@ mod tests {
             philosopher.portrait,
             "/card-game/assets/wittgenstein/wittgenstein.webp"
         );
-        assert!(philosopher.avatar.is_none());
+        assert_eq!(
+            philosopher.avatar.as_deref(),
+            Some("/card-game/assets/faces/wittgenstein-wittgenstein.webp")
+        );
         let path = philosopher.portrait.strip_prefix("/card-game/").unwrap();
         assert_eq!(card_assets::get(path).unwrap().0, "image/webp");
 
