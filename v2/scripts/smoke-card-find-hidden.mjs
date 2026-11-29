@@ -97,13 +97,13 @@ try {
     await page.locator("#toolbar-menu-button").click();
     await menu.locator(".slot-cast").waitFor();
     assert.equal(await menu.locator("#avatar-find").count(), 0);
-    // Not yet found: six card backs, Mara among them, and no names.
+    // Not yet found: seven card backs, Mara among them, and no names.
     const backs = menu.locator(".slot-back img");
     await backs.first().waitFor();
-    assert.equal(await backs.count(), 6);
+    assert.equal(await backs.count(), 7);
     assert.equal(
       await menu.locator(".slot-cast").getAttribute("aria-label"),
-      "Your avatars, 6 still to find",
+      "Your avatars, 7 still to find",
     );
     await page.waitForFunction(() =>
       [...document.querySelectorAll("#world-menu img")].every(
