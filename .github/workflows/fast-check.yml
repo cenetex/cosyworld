@@ -135,7 +135,6 @@ jobs:
           sparse-checkout: |
             v2/orchestrator-rust
             v2/ai-model-rust
-            v2/rules-rust
             v2/client-rust
             v2/local
             v2/world-check-rust
@@ -149,7 +148,7 @@ jobs:
             echo "::error title=Rust formatting::Run 'cargo fmt' in v2/orchestrator-rust and commit the result (the diff above shows the changes)."
             exit 1
           fi
-          for crate in rules-rust client-rust world-check-rust; do
+          for crate in client-rust world-check-rust; do
             cargo fmt --all --manifest-path "v2/$crate/Cargo.toml" --check
           done
 
@@ -230,7 +229,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
-          targets: wasm32-unknown-unknown
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
@@ -254,62 +252,7 @@ jobs:
       - name: Check local tooling
         run: |
           cargo test --locked --manifest-path v2/orchestrator-rust/Cargo.toml \
-            --features rules-wasm,local-tooling --bin cosyworld-orchestrator startup::local_tooling::
-
-  rust-rules:
-    name: Rust rules and WASM rules
-    needs: plan
-    if: needs.plan.outputs.rust-tests != ''
-    runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 30
-    env:
-      CI: true
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_PROFILE_TEST_DEBUG: "0"
-    steps:
-      - *checkout
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
-          targets: wasm32-unknown-unknown
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-      - *restore-cargo
-      - name: Check Rust rules determinism and the WASM rules
-        run: |
-          cargo clippy --locked --manifest-path v2/rules-rust/Cargo.toml --workspace --all-targets -- -D warnings
-          cargo clippy --locked --manifest-path v2/rules-rust/wasm/Cargo.toml --target wasm32-unknown-unknown -- -D warnings
-          cargo test --locked --manifest-path v2/rules-rust/Cargo.toml --workspace
-          artifact="$(node v2/scripts/build-rust-rules.mjs)"
-          COSYWORLD_RULES_WASM="$artifact" node --test v2/rules-rust/tests/*.test.mjs
-
-  rust-parity:
-    name: Rust WASM replay parity
-    needs: plan
-    if: needs.plan.outputs.rust-tests != ''
-    runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 40
-    env:
-      CI: true
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_PROFILE_TEST_DEBUG: "0"
-    steps:
-      - *checkout
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-      - *restore-cargo
-      - name: Check WASM replay parity
-        run: |
-          artifact="$(node v2/scripts/build-rust-rules.mjs)"
-          COSYWORLD_RULES_WASM="$artifact" COSYWORLD_REQUIRE_FULL_REPLAY=1 RUST_MIN_STACK=16777216 \
-            cargo test --locked --manifest-path v2/orchestrator-rust/Cargo.toml \
-            --features rules-wasm,local-tooling --bin cosyworld-orchestrator \
-            sqlite_rules_wasm_parity -- --nocapture --test-threads=1
+            --features local-tooling --bin cosyworld-orchestrator startup::local_tooling::
 
   rust-smokes:
     name: Rust server smokes
@@ -396,8 +339,6 @@ jobs:
         world-packs,
         smoke,
         rust,
-        rust-rules,
-        rust-parity,
         rust-lint,
         rust-smokes,
       ]
@@ -410,8 +351,7 @@ jobs:
             ${{ needs.unit-shard.result }} ${{ needs.rustfmt.result }}
             ${{ needs.world-packs.result }} ${{ needs.smoke.result }}
           RUST: >-
-            ${{ needs.rust.result }} ${{ needs.rust-rules.result }}
-            ${{ needs.rust-parity.result }} ${{ needs.rust-lint.result }}
+            ${{ needs.rust.result }} ${{ needs.rust-lint.result }}
             ${{ needs.rust-smokes.result }}
         run: |
           for result in $REQUIRED; do test "$result" = success; done
