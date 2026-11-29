@@ -1,16 +1,16 @@
 //! Rust passes JSON to QuickJS with no filesystem, network, clock or entropy access.
-use super::{content, store::Result};
+use super::{
+    content,
+    sandbox::{self, Sandbox},
+    store::Result,
+};
 use cosyworld_orchestrator::card_assets;
-use rquickjs::{Context, Function, Runtime};
+use rquickjs::Function;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{HashMap, VecDeque},
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        Arc, Mutex, OnceLock,
-    },
-    time::{Duration, Instant},
+    sync::{Mutex, OnceLock},
 };
 
 /// The current rules' source, whose words an imported save may use.
@@ -111,7 +111,7 @@ pub(super) fn reduce_pack_envelope(
     let source = source(version).ok_or("This world needs a supported rules version.")?;
     let pack = pack.ok_or("This world's pack content needs recovery.")?;
     let content = content::text(pack)?;
-    reduce_source(version, source, Some((&*content, pack)), request)
+    reduce_source(version, source, (&*content, pack), request)
 }
 fn refusal(value: &Value) -> Option<&str> {
     value["error"]
@@ -161,7 +161,7 @@ pub(super) fn versions() -> impl Iterator<Item = &'static str> {
 pub(crate) fn check_rules() -> Result<()> {
     pins().map(|_| ())
 }
-fn source(version: &str) -> Option<&'static str> {
+pub(super) fn source(version: &str) -> Option<&'static str> {
     static SOURCES: OnceLock<Mutex<HashMap<String, &'static str>>> = OnceLock::new();
     let mut sources = SOURCES.get_or_init(Default::default).lock().ok()?;
     if let Some(source) = sources.get(version) {
@@ -177,8 +177,8 @@ fn source(version: &str) -> Option<&'static str> {
 }
 fn reduce_source(
     version: &str,
-    source: &str,
-    content: Option<(&str, &str)>,
+    source: &'static str,
+    (content, pack): (&str, &str),
     request: Value,
 ) -> Result<Value> {
     let view = request["op"] == "view";
@@ -186,10 +186,7 @@ fn reduce_source(
     if input.len() > MAX_BYTES {
         return Err("This saved world is too large to share.".into());
     }
-    let cache_key = view.then(|| match content {
-        Some((_, pack)) => view_cache_key(&format!("{version}+{pack}"), &input),
-        None => view_cache_key(version, &input),
-    });
+    let cache_key = view.then(|| view_cache_key(&format!("{version}+{pack}"), &input));
     if let Some(cache_key) = cache_key.as_deref() {
         let cached = views()
             .lock()
@@ -200,44 +197,7 @@ fn reduce_source(
                 .map_err(|_| "The shared-world rules need attention.".to_string());
         }
     }
-    let runtime = Runtime::new().map_err(engine_error)?;
-    runtime.set_memory_limit(96 * 1024 * 1024);
-    runtime.set_max_stack_size(1024 * 1024);
-    // A deadline interrupt must surface as a timeout so callers can retry.
-    let deadline = Instant::now() + Duration::from_secs(if cfg!(test) { 10 } else { 2 });
-    let interrupted = Arc::new(AtomicBool::new(false));
-    let flag = interrupted.clone();
-    runtime.set_interrupt_handler(Some(Box::new(move || {
-        let expired = Instant::now() > deadline;
-        if expired {
-            flag.store(true, Ordering::Relaxed);
-        }
-        expired
-    })));
-    let context = Context::full(&runtime).map_err(engine_error)?;
-    let output = context.with(|ctx| -> Result<String> {
-        ctx.eval::<(), _>("globalThis.structuredClone = value => JSON.parse(JSON.stringify(value)); globalThis.Date = undefined; Math.random = () => { throw new Error('Randomness must come from the saved world.'); };")
-            .map_err(engine_error)?;
-        if let Some((content, _)) = content {
-            let content = ctx.json_parse(content).map_err(engine_error)?;
-            ctx.globals().set("cardContent", content).map_err(engine_error)?;
-        }
-        ctx.eval::<(), _>(source).map_err(|error| {
-            if interrupted.load(Ordering::Relaxed) {
-                return deadline_error(version);
-            }
-            tracing::error!(error=%error, exception=?ctx.catch(), "shared rules failed to load");
-            "The shared-world rules need attention.".to_string()
-        })?;
-        let entry: Function = ctx.globals().get("cardShared").map_err(engine_error)?;
-        entry.call((input.as_str(),)).map_err(|error| {
-            if interrupted.load(Ordering::Relaxed) {
-                return deadline_error(version);
-            }
-            tracing::error!(error=%error, exception=?ctx.catch(), "shared rules crashed on a request");
-            RULES_FAULT.to_string()
-        })
-    })?;
+    let output = call_rules(version, source, content, &input)?;
     if output.len() > MAX_BYTES {
         return Err("This saved world is too large to share.".into());
     }
@@ -249,6 +209,33 @@ fn reduce_source(
         }
     }
     Ok(value)
+}
+pub(super) fn call_rules(
+    version: &str,
+    source: &'static str,
+    content: &str,
+    input: &str,
+) -> Result<String> {
+    let sandbox = Sandbox::new().map_err(engine_error)?;
+    sandbox.context.with(|ctx| -> Result<String> {
+        let content = ctx.json_parse(content).map_err(engine_error)?;
+        ctx.globals().set("cardContent", content).map_err(engine_error)?;
+        sandbox::run(&ctx, source).map_err(|error| {
+            if sandbox.interrupted() {
+                return deadline_error(version);
+            }
+            tracing::error!(error=%error, exception=?ctx.catch(), "shared rules failed to load");
+            "The shared-world rules need attention.".to_string()
+        })?;
+        let entry: Function = ctx.globals().get("cardShared").map_err(engine_error)?;
+        entry.call((input,)).map_err(|error| {
+            if sandbox.interrupted() {
+                return deadline_error(version);
+            }
+            tracing::error!(error=%error, exception=?ctx.catch(), "shared rules crashed on a request");
+            RULES_FAULT.to_string()
+        })
+    })
 }
 const DEADLINE_ERROR: &str = "The shared world is taking a moment. Try again.";
 const RULES_FAULT: &str = "The shared-world rules hit an error. Nothing changed.";
