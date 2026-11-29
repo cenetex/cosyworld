@@ -39,7 +39,14 @@ fn both_deployments_pin_every_card_character_to_an_eligible_model() {
         maps.push(models);
     }
     let cast = |models: [&str; 6]| {
-        let ids = ["vale", "moth", "keeper", "badger", "listener", "wittgenstein"];
+        let ids = [
+            "vale",
+            "moth",
+            "keeper",
+            "badger",
+            "listener",
+            "wittgenstein",
+        ];
         let models = models.map(String::from);
         ids.map(String::from)
             .into_iter()
