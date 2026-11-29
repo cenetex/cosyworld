@@ -78,8 +78,8 @@ function tryBack(s, id, holder) {
 
 // A thing consumed (rules 102), eaten or made into something: it leaves
 // whoever held it and goes back to its home, as the one thing it always was.
-// A crafted thing waits for its maker and a thing with regrow waits for its
-// come back at once, ready to fetch again.
+// A crafted or regrowing thing waits where it starts for its maker or event.
+// Other homed things come back at once, ready to fetch again.
 export const restOf = (id) => packThings[id].home ?? packThings[id].holder;
 export function consume(s, id) {
   const thing = packThings[id];
