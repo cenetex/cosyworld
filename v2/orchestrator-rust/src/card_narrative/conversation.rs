@@ -437,8 +437,7 @@ pub(super) fn frame(
         .into_iter()
         .partition(|(section, _)| matches!(section, Section::Facts | Section::Inner));
     let known: Vec<_> = known.into_iter().filter_map(once).collect();
-    // A reserved fact I already witnessed ("I witnessed this just now at
-    // ...: Ships for ... leave ...") is not said twice.
+    // A reserved fact I already witnessed is not said twice.
     let fresh: Vec<_> = mentions
         .into_iter()
         .filter(|fact| !known.iter().any(|(_, text)| text.contains(fact.as_str())))
