@@ -33,8 +33,11 @@ pub(super) use readiness::attach_ready_portraits;
 pub(super) const NAME_ROUTE: &str = "/card-game/shared/worlds/{id}/elysium-identity/{resident}";
 #[path = "full_elysium_face.rs"]
 mod face;
+#[path = "full_elysium_look.rs"]
+mod look;
 pub(crate) use face::elysium_face_path;
 pub(super) use face::{face, FACE_ROUTE};
+pub(crate) use look::elysium_look;
 pub(super) const PORTRAIT_ROUTE: &str = "/card-game/shared/worlds/{id}/elysium-portrait/{resident}";
 pub(super) const PERSONAL_PORTRAIT_ROUTE: &str = "/card-game/elysium-portrait/{resident}";
 const MAX_PORTRAIT: u64 = 8 * 1024 * 1024;
@@ -867,6 +870,7 @@ async fn render(
                 }
             })?;
         let file = dir.join(format!("{}.png", hash(&bytes)));
+        look::save(&dir, &appearance).map_err(|_| "portrait_storage")?;
         atomic_write(&dir, &file, &bytes).map_err(|_| "portrait_storage")
     })
     .await

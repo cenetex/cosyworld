@@ -70,6 +70,8 @@ struct Resident {
     portrait: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     avatar: Option<String>,
+    #[serde(skip)]
+    look: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

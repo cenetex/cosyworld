@@ -172,7 +172,12 @@ pub(super) async fn prepare_name(
 pub(super) const SELF_INTRODUCTION: &str =
     "Introduce yourself to the traveler in your own words using your chosen name.";
 
-pub(super) fn add_talk_facts(context: &mut Context, target: &str, name: Option<&str>) {
+pub(super) fn add_talk_facts(
+    context: &mut Context,
+    target: &str,
+    name: Option<&str>,
+    look: Option<&str>,
+) {
     let setting = elysium_setting(target, &context.location)
         .or_else(|| coordinate(context, target)?.setting());
     if setting.is_none() && name.is_none() {
@@ -198,6 +203,9 @@ pub(super) fn add_talk_facts(context: &mut Context, target: &str, name: Option<&
         resident
             .facts
             .push(format!("Privately chosen name: {name}."));
+    }
+    if let Some(look) = look {
+        resident.facts.push(format!("How you look now: {look}"));
     }
     resident
         .facts
@@ -427,7 +435,7 @@ mod tests {
     fn token_facts_require_a_scatter_in_the_scene() {
         let mut context = talk();
         context.elysium_token_scattered = false;
-        add_talk_facts(&mut context, ID, None);
+        add_talk_facts(&mut context, ID, None, None);
         assert!(context.entities[2]
             .facts
             .iter()
