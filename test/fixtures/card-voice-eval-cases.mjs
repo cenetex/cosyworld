@@ -239,8 +239,9 @@ export function perceptionScenes() {
     since: pull.turn,
     refusals: 0,
   };
-  // Vale leaves the pond with Pip there and comes back to find the Bell.
+  // Vale returns to the same pond cast to notice the Bell.
   let back = enableMotives(createWorld());
+  back.actors.wittgenstein.place = "station";
   back.items.lamp.holder = "vale";
   back = step(back, "move", "pond", 0).world;
   back = step(back, "move", "station", 0).world;
