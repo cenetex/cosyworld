@@ -1,4 +1,4 @@
-import { lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, transports, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, shutBoxesAt, knownActors, controlledByHuman, staysLabel, staysByRole } from "./rules.mjs";
+import { lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, transports, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";

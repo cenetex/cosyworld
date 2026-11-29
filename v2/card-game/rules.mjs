@@ -209,4 +209,5 @@ export {
   standoffFor,
   validateWorld,
   willingToGive,
+  knownActors as worldKnownActors,
 } from "./world.mjs";
