@@ -147,7 +147,7 @@ describe("Greek Olive Oil", () => {
     expect(talkChoice(t, servant)).toBeUndefined();
   });
 
-  it("uses Iphis’s quay oil locally after laying the crafted urn, leaving ritual Oil in Colonus", () => {
+  it("uses Iphis’s quay oil locally after laying the crafted urn, leaving the ritual Oil spent", () => {
     const t = landRoad().move("battlefield", "cithaeron", "eleusis");
     t.give(OIL, "aethra")
       .take("burial-petition")
@@ -160,12 +160,12 @@ describe("Greek Olive Oil", () => {
     expect(talkChoice(t, PILOT)).not.toBe("greek-piraeus-tend-iphis-lamp");
     t.drop(URN);
     expect(t.s.items[URN].holder).toBe(QUAY);
-    expect(t.s.items[OIL].holder).toBe(COLONUS);
+    expect(t.s.usedUp).toContain(OIL);
     expect(talkChoice(t, PILOT)).toBe("greek-piraeus-tend-iphis-lamp");
     t.talk(PILOT);
     expect(t.s.actors[PILOT].trust.vale).toBeGreaterThanOrEqual(1);
     const saved = reload(t.s);
-    expect(saved.items[OIL].holder).toBe(COLONUS);
+    expect(saved.usedUp).toContain(OIL);
     expect(saved.items["greek-piraeus-iphis-quay-oil"]).toBeUndefined();
   });
 });

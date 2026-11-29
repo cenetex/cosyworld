@@ -4,6 +4,7 @@ import { createWorld } from "../v2/card-game/world.mjs";
 import { packDefinition, packPeople } from "../v2/card-game/pack-registry.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { act } from "./helpers/play.mjs";
+import { traveler } from "./helpers/open-door.mjs";
 
 // Travelers earn no XP (rules 136): these pin the boxes the Greek and
 // RatiRadio content credits to a traveler, and that none of it pays XP.
@@ -13,15 +14,21 @@ const xp = (world) =>
 const paid = (world) => world.actors.vale.xp;
 
 describe("boxes the Greek and RatiRadio content credits", () => {
-  it("credits the returned kit's boxes without paying traveler XP", () => {
+  it("credits the keeper's box once pressed Oil reaches the grove, without paying traveler XP", () => {
     const j = funeralJourney();
     const gains = [
       ["anoint", j.beforeAnoint, j.anointed],
       ["veil", j.anointed, j.veiled],
       ["bury", j.veiled, j.buried],
     ].map(([name, a, b]) => [name, xp(b) - xp(a)]);
-    expect(Object.fromEntries(gains)).toEqual({ anoint: 1, veil: 0, bury: 0 });
-    expect(j.anointed.opened["greek-colonus-keeper"]).toEqual(["vale"]);
+    expect(Object.fromEntries(gains)).toEqual({ anoint: 0, veil: 0, bury: 0 });
+    expect(j.buried.opened?.["greek-colonus-keeper"]).toBeUndefined();
+    const t = traveler(structuredClone(j.buried));
+    t.move("battlefield", "cithaeron", "eleusis", "colonus").take("olives");
+    t.move("attic-farm").give("olives", "story-aristophanes-wealth-first");
+    t.take("oil-flask").move("colonus");
+    expect(t.s.opened["greek-colonus-keeper"]).toEqual(["vale"]);
+    expect(paid(t.s)).toBe(paid(j.beforeAnoint));
     expect(
       j.buried.log.some(
         (e) => e.verb === "want_met" && e.actorId === "vale" && e.seq > j.veiled.eventSeq,

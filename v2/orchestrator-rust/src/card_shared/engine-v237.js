@@ -7183,8 +7183,9 @@
   var restOf2 = (id) => packThings[id].home ?? packThings[id].holder;
   function consume(s, id) {
     const thing = packThings[id];
-    useUp(s, id, restOf2(id));
-    if (!thing.locked && !thing.regrow && thing.home) tryBack(s, id, thing.home);
+    const waits = thing.locked || thing.regrow;
+    useUp(s, id, waits ? thing.holder : restOf2(id));
+    if (!waits && thing.home) tryBack(s, id, thing.home);
   }
   var lockedThings = Object.keys(packThings).filter((id) => packThings[id].locked).sort();
   function craftSupplies(s, id, offered) {

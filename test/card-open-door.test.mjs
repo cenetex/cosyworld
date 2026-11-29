@@ -11,6 +11,7 @@ import {
   whereIs,
 } from "./helpers/open-door.mjs";
 
+const PRESSER = "story-aristophanes-wealth-first";
 const valid = (s) => expect(() => validateWorld(s)).not.toThrow();
 const urnMade = (s) => !s.usedUp.includes("greek-ash-urn");
 const gateOpen = (s) => exits(s, "greek-gate", "vale").includes("greek-battlefield");
@@ -81,14 +82,18 @@ describe("1. the king and the altar", () => {
 });
 
 describe("2. two dead, one kit", () => {
-  it("(a) buries first: the rites send the kit home and open Aethra and the keeper", () => {
+  it("(a) buries first: the rites spend the kit, and pressed Oil opens the keeper", () => {
     const t = burial(landRoad());
     expect(t.s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);
     expect(t.s.gone).toContain("cloth");
-    expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
+    expect(t.s.usedUp).toContain("greek-oil-flask");
     expect(entityActive(t.s, "greek-aethra")).toBe(false);
+    expect(entityActive(t.s, "greek-colonus-keeper")).toBe(false);
+    t.move("battlefield", "cithaeron", "eleusis", "colonus").take("olives");
+    t.move("attic-farm").give("olives", PRESSER).take("oil-flask");
+    t.move("colonus");
     expect(entityActive(t.s, "greek-colonus-keeper")).toBe(true);
-    t.move("battlefield", "cithaeron", "eleusis", "colonus").talk("colonus-keeper");
+    t.drop("oil-flask").talk("colonus-keeper");
     expect(satisfied(t.s, "colonus-keeper")).toBe(true);
     valid(t.s);
   });
@@ -99,13 +104,14 @@ describe("2. two dead, one kit", () => {
     t.move("road-athens-eleusis", "athens").trade("burial-petition", "theseus", "olive-branch");
     t.move("road-athens-eleusis", "eleusis").give("olive-branch", "aethra");
     expect(urnMade(t.s)).toBe(true);
-    expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
+    expect(t.s.usedUp).toContain("greek-oil-flask");
     expect(whereIs(t.s, "greek-olive-branch")).toBe("greek-courtyard");
-    t.move("colonus").take("oil-flask");
+    t.move("colonus").take("olives");
+    t.move("attic-farm").give("olives", PRESSER).take("oil-flask");
     t.move("eleusis", "cithaeron", "battlefield", "gate").take("shovel");
     burial(t);
     expect(t.s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);
-    expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
+    expect(t.s.usedUp).toContain("greek-oil-flask");
     valid(t.s);
   });
 });

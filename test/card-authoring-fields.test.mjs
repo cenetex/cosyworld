@@ -93,16 +93,14 @@ it("toggles the ship lane's locked card while preserving cargo alternatives and 
 });
 
 it("uses result-state labels and expected values for a switch", () => {
-  const effects = (c) => c.effects.findIndex((e) => e.waitAtHome),
-    choice = greek.pack.choices.findIndex((c) => effects(c) >= 0),
-    spot = ["choices", choice, "effects", effects(greek.pack.choices[choice])],
-    path = ["pack", ...spot, "waitAtHome"],
+  const lanes = greek.bridge.transports["greek-ship"].lanes,
+    path = [...lane.slice(0, -1), lanes.findIndex((l) => l.oneWay), "oneWay"],
     field = fieldAt(greek, path);
-  assert.equal(field.action, "Disable return to authored home");
+  assert.equal(field.action, "Disable one-way travel");
   const result = apply(greek, field);
   assert.equal(fieldAt(result.source, path).value, false);
   const next = fieldAt(result.source, path);
-  assert.equal(next.action, "Enable return to authored home");
+  assert.equal(next.action, "Enable one-way travel");
   assert.deepEqual(apply(result.source, next).source, greek);
   assert.throws(() => authoringFieldEdit(result.source, field), /changed/);
   assert.throws(

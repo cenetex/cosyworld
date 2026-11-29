@@ -227,7 +227,7 @@ describe("eat and drink quests", () => {
     s = act(s, "eat", { item: "greek-wine-skin", target: "greek-antigone" });
     expect(s.items["greek-wine-skin"].holder).toBe("vale");
     expect(s.log.at(-1)).toMatchObject({ accepted: false });
-    // Trusted, she shares it, and it goes home to the gate.
+    // Trusted, she shares it, and it waits where it started for the press.
     s = structuredClone(s);
     s.actors["greek-antigone"].trust.vale = 1;
     s = act(reload(s), "eat", {
@@ -235,6 +235,7 @@ describe("eat and drink quests", () => {
       target: "greek-antigone",
     });
     expect(s.items["greek-wine-skin"].holder).toBe(GATE);
+    expect(s.usedUp).toContain("greek-wine-skin");
   });
 
   it("meets an eat quest only with the named companion at the named place", () => {
@@ -313,7 +314,7 @@ describe("the Charybdis's provisions", () => {
     expect(s.items["greek-provisions"].holder).toBe("greek-harbor");
     expect(locked(s, "greek-bread")).toBe(true);
     expect(s.items["greek-figs"].holder).toBe("greek-sanctuary");
-    expect(s.items["greek-wine-skin"].holder).toBe(GATE);
+    expect(locked(s, "greek-wine-skin")).toBe(true);
     // Carried aboard they are not enough; laid on deck they open the voyage
     // out, and sailing uses nothing.
     s = act(take(s, "greek-provisions"), "move", { target: "greek-ship" });

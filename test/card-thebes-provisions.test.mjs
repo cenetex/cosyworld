@@ -29,23 +29,25 @@ function until(s, light) {
 }
 
 describe("the burial supplies", () => {
-  it("go home to Colonus or are gone for good after the rite", () => {
+  it("wait for the press or are gone for good after the rite", () => {
     let s = funeralJourney().buried;
     expect(s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);
     expect(s.gone).toEqual(["cloth"]);
-    expect(s.items["greek-oil-flask"].holder).toBe("greek-colonus");
+    expect(s.usedUp).toContain("greek-oil-flask");
     // The shovel is a tool: it stays where it was used.
     expect(s.items["greek-shovel"].holder).toBe("greek-polynices-hollow");
     // Nothing moves them at dawn.
     s = until(s, "dawn");
     expect(s.gone).toEqual(["cloth"]);
     expect(s.items.cloth.holder).toBe("pond");
-    expect(s.items["greek-oil-flask"].holder).toBe("greek-colonus");
+    expect(s.usedUp).toContain("greek-oil-flask");
     expect(s.items["greek-shovel"].holder).toBe("greek-polynices-hollow");
   });
   it("stay where they are laid, dawn after dawn", () => {
     let s = funeralJourney().buried;
     const grave = "greek-polynices-hollow";
+    // A flask pressed since the rite and laid at the grave.
+    s.usedUp = s.usedUp.filter((id) => id !== "greek-oil-flask");
     s.items["greek-oil-flask"].holder = grave;
     for (let day = 0; day < 3; day++) {
       s = until(s, "dawn");

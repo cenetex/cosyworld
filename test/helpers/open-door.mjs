@@ -166,7 +166,7 @@ export function seaRoad(t = traveler()) {
   return t.move("piraeus");
 }
 
-export function burial(t) {
+export function burial(t, kit = ["greek-oil-flask", "cloth", "greek-shovel"]) {
   t.move("battlefield");
   for (
     let i = 0;
@@ -178,7 +178,7 @@ export function burial(t) {
   )
     t.act("wait");
   t.talk("polynices-shade").move("polynices-hollow");
-  for (const item of ["greek-oil-flask", "cloth", "greek-shovel"]) {
+  for (const item of kit) {
     for (
       let i = 0;
       i < 48 &&
