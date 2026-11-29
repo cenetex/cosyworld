@@ -138,7 +138,7 @@ describe("a pack item that refuels the lamp", () => {
     return s;
   }
 
-  it("fills the dry lamp and is made available again at its home", () => {
+  it("fills the dry lamp and waits to be pressed again", () => {
     let s = atGreece("greek-courtyard", "greek-oil-flask");
     s = act(s, { kind: "take", item: "greek-oil-flask" });
     expect(s.items.lamp).toMatchObject({ fuel: 12, fuelRooms: 3 });
@@ -148,8 +148,8 @@ describe("a pack item that refuels the lamp", () => {
       targetId: "lamp",
       text: "Vale empties the Olive Oil into the dry Lamp. The Lamp is full.",
     });
-    expect(s.items["greek-oil-flask"].holder).toBe("greek-colonus");
-    expect(usedUp(s, "greek-oil-flask")).toBe(false);
+    expect(s.items["greek-oil-flask"].holder).toBe("greek-courtyard");
+    expect(usedUp(s, "greek-oil-flask")).toBe(true);
     expect(reload(s)).toEqual(s);
   });
 

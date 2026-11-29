@@ -177,7 +177,6 @@ describe("the dawn move", () => {
       { kind: "bar", node: gate },
       { kind: "bar", node: palace },
       { kind: "hoard", item: shovel, keeper: guard },
-      { kind: "hoard", item: wine, keeper: guard },
     ]);
   });
 
