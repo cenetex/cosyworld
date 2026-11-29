@@ -34,18 +34,18 @@ export function createLandingWorld(pack = null, seed = newRunSeed()) {
       if (pack.items?.[id]) world.items[id].holder = pack.items[id].holder;
     }
   }
-  for (const [id, thing] of Object.entries(pack.items || {}))
-    if (thing.landsHome && world.items[id])
-      world.items[id] = {
-        ...world.items[id],
-        holder: thing.holder,
-        history: ["Turn 0: Waiting at home for a guest."],
-      };
   world.actors.vale.place = pack.entry;
   // A landing at a port finds its ship there, unlocked, so the way home is open.
   for (const [id, t] of Object.entries(transports)) {
     if (!t.docks.includes(pack.entry)) continue;
     world.transports[id].dock = pack.entry;
+    for (const [item, thing] of Object.entries(pack.items || {}))
+      if (thing.scatterOutside && thing.holder === pack.entry)
+        world.items[item] = {
+          ...world.items[item],
+          holder: pack.entry,
+          history: ["Turn 0: Waiting on the quay."],
+        };
     for (const c of crossings)
       if (c.transport === id && (c.signal || c.unlockWhen))
         world.crossings[c.id].discovered = true;
