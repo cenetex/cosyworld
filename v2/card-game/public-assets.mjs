@@ -474,6 +474,7 @@ const files = [
     (pose) => `assets/listener/listener${pose}.webp`,
   ),
   "assets/listener/listener-deck.webp",
+  "assets/wittgenstein/wittgenstein.png",
   // Keep the art URLs published by earlier Rust releases.
   ...[0, 1, 2, 4, 5].map(
     (number) => `assets/lonely-forest/arcanum-${number}.png`,
