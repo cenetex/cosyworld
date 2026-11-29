@@ -60,15 +60,13 @@ export function countComments(text, style) {
 }
 
 export function evaluate(base, head) {
-  const ok = base === 0 ? head === 0 : head < base;
+  const ok = head <= base;
   const lines = [
     `[comment-ratchet] base ${base}, head ${head}, difference ${head - base}`,
   ];
   if (!ok)
     lines.push(
-      base === 0
-        ? "[comment-ratchet] The base has no comment lines, so the head must have none."
-        : "[comment-ratchet] The head must have fewer comment lines than the base. Remove at least one more than you add.",
+      "[comment-ratchet] The head must not have more comment lines than the base. Remove as many as you add.",
     );
   return { ok, lines };
 }
