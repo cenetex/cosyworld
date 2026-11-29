@@ -32,6 +32,7 @@ const wantPlace = (target) => ({
 function gathered() {
   const s = createWorld();
   for (const id of ["vale", "moth", "keeper"]) s.actors[id].place = "station";
+  Object.assign(s.actors.wittgenstein, { place: "pond", want: null, metTurn: 0 });
   return s;
 }
 function dialogue(s, id, extra = {}) {
@@ -601,7 +602,7 @@ describe("JRPG scenes", () => {
       kind: "action",
       locationId: "station",
       itemId: "lamp",
-      cast: ["vale"],
+      cast: ["vale", "wittgenstein"],
       light: true,
     });
     expect(take.items.find((i) => i.id === "lamp")).toMatchObject({
@@ -612,7 +613,10 @@ describe("JRPG scenes", () => {
     });
     expect(
       script.beats.find((e) => e.actorId === "moth" && e.verb === "move"),
-    ).toMatchObject({ locationId: "station", cast: ["vale", "moth"] });
+    ).toMatchObject({
+      locationId: "station",
+      cast: ["vale", "moth", "wittgenstein"],
+    });
     expect(script.source.truncated).toBe(false);
     expect(script.locations.find((p) => p.id === "station").background).toBe(
       "./assets/station.png",
