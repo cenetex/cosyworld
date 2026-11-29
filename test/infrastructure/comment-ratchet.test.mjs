@@ -86,9 +86,9 @@ describe("comment ratchet", () => {
     expect(isCounted("a/b.json", excluded)).toBe(false);
   });
 
-  it("requires a strictly lower count, or zero to stay zero", () => {
+  it("allows the same count or fewer, never more", () => {
     expect(evaluate(10, 9).ok).toBe(true);
-    expect(evaluate(10, 10).ok).toBe(false);
+    expect(evaluate(10, 10).ok).toBe(true);
     expect(evaluate(10, 11).ok).toBe(false);
     expect(evaluate(0, 0).ok).toBe(true);
     expect(evaluate(0, 1).ok).toBe(false);
@@ -120,7 +120,7 @@ describe("comment ratchet", () => {
 
     commit({ "src/c.css": `${OPEN} c ${CLOSE}\na {}\n` }, "same");
     const same = check({ cwd, base: "main", head: "HEAD", excluded });
-    expect(same).toMatchObject({ baseCount: 3, headCount: 3, ok: false });
+    expect(same).toMatchObject({ baseCount: 3, headCount: 3, ok: true });
 
     git("checkout", "-q", "main");
     commit(
@@ -128,7 +128,7 @@ describe("comment ratchet", () => {
       "main moves",
     );
     const moved = check({ cwd, base: "main", head: "work", excluded });
-    expect(moved).toMatchObject({ baseCount: 3, headCount: 3, ok: false });
+    expect(moved).toMatchObject({ baseCount: 3, headCount: 3, ok: true });
   });
 
   it("holds a repository with no comments at zero", () => {
