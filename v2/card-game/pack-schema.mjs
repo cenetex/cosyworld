@@ -1277,6 +1277,7 @@ export function packProblems(
         "reservedUntil",
         "recoverTo",
         "scatterOutside",
+        "landsHome",
         "legend",
       ]) &&
         (i.legend === undefined || textOk(i.legend, 120)) &&

@@ -270,6 +270,7 @@ describe("Hoppy Cat refresh", () => {
       if (pairs.has(pair)) continue;
       pairs.add(pair);
       start.actors.vale.place = id("halfway-tea-garden");
+      start.items[id("red-thread-spool")].holder = id("signal-jetty");
 
       expect(entityActive(start, id("loop-token"))).toBe(
         rooms.includes(id("goldfish-tank")),
