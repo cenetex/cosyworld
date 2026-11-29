@@ -76,6 +76,7 @@ const residentSleepPortraits = {
   "greek-baker": "assets/sleep/greek-baker-sleeping.png",
   "greek-patroclus": "assets/sleep/residents/greek-patroclus-sleeping.png",
   listener: "assets/listener/listener-sleeping.webp",
+  wittgenstein: "assets/wittgenstein/wittgenstein-sleeping.webp",
 };
 export const sleepPortraitAssets = [
   ...[...travelers].flatMap((id) =>

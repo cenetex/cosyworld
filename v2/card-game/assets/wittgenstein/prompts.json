@@ -1,0 +1,30 @@
+{
+  "created": "2026-11-29",
+  "generator": "image_gen",
+  "character": "Ludwig Wittgenstein, a vagabond philosopher.",
+  "format": {
+    "width": 1024,
+    "height": 1536,
+    "background": "transparent",
+    "webp": {
+      "quality": 90,
+      "alphaQuality": 100,
+      "effort": 6
+    }
+  },
+  "assets": [
+    {
+      "file": "wittgenstein.webp",
+      "state": "standing",
+      "facing": "right",
+      "prompt": "Use case: historical-scene.\nAsset type: a finished full-body transparent character sprite for the CosyWorld card game, tall portrait 1024 by 1536.\nPrimary request: Ludwig Wittgenstein as a vagabond philosopher, recognisably the real Austrian philosopher in middle age. A slender upright man with his distinctive long angular clean-shaven face, high forehead, sharp cheekbones, deep-set searching eyes, short wavy dark hair touched with grey, slightly prominent ears. Plain early twentieth-century clothes: an unbuttoned worn brown corduroy jacket, open-collared off-white shirt, loose charcoal wool trousers, sturdy scuffed brown walking boots. Austere, weathered, absorbed, quietly human. No beard, spectacles, hat or ornate costume.\nStyle: hand-coloured antique engraving with fine expressive cross-hatched ink and restrained matte watercolour washes, tactile fabric, worn edges, muted umber, slate and ivory. Detailed natural adult anatomy. Slightly unsettling storybook realism, neither glossy nor cartoonish.\nComposition: one complete standing figure from hair to both soles, facing toward the viewer's RIGHT in a gentle three-quarter view. One hand rests loosely near his jacket pocket; the other is empty and slightly open as if testing a thought. Both hands anatomically clear, natural five fingers where visible. Whole silhouette comfortably inside the canvas with clear margin above the head and below both boots. Readable at small card size. No carried objects, book, bag or staff.\nBackground: genuine transparent alpha around the entire figure, including the spaces between his limbs. No scenery, ground, floor, cast shadow, halo, rectangle, paper texture outside the figure, lettering, captions, border or watermark. Soft warm light on the figure only."
+    },
+    {
+      "file": "wittgenstein-sleeping.webp",
+      "state": "sleeping",
+      "facing": "right",
+      "reference": "wittgenstein.webp",
+      "prompt": "Use case: identity-preserve.\nCreate the sleeping state of this exact Ludwig Wittgenstein character for the same CosyWorld game. Preserve his recognizable face, swept wavy greying dark hair, clean-shaven angular features, brown corduroy jacket, open-collared ivory shirt, charcoal wool trousers, worn brown walking boots, antique cross-hatched engraving with restrained hand-coloured matte wash. Keep the face turned toward the viewer's RIGHT.\nChange only his pose and expression: he has settled on the ground with knees comfortably bent, his back gently stooped, eyes fully closed, chin slightly lowered, both empty hands resting naturally in his lap. He is quietly asleep, not injured. The full head, body, both hands and both boots must be visible and anatomically coherent. One person, no duplicates. Tall 1024 by 1536 canvas with a comfortable margin around his complete silhouette.\nGenuinely transparent alpha background throughout the space surrounding him and in physical gaps. No visible ground, supporting chair, rock, scenery, shadow, halo, rectangle, words, caption, border, new clothing, blanket or other object. Preserve transparent background. The only subject is the same sleeping philosopher."
+    }
+  ]
+}
