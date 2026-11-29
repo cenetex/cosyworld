@@ -46,6 +46,9 @@ pub(super) async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     let drain_budget = configured_shutdown_drain_budget()?;
     let state = AppState::bootstrap_card().await?;
+    if let Some(path) = state.event_store_path.as_deref().cloned() {
+        tokio::task::spawn_blocking(move || crate::card_shared::log_rules_in_use(&path));
+    }
     let _ai_readiness = start_ai_readiness_scheduler(state.ai_config.as_ref().clone());
     routes::start_authoring_jobs(&state);
 
