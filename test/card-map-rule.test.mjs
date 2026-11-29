@@ -18,8 +18,8 @@ import { exits } from "../v2/card-game/world.mjs";
 
 const TOWNS = {
   ratiradio: ["ratiradio-staff-kitchen", "ratiradio-dispatch-window", "ratiradio-listening-room", "ratiradio-broadcast-booth"].filter((id) => packPlaces[id]),
-  "wine-dark-harbor": [
-    "greek-harbor",
+  "wine-dark-harbor": ["greek-harbor"],
+  argolid: [
     "greek-argolid-road",
     "greek-argos-sanctuary",
     "greek-corinth",
