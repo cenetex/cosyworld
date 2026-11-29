@@ -455,6 +455,7 @@ const files = [
   "sfx.mjs",
   "combat-sfx.mjs",
   "entity-profiles.json",
+  "generic-nouns.json",
   ...new Set(
     Object.values(roomTracks)
       .flat()
