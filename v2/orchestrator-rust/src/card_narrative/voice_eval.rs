@@ -664,10 +664,7 @@ fn a_line_ends_on_what_the_speaker_perceives() {
     ), "{antigone}");
     // P2 and P4: a return compared with the visit before it.
     let returning = view("P2 back at the pond", "vale");
-    assert!(
-        returning.contains("The Bell wasn't here last time I came."),
-        "{returning}"
-    );
+    assert!(returning.contains("The Bell wasn't here last time I came."), "{returning}");
     assert!(view("P4 alone at the pond", "vale").ends_with(
         "Pip was here last time I came. Wet reeds brush my legs; water laps at cold stones, \
          and moth wings tick past. My Lamp is unlit. I'm alone here."
