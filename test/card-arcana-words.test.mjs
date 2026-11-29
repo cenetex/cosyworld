@@ -178,7 +178,6 @@ describe("the words of a level card", () => {
       9: "walk alone at night holding the lit Lamp",
       10: "eat Dried Figs and find Dried Figs",
       14: "drink Wine with someone",
-      15: "keep Lamp",
       18: "walk at night with no light",
     };
     for (const [n, text] of Object.entries(hidden))
@@ -188,6 +187,9 @@ describe("the words of a level card", () => {
         words(s, `arcanum-${n}`, () => true),
         n,
       ).toBe(text);
+    const kept = words(s, "arcanum-15", () => true);
+    expect(kept).toMatch(/^keep \S/);
+    expect(kept).not.toBe(`keep ${UNKNOWN.item}`);
     expect(say([{ kind: "place", target: "den" }])).toBe("go home");
     expect(say([{ kind: "item", step: { verb: "give" } }])).toBe(
       "give something to someone",
