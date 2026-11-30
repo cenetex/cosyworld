@@ -40,9 +40,13 @@ const episodes = PACK_DEF.works.filter(({ hookChoiceIds }) =>
 );
 const offerEpisodes = episodes.filter(
   ({ id }) =>
-    !["euripides-cyclops", "euripides-hippolytus", "euripides-rhesus"].includes(
-      id,
-    ),
+    ![
+      "aeschylus-suppliant-women",
+      "euripides-andromache",
+      "euripides-cyclops",
+      "euripides-hippolytus",
+      "euripides-rhesus",
+    ].includes(id),
 );
 const choices = new Map(PACK_DEF.choices.map((choice) => [choice.id, choice]));
 const supplies = PACK_DEF.choices.filter(
@@ -77,7 +81,6 @@ const localResponses = {
 const recordedAftermath = {
   "greek-story-euripides-heracles-second-answer": {
     former: "greek-theban-messenger-pledge",
-    disposition: "retire_item",
     text: "The messenger accepts Megara’s pledge and grants the children time to remain inside.",
   },
   "greek-story-euripides-ion-first-answer": {
@@ -87,7 +90,6 @@ const recordedAftermath = {
   },
   "greek-story-euripides-orestes-first-answer": {
     former: "greek-argos-herald-vote-tablet",
-    disposition: "place_item",
     text: "The herald delays the vote until the Argive jurors hear Electra’s appeal.",
   },
   "greek-story-aeschylus-eumenides-first-answer": {

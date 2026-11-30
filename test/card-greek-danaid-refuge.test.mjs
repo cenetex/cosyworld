@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { playLabel } from "../v2/card-game/cards.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { encodeSave } from "../v2/card-game/world.mjs";
+import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { needsVoyage, sailTo } from "./helpers/voyage.mjs";
 import { transportPlace } from "../v2/card-game/pack-transport.mjs";
@@ -17,6 +17,54 @@ const WELL = "greek-well";
 const BAKE = "greek-danaids-bake-for-road";
 const STEM = "greek-story-aeschylus-suppliant-women";
 const LEADER = `${STEM}-second`;
+const PELASGUS = `${STEM}-first`;
+const JURY = "greek-argive-jury";
+const VOTE = `${STEM}-first-answer`;
+const KEEP = `${STEM}-second-answer`;
+const EMBERS = "greek-hearth-charcoal";
+
+const offered = (t, id) =>
+  legalActions(t.s).some((a) => a.kind === "choose" && a.choiceId === id);
+const outcome = (t) => t.s.packs[PACK].choices[`${STEM}-outcome`];
+const heard = () => traveler(greekStart()).move(ALTAR).talk(PELASGUS);
+
+it("settles the Danaids' plea when Pelasgus walks to the Jury Yard for the vote", () => {
+  const t = heard();
+  expect(t.s.journeyProgress[PELASGUS]).toEqual({ agreement: `${STEM}-hear`, step: 0 });
+  expect(offered(t, VOTE)).toBe(false);
+  expect(offered(t, KEEP)).toBe(false);
+  t.act("accompany", { target: PELASGUS, destination: JURY });
+  expect(t.s.actors[PELASGUS].place).toBe(JURY);
+  expect(offered(t, VOTE)).toBe(true);
+  t.act("choose", { choiceId: VOTE });
+  expect(outcome(t)).toBe("first");
+  expect(entityActive(t.s, "greek-argos-sanctuary-grain")).toBe(true);
+  expect(decodeSave(encodeSave(t.s)).packs[PACK].choices[`${STEM}-outcome`]).toBe("first");
+});
+
+it("lets the Danaids keep the altar once their leader trusts the traveler", () => {
+  const t = heard();
+  expect(offered(t, KEEP)).toBe(false);
+  t.move("greek-corinth").take(EMBERS).move(ALTAR).drop(EMBERS);
+  expect(t.s.actors[LEADER].trust.vale).toBeGreaterThan(0);
+  expect(offered(t, KEEP)).toBe(true);
+  t.act("choose", { choiceId: KEEP });
+  expect(outcome(t)).toBe("second");
+  expect(offered(t, VOTE)).toBe(false);
+  t.act("accompany", { target: PELASGUS, destination: JURY });
+  expect(offered(t, VOTE)).toBe(false);
+});
+
+it("gives a revision 56 save that heard Pelasgus his walk to the Jury Yard", () => {
+  const t = heard();
+  delete t.s.journeyProgress[PELASGUS];
+  t.s.packs[PACK].revision = 56;
+  const loaded = traveler(decodeSave(JSON.stringify(t.s)));
+  expect(loaded.s.journeyProgress[PELASGUS].step).toBe(0);
+  loaded.act("accompany", { target: PELASGUS, destination: JURY });
+  loaded.act("choose", { choiceId: VOTE });
+  expect(outcome(loaded)).toBe("first");
+});
 
 it("feeds a traveler bound for Corinth before the Danaids' civic decision", () => {
   const vale = traveler(greekStart()).move(WELL).take(WATER).move(ALTAR);
@@ -96,9 +144,7 @@ it("feeds a traveler bound for Corinth before the Danaids' civic decision", () =
     expect(flags[`${STEM}-heard`]).toBeUndefined();
     expect(receipts["greek-danaids-altar-bread-supply"]).toBeUndefined();
     expect(entityActive(world, "greek-argos-sanctuary-grain")).toBe(false);
-    expect(world.items[`${STEM}-object`].holder).toBe(
-      "greek-story-euripides-medea-first",
-    );
+    expect(world.items[`${STEM}-object`]).toBeUndefined();
   };
 
   expectOpenDecision();

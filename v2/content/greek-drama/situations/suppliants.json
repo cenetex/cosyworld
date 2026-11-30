@@ -1,0 +1,163 @@
+{
+  "choices": [
+    {
+      "id": "greek-story-aeschylus-suppliant-women-hear",
+      "subject": "greek-story-aeschylus-suppliant-women-first",
+      "at": "greek-argos-sanctuary",
+      "workId": "aeschylus-suppliant-women",
+      "on": "talk",
+      "text": "The daughters of Danaus have taken this altar and ask me for shelter from the cousins who mean to marry them by force. I will not answer for Argos alone. Walk with me to the Jury Yard and I will put it to the citizens. Or, if their leader trusts you to stand with her, I will give my word here at the altar.",
+      "requires": [],
+      "effects": [
+        {
+          "kind": "set_flag",
+          "key": "greek-story-aeschylus-suppliant-women-heard",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "greek-story-aeschylus-suppliant-women-first-answer",
+      "subject": "greek-story-aeschylus-suppliant-women-first",
+      "at": "greek-argive-jury",
+      "workId": "aeschylus-suppliant-women",
+      "humanOnly": true,
+      "label": "Ask Pelasgus to put it to the vote",
+      "text": "Pelasgus speaks for the Danaids in the Jury Yard, and the citizens raise their hands to shelter them. The right to shelter the Danaids becomes a decision for the whole city.",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-story-aeschylus-suppliant-women-heard",
+          "value": true
+        },
+        {
+          "kind": "choice_unset",
+          "key": "greek-story-aeschylus-suppliant-women-outcome"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "choose",
+          "key": "greek-story-aeschylus-suppliant-women-outcome",
+          "value": "first"
+        }
+      ]
+    },
+    {
+      "id": "greek-story-aeschylus-suppliant-women-second-answer",
+      "subject": "greek-story-aeschylus-suppliant-women-second",
+      "at": "greek-argos-sanctuary",
+      "workId": "aeschylus-suppliant-women",
+      "humanOnly": true,
+      "label": "Ask the Danaid leader to keep the altar",
+      "text": "The Danaid leader gathers her sisters around Zeus’s altar, and you stand with them while Pelasgus gives his word. He gives them a keeper and pledges that the herald cannot take them from the altar while their appeal is heard.",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-story-aeschylus-suppliant-women-heard",
+          "value": true
+        },
+        {
+          "kind": "trusted",
+          "actor": "greek-story-aeschylus-suppliant-women-second",
+          "min": 1
+        },
+        {
+          "kind": "choice_unset",
+          "key": "greek-story-aeschylus-suppliant-women-outcome"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "choose",
+          "key": "greek-story-aeschylus-suppliant-women-outcome",
+          "value": "second"
+        }
+      ]
+    },
+    {
+      "id": "greek-story-euripides-andromache-hear",
+      "subject": "greek-story-euripides-andromache-first",
+      "at": "greek-thetis",
+      "workId": "euripides-andromache",
+      "on": "talk",
+      "text": "I hold Thetis’s altar because Hermione demands my life and Menelaus searches for my son. I will stay at the altar if someone I trust stands with me. Old Peleus has come close enough to hear me, and he could take us under his own roof.",
+      "requires": [],
+      "effects": [
+        {
+          "kind": "set_flag",
+          "key": "greek-story-euripides-andromache-heard",
+          "value": true
+        }
+      ],
+      "recap": {
+        "answers": [
+          "greek-story-euripides-andromache-first-answer",
+          "greek-story-euripides-andromache-second-answer"
+        ],
+        "lines": {
+          "greek-thetis-stand-with-andromache": "The attendants promised before a traveler to shelter Andromache’s son at Thetis’s altar."
+        }
+      }
+    },
+    {
+      "id": "greek-story-euripides-andromache-first-answer",
+      "subject": "greek-story-euripides-andromache-first",
+      "at": "greek-thetis",
+      "workId": "euripides-andromache",
+      "humanOnly": true,
+      "label": "Ask Andromache to hold the altar",
+      "text": "Andromache keeps her place at the altar, and two attendants come to stand with her. Menelaus leaves her at the sanctuary while he calls the household to hear his claim.",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-story-euripides-andromache-heard",
+          "value": true
+        },
+        {
+          "kind": "trusted",
+          "actor": "greek-story-euripides-andromache-first",
+          "min": 1
+        },
+        {
+          "kind": "choice_unset",
+          "key": "greek-story-euripides-andromache-outcome"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "choose",
+          "key": "greek-story-euripides-andromache-outcome",
+          "value": "first"
+        }
+      ]
+    },
+    {
+      "id": "greek-story-euripides-andromache-second-answer",
+      "subject": "greek-story-euripides-andromache-second",
+      "at": "greek-thetis",
+      "workId": "euripides-andromache",
+      "humanOnly": true,
+      "label": "Ask Peleus to take her in",
+      "text": "Peleus brings Andromache and her son under his own roof. He answers Menelaus’s charge himself.",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-story-euripides-andromache-heard",
+          "value": true
+        },
+        {
+          "kind": "choice_unset",
+          "key": "greek-story-euripides-andromache-outcome"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "choose",
+          "key": "greek-story-euripides-andromache-outcome",
+          "value": "second"
+        }
+      ]
+    }
+  ]
+}

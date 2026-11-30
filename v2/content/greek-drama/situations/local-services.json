@@ -79,7 +79,7 @@
       "at": "greek-thetis",
       "on": "talk",
       "humanOnly": true,
-      "text": "Andromache asks you to stand beside her bough at the altar. In your hearing the attendants promise to shelter her son here if Menelaus returns.",
+      "text": "Andromache asks you to stand beside her at the altar. In your hearing the attendants promise to shelter her son here if Menelaus returns.",
       "requires": [
         { "kind": "talked", "person": "greek-story-euripides-andromache-first" },
         {
@@ -102,7 +102,7 @@
       "at": "greek-heracles-altar",
       "on": "talk",
       "humanOnly": true,
-      "text": "Amphitryon asks you to keep watch beside the bough while Megara settles the children. He tells the messenger to address the witnesses at the altar if Lycus returns.",
+      "text": "Amphitryon asks you to keep watch at the altar while Megara settles the children. He tells the messenger to address the witnesses at the altar if Lycus returns.",
       "requires": [
         { "kind": "talked", "person": "greek-story-euripides-heracles-first" },
         {

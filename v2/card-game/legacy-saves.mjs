@@ -26,6 +26,7 @@ import {
   relocateAcademyResidents,
 } from "./world/academy.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
+import { settleAgreedJourneys } from "./world/greek-suppliants.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
   laneEdges,
@@ -153,6 +154,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
   upgradeSubjectMemories(s);
   reconcilePackProgress(s, reworked);
+  if (reworked.has("greek-drama") && greekRevision < 57) settleAgreedJourneys(s);
   refreshAcademyQuest(s);
   if (reworked.has("greek-drama")) {
     if (greekRevision < 37) reconcileGreekShips(s);
