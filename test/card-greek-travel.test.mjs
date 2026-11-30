@@ -166,6 +166,7 @@ describe("Greek ports and fixed roads", () => {
     // quay, the sea route to Athens, and the ship home is free.
     expect(exits(after, "greek-piraeus", "vale")).toEqual([
       "greek-road-athens-piraeus",
+      "greek-road-saronic",
     ]);
     expect(exits(after, "greek-harbor", "vale")).toContain("greek-road-thebes");
     expect(exits(after, "greek-harbor", "vale")).not.toContain(

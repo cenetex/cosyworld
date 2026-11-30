@@ -25,9 +25,9 @@ const agreement = "test-journey-agree";
 const arrival = "test-journey-arrive";
 const path = [
   "greek-courtyard",
-  "greek-road-thebes",
-  "greek-harbor",
-  "greek-argolid-road",
+  "greek-well",
+  "greek-palace",
+  "greek-sanctuary",
 ];
 const original = structuredClone({
   avatar: pack.avatars[resident],
@@ -102,7 +102,7 @@ describe("agreed resident journeys", () => {
       accompanyDecision(world, "greek-guard", resident, path[1]).accepted,
     ).toBe(false);
     expect(
-      accompanyDecision(world, "vale", resident, "greek-well").accepted,
+      accompanyDecision(world, "vale", resident, "greek-road-thebes").accepted,
     ).toBe(false);
     expect(legalActions(world).some((a) => a.choiceId === agreement)).toBe(
       false,
@@ -142,9 +142,9 @@ describe("agreed resident journeys", () => {
     expect(world.packs[pack.id].flags["test-journey-arrived"]).toBe(true);
     expect(legalActions(world).some((a) => a.choiceId === arrival)).toBe(false);
     expect(accompany(world)).toEqual([]);
-    world = act(world, { kind: "move", target: "greek-harbor" });
-    expect(world.actors[resident].place).toBe("greek-argolid-road");
-    expect(world.actors[resident].place).toBe("greek-argolid-road");
+    world = act(world, { kind: "move", target: "greek-palace" });
+    expect(world.actors[resident].place).toBe("greek-sanctuary");
+    expect(world.actors.vale.place).toBe("greek-palace");
   });
 
   it("waits at a closed section and requires the resident for the arrival choice", () => {
@@ -167,7 +167,7 @@ describe("agreed resident journeys", () => {
 
   it("keeps an agreed waypoint through a visit and a real return trip", () => {
     let world = act(fixture(), "wait");
-    for (const id of ["vale", resident]) world.actors[id].place = "greek-well";
+    for (const id of ["vale", resident]) world.actors[id].place = "greek-road-thebes";
     world = reload(world);
     expect(world.journeyProgress[resident]).toEqual({ agreement, step: 0 });
     expect(packJourneyDestination(world, resident)).toBe(path[0]);
@@ -186,7 +186,7 @@ describe("agreed resident journeys", () => {
     delete world.journeyProgress;
     const loaded = decodeSave(JSON.stringify(world));
     expect(loaded.journeyProgress[resident]).toEqual({ agreement, step: 2 });
-    loaded.actors[resident].place = "greek-well";
+    loaded.actors[resident].place = "greek-road-thebes";
     expect(reload(loaded).journeyProgress).toEqual(
       loaded.journeyProgress,
     );
@@ -198,7 +198,7 @@ describe("agreed resident journeys", () => {
     world.actors[resident].place = "greek-harbor";
     expect(validatePackStates(world)).toBe(true);
     const accepted = act(fixture(), "wait");
-    accepted.actors[resident].place = "greek-well";
+    accepted.actors[resident].place = "greek-road-thebes";
     expect(validatePackStates(accepted)).toBe(true);
     for (const progress of [
       null,

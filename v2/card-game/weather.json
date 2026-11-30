@@ -61,7 +61,8 @@
         "greek-athens-harbor",
         "greek-road-athens-harbor",
         "greek-road-piraeus-eleusis",
-        "greek-road-coast"
+        "greek-road-coast",
+        "greek-road-saronic"
       ],
       "open": [
         "greek-city-road-fork",
@@ -69,6 +70,7 @@
         "greek-road-athens-piraeus",
         "greek-road-athens-colonus",
         "greek-road-athens-eleusis",
+        "greek-road-cithaeron-eleusis",
         "greek-road-athens-marathon",
         "greek-road-colonus-eleusis",
         "greek-road-colonus-marathon",

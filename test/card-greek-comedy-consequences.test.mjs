@@ -122,7 +122,12 @@ describe("comedy aftermath cards", () => {
       const item = `${stem}-${reward}`;
       const choiceId = `${stem}-${followup}`;
       const { subject: target, text } = choices.get(choiceId);
-      const { s: carrying } = settle(stem, branch).take(item);
+      const settled = settle(stem, branch);
+      const scene = settled.s.actors.vale.place;
+      const keeper = settled.s.items[item].holder;
+      expect(settled.s.actors[keeper].place).not.toBe(scene);
+      settled.move(settled.s.actors[keeper].place).act("ask", { item });
+      const { s: carrying } = settled.move(scene);
       const { action } = cardPlay(carrying, [item, target]);
       expect(action).toMatchObject({ kind: "give", item, target });
       expect(packGiveChoice(carrying, action)?.choiceId).toBe(choiceId);

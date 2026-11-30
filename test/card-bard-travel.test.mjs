@@ -59,13 +59,13 @@ describe("ordinary bard travel", () => {
     let s = decodeSave(JSON.stringify(old));
     expect(s.actors[singer].place).toBe("greek-argolid-road");
     s = act(s);
-    expect(s.actors[singer].place).toBe("greek-harbor");
+    expect(s.actors[singer].place).toBe("greek-road-saronic");
     expect(s.actors[singer].want).toMatchObject({ kind: "place", target: "station" });
   });
   it("takes one legal offscreen step each turn and stays at the place it wants", () => {
     let s = createWorld();
     s.actors.vale.place = "pond";
-    s.actors[singer].place = "greek-argolid-road";
+    s.actors[singer].place = "greek-harbor";
     wants(s, "greek-well");
     s.actors.keeper.place = "station";
     const trace = [];
@@ -83,14 +83,15 @@ describe("ordinary bard travel", () => {
         ),
       ).toHaveLength(before === after ? 0 : 1);
     }
-    expect(trace.slice(0, 4)).toEqual([
-      "greek-harbor",
+    expect(trace).toEqual([
       "greek-road-thebes",
       "greek-courtyard",
       "greek-well",
+      "greek-well",
+      "greek-well",
     ]);
     const met = s.log.find((e) => e.verb === "want_met" && e.actorId === singer);
-    expect(met).toMatchObject({ turn: 4, wantMet: { kind: "place", target: "greek-well" } });
+    expect(met).toMatchObject({ turn: 3, wantMet: { kind: "place", target: "greek-well" } });
   });
   it("calls the actual ship, sails it, and preserves destination through reload", () => {
     let s = createWorld();

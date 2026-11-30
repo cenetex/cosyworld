@@ -40,11 +40,12 @@ describe("local town visits and road history", () => {
         .map(([id]) => id)
         .sort(),
     ).toEqual([
-      "greek-cithaeron",
       "greek-road-athens-eleusis",
       "greek-road-athens-marathon",
       "greek-road-athens-piraeus",
+      "greek-road-cithaeron-eleusis",
       "greek-road-sacred-way",
+      "greek-road-saronic",
     ]);
     expect(exits(w, "greek-athens", "vale")).toEqual([
       "greek-acropolis",
@@ -58,6 +59,7 @@ describe("local town visits and road history", () => {
     expect(exits(w, "greek-colonus", "vale")).toEqual(["greek-attic-farm"]);
     expect(exits(w, "greek-piraeus", "vale")).toEqual([
       "greek-road-athens-piraeus",
+      "greek-road-saronic",
     ]);
     expect(roads.map(([id]) => id).sort()).toEqual([
       "greek-cithaeron",
@@ -65,8 +67,10 @@ describe("local town visits and road history", () => {
       "greek-road-athens-eleusis",
       "greek-road-athens-marathon",
       "greek-road-athens-piraeus",
+      "greek-road-cithaeron-eleusis",
       "greek-road-royal",
       "greek-road-sacred-way",
+      "greek-road-saronic",
       "greek-road-scythia",
       "greek-road-thebes",
     ]);
@@ -81,9 +85,7 @@ describe("local town visits and road history", () => {
     expect(entityActive(w, road)).toBe(true);
     expect(exits(w, "greek-harbor", "vale")).not.toContain("greek-courtyard");
     expect(exits(w, "greek-courtyard", "vale")).not.toContain("greek-harbor");
-    expect(exits(w, "greek-harbor", "vale")).toEqual(
-      expect.arrayContaining([road, "greek-argolid-road"]),
-    );
+    expect(exits(w, "greek-harbor", "vale")).toEqual([road, "greek-ship"]);
     expect(exits(w, road, "vale")).toEqual(["greek-harbor", "greek-courtyard"]);
     w.actors.vale.place = "greek-harbor";
     let s = w;

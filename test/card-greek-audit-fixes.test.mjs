@@ -114,12 +114,14 @@ describe("Attica is simply there", () => {
       expect(pack().receipts[`${progress}-${step}`]).toBe(t.s.turn);
     }
     expect(pack().flags[`${progress}-done`]).toBe(true);
+    expect(t.s.items[bond].holder).toBe(marathonRoad);
     const publicCase = t.fork();
     const publicState = () => publicCase.s.packs["greek-drama"];
     expect(entityActive(publicCase.s, summons)).toBe(false);
     publicCase.talk("marathon-keeper");
     expect(publicState().choices[disposition]).toBeUndefined();
-    publicCase.take(bond).act("read", { item: bond }).talk("marathon-keeper");
+    publicCase.move(marathonRoad).take(bond).move(marathon);
+    publicCase.act("read", { item: bond }).talk("marathon-keeper");
     expect(publicState().choices[disposition]).toBeUndefined();
     publicCase.drop(bond).act("wait");
     expect(publicState().choices[disposition]).toBeUndefined();
@@ -129,7 +131,7 @@ describe("Attica is simply there", () => {
     expect(entityActive(publicCase.s, summons)).toBe(true);
     expect(decodeSave(encodeSave(publicCase.s))).toEqual(publicCase.s);
 
-    t.take(bond).give(bond, "marathon-alcmene");
+    t.move(marathonRoad).take(bond).move(marathon).give(bond, "marathon-alcmene");
     expect(pack().choices[disposition]).toBe("household");
     expect(t.s.items[bond].holder).toBe(marathon);
     expect(decodeSave(encodeSave(t.s))).toEqual(t.s);

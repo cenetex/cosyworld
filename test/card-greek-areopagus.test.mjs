@@ -90,6 +90,7 @@ describe("Aeschylean household evidence at the Areopagus", () => {
     const source = openAccount("ismene", "sanctuary")
       .move("argos-tomb")
       .talk("electra-aeschylus")
+      .move("argos-palace")
       .take(tomb);
     const court = goToCourt(source);
     expect(choices(court)[account]).toBe("aeschylus");
@@ -161,14 +162,17 @@ describe("Aeschylean household evidence at the Areopagus", () => {
   it("lets a reader leave the tomb tablet in Argos and file before either local scene opens", () => {
     const source = openAccount("ismene", "sanctuary")
       .move("argos-tomb")
+      .talk("electra-aeschylus")
+      .move("argos-palace")
       .take(tomb)
       .act("read", { item: tomb })
       .drop(tomb);
     const court = goToCourt(source).talk(athena);
     const { flags } = court.s.packs[pack];
-    expect(flags["greek-atreid-heard-aeschylus"]).toBeUndefined();
+    expect(flags["greek-atreid-heard-aeschylus"]).toBe(true);
+    expect(choices(court)["greek-atreid-response"]).toBeUndefined();
     expect(flags[heard]).toBeUndefined();
-    expect(court.s.items[tomb].holder).toBe("greek-argos-tomb");
+    expect(court.s.items[tomb].holder).toBe("greek-argos-palace");
     expect(receipts(court)[file]).toBe(court.s.turn);
     court.act("read", { item: order }).talk(fury);
     expect(receipts(court)[admit]).toBe(court.s.turn);
@@ -180,6 +184,7 @@ describe("Aeschylean household evidence at the Areopagus", () => {
     const source = openAccount("creon", "palace")
       .move("mycenae-palace")
       .talk("electra-sophocles")
+      .move("argive-jury")
       .take(rival)
       .act("read", { item: rival });
     expect(knowsFact(source.s, "vale", `claim:${pack}:${rival}:waiting`)).toBe(

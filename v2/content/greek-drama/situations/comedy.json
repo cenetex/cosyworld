@@ -39,7 +39,7 @@
     "greek-story-aristophanes-wasps-second-answer": {
       "id": "greek-story-aristophanes-wasps-licked-bowl",
       "name": "The Dog’s Licked Bowl",
-      "holder": "greek-jury-house",
+      "holder": "greek-story-aristophanes-clouds-first",
       "art": "assets/greek-drama/libation-cup.png",
       "seed": "The dog licked it clean after acquittal. Bdelycleon will put it away for the next meal."
     },
@@ -75,7 +75,7 @@
     "greek-story-aristophanes-birds-second-answer": {
       "id": "greek-story-aristophanes-birds-speaking-sprig",
       "name": "The Sparrows’ Speaking Sprig",
-      "holder": "greek-bird-wilderness",
+      "holder": "greek-story-aristophanes-peace-first",
       "art": "assets/greek-drama/olive-branch.webp",
       "seed": "The sparrows bring this to mark their turn and ask the Hoopoe to tie it to the council perch."
     },
@@ -136,7 +136,7 @@
     "greek-story-aristophanes-wealth-first-answer": {
       "id": "greek-story-aristophanes-wealth-sowing-seed",
       "name": "Chremylus’s Sowing Seed",
-      "holder": "greek-attic-farm",
+      "holder": "greek-story-aristophanes-acharnians-first",
       "art": "assets/greek-drama/wheat.png",
       "seed": "The last seed Chremylus bought with the coin. Take it to him for the final furrow."
     },

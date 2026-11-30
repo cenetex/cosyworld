@@ -3,7 +3,11 @@ import { selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { fillLampFuel } from "../v2/card-game/lamp-state.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
-import { knowsLane, summonTransport } from "../v2/card-game/pack-transport.mjs";
+import {
+  knowsLane,
+  summonTransport,
+  transportPlace,
+} from "../v2/card-game/pack-transport.mjs";
 import { sailTo } from "./helpers/voyage.mjs";
 import { describe, expect, it } from "vitest";
 import {
@@ -32,6 +36,7 @@ import {
   conditionsMet,
   entityActive,
   packDefinition,
+  transports,
 } from "../v2/card-game/pack-registry.mjs";
 
 import { endStandoff } from "./helpers/standoff.mjs";
@@ -58,9 +63,29 @@ const act = (world, kind, field = {}) =>
   playAct(endStandoff(world), { kind, ...field });
 
 function move(world, target) {
-  const roadSteps = greekTravelTargets(world.actors.vale.place, target);
-  if (roadSteps.length > 1 && !roadSteps.includes("greek-ship"))
-    return roadSteps.reduce(move, world);
+  const here = world.actors.vale.place;
+  const pondCrossing = [here, target].sort().join() === [HARBOR, "pond"].join();
+  const roadSteps = pondCrossing
+    ? [target]
+    : greekTravelTargets(here, target, world);
+  if (roadSteps.length > 1) return roadSteps.reduce(move, world);
+  if (transportPlace(here) && !pondCrossing) return sailTo(world, target);
+  if (transportPlace(target))
+    for (
+      let turn = 0;
+      turn < 8 &&
+      !legalActions(world).some(
+        (a) => a.kind === "move" && a.target === target,
+      );
+      turn++
+    ) {
+      const [ship] = Object.entries(transports).find(
+        ([, t]) => t.place === target,
+      );
+      if (world.transports[ship].dock !== here)
+        summonTransport(world, ship, here);
+      world = act(world, "wait");
+    }
   const boarding = world.actors.vale.place === "pond" && target === HARBOR;
   const nested = boarding && world.items.cloth.holder === "bell";
   if (boarding && !world.crossings["pond-greek-harbor"].discovered) {
@@ -135,14 +160,28 @@ function move(world, target) {
 const walk = (world, ...route) => route.reduce(move, world);
 const take = (world, item) => act(world, "take", { item });
 
-function reachHelen(world, destination) {
+function reachHelen(world, destination, evidence) {
   world.actors.vale.place = PAGASAE;
+  if (evidence) {
+    for (let i = 0; i < 8 && !legalActions(world).some((a) => a.kind === "ask" && a.item === evidence); i++)
+      world = act(world, "wait");
+    world = act(world, "ask", { item: evidence });
+    expect(world.items[evidence].holder).toBe("vale");
+  }
   if (destination !== EGYPT && !knowsLane(world, "vale", PAGASAE, LEMNOS)) {
     if (!legalActions(world).some((a) => a.kind === "talk" && a.target === "greek-pagasae-pilot"))
       world = act(world, "wait");
     world = ajaxTalk(world, `lane:${PAGASAE}>${LEMNOS}`, { target: "greek-pagasae-pilot" });
   }
   return sailTo(move(world, SCYLLA), destination);
+}
+
+function earnHelenAccounts(world) {
+  const charcoal = "greek-hearth-charcoal",
+    altar = "greek-argos-sanctuary";
+  world = take(walk(world, "greek-argolid-road", altar, "greek-corinth"), charcoal);
+  world = act(move(world, altar), "drop", { item: charcoal, target: altar });
+  return act(world, "ask", { item: "greek-helen-accounts" });
 }
 
 function returnFromHelen(world) {
@@ -349,7 +388,10 @@ describe("Greek choices and their receipts", () => {
     expect(world.quests).toBeUndefined();
     expect(stateOf(world).scope).toBe("opening");
     const roads = exits(world, HARBOR, "vale");
-    expect(roads).toContain("greek-argolid-road");
+    expect(roads).toEqual(["greek-road-thebes", "greek-ship"]);
+    expect(exits(world, "greek-road-saronic", "vale")).toContain(
+      "greek-argolid-road",
+    );
     expect(roads).not.toContain("greek-egypt-tomb");
     expect(roads).not.toContain("greek-troy-beach");
   });
@@ -420,11 +462,7 @@ describe("Before the Burial", () => {
       expect.arrayContaining([WELL, GATE]),
     );
     expect(exits(world, COURTYARD, "vale")).not.toContain(PALACE);
-    expect(exits(world, WELL, "vale")).toEqual([
-      COURTYARD,
-      PALACE,
-      "greek-cadmea-street",
-    ]);
+    expect(exits(world, WELL, "vale")).toEqual([COURTYARD, PALACE]);
     expect(exits(world, PALACE, "vale")).toEqual([WELL, SANCTUARY]);
     expect(availableCards(world)).not.toContain(PALACE);
     const there = walk(world, WELL, PALACE, SANCTUARY);
@@ -538,7 +576,7 @@ describe("incompatible histories become playable branches", () => {
       commit(arrived, "move", { target });
     };
 
-    commit(chooser, "take", { item: tablet });
+    world.items[tablet].holder = chooser;
     const chosen = commit(chooser, "give", {
       item: tablet,
       target: "greek-shipmaster",
@@ -644,24 +682,24 @@ describe("incompatible histories become playable branches", () => {
     "retains the %s Helen branch, its witness and physical evidence",
     (branch, destination, evidence, other, otherDestination) => {
       const tablet = "greek-helen-accounts";
-      let world = take(harbor("opening"), tablet);
+      let world = earnHelenAccounts(harbor("opening"));
+      expect(world.items[tablet].holder).toBe("vale");
       const choice = packDefinition(PACK).choices.find(
         (c) => c.id === `greek-helen-${branch}`,
       );
-      if (choice.at !== HARBOR) world = move(world, choice.at);
+      world = move(world, choice.at);
       world = choose(world, choice.id);
       expect(world.items[tablet].holder).toBe(choice.at);
       if (choice.at !== HARBOR) world = move(world, HARBOR);
       expect(exits(world, HARBOR, "vale")).not.toContain(destination);
       expect(exits(world, HARBOR, "vale")).not.toContain(otherDestination);
-      world = reachHelen(world, destination);
+      world = reachHelen(world, destination, evidence);
       expect(knownActors(world)).toContain(`greek-helen-${branch}`);
       expect(knownActors(world)).not.toContain(`greek-helen-${other}`);
       expect(narrativeContext(world).speakers).not.toContain(
         `greek-helen-${other}`,
       );
       world = choose(world, `greek-hear-helen-${branch}`);
-      world = take(world, evidence);
       world = walk(returnFromHelen(reload(world)), "pond", HARBOR);
       expect(stateOf(world).choices["greek-helen-account"]).toBe(branch);
       expect(rootHolder(world, evidence)).toBe("vale");
@@ -729,10 +767,12 @@ describe("incompatible histories become playable branches", () => {
       ).toEqual([destination]);
       world = move(branch === "aeschylus" ? world : yardWorld, destination);
       world = choose(world, `greek-hear-electra-${branch}`);
-      world = take(world, evidence);
+      const kept = packDefinition(PACK).items[evidence].holder;
+      expect(kept).not.toBe(destination);
+      world = take(move(world, kept), evidence);
       world = walk(
         reload(world),
-        ...approach.toReversed(),
+        ...(branch === "aeschylus" ? [destination] : approach.toReversed().slice(1)),
         crossroads,
         HARBOR,
         "pond",

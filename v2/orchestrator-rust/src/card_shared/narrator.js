@@ -2370,7 +2370,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 50,
+        revision: 51,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2413,8 +2413,7 @@
           "greek-harbor": {
             name: "The Wine-Dark Harbor",
             exits: [
-              "greek-road-thebes",
-              "greek-argolid-road"
+              "greek-road-thebes"
             ],
             backdrop: "assets/greek-drama/harbor-open-berth.webp",
             seed: "The Charybdis serves Black Pond and Piraeus, while the harbor roads lead inland toward the Scylla\u2019s berth at Pagasae."
@@ -2432,8 +2431,7 @@
             name: "Theban Market Well",
             exits: [
               "greek-courtyard",
-              "greek-palace",
-              "greek-cadmea-street"
+              "greek-palace"
             ],
             backdrop: "assets/greek-drama/market-well-day.webp"
           },
@@ -2502,13 +2500,26 @@
             name: "The Cithaeron Road",
             exits: [
               "greek-battlefield",
-              "greek-eleusis"
+              "greek-cithaeron-shrine"
             ],
             backdrop: "assets/greek-drama/bacchae-cithaeron-day.webp",
             road: [
               "greek-battlefield",
-              "greek-eleusis"
+              "greek-cithaeron-shrine"
             ]
+          },
+          "greek-road-cithaeron-eleusis": {
+            name: "The Eleusis Pass",
+            seed: "The road comes down from the slopes of Cithaeron to the Eleusinian Sanctuary.",
+            exits: [
+              "greek-cithaeron-shrine",
+              "greek-eleusis"
+            ],
+            road: [
+              "greek-cithaeron-shrine",
+              "greek-eleusis"
+            ],
+            backdrop: "assets/greek-drama/attic-road.webp"
           },
           "greek-aulis": {
             name: "Aulis Anchorage",
@@ -2640,7 +2651,7 @@
           "greek-eleusis": {
             name: "Eleusinian Sanctuary",
             exits: [
-              "greek-cithaeron",
+              "greek-road-cithaeron-eleusis",
               "greek-road-athens-eleusis",
               "greek-eleusis-lower-precinct"
             ],
@@ -2678,7 +2689,7 @@
           "greek-argolid-road": {
             name: "The Argolid Crossroads",
             exits: [
-              "greek-harbor",
+              "greek-road-saronic",
               "greek-argos-sanctuary"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp"
@@ -3270,6 +3281,19 @@
             backdrop: "assets/greek-drama/colonists-road.svg",
             retired: true
           },
+          "greek-road-saronic": {
+            name: "The Saronic Road",
+            seed: "The road runs west along the gulf from Piraeus Quays to the Argolid Crossroads.",
+            exits: [
+              "greek-piraeus",
+              "greek-argolid-road"
+            ],
+            road: [
+              "greek-piraeus",
+              "greek-argolid-road"
+            ],
+            backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp"
+          },
           "greek-road-coast": {
             name: "The Coast Road",
             exits: [
@@ -3461,7 +3485,6 @@
           "greek-cadmea-street": {
             name: "Cadmea Street",
             exits: [
-              "greek-well",
               "greek-seven-gates",
               "greek-oedipus-court"
             ],
@@ -3506,7 +3529,9 @@
           "greek-cithaeron-shrine": {
             name: "The Hillside Sanctuary of Cithaeron",
             exits: [
-              "greek-seven-gates"
+              "greek-cithaeron",
+              "greek-seven-gates",
+              "greek-road-cithaeron-eleusis"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-cithaeron-shrine.webp",
             seed: "On Cithaeron the new rites have reached Pentheus\u2019s Thebes."
@@ -4100,14 +4125,11 @@
               path: [
                 "greek-argos-tomb",
                 "greek-argolid-road",
-                "greek-harbor",
-                "greek-road-thebes",
-                "greek-courtyard",
-                "greek-gate",
-                "greek-battlefield",
-                "greek-cithaeron",
-                "greek-eleusis",
-                "greek-road-athens-eleusis",
+                "greek-road-saronic",
+                "greek-piraeus",
+                "greek-road-athens-piraeus",
+                "greek-city-road-fork",
+                "greek-civic-avenue",
                 "greek-athens",
                 "greek-acropolis",
                 "greek-areopagus"
@@ -4822,7 +4844,8 @@
             personalQuests: false,
             seed: "The Danaids\u2019 leader keeps the altar hearth and shares bread with those going on to Corinth.",
             values: {
-              "greek-story-euripides-hippolytus-object": 5
+              "greek-story-euripides-hippolytus-object": 5,
+              "greek-helen-accounts": 5
             },
             want: {
               kind: "place",
@@ -6404,7 +6427,7 @@
           "greek-egypt-testimony": {
             name: "The Egyptian Witness Tablet",
             startLevel: 6,
-            holder: "greek-egypt-tomb",
+            holder: "greek-pagasae-pilot",
             seed: "Records Helen\u2019s stay in Egypt, apart from the phantom sent to Troy.",
             art: "assets/greek-drama/testimony.png",
             requires: [
@@ -6433,7 +6456,7 @@
           },
           "greek-troy-testimony": {
             name: "The Trojan Witness Tablet",
-            holder: "greek-troy-beach",
+            holder: "greek-pagasae-pilot",
             seed: "Records Helen\u2019s journey from Troy, with no phantom in her place.",
             art: "assets/greek-drama/troy-testimony.png",
             requires: [
@@ -6462,7 +6485,7 @@
           },
           "greek-tomb-testimony": {
             name: "The Tomb Witness Tablet",
-            holder: "greek-argos-tomb",
+            holder: "greek-argos-palace",
             seed: "Its account begins with offerings and a meeting at Agamemnon\u2019s tomb.",
             art: "assets/greek-drama/tomb-testimony.png",
             requires: [
@@ -6470,6 +6493,11 @@
                 kind: "choice",
                 key: "greek-atreid-account",
                 value: "aeschylus"
+              },
+              {
+                kind: "flag",
+                key: "greek-atreid-heard-aeschylus",
+                value: true
               }
             ],
             author: "greek-electra-aeschylus",
@@ -6491,7 +6519,7 @@
           },
           "greek-palace-testimony": {
             name: "The Palace Witness Tablet",
-            holder: "greek-mycenae-palace",
+            holder: "greek-argive-jury",
             seed: "Its account begins with Electra waiting outside the Mycenaean palace.",
             art: "assets/greek-drama/palace-testimony.png",
             requires: [
@@ -6499,6 +6527,11 @@
                 kind: "choice",
                 key: "greek-atreid-account",
                 value: "sophocles"
+              },
+              {
+                kind: "flag",
+                key: "greek-atreid-heard-sophocles",
+                value: true
               }
             ],
             author: "greek-electra-sophocles",
@@ -6520,7 +6553,7 @@
           },
           "greek-farm-testimony": {
             name: "The Farmer's Witness Tablet",
-            holder: "greek-argive-farm",
+            holder: "greek-argive-jury",
             seed: "Its account begins in a poor household in the Argive countryside.",
             art: "assets/greek-drama/farm-testimony.png",
             requires: [
@@ -6528,6 +6561,11 @@
                 kind: "choice",
                 key: "greek-atreid-account",
                 value: "euripides"
+              },
+              {
+                kind: "flag",
+                key: "greek-atreid-heard-euripides",
+                value: true
               }
             ],
             author: "greek-electra-euripides",
@@ -6602,7 +6640,7 @@
           },
           "greek-ajax-plea": {
             name: "Teucer\u2019s Written Plea",
-            holder: "greek-greek-camp",
+            holder: "greek-trojan-camp-lane",
             art: "assets/greek-drama/ajax-plea.png",
             requires: [
               {
@@ -6688,7 +6726,7 @@
           },
           "greek-helen-accounts": {
             name: "Helen\u2019s Account Tablet",
-            holder: "greek-harbor",
+            holder: "greek-story-aeschylus-suppliant-women-second",
             art: "assets/greek-drama/helen-accounts.png",
             seed: "Two copied accounts of Helen: the Egyptian account and the song about Troy.",
             author: "greek-rhapsode",
@@ -8213,7 +8251,7 @@
           },
           "greek-marathon-captive-bond": {
             name: "The Captive\u2019s Bond",
-            holder: "greek-marathon",
+            holder: "greek-road-athens-marathon",
             art: "assets/greek-drama/repertoire-greek-marathon-captive-bond.webp",
             seed: "The bearer stands surety for Eurystheus while the guards hold him at the altar.",
             author: "greek-marathon-keeper",
@@ -8387,7 +8425,7 @@
           },
           "greek-story-aristophanes-wasps-licked-bowl": {
             name: "The Dog\u2019s Licked Bowl",
-            holder: "greek-jury-house",
+            holder: "greek-story-aristophanes-clouds-first",
             art: "assets/greek-drama/libation-cup.png",
             seed: "The dog licked it clean after acquittal. Bdelycleon will put it away for the next meal.",
             requires: [
@@ -8453,7 +8491,7 @@
           },
           "greek-story-aristophanes-birds-speaking-sprig": {
             name: "The Sparrows\u2019 Speaking Sprig",
-            holder: "greek-bird-wilderness",
+            holder: "greek-story-aristophanes-peace-first",
             art: "assets/greek-drama/olive-branch.webp",
             seed: "The sparrows bring this to mark their turn and ask the Hoopoe to tie it to the council perch.",
             requires: [
@@ -8562,7 +8600,7 @@
           },
           "greek-story-aristophanes-wealth-sowing-seed": {
             name: "Chremylus\u2019s Sowing Seed",
-            holder: "greek-attic-farm",
+            holder: "greek-story-aristophanes-acharnians-first",
             art: "assets/greek-drama/wheat.png",
             seed: "The last seed Chremylus bought with the coin. Take it to him for the final furrow.",
             requires: [
@@ -9611,6 +9649,10 @@
           {
             from: "greek-piraeus",
             to: "greek-road-athens-piraeus"
+          },
+          {
+            from: "greek-piraeus",
+            to: "greek-road-saronic"
           },
           {
             from: "greek-acharnae",
@@ -11892,7 +11934,7 @@
             ],
             workId: "euripides-children-of-heracles",
             on: "talk",
-            text: "The guards bring Eurystheus to the altar alive. Demophon sets the captive\u2019s bond on the altar and asks who will answer for him, while Alcmene demands custody for the family he drove from its home."
+            text: "The guards bring Eurystheus to the altar alive. Demophon has a captive\u2019s bond drawn up and asks who will answer for him, while Alcmene demands custody for the family he drove from its home."
           },
           {
             id: "greek-open-door-return-dione",
@@ -15592,7 +15634,7 @@
             workId: "aeschylus-libation-bearers",
             on: "talk",
             humanOnly: true,
-            text: "Electra says, \u201CRead the meeting on my tablet or bring it with you. Take the Theban Gate past Cithaeron and Eleusis, then cross Athens to the Acropolis. Ask for Athena at the Areopagus.\u201D",
+            text: "Electra says, \u201CRead the meeting on my tablet or bring it with you. Take the Saronic Road to Piraeus, then cross Athens to the Acropolis. Ask for Athena at the Areopagus.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -15614,7 +15656,7 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "Cilissa hears the terms of Athena\u2019s order and agrees to go with you to Athens. She asks to go through the Theban gate and on past Eleusis so she can say in person what she heard at the palace.",
+            text: "Cilissa hears the terms of Athena\u2019s order and agrees to go with you to Athens. She asks to go by the Saronic Road and through Piraeus so she can say in person what she heard at the palace.",
             requires: [
               {
                 kind: "flag",
@@ -18653,6 +18695,8 @@
             "greek-eleusis-lower-precinct",
             "greek-road-thebes",
             "greek-road-athens-piraeus",
+            "greek-road-saronic",
+            "greek-road-cithaeron-eleusis",
             "greek-road-athens-eleusis",
             "greek-road-athens-marathon",
             "greek-cithaeron",
@@ -26828,7 +26872,8 @@
           "greek-athens-harbor",
           "greek-road-athens-harbor",
           "greek-road-piraeus-eleusis",
-          "greek-road-coast"
+          "greek-road-coast",
+          "greek-road-saronic"
         ],
         open: [
           "greek-city-road-fork",
@@ -26836,6 +26881,7 @@
           "greek-road-athens-piraeus",
           "greek-road-athens-colonus",
           "greek-road-athens-eleusis",
+          "greek-road-cithaeron-eleusis",
           "greek-road-athens-marathon",
           "greek-road-colonus-eleusis",
           "greek-road-colonus-marathon",
@@ -32185,21 +32231,30 @@
 
   // v2/card-game/moved-homes.json
   var moved_homes_default = {
+    "greek-ajax-plea": "greek-greek-camp",
+    "greek-egypt-testimony": "greek-egypt-tomb",
+    "greek-farm-testimony": "greek-argive-farm",
+    "greek-helen-accounts": "greek-harbor",
     "greek-household-token": "greek-sanctuary",
+    "greek-marathon-captive-bond": "greek-marathon",
+    "greek-palace-testimony": "greek-mycenae-palace",
     "greek-story-aeschylus-agamemnon-object": "greek-argos-palace",
     "greek-story-aeschylus-eumenides-object": "greek-areopagus",
     "greek-story-aeschylus-persians-object": "greek-susa",
     "greek-story-aeschylus-seven-thebes-object": "greek-seven-gates",
     "greek-story-aeschylus-suppliant-women-object": "greek-argos-sanctuary",
     "greek-story-aristophanes-acharnians-object": "greek-acharnae",
+    "greek-story-aristophanes-birds-speaking-sprig": "greek-bird-wilderness",
     "greek-story-aristophanes-clouds-object": "greek-thinkery",
     "greek-story-aristophanes-frogs-object": "greek-underworld",
     "greek-story-aristophanes-knights-object": "greek-demos-house",
     "greek-story-aristophanes-lysistrata-object": "greek-acropolis",
     "greek-story-aristophanes-peace-object": "greek-divine-heights",
     "greek-story-aristophanes-thesmophoria-object": "greek-festival",
+    "greek-story-aristophanes-wasps-licked-bowl": "greek-jury-house",
     "greek-story-aristophanes-wasps-object": "greek-jury-house",
     "greek-story-aristophanes-wealth-object": "greek-attic-farm",
+    "greek-story-aristophanes-wealth-sowing-seed": "greek-attic-farm",
     "greek-story-euripides-alcestis-object": "greek-pherae",
     "greek-story-euripides-andromache-object": "greek-thetis",
     "greek-story-euripides-bacchae-object": "greek-cithaeron-shrine",
@@ -32217,6 +32272,8 @@
     "greek-story-sophocles-oedipus-tyrannus-object": "greek-oedipus-court",
     "greek-story-sophocles-philoctetes-object": "greek-lemnos",
     "greek-story-sophocles-women-of-trachis-object": "greek-trachis",
+    "greek-tomb-testimony": "greek-argos-tomb",
+    "greek-troy-testimony": "greek-troy-beach",
     "hoppycat-draft-page": "hoppycat-meraki-atelier",
     "hoppycat-halfway-cup": "hoppycat-halfway-tea-garden",
     "hoppycat-loop-token": "hoppycat-halfway-tea-garden",
@@ -33223,6 +33280,34 @@
     ) || !!commit && Object.keys(known).some(sawCommit);
   }
 
+  // v2/card-game/world/greek-roads.mjs
+  var replacedRoads = [
+    [["harbor", "argolid-road"], ["piraeus", "road-saronic", "argolid-road"]],
+    [["well", "cadmea-street"], ["cithaeron", "cithaeron-shrine"]],
+    [["cithaeron", "eleusis"], ["cithaeron", "cithaeron-shrine", "road-cithaeron-eleusis", "eleusis"]]
+  ];
+  var greekPath = (path) => path.map((place) => `greek-${place}`);
+  var pathEdges = (path) => [path, path.toReversed()].flatMap((way) => way.slice(1).map((to, i) => [way[i], to]));
+  function reconcileThebanRoads(s) {
+    const live = new Set(authoredRouteEdges().map((edge) => edge.join(">")));
+    const replacements = /* @__PURE__ */ new Map();
+    for (const [former, road] of replacedRoads)
+      for (const edge of pathEdges(greekPath(former)))
+        if (!live.has(edge.join(">"))) replacements.set(edge.join(">"), pathEdges(greekPath(road)));
+    for (const [actor, edges] of Object.entries(s.routeKnowledge || {})) {
+      if (!Array.isArray(edges)) continue;
+      const learned = [];
+      const kept = edges.filter((edge) => {
+        const steps = Array.isArray(edge) && replacements.get(edge.join(">"));
+        if (steps) learned.push(...steps);
+        return !steps;
+      });
+      if (!learned.length) continue;
+      s.routeKnowledge[actor] = kept;
+      rememberRoutes(s, actor, learned);
+    }
+  }
+
   // v2/card-game/legacy-saves.mjs
   var SAVE_SCHEMA = 8;
   function canBackfillPackResidents(pack, previous) {
@@ -33291,6 +33376,7 @@
           host.crossed = 0;
         }
       }
+      if (greekRevision < 51) reconcileThebanRoads(s);
     }
     forgetPlaceCards(s, leftHome);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);

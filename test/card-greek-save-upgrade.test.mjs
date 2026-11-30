@@ -323,7 +323,7 @@ it("translates known directions in revision 47 saves and lets travelers leave th
   const shared = dispatchShared({ op: "create", save });
   expect(shared.ok, shared.error).toBe(true);
   for (const loaded of [decodeSave(save), shared.world]) {
-    expect(loaded.packs[greek].revision).toBe(50);
+    expect(loaded.packs[greek].revision).toBe(51);
     expect(loaded.items.bell.holder).toBe("vale");
     expect(loaded.actors.vale.place).toBe(walls);
     expect(knownRoute(loaded, "vale", agora, walls)).toEqual([agora, avenue, fork, walls]);
@@ -331,6 +331,10 @@ it("translates known directions in revision 47 saves and lets travelers leave th
     expect(loaded.routeKnowledge.vale).not.toContainEqual([agora, walls]);
     expect(knownRoute(loaded, rhapsode, "greek-argive-farm", "greek-argolid-road")).toEqual([
       "greek-argive-farm", "greek-argive-jury", "greek-argos-sanctuary", "greek-argolid-road",
+    ]);
+    expect(loaded.routeKnowledge[rhapsode]).not.toContainEqual(["greek-harbor", "greek-argolid-road"]);
+    expect(knownRoute(loaded, rhapsode, "greek-argolid-road", "greek-piraeus")).toEqual([
+      "greek-argolid-road", "greek-road-saronic", "greek-piraeus",
     ]);
     expect(act(loaded, "move", (action) => action.target === fork).actors.vale.place).toBe(fork);
   }

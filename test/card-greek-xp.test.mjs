@@ -36,7 +36,7 @@ describe("boxes the Greek and RatiRadio content credits", () => {
     world.actors.vale.place = "greek-harbor";
     world.actors.vale.visited.push("pond", "greek-harbor");
     world.items.lamp.lit = false;
-    world = act(world, { kind: "take", item: "greek-helen-accounts" });
+    world.items["greek-helen-accounts"].holder = "vale";
     const before = xp(world);
     const xpBefore = paid(world);
     world = act(world, { kind: "give", item: "greek-helen-accounts",

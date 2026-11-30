@@ -42,7 +42,7 @@ function put(s, item, holder) {
 }
 const far = "greek-courtyard";
 const beside = {
-  "greek-eleusis": "greek-cithaeron",
+  "greek-eleusis": "greek-road-cithaeron-eleusis",
   "greek-athens": "greek-road-athens-eleusis",
   "greek-piraeus": "greek-road-athens-piraeus",
   "greek-colonus": "greek-attic-farm",

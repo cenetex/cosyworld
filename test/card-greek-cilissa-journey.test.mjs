@@ -7,7 +7,6 @@ import {
   packPeople,
   packTalkChoice,
 } from "../v2/card-game/pack-registry.mjs";
-import { settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import {
   decodeSave,
@@ -42,14 +41,11 @@ const PALACE_QUESTION = "greek-areopagus-question-from-palace";
 const PATH = [
   TOMB,
   "greek-argolid-road",
-  "greek-harbor",
-  "greek-road-thebes",
-  "greek-courtyard",
-  "greek-gate",
-  "greek-battlefield",
-  "greek-cithaeron",
-  "greek-eleusis",
-  "greek-road-athens-eleusis",
+  "greek-road-saronic",
+  "greek-piraeus",
+  "greek-road-athens-piraeus",
+  "greek-city-road-fork",
+  "greek-civic-avenue",
   "greek-athens",
   "greek-acropolis",
   COURT,
@@ -81,7 +77,7 @@ function fileEvidence(t) {
     .move("gate")
     .waitFor("guard")
     .give("creon-writ", "guard")
-    .move(...PATH.slice(6))
+    .move(COURT)
     .act("talk", { target: ATHENA });
 }
 
@@ -112,9 +108,9 @@ it("finds the Argive testimony, escorts Cilissa, and lets a late arrival open th
   }
   t.move("argolid-road", TOMB).talk(ELECTRA);
   t.act("talk", { target: ELECTRA });
-  expect(lastTalk(t.s, ELECTRA)).toContain("Eleusis");
+  expect(lastTalk(t.s, ELECTRA)).toContain("Saronic Road to Piraeus");
   expect(lastTalk(t.s, ELECTRA)).toContain("Ask for Athena at the Areopagus");
-  t.take("tomb-testimony");
+  t.move("argos-palace").take("tomb-testimony");
   expect(entityActive(t.s, CILISSA)).toBe(false);
   expect(entityActive(t.s, TESTIMONY)).toBe(false);
   expect(invitations(t)).toEqual([]);
@@ -155,21 +151,7 @@ it("finds the Argive testimony, escorts Cilissa, and lets a late arrival open th
   expect(progress(t)).toEqual({ agreement: CONSENT, step: 2 });
   expect(entityActive(t.s, TESTIMONY)).toBe(false);
   t.move(PATH[2]);
-  for (let step = 3; step < PATH.length; step++) {
-    if (PATH[step - 1] === "greek-gate") {
-      const closed = t.fork();
-      closed.s.items["greek-creon-writ"].holder = "greek-courtyard";
-      settleGuards(closed.s);
-      expect(invitations(closed)).toEqual([]);
-      expect(
-        legalActions(closed.s).some(
-          (a) => a.kind === "move" && a.target === PATH[step],
-        ),
-      ).toBe(false);
-      expect(progress(closed).step).toBe(step - 1);
-    }
-    accompany(t, step);
-  }
+  for (let step = 3; step < PATH.length; step++) accompany(t, step);
 
   expect(invitations(t)).toEqual([]);
   expect(entityActive(t.s, TESTIMONY)).toBe(false);
@@ -190,7 +172,7 @@ it("finds the Argive testimony, escorts Cilissa, and lets a late arrival open th
   const shared = dispatchShared({ op: "create", save: encodeSave(t.s) });
   expect(shared.ok, shared.error).toBe(true);
   let world = shared.world;
-  world.actors.mara.place = "greek-harbor";
+  world.actors.mara.place = PATH[2];
   const seats = ["vale", "mara"];
   const act = (kind, fields, actor = "mara") => {
     const request = { actor, world, claimed: seats, present: seats };

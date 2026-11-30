@@ -43,14 +43,17 @@ const talkChoice = (t, target) =>
   packTalkChoice(t.s, { actor: "vale", target })?.choiceId;
 
 function meetElectra(t = traveler(greekStart())) {
-  return arrive(t, "greek-argolid-road")
+  return t
+    .move("argolid-road")
     .take("atreid-record")
     .move("sanctuary")
     .waitFor("ismene")
     .give("atreid-record", "ismene")
-    .move("palace", "well", "courtyard", "harbor", "argolid-road", TOMB)
+    .move("palace", "well", "courtyard", TOMB)
     .talk(ELECTRA)
+    .move("argos-palace")
     .take("tomb-testimony")
+    .move(TOMB)
     .give("tomb-testimony", ELECTRA);
 }
 

@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 50,
+  "revision": 51,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -62,7 +62,6 @@
           "greek-argos-sanctuary",
           "greek-argos-tomb",
           "greek-corinth",
-          "greek-harbor",
           "greek-mycenae-palace",
           "greek-troezen"
         ]
@@ -79,18 +78,24 @@
         "name": "The Exposed Battlefield",
         "places": [
           "greek-battlefield",
-          "greek-cadmea-street",
-          "greek-cithaeron-shrine",
           "greek-courtyard",
           "greek-gate",
-          "greek-heracles-altar",
-          "greek-jocasta-rooms",
-          "greek-oedipus-court",
           "greek-palace",
           "greek-polynices-hollow",
           "greek-sanctuary",
-          "greek-seven-gates",
           "greek-well"
+        ]
+      },
+      {
+        "id": "d-greek-cithaeron-shrine",
+        "name": "The Hillside Sanctuary of Cithaeron",
+        "places": [
+          "greek-cadmea-street",
+          "greek-cithaeron-shrine",
+          "greek-heracles-altar",
+          "greek-jocasta-rooms",
+          "greek-oedipus-court",
+          "greek-seven-gates"
         ]
       },
       {
@@ -119,6 +124,13 @@
           "greek-trojan-camp",
           "greek-trojan-camp-lane",
           "greek-troy"
+        ]
+      },
+      {
+        "id": "d-greek-harbor",
+        "name": "The Wine-Dark Harbor",
+        "places": [
+          "greek-harbor"
         ]
       },
       {
@@ -321,7 +333,7 @@
         "id": "greek-cadmea-street",
         "name": "Cadmea Street",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-cithaeron",
@@ -332,7 +344,7 @@
         "id": "greek-cithaeron-shrine",
         "name": "The Hillside Sanctuary of Cithaeron",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-city-road-fork",
@@ -423,13 +435,13 @@
         "id": "greek-harbor",
         "name": "The Wine-Dark Harbor",
         "kind": "place",
-        "district": "d-greek-argive-jury"
+        "district": "d-greek-harbor"
       },
       {
         "id": "greek-heracles-altar",
         "name": "Zeus’s Altar in the House of Heracles",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-ion-court",
@@ -441,7 +453,7 @@
         "id": "greek-jocasta-rooms",
         "name": "Theban Palace Court",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-jury-house",
@@ -478,7 +490,7 @@
         "id": "greek-oedipus-court",
         "name": "Oedipus’s Palace Forecourt",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-oeta",
@@ -531,6 +543,11 @@
         "kind": "road"
       },
       {
+        "id": "greek-road-cithaeron-eleusis",
+        "name": "The Eleusis Pass",
+        "kind": "road"
+      },
+      {
         "id": "greek-road-royal",
         "name": "The Royal Road",
         "kind": "road"
@@ -538,6 +555,11 @@
       {
         "id": "greek-road-sacred-way",
         "name": "The Road to Delphi",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-saronic",
+        "name": "The Saronic Road",
         "kind": "road"
       },
       {
@@ -571,7 +593,7 @@
         "id": "greek-seven-gates",
         "name": "The Seventh Gate of Thebes",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-cithaeron-shrine"
       },
       {
         "id": "greek-ship",
@@ -787,7 +809,7 @@
       },
       {
         "from": "greek-argolid-road",
-        "to": "greek-harbor",
+        "to": "greek-road-saronic",
         "kind": "exit",
         "gate": null
       },
@@ -931,8 +953,14 @@
         "gate": null
       },
       {
-        "from": "greek-cadmea-street",
-        "to": "greek-well",
+        "from": "greek-cithaeron-shrine",
+        "to": "greek-cithaeron",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-cithaeron-shrine",
+        "to": "greek-road-cithaeron-eleusis",
         "kind": "exit",
         "gate": null
       },
@@ -950,7 +978,7 @@
       },
       {
         "from": "greek-cithaeron",
-        "to": "greek-eleusis",
+        "to": "greek-cithaeron-shrine",
         "kind": "exit",
         "gate": null
       },
@@ -1083,12 +1111,6 @@
       },
       {
         "from": "greek-eleusis",
-        "to": "greek-cithaeron",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-eleusis",
         "to": "greek-eleusis-lower-precinct",
         "kind": "exit",
         "gate": null
@@ -1096,6 +1118,12 @@
       {
         "from": "greek-eleusis",
         "to": "greek-road-athens-eleusis",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-eleusis",
+        "to": "greek-road-cithaeron-eleusis",
         "kind": "exit",
         "gate": null
       },
@@ -1132,12 +1160,6 @@
       {
         "from": "greek-greek-camp",
         "to": "greek-troy",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-harbor",
-        "to": "greek-argolid-road",
         "kind": "exit",
         "gate": null
       },
@@ -1361,6 +1383,12 @@
       },
       {
         "from": "greek-piraeus",
+        "to": "greek-road-saronic",
+        "kind": "route",
+        "gate": null
+      },
+      {
+        "from": "greek-piraeus",
         "to": "hoppycat-signal-jetty",
         "kind": "lane",
         "transport": "greek-ship",
@@ -1417,6 +1445,18 @@
         "gate": null
       },
       {
+        "from": "greek-road-cithaeron-eleusis",
+        "to": "greek-cithaeron-shrine",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-cithaeron-eleusis",
+        "to": "greek-eleusis",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-road-royal",
         "to": "greek-susa",
         "kind": "exit",
@@ -1437,6 +1477,18 @@
       {
         "from": "greek-road-sacred-way",
         "to": "greek-delphi",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-saronic",
+        "to": "greek-argolid-road",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-saronic",
+        "to": "greek-piraeus",
         "kind": "exit",
         "gate": null
       },
@@ -1616,12 +1668,6 @@
       {
         "from": "greek-underworld",
         "to": "greek-eleusis-lower-precinct",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-well",
-        "to": "greek-cadmea-street",
         "kind": "exit",
         "gate": null
       },
@@ -4402,24 +4448,39 @@
             {
               "op": "atom",
               "atom": "choice(key=greek-atreid-account,value=aeschylus)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as aeschylus",
-        "ids": "greek-atreid-account chosen as aeschylus",
+        "words": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set",
+        "ids": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set",
         "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)"
+          "choice(key=greek-atreid-account,value=aeschylus)",
+          "flag(key=greek-atreid-heard-aeschylus,value=true)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-atreid-aeschylus"
+            "greek-atreid-aeschylus",
+            "greek-hear-electra-aeschylus"
           ],
           "choice": [
             "greek-atreid-account=aeschylus"
           ],
+          "flag": [
+            "greek-atreid-heard-aeschylus"
+          ],
           "item": [
             "greek-atreid-record"
+          ],
+          "place": [
+            "greek-argos-tomb"
+          ],
+          "resident": [
+            "greek-electra-aeschylus"
           ]
         }
       },
@@ -4433,24 +4494,39 @@
             {
               "op": "atom",
               "atom": "choice(key=greek-atreid-account,value=sophocles)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-sophocles,value=true)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as sophocles",
-        "ids": "greek-atreid-account chosen as sophocles",
+        "words": "greek-atreid-account chosen as sophocles and greek-atreid-heard-sophocles is set",
+        "ids": "greek-atreid-account chosen as sophocles and greek-atreid-heard-sophocles is set",
         "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)"
+          "choice(key=greek-atreid-account,value=sophocles)",
+          "flag(key=greek-atreid-heard-sophocles,value=true)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-atreid-sophocles"
+            "greek-atreid-sophocles",
+            "greek-hear-electra-sophocles"
           ],
           "choice": [
             "greek-atreid-account=sophocles"
           ],
+          "flag": [
+            "greek-atreid-heard-sophocles"
+          ],
           "item": [
             "greek-atreid-record"
+          ],
+          "place": [
+            "greek-mycenae-palace"
+          ],
+          "resident": [
+            "greek-electra-sophocles"
           ]
         }
       },
@@ -4464,24 +4540,39 @@
             {
               "op": "atom",
               "atom": "choice(key=greek-atreid-account,value=euripides)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-euripides,value=true)"
             }
           ]
         },
-        "words": "greek-atreid-account chosen as euripides",
-        "ids": "greek-atreid-account chosen as euripides",
+        "words": "greek-atreid-account chosen as euripides and greek-atreid-heard-euripides is set",
+        "ids": "greek-atreid-account chosen as euripides and greek-atreid-heard-euripides is set",
         "latch": [
-          "choice(key=greek-atreid-account,value=euripides)"
+          "choice(key=greek-atreid-account,value=euripides)",
+          "flag(key=greek-atreid-heard-euripides,value=true)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
-            "greek-atreid-euripides"
+            "greek-atreid-euripides",
+            "greek-hear-electra-euripides"
           ],
           "choice": [
             "greek-atreid-account=euripides"
           ],
+          "flag": [
+            "greek-atreid-heard-euripides"
+          ],
           "item": [
             "greek-atreid-record"
+          ],
+          "place": [
+            "greek-argive-farm"
+          ],
+          "resident": [
+            "greek-electra-euripides"
           ]
         }
       },
@@ -24903,10 +24994,12 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-atreid-aeschylus-hearing",
-          "act:greek-atreid-aeschylus-refusal"
+          "act:greek-atreid-aeschylus-refusal",
+          "item:greek-tomb-testimony"
         ],
         "gates": [
           "resident:greek-cilissa",
+          "item:greek-tomb-testimony",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-story-aeschylus-agamemnon-record",
           "item:greek-areopagus-cilissa-testimony",
@@ -24946,10 +25039,12 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-atreid-euripides-hearing",
-          "act:greek-atreid-euripides-refusal"
+          "act:greek-atreid-euripides-refusal",
+          "item:greek-farm-testimony"
         ],
         "gates": [
           "resident:greek-cilissa",
+          "item:greek-farm-testimony",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-story-aeschylus-agamemnon-record",
           "item:greek-areopagus-cilissa-testimony",
@@ -24986,10 +25081,12 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-atreid-sophocles-hearing",
-          "act:greek-atreid-sophocles-refusal"
+          "act:greek-atreid-sophocles-refusal",
+          "item:greek-palace-testimony"
         ],
         "gates": [
           "resident:greek-cilissa",
+          "item:greek-palace-testimony",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-story-aeschylus-agamemnon-record",
           "item:greek-areopagus-cilissa-testimony",
@@ -26833,7 +26930,7 @@
       {
         "id": "greek-egypt-testimony",
         "name": "The Egyptian Witness Tablet",
-        "holder": "greek-egypt-tomb",
+        "holder": "greek-pagasae-pilot",
         "consumedBy": [],
         "readBy": [
           "act:greek-helen-egypt-passage",
@@ -26843,7 +26940,7 @@
       {
         "id": "greek-troy-testimony",
         "name": "The Trojan Witness Tablet",
-        "holder": "greek-troy-beach",
+        "holder": "greek-pagasae-pilot",
         "consumedBy": [],
         "readBy": [
           "act:greek-helen-troy-passage",
@@ -26853,7 +26950,7 @@
       {
         "id": "greek-tomb-testimony",
         "name": "The Tomb Witness Tablet",
-        "holder": "greek-argos-tomb",
+        "holder": "greek-argos-palace",
         "consumedBy": [],
         "readBy": [
           "act:greek-areopagus-file-atreid-evidence",
@@ -26866,7 +26963,7 @@
       {
         "id": "greek-palace-testimony",
         "name": "The Palace Witness Tablet",
-        "holder": "greek-mycenae-palace",
+        "holder": "greek-argive-jury",
         "consumedBy": [],
         "readBy": [
           "act:greek-atreid-sophocles-hearing",
@@ -26876,7 +26973,7 @@
       {
         "id": "greek-farm-testimony",
         "name": "The Farmer's Witness Tablet",
-        "holder": "greek-argive-farm",
+        "holder": "greek-argive-jury",
         "consumedBy": [],
         "readBy": [
           "act:greek-atreid-euripides-hearing",
@@ -26928,7 +27025,7 @@
       {
         "id": "greek-ajax-plea",
         "name": "Teucer’s Written Plea",
-        "holder": "greek-greek-camp",
+        "holder": "greek-trojan-camp-lane",
         "consumedBy": [],
         "readBy": [
           "act:greek-ajax-choose-appeal",
@@ -26989,7 +27086,7 @@
       {
         "id": "greek-helen-accounts",
         "name": "Helen’s Account Tablet",
-        "holder": "greek-harbor",
+        "holder": "greek-story-aeschylus-suppliant-women-second",
         "consumedBy": [],
         "readBy": [
           "act:greek-helen-egypt",
@@ -27659,7 +27756,7 @@
       {
         "id": "greek-marathon-captive-bond",
         "name": "The Captive’s Bond",
-        "holder": "greek-marathon",
+        "holder": "greek-road-athens-marathon",
         "consumedBy": [],
         "readBy": [
           "act:greek-marathon-household-custody",
@@ -27729,7 +27826,7 @@
       {
         "id": "greek-story-aristophanes-wasps-licked-bowl",
         "name": "The Dog’s Licked Bowl",
-        "holder": "greek-jury-house",
+        "holder": "greek-story-aristophanes-clouds-first",
         "consumedBy": [
           "greek-story-aristophanes-wasps-set-bowl-aside"
         ],
@@ -27761,7 +27858,7 @@
       {
         "id": "greek-story-aristophanes-birds-speaking-sprig",
         "name": "The Sparrows’ Speaking Sprig",
-        "holder": "greek-bird-wilderness",
+        "holder": "greek-story-aristophanes-peace-first",
         "consumedBy": [
           "greek-story-aristophanes-birds-mark-council-turn"
         ],
@@ -27807,7 +27904,7 @@
       {
         "id": "greek-story-aristophanes-wealth-sowing-seed",
         "name": "Chremylus’s Sowing Seed",
-        "holder": "greek-attic-farm",
+        "holder": "greek-story-aristophanes-acharnians-first",
         "consumedBy": [
           "greek-story-aristophanes-wealth-sow-last-furrow"
         ],
@@ -30449,7 +30546,8 @@
         "choice:greek-eleusis-urn-disposition=altar"
       ],
       "item:greek-farm-testimony": [
-        "choice:greek-atreid-account=euripides"
+        "choice:greek-atreid-account=euripides",
+        "flag:greek-atreid-heard-euripides"
       ],
       "item:greek-hecuba-grave-wreath": [
         "choice:greek-story-euripides-hecuba-outcome=first"
@@ -30498,7 +30596,8 @@
         "resident:greek-theseus"
       ],
       "item:greek-palace-testimony": [
-        "choice:greek-atreid-account=sophocles"
+        "choice:greek-atreid-account=sophocles",
+        "flag:greek-atreid-heard-sophocles"
       ],
       "item:greek-phthia-peleus-surety": [
         "choice:greek-story-euripides-andromache-outcome=second"
@@ -30758,7 +30857,8 @@
         "choice:greek-story-euripides-tauris-outcome=second"
       ],
       "item:greek-tomb-testimony": [
-        "choice:greek-atreid-account=aeschylus"
+        "choice:greek-atreid-account=aeschylus",
+        "flag:greek-atreid-heard-aeschylus"
       ],
       "item:greek-trachis-guard-ration": [
         "choice:greek-story-sophocles-women-of-trachis-outcome=second"
