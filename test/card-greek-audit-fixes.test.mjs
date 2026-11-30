@@ -157,6 +157,22 @@ describe("Attica is simply there", () => {
     expect(decodeSave(encodeSave(t.s))).toEqual(t.s);
   });
 
+  it("lets Theseus take the traveler into his own house after a private welcome", () => {
+    const t = seaRoad();
+    const receipts = () => t.s.packs["greek-drama"].receipts;
+    t.move("athens", "eleusis", "colonus");
+    t.talk("colonus-keeper").drop("oil-flask");
+    t.talk("colonus-keeper").talk("colonus-keeper").talk("colonus-theseus");
+    t.take("oil-flask").give("oil-flask", "colonus-keeper");
+    expect(receipts()["greek-colonus-household-shelter"]).toBeDefined();
+    expect(t.s.items["greek-colonus-private-household-seal"]).toBeUndefined();
+    t.talk("colonus-theseus");
+    expect(receipts()["greek-colonus-welcome-in-house"]).toBe(t.s.turn);
+    expect(receipts()["greek-colonus-welcome-at-watch"]).toBeUndefined();
+    expect(t.s.actors["greek-colonus-theseus"].trust.vale).toBe(2);
+    expect(decodeSave(encodeSave(t.s))).toEqual(t.s);
+  });
+
   it("no pack data reads or writes the burial's old flag", () => {
     const text = JSON.stringify(packDefinition("greek-drama"));
     expect(text).not.toContain("greek-open-door-open");

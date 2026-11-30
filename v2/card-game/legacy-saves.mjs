@@ -27,6 +27,7 @@ import {
 } from "./world/academy.mjs";
 import { forgetUntaughtQuests } from "./world/read-quests.mjs";
 import { settleThebanWine } from "./world/theban-wine.mjs";
+import { extendPackRecords } from "./world/pack-records.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { settleAgreedJourneys } from "./world/greek-suppliants.mjs";
 import { settleGreekWars } from "./world/greek-wars.mjs";
@@ -134,6 +135,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     delete a?.actedAt;
   }
   installPacks(s);
+  extendPackRecords(s);
   if (savedGreekRevision < 53 || savedGreekRevision === undefined)
     relocateAcademyResidents(s);
   const greekRevision = s.packs?.["greek-drama"]?.revision;

@@ -223,32 +223,6 @@
           "value": "second"
         }
       ]
-    },
-    "greek-colonus-private-household-seal": {
-      "name": "Theseus’s Household Seal",
-      "holder": "greek-colonus",
-      "art": "assets/greek-drama/household-token.png",
-      "seed": "The seal gives the daughters a private welcome without naming them on the grove’s roll.",
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-open-door-colonus-done",
-          "value": true
-        },
-        {
-          "kind": "flag",
-          "key": "greek-colonus-household-welcome",
-          "value": true
-        }
-      ],
-      "author": "greek-colonus-theseus",
-      "claims": [
-        {
-          "id": "household",
-          "text": "Theseus pledged a place in his own house for Oedipus’s daughters and left their names off the public roll.",
-          "about": "greek-colonus"
-        }
-      ]
     }
   },
   "choices": [

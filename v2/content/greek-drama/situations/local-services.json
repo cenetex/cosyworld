@@ -292,6 +292,33 @@
           "level": 2
         }
       ]
+    },
+    {
+      "id": "greek-colonus-welcome-in-house",
+      "workId": "sophocles-oedipus-at-colonus",
+      "subject": "greek-colonus-theseus",
+      "at": "greek-colonus",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "Theseus walks you past the stones to the door of his own house, where the daughters are safe inside. He tells his steward to let you in whenever you come, and to say nothing of who stays there.",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-open-door-colonus-done",
+          "value": true
+        },
+        {
+          "kind": "flag",
+          "key": "greek-colonus-household-welcome",
+          "value": true
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 2
+        }
+      ]
     }
   ]
 }
