@@ -1,13 +1,13 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
-import { decodeSave, encodeSave, holdChoice, legalActions, nameOf, senses, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
+import { decodeSave, encodeSave, holdChoice, nameOf, senses, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
 import { settleCrossingUnlocks } from "../v2/card-game/quest-call.mjs";
 import { knowledgeFacts, knowsFact } from "../v2/card-game/knowledge.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { besideOwners, tableOwner, tableQuest, tableQuests } from "../v2/card-game/quest-hand.mjs";
 import { offerWords } from "../v2/card-game/quest-card.mjs";
-import { availableCards, cardPlay } from "../v2/card-game/cards.mjs";
+import { availableCards } from "../v2/card-game/cards.mjs";
 import { fillWants, renewWant } from "../v2/card-game/want.mjs";
 import { fillLampFuel } from "../v2/card-game/lamp-state.mjs";
 import { recordOf } from "../v2/card-game/world/arcana-record.mjs";
@@ -15,7 +15,6 @@ import { seatActors } from "../v2/card-game/human-cast.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { wantFact } from "../v2/card-game/want-talk.mjs";
 import { toldWant } from "../v2/card-game/talk-quest.mjs";
-import { readPage } from "../v2/card-game/read-view.mjs";
 import { publishPipReply } from "./helpers/pip-clue.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
@@ -68,56 +67,49 @@ test("Pip tells a sourced, visible keeper lead on the first pond Talk", () => {
   assert.match(words, /The keeper made the request at Empty station/u);
 });
 
-test("the fixed Station log teaches the same call without Pip and keeps the lead at the Pond", () => {
+test("the keeper tells the same call at the Station without Pip and the lead waits at the Pond", () => {
   let s = createLandingWorld(null, 23);
   choose(s, null);
   s = act(act(s, { kind: "move", target: "pond" }), { kind: "move", target: "station" });
-  const book = "keeper-log";
-  assert.equal(s.items[book].holder, "station");
-  assert.equal(cardPlay(s, [book]).action?.kind, "read");
-  assert(!legalActions(s, "vale").some((a) => a.kind === "take" && a.item === book));
+  assert.equal(s.items["keeper-log"], undefined);
+  assert.equal(s.actors.keeper.place, "station");
   assert(!knowsFact(s, "vale", fact));
   s.actors.moth.place = "attic";
-  const seen = s.eventSeq;
-  s = act(s, { kind: "read", item: book });
-  const entry = s.log.findLast((e) => e.verb === "read" && e.actorId === "vale");
+  s = act(s, { kind: "talk", target: "keeper" });
+  const entry = s.log.findLast((e) => e.verb === "talk" && e.actorId === "vale");
   assert(!entry.witnesses.includes("moth"));
   assert.deepEqual(s.knowledge.known.vale[fact], {
-    kind: "read", teller: null, book, eventSeq: entry.seq, learnedTurn: entry.turn,
+    kind: "heard", teller: "keeper", eventSeq: entry.seq, learnedTurn: entry.turn,
   });
   assert.deepEqual(Object.keys(s.knowledge.facts).filter((id) => id.startsWith("quest:keeper:")), [fact]);
-  const page = readPage(s, "vale", seen);
-  assert.equal(page.author, "The keeper");
-  assert.equal(page.claims.length, 2);
-  assert.match(page.claims[0], /Black cloth held in hand/u);
-  assert.match(page.claims[1], /next call at Black pond/u);
   assert.match(s.knowledge.facts[fact].text, /The keeper wants you to call the ship/u);
-  assert.equal(s.items[book].holder, "station");
   assert.equal(s.crossings[crossing].discovered, false);
   assert.equal(met(s).length, 0);
 
   s = reload(act(s, { kind: "move", target: "pond" }));
-  assert.equal(s.knowledge.known.vale[fact].book, book);
   const ids = availableCards(s), table = tableQuests(s, "vale", ids);
   const lead = table.find((entry) => entry.owner === "keeper");
   assert(!ids.includes("moth") && !ids.includes("keeper"));
   assert.equal(lead.beside, "pond");
-  assert.equal(lead.quest.readFrom, book);
+  assert.equal(lead.quest.atCall, true);
   assert.equal(tableOwner(lead.id, s, "vale"), "pond");
-  assert.match(offerWords(lead.quest), /The keeper via The keeper’s log/u);
+  assert.match(offerWords(lead.quest), /^The keeper: Hold Black cloth at Black pond/u);
   assert(besideOwners(ids, table, s).includes(lead.id));
+  s = act(s, { kind: "move", target: "station" });
+  assert.equal(tableOwner("offer:keeper", s, "vale"), "keeper");
 });
 
-test("an old save gains the fixed log at Station, and a moved log is invalid", () => {
+test("an old save loses the keeper's log and keeps the keeper's call", () => {
   const old = JSON.parse(encodeSave(createLandingWorld(null, 23)));
   const book = "keeper-log";
-  delete old.items[book];
-  delete old.memories[book];
+  old.items[book] = { holder: "station", history: [] };
+  old.memories[book] = structuredClone(old.memories.bell);
   const s = decodeSave(JSON.stringify(old));
-  assert.equal(s.items[book].holder, "station");
-  assert(s.memories[book]);
-  s.items[book].holder = "vale";
-  assert.throws(() => validateWorld(s), { check: "item:keeper-log:holder" });
+  assert.equal(s.items[book], undefined);
+  assert.equal(s.memories[book], undefined);
+  assert.deepEqual(s.actors.keeper.want, old.actors.keeper.want);
+  assert.deepEqual(s.knowledge.facts[fact], old.knowledge.facts[fact]);
+  validateWorld(s);
 });
 
 test("shared history retains the request with matching source event chronology", () => {

@@ -20,8 +20,6 @@ import { greekStart, traveler } from "./helpers/open-door.mjs";
 
 const AUTHORS = {
   "greek-creon-writ": "greek-creon",
-  "ratiradio-station-key": "ratiradio-rati",
-  "ratiradio-request-slip": "ratiradio-rati",
 };
 const WRIT = "greek-creon-writ",
   CREON = "greek-creon";
@@ -75,6 +73,7 @@ describe("text items that teach what they say", () => {
       expect(claims.every((c) => c.author === author), book).toBe(true);
     }
     expect(claimsIn("hoppycat-loop-token")).toEqual([]);
+    expect(claimsIn("ratiradio-station-key")).toEqual([]);
   });
 
   it("give a reader of Creon's Writ its claims, each told as Creon's from it", () => {

@@ -1,8 +1,17 @@
 {
   "note": "Earlier Read wording remains valid in saved and still-open scenes.",
   "sentences": [
+    "A brass key with a worn tag that reads ‘Staff Kitchen, Behind the Station.’",
+    "A lost-property slip with a short list on it.",
     "Leave the Station Key inside the Staff Kitchen and the entrance stays open.",
+    "The Red Beanie, Raven Figurine and Half-full Glass went missing beyond the station and are due back in the Listening Room.",
     "The red beanie, ceramic raven and glass were lost beyond the station and belong in the Listening Room.",
-    "This brass key is for the station's staff."
+    "The staff entrance Behind the Station has one brass key, and the staff have a bad habit of losing it.",
+    "The staff entrance stays open for everyone while the Station Key is inside the Staff Kitchen.",
+    "This brass key is for the station's staff.",
+    "‘Leave the Station Key inside and the staff entrance will stay open,’ reads a note by the lost-property tray."
+  ],
+  "names": [
+    "Request Slip"
   ]
 }

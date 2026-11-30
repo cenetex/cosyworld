@@ -4,7 +4,7 @@ import { imageUrl } from "./images.mjs";
 import { LOCKED_BACK } from "./locked-box.mjs";
 import { tableHolder } from "./mystery-view.mjs";
 import { ownerCard, offerWords, questTier } from "./quest-card.mjs";
-import { questFor, toldWant, revealed, entityActive, itemPlace, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant } from "./rules.mjs";
+import { questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant } from "./rules.mjs";
 
 export function tableQuest(world, viewer, owner) {
   const want = ownerWant(world, owner),
@@ -30,9 +30,8 @@ function callSource(world, viewer, owner) {
   const want = ownerWant(world, owner), here = world.actors[viewer]?.place;
   if (want?.step?.verb !== "call" || !here || world.actors[owner]?.place === here) return null;
   const memory = world.knowledge?.known?.[viewer]?.[questFactId(owner, want)];
-  if (memory?.kind !== "read" ||
-    (here !== want.target && itemPlace(world, memory.book) !== here)) return null;
-  return { beside: here, readFrom: memory.book };
+  if (memory?.teller !== owner || here !== want.target) return null;
+  return { beside: here, atCall: true };
 }
 
 export function tableQuests(world, viewer, ids) {

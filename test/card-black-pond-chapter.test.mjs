@@ -21,7 +21,6 @@ const vale = "vale",
   seed = 17;
 const crossing = "pond-greek-harbor",
   fact = "quest:keeper:pond";
-const log = "keeper-log";
 
 function table(shared = false) {
   let world = shared
@@ -150,12 +149,12 @@ function preparePipSignal(t) {
   expect(t.signal.discovered).toBe(false);
 }
 
-function readLog(t, actor) {
+function hearKeeper(t, actor) {
   expect(knowsFact(t.world, actor, fact)).toBe(false);
-  t.act(actor, { kind: "read", item: log }, [log]);
+  t.act(actor, { kind: "talk", target: "keeper" }, ["keeper"]);
   expect(t.world.knowledge.known[actor][fact]).toMatchObject({
-    kind: "read",
-    book: log,
+    kind: "heard",
+    teller: "keeper",
   });
   expect(t.signal.discovered).toBe(false);
 }
@@ -192,11 +191,11 @@ it("borrows Pip's Lamp and calls the ship by the original signal", () => {
   checkReturn(t, "pond-lamp", "Pip has the Lamp back.");
 });
 
-it("reads the Keeper's log without making Empty Station a ship signal", () => {
+it("hears the keeper at Empty Station without making it a ship signal", () => {
   const t = table();
   enterPond(t);
   move(t, vale, "station", "lamp");
-  readLog(t, vale);
+  hearKeeper(t, vale);
   if (t.world.items.lamp.holder === "moth") t.world.items.lamp.holder = vale;
   t.world.actors.moth.place = "attic";
   t.world.items.cloth.holder = vale;

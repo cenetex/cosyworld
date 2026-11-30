@@ -2,7 +2,6 @@ import { expect, it } from "vitest";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { characterSheet } from "../v2/card-game/character-sheet.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
-import { knowsFact } from "../v2/card-game/knowledge.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
@@ -119,9 +118,7 @@ it.each(["solo", "shared"])(
     move("station");
     move("behind-station");
     move("ratiradio-staff-kitchen");
-    expect(placeText(table.world, "ratiradio-staff-kitchen")).toMatch(/Leave the Station Key inside/u);
-    act("read", { item: "ratiradio-station-key" });
-    expect(knowsFact(table.world, VALE, "claim:ratiradio:ratiradio-station-key:leave-key-inside")).toBe(true);
+    expect(placeText(table.world, "ratiradio-staff-kitchen")).toMatch(/keep the Station Key inside/u);
     drop("ratiradio-station-key", "ratiradio-staff-kitchen");
     move("behind-station");
     move("station");

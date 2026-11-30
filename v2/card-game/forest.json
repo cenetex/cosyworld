@@ -181,17 +181,6 @@
       "name": "Black cloth",
       "startLevel": 11,
       "text": "A square of heavy black cloth."
-    },
-    "keeper-log": {
-      "name": "The keeper’s log",
-      "art": "assets/willows/notebook-book.png",
-      "author": "keeper",
-      "lifecycle": "fixed",
-      "teachesQuest": "pond",
-      "questReadText": "The keeper asks you to make the next call at Black pond and watch the far shore for the ship.",
-      "claims": [
-        { "id": "pond-signal", "text": "The ship takes its signal at Black pond from the Black cloth held in hand and the Lamp burning on the ground.", "about": "pond" }
-      ]
     }
   },
   "initialState": {
@@ -256,10 +245,6 @@
       },
       "cloth": {
         "holder": "moth",
-        "history": []
-      },
-      "keeper-log": {
-        "holder": "station",
         "history": []
       }
     },

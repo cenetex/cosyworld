@@ -1,6 +1,11 @@
 {
   "note": "Earlier Read wording remains valid in saved and still-open scenes.",
   "sentences": [
+    "The keeper asks you to make the next call at Black pond and watch the far shore for the ship.",
+    "The ship takes its signal at Black pond from the Black cloth held in hand and the Lamp burning on the ground.",
     "To call the ship, hold the Black cloth at Black pond while the Lamp burns on the ground there."
+  ],
+  "names": [
+    "The keeper’s log"
   ]
 }
