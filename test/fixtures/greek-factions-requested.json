@@ -1,0 +1,109 @@
+[
+  {
+    "id": "greek-creons-thebes",
+    "name": "Creon’s Thebes",
+    "members": [
+      "greek-creon",
+      "greek-guard",
+      "greek-elder"
+    ],
+    "guard": "greek-guard",
+    "posts": [
+      {
+        "from": "greek-gate",
+        "to": "greek-battlefield"
+      },
+      {
+        "from": "greek-attic-farm",
+        "to": "greek-colonus"
+      },
+      {
+        "from": "greek-road-sacred-way",
+        "to": "greek-delphi"
+      },
+      {
+        "from": "greek-road-athens-piraeus",
+        "to": "greek-piraeus"
+      }
+    ],
+    "want": "greek-creon-writ",
+    "forbids": "greek-shovel"
+  },
+  {
+    "id": "greek-house-of-oedipus",
+    "name": "the House of Oedipus",
+    "members": [
+      "greek-antigone",
+      "greek-ismene"
+    ],
+    "guard": "greek-antigone",
+    "posts": [],
+    "want": "greek-household-token",
+    "forbids": "greek-creon-writ"
+  },
+  {
+    "id": "greek-athenians",
+    "name": "the Athenians",
+    "members": [
+      "greek-story-aristophanes-acharnians-first",
+      "greek-story-aristophanes-lysistrata-first",
+      "greek-story-aristophanes-peace-first",
+      "greek-theseus",
+      "greek-colonus-theseus",
+      "greek-colonus-keeper"
+    ],
+    "guard": "greek-colonus-theseus",
+    "posts": [
+      {
+        "from": "greek-attic-farm",
+        "to": "greek-colonus"
+      },
+      {
+        "from": "greek-road-sacred-way",
+        "to": "greek-delphi"
+      },
+      {
+        "from": "greek-argos-sanctuary",
+        "to": "greek-corinth"
+      },
+      {
+        "from": "greek-road-athens-piraeus",
+        "to": "greek-piraeus"
+      }
+    ],
+    "want": "greek-oil-flask",
+    "forbids": "greek-creon-writ"
+  },
+  {
+    "id": "greek-argives",
+    "name": "the Argives",
+    "members": [
+      "greek-adrastus",
+      "greek-argive-mother",
+      "greek-iphis",
+      "greek-story-aeschylus-suppliant-women-first",
+      "greek-story-aeschylus-suppliant-women-second"
+    ],
+    "guard": "greek-story-aeschylus-suppliant-women-second",
+    "posts": [
+      {
+        "from": "greek-argolid-road",
+        "to": "greek-argos-sanctuary"
+      },
+      {
+        "from": "greek-road-athens-eleusis",
+        "to": "greek-eleusis"
+      },
+      {
+        "from": "greek-road-sacred-way",
+        "to": "greek-delphi"
+      },
+      {
+        "from": "greek-argos-sanctuary",
+        "to": "greek-corinth"
+      }
+    ],
+    "want": "greek-shovel",
+    "forbids": "greek-creon-writ"
+  }
+]

@@ -1,3 +1,4 @@
+import { FACTION_GUARD_KEYS, factionProblems } from "./faction-schema.mjs";
 const record = (v) => v && typeof v === "object" && !Array.isArray(v);
 const owns = (o, key) => record(o) && typeof key === "string" && Object.hasOwn(o, key);
 const idOk = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
@@ -89,7 +90,7 @@ export function warProblems(pack) {
   check(
     record(factions) && sides.length >= 2 && sides.length <= 16 &&
       Object.entries(factions).every(([id, f]) =>
-        idOk(id) && only(f, ["name", "leader", "members"]) && textOk(f.name, 40) &&
+        idOk(id) && only(f, ["name", "leader", "members", ...FACTION_GUARD_KEYS]) && textOk(f.name, 40) &&
         Array.isArray(f.members) && f.members.length >= 1 && f.members.length <= 24 &&
         f.members.every((m) => owns(pack.avatars, m)) && f.members.includes(f.leader)) &&
       new Set(members).size === members.length,
@@ -110,5 +111,5 @@ export function warProblems(pack) {
         [warOffer(war), warPeace(war)].every((id) => (pack.choices || []).some((c) => c.id === id))),
     "wars need an id, two factions, a truce item, and their compiled bough and choices",
   );
-  return problems;
+  return [...problems, ...factionProblems(pack)];
 }

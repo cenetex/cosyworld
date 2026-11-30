@@ -244,7 +244,7 @@ import {
   mayBoard,
   inRange,
   rangeTest,
-  walksHome,
+  walksHome, onDuty,
   keepsHome,
   lifeDataProblems,
   validHome,
@@ -1057,7 +1057,7 @@ function defeatInStandoff(s, c, winner, loser, here) {
   const home = homeOf(loser, s);
   // A guard beaten at its post is knocked through the way it guards, even
   // a third time: its home is the post (rules 100).
-  const post = guardPost(loser);
+  const post = guardPost(loser, s);
   const knocked =
     post?.from === here &&
     !wayLifted(s, post.from, post.to) &&
@@ -2029,7 +2029,7 @@ function residentRound(s, acted) {
       !seen(s.actors[id].place) &&
       !standoffFor(s, id) &&
       s.peaceUntil[id] <= s.turn &&
-      (Number.isFinite(rangeOf(s, id)) || s.actors[id].homeward) &&
+      (Number.isFinite(rangeOf(s, id)) || s.actors[id].homeward || onDuty(s, id)) &&
       !transportPlace(s.actors[id].place),
   );
   const start = walkers.length ? s.turn % walkers.length : 0;

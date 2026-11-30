@@ -16,6 +16,14 @@ import {
   controlledByHuman,
 } from "./human-cast.mjs";
 import { life, lifeField, homeOf } from "./resident-home.mjs";
+import {
+  factionLets,
+  factionPost,
+  factionPosts,
+  factions,
+  orderedWays,
+  siteHolder,
+} from "./faction.mjs";
 
 // --- Guard ---------------------------------------------------------------
 
@@ -23,21 +31,34 @@ import { life, lifeField, homeOf } from "./resident-home.mjs";
 let guardable = null,
   returns = null,
   residentGuards = null,
-  guardians = null;
+  guardians = null,
+  built;
+export const guardableList = () => [
+  ...(life.guardable || []),
+  ...factions()
+    .flatMap((f) => f.posts)
+    .filter(
+      (p) =>
+        !(life.guardable || []).some((w) => w.from === p.from && w.to === p.to),
+    ),
+];
 function guardData() {
-  if (guardable) return;
+  if (guardable && built === factions()) return;
+  built = factions();
   guardable = new Map();
   returns = new Map();
-  for (const { from, to } of life.guardable || []) {
+  for (const { from, to } of guardableList()) {
     if (!guardable.has(from)) guardable.set(from, new Set());
     guardable.get(from).add(to);
     if (!returns.has(to)) returns.set(to, new Set());
     returns.get(to).add(from);
   }
   // Residents who guard by default, from data, at their home.
-  residentGuards = Object.keys(life.residents || {})
+  residentGuards = Object.keys(packPeople)
     .filter(
-      (id) => lifeField(id, "guards") && packPeople[id] && !humanAvatar(id),
+      (id) =>
+        (lifeField(id, "guards") || factionPosts(id).length) &&
+        !humanAvatar(id),
     )
     .sort();
   guardians = [...residentGuards, ...humanAvatarIds];
@@ -50,11 +71,18 @@ export const isGuardable = (from, to) => {
   guardData();
   return Boolean(guardable.get(from)?.has(to));
 };
-export const guardPost = (id) =>
+const ownPost = (id) =>
   lifeField(id, "guards") && !humanAvatar(id)
     ? { from: homeOf(id), to: lifeField(id, "guards") }
     : null;
-export const wayLifted = (s, from, to) => packRouteOpen(s, from, to);
+export const guardPost = (id, s) =>
+  (s && !humanAvatar(id) ? factionPost(s, id) : null) ??
+  ownPost(id) ??
+  (humanAvatar(id) ? null : (factionPosts(id)[0] ?? null));
+const guardPosts = (id) =>
+  factionPosts(id).length ? factionPosts(id) : [ownPost(id)].filter(Boolean);
+export const wayLifted = (s, from, to) =>
+  orderedWays().has(`${from}>${to}`) && packRouteOpen(s, from, to);
 // The ways a guard adds to a place: a guardable way is one way, both
 // directions, open but for its guard. The rest is the pack's own routes.
 export function guardedExits(_s, place) {
@@ -75,6 +103,7 @@ const guardedWay = (from, to) =>
 // only, and only while its player is here. Nobody is barred by their own
 // guard, so a guard knocked through always walks home.
 export function guardOf(s, from, to, traveller = null) {
+  guardData();
   const way = guardedWay(from, to);
   if (!way) return null;
   const [post, beyond] = way;
@@ -95,6 +124,7 @@ export function guardOf(s, from, to, traveller = null) {
         conditionsMet(s, person.packId, person.passWhen, traveller)
       )
         continue;
+      if (factionLets(s, id, post, beyond, from, traveller)) continue;
       return id;
     }
     if (humanPresent(s, id) && !(traveller && controlledByHuman(s, traveller)))
@@ -104,6 +134,8 @@ export function guardOf(s, from, to, traveller = null) {
 }
 // Locked cards show both directions of every guardable way at the traveller's place.
 export const guardedFrom = (place) => guardedExits(null, place);
+const rival = (s, id, post) =>
+  s.actors[id].guarding !== post.to && Boolean(siteHolder(s, post.to, id));
 const inStandoff = (s, id) =>
   (s.standoffs || []).some((c) => Object.hasOwn(c.resolve || {}, id));
 // Residents at their posts guard unless the way is lifted or they are fighting.
@@ -112,13 +144,15 @@ export function settleGuards(s) {
   guardData();
   for (const id of residentGuards) {
     const a = s.actors[id],
-      post = guardPost(id);
+      post = guardPost(id, s);
     if (!a) continue;
     if (
       a.place === post.from &&
       entityActive(s, id) &&
       !wayLifted(s, post.from, post.to) &&
-      !inStandoff(s, id)
+      !inStandoff(s, id) &&
+      !a.sleeping &&
+      !rival(s, id, post)
     )
       a.guarding = post.to;
     else delete a.guarding;
@@ -139,12 +173,15 @@ export function settleGuards(s) {
 // A guard names the place beyond the way: its own post for a resident, any
 // guardable way for a player.
 export function validGuard(s, places) {
+  guardData();
   for (const [id, a] of Object.entries(s.actors)) {
     if (a.guarding === undefined) continue;
-    const post = guardPost(id);
+    const posts = humanAvatar(id) ? [] : guardPosts(id);
     if (
       !Object.hasOwn(places, a.guarding) ||
-      (post ? post.to !== a.guarding : !humanAvatar(id))
+      (posts.length
+        ? !posts.some((post) => post.to === a.guarding)
+        : !humanAvatar(id))
     )
       return false;
   }
