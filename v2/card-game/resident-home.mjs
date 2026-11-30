@@ -18,6 +18,7 @@ import { humanAvatar, unplayedAvatar } from "./human-cast.mjs";
 import { authoredRouteEdges } from "./roaming-routes.mjs";
 import { DAYLIGHT_TURNS } from "./pack-rules.mjs";
 import { BOARDY } from "./boardyai.mjs";
+import { factionPost } from "./faction.mjs";
 
 export { life };
 // The rules day: day then night, turn 0 is 06:00 and each turn half an hour.
@@ -78,6 +79,8 @@ export function homeOf(id, world) {
   const next = resident?.homeWhen;
   if (world && next && conditionsMet(world, resident.packId, next.requires, id))
     return next.place;
+  const post = world ? factionPost(world, id) : null;
+  if (post) return post.from;
   return (
     resident?.home ??
     forest.people[id]?.home ??
@@ -170,12 +173,17 @@ export function displaced(s, id) {
     !inRange(s, id, here)
   );
 }
+export function onDuty(s, id) {
+  const post = factionPost(s, id);
+  return Boolean(post) && homeOf(id, s) === post.from && s.actors[id].place !== post.from;
+}
 // Walking home: displaced, or marked so by a retreat or bedtime.
 export const walksHome = (s, id) =>
   worldLife.on &&
-  rangeOf(s, id) !== null &&
   s.actors[id].place !== homeOf(id, s) &&
-  (Boolean(s.actors[id].homeward) || displaced(s, id));
+  (onDuty(s, id) ||
+    (rangeOf(s, id) !== null &&
+      (Boolean(s.actors[id].homeward) || displaced(s, id))));
 
 export const validHome = (s) =>
   Object.values(s.actors).every(

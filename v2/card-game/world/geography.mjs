@@ -15,6 +15,7 @@ import {
   guardedFrom,
   isGuardable,
 } from "../resident-guard.mjs";
+import { factionLines } from "../faction.mjs";
 import { crossingScenery, crossingExits } from "../pack-rules.mjs";
 import { transportScenery, transportExits } from "../pack-transport.mjs";
 import { stationExits } from "../station-exits.mjs";
@@ -34,6 +35,7 @@ export const placeText = (s, place) =>
       place === "station" ? stationCandidates(s).filter((id) =>
         !stationExits(s, stationCandidates(s)).includes(id)) : []),
     ...transportScenery(s, place, nameOf),
+    ...factionLines(s, place, nameOf),
   ]
     .filter(Boolean)
     .join(" ");

@@ -24,7 +24,6 @@ import {
   packDefinitions,
   packEntity,
   packPeople,
-  packRouteOpen,
   packThings,
   sealedRouteCanOpen,
   transports,
@@ -47,8 +46,8 @@ import {
   humanPresent,
   controlledByHuman,
 } from "../human-cast.mjs";
-import { guardOf } from "../resident-guard.mjs";
-import { life } from "../resident-home.mjs";
+import { guardOf, guardableList, wayLifted } from "../resident-guard.mjs";
+import { factionLock, factions } from "../faction.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { goalsOf, MOST_GOALS } from "./lock-goals.mjs";
 import { academyRoom } from "./academy-layout.mjs";
@@ -74,8 +73,10 @@ const key = (kind, at, id) => `${kind}|${at}|${id}`;
 
 // Ways and made things never change after load; built on first use because
 // the pack registry is still loading when this module is.
+let waysFor;
 function wayDefs() {
-  if (ways) return ways;
+  if (ways && waysFor === factions()) return ways;
+  waysFor = factions();
   ways = new Map();
   const put = (at, id, patch) => {
     const k = key("way", at, id);
@@ -85,7 +86,7 @@ function wayDefs() {
     for (const route of pack.routes || [])
       if (route.sealed) put(route.from, route.to, { pack: pack.id, route });
   // A guard bars his way from both sides (rules 100).
-  for (const { from, to } of life.guardable || []) {
+  for (const { from, to } of guardableList()) {
     put(from, to, { guard: { post: from, beyond: to } });
     put(to, from, { guard: { post: from, beyond: to } });
   }
@@ -210,7 +211,7 @@ const guardMet = (s, def, actor) =>
   Object.values(s.actors).some(
     (a) => a.guarding === def.guard.beyond && a.place === def.guard.post,
   ) &&
-  (packRouteOpen(s, def.guard.post, def.guard.beyond) ||
+  (wayLifted(s, def.guard.post, def.guard.beyond) ||
     !guardOf(s, def.at, def.id, actor));
 
 /**
@@ -415,7 +416,14 @@ export function goalsFor(s, def, actor) {
   switch (def.kind) {
     case "way": {
       const guard = def.guard && guardOf(s, def.at, def.id, actor);
-      if (guard) return [wantOf(s, def, actor) ?? { kind: "person", target: guard }];
+      if (guard)
+        return [
+          wantOf(s, def, actor) ??
+            factionLock(guard, def.guard.post, def.guard.beyond) ?? {
+              kind: "person",
+              target: guard,
+            },
+        ];
       return goalsOf(
         s,
         def.pack,
