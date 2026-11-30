@@ -394,7 +394,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 57,
+      "revision": 58,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1639,12 +1639,14 @@
             "greek-acharnae"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-acharnae-stall.webp",
-          "seed": "Salt and bread change hands under Dicaeopolis’s open market agreement.",
+          "seed": "Megarian salt and Attic bread change hands now that Athens and Sparta are at peace.",
           "requires": [
             {
-              "kind": "choice",
-              "key": "greek-story-aristophanes-acharnians-outcome",
-              "value": "second"
+              "kind": "at_peace",
+              "factions": [
+                "greek-athenians",
+                "greek-spartans"
+              ]
             }
           ]
         },
@@ -1769,8 +1771,7 @@
           "home": "greek-sanctuary",
           "values": {
             "greek-household-token": 4,
-            "greek-bread": 2,
-            "greek-story-euripides-phoenician-women-object": 5
+            "greek-bread": 2
           },
           "seed": "Ismene, sister of Antigone.",
           "portrait": "assets/greek-drama/chthonic-ismene.png",
@@ -2505,7 +2506,6 @@
           "place": "greek-athens",
           "home": "greek-athens",
           "values": {
-            "greek-burial-petition": 5,
             "greek-olive-branch": 1
           },
           "seed": "Theseus, King of Athens.",
@@ -2519,9 +2519,11 @@
               "kind": "any",
               "conditions": [
                 {
-                  "kind": "item_near",
-                  "item": "greek-burial-petition",
-                  "place": "greek-athens"
+                  "kind": "at_peace",
+                  "factions": [
+                    "greek-thebans",
+                    "greek-argives"
+                  ]
                 },
                 {
                   "kind": "met",
@@ -2534,8 +2536,8 @@
             "at": "greek-athens"
           },
           "want": {
-            "kind": "item",
-            "target": "greek-burial-petition"
+            "kind": "person",
+            "target": "greek-aethra"
           }
         },
         "greek-quay-host": {
@@ -3643,7 +3645,7 @@
           "standoffs": false,
           "personalQuests": false,
           "seed": "Jocasta asks for help with the dispute at Theban Palace Court.",
-          "text": "Polynices waits outside with an army, and Eteocles still refuses him the throne. The guard will respect my truce bough, but I can open only one passage before my sons meet.",
+          "text": "Polynices has brought the Argive army to our walls, and Eteocles will not give up the throne. While Thebes and Argos are at war, my sons will not sit at one table. Will you carry an olive bough to King Adrastus for me?",
           "values": {
             "greek-story-euripides-bacchae-object": 5,
             "greek-heralds-wand": 6
@@ -3864,7 +3866,7 @@
           "standoffs": false,
           "personalQuests": false,
           "seed": "Dicaeopolis asks for help with the dispute at Acharnae Market.",
-          "text": "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through.",
+          "text": "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
           "tastes": {
             "likes": "a traveler who hears both sides",
             "sore": "a promise without a deed"
@@ -4141,11 +4143,11 @@
           "personalQuests": false,
           "seed": "Lampito keeps a table on the treasury steps and makes room for travelers.",
           "values": {
-            "greek-truce-wine": 6
+            "greek-olive-branch": 6
           },
           "want": {
             "kind": "item",
-            "target": "greek-truce-wine"
+            "target": "greek-olive-branch"
           },
           "tastes": {
             "likes": "a traveler who shares a loaf",
@@ -4523,11 +4525,11 @@
           "absentReturn": true
         },
         "greek-olive-branch": {
-          "name": "The Herald’s Truce",
+          "name": "Olive Bough",
           "startLevel": 15,
           "holder": "greek-theseus",
           "art": "assets/greek-drama/olive-branch.webp",
-          "seed": "The herald’s burial truce: Thebes gives up the Argive dead under witness.",
+          "seed": "An olive bough bound with wool, carried between enemies to ask for peace.",
           "requires": [
             {
               "kind": "any",
@@ -4545,32 +4547,7 @@
             }
           ],
           "home": "greek-courtyard",
-          "absentReturn": true,
-          "author": "greek-theseus",
-          "claims": [
-            {
-              "id": "argive-dead",
-              "text": "Under the olive bough and before witnesses, Thebes yields the Argive dead to Athens for burial.",
-              "about": "greek-eleusis"
-            }
-          ]
-        },
-        "greek-burial-petition": {
-          "name": "The Mothers’ Petition",
-          "startLevel": 11,
-          "holder": "greek-eleusis",
-          "art": "assets/greek-drama/burial-petition.png",
-          "seed": "The Argive mothers’ request to Athens, with room left for the city’s answer.",
-          "home": "greek-eleusis",
-          "absentReturn": true,
-          "author": "greek-argive-mother",
-          "claims": [
-            {
-              "id": "sons-home",
-              "text": "The Argive mothers at Eleusis ask Athens to return their sons’ bodies from Thebes so they can wash and bury them.",
-              "about": "greek-theseus"
-            }
-          ]
+          "absentReturn": true
         },
         "greek-ash-urn": {
           "name": "The Funeral Urn",
@@ -4580,6 +4557,15 @@
           "seed": "A covered clay urn for the Argive ashes.",
           "home": "greek-eleusis",
           "startsUsed": true,
+          "requires": [
+            {
+              "kind": "at_peace",
+              "factions": [
+                "greek-thebans",
+                "greek-argives"
+              ]
+            }
+          ],
           "locked": {
             "by": "greek-aethra",
             "consumes": [
@@ -4808,12 +4794,6 @@
           "holder": "greek-story-aeschylus-eumenides-first",
           "art": "assets/greek-drama/repertoire-greek-story-euripides-ion-object.webp",
           "seed": "The object The Pythia asks you to bring to the dispute."
-        },
-        "greek-story-euripides-phoenician-women-object": {
-          "name": "Jocasta’s Truce Bough",
-          "holder": "greek-ismene",
-          "art": "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-object.webp",
-          "seed": "An olive bough bound with wool, raised to ask for a truce."
         },
         "greek-story-euripides-bacchae-object": {
           "name": "Ivy-bound fennel staff",
@@ -5905,6 +5885,42 @@
               "about": "greek-colonus"
             }
           ]
+        },
+        "greek-war-thebes-argos-bough": {
+          "type": "greek-olive-branch",
+          "holder": "greek-story-euripides-phoenician-women-first",
+          "home": "greek-jocasta-rooms",
+          "absentReturn": true,
+          "reservedUntil": [
+            {
+              "kind": "at_peace",
+              "factions": [
+                "greek-thebans",
+                "greek-argives"
+              ]
+            }
+          ],
+          "name": "Olive Bough",
+          "art": "assets/greek-drama/olive-branch.webp",
+          "startLevel": 15
+        },
+        "greek-war-athens-sparta-bough": {
+          "type": "greek-olive-branch",
+          "holder": "greek-story-aristophanes-acharnians-first",
+          "home": "greek-acharnae",
+          "absentReturn": true,
+          "reservedUntil": [
+            {
+              "kind": "at_peace",
+              "factions": [
+                "greek-athenians",
+                "greek-spartans"
+              ]
+            }
+          ],
+          "name": "Olive Bough",
+          "art": "assets/greek-drama/olive-branch.webp",
+          "startLevel": 15
         }
       },
       "routes": [
@@ -6131,16 +6147,18 @@
           "to": "greek-acharnae-stall",
           "requires": [
             {
-              "kind": "choice",
-              "key": "greek-story-aristophanes-acharnians-outcome",
-              "value": "second"
+              "kind": "at_peace",
+              "factions": [
+                "greek-athenians",
+                "greek-spartans"
+              ]
             }
           ],
           "sealed": {
             "quest": {
               "kind": "item",
-              "target": "greek-wine-skin",
-              "to": "greek-story-aristophanes-acharnians-second"
+              "target": "greek-olive-branch",
+              "to": "greek-story-aristophanes-lysistrata-second"
             }
           }
         }
@@ -10031,7 +10049,7 @@
           "subject": "greek-story-euripides-phoenician-women-first",
           "at": "greek-jocasta-rooms",
           "workId": "euripides-phoenician-women",
-          "text": "Polynices waits outside with an army, and Eteocles still refuses him the throne. The guard will respect my truce bough, but I can open only one passage before my sons meet. Give Jocasta the bough for her sons’ meeting. Give Antigone the bough to bring households through the gate.",
+          "text": "Polynices has brought the Argive army to our walls, and Eteocles will not give up the throne. While Thebes and Argos are at war, my sons will not sit at one table. Will you carry an olive bough to King Adrastus for me? When there is peace, I can seat my sons together, or Antigone can open the side gate to the households.",
           "on": "talk",
           "requires": [],
           "effects": [
@@ -10048,7 +10066,7 @@
             ],
             "lines": {
               "greek-jocasta-lodge-refugees": "Antigone gave the children who came through the side gate shelter by her room and admitted their families.",
-              "greek-story-euripides-phoenician-women-first-answer": "Jocasta heard both brothers give their terms with the truce bough between them."
+              "greek-story-euripides-phoenician-women-first-answer": "Jocasta heard both brothers give their terms at one table."
             }
           }
         },
@@ -10057,9 +10075,9 @@
           "subject": "greek-story-euripides-phoenician-women-first",
           "at": "greek-jocasta-rooms",
           "workId": "euripides-phoenician-women",
-          "on": "give",
+          "label": "Seat both brothers at one table",
           "humanOnly": true,
-          "text": "Jocasta lays the bough between her sons’ seats. The guard admits Polynices, and Jocasta has each brother name his terms before the other can answer.",
+          "text": "Jocasta seats Eteocles and Polynices at one table now that the armies have stood down. Each brother names his terms before the other can answer.",
           "requires": [
             {
               "kind": "flag",
@@ -10067,9 +10085,11 @@
               "value": true
             },
             {
-              "kind": "holding",
-              "item": "greek-story-euripides-phoenician-women-object",
-              "role": "actor"
+              "kind": "at_peace",
+              "factions": [
+                "greek-thebans",
+                "greek-argives"
+              ]
             },
             {
               "kind": "choice_unset",
@@ -10081,11 +10101,6 @@
               "kind": "choose",
               "key": "greek-story-euripides-phoenician-women-outcome",
               "value": "first"
-            },
-            {
-              "kind": "place_item",
-              "item": "greek-story-euripides-phoenician-women-object",
-              "place": "greek-jocasta-rooms"
             }
           ]
         },
@@ -10094,9 +10109,9 @@
           "subject": "greek-story-euripides-phoenician-women-second",
           "at": "greek-jocasta-rooms",
           "workId": "euripides-phoenician-women",
-          "on": "give",
+          "label": "Open the side gate",
           "humanOnly": true,
-          "text": "Antigone lays the bough at the side gate. The guard holds it open while three households bring their children and water jars into the court.",
+          "text": "Antigone opens the side gate now that the Argives have stood down. Three households bring their children and water jars into the court.",
           "requires": [
             {
               "kind": "flag",
@@ -10104,9 +10119,11 @@
               "value": true
             },
             {
-              "kind": "holding",
-              "item": "greek-story-euripides-phoenician-women-object",
-              "role": "actor"
+              "kind": "at_peace",
+              "factions": [
+                "greek-thebans",
+                "greek-argives"
+              ]
             },
             {
               "kind": "choice_unset",
@@ -10118,11 +10135,6 @@
               "kind": "choose",
               "key": "greek-story-euripides-phoenician-women-outcome",
               "value": "second"
-            },
-            {
-              "kind": "place_item",
-              "item": "greek-story-euripides-phoenician-women-object",
-              "place": "greek-jocasta-rooms"
             }
           ]
         },
@@ -10407,7 +10419,7 @@
           "subject": "greek-story-aristophanes-acharnians-first",
           "at": "greek-acharnae",
           "workId": "aristophanes-acharnians",
-          "text": "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through. Give Dicaeopolis Wine to drink to a household truce. Give the Megarian Wine to pour for the whole market.",
+          "text": "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me? When there is peace, give Dicaeopolis Wine to drink to it at home. Give the Megarian Wine to pour for the whole market.",
           "on": "talk",
           "requires": [],
           "effects": [
@@ -10430,14 +10442,21 @@
           "at": "greek-acharnae",
           "workId": "aristophanes-acharnians",
           "on": "give",
-          "label": "Drink to the household truce",
+          "label": "Drink to the peace at home",
           "humanOnly": true,
-          "text": "Dicaeopolis drinks to his private truce and buys salt for his own table, while the charcoal burners go home with their bread unsalted. “Talk to me before you go,” he adds. “I have oil from my press for Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.”",
+          "text": "Dicaeopolis drinks to the peace and buys salt for his own table before anyone else. “Talk to me before you go,” he adds. “I have oil from my press for Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.”",
           "requires": [
             {
               "kind": "flag",
               "key": "greek-story-aristophanes-acharnians-heard",
               "value": true
+            },
+            {
+              "kind": "at_peace",
+              "factions": [
+                "greek-athenians",
+                "greek-spartans"
+              ]
             },
             {
               "kind": "holding",
@@ -10467,14 +10486,21 @@
           "at": "greek-acharnae",
           "workId": "aristophanes-acharnians",
           "on": "give",
-          "label": "Open the Megarian’s stall",
+          "label": "Pour for the whole market",
           "humanOnly": true,
-          "text": "The Megarian pours the Wine for both sides of the rope and then drops it, so the charcoal burners trade their bread for salt in the open market. “Tell Thaleia at Piraeus what the market agreed,” he says.",
+          "text": "The Megarian pours the Wine for both sides of the rope, and the charcoal burners trade their bread for his salt in the open market. “Tell Thaleia at Piraeus what the market agreed,” he says.",
           "requires": [
             {
               "kind": "flag",
               "key": "greek-story-aristophanes-acharnians-heard",
               "value": true
+            },
+            {
+              "kind": "at_peace",
+              "factions": [
+                "greek-athenians",
+                "greek-spartans"
+              ]
             },
             {
               "kind": "holding",
@@ -13559,6 +13585,144 @@
           ]
         },
         {
+          "id": "greek-war-thebes-argos-offer",
+          "subject": "greek-story-euripides-phoenician-women-first",
+          "at": "greek-jocasta-rooms",
+          "on": "talk",
+          "humanOnly": true,
+          "text": "Jocasta puts an Olive Bough in your hands. “Carry it to Adrastus. If the Argives take it, the Thebans and the Argives are at peace.”",
+          "fullHandsText": "Jocasta holds out an Olive Bough, but your hands are full.",
+          "requires": [
+            {
+              "kind": "at_war",
+              "factions": [
+                "greek-thebans",
+                "greek-argives"
+              ]
+            },
+            {
+              "kind": "holding",
+              "item": "greek-war-thebes-argos-bough",
+              "actor": "greek-story-euripides-phoenician-women-first"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "give_item",
+              "item": "greek-war-thebes-argos-bough"
+            }
+          ]
+        },
+        {
+          "id": "greek-war-thebes-argos-peace",
+          "subject": "greek-adrastus",
+          "at": "greek-eleusis",
+          "on": "give",
+          "humanOnly": true,
+          "text": "Adrastus takes the Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis.",
+          "requires": [
+            {
+              "kind": "at_war",
+              "factions": [
+                "greek-thebans",
+                "greek-argives"
+              ]
+            },
+            {
+              "kind": "holding",
+              "item": "greek-war-thebes-argos-bough",
+              "role": "actor"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "make_peace",
+              "factions": [
+                "greek-thebans",
+                "greek-argives"
+              ]
+            },
+            {
+              "kind": "place_item",
+              "item": "greek-war-thebes-argos-bough",
+              "place": "greek-eleusis"
+            },
+            {
+              "kind": "trust",
+              "level": 2
+            }
+          ]
+        },
+        {
+          "id": "greek-war-athens-sparta-offer",
+          "subject": "greek-story-aristophanes-acharnians-first",
+          "at": "greek-acharnae",
+          "on": "talk",
+          "humanOnly": true,
+          "text": "Dicaeopolis puts an Olive Bough in your hands. “Carry it to Lampito. If the Spartans take it, the Athenians and the Spartans are at peace.”",
+          "fullHandsText": "Dicaeopolis holds out an Olive Bough, but your hands are full.",
+          "requires": [
+            {
+              "kind": "at_war",
+              "factions": [
+                "greek-athenians",
+                "greek-spartans"
+              ]
+            },
+            {
+              "kind": "holding",
+              "item": "greek-war-athens-sparta-bough",
+              "actor": "greek-story-aristophanes-acharnians-first"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "give_item",
+              "item": "greek-war-athens-sparta-bough"
+            }
+          ]
+        },
+        {
+          "id": "greek-war-athens-sparta-peace",
+          "subject": "greek-story-aristophanes-lysistrata-second",
+          "at": "greek-acropolis",
+          "on": "give",
+          "humanOnly": true,
+          "text": "Lampito takes the Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again.",
+          "requires": [
+            {
+              "kind": "at_war",
+              "factions": [
+                "greek-athenians",
+                "greek-spartans"
+              ]
+            },
+            {
+              "kind": "holding",
+              "item": "greek-war-athens-sparta-bough",
+              "role": "actor"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "make_peace",
+              "factions": [
+                "greek-athenians",
+                "greek-spartans"
+              ]
+            },
+            {
+              "kind": "place_item",
+              "item": "greek-war-athens-sparta-bough",
+              "place": "greek-acropolis"
+            },
+            {
+              "kind": "trust",
+              "level": 2
+            }
+          ]
+        },
+        {
           "id": "greek-acharnae-trader-loaf-supply",
           "at": "greek-acharnae-stall",
           "subject": "greek-acharnae-stall",
@@ -15224,7 +15388,6 @@
           "greek-decree",
           "greek-household-token",
           "greek-provisions",
-          "greek-burial-petition",
           "greek-ash-urn",
           "greek-olive-branch",
           "greek-creon-writ",
@@ -15246,7 +15409,6 @@
           "greek-story-euripides-trojan-women-object",
           "greek-story-euripides-tauris-object",
           "greek-story-euripides-ion-object",
-          "greek-story-euripides-phoenician-women-object",
           "greek-story-euripides-bacchae-object",
           "greek-story-euripides-iphigenia-at-aulis-object",
           "greek-story-euripides-cyclops-object",
@@ -15320,7 +15482,9 @@
           "greek-mycenae-hearing-cup",
           "greek-lemnos-crew-food",
           "greek-lemnos-neoptolemus-water",
-          "greek-colonus-private-household-seal"
+          "greek-colonus-private-household-seal",
+          "greek-war-thebes-argos-bough",
+          "greek-war-athens-sparta-bough"
         ],
         "choices": [
           "greek-return-water-jar",
@@ -15574,6 +15738,10 @@
           "greek-delphi-hear-ion",
           "greek-argos-admit-appeal",
           "greek-argos-hear-family-plea",
+          "greek-war-thebes-argos-offer",
+          "greek-war-thebes-argos-peace",
+          "greek-war-athens-sparta-offer",
+          "greek-war-athens-sparta-peace",
           "greek-acharnae-trader-loaf-supply",
           "greek-acharnae-private-loaf-supply",
           "greek-acharnae-quay-bread-supply",
@@ -15969,6 +16137,63 @@
             }
           ],
           "choiceId": "greek-ajax-learn-shield-tecmessa"
+        }
+      ],
+      "factions": {
+        "greek-thebans": {
+          "name": "the Thebans",
+          "leader": "greek-story-euripides-phoenician-women-first",
+          "members": [
+            "greek-story-euripides-phoenician-women-first",
+            "greek-story-aeschylus-seven-thebes-first",
+            "greek-story-aeschylus-seven-thebes-second"
+          ]
+        },
+        "greek-argives": {
+          "name": "the Argives",
+          "leader": "greek-adrastus",
+          "members": [
+            "greek-adrastus",
+            "greek-argive-mother",
+            "greek-iphis"
+          ]
+        },
+        "greek-athenians": {
+          "name": "the Athenians",
+          "leader": "greek-story-aristophanes-acharnians-first",
+          "members": [
+            "greek-story-aristophanes-acharnians-first",
+            "greek-story-aristophanes-lysistrata-first",
+            "greek-story-aristophanes-peace-first"
+          ]
+        },
+        "greek-spartans": {
+          "name": "the Spartans",
+          "leader": "greek-story-aristophanes-lysistrata-second",
+          "members": [
+            "greek-story-aristophanes-lysistrata-second",
+            "greek-story-aristophanes-acharnians-second"
+          ]
+        }
+      },
+      "wars": [
+        {
+          "id": "greek-war-thebes-argos",
+          "factions": [
+            "greek-thebans",
+            "greek-argives"
+          ],
+          "item": "greek-olive-branch",
+          "text": "Adrastus takes the Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis."
+        },
+        {
+          "id": "greek-war-athens-sparta",
+          "factions": [
+            "greek-athenians",
+            "greek-spartans"
+          ],
+          "item": "greek-olive-branch",
+          "text": "Lampito takes the Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again."
         }
       ],
       "bridge": {

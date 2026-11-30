@@ -14,6 +14,8 @@ import { CONDITION_KINDS } from "../../v2/card-game/pack-schema.mjs";
 // How each condition kind behaves. `latch` kinds read a record that is kept
 // once made; `live` kinds read the world as it stands and can close again.
 export const LATCH_KINDS = [
+  "at_peace",
+  "at_war",
   "flag",
   "choice",
   "choice_unset",
@@ -119,6 +121,8 @@ const WORDS = {
   drawn: (c) => `${c.id} was drawn`,
   home_door: (c, L) => `${c.home} has its door at ${L.place(c.place)}`,
   academy_open: (c, L) => `the drawn quest for ${L.place(c.place)} is complete`,
+  at_peace: (c) => `${c.factions.join(" and ")} are at peace`,
+  at_war: (c) => `${c.factions.join(" and ")} are at war`,
 };
 
 // Things a leaf condition needs done first, as mission-graph node ids.
