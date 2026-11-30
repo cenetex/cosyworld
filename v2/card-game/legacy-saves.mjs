@@ -27,6 +27,8 @@ import {
 } from "./world/academy.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { settleAgreedJourneys } from "./world/greek-suppliants.mjs";
+import { settleGreekWars } from "./world/greek-wars.mjs";
+import { settlePeace } from "./world/factions.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
   laneEdges,
@@ -141,6 +143,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     }
     if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
     if (greekRevision < 56) settleGreekPaperwork(s);
+    if (greekRevision < 58) settleGreekWars(s);
     if (greekRevision < 43) {
       reconcileGreekHoney(s);
       retainGreekResponseHistory(s);
@@ -156,6 +159,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   reconcilePackProgress(s, reworked);
   if (reworked.has("greek-drama") && greekRevision < 57) settleAgreedJourneys(s);
   refreshAcademyQuest(s);
+  settlePeace(s);
   if (reworked.has("greek-drama")) {
     if (greekRevision < 37) reconcileGreekShips(s);
     if (greekRevision < 38 && packEntity("greek-road-north")?.retired)

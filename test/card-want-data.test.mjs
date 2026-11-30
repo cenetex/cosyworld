@@ -110,9 +110,40 @@ describe("want data", () => {
       },
       "greek-story-aristophanes-lysistrata-second": {
         kind: "item",
-        target: "greek-truce-wine",
+        target: "greek-olive-branch",
       },
-      "greek-theseus":{ kind: "item", target: "greek-burial-petition" },
+      "greek-theseus": { kind: "person", target: "greek-aethra" },
+      "greek-story-aeschylus-seven-thebes-first": {
+        kind: "place",
+        target: "greek-seven-gates",
+        step: { verb: "lay", items: ["greek-ember-pot"] },
+      },
+      "greek-story-aeschylus-suppliant-women-second": {
+        kind: "place",
+        target: "greek-argos-sanctuary",
+        step: { verb: "lay", items: ["greek-hearth-charcoal"] },
+      },
+      "greek-story-euripides-alcestis-first": {
+        kind: "item",
+        target: "greek-lustral-water",
+      },
+      "greek-story-euripides-heracles-first": {
+        kind: "item",
+        target: "greek-wool-fillets",
+      },
+      "greek-story-euripides-hippolytus-second": {
+        kind: "item",
+        target: "greek-delphi-wreath",
+      },
+      "greek-story-euripides-medea-first": {
+        kind: "item",
+        target: "greek-trachis-linen",
+      },
+      "greek-story-euripides-trojan-women-first": {
+        kind: "place",
+        target: "greek-troy",
+        step: { verb: "lay", items: ["greek-bordered-cloak"] },
+      },
       "greek-quay-host": { kind: "person", target: "greek-household-witness" },
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
       "willows-swede": { kind: "place", target: "willows-landing" },
@@ -122,9 +153,11 @@ describe("want data", () => {
         target: "hoppycat-red-thread-spool",
       },
       boardyai: { kind: "connect", target: "humans" },
-      ...(packPeople["ratiradio-rati"] ? {
-        "ratiradio-raven": { kind: "place", target: "pond" },
-      } : {}),
+      ...(packPeople["ratiradio-rati"]
+        ? {
+            "ratiradio-raven": { kind: "place", target: "pond" },
+          }
+        : {}),
     });
   });
 

@@ -26,8 +26,10 @@ import {
   readersOf,
   storyConditions,
 } from "./helpers/open-door-check.mjs";
+import { THEBES_ARGOS, endWar } from "./helpers/greek-wars.mjs";
 
 const pack = packDefinition("greek-drama");
+const URN = "greek-ash-urn";
 const wait = (s) => {
   const action = legalActions(s).find((a) => a.kind === "wait" && !a.sleep);
   const done = play(s, action, s.revision);
@@ -61,7 +63,7 @@ function arrive(s, at) {
 describe("each resident opens on its own present thing", () => {
   for (const [who, { item, at }] of Object.entries(OPEN_DOOR_LOCKS))
     it(`${who}: shut, opened by ${item} at ${at}, shut again while unmet, held once met`, () => {
-      let s = createWorld();
+      let s = item === URN ? endWar(createWorld(), THEBES_ARGOS) : createWorld();
       s.actors.vale.place = far;
       expect(entityActive(s, who)).toBe(false);
       expect(packPeople[who].sealed.at).toBe(at);
@@ -186,7 +188,7 @@ describe("the Open Door checklist, computed from the pack", () => {
       Object.keys(OPEN_DOOR_LOCKS).map((id) => [id, chain.lock(id)]),
     );
     expect(Math.max(...Object.values(depths))).toBeLessThanOrEqual(4);
-    expect(depths["greek-argive-mother"]).toBe(4);
+    expect(depths["greek-argive-mother"]).toBe(3);
     expect(chain.gate("greek-gate", "greek-battlefield")).toBeLessThanOrEqual(
       4,
     );
@@ -286,7 +288,7 @@ describe("no placement of a key seals a resident or a road", () => {
     expect(talk).toBeDefined();
     const told = play(opening, talk, opening.revision);
     expect(told.ok, told.error).toBe(true);
-    const base = told.state;
+    const base = key === URN ? endWar(told.state, THEBES_ARGOS) : told.state;
     expect(base.packs["greek-drama"].flags["greek-ajax-open"]).toBe(true);
     // A key can only enter an Academy room after its door opens permanently.
     const places = pack.release.places.filter(

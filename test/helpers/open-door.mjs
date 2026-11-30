@@ -14,13 +14,13 @@ import {
   transportPlace,
 } from "../../v2/card-game/pack-transport.mjs";
 import { errandSkipped, handOver } from "./greek-objects.mjs";
+import { THEBES_ARGOS, endWar } from "./greek-wars.mjs";
 
 export const g = (id) =>
   id === "vale" || id.startsWith("greek-") ? id : `greek-${id}`;
 
 export const OPEN_DOOR_LOCKS = {
   "greek-aethra": { item: "greek-oil-flask", at: "greek-eleusis" },
-  "greek-theseus": { item: "greek-burial-petition", at: "greek-athens" },
   "greek-adrastus": { item: "greek-olive-branch", at: "greek-eleusis" },
   "greek-argive-mother": { item: "greek-ash-urn", at: "greek-eleusis" },
   "greek-iphis": { item: "greek-ash-urn", at: "greek-eleusis" },
@@ -28,7 +28,6 @@ export const OPEN_DOOR_LOCKS = {
   "greek-colonus-keeper": { item: "greek-oil-flask", at: "greek-colonus" },
 };
 export const OPEN_DOOR_KEYS = [
-  "greek-burial-petition",
   "greek-olive-branch",
   "greek-oil-flask",
   "greek-ash-urn",
@@ -262,13 +261,19 @@ export function openDoorStart({ rumours = false } = {}) {
   return world;
 }
 
+export function theseusBough(t) {
+  t.s = endWar(t.s, THEBES_ARGOS);
+  return t
+    .move("athens")
+    .waitFor("theseus")
+    .act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
+}
+
 let plea;
 export function openSeas() {
   if (!plea) {
     const t = traveler(openDoorStart());
-    t.move("eleusis").take("burial-petition");
-    t.move("athens").waitFor("theseus");
-    t.trade("burial-petition", "theseus", "olive-branch").drop("olive-branch");
+    theseusBough(t).drop("olive-branch");
     plea = t.s;
   }
   return structuredClone(plea);

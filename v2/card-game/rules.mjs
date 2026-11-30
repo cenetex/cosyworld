@@ -180,6 +180,7 @@ export {
 } from "./want.mjs";
 export { locationWeather } from "./weather.mjs";
 export { academyQuestText } from "./world/academy.mjs";
+export { expandWars } from "./pack-wars.mjs";
 export { FOOL_PATHS, foolInscription } from "./world/fool-journey.mjs";
 export {
   REFUSED_VERBS,

@@ -3104,15 +3104,6 @@
       "phone": "assets/optimized/phone/webp/greek-drama/burial-ground-night.webp",
       "phoneHash": "80fad5584916ea0518c82d6d85ed387bd99c15ea42261edab372658798a574dc"
     },
-    "assets/greek-drama/burial-petition.png": {
-      "sourceHash": "8da862019d8d638f2a94a4e3fa6f9f929577b9d5a16c7c9a8054d762b090a6f4",
-      "stage": "assets/optimized/stage/png/greek-drama/burial-petition.webp",
-      "stageHash": "c47273b10eecbd62c55e789105d729793de6691255c008e48b25bd59fa536e78",
-      "card": "assets/optimized/card/png/greek-drama/burial-petition.webp",
-      "cardHash": "07c2073cd4bd5f0e7d51ec1b130e5ba964cd43479b8f545cdf7cdf8b33dc2bfc",
-      "phone": "assets/optimized/phone/png/greek-drama/burial-petition.webp",
-      "phoneHash": "8ebe2f060771a125e5b7f4fdf7446d2e30e2aa61ef2c3a6fd81dc058b5666bf9"
-    },
     "assets/greek-drama/chthonic-antigone.png": {
       "sourceHash": "965adf97fdabebed518a124ea9ad7c297278bfec55d438ccfc958c80f7d9f536",
       "stage": "assets/optimized/stage/png/greek-drama/chthonic-antigone.webp",

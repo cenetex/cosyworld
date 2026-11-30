@@ -22,8 +22,6 @@ const AUTHORS = {
   "greek-decree": "greek-creon",
   "greek-creon-writ": "greek-creon",
   "greek-household-token": "greek-ismene",
-  "greek-olive-branch": "greek-theseus",
-  "greek-burial-petition": "greek-argive-mother",
   "greek-ajax-plea": "greek-ajax-teucer",
   "hoppycat-concordance-compass": "hoppycat-rill-current",
   "ratiradio-station-key": "ratiradio-rati",

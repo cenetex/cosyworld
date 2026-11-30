@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { endWar, warOf } from "./helpers/greek-wars.mjs";
 import { cardPlay } from "../v2/card-game/cards.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { knowsLane } from "../v2/card-game/pack-transport.mjs";
@@ -61,6 +62,8 @@ const settle = (t, stem, branch) => {
   );
   const { item } = answer.requires.find(({ kind }) => kind === "holding");
   t.talk(`${stem}-first`);
+  for (const { factions } of answer.requires.filter(({ kind }) => kind === "at_peace"))
+    t.s = endWar(t.s, warOf(factions));
   if (playObject(item)) t.take(item);
   else t.s = handOver(t.s, item);
   return t.give(item, `${stem}-${branch}`);

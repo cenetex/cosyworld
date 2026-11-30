@@ -14,6 +14,8 @@ import { CONDITION_KINDS } from "../../v2/card-game/pack-schema.mjs";
 // How each condition kind behaves. `latch` kinds read a record that is kept
 // once made; `live` kinds read the world as it stands and can close again.
 export const LATCH_KINDS = [
+  "at_peace",
+  "at_war",
   "flag",
   "choice",
   "choice_unset",
@@ -57,12 +59,15 @@ const COMPOUND = ["any", "not"];
 const sorted = (values) => [...new Set(values)].sort();
 const list = (value) => (Array.isArray(value) ? value : []);
 const factIds = (condition) => condition.topics || [condition.topic];
-const claimBook = (id) => id.startsWith("claim:") ? id.split(":")[2] : null;
+const claimBook = (id) => (id.startsWith("claim:") ? id.split(":")[2] : null);
 
 function requiresPlacedItem(condition, item) {
   if (condition?.kind === "item_at") return condition.item === item;
-  return condition?.kind === "any" && condition.conditions.length > 0 &&
-    condition.conditions.every((option) => requiresPlacedItem(option, item));
+  return (
+    condition?.kind === "any" &&
+    condition.conditions.length > 0 &&
+    condition.conditions.every((option) => requiresPlacedItem(option, item))
+  );
 }
 
 // Stable id of a leaf condition: its kind and fields in key order.
@@ -87,8 +92,7 @@ const WORDS = {
   item_near: (c, L) => `${L.item(c.item)} is in ${L.place(c.place)}`,
   item_present: (c, L) => `${L.item(c.item)} is in ${L.place(c.place)}`,
   item_used_up: (c, L) => `${L.item(c.item)} is used up`,
-  pack_item_present: (c, L) =>
-    `a ${c.pack} thing is in ${L.place(c.place)}`,
+  pack_item_present: (c, L) => `a ${c.pack} thing is in ${L.place(c.place)}`,
   home_item_present: (c, L) =>
     `a thing from ${L.place(c.home)} is in ${L.place(c.place)}`,
   tag_held: (c, L) => `a ${c.tag} thing is held in ${L.place(c.place)}`,
@@ -109,16 +113,21 @@ const WORDS = {
   shared_world: () => "the world is shared",
   trusted: (c, L) => `${L.who(c.actor)} trusts the traveler (level ${c.min})`,
   met: (c, L) => `${L.who(c.actor)} has been met`,
-  knows: (c, L) => `the traveler knows ${factIds(c).map((id) => {
-    const book = claimBook(id);
-    return book ? `the testimony in ${L.item(book)}` : id;
-  }).join(" or ")}`,
+  knows: (c, L) =>
+    `the traveler knows ${factIds(c)
+      .map((id) => {
+        const book = claimBook(id);
+        return book ? `the testimony in ${L.item(book)}` : id;
+      })
+      .join(" or ")}`,
   talked: (c, L) => `the traveler has talked to ${L.who(c.person)}`,
   upgraded: (c) => `the traveler has the ${c.upgrade} upgrade`,
   gate_open: (c, L) => `the way ${L.place(c.from)} to ${L.place(c.to)} is open`,
   drawn: (c) => `${c.id} was drawn`,
   home_door: (c, L) => `${c.home} has its door at ${L.place(c.place)}`,
   academy_open: (c, L) => `the drawn quest for ${L.place(c.place)} is complete`,
+  at_peace: (c) => `${c.factions.join(" and ")} are at peace`,
+  at_war: (c) => `${c.factions.join(" and ")} are at war`,
 };
 
 // Things a leaf condition needs done first, as mission-graph node ids.
@@ -127,7 +136,10 @@ const NEEDS = {
   flag: (c) => (c.value ? [`flag:${c.key}`] : []),
   choice: (c) => [`choice:${c.key}=${c.value}`],
   receipt: (c) => [`act:${c.choiceId}`],
-  holding: (c) => [`item:${c.item}`, ...(c.actor ? [`resident:${c.actor}`] : [])],
+  holding: (c) => [
+    `item:${c.item}`,
+    ...(c.actor ? [`resident:${c.actor}`] : []),
+  ],
   item_at: (c) => [`item:${c.item}`, `place:${c.place}`],
   item_near: (c) => [`item:${c.item}`, `place:${c.place}`],
   item_present: (c) => [`item:${c.item}`, `place:${c.place}`],
@@ -149,7 +161,11 @@ const NEEDS = {
 function check(kind, owner) {
   if (!CONDITION_KINDS.includes(kind))
     throw new Error(`${owner}: unknown condition kind ${JSON.stringify(kind)}`);
-  if (!LATCH_KINDS.includes(kind) && !LIVE_KINDS.includes(kind) && !COMPOUND.includes(kind))
+  if (
+    !LATCH_KINDS.includes(kind) &&
+    !LIVE_KINDS.includes(kind) &&
+    !COMPOUND.includes(kind)
+  )
     throw new Error(
       `${owner}: condition kind "${kind}" is in the schema but scripts/lib/level-graph.mjs does not model it`,
     );
@@ -219,7 +235,11 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
   const places = pack.places || {};
   const avatars = pack.avatars || {};
   const items = pack.items || {};
-  const typesWithCopies = new Set(Object.values(items).map(({ type }) => type).filter(Boolean));
+  const typesWithCopies = new Set(
+    Object.values(items)
+      .map(({ type }) => type)
+      .filter(Boolean),
+  );
   const transports = pack.transports || {};
   const own = (id) => Object.hasOwn(places, id);
   const gone = (id) => own(id) && places[id].retired === true;
@@ -255,16 +275,20 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
         flagOf(e.key)[e.value ? "set" : "clear"].push(`act:${a.id}`);
         if (e.value) produce(`flag:${e.key}`, `act:${a.id}`);
       }
-      if (e.kind === "choose") produce(`choice:${e.key}=${e.value}`, `act:${a.id}`);
+      if (e.kind === "choose")
+        produce(`choice:${e.key}=${e.value}`, `act:${a.id}`);
       if (e.kind === "give_item") {
-        const transfersExistingItem = !typesWithCopies.has(e.item) &&
+        const transfersExistingItem =
+          !typesWithCopies.has(e.item) &&
           a.requires.some((condition) => requiresPlacedItem(condition, e.item));
         if (!transfersExistingItem) produce(`item:${e.item}`, `act:${a.id}`);
       }
     }
   const wants = [];
   for (const [id, a] of Object.entries(avatars))
-    for (const w of [a.want, ...list(a.wants).map((x) => x.want)].filter(Boolean)) {
+    for (const w of [a.want, ...list(a.wants).map((x) => x.want)].filter(
+      Boolean,
+    )) {
       wants.push({
         avatar: id,
         kind: w.kind,
@@ -298,7 +322,13 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
       title: g.title,
       cond: tree,
       words: emptyTree(tree) ? "" : wordsOfTree(tree, atoms, L),
-      ids: emptyTree(tree) ? "" : wordsOfTree(tree, atoms, { place: (x) => x, item: (x) => x, who: (x) => x }),
+      ids: emptyTree(tree)
+        ? ""
+        : wordsOfTree(tree, atoms, {
+            place: (x) => x,
+            item: (x) => x,
+            who: (x) => x,
+          }),
       latch: keys.filter((k) => !live(atoms.get(k))),
       live: keys.filter((k) => live(atoms.get(k))),
       ...(g.follows ? { follows: g.follows } : {}),
@@ -308,7 +338,8 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
     for (const k of keys) {
       const c = atoms.get(k);
       if (c.kind === "flag") flagOf(c.key).read.push(g.id);
-      if (c.item) itemReaders.set(c.item, [...(itemReaders.get(c.item) || []), g.id]);
+      if (c.item)
+        itemReaders.set(c.item, [...(itemReaders.get(c.item) || []), g.id]);
       if (c.kind === "knows")
         for (const id of factIds(c)) {
           const book = claimBook(id);
@@ -321,7 +352,8 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
       const c = atoms.get(k);
       return (NEEDS[c.kind] || (() => []))(c);
     });
-    if (seal?.kind === "item") needs.push(`item:${seal.target}`, `resident:${seal.to}`);
+    if (seal?.kind === "item")
+      needs.push(`item:${seal.target}`, `resident:${seal.to}`);
     if (seal?.kind === "person") needs.push(`resident:${seal.target}`);
     if (seal?.kind === "place") needs.push(`place:${seal.target}`);
     if (g.node) node(g.node, [...needs, ...list(g.extraNeeds)]);
@@ -351,7 +383,12 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
     if (p.retired) continue;
     for (const to of list(p.exits)) {
       if (gone(to)) continue;
-      edge({ from: id, to, kind: "exit", gate: own(to) ? placeGate[to] : null });
+      edge({
+        from: id,
+        to,
+        kind: "exit",
+        gate: own(to) ? placeGate[to] : null,
+      });
     }
   }
   for (const r of list(pack.routes)) {
@@ -474,14 +511,21 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
         title: t.id,
         requires: t.requires,
         always: true,
-        extraNeeds: [`resident:${t.speaker}`, `place:${t.at}`, ...(t.choiceId ? [`act:${t.choiceId}`] : [])],
+        extraNeeds: [
+          `resident:${t.speaker}`,
+          `place:${t.at}`,
+          ...(t.choiceId ? [`act:${t.choiceId}`] : []),
+        ],
       },
       [],
     );
   for (const id of knownClaims) {
     const [, , book, result] = id.split(":");
     const recorded = list(items[book]?.records).includes(result);
-    node(`topic:${id}`, [`item:${book}`, ...(recorded ? [`act:${result}`] : [])]);
+    node(`topic:${id}`, [
+      `item:${book}`,
+      ...(recorded ? [`act:${result}`] : []),
+    ]);
   }
   for (const w of wants)
     node(`want:${w.avatar}`, [
@@ -519,18 +563,35 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
   const gateRows = gates.map(withPrereqs);
   const actOut = actRows.map((g) => {
     const a = acts.find((x) => `act:${x.id}` === g.id);
-    const fetches = a.effects.filter((e) => e.kind === "fetch_item")
+    const fetches = a.effects
+      .filter((e) => e.kind === "fetch_item")
       .map(({ item, from }) => ({ item, from, to: a.at }));
     return {
       ...withPrereqs(g),
       at: a.at,
       subject: a.subject,
       on: a.on,
-      sets: sorted(a.effects.filter((e) => e.kind === "set_flag" && e.value).map((e) => e.key)),
-      clears: sorted(a.effects.filter((e) => e.kind === "set_flag" && !e.value).map((e) => e.key)),
-      chooses: sorted(a.effects.filter((e) => e.kind === "choose").map((e) => `${e.key}=${e.value}`)),
-      gives: sorted(a.effects.filter((e) => e.kind === "give_item").map((e) => e.item)),
-      retires: sorted(a.effects.filter((e) => e.kind === "retire_item").map((e) => e.item)),
+      sets: sorted(
+        a.effects
+          .filter((e) => e.kind === "set_flag" && e.value)
+          .map((e) => e.key),
+      ),
+      clears: sorted(
+        a.effects
+          .filter((e) => e.kind === "set_flag" && !e.value)
+          .map((e) => e.key),
+      ),
+      chooses: sorted(
+        a.effects
+          .filter((e) => e.kind === "choose")
+          .map((e) => `${e.key}=${e.value}`),
+      ),
+      gives: sorted(
+        a.effects.filter((e) => e.kind === "give_item").map((e) => e.item),
+      ),
+      retires: sorted(
+        a.effects.filter((e) => e.kind === "retire_item").map((e) => e.item),
+      ),
       ...(fetches.length ? { fetches } : {}),
     };
   });
@@ -556,15 +617,27 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
   // Districts: the places left after taking out the roads, joined by exits and
   // routes. A road or the ship is a way between districts, not part of one.
   const kindOf = (id) =>
-    !own(id) ? (hub.places?.includes(id) ? "hub" : "external") : places[id].road ? "road" : Object.values(transports).some((t) => t.place === id) ? "ship" : "place";
+    !own(id)
+      ? hub.places?.includes(id)
+        ? "hub"
+        : "external"
+      : places[id].road
+        ? "road"
+        : Object.values(transports).some((t) => t.place === id)
+          ? "ship"
+          : "place";
   const near = new Map();
   const link = (a, b) => {
-    for (const [x, y] of [[a, b], [b, a]]) {
+    for (const [x, y] of [
+      [a, b],
+      [b, a],
+    ]) {
       if (!near.has(x)) near.set(x, new Set());
       near.get(x).add(y);
     }
   };
-  for (const e of edges) if (e.kind === "exit" || e.kind === "route") link(e.from, e.to);
+  for (const e of edges)
+    if (e.kind === "exit" || e.kind === "route") link(e.from, e.to);
   const inDistrict = (id) => own(id) && !gone(id) && kindOf(id) === "place";
   const districts = [];
   const seen = new Set();
@@ -585,23 +658,32 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
     members.sort();
     // The best-connected place names the district.
     const [head] = [...members].sort(
-      (a, b) => (near.get(b)?.size || 0) - (near.get(a)?.size || 0) || a.localeCompare(b),
+      (a, b) =>
+        (near.get(b)?.size || 0) - (near.get(a)?.size || 0) ||
+        a.localeCompare(b),
     );
-    districts.push({ id: `d-${idSlug(head)}`, name: nameOf(head), places: members });
+    districts.push({
+      id: `d-${idSlug(head)}`,
+      name: nameOf(head),
+      places: members,
+    });
   }
   districts.sort((a, b) => a.id.localeCompare(b.id));
-  const districtOf = new Map(districts.flatMap((d) => d.places.map((p) => [p, d.id])));
+  const districtOf = new Map(
+    districts.flatMap((d) => d.places.map((p) => [p, d.id])),
+  );
 
   const reached = new Set(edges.flatMap((e) => [e.from, e.to]));
-  const spaceNodes = sorted([...Object.keys(places).filter((id) => !gone(id)), ...reached]).map(
-    (id) => ({
-      id,
-      name: nameOf(id),
-      kind: kindOf(id),
-      ...(districtOf.has(id) ? { district: districtOf.get(id) } : {}),
-      ...(placeGate[id] ? { gate: placeGate[id] } : {}),
-    }),
-  );
+  const spaceNodes = sorted([
+    ...Object.keys(places).filter((id) => !gone(id)),
+    ...reached,
+  ]).map((id) => ({
+    id,
+    name: nameOf(id),
+    kind: kindOf(id),
+    ...(districtOf.has(id) ? { district: districtOf.get(id) } : {}),
+    ...(placeGate[id] ? { gate: placeGate[id] } : {}),
+  }));
   edges.sort((a, b) =>
     `${a.from}>${a.to}:${a.kind}`.localeCompare(`${b.from}>${b.to}:${b.kind}`),
   );
@@ -611,14 +693,27 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
     name: it.name,
     holder: it.holder,
     ...(it.home ? { home: it.home } : {}),
-    consumedBy: sorted(acts.filter((a) => a.effects.some((e) => e.kind === "retire_item" && e.item === id)).map((a) => a.id)),
+    consumedBy: sorted(
+      acts
+        .filter((a) =>
+          a.effects.some((e) => e.kind === "retire_item" && e.item === id),
+        )
+        .map((a) => a.id),
+    ),
     readBy: sorted(itemReaders.get(id) || []),
   }));
   const bare = { place: (x) => x, item: (x) => x, who: (x) => x };
   const atomRows = Object.fromEntries(
     [...atoms]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([k, c]) => [k, { kind: c.kind, class: live(c) ? "live" : "latch", words: WORDS[c.kind](c, bare) }]),
+      .map(([k, c]) => [
+        k,
+        {
+          kind: c.kind,
+          class: live(c) ? "live" : "latch",
+          words: WORDS[c.kind](c, bare),
+        },
+      ]),
   );
   // The dependency graph itself: each node and what it needs done first.
   const needs = Object.fromEntries(
@@ -634,7 +729,12 @@ export function buildPackGraph(pack, hub, nameOf = (id) => id) {
     revision: pack.revision,
     entry: pack.entry,
     entries: hub.packEntries?.[pack.id] || [],
-    space: { districts, nodes: spaceNodes, edges, retired: sorted(retiredWays) },
+    space: {
+      districts,
+      nodes: spaceNodes,
+      edges,
+      retired: sorted(retiredWays),
+    },
     mission: {
       gates: gateRows,
       acts: actOut,

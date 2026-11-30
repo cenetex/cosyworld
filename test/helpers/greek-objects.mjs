@@ -4,6 +4,7 @@ import {
   packDefinition,
 } from "../../v2/card-game/pack-registry.mjs";
 import { legalActions, play } from "../../v2/card-game/world.mjs";
+import { endWar, warOf } from "./greek-wars.mjs";
 
 const PACK = "greek-drama";
 const pack = () => packDefinition(PACK);
@@ -44,6 +45,8 @@ function meet(world, condition, actor) {
     );
   if (condition.kind === "holding" && condition.role === "actor")
     return carry(world, condition.item, actor);
+  if (condition.kind === "at_peace")
+    return endWar(world, warOf(condition.factions), actor);
   if (condition.kind === "talked") {
     const back = world.actors[actor].place;
     const near = stand(world, world.actors[condition.person].place, actor);

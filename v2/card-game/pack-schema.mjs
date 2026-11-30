@@ -7,6 +7,7 @@ import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacement
 import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, validChoiceReceipt } from "./pack-choice-schema.mjs";
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
+import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
@@ -93,7 +94,7 @@ export const CONDITION_KINDS = [
   "held",
   "in_hand",
   "actor_at",
-  "home_door",
+  "home_door", "at_war", "at_peace",
 ];
 // The `ship_at` dock for a ship sailing between ports.
 export const AT_SEA = "@sea";
@@ -313,10 +314,11 @@ export function packProblems(
       "situations",
       "specials",
       "hiding",
-      "kits",
+      "kits", "factions", "wars",
     ]),
     "has an unknown top-level field",
   );
+  problems.push(...warProblems(pack));
   problems.push(
     ...observationProblems(pack.observations, {
       items: Object.keys(pack.items || {}),
@@ -902,6 +904,7 @@ export function packProblems(
         case "academy_open":
           ok = keysOk(c, ["kind", "place"]) && owns(places, c.place) && academyRoom(c.place);
           break;
+        case "at_war": case "at_peace": ok = warConditionOk(pack, c); break;
         case "in_hand":
         case "grounded":
         case "item_used_up":
@@ -1142,7 +1145,7 @@ export function packProblems(
             "upgraded",
             "gate_open",
             "home_door",
-            "academy_open",
+            "academy_open", "at_war", "at_peace",
           ].includes(c?.kind);
   // The first condition kind in a list that reads one traveler's own facts
   // (trust, talks, what they know or carry), or null.
@@ -1499,6 +1502,7 @@ export function packProblems(
                   (["item_near", "item_at"].includes(r.kind) &&
                     r.place === c.at)),
             );
+      if (e.kind === "make_peace") valid = makePeaceOk(pack, e);
       // The subject sets a used-up thing down at the choice's place.
       if (e.kind === "drop_item")
         valid =

@@ -76,8 +76,10 @@ function source(place = "greek-eleusis", roaming = false) {
       const loaded = decodeSave(JSON.stringify(world));
       const text = encodeSave(loaded);
       expect(encodeSave(decodeSave(text))).toBe(text);
+      const unwarred = (record) =>
+        Object.fromEntries(Object.entries(record ?? {}).filter(([id]) => !id.startsWith("greek-war-")));
       for (const field of ["receipts", "choices", "flags", "recitals"])
-        expect(loaded.packs["greek-drama"][field]).toEqual(
+        expect(unwarred(loaded.packs["greek-drama"][field])).toEqual(
           world.packs["greek-drama"][field],
         );
       expect(loaded.packs["greek-drama"].revision).toBe(

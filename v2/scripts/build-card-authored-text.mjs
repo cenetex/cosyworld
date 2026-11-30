@@ -558,6 +558,7 @@ for (const sentence of retiredSentences) {
 const retiredNames = [
   ["greek-burial-account", "Burial Account"],
   ["greek-return-cloths", "Clean Burial Cloths"],
+  ["greek-burial-petition", "The Mothers’ Petition"],
   ["greek-funeral-cloth", "Funeral Cloth"],
   ["greek-provision-basket", "The Quay Basket"],
   ["greek-return-list", "The Return List"],

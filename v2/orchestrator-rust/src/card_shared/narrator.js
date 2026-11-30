@@ -1114,37 +1114,37 @@
     ).map((card) => card.id)
   );
   function recordOf(s, traveler) {
-    const record7 = s.actors?.[traveler]?.arcana;
+    const record8 = s.actors?.[traveler]?.arcana;
     return {
-      proved: record7?.proved || [],
-      did: record7?.did || [],
-      level: record7?.level ?? null,
-      calls: record7?.calls ?? 0,
-      callers: record7?.callers || [],
-      need: record7?.need || [],
-      done: record7?.done || [],
-      spread: record7?.spread || [],
-      ...record7?.offer ? { offer: record7.offer } : {},
-      sale: record7?.sale === true,
-      paid: record7?.paid === true
+      proved: record8?.proved || [],
+      did: record8?.did || [],
+      level: record8?.level ?? null,
+      calls: record8?.calls ?? 0,
+      callers: record8?.callers || [],
+      need: record8?.need || [],
+      done: record8?.done || [],
+      spread: record8?.spread || [],
+      ...record8?.offer ? { offer: record8.offer } : {},
+      sale: record8?.sale === true,
+      paid: record8?.paid === true
     };
   }
   var arcanaLevel = (s, id) => {
-    const record7 = recordOf(s, id);
-    return Math.min(LEVEL_CAP, record7.level ?? record7.proved.length);
+    const record8 = recordOf(s, id);
+    return Math.min(LEVEL_CAP, record8.level ?? record8.proved.length);
   };
   var tarotsHeld = (actor) => actor?.arcana?.spread?.length ?? 0;
   var unlockedOf = (s, traveler) => [...new Set((s.actors?.[traveler]?.upgrades || []).filter(isArcanum))].sort();
   var rewardPending = (s, traveler) => recordOf(s, traveler).spread.some((slot) => slot.face === "reward");
-  function firstFoolSlot(s, traveler, record7 = recordOf(s, traveler)) {
-    if ((record7.level ?? record7.proved.length) > 0 || !record7.need.includes(STARTER)) return null;
-    return record7.spread.find((entry) => entry.card === STARTER && ["down", "reward"].includes(entry.face)) ?? null;
+  function firstFoolSlot(s, traveler, record8 = recordOf(s, traveler)) {
+    if ((record8.level ?? record8.proved.length) > 0 || !record8.need.includes(STARTER)) return null;
+    return record8.spread.find((entry) => entry.card === STARTER && ["down", "reward"].includes(entry.face)) ?? null;
   }
   function called(s, traveler) {
     if (!humanPresent(s, traveler) || rewardPending(s, traveler)) return false;
-    const record7 = recordOf(s, traveler);
-    if (record7.offer) return record7.offer === s.actors[traveler].place;
-    return !record7.paid && (record7.sale || record7.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP && !firstFoolSlot(s, traveler, record7));
+    const record8 = recordOf(s, traveler);
+    if (record8.offer) return record8.offer === s.actors[traveler].place;
+    return !record8.paid && (record8.sale || record8.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP && !firstFoolSlot(s, traveler, record8));
   }
   var calledTravelers = (s) => Object.keys(s.actors || {}).sort().filter((id) => called(s, id));
   var selling = (s, traveler) => humanPresent(s, traveler) && !rewardPending(s, traveler) && !recordOf(s, traveler).paid && recordOf(s, traveler).sale;
@@ -1922,12 +1922,12 @@
     if (records === void 0) return true;
     if (!records || typeof records !== "object" || Array.isArray(records))
       return false;
-    return Object.entries(records).every(([room, record7]) => {
+    return Object.entries(records).every(([room, record8]) => {
       const route = coordinates().find((entry) => entry.room === room);
-      if (!route || !coordinateEntityActive(world, route.from) || !record7 || Object.keys(record7).sort().join() !== "model,openedAt,scenery,temperament")
+      if (!route || !coordinateEntityActive(world, route.from) || !record8 || Object.keys(record8).sort().join() !== "model,openedAt,scenery,temperament")
         return false;
       const { address } = route;
-      const { model, scenery, temperament, openedAt } = record7;
+      const { model, scenery, temperament, openedAt } = record8;
       const seeded = draw(world, address);
       const event = world.log.find((entry) => entry.seq === openedAt);
       const parentOpened = records[route.from]?.openedAt ?? 0;
@@ -1937,14 +1937,14 @@
   var coordinateScenery = (world, room) => surroundings[world.elysiumCoordinates?.[room]?.scenery];
   var coordinateTemperament = (world, id) => temperaments[world.elysiumCoordinates?.[coordinateRoom(id)]?.temperament];
   function coordinateNarrative(world, room) {
-    const record7 = world.elysiumCoordinates?.[room];
-    if (!record7) return null;
+    const record8 = world.elysiumCoordinates?.[room];
+    if (!record8) return null;
     const { address } = coordinates().find((entry) => entry.room === room);
     return {
       address,
       room,
       resident: room.replace("void", "coordinate"),
-      model: record7.model,
+      model: record8.model,
       scope: String(world.run?.seed ?? 0)
     };
   }
@@ -1966,7 +1966,7 @@
   var isElysiumModel = (id) => models.has(id);
   var isElysiumModelToken = (id) => tokens.has(id);
   var elysiumModelToken = (id) => `${id}-token`;
-  var firstTalk = (record7) => record7?.talkedAt === void 0 ? record7?.scatteredAt : record7.talkedAt;
+  var firstTalk = (record8) => record8?.talkedAt === void 0 ? record8?.scatteredAt : record8.talkedAt;
   var keepsElysiumToken = (resident, item) => isElysiumModel(resident) && elysiumModelToken(resident) === item;
   var elysiumPortraitReady = (world, id) => world?.elysiumEncounters?.[id]?.portraitReady === true;
   function validElysiumName(name) {
@@ -1985,17 +1985,17 @@
     if (records === void 0) return true;
     if (!records || typeof records !== "object" || Array.isArray(records)) return false;
     const seq = (n) => Number.isSafeInteger(n) && n >= 1 && n <= s.eventSeq;
-    return Object.entries(records).every(([resident, record7]) => {
-      if (!isElysiumModel(resident) || !s.actors[resident] || !s.items[elysiumModelToken(resident)] || !record7 || !seq(record7.scatteredAt))
+    return Object.entries(records).every(([resident, record8]) => {
+      if (!isElysiumModel(resident) || !s.actors[resident] || !s.items[elysiumModelToken(resident)] || !record8 || !seq(record8.scatteredAt))
         return false;
-      const { talkedAt, scatteredAt, returnedAt, returnedBy, portraitReady } = record7;
-      if (Object.hasOwn(record7, "portraitReady") && (portraitReady !== true || !returnedAt))
+      const { talkedAt, scatteredAt, returnedAt, returnedBy, portraitReady } = record8;
+      if (Object.hasOwn(record8, "portraitReady") && (portraitReady !== true || !returnedAt))
         return false;
-      const fields3 = Object.keys(record7).filter((field) => !["talkedAt", "portraitReady"].includes(field)).sort().join();
-      if (Object.hasOwn(record7, "talkedAt") && talkedAt !== null && (!seq(talkedAt) || talkedAt <= scatteredAt))
+      const fields3 = Object.keys(record8).filter((field) => !["talkedAt", "portraitReady"].includes(field)).sort().join();
+      if (Object.hasOwn(record8, "talkedAt") && talkedAt !== null && (!seq(talkedAt) || talkedAt <= scatteredAt))
         return false;
       if (fields3 === "scatteredAt") return true;
-      return fields3 === "returnedAt,returnedBy,scatteredAt" && seq(returnedAt) && seq(firstTalk(record7)) && returnedAt > firstTalk(record7) && Object.hasOwn(s.actors, returnedBy);
+      return fields3 === "returnedAt,returnedBy,scatteredAt" && seq(returnedAt) && seq(firstTalk(record8)) && returnedAt > firstTalk(record8) && Object.hasOwn(s.actors, returnedBy);
     });
   }
   function validElysiumEncounterEvent(s, e, people2) {
@@ -2003,16 +2003,16 @@
       return false;
     if (e.elysiumArrival === void 0 && e.elysiumModel === void 0 && e.portraitModel === void 0) return true;
     const resident = e.elysiumArrival ?? e.elysiumModel ?? e.portraitModel;
-    const record7 = s.elysiumEncounters?.[resident];
-    if (!isElysiumModel(resident) || !record7 || e.targetId !== resident || e.generated)
+    const record8 = s.elysiumEncounters?.[resident];
+    if (!isElysiumModel(resident) || !record8 || e.targetId !== resident || e.generated)
       return false;
     if (e.elysiumArrival !== void 0)
-      return e.elysiumModel === void 0 && e.portraitModel === void 0 && e.kind === "narration" && e.locationId === people2[resident].home && e.itemId === elysiumModelToken(resident) && e.seq === record7.scatteredAt && record7.talkedAt !== void 0;
+      return e.elysiumModel === void 0 && e.portraitModel === void 0 && e.kind === "narration" && e.locationId === people2[resident].home && e.itemId === elysiumModelToken(resident) && e.seq === record8.scatteredAt && record8.talkedAt !== void 0;
     if (e.kind !== "action" || e.fromLocationId !== e.locationId)
       return false;
     if (e.elysiumModel !== void 0)
-      return e.portraitModel === void 0 && e.verb === "talk" && firstTalk(record7) === e.seq;
-    return e.verb === "give" && e.accepted === true && !e.handover && e.itemId === elysiumModelToken(resident) && record7.returnedAt === e.seq && record7.returnedBy === e.actorId;
+      return e.portraitModel === void 0 && e.verb === "talk" && firstTalk(record8) === e.seq;
+    return e.verb === "give" && e.accepted === true && !e.handover && e.itemId === elysiumModelToken(resident) && record8.returnedAt === e.seq && record8.returnedBy === e.actorId;
   }
 
   // v2/card-game/packs.json
@@ -2412,7 +2412,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 57,
+        revision: 58,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3657,12 +3657,14 @@
               "greek-acharnae"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-acharnae-stall.webp",
-            seed: "Salt and bread change hands under Dicaeopolis\u2019s open market agreement.",
+            seed: "Megarian salt and Attic bread change hands now that Athens and Sparta are at peace.",
             requires: [
               {
-                kind: "choice",
-                key: "greek-story-aristophanes-acharnians-outcome",
-                value: "second"
+                kind: "at_peace",
+                factions: [
+                  "greek-athenians",
+                  "greek-spartans"
+                ]
               }
             ]
           },
@@ -3787,8 +3789,7 @@
             home: "greek-sanctuary",
             values: {
               "greek-household-token": 4,
-              "greek-bread": 2,
-              "greek-story-euripides-phoenician-women-object": 5
+              "greek-bread": 2
             },
             seed: "Ismene, sister of Antigone.",
             portrait: "assets/greek-drama/chthonic-ismene.png",
@@ -4523,7 +4524,6 @@
             place: "greek-athens",
             home: "greek-athens",
             values: {
-              "greek-burial-petition": 5,
               "greek-olive-branch": 1
             },
             seed: "Theseus, King of Athens.",
@@ -4537,9 +4537,11 @@
                 kind: "any",
                 conditions: [
                   {
-                    kind: "item_near",
-                    item: "greek-burial-petition",
-                    place: "greek-athens"
+                    kind: "at_peace",
+                    factions: [
+                      "greek-thebans",
+                      "greek-argives"
+                    ]
                   },
                   {
                     kind: "met",
@@ -4552,8 +4554,8 @@
               at: "greek-athens"
             },
             want: {
-              kind: "item",
-              target: "greek-burial-petition"
+              kind: "person",
+              target: "greek-aethra"
             }
           },
           "greek-quay-host": {
@@ -5661,7 +5663,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Jocasta asks for help with the dispute at Theban Palace Court.",
-            text: "Polynices waits outside with an army, and Eteocles still refuses him the throne. The guard will respect my truce bough, but I can open only one passage before my sons meet.",
+            text: "Polynices has brought the Argive army to our walls, and Eteocles will not give up the throne. While Thebes and Argos are at war, my sons will not sit at one table. Will you carry an olive bough to King Adrastus for me?",
             values: {
               "greek-story-euripides-bacchae-object": 5,
               "greek-heralds-wand": 6
@@ -5882,7 +5884,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Dicaeopolis asks for help with the dispute at Acharnae Market.",
-            text: "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through.",
+            text: "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -6159,11 +6161,11 @@
             personalQuests: false,
             seed: "Lampito keeps a table on the treasury steps and makes room for travelers.",
             values: {
-              "greek-truce-wine": 6
+              "greek-olive-branch": 6
             },
             want: {
               kind: "item",
-              target: "greek-truce-wine"
+              target: "greek-olive-branch"
             },
             tastes: {
               likes: "a traveler who shares a loaf",
@@ -6541,11 +6543,11 @@
             absentReturn: true
           },
           "greek-olive-branch": {
-            name: "The Herald\u2019s Truce",
+            name: "Olive Bough",
             startLevel: 15,
             holder: "greek-theseus",
             art: "assets/greek-drama/olive-branch.webp",
-            seed: "The herald\u2019s burial truce: Thebes gives up the Argive dead under witness.",
+            seed: "An olive bough bound with wool, carried between enemies to ask for peace.",
             requires: [
               {
                 kind: "any",
@@ -6563,32 +6565,7 @@
               }
             ],
             home: "greek-courtyard",
-            absentReturn: true,
-            author: "greek-theseus",
-            claims: [
-              {
-                id: "argive-dead",
-                text: "Under the olive bough and before witnesses, Thebes yields the Argive dead to Athens for burial.",
-                about: "greek-eleusis"
-              }
-            ]
-          },
-          "greek-burial-petition": {
-            name: "The Mothers\u2019 Petition",
-            startLevel: 11,
-            holder: "greek-eleusis",
-            art: "assets/greek-drama/burial-petition.png",
-            seed: "The Argive mothers\u2019 request to Athens, with room left for the city\u2019s answer.",
-            home: "greek-eleusis",
-            absentReturn: true,
-            author: "greek-argive-mother",
-            claims: [
-              {
-                id: "sons-home",
-                text: "The Argive mothers at Eleusis ask Athens to return their sons\u2019 bodies from Thebes so they can wash and bury them.",
-                about: "greek-theseus"
-              }
-            ]
+            absentReturn: true
           },
           "greek-ash-urn": {
             name: "The Funeral Urn",
@@ -6598,6 +6575,15 @@
             seed: "A covered clay urn for the Argive ashes.",
             home: "greek-eleusis",
             startsUsed: true,
+            requires: [
+              {
+                kind: "at_peace",
+                factions: [
+                  "greek-thebans",
+                  "greek-argives"
+                ]
+              }
+            ],
             locked: {
               by: "greek-aethra",
               consumes: [
@@ -6826,12 +6812,6 @@
             holder: "greek-story-aeschylus-eumenides-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-ion-object.webp",
             seed: "The object The Pythia asks you to bring to the dispute."
-          },
-          "greek-story-euripides-phoenician-women-object": {
-            name: "Jocasta\u2019s Truce Bough",
-            holder: "greek-ismene",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-object.webp",
-            seed: "An olive bough bound with wool, raised to ask for a truce."
           },
           "greek-story-euripides-bacchae-object": {
             name: "Ivy-bound fennel staff",
@@ -7923,6 +7903,42 @@
                 about: "greek-colonus"
               }
             ]
+          },
+          "greek-war-thebes-argos-bough": {
+            type: "greek-olive-branch",
+            holder: "greek-story-euripides-phoenician-women-first",
+            home: "greek-jocasta-rooms",
+            absentReturn: true,
+            reservedUntil: [
+              {
+                kind: "at_peace",
+                factions: [
+                  "greek-thebans",
+                  "greek-argives"
+                ]
+              }
+            ],
+            name: "Olive Bough",
+            art: "assets/greek-drama/olive-branch.webp",
+            startLevel: 15
+          },
+          "greek-war-athens-sparta-bough": {
+            type: "greek-olive-branch",
+            holder: "greek-story-aristophanes-acharnians-first",
+            home: "greek-acharnae",
+            absentReturn: true,
+            reservedUntil: [
+              {
+                kind: "at_peace",
+                factions: [
+                  "greek-athenians",
+                  "greek-spartans"
+                ]
+              }
+            ],
+            name: "Olive Bough",
+            art: "assets/greek-drama/olive-branch.webp",
+            startLevel: 15
           }
         },
         routes: [
@@ -8149,16 +8165,18 @@
             to: "greek-acharnae-stall",
             requires: [
               {
-                kind: "choice",
-                key: "greek-story-aristophanes-acharnians-outcome",
-                value: "second"
+                kind: "at_peace",
+                factions: [
+                  "greek-athenians",
+                  "greek-spartans"
+                ]
               }
             ],
             sealed: {
               quest: {
                 kind: "item",
-                target: "greek-wine-skin",
-                to: "greek-story-aristophanes-acharnians-second"
+                target: "greek-olive-branch",
+                to: "greek-story-aristophanes-lysistrata-second"
               }
             }
           }
@@ -12049,7 +12067,7 @@
             subject: "greek-story-euripides-phoenician-women-first",
             at: "greek-jocasta-rooms",
             workId: "euripides-phoenician-women",
-            text: "Polynices waits outside with an army, and Eteocles still refuses him the throne. The guard will respect my truce bough, but I can open only one passage before my sons meet. Give Jocasta the bough for her sons\u2019 meeting. Give Antigone the bough to bring households through the gate.",
+            text: "Polynices has brought the Argive army to our walls, and Eteocles will not give up the throne. While Thebes and Argos are at war, my sons will not sit at one table. Will you carry an olive bough to King Adrastus for me? When there is peace, I can seat my sons together, or Antigone can open the side gate to the households.",
             on: "talk",
             requires: [],
             effects: [
@@ -12066,7 +12084,7 @@
               ],
               lines: {
                 "greek-jocasta-lodge-refugees": "Antigone gave the children who came through the side gate shelter by her room and admitted their families.",
-                "greek-story-euripides-phoenician-women-first-answer": "Jocasta heard both brothers give their terms with the truce bough between them."
+                "greek-story-euripides-phoenician-women-first-answer": "Jocasta heard both brothers give their terms at one table."
               }
             }
           },
@@ -12075,9 +12093,9 @@
             subject: "greek-story-euripides-phoenician-women-first",
             at: "greek-jocasta-rooms",
             workId: "euripides-phoenician-women",
-            on: "give",
+            label: "Seat both brothers at one table",
             humanOnly: true,
-            text: "Jocasta lays the bough between her sons\u2019 seats. The guard admits Polynices, and Jocasta has each brother name his terms before the other can answer.",
+            text: "Jocasta seats Eteocles and Polynices at one table now that the armies have stood down. Each brother names his terms before the other can answer.",
             requires: [
               {
                 kind: "flag",
@@ -12085,9 +12103,11 @@
                 value: true
               },
               {
-                kind: "holding",
-                item: "greek-story-euripides-phoenician-women-object",
-                role: "actor"
+                kind: "at_peace",
+                factions: [
+                  "greek-thebans",
+                  "greek-argives"
+                ]
               },
               {
                 kind: "choice_unset",
@@ -12099,11 +12119,6 @@
                 kind: "choose",
                 key: "greek-story-euripides-phoenician-women-outcome",
                 value: "first"
-              },
-              {
-                kind: "place_item",
-                item: "greek-story-euripides-phoenician-women-object",
-                place: "greek-jocasta-rooms"
               }
             ]
           },
@@ -12112,9 +12127,9 @@
             subject: "greek-story-euripides-phoenician-women-second",
             at: "greek-jocasta-rooms",
             workId: "euripides-phoenician-women",
-            on: "give",
+            label: "Open the side gate",
             humanOnly: true,
-            text: "Antigone lays the bough at the side gate. The guard holds it open while three households bring their children and water jars into the court.",
+            text: "Antigone opens the side gate now that the Argives have stood down. Three households bring their children and water jars into the court.",
             requires: [
               {
                 kind: "flag",
@@ -12122,9 +12137,11 @@
                 value: true
               },
               {
-                kind: "holding",
-                item: "greek-story-euripides-phoenician-women-object",
-                role: "actor"
+                kind: "at_peace",
+                factions: [
+                  "greek-thebans",
+                  "greek-argives"
+                ]
               },
               {
                 kind: "choice_unset",
@@ -12136,11 +12153,6 @@
                 kind: "choose",
                 key: "greek-story-euripides-phoenician-women-outcome",
                 value: "second"
-              },
-              {
-                kind: "place_item",
-                item: "greek-story-euripides-phoenician-women-object",
-                place: "greek-jocasta-rooms"
               }
             ]
           },
@@ -12425,7 +12437,7 @@
             subject: "greek-story-aristophanes-acharnians-first",
             at: "greek-acharnae",
             workId: "aristophanes-acharnians",
-            text: "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through. Give Dicaeopolis Wine to drink to a household truce. Give the Megarian Wine to pour for the whole market.",
+            text: "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me? When there is peace, give Dicaeopolis Wine to drink to it at home. Give the Megarian Wine to pour for the whole market.",
             on: "talk",
             requires: [],
             effects: [
@@ -12448,14 +12460,21 @@
             at: "greek-acharnae",
             workId: "aristophanes-acharnians",
             on: "give",
-            label: "Drink to the household truce",
+            label: "Drink to the peace at home",
             humanOnly: true,
-            text: "Dicaeopolis drinks to his private truce and buys salt for his own table, while the charcoal burners go home with their bread unsalted. \u201CTalk to me before you go,\u201D he adds. \u201CI have oil from my press for Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.\u201D",
+            text: "Dicaeopolis drinks to the peace and buys salt for his own table before anyone else. \u201CTalk to me before you go,\u201D he adds. \u201CI have oil from my press for Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.\u201D",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-aristophanes-acharnians-heard",
                 value: true
+              },
+              {
+                kind: "at_peace",
+                factions: [
+                  "greek-athenians",
+                  "greek-spartans"
+                ]
               },
               {
                 kind: "holding",
@@ -12485,14 +12504,21 @@
             at: "greek-acharnae",
             workId: "aristophanes-acharnians",
             on: "give",
-            label: "Open the Megarian\u2019s stall",
+            label: "Pour for the whole market",
             humanOnly: true,
-            text: "The Megarian pours the Wine for both sides of the rope and then drops it, so the charcoal burners trade their bread for salt in the open market. \u201CTell Thaleia at Piraeus what the market agreed,\u201D he says.",
+            text: "The Megarian pours the Wine for both sides of the rope, and the charcoal burners trade their bread for his salt in the open market. \u201CTell Thaleia at Piraeus what the market agreed,\u201D he says.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-aristophanes-acharnians-heard",
                 value: true
+              },
+              {
+                kind: "at_peace",
+                factions: [
+                  "greek-athenians",
+                  "greek-spartans"
+                ]
               },
               {
                 kind: "holding",
@@ -15577,6 +15603,144 @@
             ]
           },
           {
+            id: "greek-war-thebes-argos-offer",
+            subject: "greek-story-euripides-phoenician-women-first",
+            at: "greek-jocasta-rooms",
+            on: "talk",
+            humanOnly: true,
+            text: "Jocasta puts an Olive Bough in your hands. \u201CCarry it to Adrastus. If the Argives take it, the Thebans and the Argives are at peace.\u201D",
+            fullHandsText: "Jocasta holds out an Olive Bough, but your hands are full.",
+            requires: [
+              {
+                kind: "at_war",
+                factions: [
+                  "greek-thebans",
+                  "greek-argives"
+                ]
+              },
+              {
+                kind: "holding",
+                item: "greek-war-thebes-argos-bough",
+                actor: "greek-story-euripides-phoenician-women-first"
+              }
+            ],
+            effects: [
+              {
+                kind: "give_item",
+                item: "greek-war-thebes-argos-bough"
+              }
+            ]
+          },
+          {
+            id: "greek-war-thebes-argos-peace",
+            subject: "greek-adrastus",
+            at: "greek-eleusis",
+            on: "give",
+            humanOnly: true,
+            text: "Adrastus takes the Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis.",
+            requires: [
+              {
+                kind: "at_war",
+                factions: [
+                  "greek-thebans",
+                  "greek-argives"
+                ]
+              },
+              {
+                kind: "holding",
+                item: "greek-war-thebes-argos-bough",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "make_peace",
+                factions: [
+                  "greek-thebans",
+                  "greek-argives"
+                ]
+              },
+              {
+                kind: "place_item",
+                item: "greek-war-thebes-argos-bough",
+                place: "greek-eleusis"
+              },
+              {
+                kind: "trust",
+                level: 2
+              }
+            ]
+          },
+          {
+            id: "greek-war-athens-sparta-offer",
+            subject: "greek-story-aristophanes-acharnians-first",
+            at: "greek-acharnae",
+            on: "talk",
+            humanOnly: true,
+            text: "Dicaeopolis puts an Olive Bough in your hands. \u201CCarry it to Lampito. If the Spartans take it, the Athenians and the Spartans are at peace.\u201D",
+            fullHandsText: "Dicaeopolis holds out an Olive Bough, but your hands are full.",
+            requires: [
+              {
+                kind: "at_war",
+                factions: [
+                  "greek-athenians",
+                  "greek-spartans"
+                ]
+              },
+              {
+                kind: "holding",
+                item: "greek-war-athens-sparta-bough",
+                actor: "greek-story-aristophanes-acharnians-first"
+              }
+            ],
+            effects: [
+              {
+                kind: "give_item",
+                item: "greek-war-athens-sparta-bough"
+              }
+            ]
+          },
+          {
+            id: "greek-war-athens-sparta-peace",
+            subject: "greek-story-aristophanes-lysistrata-second",
+            at: "greek-acropolis",
+            on: "give",
+            humanOnly: true,
+            text: "Lampito takes the Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again.",
+            requires: [
+              {
+                kind: "at_war",
+                factions: [
+                  "greek-athenians",
+                  "greek-spartans"
+                ]
+              },
+              {
+                kind: "holding",
+                item: "greek-war-athens-sparta-bough",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "make_peace",
+                factions: [
+                  "greek-athenians",
+                  "greek-spartans"
+                ]
+              },
+              {
+                kind: "place_item",
+                item: "greek-war-athens-sparta-bough",
+                place: "greek-acropolis"
+              },
+              {
+                kind: "trust",
+                level: 2
+              }
+            ]
+          },
+          {
             id: "greek-acharnae-trader-loaf-supply",
             at: "greek-acharnae-stall",
             subject: "greek-acharnae-stall",
@@ -17242,7 +17406,6 @@
             "greek-decree",
             "greek-household-token",
             "greek-provisions",
-            "greek-burial-petition",
             "greek-ash-urn",
             "greek-olive-branch",
             "greek-creon-writ",
@@ -17264,7 +17427,6 @@
             "greek-story-euripides-trojan-women-object",
             "greek-story-euripides-tauris-object",
             "greek-story-euripides-ion-object",
-            "greek-story-euripides-phoenician-women-object",
             "greek-story-euripides-bacchae-object",
             "greek-story-euripides-iphigenia-at-aulis-object",
             "greek-story-euripides-cyclops-object",
@@ -17338,7 +17500,9 @@
             "greek-mycenae-hearing-cup",
             "greek-lemnos-crew-food",
             "greek-lemnos-neoptolemus-water",
-            "greek-colonus-private-household-seal"
+            "greek-colonus-private-household-seal",
+            "greek-war-thebes-argos-bough",
+            "greek-war-athens-sparta-bough"
           ],
           choices: [
             "greek-return-water-jar",
@@ -17592,6 +17756,10 @@
             "greek-delphi-hear-ion",
             "greek-argos-admit-appeal",
             "greek-argos-hear-family-plea",
+            "greek-war-thebes-argos-offer",
+            "greek-war-thebes-argos-peace",
+            "greek-war-athens-sparta-offer",
+            "greek-war-athens-sparta-peace",
             "greek-acharnae-trader-loaf-supply",
             "greek-acharnae-private-loaf-supply",
             "greek-acharnae-quay-bread-supply",
@@ -17987,6 +18155,63 @@
               }
             ],
             choiceId: "greek-ajax-learn-shield-tecmessa"
+          }
+        ],
+        factions: {
+          "greek-thebans": {
+            name: "the Thebans",
+            leader: "greek-story-euripides-phoenician-women-first",
+            members: [
+              "greek-story-euripides-phoenician-women-first",
+              "greek-story-aeschylus-seven-thebes-first",
+              "greek-story-aeschylus-seven-thebes-second"
+            ]
+          },
+          "greek-argives": {
+            name: "the Argives",
+            leader: "greek-adrastus",
+            members: [
+              "greek-adrastus",
+              "greek-argive-mother",
+              "greek-iphis"
+            ]
+          },
+          "greek-athenians": {
+            name: "the Athenians",
+            leader: "greek-story-aristophanes-acharnians-first",
+            members: [
+              "greek-story-aristophanes-acharnians-first",
+              "greek-story-aristophanes-lysistrata-first",
+              "greek-story-aristophanes-peace-first"
+            ]
+          },
+          "greek-spartans": {
+            name: "the Spartans",
+            leader: "greek-story-aristophanes-lysistrata-second",
+            members: [
+              "greek-story-aristophanes-lysistrata-second",
+              "greek-story-aristophanes-acharnians-second"
+            ]
+          }
+        },
+        wars: [
+          {
+            id: "greek-war-thebes-argos",
+            factions: [
+              "greek-thebans",
+              "greek-argives"
+            ],
+            item: "greek-olive-branch",
+            text: "Adrastus takes the Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis."
+          },
+          {
+            id: "greek-war-athens-sparta",
+            factions: [
+              "greek-athenians",
+              "greek-spartans"
+            ],
+            item: "greek-olive-branch",
+            text: "Lampito takes the Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again."
           }
         ],
         bridge: {
@@ -25418,6 +25643,75 @@
     return rest;
   }
 
+  // v2/card-game/pack-wars.mjs
+  var record2 = (v) => v && typeof v === "object" && !Array.isArray(v);
+  var owns2 = (o, key2) => record2(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
+  var idOk = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
+  var textOk = (v, max) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
+  var only = (o, keys) => record2(o) && Object.keys(o).every((k) => keys.includes(k));
+  var warBough = (war) => `${war.id}-bough`;
+  var warOffer = (war) => `${war.id}-offer`;
+  var warPeace = (war) => `${war.id}-peace`;
+  var sameWar = (war, factions) => Array.isArray(factions) && factions.length === 2 && factions[0] !== factions[1] && factions.every((id) => war.factions.includes(id));
+  var declaredWar = (pack, factions) => (pack.wars || []).find((war) => sameWar(war, factions));
+  function warConditionOk(pack, c) {
+    return only(c, ["kind", "factions"]) && Boolean(declaredWar(pack, c.factions));
+  }
+  var makePeaceOk = (pack, e) => only(e, ["kind", "factions"]) && Boolean(declaredWar(pack, e.factions));
+  function warProblems(pack) {
+    const problems2 = [];
+    const check = (ok, message) => ok || problems2.push(`${pack.id}: ${message}`);
+    if (pack.factions === void 0 && pack.wars === void 0) return problems2;
+    const factions = pack.factions;
+    const sides2 = Object.values(record2(factions) ? factions : {});
+    const members = sides2.flatMap((f) => Array.isArray(f?.members) ? f.members : []);
+    check(
+      record2(factions) && sides2.length >= 2 && sides2.length <= 16 && Object.entries(factions).every(([id, f]) => idOk(id) && only(f, ["name", "leader", "members"]) && textOk(f.name, 40) && Array.isArray(f.members) && f.members.length >= 1 && f.members.length <= 24 && f.members.every((m) => owns2(pack.avatars, m)) && f.members.includes(f.leader)) && new Set(members).size === members.length,
+      "factions need a name, a leader among their members, and residents in one faction each"
+    );
+    const wars = Array.isArray(pack.wars) ? pack.wars : [];
+    check(
+      Array.isArray(pack.wars) && wars.length >= 1 && wars.length <= 8 && new Set(wars.map((w) => w?.id)).size === wars.length && wars.every((war, i) => only(war, ["id", "factions", "item", "text"]) && idOk(war.id) && sameWar(war, war.factions) && war.factions.every((id) => owns2(factions, id)) && wars.findIndex((other) => sameWar(other, war.factions)) === i && owns2(pack.items, war.item) && pack.items[war.item].type === void 0 && textOk(pack.items[war.item].name, 80) && (war.text === void 0 || textOk(war.text, 400)) && pack.items[warBough(war)]?.type === war.item && [warOffer(war), warPeace(war)].every((id) => (pack.choices || []).some((c) => c.id === id))),
+      "wars need an id, two factions, a truce item, and their compiled bough and choices"
+    );
+    return problems2;
+  }
+
+  // v2/card-game/world/factions.mjs
+  var PACKS = packs_default.packs.filter((pack) => Array.isArray(pack.wars));
+  var WARS = PACKS.flatMap(
+    (pack) => pack.wars.map((war) => ({
+      id: war.id,
+      pack: pack.id,
+      sides: war.factions.map((id) => new Set(pack.factions[id].members))
+    }))
+  );
+  var peaceKeys = (pack) => Array.isArray(pack.wars) ? ["peace"] : [];
+  var newPeace = (pack) => Array.isArray(pack.wars) ? { peace: [] } : {};
+  var ended = (s, war) => Boolean(s.packs?.[war.pack]?.peace?.includes(war.id));
+  function atWar(s, packId, factions) {
+    const pack = PACKS.find((p) => p.id === packId), war = pack && declaredWar(pack, factions);
+    return Boolean(war) && !s.packs?.[packId]?.peace?.includes(war.id);
+  }
+  var hostile = (s, a, b) => a !== b && WARS.some(
+    (war) => !ended(s, war) && (war.sides[0].has(a) && war.sides[1].has(b) || war.sides[1].has(a) && war.sides[0].has(b))
+  );
+  var peaceFrom = (pack, receipts = {}) => (pack.wars || []).filter(
+    (war) => (pack.choices || []).some(
+      (c) => Object.hasOwn(receipts, c.id) && c.effects.some((e) => e.kind === "make_peace" && sameWar(war, e.factions))
+    )
+  ).map((war) => war.id).sort();
+  function validPeace(pack, state) {
+    if (!Array.isArray(pack.wars)) return !Object.hasOwn(state, "peace");
+    return Array.isArray(state.peace) && state.peace.join() === peaceFrom(pack, state.receipts).join();
+  }
+  function settlePeace(s) {
+    for (const pack of PACKS) {
+      const state = s.packs?.[pack.id];
+      if (state?.receipts) state.peace = peaceFrom(pack, state.receipts);
+    }
+  }
+
   // v2/card-game/pack-transport.mjs
   var TRANSPORT_VERSION = 3;
   var PHASES = ["docked", "course", "sea", "arrived"];
@@ -25667,7 +25961,8 @@
       flags: {},
       receipts: {},
       met: {},
-      scope: pack.release ? "opening" : "full"
+      scope: pack.release ? "opening" : "full",
+      ...newPeace(pack)
     } : {},
     sounds: Object.fromEntries(
       Object.keys(pack.fixtures || {}).map((id) => [id, 0])
@@ -25715,6 +26010,10 @@
     switch (c.kind) {
       case "academy_open":
         return academyOpen(s, c.place);
+      case "at_war":
+        return atWar(s, packId, c.factions);
+      case "at_peace":
+        return !atWar(s, packId, c.factions);
       case "item_used_up":
         return usedUp(s, c.item);
       case "receipt": {
@@ -25924,9 +26223,9 @@
         return false;
     }
     for (const pack of packDefinitions) {
-      const record7 = s.packs[pack.id];
+      const record8 = s.packs[pack.id];
       const fixtures = Object.entries(pack.fixtures || {});
-      if (!exactKeys(record7, [
+      if (!exactKeys(record8, [
         ...pack.specials && s.run ? ["specials"] : [],
         ...pack.choices ? [
           "revision",
@@ -25936,13 +26235,14 @@
           "receipts",
           "met",
           "scope",
-          ...pack.recital ? ["recitals"] : []
+          ...pack.recital ? ["recitals"] : [],
+          ...peaceKeys(pack)
         ] : ["revision", "sounds"]
-      ]) || record7.revision !== pack.revision || !exactKeys(
-        record7.sounds,
+      ]) || record8.revision !== pack.revision || !exactKeys(
+        record8.sounds,
         fixtures.map(([id]) => id)
       ) || fixtures.some(
-        ([id, f]) => !whole3(record7.sounds[id], s.turn + f.sound.turns)
+        ([id, f]) => !whole3(record8.sounds[id], s.turn + f.sound.turns)
       ))
         return false;
     }
@@ -26024,6 +26324,10 @@
         }
         case "talked":
           push({ kind: "person", target: condition.person });
+          break;
+        case "at_peace":
+          for (const choice of (world.choices || []).filter((c) => (c.effects || []).some((e) => e.kind === "make_peace" && sameWar(e, condition.factions))))
+            push(playGoal(choice, world.kind ?? packKind));
           break;
         case "holding":
           if (condition.actor)
@@ -26555,15 +26859,15 @@
   ];
   var BOOK_CLAIMS = 3;
   var LIFECYCLES = ["kept", "spent", "fixed"];
-  var record2 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-  var owns2 = (o, key2) => record2(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
-  var idOk = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
+  var record3 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  var owns3 = (o, key2) => record3(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
+  var idOk2 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
   function knowledgeAuthor(pack, id) {
     if (!safeId(id)) return null;
     const topic = (pack.topics || []).find((entry) => entry.id === id);
     if (topic) return topic.speaker;
     const [kind, packId, book, claim] = id.split(":");
-    if (kind !== "claim" || packId !== pack.id || id !== `claim:${packId}:${book}:${claim}` || !owns2(pack.items, book))
+    if (kind !== "claim" || packId !== pack.id || id !== `claim:${packId}:${book}:${claim}` || !owns3(pack.items, book))
       return null;
     const item = pack.items[book];
     const records = Array.isArray(item.records) ? item.records : [];
@@ -26573,9 +26877,9 @@
   function bookProblems(pack) {
     const problems2 = [];
     const cards = [pack.places, pack.avatars, pack.items];
-    const card = (id) => cards.find((all) => owns2(all, id))?.[id];
-    for (const [id, item] of Object.entries(record2(pack.items) ? pack.items : {})) {
-      if (!record2(item) || BOOK_KEYS.every((key2) => item[key2] === void 0))
+    const card = (id) => cards.find((all) => owns3(all, id))?.[id];
+    for (const [id, item] of Object.entries(record3(pack.items) ? pack.items : {})) {
+      if (!record3(item) || BOOK_KEYS.every((key2) => item[key2] === void 0))
         continue;
       const fail = (message) => problems2.push(`${pack.id}: item ${id} ${message}`);
       const claims = Array.isArray(item.claims) ? item.claims : [];
@@ -26585,28 +26889,28 @@
       const author = card(item.author)?.name;
       if (typeof author !== "string")
         fail("author must be a named place, avatar or item of this pack");
-      if (item.recordText !== void 0 && !(record2(item.recordText) && Object.keys(item.recordText).length > 0 && Object.entries(item.recordText).every(
+      if (item.recordText !== void 0 && !(record3(item.recordText) && Object.keys(item.recordText).length > 0 && Object.entries(item.recordText).every(
         ([choice, text2]) => records.includes(choice) && validFactText(text2) && (typeof author !== "string" || heardClaim(author, text2).length <= FACT_LINE_LIMIT)
       )))
         fail("recordText needs one tellable sentence per named record");
       if (item.questReadText !== void 0 && !(item.teachesQuest && validFactText(item.questReadText)))
         fail("questReadText needs a taught quest and one sentence");
       if (item.teachesQuest !== void 0) {
-        const avatar = owns2(pack.avatars, item.author) && pack.avatars[item.author];
+        const avatar = owns3(pack.avatars, item.author) && pack.avatars[item.author];
         const wants = Array.isArray(avatar?.wants) ? avatar.wants.map((entry) => entry?.want) : [avatar?.want];
         if (!card(item.teachesQuest) || wants.filter((want) => want?.target === item.teachesQuest).length !== 1)
           fail("teachesQuest must name one authored request of its author");
       }
       if (item.lifecycle !== void 0 && !LIFECYCLES.includes(item.lifecycle))
         fail(`lifecycle must be ${LIFECYCLES.join(" or ")}`);
-      if (item.lifecycle === "fixed" && !owns2(pack.places, item.holder))
+      if (item.lifecycle === "fixed" && !owns3(pack.places, item.holder))
         fail("a fixed book must start in a place of this pack");
       const pages = item.pages ?? [];
       if (!Array.isArray(pages) || pages.length > BOOK_CLAIMS || !pages.every((path) => mediaPathOk(pack.id, path)))
         fail(`pages must list up to ${BOOK_CLAIMS} pictures of this pack`);
       const seen = /* @__PURE__ */ new Set();
       for (const [n, claim] of claims.entries()) {
-        const ok = record2(claim) && Object.keys(claim).every((key2) => ["id", "text", "about"].includes(key2)) && idOk(claim.id) && !seen.has(claim.id) && !records.includes(claim.id) && safeId(`claim:${pack.id}:${id}:${claim.id}`) && validFactText(claim.text) && (claim.about === void 0 || card(claim.about) !== void 0);
+        const ok = record3(claim) && Object.keys(claim).every((key2) => ["id", "text", "about"].includes(key2)) && idOk2(claim.id) && !seen.has(claim.id) && !records.includes(claim.id) && safeId(`claim:${pack.id}:${id}:${claim.id}`) && validFactText(claim.text) && (claim.about === void 0 || card(claim.about) !== void 0);
         seen.add(claim?.id);
         if (!ok)
           fail(
@@ -26685,19 +26989,19 @@
   // v2/card-game/pack-items-schema.mjs
   var ITEM_EVENTS = ["dawn", "dusk", "rest"];
   var CUSTODY = ["holding", "item_near", "item_at", "item_present"];
-  var record3 = (v) => v && typeof v === "object" && !Array.isArray(v);
-  var owns3 = (o, key2) => record3(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
-  var idOk2 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
+  var record4 = (v) => v && typeof v === "object" && !Array.isArray(v);
+  var owns4 = (o, key2) => record4(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
+  var idOk3 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
   var ITEM_IDENTITY_FIELDS = ["name", "art", "tags", "startLevel"];
   function itemPlacementEffect(items2, places2, avatars, player2, choice, effect) {
     const fromGround = effect.kind === "fetch_item";
-    if (!owns3(items2, effect.item) || Object.keys(effect).length !== 3) return false;
+    if (!owns4(items2, effect.item) || Object.keys(effect).length !== 3) return false;
     if (fromGround)
-      return choice.on === "talk" && choice.humanOnly === true && owns3(places2, effect.from) && effect.from !== choice.at && items2[effect.item].lifecycle !== "fixed" && choice.requires?.some(
+      return choice.on === "talk" && choice.humanOnly === true && owns4(places2, effect.from) && effect.from !== choice.at && items2[effect.item].lifecycle !== "fixed" && choice.requires?.some(
         (r) => r.kind === "item_at" && r.item === effect.item && r.place === effect.from
       );
     const localPlace = effect.place === choice.at;
-    const giveRecipient = choice.on === "give" && choice.humanOnly === true && effect.holder === choice.subject && owns3(avatars, effect.holder) && items2[effect.item].lifecycle !== "fixed";
+    const giveRecipient = choice.on === "give" && choice.humanOnly === true && effect.holder === choice.subject && owns4(avatars, effect.holder) && items2[effect.item].lifecycle !== "fixed";
     return (localPlace || giveRecipient) && choice.requires?.some(
       (r) => r.kind === "holding" && r.item === effect.item && (r.role === "actor" || r.actor === player2)
     );
@@ -26714,8 +27018,8 @@
   function itemTypeProblem(items2, id, { thin = false } = {}) {
     const item = items2[id], type = item?.type;
     if (type === void 0) return null;
-    const canonical = owns3(items2, type) && items2[type];
-    if (!idOk2(type) || type === id || !record3(canonical) || canonical.type !== void 0)
+    const canonical = owns4(items2, type) && items2[type];
+    if (!idOk3(type) || type === id || !record4(canonical) || canonical.type !== void 0)
       return `item ${id} type must name a different local item without a type`;
     const fields3 = [...STOCK_FIELDS, ...ITEM_IDENTITY_FIELDS];
     if (!Object.keys(item).every((key2) => fields3.includes(key2)))
@@ -26763,8 +27067,8 @@
     const check = (ok, message) => {
       if (!ok) problems2.push(`${pack.id}: ${message}`);
     };
-    const items2 = record3(pack.items) ? pack.items : {};
-    const places2 = record3(pack.places) ? pack.places : {};
+    const items2 = record4(pack.items) ? pack.items : {};
+    const places2 = record4(pack.places) ? pack.places : {};
     const known = /* @__PURE__ */ new Set([...Object.keys(places2), ...mountedPlaces, ...hubPlaces]);
     const choices = Array.isArray(pack.choices) ? pack.choices : [];
     const drops = (id) => choices.filter(
@@ -26783,25 +27087,25 @@
       if (typeProblem) problems2.push(`${pack.id}: ${typeProblem}`);
       const scatter = i.scatterOutside;
       check(
-        scatter === void 0 || scatter === true || Array.isArray(scatter) && scatter.length > 0 && scatter.length <= 16 && new Set(scatter).size === scatter.length && scatter.every((place) => known.has(place) && !owns3(places2, place)),
+        scatter === void 0 || scatter === true || Array.isArray(scatter) && scatter.length > 0 && scatter.length <= 16 && new Set(scatter).size === scatter.length && scatter.every((place) => known.has(place) && !owns4(places2, place)),
         `item ${id} scatterOutside must be true or list distinct places outside its pack`
       );
       check(
-        !["food", "drink"].some((tag) => i.tags?.includes(tag)) || owns3(places2, i.home),
+        !["food", "drink"].some((tag) => i.tags?.includes(tag)) || owns4(places2, i.home),
         `item ${id} is food or drink, so it needs a home to go back to`
       );
       const lock = i.locked;
       if (lock !== void 0)
         check(
-          record3(lock) && Object.keys(lock).length === 2 && owns3(pack.avatars, lock.by) && owns3(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns3(places2, items2[c]?.home)),
+          record4(lock) && Object.keys(lock).length === 2 && owns4(pack.avatars, lock.by) && owns4(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns4(places2, items2[c]?.home)),
           `item ${id} locked needs a maker of the pack, a home and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
         continue;
       check(
-        (i.home === void 0 || owns3(places2, i.home)) && (i.startsUsed === void 0 || i.startsUsed === true) && (i.absentReturn === void 0 || i.absentReturn === true && i.home !== void 0) && // A thing may start in someone's hands and be homed elsewhere
+        (i.home === void 0 || owns4(places2, i.home)) && (i.startsUsed === void 0 || i.startsUsed === true) && (i.absentReturn === void 0 || i.absentReturn === true && i.home !== void 0) && // A thing may start in someone's hands and be homed elsewhere
         // (rules 102); one that rests used up rests in a place.
-        (owns3(places2, i.holder) || owns3(pack.avatars, i.holder) && !i.startsUsed && !i.locked),
+        (owns4(places2, i.holder) || owns4(pack.avatars, i.holder) && !i.startsUsed && !i.locked),
         `item ${id} home and startsUsed need a place of the pack to rest at`
       );
       check(
@@ -26814,10 +27118,10 @@
       const effects = Array.isArray(c.effects) ? c.effects : [];
       if (c.repeats === true && c.on === "talk" && effects.length === 1 && effects[0].kind === "fetch_item")
         continue;
-      const made = effects.filter((e) => e.kind === "drop_item");
+      const made2 = effects.filter((e) => e.kind === "drop_item");
       const consumed = effects.filter((e) => e.kind === "retire_item");
-      const servesSupply = effects.length === 1 && consumed.length === 1 && !consumed[0].forGood && owns3(items2, consumed[0].item);
-      const makesSupply = made.length === 1 && Boolean(items2[made[0].item]?.home) && effects.every((e) => ["retire_item", "drop_item", "set_flag"].includes(e.kind));
+      const servesSupply = effects.length === 1 && consumed.length === 1 && !consumed[0].forGood && owns4(items2, consumed[0].item);
+      const makesSupply = made2.length === 1 && Boolean(items2[made2[0].item]?.home) && effects.every((e) => ["retire_item", "drop_item", "set_flag"].includes(e.kind));
       check(
         c.repeats === true && c.on === "give" && (servesSupply || makesSupply),
         `choice ${c.id} repeats only as a give that uses or restores a supply, or a talk that fetches one thing`
@@ -26855,9 +27159,9 @@
     check(Array.isArray(kits) && kits.length <= 4, "kits must be a short list");
     const kitIds = /* @__PURE__ */ new Set(), kitItems = /* @__PURE__ */ new Set();
     for (const kit of Array.isArray(kits) ? kits : []) {
-      const ok = record3(kit) && Object.keys(kit).every(
+      const ok = record4(kit) && Object.keys(kit).every(
         (k) => ["id", "items", "places", "on", "requires"].includes(k)
-      ) && idOk2(kit.id) && !kitIds.has(kit.id) && ITEM_EVENTS.includes(kit.on) && Array.isArray(kit.items) && kit.items.length >= 1 && kit.items.length <= 12 && kit.items.every(
+      ) && idOk3(kit.id) && !kitIds.has(kit.id) && ITEM_EVENTS.includes(kit.on) && Array.isArray(kit.items) && kit.items.length >= 1 && kit.items.length <= 12 && kit.items.every(
         (i) => Boolean(items2[i]?.home) && !kitItems.has(i) && !items2[i].startsUsed
       ) && new Set(kit.items).size === kit.items.length && Array.isArray(kit.places) && kit.places.length >= 1 && kit.places.length <= 16 && new Set(kit.places).size === kit.places.length && kit.places.every((p) => known.has(p));
       check(
@@ -26872,25 +27176,25 @@
   }
 
   // v2/card-game/pack-choice-schema.mjs
-  var ACTIVE_CHOICE_LIMIT = 256;
+  var ACTIVE_CHOICE_LIMIT = 264;
   var ARCHIVED_CHOICE_LIMIT = 64;
   var PACK_CHOICE_LIMIT = ACTIVE_CHOICE_LIMIT + ARCHIVED_CHOICE_LIMIT;
   function choiceCountProblem(choices = []) {
     const archived = choices.filter((choice) => choice.archived === true).length;
     return choices.length - archived <= ACTIVE_CHOICE_LIMIT && archived <= ARCHIVED_CHOICE_LIMIT ? null : `choices must have at most ${ACTIVE_CHOICE_LIMIT} active and ${ARCHIVED_CHOICE_LIMIT} archived entries`;
   }
-  function validChoiceReceipt(condition, choices, keysOk2, idOk4, intOk2) {
-    return keysOk2(condition, ["kind", "choiceId", "within"]) && idOk4(condition.choiceId) && (condition.within === void 0 || intOk2(condition.within, 1, 48)) && choices.some((choice) => choice.id === condition.choiceId && choice.effects.length > 0 && !choice.archived);
+  function validChoiceReceipt(condition, choices, keysOk2, idOk5, intOk2) {
+    return keysOk2(condition, ["kind", "choiceId", "within"]) && idOk5(condition.choiceId) && (condition.within === void 0 || intOk2(condition.within, 1, 48)) && choices.some((choice) => choice.id === condition.choiceId && choice.effects.length > 0 && !choice.archived);
   }
-  function choicePresentationProblems(pack, choice, choices, keysOk2, textOk2) {
+  function choicePresentationProblems(pack, choice, choices, keysOk2, textOk3) {
     const problems2 = [];
     const prefix = `${pack.id}: choice ${choice.id}`;
-    if (choice.fullHandsText !== void 0 && !(choice.on === "talk" && choice.humanOnly && Array.isArray(choice.effects) && choice.effects.some((effect) => effect?.kind === "give_item") && textOk2(choice.fullHandsText, 120)))
+    if (choice.fullHandsText !== void 0 && !(choice.on === "talk" && choice.humanOnly && Array.isArray(choice.effects) && choice.effects.some((effect) => effect?.kind === "give_item") && textOk3(choice.fullHandsText, 120)))
       problems2.push(`${prefix} fullHandsText needs a human Talk that hands over an item`);
     if (choice.recap === void 0) return problems2;
     const { answers, lines } = choice.recap ?? {};
     const outcomes = Array.isArray(answers) && answers.length === 2 ? answers.map((id) => choices.find((answer) => answer?.id === id && answer.at === choice.at)?.effects?.find((effect) => effect?.kind === "choose")) : [];
-    const linesOk = lines === void 0 || lines && typeof lines === "object" && !Array.isArray(lines) && Object.keys(lines).length > 0 && Object.entries(lines).every(([id, line]) => textOk2(line, 240) && choices.some((c) => c?.id === id && c.at === choice.at && !c.archived));
+    const linesOk = lines === void 0 || lines && typeof lines === "object" && !Array.isArray(lines) && Object.keys(lines).length > 0 && Object.entries(lines).every(([id, line]) => textOk3(line, 240) && choices.some((c) => c?.id === id && c.at === choice.at && !c.archived));
     if (!(keysOk2(choice.recap, ["answers", "lines"]) && choice.on === "talk" && choice.effects?.length > 0 && !choice.repeats && !choice.archived && !(pack.topics || []).some((topic) => topic.choiceId === choice.id) && outcomes[0] && outcomes[1] && linesOk && outcomes[0].key === outcomes[1].key && outcomes[0].value !== outcomes[1].value))
       problems2.push(`${prefix} recap needs two local outcomes and local lines`);
     return problems2;
@@ -27015,26 +27319,28 @@
     "held",
     "in_hand",
     "actor_at",
-    "home_door"
+    "home_door",
+    "at_war",
+    "at_peace"
   ];
   var AT_SEA = "@sea";
   var WEATHER_CONDITIONS = ["clear", "cloud", "rain", "mist"];
   var TRAVELERS = ["player", "any"];
   var VARIANTS = ["asleep", "awake", "irritated"];
-  var record4 = (v) => v && typeof v === "object" && !Array.isArray(v);
-  var owns4 = (o, key2) => record4(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
-  var idOk3 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
-  var proseOk = (v, max = 1200) => v === void 0 || textOk(v, max);
-  var textOk = (v, max = 1200) => typeof v === "string" && v.trim().length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v);
+  var record5 = (v) => v && typeof v === "object" && !Array.isArray(v);
+  var owns5 = (o, key2) => record5(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
+  var idOk4 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
+  var proseOk = (v, max = 1200) => v === void 0 || textOk2(v, max);
+  var textOk2 = (v, max = 1200) => typeof v === "string" && v.trim().length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v);
   function waitWordsOk(t) {
     if (t.waitVerb === void 0 && t.waitSentence === void 0) return true;
-    return typeof t.waitVerb === "string" && /^[A-Z][A-Za-z' -]{0,23}$/u.test(t.waitVerb) && textOk(t.waitSentence, 80) && !/[<>&`]/u.test(t.waitSentence) && t.waitSentence.replace("{actor}", "").length === t.waitSentence.length - 7 && !/[{}]/u.test(t.waitSentence.replace("{actor}", ""));
+    return typeof t.waitVerb === "string" && /^[A-Z][A-Za-z' -]{0,23}$/u.test(t.waitVerb) && textOk2(t.waitSentence, 80) && !/[<>&`]/u.test(t.waitSentence) && t.waitSentence.replace("{actor}", "").length === t.waitSentence.length - 7 && !/[{}]/u.test(t.waitSentence.replace("{actor}", ""));
   }
   var intOk = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
   function specialsProblems(pack) {
-    const sp = pack.specials, pool = Array.isArray(sp?.pool) ? sp.pool : [], ids3 = pool.map((e) => e?.id).filter(Boolean), own2 = (id) => ["places", "avatars", "items"].some((k) => owns4(pack[k], id));
+    const sp = pack.specials, pool = Array.isArray(sp?.pool) ? sp.pool : [], ids3 = pool.map((e) => e?.id).filter(Boolean), own2 = (id) => ["places", "avatars", "items"].some((k) => owns5(pack[k], id));
     const ok = keysOk(sp, ["draw", "pool"]) && keysOk(sp.draw, ["places", "avatars", "items"]) && Object.values(sp.draw).every((n) => intOk(n, 0, 8)) && pool.length > 0 && pool.length <= 64 && new Set(ids3).size === ids3.length && !ids3.includes(pack.entry) && pool.every(
-      (e) => Object.hasOwn(RARITY_WEIGHTS, e?.rarity) && (e.none === true ? keysOk(e, ["none", "rarity"]) : keysOk(e, ["id", "rarity", "anchor"]) && own2(e.id) && (e.anchor === void 0 || owns4(pack.places, e.anchor) && !ids3.includes(e.anchor)))
+      (e) => Object.hasOwn(RARITY_WEIGHTS, e?.rarity) && (e.none === true ? keysOk(e, ["none", "rarity"]) : keysOk(e, ["id", "rarity", "anchor"]) && own2(e.id) && (e.anchor === void 0 || owns5(pack.places, e.anchor) && !ids3.includes(e.anchor)))
     );
     return ok ? [] : ["specials needs a bounded draw and a pool of own entities"];
   }
@@ -27042,13 +27348,13 @@
   function hidingProblems(pack) {
     const pool = Array.isArray(pack.hiding?.pool) ? pack.hiding.pool : [], drawn = new Set((pack.specials?.pool || []).map((e) => e?.id));
     const ok = keysOk(pack.hiding, ["pool"]) && pool.length > 0 && pool.length <= 16 && new Set(pool.map((e) => e?.id)).size === pool.length && pool.every(
-      (e) => keysOk(e, ["id", "depth"]) && owns4(pack.places, e.id) && !drawn.has(e.id) && HIDING_DEPTHS.includes(e.depth)
+      (e) => keysOk(e, ["id", "depth"]) && owns5(pack.places, e.id) && !drawn.has(e.id) && HIDING_DEPTHS.includes(e.depth)
     );
     return ok ? [] : ["hiding needs a pool of the pack's own undrawn places"];
   }
-  var keysOk = (o, allowed) => record4(o) && Object.keys(o).every((k) => allowed.includes(k));
+  var keysOk = (o, allowed) => record5(o) && Object.keys(o).every((k) => allowed.includes(k));
   var pointOk = (o) => keysOk(o, ["x", "y"]) && intOk(o.x, 0, 100) && intOk(o.y, 0, 100);
-  var templateOk = (v, max, names2) => textOk(v, max) && !/[{}]/.test(
+  var templateOk = (v, max, names2) => textOk2(v, max) && !/[{}]/.test(
     v.replace(/\{([a-z]+)\}/g, (m, name) => names2.includes(name) ? "" : m)
   );
   function observationProblems(definitions, catalog) {
@@ -27059,16 +27365,16 @@
     return definitions.flatMap((d) => {
       const source = d?.source;
       const collection = source?.kind === "actor_flag" ? "avatars" : "items";
-      const valid = keysOk(d, ["id", "entity", "subjects", "source", "values", "note"]) && idOk3(d.id) && !seen.has(d.id) && catalog[collection]?.includes(d.entity) && Array.isArray(d.subjects) && d.subjects.length > 0 && d.subjects.length <= 4 && d.subjects.every(
+      const valid = keysOk(d, ["id", "entity", "subjects", "source", "values", "note"]) && idOk4(d.id) && !seen.has(d.id) && catalog[collection]?.includes(d.entity) && Array.isArray(d.subjects) && d.subjects.length > 0 && d.subjects.length <= 4 && d.subjects.every(
         (s) => typeof s === "string" && /^[a-z]+(?: [a-z]+)*$/.test(s) && s.length <= 80
-      ) && keysOk(source, ["kind", "field"]) && ["item_flag", "item_positive", "actor_flag"].includes(source.kind) && idOk3(source.field) && keysOk(d.values, ["true", "false"]) && ["true", "false"].every((key2) => {
+      ) && keysOk(source, ["kind", "field"]) && ["item_flag", "item_positive", "actor_flag"].includes(source.kind) && idOk4(source.field) && keysOk(d.values, ["true", "false"]) && ["true", "false"].every((key2) => {
         const v = d.values[key2];
-        return keysOk(v, ["fact", "claims", "legacyToken"]) && textOk(v.fact, 240) && Array.isArray(v.claims) && v.claims.length > 0 && v.claims.length <= 16 && v.claims.every(
+        return keysOk(v, ["fact", "claims", "legacyToken"]) && textOk2(v.fact, 240) && Array.isArray(v.claims) && v.claims.length > 0 && v.claims.length <= 16 && v.claims.every(
           (s) => typeof s === "string" && /^[a-z']+(?: [a-z']+)*$/.test(s) && s.length <= 80
         ) && (v.legacyToken === void 0 || /^[a-z]+$/.test(v.legacyToken));
       }) && !d.values.true.claims.some(
         (claim) => d.values.false.claims.includes(claim)
-      ) && (d.values.true.legacyToken === void 0 || d.values.true.legacyToken !== d.values.false.legacyToken) && (d.note === void 0 || textOk(d.note, 300));
+      ) && (d.values.true.legacyToken === void 0 || d.values.true.legacyToken !== d.values.false.legacyToken) && (d.note === void 0 || textOk2(d.note, 300));
       seen.add(d?.id);
       return valid ? [] : [`invalid observation ${d?.id || "definition"}`];
     });
@@ -27086,7 +27392,7 @@
       if (!ok) warnings.push(`${pack.id}: ${message}`);
     };
     if (!check(
-      record4(pack) && pack.schemaVersion === PACK_SCHEMA_VERSION && idOk3(pack.id) && typeof pack.packId === "string" && pack.packId === `cosyworld.${pack.id}` && intOk(pack.revision, 1, 1e6),
+      record5(pack) && pack.schemaVersion === PACK_SCHEMA_VERSION && idOk4(pack.id) && typeof pack.packId === "string" && pack.packId === `cosyworld.${pack.id}` && intOk(pack.revision, 1, 1e6),
       "needs schemaVersion 1, a stable id, packId cosyworld.<id> and a revision"
     ))
       return problems2;
@@ -27123,10 +27429,13 @@
         "situations",
         "specials",
         "hiding",
-        "kits"
+        "kits",
+        "factions",
+        "wars"
       ]),
       "has an unknown top-level field"
     );
+    problems2.push(...warProblems(pack));
     problems2.push(
       ...observationProblems(pack.observations, {
         items: Object.keys(pack.items || {}),
@@ -27134,11 +27443,11 @@
       })
     );
     check(
-      textOk(pack.name, 80) && textOk(pack.description, 400),
+      textOk2(pack.name, 80) && textOk2(pack.description, 400),
       "needs a name and a short description"
     );
     check(
-      record4(hub2) && [hub2.places, hub2.avatars, hub2.items].every(Array.isArray) && typeof hub2.player === "string",
+      record5(hub2) && [hub2.places, hub2.avatars, hub2.items].every(Array.isArray) && typeof hub2.player === "string",
       "needs the hub's places, avatars, items and player"
     );
     for (const [key2, required, max] of [
@@ -27151,7 +27460,7 @@
       const map = pack[key2];
       if (map === void 0 && !required) continue;
       if (!check(
-        record4(map) && Object.keys(map).length <= max && Object.values(map).every(record4),
+        record5(map) && Object.keys(map).length <= max && Object.values(map).every(record5),
         `${key2} must be a bounded entity map`
       ))
         return problems2;
@@ -27165,7 +27474,7 @@
       ["topics", 128]
     ])
       if (pack[key2] !== void 0 && !check(
-        Array.isArray(pack[key2]) && pack[key2].length <= max && pack[key2].every(record4),
+        Array.isArray(pack[key2]) && pack[key2].length <= max && pack[key2].every(record5),
         `${key2} must be a bounded record list`
       ))
         return problems2;
@@ -27173,7 +27482,7 @@
     if (!check(!choiceLimit, choiceLimit)) return problems2;
     for (const c of pack.choices || [])
       if (!check(
-        Array.isArray(c.effects) && (c.effects.length > 0 || c.on === "talk" && c.humanOnly === true) && c.effects.length <= 12 && c.effects.every(record4),
+        Array.isArray(c.effects) && (c.effects.length > 0 || c.on === "talk" && c.humanOnly === true) && c.effects.length <= 12 && c.effects.every(record5),
         `choice ${c.id} effects must be a bounded record list`
       ))
         return problems2;
@@ -27186,34 +27495,34 @@
       ...pack.crossings || []
     ]) {
       if (e.requires !== void 0 && !check(
-        Array.isArray(e.requires) && e.requires.every(record4),
+        Array.isArray(e.requires) && e.requires.every(record5),
         "requires must be a record list"
       ))
         return problems2;
     }
     if (pack.continuity !== void 0 && !check(
-      record4(pack.continuity) && Array.isArray(pack.continuity.groups) && pack.continuity.groups.length <= 4 && pack.continuity.groups.every(
-        (g) => record4(g) && Array.isArray(g.options) && g.options.length >= 2 && g.options.length <= 4
+      record5(pack.continuity) && Array.isArray(pack.continuity.groups) && pack.continuity.groups.length <= 4 && pack.continuity.groups.every(
+        (g) => record5(g) && Array.isArray(g.options) && g.options.length >= 2 && g.options.length <= 4
       ),
       "continuity needs at most four bounded branch groups"
     ))
       return problems2;
     if (pack.release !== void 0 && !check(
-      record4(pack.release) && ["places", "avatars", "items", "choices"].every(
+      record5(pack.release) && ["places", "avatars", "items", "choices"].every(
         (k) => Array.isArray(pack.release[k])
       ),
       "release needs entity and choice lists"
     ))
       return problems2;
     if (problems2.length) return problems2;
-    const places2 = record4(pack.places) ? pack.places : {};
-    const avatars = record4(pack.avatars) ? pack.avatars : {};
+    const places2 = record5(pack.places) ? pack.places : {};
+    const avatars = record5(pack.avatars) ? pack.avatars : {};
     const items2 = pack.items === void 0 ? {} : pack.items;
-    check(record4(items2), "items must be a map");
+    check(record5(items2), "items must be a map");
     const fixtures = pack.fixtures === void 0 ? {} : pack.fixtures;
-    check(record4(places2) && Object.keys(places2).length > 0, "needs places");
-    check(record4(avatars), "avatars must be a map");
-    check(record4(fixtures), "fixtures must be a map");
+    check(record5(places2) && Object.keys(places2).length > 0, "needs places");
+    check(record5(avatars), "avatars must be a map");
+    check(record5(fixtures), "fixtures must be a map");
     const own2 = [
       ...Object.keys(places2),
       ...Object.keys(avatars),
@@ -27226,14 +27535,14 @@
       ...hub2?.items || []
     ];
     check(
-      new Set(own2).size === own2.length && own2.every(idOk3),
+      new Set(own2).size === own2.length && own2.every(idOk4),
       "entity ids must be distinct, lowercase and hyphenated"
     );
     check(
       own2.every((id) => !hubIds2.includes(id)),
       "entity ids must not reuse hub ids"
     );
-    check(owns4(places2, pack.entry), "entry must name one of the pack's places");
+    check(owns5(places2, pack.entry), "entry must name one of the pack's places");
     const media = (path, what) => check(
       mediaPathOk(pack.id, path),
       `${what} must be assets/${pack.id}/<file>.png`
@@ -27265,15 +27574,15 @@
         `place ${id} sanctuary must be true when set`
       );
       check(
-        textOk(p.name, 120) && proseOk(p.text) && proseOk(p.persona) && proseOk(p.seed, 120),
+        textOk2(p.name, 120) && proseOk(p.text) && proseOk(p.persona) && proseOk(p.seed, 120),
         `place ${id} needs a name; its text, persona and one-line seed are optional`
       );
       check(
-        p.voice === void 0 || textOk(p.voice, 900),
+        p.voice === void 0 || textOk2(p.voice, 900),
         `place ${id} voice must be short text`
       );
       check(
-        Array.isArray(p.exits) && new Set(p.exits).size === p.exits.length && p.exits.every((to) => owns4(places2, to) && to !== id),
+        Array.isArray(p.exits) && new Set(p.exits).size === p.exits.length && p.exits.every((to) => owns5(places2, to) && to !== id),
         `place ${id} exits must name other places in this pack`
       );
       media(p.backdrop, `place ${id} backdrop`);
@@ -27286,7 +27595,7 @@
         );
       if (p.road !== void 0) {
         const fixed = check(
-          Array.isArray(p.road) && p.road.length === 2 && new Set(p.road).size === 2 && p.road.every((end, i) => owns4(places2, end) && p.exits[i] === end) && p.exits.length === 2,
+          Array.isArray(p.road) && p.road.length === 2 && new Set(p.road).size === 2 && p.road.every((end, i) => owns5(places2, end) && p.exits[i] === end) && p.exits.length === 2,
           `road ${id} needs two fixed ends`
         );
         warn(
@@ -27307,7 +27616,7 @@
       if (p.music !== void 0)
         check(
           Array.isArray(p.music) && p.music.length > 0 && p.music.length <= 16 && p.music.every(
-            (track) => keysOk(track, ["file", "title"]) && typeof track.file === "string" && /^[a-z0-9][a-z0-9-]*\.mp3$/.test(track.file) && textOk(track.title, 120)
+            (track) => keysOk(track, ["file", "title"]) && typeof track.file === "string" && /^[a-z0-9][a-z0-9-]*\.mp3$/.test(track.file) && textOk2(track.title, 120)
           ),
           `place ${id} music needs 1\u201316 MP3 filenames and titles`
         );
@@ -27328,7 +27637,7 @@
             "player"
           ]) && [p.stage.focus, p.stage.lamp].every(
             (point) => point === void 0 || pointOk(point)
-          ) && (p.stage.mark === void 0 || intOk(p.stage.mark, 0, 100)) && (p.stage.player === void 0 || p.stage.player === false) && (p.stage.resident === void 0 ? p.stage.alt === void 0 && p.stage.sprite === void 0 : textOk(p.stage.alt, 240) && owns4(avatars, p.stage.resident) && avatars[p.stage.resident].place === id && avatars[p.stage.resident].travels === false && keysOk(p.stage.sprite, ["left", "top", "width"]) && ["left", "top", "width"].every(
+          ) && (p.stage.mark === void 0 || intOk(p.stage.mark, 0, 100)) && (p.stage.player === void 0 || p.stage.player === false) && (p.stage.resident === void 0 ? p.stage.alt === void 0 && p.stage.sprite === void 0 : textOk2(p.stage.alt, 240) && owns5(avatars, p.stage.resident) && avatars[p.stage.resident].place === id && avatars[p.stage.resident].travels === false && keysOk(p.stage.sprite, ["left", "top", "width"]) && ["left", "top", "width"].every(
             (k) => intOk(p.stage.sprite?.[k], 0, 100)
           )),
           `place ${id} stage needs focus, lamp and mark percentages, player false, and a resident with alt text and sprite left/top/width percentages`
@@ -27336,18 +27645,18 @@
     }
     for (const [id, f] of Object.entries(fixtures)) {
       check(
-        keysOk(f, ["name", "at", "sound"]) && textOk(f.name, 120) && owns4(places2, f.at),
+        keysOk(f, ["name", "at", "sound"]) && textOk2(f.name, 120) && owns5(places2, f.at),
         `fixture ${id} needs a name and a place in this pack`
       );
       check(
-        keysOk(f.sound, ["label", "text", "turns"]) && textOk(f.sound?.label, 40) && templateOk(f.sound?.text, 400, ["actor"]) && intOk(f.sound?.turns, 1, 9),
+        keysOk(f.sound, ["label", "text", "turns"]) && textOk2(f.sound?.label, 40) && templateOk(f.sound?.text, 400, ["actor"]) && intOk(f.sound?.turns, 1, 9),
         `fixture ${id} sound needs a label, text with only {actor}, and 1\u20139 turns`
       );
     }
     const wantOk = (w, id) => keysOk(w, ["kind", "target", "step", "minTrust"]) && (w.minTrust === void 0 || intOk(w.minTrust, 1, 3)) && // An eat quest (rules 102): eat or drink one, somewhere, with someone.
     (w.step === void 0 || w.kind === "place" && w.step.verb === "lay" && keysOk(w.step, ["verb", "items", "finish"]) && Array.isArray(w.step.items) && intOk(w.step.items.length, 1, 3) && new Set(w.step.items).size === w.step.items.length && w.step.items.every(
-      (item) => owns4(items2, item) || hub2.items.includes(item)
-    ) && (w.step.finish === void 0 || idOk3(w.step.finish)) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns4(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns4(places2, w.step.at))) && (w.kind === "item" ? owns4(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns4(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns4(avatars, w.target) || hub2.avatars.includes(w.target)));
+      (item) => owns5(items2, item) || hub2.items.includes(item)
+    ) && (w.step.finish === void 0 || idOk4(w.step.finish)) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns5(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns5(places2, w.step.at))) && (w.kind === "item" ? owns5(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns5(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns5(avatars, w.target) || hub2.avatars.includes(w.target)));
     for (const [id, a] of Object.entries(avatars)) {
       check(
         keysOk(a, [
@@ -27394,7 +27703,7 @@
         `avatar ${id} personalQuests needs a boolean`
       );
       check(
-        textOk(a.name, 120) && proseOk(a.text) && textOk(a.seed, 120) && owns4(places2, a.place),
+        textOk2(a.name, 120) && proseOk(a.text) && textOk2(a.seed, 120) && owns5(places2, a.place),
         `avatar ${id} needs a name, one seed sentence and a home place in this pack`
       );
       check(
@@ -27414,11 +27723,11 @@
         `avatar ${id} stayUntil needs a resident that keeps to its scene`
       );
       check(
-        a.previousHomes === void 0 || a.roamingQuest && Array.isArray(a.previousHomes) && a.previousHomes.length <= 8 && a.previousHomes.every((p) => owns4(places2, p)),
+        a.previousHomes === void 0 || a.roamingQuest && Array.isArray(a.previousHomes) && a.previousHomes.length <= 8 && a.previousHomes.every((p) => owns5(places2, p)),
         `avatar ${id} previous homes need authored places`
       );
       check(
-        keysOk(a.tastes, ["likes", "sore", "reason", "noise"]) && textOk(a.tastes?.likes, 120) && textOk(a.tastes?.sore, 120) && proseOk(a.tastes?.reason, 240) && (a.tastes?.noise === void 0 || templateOk(a.tastes.noise, 240, ["actor"])),
+        keysOk(a.tastes, ["likes", "sore", "reason", "noise"]) && textOk2(a.tastes?.likes, 120) && textOk2(a.tastes?.sore, 120) && proseOk(a.tastes?.reason, 240) && (a.tastes?.noise === void 0 || templateOk(a.tastes.noise, 240, ["actor"])),
         `avatar ${id} tastes need likes and sore`
       );
       check(
@@ -27438,7 +27747,7 @@
         check(distinctQuestStages(stages), `avatar ${id} wants need distinct ids and terms for stages sharing a target`);
         for (const [n, entry] of stages.entries())
           check(
-            keysOk(entry, ["id", "want", "when"]) && record4(entry?.want) && wantOk(entry.want, id) && (entry.id === void 0 || idOk3(entry.id) && safeId(stagedQuestFactId(id, entry.want.target, entry.id))) && (entry.when === void 0 || Array.isArray(entry.when) && entry.when.length >= 1 && entry.when.length <= 4),
+            keysOk(entry, ["id", "want", "when"]) && record5(entry?.want) && wantOk(entry.want, id) && (entry.id === void 0 || idOk4(entry.id) && safeId(stagedQuestFactId(id, entry.want.target, entry.id))) && (entry.when === void 0 || Array.isArray(entry.when) && entry.when.length >= 1 && entry.when.length <= 4),
             `avatar ${id} wants[${n}] needs a want and one to four saved-state conditions in when`
           );
       }
@@ -27452,7 +27761,7 @@
         if (a.poses !== void 0)
           check(
             Array.isArray(a.poses) && a.poses.length > 0 && a.poses.length <= 8 && a.poses.every(
-              (p) => keysOk(p, ["portrait", "at", "requires", "scale"]) && mediaPathOk(pack.id, p.portrait) && (p.at !== void 0 || p.requires !== void 0) && (p.at === void 0 || owns4(places2, p.at)) && (p.scale === void 0 || typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1)
+              (p) => keysOk(p, ["portrait", "at", "requires", "scale"]) && mediaPathOk(pack.id, p.portrait) && (p.at !== void 0 || p.requires !== void 0) && (p.at === void 0 || owns5(places2, p.at)) && (p.scale === void 0 || typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1)
             ),
             `avatar ${id} poses need a portrait in this pack, a place or saved conditions, and a scale from 0.3 to 1`
           );
@@ -27472,55 +27781,59 @@
           "calm",
           "woken",
           "disturbed"
-        ]) && typeof t.asleep === "boolean" && intOk(t.irritation, 1, 9) && intOk(t.irritated, 1, t.irritation) && ["voice", "sound", "calm"].every((k) => intOk(t[k], 0, t.irritation)) && textOk(t.woken, 240) && textOk(t.disturbed, 240),
+        ]) && typeof t.asleep === "boolean" && intOk(t.irritation, 1, 9) && intOk(t.irritated, 1, t.irritation) && ["voice", "sound", "calm"].every((k) => intOk(t[k], 0, t.irritation)) && textOk2(t.woken, 240) && textOk2(t.disturbed, 240),
         `avatar ${id} temperament needs asleep, irritation bounds, voice/sound/calm amounts and woken/disturbed text`
       );
       check(
-        keysOk(a.variants, VARIANTS) && owns4(a.variants, "asleep") && owns4(a.variants, "awake"),
+        keysOk(a.variants, VARIANTS) && owns5(a.variants, "asleep") && owns5(a.variants, "awake"),
         `avatar ${id} variants need asleep and awake, and may add irritated`
       );
       for (const [name, v] of Object.entries(a.variants || {})) {
         const base = name !== "irritated";
         check(
-          keysOk(v, ["portrait", "alt", "greet", "label", "want", "note"]) && (base || v.portrait === void 0 && v.alt === void 0) && (!base || templateOk(v.greet, 200, ["actor", "name"]) && textOk(v.alt, 240)) && (v.greet === void 0 || templateOk(v.greet, 200, ["actor", "name"])) && (v.label === void 0 || textOk(v.label, 40)) && textOk(v.want, 120) && textOk(v.note, 400),
+          keysOk(v, ["portrait", "alt", "greet", "label", "want", "note"]) && (base || v.portrait === void 0 && v.alt === void 0) && (!base || templateOk(v.greet, 200, ["actor", "name"]) && textOk2(v.alt, 240)) && (v.greet === void 0 || templateOk(v.greet, 200, ["actor", "name"])) && (v.label === void 0 || textOk2(v.label, 40)) && textOk2(v.want, 120) && textOk2(v.note, 400),
           `avatar ${id} variant ${name} needs want and note text${base ? ", a greeting, alt text and a portrait" : ""}`
         );
         if (base) media(v.portrait, `avatar ${id} ${name} portrait`);
       }
     }
     check(
-      keysOk(pack.bridge, ["id", "description"]) && idOk3(pack.bridge?.id) && textOk(pack.bridge?.description, 400),
+      keysOk(pack.bridge, ["id", "description"]) && idOk4(pack.bridge?.id) && textOk2(pack.bridge?.description, 400),
       "bridge needs an id and description"
     );
     const values = pack.values === void 0 ? {} : pack.values;
     check(
-      record4(values) && Object.entries(values).every(
-        ([actor, v]) => owns4(avatars, actor) && record4(v) && Object.entries(v).every(
+      record5(values) && Object.entries(values).every(
+        ([actor, v]) => owns5(avatars, actor) && record5(v) && Object.entries(v).every(
           ([item, n]) => hub2?.items?.includes(item) && intOk(n, 0, 20)
         )
       ),
       "bridge values map pack avatars to hub item values from 0 to 20"
     );
-    const anyPlace = (id) => owns4(places2, id) || hub2?.places?.includes(id) || mountedPlaces.includes(id);
-    const entity = (id) => owns4(places2, id) || owns4(avatars, id) || owns4(items2, id) || hubIds2.includes(id);
+    const anyPlace = (id) => owns5(places2, id) || hub2?.places?.includes(id) || mountedPlaces.includes(id);
+    const entity = (id) => owns5(places2, id) || owns5(avatars, id) || owns5(items2, id) || hubIds2.includes(id);
     const pattern = (p, what) => check(
-      keysOk(p, ["verb", "item", "target", "from"]) && SIGNAL_VERBS.includes(p?.verb) && (p.item === void 0 || hub2?.items?.includes(p.item) || owns4(items2, p.item)) && (p.target === void 0 || entity(p.target)) && (p.from === void 0 || entity(p.from)),
+      keysOk(p, ["verb", "item", "target", "from"]) && SIGNAL_VERBS.includes(p?.verb) && (p.item === void 0 || hub2?.items?.includes(p.item) || owns5(items2, p.item)) && (p.target === void 0 || entity(p.target)) && (p.from === void 0 || entity(p.from)),
       `${what} must match a known verb with hub items or entities`
     );
     const condition = (c, what, depth = 0) => {
-      let ok = record4(c) && CONDITION_KINDS.includes(c.kind) && depth <= 2;
+      let ok = record5(c) && CONDITION_KINDS.includes(c.kind) && depth <= 2;
       if (ok)
         switch (c.kind) {
           case "academy_open":
-            ok = keysOk(c, ["kind", "place"]) && owns4(places2, c.place) && academyRoom(c.place);
+            ok = keysOk(c, ["kind", "place"]) && owns5(places2, c.place) && academyRoom(c.place);
+            break;
+          case "at_war":
+          case "at_peace":
+            ok = warConditionOk(pack, c);
             break;
           case "in_hand":
           case "grounded":
           case "item_used_up":
-            ok = keysOk(c, ["kind", "item"]) && (hub2.items.includes(c.item) || owns4(items2, c.item));
+            ok = keysOk(c, ["kind", "item"]) && (hub2.items.includes(c.item) || owns5(items2, c.item));
             break;
           case "receipt":
-            ok = validChoiceReceipt(c, pack.choices || [], keysOk, idOk3, intOk);
+            ok = validChoiceReceipt(c, pack.choices || [], keysOk, idOk4, intOk);
             break;
           case "actor_at":
             ok = keysOk(c, ["kind", "place"]) && anyPlace(c.place);
@@ -27529,7 +27842,7 @@
             ok = keysOk(c, ["kind", "at"]) && Array.isArray(c.at) && c.at.length > 0 && c.at.length <= 4 && new Set(c.at).size === c.at.length && c.at.every((p) => anyPlace(p) || mountedPlaces.includes(p));
             break;
           case "light":
-            ok = keysOk(c, ["kind", "item", "at", "uncovered"]) && (hub2.items.includes(c.item) || owns4(items2, c.item)) && Array.isArray(c.at) && c.at.length > 0 && c.at.length <= 4 && c.at.every((p) => anyPlace(p) || mountedPlaces.includes(p)) && (c.uncovered === void 0 || typeof c.uncovered === "boolean");
+            ok = keysOk(c, ["kind", "item", "at", "uncovered"]) && (hub2.items.includes(c.item) || owns5(items2, c.item)) && Array.isArray(c.at) && c.at.length > 0 && c.at.length <= 4 && c.at.every((p) => anyPlace(p) || mountedPlaces.includes(p)) && (c.uncovered === void 0 || typeof c.uncovered === "boolean");
             break;
           case "not":
             ok = keysOk(c, ["kind", "condition"]) && depth < 2 && condition(c.condition, what, depth + 1);
@@ -27539,10 +27852,10 @@
             ok = keysOk(c, ["kind", "conditions"]) && depth < 2 && Array.isArray(c.conditions) && c.conditions.length >= 2 && c.conditions.length <= 4 && c.conditions.every((r) => condition(r, what, depth + 1));
             break;
           case "choice":
-            ok = keysOk(c, ["kind", "key", "value"]) && idOk3(c.key) && idOk3(c.value);
+            ok = keysOk(c, ["kind", "key", "value"]) && idOk4(c.key) && idOk4(c.value);
             break;
           case "choice_unset":
-            ok = keysOk(c, ["kind", "key"]) && idOk3(c.key);
+            ok = keysOk(c, ["kind", "key"]) && idOk4(c.key);
             break;
           case "daylight":
             ok = keysOk(c, ["kind", "phase"]) && ["day", "night"].includes(c.phase);
@@ -27551,19 +27864,19 @@
             ok = keysOk(c, ["kind", "from", "to"]) && intOk(c.from, 0, 47) && intOk(c.to, 0, 47) && c.from !== c.to;
             break;
           case "flag":
-            ok = keysOk(c, ["kind", "key", "value"]) && idOk3(c.key) && typeof c.value === "boolean";
+            ok = keysOk(c, ["kind", "key", "value"]) && idOk4(c.key) && typeof c.value === "boolean";
             break;
           case "talked":
-            ok = keysOk(c, ["kind", "person"]) && owns4(avatars, c.person);
+            ok = keysOk(c, ["kind", "person"]) && owns5(avatars, c.person);
             break;
           case "trusted":
-            ok = keysOk(c, ["kind", "actor", "min"]) && owns4(avatars, c.actor) && intOk(c.min, 1, 3);
+            ok = keysOk(c, ["kind", "actor", "min"]) && owns5(avatars, c.actor) && intOk(c.min, 1, 3);
             break;
           case "holding":
-            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns4(items2, c.item) || hub2.items.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns4(avatars, c.actor) : c.role === "actor" && c.actor === void 0);
+            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns5(items2, c.item) || hub2.items.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns5(avatars, c.actor) : c.role === "actor" && c.actor === void 0);
             break;
           case "upgraded":
-            ok = keysOk(c, ["kind", "upgrade", "role"]) && idOk3(c.upgrade) && c.role === "actor";
+            ok = keysOk(c, ["kind", "upgrade", "role"]) && idOk4(c.upgrade) && c.role === "actor";
             break;
           case "shared_world":
             ok = keysOk(c, ["kind"]);
@@ -27573,7 +27886,7 @@
             break;
           // Where this world's seed put a home's door (homecoming.mjs).
           case "home_door":
-            ok = keysOk(c, ["kind", "home", "place"]) && owns4(places2, c.home) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "home", "place"]) && owns5(places2, c.home) && anyPlace(c.place);
             break;
           case "connected_humans":
             ok = keysOk(c, ["kind", "minimum"]) && intOk(c.minimum, 1, 8);
@@ -27583,26 +27896,26 @@
             ok = keysOk(c, ["kind", "place", "minimum"]) && anyPlace(c.place) && intOk(c.minimum, 1, 8);
             break;
           case "item_near":
-            ok = keysOk(c, ["kind", "item", "place"]) && owns4(items2, c.item) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "item", "place"]) && owns5(items2, c.item) && anyPlace(c.place);
             break;
           case "tag_held":
-            ok = keysOk(c, ["kind", "tag", "place"]) && idOk3(c.tag) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "tag", "place"]) && idOk4(c.tag) && anyPlace(c.place);
             break;
           // A thing from another mounted world may be named: a ship's cargo.
           case "item_present":
-            ok = keysOk(c, ["kind", "item", "place"]) && (owns4(items2, c.item) || hub2.items.includes(c.item) || mountedItems.includes(c.item)) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "item", "place"]) && (owns5(items2, c.item) || hub2.items.includes(c.item) || mountedItems.includes(c.item)) && anyPlace(c.place);
             break;
           case "item_at":
-            ok = keysOk(c, ["kind", "item", "place"]) && owns4(items2, c.item) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "item", "place"]) && owns5(items2, c.item) && anyPlace(c.place);
             break;
           case "met":
-            ok = keysOk(c, ["kind", "actor"]) && owns4(avatars, c.actor);
+            ok = keysOk(c, ["kind", "actor"]) && owns5(avatars, c.actor);
             break;
           case "drawn":
             ok = keysOk(c, ["kind", "id"]) && (pack.specials?.pool || []).some((e) => e?.id === c.id);
             break;
           case "pack_item_present":
-            ok = keysOk(c, ["kind", "pack", "place"]) && idOk3(c.pack) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "pack", "place"]) && idOk4(c.pack) && anyPlace(c.place);
             break;
           case "home_item_present":
             ok = keysOk(c, ["kind", "home", "place"]) && anyPlace(c.home) && anyPlace(c.place);
@@ -27611,10 +27924,10 @@
             ok = keysOk(c, ["kind", "place", "condition"]) && anyPlace(c.place) && WEATHER_CONDITIONS.includes(c.condition);
             break;
           case "chance":
-            ok = keysOk(c, ["kind", "key", "odds", "lasts"]) && idOk3(c.key) && intOk(c.odds, 2, 1e3) && intOk(c.lasts, 1, 24);
+            ok = keysOk(c, ["kind", "key", "odds", "lasts"]) && idOk4(c.key) && intOk(c.odds, 2, 1e3) && intOk(c.lasts, 1, 24);
             break;
           case "ship_at":
-            ok = keysOk(c, ["kind", "transport", "dock"]) && idOk3(c.transport) && (c.dock === AT_SEA || anyPlace(c.dock));
+            ok = keysOk(c, ["kind", "transport", "dock"]) && idOk4(c.transport) && (c.dock === AT_SEA || anyPlace(c.dock));
             break;
           case "knows": {
             const named2 = Array.isArray(c.topics) ? c.topics : [c.topic];
@@ -27650,7 +27963,9 @@
       "upgraded",
       "gate_open",
       "home_door",
-      "academy_open"
+      "academy_open",
+      "at_war",
+      "at_peace"
     ].includes(c?.kind);
     const travelerKind = (cs) => {
       for (const c of Array.isArray(cs) ? cs : []) {
@@ -27702,40 +28017,40 @@
         if (!asks) requirements(entry?.when, `avatar ${id} wants[${n}] when`);
       }
       check(
-        a.sealed === void 0 || keysOk(a.sealed, ["at"]) && owns4(places2, a.sealed.at) && Array.isArray(a.requires) && a.requires.length > 0,
+        a.sealed === void 0 || keysOk(a.sealed, ["at"]) && owns5(places2, a.sealed.at) && Array.isArray(a.requires) && a.requires.length > 0,
         `avatar ${id} sealed card needs a place and activation requirements`
       );
       for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
         requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
       if (a.canonicalPerson !== void 0)
         check(
-          idOk3(a.canonicalPerson),
+          idOk4(a.canonicalPerson),
           `avatar ${id} canonical identity is invalid`
         );
       if (a.home !== void 0)
-        check(owns4(places2, a.home), `avatar ${id} home is invalid`);
+        check(owns5(places2, a.home), `avatar ${id} home is invalid`);
       check(
-        a.levelAtHome === void 0 || a.levelAtHome === true && !humanAvatarIds.includes(id) && owns4(places2, a.home) && places2[a.home].sanctuary === true && a.homeWhen === void 0,
+        a.levelAtHome === void 0 || a.levelAtHome === true && !humanAvatarIds.includes(id) && owns5(places2, a.home) && places2[a.home].sanctuary === true && a.homeWhen === void 0,
         `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`
       );
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
       if (a.homeWhen !== void 0) {
         check(
-          keysOk(a.homeWhen, ["place", "requires"]) && owns4(places2, a.homeWhen?.place) && Array.isArray(a.homeWhen?.requires) && a.homeWhen.requires.length >= 1 && a.homeWhen.requires.length <= 4,
+          keysOk(a.homeWhen, ["place", "requires"]) && owns5(places2, a.homeWhen?.place) && Array.isArray(a.homeWhen?.requires) && a.homeWhen.requires.length >= 1 && a.homeWhen.requires.length <= 4,
           `avatar ${id} needs a conditional home with one to four requirements`
         );
         requirements(a.homeWhen?.requires, `avatar ${id} home requires`);
       }
       if (a.values !== void 0)
         check(
-          record4(a.values) && Object.entries(a.values).every(
-            ([item, n]) => owns4(items2, item) && intOk(n, 0, 20)
+          record5(a.values) && Object.entries(a.values).every(
+            ([item, n]) => owns5(items2, item) && intOk(n, 0, 20)
           ),
           `avatar ${id} values are invalid`
         );
       check(
-        a.bonds === void 0 || record4(a.bonds) && Object.entries(a.bonds).every(
-          ([other, n]) => other !== id && owns4(avatars, other) && intOk(n, 0, 3)
+        a.bonds === void 0 || record5(a.bonds) && Object.entries(a.bonds).every(
+          ([other, n]) => other !== id && owns5(avatars, other) && intOk(n, 0, 3)
         ),
         `avatar ${id} bonds are invalid`
       );
@@ -27763,9 +28078,9 @@
           "recoverTo",
           "scatterOutside",
           "legend"
-        ]) && (i.legend === void 0 || textOk(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk3)) && textOk(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
+        ]) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
-        )) && (owns4(places2, i.holder) || owns4(avatars, i.holder) || hub2?.places?.includes(i.holder)),
+        )) && (owns5(places2, i.holder) || owns5(avatars, i.holder) || hub2?.places?.includes(i.holder)),
         `item ${id} is invalid`
       );
       check(
@@ -27775,7 +28090,7 @@
       media(i.art, `item ${id} art`);
       requirements(i.requires, `item ${id} requires`);
       check(
-        i.sealed === void 0 || keysOk(i.sealed, []) && Array.isArray(i.requires) && i.requires.length > 0 && owns4(places2, i.holder) && (i.home === void 0 || i.home === i.holder) && i.locked === void 0 && !i.startsUsed,
+        i.sealed === void 0 || keysOk(i.sealed, []) && Array.isArray(i.requires) && i.requires.length > 0 && owns5(places2, i.holder) && (i.home === void 0 || i.home === i.holder) && i.locked === void 0 && !i.startsUsed,
         `item ${id} sealed needs requires and a place of the pack where it lies (home, if any, the same place)`
       );
       requirements(i.reservedUntil, `item ${id} reservedUntil`);
@@ -27797,12 +28112,12 @@
           "requires",
           "travelerRequires",
           "sealed"
-        ]) && owns4(places2, r.from) && owns4(places2, r.to) && r.from !== r.to,
+        ]) && owns5(places2, r.from) && owns5(places2, r.to) && r.from !== r.to,
         "routes must stay within their pack"
       );
       const q = r.sealed?.quest;
       check(
-        r.sealed === void 0 || keysOk(r.sealed, ["quest"]) && Boolean(r.requires?.length || r.travelerRequires?.length) && keysOk(q, ["kind", "target", "to"]) && (q.kind === "item" ? owns4(items2, q.target) && (q.to === void 0 || owns4(avatars, q.to)) : q.to === void 0 && (q.kind === "place" ? owns4(places2, q.target) : q.kind === "person" && owns4(avatars, q.target))),
+        r.sealed === void 0 || keysOk(r.sealed, ["quest"]) && Boolean(r.requires?.length || r.travelerRequires?.length) && keysOk(q, ["kind", "target", "to"]) && (q.kind === "item" ? owns5(items2, q.target) && (q.to === void 0 || owns5(avatars, q.to)) : q.to === void 0 && (q.kind === "place" ? owns5(places2, q.target) : q.kind === "person" && owns5(avatars, q.target))),
         `route ${r.from}>${r.to} sealed card needs a gate and a quest`
       );
       requirements(r.requires, "route requires", true, "route");
@@ -27833,44 +28148,45 @@
           "humanOnly",
           "recap",
           "fullHandsText"
-        ]) && idOk3(c.id) && (c.on === void 0 || c.on === "meet" || c.on === "wait" || c.on === "depart" && Boolean(avatars[c.subject]) || c.on === "talk" && Boolean(avatars[c.subject]) || // A hold choice is for the one traveler its item belongs to.
+        ]) && idOk4(c.id) && (c.on === void 0 || c.on === "meet" || c.on === "wait" || c.on === "depart" && Boolean(avatars[c.subject]) || c.on === "talk" && Boolean(avatars[c.subject]) || // A hold choice is for the one traveler its item belongs to.
         c.on === "hold" && Boolean(items2[c.subject]) && c.for !== void 0 && (c.requires || []).some(
           (r) => r.kind === "holding" && r.role === "actor" && r.item === c.subject
         ) || c.on === "give" && (c.requires || []).some(
           (r) => r.kind === "holding" && r.role === "actor"
-        ) && Boolean(avatars[c.subject])) && (c.for === void 0 || humanAvatarIds.includes(c.for)) && (c.archived === void 0 || c.archived === true) && (c.humanOnly === void 0 || c.humanOnly === true) && !choiceIds.has(c.id) && own2.includes(c.subject) && owns4(places2, c.at) && proseOk(c.label, 120) && proseOk(c.text, 600) && (c.textTemplate === void 0 || templateOk(c.textTemplate, 600, ["actor"])) && (c.summary === void 0 || textOk(c.summary, 600)),
+        ) && Boolean(avatars[c.subject])) && (c.for === void 0 || humanAvatarIds.includes(c.for)) && (c.archived === void 0 || c.archived === true) && (c.humanOnly === void 0 || c.humanOnly === true) && !choiceIds.has(c.id) && own2.includes(c.subject) && owns5(places2, c.at) && proseOk(c.label, 120) && proseOk(c.text, 600) && (c.textTemplate === void 0 || templateOk(c.textTemplate, 600, ["actor"])) && (c.summary === void 0 || textOk2(c.summary, 600)),
         `choice ${c.id} is invalid`
       );
       choiceIds.add(c.id);
-      problems2.push(...choicePresentationProblems(pack, c, choices, keysOk, textOk));
+      problems2.push(...choicePresentationProblems(pack, c, choices, keysOk, textOk2));
       requirements(c.requires, `choice ${c.id} requires`, true, c.humanOnly ? "humanChoice" : void 0);
       for (const e of c.effects) {
         let valid = false;
         if (e.kind === "choose") {
-          valid = keysOk(e, ["kind", "key", "value"]) && idOk3(e.key) && idOk3(e.value);
+          valid = keysOk(e, ["kind", "key", "value"]) && idOk4(e.key) && idOk4(e.value);
           if (!writes.has(e.key)) writes.set(e.key, /* @__PURE__ */ new Set());
           writes.get(e.key).add(e.value);
         }
         if (e.kind === "set_flag") {
-          valid = keysOk(e, ["kind", "key", "value"]) && idOk3(e.key) && typeof e.value === "boolean";
+          valid = keysOk(e, ["kind", "key", "value"]) && idOk4(e.key) && typeof e.value === "boolean";
           flags.add(e.key);
         }
         if (["place_item", "fetch_item"].includes(e.kind))
           valid = itemPlacementEffect(items2, places2, avatars, hub2.player, c, e);
         if (e.kind === "hide_item")
-          valid = keysOk(e, ["kind", "item"]) && owns4(items2, e.item) && c.on === "meet";
+          valid = keysOk(e, ["kind", "item"]) && owns5(items2, e.item) && c.on === "meet";
         if (e.kind === "trust")
           valid = keysOk(e, ["kind", "level"]) && intOk(e.level, 1, 3) && (c.on === "meet" || c.on === "talk" || c.on === "give" && c.humanOnly) && Boolean(avatars[c.subject]);
         if (e.kind === "give_item")
-          valid = keysOk(e, ["kind", "item"]) && owns4(items2, e.item) && c.on !== "meet";
+          valid = keysOk(e, ["kind", "item"]) && owns5(items2, e.item) && c.on !== "meet";
         if (e.kind === "upgrade")
-          valid = keysOk(e, ["kind", "upgrade"]) && idOk3(e.upgrade) && c.for !== void 0;
+          valid = keysOk(e, ["kind", "upgrade"]) && idOk4(e.upgrade) && c.for !== void 0;
         if (e.kind === "retire_item")
-          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns4(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns4(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
+          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns5(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns5(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
             (r) => r.item === e.item && (r.kind === "holding" && r.role === "actor" || ["item_near", "item_at"].includes(r.kind) && r.place === c.at)
           );
+        if (e.kind === "make_peace") valid = makePeaceOk(pack, e);
         if (e.kind === "drop_item")
-          valid = keysOk(e, ["kind", "item"]) && owns4(items2, e.item) && c.on !== "hold";
+          valid = keysOk(e, ["kind", "item"]) && owns5(items2, e.item) && c.on !== "hold";
         check(valid, `choice ${c.id} effect is unsupported or lacks custody`);
       }
     }
@@ -27879,7 +28195,7 @@
       const journey = avatar.journey;
       const agreement = choices.find((c) => c.id === journey?.after);
       check(
-        keysOk(journey, ["after", "path"]) && !hub2.avatars.includes(id) && avatar.travels === false && avatar.roamingQuest === void 0 && idOk3(journey.after) && Array.isArray(journey.path) && journey.path.length >= 2 && journey.path.length <= 13 && new Set(journey.path).size === journey.path.length && journey.path[0] === avatar.place && journey.path.every((place) => owns4(places2, place)) && journey.path.slice(1).every((to, i) => {
+        keysOk(journey, ["after", "path"]) && !hub2.avatars.includes(id) && avatar.travels === false && avatar.roamingQuest === void 0 && idOk4(journey.after) && Array.isArray(journey.path) && journey.path.length >= 2 && journey.path.length <= 13 && new Set(journey.path).size === journey.path.length && journey.path[0] === avatar.place && journey.path.every((place) => owns5(places2, place)) && journey.path.slice(1).every((to, i) => {
           const from = journey.path[i];
           return places2[from].exits.includes(to) || routes2.some((route) => route.from === from && route.to === to);
         }) && agreement?.subject === id && agreement.at === avatar.place,
@@ -27900,7 +28216,7 @@
     const topicIds = /* @__PURE__ */ new Set();
     for (const topic of pack.topics || []) {
       check(
-        keysOk(topic, ["id", "speaker", "at", "text", "requires", "choiceId"]) && idOk3(topic.id) && !topicIds.has(topic.id) && owns4(avatars, topic.speaker) && owns4(places2, topic.at) && validFactText(topic.text) && (topic.choiceId === void 0 || choiceIds.has(topic.choiceId)),
+        keysOk(topic, ["id", "speaker", "at", "text", "requires", "choiceId"]) && idOk4(topic.id) && !topicIds.has(topic.id) && owns5(avatars, topic.speaker) && owns5(places2, topic.at) && validFactText(topic.text) && (topic.choiceId === void 0 || choiceIds.has(topic.choiceId)),
         `topic ${topic.id} needs a unique id, speaker, place, sentence and valid choice`
       );
       topicIds.add(topic.id);
@@ -27929,12 +28245,12 @@
       const sectionIds = /* @__PURE__ */ new Set(), sectionPlaces = /* @__PURE__ */ new Set();
       for (const section of Array.isArray(pack.sections) ? pack.sections : []) {
         check(
-          keysOk(section, ["id", "name", "places", "requires"]) && idOk3(section.id) && !sectionIds.has(section.id) && textOk(section.name, 120) && Array.isArray(section.places) && section.places.length > 0 && section.places.length <= 16 && new Set(section.places).size === section.places.length && section.places.every(
-            (id) => owns4(places2, id) && !sectionPlaces.has(id)
+          keysOk(section, ["id", "name", "places", "requires"]) && idOk4(section.id) && !sectionIds.has(section.id) && textOk2(section.name, 120) && Array.isArray(section.places) && section.places.length > 0 && section.places.length <= 16 && new Set(section.places).size === section.places.length && section.places.every(
+            (id) => owns5(places2, id) && !sectionPlaces.has(id)
           ) && Array.isArray(section.requires),
           `section ${section?.id} needs unique places and permanent requirements`
         );
-        if (!record4(section)) continue;
+        if (!record5(section)) continue;
         sectionIds.add(section.id);
         for (const id of Array.isArray(section.places) ? section.places : [])
           sectionPlaces.add(id);
@@ -27961,19 +28277,19 @@
     const groups2 = pack.continuity?.groups || [];
     for (const g of groups2)
       check(
-        idOk3(g.key) && new Set(g.options).size === g.options.length && g.options.every((o) => writes.get(g.key)?.has(o)) && writes.get(g.key)?.size === g.options.length,
+        idOk4(g.key) && new Set(g.options).size === g.options.length && g.options.every((o) => writes.get(g.key)?.has(o)) && writes.get(g.key)?.size === g.options.length,
         "continuity options must match authored commitments"
       );
     if (pack.recital !== void 0) {
       const r = pack.recital;
       check(
-        keysOk(r, ["actor", "title", "verses", "claims"]) && owns4(avatars, r?.actor) && (avatars[r.actor].travels === false || avatars[r.actor].roamingQuest === "latest-completion") && avatars[r.actor].standoffs === false && textOk(r.title, 80) && Array.isArray(r.verses) && r.verses.length > 0 && r.verses.length <= 64,
+        keysOk(r, ["actor", "title", "verses", "claims"]) && owns5(avatars, r?.actor) && (avatars[r.actor].travels === false || avatars[r.actor].roamingQuest === "latest-completion") && avatars[r.actor].standoffs === false && textOk2(r.title, 80) && Array.isArray(r.verses) && r.verses.length > 0 && r.verses.length <= 64,
         "recital needs a singer, a title and up to 64 verses"
       );
       const seen = /* @__PURE__ */ new Set();
       for (const v of Array.isArray(r?.verses) ? r.verses : []) {
         check(
-          keysOk(v, ["choice", "quest", "summons"]) && choiceIds.has(v?.choice) && !seen.has(v.choice) && idOk3(v.quest) && typeof v.summons === "boolean",
+          keysOk(v, ["choice", "quest", "summons"]) && choiceIds.has(v?.choice) && !seen.has(v.choice) && idOk4(v.quest) && typeof v.summons === "boolean",
           "recital verse needs a unique choice, quest and summons flag"
         );
         seen.add(v?.choice);
@@ -27982,7 +28298,7 @@
         check(
           Array.isArray(r.claims) && r.claims.length <= 16 && r.claims.every(
             (claim) => keysOk(claim, ["phrases", "anyChoices"]) && Array.isArray(claim.phrases) && claim.phrases.length > 0 && claim.phrases.length <= 16 && claim.phrases.every(
-              (phrase) => textOk(phrase, 160) && phrase === phrase.toLowerCase()
+              (phrase) => textOk2(phrase, 160) && phrase === phrase.toLowerCase()
             ) && Array.isArray(claim.anyChoices) && claim.anyChoices.length > 0 && claim.anyChoices.length <= 64 && claim.anyChoices.every((choice) => seen.has(choice))
           ),
           "recital claims need bounded phrases and supporting verse choices"
@@ -28027,7 +28343,7 @@
         ["items", items2]
       ])
         check(
-          new Set(r[key2]).size === r[key2].length && r[key2].every((id) => owns4(all, id)),
+          new Set(r[key2]).size === r[key2].length && r[key2].every((id) => owns5(all, id)),
           `release ${key2} has invalid references`
         );
       check(r.places.includes(pack.entry), "release excludes entry");
@@ -28068,7 +28384,7 @@
       const seen = /* @__PURE__ */ new Set(), counts = {};
       for (const w of pack.works) {
         check(
-          idOk3(w.id) && !seen.has(w.id) && textOk(w.title, 120) && textOk(w.premise) && Array.isArray(w.placeIds) && w.placeIds.length > 0 && w.placeIds.every((id) => owns4(places2, id)) && Array.isArray(w.hookChoiceIds) && w.hookChoiceIds.every((id) => choiceIds.has(id)) && ["opening-episode", "branching-episode", "situated-hook"].includes(
+          idOk4(w.id) && !seen.has(w.id) && textOk2(w.title, 120) && textOk2(w.premise) && Array.isArray(w.placeIds) && w.placeIds.length > 0 && w.placeIds.every((id) => owns5(places2, id)) && Array.isArray(w.hookChoiceIds) && w.hookChoiceIds.every((id) => choiceIds.has(id)) && ["opening-episode", "branching-episode", "situated-hook"].includes(
             w.status
           ),
           "invalid work record"
@@ -28077,7 +28393,7 @@
         counts[w.author] = (counts[w.author] || 0) + 1;
       }
       check(
-        pack.coverage?.works === seen.size && record4(pack.coverage?.authors) && Object.keys(counts).length === Object.keys(pack.coverage.authors).length && Object.entries(counts).every(
+        pack.coverage?.works === seen.size && record5(pack.coverage?.authors) && Object.keys(counts).length === Object.keys(pack.coverage.authors).length && Object.entries(counts).every(
           ([id, n]) => pack.coverage.authors[id] === n
         ),
         "repertoire counts disagree"
@@ -28091,7 +28407,7 @@
     const transportPlaces = /* @__PURE__ */ new Set();
     for (const [id, t] of Object.entries(pack.transports || {})) {
       const valid = check(
-        idOk3(id) && keysOk(t, [
+        idOk4(id) && keysOk(t, [
           "place",
           "docks",
           "at",
@@ -28099,7 +28415,7 @@
           "shipmaster",
           "waitVerb",
           "waitSentence"
-        ]) && owns4(places2, t.place) && !transportPlaces.has(t.place) && places2[t.place]?.exits.length === 0 && Array.isArray(t.docks) && t.docks.length >= 2 && t.docks.length <= 12 && new Set(t.docks).size === t.docks.length && t.docks.every((p) => anyPlace(p) && p !== t.place) && t.docks.includes(t.at),
+        ]) && owns5(places2, t.place) && !transportPlaces.has(t.place) && places2[t.place]?.exits.length === 0 && Array.isArray(t.docks) && t.docks.length >= 2 && t.docks.length <= 12 && new Set(t.docks).size === t.docks.length && t.docks.every((p) => anyPlace(p) && p !== t.place) && t.docks.includes(t.at),
         `transport ${id} needs its own place, two to twelve docks and an initial dock`
       );
       if (!valid) continue;
@@ -28166,13 +28482,13 @@
           "transport",
           "retired",
           "sealed"
-        ]) && idOk3(c.id) && (c.retired === void 0 || c.retired === true && c.transport === void 0 && c.signal === void 0) && !crossingIds.has(c.id),
+        ]) && idOk4(c.id) && (c.retired === void 0 || c.retired === true && c.transport === void 0 && c.signal === void 0) && !crossingIds.has(c.id),
         `${name} needs a distinct id and only known fields`
       );
       crossingIds.add(c?.id);
-      const fromOwnPack = owns4(places2, c.from);
-      const toOwnPack = owns4(places2, c.to);
-      const transportDocks = owns4(pack.transports, c.transport) ? pack.transports[c.transport].docks : [];
+      const fromOwnPack = owns5(places2, c.from);
+      const toOwnPack = owns5(places2, c.to);
+      const transportDocks = owns5(pack.transports, c.transport) ? pack.transports[c.transport].docks : [];
       const boardsTransport = Array.isArray(transportDocks) && c.from !== c.to && transportDocks.includes(c.from) && transportDocks.includes(c.to);
       if (c.transport !== void 0)
         check(boardsTransport, `${name} has an invalid transport`);
@@ -28181,7 +28497,7 @@
         `${name} must join a hub or mounted place to this pack or board a transport from two of its docks`
       );
       check(
-        TRAVELERS.includes(c?.travelers) && textOk(c?.travel, 80),
+        TRAVELERS.includes(c?.travelers) && textOk2(c?.travel, 80),
         `${name} needs travelers (player or any) and travel wording`
       );
       check(
@@ -28195,7 +28511,7 @@
       for (const r of c?.requires || []) condition(r, `${name} condition`);
       for (const field of ["opened", "closed"])
         if (c?.[field] !== void 0)
-          check(textOk(c[field], 400), `${name} ${field} text is too long`);
+          check(textOk2(c[field], 400), `${name} ${field} text is too long`);
       if (c?.scenery !== void 0)
         check(
           keysOk(c.scenery, [
@@ -28207,7 +28523,7 @@
             "cardName",
             "focus"
           ]) && (c.scenery.focus === void 0 || pointOk(c.scenery.focus)) && [c.scenery.open, c.scenery.closed, c.scenery.cardName].every(
-            (t) => t === void 0 || textOk(t, 400)
+            (t) => t === void 0 || textOk2(t, 400)
           ) && [c.scenery.overlay, c.scenery.backdrop, c.scenery.cardArt].every(
             (p) => p === void 0 || mediaPathOk(pack.id, p)
           ),
@@ -28223,7 +28539,7 @@
       }
       if (c.unlockMethod !== void 0)
         check(
-          Boolean(c.unlockWhen?.length) && idOk3(c.unlockMethod),
+          Boolean(c.unlockWhen?.length) && idOk4(c.unlockMethod),
           `${name} unlockMethod needs an id and unlockWhen conditions`
         );
       const s = c?.signal;
@@ -28240,7 +28556,7 @@
           "echo",
           "complete",
           "while"
-        ]) && Array.isArray(s.steps) && s.steps.length >= 1 && s.steps.length <= 8 && typeof s.consecutive === "boolean" && (s.opens === null || intOk(s.opens, 1, 9)) && (s.complete === void 0 || textOk(s.complete, 400)),
+        ]) && Array.isArray(s.steps) && s.steps.length >= 1 && s.steps.length <= 8 && typeof s.consecutive === "boolean" && (s.opens === null || intOk(s.opens, 1, 9)) && (s.complete === void 0 || textOk2(s.complete, 400)),
         `${name} signal needs 1\u20138 steps, consecutive, opens (1\u20139 turns) and complete text`
       );
       if (c.transport)
@@ -28250,11 +28566,11 @@
         pattern(step, `${name} step ${i + 1}`);
       if (s.refresh !== void 0) pattern(s.refresh, `${name} refresh`);
       check(
-        (s.offer === void 0 || templateOk(s.offer, 400, ["actor"])) && (s.hint === void 0 || textOk(s.hint, 120)) && (s.progress === void 0 || Array.isArray(s.progress) && s.progress.length < s.steps.length && s.progress.every((t) => textOk(t, 400))) && (s.echo === void 0 || keysOk(s.echo, ["speaker", "text"]) && textOk(s.echo.speaker, 40) && textOk(s.echo.text, 120)),
+        (s.offer === void 0 || templateOk(s.offer, 400, ["actor"])) && (s.hint === void 0 || textOk2(s.hint, 120)) && (s.progress === void 0 || Array.isArray(s.progress) && s.progress.length < s.steps.length && s.progress.every((t) => textOk2(t, 400))) && (s.echo === void 0 || keysOk(s.echo, ["speaker", "text"]) && textOk2(s.echo.speaker, 40) && textOk2(s.echo.text, 120)),
         `${name} signal offer, hint, progress or echo text is invalid`
       );
       check(
-        owns4(places2, c.to),
+        owns5(places2, c.to),
         `${name} signal must lead into the pack; a way back uses conditions`
       );
     }
@@ -28276,11 +28592,11 @@
       "every place must be reachable from the entry"
     );
     warn(
-      crossings2.some((c) => c?.to === pack.entry && !owns4(places2, c.from)),
+      crossings2.some((c) => c?.to === pack.entry && !owns5(places2, c.from)),
       "the bridge needs a crossing from the hub into the entry"
     );
     warn(
-      crossings2.some((c) => owns4(places2, c?.from) && !owns4(places2, c.to)),
+      crossings2.some((c) => owns5(places2, c?.from) && !owns5(places2, c.to)),
       "the bridge needs a crossing back to the hub"
     );
     for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
@@ -28290,8 +28606,8 @@
   }
 
   // v2/card-game/pack-registry.mjs
-  var owns5 = (o, key2) => typeof key2 === "string" && !!o && Object.hasOwn(o, key2);
-  var record5 = (v) => v && typeof v === "object" && !Array.isArray(v);
+  var owns6 = (o, key2) => typeof key2 === "string" && !!o && Object.hasOwn(o, key2);
+  var record6 = (v) => v && typeof v === "object" && !Array.isArray(v);
   function validatePackDefinition(pack) {
     const problems2 = packProblems(
       pack,
@@ -28394,7 +28710,7 @@
     ...packThings,
     ...packFixtures
   };
-  var packEntity = (id) => owns5(entities, id) ? entities[id] : null;
+  var packEntity = (id) => owns6(entities, id) ? entities[id] : null;
   var waitingAtHome = (world, id) => {
     const item = packEntity(id);
     return waitsAtHome.has(id) && world.items?.[id]?.holder === item.home && packDefinition(item.packId).choices.some(
@@ -28628,7 +28944,7 @@
     if (!choices) return true;
     const impossible = (condition) => {
       if (condition.kind === "any") return condition.conditions.every(impossible);
-      return condition.kind === "choice" && owns5(choices, condition.key) && choices[condition.key] !== condition.value && isChoiceCommitment(packId, condition.key);
+      return condition.kind === "choice" && owns6(choices, condition.key) && choices[condition.key] !== condition.value && isChoiceCommitment(packId, condition.key);
     };
     return !route.requires?.some(impossible) && !route.travelerRequires?.some(impossible);
   }
@@ -28653,7 +28969,7 @@
           pack.id,
           r.travelerRequires,
           actor || currentActor(world)
-        ) && (humanAvatarIds.includes(actor) || roamingQuestActor(actor) || packPeople[actor]?.personalQuests || owns5(pack.places, r.from) && owns5(pack.places, r.to))
+        ) && (humanAvatarIds.includes(actor) || roamingQuestActor(actor) || packPeople[actor]?.personalQuests || owns6(pack.places, r.from) && owns6(pack.places, r.to))
       ).map((r) => r.to)
     );
     return routes2.filter(
@@ -28690,11 +29006,11 @@
     (c) => c.repeats && c.subject === subject && c.effects.some((e) => e.kind === "drop_item" && e.item === item)
   ) ?? null;
   var departed = (pack, state, id) => (pack.choices || []).some(
-    (c) => c.on === "depart" && c.subject === id && owns5(state.receipts, c.id)
+    (c) => c.on === "depart" && c.subject === id && owns6(state.receipts, c.id)
   );
   var spentByChoice = (world, id) => packDefinitions.some(
     (pack) => (pack.choices || []).some(
-      (c) => owns5(packState(world, pack.id)?.receipts, c.id) && c.effects.some((e) => e.kind === "retire_item" && e.item === id)
+      (c) => owns6(packState(world, pack.id)?.receipts, c.id) && c.effects.some((e) => e.kind === "retire_item" && e.item === id)
     )
   );
   function neverBack(world, id) {
@@ -28709,7 +29025,7 @@
     if (thing.home && !thing.startsUsed) return false;
     return !packDefinitions.some(
       (pack) => (pack.choices || []).some(
-        (c) => !c.archived && (c.repeats || !owns5(packState(world, pack.id)?.receipts, c.id)) && c.effects.some((e) => e.kind === "drop_item" && e.item === id)
+        (c) => !c.archived && (c.repeats || !owns6(packState(world, pack.id)?.receipts, c.id)) && c.effects.some((e) => e.kind === "drop_item" && e.item === id)
       )
     );
   }
@@ -28729,7 +29045,7 @@
     const pack = packDefinition(e.packId), state = packState(world, e.packId);
     if (!state) return [];
     return (pack.choices || []).filter(
-      (c) => owns5(state.receipts, c.id) && (c.subject === id || c.at === id && c.on !== "hold" || e.records?.includes(c.id) || c.effects.some((effect) => effect.item === id)) && known(pack, c)
+      (c) => owns6(state.receipts, c.id) && (c.subject === id || c.at === id && c.on !== "hold" || e.records?.includes(c.id) || c.effects.some((effect) => effect.item === id)) && known(pack, c)
     ).sort((a, b) => state.receipts[a.id] - state.receipts[b.id]).slice(-3).map((c) => committedChoiceText(world, pack, c).slice(0, 240));
   }
   function packNarration(world, id) {
@@ -28738,7 +29054,7 @@
     const pack = packDefinition(e.packId), state = packState(world, e.packId);
     if (!state || pack.places?.[id]?.voice === void 0) return [];
     const count = (pack.choices || []).filter(
-      (c) => owns5(state.receipts, c.id) && c.effects.every((effect) => effect.kind === "set_flag")
+      (c) => owns6(state.receipts, c.id) && c.effects.every((effect) => effect.kind === "set_flag")
     ).length;
     return [`Discoveries recorded so far: ${count}.`];
   }
@@ -28748,7 +29064,7 @@
     const pack = packDefinition(e.packId), state = packState(world, e.packId);
     if (!state) return [];
     const committed = (pack.choices || []).filter(
-      (c) => owns5(state.receipts, c.id)
+      (c) => owns6(state.receipts, c.id)
     );
     const historyKeys = new Set(
       (pack.continuity?.groups || []).map((g) => g.key)
@@ -28789,12 +29105,12 @@
     );
   }
   function packStatesFault(world) {
-    if (!record5(world.packs) || !validJourneyProgress(world, packDefinitions) || Object.keys(world.packs).sort().join() !== packDefinitions.map((p) => p.id).sort().join())
+    if (!record6(world.packs) || !validJourneyProgress(world, packDefinitions) || Object.keys(world.packs).sort().join() !== packDefinitions.map((p) => p.id).sort().join())
       return "packs";
     for (const pack of packDefinitions) {
       if (!pack.choices) continue;
       const state = world.packs[pack.id];
-      if (!record5(state) || !validRecitals(world, pack) || !validSpecials(world, pack) || state.revision !== pack.revision || !["opening", "full"].includes(state.scope) || Object.keys(state).sort().join() !== [
+      if (!record6(state) || !validRecitals(world, pack) || !validSpecials(world, pack) || state.revision !== pack.revision || !["opening", "full"].includes(state.scope) || Object.keys(state).sort().join() !== [
         "revision",
         "sounds",
         "choices",
@@ -28803,9 +29119,10 @@
         "met",
         "scope",
         ...pack.recital ? ["recitals"] : [],
-        ...pack.specials && world.run ? ["specials"] : []
-      ].sort().join() || ![state.choices, state.flags, state.receipts, state.met].every(record5) || Object.entries(state.met).some(
-        ([id, turn]) => !owns5(pack.avatars, id) || !departed(pack, state, id) && !conditionsMet(
+        ...pack.specials && world.run ? ["specials"] : [],
+        ...peaceKeys(pack)
+      ].sort().join() || ![state.choices, state.flags, state.receipts, state.met].every(record6) || Object.entries(state.met).some(
+        ([id, turn]) => !owns6(pack.avatars, id) || !departed(pack, state, id) && !conditionsMet(
           world,
           pack.id,
           (pack.avatars[id]?.requires || []).filter(
@@ -28815,7 +29132,7 @@
       ))
         return `pack:${pack.id}:record`;
       if (world.opening && !sharedEnabled(world) && Object.keys(world.opening.met || {}).some(
-        (id) => owns5(pack.avatars, id) && !owns5(state.met, id)
+        (id) => owns6(pack.avatars, id) && !owns6(state.met, id)
       ))
         return `pack:${pack.id}:met`;
       const events = Object.entries(state.receipts).sort((a, b) => a[1] - b[1]);
@@ -28831,24 +29148,25 @@
       for (const [id, turn] of events) {
         const c = pack.choices?.find((c2) => c2.id === id);
         if (!c?.effects.length || state.scope === "opening" && pack.release && !pack.release.choices.includes(id) || !Number.isSafeInteger(turn) || turn < 1 || turn > world.turn || seenTurns.has(turn) || !sectionAllows(projection, pack, c.at, conditionsMet) || !sectionAllows(projection, pack, c.subject, conditionsMet) || !progressionMet(c.requires) || !progressionMet(pack.places[c.at].requires) || !progressionMet(packEntity(c.subject)?.requires) || (c.requires || []).some(
-          (condition) => condition.kind === "met" && (!owns5(state.met, condition.actor) || state.met[condition.actor] >= turn)
+          (condition) => condition.kind === "met" && (!owns6(state.met, condition.actor) || state.met[condition.actor] >= turn)
         ))
           return `pack:${pack.id}:receipt:${id}`;
         seenTurns.add(turn);
         for (const effect of c.effects) {
           if (effect.kind === "choose") {
-            if (owns5(choices, effect.key)) return `pack:${pack.id}:choice:${id}`;
+            if (owns6(choices, effect.key)) return `pack:${pack.id}:choice:${id}`;
             choices[effect.key] = effect.value;
           }
           if (effect.kind === "set_flag") flags[effect.key] = effect.value;
         }
         receipts[id] = turn;
       }
-      const equals = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => owns5(b, k) && b[k] === v);
+      const equals = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => owns6(b, k) && b[k] === v);
       if (!equals(choices, state.choices) || !equals(flags, state.flags))
         return `pack:${pack.id}:flags`;
+      if (!validPeace(pack, state)) return `pack:${pack.id}:peace`;
       for (const [id, actor] of Object.entries(pack.avatars))
-        if ((world.actors[id]?.place !== actor.place && !actor.previousHomes?.includes(world.actors[id]?.place) || world.actors[id]?.crossed !== 0 || world.actors[id]?.lastTalk !== -9 || owns5(state.met, id)) && !entityEnabled(world, id, true) && !departed(pack, state, id))
+        if ((world.actors[id]?.place !== actor.place && !actor.previousHomes?.includes(world.actors[id]?.place) || world.actors[id]?.crossed !== 0 || world.actors[id]?.lastTalk !== -9 || owns6(state.met, id)) && !entityEnabled(world, id, true) && !departed(pack, state, id))
           return `pack:${pack.id}:actor:${id}`;
       for (const [id, item] of Object.entries(pack.items || {}))
         if ((world.items[id]?.holder !== item.holder || world.items[id]?.history?.length !== 0 && !restGated(item.requires, id)) && !entityEnabled(world, id, true) && !(waitingAtHome(world, id) && world.items[id].history.length === 0) && !(gone(world, id) && world.items[id]?.holder === restForGood(id)) && !(item.home !== void 0 && world.items[id]?.holder === item.home))
@@ -29617,19 +29935,19 @@
   var subjectId = (id) => typeof id === "string" && Object.hasOwn(profiles, id);
   var savedId = (id) => subjectId(id) || typeof id === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/.test(id);
   var subjectRef = (id) => subjectId(id) ? id : null;
-  var subjectRecency = (record7) => Math.max(record7.sight?.seq || 0, ...(record7.deeds || []).map((d) => d.seq));
+  var subjectRecency = (record8) => Math.max(record8.sight?.seq || 0, ...(record8.deeds || []).map((d) => d.seq));
   function rememberSubjects(world, actor, entry) {
     if (profiles[actor]?.kind !== "avatar" || entry.generated || !Number.isSafeInteger(entry.seq) || entry.seq < 1 || !Number.isSafeInteger(entry.turn) || entry.turn < 0) return;
     const cast = entry.cast || [], present = cast.includes(actor);
     const mine = entry.actorId === actor, theirs = entry.targetId === actor;
     if (entry.consequence ? !entry.witnesses?.includes(actor) : !(present || mine || entry.witnesses?.includes(actor))) return;
     const subjects = world.memories[actor].subjects ??= {};
-    const record7 = (id) => subjectId(id) && id !== actor ? subjects[id] ??= {} : null;
+    const record8 = (id) => subjectId(id) && id !== actor ? subjects[id] ??= {} : null;
     const stamp = { seq: entry.seq, turn: entry.turn };
     const place = subjectRef(entry.locationId);
     const items2 = (entry.items || []).filter((item) => subjectId(item.id) && profiles[item.id].kind === "item" && (item.holder === entry.locationId || cast.includes(item.holder)));
     const observe = (id, holder = null, company = [], things2 = []) => {
-      const subject = record7(id);
+      const subject = record8(id);
       if (subject && place && (subject.sight?.seq || 0) < entry.seq)
         subject.sight = { ...stamp, place, holder, company, things: things2 };
     };
@@ -29658,7 +29976,7 @@
         accepted: typeof entry.accepted === "boolean" ? entry.accepted : null
       };
       for (const id of /* @__PURE__ */ new Set([mine ? deed.targetId : deed.actorId, deed.itemId, deed.receiveId, deed.ownerId, place])) {
-        const subject = record7(id);
+        const subject = record8(id);
         if (!subject) continue;
         const previous = subject.deeds || [];
         if (previous.some((d) => d.seq === deed.seq)) continue;
@@ -29688,7 +30006,7 @@
     const stamp = (v) => Number.isSafeInteger(v.seq) && v.seq > 0 && v.seq <= world.eventSeq && Number.isSafeInteger(v.turn) && v.turn >= 0 && v.turn <= world.turn;
     const ref = (v) => v === null || savedId(v);
     const refs = (v) => Array.isArray(v) && v.length <= 4 && v.every(savedId) && new Set(v).size === v.length;
-    return profiles[actor]?.kind === "avatar" && object(records) && Object.keys(records).length <= SUBJECT_MEMORY_LIMIT && Object.entries(records).every(([id, record7]) => savedId(id) && id !== actor && object(record7) && Object.keys(record7).length > 0 && Object.keys(record7).every((key2) => ["sight", "deeds"].includes(key2)) && (!Object.hasOwn(record7, "sight") || exact(record7.sight, ["seq", "turn", "place", "holder", "company", "things"]) && stamp(record7.sight) && savedId(record7.sight.place) && ref(record7.sight.holder) && refs(record7.sight.company) && refs(record7.sight.things)) && (!Object.hasOwn(record7, "deeds") || Array.isArray(record7.deeds) && record7.deeds.length > 0 && record7.deeds.length <= 2 && record7.deeds.every((d, index) => exact(d, ["seq", "turn", "verb", "actorId", "targetId", "itemId", "receiveId", "ownerId", "locationId", "accepted"]) && stamp(d) && MEMORY_VERBS.includes(d.verb) && (d.actorId === actor || d.targetId === actor) && ["actorId", "targetId", "itemId", "receiveId", "ownerId", "locationId"].every((key2) => ref(d[key2])) && (d.accepted === null || typeof d.accepted === "boolean") && (!index || record7.deeds[index - 1].seq > d.seq))));
+    return profiles[actor]?.kind === "avatar" && object(records) && Object.keys(records).length <= SUBJECT_MEMORY_LIMIT && Object.entries(records).every(([id, record8]) => savedId(id) && id !== actor && object(record8) && Object.keys(record8).length > 0 && Object.keys(record8).every((key2) => ["sight", "deeds"].includes(key2)) && (!Object.hasOwn(record8, "sight") || exact(record8.sight, ["seq", "turn", "place", "holder", "company", "things"]) && stamp(record8.sight) && savedId(record8.sight.place) && ref(record8.sight.holder) && refs(record8.sight.company) && refs(record8.sight.things)) && (!Object.hasOwn(record8, "deeds") || Array.isArray(record8.deeds) && record8.deeds.length > 0 && record8.deeds.length <= 2 && record8.deeds.every((d, index) => exact(d, ["seq", "turn", "verb", "actorId", "targetId", "itemId", "receiveId", "ownerId", "locationId", "accepted"]) && stamp(d) && MEMORY_VERBS.includes(d.verb) && (d.actorId === actor || d.targetId === actor) && ["actorId", "targetId", "itemId", "receiveId", "ownerId", "locationId"].every((key2) => ref(d[key2])) && (d.accepted === null || typeof d.accepted === "boolean") && (!index || record8.deeds[index - 1].seq > d.seq))));
   }
   function validInnerLife(life, turn) {
     if (life === void 0 || life === null) return true;
@@ -29903,9 +30221,9 @@
     if (world.voidTokensSpread) return;
     world.voidTokensSpread = true;
     const out = ELYSIUM_MODEL_IDS.filter((resident) => {
-      const record7 = world.elysiumEncounters?.[resident];
+      const record8 = world.elysiumEncounters?.[resident];
       const item = world.items[elysiumModelToken(resident)];
-      return record7 && !record7.returnedAt && item && item.holder !== resident;
+      return record8 && !record8.returnedAt && item && item.holder !== resident;
     });
     for (const resident of out) world.items[elysiumModelToken(resident)].holder = resident;
     for (const resident of out) {
@@ -30690,7 +31008,6 @@
     "greek-story-euripides-ion-object": "greek-ion-court",
     "greek-story-euripides-iphigenia-at-aulis-object": "greek-aulis",
     "greek-story-euripides-medea-object": "greek-corinth",
-    "greek-story-euripides-phoenician-women-object": "greek-jocasta-rooms",
     "greek-story-euripides-tauris-object": "greek-tauris",
     "greek-story-euripides-trojan-women-object": "greek-troy",
     "greek-story-sophocles-philoctetes-object": "greek-lemnos",
@@ -30927,10 +31244,10 @@
     "arcanum-1": "The Magician \xB7 Open a locked box",
     "arcanum-2": "The High Priestess \xB7 Hear three residents\u2019 wants"
   };
-  function validJourney(world, record7) {
-    const favor = record7.firstFavor;
+  function validJourney(world, record8) {
+    const favor = record8.firstFavor;
     if (favor !== void 0 && (!favor || !Object.hasOwn(world.actors, favor.resident) || Object.keys(favor).some((key2) => !["resident", "item"].includes(key2)) || favor.item !== void 0 && !Object.hasOwn(world.items, favor.item))) return false;
-    return (record7.foolAt === void 0 || record7.foolAt === null || Object.hasOwn(places, record7.foolAt)) && (record7.foolPath === void 0 || Boolean(record7.foolAt) && Object.hasOwn(FOOL_PATHS, record7.foolPath));
+    return (record8.foolAt === void 0 || record8.foolAt === null || Object.hasOwn(places, record8.foolAt)) && (record8.foolPath === void 0 || Boolean(record8.foolAt) && Object.hasOwn(FOOL_PATHS, record8.foolPath));
   }
 
   // v2/card-game/world/arcana.mjs
@@ -31208,11 +31525,11 @@
     const locationId = s.actors[traveler]?.place;
     if (!locationId || !humanPresent(s, traveler) || s.actors[LISTENER]?.place !== locationId)
       return null;
-    const record7 = recordOf(s, traveler);
-    if (record7.offer === locationId) {
-      if (record7.paid && nextSpread(s, traveler).length)
+    const record8 = recordOf(s, traveler);
+    if (record8.offer === locationId) {
+      if (record8.paid && nextSpread(s, traveler).length)
         return { actorId: LISTENER, locationId, kind: "spread", ready: true };
-      if (!record7.paid && firstOfferSlot(s, traveler))
+      if (!record8.paid && firstOfferSlot(s, traveler))
         return { actorId: LISTENER, locationId, kind: "fool", ready: true };
     }
     return sells(s, traveler) ? { actorId: LISTENER, locationId, kind: "spread", ready: false } : null;
@@ -31242,62 +31559,62 @@
   var validLevel = (level) => Number.isSafeInteger(level) && level >= 0 && level <= LEVEL_CAP;
   function installArcana(s) {
     for (const actor of Object.values(s.actors || {})) {
-      const record7 = actor?.arcana;
-      if (!plainObject(record7)) continue;
-      delete record7.held;
-      delete record7.dealt;
-      delete record7.base;
-      const proved = Array.isArray(record7.proved) ? record7.proved.filter(isArcanum) : [];
-      if (record7.level === void 0 && proved.length) {
-        record7.level = Math.min(LEVEL_CAP, proved.length);
+      const record8 = actor?.arcana;
+      if (!plainObject(record8)) continue;
+      delete record8.held;
+      delete record8.dealt;
+      delete record8.base;
+      const proved = Array.isArray(record8.proved) ? record8.proved.filter(isArcanum) : [];
+      if (record8.level === void 0 && proved.length) {
+        record8.level = Math.min(LEVEL_CAP, proved.length);
         actor.upgrades = sorted([...actor.upgrades || [], ...proved]);
       }
-      if (record7.level !== void 0 && !validLevel(record7.level))
-        delete record7.level;
+      if (record8.level !== void 0 && !validLevel(record8.level))
+        delete record8.level;
       const owned = new Set(actor.upgrades || []);
-      const needed2 = Array.isArray(record7.need) ? record7.need : [];
-      if (record7.foolAt === void 0 && record7.level === 1 && owned.has(STARTER) && !proved.includes(STARTER) && !needed2.length && !record7.spread?.length && !record7.paid && !record7.offer) record7.foolAt = null;
-      for (const slot of Array.isArray(record7.spread) ? record7.spread : []) {
+      const needed2 = Array.isArray(record8.need) ? record8.need : [];
+      if (record8.foolAt === void 0 && record8.level === 1 && owned.has(STARTER) && !proved.includes(STARTER) && !needed2.length && !record8.spread?.length && !record8.paid && !record8.offer) record8.foolAt = null;
+      for (const slot of Array.isArray(record8.spread) ? record8.spread : []) {
         if (!plainObject(slot)) continue;
-        const firstFool = slot.card === STARTER && (record7.level ?? proved.length) === 0 && needed2.includes(slot.card);
+        const firstFool = slot.card === STARTER && (record8.level ?? proved.length) === 0 && needed2.includes(slot.card);
         if (slot.face === "up" && firstFool && !proved.includes(slot.card))
           slot.face = "reward";
         else if (slot.face === "down" && owned.has(slot.card) && !firstFool) {
           slot.face = slot.done ? "reward" : "up";
           slot.bonus = true;
-          if (Array.isArray(record7.need)) {
-            record7.need = record7.need.filter((id) => id !== slot.card);
-            if (!record7.need.length) delete record7.need;
+          if (Array.isArray(record8.need)) {
+            record8.need = record8.need.filter((id) => id !== slot.card);
+            if (!record8.need.length) delete record8.need;
           }
-          if (Array.isArray(record7.done)) {
-            record7.done = record7.done.filter((id) => id !== slot.card);
-            if (!record7.done.length) delete record7.done;
+          if (Array.isArray(record8.done)) {
+            record8.done = record8.done.filter((id) => id !== slot.card);
+            if (!record8.done.length) delete record8.done;
           }
         } else if (slot.face === "up" && !needed2.includes(slot.card))
           slot.bonus = true;
       }
-      if (record7.spread !== void 0 && !validSpread(record7.spread))
-        delete record7.spread;
-      const revealed2 = (record7.spread || []).filter((slot) => slot.face === "up").map((slot) => slot.card);
+      if (record8.spread !== void 0 && !validSpread(record8.spread))
+        delete record8.spread;
+      const revealed2 = (record8.spread || []).filter((slot) => slot.face === "up").map((slot) => slot.card);
       if (revealed2.length) collect(actor, revealed2);
-      if (record7.need !== void 0 && !validNeed(record7.need))
-        delete record7.need;
-      if (record7.done !== void 0 && !validDone(record7.done))
-        delete record7.done;
-      if (record7.sale !== void 0 && record7.sale !== true) delete record7.sale;
-      if (record7.paid !== void 0 && record7.paid !== true) delete record7.paid;
-      if (!validOffer(record7)) delete record7.offer;
-      if (record7.paid && !record7.offer && places[s.actors[LISTENER]?.place])
-        record7.offer = s.actors[LISTENER].place;
+      if (record8.need !== void 0 && !validNeed(record8.need))
+        delete record8.need;
+      if (record8.done !== void 0 && !validDone(record8.done))
+        delete record8.done;
+      if (record8.sale !== void 0 && record8.sale !== true) delete record8.sale;
+      if (record8.paid !== void 0 && record8.paid !== true) delete record8.paid;
+      if (!validOffer(record8)) delete record8.offer;
+      if (record8.paid && !record8.offer && places[s.actors[LISTENER]?.place])
+        record8.offer = s.actors[LISTENER].place;
     }
     return s;
   }
   function validArcana(s) {
     return Object.entries(s.actors || {}).every(([id, actor]) => {
-      const record7 = actor?.arcana;
-      if (record7 === void 0) return true;
-      if (!plainObject(record7)) return false;
-      const keys = Object.keys(record7);
+      const record8 = actor?.arcana;
+      if (record8 === void 0) return true;
+      if (!plainObject(record8)) return false;
+      const keys = Object.keys(record8);
       return Boolean(humanAvatar(id)) && keys.includes("did") && keys.includes("proved") && keys.every(
         (key2) => [
           "firstFavor",
@@ -31315,10 +31632,10 @@
           "sale",
           "spread"
         ].includes(key2)
-      ) && (record7.calls === void 0 || Number.isSafeInteger(record7.calls) && record7.calls >= 1 && record7.calls <= CALLS) && (record7.callers === void 0 || validList(record7.callers) && record7.callers.length >= 1 && record7.callers.length <= (record7.calls ?? 0)) && (record7.sale === void 0 || record7.sale === true) && (record7.paid === void 0 || record7.paid === true) && (record7.level === void 0 || validLevel(record7.level)) && (record7.spread === void 0 || validSpread(record7.spread)) && (record7.need === void 0 || validNeed(record7.need)) && (record7.done === void 0 || validDone(record7.done)) && validJourney(s, record7) && validOffer(record7) && validList(record7.did) && validList(record7.proved);
+      ) && (record8.calls === void 0 || Number.isSafeInteger(record8.calls) && record8.calls >= 1 && record8.calls <= CALLS) && (record8.callers === void 0 || validList(record8.callers) && record8.callers.length >= 1 && record8.callers.length <= (record8.calls ?? 0)) && (record8.sale === void 0 || record8.sale === true) && (record8.paid === void 0 || record8.paid === true) && (record8.level === void 0 || validLevel(record8.level)) && (record8.spread === void 0 || validSpread(record8.spread)) && (record8.need === void 0 || validNeed(record8.need)) && (record8.done === void 0 || validDone(record8.done)) && validJourney(s, record8) && validOffer(record8) && validList(record8.did) && validList(record8.proved);
     });
   }
-  var validOffer = (record7) => record7.offer === void 0 || typeof record7.offer === "string" && Object.hasOwn(places, record7.offer) && (record7.paid === true || (record7.level ?? record7.proved?.length) === 0 && !(Array.isArray(record7.spread) && record7.spread.some((slot) => slot.card === STARTER)));
+  var validOffer = (record8) => record8.offer === void 0 || typeof record8.offer === "string" && Object.hasOwn(places, record8.offer) && (record8.paid === true || (record8.level ?? record8.proved?.length) === 0 && !(Array.isArray(record8.spread) && record8.spread.some((slot) => slot.card === STARTER)));
 
   // v2/card-game/world/offers.mjs
   var placeMet = (s, place) => s.placeMet && Object.hasOwn(s.placeMet, place) ? s.placeMet[place] : [];
@@ -31498,7 +31815,7 @@
   var needed = (s, actor, item) => bundle(s, item).some((id) => matchesWantedItem(wantOf2(s, actor), id));
   var humanHeld = (s, id) => controlledByHuman(s, id) || residentAvatar(s, id) && heldByHuman(s, id);
   function willingToGive(s, owner2, item, recipient = null) {
-    return !humanHeld(s, owner2) && recipient !== null && !keepsElysiumToken(owner2, item) && !resentment(s, owner2, recipient) && !needed(s, owner2, item) && giftDecision(s, owner2, item, recipient).accepted;
+    return !humanHeld(s, owner2) && recipient !== null && !keepsElysiumToken(owner2, item) && !resentment(s, owner2, recipient) && !hostile(s, owner2, recipient) && !needed(s, owner2, item) && giftDecision(s, owner2, item, recipient).accepted;
   }
   function tradePossible(s, actor, give, receive) {
     const other = s.items[receive]?.holder;
@@ -31509,7 +31826,7 @@
   }
   function tradeWilling(s, actor, give, receive) {
     const other = s.items[receive].holder;
-    return !needed(s, other, receive) && (needed(s, other, give) || tradeDecision(s, actor, give, receive).accepted);
+    return !needed(s, other, receive) && !hostile(s, other, actor) && (needed(s, other, give) || tradeDecision(s, actor, give, receive).accepted);
   }
   function canTrade(s, actor, give, receive) {
     return tradePossible(s, actor, give, receive) && tradeWilling(s, actor, give, receive);
@@ -31857,7 +32174,7 @@
     const item = itemOf(packId, book), receipts = s?.packs?.[packId]?.receipts || {};
     return (item.author ? item.records || [] : []).filter((choice) => Object.hasOwn(receipts, choice)).sort((a, b) => receipts[a] - receipts[b]);
   };
-  var record6 = (packId, book, claim, fallback) => {
+  var record7 = (packId, book, claim, fallback) => {
     const item = itemOf(packId, book);
     const written = item.recordText;
     return {
@@ -31872,7 +32189,7 @@
   var authoredClaim = (id) => bookClaims(...id.split(":").slice(1, 3)).find((c) => c.id === id) || null;
   var savedClaim = (s, id, fact) => {
     const [, packId, book, choice] = id.split(":");
-    const claim = authoredClaim(id) ?? (recorded(s, packId, book).includes(choice) ? record6(packId, book, choice, () => fact?.text) : null);
+    const claim = authoredClaim(id) ?? (recorded(s, packId, book).includes(choice) ? record7(packId, book, choice, () => fact?.text) : null);
     return claim?.id === id ? { ...claim, settles: settles(s, id, claim.about) } : null;
   };
   function bookQuestId(book, legacy = false) {
@@ -31995,6 +32312,45 @@
       }
   }
 
+  // v2/card-game/world/greek-wars.mjs
+  var made = (s, id) => Boolean(s.items?.[id]) && (!usedUp(s, id) || s.items[id].history?.length > 0);
+  var OLD_BOUGH = "greek-story-euripides-phoenician-women-object";
+  var OLD_KEEPER = "greek-ismene";
+  var NEW_BOUGH = "greek-war-thebes-argos-bough";
+  var JOCASTA = "greek-story-euripides-phoenician-women-first";
+  var ENDED = [
+    {
+      peace: "greek-war-thebes-argos-peace",
+      stem: "greek-story-euripides-phoenician-women",
+      also: (s) => made(s, "greek-ash-urn")
+    },
+    {
+      peace: "greek-war-athens-sparta-peace",
+      stem: "greek-story-aristophanes-acharnians",
+      also: () => false
+    }
+  ];
+  function carryOldBough(s) {
+    const old = s.items?.[OLD_BOUGH];
+    const holder = old && !usedUp(s, OLD_BOUGH) && rootHolder(s, OLD_BOUGH);
+    if (!s.actors?.[holder] || holder === OLD_KEEPER || s.items[NEW_BOUGH]) return;
+    s.items[NEW_BOUGH] = { holder: JOCASTA, history: [] };
+    if (s.memories?.[OLD_BOUGH]) s.memories[NEW_BOUGH] = structuredClone(s.memories[OLD_BOUGH]);
+    mergeItems(s, { [OLD_BOUGH]: NEW_BOUGH });
+  }
+  function settleGreekWars(s) {
+    carryOldBough(s);
+    const state = s.packs?.["greek-drama"];
+    if (!state?.receipts || !state.choices) return;
+    for (const { peace, stem, also } of ENDED) {
+      if (Object.hasOwn(state.receipts, peace)) continue;
+      if (!Object.hasOwn(state.choices, `${stem}-outcome`) && !also(s)) continue;
+      const answered = [`${stem}-first-answer`, `${stem}-second-answer`].map((id) => state.receipts[id]).filter(Number.isSafeInteger);
+      const turn = freeTurn(state.receipts, answered.length ? Math.min(...answered) - 1 : s.turn) ?? freeTurn(state.receipts, s.turn);
+      if (turn !== null) state.receipts[peace] = turn;
+    }
+  }
+
   // v2/card-game/legacy-saves.mjs
   var SAVE_SCHEMA = 8;
   function canBackfillPackResidents(pack, previous) {
@@ -32030,6 +32386,7 @@
       }
       if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
       if (greekRevision < 56) settleGreekPaperwork(s);
+      if (greekRevision < 58) settleGreekWars(s);
       if (greekRevision < 43) {
         reconcileGreekHoney(s);
         retainGreekResponseHistory(s);
@@ -32045,6 +32402,7 @@
     reconcilePackProgress(s, reworked);
     if (reworked.has("greek-drama") && greekRevision < 57) settleAgreedJourneys(s);
     refreshAcademyQuest(s);
+    settlePeace(s);
     if (reworked.has("greek-drama")) {
       if (greekRevision < 37) reconcileGreekShips(s);
       if (greekRevision < 38 && packEntity("greek-road-north")?.retired)
@@ -32499,9 +32857,9 @@
         delete state.receipts[id];
         delete state.recitals?.[id];
         for (const e of pack.choices.find((c) => c.id === id)?.effects || []) {
-          const record7 = { choose: state.choices, set_flag: state.flags }[e.kind];
+          const record8 = { choose: state.choices, set_flag: state.flags }[e.kind];
           const now = e.kind === "choose" ? choices : flags;
-          if (record7 && !Object.hasOwn(now, e.key)) delete record7[e.key];
+          if (record8 && !Object.hasOwn(now, e.key)) delete record8[e.key];
         }
       }
       if (dropped.length)
@@ -33394,9 +33752,9 @@
       const age = ageText(world.turn - when);
       const item = g.item ? nameOf3(g.item) : null;
       const line = mine ? item ? `${Other} threatened me over the ${item}, ${age}.` : `${Other} picked a fight with me, ${age}.` : item ? `I threatened ${Other} over the ${item}, ${age}.` : `I picked a fight with ${Other}, ${age}.`;
-      const made = !g.repaired ? "" : mine ? ` ${Other} made it right.` : " I made it right.";
+      const made2 = !g.repaired ? "" : mine ? ` ${Other} made it right.` : " I made it right.";
       const covers2 = repair ? [g.incident, repair.id] : [g.incident];
-      return [{ text: line + made, covers: covers2 }];
+      return [{ text: line + made2, covers: covers2 }];
     }).slice(0, 2);
   }
   var keepsake = (world, id, other) => {

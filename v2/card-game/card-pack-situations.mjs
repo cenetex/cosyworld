@@ -1,4 +1,5 @@
 import { ITEM_IDENTITY_FIELDS, itemTypeProblem } from "./rules.mjs";
+import { expandWars } from "./rules.mjs";
 
 const CATALOG = "00-encounters.json";
 const isRecord = (value) =>
@@ -23,7 +24,8 @@ function encounterChoices(catalog, file) {
     const direct = scene?.direct === true;
     if (
       !isId(workId) ||
-      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "direct", "recap", "item"]) ||
+      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "direct", "recap", "item", "requires"]) ||
+      (scene.requires !== undefined && (!Array.isArray(scene.requires) || !scene.requires.length)) ||
       (scene.item !== undefined && (direct || !isId(scene.item))) ||
       (scene.recap !== undefined &&
         !(isRecord(scene.recap) &&
@@ -86,6 +88,7 @@ function encounterChoices(catalog, file) {
         text,
         requires: [
           heard,
+          ...(scene.requires ?? []),
           ...(direct ? [] : [{ kind: "holding", item, role: "actor" }]),
           { kind: "choice_unset", key: outcome },
         ],
@@ -136,7 +139,7 @@ function expandItemTypes(pack) {
 
 /** Compile authored situations into the same native pack data as the base. */
 export function compilePackSituations(source, sidecars) {
-  if (!sidecars.size) return expandItemTypes(source);
+  if (!sidecars.size) return expandItemTypes(expandWars(source));
   let pack = structuredClone(source);
   const knownChoices = new Map(
     (pack.choices ?? []).map((choice) => [choice.id, choice]),
@@ -233,7 +236,7 @@ export function compilePackSituations(source, sidecars) {
       ...variants,
       ...(pack.places[id].backdrops ?? []),
     ];
-  pack = expandItemTypes(pack);
+  pack = expandItemTypes(expandWars(pack));
   for (const { id, supply, file } of supplies) {
     if (
       !hasOnly(supply, ["item", "at", "requires"]) ||

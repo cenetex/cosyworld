@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 import { gone, usedUp } from "../v2/card-game/item-use.mjs";
 import { packThings } from "../v2/card-game/pack-registry.mjs";
 import { takes } from "../v2/card-game/world/arcana.mjs";
@@ -38,7 +39,7 @@ function breadAndListener() {
     .give("water-jar", "baker")
     .take(BREAD);
   at(t, MARKET).talk(`${ACHARNIANS}-first`);
-  t.s = handOver(t.s, "greek-wine-skin");
+  t.s = handOver(endWar(t.s, ATHENS_SPARTA), "greek-wine-skin");
   t.give("greek-wine-skin", `${ACHARNIANS}-first`);
 
   t.s.actors.vale.arcana = { proved: [], did: [], calls: 3 };

@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { ATHENS_SPARTA, endWar, warOf } from "./helpers/greek-wars.mjs";
 import { cardPlay } from "../v2/card-game/cards.mjs";
 import {
   entityActive,
@@ -170,7 +171,7 @@ const canSupply = (world, id) =>
   );
 
 const withWine = (t) => {
-  t.s = handOver(t.s, WINE);
+  t.s = handOver(endWar(t.s, ATHENS_SPARTA), WINE);
   return t;
 };
 
@@ -292,9 +293,11 @@ describe("the world of the Greek plays", () => {
         expect(canSupply(start, outcome.id)).toBe(false);
     expect(recapLines(start, PACK_DEF, hear)).toEqual([]);
 
-    const heard = playGreek(start, "talk", { target: first });
+    let heard = playGreek(start, "talk", { target: first });
     expect(receipts(heard)[hear.id]).toBe(heard.turn);
     expect(entityActive(heard, second)).toBe(true);
+    for (const { factions } of outcomes[0].requires.filter(({ kind }) => kind === "at_peace"))
+      heard = endWar(heard, warOf(factions));
     const prepared = !item
       ? heard
       : playObject(item)
@@ -513,12 +516,12 @@ describe("the world of the Greek plays", () => {
     ).toBeUndefined();
   });
 
-  it("keeps the stall closed and lets the household supply Bread after a private sale", () => {
+  it("opens the stall with the peace and lets the household supply Bread after a private sale", () => {
     const privateMarket = withWine(traveler(market).talk(DICAEOPOLIS)).give(
       WINE,
       DICAEOPOLIS,
     );
-    expect(canGo(privateMarket.s, STALL)).toBe(false);
+    expect(canGo(privateMarket.s, STALL)).toBe(true);
     expect(canSupply(privateMarket.s, PUBLIC_SUPPLY)).toBe(false);
     privateMarket.act("choose", { choiceId: PRIVATE_SUPPLY });
     expect(receipts(privateMarket.s)[PRIVATE_SUPPLY]).toBe(

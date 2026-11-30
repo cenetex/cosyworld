@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { exits, validateWorld } from "../v2/card-game/world.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
+import { THEBES_ARGOS, endWar } from "./helpers/greek-wars.mjs";
 import {
   burial,
+  g,
   holds,
   landRoad,
   satisfied,
@@ -19,10 +21,20 @@ let atEleusis;
 beforeAll(() => {
   const t = landRoad();
   t.move("gate").drop("shovel");
-  t.move("battlefield", "cithaeron", "eleusis").take("burial-petition");
+  t.move("battlefield", "cithaeron", "eleusis");
   atEleusis = t.s;
 });
 const fromEleusis = () => traveler(structuredClone(atEleusis));
+const atPeace = (s) => s.packs["greek-drama"].peace.includes(THEBES_ARGOS);
+const BOUGH = "war-thebes-argos-bough";
+const peace = (t) => {
+  t.s = endWar(t.s, THEBES_ARGOS);
+  return t;
+};
+const urnReady = (t) => {
+  t.give("oil-flask", "aethra");
+  return peace(t).take(BOUGH).give(BOUGH, "aethra");
+};
 
 describe("5. three hands, one loaf: the first crossing", () => {
   it("(a) by land: the loaf buys the decree, the decree the writ, and the gate opens", () => {
@@ -48,34 +60,27 @@ describe("5. three hands, one loaf: the first crossing", () => {
   });
 });
 
-describe("1. the king and the altar", () => {
-  it("(a) trades the petition for the truce in the Agora; Aethra still waits", () => {
+describe("1. the king and the bough", () => {
+  it("(a) Theseus stays shut in the Agora while Thebes and Argos are at war", () => {
     const t = fromEleusis();
-    t.give("oil-flask", "aethra");
-    const start = t.s.turn;
-    t.move("road-athens-eleusis", "athens");
-    expect(entityActive(t.s, "greek-theseus")).toBe(true);
-    t.trade("burial-petition", "theseus", "olive-branch");
-    expect(holds(t.s, "theseus", "greek-burial-petition")).toBe(true);
-    expect(holds(t.s, "vale", "greek-olive-branch")).toBe(true);
-    expect(satisfied(t.s, "theseus")).toBe(true);
-    t.move("road-athens-eleusis", "eleusis");
-    expect(satisfied(t.s, "aethra")).toBe(false);
-    expect(t.s.turn - start).toBeLessThanOrEqual(6);
+    t.give("oil-flask", "aethra").move("road-athens-eleusis", "athens");
+    expect(atPeace(t.s)).toBe(false);
+    expect(entityActive(t.s, "greek-theseus")).toBe(false);
     valid(t.s);
   });
 
-  it("(b) keeps the petition and walks Theseus to the altar: both are met", () => {
+  it("(b) Jocasta's bough given to Adrastus ends the war and lies on the altar for Aethra", () => {
     const t = fromEleusis();
     t.give("oil-flask", "aethra");
-    t.move("road-athens-eleusis", "athens");
-    expect(t.s.actors["greek-theseus"].trust.vale).toBe(0);
-    t.walkWith("theseus", "eleusis");
-    expect(t.s.actors["greek-theseus"].place).toBe("greek-eleusis");
-    t.trade("burial-petition", "theseus", "olive-branch").act("wait");
-    expect(satisfied(t.s, "theseus")).toBe(true);
-    expect(satisfied(t.s, "aethra")).toBe(true);
-    expect(t.s.actors["greek-theseus"].place).not.toBe("greek-athens");
+    peace(t);
+    expect(atPeace(t.s)).toBe(true);
+    expect(satisfied(t.s, "adrastus")).toBe(true);
+    expect(whereIs(t.s, g(BOUGH))).toBe("greek-eleusis");
+    t.take(BOUGH).give(BOUGH, "aethra");
+    expect(urnMade(t.s)).toBe(true);
+    expect(whereIs(t.s, g(BOUGH))).toBe("greek-jocasta-rooms");
+    t.move("road-athens-eleusis", "athens").waitFor("theseus");
+    expect(entityActive(t.s, "greek-theseus")).toBe(true);
     valid(t.s);
   });
 });
@@ -94,13 +99,10 @@ describe("2. two dead, one kit", () => {
   });
 
   it("(b) makes the urn first, then borrows the cloth and oil back for the Hollow", () => {
-    const t = fromEleusis();
-    t.give("oil-flask", "aethra");
-    t.move("road-athens-eleusis", "athens").trade("burial-petition", "theseus", "olive-branch");
-    t.move("road-athens-eleusis", "eleusis").give("olive-branch", "aethra");
+    const t = urnReady(fromEleusis());
     expect(urnMade(t.s)).toBe(true);
     expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
-    expect(whereIs(t.s, "greek-olive-branch")).toBe("greek-courtyard");
+    expect(whereIs(t.s, g(BOUGH))).toBe("greek-jocasta-rooms");
     t.move("colonus").take("oil-flask");
     t.move("eleusis", "cithaeron", "battlefield", "gate").take("shovel");
     burial(t);
@@ -110,45 +112,35 @@ describe("2. two dead, one kit", () => {
   });
 });
 
-describe("3. one truce, three hands", () => {
-  const withTruce = () => {
+describe("3. one bough, three hands", () => {
+  const withBough = () => {
     const t = seaRoad();
     t.move("athens");
     t.move("eleusis").give("oil-flask", "aethra");
-    t.take("burial-petition").move("athens");
-    t.trade("burial-petition", "theseus", "olive-branch");
-    return t.move("eleusis");
+    return peace(t).take(BOUGH);
   };
-  it("(a) urn first: the truce goes home to Dione's table and opens the gate", () => {
-    const t = withTruce().give("olive-branch", "aethra");
-    expect(urnMade(t.s)).toBe(true);
-    expect(whereIs(t.s, "greek-olive-branch")).toBe("greek-courtyard");
-    t.move("piraeus", "harbor", "courtyard").take("olive-branch");
-    t.move("gate").waitFor("guard").give("olive-branch", "guard");
+  it("(a) gate first: Jocasta's bough opens the Theban gate and Aethra waits", () => {
+    const t = withBough();
+    t.move("piraeus", "harbor", "courtyard", "gate").waitFor("guard").give(BOUGH, "guard");
     expect(gateOpen(t.s)).toBe(true);
-    expect(satisfied(t.s, "adrastus")).toBe(false);
+    expect(urnMade(t.s)).toBe(false);
     valid(t.s);
   });
 
-  it("(b) Adrastus first: he is met, and the urn must ask it back from him", () => {
-    const t = withTruce().give("olive-branch", "adrastus");
-    expect(satisfied(t.s, "adrastus")).toBe(true);
-    expect(urnMade(t.s)).toBe(false);
-    t.act("ask", { target: "greek-adrastus", item: "greek-olive-branch" });
-    expect(holds(t.s, "vale", "greek-olive-branch")).toBe(true);
-    t.give("olive-branch", "aethra");
+  it("(b) urn first: Aethra burns Jocasta's bough, and Theseus gives his own for the gate", () => {
+    const t = withBough().give(BOUGH, "aethra");
     expect(urnMade(t.s)).toBe(true);
+    t.move("road-athens-eleusis", "athens").waitFor("theseus");
+    t.act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
+    t.move("piraeus", "harbor", "courtyard", "gate").waitFor("guard").give("olive-branch", "guard");
+    expect(gateOpen(t.s)).toBe(true);
     valid(t.s);
   });
 });
 
 describe("4. one urn, two mourners", () => {
   const withUrn = () => {
-    const t = fromEleusis();
-    t.give("oil-flask", "aethra");
-    t.move("road-athens-eleusis", "athens").trade("burial-petition", "theseus", "olive-branch");
-    t.move("road-athens-eleusis", "eleusis").give("olive-branch", "aethra");
-    return t.take("ash-urn");
+    return urnReady(fromEleusis()).take("ash-urn");
   };
   it("(a) gives the urn to the Argive Mother: Eleusis settles, Iphis waits", () => {
     const t = withUrn().give("ash-urn", "argive-mother");

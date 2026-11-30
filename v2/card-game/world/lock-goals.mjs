@@ -13,6 +13,7 @@ import {
   packPeople,
 } from "../pack-registry.mjs";
 import { conditionMet } from "../pack-rules.mjs";
+import { sameWar } from "../pack-wars.mjs";
 
 const DEPTH = 4;
 // A lock shows at most this many wants; the rest appear as these are met.
@@ -87,6 +88,11 @@ export function goalsFrom(world, conditions, depth = 0, seen = []) {
       }
       case "talked":
         push({ kind: "person", target: condition.person });
+        break;
+      case "at_peace":
+        for (const choice of (world.choices || []).filter((c) =>
+          (c.effects || []).some((e) => e.kind === "make_peace" && sameWar(e, condition.factions))))
+          push(playGoal(choice, world.kind ?? packKind));
         break;
       case "holding":
         if (condition.actor)

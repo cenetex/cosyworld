@@ -39,7 +39,7 @@ const hold = (t, item) => {
 
 describe("a play's object is kept somewhere else", () => {
   it("covers every play that asks for an object", () => {
-    expect(new Set(scenes.map((scene) => scene.item)).size).toBe(21);
+    expect(new Set(scenes.map((scene) => scene.item)).size).toBe(20);
   });
   it.each(scenes)("$item starts away from $at behind a gate", (scene) => {
     const item = pack.items[scene.item],
@@ -108,9 +108,8 @@ describe("a keeper hands the object over", () => {
     expect(t.s.actors[andromache].trust.vale).toBe(1);
     expect(t.act("ask", { item: bow }).s.items[bow].holder).toBe("vale");
   });
-  it("returns the token for the baker’s want or for Water, and the token opens Ismene’s hands", () => {
-    const token = "greek-household-token",
-      bough = object("euripides-phoenician-women");
+  it("returns the token for the baker’s want or for Water, and Ismene takes the token", () => {
+    const token = "greek-household-token";
     const bought = hold(at("greek-courtyard"), "greek-water-jar");
     bought.trade("water-jar", "baker", token);
     expect(bought.s.items[token].holder).toBe("vale");
@@ -119,10 +118,8 @@ describe("a keeper hands the object over", () => {
     t = hold(t, "greek-water-jar")
       .drop("water-jar")
       .act("ask", { item: token });
-    t = t.move("well", "palace", "sanctuary").act("ask", { item: bough });
-    expect(t.s.items[bough].holder).toBe("greek-ismene");
-    t = t.give(token, "ismene").act("ask", { item: bough });
-    expect(t.s.items[bough].holder).toBe("vale");
+    t = t.move("well", "palace", "sanctuary").give(token, "ismene");
+    expect(t.s.items[token].holder).toBe("greek-ismene");
   });
 });
 

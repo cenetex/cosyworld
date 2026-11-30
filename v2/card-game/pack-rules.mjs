@@ -15,6 +15,7 @@ import { usedUp } from "./item-use.mjs";
 import { calledTravelers, selling } from "./world/arcana-record.mjs";
 import { restForGood } from "./world/for-good.mjs";
 import { academyOpen } from "./world/academy-layout.mjs";
+import { atWar, newPeace, peaceKeys } from "./world/factions.mjs";
 // General rules over world-pack data: crossings and their signals, fixtures
 // that sound, and residents with a temperament. No rule here names a pack,
 // place, resident or hub object; the compiled packs supply every name.
@@ -68,6 +69,7 @@ export const newPackRecord = (pack) => ({
         receipts: {},
         met: {},
         scope: pack.release ? "opening" : "full",
+        ...newPeace(pack),
       }
     : {}),
   sounds: Object.fromEntries(
@@ -125,6 +127,10 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
   switch (c.kind) {
     case "academy_open":
       return academyOpen(s, c.place);
+    case "at_war":
+      return atWar(s, packId, c.factions);
+    case "at_peace":
+      return !atWar(s, packId, c.factions);
     case "item_used_up":
       return usedUp(s, c.item);
     case "receipt": {
@@ -683,6 +689,7 @@ export function validPackState(s, senses) {
               "met",
               "scope",
               ...(pack.recital ? ["recitals"] : []),
+              ...peaceKeys(pack),
             ]
           : ["revision", "sounds"]),
       ]) ||

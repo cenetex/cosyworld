@@ -1,4 +1,5 @@
 import "./helpers/still-cast.mjs";
+import { THEBES_ARGOS, endWar } from "./helpers/greek-wars.mjs";
 import { selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { fillLampFuel } from "../v2/card-game/lamp-state.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
@@ -705,6 +706,7 @@ describe("incompatible histories become playable branches", () => {
       const kept = packDefinition(PACK).items[evidence];
       expect(kept.holder).not.toBe(destination);
       if (kept.locked) {
+        world = endWar(world, THEBES_ARGOS);
         world.usedUp = world.usedUp.filter((id) => id !== evidence);
         world.items[evidence].holder = "vale";
       } else world = take(move(world, kept.holder), evidence);
