@@ -51,6 +51,7 @@ import { guardOf } from "../resident-guard.mjs";
 import { life } from "../resident-home.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { goalsOf, MOST_GOALS } from "./lock-goals.mjs";
+import { academyRoom } from "./academy-layout.mjs";
 import { rootHolder } from "./items.mjs";
 import { exits } from "./geography.mjs";
 import { sensesFor } from "./senses.mjs";
@@ -366,6 +367,7 @@ const questGoal = ({ kind, target, to }) => ({
 function wantOf(s, def, actor) {
   switch (def.kind) {
     case "way": {
+      if (academyRoom(def.id)) return null;
       const guarded = def.guard && guardOf(s, def.at, def.id, actor);
       if (def.route?.sealed.quest && !guarded)
         return questGoal(def.route.sealed.quest);

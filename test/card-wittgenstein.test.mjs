@@ -6,14 +6,14 @@ import {
   createWorld,
   decodeSave,
   encodeSave,
-  plan,
   validateWorld,
 } from "../v2/card-game/world.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
 const ID = "wittgenstein";
+const HOME = "greek-academy-workshop";
 
-describe("Wittgenstein the wanderer", () => {
+describe("Wittgenstein at the Academy", () => {
   it("joins an older save without changing its possessions or journal", () => {
     const old = JSON.parse(encodeSave(createWorld({ seed: 5 })));
     for (const field of [
@@ -29,9 +29,8 @@ describe("Wittgenstein the wanderer", () => {
     for (const actor of Object.values(old.actors)) delete actor.trust[ID];
 
     const loaded = decodeSave(JSON.stringify(old));
-    expect(loaded.actors[ID].place).toBe("behind-station");
+    expect(loaded.actors[ID].place).toBe(HOME);
     expect(loaded.memories[ID]).toBeDefined();
-    expect(loaded.life.actors[ID]).toBeDefined();
     expect(loaded.items).toEqual(old.items);
     expect(loaded.log).toEqual(old.log);
     for (const [id, actor] of Object.entries(loaded.actors))
@@ -41,7 +40,7 @@ describe("Wittgenstein the wanderer", () => {
 
   it("answers a legal Talk card with his own identity in the speech context", () => {
     const start = createWorld({ seed: 5 });
-    start.actors.vale.place = "behind-station";
+    start.actors.vale.place = HOME;
     const world = act(start, { kind: "talk", target: ID });
     const context = narrativeContext(world);
     expect(context.speakers).toContain(ID);
@@ -56,31 +55,18 @@ describe("Wittgenstein the wanderer", () => {
     ).toBe(true);
   });
 
-  it("takes his planned walk on a player turn and keeps it across reloads", () => {
+  it("stays in his own room across player turns and reloads", () => {
     const start = createWorld({ seed: 5 });
-    expect(start.actors[ID].place).toBe("behind-station");
-    expect(homeOf(ID, start)).toBe("behind-station");
-    expect(plan(start, ID).action).toMatchObject({
-      kind: "move",
-      target: "station",
-    });
+    expect(start.actors[ID].place).toBe(HOME);
+    expect(homeOf(ID, start)).toBe(HOME);
     const world = act(
       start,
       (action) => action.kind === "wait" && !action.sleep && !action.guards,
     );
-    expect(world.actors[ID].place).toBe("station");
-    expect(world.log).toContainEqual(
-      expect.objectContaining({
-        actorId: ID,
-        verb: "move",
-        fromLocationId: "behind-station",
-        locationId: "station",
-      }),
-    );
     const loaded = reload(reload(world));
+    expect(loaded.actors[ID].place).toBe(HOME);
     expect(loaded.actors[ID]).toEqual(world.actors[ID]);
     expect(loaded.memories[ID]).toEqual(world.memories[ID]);
-    expect(loaded.life.actors[ID]).toEqual(world.life.actors[ID]);
     expect(validateWorld(loaded)).toBe(loaded);
   });
 });

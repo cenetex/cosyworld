@@ -13,6 +13,7 @@ import {
   packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { lockWords } from "../v2/card-game/cards.mjs";
+import { academyRoom } from "../v2/card-game/world/academy-layout.mjs";
 import { transportExits } from "../v2/card-game/pack-transport.mjs";
 import {
   OPEN_DOOR_CAST,
@@ -287,8 +288,10 @@ describe("no placement of a key seals a resident or a road", () => {
     expect(told.ok, told.error).toBe(true);
     const base = told.state;
     expect(base.packs["greek-drama"].flags["greek-ajax-open"]).toBe(true);
+    // A key can only enter an Academy room after its door opens permanently.
     const places = pack.release.places.filter(
       (id) =>
+        !academyRoom(id) &&
         !pack.places[id].retired &&
         entityActive(base, id) &&
         id !== "greek-ship",

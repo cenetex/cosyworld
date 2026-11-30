@@ -105,15 +105,17 @@
     },
     "wittgenstein": {
       "name": "Wittgenstein",
-      "text": "A vagabond philosopher in a worn jacket. He pauses over an ordinary word.",
+      "text": "A philosopher in a worn jacket. He pauses over an ordinary word.",
       "tastes": {
         "likes": "Plain speech, useful work, a quiet walk",
         "sore": "Grand claims with no example"
       },
-      "place": "behind-station",
-      "home": "behind-station",
+      "place": "greek-academy-workshop",
+      "home": "greek-academy-workshop",
       "values": {},
-      "want": { "kind": "place", "target": "pond" },
+      "travels": false,
+      "wants": false,
+      "standoffs": false,
       "portrait": "assets/wittgenstein/wittgenstein.webp"
     },
     "baudrillard": {
@@ -123,10 +125,12 @@
         "likes": "Quiet observations, reflections, a gift freely given",
         "sore": "Mistaking a sign for the thing itself"
       },
-      "place": "behind-station",
-      "home": "behind-station",
+      "place": "greek-academy-gallery",
+      "home": "greek-academy-gallery",
       "values": {},
-      "want": { "kind": "place", "target": "pond" },
+      "travels": false,
+      "wants": false,
+      "standoffs": false,
       "portrait": "assets/baudrillard/baudrillard.webp"
     },
     "listener": {

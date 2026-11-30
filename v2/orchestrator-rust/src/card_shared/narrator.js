@@ -1257,15 +1257,17 @@
       },
       wittgenstein: {
         name: "Wittgenstein",
-        text: "A vagabond philosopher in a worn jacket. He pauses over an ordinary word.",
+        text: "A philosopher in a worn jacket. He pauses over an ordinary word.",
         tastes: {
           likes: "Plain speech, useful work, a quiet walk",
           sore: "Grand claims with no example"
         },
-        place: "behind-station",
-        home: "behind-station",
+        place: "greek-academy-workshop",
+        home: "greek-academy-workshop",
         values: {},
-        want: { kind: "place", target: "pond" },
+        travels: false,
+        wants: false,
+        standoffs: false,
         portrait: "assets/wittgenstein/wittgenstein.webp"
       },
       baudrillard: {
@@ -1275,10 +1277,12 @@
           likes: "Quiet observations, reflections, a gift freely given",
           sore: "Mistaking a sign for the thing itself"
         },
-        place: "behind-station",
-        home: "behind-station",
+        place: "greek-academy-gallery",
+        home: "greek-academy-gallery",
         values: {},
-        want: { kind: "place", target: "pond" },
+        travels: false,
+        wants: false,
+        standoffs: false,
         portrait: "assets/baudrillard/baudrillard.webp"
       },
       listener: {
@@ -1765,6 +1769,22 @@
     if (!pack.specials || !world.run) return list === void 0;
     return Array.isArray(list) && new Set(list).size === list.length && list.every((id) => pack.specials.pool.some((e) => e.id === id));
   }
+
+  // v2/card-game/world/academy-layout.mjs
+  var ACADEMY = "greek-academy";
+  var academyRooms = [
+    "porch",
+    "court",
+    "walk",
+    "workshop",
+    "gallery"
+  ].map((room) => `${ACADEMY}-${room}`);
+  var academyHomes = {
+    wittgenstein: academyRooms[3],
+    baudrillard: academyRooms[4]
+  };
+  var academyRoom = (place) => academyRooms.includes(place);
+  var academyOpen = (world, place) => academyRoom(place) && Boolean(world.academy?.[academyRooms.indexOf(place)]?.opened);
 
   // v2/card-game/pack-journeys.mjs
   var agreed = (world, pack, journey) => Object.hasOwn(world.packs?.[pack.id]?.receipts || {}, journey.after);
@@ -2385,7 +2405,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 52,
+        revision: 53,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2425,6 +2445,54 @@
           status: "All 44 plays have playable encounters across the towns, sanctuaries, roads and shores of The Wine-Dark Sea."
         },
         places: {
+          "greek-academy": {
+            name: "The Academy",
+            exits: [
+              "greek-colonus"
+            ],
+            backdrop: "assets/greek-drama/academy-entrance.webp",
+            text: "Beyond the grove, a stone portico leads to the Academy. The first door bears a task for any traveler."
+          },
+          "greek-academy-porch": {
+            name: "Socrates\u2019 Porch",
+            exits: [
+              "greek-academy"
+            ],
+            backdrop: "assets/greek-drama/academy-porch.webp",
+            text: "A stone bench faces the road. Socrates has worn a smooth spot into the step with his bare feet."
+          },
+          "greek-academy-court": {
+            name: "Plato\u2019s Court",
+            exits: [
+              "greek-academy-porch"
+            ],
+            backdrop: "assets/greek-drama/academy-court.webp",
+            text: "Light falls from the open roof onto a wall marked with circles. Plato sits where the sun reaches the floor."
+          },
+          "greek-academy-walk": {
+            name: "Aristotle\u2019s Walk",
+            exits: [
+              "greek-academy-court"
+            ],
+            backdrop: "assets/greek-drama/academy-walk.webp",
+            text: "A covered walk borders a garden. Aristotle stops here to watch what grows along the edge of the path."
+          },
+          "greek-academy-workshop": {
+            name: "Wittgenstein\u2019s Workshop",
+            exits: [
+              "greek-academy-walk"
+            ],
+            backdrop: "assets/greek-drama/academy-workshop.webp",
+            text: "A low workbench stands beside the door. Wittgenstein has put a chair near it for whoever comes in."
+          },
+          "greek-academy-gallery": {
+            name: "Baudrillard\u2019s Gallery",
+            exits: [
+              "greek-academy-workshop"
+            ],
+            backdrop: "assets/greek-drama/academy-gallery.webp",
+            text: "Rectangles of light cross the floor where pictures used to hang. Baudrillard watches the empty wall."
+          },
           "greek-harbor": {
             name: "The Wine-Dark Harbor",
             exits: [
@@ -2658,7 +2726,8 @@
           "greek-colonus": {
             name: "Colonus Grove",
             exits: [
-              "greek-attic-farm"
+              "greek-attic-farm",
+              "greek-academy"
             ],
             backdrop: "assets/greek-drama/open-door-colonus.webp",
             seed: "Before the brothers die at Thebes, the exiled Oedipus asks to stay in the sacred grove."
@@ -3605,6 +3674,48 @@
           }
         },
         avatars: {
+          "greek-academy-socrates": {
+            name: "Socrates",
+            place: "greek-academy-porch",
+            home: "greek-academy-porch",
+            travels: false,
+            standoffs: false,
+            text: "An older Athenian in a plain cloak, barefoot on the porch.",
+            seed: "Socrates of Athens examines ordinary claims through short, direct questions.",
+            tastes: {
+              likes: "A good question with a concrete example",
+              sore: "Certainty about things nobody has examined"
+            },
+            portrait: "assets/greek-drama/academy-socrates.webp"
+          },
+          "greek-academy-plato": {
+            name: "Plato",
+            place: "greek-academy-court",
+            home: "greek-academy-court",
+            travels: false,
+            standoffs: false,
+            text: "An Athenian with a long beard and a sidelong look at the sunlit wall.",
+            seed: "Plato of Athens thinks in images and dialogues, asking what lies behind familiar appearances.",
+            tastes: {
+              likes: "A well-chosen comparison",
+              sore: "Taking a familiar appearance for an explanation"
+            },
+            portrait: "assets/greek-drama/academy-plato.webp"
+          },
+          "greek-academy-aristotle": {
+            name: "Aristotle",
+            place: "greek-academy-walk",
+            home: "greek-academy-walk",
+            travels: false,
+            standoffs: false,
+            text: "A bearded man walks slowly along the edge of the garden.",
+            seed: "Aristotle of Stagira studies particular cases, living things, habits and what each thing does.",
+            tastes: {
+              likes: "Careful observations of the particular case",
+              sore: "A rule based on just one example"
+            },
+            portrait: "assets/greek-drama/academy-aristotle.webp"
+          },
           "greek-antigone": {
             name: "Antigone",
             startLevel: 11,
@@ -8579,6 +8690,86 @@
           }
         },
         routes: [
+          {
+            from: "greek-academy",
+            to: "greek-academy-porch",
+            requires: [
+              {
+                kind: "academy_open",
+                place: "greek-academy-porch"
+              }
+            ],
+            sealed: {
+              quest: {
+                kind: "place",
+                target: "greek-academy-porch"
+              }
+            }
+          },
+          {
+            from: "greek-academy-porch",
+            to: "greek-academy-court",
+            requires: [
+              {
+                kind: "academy_open",
+                place: "greek-academy-court"
+              }
+            ],
+            sealed: {
+              quest: {
+                kind: "place",
+                target: "greek-academy-court"
+              }
+            }
+          },
+          {
+            from: "greek-academy-court",
+            to: "greek-academy-walk",
+            requires: [
+              {
+                kind: "academy_open",
+                place: "greek-academy-walk"
+              }
+            ],
+            sealed: {
+              quest: {
+                kind: "place",
+                target: "greek-academy-walk"
+              }
+            }
+          },
+          {
+            from: "greek-academy-walk",
+            to: "greek-academy-workshop",
+            requires: [
+              {
+                kind: "academy_open",
+                place: "greek-academy-workshop"
+              }
+            ],
+            sealed: {
+              quest: {
+                kind: "place",
+                target: "greek-academy-workshop"
+              }
+            }
+          },
+          {
+            from: "greek-academy-workshop",
+            to: "greek-academy-gallery",
+            requires: [
+              {
+                kind: "academy_open",
+                place: "greek-academy-gallery"
+              }
+            ],
+            sealed: {
+              quest: {
+                kind: "place",
+                target: "greek-academy-gallery"
+              }
+            }
+          },
           {
             from: "greek-gate",
             to: "greek-battlefield",
@@ -17826,6 +18017,12 @@
         fixtures: {},
         release: {
           places: [
+            "greek-academy",
+            "greek-academy-porch",
+            "greek-academy-court",
+            "greek-academy-walk",
+            "greek-academy-workshop",
+            "greek-academy-gallery",
             "greek-harbor",
             "greek-courtyard",
             "greek-well",
@@ -17908,6 +18105,9 @@
             "greek-underworld"
           ],
           avatars: [
+            "greek-academy-socrates",
+            "greek-academy-plato",
+            "greek-academy-aristotle",
             "greek-antigone",
             "greek-ismene",
             "greek-creon",
@@ -26529,6 +26729,8 @@
   function conditionMet(s, c, senses2, packId = null, actor = null) {
     const state = s.packs?.[packId];
     switch (c.kind) {
+      case "academy_open":
+        return academyOpen(s, c.place);
       case "item_used_up":
         return usedUp(s, c.item);
       case "receipt": {
@@ -27793,6 +27995,7 @@
     "move"
   ];
   var CONDITION_KINDS = [
+    "academy_open",
     "sound",
     "light",
     "not",
@@ -28324,6 +28527,9 @@
       let ok = record4(c) && CONDITION_KINDS.includes(c.kind) && depth <= 2;
       if (ok)
         switch (c.kind) {
+          case "academy_open":
+            ok = keysOk(c, ["kind", "place"]) && owns4(places2, c.place) && academyRoom(c.place);
+            break;
           case "in_hand":
           case "grounded":
           case "item_used_up":
@@ -28459,7 +28665,8 @@
       "chance",
       "upgraded",
       "gate_open",
-      "home_door"
+      "home_door",
+      "academy_open"
     ].includes(c?.kind);
     const travelerKind = (cs) => {
       for (const c of Array.isArray(cs) ? cs : []) {
@@ -29310,7 +29517,7 @@
       (id) => !humanAvatar(id)
     )
   );
-  var packIdOf = (id) => packEntity(id)?.packId ?? (hubIds.has(id) ? "hub" : null);
+  var packIdOf = (id) => (packEntity(id) ?? packEntity(academyHomes[id]))?.packId ?? (hubIds.has(id) ? "hub" : null);
   var groupAwake = (off, g) => !off?.includes(g) && !off?.includes(GROUPS[g]?.reachedBy);
   var packOn = (world, packId) => groupAwake(world.disabledPacks, packGroup(packId));
   function conditionsMet(world, packId, conditions = [], actor = null) {
@@ -29470,6 +29677,7 @@
   }
   function actorCanVisit(actor, place, world = null) {
     if (actor === BOARDY) return true;
+    if (academyHomes[actor] === place) return true;
     if (world?.invitedPlaces?.[actor]?.includes(place)) return true;
     if (!actor || humanAvatarIds.includes(actor) || roamingQuestActor(actor) || forest_default.people[actor]?.stops)
       return true;
@@ -31526,6 +31734,159 @@
     return movedNow;
   }
 
+  // v2/card-game/world/academy.mjs
+  var approaches = [ACADEMY, ...academyRooms.slice(0, -1)];
+  var travel = (from, to) => ({
+    verb: "move",
+    fromLocationId: from,
+    targetId: to
+  });
+  var course = (to) => ({
+    verb: "course",
+    fromLocationId: "greek-ship",
+    targetId: to
+  });
+  var quests = {
+    "pip-to-pond": {
+      tier: 0,
+      pack: "hub",
+      text: "Accompany Pip from the Empty station to Black pond while carrying the lit Lamp.",
+      items: ["lamp"],
+      event: {
+        verb: "accompany",
+        fromLocationId: "station",
+        targetId: "moth",
+        destinationId: "pond",
+        accepted: true
+      },
+      ready: (world, actor) => world.items.lamp.lit && world.items.lamp.holder === actor
+    },
+    "agora-to-avenue": {
+      tier: 0,
+      text: "In Athens, travel from the Athenian Agora to Civic Avenue.",
+      event: travel("greek-athens", "greek-civic-avenue")
+    },
+    "attic-farm-to-market": {
+      tier: 0,
+      text: "Travel from the Attic Farm to Acharnae Market.",
+      event: travel("greek-attic-farm", "greek-acharnae")
+    },
+    "steam-clock-return": {
+      tier: 0,
+      pack: "badger-forest",
+      needsPond: true,
+      text: "Ring the Steam Clock in the Forest Clearing, then travel back to Black pond while it is sounding. Ring the Bell twice at the pond to reach the clearing.",
+      items: ["bell"],
+      event: travel("clearing", "pond"),
+      ready: (world) => fixtureSounding(world, "steam-clock")
+    },
+    "radio-key": {
+      tier: 1,
+      pack: "ratiradio",
+      text: "Put down the Station Key in RatiRadio\u2019s Staff Kitchen so the entrance can be used again.",
+      items: ["ratiradio-station-key"],
+      event: {
+        verb: "drop",
+        fromLocationId: "ratiradio-staff-kitchen",
+        itemId: "ratiradio-station-key"
+      },
+      available: (world) => world.packs.ratiradio.flags["raven-awake"],
+      fulfilled: (world) => world.items["ratiradio-station-key"].holder === "ratiradio-staff-kitchen"
+    },
+    "oak-to-trail": {
+      tier: 1,
+      pack: "lonely-forest",
+      text: "Travel from the Old Oak Tree to the Moonlit Trail. Bring the Wolfprint Charm to Oak to open the path.",
+      items: ["forest-wolfprint-charm"],
+      event: travel("forest-oak", "forest-trail")
+    },
+    "willows-canoe": {
+      tier: 2,
+      pack: "willows",
+      needsPond: true,
+      text: "Return the Worn Paddle, Waterproof Sheet, Tent Rope and Food Sack to River Camp, then travel from River Landing to Black pond in the canoe.",
+      items: [
+        "willows-paddle",
+        "willows-sheet",
+        "willows-rope",
+        "willows-provisions"
+      ],
+      event: travel("willows-landing", "pond")
+    },
+    "guard-in-standoff": {
+      tier: 1,
+      pack: "hub",
+      text: "Use Brace or Cover during a standoff at Empty station or Black pond.",
+      event: (event) => ["guard", "intercept"].includes(event?.verb) && ["station", "pond"].includes(event.fromLocationId)
+    },
+    "course-to-piraeus": {
+      tier: 1,
+      text: "Put Travel Provisions on the deck of the Charybdis at the Wine-Dark Harbor and set course for Piraeus.",
+      event: course("greek-piraeus"),
+      ready: (world) => world.transports["greek-ship"].dock === "greek-harbor"
+    },
+    "elysium-return": {
+      tier: 2,
+      pack: "elysium",
+      text: "Follow the silver filament from Elysium\u2019s Void 002 back to Empty station.",
+      items: ["elysium-wayfinder"],
+      event: travel("elysium-void-002", "station")
+    },
+    "jetty-course": {
+      tier: 2,
+      pack: "hoppycat-archive",
+      text: "Set course for the Signal Jetty on the Charybdis with a Hoppy Cat item aboard. The Red-Thread Spool is one such item.",
+      event: course("hoppycat-signal-jetty")
+    },
+    "ship-through-pond": {
+      tier: 2,
+      pack: "hub",
+      text: "Set course for Black pond from the Wine-Dark Harbor on the Charybdis.",
+      event: course("pond"),
+      ready: (world) => world.transports["greek-ship"].dock === "greek-harbor"
+    }
+  };
+  function validAcademy(world) {
+    const offers = world.academy;
+    return offers === void 0 || Array.isArray(offers) && offers.length > 0 && offers.length <= academyRooms.length && offers.every(
+      (offer, index) => offer && Object.hasOwn(quests, offer.quest) && Object.keys(offer).length === (offer.opened === void 0 ? 1 : 2) && (offer.opened === void 0 ? index === offers.length - 1 : Number.isSafeInteger(offer.opened) && offer.opened > 0 && offer.opened <= world.turn && (index === 0 || offer.opened > offers[index - 1].opened))
+    );
+  }
+  function relocateAcademyResidents(world) {
+    const residents2 = new Set(Object.keys(academyHomes));
+    for (const [id, home] of Object.entries(academyHomes)) {
+      const actor = world.actors[id];
+      if (actor.place === home) continue;
+      for (const item of Object.values(world.items))
+        if (item.holder === id) item.holder = actor.place;
+      actor.place = home;
+      actor.want = null;
+      for (const key2 of [
+        "under",
+        "offered",
+        "sleeping",
+        "guarding",
+        "homeward",
+        "heldItem"
+      ])
+        delete actor[key2];
+    }
+    world.standoffs = (world.standoffs || []).filter(
+      ({ challenger, defender }) => !residents2.has(challenger) && !residents2.has(defender)
+    );
+    for (const fight of world.standoffs)
+      for (const key2 of [
+        "resolve",
+        "guarding",
+        "struck",
+        "steppedBack",
+        "covering",
+        "hitBy"
+      ])
+        for (const [id, value] of Object.entries(fight[key2] || {}))
+          if (residents2.has(id) || residents2.has(value)) delete fight[key2][id];
+  }
+
   // v2/card-game/world/fool-journey.mjs
   var FOOL_PATHS = {
     "arcanum-1": "The Magician \xB7 Open a locked box",
@@ -32161,6 +32522,7 @@
       fail("turn");
     if (!validStationExitOrder(s, stationTargets)) fail("station-exits");
     if (!validPondLampLoan(s)) fail("pond-lamp-loan");
+    if (!validAcademy(s)) fail("academy");
     if (!validKnowledge(
       s,
       actorIds,
@@ -32569,6 +32931,8 @@
       delete a?.actedAt;
     }
     installPacks2(s);
+    if (savedGreekRevision < 53 || savedGreekRevision === void 0)
+      relocateAcademyResidents(s);
     const greekRevision = s.packs?.["greek-drama"]?.revision;
     if (reworked.has("greek-drama")) {
       const restore = greekRevision < 43 ? releaseGreekStaples(s) : [];
@@ -33166,11 +33530,11 @@
       if (retired.has(c?.item)) c.item = null;
     for (const a of Object.values(s.actors || {})) {
       if (retired.has(a.heldItem)) delete a.heldItem;
-      const quests = [a?.want, ...a?.under || []].filter(Boolean);
-      const kept = quests.filter(
+      const quests2 = [a?.want, ...a?.under || []].filter(Boolean);
+      const kept = quests2.filter(
         (w) => !(w.kind === "item" && retired.has(w.target)) && !w.step?.items?.some((item) => retired.has(item))
       );
-      if (kept.length === quests.length) continue;
+      if (kept.length === quests2.length) continue;
       a.want = kept[0] ?? null;
       if (kept.length > 1) a.under = kept.slice(1);
       else delete a.under;

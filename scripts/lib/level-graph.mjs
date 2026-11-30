@@ -25,6 +25,7 @@ export const LATCH_KINDS = [
   "gate_open",
   "drawn",
   "home_door",
+  "academy_open",
 ];
 export const LIVE_KINDS = [
   "holding",
@@ -117,6 +118,7 @@ const WORDS = {
   gate_open: (c, L) => `the way ${L.place(c.from)} to ${L.place(c.to)} is open`,
   drawn: (c) => `${c.id} was drawn`,
   home_door: (c, L) => `${c.home} has its door at ${L.place(c.place)}`,
+  academy_open: (c, L) => `the drawn quest for ${L.place(c.place)} is complete`,
 };
 
 // Things a leaf condition needs done first, as mission-graph node ids.

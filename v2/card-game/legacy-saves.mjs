@@ -21,6 +21,7 @@ import { compactTrust } from "./world/company.mjs";
 import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-travel.mjs";
 import { leftHome, moveHomes } from "./world/moved-homes.mjs";
 import { reconcileThebanRoads } from "./world/greek-roads.mjs";
+import { relocateAcademyResidents } from "./world/academy.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
   laneEdges,
@@ -124,6 +125,8 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     delete a?.actedAt;
   }
   installPacks(s);
+  if (savedGreekRevision < 53 || savedGreekRevision === undefined)
+    relocateAcademyResidents(s);
   const greekRevision = s.packs?.["greek-drama"]?.revision;
   if (reworked.has("greek-drama")) {
     const restore = greekRevision < 43 ? releaseGreekStaples(s) : [];
