@@ -8,6 +8,7 @@ import {
   legalActions,
   play,
 } from "../v2/card-game/world.mjs";
+import { handOver } from "./helpers/greek-objects.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -36,10 +37,9 @@ function breadAndListener() {
     .move("courtyard")
     .give("water-jar", "baker")
     .take(BREAD);
-  at(t, MARKET)
-    .talk(`${ACHARNIANS}-first`)
-    .take(`${ACHARNIANS}-object`)
-    .give(`${ACHARNIANS}-object`, `${ACHARNIANS}-first`);
+  at(t, MARKET).talk(`${ACHARNIANS}-first`);
+  t.s = handOver(t.s, "greek-wine-skin");
+  t.give("greek-wine-skin", `${ACHARNIANS}-first`);
 
   t.s.actors.vale.arcana = { proved: [], did: [], calls: 3 };
   const room = t.s.actors[LISTENER].place;

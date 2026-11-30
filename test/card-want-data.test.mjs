@@ -103,7 +103,16 @@ describe("want data", () => {
         target: "greek-piraeus",
         step: { verb: "lay", items: ["greek-ash-urn"] },
       },
-      "greek-theseus": { kind: "item", target: "greek-burial-petition" },
+      "greek-story-aristophanes-assemblywomen-first": {
+        kind: "place",
+        target: "greek-assembly",
+        step: { verb: "lay", items: ["greek-wheat"] },
+      },
+      "greek-story-aristophanes-lysistrata-second": {
+        kind: "item",
+        target: "greek-truce-wine",
+      },
+      "greek-theseus":{ kind: "item", target: "greek-burial-petition" },
       "greek-quay-host": { kind: "person", target: "greek-household-witness" },
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
       "willows-swede": { kind: "place", target: "willows-landing" },

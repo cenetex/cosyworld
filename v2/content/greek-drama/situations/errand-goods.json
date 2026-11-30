@@ -24,10 +24,13 @@
       "seed": "A basket of charcoal for a hearth that must not go out."
     },
     "greek-jurors-pay": {
-      "name": "Juror’s Pay",
+      "name": "Obols",
       "holder": "greek-assembly",
-      "art": "assets/greek-drama/household-token.png",
-      "seed": "Three obols, a day’s pay for a seat on a jury."
+      "home": "greek-assembly",
+      "art": "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
+      "seed": "A few silver obols, a day’s pay for a juror or a crossing for the dead.",
+      "tags": ["staple"],
+      "absentReturn": true
     },
     "greek-honey-cake": {
       "name": "Honey Cake",

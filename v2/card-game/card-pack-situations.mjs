@@ -23,7 +23,8 @@ function encounterChoices(catalog, file) {
     const direct = scene?.direct === true;
     if (
       !isId(workId) ||
-      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "direct", "recap"]) ||
+      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "direct", "recap", "item"]) ||
+      (scene.item !== undefined && (direct || !isId(scene.item))) ||
       (scene.recap !== undefined &&
         !(isRecord(scene.recap) &&
           Object.entries(scene.recap).every(
@@ -51,7 +52,7 @@ function encounterChoices(catalog, file) {
 
     const stem = `greek-story-${scene.stem ?? workId}`;
     const at = scene.at;
-    const item = `${stem}-object`;
+    const item = scene.item ?? `${stem}-object`;
     const heard = { kind: "flag", key: `${stem}-heard`, value: true };
     const outcome = `${stem}-outcome`;
     const hear = {
@@ -72,7 +73,7 @@ function encounterChoices(catalog, file) {
       const { text, spend, label } = scene.outcomes[index];
       const commit = { kind: "choose", key: outcome, value: answer };
       const custody = spend
-        ? { kind: "retire_item", item, forGood: true }
+        ? { kind: "retire_item", item, ...(!scene.item && { forGood: true }) }
         : { kind: "place_item", item, place: at };
       return {
         id: `${stem}-${answer}-answer`,

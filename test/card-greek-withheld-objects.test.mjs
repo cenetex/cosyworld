@@ -34,7 +34,7 @@ const hold = (t, item) => {
 
 describe("a play's object is kept somewhere else", () => {
   it("covers every play that asks for an object", () => {
-    expect(new Set(scenes.map((scene) => scene.item)).size).toBe(31);
+    expect(new Set(scenes.map((scene) => scene.item)).size).toBe(28);
   });
   it.each(scenes)("$item starts away from $at behind a gate", (scene) => {
     const item = pack.items[scene.item],

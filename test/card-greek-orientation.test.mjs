@@ -3,6 +3,7 @@ import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import { packDefinition, recapLines } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
+import { handOver } from "./helpers/greek-objects.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -138,13 +139,15 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
   const stem = "greek-story-aristophanes-acharnians";
   const first = `${stem}-first`;
   const second = `${stem}-second`;
-  const item = `${stem}-object`;
+  const item = "greek-truce-wine";
   const t = landRoad(traveler(greekStart()))
     .move("battlefield")
     .drop("shovel")
     .drop("oil-flask")
-    .move("cithaeron", "eleusis", "attic-farm", "acharnae");
-  t.talk(first).take(item);
+    .move("cithaeron", "eleusis", "attic-farm")
+    .take(item)
+    .move("acharnae");
+  t.talk(first);
   for (const [branch, target] of [
     ["first", first],
     ["second", second],
@@ -162,7 +165,8 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
     expect(playLabel(action)).toBe(answer.label);
     expect(answer.label).toBeTruthy();
   }
-  const publicSale = t.fork().give(item, second).take(item);
+  const publicSale = t.fork().give(item, second);
+  publicSale.s = handOver(publicSale.s, item);
   const ordinary = cardPlay(publicSale.s, [item, second]).action;
   expect(ordinary.kind).toBe("give");
   expect(playLabel(ordinary)).toBe("Give to Megarian Trader");
@@ -170,7 +174,7 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
   t.give(item, first).talk(first);
   const bond = "greek-acharnae-sign-household-bond";
   expect(storyState(t.s).receipts[bond]).toBe(t.s.turn);
-  expect(lastTalk(t.s, "vale").text).toContain("bond");
+  expect(lastTalk(t.s, "vale").text).toContain("from his own press");
   const expected = structuredClone(storyState(t.s));
   const [[, settlement]] = recapOf(t.s, stem);
   t.talk(first);

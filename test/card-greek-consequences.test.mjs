@@ -1,7 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
-import { claimsIn } from "../v2/card-game/claims.mjs";
-import { knowsFact } from "../v2/card-game/knowledge.mjs";
 import {
   entityActive,
   packTalkChoice,
@@ -28,7 +26,7 @@ const STALL = "greek-acharnae-stall";
 const PIREAUS = "greek-piraeus";
 const DICAEOPOLIS = "greek-story-aristophanes-acharnians-first";
 const MEGARIAN = "greek-story-aristophanes-acharnians-second";
-const SEAL = "greek-story-aristophanes-acharnians-object";
+const TRUCE_WINE = "greek-truce-wine";
 const HOST = "greek-quay-host";
 const ORDER = "greek-acharnae-quay-order";
 const PUBLIC = "greek-acharnae-accept-public-order";
@@ -36,7 +34,6 @@ const PRIVATE = "greek-acharnae-accept-private-order";
 const CREDIT = "greek-acharnae-quay-travel-credit";
 const CREDIT_WAITING = "greek-acharnae-quay-travel-credit-waiting";
 const BOND = "greek-acharnae-household-bond";
-const LEDGER = "greek-acharnae-quay-ledger";
 const BREAD = "greek-bread";
 const PUBLIC_STALL = "greek-acharnae-trader-loaf-supply";
 const PRIVATE_PANTRY = "greek-acharnae-private-loaf-supply";
@@ -111,8 +108,8 @@ function reachAcharnaeAfterWheatRecovery() {
     "road-cithaeron-eleusis",
     "eleusis",
     "attic-farm",
-    MARKET,
   );
+  t.take(TRUCE_WINE).move(MARKET);
   expect(t.s.items[WHEAT].holder).toBe(COURTYARD);
   return t.s;
 }
@@ -141,9 +138,6 @@ function expectOrder(world, branch, choice, cargo) {
   expect(packState(world).receipts[otherChoice]).toBeUndefined();
   expect(cargoState(world)).toEqual(cargo);
   expect(canReportPublic(world)).toBe(false);
-  expect(claimsIn(LEDGER, world)).toMatchObject([
-    { claim: choice, author: HOST },
-  ]);
   return world;
 }
 
@@ -162,8 +156,9 @@ describe("Acharnae orders at Piraeus", () => {
         "road-cithaeron-eleusis",
         "eleusis",
         "attic-farm",
-        MARKET,
-      ).s;
+      )
+      .take(TRUCE_WINE)
+      .move(MARKET).s;
   });
 
   it("bakes the one Bread from Water before the market dispute is heard", () => {
@@ -214,21 +209,21 @@ describe("Acharnae orders at Piraeus", () => {
     ).toBeUndefined();
     expect(packState(t.s).choices[ORDER]).toBeUndefined();
     expect(packState(t.s).receipts[QUAY_SUPPLY]).toBeUndefined();
-    expect(entityActive(t.s, LEDGER)).toBe(false);
     expect(cargoState(t.s)).toEqual(cargo);
     t.take(BREAD);
     expect(t.s.items[BREAD].holder).toBe("vale");
   });
 
   it("honors the public agreement after hearing Dicaeopolis with the wheat still at Dione’s", () => {
-    const t = traveler(marketAfterRecovery).talk(DICAEOPOLIS).take(SEAL);
-    expect(playLabel(cardPlay(t.s, [SEAL, MEGARIAN]).action)).toBe(
+    const t = traveler(marketAfterRecovery).talk(DICAEOPOLIS);
+    expect(playLabel(cardPlay(t.s, [TRUCE_WINE, MEGARIAN]).action)).toBe(
       "Open the Megarian’s stall",
     );
-    t.give(SEAL, MEGARIAN);
+    t.give(TRUCE_WINE, MEGARIAN);
     expect(
-      t.s.log.findLast((e) => e.verb === "give" && e.itemId === SEAL).text,
+      t.s.log.findLast((e) => e.verb === "give" && e.itemId === TRUCE_WINE).text,
     ).toContain("what the market agreed");
+    expect(t.s.items[TRUCE_WINE].holder).toBe("greek-attic-farm");
     expect(
       packState(t.s).receipts["greek-acharnae-hear-quay-invitation"],
     ).toBeUndefined();
@@ -249,7 +244,6 @@ describe("Acharnae orders at Piraeus", () => {
     );
     expect(packState(witness.s).choices[ORDER]).toBeUndefined();
     expect(supplier(legalActions(witness.s), QUAY_SUPPLY)).toBeUndefined();
-    expect(entityActive(witness.s, LEDGER)).toBe(false);
     expect(entityActive(witness.s, BOND)).toBe(false);
     witness.act("talk", { target: HOST });
     expectReply(
@@ -273,7 +267,7 @@ describe("Acharnae orders at Piraeus", () => {
     expect(supplier(legalActions(t.s), QUAY_SUPPLY)).toBeUndefined();
     t.act("talk", { target: HOST });
     const waitingWords =
-      "The Acharnae order is stamped. I have no Bread to set out";
+      "The Acharnae trade is agreed. I have no Bread to set out";
     expectReply(t.s, WAITING_REPLY, waitingWords);
     t.s = reload(t.s);
     t.act("talk", { target: HOST });
@@ -286,7 +280,7 @@ describe("Acharnae orders at Piraeus", () => {
     expectReply(
       t.s,
       READY_REPLY,
-      "The Acharnae order is stamped. You can Set out Bread",
+      "The Acharnae trade is agreed. You can Set out Bread",
     );
     t.act("choose", { choiceId: QUAY_SUPPLY });
     expect(packState(t.s).receipts[QUAY_SUPPLY]).toBe(t.s.turn);
@@ -322,24 +316,18 @@ describe("Acharnae orders at Piraeus", () => {
     t.act("eat", { item: BREAD, target: null }).act("talk", { target: HOST });
     expectReply(t.s, BAKE_REPLY, BAKE_WORDS);
     expect(supplier(legalActions(t.s), QUAY_SUPPLY)).toBeUndefined();
-    t.act("read", { item: LEDGER });
-    const [ledger] = claimsIn(LEDGER, t.s);
     expect(supplier(legalActions(t.s), CREDIT)).toBeUndefined();
-    expect(t.s.knowledge.known.vale[ledger.id]).toMatchObject({
-      kind: "read",
-      book: LEDGER,
-    });
   });
 
-  it("honors the signed bond and provides one basket on personal credit", () => {
-    const t = traveler(marketAfterRecovery).talk(DICAEOPOLIS).take(SEAL);
-    expect(playLabel(cardPlay(t.s, [SEAL, DICAEOPOLIS]).action)).toBe(
-      "Seal the household sale",
+  it("takes Dicaeopolis’s oil and provides one basket on personal credit", () => {
+    const t = traveler(marketAfterRecovery).talk(DICAEOPOLIS);
+    expect(playLabel(cardPlay(t.s, [TRUCE_WINE, DICAEOPOLIS]).action)).toBe(
+      "Drink to the household truce",
     );
-    t.give(SEAL, DICAEOPOLIS);
+    t.give(TRUCE_WINE, DICAEOPOLIS);
     expect(
-      t.s.log.findLast((e) => e.verb === "give" && e.itemId === SEAL).text,
-    ).toContain("Take it to Thaleia at Piraeus.");
+      t.s.log.findLast((e) => e.verb === "give" && e.itemId === TRUCE_WINE).text,
+    ).toContain("oil from my press for Thaleia at Piraeus");
     expect(entityActive(t.s, BOND)).toBe(false);
     expect(supplier(legalActions(t.s), PRIVATE_PANTRY)).toBeDefined();
     const withoutBond = walkToQuay(t.fork()).act("talk", { target: HOST });
@@ -350,7 +338,6 @@ describe("Acharnae orders at Piraeus", () => {
     );
     walkToQuay(t);
     expect(canReportPublic(t.s)).toBe(false);
-    expect(entityActive(t.s, LEDGER)).toBe(false);
     const cargo = structuredClone(cargoState(t.s));
     const gateWine = structuredClone(t.s.items[WINE]);
     const oldTrust = t.s.actors[HOST].trust.vale ?? 0;
@@ -361,10 +348,12 @@ describe("Acharnae orders at Piraeus", () => {
     expect(ordered.actors[HOST].trust.vale).toBe(2);
     expect(ordered.items[WINE]).toEqual(gateWine);
     expect(ordered.items[OLD_QUAY_WINE]).toBeUndefined();
-    expect(claimsIn(LEDGER, ordered)[0].text).toContain("her own wine");
+    expect(
+      ordered.log.findLast((e) => e.verb === "give" && e.itemId === BOND).text,
+    ).toContain("her own wine");
     expect(supplier(legalActions(t.s), QUAY_SUPPLY)).toBeUndefined();
-    expect(ordered.gone).toContain(BOND);
-    expect(legalActions(t.s).some(({ item }) => item === BOND)).toBe(false);
+    expect(ordered.gone ?? []).not.toContain(BOND);
+    expect(ordered.items[BOND].holder).toBe(MARKET);
 
     const old = structuredClone(t.s);
     old.packs[PACK].revision = 42;
@@ -381,11 +370,7 @@ describe("Acharnae orders at Piraeus", () => {
     const withoutHandoff = decodeSave(JSON.stringify(old));
     expect(withoutHandoff.actors[HOST].trust.vale).toBe(oldTrust);
 
-    // The bond establishes the relationship. Reading its entry supplies proof.
-    expect(supplier(legalActions(t.s), CREDIT)).toBeUndefined();
-    const [privateEntry] = claimsIn(LEDGER, t.s);
-    t.act("read", { item: LEDGER });
-    expect(knowsFact(t.s, "vale", privateEntry.id)).toBe(true);
+    // The oil establishes the relationship; Thaleia's trust is the proof.
     const noTrust = t.fork();
     noTrust.s.actors[HOST].trust.vale = 1;
     expect(supplier(legalActions(noTrust.s), CREDIT)).toBeUndefined();
@@ -401,23 +386,12 @@ describe("Acharnae orders at Piraeus", () => {
       world: shared.world,
     });
     expect(arrival.ok, arrival.error).toBe(true);
-    const read = arrival.actions.find(
-      (a) => a.kind === "read" && a.item === LEDGER,
-    );
-    expect(read).toBeDefined();
-    const guestProof = dispatchShared({
-      ...guest,
-      op: "play",
-      world: arrival.world,
-      action: read,
-    });
-    expect(guestProof.ok, guestProof.error).toBe(true);
-    expect(knowsFact(guestProof.world, "mara", privateEntry.id)).toBe(true);
+    expect(supplier(arrival.actions, CREDIT)).toBeUndefined();
     expect(
-      supplier(legalActions(guestProof.world, "mara"), CREDIT),
+      supplier(legalActions(arrival.world, "mara"), CREDIT),
     ).toBeUndefined();
     expect(
-      supplier(legalActions(guestProof.world, "vale"), CREDIT),
+      supplier(legalActions(arrival.world, "vale"), CREDIT),
     ).toBeDefined();
 
     const suppliedShip = t.fork();
@@ -438,10 +412,6 @@ describe("Acharnae orders at Piraeus", () => {
     expect(t.s.items[PROVISIONS].holder).toBe(PIREAUS);
     expect(t.s.usedUp).not.toContain(PROVISIONS);
     expect(t.s.items[BREAD]).toEqual(ordered.items[BREAD]);
-    expect(claimsIn(LEDGER, t.s).map(({ claim }) => claim)).toEqual([
-      PRIVATE,
-      CREDIT,
-    ]);
     t.take(PROVISIONS).act("eat", { item: PROVISIONS, target: null });
     t.s = reload(t.s);
     expect(t.s.usedUp).toContain(PROVISIONS);
@@ -452,8 +422,7 @@ describe("Acharnae orders at Piraeus", () => {
   it("does not offer an order to a late shared arrival who has not heard the agreement", () => {
     const t = traveler(market)
       .talk(DICAEOPOLIS)
-      .take(SEAL)
-      .give(SEAL, MEGARIAN);
+      .give(TRUCE_WINE, MEGARIAN);
     t.move(STALL)
       .act("choose", { choiceId: PUBLIC_STALL })
       .take(BREAD)
@@ -500,7 +469,7 @@ describe("Acharnae orders at Piraeus", () => {
     const reply = expectReply(
       world,
       WAITING_REPLY,
-      "The Acharnae order is stamped. I have no Bread to set out",
+      "The Acharnae trade is agreed. I have no Bread to set out",
       "mara",
     );
     expect(reply).not.toMatch(/Vale|Megarian|stall/u);
