@@ -61,7 +61,7 @@ describe("Hoppy Cat refresh", () => {
   it("keeps the refreshed cast size", () => {
     expect(Object.keys(pack.places)).toHaveLength(10);
     expect(Object.keys(pack.avatars)).toHaveLength(16);
-    expect(Object.keys(pack.items)).toHaveLength(13);
+    expect(Object.keys(pack.items)).toHaveLength(10);
   });
 
   it("starts a valid jetty save from the host or pack link and sails home", () => {
@@ -110,7 +110,7 @@ describe("Hoppy Cat refresh", () => {
       ["talk", "ledger-opus"],
       ["visit", "halfway-tea-garden"],
       ["talk", "tapi-lilt"],
-      ["ask", "provenance-card", "tapi-lilt"],
+      ["ask", "name-tag", "tapi-lilt"],
       ["visit", "signal-jetty"],
       ["talk", "staticwashere"],
       ["ask", "meraki-brush", "staticwashere"],
@@ -118,14 +118,16 @@ describe("Hoppy Cat refresh", () => {
       ["visit", "meraki-atelier"],
       ["give", "meraki-brush", "mira-meraki"],
       ["wait"],
-      ["take", "evening-programme"],
-      ["give", "provenance-card", "penny-vellum"],
-      ["take", "provenance-card"],
+      ["give", "name-tag", "penny-vellum"],
+      ["take", "name-tag"],
+      ["give", "name-tag", "ledger-opus"],
+      ["accompany", "ledger-opus", "halfway-tea-garden"],
+      ["talk", "ledger-opus"],
+      ["visit", "meraki-atelier"],
       ["talk", "mira-meraki"],
       ["accompany", "mira-meraki", "halfway-tea-garden"],
       ["talk", "mira-meraki"],
-      ["give", "evening-programme", "hoppy-cat"],
-      ["give", "provenance-card", "hoppy-cat"],
+      ["talk", "hoppy-cat"],
       ["visit", "prism-foundry"],
       ["give", "unfinished-prism", "lumen-facet"],
       ["wait"],
@@ -152,34 +154,48 @@ describe("Hoppy Cat refresh", () => {
       ["drop", "red-thread-spool"],
       ["talk", "solwashere"],
       ["wait"],
-      ["take", "sol-programme"],
+      ["talk", "solwashere"],
       ["talk", "nix-fermata"],
       ["wait"],
       ["take", "fermata-clapper"],
       ["give", "fermata-clapper", "nix-fermata"],
-      ["visit", "halfway-tea-garden"],
-      ["give", "sol-programme", "hoppy-cat"],
+      ["take", "red-thread-spool"],
+      ["accompany", "solwashere", "signal-jetty"],
+      ["accompany", "solwashere", "halfway-tea-garden"],
+      ["talk", "solwashere"],
       ["visit", "signal-jetty"],
       ["talk", "staticwashere"],
-      ["take", "return-path-checklist"],
-      ["give", "return-path-checklist", "staticwashere"],
-      ["take", "return-path-checklist"],
+      ["give", "red-thread-spool", "staticwashere"],
+      ["take", "red-thread-spool"],
     ];
     world = runSteps(world, steps);
-    for (const guest of ["glim-twice", "mira-meraki", "lumen-facet"])
+    for (const guest of [
+      "glim-twice",
+      "mira-meraki",
+      "lumen-facet",
+      "ledger-opus",
+      "solwashere",
+    ])
       expect(world.actors[id(guest)].place).toBe(id("halfway-tea-garden"));
-    for (const flag of ["cup", "credit", "route-ready", "tomorrow", "signal"])
+    for (const flag of [
+      "cup",
+      "credit",
+      "share-ledger",
+      "share-mira",
+      "share-sol",
+      "route-ready",
+      "tomorrow",
+      "signal",
+    ])
       expect(world.packs[pack.id].flags[id(`table-${flag}`)]).toBe(true);
-    expect(world.items[id("return-path-checklist")].holder).toBe("vale");
-    expect(world.items[id("evening-programme")].holder).toBe(
-      id("halfway-tea-garden"),
-    );
+    expect(world.items[id("red-thread-spool")].holder).toBe("vale");
+    expect(world.items[id("name-tag")].holder).toBe(id("ledger-opus"));
     const forged = structuredClone(world);
     delete forged.packs[pack.id].receipts[id("table-glim-agree")];
     expect(() => encodeSave(forged)).toThrow();
   });
 
-  it("lets Mira offer a draft reading and keeps the chosen piece", () => {
+  it("lets Mira offer her sketch for a story and keeps the chosen piece", () => {
     const atelier = id("meraki-atelier");
     const mira = id("mira-meraki");
     let world = visit(createLandingWorld(pack), atelier);
@@ -187,26 +203,24 @@ describe("Hoppy Cat refresh", () => {
     expect(world.packs[pack.id].receipts[id("table-mira-offer")]).toBe(
       world.turn,
     );
-    const offer = expect.stringContaining("draft to Fable");
+    const offer = expect.stringContaining("sketch to Fable");
     expect(packFacts(world, mira)).toContainEqual(offer);
     expect(packSceneFacts(world, atelier)).toContainEqual(offer);
-    expect(world.items[id("draft-page")].holder).toBe(id("tapi-lilt"));
+    expect(world.items[id("sketch")].holder).toBe(id("tapi-lilt"));
     world = visit(world, id("halfway-tea-garden"));
-    world = act(world, "ask", { item: id("draft-page") });
-    expect(world.items[id("draft-page")].holder).toBe(id("tapi-lilt"));
+    world = act(world, "ask", { item: id("sketch") });
+    expect(world.items[id("sketch")].holder).toBe(id("tapi-lilt"));
     world = act(world, "talk", { target: id("tapi-lilt") });
-    world = act(world, "ask", { item: id("draft-page") });
+    world = act(world, "ask", { item: id("sketch") });
     world = visit(world, atelier);
-    world = act(world, "give", { item: id("draft-page"), target: id("fable") });
+    world = act(world, "give", { item: id("sketch"), target: id("fable") });
     world = act(world, "wait");
     expect(world.packs[pack.id].choices[id("table-piece")]).toBe("draft");
     expect(world.packs[pack.id].flags[id("table-draft-ready")]).toBe(true);
     expect(world.packs[pack.id].flags[id("table-paint-ready")]).toBeUndefined();
-    expect(
-      legalActions(world).some(
-        (a) => a.kind === "take" && a.item === id("evening-programme"),
-      ),
-    ).toBe(true);
+    expect(world.items[id("sketch")].holder).toBe(id("fable"));
+    world = act(world, "talk", { target: mira });
+    expect(world.packs[pack.id].flags[id("table-mira-agree")]).toBe(true);
   });
 
   it("finishes an evening with either room in every small-world pair", () => {
@@ -220,9 +234,10 @@ describe("Hoppy Cat refresh", () => {
         ["visit", "meraki-atelier"],
         ["give", "meraki-brush", "mira-meraki"],
         ["wait"],
-        ["take", "evening-programme"],
-        ["visit", "halfway-tea-garden"],
-        ["give", "evening-programme", "hoppy-cat"],
+        ["talk", "mira-meraki"],
+        ["accompany", "mira-meraki", "halfway-tea-garden"],
+        ["talk", "mira-meraki"],
+        ["talk", "hoppy-cat"],
       ],
       "prism-foundry": [
         ["visit", "signal-jetty"],
@@ -258,9 +273,10 @@ describe("Hoppy Cat refresh", () => {
       "settled-light-theatre": [
         ["talk", "solwashere"],
         ["wait"],
-        ["take", "sol-programme"],
-        ["visit", "halfway-tea-garden"],
-        ["give", "sol-programme", "hoppy-cat"],
+        ["talk", "solwashere"],
+        ["accompany", "solwashere", "signal-jetty"],
+        ["accompany", "solwashere", "halfway-tea-garden"],
+        ["talk", "solwashere"],
       ],
     };
     for (let seed = 0; seed < 100 && pairs.size < 6; seed++) {
@@ -282,14 +298,19 @@ describe("Hoppy Cat refresh", () => {
         world = runSteps(visit(world, room), endings[room.slice(9)]);
         world = act(world, "wait");
         expect(world.packs[pack.id].flags[id("table-evening")]).toBe(true);
+        const spool = world.items[id("red-thread-spool")].holder;
+        if (spool === id("hoppy-cat"))
+          world = runSteps(world, [["ask", "red-thread-spool", "hoppy-cat"]]);
+        else if (spool !== "vale")
+          world = runSteps(visit(world, spool), [["take", "red-thread-spool"]]);
         world = runSteps(world, [
           ["visit", "signal-jetty"],
           ["talk", "staticwashere"],
-          ["take", "return-path-checklist"],
-          ["give", "return-path-checklist", "staticwashere"],
-          ["take", "return-path-checklist"],
+          ["give", "red-thread-spool", "staticwashere"],
+          ["take", "red-thread-spool"],
         ]);
-        expect(world.items[id("return-path-checklist")].holder).toBe("vale");
+        expect(world.packs[pack.id].flags[id("table-signal")]).toBe(true);
+        expect(world.items[id("red-thread-spool")].holder).toBe("vale");
       }
     }
     expect(pairs.size).toBe(6);
@@ -305,7 +326,6 @@ describe("Hoppy Cat refresh", () => {
       return next;
     };
     let world = createLandingWorld(pack, 7);
-    expect(can(world, "take", "return-path-checklist")).toBe(false);
     world = runSteps(world, [["wait"], ["talk", "staticwashere"]]);
     world = refused(world, "meraki-brush", "staticwashere");
     world = refused(world, "unfinished-prism", "staticwashere");
@@ -318,7 +338,7 @@ describe("Hoppy Cat refresh", () => {
     world = visit(world, id("halfway-tea-garden"));
     world = refused(world, "halfway-cup", "hoppy-cat");
     world = refused(world, "loop-token", "hoppy-cat");
-    world = refused(world, "provenance-card", "tapi-lilt");
+    world = refused(world, "name-tag", "tapi-lilt");
     expect(can(world, "ask", "draft-page")).toBe(false);
 
     world = runSteps(world, [

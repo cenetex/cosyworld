@@ -1,27 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorld } from "../v2/card-game/world.mjs";
 import { bookProblems } from "../v2/card-game/book-schema.mjs";
-import { claimsIn } from "../v2/card-game/claims.mjs";
-
-const record = (w, pack, ...choices) => {
-  for (const [n, choice] of choices.entries())
-    w.packs[pack].receipts[choice] = w.turn + n;
-  return w;
-};
-
-describe("a record book", () => {
-  it("writes Hoppy Cat's labels as they happen", () => {
-    const w = record(createWorld(), "hoppycat-archive", "hoppycat-table-invitation", "hoppycat-table-signal", "hoppycat-table-credit");
-    const written = (book) => claimsIn(book, w).map((c) => [c.text, c.author]);
-    expect(written("hoppycat-return-path-checklist")).toEqual([
-      ["Static drew the way from Signal Jetty to the Halfway Tea Garden on the back, with a blank for his signature.", "hoppycat-staticwashere"],
-      ["Static left the signed Invitation Home on the Signal Jetty bench, so the traveller can board or stay for another cup.", "hoppycat-staticwashere"],
-    ]);
-    expect(written("hoppycat-provenance-card")).toEqual([
-      ["Penny has inked Ledger’s name on the Maker’s Label, ready for the tea table at the Halfway Tea Garden.", "hoppycat-penny-vellum"],
-    ]);
-  });
-});
 
 describe("the book schema for records", () => {
   const pack = (book) => ({
