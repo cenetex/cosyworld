@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { cardPlay } from "../v2/card-game/cards.mjs";
-import { claimsIn } from "../v2/card-game/claims.mjs";
 import {
   entityActive,
   packDefinition,
+  recapLines,
 } from "../v2/card-game/pack-registry.mjs";
 import {
   decodeSave,
@@ -29,11 +29,12 @@ const scenes = [
 ];
 
 it.each(scenes)(
-  "keeps both $work decisions and their records without a carried prop",
+  "keeps both $work decisions and their recaps without a carried prop",
   ({ work, place, labels, aftermaths, formerlySpent }) => {
     const stem = `greek-story-${work}`;
     const prop = `${stem}-object`;
-    const record = `${stem}-record`;
+    const hear = packDefinition(PACK).choices.find((c) => c.id === `${stem}-hear`);
+    const recap = (world) => recapLines(world, packDefinition(PACK), hear);
     const answers = (world) =>
       legalActions(world).filter(
         (a) => a.kind === "choose" && a.choiceId.startsWith(`${stem}-`),
@@ -43,7 +44,7 @@ it.each(scenes)(
     world.actors.vale.visited.push(place);
     expect(answers(world)).toEqual([]);
     expect(world.items[prop]).toBeUndefined();
-    expect(entityActive(world, record)).toBe(false);
+    expect(recap(world)).toEqual([]);
 
     const heard = traveler(world).talk(`${stem}-first`);
     expect(answers(heard.s).map((a) => a.label)).toEqual(labels);
@@ -68,9 +69,8 @@ it.each(scenes)(
       expect(committed.receipts[choiceId]).toBe(settled.s.turn);
       expect(answers(settled.s)).toEqual([]);
       expect(play(settled.s, action).ok).toBe(false);
-      expect(entityActive(settled.s, record)).toBe(true);
-      const claims = claimsIn(record, settled.s);
-      expect(claims.map((claim) => claim.claim)).toEqual([choiceId]);
+      const claims = recap(settled.s);
+      expect(claims.map(([id]) => id)).toEqual([choiceId]);
       for (const [other, id] of aftermaths.entries())
         if (id) expect(entityActive(settled.s, id)).toBe(index === other);
       if (aftermaths[index])
@@ -104,7 +104,7 @@ it.each(scenes)(
         targetId: subject,
       });
       expect(history).not.toHaveProperty("itemId");
-      expect(claimsIn(record, loaded)).toEqual(claims);
+      expect(recap(loaded)).toEqual(claims);
       expect(decodeSave(encodeSave(loaded))).toEqual(loaded);
     }
   },

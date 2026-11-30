@@ -1431,7 +1431,7 @@ export function packProblems(
       `choice ${c.id} is invalid`,
     );
     choiceIds.add(c.id);
-    problems.push(...choicePresentationProblems(pack, c, items, choices, keysOk, textOk));
+    problems.push(...choicePresentationProblems(pack, c, choices, keysOk, textOk));
     requirements(c.requires, `choice ${c.id} requires`, true, c.humanOnly ? "humanChoice" : undefined);
     for (const e of c.effects) {
       let valid = false;

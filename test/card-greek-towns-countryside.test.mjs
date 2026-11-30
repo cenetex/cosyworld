@@ -70,6 +70,8 @@ describe("the Cithaeron sanctuary", () => {
     s = act(reload(handOver(s, staff)), { kind: "give", item: staff, target: CADMUS });
     expect(s.packs["greek-drama"].choices["greek-story-euripides-bacchae-outcome"]).toBe("first");
     s = act(s, { kind: "talk", target: CADMUS });
+    expect(said(s, "The Eleusis Pass")).toBe(false);
+    s = act(s, { kind: "talk", target: CADMUS });
     expect(said(s, "The Eleusis Pass runs on to Eleusis")).toBe(true);
     expect(said(s, "battlefield before Thebes")).toBe(true);
   });

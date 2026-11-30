@@ -409,32 +409,6 @@ describe("Greek choices and their receipts", () => {
       ),
     ).toEqual([]);
   });
-
-  it("keeps the Hollow funeral's own receipt when its account reaches Dione", () => {
-    const buried = funeralJourney().buried;
-    let world = take(move(buried, BATTLEFIELD), "greek-burial-account");
-    world = move(world, COURTYARD);
-    const reports = [
-      "burial",
-      "permitted-burial",
-      "concession",
-      "exposure",
-    ].map((id) => `greek-courtyard-${id}`);
-    expect(
-      cardChoices(world, "greek-baker").filter((a) =>
-        reports.includes(a.choiceId),
-      ),
-    ).toEqual([]);
-    world = give(world, "greek-burial-account", "greek-baker");
-    expect(
-      reports.filter((id) => stateOf(world).receipts[id] !== undefined),
-    ).toEqual([]);
-    expect(stateOf(world).choices["greek-theban-response"]).toBeUndefined();
-    expect(done(world, "bury-polynices")).toBe(buried.turn);
-    expect(
-      stateOf(world).flags["greek-open-door-open"],
-    ).toBeUndefined();
-  });
 });
 
 describe("Before the Burial", () => {

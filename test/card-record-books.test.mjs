@@ -11,19 +11,22 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { bookProblems } from "../v2/card-game/book-schema.mjs";
 import { claimsIn } from "../v2/card-game/claims.mjs";
-import { readPage } from "../v2/card-game/read-view.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
+import { greekStart, traveler } from "./helpers/open-door.mjs";
 
-const ACCOUNT = "greek-burial-account";
-const OLD_RITES = ["Funeral Oil", "Black cloth", "Burial Shovel"].map(
-  (thing) => `Vale gives the ${thing} to Antigone at Polynices' Hollow.`,
-);
-const RITES = [
-  "At Polynices' Hollow, Antigone rubbed the Funeral Oil into the dust on her brother’s skin.",
-  "At Polynices' Hollow, Antigone shook the folds from the Black cloth and drew it over her brother as a shroud.",
-  "At Polynices' Hollow, Antigone left the Burial Shovel by the grave after the last earth went in.",
-];
+const ACCOUNTS = "greek-helen-accounts";
+const WREATH = "greek-hecuba-grave-wreath";
+const HECUBA = "greek-story-euripides-hecuba";
 const { buried } = funeralJourney();
+function mourned() {
+  const world = greekStart();
+  world.actors.vale.place = "greek-thrace";
+  world.actors.vale.visited.push("greek-thrace");
+  return traveler(world)
+    .talk(`${HECUBA}-first`)
+    .take(`${HECUBA}-object`)
+    .give(`${HECUBA}-object`, `${HECUBA}-first`).s;
+}
 const holding = (world, book) => {
   const w = structuredClone(world);
   w.items[book].holder = "vale";
@@ -38,26 +41,6 @@ const record = (w, pack, ...choices) => {
 };
 
 describe("a record book", () => {
-  it("writes the Burial Account from the burial, by Antigone", () => {
-    expect(claimsIn(ACCOUNT, createWorld())).toEqual([]);
-    expect(claimsIn(ACCOUNT, buried).map((c) => [c.text, c.author])).toEqual(
-      RITES.map((text) => [text, "greek-antigone"]),
-    );
-    const w = decodeSave(encodeSave(read(holding(buried, ACCOUNT), ACCOUNT)));
-    expect(readPage(w, "vale", 0)).toMatchObject({ author: "Antigone", claims: RITES });
-    const later = JSON.parse(encodeSave(w));
-    later.log = [];
-    const ids = claimsIn(ACCOUNT, w).map(({ id }) => id);
-    ids.forEach((id, index) => { later.knowledge.facts[id].text = OLD_RITES[index]; });
-    const kept = decodeSave(JSON.stringify(later));
-    expect(claimsIn(ACCOUNT, kept).map(({ text }) => text)).toEqual(RITES);
-    expect(ids.map((id) => kept.knowledge.facts[id].text)).toEqual(RITES);
-    for (const id of ids) {
-      expect(kept.knowledge.facts[id].source).toEqual(w.knowledge.facts[id].source);
-      expect(kept.knowledge.known.vale[id]).toEqual(w.knowledge.known.vale[id]);
-    }
-  });
-
   it("writes Hoppy Cat's labels and a witness tablet's delivery as they happen", () => {
     const w = record(createWorld(), "hoppycat-archive", "hoppycat-table-invitation", "hoppycat-table-signal", "hoppycat-table-credit");
     const written = (book) => claimsIn(book, w).map((c) => [c.text, c.author]);
@@ -77,8 +60,9 @@ describe("a record book", () => {
   });
 
   it("is checked against what its book records, and forgets a record its book drops", () => {
-    const w = read(holding(buried, ACCOUNT), ACCOUNT);
-    const id = claimsIn(ACCOUNT, w)[0].id;
+    const w = read(mourned(), WREATH);
+    const id = claimsIn(WREATH, w)[0].id;
+    expect(w.knowledge.known.vale[id]?.kind).toBe("read");
     const forged = structuredClone(w);
     forged.knowledge.facts[id].source.claim = "greek-hear-decree";
     expect(() => validateWorld(forged)).toThrow(expect.objectContaining({ check: "knowledge" }));
@@ -86,28 +70,28 @@ describe("a record book", () => {
     copied.knowledge.facts[`${id}:again`] = { ...copied.knowledge.facts[id], id: `${id}:again` };
     expect(() => validateWorld(copied)).toThrow(expect.objectContaining({ check: "knowledge" }));
     const saved = encodeSave(w);
-    const account = packDefinition("greek-drama").items[ACCOUNT];
+    const account = packDefinition("greek-drama").items[WREATH];
     const records = account.records;
     account.records = records.slice(1);
     try {
       const loaded = decodeSave(saved);
       expect(loaded.knowledge.facts[id]).toBeUndefined();
       expect(loaded.knowledge.known.vale[id]).toBeUndefined();
-      expect(Object.keys(loaded.knowledge.known.vale).filter((f) => f.includes(ACCOUNT))).toHaveLength(2);
+      expect(Object.keys(loaded.knowledge.known.vale).filter((f) => f.includes(WREATH))).toHaveLength(0);
     } finally {
       account.records = records;
     }
   });
 
-  it("loads a rules 198 world holding the account, locally and shared, for its holder to read", () => {
+  it("loads a rules 198 world holding a record book, locally and shared, for its holder to read", () => {
     const shared = dispatchShared({ op: "create", save: encodeSave(buried) }).world;
     for (const world of [
-      decodeSave(encodeSave(holding(buried, ACCOUNT))),
-      dispatchShared({ op: "upgrade", from: "full-card-world/198", world: holding(shared, ACCOUNT) }).world,
+      decodeSave(encodeSave(holding(buried, ACCOUNTS))),
+      dispatchShared({ op: "upgrade", from: "full-card-world/198", world: holding(shared, ACCOUNTS) }).world,
     ]) {
-      expect(world.items[ACCOUNT].holder).toBe("vale");
-      const w = read(world, ACCOUNT);
-      expect(claimsIn(ACCOUNT, w).every((c) => w.knowledge.known.vale[c.id]?.kind === "read")).toBe(true);
+      expect(world.items[ACCOUNTS].holder).toBe("vale");
+      const w = read(world, ACCOUNTS);
+      expect(claimsIn(ACCOUNTS, w).every((c) => w.knowledge.known.vale[c.id]?.kind === "read")).toBe(true);
     }
   });
 });

@@ -1,4 +1,4 @@
-import { legalActions, nameOf, theName, conditionsMet, entityActive, heldSlots, itemTypeMatches, packDefinition, packGiveChoice, packTalkChoice, recordedChoiceLine } from "./rules.mjs";
+import { legalActions, nameOf, conditionsMet, entityActive, heldSlots, itemTypeMatches, packDefinition, packGiveChoice, packTalkChoice, recapLines } from "./rules.mjs";
 
 const PACK = "greek-drama";
 const pack = packDefinition(PACK);
@@ -74,12 +74,10 @@ function personalEvidence(world, actor, receipts) {
     for (const c of recapsBySpeaker.get(event.targetId) || []) {
       if (actedAt(event) !== c.at) continue;
       if (Object.hasOwn(receipts, c.id) && c.text && event.text.startsWith(c.text) && !observed.has(c.id)) observed.set(c.id, "heard");
-      const answer = c.recap.answers.find((id) => Object.hasOwn(receipts, id));
-      if (answer && !observed.has(answer) &&
-        event.text.startsWith(`${nameOf(c.subject)} points to ${theName(c.recap.record)}. `)) {
-        const line = pack.items[c.recap.record].recordText?.[answer] ?? recordedChoiceLine(world, pack, byId.get(answer));
-        if (event.text.includes(line)) observed.set(answer, "heard");
-      }
+      const told = recapLines(world, pack, c);
+      const said = event.text.replace(/^[^.]* points to [^.]*\. /u, "");
+      if (told.length && said.startsWith(told[0][1]))
+        for (const [id, line] of told) if (!observed.has(id) && said.includes(line)) observed.set(id, "heard");
     }
   }
   const books = new Map();

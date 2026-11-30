@@ -115,6 +115,7 @@ export {
   packSceneFacts,
   packTalkChoice,
   packThings,
+  recapLines,
   recordedChoiceLine,
   spentByChoice,
   transports,

@@ -315,7 +315,6 @@
       "requires": [],
       "effects": [{ "kind": "set_flag", "key": "greek-story-euripides-cyclops-heard", "value": true }],
       "recap": {
-        "record": "greek-story-euripides-cyclops-record",
         "answers": ["greek-story-euripides-cyclops-first-answer", "greek-story-euripides-cyclops-second-answer"]
       }
     },
@@ -364,15 +363,11 @@
       "text": "Iphigenia takes her letter from the altar step and puts it in your hands. Give it to her sister Electra at the Jury Yard of Argos so the household will know Orestes left the altar alive.",
       "fullHandsText": "You can carry three items. Put one down, then speak again.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-euripides-tauris-first" },
         {
           "kind": "choice",
           "key": "greek-story-euripides-tauris-outcome",
           "value": "first"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-euripides-tauris-record:greek-story-euripides-tauris-first-answer",
-          "role": "actor"
         },
         {
           "kind": "item_at",

@@ -49,8 +49,7 @@ function prepareHandoff(t, stem, response) {
     .talk(resident)
     .take(item)
     .give(item, resident)
-    .take("shovel")
-    .act("read", { item: `${stem}-record` });
+    .take("shovel");
 
   const place = t.s.actors.vale.place;
   expect(t.hands()).toHaveLength(3);

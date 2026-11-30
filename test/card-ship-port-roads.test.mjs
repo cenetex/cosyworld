@@ -626,7 +626,7 @@ describe("the roads home keep the Greek story gates", () => {
   for (const stage of ["open door", "ajax"])
     it(`walks on from the battlefield to the countryside, the Agora and Piraeus: ${stage}`, () => {
       const s = holding(stages[stage](), "greek-creon-writ", "greek-guard");
-      const outcomes = ["greek-burial-account", "greek-creon-writ"];
+      const outcomes = ["greek-creon-writ"];
       const starts = ["greek-harbor"];
       for (const from of starts) {
         const before = reach(s, from, { pinned: outcomes });

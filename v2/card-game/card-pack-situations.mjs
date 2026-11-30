@@ -23,7 +23,12 @@ function encounterChoices(catalog, file) {
     const direct = scene?.direct === true;
     if (
       !isId(workId) ||
-      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "direct"]) ||
+      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "direct", "recap"]) ||
+      (scene.recap !== undefined &&
+        !(isRecord(scene.recap) &&
+          Object.entries(scene.recap).every(
+            ([id, line]) => isId(id) && isText(line),
+          ))) ||
       (scene.direct !== undefined && !direct) ||
       (scene.stem !== undefined && !isId(scene.stem)) ||
       !isId(scene.at) ||
@@ -59,8 +64,8 @@ function encounterChoices(catalog, file) {
       requires: [],
       effects: [{ kind: "set_flag", key: heard.key, value: true }],
       recap: {
-        record: `${stem}-record`,
         answers: [`${stem}-first-answer`, `${stem}-second-answer`],
+        ...(scene.recap && { lines: scene.recap }),
       },
     };
     const answers = ["first", "second"].map((answer, index) => {

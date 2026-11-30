@@ -59,7 +59,7 @@
       "on": "talk",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "The Megarian asks the traveler to read the market agreement here and report it to Thaleia, who keeps the quay ledger at Piraeus.",
+      "text": "The Megarian asks the traveler to carry the market terms to Thaleia, who keeps the quay ledger at Piraeus.",
       "requires": [
         {
           "kind": "choice",
@@ -101,15 +101,11 @@
       "workId": "aristophanes-acharnians",
       "text": "Thaleia enters the public Acharnae agreement in her quay ledger and approves the Bread allotment.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-aristophanes-acharnians-first" },
         {
           "kind": "choice",
           "key": "greek-story-aristophanes-acharnians-outcome",
           "value": "second"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-aristophanes-acharnians-record:greek-story-aristophanes-acharnians-second-answer",
-          "role": "actor"
         },
         { "kind": "choice_unset", "key": "greek-acharnae-quay-order" }
       ],
@@ -220,7 +216,7 @@
       "on": "talk",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "Thaleia says, “Read the market agreement at Acharnae and tell me what it says. I need those terms before I can enter the order.”",
+      "text": "Thaleia says, “Ask Dicaeopolis at Acharnae what the market agreed. I need those terms before I can enter the order.”",
       "requires": [
         {
           "kind": "choice",
@@ -230,11 +226,7 @@
         { "kind": "choice_unset", "key": "greek-acharnae-quay-order" },
         {
           "kind": "not",
-          "condition": {
-            "kind": "knows",
-            "topic": "claim:greek-drama:greek-story-aristophanes-acharnians-record:greek-story-aristophanes-acharnians-second-answer",
-            "role": "actor"
-          }
+          "condition": { "kind": "talked", "person": "greek-story-aristophanes-acharnians-first" }
         }
       ],
       "effects": []

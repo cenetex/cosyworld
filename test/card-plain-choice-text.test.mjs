@@ -77,9 +77,6 @@ describe("the Greek pack’s card and choice text", () => {
     ]);
     expect(world.items["greek-shovel"].history.at(-1)).toBe(rite[2].text);
     expect(packFacts(world, "greek-antigone")).toEqual(rite.map((e) => e.text));
-    expect(packFacts(world, "greek-burial-account")).toEqual(
-      rite.map((e) => e.text),
-    );
     expect(packSceneFacts(world, "greek-polynices-hollow")).toEqual(
       rite.slice(1).map((e) => e.text),
     );

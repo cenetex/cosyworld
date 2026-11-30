@@ -1,10 +1,12 @@
 import { expect, it } from "vitest";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
-import { knowsFact } from "../v2/card-game/knowledge.mjs";
+import { packDefinition, recapLines } from "../v2/card-game/pack-registry.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
+const recap = (episode) =>
+  packDefinition(PACK).choices.find((c) => c.id === `${episode}-hear`);
 const migrations = [
   [41, "greek-troezen", "hippolytus", "greek-troezen-witness-tablet", "first"],
   [42, "greek-ion-court", "ion", "greek-delphi-witness-tablet", "first"],
@@ -27,13 +29,12 @@ const migrations = [
 );
 
 it.each(migrations)(
-  "carries the $work portable claim onto its posted record, with an existing reader: $alsoReadRecord",
+  "forgets the $work portable claim with its retired book and keeps the outcome, with an older reader: $alsoReadRecord",
   ({ revision, place, work, formerBook, answer, alsoReadRecord }) => {
     const episode = `greek-story-euripides-${work}`;
-    const record = `${episode}-record`;
     const response = `${episode}-${answer}-answer`;
     const from = `claim:${PACK}:${formerBook}:account`;
-    const to = `claim:${PACK}:${record}:${response}`;
+    const settlement = `claim:${PACK}:${episode}-record:${response}`;
     const t = traveler(greekStart());
     t.s.actors.vale.place = place;
     t.s.actors.vale.visited.push(place);
@@ -42,37 +43,44 @@ it.each(migrations)(
     if (work === "hippolytus")
       t.drop(`${episode}-object`).talk(`${episode}-second`);
     else t.give(`${episode}-object`, `${episode}-${answer}`);
-    t.act("read", { item: record });
+    const line = recapLines(t.s, packDefinition(PACK), recap(episode))[0][1];
 
     const old = structuredClone(t.s);
     old.packs[PACK].revision = revision;
     old.items[formerBook] = { holder: "vale", history: [] };
-    const canonical = old.knowledge.facts[to];
-    const read = old.knowledge.known.vale[to];
-    old.knowledge.facts[from] = {
-      id: from,
-      text: canonical.text,
-      source: {
-        ...canonical.source,
-        book: formerBook,
-        claim: "account",
-        author: `${episode}-${answer}`,
-      },
+    const source = {
+      kind: "claim",
+      eventSeq: old.eventSeq - 1,
+      turn: old.turn,
+      actorId: "vale",
+      locationId: place,
+      witnesses: ["vale"],
+      claim: "account",
+      author: `${episode}-${answer}`,
+      about: null,
     };
-    old.knowledge.known.vale[from] = { ...read, book: formerBook };
-    if (!alsoReadRecord) {
-      delete old.knowledge.facts[to];
-      delete old.knowledge.known.vale[to];
+    const learned = { kind: "read", turn: old.turn, eventSeq: old.eventSeq - 1 };
+    old.knowledge.facts[from] = { id: from, text: line, source: { ...source, book: formerBook } };
+    old.knowledge.known.vale[from] = { ...learned, book: formerBook };
+    if (alsoReadRecord) {
+      old.knowledge.facts[settlement] = {
+        id: settlement, text: line,
+        source: { ...source, book: `${episode}-record`, claim: response, author: `${episode}-first` },
+      };
+      old.knowledge.known.vale[settlement] = { ...learned, book: `${episode}-record` };
     }
 
     const loaded = decodeSave(JSON.stringify(old));
     expect(loaded.items[formerBook]).toBeUndefined();
     expect(loaded.knowledge.facts[from]).toBeUndefined();
+    expect(loaded.knowledge.facts[settlement]).toBeUndefined();
+    expect(loaded.knowledge.known.vale[from]).toBeUndefined();
     expect(loaded.packs[PACK].receipts[response]).toBe(
       old.packs[PACK].receipts[response],
     );
-    expect(loaded.knowledge.facts[to]).toEqual(canonical);
-    expect(loaded.knowledge.known.vale[to]).toEqual(read);
-    expect(knowsFact(decodeSave(encodeSave(loaded)), "vale", to)).toBe(true);
+    expect(decodeSave(encodeSave(loaded)).packs[PACK].choices[`${episode}-outcome`]).toBe(answer);
+    const told = traveler(loaded);
+    for (let i = 0; i < 3; i++) told.talk(`${episode}-first`);
+    expect(told.s.log.filter((e) => e.verb === "talk").map((e) => e.text)).toContainEqual(line);
   },
 );
