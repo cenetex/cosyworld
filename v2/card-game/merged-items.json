@@ -1,4 +1,10 @@
 {
   "greek-barley-sack": "greek-wheat",
-  "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese"
+  "greek-cithaeron-basket": "greek-provisions",
+  "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese",
+  "greek-little-oil-flask": "greek-acharnae-oil",
+  "greek-oracle-wreath": "greek-delphi-wreath",
+  "greek-quay-stores": "greek-provisions",
+  "greek-sea-stores": "greek-provisions",
+  "greek-travel-cloaks": "greek-trachis-linen"
 }

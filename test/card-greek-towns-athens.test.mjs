@@ -3,17 +3,19 @@ import {
   createWorld,
   decodeSave,
   encodeSave,
-  nameOf,
   validateWorld,
 } from "../v2/card-game/world.mjs";
+import { packThings } from "../v2/card-game/pack-registry.mjs";
+import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
 
 const AGORA = "greek-athens";
 const QUAY = "greek-piraeus";
+const PAGASAE = "greek-pagasae";
 const CHEESE = "greek-agora-cheese";
 const OLIVES = "greek-agora-olives";
-const STORES = "greek-quay-stores";
+const PROVISIONS = "greek-provisions";
 
 function arrive(s, place) {
   s.actors.vale.place = place;
@@ -44,29 +46,30 @@ describe("the Athens towns", () => {
     expect(s.items[CHEESE].holder).toBe(AGORA);
   });
 
-  it("has Thaleia pack Travel Provisions at Piraeus from the Agora's goods", () => {
+  it("leaves Travel Provisions to Myrto: Thaleia packs none", () => {
+    expect(packThings["greek-quay-stores"]).toBeUndefined();
+    expect(packThings[PROVISIONS].locked.by).toBe("greek-shipmaster");
     let s = arrive(createWorld(), AGORA);
     s = act(s, { kind: "take", item: CHEESE });
     s = act(s, { kind: "take", item: OLIVES });
     s = act(arrive(s, QUAY), { kind: "wait", sleep: undefined });
-    expect(s.usedUp).toContain(STORES);
     s = act(s, { kind: "give", item: CHEESE, target: "greek-quay-host" });
-    expect(s.usedUp).toContain(STORES);
     s = act(s, { kind: "give", item: OLIVES, target: "greek-quay-host" });
-    expect(s.usedUp).not.toContain(STORES);
-    expect(s.items[STORES].holder).toBe(QUAY);
-    expect(s.usedUp).not.toContain(CHEESE);
-    expect(s.usedUp).not.toContain(OLIVES);
-    expect(s.items[CHEESE].holder).toBe(AGORA);
-    expect(s.items[OLIVES].holder).toBe(AGORA);
-    s = act(s, { kind: "take", item: STORES });
-    expect(s.items[STORES].holder).toBe("vale");
+    expect(s.usedUp).toContain(PROVISIONS);
+    expect(s.log.some((e) => e.verb === "craft")).toBe(false);
   });
 
-  it("names the stores Travel Provisions, made only by Thaleia", () => {
-    const s = createWorld();
-    expect(nameOf(STORES)).toBe("Travel Provisions");
-    expect(s.usedUp).toContain(STORES);
+  it("has Philon at Pagasae eat the Agora's cheese, which goes straight home", () => {
+    const w = greekStart();
+    expect(w.actors["greek-pagasae-pilot"].want).toMatchObject({
+      kind: "item",
+      target: CHEESE,
+    });
+    w.items[CHEESE].holder = "vale";
+    const t = traveler(arrive(w, PAGASAE)).give(CHEESE, "greek-pagasae-pilot");
+    expect(t.s.log.some((e) => e.text === "Philon the Pilot eats the Cheese.")).toBe(true);
+    expect(t.s.items[CHEESE].holder).toBe(AGORA);
+    expect(t.s.usedUp).not.toContain(CHEESE);
   });
 
   it("has Nausicrates point the way to the Argolid and the Agora", () => {

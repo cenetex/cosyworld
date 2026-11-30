@@ -11,20 +11,6 @@
       "holder": "greek-acharnae",
       "home": "greek-acharnae",
       "absentReturn": true
-    },
-    "greek-cithaeron-basket": {
-      "name": "Travel Provisions",
-      "holder": "greek-cithaeron-shrine",
-      "home": "greek-cithaeron-shrine",
-      "art": "assets/greek-drama/provisions.png",
-      "seed": "Grain and olives packed for the road or the sea.",
-      "tags": ["food", "staple"],
-      "startsUsed": true,
-      "locked": {
-        "by": "greek-story-euripides-bacchae-first",
-        "consumes": ["greek-wheat", "greek-agora-olives"]
-      },
-      "absentReturn": true
     }
   },
   "choices": [

@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
-import { packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { packDefinition, packThings } from "../v2/card-game/pack-registry.mjs";
 import { handOver } from "./helpers/greek-objects.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
 const pack = packDefinition("greek-drama");
 const BARLEY = "greek-acharnae-barley",
   OLIVES = "greek-acharnae-olives",
-  BASKET = "greek-cithaeron-basket",
+  OIL = "greek-acharnae-oil",
+  AGORA_OLIVES = "greek-agora-olives",
+  DICAEOPOLIS = "greek-story-aristophanes-acharnians-first",
   MARKET = "greek-acharnae",
   SHRINE = "greek-cithaeron-shrine",
   CADMUS = "greek-story-euripides-bacchae-first",
@@ -35,24 +37,32 @@ describe("Acharnae Market", () => {
     expect(s.usedUp).not.toContain(OLIVES);
     expect(s.items[OLIVES].holder).toBe(MARKET);
   });
+
+  it("has Dicaeopolis press Olive Oil from the Agora's olives, which go home", () => {
+    let s = at(MARKET);
+    expect(s.usedUp).toContain(OIL);
+    s.items[AGORA_OLIVES].holder = "vale";
+    s = act(reload(s), { kind: "give", item: AGORA_OLIVES, target: DICAEOPOLIS });
+    expect(s.usedUp).not.toContain(OIL);
+    expect(s.items[OIL].holder).toBe(MARKET);
+    expect(s.items[AGORA_OLIVES].holder).toBe("greek-athens");
+    expect(s.usedUp).not.toContain(AGORA_OLIVES);
+    expect(s.actors["greek-story-aristophanes-frogs-second"].want).toMatchObject({
+      kind: "item",
+      target: OIL,
+    });
+  });
 });
 
 describe("the Cithaeron sanctuary", () => {
-  it("has Cadmus pack Travel Provisions from Acharnae's grain and olives", () => {
+  it("is a waystation: Cadmus packs no provisions", () => {
+    expect(packThings["greek-cithaeron-basket"]).toBeUndefined();
     let s = at(SHRINE);
-    expect(s.usedUp).toContain(BASKET);
     s.items[BARLEY].holder = "vale";
     s.items[OLIVES].holder = "vale";
     s = reload(s);
     s = act(s, { kind: "give", item: BARLEY, target: CADMUS });
-    expect(s.usedUp).toContain(BASKET);
-    s = act(s, { kind: "give", item: OLIVES, target: CADMUS });
-    expect(s.usedUp).not.toContain(BASKET);
-    expect(s.items[BASKET].holder).toBe(SHRINE);
-    for (const id of [BARLEY, OLIVES]) {
-      expect(s.usedUp).not.toContain(id);
-      expect(s.items[id].holder).toBe(MARKET);
-    }
+    expect(s.log.some((e) => e.verb === "craft")).toBe(false);
   });
 
   it("has Cadmus name the roads on and back once the rite is settled", () => {

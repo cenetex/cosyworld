@@ -179,6 +179,7 @@ export {
   wantedItems,
 } from "./want.mjs";
 export { locationWeather } from "./weather.mjs";
+export { academyQuestText } from "./world/academy.mjs";
 export { FOOL_PATHS, foolInscription } from "./world/fool-journey.mjs";
 export {
   REFUSED_VERBS,
