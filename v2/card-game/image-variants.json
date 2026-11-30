@@ -8639,24 +8639,6 @@
       "phone": "assets/optimized/phone/webp/willows/landing.webp",
       "phoneHash": "8fad27a6976112a845f4e48d87f111c1cc918a02f1a5a944897684ef88841c1e"
     },
-    "assets/willows/map.png": {
-      "sourceHash": "d792e96b98f682a901f9022925bb3b42b12c916510c93690980cde4d614b3468",
-      "stage": "assets/optimized/stage/png/willows/map.webp",
-      "stageHash": "96a9367f9f2f1be338d8e9387d9783efd956957fdf468859d20b88bedab45806",
-      "card": "assets/optimized/card/png/willows/map.webp",
-      "cardHash": "6eb35bcdcf3a523adddae2a084fc4d5b131837635066390aef75a7f46c78fb18",
-      "phone": "assets/optimized/phone/png/willows/map.webp",
-      "phoneHash": "bdf44ee8ab386aa2d7700d96331283feacbceb194554b1e4bc85c551c47f5bcd"
-    },
-    "assets/willows/notebook-book.png": {
-      "sourceHash": "ce080d6073cb3500a7ceac38f0d39fe42966e1da2bccf48aa1e2bc13a5daca52",
-      "stage": "assets/optimized/stage/png/willows/notebook-book.webp",
-      "stageHash": "be192f930a8b44b1874f1420e412be10d1b3d8ce388a62f6e0d0e4582fe5b955",
-      "card": "assets/optimized/card/png/willows/notebook-book.webp",
-      "cardHash": "f6a95c6749e0ef0e673b4f3bcd8de3290b4e8c7dc114937aa2db8a4a7b7bfa15",
-      "phone": "assets/optimized/phone/png/willows/notebook-book.webp",
-      "phoneHash": "48d9dbc36d3be0d15810a96a1627cbca8f9adcfa2ef5670151ba90965639aa3e"
-    },
     "assets/willows/notebook-chapter.png": {
       "sourceHash": "d7d5191892dbc4f6ab9768b39a54582dd3250edefdf7820b0d7c4b5274276a6c",
       "stage": "assets/optimized/stage/png/willows/notebook-chapter.webp",
@@ -8665,33 +8647,6 @@
       "cardHash": "3176438e82315ecd79b7fa64094c52f1e5a54b51bc847400291f018083e6cad6",
       "phone": "assets/optimized/phone/png/willows/notebook-chapter.webp",
       "phoneHash": "9fa9078c02eb6c6741df7d45e26114e3fabdac9416723099f29ae1cda61515be"
-    },
-    "assets/willows/notebook-page-1.png": {
-      "sourceHash": "7d6771f8870edeeed2985d3a6663fa3126ad3b1eefbe9a94ea6faab9118c9d04",
-      "stage": "assets/optimized/stage/png/willows/notebook-page-1.webp",
-      "stageHash": "0e944d2c671317783d2c679c82edf6bdd336fd1dd7f1b7c30f6d63e8afc1d8a6",
-      "card": "assets/optimized/card/png/willows/notebook-page-1.webp",
-      "cardHash": "bbd54e28e10cb2ecc550ba9aef4b4f6098807bed4b2fb9f1d1609d0871d52d6d",
-      "phone": "assets/optimized/phone/png/willows/notebook-page-1.webp",
-      "phoneHash": "402342d7e6d90c532a045885e8d8e9b8e9e54dee23f10c4903469c30dae3257f"
-    },
-    "assets/willows/notebook-page-2.png": {
-      "sourceHash": "ee719b1723b1decf783d680feb46400b0d5cbc76232a6ac23d6e20f328bcabe9",
-      "stage": "assets/optimized/stage/png/willows/notebook-page-2.webp",
-      "stageHash": "625945ff862f254a50bf07fe2770f26239079f5218c136f1f83ee884c9dffc39",
-      "card": "assets/optimized/card/png/willows/notebook-page-2.webp",
-      "cardHash": "ba8d9852e42022eacf68a2d99fbb08bfe90ce52723e4e4cf021227932ba65463",
-      "phone": "assets/optimized/phone/png/willows/notebook-page-2.webp",
-      "phoneHash": "e6b9d55c1e690dd4b09b3fd8da4473a9684faf0bec371b903ac649d6a3a49f51"
-    },
-    "assets/willows/notebook-page-3.png": {
-      "sourceHash": "ccfd5d4e7e38ad8c19c60171a3f9c3ac0b0f9e2b4b5f32c1fe51202602a45fee",
-      "stage": "assets/optimized/stage/png/willows/notebook-page-3.webp",
-      "stageHash": "a96359adf09e14cb8c557887068015c9554e4444d11986076cdfec9cbcfce45a",
-      "card": "assets/optimized/card/png/willows/notebook-page-3.webp",
-      "cardHash": "713119a760f2d0e2fa00882f91883cc741cf8661aec279738779c6edc46f3058",
-      "phone": "assets/optimized/phone/png/willows/notebook-page-3.webp",
-      "phoneHash": "53aab1db7be0600748b2f7dcf81980976c09e3af078b50b01b8595a0ef506dac"
     },
     "assets/willows/paddle.png": {
       "sourceHash": "910fc7ca01b9774863ecf19aa58f178c59c8dce0c800b700cb7d86b1111bfba2",

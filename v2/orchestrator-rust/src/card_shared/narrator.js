@@ -21152,7 +21152,7 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 3,
+        revision: 4,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
         tone: "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the kit back at camp.",
@@ -21419,7 +21419,6 @@
               noise: "{actor} rang a bell beside the river camp."
             },
             values: {
-              "willows-map": 6,
               "willows-pipe": 8
             },
             want: {
@@ -21461,40 +21460,45 @@
           "willows-paddle": {
             name: "Worn Paddle",
             startLevel: 11,
-            text: "One wooden paddle lies on the bank. Its blade has been scraped strangely thin.",
+            text: "One wooden canoe paddle. Its blade has been scraped strangely thin.",
             persona: "A long wooden canoe paddle with a blade scraped strangely thin. Part of the Swede's kit; it belongs at the camp.",
             holder: "willows-bank",
-            art: "assets/willows/paddle.png"
-          },
-          "willows-map": {
-            name: "River Map",
-            startLevel: 15,
-            text: "A creased Danube map with a pencilled note in the margin.",
-            persona: "A creased paper river map of the Danube below Pressburg. A pencilled note runs down its margin.",
-            holder: "willows-swede",
-            art: "assets/willows/map.png",
-            author: "willows-swede",
-            claims: [
+            art: "assets/willows/paddle.png",
+            sealed: {},
+            requires: [
               {
-                id: "margin",
-                text: "On this reach of the Danube, the island warns trespassers without the courtesy of a sign.",
-                about: "willows-landing"
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "flag",
+                    key: "willows-paddle-hooked",
+                    value: true
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "willows-paddle",
+                      place: "willows-bank"
+                    }
+                  }
+                ]
               }
             ]
           },
           "willows-rope": {
             name: "Tent Rope",
             startLevel: 6,
-            text: "A spare coil of hemp rope from the Swede's tent.",
-            persona: "A spare coil of sound hemp rope. Part of the Swede's kit; it belongs at the camp.",
-            holder: "willows-bank",
+            text: "A spare coil of hemp rope from the Swede's tent, long enough to reach the water from a high bank.",
+            persona: "A spare coil of sound hemp rope, long enough to lower from a bank to the water. Part of the Swede's kit; it belongs at the camp.",
+            holder: "willows-landing",
             art: "assets/willows/rope.png"
           },
           "willows-sheet": {
             name: "Waterproof Sheet",
             text: "A folded waterproof sheet, stiff with river damp.",
             persona: "A folded dark waterproof camping sheet. Part of the Swede's kit; it belongs at the camp.",
-            holder: "willows-landing",
+            holder: "willows-thicket",
             art: "assets/willows/sheet.png"
           },
           "willows-provisions": {
@@ -21508,67 +21512,10 @@
           "willows-pipe": {
             name: "The Swede's Pipe",
             startLevel: 19,
-            text: "The Swede's worn briar pipe, with words scratched around the bowl.",
-            persona: "The Swede's well-used briar pipe. Words are scratched around its bowl.",
-            holder: "willows-swede",
-            art: "assets/willows/pipe.png",
-            author: "willows-swede",
-            claims: [
-              {
-                id: "their-sound",
-                text: "The island\u2019s willows keep humming after the wind dies down.",
-                about: "willows-thicket"
-              }
-            ]
-          },
-          "willows-notebook": {
-            name: "The River Notebook",
-            holder: "willows-camp",
-            art: "assets/willows/notebook-book.png",
-            sealed: {},
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "flag",
-                    key: "willows-willows-paced",
-                    value: true
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "item_at",
-                      item: "willows-notebook",
-                      place: "willows-camp"
-                    }
-                  }
-                ]
-              }
-            ],
-            author: "willows-swede",
-            claims: [
-              {
-                id: "far-from-houses",
-                text: "From the island there is no house in sight, only bent willow tops and the hiss of wind over the flooded Danube.",
-                about: "willows-landing"
-              },
-              {
-                id: "willows-move",
-                text: "From the tent door, the nearest willow takes fewer paces to reach at night than by daylight.",
-                about: "willows-camp"
-              },
-              {
-                id: "willows-hum",
-                text: "From the Crumbling Bank, the willows can be heard humming across the river and felt through the sand.",
-                about: "willows-bank"
-              }
-            ],
-            pages: [
-              "assets/willows/notebook-page-1.png",
-              "assets/willows/notebook-page-2.png",
-              "assets/willows/notebook-page-3.png"
-            ]
+            text: "The Swede's worn briar pipe, cold, with sand in the bowl.",
+            persona: "The Swede's well-used briar pipe. He let it fall somewhere on the island and misses it. Given back at his fire, it wins his trust.",
+            holder: "willows-thicket",
+            art: "assets/willows/pipe.png"
           }
         },
         choices: [
@@ -21619,7 +21566,22 @@
             label: "Examine the sand hollows",
             text: "Hollows in the sand between our roots, smooth and round, cup to bowl. Pressed from above. We count them. We count them again.",
             summary: "Smooth round hollows were found in the sand between the willow roots.",
-            requires: [],
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "holding",
+                    item: "lamp",
+                    role: "actor"
+                  }
+                ]
+              }
+            ],
             effects: [
               {
                 kind: "set_flag",
@@ -21653,7 +21615,22 @@
             label: "Look beneath the roots",
             text: "Something turns below my roots. A drowned man. The current swings him round, and his skin is marked with small smooth hollows, like the sand.",
             summary: "A drowned man caught below the roots bears hollows like those found in the sand.",
-            requires: [],
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "holding",
+                    item: "lamp",
+                    role: "actor"
+                  }
+                ]
+              }
+            ],
             effects: [
               {
                 kind: "set_flag",
@@ -21794,6 +21771,57 @@
             on: "wait"
           },
           {
+            id: "willows-hook-paddle",
+            subject: "willows-bank",
+            at: "willows-bank",
+            label: "Lower the rope beneath the roots",
+            text: "A paddle hangs in my roots, a hand above the current. The rope goes down and brings it up, dripping. Driftwood snags here. That is all.",
+            summary: "The Worn Paddle was fished up from the roots below the bank on the Tent Rope.",
+            requires: [
+              {
+                kind: "holding",
+                item: "willows-rope",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "willows-paddle-hooked",
+                value: true
+              }
+            ],
+            on: "wait"
+          },
+          {
+            id: "willows-light-pipe",
+            subject: "willows-swede",
+            at: "willows-camp",
+            label: "Sit with the Swede while he smokes",
+            text: "The Swede knocks the sand from his pipe, fills it and lights it from the embers. \u201CThe wind has dropped,\u201D he says, \u201Cand still they hum.\u201D After that he keeps me close.",
+            summary: "With his lost pipe back, the Swede smoked at his fire and spoke of the humming; he trusts the one who brought it.",
+            requires: [
+              {
+                kind: "holding",
+                item: "willows-pipe",
+                actor: "willows-swede"
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "willows-pipe-lit",
+                value: true
+              },
+              {
+                kind: "trust",
+                level: 2
+              }
+            ],
+            on: "talk",
+            humanOnly: true
+          },
+          {
             id: "willows-swede-departs",
             subject: "willows-swede",
             at: "willows-landing",
@@ -21815,7 +21843,7 @@
           {
             url: "https://www.gutenberg.org/ebooks/11438",
             name: "Algernon Blackwood, The Willows (1907)",
-            use: "The River Notebook's claims are distilled from its passages. The exact downloaded source is kept in source-text.txt."
+            use: "The signs, the Swede's few words and the kit are drawn from its passages. The exact downloaded source is kept in source-text.txt."
           }
         ],
         hiding: {
@@ -30956,7 +30984,10 @@
     "hoppycat-loop-token": "hoppycat-halfway-tea-garden",
     "hoppycat-meraki-brush": "hoppycat-meraki-atelier",
     "hoppycat-provenance-card": "hoppycat-meraki-atelier",
-    "hoppycat-unfinished-prism": "hoppycat-prism-foundry"
+    "hoppycat-unfinished-prism": "hoppycat-prism-foundry",
+    "willows-pipe": "willows-swede",
+    "willows-rope": "willows-bank",
+    "willows-sheet": "willows-landing"
   };
 
   // v2/card-game/world/moved-homes.mjs
