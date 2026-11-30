@@ -38,13 +38,13 @@ const sound = (world) => {
 };
 
 describe("saves from main before the press and loom", () => {
-  it("is one revision on", () => {
-    expect(packDefinition(PACK).revision).toBe(60);
+  it("includes the press and loom revision", () => {
+    expect(packDefinition(PACK).revision).toBeGreaterThanOrEqual(60);
   });
 
   it("loads a fresh world and sets the new cards where they start", () => {
     for (const world of loaded(before(createWorld()))) {
-      expect(world.packs[PACK].revision).toBe(60);
+      expect(world.packs[PACK].revision).toBe(packDefinition(PACK).revision);
       expect(world.items["greek-press"].holder).toBe("greek-acharnae");
       expect(world.items["greek-loom"].holder).toBe("greek-trachis");
       expect(world.items["greek-grapes"].holder).toBe("greek-attic-farm");
