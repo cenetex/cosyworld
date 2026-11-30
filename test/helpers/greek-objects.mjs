@@ -9,7 +9,10 @@ const PACK = "greek-drama";
 const pack = () => packDefinition(PACK);
 
 export const playObject = (id) =>
-  id.startsWith("greek-story-") && id.endsWith("-object");
+  id.startsWith("greek-story-") &&
+  id.endsWith("-object") &&
+  !pack().items[id]?.type &&
+  !pack().items[id]?.home;
 
 export function objectStart(id) {
   const { places, items, avatars } = pack();

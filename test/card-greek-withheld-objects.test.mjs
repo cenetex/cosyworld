@@ -78,10 +78,10 @@ describe("a keeper hands the object over", () => {
   const bough = object("euripides-orestes"),
     theseus = story("euripides-hippolytus-second"),
     electra = story("euripides-orestes-first"),
-    wreath = "greek-oracle-wreath";
+    wreath = "greek-delphi-wreath";
   it("refuses a stranger and trades for the thing the keeper wants", () => {
-    let t = at("greek-argos-sanctuary").take(wreath);
-    t = t.move("corinth", "troezen");
+    let t = hold(at("greek-corinth"), wreath);
+    t = t.move("troezen");
     expect(t.act("ask", { item: bough }).s.items[bough].holder).toBe(theseus);
     t = t.trade(wreath, theseus, bough);
     t = t.move("corinth", "argos-sanctuary", "argive-jury").talk(electra);
