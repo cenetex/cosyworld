@@ -174,7 +174,7 @@ describe("Patroclus unlocks on the Charybdis at Piraeus", () => {
   it("stays once he has appeared when the provisions go and the ship sails away", () => {
     let world = metOnQuay();
     // The load goes home, as when it is eaten, and the ship sails on.
-    world.usedUp = [...(world.usedUp || []), "greek-provisions"];
+    world.usedUp = [...(world.usedUp || []), "greek-provisions"].sort();
     world.items["greek-provisions"].holder = "greek-harbor";
     expect(entityActive(world, PATROCLUS)).toBe(true);
     for (let turn = 0; turn < 8; turn++) {

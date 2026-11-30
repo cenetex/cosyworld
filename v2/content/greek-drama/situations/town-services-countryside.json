@@ -1,0 +1,84 @@
+{
+  "items": {
+    "greek-acharnae-barley": {
+      "name": "Barley Meal",
+      "holder": "greek-acharnae",
+      "home": "greek-acharnae",
+      "art": "assets/greek-drama/wheat.png",
+      "seed": "Coarse barley meal from the Attic farms, sold by the measure at Acharnae.",
+      "tags": ["food", "staple"],
+      "regrow": "dawn",
+      "absentReturn": true
+    },
+    "greek-acharnae-olives": {
+      "name": "Attic Olives",
+      "holder": "greek-acharnae",
+      "home": "greek-acharnae",
+      "art": "assets/greek-drama/olive-branch.webp",
+      "seed": "A jar of cured olives from the groves around Acharnae.",
+      "tags": ["food", "staple"],
+      "regrow": "dawn",
+      "absentReturn": true
+    },
+    "greek-cithaeron-basket": {
+      "name": "Pilgrim’s Basket",
+      "holder": "greek-cithaeron-shrine",
+      "home": "greek-cithaeron-shrine",
+      "art": "assets/greek-drama/provision-basket.png",
+      "seed": "Barley cakes and olives packed at the Cithaeron sanctuary for the road.",
+      "tags": ["food", "staple"],
+      "startsUsed": true,
+      "locked": {
+        "by": "greek-story-euripides-bacchae-first",
+        "consumes": ["greek-acharnae-barley", "greek-acharnae-olives"]
+      },
+      "absentReturn": true
+    }
+  },
+  "choices": [
+    {
+      "id": "greek-cithaeron-name-roads",
+      "workId": "euripides-bacchae",
+      "subject": "greek-story-euripides-bacchae-first",
+      "at": "greek-cithaeron-shrine",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "Cadmus says, “The Cithaeron Road runs back down to the battlefield before Thebes. The Eleusis Pass runs on to Eleusis, and the Sacred Way from there to Athens.”",
+      "requires": [
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-bacchae-outcome",
+              "value": "first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-bacchae-outcome",
+              "value": "second"
+            }
+          ]
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "greek-marathon-name-roads",
+      "workId": "euripides-children-of-heracles",
+      "subject": "greek-marathon-keeper",
+      "at": "greek-marathon",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "Demophon says, “The Marathon Road runs back to the North Gate of Athens. Travelers bound for Thebes take the Sacred Way to Eleusis, then the pass to Cadmus at Cithaeron.”",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-open-door-marathon-entered",
+          "value": true
+        }
+      ],
+      "effects": []
+    }
+  ]
+}

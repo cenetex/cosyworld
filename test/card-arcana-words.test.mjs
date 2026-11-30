@@ -141,13 +141,15 @@ describe("the words of a level card", () => {
 
   it("words the Empress and the Emperor by their desires, hidden until found", () => {
     const s = createWorld({ seed: 7 });
+    const empress = bindingOf(s, cardOf("arcanum-3"), "vale");
+    const verb = words(s, "arcanum-3").split(" ")[0];
+    expect(["drink", "eat"]).toContain(verb);
     expect(words(s, "arcanum-3")).toBe(
-      `drink ${UNKNOWN.item} with ${UNKNOWN.person}`,
+      `${verb} ${UNKNOWN.item} with ${UNKNOWN.person}`,
     );
     expect(words(s, "arcanum-4")).toBe(`rest ${UNKNOWN.place}`);
-    const empress = bindingOf(s, cardOf("arcanum-3"), "vale");
     expect(words(s, "arcanum-3", () => true)).toBe(
-      `drink ${nameOf(empress.thing)} with ${nameOf(empress.someone)}`,
+      `${verb} ${nameOf(empress.thing)} with ${nameOf(empress.someone)}`,
     );
     const emperor = bindingOf(s, cardOf("arcanum-4"), "vale");
     expect(words(s, "arcanum-4", () => true)).toBe(

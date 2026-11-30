@@ -65,8 +65,15 @@ const LOOP = ["greek-bread", "greek-test-figs", "greek-test-wine"];
 // The Open Door's urn waits, made by nobody yet, at Eleusis: outside this loop.
 const unmade = (id) =>
   !LOOP.includes(id) && !packDefinition("greek-drama").items[id]?.locked;
+const outside = [
+  "greek-ash-urn",
+  "greek-cithaeron-basket",
+  "greek-corinth-amphora",
+  "greek-sea-stores",
+  "greek-quay-stores",
+];
 const inLoop = (used) =>
-  used.filter((id) => id !== "greek-ash-urn" && !unmade(id));
+  used.filter((id) => !outside.includes(id) && !unmade(id));
 const act = (s, kind, fields = {}, actor = "vale") =>
   reload(playOne(s, { kind, ...fields }, actor));
 const wait = (s) => act(s, "wait", { sleep: undefined });
