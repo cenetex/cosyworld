@@ -1,0 +1,50 @@
+{
+  "items": {
+    "greek-agora-cheese": {
+      "name": "Goat Cheese",
+      "holder": "greek-athens",
+      "home": "greek-athens",
+      "tags": ["food", "staple"],
+      "regrow": "dawn",
+      "absentReturn": true,
+      "art": "assets/greek-drama/grove-cup.png",
+      "seed": "A round of hard goat cheese from an Agora stall."
+    },
+    "greek-agora-olives": {
+      "name": "Jar of Olives",
+      "holder": "greek-athens",
+      "home": "greek-athens",
+      "tags": ["food", "staple"],
+      "regrow": "dawn",
+      "absentReturn": true,
+      "art": "assets/greek-drama/oil-flask.png",
+      "seed": "A sealed jar of olives in brine from an Agora stall."
+    },
+    "greek-quay-stores": {
+      "name": "Quay Stores",
+      "holder": "greek-piraeus",
+      "home": "greek-piraeus",
+      "startsUsed": true,
+      "tags": ["food", "staple"],
+      "absentReturn": true,
+      "art": "assets/greek-drama/provision-basket.png",
+      "seed": "Cheese and olives packed in a basket for a crew at sea.",
+      "locked": {
+        "by": "greek-quay-host",
+        "consumes": ["greek-agora-cheese", "greek-agora-olives"]
+      }
+    }
+  },
+  "choices": [
+    {
+      "id": "greek-piraeus-pilot-roads",
+      "subject": "greek-piraeus-pilot",
+      "at": "greek-piraeus",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "Nausicrates says, “The Charybdis sails from this quay. The Saronic Road runs west to the Argolid, and the Long Walls run up to the Agora in Athens.”",
+      "requires": [],
+      "effects": []
+    }
+  ]
+}

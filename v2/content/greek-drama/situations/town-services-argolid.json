@@ -1,0 +1,77 @@
+{
+  "items": {
+    "greek-argive-barley-cakes": {
+      "name": "Argive Barley Cakes",
+      "holder": "greek-argolid-road",
+      "home": "greek-argolid-road",
+      "tags": ["food", "staple"],
+      "regrow": "dawn",
+      "absentReturn": true,
+      "art": "assets/greek-drama/provision-basket.png",
+      "seed": "Barley cakes from the Argive farms, set out at the crossroads each morning."
+    },
+    "greek-corinth-amphora": {
+      "name": "Corinthian Amphora",
+      "holder": "greek-corinth",
+      "home": "greek-corinth",
+      "startsUsed": true,
+      "tags": ["staple"],
+      "locked": {
+        "by": "greek-story-euripides-medea-first",
+        "consumes": ["greek-oil-flask", "greek-wine-skin"]
+      },
+      "absentReturn": true,
+      "art": "assets/greek-drama/water-jar.png",
+      "seed": "A painted Corinthian jar of wine, sealed with oil for a long road."
+    },
+    "greek-sea-stores": {
+      "name": "Sea Stores",
+      "holder": "greek-pagasae",
+      "home": "greek-pagasae",
+      "startsUsed": true,
+      "tags": ["staple"],
+      "locked": {
+        "by": "greek-pagasae-pilot",
+        "consumes": ["greek-argive-barley-cakes", "greek-corinth-amphora"]
+      },
+      "absentReturn": true,
+      "art": "assets/greek-drama/provisions.png",
+      "seed": "Barley cakes and sealed wine packed for a crossing to the islands."
+    }
+  },
+  "choices": [
+    {
+      "id": "greek-delphi-rumour-pagasae",
+      "subject": "greek-story-euripides-ion-first",
+      "at": "greek-ion-court",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "The Pythia points north to the Oeta road. “Past Trachis and Pherae lies Pagasae Anchorage. Ask Philon the pilot where the Scylla sails.”",
+      "requires": [
+        {
+          "kind": "not",
+          "condition": { "kind": "talked", "person": "greek-pagasae-pilot" }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "greek-delphi-rumour-corinth",
+      "subject": "greek-story-euripides-ion-first",
+      "at": "greek-ion-court",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "The Pythia points south to the Sacred Way. “Beyond Athens, the Saronic Road runs to the Argolid. Medea’s Nurse keeps the house at Corinth and seals jars for travelers.”",
+      "requires": [
+        {
+          "kind": "not",
+          "condition": {
+            "kind": "talked",
+            "person": "greek-story-euripides-medea-first"
+          }
+        }
+      ],
+      "effects": []
+    }
+  ]
+}

@@ -7532,6 +7532,32 @@
         }
       },
       {
+        "id": "item:greek-quay-stores",
+        "kind": "recipe",
+        "title": "Quay Stores is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-quay-host",
+          "consumes": [
+            "greek-agora-cheese",
+            "greek-agora-olives"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-agora-cheese",
+            "greek-agora-olives"
+          ]
+        }
+      },
+      {
         "id": "item:greek-story-aristophanes-knights-private-supper-tally",
         "kind": "item",
         "title": "Private Supper Tally appears",
@@ -9069,6 +9095,86 @@
             "greek-helen-troy",
             "greek-menelaus-egypt",
             "greek-menelaus-troy"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-corinth-amphora",
+        "kind": "recipe",
+        "title": "Corinthian Amphora is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-euripides-medea-first",
+          "consumes": [
+            "greek-oil-flask",
+            "greek-wine-skin"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-oil-flask",
+            "greek-wine-skin"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-sea-stores",
+        "kind": "recipe",
+        "title": "Sea Stores is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-pagasae-pilot",
+          "consumes": [
+            "greek-argive-barley-cakes",
+            "greek-corinth-amphora"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-argive-barley-cakes",
+            "greek-corinth-amphora",
+            "greek-oil-flask",
+            "greek-wine-skin"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-cithaeron-basket",
+        "kind": "recipe",
+        "title": "Pilgrim’s Basket is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-euripides-bacchae-first",
+          "consumes": [
+            "greek-acharnae-barley",
+            "greek-acharnae-olives"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-acharnae-barley",
+            "greek-acharnae-olives"
           ]
         }
       },
@@ -20553,6 +20659,27 @@
         "retires": []
       },
       {
+        "id": "act:greek-piraeus-pilot-roads",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "prerequisites": {},
+        "at": "greek-piraeus",
+        "subject": "greek-piraeus-pilot",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-piraeus-bake-bread",
         "kind": "act",
         "title": "Bring Water for Bread",
@@ -22577,6 +22704,164 @@
         },
         "at": "greek-colonus",
         "subject": "greek-colonus-theseus",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-delphi-rumour-pagasae",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "talked(person=greek-pagasae-pilot)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "not (the traveler has talked to Philon the Pilot)",
+        "ids": "not (the traveler has talked to greek-pagasae-pilot)",
+        "latch": [
+          "talked(person=greek-pagasae-pilot)"
+        ],
+        "live": [],
+        "prerequisites": {},
+        "at": "greek-ion-court",
+        "subject": "greek-story-euripides-ion-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-delphi-rumour-corinth",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "talked(person=greek-story-euripides-medea-first)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "not (the traveler has talked to Medea’s Nurse)",
+        "ids": "not (the traveler has talked to greek-story-euripides-medea-first)",
+        "latch": [
+          "talked(person=greek-story-euripides-medea-first)"
+        ],
+        "live": [],
+        "prerequisites": {},
+        "at": "greek-ion-court",
+        "subject": "greek-story-euripides-ion-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-cithaeron-name-roads",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "choice(key=greek-story-euripides-bacchae-outcome,value=first)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "choice(key=greek-story-euripides-bacchae-outcome,value=second)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(greek-story-euripides-bacchae-outcome chosen as first or greek-story-euripides-bacchae-outcome chosen as second)",
+        "ids": "(greek-story-euripides-bacchae-outcome chosen as first or greek-story-euripides-bacchae-outcome chosen as second)",
+        "latch": [
+          "choice(key=greek-story-euripides-bacchae-outcome,value=first)",
+          "choice(key=greek-story-euripides-bacchae-outcome,value=second)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-bacchae-first-answer",
+            "greek-story-euripides-bacchae-hear",
+            "greek-story-euripides-bacchae-second-answer"
+          ],
+          "choice": [
+            "greek-story-euripides-bacchae-outcome=first",
+            "greek-story-euripides-bacchae-outcome=second"
+          ],
+          "flag": [
+            "greek-story-euripides-bacchae-heard"
+          ],
+          "item": [
+            "greek-story-euripides-bacchae-object"
+          ],
+          "resident": [
+            "greek-story-euripides-bacchae-second"
+          ]
+        },
+        "at": "greek-cithaeron-shrine",
+        "subject": "greek-story-euripides-bacchae-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-marathon-name-roads",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-open-door-marathon-entered,value=true)"
+            }
+          ]
+        },
+        "words": "greek-open-door-marathon-entered is set",
+        "ids": "greek-open-door-marathon-entered is set",
+        "latch": [
+          "flag(key=greek-open-door-marathon-entered,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-open-door-marathon-enter"
+          ],
+          "flag": [
+            "greek-open-door-marathon-entered"
+          ]
+        },
+        "at": "greek-marathon",
+        "subject": "greek-marathon-keeper",
         "on": "talk",
         "sets": [],
         "clears": [],
@@ -25702,6 +25987,7 @@
         ],
         "clearedBy": [],
         "readBy": [
+          "act:greek-marathon-name-roads",
           "act:greek-open-door-marathon-daughter"
         ],
         "gates": [
@@ -25715,7 +26001,8 @@
           "act:greek-open-door-marathon-captive",
           "act:greek-homecoming-report-marathon-alcmene",
           "act:greek-marathon-public-custody",
-          "act:greek-marathon-household-custody"
+          "act:greek-marathon-household-custody",
+          "act:greek-marathon-name-roads"
         ]
       },
       "greek-open-door-mothers-heard": {
@@ -26448,7 +26735,8 @@
         ],
         "acts": [
           "act:greek-story-euripides-bacchae-first-answer",
-          "act:greek-story-euripides-bacchae-second-answer"
+          "act:greek-story-euripides-bacchae-second-answer",
+          "act:greek-cithaeron-name-roads"
         ]
       },
       "greek-story-euripides-cyclops-heard": {
@@ -27803,6 +28091,30 @@
         "readBy": []
       },
       {
+        "id": "greek-agora-cheese",
+        "name": "Goat Cheese",
+        "holder": "greek-athens",
+        "home": "greek-athens",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-agora-olives",
+        "name": "Jar of Olives",
+        "holder": "greek-athens",
+        "home": "greek-athens",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-quay-stores",
+        "name": "Quay Stores",
+        "holder": "greek-piraeus",
+        "home": "greek-piraeus",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
         "id": "greek-story-aristophanes-knights-private-supper-tally",
         "name": "Private Supper Tally",
         "holder": "greek-demos-house",
@@ -28230,6 +28542,54 @@
         "id": "greek-helen-pagasae-report",
         "name": "Pagasae’s Egyptian Return Notice",
         "holder": "greek-pagasae",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-argive-barley-cakes",
+        "name": "Argive Barley Cakes",
+        "holder": "greek-argolid-road",
+        "home": "greek-argolid-road",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-corinth-amphora",
+        "name": "Corinthian Amphora",
+        "holder": "greek-corinth",
+        "home": "greek-corinth",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-sea-stores",
+        "name": "Sea Stores",
+        "holder": "greek-pagasae",
+        "home": "greek-pagasae",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-acharnae-barley",
+        "name": "Barley Meal",
+        "holder": "greek-acharnae",
+        "home": "greek-acharnae",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-acharnae-olives",
+        "name": "Attic Olives",
+        "holder": "greek-acharnae",
+        "home": "greek-acharnae",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-cithaeron-basket",
+        "name": "Pilgrim’s Basket",
+        "holder": "greek-cithaeron-shrine",
+        "home": "greek-cithaeron-shrine",
         "consumedBy": [],
         "readBy": []
       },
@@ -28772,6 +29132,12 @@
         "resident:greek-cilissa",
         "topic:claim:greek-drama:greek-areopagus-witness-order:greek-areopagus-file-atreid-evidence"
       ],
+      "act:greek-cithaeron-name-roads": [
+        "choice:greek-story-euripides-bacchae-outcome=first",
+        "choice:greek-story-euripides-bacchae-outcome=second",
+        "place:greek-cithaeron-shrine",
+        "resident:greek-story-euripides-bacchae-first"
+      ],
       "act:greek-colonus-household-shelter": [
         "flag:greek-open-door-colonus-farewell-heard",
         "item:greek-oil-flask",
@@ -28798,6 +29164,14 @@
         "place:greek-ion-court",
         "resident:greek-story-euripides-ion-first",
         "topic:claim:greek-drama:greek-story-euripides-ion-record:greek-story-euripides-ion-first-answer"
+      ],
+      "act:greek-delphi-rumour-corinth": [
+        "place:greek-ion-court",
+        "resident:greek-story-euripides-ion-first"
+      ],
+      "act:greek-delphi-rumour-pagasae": [
+        "place:greek-ion-court",
+        "resident:greek-story-euripides-ion-first"
       ],
       "act:greek-dione-recover-wheat": [
         "item:greek-bread",
@@ -28994,6 +29368,11 @@
         "place:greek-marathon",
         "resident:greek-marathon-alcmene"
       ],
+      "act:greek-marathon-name-roads": [
+        "flag:greek-open-door-marathon-entered",
+        "place:greek-marathon",
+        "resident:greek-marathon-keeper"
+      ],
       "act:greek-marathon-public-custody": [
         "flag:greek-open-door-marathon-captive-heard",
         "item:greek-marathon-captive-bond",
@@ -29143,6 +29522,10 @@
         "item:greek-water-jar",
         "place:greek-piraeus",
         "resident:greek-quay-host"
+      ],
+      "act:greek-piraeus-pilot-roads": [
+        "place:greek-piraeus",
+        "resident:greek-piraeus-pilot"
       ],
       "act:greek-piraeus-tend-iphis-lamp": [
         "choice:greek-eleusis-urn-disposition=quay",
@@ -30514,9 +30897,19 @@
       "item:greek-burial-account": [
         "flag:greek-burial-performed"
       ],
+      "item:greek-cithaeron-basket": [
+        "item:greek-acharnae-barley",
+        "item:greek-acharnae-olives",
+        "resident:greek-story-euripides-bacchae-first"
+      ],
       "item:greek-colonus-private-household-seal": [
         "flag:greek-colonus-household-welcome",
         "flag:greek-open-door-colonus-done"
+      ],
+      "item:greek-corinth-amphora": [
+        "item:greek-oil-flask",
+        "item:greek-wine-skin",
+        "resident:greek-story-euripides-medea-first"
       ],
       "item:greek-corinth-departure-basket": [
         "choice:greek-story-euripides-medea-outcome=second"
@@ -30608,11 +31001,21 @@
         "item:greek-wine-skin",
         "resident:greek-shipmaster"
       ],
+      "item:greek-quay-stores": [
+        "item:greek-agora-cheese",
+        "item:greek-agora-olives",
+        "resident:greek-quay-host"
+      ],
       "item:greek-rhesus-bedside-deposition": [
         "act:greek-story-euripides-rhesus-first-answer"
       ],
       "item:greek-rhesus-stable-count": [
         "act:greek-story-euripides-rhesus-second-answer"
+      ],
+      "item:greek-sea-stores": [
+        "item:greek-argive-barley-cakes",
+        "item:greek-corinth-amphora",
+        "resident:greek-pagasae-pilot"
       ],
       "item:greek-story-aeschylus-agamemnon-object": [
         "choice:greek-atreid-account=aeschylus",
@@ -33311,10 +33714,20 @@
       "class": "live",
       "words": "greek-ship is docked at greek-piraeus"
     },
+    "talked(person=greek-pagasae-pilot)": {
+      "kind": "talked",
+      "class": "latch",
+      "words": "the traveler has talked to greek-pagasae-pilot"
+    },
     "talked(person=greek-story-euripides-hippolytus-first)": {
       "kind": "talked",
       "class": "latch",
       "words": "the traveler has talked to greek-story-euripides-hippolytus-first"
+    },
+    "talked(person=greek-story-euripides-medea-first)": {
+      "kind": "talked",
+      "class": "latch",
+      "words": "the traveler has talked to greek-story-euripides-medea-first"
     },
     "trusted(actor=greek-quay-host,min=2)": {
       "kind": "trusted",

@@ -1276,7 +1276,8 @@
       "place": "greek-colonus",
       "home": "greek-colonus",
       "values": {
-        "greek-provisions": 2
+        "greek-provisions": 2,
+        "greek-cithaeron-basket": 2
       },
       "seed": "The Lower Ferryman.",
       "portrait": "assets/greek-drama/chthonic-ferryman.png",
@@ -1755,7 +1756,11 @@
       "name": "Thaleia the Quay Host",
       "place": "greek-piraeus",
       "home": "greek-piraeus",
-      "values": {},
+      "values": {
+        "greek-agora-cheese": 2,
+        "greek-agora-olives": 2,
+        "greek-quay-stores": 1
+      },
       "seed": "Thaleia the Quay Host.",
       "portrait": "assets/greek-drama/open-door-quay-host.webp",
       "tastes": {
@@ -2413,6 +2418,9 @@
       "personalQuests": false,
       "seed": "Philoctetes asks for help with the dispute at The Lemnian Cave.",
       "text": "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering.",
+      "values": {
+        "greek-sea-stores": 4
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -2911,6 +2919,10 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-first.png",
       "place": "greek-cithaeron-shrine",
       "home": "greek-cithaeron-shrine",
+      "values": {
+        "greek-acharnae-barley": 2,
+        "greek-acharnae-olives": 2
+      },
       "travels": false,
       "standoffs": false,
       "personalQuests": false,

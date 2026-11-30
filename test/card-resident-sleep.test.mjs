@@ -65,8 +65,10 @@ describe("resident sleep", () => {
       expect(s.actors[id].sleeping.until).toBe(sleepWindow(s, id, 1).end);
     }
     expect(s.actors.moth.sleeping).toBeUndefined();
-    // The keeper has no errand to wake Pip with Talk during this schedule check.
+    // Keep the keeper from waking Pip and clear Pip's new errand at dawn.
     Object.assign(s.actors.keeper, { want: null, content: true, metTurn: s.turn });
+    s = waitUntil(s, 2 * DAY_TURNS);
+    Object.assign(s.actors.moth, { want: null, content: true, metTurn: s.turn });
     // Day three, 11:00: Pip sleeps at the pond, the Greek cast is up.
     s = waitUntil(s, 2 * DAY_TURNS + 10);
     expect(s.actors.moth.sleeping).toMatchObject({ place: "pond" });

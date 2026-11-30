@@ -3536,6 +3536,15 @@
       "phone": "assets/optimized/phone/webp/greek-drama/myrine.webp",
       "phoneHash": "4467e21edabeb3c8e4f7427f51010617425d2fa25c677b186c18de14c6f90641"
     },
+    "assets/greek-drama/oil-flask.png": {
+      "sourceHash": "93a2cc9f0e8bfdc2b7da0077aa1f0f16f5e6768467f7a39489e9d3dc41dc6f3a",
+      "stage": "assets/optimized/stage/png/greek-drama/oil-flask.webp",
+      "stageHash": "7af1368607283d627a62333e161c003ff943dffaf2fcc96f5ffb875ed48dc3db",
+      "card": "assets/optimized/card/png/greek-drama/oil-flask.webp",
+      "cardHash": "639925d561dd1b8e072df0f755111672920c1b7009452d5fb5f8bd2881b62c4c",
+      "phone": "assets/optimized/phone/png/greek-drama/oil-flask.webp",
+      "phoneHash": "23539cba0a7681b57a333160c79724868b1cd121b307fdcda981d7f6d9bcb1a4"
+    },
     "assets/greek-drama/oil-lekythos.png": {
       "sourceHash": "a6bb18d15d0e4079e877d0a0cf808a6680207b6a7ab8cd600dc067eb4c6f6b1a",
       "stage": "assets/optimized/stage/png/greek-drama/oil-lekythos.webp",

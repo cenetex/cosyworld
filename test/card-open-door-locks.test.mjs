@@ -275,7 +275,7 @@ describe("no placement of a key seals a resident or a road", () => {
       lock.consumes.every((ingredient) => canFetch(s, ingredient, reached))
     );
   }
-  it(`covers ${OPEN_DOOR_KEYS.length} keys on the mainland, the Scylla, its reachable shores, and in Theban hands`, () => {
+  it.each(OPEN_DOOR_KEYS)("covers %s on the mainland, the Scylla, its reachable shores, and in Theban hands", (key) => {
     const opening = createWorld();
     opening.crossings["pond-greek-harbor"].discovered = true;
     opening.actors.vale.place = "greek-harbor";
@@ -293,11 +293,8 @@ describe("no placement of a key seals a resident or a road", () => {
         entityActive(base, id) &&
         id !== "greek-ship",
     );
-    const cases = OPEN_DOOR_KEYS.flatMap((key) =>
-      [...places, ...hands].map((holder) => [key, holder]),
-    );
     const stuck = [];
-    for (const [key, holder] of cases) {
+    for (const holder of [...places, ...hands]) {
       let s = put(structuredClone(base), key, holder);
       s.actors.vale.place = "greek-harbor";
       try {
