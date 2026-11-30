@@ -87,6 +87,32 @@ describe("folding one item into another in a save", () => {
     expect(carried(s, "vale")).toEqual(expect.arrayContaining(spare));
   });
 
+  it("hands a carried thing to a survivor that waits to be made", () => {
+    const s = world();
+    const made = "greek-provisions";
+    s.usedUp = [...new Set([...(s.usedUp || []), made])].sort();
+    s.items[made].holder = packThings[made].holder;
+    s.items[made].history = [];
+    Object.assign(s.items[OLD], { holder: "vale", history: ["Turn 1: taken."] });
+    expect(mergeItems(s, { [OLD]: made })).toEqual([made]);
+    expect(s.items[made].holder).toBe("vale");
+    expect(s.usedUp).not.toContain(made);
+  });
+
+  it("does not count a folded thing against the hands it leaves", () => {
+    const s = world();
+    for (const id of [OLD, OTHER]) Object.assign(s.items[id], { holder: "vale", history: ["Turn 1: taken."] });
+    const third = Object.keys(s.items).find(
+      (id) => ![OLD, OTHER, NEW].includes(id) && s.items[id].holder !== "vale" && !packThings[id]?.locked,
+    );
+    Object.assign(s.items[third], { holder: "vale", history: ["Turn 1: taken."] });
+    const before = carried(s, "vale").length;
+    mergeItems(s, { [OLD]: NEW });
+    delete s.items[OLD];
+    expect(s.items[NEW].holder).toBe("vale");
+    expect(carried(s, "vale").length).toBe(before);
+  });
+
   it("loads a save that held a folded item", () => {
     const [old, to] = Object.entries(merged)[0];
     const s = world();

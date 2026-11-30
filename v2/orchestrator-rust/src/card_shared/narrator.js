@@ -2405,7 +2405,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 53,
+        revision: 54,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4072,8 +4072,7 @@
             place: "greek-colonus",
             home: "greek-colonus",
             values: {
-              "greek-provisions": 2,
-              "greek-cithaeron-basket": 2
+              "greek-provisions": 2
             },
             seed: "The Lower Ferryman.",
             portrait: "assets/greek-drama/chthonic-ferryman.png",
@@ -4556,8 +4555,7 @@
             home: "greek-piraeus",
             values: {
               "greek-agora-cheese": 2,
-              "greek-agora-olives": 2,
-              "greek-quay-stores": 1
+              "greek-agora-olives": 2
             },
             seed: "Thaleia the Quay Host.",
             portrait: "assets/greek-drama/open-door-quay-host.webp",
@@ -5231,7 +5229,7 @@
             seed: "Philoctetes asks for help with the dispute at The Lemnian Cave.",
             text: "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering.",
             values: {
-              "greek-sea-stores": 4
+              "greek-provisions": 4
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5323,11 +5321,11 @@
             text: "I have one day to get the children out before Creon\u2019s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens.",
             values: {
               "greek-story-aeschylus-suppliant-women-object": 5,
-              "greek-travel-cloaks": 6
+              "greek-trachis-linen": 6
             },
             want: {
               kind: "item",
-              target: "greek-travel-cloaks"
+              target: "greek-trachis-linen"
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5381,11 +5379,11 @@
             seed: "Theseus has a stake in the dispute at The Palace Steps at Troezen.",
             values: {
               "greek-story-euripides-orestes-object": 5,
-              "greek-oracle-wreath": 6
+              "greek-delphi-wreath": 6
             },
             want: {
               kind: "item",
-              target: "greek-oracle-wreath"
+              target: "greek-delphi-wreath"
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5624,6 +5622,10 @@
             personalQuests: false,
             seed: "The Pythia asks for help with the dispute at Apollo\u2019s Temple at Delphi.",
             text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
+            values: {
+              "greek-olive-sprig": 2,
+              "greek-wool-bale": 2
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -6224,11 +6226,11 @@
             seed: "Euripides has a stake in the dispute at The Underworld Landing.",
             values: {
               "greek-story-aristophanes-thesmophoria-object": 5,
-              "greek-little-oil-flask": 6
+              "greek-acharnae-oil": 6
             },
             want: {
               kind: "item",
-              target: "greek-little-oil-flask"
+              target: "greek-acharnae-oil"
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6391,6 +6393,13 @@
             standoffs: false,
             personalQuests: false,
             seed: "Philon stays by the mooring stones at Pagasae and names the Scylla's next ports for travelers arriving from Pherae.",
+            want: {
+              kind: "item",
+              target: "greek-agora-cheese",
+              step: {
+                verb: "eat"
+              }
+            },
             tastes: {
               likes: "travelers who ask how to get home",
               sore: "charts laid down where the tide can reach them"
@@ -7418,26 +7427,6 @@
             art: "assets/greek-drama/oil-flask.png",
             seed: "A jar of olives cured in brine."
           },
-          "greek-quay-stores": {
-            name: "Travel Provisions",
-            holder: "greek-piraeus",
-            home: "greek-piraeus",
-            art: "assets/greek-drama/provisions.png",
-            seed: "Cheese and olives packed for the road or the sea.",
-            tags: [
-              "food",
-              "staple"
-            ],
-            startsUsed: true,
-            locked: {
-              by: "greek-quay-host",
-              consumes: [
-                "greek-agora-cheese",
-                "greek-agora-olives"
-              ]
-            },
-            absentReturn: true
-          },
           "greek-story-aristophanes-knights-private-supper-tally": {
             name: "Private Supper Tally",
             holder: "greek-demos-house",
@@ -7729,23 +7718,11 @@
             art: "assets/greek-drama/libation-cup.png",
             seed: "Embers from a sacred fire, banked in a clay pot."
           },
-          "greek-travel-cloaks": {
-            type: "greek-shelter-blanket",
-            holder: "greek-argive-jury",
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
-          },
           "greek-hearth-charcoal": {
             name: "Basket of Charcoal",
             holder: "greek-corinth",
             art: "assets/greek-drama/provision-basket.png",
             seed: "A basket of charcoal for a hearth that must not go out."
-          },
-          "greek-oracle-wreath": {
-            name: "Oracle Wreath",
-            holder: "greek-argos-sanctuary",
-            art: "assets/greek-drama/olive-branch.webp",
-            seed: "A wreath a traveler wears home from an oracle."
           },
           "greek-jurors-pay": {
             name: "Juror\u2019s Pay",
@@ -7776,16 +7753,6 @@
             art: "assets/greek-drama/water-jar.png",
             seed: "A jar of pitch for caulking a ship\u2019s seams."
           },
-          "greek-little-oil-flask": {
-            type: "greek-oil-flask",
-            holder: "greek-thinkery",
-            home: "greek-thinkery",
-            name: "Olive Oil",
-            art: "assets/greek-drama/oil-lekythos.png",
-            tags: [
-              "staple"
-            ]
-          },
           "greek-gold-cup": {
             name: "Libation Cup",
             holder: "greek-acropolis",
@@ -7796,7 +7763,9 @@
             name: "Sacred Olive Sprig",
             holder: "greek-colonus",
             art: "assets/greek-drama/olive-branch.webp",
-            seed: "A sprig cut from one of Athena\u2019s sacred olives."
+            seed: "A sprig cut from one of Athena\u2019s sacred olives.",
+            home: "greek-colonus",
+            absentReturn: true
           },
           "greek-wool-bale": {
             name: "Wool",
@@ -8280,6 +8249,43 @@
               "greek-helen-egypt-report-pagasae": "Philon received the Egyptian passage mark and posted Menelaus\u2019s agreement at the Pagasae berth."
             }
           },
+          "greek-acharnae-oil": {
+            type: "greek-oil-flask",
+            holder: "greek-acharnae",
+            home: "greek-acharnae",
+            startsUsed: true,
+            absentReturn: true,
+            name: "Olive Oil",
+            art: "assets/greek-drama/oil-lekythos.png",
+            tags: [
+              "staple"
+            ]
+          },
+          "greek-trachis-linen": {
+            type: "greek-shelter-blanket",
+            holder: "greek-trachis",
+            home: "greek-trachis",
+            startsUsed: true,
+            absentReturn: true,
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
+          },
+          "greek-delphi-wreath": {
+            name: "Oracle Wreath",
+            holder: "greek-ion-court",
+            home: "greek-ion-court",
+            art: "assets/greek-drama/olive-branch.webp",
+            seed: "A wreath a traveler wears home from an oracle.",
+            startsUsed: true,
+            locked: {
+              by: "greek-story-euripides-ion-first",
+              consumes: [
+                "greek-olive-sprig",
+                "greek-wool-bale"
+              ]
+            },
+            absentReturn: true
+          },
           "greek-argive-barley-cakes": {
             type: "greek-wheat",
             holder: "greek-argolid-road",
@@ -8303,26 +8309,6 @@
               "staple"
             ]
           },
-          "greek-sea-stores": {
-            name: "Travel Provisions",
-            holder: "greek-pagasae",
-            home: "greek-pagasae",
-            art: "assets/greek-drama/provisions.png",
-            seed: "Grain and wine packed for the road or the sea.",
-            tags: [
-              "food",
-              "staple"
-            ],
-            startsUsed: true,
-            locked: {
-              by: "greek-pagasae-pilot",
-              consumes: [
-                "greek-wheat",
-                "greek-wine-skin"
-              ]
-            },
-            absentReturn: true
-          },
           "greek-acharnae-barley": {
             type: "greek-wheat",
             holder: "greek-acharnae",
@@ -8345,26 +8331,6 @@
               "food",
               "staple"
             ]
-          },
-          "greek-cithaeron-basket": {
-            name: "Travel Provisions",
-            holder: "greek-cithaeron-shrine",
-            home: "greek-cithaeron-shrine",
-            art: "assets/greek-drama/provisions.png",
-            seed: "Grain and olives packed for the road or the sea.",
-            tags: [
-              "food",
-              "staple"
-            ],
-            startsUsed: true,
-            locked: {
-              by: "greek-story-euripides-bacchae-first",
-              consumes: [
-                "greek-wheat",
-                "greek-agora-olives"
-              ]
-            },
-            absentReturn: true
           },
           "greek-susa-council-barley": {
             type: "greek-wheat",
@@ -16161,6 +16127,60 @@
             ]
           },
           {
+            id: "greek-acharnae-press-oil",
+            subject: "greek-story-aristophanes-acharnians-first",
+            at: "greek-acharnae",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            label: "Bring Olives for Oil",
+            text: "Dicaeopolis tips the Olives into his press and sets a flask of Olive Oil on the bench.",
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-agora-olives",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-agora-olives"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-acharnae-oil"
+              }
+            ]
+          },
+          {
+            id: "greek-trachis-weave-linen",
+            subject: "greek-story-sophocles-women-of-trachis-first",
+            at: "greek-trachis",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            label: "Bring Wool for Linen",
+            text: "Deianeira sets the Wool on her loom and weaves a length of Linen. She folds it on the bench.",
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-wool-bale",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-wool-bale"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-trachis-linen"
+              }
+            ]
+          },
+          {
             id: "greek-delphi-rumour-pagasae",
             subject: "greek-story-euripides-ion-first",
             at: "greek-ion-court",
@@ -16184,7 +16204,7 @@
             at: "greek-ion-court",
             on: "talk",
             humanOnly: true,
-            text: "The Pythia points south to the Sacred Way. \u201CBeyond Athens, the Saronic Road runs to the Argolid. Medea\u2019s Nurse keeps the house at Corinth and seals jars for travelers.\u201D",
+            text: "The Pythia points south to the Sacred Way. \u201CBeyond Athens, the Saronic Road runs to the Argolid. Medea\u2019s Nurse keeps the house at Corinth.\u201D",
             requires: [
               {
                 kind: "not",
@@ -18282,7 +18302,6 @@
             "greek-areopagus-witness-water",
             "greek-agora-cheese",
             "greek-agora-olives",
-            "greek-quay-stores",
             "greek-story-aristophanes-knights-private-supper-tally",
             "greek-story-aristophanes-clouds-counter-plea",
             "greek-story-aristophanes-wasps-impounded-plate",
@@ -18301,14 +18320,11 @@
             "greek-wool-fillets",
             "greek-heralds-wand",
             "greek-ember-pot",
-            "greek-travel-cloaks",
             "greek-hearth-charcoal",
-            "greek-oracle-wreath",
             "greek-jurors-pay",
             "greek-honey-cake",
             "greek-truce-wine",
             "greek-pitch-jar",
-            "greek-little-oil-flask",
             "greek-gold-cup",
             "greek-olive-sprig",
             "greek-wool-bale",
@@ -18340,12 +18356,13 @@
             "greek-rhesus-stable-count",
             "greek-cyclops-silenus-cheese",
             "greek-helen-pagasae-report",
+            "greek-acharnae-oil",
+            "greek-trachis-linen",
+            "greek-delphi-wreath",
             "greek-argive-barley-cakes",
             "greek-corinth-amphora",
-            "greek-sea-stores",
             "greek-acharnae-barley",
             "greek-acharnae-olives",
-            "greek-cithaeron-basket",
             "greek-susa-council-barley",
             "greek-danaids-vote-writ",
             "greek-crag-fork-marker",
@@ -18594,6 +18611,8 @@
             "greek-argos-hear-tomb-witness",
             "greek-ajax-household-receives-traveler",
             "greek-colonus-welcome-at-watch",
+            "greek-acharnae-press-oil",
+            "greek-trachis-weave-linen",
             "greek-delphi-rumour-pagasae",
             "greek-delphi-rumour-corinth",
             "greek-cithaeron-name-roads",
@@ -31101,7 +31120,13 @@
   // v2/card-game/merged-items.json
   var merged_items_default = {
     "greek-barley-sack": "greek-wheat",
-    "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese"
+    "greek-cithaeron-basket": "greek-provisions",
+    "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese",
+    "greek-little-oil-flask": "greek-acharnae-oil",
+    "greek-oracle-wreath": "greek-delphi-wreath",
+    "greek-quay-stores": "greek-provisions",
+    "greek-sea-stores": "greek-provisions",
+    "greek-travel-cloaks": "greek-trachis-linen"
   };
 
   // v2/card-game/world/merged-items.mjs
@@ -31109,6 +31134,14 @@
   var authoredHolder = (id) => packThings[id]?.holder;
   var moved = (s, id) => !usedUp(s, id) && !gone(s, id) && (s.items[id].history.length > 0 || Boolean(s.actors?.[rootHolder(s, id)]));
   var untouched = (s, id) => !gone(s, id) && !s.items[id].history.length && (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
+  function enabledWhenMade(s, id) {
+    if (!usedUp(s, id)) return entityEnabled(s, id);
+    const was = s.usedUp;
+    s.usedUp = was.filter((other) => other !== id);
+    const ok = entityEnabled(s, id);
+    s.usedUp = was;
+    return ok;
+  }
   var mergedItems = (merges = merged_items_default) => Object.entries(merges ?? {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   function rewriteWants(a, map) {
     for (const w of [a?.want, ...a?.under || []].filter(Boolean)) {
@@ -31117,9 +31150,10 @@
         w.step.items = [...new Set(w.step.items.map((id) => map.get(id) ?? id))];
     }
   }
-  function keepHands(s, actors2) {
+  function keepHands(s, actors2, leaving) {
     const count = {};
     for (const id of Object.keys(s.items)) {
+      if (leaving.has(id)) continue;
       const root = rootHolder(s, id);
       count[root] = (count[root] ?? 0) + 1;
     }
@@ -31144,7 +31178,7 @@
     const taken = /* @__PURE__ */ new Set(), placed = /* @__PURE__ */ new Map();
     for (const [old, to] of [...pairs].sort((a, b) => human(a[0]) - human(b[0]))) {
       const item = s.items[old];
-      if (moved(s, old) && !taken.has(to) && untouched(s, to) && entityEnabled(s, to)) {
+      if (moved(s, old) && !taken.has(to) && untouched(s, to) && enabledWhenMade(s, to)) {
         if (usedUp(s, to)) s.usedUp = s.usedUp.filter((id) => id !== to);
         Object.assign(s.items[to], { holder: item.holder, history: item.history });
         taken.add(to);
@@ -31168,7 +31202,7 @@
         if (fact?.source?.about === old) fact.source.about = to;
     }
     for (const a of Object.values(s.actors || {})) rewriteWants(a, map);
-    keepHands(s, placed);
+    keepHands(s, placed, new Set(map.keys()));
     return [...taken].sort();
   }
 

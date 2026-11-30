@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 53,
+  "revision": 54,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -5887,32 +5887,6 @@
         }
       },
       {
-        "id": "item:greek-quay-stores",
-        "kind": "recipe",
-        "title": "Travel Provisions is made",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "recipe": {
-          "by": "greek-quay-host",
-          "consumes": [
-            "greek-agora-cheese",
-            "greek-agora-olives"
-          ]
-        },
-        "prerequisites": {
-          "item": [
-            "greek-agora-cheese",
-            "greek-agora-olives"
-          ]
-        }
-      },
-      {
         "id": "item:greek-story-aristophanes-knights-private-supper-tally",
         "kind": "item",
         "title": "Private Supper Tally appears",
@@ -7436,9 +7410,9 @@
         }
       },
       {
-        "id": "item:greek-sea-stores",
+        "id": "item:greek-delphi-wreath",
         "kind": "recipe",
-        "title": "Travel Provisions is made",
+        "title": "Oracle Wreath is made",
         "cond": {
           "op": "and",
           "of": []
@@ -7448,42 +7422,16 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-pagasae-pilot",
+          "by": "greek-story-euripides-ion-first",
           "consumes": [
-            "greek-wheat",
-            "greek-wine-skin"
+            "greek-olive-sprig",
+            "greek-wool-bale"
           ]
         },
         "prerequisites": {
           "item": [
-            "greek-wheat",
-            "greek-wine-skin"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-cithaeron-basket",
-        "kind": "recipe",
-        "title": "Travel Provisions is made",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "recipe": {
-          "by": "greek-story-euripides-bacchae-first",
-          "consumes": [
-            "greek-wheat",
-            "greek-agora-olives"
-          ]
-        },
-        "prerequisites": {
-          "item": [
-            "greek-agora-olives",
-            "greek-wheat"
+            "greek-olive-sprig",
+            "greek-wool-bale"
           ]
         }
       },
@@ -20873,6 +20821,76 @@
         "retires": []
       },
       {
+        "id": "act:greek-acharnae-press-oil",
+        "kind": "act",
+        "title": "Bring Olives for Oil",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-agora-olives,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Olives",
+        "ids": "the traveler holds greek-agora-olives",
+        "latch": [],
+        "live": [
+          "holding(item=greek-agora-olives,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-agora-olives"
+          ]
+        },
+        "at": "greek-acharnae",
+        "subject": "greek-story-aristophanes-acharnians-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-agora-olives"
+        ]
+      },
+      {
+        "id": "act:greek-trachis-weave-linen",
+        "kind": "act",
+        "title": "Bring Wool for Linen",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-wool-bale,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Wool",
+        "ids": "the traveler holds greek-wool-bale",
+        "latch": [],
+        "live": [
+          "holding(item=greek-wool-bale,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-wool-bale"
+          ]
+        },
+        "at": "greek-trachis",
+        "subject": "greek-story-sophocles-women-of-trachis-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-wool-bale"
+        ]
+      },
+      {
         "id": "act:greek-delphi-rumour-pagasae",
         "kind": "act",
         "cond": {
@@ -22854,13 +22872,13 @@
       {
         "avatar": "greek-story-euripides-medea-first",
         "kind": "item",
-        "target": "greek-travel-cloaks",
+        "target": "greek-trachis-linen",
         "items": []
       },
       {
         "avatar": "greek-story-euripides-hippolytus-second",
         "kind": "item",
-        "target": "greek-oracle-wreath",
+        "target": "greek-delphi-wreath",
         "items": []
       },
       {
@@ -22924,7 +22942,7 @@
       {
         "avatar": "greek-story-aristophanes-frogs-second",
         "kind": "item",
-        "target": "greek-little-oil-flask",
+        "target": "greek-acharnae-oil",
         "items": []
       },
       {
@@ -22939,6 +22957,12 @@
         "avatar": "greek-piraeus-pilot",
         "kind": "item",
         "target": "greek-pitch-jar",
+        "items": []
+      },
+      {
+        "avatar": "greek-pagasae-pilot",
+        "kind": "item",
+        "target": "greek-agora-cheese",
         "items": []
       }
     ],
@@ -25898,16 +25922,12 @@
         "name": "Olives",
         "holder": "greek-athens",
         "home": "greek-athens",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-quay-stores",
-        "name": "Travel Provisions",
-        "holder": "greek-piraeus",
-        "home": "greek-piraeus",
-        "consumedBy": [],
-        "readBy": []
+        "consumedBy": [
+          "greek-acharnae-press-oil"
+        ],
+        "readBy": [
+          "act:greek-acharnae-press-oil"
+        ]
       },
       {
         "id": "greek-story-aristophanes-knights-private-supper-tally",
@@ -26049,23 +26069,9 @@
         "readBy": []
       },
       {
-        "id": "greek-travel-cloaks",
-        "name": "Linen",
-        "holder": "greek-argive-jury",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-hearth-charcoal",
         "name": "Basket of Charcoal",
         "holder": "greek-corinth",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-oracle-wreath",
-        "name": "Oracle Wreath",
-        "holder": "greek-argos-sanctuary",
         "consumedBy": [],
         "readBy": []
       },
@@ -26099,14 +26105,6 @@
         "readBy": []
       },
       {
-        "id": "greek-little-oil-flask",
-        "name": "Olive Oil",
-        "holder": "greek-thinkery",
-        "home": "greek-thinkery",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-gold-cup",
         "name": "Libation Cup",
         "holder": "greek-acropolis",
@@ -26117,6 +26115,7 @@
         "id": "greek-olive-sprig",
         "name": "Sacred Olive Sprig",
         "holder": "greek-colonus",
+        "home": "greek-colonus",
         "consumedBy": [],
         "readBy": []
       },
@@ -26125,8 +26124,12 @@
         "name": "Wool",
         "holder": "greek-thetis",
         "home": "greek-thetis",
-        "consumedBy": [],
-        "readBy": []
+        "consumedBy": [
+          "greek-trachis-weave-linen"
+        ],
+        "readBy": [
+          "act:greek-trachis-weave-linen"
+        ]
       },
       {
         "id": "greek-lustral-water",
@@ -26333,6 +26336,30 @@
         "readBy": []
       },
       {
+        "id": "greek-acharnae-oil",
+        "name": "Olive Oil",
+        "holder": "greek-acharnae",
+        "home": "greek-acharnae",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-trachis-linen",
+        "name": "Linen",
+        "holder": "greek-trachis",
+        "home": "greek-trachis",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-delphi-wreath",
+        "name": "Oracle Wreath",
+        "holder": "greek-ion-court",
+        "home": "greek-ion-court",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
         "id": "greek-argive-barley-cakes",
         "name": "Grain",
         "holder": "greek-argolid-road",
@@ -26349,14 +26376,6 @@
         "readBy": []
       },
       {
-        "id": "greek-sea-stores",
-        "name": "Travel Provisions",
-        "holder": "greek-pagasae",
-        "home": "greek-pagasae",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-acharnae-barley",
         "name": "Grain",
         "holder": "greek-acharnae",
@@ -26369,14 +26388,6 @@
         "name": "Olives",
         "holder": "greek-acharnae",
         "home": "greek-acharnae",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-cithaeron-basket",
-        "name": "Travel Provisions",
-        "holder": "greek-cithaeron-shrine",
-        "home": "greek-cithaeron-shrine",
         "consumedBy": [],
         "readBy": []
       },
@@ -26511,6 +26522,11 @@
         "choice:greek-story-aristophanes-acharnians-outcome=second",
         "place:greek-acharnae",
         "resident:greek-story-aristophanes-acharnians-second"
+      ],
+      "act:greek-acharnae-press-oil": [
+        "item:greek-agora-olives",
+        "place:greek-acharnae",
+        "resident:greek-story-aristophanes-acharnians-first"
       ],
       "act:greek-acharnae-private-loaf-supply": [
         "choice:greek-story-aristophanes-acharnians-outcome=first",
@@ -27966,6 +27982,11 @@
         "place:greek-trachis",
         "resident:greek-trachis"
       ],
+      "act:greek-trachis-weave-linen": [
+        "item:greek-wool-bale",
+        "place:greek-trachis",
+        "resident:greek-story-sophocles-women-of-trachis-first"
+      ],
       "act:greek-troezen-hear-the-nurse": [
         "choice:greek-story-euripides-hippolytus-outcome=first",
         "place:greek-troezen",
@@ -28672,11 +28693,6 @@
         "item:greek-wheat",
         "resident:greek-baker"
       ],
-      "item:greek-cithaeron-basket": [
-        "item:greek-agora-olives",
-        "item:greek-wheat",
-        "resident:greek-story-euripides-bacchae-first"
-      ],
       "item:greek-colonus-private-household-seal": [
         "flag:greek-colonus-household-welcome",
         "flag:greek-open-door-colonus-done"
@@ -28699,6 +28715,11 @@
       ],
       "item:greek-delphi-private-door-seal": [
         "choice:greek-story-euripides-ion-outcome=second"
+      ],
+      "item:greek-delphi-wreath": [
+        "item:greek-olive-sprig",
+        "item:greek-wool-bale",
+        "resident:greek-story-euripides-ion-first"
       ],
       "item:greek-egypt-testimony": [
         "choice:greek-helen-account=egypt"
@@ -28769,21 +28790,11 @@
         "item:greek-wine-skin",
         "resident:greek-shipmaster"
       ],
-      "item:greek-quay-stores": [
-        "item:greek-agora-cheese",
-        "item:greek-agora-olives",
-        "resident:greek-quay-host"
-      ],
       "item:greek-rhesus-bedside-deposition": [
         "act:greek-story-euripides-rhesus-first-answer"
       ],
       "item:greek-rhesus-stable-count": [
         "act:greek-story-euripides-rhesus-second-answer"
-      ],
-      "item:greek-sea-stores": [
-        "item:greek-wheat",
-        "item:greek-wine-skin",
-        "resident:greek-pagasae-pilot"
       ],
       "item:greek-story-aeschylus-agamemnon-object": [
         "choice:greek-atreid-account=aeschylus",
@@ -29298,6 +29309,9 @@
       ],
       "want:greek-market-neighbor": [
         "resident:greek-market-neighbor"
+      ],
+      "want:greek-pagasae-pilot": [
+        "resident:greek-pagasae-pilot"
       ],
       "want:greek-patroclus": [
         "resident:greek-patroclus"
@@ -30686,6 +30700,11 @@
       "class": "live",
       "words": "the traveler holds greek-aeschylean-welcome-seal"
     },
+    "holding(item=greek-agora-olives,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-agora-olives"
+    },
     "holding(item=greek-ajax-plea,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -30945,6 +30964,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-wine-skin"
+    },
+    "holding(item=greek-wool-bale,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-wool-bale"
     },
     "in_hand(item=cloth)": {
       "kind": "in_hand",
