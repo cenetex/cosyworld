@@ -32,11 +32,11 @@ use crate::{
 /// Every counter the server accepts. The client mirrors this list in
 /// `v2/card-game/metrics.mjs`; a name outside it refuses the whole batch.
 ///
-/// Four names can no longer be produced by the table on rules 132 and stay
+/// Three names can no longer be produced by the table on rules 132 and stay
 /// here only because an older client may still send them: `play.light` and
-/// `play.snuff` (Light and Snuff stopped being plays), `play.refuel` (a lamp
-/// refuels by itself after a play) and `play.retreat` (a retreat is a battle's
-/// outcome, not a play). `play.attack`, `play.intercept` and `play.guard`
+/// `play.snuff` (Light and Snuff stopped being plays) and `play.retreat` (a
+/// battle's outcome). `play.refuel` is a play again from rules 251: fuel and
+/// a dry Lamp played together. `play.attack`, `play.intercept` and `play.guard`
 /// remain, and `eat`, `gate`, `pack` and `craft` plays count as `play.other`.
 pub(crate) const COUNTERS: &str = "\
     session.start session.end play.accompany play.ask play.attack \

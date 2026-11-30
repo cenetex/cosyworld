@@ -3764,6 +3764,7 @@
       "art": "assets/greek-drama/oil-lekythos.png",
       "home": "greek-colonus",
       "tags": ["staple"],
+      "refuels": "lamp",
       "absentReturn": true
     },
     "greek-shovel": {
@@ -6047,9 +6048,19 @@
           "role": "actor"
         },
         {
-          "kind": "item_present",
-          "item": "cloth",
-          "place": "greek-polynices-hollow"
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_present",
+              "item": "cloth",
+              "place": "greek-polynices-hollow"
+            },
+            {
+              "kind": "item_present",
+              "item": "greek-shelter-blanket",
+              "place": "greek-polynices-hollow"
+            }
+          ]
         },
         {
           "kind": "item_near",
@@ -8807,7 +8818,17 @@
     "greek-argives": {
       "name": "the Argives",
       "leader": "greek-adrastus",
-      "members": ["greek-adrastus", "greek-argive-mother", "greek-iphis"]
+      "members": [
+        "greek-adrastus",
+        "greek-argive-mother",
+        "greek-iphis",
+        "greek-story-aeschylus-suppliant-women-first",
+        "greek-story-aeschylus-suppliant-women-second"
+      ],
+      "guard": "greek-story-aeschylus-suppliant-women-second",
+      "posts": [],
+      "want": "greek-shovel",
+      "forbids": "greek-creon-writ"
     },
     "greek-athenians": {
       "name": "the Athenians",
@@ -8815,8 +8836,15 @@
       "members": [
         "greek-story-aristophanes-acharnians-first",
         "greek-story-aristophanes-lysistrata-first",
-        "greek-story-aristophanes-peace-first"
-      ]
+        "greek-story-aristophanes-peace-first",
+        "greek-theseus",
+        "greek-colonus-theseus",
+        "greek-colonus-keeper"
+      ],
+      "guard": "greek-colonus-theseus",
+      "posts": [],
+      "want": "greek-oil-flask",
+      "forbids": "greek-creon-writ"
     },
     "greek-spartans": {
       "name": "the Spartans",
@@ -8825,6 +8853,36 @@
         "greek-story-aristophanes-lysistrata-second",
         "greek-story-aristophanes-acharnians-second"
       ]
+    },
+    "greek-creons-thebes": {
+      "name": "Creon’s Thebes",
+      "leader": "greek-creon",
+      "members": [
+        "greek-creon",
+        "greek-guard",
+        "greek-elder"
+      ],
+      "guard": "greek-guard",
+      "posts": [
+        {
+          "from": "greek-gate",
+          "to": "greek-battlefield"
+        }
+      ],
+      "want": "greek-creon-writ",
+      "forbids": "greek-shovel"
+    },
+    "greek-house-of-oedipus": {
+      "name": "the House of Oedipus",
+      "leader": "greek-antigone",
+      "members": [
+        "greek-antigone",
+        "greek-ismene"
+      ],
+      "guard": "greek-antigone",
+      "posts": [],
+      "want": "greek-household-token",
+      "forbids": "greek-creon-writ"
     }
   },
   "wars": [

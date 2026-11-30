@@ -14,10 +14,23 @@ const read = (path) =>
 export function currentSharedEngine(transform = (source) => source) {
   return sharedEngine(newest(read("rules.json")), transform);
 }
+export const PACK_ITEM_FIELD_SINCE = { refuels: 251 };
+const GUARD_FIELDS_SINCE = 251;
+export function contentFor(version, content = JSON.parse(read("content.json"))) {
+  for (const pack of content.files["v2/card-game/packs.json"].packs) {
+    for (const item of Object.values(pack.items || {}))
+      for (const [field, since] of Object.entries(PACK_ITEM_FIELD_SINCE))
+        if (version < since) delete item[field];
+    if (version < GUARD_FIELDS_SINCE)
+      for (const faction of Object.values(pack.factions || {}))
+        for (const key of ["guard", "posts", "want", "forbids"]) delete faction[key];
+  }
+  return content;
+}
 export function sharedEngine(version, transform = (source) => source) {
   const runtime = vm.createContext({
     structuredClone,
-    cardContent: JSON.parse(read("content.json")),
+    cardContent: contentFor(version),
   });
   vm.runInContext(transform(read(`engine-v${version}.js`)), runtime);
   return runtime;

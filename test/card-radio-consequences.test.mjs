@@ -170,11 +170,12 @@ const thermos = "ratiradio-thermos",
 // key in the kitchen, and setting the beanie and Thermos down in the
 // Listening Room.
 const skipped = new Set([37, 44, 45]);
-// Meet the keeper at the station, then return to Pip's pond.
+// Meet the keeper, return to Pip's pond, and pour the oil once the lamp is dry.
 const localRoutePlays = (index) =>
   ({
     11: [["move", "station"]],
     12: [["move", "pond"]],
+    16: [["refuel", "oil"]],
     38: [["drop", glass]],
     41: [
       ["drop", stationKey],
