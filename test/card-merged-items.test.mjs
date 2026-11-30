@@ -6,7 +6,7 @@ import { mergeItems } from "../v2/card-game/world/merged-items.mjs";
 
 const OLD = "greek-truce-wine",
   NEW = "greek-unmixed-wine",
-  OTHER = "greek-little-oil-flask";
+  OTHER = "greek-gold-cup";
 const world = () => createWorld({ seed: 3 });
 const carried = (s, actor) =>
   Object.keys(s.items).filter((id) => s.items[id].holder === actor);

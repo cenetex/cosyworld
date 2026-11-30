@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 53,
+  "revision": 54,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1366,8 +1366,7 @@
       "place": "greek-colonus",
       "home": "greek-colonus",
       "values": {
-        "greek-provisions": 2,
-        "greek-cithaeron-basket": 2
+        "greek-provisions": 2
       },
       "seed": "The Lower Ferryman.",
       "portrait": "assets/greek-drama/chthonic-ferryman.png",
@@ -1848,8 +1847,7 @@
       "home": "greek-piraeus",
       "values": {
         "greek-agora-cheese": 2,
-        "greek-agora-olives": 2,
-        "greek-quay-stores": 1
+        "greek-agora-olives": 2
       },
       "seed": "Thaleia the Quay Host.",
       "portrait": "assets/greek-drama/open-door-quay-host.webp",
@@ -2509,7 +2507,7 @@
       "seed": "Philoctetes asks for help with the dispute at The Lemnian Cave.",
       "text": "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering.",
       "values": {
-        "greek-sea-stores": 4
+        "greek-provisions": 4
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2601,11 +2599,11 @@
       "text": "I have one day to get the children out before Creon’s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens.",
       "values": {
         "greek-story-aeschylus-suppliant-women-object": 5,
-        "greek-travel-cloaks": 6
+        "greek-trachis-linen": 6
       },
       "want": {
         "kind": "item",
-        "target": "greek-travel-cloaks"
+        "target": "greek-trachis-linen"
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2659,11 +2657,11 @@
       "seed": "Theseus has a stake in the dispute at The Palace Steps at Troezen.",
       "values": {
         "greek-story-euripides-orestes-object": 5,
-        "greek-oracle-wreath": 6
+        "greek-delphi-wreath": 6
       },
       "want": {
         "kind": "item",
-        "target": "greek-oracle-wreath"
+        "target": "greek-delphi-wreath"
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2898,6 +2896,10 @@
       "personalQuests": false,
       "seed": "The Pythia asks for help with the dispute at Apollo’s Temple at Delphi.",
       "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
+      "values": {
+        "greek-olive-sprig": 2,
+        "greek-wool-bale": 2
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -3491,11 +3493,11 @@
       "seed": "Euripides has a stake in the dispute at The Underworld Landing.",
       "values": {
         "greek-story-aristophanes-thesmophoria-object": 5,
-        "greek-little-oil-flask": 6
+        "greek-acharnae-oil": 6
       },
       "want": {
         "kind": "item",
-        "target": "greek-little-oil-flask"
+        "target": "greek-acharnae-oil"
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3656,6 +3658,11 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Philon stays by the mooring stones at Pagasae and names the Scylla's next ports for travelers arriving from Pherae.",
+      "want": {
+        "kind": "item",
+        "target": "greek-agora-cheese",
+        "step": { "verb": "eat" }
+      },
       "tastes": {
         "likes": "travelers who ask how to get home",
         "sore": "charts laid down where the tide can reach them"

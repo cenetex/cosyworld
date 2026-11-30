@@ -1,0 +1,67 @@
+{
+  "items": {
+    "greek-acharnae-oil": {
+      "type": "greek-oil-flask",
+      "holder": "greek-acharnae",
+      "home": "greek-acharnae",
+      "startsUsed": true,
+      "absentReturn": true
+    },
+    "greek-trachis-linen": {
+      "type": "greek-shelter-blanket",
+      "holder": "greek-trachis",
+      "home": "greek-trachis",
+      "startsUsed": true,
+      "absentReturn": true
+    },
+    "greek-delphi-wreath": {
+      "name": "Oracle Wreath",
+      "holder": "greek-ion-court",
+      "home": "greek-ion-court",
+      "art": "assets/greek-drama/olive-branch.webp",
+      "seed": "A wreath a traveler wears home from an oracle.",
+      "startsUsed": true,
+      "locked": {
+        "by": "greek-story-euripides-ion-first",
+        "consumes": ["greek-olive-sprig", "greek-wool-bale"]
+      },
+      "absentReturn": true
+    }
+  },
+  "choices": [
+    {
+      "id": "greek-acharnae-press-oil",
+      "subject": "greek-story-aristophanes-acharnians-first",
+      "at": "greek-acharnae",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "label": "Bring Olives for Oil",
+      "text": "Dicaeopolis tips the Olives into his press and sets a flask of Olive Oil on the bench.",
+      "requires": [
+        { "kind": "holding", "item": "greek-agora-olives", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-agora-olives" },
+        { "kind": "drop_item", "item": "greek-acharnae-oil" }
+      ]
+    },
+    {
+      "id": "greek-trachis-weave-linen",
+      "subject": "greek-story-sophocles-women-of-trachis-first",
+      "at": "greek-trachis",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "label": "Bring Wool for Linen",
+      "text": "Deianeira sets the Wool on her loom and weaves a length of Linen. She folds it on the bench.",
+      "requires": [
+        { "kind": "holding", "item": "greek-wool-bale", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-wool-bale" },
+        { "kind": "drop_item", "item": "greek-trachis-linen" }
+      ]
+    }
+  ]
+}
