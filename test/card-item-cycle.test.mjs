@@ -66,7 +66,9 @@ const LOOP = ["greek-bread", "greek-test-figs", "greek-test-wine"];
 const unmade = (id) =>
   !LOOP.includes(id) && !packDefinition("greek-drama").items[id]?.locked;
 const inLoop = (used) =>
-  used.filter((id) => id !== "greek-ash-urn" && !unmade(id));
+  used.filter(
+    (id) => !["greek-ash-urn", "greek-cithaeron-basket"].includes(id) && !unmade(id),
+  );
 const act = (s, kind, fields = {}, actor = "vale") =>
   reload(playOne(s, { kind, ...fields }, actor));
 const wait = (s) => act(s, "wait", { sleep: undefined });

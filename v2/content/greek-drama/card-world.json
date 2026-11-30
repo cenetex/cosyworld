@@ -1276,7 +1276,8 @@
       "place": "greek-colonus",
       "home": "greek-colonus",
       "values": {
-        "greek-provisions": 2
+        "greek-provisions": 2,
+        "greek-cithaeron-basket": 2
       },
       "seed": "The Lower Ferryman.",
       "portrait": "assets/greek-drama/chthonic-ferryman.png",
@@ -2911,6 +2912,10 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-first.png",
       "place": "greek-cithaeron-shrine",
       "home": "greek-cithaeron-shrine",
+      "values": {
+        "greek-acharnae-barley": 2,
+        "greek-acharnae-olives": 2
+      },
       "travels": false,
       "standoffs": false,
       "personalQuests": false,
