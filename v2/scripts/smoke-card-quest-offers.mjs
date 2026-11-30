@@ -457,7 +457,8 @@ try {
       await page.waitForFunction(() => !document.querySelector("#hand [data-revealing]"));
       assert.equal(await tarot.getAttribute("data-unrevealed"), "false");
       assert.match(await tarot.locator(".art img").getAttribute("src"), /arcanum-0/u);
-      assert.equal(await heading(), "Collect The Fool");
+      const invitation = "The Fool · Enter a place new to you with empty hands";
+      assert.equal(await heading(), invitation);
       assert.equal(await tarot.locator(".quest-verb").textContent(), "Collect");
       assert.equal(await tarot.locator(".quest-level").textContent(), "");
       assert.equal(await tarot.getAttribute("aria-label"), "Collect The Fool");
@@ -470,7 +471,7 @@ try {
       await showTarot();
       if ((await tarot.getAttribute("aria-pressed")) !== "true") await tapCard(tarot);
       await t.ready();
-      assert.equal(await heading(), "Collect The Fool", "the saved reward still waits for Collect");
+      assert.equal(await heading(), invitation, "the saved reward retains the crossing invitation");
       assert.equal(await page.locator("[data-drop-quest]").count(), 0);
       const collect = readyActionButton(page, "accept");
       await page.waitForFunction(() => document.querySelector('#card-actions [data-action="accept"]')?.dataset.tapHint === "Tap to collect");

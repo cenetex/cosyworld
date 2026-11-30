@@ -31,7 +31,6 @@ import {
   decodeSave,
   encodeSave,
   legalActions,
-  places,
   play,
   validateWorld,
 } from "../v2/card-game/world.mjs";
@@ -76,11 +75,7 @@ const cards = (s) => spreadOf(s, "vale").map((slot) => slot.card);
 const foolDone = (s) => {
   for (const item of Object.values(s.items))
     if (item.holder === "vale") item.holder = "pond";
-  const fresh = Object.keys(places).filter(
-    (id) => !s.actors.vale.visited.includes(id),
-  );
-  s.actors.vale.visited = [...s.actors.vale.visited, ...fresh.slice(0, 6)];
-  return wait(s);
+  return act(s, (a) => a.kind === "move" && !s.actors.vale.visited.includes(a.target));
 };
 const firstVisit = () => {
   let s = act(

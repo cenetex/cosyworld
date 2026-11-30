@@ -4,6 +4,7 @@ import {
   packDefinitions,
 } from "../v2/card-game/pack-registry.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
+import { createPipWorld } from "../v2/card-game/pip-landing.mjs";
 import { attemptPlay } from "../v2/card-game/save-guard.mjs";
 import {
   createWorld,
@@ -30,7 +31,7 @@ const talk = (world) =>
   act(world, (a) => a.kind === "talk" && a.target === "listener");
 
 function states(seed) {
-  let world = createWorld({ seed });
+  let world = createPipWorld(seed);
   world.actors.vale.arcana = { proved: [], did: [], calls: 3 };
   world.actors.vale.place = world.actors.listener.place;
   const out = { called: (world = reload(world)) };
@@ -42,11 +43,15 @@ function states(seed) {
     reload(world),
     (a) => a.kind === "accept" && a.tarot === 0 && a.label === "Turn over",
   );
-  out.selling = world = act(
+  out.collected = world = act(
     world,
     (a) =>
       a.kind === "accept" && a.tarot !== undefined && a.label === "Collect",
   );
+  out.crossed = world = act(world, (a) => a.kind === "move" && a.target === "station");
+  out.chosen = world = act(world, (a) => a.tarot === "arcanum-1");
+  world = act(world, (a) => a.kind === "drop" && a.tarot === 0);
+  out.selling = world = act(world, (a) => a.kind === "move" && a.target === "pond");
   out.sellingReloaded = reload(world);
   world = structuredClone(world);
   world.items["willows-pipe"].holder = "vale";
@@ -76,19 +81,18 @@ function leftAt(world, id = BRANCH, spot = "greek-athens") {
 }
 
 describe("every play beside the Listener", () => {
-  it("is made or refused before sending, never after", () => {
-    for (const seed of [3, 5, 8])
-      for (const [name, world] of Object.entries(states(seed)))
-        for (const action of legalActions(world, "vale")) {
-          const result = tryPlay(world, action);
-          expect(
-            result.fault?.cause?.check ?? result.fault?.cause,
-            `${seed} ${name} ${action.key}`,
-          ).toBeUndefined();
-          expect(result.ok, `${name} ${action.key}: ${result.error}`).toBe(
-            true,
-          );
-        }
+  it.each([3, 5, 8])("is made or refused before sending, never after, in seed %i", (seed) => {
+    for (const [name, world] of Object.entries(states(seed)))
+      for (const action of legalActions(world, "vale")) {
+        const result = tryPlay(world, action);
+        expect(
+          result.fault?.cause?.check ?? result.fault?.cause,
+          `${seed} ${name} ${action.key}`,
+        ).toBeUndefined();
+        expect(result.ok, `${name} ${action.key}: ${result.error}`).toBe(
+          true,
+        );
+      }
   });
 });
 

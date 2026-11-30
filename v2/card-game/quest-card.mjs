@@ -211,7 +211,7 @@ export function questLabel(quest, near, caption, known = () => true) {
   if (quest.face === "offered") return quest.ready ? `${quest.heading} from the Listener` : "View the Listener's card offer";
   if (quest.turnable) return "Turn over the face-down card";
   if (quest.face === "down") return "A face-down card";
-  if (quest.face === "reward") return questCaption(quest);
+  if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
   if (quest.offer) return offerWords(quest, known);
   if (quest.bonus) return `Bonus quest: ${caption}`;
   const title = quest.level ? `Level Up ${romanLevel(quest.level)}: ${caption}` : caption;
