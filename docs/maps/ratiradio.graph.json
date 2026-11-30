@@ -1,7 +1,7 @@
 {
   "pack": "ratiradio",
   "name": "Night Shift at RatiRadio",
-  "revision": 5,
+  "revision": 6,
   "entry": "ratiradio-staff-kitchen",
   "entries": [
     {
@@ -372,34 +372,6 @@
             "ratiradio-red-beanie"
           ]
         }
-      },
-      {
-        "id": "item:ratiradio-request-slip",
-        "kind": "item",
-        "title": "Request Slip appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=rati-awake,value=true)"
-            }
-          ]
-        },
-        "words": "rati-awake is set",
-        "ids": "rati-awake is set",
-        "latch": [
-          "flag(key=rati-awake,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "ratiradio-wake-rati"
-          ],
-          "flag": [
-            "rati-awake"
-          ]
-        }
       }
     ],
     "acts": [
@@ -663,13 +635,11 @@
         ],
         "clearedBy": [],
         "readBy": [
-          "item:ratiradio-request-slip",
           "resident:ratiradio-rati"
         ],
         "gates": [
           "route:ratiradio-listening-room>ratiradio-broadcast-booth",
-          "resident:ratiradio-rati",
-          "item:ratiradio-request-slip"
+          "resident:ratiradio-rati"
         ],
         "acts": [
           "act:ratiradio-open-broadcast-booth",
@@ -743,13 +713,6 @@
         ]
       },
       {
-        "id": "ratiradio-request-slip",
-        "name": "Request Slip",
-        "holder": "ratiradio-rati",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "ratiradio-portable-radio",
         "name": "Portable Radio",
         "holder": "ratiradio-broadcast-booth",
@@ -801,9 +764,6 @@
       ],
       "flag:raven-awake": [
         "act:ratiradio-return-things"
-      ],
-      "item:ratiradio-request-slip": [
-        "flag:rati-awake"
       ],
       "resident:ratiradio-rati": [
         "flag:rati-awake"
