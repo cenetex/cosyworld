@@ -269,10 +269,8 @@ mod tests {
         let mut w = World::create(None).unwrap();
         w.game["packs"]["greek-drama"]["scope"] = json!("full");
         assert_eq!(w.game["actors"]["greek-adrastus"]["place"], "greek-eleusis");
-        assert_eq!(
-            w.game["items"]["willows-notebook"]["holder"],
-            "willows-camp"
-        );
+        w.game["actors"]["willows-swede"]["place"] = json!("willows-bank");
+        assert_eq!(w.game["items"]["willows-paddle"]["holder"], "willows-bank");
         let path = kept(&format!("discord-guild:{GUILD}"), &w);
         let ids: Vec<String> = ["greek-aethra", "willows-swede"].map(String::from).into();
         let all = view(&path, GUILD, &ids).unwrap();

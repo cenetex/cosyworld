@@ -25,25 +25,25 @@ assert.deepEqual(
   stationProps,
 );
 const willows = createWorld({ opening: true, seed: 7 });
-willows.actors.vale.place = "willows-camp";
-assert.equal(willows.items["willows-notebook"].holder, "willows-camp");
+willows.actors.vale.place = "willows-bank";
+assert.equal(willows.items["willows-paddle"].holder, "willows-bank");
 assert.deepEqual(
   sceneStaging(willows, { currentState: true }).floorItems.map(({ id }) => id),
   [],
 );
-willows.packs.willows.flags["willows-willows-paced"] = true;
+willows.packs.willows.flags["willows-paddle-hooked"] = true;
 assert.deepEqual(
   sceneStaging(willows, { currentState: true }).floorItems.map(({ id }) => id),
-  ["willows-notebook"],
+  ["willows-paddle"],
 );
 const camp = structuredClone(station);
 const lead = "elysium-wayfinder";
 const known = [
   "bell",
-  "willows-map",
+  "willows-pipe",
   "willows-rope",
   "willows-sheet",
-  "willows-notebook",
+  "willows-provisions",
   "ratiradio-station-key",
   lead,
 ];

@@ -3,8 +3,8 @@ import { readPage } from "../v2/card-game/read-view.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 
-const BOOK = "willows-notebook";
-const book = packDefinition("willows").items[BOOK];
+const BOOK = "greek-creon-writ";
+const book = packDefinition("greek-drama").items[BOOK];
 
 it("shows a book's claims on its pages once, on the turn its reader read it", () => {
   let w = createWorld();
@@ -16,10 +16,10 @@ it("shows a book's claims on its pages once, on the turn its reader read it", ()
   expect(readPage(w, "vale", seen)).toEqual({
     seq: expect.any(Number),
     book: BOOK,
-    title: "The River Notebook",
-    author: "The Swede",
+    title: "Creon's Writ",
+    author: "Creon",
     claims: book.claims.map((claim) => claim.text),
-    pages: [1, 2, 3].map((n) => `assets/willows/notebook-page-${n}.png`),
+    pages: [],
   });
   expect(readPage(w, "moth", seen)).toBeNull();
   expect(readPage(w, "vale", w.eventSeq)).toBeNull();

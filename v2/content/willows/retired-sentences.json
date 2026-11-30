@@ -1,10 +1,23 @@
 {
-  "note": "Earlier Read wording remains valid in saved and still-open scenes.",
+  "note": "Earlier Read and card wording remains valid in saved and still-open scenes.",
   "sentences": [
     "The humming heard across the river comes from the willows themselves.",
     "The humming on the island is their sound, not the wind's.",
     "The island lies far from any house, with only willows, wind and the flooded Danube in sight.",
     "The willows stand closer to the tent at night than they do by day.",
-    "This stretch of the Danube has unwritten warnings for trespassers."
+    "This stretch of the Danube has unwritten warnings for trespassers.",
+    "A creased Danube map with a pencilled note in the margin.",
+    "A spare coil of hemp rope from the Swede's tent.",
+    "From the Crumbling Bank, the willows can be heard humming across the river and felt through the sand.",
+    "From the island there is no house in sight, only bent willow tops and the hiss of wind over the flooded Danube.",
+    "From the tent door, the nearest willow takes fewer paces to reach at night than by daylight.",
+    "On this reach of the Danube, the island warns trespassers without the courtesy of a sign.",
+    "One wooden paddle lies on the bank. Its blade has been scraped strangely thin.",
+    "The Swede's worn briar pipe, with words scratched around the bowl.",
+    "The island’s willows keep humming after the wind dies down."
+  ],
+  "names": [
+    "River Map",
+    "The River Notebook"
   ]
 }

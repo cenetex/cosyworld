@@ -24,8 +24,6 @@ const AUTHORS = {
   "hoppycat-concordance-compass": "hoppycat-rill-current",
   "ratiradio-station-key": "ratiradio-rati",
   "ratiradio-request-slip": "ratiradio-rati",
-  "willows-map": "willows-swede",
-  "willows-pipe": "willows-swede",
 };
 const WRIT = "greek-creon-writ",
   CREON = "greek-creon";
@@ -78,10 +76,6 @@ describe("text items that teach what they say", () => {
     let w = meeting("greek-palace");
     w = wait(w);
     expect(knows(w, CREON, WRIT)).toBe(true);
-    w.actors.vale.place = "willows-camp";
-    w = wait(wait(w));
-    for (const book of ["willows-map", "willows-pipe"])
-      expect(knows(w, "willows-swede", book), book).toBe(true);
     expect(w.items[WRIT].holder).toBe(CREON);
     expect(knows(w, "vale", WRIT)).toBe(false);
   });

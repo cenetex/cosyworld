@@ -5,10 +5,8 @@ A small card world based on Algernon Blackwood's 1907 story.
 Source: [The Willows, original English text](https://www.gutenberg.org/files/11438/11438-h/11438-h.htm).
 Project Gutenberg lists the original story as public domain in the USA.
 The pack draws on the original English text and uses new art. The exact
-source is in `source-text.txt`. The River Notebook, by the Swede, lies face
-down at the camp until the willows there are paced out by day. It holds three
-one-sentence claims distilled from the story's passages about the island and
-the river, and whoever reads it remembers them as the Swede's claims. The
+source is in `source-text.txt`. The island tells its story through places,
+signs and the Swede's few words; nothing on it is there to be read. The
 location and action descriptions connect the story to the game.
 
 The landing, camp and bank speak in the narrator's voice: each notices a change
@@ -38,7 +36,9 @@ willows (camp). By night: pacing it again and the patterings on the tent
 (camp), and the shapes over the willow tops (thicket). At any hour: the slit
 hull (landing), the missing bread (camp, with the Food Sack there), the hollows
 (thicket), the humming and the drowned man (bank), and, with the Swede at camp
-after the hull, bread and roots, comparing the signs. Each sign keeps its flag,
+after the hull, bread and roots, comparing the signs. The hollows and the
+drowned man need light: by day they show to anyone, by night only to someone
+carrying the Lamp from Black Pond. Each sign keeps its flag,
 so the Swede's poses follow it. A sign can be out of reach on a given visit.
 
 The Willow Thicket is a live road (`road: [camp, bank]`), like the Greek
@@ -49,13 +49,21 @@ The Swede's kit is scattered: the Worn Paddle, Waterproof Sheet, Tent Rope and
 Food Sack. While all four are at the camp the canoe is mended: anyone may paddle
 it between the landing and Black Pond, and the Swede leaves his camp as a
 travelling resident (`stayUntil`). Carry one away and both wait again. If the
-Swede takes the canoe himself, he leaves the world for good; his pipe stays on
-the sand and the canoe stays with the kit, so anyone may still paddle it while
-the four things lie at the camp. For now the
-sheet and sack lie at the landing and the paddle and rope at the bank; the
-specials draw will scatter them across the other worlds. The pot, spoon, map and
-pipe stay at the camp as lore objects, each inscribed with one short line from
-the story.
+Swede takes the canoe himself, he leaves the world for good, and the canoe stays
+with the kit, so anyone may still paddle it while the four things lie at the
+camp. The rope and the sack lie at the landing and the sheet in the thicket.
+The paddle hangs face down in the roots below the bank (`sealed`) until someone
+waits there holding the Tent Rope and fishes it up (`willows-hook-paddle`), so
+the rope is both a kit piece and the way to the paddle. With the Lamp, the rope
+and the paddle, hands are full: the sheet waits for a second trip.
+
+The Swede's Pipe lies somewhere on the island, cold, with sand in the bowl. He
+values it above anything else here. Given back, it stays in his hands; talk
+with him at his fire while he holds it and he smokes and says the one thing he
+will say about the willows ("still they hum"), and trusts the giver enough to
+travel with them (`willows-light-pipe`, trust 2). The River Map and the River
+Notebook (revision 3 and earlier) are gone: their sentences repeated what the
+signs already show. Saves that hold them load without them.
 
 The open canoe crossing selects `landing-mended.webp` by day, using the same
 kit conditions as travel. Removing a kit item removes that painting; the
@@ -136,7 +144,8 @@ accessibility rules.
 ## Checks
 
 `test/card-hum.test.mjs` covers the drone. `test/card-willows.test.mjs` covers
-signs found by waiting, the kit's return, the revision 2 upgrade, old saves and shared
+signs found by waiting, the paddle in the roots, the Lamp at night, the pipe,
+the kit's return, the revision 3 upgrade, old saves and shared
 play. The Rust Willows tests cover upgrades from released rules versions 16 and
 17 and journal replay. Play the changed path by hand at desktop and phone sizes
 with `npm run play:cards`.

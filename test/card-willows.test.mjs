@@ -1,7 +1,7 @@
 import "./helpers/no-dwell.mjs";
 import { selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { describe, expect, it } from "vitest";
-import { applyGeneratedText, narrativeContext } from "../v2/card-game/narrative.mjs";
+import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { summonTransport } from "../v2/card-game/pack-transport.mjs";
 import {
   createWorld,
@@ -34,8 +34,8 @@ import { cardChoices, availableCards, lockWords } from "../v2/card-game/cards.mj
 import { act as actOn, legal } from "./helpers/play.mjs";
 
 const pack = packDefinitions.find((p) => p.id === "willows");
-const BOOK = "willows-notebook";
-const PIPE_CLAIM = "claim:willows:willows-pipe:their-sound";
+const PADDLE = "willows-paddle";
+const PIPE = "willows-pipe";
 const find = (world, fields) =>
   legalActions(world).find((a) =>
     Object.entries(fields).every(([key, value]) => a[key] === value),
@@ -96,25 +96,7 @@ function discoveries() {
   let world = take(observe(island(), "examine-hull"), "provisions");
   world = drop(move(world, "willows-camp"), "provisions");
   world = observe(world, "count-stores");
-  const action = find(world, { kind: "talk", target: "willows-swede" });
-  const talk = play(world, action);
-  expect(talk.ok, talk.error).toBe(true);
-  world = talk.state;
-  const context = narrativeContext(world, action);
-  const [disclosure] = context.disclosures;
-  expect(disclosure).toMatchObject({
-    factId: PIPE_CLAIM, speaker: "willows-swede", listener: "vale", deferred: true,
-  });
-  const { factId, speaker, listener, eventSeq } = disclosure;
-  world = applyGeneratedText(world, context, {
-    revision: context.revision,
-    model: "fixture",
-    entries: [{
-      id: speaker,
-      text: "The wind can drop to nothing and those willows still hum.",
-      disclosed: { factId, speaker, listener, eventSeq },
-    }],
-  });
+  world = act(world, { kind: "talk", target: "willows-swede" });
   world = move(world, "willows-thicket");
   world = observe(world, "examine-hollows");
   world = move(world, "willows-bank");
@@ -125,61 +107,94 @@ function discoveries() {
 }
 function kitHome(world) {
   world.actors.vale.place = "willows-landing";
-  world = take(take(world, "sheet"), "provisions");
-  world = drop(drop(move(world, "willows-camp"), "sheet"), "provisions");
+  world = take(take(world, "rope"), "provisions");
+  world = drop(move(world, "willows-camp"), "provisions");
   world = move(move(world, "willows-thicket"), "willows-bank");
-  world = take(take(world, "paddle"), "rope");
+  world = take(observe(world, "hook-paddle"), "paddle");
   world = move(move(world, "willows-thicket"), "willows-camp");
-  return drop(drop(world, "paddle"), "rope");
+  world = drop(drop(world, "paddle"), "rope");
+  world = take(move(world, "willows-thicket"), "sheet");
+  return drop(move(world, "willows-camp"), "sheet");
 }
 
 describe("The Willows", () => {
-  it("lays the River Notebook face down at the camp until the willows are paced", () => {
-    const book = pack.items[BOOK];
-    expect(book).toMatchObject({ author: "willows-swede", sealed: {} });
+  it("keeps the Worn Paddle in the roots until someone lowers the Tent Rope from the bank", () => {
+    expect(pack.items[PADDLE].sealed).toEqual({});
     let world = createWorld({ seed: 7 });
-    world.actors.vale.place = "willows-camp";
-    expect(entityActive(world, BOOK)).toBe(false);
-    expect(sceneStaging(world, { currentState: true }).floorItems).toEqual([]);
-    expect(find(world, { item: BOOK })).toBeUndefined();
-    expect(lockWords(world, BOOK, () => true)).toBe("Wait at River Camp");
-    world = observe(world, "pace-willows");
-    expect(world.opened[BOOK]).toEqual(["vale"]);
-    world = act(take(world, "notebook"), { kind: "read", item: BOOK });
-    for (const claim of book.claims)
-      expect(world.knowledge.known.vale[`claim:willows:${BOOK}:${claim.id}`]?.kind).toBe("read");
-    const vale = narrativeContext(world).entities.find((e) => e.id === "vale");
-    expect(vale.facts).toContain(
-      `I read this just now in The River Notebook, by The Swede: ${book.claims[1].text}`,
-    );
+    world.actors.vale.place = "willows-bank";
+    expect(entityActive(world, PADDLE)).toBe(false);
+    expect(find(world, { item: PADDLE })).toBeUndefined();
+    expect(lockWords(world, PADDLE, () => true)).toBe("Hold Tent Rope");
+    for (let i = 0; i < 6; i++) world = act(world, { kind: "wait" });
+    expect(seen(world, "hook-paddle")).toBe(false);
+    expect(entityActive(world, PADDLE)).toBe(false);
+    world.actors.vale.place = "willows-landing";
+    world = take(world, "rope");
+    world = move(move(move(world, "willows-camp"), "willows-thicket"), "willows-bank");
+    world = observe(world, "hook-paddle");
+    expect(world.log.findLast((e) => e.verb === "wait").text).toMatch(/rope/);
+    world = take(world, "paddle");
+    world = drop(move(move(world, "willows-thicket"), "willows-camp"), "rope");
+    expect(world.items[PADDLE].holder).toBe("vale");
+    expect(entityActive(world, PADDLE)).toBe(true);
+  });
+
+  it("sees the hollows and the drowned man by day, or by night with the Lamp in hand", () => {
+    let world = clock(island(), true);
+    expect(world.items.lamp.holder).toBe("vale");
+    const dark = structuredClone(world);
+    dark.items.lamp.holder = "willows-landing";
+    let bank = move(move(move(dark, "willows-camp"), "willows-thicket"), "willows-bank");
+    for (let i = 0; i < 6; i++) bank = act(bank, { kind: "wait" });
+    expect(seen(bank, "look-beneath-roots")).toBe(false);
+    expect(seen(bank, "hear-humming")).toBe(true);
+    world = observe(move(move(world, "willows-camp"), "willows-thicket"), "examine-hollows");
+    world = observe(move(world, "willows-bank"), "look-beneath-roots");
+    expect(isNight(world)).toBe(true);
+  });
+
+  it("wins the Swede's trust with his lost pipe: he smokes it at his fire", () => {
+    expect(pack.items[PIPE].claims).toBeUndefined();
+    let world = island();
+    expect(world.items[PIPE].holder).toBe("willows-thicket");
+    world = take(move(move(world, "willows-camp"), "willows-thicket"), "pipe");
+    world = move(world, "willows-camp");
+    expect(world.actors["willows-swede"].trust.vale ?? 0).toBeLessThan(2);
+    world = act(world, { kind: "give", item: PIPE, target: "willows-swede" });
+    expect(world.items[PIPE].holder).toBe("willows-swede");
+    expect(world.packs.willows.flags["willows-pipe-lit"]).toBeFalsy();
+    world = act(world, { kind: "talk", target: "willows-swede" });
+    expect(world.packs.willows.flags["willows-pipe-lit"]).toBe(true);
+    expect(world.actors["willows-swede"].trust.vale).toBe(2);
+    expect(world.log.some((e) => e.text.includes("still they hum"))).toBe(true);
   });
 
   it.each([
-    ["held", "vale", ["Turn 0: Vale takes it."], true],
-    ["dropped elsewhere", "willows-thicket", ["Turn 0: Vale sets it down."], true],
-    ["given to the Swede", "willows-swede", ["Turn 0: Vale gives it to the Swede."], true],
-    ["given away beyond the island", "moth", ["Turn 0: Vale gives it to Pip."], true],
-    ["set back at the camp", "willows-camp", ["Turn 0: Vale sets it down."], false],
-    ["untouched", "willows-camp", [], false],
-  ])("loads an old save whose notebook was %s", (_, holder, history, open) => {
-    const old = discoveries();
-    Object.assign(old.items[BOOK], { holder, history });
-    // Older saves kept learned knowledge without linking it to a spoken line.
-    for (const line of old.log) delete line.disclosedFactId;
+    ["held", "vale", ["Turn 0: Vale takes it."]],
+    ["given to the Swede", "willows-swede", ["Turn 0: Vale gives it to the Swede."]],
+    ["untouched", "willows-camp", []],
+  ])("loads a revision 3 save whose notebook was %s", (_, holder, history) => {
+    const old = JSON.parse(encodeSave(discoveries()));
+    old.packs.willows.revision = 3;
+    old.homesMoved = old.homesMoved.filter((id) => !id.startsWith("willows-"));
+    old.items["willows-notebook"] = { holder, history };
+    old.items["willows-map"] = { holder: "willows-swede", history: [] };
+    old.items[PIPE] = { holder: "willows-swede", history: [] };
+    old.items["willows-rope"] = { holder: "willows-bank", history: [] };
+    old.items[PADDLE] = { holder: "vale", history: ["Turn 0: Vale takes it."] };
     const save = JSON.stringify(old);
     const shared = dispatchShared({ op: "create", save }).world;
-    const read = (w) => Object.values(w.knowledge.known).flatMap(Object.keys).filter((id) => id.startsWith("claim:"));
-    expect(read(old)).toEqual([PIPE_CLAIM, "claim:willows:willows-map:margin", PIPE_CLAIM]);
-    const heard = old.knowledge.known.vale[PIPE_CLAIM];
-    expect(heard).toMatchObject({ kind: "heard", teller: "willows-swede" });
     for (const world of [
       decodeSave(save),
       dispatchShared({ op: "upgrade", from: "full-card-world/191", world: shared }).world,
     ]) {
-      expect(world.items[BOOK]).toEqual({ holder, history });
-      expect(entityActive(world, BOOK)).toBe(open);
-      expect(read(world)).toEqual(read(old));
-      expect(world.knowledge.known.vale[PIPE_CLAIM]).toEqual(heard);
+      expect(world.packs.willows.revision).toBe(pack.revision);
+      expect(world.items["willows-notebook"]).toBeUndefined();
+      expect(world.items["willows-map"]).toBeUndefined();
+      expect(world.items[PIPE].holder).toBe("willows-thicket");
+      expect(world.items["willows-rope"].holder).toBe("willows-landing");
+      expect(world.items[PADDLE].holder).toBe("vale");
+      expect(entityActive(world, PADDLE)).toBe(true);
     }
   });
 
