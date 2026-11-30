@@ -33,6 +33,7 @@ function at(place) {
 }
 const hold = (t, item) => {
   t.s.items[item].holder = "vale";
+  t.s.usedUp = (t.s.usedUp || []).filter((id) => id !== item);
   return t;
 };
 

@@ -9,10 +9,7 @@ const PACK = "greek-drama";
 const pack = () => packDefinition(PACK);
 
 export const playObject = (id) =>
-  id.startsWith("greek-story-") &&
-  id.endsWith("-object") &&
-  !pack().items[id]?.type &&
-  !pack().items[id]?.home;
+  id.startsWith("greek-story-") && id.endsWith("-object");
 
 export function objectStart(id) {
   const { places, items, avatars } = pack();
@@ -50,7 +47,15 @@ function meet(world, condition, actor) {
   if (condition.kind === "talked") {
     const back = world.actors[actor].place;
     const near = stand(world, world.actors[condition.person].place, actor);
-    return stand(played(near, (a) => a.kind === "talk" && a.target === condition.person, actor), back, actor);
+    return stand(
+      played(
+        near,
+        (a) => a.kind === "talk" && a.target === condition.person,
+        actor,
+      ),
+      back,
+      actor,
+    );
   }
   if (condition.kind !== "choice" && condition.kind !== "flag") return world;
   const effect = condition.kind === "choice" ? "choose" : "set_flag";
@@ -91,19 +96,36 @@ function fetch(world, item, actor) {
   return stand(next, back, actor);
 }
 
+const seeking = new Set();
+const ready = (world, id, actor) =>
+  conditionsMet(world, PACK, pack().items[id].requires || [], actor);
+
 function carry(world, item, actor) {
-  const ids = [item, ...Object.keys(pack().items).filter((id) => pack().items[id].type === item)];
+  const ids = [
+    item,
+    ...Object.keys(pack().items).filter((id) => pack().items[id].type === item),
+  ];
   if (ids.some((id) => world.items[id]?.holder === actor)) return world;
-  return firstThatWorks(
-    world,
-    ids.map((id) => (w) => {
-      if (playObject(id)) return handOver(w, id, actor);
-      let next = w;
-      for (const condition of pack().items[id].requires || [])
-        next = meet(next, condition, actor);
-      return fetch(next, id, actor);
-    }),
-  );
+  if (seeking.has(item)) throw new Error(`${item} is already being sought.`);
+  const order = [
+    ...ids.filter((id) => !playObject(id) && ready(world, id, actor)),
+    ...ids.filter((id) => playObject(id) || !ready(world, id, actor)),
+  ];
+  seeking.add(item);
+  try {
+    return firstThatWorks(
+      world,
+      order.map((id) => (w) => {
+        if (playObject(id)) return handOver(w, id, actor);
+        let next = w;
+        for (const condition of pack().items[id].requires || [])
+          next = meet(next, condition, actor);
+        return fetch(next, id, actor);
+      }),
+    );
+  } finally {
+    seeking.delete(item);
+  }
 }
 
 function settleChoice(world, choice, actor) {
@@ -114,7 +136,8 @@ function settleChoice(world, choice, actor) {
   const given = choice.requires?.find((c) => c.kind === "holding")?.item;
   const wanted = (a) =>
     choice.on === "give"
-      ? a.kind === "give" && a.target === choice.subject &&
+      ? a.kind === "give" &&
+        a.target === choice.subject &&
         (a.item === given || pack().items[a.item]?.type === given)
       : choice.on === "talk"
         ? a.kind === "talk" && a.target === choice.subject
@@ -136,7 +159,9 @@ export function handOver(world, item, actor = "vale") {
 }
 
 export function hearHelenSongs(t) {
-  return t.move("argos-sanctuary").talk("story-aeschylus-suppliant-women-second");
+  return t
+    .move("argos-sanctuary")
+    .talk("story-aeschylus-suppliant-women-second");
 }
 
 export const errandSkipped = (world, kind, item, actor = "vale") =>

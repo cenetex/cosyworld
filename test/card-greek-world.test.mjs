@@ -39,7 +39,10 @@ const episodes = PACK_DEF.works.filter(({ hookChoiceIds }) =>
   hookChoiceIds.some((id) => id.startsWith("greek-story-")),
 );
 const offerEpisodes = episodes.filter(
-  ({ id }) => !["euripides-cyclops", "euripides-hippolytus", "euripides-rhesus"].includes(id),
+  ({ id }) =>
+    !["euripides-cyclops", "euripides-hippolytus", "euripides-rhesus"].includes(
+      id,
+    ),
 );
 const choices = new Map(PACK_DEF.choices.map((choice) => [choice.id, choice]));
 const supplies = PACK_DEF.choices.filter(
@@ -101,7 +104,8 @@ const recordedAftermath = {
     former: "greek-tauris-release-tablet",
     disposition: "place_item",
     text: "Iphigenia recognized her brother and removed him from the altar line.",
-  },  "greek-story-aristophanes-knights-first-answer": {
+  },
+  "greek-story-aristophanes-knights-first-answer": {
     former: "greek-story-aristophanes-knights-private-supper-tally",
     disposition: "retire_item",
   },
@@ -226,7 +230,10 @@ describe("the world of the Greek plays", () => {
     const work = PACK_DEF.works.find(({ id }) => id === "euripides-medea");
     const [place] = work.placeIds;
     const [hear, answer] = work.hookChoiceIds.map((id) => choices.get(id));
-    const object = playProp(hear, answer.requires.find((c) => c.kind === "holding").item);
+    const object = playProp(
+      hear,
+      answer.requires.find((c) => c.kind === "holding").item,
+    );
     const outcome = answer.effects.find((e) => e.kind === "choose");
     const resolved = traveler(fixtureAt(place))
       .talk(hear.subject)
@@ -367,7 +374,12 @@ describe("the world of the Greek plays", () => {
           closed.items[`${hear.id.slice(0, -"-hear".length)}-object`],
         ).toBeUndefined();
         expect(canSupply(closed, other.id)).toBe(false);
-      } else if (itemEffect.kind === "retire_item" && !playObject(item)) {
+      } else if (
+        itemEffect.kind === "retire_item" &&
+        (!playObject(item) ||
+          PACK_DEF.items[item]?.home ||
+          PACK_DEF.items[item]?.type)
+      ) {
         expect(itemEffect.forGood).toBeUndefined();
         expect(closed.gone ?? []).not.toContain(item);
         expect(closed.items[item].holder).not.toBe("vale");
@@ -382,7 +394,9 @@ describe("the world of the Greek plays", () => {
         ).toBe(false);
       } else {
         expect(itemEffect.kind).toBe("place_item");
-        expect(closed.items[item].holder).toBe(itemEffect.holder ?? itemEffect.place);
+        expect(closed.items[item].holder).toBe(
+          itemEffect.holder ?? itemEffect.place,
+        );
       }
 
       const told = recapLines(closed, PACK_DEF, hear);
@@ -399,7 +413,10 @@ describe("the world of the Greek plays", () => {
       const resident = { actor: "vale", target: first };
       let reply = packTalkChoice(loaded, resident);
       if (reply?.choiceId)
-        reply = packTalkChoice(playGreek(loaded, "talk", { target: first }), resident);
+        reply = packTalkChoice(
+          playGreek(loaded, "talk", { target: first }),
+          resident,
+        );
       expect(reply.replyText.startsWith(line)).toBe(true);
       if (response) {
         const speaker = { actor: "vale", target: response.subject };
@@ -411,10 +428,9 @@ describe("the world of the Greek plays", () => {
         expect(next(replied)).not.toBe(response.id);
         expect(replied.actors[response.subject].trust.vale).toBeGreaterThan(0);
         if (hear.recap.lines?.[response.id])
-          expect(recapLines(replied, PACK_DEF, hear).map(([id]) => id)).toEqual([
-            outcome.id,
-            response.id,
-          ]);
+          expect(recapLines(replied, PACK_DEF, hear).map(([id]) => id)).toEqual(
+            [outcome.id, response.id],
+          );
       }
     }
   });
@@ -445,11 +461,16 @@ describe("the world of the Greek plays", () => {
       if (entrustsProp) expect(resolved.s.items[item].holder).toBe("vale");
       else expect(resolved.s.actors[resident].trust.vale).toBe(2);
       const told = recapLines(resolved.s, PACK_DEF, hear);
-      expect(told.map(([id]) => id)).toEqual([`${scene}-first-answer`, response]);
+      expect(told.map(([id]) => id)).toEqual([
+        `${scene}-first-answer`,
+        response,
+      ]);
       resolved.talk(first);
-      expect(resolved.s.log.findLast((e) => e.verb === "talk" && e.actorId === "vale").text).toBe(
-        told.map(([, line]) => line).join(" "),
-      );
+      expect(
+        resolved.s.log.findLast(
+          (e) => e.verb === "talk" && e.actorId === "vale",
+        ).text,
+      ).toBe(told.map(([, line]) => line).join(" "));
       const saved = decodeSave(encodeSave(resolved.s));
       expect(recapLines(saved, PACK_DEF, hear)).toEqual(told);
     },
