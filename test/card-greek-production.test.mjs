@@ -338,7 +338,7 @@ describe("the chains are plain pack data", () => {
     for (const id of [LINEN, LOOM]) expect(item(id).home).toBe(HOUSE);
     for (const name of ["Grapes", "Press", "Loom"])
       expect(Object.values(pack.items).filter((i) => i.name === name)).toHaveLength(1);
-    expect(item("greek-oil-flask").refuels).toBeUndefined();
+    expect(item("greek-oil-flask").refuels).toBe("lamp");
   });
 
   it("names each new play from its cards, with no authored words", () => {

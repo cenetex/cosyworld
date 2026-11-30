@@ -1,6 +1,7 @@
 import "./helpers/no-dwell.mjs";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { gunzipSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
@@ -61,7 +62,13 @@ const fill = (item) => ({ kind: "refuel", item });
 
 describe("lamp oil is poured by a play and spent", () => {
   it("names every fuel from data", () => {
-    expect(fuelItems).toEqual(["oil", "greek-oil-flask", "greek-test-oil"]);
+    expect(fuelItems).toEqual([
+      "oil",
+      "greek-acharnae-household-bond",
+      "greek-acharnae-oil",
+      "greek-oil-flask",
+      "greek-test-oil",
+    ]);
   });
 
   it("leaves the flask and the dry lamp alone until the pair is played", () => {
@@ -308,7 +315,8 @@ describe("a pack item that refuels the lamp", () => {
 describe("engine bundles from before fuel items", () => {
   const dir = new URL("../v2/orchestrator-rust/src/card_shared/", import.meta.url);
   const fuelled = () => {
-    const content = JSON.parse(readFileSync(new URL("content.json", dir), "utf8"));
+    const snapshot = new URL("./fixtures/card-content-rules-250.json.gz", import.meta.url);
+    const content = JSON.parse(gunzipSync(readFileSync(snapshot)));
     content.files["v2/card-game/packs.json"].packs.find(
       (p) => p.id === "greek-drama",
     ).items["greek-oil-flask"].refuels = "lamp";
@@ -331,6 +339,7 @@ describe("engine bundles from before fuel items", () => {
     expect(() => load(since - 1, old)).not.toThrow();
     const now = contentFor(since, fuelled());
     expect(flask(now).refuels).toBe("lamp");
-    expect(() => load(since, now)).not.toThrow();
+    const current = JSON.parse(readFileSync(new URL("content.json", dir), "utf8"));
+    expect(() => load(since, contentFor(since, current))).not.toThrow();
   });
 });
