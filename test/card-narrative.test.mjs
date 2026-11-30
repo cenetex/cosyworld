@@ -111,7 +111,12 @@ describe("entity memories and model text", () => {
         ]),
       );
     world = act(world, { kind: "take", item: "oil" });
+    expect(world.items.lamp.fuel).toBe(0);
+    world = act(world, { kind: "refuel", item: "oil" });
     expect(world.items.lamp.fuel).toBe(12);
+    expect(narrativeContext(world).outcome.card).toMatchObject({
+      kind: "refuel", item: "oil", target: "lamp",
+    });
     expect(lamp(world)).toMatchObject({
       "lamp-flame": false,
     });

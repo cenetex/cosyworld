@@ -1,5 +1,5 @@
-// Holding the Oil flask with the empty Lamp fills the lamp at once, and the
-// flask then waits full on the station floor (#1526).
+// Taking the Oil flask beside the empty Lamp pours nothing. Playing the two
+// cards together fills the lamp, and the flask is spent for good.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -99,45 +99,53 @@ try {
     );
     await page.locator("#card-actions .card-primary").click();
     await ready();
+    const carried = await saved();
+    assert.equal(carried.items.oil.holder, "vale");
+    assert.equal(carried.items.lamp.fuel, 0, "taking the flask pours nothing");
+    await ready();
+    for (const id of ["oil", "lamp"]) await selectCard(page, id, { touch });
+    assert.equal(
+      await page.locator("#card-actions .card-primary").innerText(),
+      "Fill Lamp",
+    );
+    await page.locator("#card-actions .card-primary").click();
+    await ready();
     await page.waitForFunction(
       (key) => JSON.parse(localStorage.getItem(key)).items.lamp.fuel === 12,
       key,
     );
     const world = await saved();
-    assert.equal(world.items.oil.holder, "station");
+    assert(world.gone.includes("oil"), "the flask is spent for good");
     assert.equal(world.items.oil.doses, undefined);
     const refuel = world.log.find((e) => e.verb === "refuel");
     assert.deepEqual(
       {
+        kind: refuel.kind,
         actorId: refuel.actorId,
-        itemIds: refuel.itemIds,
-        locationId: refuel.locationId,
-        returnLocationId: refuel.returnLocationId,
+        itemId: refuel.itemId,
+        targetId: refuel.targetId,
       },
       {
+        kind: "action",
         actorId: "vale",
-        itemIds: ["oil", "lamp"],
-        locationId: "pond",
-        returnLocationId: "station",
+        itemId: "oil",
+        targetId: "lamp",
       },
     );
+    assert.doesNotMatch(refuel.text, /full again/u);
     assert(!(await floor()).includes("oil"), "the flask leaves the pond");
     await page.screenshot({ path: new URL(`pond-${width}.png`, output).pathname });
     await cards("station");
     await page.waitForFunction(() =>
       document.querySelector("#backdrop").src.includes("station"),
     );
-    await page.waitForFunction(() =>
-      [...document.querySelectorAll("#floor-items .floor-item")].some(
-        (el) => el.dataset.item === "oil",
-      ),
-    );
+    assert(!(await floor()).includes("oil"), "no flask waits at the station");
     await page.screenshot({ path: new URL(`station-${width}.png`, output).pathname });
     assert.deepEqual(errors, []);
     await page.close();
   }
   console.log(
-    "Oil return browser check passed at desktop and phone widths: the empty lamp filled and the flask waits at the station.",
+    "Oil return browser check passed at desktop and phone widths: the empty lamp filled and the flask is spent.",
   );
 } finally {
   await browser.close();

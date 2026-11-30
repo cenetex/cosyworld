@@ -13,7 +13,8 @@ import {
 import { wantWords } from "./world/want-words.mjs";
 import { stepGoal } from "./world/lock-goals.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
-import { fillLampFuel, settleLamp } from "./lamp-state.mjs";
+import { settleLamp } from "./lamp-state.mjs";
+import { pour, pourOffers } from "./lamp-refuel.mjs";
 import { validStationExitOrder } from "./station-exits.mjs";
 import {
   recordConversation,
@@ -931,46 +932,11 @@ function scatterElysiumToken(s, actor) {
     kind: "narration", actorId: actor, targetId: target, itemId: token, elysiumArrival: target,
   });
 }
-// A fuel item fills its empty target when one avatar holds both, then returns
-// full to its authored place. Forest data names the pair (oil refuels lamp).
-const fuelItems = Object.keys(forest.things).filter(
-  (id) => forest.things[id].refuels,
-);
-function refuelCarried(s) {
-  for (const id of fuelItems) {
-    const { refuels: target, returnsTo } = things[id];
-    const actor = rootHolder(s, id);
-    if (
-      !s.actors[actor] ||
-      rootHolder(s, target) !== actor ||
-      s.items[target].fuel !== 0 ||
-      !entityActive(s, id) ||
-      !entityActive(s, target)
-    )
-      continue;
-    const here = s.actors[actor].place;
-    const text = `${nameOf(actor)} empties the ${nameOf(id)} into the dry ${nameOf(target)}. The ${nameOf(target)} is full. Back at ${nameOf(returnsTo)}, the ${nameOf(id)} stands full again.`;
-    fillLampFuel(s);
-    remember(s, target, text);
-    transfer(s, id, returnsTo, text);
-    addLog(s, "World", text, {
-      kind: "narration",
-      verb: "refuel",
-      actorId: actor,
-      itemId: id,
-      targetId: target,
-      itemIds: [id, target],
-      locationId: here,
-      returnLocationId: returnsTo,
-    });
-  }
-}
 // Hand selection is quiet, but every dependent light/gate fact is atomic.
 export function holdChoice(s, actor, choice) {
   const before = structuredClone(s);
   applyHeldChoice(s, actor, choice);
   settleLamp(s);
-  refuelCarried(s);
   settleHeldItems(s);
   settleLamp(s);
   settleCrossingUnlocks(s, sensesFor(s));
@@ -1632,7 +1598,7 @@ export function legalActions(s, actor = currentActor(s)) {
       out.push({ ...drop, quest, key: `${drop.key}:${quest}` });
     });
   if (actor === currentActor(s) || controlledByHuman(s, actor))
-    out.push(...tarotActions(s, actor, offer));
+    out.push(...tarotActions(s, actor, offer), ...pourOffers(s, actor, nameOf));
   for (const action of out) {
     if (action.kind === "take" && things[s.items[action.item]?.holder])
       action.label = "Uncover";
@@ -1669,7 +1635,7 @@ const ROOM_LOCKED = new Set([
   "give",
   "trade",
   "ask",
-  "read",
+  "read", "refuel",
 ]);
 function roomLocked(s, here, actor, actions) {
   if (!s.standoffs.some((c) => c.location === here)) return actions;
@@ -2122,8 +2088,6 @@ function perform(s, a, round = null, settle = []) {
   settleInvitedPlaces(s);
   settleHeldItems(s, hands);
   settleLamp(s);
-  refuelCarried(s);
-  settleLamp(s);
   settleClaims(s);
   if (a.kind === "wait")
     settleWants(s, wantActors(s, [a.actor, ...settle]), wantAPI(s), a, stale);
@@ -2221,6 +2185,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     case "use":
       remember(s, a.item, a.text);
+      break;
+    case "refuel":
+      remember(s, a.target, a.text);
+      pour(s, a.item);
       break;
     case "choose":
       text = choiceText(applyPackChoice(s, a, { turn: s.turn - 1 }), a.actor);
@@ -2577,7 +2545,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     noteAct(s, a, here, holder, round, sensesFor(s), (line, locationId) =>
       addLog(s, "World", line, { locationId }),
     );
-  refuelCarried(s);
   if (requestAccepted || a.kind === "drop") settleCrafting(s, a, nameOf, (text, locationId, outcome) =>
     addLog(s, "World", text, {
       kind: "narration",
@@ -2818,11 +2785,11 @@ function awayPlan(s, actor) {
   return { action: (!quests.length && go(homeOf(actor, s))) || wait || acts[0] };
 }
 function plannedActions(s, actor) {
-  return legalActions(s, actor).filter((a) => controlledByHuman(s, actor) || awayAvatar(s, actor) ||
+  return legalActions(s, actor).filter((a) => a.kind !== "refuel" && (controlledByHuman(s, actor) || awayAvatar(s, actor) ||
     !(actor === "moth" && a.kind === "take" && a.item === "lamp" && pipWaitsForLamp(s)) &&
     !(["take", "steal", "ask", "threaten"].includes(a.kind) && isElysiumModelToken(a.item)) &&
     !(["take", "steal", "ask", "threaten"].includes(a.kind) && reservedItem(s, a.item)) &&
-    !(a.kind === "trade" && (reservedItem(s, a.receive) || isElysiumModelToken(a.receive))));
+    !(a.kind === "trade" && (reservedItem(s, a.receive) || isElysiumModelToken(a.receive)))));
 }
 // One legal step toward a place. Travellers who learn the roads keep to
 // the routes they know and explore the edge of that map; the others use
@@ -3269,8 +3236,6 @@ export function play(
   }
   settleVoyageCargo(next, voyages, nameOf, worldLine);
   settleHeldItems(next, handSnapshot(s));
-  settleLamp(next);
-  refuelCarried(next);
   settleLamp(next);
   settleCrossingUnlocks(next, sensesFor(next));
   // Break unfinished signals and narrate crossings that opened or closed.

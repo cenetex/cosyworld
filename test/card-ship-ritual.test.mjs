@@ -343,10 +343,12 @@ test("filling the lamp supplies three rooms and the grounded arrangement", () =>
   let s = pond({ lit: false, fuel: 0 });
   s.items.oil.holder = "vale";
   s.items.bell.holder = "pond";
-  // Holding the flask with the empty lamp fills it on the next play.
+  // Holding the flask with the empty lamp does nothing; the pair is played.
   s = act(s, "wait");
+  assert.equal(s.items.lamp.fuel, 0);
+  s = act(s, { kind: "refuel", item: "oil" });
   assert.equal(s.items.lamp.fuel, 12);
-  assert.equal(s.items.oil.holder, "station");
+  assert.ok(s.gone.includes("oil"));
   s = summon(s);
   assert.equal(s.items.lamp.fuel, 12);
   visible(s, true);

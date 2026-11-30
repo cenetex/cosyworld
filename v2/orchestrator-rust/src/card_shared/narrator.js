@@ -1319,7 +1319,6 @@
         startLevel: 6,
         text: "A corked glass flask of lamp oil.",
         refuels: "lamp",
-        returnsTo: "station",
         valueRules: [
           { when: [{ holds: "lamp" }, { item: "lamp", field: "fuel", max: 2 }], add: 9 }
         ]
@@ -27032,6 +27031,10 @@
         !["food", "drink"].some((tag) => i.tags?.includes(tag)) || owns4(places2, i.home),
         `item ${id} is food or drink, so it needs a home to go back to`
       );
+      check(
+        i.refuels === void 0 || i.refuels === "lamp" && i.type === void 0 && owns4(places2, i.home),
+        `item ${id} refuels must name the lamp, and needs a home to go back to`
+      );
       const lock = i.locked;
       if (lock !== void 0)
         check(
@@ -28015,7 +28018,8 @@
           "reservedUntil",
           "recoverTo",
           "scatterOutside",
-          "legend"
+          "legend",
+          "refuels"
         ]) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
         )) && (owns5(places2, i.holder) || owns5(avatars, i.holder) || hub2?.places?.includes(i.holder)),
@@ -30593,6 +30597,13 @@
     return !item || !Object.hasOwn(item, "radioOn") || typeof item.radioOn === "boolean";
   }
 
+  // v2/card-game/lamp-refuel.mjs
+  var fuelOf = (id) => (packThings[id] ?? forest_default.things[id]).refuels;
+  var fuelItems = [
+    ...Object.keys(forest_default.things),
+    ...Object.keys(packThings).sort()
+  ].filter(fuelOf);
+
   // v2/card-game/world/talk-knowledge.mjs
   var authoredKnowledgeTopics = () => packDefinitions.flatMap(
     (pack) => (pack.topics || []).map((topic) => ({ ...topic, packId: pack.id }))
@@ -31775,9 +31786,6 @@
   var LOG_LIMIT = 100;
   var LAMP_FUEL = 12;
   var GENERATED_LOG_LIMIT = 100;
-  var fuelItems = Object.keys(forest_default.things).filter(
-    (id) => forest_default.things[id].refuels
-  );
   var fightersOf = (c) => Object.keys(c.resolve);
   function standoffFor(s, actor) {
     return s.standoffs.find((c) => Object.hasOwn(c.resolve, actor));
@@ -33256,6 +33264,7 @@
         "eat",
         "use",
         "ring",
+        "refuel",
         "give",
         "trade",
         "choose",
@@ -34532,7 +34541,7 @@
             );
           if (things[id]?.refuels)
             facts.push(
-              `Full. Held with an empty ${nameOf2(things[id].refuels)}, it fills it and returns to ${nameOf2(things[id].returnsTo)}.`
+              `Full. Played with an empty ${nameOf2(things[id].refuels)}, it fills it and is used up.`
             );
           if (id === "bell")
             facts.push(
