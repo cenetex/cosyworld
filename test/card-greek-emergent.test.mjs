@@ -5,6 +5,7 @@ import { homecoming } from "../v2/card-game/homecoming.mjs";
 import { packGiveChoice } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave, legalActions } from "../v2/card-game/world.mjs";
+import { handOver } from "./helpers/greek-objects.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import "./helpers/still-cast.mjs";
@@ -56,9 +57,11 @@ function reachAcropolis() {
     .move("courtyard")
     .give(WATER, "baker")
     .take(BREAD)
-    .move("gate")
-    .give(BREAD, "guard").talk("guard")
-    .move("palace")
+    .act("eat", { item: BREAD, target: null })
+    .act("ask", { item: "greek-household-token" })
+    .move("sanctuary")
+    .give("household-token", "ismene")
+    .walkWith("ismene", "palace")
     .talk("creon")
     .move("courtyard")
     .act("talk", { target: "greek-baker" })
@@ -203,7 +206,7 @@ describe("ordinary hospitality across Attica", () => {
     const atQuay = acropolis.fork().move(QUAY).give(WATER, HOST).take(BREAD);
     const getSupplies = (t) =>
       t
-        .move("gate")
+        .move("courtyard")
         .take(WINE)
         .move("palace", "sanctuary")
         .take(FIGS)
@@ -241,16 +244,9 @@ describe("ordinary hospitality across Attica", () => {
 
   it("keeps ordinary baking separate from Dicaeopolis’s private credit", () => {
     const signer = `${ACHARNAE}-first`;
-    const seal = `${ACHARNAE}-object`;
-    const t = acropolis
-      .fork()
-      .move("acharnae")
-      .talk(signer)
-      .take(seal)
-      .give(seal, signer)
-      .talk(signer)
-      .take(BOND)
-      .move(QUAY);
+    const t = acropolis.fork().move("acharnae").talk(signer);
+    t.s = handOver(t.s, WINE);
+    t.give(WINE, signer).talk(signer).take(BOND).move(QUAY);
     expect(t.s.packs[PACK].choices[`${ACHARNAE}-outcome`]).toBe("first");
     expect(bakedWater(legalActions(t.s))).toBeDefined();
     t.give(WATER, HOST);

@@ -15,8 +15,8 @@ const vesselWine = `${stem}-object`;
 const wine = "greek-wine-skin";
 const cheese = "greek-cyclops-silenus-cheese";
 
-it("trades the Gate Wine for a public respite before any opener and leaves the cheese", () => {
-  const t = traveler(greekStart()).move("gate").take(wine);
+it("trades the Theban Wine for a public respite before any opener and leaves the cheese", () => {
+  const t = traveler(greekStart()).take(wine);
   t.s.actors.vale.place = cave;
   expect(entityActive(t.s, polyphemus)).toBe(true);
   expect(t.s.packs[pack].receipts[`${stem}-hear`]).toBeUndefined();
@@ -30,7 +30,7 @@ it("trades the Gate Wine for a public respite before any opener and leaves the c
   t.act("give", { item: wine, target: polyphemus });
   expect(t.s.packs[pack].receipts[`${stem}-hear`]).toBeUndefined();
   expect(t.s.packs[pack].receipts[`${stem}-second-answer`]).toBe(t.s.turn);
-  expect(t.s.items[wine].holder).toBe("greek-gate");
+  expect(t.s.items[wine].holder).toBe("greek-courtyard");
   expect(t.s.items[vesselWine]).toEqual(originalVessel);
   expect(t.s.gone ?? []).not.toContain(wine);
   expect(entityActive(t.s, cheese)).toBe(true);
@@ -69,6 +69,6 @@ it("still buys Silenus’s cheese with the ship’s distinct wineskin", () => {
   t.act("give", { item: vesselWine, target: silenus });
   expect(t.s.packs[pack].receipts[`${stem}-first-answer`]).toBe(t.s.turn);
   expect(t.s.gone).toContain(vesselWine);
-  expect(t.s.items[wine].holder).toBe("greek-gate");
+  expect(t.s.items[wine].holder).toBe("greek-courtyard");
   expect(legalActions(t.s).some((action) => action.kind === "take" && action.item === cheese)).toBe(true);
 });

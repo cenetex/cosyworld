@@ -70,10 +70,7 @@ fn quest_core_talk_teaches_its_fact_with_verified_speech_and_replays_it() {
     assert!(interrupted.game["knowledge"]["known"]["vale"]
         .get(TOLD)
         .is_none());
-    assert_eq!(
-        interrupted.game["packs"]["greek-drama"]["receipts"]["greek-hear-decree"],
-        played_turn
-    );
+    assert_eq!(interrupted.game["turn"], played_turn);
     let retry = work;
     assert_eq!(retry.room, "greek-gate");
     assert_eq!(retry.context["turn"], played_turn);
@@ -111,10 +108,6 @@ fn quest_core_talk_teaches_its_fact_with_verified_speech_and_replays_it() {
     assert_eq!(learned["kind"], "heard");
     assert_eq!(learned["teller"], "greek-guard");
     assert_eq!(learned["learnedTurn"], played_turn);
-    assert_eq!(
-        expected.game["packs"]["greek-drama"]["receipts"]["greek-hear-decree"],
-        played_turn
-    );
     // The heard lane is a known fact; no quest record joins it.
     assert!(expected.game.get("quests").is_none());
     full::finish_work(&app, &id, duplicate, Err("A duplicate reply.".into())).unwrap();

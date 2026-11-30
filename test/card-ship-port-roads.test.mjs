@@ -614,11 +614,6 @@ describe("the roads home keep the Greek story gates", () => {
           pinned: ["greek-creon-writ"],
         });
         expect(has(before, BATTLEFIELD), from).toEqual([]);
-        // Nor without the bread that wins the guard's word to Creon.
-        const unfed = reach(s, from, {
-          pinned: ["greek-creon-writ", "greek-bread"],
-        });
-        expect(has(unfed, BATTLEFIELD), from).toEqual([]);
         // With the writ, the guard admits this trusted traveller.
         const after = reach(
           holding(structuredClone(s), "greek-creon-writ", "greek-guard"),
@@ -628,11 +623,12 @@ describe("the roads home keep the Greek story gates", () => {
         expect(has(after, [...AJAX_PLACES, "greek-troy"]), from).toEqual([]);
         expect(has(after, FAR_SHORES), from).toEqual([]);
       }
-      // The search itself finds the gate's key by the chain of rules 102:
-      // Dione bakes the bread from the water jar and her wheat, the bread
-      // feeds the guard, and his word wins Creon's writ.
-      expect(s.usedUp).toContain("greek-bread");
-      expect(reach(s, "greek-harbor").has("greek-battlefield")).toBe(true);
+      // Creon hands over his writ once Ismene stands before him with her
+      // Household Token. The search walks no companions, so she stands there.
+      const escorted = structuredClone(s);
+      escorted.actors["greek-ismene"].place = "greek-palace";
+      escorted.items["greek-household-token"].holder = "greek-ismene";
+      expect(reach(escorted, "greek-harbor").has("greek-battlefield")).toBe(true);
     });
 
   for (const stage of ["open door", "ajax"])

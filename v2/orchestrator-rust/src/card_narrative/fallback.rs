@@ -26,6 +26,7 @@ pub(super) fn models(list: Option<String>, alias: bool) -> Result<Vec<String>, S
 /// One model in a part's chain, with its registry labels for the metrics.
 pub(super) struct Link {
     pub(super) config: AiConfig,
+    pub(super) capability: ModelCapability,
     pub(super) model: String,
     pub(super) provider: String,
     pub(super) fallback: bool,
@@ -33,8 +34,8 @@ pub(super) struct Link {
 }
 
 impl Link {
-    fn of(config: AiConfig, fallback: bool) -> Option<Self> {
-        let selected = config.pin_model(ModelCapability::WorldContent).ok()?;
+    fn of((config, capability): (AiConfig, ModelCapability), fallback: bool) -> Option<Self> {
+        let selected = config.pin_model(capability.clone()).ok()?;
         let candidate = selected.candidate();
         Some(Self {
             model: candidate.requested_model_id().to_string(),
@@ -42,6 +43,7 @@ impl Link {
             concrete: candidate.concrete_model().cloned(),
             fallback,
             config,
+            capability,
         })
     }
 
@@ -59,7 +61,11 @@ impl Link {
 /// The part's own model, then each fallback that is not the same model as
 /// an earlier one, leaving out benched models. With every model benched the
 /// own model stays alone and fails at once, as a benched model does.
-pub(super) fn chain(config: &AiConfig, own: AiConfig, fallbacks: &[String]) -> Option<Vec<Link>> {
+pub(super) fn chain(
+    config: &AiConfig,
+    own: (AiConfig, ModelCapability),
+    fallbacks: &[String],
+) -> Option<Vec<Link>> {
     let mut chain = vec![Link::of(own, false)?];
     for model in fallbacks {
         let link = Link::of(tier_config(config, Some(model)), true);
@@ -209,7 +215,7 @@ mod tests {
             let own = tier_config(&config, cast.get(id).map(String::as_str));
             let chain = chain(&config, own, &fallbacks).unwrap();
             for link in &chain {
-                let pinned = link.config.pin_model(ModelCapability::WorldContent);
+                let pinned = link.config.pin_model(link.capability.clone());
                 assert!(pinned.unwrap().candidate().supported_parameters().reasoning);
             }
             chain.into_iter().map(|link| link.model).collect::<Vec<_>>()

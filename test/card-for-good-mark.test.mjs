@@ -119,7 +119,7 @@ describe("a retire_item marked forGood", () => {
     const s = given(atCourtyard(), WINE);
     expect(s.gone).toBeUndefined();
     expect(s.usedUp).not.toContain(WINE);
-    expect(s.items[WINE].holder).toBe("greek-gate");
+    expect(s.items[WINE].holder).toBe("greek-courtyard");
     expect(neverBack(s, WINE)).toBe(false);
   });
 

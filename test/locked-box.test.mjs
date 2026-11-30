@@ -110,20 +110,19 @@ describe("locked boxes", () => {
       "quest:box:greek-battlefield",
     );
     expect(questsOf(s, "vale")).toContainEqual(
-      expect.objectContaining({ kind: "item", target: "greek-bread" }),
+      expect.objectContaining({ kind: "item", target: "greek-wine-skin" }),
     );
     expect(isLockedBox(s, "greek-battlefield")).toBe(true);
-    // The fed guard sends word to Creon, Creon gives his writ, and the writ
-    // in the guard's hands opens the way.
-    s = act(walk(s, "courtyard"), { kind: "take", item: "greek-bread" });
-    s = act(walk(s, "gate"), {
+    // Ismene brings her Household Token to Creon, Creon gives his writ, and
+    // the writ in the guard's hands opens the way.
+    s = act(walk(s, "courtyard"), { kind: "ask", item: "greek-household-token" });
+    s = act(walk(s, "sanctuary"), {
       kind: "give",
-      item: "greek-bread",
-      target: "greek-guard",
+      item: "greek-household-token",
+      target: "greek-ismene",
     });
-    s = act(s, { kind: "talk", target: "greek-guard" });
-    expect(isLockedBox(s, "greek-battlefield")).toBe(true);
-    s = act(walk(s, "palace"), { kind: "talk", target: "greek-creon" });
+    s = act(s, { kind: "accompany", target: "greek-ismene", destination: "greek-palace" });
+    s = act(s, { kind: "talk", target: "greek-creon" });
     s = act(walk(s, "gate"), {
       kind: "give",
       item: "greek-creon-writ",

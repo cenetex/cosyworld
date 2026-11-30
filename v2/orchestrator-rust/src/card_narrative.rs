@@ -1107,9 +1107,10 @@ async fn complete_with_introduction(
     introduction: Option<&Introduction>,
 ) -> Result<Value, Box<Response>> {
     for model in settings.reflection_model.iter().chain(settings.fallbacks()) {
-        if let Err(failure) =
-            tier_config(config, Some(model)).pin_model(ModelCapability::WorldContent)
-        {
+        let mut tier = config.clone();
+        tier.capability_models
+            .insert(ModelCapability::WorldContent, model.clone());
+        if let Err(failure) = tier.pin_model(ModelCapability::WorldContent) {
             tracing::warn!(feature = "card_voice", model, %failure, "card voice tier needs an eligible model");
             return Err(error(
                 StatusCode::SERVICE_UNAVAILABLE,
@@ -2089,20 +2090,35 @@ fn leaving(context: &Context, id: &str) -> bool {
     })
 }
 
-/// Select a configured tier through the world-content model registry.
-fn tier_config(config: &AiConfig, model: Option<&str>) -> AiConfig {
-    let mut config = config.clone();
-    if let Some(model) = model {
-        config
+const AION_MINI: &str = "aion-labs/aion-3.5-mini";
+
+/// Use world content for the table default and accept explicit voice models
+/// whose providers have no schema-constrained output.
+fn tier_config(config: &AiConfig, model: Option<&str>) -> (AiConfig, ModelCapability) {
+    let mut tier = config.clone();
+    let mut capability = ModelCapability::WorldContent;
+    let Some(model) = model else {
+        return (tier, capability);
+    };
+    tier.capability_models
+        .insert(capability.clone(), model.into());
+    let mut selection = tier.pin_model(capability.clone());
+    if selection.is_err() {
+        let mut voice = config.clone();
+        voice
             .capability_models
-            .insert(ModelCapability::WorldContent, model.into());
-        config.reasoning_effort = config
-            .pin_model(ModelCapability::WorldContent)
-            .ok()
-            .filter(|selection| selection.candidate().supported_parameters().reasoning)
-            .map(|_| "none".to_string());
+            .insert(ModelCapability::Voice, model.into());
+        if let Ok(pinned) = voice.pin_model(ModelCapability::Voice) {
+            tier = voice;
+            capability = ModelCapability::Voice;
+            selection = Ok(pinned);
+        }
     }
-    config
+    tier.reasoning_effort = selection
+        .ok()
+        .filter(|pinned| pinned.candidate().supported_parameters().reasoning)
+        .map(|_| if model == AION_MINI { "low" } else { "none" }.into());
+    (tier, capability)
 }
 
 /// Generate a validated part with the speaker's configured model and fallback policy.
@@ -2126,7 +2142,7 @@ async fn speak(
             .flatten()
             .or_else(|| character_models.get(id).map(String::as_str))
     });
-    let mut own = tier_config(config, own_model);
+    let (mut own, capability) = tier_config(config, own_model);
     tune_elysium_voice(&mut own, bound);
     let fallbacks = bound.map_or_else(|| settings.fallbacks(), |_| &[]);
     let system = waking::system(prompt_context, prompt_entity, part);
@@ -2145,7 +2161,7 @@ async fn speak(
         voice_metrics::Budget::measure(&system, prompt_context, prompt_entity, part),
     )
     .labelled(context);
-    let Some(links) = fallback::chain(config, own, fallbacks) else {
+    let Some(links) = fallback::chain(config, (own, capability), fallbacks) else {
         call.reject("unroutable", None);
         call.silent();
         return Err(());
@@ -2169,7 +2185,7 @@ async fn speak(
                 let request = ChatCompletionRequest {
                     feature: "card_voice",
                     prompt_version: "card-voice-v6",
-                    capability: ModelCapability::WorldContent,
+                    capability: link.capability.clone(),
                     system: &prompt.system,
                     user: &prompt.user,
                     temperature: if part == Part::Dream {
@@ -2177,10 +2193,12 @@ async fn speak(
                     } else {
                         (1.0 - 0.1 * f64::from(attempt)).max(0.7)
                     },
-                    max_tokens: match (bound.is_some(), part) {
-                        (true, _) if attempt == 0 => 1024,
-                        (true, _) => 2048,
-                        (false, Part::Persona) => 160,
+                    max_tokens: match part {
+                        _ if bound.is_some() && attempt == 0 => 1024,
+                        _ if bound.is_some() => 2048,
+                        // Aion requires reasoning and counts it against the output budget.
+                        _ if link.model == AION_MINI => 768,
+                        Part::Persona => 160,
                         _ => 96,
                     },
                     timeout,

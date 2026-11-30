@@ -36,16 +36,16 @@ describe("boxes the Greek and RatiRadio content credits", () => {
     world.actors.vale.place = "greek-harbor";
     world.actors.vale.visited.push("pond", "greek-harbor");
     world.items.lamp.lit = false;
-    world.items["greek-helen-accounts"].holder = "vale";
+    world.actors.vale.place = "greek-argos-sanctuary";
+    world = act(world, { kind: "talk", target: "greek-story-aeschylus-suppliant-women-second" });
+    world.actors.vale.place = "greek-harbor";
     const before = xp(world);
     const xpBefore = paid(world);
-    world = act(world, { kind: "give", item: "greek-helen-accounts",
-      target: "greek-shipmaster",
-    });
+    world = act(world, { kind: "choose", choiceId: "greek-helen-egypt" });
     expect(world.packs["greek-drama"].choices["greek-helen-account"]).toBe(
       "egypt",
     );
-    // The Scylla passage, Helen and Menelaus: three boxes opened by one gift.
+    // The Scylla passage, Helen and Menelaus: three boxes opened by one choice.
     expect(Object.keys(world.opened).sort()).toEqual([
       "greek-helen-egypt",
       "greek-menelaus-egypt",

@@ -1951,7 +1951,7 @@ mod tests {
     fn a_discord_message_is_a_talk_with_the_resident_in_its_world() {
         let residents = cast("lonely-forest").unwrap();
         let vale = residents.iter().find(|r| r.id == "vale").unwrap();
-        let read = "I read this just now in The Burial Decree, by Creon: No one may bury him.";
+        let read = "I read this just now in Creon's Writ, by Creon: The guard shall open the gate.";
         let heard = "Pip told me this just now at Black pond: The keeper wants the Bell.";
         let seen = json!({"place": "pond", "here": ["moth"], "holds": ["lamp"], "items": ["bell"],
             "lines": [{"speaker": "Pip", "text": "The pond is still."}], "known": [read, heard]});

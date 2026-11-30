@@ -42,6 +42,59 @@
     }
   },
   "items": {
+    "greek-argos-palace-wine": {
+      "type": "greek-wine-skin",
+      "holder": "greek-argos-palace",
+      "home": "greek-argos-palace",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-atreid-account",
+          "value": "aeschylus"
+        },
+        {
+          "kind": "choice",
+          "key": "greek-story-aeschylus-agamemnon-outcome",
+          "value": "first"
+        }
+      ]
+    },
+    "greek-argos-sanctuary-grain": {
+      "type": "greek-wheat",
+      "holder": "greek-argos-sanctuary",
+      "home": "greek-argos-sanctuary",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-story-aeschylus-suppliant-women-outcome",
+          "value": "first"
+        }
+      ]
+    },
+    "greek-scythian-crag-water": {
+      "type": "greek-water-jar",
+      "holder": "greek-scythian-crag",
+      "home": "greek-scythian-crag",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-story-aeschylus-prometheus-bound-outcome",
+          "value": "second"
+        }
+      ]
+    },
+    "greek-oedipus-court-cheese": {
+      "type": "greek-agora-cheese",
+      "holder": "greek-oedipus-court",
+      "home": "greek-oedipus-court",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-story-sophocles-oedipus-tyrannus-outcome",
+          "value": "second"
+        }
+      ]
+    },
     "greek-susa-council-barley": {
       "type": "greek-wheat",
       "holder": "greek-susa",
@@ -53,132 +106,6 @@
           "value": "first"
         }
       ]
-    },
-    "greek-danaids-vote-writ": {
-      "name": "Summons to the Argive Assembly",
-      "holder": "greek-argos-sanctuary",
-      "art": "assets/greek-drama/guard-tablet.webp",
-      "seed": "The altar keeper posts Pelasgus’s summons for those who will speak for the Danaids.",
-      "lifecycle": "fixed",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-aeschylus-suppliant-women-outcome",
-          "value": "first"
-        }
-      ],
-      "author": "greek-story-aeschylus-suppliant-women-first",
-      "claims": [
-        {
-          "id": "assembly",
-          "text": "Pelasgus calls the citizens of Argos to hear whether the daughters of Danaus may have shelter.",
-          "about": "greek-argos-sanctuary"
-        }
-      ]
-    },
-    "greek-crag-fork-marker": {
-      "name": "The Oceanid’s Fork Marker",
-      "holder": "greek-scythian-crag",
-      "art": "assets/greek-drama/testimony.png",
-      "seed": "A fixed marker beside the tablet in the cleft at the fork.",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-aeschylus-prometheus-bound-outcome",
-          "value": "second"
-        }
-      ],
-      "author": "greek-story-aeschylus-prometheus-bound-second",
-      "lifecycle": "fixed",
-      "claims": [
-        {
-          "id": "marker",
-          "text": "The Oceanid keeps Prometheus’s directions in the cleft by the fork for travelers who come after Io.",
-          "about": "greek-scythian-crag"
-        }
-      ]
-    },
-    "greek-aeschylean-welcome-seal": {
-      "name": "The Elders’ Welcome Seal",
-      "holder": "greek-argos-palace",
-      "art": "assets/greek-drama/household-token.png",
-      "seed": "A seal carried out from the palace by an elder who saw the welcome.",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "aeschylus"
-        },
-        {
-          "kind": "choice",
-          "key": "greek-story-aeschylus-agamemnon-outcome",
-          "value": "first"
-        }
-      ],
-      "author": "greek-story-aeschylus-agamemnon-first",
-      "claims": [
-        {
-          "id": "welcome",
-          "text": "The elders saw Agamemnon cross the purple cloth at the Argive palace door.",
-          "about": "greek-argos-palace"
-        }
-      ]
-    },
-    "greek-aeschylean-cassandra-deposition": {
-      "name": "Cassandra’s Deposition",
-      "holder": "greek-argos-palace",
-      "art": "assets/greek-drama/palace-testimony.png",
-      "seed": "A portable account taken down beside Cassandra’s bench.",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "aeschylus"
-        },
-        {
-          "kind": "choice",
-          "key": "greek-story-aeschylus-agamemnon-outcome",
-          "value": "second"
-        }
-      ],
-      "author": "greek-story-aeschylus-agamemnon-second",
-      "claims": [
-        {
-          "id": "warning",
-          "text": "Cassandra sat outside with the elders and warned them of what she feared would happen inside the house.",
-          "about": "greek-argos-palace"
-        }
-      ]
-    },
-    "greek-areopagus-witness-order": {
-      "name": "The Areopagus Witness Order",
-      "holder": "greek-areopagus",
-      "art": "assets/greek-drama/creon-writ.webp",
-      "seed": "The order asks travelers to meet Cilissa, Orestes’s nurse, at Agamemnon’s tomb.",
-      "lifecycle": "fixed",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "aeschylus"
-        },
-        {
-          "kind": "flag",
-          "key": "greek-areopagus-household-evidence-filed",
-          "value": true
-        }
-      ],
-      "author": "greek-story-aeschylus-eumenides-first",
-      "records": [
-        "greek-areopagus-file-atreid-evidence",
-        "greek-areopagus-admit-atreid-witnesses",
-        "greek-areopagus-open-witness-bench"
-      ],
-      "recordText": {
-        "greek-areopagus-file-atreid-evidence": "Athena filed the Argive evidence and asked travelers to escort Cilissa from Agamemnon’s tomb to testify in Orestes’s case.",
-        "greek-areopagus-admit-atreid-witnesses": "The Furies’ leader admitted the named household witnesses to the court’s waiting stones and reserved the first bench for them.",
-        "greek-areopagus-open-witness-bench": "After Cilissa testified about the voices at the palace door, the Furies’ leader opened the witness bench for their own accounts and provided water for those waiting."
-      }
     },
     "greek-antigone-grave-honey": {
       "name": "Honey",
@@ -222,25 +149,37 @@
         }
       ]
     },
-    "greek-oedipus-public-witness-list": {
-      "name": "The Herald’s Witness List",
-      "holder": "greek-oedipus-court",
-      "art": "assets/greek-drama/guard-tablet.webp",
-      "seed": "A public tablet records the two men called to speak on the steps.",
+    "greek-argos-palace-honey": {
+      "type": "greek-antigone-grave-honey",
+      "holder": "greek-argos-palace",
+      "home": "greek-argos-palace",
       "requires": [
         {
           "kind": "choice",
-          "key": "greek-story-sophocles-oedipus-tyrannus-outcome",
-          "value": "second"
-        }
-      ],
-      "author": "greek-story-sophocles-oedipus-tyrannus-second",
-      "lifecycle": "fixed",
-      "claims": [
+          "key": "greek-atreid-account",
+          "value": "aeschylus"
+        },
         {
-          "id": "summons",
-          "text": "Oedipus called the shepherd and the messenger from Corinth to give evidence side by side before the city.",
-          "about": "greek-oedipus-court"
+          "kind": "flag",
+          "key": "greek-atreid-heard-aeschylus",
+          "value": true
+        }
+      ]
+    },
+    "greek-argive-jury-cheese": {
+      "type": "greek-agora-cheese",
+      "holder": "greek-argive-jury",
+      "home": "greek-argive-jury",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-atreid-account",
+          "value": "euripides"
+        },
+        {
+          "kind": "flag",
+          "key": "greek-atreid-heard-euripides",
+          "value": true
         }
       ]
     },
@@ -387,7 +326,7 @@
       "workId": "aeschylus-eumenides",
       "humanOnly": true,
       "on": "talk",
-      "text": "The Fury checks the names on the posted order. She gives the witnesses the first bench and asks you to stand with them until the clerk calls their names.",
+      "text": "The Fury hears that Athena has sent for the Argive witnesses. She gives them the first bench and asks you to stand with them until their names are called.",
       "requires": [
         {
           "kind": "choice",
@@ -398,11 +337,6 @@
           "kind": "flag",
           "key": "greek-areopagus-household-evidence-filed",
           "value": true
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-areopagus-witness-order:greek-areopagus-file-atreid-evidence",
-          "role": "actor"
         }
       ],
       "effects": [
@@ -424,7 +358,7 @@
       "workId": "aeschylus-eumenides",
       "humanOnly": true,
       "on": "talk",
-      "text": "Athena says, “Bring me Electra’s tablet from Agamemnon’s tomb, or tell me what you read there. I can also enter a record from the Argive Palace Threshold. An account of another household will not answer for this one.”",
+      "text": "Athena says, “Go to Agamemnon’s tomb in Argos and hear Electra, or stand at the Argive palace door and hear Cassandra. Then tell me what you heard. An account of another household will not answer for this one.”",
       "requires": [
         { "kind": "choice", "key": "greek-atreid-account", "value": "aeschylus" },
         { "kind": "flag", "key": "greek-areopagus-household-evidence-filed", "value": false }
@@ -438,18 +372,21 @@
       "workId": "aeschylus-eumenides",
       "humanOnly": true,
       "on": "talk",
-      "text": "Athena says, “Electra’s tablet tells who met at the tomb. It leaves the palace summons unanswered. Read my Witness Order, then ask Cilissa who sent her for Aegisthus.”",
+      "text": "Athena says, “Electra told you who met at the tomb. She could not say who was sent to fetch Aegisthus. Ask Cilissa that. She waits at Agamemnon’s tomb.”",
       "requires": [
-        { "kind": "flag", "key": "greek-areopagus-household-evidence-filed", "value": true },
-        { "kind": "flag", "key": "greek-areopagus-cilissa-heard", "value": false },
         {
-          "kind": "any",
-          "conditions": [
-            { "kind": "holding", "item": "greek-tomb-testimony", "role": "actor" },
-            { "kind": "knows", "topic": "claim:greek-drama:greek-tomb-testimony:meeting", "role": "actor" },
-            { "kind": "knows", "topic": "claim:greek-drama:greek-tomb-testimony:greek-atreid-aeschylus-hearing", "role": "actor" },
-            { "kind": "knows", "topic": "claim:greek-drama:greek-tomb-testimony:greek-atreid-aeschylus-refusal", "role": "actor" }
-          ]
+          "kind": "flag",
+          "key": "greek-areopagus-household-evidence-filed",
+          "value": true
+        },
+        {
+          "kind": "flag",
+          "key": "greek-areopagus-cilissa-heard",
+          "value": false
+        },
+        {
+          "kind": "talked",
+          "person": "greek-electra-aeschylus"
         }
       ],
       "effects": []
@@ -461,28 +398,34 @@
       "workId": "aeschylus-eumenides",
       "humanOnly": true,
       "on": "talk",
-      "text": "The Furies’ leader says, “Your palace account concerns Agamemnon’s welcome. Cilissa can tell us what happened later at that same door. Read Athena’s order and ask Cilissa what the women there told her to change.”",
+      "text": "The Furies’ leader says, “Your palace account concerns Agamemnon’s welcome. Cilissa can tell us what happened later at that same door. Ask her what the women there told her to change.”",
       "requires": [
-        { "kind": "flag", "key": "greek-areopagus-household-evidence-filed", "value": true },
-        { "kind": "flag", "key": "greek-areopagus-cilissa-heard", "value": false },
+        {
+          "kind": "flag",
+          "key": "greek-areopagus-household-evidence-filed",
+          "value": true
+        },
+        {
+          "kind": "flag",
+          "key": "greek-areopagus-cilissa-heard",
+          "value": false
+        },
         {
           "kind": "any",
           "conditions": [
             {
-              "kind": "any",
-              "conditions": [
-                { "kind": "holding", "item": "greek-aeschylean-welcome-seal", "role": "actor" },
-                { "kind": "holding", "item": "greek-aeschylean-cassandra-deposition", "role": "actor" }
-              ]
+              "kind": "talked",
+              "person": "greek-story-aeschylus-agamemnon-second"
             },
             {
-              "kind": "any",
-              "conditions": [
-                { "kind": "knows", "topic": "claim:greek-drama:greek-aeschylean-welcome-seal:welcome", "role": "actor" },
-                { "kind": "knows", "topic": "claim:greek-drama:greek-aeschylean-cassandra-deposition:warning", "role": "actor" },
-                { "kind": "choice", "key": "greek-story-aeschylus-agamemnon-outcome", "value": "first" },
-                { "kind": "choice", "key": "greek-story-aeschylus-agamemnon-outcome", "value": "second" }
-              ]
+              "kind": "choice",
+              "key": "greek-story-aeschylus-agamemnon-outcome",
+              "value": "first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-aeschylus-agamemnon-outcome",
+              "value": "second"
             }
           ]
         }

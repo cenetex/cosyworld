@@ -17,20 +17,6 @@
       "absentReturn": true,
       "art": "assets/greek-drama/oil-flask.png",
       "seed": "A jar of olives cured in brine."
-    },
-    "greek-quay-stores": {
-      "name": "Travel Provisions",
-      "holder": "greek-piraeus",
-      "home": "greek-piraeus",
-      "art": "assets/greek-drama/provisions.png",
-      "seed": "Cheese and olives packed for the road or the sea.",
-      "tags": ["food", "staple"],
-      "startsUsed": true,
-      "locked": {
-        "by": "greek-quay-host",
-        "consumes": ["greek-agora-cheese", "greek-agora-olives"]
-      },
-      "absentReturn": true
     }
   },
   "choices": [

@@ -1,8 +1,9 @@
-// Rules 102 and Greek revision 20 (#2284): one bread, two routes. Dione bakes
-// it from the water jar and the wheat; the guard bars the gate while he holds
-// the Burial Decree and trades it for the bread, which he eats; Myrto packs
-// the Charybdis's provisions from bread, figs and wine. Eaten or used, a
-// thing goes home: made things locked, the rest ready to fetch again.
+// Rules 102 and Greek revision 20 (#2284): Dione bakes Bread from the water
+// jar and the wheat, and Myrto packs the Charybdis's provisions from bread,
+// figs and wine. The guard bars the gate until he holds Creon's Writ, which
+// Creon gives for Ismene and her token, or until he takes Wine down to Myrto
+// (Greek revision 57). Eaten or used, a thing goes home: made things locked,
+// the rest ready to fetch again.
 import { blindLockText, lockText } from "./helpers/lock-text.mjs";
 import { describe, expect, it } from "vitest";
 import {
@@ -115,14 +116,13 @@ describe("the guard and Creon's writ", () => {
     expect(questsOf(talked, "vale")).toContainEqual(
       expect.objectContaining({
         kind: "item",
-        target: "greek-bread",
+        target: "greek-wine-skin",
         step: { verb: "give", to: GUARD },
       }),
     );
-    // He eats the bread, sends word to Creon, and guards on.
+    // Ismene holds her token; Creon still holds his writ, and he guards on.
     s = states.traded;
-    expect(s.packs["greek-drama"].flags["greek-guard-sent-word"]).toBe(true);
-    expect(locked(s, "greek-bread")).toBe(true);
+    expect(s.items["greek-household-token"].holder).toBe("greek-ismene");
     expect(s.items["greek-creon-writ"].holder).toBe("greek-creon");
     expect(out(s)).toBe(false);
     // Creon gives his writ; the writ in his hands, he stands aside.
@@ -191,7 +191,8 @@ describe("the guard and Creon's writ", () => {
   });
 
   it("bakes a second bread from wheat brought home", () => {
-    let s = walk(greekErrands().traded, "courtyard");
+    let s = take(walk(greekErrands().traded, "courtyard"), "greek-bread");
+    s = act(s, "eat", { item: "greek-bread", target: null });
     s = fetched(fetched(s, "greek-water-jar"), "greek-wheat");
     s = act(s, "give", { item: "greek-water-jar", target: "greek-baker" });
     expect(locked(s, "greek-bread")).toBe(true);
@@ -204,8 +205,9 @@ describe("the guard and Creon's writ", () => {
 });
 
 describe("eat and drink quests", () => {
-  // The wine skin lies at the gate, its home; Antigone waits there too.
-  const atGate = () => take(greekErrands().decree, "greek-wine-skin");
+  // The Wine lies in the courtyard, its home; Antigone waits at the gate.
+  const atGate = () =>
+    walk(take(walk(greekErrands().decree, "courtyard"), "greek-wine-skin"), "gate");
 
   it("reads Drink for a drink and shares only with a willing companion", () => {
     let s = atGate();
@@ -222,14 +224,14 @@ describe("eat and drink quests", () => {
     s = act(s, "eat", { item: "greek-wine-skin", target: "greek-antigone" });
     expect(s.items["greek-wine-skin"].holder).toBe("vale");
     expect(s.log.at(-1)).toMatchObject({ accepted: false });
-    // Trusted, she shares it, and it goes home to the gate.
+    // Trusted, she shares it, and it goes home to the courtyard.
     s = structuredClone(s);
     s.actors["greek-antigone"].trust.vale = 1;
     s = act(reload(s), "eat", {
       item: "greek-wine-skin",
       target: "greek-antigone",
     });
-    expect(s.items["greek-wine-skin"].holder).toBe(GATE);
+    expect(s.items["greek-wine-skin"].holder).toBe("greek-courtyard");
   });
 
   it("meets an eat quest only with the named companion at the named place", () => {
@@ -254,14 +256,14 @@ describe("eat and drink quests", () => {
     expect(
       met(act(s, "eat", { item: "greek-wine-skin", target: "greek-antigone" })),
     ).toBe(true);
-    // At the courtyard: drinking at the gate does not meet it.
+    // At the well: drinking at the gate does not meet it.
     s = structuredClone(atGate());
-    quest(s, { at: "greek-courtyard" });
+    quest(s, { at: "greek-well" });
     s = reload(s);
     expect(met(act(s, "eat", { item: "greek-wine-skin", target: null }))).toBe(
       false,
     );
-    s = act(walk(s, "courtyard"), "eat", {
+    s = act(walk(s, "well"), "eat", {
       item: "greek-wine-skin",
       target: null,
     });
@@ -308,7 +310,7 @@ describe("the Charybdis's provisions", () => {
     expect(s.items["greek-provisions"].holder).toBe("greek-harbor");
     expect(locked(s, "greek-bread")).toBe(true);
     expect(s.items["greek-figs"].holder).toBe("greek-sanctuary");
-    expect(s.items["greek-wine-skin"].holder).toBe(GATE);
+    expect(s.items["greek-wine-skin"].holder).toBe("greek-courtyard");
     // Carried aboard they are not enough; laid on deck they open the voyage
     // out, and sailing uses nothing.
     s = act(take(s, "greek-provisions"), "move", { target: "greek-ship" });
@@ -338,50 +340,32 @@ describe("the Charybdis's provisions", () => {
     s = sailTo(s, "greek-harbor");
     expect(s.actors.vale.place).toBe("greek-harbor");
   });
-  it("share the one bread with the guard: land first, then sea", () => {
-    // Land: the first bread feeds the guard, his word wins Creon's writ,
-    // and the writ opens the gate.
+  it("keep the bread for the provisions while the gate opens: land first, then sea", () => {
+    // Land: Ismene's token wins Creon's writ, and the writ opens the gate;
+    // Dione's first bread waits in the courtyard.
     let s = greekErrands().opened;
     expect(out(s)).toBe(true);
-    // The wheat from Piraeus and the jar from the well bake the second.
-    s = walk(s, "courtyard");
-    s = fetched(fetched(s, "greek-water-jar"), "greek-wheat");
-    s = act(s, "give", { item: "greek-water-jar", target: "greek-baker" });
-    s = act(s, "give", { item: "greek-wheat", target: "greek-baker" });
     expect(locked(s, "greek-bread")).toBe(false);
-    // Sea: the second bread goes into the provisions.
+    // Sea: the bread goes into the provisions.
     s = pack3(walk(relock(s), "harbor"));
     expect(locked(s, "greek-provisions")).toBe(false);
     expect(locked(s, "greek-bread")).toBe(true);
     expect(out(s)).toBe(true);
   });
 
-  it("share the one bread with the guard: sea first, then land", () => {
+  it("keep the bread for the provisions while the gate opens: sea first, then land", () => {
     let s = pack3(walk(relock(greekErrands().water), "harbor"));
     expect(locked(s, "greek-bread")).toBe(true);
-    s = act(take(s, "greek-provisions"), "move", { target: "greek-ship" });
-    s = act(s, "drop", { item: "greek-provisions", target: "greek-ship" });
-    s = sailTo(s, "greek-piraeus");
-    // The wheat is at Piraeus; Vale carries it home on the free return.
-    s = act(take(s, "greek-wheat"), "move", { target: "greek-ship" });
-    s = sailTo(s, "greek-harbor");
-    // The provisions, never eaten, still lie whole on deck.
-    expect(locked(s, "greek-provisions")).toBe(false);
-    expect(s.items["greek-provisions"].holder).toBe("greek-ship");
-    s = walk(s, "well");
-    s = take(s, "greek-water-jar");
-    s = walk(s, "courtyard");
-    s = act(s, "give", { item: "greek-water-jar", target: "greek-baker" });
-    s = act(s, "give", { item: "greek-wheat", target: "greek-baker" });
-    expect(locked(s, "greek-bread")).toBe(false);
-    // The second bread feeds the guard, his word wins Creon's writ, and
-    // the writ opens the gate.
-    s = walk(take(s, "greek-bread"), "gate");
     expect(out(s)).toBe(false);
-    s = act(s, "give", { item: "greek-bread", target: GUARD });
-    s = act(s, "talk", { target: GUARD });
-    expect(out(s)).toBe(false);
-    s = act(walk(s, "palace"), "talk", { target: "greek-creon" });
+    // Land: Dione hands over the token, Ismene walks to Creon with it, and
+    // his writ opens the gate.
+    s = act(walk(s, "courtyard"), "ask", { item: "greek-household-token" });
+    s = act(walk(s, "sanctuary"), "give", {
+      item: "greek-household-token",
+      target: "greek-ismene",
+    });
+    s = act(s, "accompany", { target: "greek-ismene", destination: "greek-palace" });
+    s = act(s, "talk", { target: "greek-creon" });
     s = act(walk(s, "gate"), "give", {
       item: "greek-creon-writ",
       target: GUARD,

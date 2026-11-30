@@ -176,12 +176,12 @@ function reachHelen(world, destination, evidence) {
   return sailTo(move(world, SCYLLA), destination);
 }
 
-function earnHelenAccounts(world) {
-  const charcoal = "greek-hearth-charcoal",
-    altar = "greek-argos-sanctuary";
-  world = take(walk(world, "greek-argolid-road", altar, "greek-corinth"), charcoal);
-  world = act(move(world, altar), "drop", { item: charcoal, target: altar });
-  return act(world, "ask", { item: "greek-helen-accounts" });
+function hearHelenSongs(world) {
+  const altar = "greek-argos-sanctuary";
+  world = walk(world, "greek-argolid-road", altar);
+  world = act(world, "talk", { target: "greek-story-aeschylus-suppliant-women-second" });
+  expect(stateOf(world).flags["greek-helen-songs-heard"]).toBe(true);
+  return world;
 }
 
 function returnFromHelen(world) {
@@ -195,7 +195,10 @@ function choose(world, choiceId) {
   if (["give", "talk"].includes(choice?.on)) {
     const { subject: target } = choice;
     const kind = choice.on;
-    const item = choice.requires.find((r) => r.kind === "holding")?.item;
+    const wanted = choice.requires.find((r) => r.kind === "holding")?.item;
+    const item = wanted && (Object.keys(world.items).find((id) =>
+      world.items[id].holder === "vale" &&
+      packDefinition(PACK).items[id]?.type === wanted) ?? wanted);
     const cards = item ? [item, target] : [target];
     expect(cardPlay(world, cards).action).toMatchObject({ kind, target });
     expect(cardChoices(world, target).map((a) => a.choiceId)).not.toContain(
@@ -513,7 +516,6 @@ describe("Before the Burial", () => {
 
 describe("incompatible histories become playable branches", () => {
   it("keeps a committed account out of an arriving traveler's facts until it is learned", () => {
-    const tablet = "greek-helen-accounts";
     const chooser = "mara";
     const witness = "rue";
     const arrived = "vale";
@@ -549,11 +551,10 @@ describe("incompatible histories become playable branches", () => {
       commit(arrived, "move", { target });
     };
 
-    world.items[tablet].holder = chooser;
-    const chosen = commit(chooser, "give", {
-      item: tablet,
-      target: "greek-shipmaster",
-    });
+    world.actors[chooser].place = "greek-argos-sanctuary";
+    commit(chooser, "talk", { target: "greek-story-aeschylus-suppliant-women-second" });
+    world.actors[chooser].place = HARBOR;
+    const chosen = commit(chooser, "choose", { choiceId: "greek-helen-egypt" });
     const account = `Established account: ${chosen.text}`;
     expect(chosen.witnesses).toContain(witness);
     commit(arrived, "move", { target: HARBOR });
@@ -564,11 +565,6 @@ describe("incompatible histories become playable branches", () => {
     expect(facts(witness)).toContain(account);
     expect(facts(arrived).join(" ")).not.toContain(chosen.text);
 
-    commit(arrived, "take", { item: tablet });
-    commit(arrived, "read", { item: tablet });
-    expect(facts(arrived).join(" ")).toContain("Helen spent the war in Egypt");
-    expect(facts(arrived).join(" ")).not.toContain(chosen.text);
-
     world.actors[arrived].place = PAGASAE;
     voyage(EGYPT);
     expect(facts(arrived).join(" ")).toContain("Proteus's Tomb in Egypt");
@@ -576,29 +572,9 @@ describe("incompatible histories become playable branches", () => {
     voyage(PAGASAE);
     world.actors[arrived].place = HARBOR;
 
-    const eventFact = `event:${chosen.seq}`;
-    for (let i = 0; i < 5 && !world.knowledge.known[arrived]?.[eventFact]; i++) {
-      commit(chooser, "talk", { target: arrived });
-      const context = narrativeContext(load(scene(chooser)));
-      const disclosure = context.disclosures?.[0];
-      if (!disclosure) continue;
-      const { factId, speaker, listener, eventSeq } = disclosure;
-      world = dispatchShared({
-        ...scene(chooser),
-        op: "speech",
-        room: context.location,
-        lines: [{
-          actorId: speaker,
-          text: disclosure.text,
-          disclosed: { factId, speaker, listener, eventSeq },
-        }],
-      }).world;
-    }
-    expect(world.knowledge.known[arrived][eventFact]?.kind).toBe("heard");
-    expect(facts(arrived)).toContain(account);
-
     world = reload(world);
-    expect(facts(arrived)).toContain(account);
+    expect(facts(arrived, HARBOR)).toContain(account);
+    expect(facts(arrived).join(" ")).not.toContain(chosen.text);
   });
 
   it.each([
@@ -611,7 +587,7 @@ describe("incompatible histories become playable branches", () => {
     [
       "evidence stolen from an inactive account",
       (world) => {
-        world.items["greek-egypt-testimony"].holder = "vale";
+        world.items["greek-argos-palace-honey"].holder = "vale";
       },
     ],
     [
@@ -637,36 +613,22 @@ describe("incompatible histories become playable branches", () => {
   });
 
   it.each([
-    [
-      "egypt",
-      "greek-egypt-tomb",
-      "greek-egypt-testimony",
-      "troy",
-      "greek-troy-beach",
-    ],
-    [
-      "troy",
-      "greek-troy-beach",
-      "greek-troy-testimony",
-      "egypt",
-      "greek-egypt-tomb",
-    ],
+    ["egypt", "greek-egypt-tomb", "troy", "greek-troy-beach"],
+    ["troy", "greek-troy-beach", "egypt", "greek-egypt-tomb"],
   ])(
-    "retains the %s Helen branch, its witness and physical evidence",
-    (branch, destination, evidence, other, otherDestination) => {
-      const tablet = "greek-helen-accounts";
-      let world = earnHelenAccounts(harbor("opening"));
-      expect(world.items[tablet].holder).toBe("vale");
+    "retains the %s Helen branch and what was given there",
+    (branch, destination, other, otherDestination) => {
+      const linen = "greek-shelter-blanket";
+      let world = hearHelenSongs(harbor("opening"));
       const choice = packDefinition(PACK).choices.find(
         (c) => c.id === `greek-helen-${branch}`,
       );
       world = move(world, choice.at);
       world = choose(world, choice.id);
-      expect(world.items[tablet].holder).toBe(choice.at);
       if (choice.at !== HARBOR) world = move(world, HARBOR);
       expect(exits(world, HARBOR, "vale")).not.toContain(destination);
       expect(exits(world, HARBOR, "vale")).not.toContain(otherDestination);
-      world = reachHelen(world, destination, evidence);
+      world = reachHelen(world, destination);
       expect(knownActors(world)).toContain(`greek-helen-${branch}`);
       expect(knownActors(world)).not.toContain(`greek-helen-${other}`);
       expect(narrativeContext(world).speakers).not.toContain(
@@ -675,7 +637,6 @@ describe("incompatible histories become playable branches", () => {
       world = choose(world, `greek-hear-helen-${branch}`);
       world = walk(returnFromHelen(reload(world)), "pond", HARBOR);
       expect(stateOf(world).choices["greek-helen-account"]).toBe(branch);
-      expect(rootHolder(world, evidence)).toBe("vale");
       expect(exits(world, HARBOR, "vale")).not.toContain(otherDestination);
 
       const forged = structuredClone(world);
@@ -686,10 +647,11 @@ describe("incompatible histories become playable branches", () => {
       // Myrto has packed a load; the passage uses it up (rules 95).
       if (response === "passage")
         world = take(stowProvisions(world, HARBOR), "greek-provisions");
+      else world.items[linen].holder = "vale";
       world = reachHelen(world, destination);
       world = choose(world, `greek-helen-${branch}-${response}`);
       expect(stateOf(world).choices["greek-helen-response"]).toBe(response);
-      expect(world.items[evidence].holder).toBe(destination);
+      if (response === "shelter") expect(world.items[linen].holder).toBe(destination);
       if (response === "passage")
         expect(world.usedUp).toContain("greek-provisions");
       world = reachHelen(
@@ -697,7 +659,7 @@ describe("incompatible histories become playable branches", () => {
         destination,
       );
       expect(stateOf(world).choices["greek-helen-response"]).toBe(response);
-      expect(world.items[evidence].holder).toBe(destination);
+      if (response === "shelter") expect(world.items[linen].holder).toBe(destination);
       expect(
         legalActions(world).some(
           (a) => a.choiceId === `greek-helen-${branch}-${response}`,
@@ -707,17 +669,16 @@ describe("incompatible histories become playable branches", () => {
   );
 
   it.each([
-    ["aeschylus", "greek-argos-tomb", "greek-tomb-testimony", "hearing"],
-    ["sophocles", "greek-mycenae-palace", "greek-palace-testimony", "hearing"],
-    ["euripides", "greek-argive-farm", "greek-farm-testimony", "hearing"],
-    ["euripides", "greek-argive-farm", "greek-farm-testimony", "refusal"],
+    ["aeschylus", "greek-argos-tomb", "greek-argos-palace-honey", "hearing"],
+    ["sophocles", "greek-mycenae-palace", "greek-ash-urn", "hearing"],
+    ["euripides", "greek-argive-farm", "greek-argive-jury-cheese", "hearing"],
+    ["euripides", "greek-argive-farm", "greek-argive-jury-cheese", "refusal"],
   ])(
     "offers the %s Atreid history at %s with %s and %s",
     (branch, destination, evidence, response) => {
       const choice = packDefinition(PACK).choices.find(
         (c) => c.id === `greek-atreid-${branch}`,
       );
-      const record = "greek-atreid-record";
       const crossroads = "greek-argolid-road";
       const yard = "greek-argive-jury";
       const yardPath = ["greek-argos-sanctuary", yard];
@@ -727,9 +688,9 @@ describe("incompatible histories become playable branches", () => {
         "greek-mycenae-palace",
         "greek-argive-farm",
       ];
-      let world = take(move(harbor("opening"), crossroads), record);
+      let world = move(harbor("opening"), crossroads);
+      expect(stateOf(world).flags["greek-atreid-roads-heard"]).toBe(true);
       world = choose(move(world, choice.at), choice.id);
-      expect(world.items[record].holder).toBe(choice.at);
       world = move(world, crossroads);
       const yardWorld = walk(world, ...yardPath);
       expect(
@@ -740,9 +701,12 @@ describe("incompatible histories become playable branches", () => {
       ).toEqual([destination]);
       world = move(branch === "aeschylus" ? world : yardWorld, destination);
       world = choose(world, `greek-hear-electra-${branch}`);
-      const kept = packDefinition(PACK).items[evidence].holder;
-      expect(kept).not.toBe(destination);
-      world = take(move(world, kept), evidence);
+      const kept = packDefinition(PACK).items[evidence];
+      expect(kept.holder).not.toBe(destination);
+      if (kept.locked) {
+        world.usedUp = world.usedUp.filter((id) => id !== evidence);
+        world.items[evidence].holder = "vale";
+      } else world = take(move(world, kept.holder), evidence);
       world = walk(
         reload(world),
         ...(branch === "aeschylus" ? [destination] : approach.toReversed().slice(1)),
@@ -760,30 +724,18 @@ describe("incompatible histories become playable branches", () => {
         `greek-atreid-${branch}-${response}`,
       );
       expect(stateOf(world).choices["greek-atreid-response"]).toBe(response);
-      expect(world.items[evidence].holder).toBe(destination);
+      expect(rootHolder(world, evidence)).not.toBe("vale");
+      if (kept.locked) expect(world.usedUp).toContain(evidence);
+      else expect(world.items[evidence].holder).toBe(kept.home);
       if (branch === "aeschylus") {
-        world = act(take(world, evidence), "read", { item: evidence });
         world = choose(world, "greek-argos-hear-tomb-witness");
         expect(world.actors["greek-orestes-aeschylus"].trust.vale).toBe(2);
         expect(
           world.items["greek-aeschylean-tomb-hearing-water"],
         ).toBeUndefined();
       }
-      if (branch === "euripides") {
+      if (branch === "euripides")
         expect(world.items["greek-farmhouse-hearing-writ"]).toBeUndefined();
-        world = act(take(world, evidence), "read", { item: evidence });
-        const facts = world.knowledge.known.vale;
-        const hearing = `claim:${PACK}:${evidence}:greek-atreid-euripides-hearing`;
-        const refusal = `claim:${PACK}:${evidence}:greek-atreid-euripides-refusal`;
-        if (response === "hearing") {
-          expect(facts[hearing]?.kind).toBe("read");
-          expect(world.knowledge.facts[hearing]?.text).toContain("agreed to hear");
-          expect(facts[refusal]).toBeUndefined();
-        } else {
-          expect(facts[refusal]?.kind).toBe("read");
-          expect(facts[hearing]).toBeUndefined();
-        }
-      }
     },
   );
 });

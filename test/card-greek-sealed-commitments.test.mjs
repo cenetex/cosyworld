@@ -6,7 +6,7 @@ import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs"
 import { greekStart, seaRoad, traveler } from "./helpers/open-door.mjs";
 
 const STALL = "greek-acharnae-stall";
-const SEAL = "greek-story-aristophanes-acharnians-object";
+const WINE = "truce-wine";
 const DICAEOPOLIS = "greek-story-aristophanes-acharnians-first";
 const MEGARIAN = "greek-story-aristophanes-acharnians-second";
 const CROSSROADS = "greek-argolid-road";
@@ -30,19 +30,22 @@ describe("sealed Greek ways after a commitment", () => {
   it("removes the market stall's abandoned lock after a private sale", () => {
     const market = traveler(greekStart())
       .move("well").take("water-jar")
-      .move("courtyard").waitFor("baker").give("water-jar", "baker").take("bread")
-      .move("gate").waitFor("guard").give("bread", "guard").talk("guard")
-      .move("palace").waitFor("creon").talk("creon")
+      .move("courtyard").waitFor("baker").give("water-jar", "baker")
+      .act("ask", { item: "greek-household-token" })
+      .move("sanctuary").give("household-token", "ismene")
+      .walkWith("ismene", "palace").waitFor("creon").talk("creon")
       .move("gate").waitFor("guard").give("creon-writ", "guard")
-      .move("battlefield", "cithaeron", "eleusis", "attic-farm", "acharnae");
+      .move("battlefield", "cithaeron", "eleusis", "attic-farm")
+      .take(WINE)
+      .move("acharnae");
     expectOffer(market.s, STALL, "shut");
 
-    market.talk(DICAEOPOLIS).take(SEAL);
-    const publicSale = traveler(structuredClone(market.s)).give(SEAL, MEGARIAN);
+    market.talk(DICAEOPOLIS);
+    const publicSale = traveler(structuredClone(market.s)).give(WINE, MEGARIAN);
     expectOffer(publicSale.s, STALL, "passable");
     publicSale.act("move", { target: STALL }).act("move", { target: "greek-acharnae" });
 
-    market.give(SEAL, DICAEOPOLIS);
+    market.give(WINE, DICAEOPOLIS);
     expectOffer(market.s, STALL, "gone");
     expectOffer(decodeSave(encodeSave(market.s)), STALL, "gone");
   });
@@ -71,11 +74,11 @@ describe("sealed Greek ways after a commitment", () => {
       for (const [id, , , from] of ATREID_ROUTES)
         expectOffer(from === CROSSROADS ? road.s : shutYard, id, "shut");
 
+      const account = { ismene: "aeschylus", creon: "sophocles", baker: "euripides" }[keeper];
       road
-        .take("atreid-record")
         .move("road-saronic", "piraeus", "harbor", home)
         .waitFor(keeper)
-        .give("atreid-record", keeper)
+        .act("choose", { choiceId: `greek-atreid-${account}` })
         .move("harbor", "piraeus", "road-saronic", CROSSROADS);
       const settledYard = road.fork().move(ALTAR, JURY).s;
       for (const [id, , , from] of ATREID_ROUTES)

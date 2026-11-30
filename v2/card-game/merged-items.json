@@ -1,4 +1,16 @@
 {
   "greek-barley-sack": "greek-wheat",
-  "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese"
+  "greek-cithaeron-basket": "greek-provisions",
+  "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese",
+  "greek-farm-testimony": "greek-argive-jury-cheese",
+  "greek-helen-egypt-shelter-bedroll": "greek-shelter-blanket",
+  "greek-little-oil-flask": "greek-acharnae-oil",
+  "greek-oracle-wreath": "greek-delphi-wreath",
+  "greek-quay-stores": "greek-provisions",
+  "greek-sea-stores": "greek-provisions",
+  "greek-story-aristophanes-acharnians-object": "greek-wine-skin",
+  "greek-story-aristophanes-clouds-object": "greek-jurors-pay",
+  "greek-story-aristophanes-wealth-sowing-seed": "greek-wheat",
+  "greek-tomb-testimony": "greek-argos-palace-honey",
+  "greek-travel-cloaks": "greek-trachis-linen"
 }

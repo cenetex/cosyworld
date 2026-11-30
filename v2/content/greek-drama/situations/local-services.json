@@ -7,7 +7,7 @@
       "at": "greek-susa",
       "on": "talk",
       "humanOnly": true,
-      "text": "The messenger seats you with the families to check the roll. He calls out the names they add before the palace clerk leaves the steps.",
+      "text": "The messenger seats you with the families on the steps. He calls out the names they add before the light goes.",
       "requires": [
         { "kind": "talked", "person": "greek-story-aeschylus-persians-first" },
         {
@@ -53,25 +53,22 @@
       "at": "greek-oedipus-court",
       "on": "talk",
       "humanOnly": true,
-      "text": "Jocasta hears the shepherd behind the court doors. She entrusts the summons to you so it stays out of the herald’s hands.",
-      "fullHandsText": "You can carry three items. Put one down, then speak again.",
+      "text": "Jocasta hears the shepherd behind the court doors. She asks you to walk him back to the Cithaeron road, out of the herald’s sight.",
       "requires": [
-        { "kind": "talked", "person": "greek-story-sophocles-oedipus-tyrannus-first" },
+        {
+          "kind": "talked",
+          "person": "greek-story-sophocles-oedipus-tyrannus-first"
+        },
         {
           "kind": "choice",
           "key": "greek-story-sophocles-oedipus-tyrannus-outcome",
           "value": "first"
-        },
-        {
-          "kind": "item_at",
-          "item": "greek-story-sophocles-oedipus-tyrannus-object",
-          "place": "greek-oedipus-court"
         }
       ],
       "effects": [
         {
-          "kind": "give_item",
-          "item": "greek-story-sophocles-oedipus-tyrannus-object"
+          "kind": "trust",
+          "level": 2
         }
       ]
     },
@@ -82,7 +79,7 @@
       "at": "greek-thetis",
       "on": "talk",
       "humanOnly": true,
-      "text": "Andromache asks you to stand beside her linen on the altar rail. In your hearing the attendants promise to shelter her son here if Menelaus returns.",
+      "text": "Andromache asks you to stand beside her bough at the altar. In your hearing the attendants promise to shelter her son here if Menelaus returns.",
       "requires": [
         { "kind": "talked", "person": "greek-story-euripides-andromache-first" },
         {
@@ -151,7 +148,7 @@
       "at": "greek-thrace",
       "on": "talk",
       "humanOnly": true,
-      "text": "Agamemnon seats you with the captains to hear the woman who found the purse. He puts her under their protection until Polymestor answers her account.",
+      "text": "Agamemnon seats you with the captains to hear the woman who found the gold. He puts her under their protection until Polymestor answers her account.",
       "requires": [
         { "kind": "talked", "person": "greek-story-euripides-hecuba-first" },
         {
@@ -197,7 +194,7 @@
       "at": "greek-argos-tomb",
       "on": "talk",
       "humanOnly": true,
-      "text": "Orestes hears the account the women kept at the grave. He asks you to stand with Electra if the household challenges their account.",
+      "text": "Orestes hears what the women saw at the grave. He asks you to stand with Electra if the household challenges their account.",
       "requires": [
         {
           "kind": "choice",
@@ -210,9 +207,34 @@
           "value": "hearing"
         },
         {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-tomb-testimony:greek-atreid-aeschylus-hearing",
-          "role": "actor"
+          "kind": "talked",
+          "person": "greek-electra-aeschylus"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "greek-argos-sit-with-cassandra",
+      "workId": "aeschylus-agamemnon",
+      "subject": "greek-story-aeschylus-agamemnon-second",
+      "at": "greek-argos-palace",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "Cassandra makes room for you on the elders’ bench outside the door. She tells you what she fears will happen inside the house.",
+      "requires": [
+        {
+          "kind": "talked",
+          "person": "greek-story-aeschylus-agamemnon-first"
+        },
+        {
+          "kind": "choice",
+          "key": "greek-story-aeschylus-agamemnon-outcome",
+          "value": "second"
         }
       ],
       "effects": [

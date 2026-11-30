@@ -4,6 +4,7 @@ import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { greekErrands } from "./helpers/greek-opening.mjs";
+import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
 // The Gate Guard guards the road from the Theban City Gate out to the
@@ -44,6 +45,8 @@ describe("the Theban City Gate", () => {
 
   it("keeps the road, painting and voices aligned with Creon's Writ", () => {
     let s = greekErrands().traded;
+    for (const target of greekTravelTargets(s.actors.vale.place, "greek-gate"))
+      s = act(s, { kind: "move", target });
     expect(s.items["greek-creon-writ"].holder).toBe("greek-creon");
     s = reload(s);
     expect(out(s)).toBe(false);

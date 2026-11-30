@@ -91,6 +91,7 @@ describe("the Greek pack's locked boxes", () => {
 
   it("draws the Atreid seals at the Crossroads and Jury Yard", () => {
     const s = full();
+    flags(s)["greek-atreid-roads-heard"] = true;
     const wants = [
       ["greek-argolid-road", "greek-argos-tomb"],
       ["greek-argive-jury", "greek-mycenae-palace"],
@@ -101,7 +102,7 @@ describe("the Greek pack's locked boxes", () => {
       expect(isLockedBox(s, card), card).toBe(true);
       return lockText(s, card);
     });
-    for (const want of wants) expect(want).toMatch(/^Give .+ to .+/u);
+    for (const want of wants) expect(want).toMatch(/(Ismene|Creon|Dione)/u);
     expect(new Set(wants).size).toBe(3);
   });
 

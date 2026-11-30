@@ -4,6 +4,7 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { knowsLane } from "../v2/card-game/pack-transport.mjs";
 import {
   itemCopies,
+  packDefinition,
   packGiveChoice,
   packThings,
 } from "../v2/card-game/pack-registry.mjs";
@@ -12,6 +13,8 @@ import {
   encodeSave,
   legalActions,
 } from "../v2/card-game/world.mjs";
+import { homeOf } from "../v2/card-game/resident-home.mjs";
+import { handOver, playObject } from "./helpers/greek-objects.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
 import "./helpers/still-cast.mjs";
@@ -52,11 +55,16 @@ function at(t, place) {
   return t;
 }
 
-const settle = (t, stem, branch) =>
-  t
-    .talk(`${stem}-first`)
-    .take(`${stem}-object`)
-    .give(`${stem}-object`, `${stem}-${branch}`);
+const settle = (t, stem, branch) => {
+  const answer = packDefinition("greek-drama").choices.find(
+    ({ id }) => id === `${stem}-${branch}-answer`,
+  );
+  const { item } = answer.requires.find(({ kind }) => kind === "holding");
+  t.talk(`${stem}-first`);
+  if (playObject(item)) t.take(item);
+  else t.s = handOver(t.s, item);
+  return t.give(item, `${stem}-${branch}`);
+};
 
 const available = (t, choiceId) =>
   legalActions(t.s).find((a) => a.kind === "choose" && a.choiceId === choiceId);
@@ -149,42 +157,23 @@ describe("Greek supplies", () => {
     }
   });
 
-  it("lets the guard accept Acharnae Bread for his want and send word to Creon", () => {
-    const t = stock(
-      settle(at(traveler(greekStart()), MARKET), ACHARNAE, "second").move(
-        STALL,
-      ),
-      PUBLIC_SUPPLY,
-    );
-    expect(packThings[BREAD].name).toBe("Bread");
-
-    at(t, GATE);
-    expect(t.s.actors[GUARD].want?.target).toBe(BREAD);
-    expect(t.s.actors[GUARD].want?.step?.verb).toBe("eat");
-
-    const gift = t.fork().give(BREAD, GUARD);
-    expect(
-      gift.s.log.findLast(
-        ({ verb, itemId }) => verb === "give" && itemId === BREAD,
-      ),
-    ).toMatchObject({
+  it("lets the guard take any Wine for his want and carry it to Myrto", () => {
+    const t = at(traveler(greekStart()), GATE);
+    const truce = "greek-truce-wine";
+    expect(packThings[truce].type).toBe(WINE);
+    expect(t.s.actors[GUARD].want).toMatchObject({ kind: "item", target: WINE });
+    t.s.items[truce].holder = "vale";
+    t.give(truce, GUARD);
+    expect(t.s.log.findLast(({ verb }) => verb === "give")).toMatchObject({
+      itemId: truce,
       targetId: GUARD,
       accepted: true,
     });
-    const ate = () =>
-      gift.s.log.some(
-        (event) =>
-          event.verb === "eat" &&
-          event.actorId === GUARD &&
-          event.itemId === BREAD,
-      );
-    for (let i = 0; i < 6 && !ate(); i++) gift.act("wait");
-    expect(ate()).toBe(true);
-    expect(gift.s.usedUp).toContain(BREAD);
-    expect(gift.s.items[BREAD].holder).toBe(COURTYARD);
-
-    gift.act("talk", { target: GUARD });
-    expect(gift.s.packs["greek-drama"].flags["greek-guard-sent-word"]).toBe(true);
+    expect(homeOf(GUARD, t.s)).toBe(HARBOR);
+    expect(t.s.actors[GUARD].want).toMatchObject({
+      target: WINE,
+      step: { verb: "eat", at: HARBOR, with: MYRTO },
+    });
   });
 
   it("packs Bread into Myrto’s provisions before a second supplier can restock it", () => {
@@ -318,7 +307,7 @@ describe("Greek supplies", () => {
 
   it("returns the offered Water to Dione and bakes with that exact portion", () => {
     expect(new Set(itemCopies(WATER))).toEqual(
-      new Set([WATER, AULIS_WATER, "greek-lemnos-neoptolemus-water", "greek-areopagus-witness-water", "greek-lustral-water"]),
+      new Set([WATER, AULIS_WATER, "greek-lemnos-neoptolemus-water", "greek-areopagus-witness-water", "greek-lustral-water", "greek-scythian-crag-water", "greek-tauris-water", "greek-troy-water"]),
     );
     const aulis = "greek-aulis", pagasae = "greek-pagasae";
     const t = traveler(openGreekGate(greekStart())).move(pagasae);

@@ -39,14 +39,8 @@ import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 
 // Lock view: the Argos tomb is a place with its own `requires`; its route
 // carries a seal in the Greek pack (rules 133), so it is drawn shut. What it
-// waits on is read from its gate: the choice that opens it is a Give.
-const TOMB_GOALS = [
-  {
-    kind: "item",
-    target: "greek-atreid-record",
-    step: { verb: "give", to: "greek-ismene" },
-  },
-];
+// waits on is read from its gate: the choice that opens it is asked of Ismene.
+const TOMB_GOALS = [{ kind: "person", target: "greek-ismene" }];
 
 const walk = (s, place) =>
   greekTravelTargets(s.actors.vale.place, `greek-${place}`).reduce(
@@ -138,6 +132,7 @@ describe("the lock view", () => {
     const world = createWorld();
     world.packs["greek-drama"].scope = "full";
     world.actors.vale.place = "greek-argolid-road";
+    world.packs["greek-drama"].flags["greek-atreid-roads-heard"] = true;
     return world;
   };
   it("draws a box whose card has its own conditions, and keeps it shut", () => {

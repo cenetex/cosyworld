@@ -11,20 +11,6 @@
       "holder": "greek-corinth",
       "home": "greek-corinth",
       "absentReturn": true
-    },
-    "greek-sea-stores": {
-      "name": "Travel Provisions",
-      "holder": "greek-pagasae",
-      "home": "greek-pagasae",
-      "art": "assets/greek-drama/provisions.png",
-      "seed": "Grain and wine packed for the road or the sea.",
-      "tags": ["food", "staple"],
-      "startsUsed": true,
-      "locked": {
-        "by": "greek-pagasae-pilot",
-        "consumes": ["greek-wheat", "greek-wine-skin"]
-      },
-      "absentReturn": true
     }
   },
   "choices": [
@@ -49,7 +35,7 @@
       "at": "greek-ion-court",
       "on": "talk",
       "humanOnly": true,
-      "text": "The Pythia points south to the Sacred Way. “Beyond Athens, the Saronic Road runs to the Argolid. Medea’s Nurse keeps the house at Corinth and seals jars for travelers.”",
+      "text": "The Pythia points south to the Sacred Way. “Beyond Athens, the Saronic Road runs to the Argolid. Medea’s Nurse keeps the house at Corinth.”",
       "requires": [
         {
           "kind": "not",

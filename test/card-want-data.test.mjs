@@ -83,6 +83,11 @@ describe("want data", () => {
       },
       // Patroclus wants bread, and tells it once he trusts the traveler.
       "greek-patroclus": { kind: "item", target: "greek-bread", minTrust: 1 },
+      "greek-pagasae-pilot": {
+        kind: "item",
+        target: "greek-agora-cheese",
+        step: { verb: "eat" },
+      },
       // The Open Door: each resident wants a person, a thing or a place.
       "greek-rhapsode": { kind: "person", target: "greek-adrastus" },
       "greek-market-neighbor": {
@@ -98,7 +103,16 @@ describe("want data", () => {
         target: "greek-piraeus",
         step: { verb: "lay", items: ["greek-ash-urn"] },
       },
-      "greek-theseus": { kind: "item", target: "greek-burial-petition" },
+      "greek-story-aristophanes-assemblywomen-first": {
+        kind: "place",
+        target: "greek-assembly",
+        step: { verb: "lay", items: ["greek-wheat"] },
+      },
+      "greek-story-aristophanes-lysistrata-second": {
+        kind: "item",
+        target: "greek-truce-wine",
+      },
+      "greek-theseus":{ kind: "item", target: "greek-burial-petition" },
       "greek-quay-host": { kind: "person", target: "greek-household-witness" },
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
       "willows-swede": { kind: "place", target: "willows-landing" },

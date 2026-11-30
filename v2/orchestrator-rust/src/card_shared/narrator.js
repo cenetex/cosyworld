@@ -2405,7 +2405,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 53,
+        revision: 56,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4072,8 +4072,7 @@
             place: "greek-colonus",
             home: "greek-colonus",
             values: {
-              "greek-provisions": 2,
-              "greek-cithaeron-basket": 2
+              "greek-provisions": 2
             },
             seed: "The Lower Ferryman.",
             portrait: "assets/greek-drama/chthonic-ferryman.png",
@@ -4556,8 +4555,7 @@
             home: "greek-piraeus",
             values: {
               "greek-agora-cheese": 2,
-              "greek-agora-olives": 2,
-              "greek-quay-stores": 1
+              "greek-agora-olives": 2
             },
             seed: "Thaleia the Quay Host.",
             portrait: "assets/greek-drama/open-door-quay-host.webp",
@@ -4874,7 +4872,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Atossa asks for help with the dispute at Palace Steps at Susa.",
-            text: "The fleet is lost at Salamis, and I have people waiting at my door for names. Bring me the roll if the elders are to hear the losses in council, or give it to the messenger so the families can hear him while there is light on the steps.",
+            text: "The fleet is lost at Salamis, and families wait at my door for names. The messenger carries every name in his head. He can speak them to the elders in council, or to the families on the steps while there is still light.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -4910,10 +4908,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Theban Scout asks for help with the dispute at The Seventh Gate of Thebes.",
-            text: "I have counted a defender at each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. Give me the tally to post their names at the gatehouse, or put it in the chorus leader\u2019s hands so she can keep track of the people coming to the shrine.",
-            values: {
-              "greek-story-sophocles-oedipus-tyrannus-object": 5
-            },
+            text: "I have found a defender for each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. I can call their names from the gatehouse, or tell the chorus leader so she can answer the households at the shrine.",
             want: {
               kind: "place",
               target: "greek-seven-gates",
@@ -4974,10 +4969,6 @@
             standoffs: false,
             personalQuests: false,
             seed: "The Danaids\u2019 leader keeps the altar hearth and shares bread with those going on to Corinth.",
-            values: {
-              "greek-story-euripides-hippolytus-object": 5,
-              "greek-helen-accounts": 5
-            },
             want: {
               kind: "place",
               target: "greek-argos-sanctuary",
@@ -5002,7 +4993,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Io asks for help with the dispute at The Scythian Crag.",
-            text: "Hera\u2019s gadfly drives me from country to country. Prometheus has written out the crossings from this crag. I can take his tablet with me, or the Oceanid can leave it at the fork and tell me where to start.",
+            text: "Hera\u2019s gadfly drives me from country to country. Prometheus has told me the crossings from this crag. I can set out with his directions now, or the Oceanid can wait at the fork and tell travelers where to start.",
             values: {
               "greek-story-euripides-tauris-object": 5,
               "greek-healing-earth": 6
@@ -5193,7 +5184,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Jocasta asks for help with the dispute in Oedipus\u2019s forecourt.",
-            text: "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd\u2019s name is on the summons. I ask for a word with him before the herald reads it out.",
+            text: "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the old shepherd from Cithaeron knows where our king comes from. The shepherd has come down and waits at the gate. Let me hear him before the herald calls him out.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5231,7 +5222,7 @@
             seed: "Philoctetes asks for help with the dispute at The Lemnian Cave.",
             text: "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering.",
             values: {
-              "greek-sea-stores": 4
+              "greek-provisions": 4
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5320,14 +5311,14 @@
             standoffs: false,
             personalQuests: false,
             seed: "Medea\u2019s Nurse asks for help with the dispute at Medea\u2019s House in Corinth.",
-            text: "I have one day to get the children out before Creon\u2019s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens.",
+            text: "I have one day to get the children out before Creon\u2019s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens. The boys need linen against the sea wind.",
             values: {
               "greek-story-aeschylus-suppliant-women-object": 5,
-              "greek-travel-cloaks": 6
+              "greek-trachis-linen": 6
             },
             want: {
               kind: "item",
-              target: "greek-travel-cloaks"
+              target: "greek-trachis-linen"
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5381,11 +5372,11 @@
             seed: "Theseus has a stake in the dispute at The Palace Steps at Troezen.",
             values: {
               "greek-story-euripides-orestes-object": 5,
-              "greek-oracle-wreath": 6
+              "greek-delphi-wreath": 6
             },
             want: {
               kind: "item",
-              target: "greek-oracle-wreath"
+              target: "greek-delphi-wreath"
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5450,7 +5441,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Hecuba asks for help with the dispute at Thracian Shore.",
-            text: "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The purse found with him bears my household seal, and the woman who found it is afraid to speak alone.",
+            text: "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The gold Priam sent with him lay beside him, and the woman who found it is afraid to speak alone.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5496,7 +5487,6 @@
             seed: "Amphitryon asks for help with the dispute at Zeus\u2019s Altar in the House of Heracles.",
             text: "I wait at Zeus\u2019s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper\u2019s messenger wants an answer at the door.",
             values: {
-              "greek-story-aeschylus-seven-thebes-object": 5,
               "greek-wool-fillets": 6
             },
             want: {
@@ -5538,10 +5528,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Andromache asks for help with the dispute at Boarding Shore Below Troy.",
-            text: "They send me to Neoptolemus, and I still wait to hear where they are taking my son. The roll names our ships and leaves room beside each one for the kin we are losing.",
-            values: {
-              "greek-story-aeschylus-persians-object": 5
-            },
+            text: "They send me to Neoptolemus, and they will not let me take my son. Astyanax is dead, and I have nothing to wrap him in.",
             want: {
               kind: "place",
               target: "greek-troy",
@@ -5587,7 +5574,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Iphigenia asks for help with the dispute at Temple of Artemis in Tauris.",
-            text: "I can send one of these captives home if he takes my letter to Argos. The other must stay for the altar, and I do not know either man\u2019s name.",
+            text: "I can send one of these captives home to Argos, and the other must stay for the altar. I do not know either man\u2019s name. As a girl in Argos I wove our family\u2019s story into linen. If I weave it again, a man of that house will know it.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5624,6 +5611,10 @@
             personalQuests: false,
             seed: "The Pythia asks for help with the dispute at Apollo\u2019s Temple at Delphi.",
             text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
+            values: {
+              "greek-olive-sprig": 2,
+              "greek-wool-bale": 2
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5703,7 +5694,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Electra asks for help with the dispute at The Jury Yard of Argos.",
-            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard without the written appeal that asks for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
+            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment, and I have nothing to show that we come as suppliants. Give Electra a suppliant bough to hold before the vote. Give Tyndareus the bough as a family plea.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5779,7 +5770,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Clytemnestra asks for help with the dispute at Aulis Anchorage.",
-            text: "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I came on my husband\u2019s written promise.",
+            text: "Agamemnon called my daughter here to marry Achilles, and she has no veil yet. Now the men at the quay say Artemis is waiting for a sacrifice.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5816,6 +5807,13 @@
             personalQuests: false,
             seed: "Rhesus\u2019s Charioteer asks for help with the dispute at Trojan Night Camp.",
             text: "Rhesus lies dead and his horses are gone. Come to my mat at the start of the night watch and I\u2019ll tell you what I saw.",
+            values: {
+              "greek-story-euripides-trojan-women-object": 5
+            },
+            want: {
+              kind: "item",
+              target: "greek-water-jar"
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5873,7 +5871,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Dicaeopolis asks for help with the dispute at Acharnae Market.",
-            text: "Athens is still at war, and my truce covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through.",
+            text: "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5953,7 +5951,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Strepsiades asks for help with the dispute at The Thinkery.",
-            text: "My son's horses eat better than I do, and their creditor wants payment. My son says the Thinkery can explain why a horse brought home before the contract was signed was never bought at all.",
+            text: "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -6150,7 +6148,6 @@
             personalQuests: false,
             seed: "Lampito keeps a table on the treasury steps and makes room for travelers.",
             values: {
-              "greek-story-aristophanes-acharnians-object": 5,
               "greek-truce-wine": 6
             },
             want: {
@@ -6207,7 +6204,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Aeschylus asks for help with the dispute at The Underworld Landing.",
-            text: "Dionysus is looking for a poet Athens can use, and Charon has room for one of us. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
+            text: "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -6224,11 +6221,11 @@
             seed: "Euripides has a stake in the dispute at The Underworld Landing.",
             values: {
               "greek-story-aristophanes-thesmophoria-object": 5,
-              "greek-little-oil-flask": 6
+              "greek-acharnae-oil": 6
             },
             want: {
               kind: "item",
-              target: "greek-little-oil-flask"
+              target: "greek-acharnae-oil"
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6252,9 +6249,6 @@
             personalQuests: false,
             seed: "Praxagora asks for help with the dispute at The Assembly Hill.",
             text: "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow\u2019s bakers.",
-            values: {
-              "greek-story-aristophanes-clouds-object": 5
-            },
             want: {
               kind: "place",
               target: "greek-assembly",
@@ -6300,7 +6294,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Chremylus asks for help with the dispute at The Attic Farm.",
-            text: "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a fee for telling the city what has happened.",
+            text: "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -6391,6 +6385,13 @@
             standoffs: false,
             personalQuests: false,
             seed: "Philon stays by the mooring stones at Pagasae and names the Scylla's next ports for travelers arriving from Pherae.",
+            want: {
+              kind: "item",
+              target: "greek-agora-cheese",
+              step: {
+                verb: "eat"
+              }
+            },
             tastes: {
               likes: "travelers who ask how to get home",
               sore: "charts laid down where the tide can reach them"
@@ -6561,167 +6562,6 @@
               }
             ]
           },
-          "greek-egypt-testimony": {
-            name: "The Egyptian Witness Tablet",
-            startLevel: 6,
-            holder: "greek-pagasae-pilot",
-            seed: "Records Helen\u2019s stay in Egypt, apart from the phantom sent to Troy.",
-            art: "assets/greek-drama/testimony.png",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-helen-account",
-                value: "egypt"
-              }
-            ],
-            author: "greek-helen-egypt",
-            claims: [
-              {
-                id: "stay",
-                text: "Helen waited out the war beside Proteus's stone tomb in Egypt while a phantom took her place at Troy.",
-                about: "greek-egypt-tomb"
-              }
-            ],
-            records: [
-              "greek-helen-egypt-passage",
-              "greek-helen-egypt-shelter"
-            ],
-            recordText: {
-              "greek-helen-egypt-passage": "At Proteus's Tomb in Egypt, Menelaus agreed to passage and kept the tablet at the tomb while the Travel Provisions were spent.",
-              "greek-helen-egypt-shelter": "At Proteus's Tomb in Egypt, the tablet was given to Helen and left there, with a request for shelter on record."
-            }
-          },
-          "greek-troy-testimony": {
-            name: "The Trojan Witness Tablet",
-            holder: "greek-pagasae-pilot",
-            seed: "Records Helen\u2019s journey from Troy, with no phantom in her place.",
-            art: "assets/greek-drama/troy-testimony.png",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-helen-account",
-                value: "troy"
-              }
-            ],
-            author: "greek-helen-troy",
-            claims: [
-              {
-                id: "journey",
-                text: "Helen sailed home from Troy with salt drying on her hands, and no phantom ever took her place.",
-                about: "greek-troy-beach"
-              }
-            ],
-            records: [
-              "greek-helen-troy-passage",
-              "greek-helen-troy-shelter"
-            ],
-            recordText: {
-              "greek-helen-troy-passage": "At the Homecoming Beach, Menelaus agreed to passage and kept the tablet at the beach while the Travel Provisions were spent.",
-              "greek-helen-troy-shelter": "At the Homecoming Beach, Helen kept the tablet, offered its bearer shelter, and shared her wine."
-            }
-          },
-          "greek-tomb-testimony": {
-            name: "The Tomb Witness Tablet",
-            holder: "greek-argos-palace",
-            seed: "Its account begins with offerings and a meeting at Agamemnon\u2019s tomb.",
-            art: "assets/greek-drama/tomb-testimony.png",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "aeschylus"
-              },
-              {
-                kind: "flag",
-                key: "greek-atreid-heard-aeschylus",
-                value: true
-              }
-            ],
-            author: "greek-electra-aeschylus",
-            claims: [
-              {
-                id: "meeting",
-                text: "Electra still had the offerings in her hands when she met her brother Orestes at Agamemnon's Tomb.",
-                about: "greek-argos-tomb"
-              }
-            ],
-            records: [
-              "greek-atreid-aeschylus-hearing",
-              "greek-atreid-aeschylus-refusal"
-            ],
-            recordText: {
-              "greek-atreid-aeschylus-hearing": "At Agamemnon's Tomb, Orestes received the tablet and promised a hearing, and the tablet stayed at the tomb.",
-              "greek-atreid-aeschylus-refusal": "The tablet stayed at Agamemnon's Tomb after it was given to Electra and a refusal was recorded."
-            }
-          },
-          "greek-palace-testimony": {
-            name: "The Palace Witness Tablet",
-            holder: "greek-argive-jury",
-            seed: "Its account begins with Electra waiting outside the Mycenaean palace.",
-            art: "assets/greek-drama/palace-testimony.png",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "sophocles"
-              },
-              {
-                kind: "flag",
-                key: "greek-atreid-heard-sophocles",
-                value: true
-              }
-            ],
-            author: "greek-electra-sophocles",
-            claims: [
-              {
-                id: "waiting",
-                text: "Electra listened to every footstep outside the Mycenaean Palace while she waited for her brother Orestes to come home.",
-                about: "greek-mycenae-palace"
-              }
-            ],
-            records: [
-              "greek-atreid-sophocles-hearing",
-              "greek-atreid-sophocles-refusal"
-            ],
-            recordText: {
-              "greek-atreid-sophocles-hearing": "Outside the Mycenaean Palace, Orestes received the tablet and promised a hearing, and the tablet stayed there.",
-              "greek-atreid-sophocles-refusal": "The tablet stayed outside the Mycenaean Palace after it was given to Electra and a refusal was recorded."
-            }
-          },
-          "greek-farm-testimony": {
-            name: "The Farmer's Witness Tablet",
-            holder: "greek-argive-jury",
-            seed: "Its account begins in a poor household in the Argive countryside.",
-            art: "assets/greek-drama/farm-testimony.png",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "euripides"
-              },
-              {
-                kind: "flag",
-                key: "greek-atreid-heard-euripides",
-                value: true
-              }
-            ],
-            author: "greek-electra-euripides",
-            claims: [
-              {
-                id: "farmhouse",
-                text: "Electra lived as a poor farmer\u2019s wife in the Argive countryside, with flour on her hands and the palace far away.",
-                about: "greek-argive-farm"
-              }
-            ],
-            records: [
-              "greek-atreid-euripides-hearing",
-              "greek-atreid-euripides-refusal"
-            ],
-            recordText: {
-              "greek-atreid-euripides-hearing": "Orestes left the tablet at the Argive Farmhouse and agreed to hear the farmer\u2019s testimony there.",
-              "greek-atreid-euripides-refusal": "The tablet stayed at the Argive Farmhouse after it was given to Electra and a refusal was recorded."
-            }
-          },
           "greek-burial-petition": {
             name: "The Mothers\u2019 Petition",
             startLevel: 11,
@@ -6759,6 +6599,7 @@
           "greek-shelter-blanket": {
             name: "Linen",
             holder: "greek-piraeus",
+            home: "greek-piraeus",
             art: "assets/greek-drama/funeral-cloth.png",
             seed: "A length of plain linen, woven for a blanket, a shroud or a cloak."
           },
@@ -6839,72 +6680,12 @@
               }
             ]
           },
-          "greek-helen-accounts": {
-            name: "Helen\u2019s Account Tablet",
-            holder: "greek-story-aeschylus-suppliant-women-second",
-            art: "assets/greek-drama/helen-accounts.png",
-            seed: "Two copied accounts of Helen: the Egyptian account and the song about Troy.",
-            author: "greek-rhapsode",
-            claims: [
-              {
-                id: "egypt",
-                text: "Helen spent the war in Egypt beside Proteus's Tomb, and Troy had only a phantom in her likeness.",
-                about: "greek-egypt-tomb"
-              },
-              {
-                id: "troy",
-                text: "The Trojan song carries Helen herself to Troy with Paris and keeps her within its walls through the war.",
-                about: "greek-troy-beach"
-              }
-            ],
-            records: [
-              "greek-helen-troy"
-            ],
-            recordText: {
-              "greek-helen-troy": "The Elder directs the traveler from Pagasae to Lemnos aboard the Scylla, then onward to Helen\u2019s Homecoming Beach."
-            }
-          },
-          "greek-atreid-record": {
-            name: "Record of the House of Atreus",
-            holder: "greek-argolid-road",
-            art: "assets/greek-drama/atreid-record.png",
-            seed: "Three ways into the House of Atreus: Agamemnon\u2019s tomb, the palace road and the farmer\u2019s house.",
-            author: "greek-rhapsode",
-            claims: [
-              {
-                id: "tomb",
-                text: "In the tomb verse, Orestes slips home unseen and finds Electra at Agamemnon's Tomb.",
-                about: "greek-argos-tomb"
-              },
-              {
-                id: "palace",
-                text: "In the palace verse, Orestes comes home to Electra still waiting outside the Mycenaean Palace.",
-                about: "greek-mycenae-palace"
-              },
-              {
-                id: "farm",
-                text: "In the farmhouse verse, Orestes returns to find Electra married to a poor Argive farmer.",
-                about: "greek-argive-farm"
-              }
-            ]
-          },
-          "greek-story-aeschylus-persians-object": {
-            name: "Salamis Roll",
-            holder: "greek-story-euripides-trojan-women-first",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-persians-object.webp",
-            seed: "The object Atossa asks you to bring to the dispute."
-          },
-          "greek-story-aeschylus-seven-thebes-object": {
-            name: "Seven-Gate Tally",
-            holder: "greek-story-euripides-heracles-first",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-seven-thebes-object.webp",
-            seed: "The object Theban Scout asks you to bring to the dispute."
-          },
           "greek-story-aeschylus-suppliant-women-object": {
-            name: "Danaids\u2019 Wool-Bound Bough",
+            name: "Suppliant Bough",
             holder: "greek-story-euripides-medea-first",
+            home: "greek-argos-sanctuary",
             art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp",
-            seed: "The object Pelasgus asks you to bring to the dispute."
+            seed: "An olive bough bound with wool, held out by those who ask for sanctuary."
           },
           "greek-story-aeschylus-agamemnon-object": {
             name: "Purple Welcome Cloth",
@@ -6965,12 +6746,6 @@
             art: "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-object.webp",
             seed: "The object Deianeira asks you to bring to the dispute."
           },
-          "greek-story-sophocles-oedipus-tyrannus-object": {
-            name: "Shepherd\u2019s Summons",
-            holder: "greek-story-aeschylus-seven-thebes-first",
-            art: "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-object.webp",
-            seed: "The object Jocasta asks you to bring to the dispute."
-          },
           "greek-story-sophocles-philoctetes-object": {
             name: "Bow of Heracles",
             holder: "greek-story-euripides-andromache-first",
@@ -6984,9 +6759,8 @@
             seed: "The object The Servant of Alcestis asks you to bring to the dispute."
           },
           "greek-story-euripides-medea-object": {
-            name: "Corinthian passage tally",
+            type: "greek-shelter-blanket",
             holder: "greek-troezen",
-            sealed: {},
             requires: [
               {
                 kind: "any",
@@ -7004,23 +6778,17 @@
                 ]
               }
             ],
-            art: "assets/greek-drama/repertoire-greek-story-euripides-medea-object.webp",
-            seed: "The object Medea\u2019s Nurse asks you to bring to the dispute."
-          },
-          "greek-story-euripides-hippolytus-object": {
-            name: "Phaedra\u2019s sealed tablet",
-            holder: "greek-story-aeschylus-suppliant-women-second",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-hippolytus-object.webp",
-            seed: "Phaedra\u2019s sealed accusation against Hippolytus. Its seal is unbroken."
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-story-euripides-andromache-object": {
-            name: "Thetis altar binding",
+            type: "greek-story-aeschylus-suppliant-women-object",
             holder: "greek-story-euripides-alcestis-first",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-andromache-object.webp",
-            seed: "The object Andromache asks you to bring to the dispute."
+            name: "Suppliant Bough",
+            art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp"
           },
           "greek-story-euripides-hecuba-object": {
-            name: "Purse with the Trojan Seal",
+            name: "Polydorus\u2019s Gold",
             holder: "greek-tauris",
             sealed: {},
             requires: [
@@ -7044,9 +6812,8 @@
             seed: "The object Hecuba asks you to bring to the dispute."
           },
           "greek-story-euripides-heracles-object": {
-            name: "Wool-bound suppliant bough",
+            type: "greek-story-aeschylus-suppliant-women-object",
             holder: "greek-argos-sanctuary",
-            sealed: {},
             requires: [
               {
                 kind: "any",
@@ -7064,52 +6831,20 @@
                 ]
               }
             ],
-            art: "assets/greek-drama/repertoire-greek-story-euripides-heracles-object.webp",
-            seed: "The object Amphitryon asks you to bring to the dispute."
+            name: "Suppliant Bough",
+            art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp"
           },
           "greek-story-euripides-trojan-women-object": {
-            name: "Departure Roll",
-            holder: "greek-trojan-camp",
-            sealed: {},
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "flag",
-                    key: "greek-rhesus-bedside-posted",
-                    value: true
-                  },
-                  {
-                    kind: "flag",
-                    key: "greek-rhesus-stable-count-posted",
-                    value: true
-                  }
-                ]
-              }
-            ],
-            art: "assets/greek-drama/repertoire-greek-story-euripides-trojan-women-object.webp",
-            seed: "The object Andromache asks you to bring to the dispute."
+            type: "greek-shelter-blanket",
+            holder: "greek-story-euripides-rhesus-first",
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-story-euripides-tauris-object": {
-            name: "Letter to Argos",
+            type: "greek-shelter-blanket",
             holder: "greek-story-aeschylus-prometheus-bound-first",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-tauris-object.webp",
-            seed: "Iphigenia\u2019s letter bears Electra\u2019s acknowledgment after it is delivered to her in Argos.",
-            lifecycle: "kept",
-            author: "greek-story-euripides-orestes-first",
-            records: [
-              "greek-tauris-deliver-letter"
-            ],
-            recordText: {
-              "greek-tauris-deliver-letter": "Electra received Iphigenia\u2019s account of Orestes\u2019s release and lodged the letter with the household papers at Argos."
-            },
-            reservedUntil: [
-              {
-                kind: "receipt",
-                choiceId: "greek-tauris-deliver-letter"
-              }
-            ]
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-story-euripides-ion-object": {
             name: "Delphic cradle basket",
@@ -7118,16 +6853,16 @@
             seed: "The object The Pythia asks you to bring to the dispute."
           },
           "greek-story-euripides-phoenician-women-object": {
-            name: "Jocasta\u2019s Truce Bough",
+            type: "greek-story-aeschylus-suppliant-women-object",
             holder: "greek-ismene",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-object.webp",
-            seed: "The object Jocasta asks you to bring to the dispute."
+            name: "Suppliant Bough",
+            art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp"
           },
           "greek-story-euripides-orestes-object": {
-            name: "Electra\u2019s appeal board",
+            type: "greek-story-aeschylus-suppliant-women-object",
             holder: "greek-story-euripides-hippolytus-second",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-orestes-object.webp",
-            seed: "The object Electra asks you to bring to the dispute."
+            name: "Suppliant Bough",
+            art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp"
           },
           "greek-story-euripides-bacchae-object": {
             name: "Ivy-bound fennel staff",
@@ -7136,7 +6871,7 @@
             seed: "The object Cadmus asks you to bring to the dispute."
           },
           "greek-story-euripides-iphigenia-at-aulis-object": {
-            name: "Wedding Summons",
+            type: "greek-shelter-blanket",
             holder: "greek-story-euripides-hecuba-second",
             requires: [
               {
@@ -7145,8 +6880,8 @@
                 value: true
               }
             ],
-            art: "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-object.webp",
-            seed: "The object Clytemnestra asks you to bring to the dispute."
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-story-euripides-cyclops-object": {
             name: "Wine Skin from the Ship",
@@ -7160,12 +6895,6 @@
             ],
             art: "assets/greek-drama/wine-skin.png",
             seed: "The object Silenus asks you to bring to the dispute."
-          },
-          "greek-story-aristophanes-acharnians-object": {
-            name: "Truce Seal",
-            holder: "greek-story-aristophanes-lysistrata-second",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-object.webp",
-            seed: "The object Dicaeopolis asks you to bring to the dispute."
           },
           "greek-story-aristophanes-knights-object": {
             name: "Covered Pantry Basket",
@@ -7190,12 +6919,6 @@
             ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-knights-object.webp",
             seed: "The object Demos asks you to bring to the dispute."
-          },
-          "greek-story-aristophanes-clouds-object": {
-            name: "Horse Debt Tablet",
-            holder: "greek-story-aristophanes-assemblywomen-first",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-object.webp",
-            seed: "The object Strepsiades asks you to bring to the dispute."
           },
           "greek-story-aristophanes-wasps-object": {
             name: "Kitchen Jury Pebble",
@@ -7247,8 +6970,10 @@
             seed: "The object The First Woman asks you to bring to the dispute."
           },
           "greek-story-aristophanes-frogs-object": {
-            name: "Poet's Ferry Obol",
+            type: "greek-jurors-pay",
             holder: "greek-story-aristophanes-peace-second",
+            home: "greek-divine-heights",
+            absentReturn: true,
             requires: [
               {
                 kind: "flag",
@@ -7256,8 +6981,11 @@
                 value: true
               }
             ],
+            name: "Obols",
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
-            seed: "The object Aeschylus asks you to bring to the dispute."
+            tags: [
+              "staple"
+            ]
           },
           "greek-story-aristophanes-wealth-object": {
             name: "Wealth's First Coin",
@@ -7305,10 +7033,10 @@
             ]
           },
           "greek-acharnae-household-bond": {
-            name: "Dicaeopolis\u2019s Household Bond",
+            type: "greek-oil-flask",
             holder: "greek-acharnae",
-            art: "assets/greek-drama/atreid-record.png",
-            seed: "Dicaeopolis pledges his own household as surety for a small order at Thaleia\u2019s quay.",
+            home: "greek-acharnae",
+            absentReturn: true,
             requires: [
               {
                 kind: "flag",
@@ -7322,58 +7050,12 @@
                 key: "greek-acharnae-quay-order",
                 value: "private"
               }
+            ],
+            name: "Olive Oil",
+            art: "assets/greek-drama/oil-lekythos.png",
+            tags: [
+              "staple"
             ]
-          },
-          "greek-acharnae-quay-ledger": {
-            name: "Acharnae Orders in the Quay Ledger",
-            holder: "greek-piraeus",
-            art: "assets/greek-drama/burial-account.webp",
-            seed: "Thaleia\u2019s ledger names who backs an order and what she sets out for it.",
-            lifecycle: "fixed",
-            author: "greek-quay-host",
-            records: [
-              "greek-acharnae-accept-public-order",
-              "greek-acharnae-accept-private-order",
-              "greek-acharnae-quay-travel-credit"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-acharnae-quay-order",
-                    value: "public"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-acharnae-quay-order",
-                    value: "private"
-                  }
-                ]
-              }
-            ]
-          },
-          "greek-areopagus-cilissa-testimony": {
-            name: "Cilissa\u2019s Testimony",
-            holder: "greek-areopagus",
-            art: "assets/greek-drama/guard-tablet.webp",
-            seed: "The court\u2019s written account of what Cilissa heard when she was sent for Aegisthus.",
-            lifecycle: "fixed",
-            author: "greek-cilissa",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-areopagus-cilissa-heard",
-                value: true
-              }
-            ],
-            records: [
-              "greek-areopagus-hear-cilissa"
-            ],
-            recordText: {
-              "greek-areopagus-hear-cilissa": "Cilissa says Clytemnestra sent her for Aegisthus and the women at the palace door urged her to tell him to come alone."
-            }
           },
           "greek-areopagus-witness-water": {
             type: "greek-water-jar",
@@ -7418,81 +7100,11 @@
             art: "assets/greek-drama/oil-flask.png",
             seed: "A jar of olives cured in brine."
           },
-          "greek-quay-stores": {
-            name: "Travel Provisions",
-            holder: "greek-piraeus",
-            home: "greek-piraeus",
-            art: "assets/greek-drama/provisions.png",
-            seed: "Cheese and olives packed for the road or the sea.",
-            tags: [
-              "food",
-              "staple"
-            ],
-            startsUsed: true,
-            locked: {
-              by: "greek-quay-host",
-              consumes: [
-                "greek-agora-cheese",
-                "greek-agora-olives"
-              ]
-            },
-            absentReturn: true
-          },
-          "greek-story-aristophanes-knights-private-supper-tally": {
-            name: "Private Supper Tally",
-            holder: "greek-demos-house",
-            art: "assets/greek-drama/return-list.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-knights-first",
-            seed: "A tally of the households allowed to draw flour from Demos\u2019s pantry.",
-            claims: [
-              {
-                id: "pantry",
-                text: "The Paphlagonian keeps Demos\u2019s pantry key and issues supper only to the names on his tally."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-knights-outcome",
-                value: "first"
-              }
-            ]
-          },
-          "greek-story-aristophanes-clouds-counter-plea": {
-            name: "Counter-Plea Tablet",
-            holder: "greek-thinkery",
-            art: "assets/greek-drama/guard-tablet.webp",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-clouds-first",
-            seed: "The Thinkery\u2019s argument about the horses, copied by a son who means to apply it to the bread.",
-            claims: [
-              {
-                id: "disputed",
-                text: "Strepsiades disputes the horse bill and his son claims the household\u2019s loaf under the same argument."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-clouds-outcome",
-                value: "first"
-              }
-            ]
-          },
           "greek-story-aristophanes-wasps-impounded-plate": {
             name: "The Dog\u2019s Impounded Plate",
             holder: "greek-jury-house",
             art: "assets/greek-drama/grove-cup.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-wasps-first",
-            seed: "Philocleon keeps the plate by his breakfast with an evidence label tied around it.",
-            claims: [
-              {
-                id: "conviction",
-                text: "Philocleon labels the dog\u2019s full plate as evidence after sealing the conviction jar."
-              }
-            ],
+            seed: "The dog\u2019s full plate, which Philocleon keeps beside his breakfast as evidence.",
             requires: [
               {
                 kind: "choice",
@@ -7527,46 +7139,6 @@
               }
             ]
           },
-          "greek-story-aristophanes-peace-passage-token": {
-            name: "Hermes\u2019s Passage Token",
-            holder: "greek-divine-heights",
-            art: "assets/greek-drama/household-token.png",
-            author: "greek-story-aristophanes-peace-second",
-            seed: "The token Hermes gave the farmers after taking their line as his fee.",
-            claims: [
-              {
-                id: "fee",
-                text: "Hermes accepted the hauling rope as payment for letting the farmers approach Peace\u2019s pit."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-peace-outcome",
-                value: "second"
-              }
-            ]
-          },
-          "greek-story-aristophanes-birds-smoke-gate-pass": {
-            name: "Smoke Gate Pass",
-            holder: "greek-bird-wilderness",
-            art: "assets/greek-drama/guard-tablet.webp",
-            author: "greek-story-aristophanes-birds-first",
-            seed: "Peisthetaerus\u2019s first pass after the builders strung the smoke gate.",
-            claims: [
-              {
-                id: "pass",
-                text: "Peisthetaerus requires even the gods to present a pass at the smoke gate."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-birds-outcome",
-                value: "first"
-              }
-            ]
-          },
           "greek-story-aristophanes-birds-speaking-sprig": {
             name: "The Sparrows\u2019 Speaking Sprig",
             holder: "greek-story-aristophanes-peace-first",
@@ -7580,48 +7152,6 @@
               }
             ]
           },
-          "greek-story-aristophanes-lysistrata-empty-wagon-tally": {
-            name: "Empty Pay Wagon Tally",
-            holder: "greek-acropolis",
-            art: "assets/greek-drama/return-list.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-lysistrata-first",
-            seed: "The treasury clerk\u2019s tally for an army wagon that leaves without a single coin.",
-            claims: [
-              {
-                id: "wagon",
-                text: "Lysistrata withheld the army chest and the pay wagon left empty."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-lysistrata-outcome",
-                value: "first"
-              }
-            ]
-          },
-          "greek-story-aristophanes-thesmophoria-speakers-roll": {
-            name: "Festival Speakers\u2019 Roll",
-            holder: "greek-festival",
-            art: "assets/greek-drama/return-list.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-thesmophoria-first",
-            seed: "The First Woman leaves the speakers\u2019 roll beside Agathon\u2019s gown on the assembly bench.",
-            claims: [
-              {
-                id: "turn",
-                text: "The First Woman restored the speaking turn Mnesilochus interrupted and kept Agathon\u2019s gown before the assembly."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-thesmophoria-outcome",
-                value: "first"
-              }
-            ]
-          },
           "greek-story-aristophanes-frogs-chorus-staff": {
             name: "Aeschylus\u2019s Chorus Staff",
             holder: "greek-underworld",
@@ -7632,81 +7162,6 @@
                 kind: "choice",
                 key: "greek-story-aristophanes-frogs-outcome",
                 value: "first"
-              }
-            ]
-          },
-          "greek-story-aristophanes-frogs-fare-complaint": {
-            name: "Complaint Against Charon\u2019s Fare",
-            holder: "greek-underworld",
-            art: "assets/greek-drama/refuge-tablet.png",
-            author: "greek-story-aristophanes-frogs-second",
-            seed: "The first few lines of Euripides\u2019s speech against the ferry fare, scratched on a wax tablet.",
-            claims: [
-              {
-                id: "fare",
-                text: "Euripides paid Charon for the Athens crossing and challenged the price from the bow."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-frogs-outcome",
-                value: "second"
-              }
-            ]
-          },
-          "greek-story-aristophanes-assemblywomen-barley-reserve": {
-            name: "Tomorrow\u2019s Barley Reserve",
-            holder: "greek-assembly",
-            art: "assets/greek-drama/wheat.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-assemblywomen-second",
-            seed: "A sealed sack with a tally for the people who need to bake tomorrow.",
-            claims: [
-              {
-                id: "reserve",
-                text: "Chremes measured out barley for the next day\u2019s bakers after the neighbor brought his grain."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-assemblywomen-outcome",
-                value: "second"
-              }
-            ]
-          },
-          "greek-story-aristophanes-wealth-sowing-seed": {
-            name: "Chremylus\u2019s Sowing Seed",
-            holder: "greek-story-aristophanes-acharnians-first",
-            art: "assets/greek-drama/wheat.png",
-            seed: "The last seed Chremylus bought with the coin. Take it to him for the final furrow.",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-wealth-outcome",
-                value: "first"
-              }
-            ]
-          },
-          "greek-story-aristophanes-wealth-grain-surety": {
-            name: "Grain Surety Seal",
-            holder: "greek-attic-farm",
-            art: "assets/greek-drama/household-token.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-wealth-second",
-            seed: "The informer\u2019s seal hangs on the sack of grain held while his claim is heard.",
-            claims: [
-              {
-                id: "surety",
-                text: "The informer filed his claim and the grain remains held as surety while Chremylus\u2019s field waits."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-wealth-outcome",
-                value: "second"
               }
             ]
           },
@@ -7729,29 +7184,22 @@
             art: "assets/greek-drama/libation-cup.png",
             seed: "Embers from a sacred fire, banked in a clay pot."
           },
-          "greek-travel-cloaks": {
-            type: "greek-shelter-blanket",
-            holder: "greek-argive-jury",
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
-          },
           "greek-hearth-charcoal": {
             name: "Basket of Charcoal",
             holder: "greek-corinth",
             art: "assets/greek-drama/provision-basket.png",
             seed: "A basket of charcoal for a hearth that must not go out."
           },
-          "greek-oracle-wreath": {
-            name: "Oracle Wreath",
-            holder: "greek-argos-sanctuary",
-            art: "assets/greek-drama/olive-branch.webp",
-            seed: "A wreath a traveler wears home from an oracle."
-          },
           "greek-jurors-pay": {
-            name: "Juror\u2019s Pay",
+            name: "Obols",
             holder: "greek-assembly",
-            art: "assets/greek-drama/household-token.png",
-            seed: "Three obols, a day\u2019s pay for a seat on a jury."
+            home: "greek-assembly",
+            art: "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
+            seed: "A few silver obols, a day\u2019s pay for a juror or a crossing for the dead.",
+            tags: [
+              "staple"
+            ],
+            absentReturn: true
           },
           "greek-honey-cake": {
             name: "Honey Cake",
@@ -7776,16 +7224,6 @@
             art: "assets/greek-drama/water-jar.png",
             seed: "A jar of pitch for caulking a ship\u2019s seams."
           },
-          "greek-little-oil-flask": {
-            type: "greek-oil-flask",
-            holder: "greek-thinkery",
-            home: "greek-thinkery",
-            name: "Olive Oil",
-            art: "assets/greek-drama/oil-lekythos.png",
-            tags: [
-              "staple"
-            ]
-          },
           "greek-gold-cup": {
             name: "Libation Cup",
             holder: "greek-acropolis",
@@ -7796,7 +7234,9 @@
             name: "Sacred Olive Sprig",
             holder: "greek-colonus",
             art: "assets/greek-drama/olive-branch.webp",
-            seed: "A sprig cut from one of Athena\u2019s sacred olives."
+            seed: "A sprig cut from one of Athena\u2019s sacred olives.",
+            home: "greek-colonus",
+            absentReturn: true
           },
           "greek-wool-bale": {
             name: "Wool",
@@ -7851,11 +7291,45 @@
             name: "Linen",
             art: "assets/greek-drama/funeral-cloth.png"
           },
-          "greek-corinth-nurse-berth-list": {
-            name: "The Nurse\u2019s Berth List",
+          "greek-thetis-cheese": {
+            type: "greek-agora-cheese",
+            holder: "greek-thetis",
+            home: "greek-thetis",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-story-euripides-andromache-outcome",
+                value: "second"
+              }
+            ],
+            name: "Cheese",
+            art: "assets/greek-drama/grove-cup.png",
+            tags: [
+              "food",
+              "staple"
+            ]
+          },
+          "greek-ion-court-honey": {
+            type: "greek-antigone-grave-honey",
+            holder: "greek-ion-court",
+            home: "greek-ion-court",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-story-euripides-ion-outcome",
+                value: "second"
+              }
+            ],
+            name: "Honey",
+            art: "assets/greek-drama/grove-honey.png",
+            tags: [
+              "food"
+            ]
+          },
+          "greek-corinth-olives": {
+            type: "greek-agora-olives",
             holder: "greek-corinth",
-            art: "assets/greek-drama/return-list.png",
-            seed: "The nurse leaves a copy of the children\u2019s berths with the Corinthian household.",
+            home: "greek-corinth",
             requires: [
               {
                 kind: "choice",
@@ -7863,13 +7337,11 @@
                 value: "first"
               }
             ],
-            author: "greek-story-euripides-medea-first",
-            claims: [
-              {
-                id: "account",
-                text: "Both boys sail under the nurse\u2019s care while Medea remains in Corinth to answer Creon\u2019s order.",
-                about: "greek-corinth"
-              }
+            name: "Olives",
+            art: "assets/greek-drama/oil-flask.png",
+            tags: [
+              "food",
+              "staple"
             ]
           },
           "greek-corinth-departure-basket": {
@@ -7925,27 +7397,6 @@
               }
             ]
           },
-          "greek-phthia-peleus-surety": {
-            name: "Peleus\u2019s Household Surety",
-            holder: "greek-thetis",
-            art: "assets/greek-drama/household-token.png",
-            seed: "Peleus leaves a token of his surety at the temple before bringing mother and son under his roof.",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-andromache-outcome",
-                value: "second"
-              }
-            ],
-            author: "greek-story-euripides-andromache-second",
-            claims: [
-              {
-                id: "account",
-                text: "Peleus shelters Andromache and her son and takes responsibility for answering Menelaus\u2019s charge.",
-                about: "greek-thetis"
-              }
-            ]
-          },
           "greek-eleusis-mothers-rite-cloth": {
             type: "greek-shelter-blanket",
             holder: "greek-eleusis",
@@ -7959,36 +7410,9 @@
             name: "Linen",
             art: "assets/greek-drama/funeral-cloth.png"
           },
-          "greek-delphi-private-door-seal": {
-            name: "Creusa\u2019s Door Seal",
-            holder: "greek-ion-court",
-            art: "assets/greek-drama/household-token.png",
-            seed: "Creusa leaves a seal for the attendant to mark her private appointment with Ion.",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-ion-outcome",
-                value: "second"
-              }
-            ]
-          },
-          "greek-argos-family-pledge-seal": {
-            name: "Tyndareus\u2019s Kinship Seal",
-            holder: "greek-argive-jury",
-            art: "assets/greek-drama/household-token.png",
-            seed: "Tyndareus leaves his seal as surety for a private family meeting in the side court.",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-orestes-outcome",
-                value: "second"
-              }
-            ]
-          },
-          "greek-hecuba-grave-wreath": {
-            name: "Polydorus\u2019s Grave Wreath",
+          "greek-thrace-libation-cup": {
+            type: "greek-gold-cup",
             holder: "greek-thrace",
-            art: "assets/greek-drama/olive-branch.webp",
             requires: [
               {
                 kind: "choice",
@@ -7996,102 +7420,13 @@
                 value: "first"
               }
             ],
-            author: "greek-story-euripides-hecuba-first",
-            lifecycle: "fixed",
-            records: [
-              "greek-story-euripides-hecuba-first-answer"
-            ],
-            recordText: {
-              "greek-story-euripides-hecuba-first-answer": "Hecuba folded the purse into Polydorus\u2019s burial cloth and heard the finder before the Trojan mourners."
-            }
+            name: "Libation Cup",
+            art: "assets/greek-drama/libation-cup.png"
           },
-          "greek-trojan-amended-boarding-post": {
-            name: "Amended Boarding Post",
-            holder: "greek-troy",
-            art: "assets/greek-drama/refuge-tablet.png",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-trojan-women-outcome",
-                value: "second"
-              }
-            ],
-            author: "greek-story-euripides-trojan-women-second",
-            lifecycle: "fixed",
-            records: [
-              "greek-story-euripides-trojan-women-second-answer"
-            ],
-            recordText: {
-              "greek-story-euripides-trojan-women-second-answer": "Talthybius moved the two sisters to the same boat and posted the changed boarding order."
-            }
-          },
-          "greek-tauris-watch-register": {
-            name: "Taurian Temple Watch Register",
-            holder: "greek-tauris",
-            art: "assets/greek-drama/guard-tablet.webp",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-tauris-outcome",
-                value: "second"
-              }
-            ],
-            author: "greek-story-euripides-tauris-first",
-            lifecycle: "fixed",
-            records: [
-              "greek-story-euripides-tauris-second-answer"
-            ],
-            recordText: {
-              "greek-story-euripides-tauris-second-answer": "Pylades took the letter to the boat while Iphigenia held the other captive and postponed the rite."
-            }
-          },
-          "greek-helen-egypt-passage-mark": {
-            name: "Egyptian Passage Mark",
-            holder: "greek-egypt-tomb",
-            art: "assets/greek-drama/household-token.png",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-helen-account",
-                value: "egypt"
-              },
-              {
-                kind: "choice",
-                key: "greek-helen-response",
-                value: "passage"
-              }
-            ],
-            author: "greek-menelaus-egypt",
-            lifecycle: "kept",
-            records: [
-              "greek-helen-egypt-passage"
-            ],
-            recordText: {
-              "greek-helen-egypt-passage": "Menelaus agreed to passage from Proteus\u2019s shore and the Travel Provisions were spent."
-            }
-          },
-          "greek-helen-egypt-shelter-bedroll": {
-            type: "greek-shelter-blanket",
-            holder: "greek-egypt-tomb",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-helen-account",
-                value: "egypt"
-              },
-              {
-                kind: "choice",
-                key: "greek-helen-response",
-                value: "shelter"
-              }
-            ],
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
-          },
-          "greek-jocasta-truce-terms": {
-            name: "Jocasta\u2019s Table of Truce Terms",
+          "greek-jocasta-rooms-wine": {
+            type: "greek-wine-skin",
             holder: "greek-jocasta-rooms",
-            art: "assets/greek-drama/guard-tablet.webp",
+            home: "greek-jocasta-rooms",
             requires: [
               {
                 kind: "choice",
@@ -8099,14 +7434,84 @@
                 value: "first"
               }
             ],
-            author: "greek-story-euripides-phoenician-women-first",
-            lifecycle: "fixed",
-            records: [
-              "greek-story-euripides-phoenician-women-first-answer"
+            name: "Wine",
+            art: "assets/greek-drama/wine-skin.png",
+            tags: [
+              "drink",
+              "staple"
+            ]
+          },
+          "greek-cithaeron-cheese": {
+            type: "greek-agora-cheese",
+            holder: "greek-cithaeron-shrine",
+            home: "greek-cithaeron-shrine",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-story-euripides-bacchae-outcome",
+                value: "second"
+              }
             ],
-            recordText: {
-              "greek-story-euripides-phoenician-women-first-answer": "Jocasta heard both brothers give their terms with the truce bough between them."
-            }
+            name: "Cheese",
+            art: "assets/greek-drama/grove-cup.png",
+            tags: [
+              "food",
+              "staple"
+            ]
+          },
+          "greek-aulis-olives": {
+            type: "greek-agora-olives",
+            holder: "greek-aulis",
+            home: "greek-aulis",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-story-euripides-iphigenia-at-aulis-outcome",
+                value: "second"
+              }
+            ],
+            name: "Olives",
+            art: "assets/greek-drama/oil-flask.png",
+            tags: [
+              "food",
+              "staple"
+            ]
+          },
+          "greek-tauris-water": {
+            type: "greek-water-jar",
+            holder: "greek-tauris",
+            home: "greek-tauris",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-story-euripides-tauris-outcome",
+                value: "second"
+              }
+            ],
+            name: "Water",
+            art: "assets/greek-drama/water-jar.png",
+            tags: [
+              "drink",
+              "staple"
+            ]
+          },
+          "greek-troy-water": {
+            type: "greek-water-jar",
+            holder: "greek-troy",
+            home: "greek-troy",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-story-euripides-trojan-women-outcome",
+                value: "second"
+              }
+            ],
+            name: "Water",
+            art: "assets/greek-drama/water-jar.png",
+            tags: [
+              "drink",
+              "staple"
+            ]
           },
           "greek-bacchae-libation-cup": {
             type: "greek-wine-skin",
@@ -8126,26 +7531,6 @@
               "staple"
             ]
           },
-          "greek-bacchae-forfeit-notice": {
-            name: "Notice of the Staff\u2019s Forfeit",
-            holder: "greek-cithaeron-shrine",
-            art: "assets/greek-drama/guard-tablet.webp",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-bacchae-outcome",
-                value: "second"
-              }
-            ],
-            author: "greek-story-euripides-bacchae-second",
-            lifecycle: "fixed",
-            records: [
-              "greek-story-euripides-bacchae-second-answer"
-            ],
-            recordText: {
-              "greek-story-euripides-bacchae-second-answer": "Pentheus confiscated the staff and sent the household down the hill before continuing his search."
-            }
-          },
           "greek-aulis-waiting-tent-water": {
             type: "greek-water-jar",
             holder: "greek-aulis",
@@ -8163,64 +7548,6 @@
               "drink",
               "staple"
             ]
-          },
-          "greek-aulis-heralds-stay": {
-            name: "Herald\u2019s Stay of Procession",
-            holder: "greek-aulis",
-            art: "assets/greek-drama/refuge-tablet.png",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-iphigenia-at-aulis-outcome",
-                value: "second"
-              }
-            ],
-            author: "greek-story-euripides-iphigenia-at-aulis-second",
-            lifecycle: "fixed",
-            records: [
-              "greek-story-euripides-iphigenia-at-aulis-second-answer"
-            ],
-            recordText: {
-              "greek-story-euripides-iphigenia-at-aulis-second-answer": "Achilles denied the wedding in public, and the herald stopped the procession to summon Agamemnon."
-            }
-          },
-          "greek-rhesus-bedside-deposition": {
-            name: "Charioteer\u2019s Bedside Deposition",
-            holder: "greek-trojan-camp",
-            art: "assets/greek-drama/testimony.png",
-            requires: [
-              {
-                kind: "receipt",
-                choiceId: "greek-story-euripides-rhesus-first-answer"
-              }
-            ],
-            author: "greek-story-euripides-rhesus-first",
-            lifecycle: "fixed",
-            records: [
-              "greek-story-euripides-rhesus-first-answer"
-            ],
-            recordText: {
-              "greek-story-euripides-rhesus-first-answer": "The watch heard the wounded charioteer\u2019s account while the healer tended him by lantern light."
-            }
-          },
-          "greek-rhesus-stable-count": {
-            name: "Trojan Stable Count",
-            holder: "greek-trojan-camp",
-            art: "assets/greek-drama/guard-tablet.webp",
-            requires: [
-              {
-                kind: "receipt",
-                choiceId: "greek-story-euripides-rhesus-second-answer"
-              }
-            ],
-            author: "greek-story-euripides-rhesus-second",
-            lifecycle: "fixed",
-            records: [
-              "greek-story-euripides-rhesus-second-answer"
-            ],
-            recordText: {
-              "greek-story-euripides-rhesus-second-answer": "Hector counted the surviving teams and posted the missing horses after the stable hands moved the rest."
-            }
           },
           "greek-cyclops-silenus-cheese": {
             type: "greek-agora-cheese",
@@ -8250,35 +7577,42 @@
               "staple"
             ]
           },
-          "greek-helen-pagasae-report": {
-            name: "Pagasae\u2019s Egyptian Return Notice",
-            holder: "greek-pagasae",
-            art: "assets/greek-drama/guard-tablet.webp",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-helen-account",
-                value: "egypt"
-              },
-              {
-                kind: "choice",
-                key: "greek-helen-response",
-                value: "passage"
-              },
-              {
-                kind: "flag",
-                key: "greek-helen-egypt-pagasae-reported",
-                value: true
-              }
-            ],
-            author: "greek-pagasae-pilot",
-            lifecycle: "fixed",
-            records: [
-              "greek-helen-egypt-report-pagasae"
-            ],
-            recordText: {
-              "greek-helen-egypt-report-pagasae": "Philon received the Egyptian passage mark and posted Menelaus\u2019s agreement at the Pagasae berth."
-            }
+          "greek-acharnae-oil": {
+            type: "greek-oil-flask",
+            holder: "greek-acharnae",
+            home: "greek-acharnae",
+            startsUsed: true,
+            absentReturn: true,
+            name: "Olive Oil",
+            art: "assets/greek-drama/oil-lekythos.png",
+            tags: [
+              "staple"
+            ]
+          },
+          "greek-trachis-linen": {
+            type: "greek-shelter-blanket",
+            holder: "greek-trachis",
+            home: "greek-trachis",
+            startsUsed: true,
+            absentReturn: true,
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
+          },
+          "greek-delphi-wreath": {
+            name: "Oracle Wreath",
+            holder: "greek-ion-court",
+            home: "greek-ion-court",
+            art: "assets/greek-drama/olive-branch.webp",
+            seed: "A wreath a traveler wears home from an oracle.",
+            startsUsed: true,
+            locked: {
+              by: "greek-story-euripides-ion-first",
+              consumes: [
+                "greek-olive-sprig",
+                "greek-wool-bale"
+              ]
+            },
+            absentReturn: true
           },
           "greek-argive-barley-cakes": {
             type: "greek-wheat",
@@ -8303,26 +7637,6 @@
               "staple"
             ]
           },
-          "greek-sea-stores": {
-            name: "Travel Provisions",
-            holder: "greek-pagasae",
-            home: "greek-pagasae",
-            art: "assets/greek-drama/provisions.png",
-            seed: "Grain and wine packed for the road or the sea.",
-            tags: [
-              "food",
-              "staple"
-            ],
-            startsUsed: true,
-            locked: {
-              by: "greek-pagasae-pilot",
-              consumes: [
-                "greek-wheat",
-                "greek-wine-skin"
-              ]
-            },
-            absentReturn: true
-          },
           "greek-acharnae-barley": {
             type: "greek-wheat",
             holder: "greek-acharnae",
@@ -8346,25 +7660,81 @@
               "staple"
             ]
           },
-          "greek-cithaeron-basket": {
-            name: "Travel Provisions",
-            holder: "greek-cithaeron-shrine",
-            home: "greek-cithaeron-shrine",
-            art: "assets/greek-drama/provisions.png",
-            seed: "Grain and olives packed for the road or the sea.",
+          "greek-argos-palace-wine": {
+            type: "greek-wine-skin",
+            holder: "greek-argos-palace",
+            home: "greek-argos-palace",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-atreid-account",
+                value: "aeschylus"
+              },
+              {
+                kind: "choice",
+                key: "greek-story-aeschylus-agamemnon-outcome",
+                value: "first"
+              }
+            ],
+            name: "Wine",
+            art: "assets/greek-drama/wine-skin.png",
+            tags: [
+              "drink",
+              "staple"
+            ]
+          },
+          "greek-argos-sanctuary-grain": {
+            type: "greek-wheat",
+            holder: "greek-argos-sanctuary",
+            home: "greek-argos-sanctuary",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-story-aeschylus-suppliant-women-outcome",
+                value: "first"
+              }
+            ],
+            name: "Grain",
+            art: "assets/greek-drama/wheat.png",
+            tags: [
+              "staple"
+            ]
+          },
+          "greek-scythian-crag-water": {
+            type: "greek-water-jar",
+            holder: "greek-scythian-crag",
+            home: "greek-scythian-crag",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-story-aeschylus-prometheus-bound-outcome",
+                value: "second"
+              }
+            ],
+            name: "Water",
+            art: "assets/greek-drama/water-jar.png",
+            tags: [
+              "drink",
+              "staple"
+            ]
+          },
+          "greek-oedipus-court-cheese": {
+            type: "greek-agora-cheese",
+            holder: "greek-oedipus-court",
+            home: "greek-oedipus-court",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-story-sophocles-oedipus-tyrannus-outcome",
+                value: "second"
+              }
+            ],
+            name: "Cheese",
+            art: "assets/greek-drama/grove-cup.png",
             tags: [
               "food",
               "staple"
-            ],
-            startsUsed: true,
-            locked: {
-              by: "greek-story-euripides-bacchae-first",
-              consumes: [
-                "greek-wheat",
-                "greek-agora-olives"
-              ]
-            },
-            absentReturn: true
+            ]
           },
           "greek-susa-council-barley": {
             type: "greek-wheat",
@@ -8382,132 +7752,6 @@
             tags: [
               "staple"
             ]
-          },
-          "greek-danaids-vote-writ": {
-            name: "Summons to the Argive Assembly",
-            holder: "greek-argos-sanctuary",
-            art: "assets/greek-drama/guard-tablet.webp",
-            seed: "The altar keeper posts Pelasgus\u2019s summons for those who will speak for the Danaids.",
-            lifecycle: "fixed",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aeschylus-suppliant-women-outcome",
-                value: "first"
-              }
-            ],
-            author: "greek-story-aeschylus-suppliant-women-first",
-            claims: [
-              {
-                id: "assembly",
-                text: "Pelasgus calls the citizens of Argos to hear whether the daughters of Danaus may have shelter.",
-                about: "greek-argos-sanctuary"
-              }
-            ]
-          },
-          "greek-crag-fork-marker": {
-            name: "The Oceanid\u2019s Fork Marker",
-            holder: "greek-scythian-crag",
-            art: "assets/greek-drama/testimony.png",
-            seed: "A fixed marker beside the tablet in the cleft at the fork.",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aeschylus-prometheus-bound-outcome",
-                value: "second"
-              }
-            ],
-            author: "greek-story-aeschylus-prometheus-bound-second",
-            lifecycle: "fixed",
-            claims: [
-              {
-                id: "marker",
-                text: "The Oceanid keeps Prometheus\u2019s directions in the cleft by the fork for travelers who come after Io.",
-                about: "greek-scythian-crag"
-              }
-            ]
-          },
-          "greek-aeschylean-welcome-seal": {
-            name: "The Elders\u2019 Welcome Seal",
-            holder: "greek-argos-palace",
-            art: "assets/greek-drama/household-token.png",
-            seed: "A seal carried out from the palace by an elder who saw the welcome.",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "aeschylus"
-              },
-              {
-                kind: "choice",
-                key: "greek-story-aeschylus-agamemnon-outcome",
-                value: "first"
-              }
-            ],
-            author: "greek-story-aeschylus-agamemnon-first",
-            claims: [
-              {
-                id: "welcome",
-                text: "The elders saw Agamemnon cross the purple cloth at the Argive palace door.",
-                about: "greek-argos-palace"
-              }
-            ]
-          },
-          "greek-aeschylean-cassandra-deposition": {
-            name: "Cassandra\u2019s Deposition",
-            holder: "greek-argos-palace",
-            art: "assets/greek-drama/palace-testimony.png",
-            seed: "A portable account taken down beside Cassandra\u2019s bench.",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "aeschylus"
-              },
-              {
-                kind: "choice",
-                key: "greek-story-aeschylus-agamemnon-outcome",
-                value: "second"
-              }
-            ],
-            author: "greek-story-aeschylus-agamemnon-second",
-            claims: [
-              {
-                id: "warning",
-                text: "Cassandra sat outside with the elders and warned them of what she feared would happen inside the house.",
-                about: "greek-argos-palace"
-              }
-            ]
-          },
-          "greek-areopagus-witness-order": {
-            name: "The Areopagus Witness Order",
-            holder: "greek-areopagus",
-            art: "assets/greek-drama/creon-writ.webp",
-            seed: "The order asks travelers to meet Cilissa, Orestes\u2019s nurse, at Agamemnon\u2019s tomb.",
-            lifecycle: "fixed",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "aeschylus"
-              },
-              {
-                kind: "flag",
-                key: "greek-areopagus-household-evidence-filed",
-                value: true
-              }
-            ],
-            author: "greek-story-aeschylus-eumenides-first",
-            records: [
-              "greek-areopagus-file-atreid-evidence",
-              "greek-areopagus-admit-atreid-witnesses",
-              "greek-areopagus-open-witness-bench"
-            ],
-            recordText: {
-              "greek-areopagus-file-atreid-evidence": "Athena filed the Argive evidence and asked travelers to escort Cilissa from Agamemnon\u2019s tomb to testify in Orestes\u2019s case.",
-              "greek-areopagus-admit-atreid-witnesses": "The Furies\u2019 leader admitted the named household witnesses to the court\u2019s waiting stones and reserved the first bench for them.",
-              "greek-areopagus-open-witness-bench": "After Cilissa testified about the voices at the palace door, the Furies\u2019 leader opened the witness bench for their own accounts and provided water for those waiting."
-            }
           },
           "greek-ajax-appeal-witness-seal": {
             name: "The Vigil\u2019s Witness Seal",
@@ -8585,26 +7829,49 @@
               "staple"
             ]
           },
-          "greek-oedipus-public-witness-list": {
-            name: "The Herald\u2019s Witness List",
-            holder: "greek-oedipus-court",
-            art: "assets/greek-drama/guard-tablet.webp",
-            seed: "A public tablet records the two men called to speak on the steps.",
+          "greek-argos-palace-honey": {
+            type: "greek-antigone-grave-honey",
+            holder: "greek-argos-palace",
+            home: "greek-argos-palace",
             requires: [
               {
                 kind: "choice",
-                key: "greek-story-sophocles-oedipus-tyrannus-outcome",
-                value: "second"
+                key: "greek-atreid-account",
+                value: "aeschylus"
+              },
+              {
+                kind: "flag",
+                key: "greek-atreid-heard-aeschylus",
+                value: true
               }
             ],
-            author: "greek-story-sophocles-oedipus-tyrannus-second",
-            lifecycle: "fixed",
-            claims: [
+            name: "Honey",
+            art: "assets/greek-drama/grove-honey.png",
+            tags: [
+              "food"
+            ]
+          },
+          "greek-argive-jury-cheese": {
+            type: "greek-agora-cheese",
+            holder: "greek-argive-jury",
+            home: "greek-argive-jury",
+            requires: [
               {
-                id: "summons",
-                text: "Oedipus called the shepherd and the messenger from Corinth to give evidence side by side before the city.",
-                about: "greek-oedipus-court"
+                kind: "choice",
+                key: "greek-atreid-account",
+                value: "euripides"
+              },
+              {
+                kind: "flag",
+                key: "greek-atreid-heard-euripides",
+                value: true
               }
+            ],
+            name: "Cheese",
+            art: "assets/greek-drama/grove-cup.png",
+            tags: [
+              "food",
+              "staple"
             ]
           },
           "greek-mycenae-hearing-cup": {
@@ -8820,9 +8087,8 @@
             ],
             sealed: {
               quest: {
-                kind: "item",
-                target: "greek-atreid-record",
-                to: "greek-ismene"
+                kind: "person",
+                target: "greek-ismene"
               }
             }
           },
@@ -8842,9 +8108,8 @@
             ],
             sealed: {
               quest: {
-                kind: "item",
-                target: "greek-atreid-record",
-                to: "greek-creon"
+                kind: "person",
+                target: "greek-creon"
               }
             }
           },
@@ -8864,9 +8129,8 @@
             ],
             sealed: {
               quest: {
-                kind: "item",
-                target: "greek-atreid-record",
-                to: "greek-baker"
+                kind: "person",
+                target: "greek-baker"
               }
             }
           },
@@ -8924,7 +8188,7 @@
             sealed: {
               quest: {
                 kind: "item",
-                target: "greek-story-aristophanes-acharnians-object",
+                target: "greek-wine-skin",
                 to: "greek-story-aristophanes-acharnians-second"
               }
             }
@@ -8994,16 +8258,18 @@
             id: "greek-helen-egypt",
             subject: "greek-shipmaster",
             at: "greek-harbor",
-            text: "Myrto sets the Egyptian account on the table and directs the travelers to Pagasae, where the Scylla can take them to Proteus\u2019s tomb.",
+            humanOnly: true,
+            label: "Ask Myrto about Helen in Egypt",
+            text: "Myrto tells the Egyptian story: Helen sat out the war beside Proteus\u2019s tomb while a phantom went to Troy. She sends you to Pagasae, where the Scylla can take you to the tomb.",
             requires: [
               {
                 kind: "choice_unset",
                 key: "greek-helen-account"
               },
               {
-                kind: "holding",
-                item: "greek-helen-accounts",
-                role: "actor"
+                kind: "flag",
+                key: "greek-helen-songs-heard",
+                value: true
               }
             ],
             effects: [
@@ -9011,29 +8277,25 @@
                 kind: "choose",
                 key: "greek-helen-account",
                 value: "egypt"
-              },
-              {
-                kind: "place_item",
-                item: "greek-helen-accounts",
-                place: "greek-harbor"
               }
-            ],
-            on: "give"
+            ]
           },
           {
             id: "greek-helen-troy",
             subject: "greek-elder",
             at: "greek-well",
-            text: "The Elder keeps the tablet and sends you to the Scylla at Pagasae to ask Philon for the Lemnos course before sailing on to Homecoming Beach.",
+            humanOnly: true,
+            label: "Ask the Elder for the song of Troy",
+            text: "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course before sailing on to Homecoming Beach.",
             requires: [
               {
                 kind: "choice_unset",
                 key: "greek-helen-account"
               },
               {
-                kind: "holding",
-                item: "greek-helen-accounts",
-                role: "actor"
+                kind: "flag",
+                key: "greek-helen-songs-heard",
+                value: true
               }
             ],
             effects: [
@@ -9041,14 +8303,8 @@
                 kind: "choose",
                 key: "greek-helen-account",
                 value: "troy"
-              },
-              {
-                kind: "place_item",
-                item: "greek-helen-accounts",
-                place: "greek-well"
               }
-            ],
-            on: "give"
+            ]
           },
           {
             id: "greek-hear-helen-egypt",
@@ -9087,11 +8343,6 @@
               },
               {
                 kind: "holding",
-                item: "greek-egypt-testimony",
-                role: "actor"
-              },
-              {
-                kind: "holding",
                 item: "greek-provisions",
                 role: "actor"
               },
@@ -9101,11 +8352,6 @@
               }
             ],
             effects: [
-              {
-                kind: "place_item",
-                item: "greek-egypt-testimony",
-                place: "greek-egypt-tomb"
-              },
               {
                 kind: "retire_item",
                 item: "greek-provisions"
@@ -9140,7 +8386,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-egypt-testimony",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -9151,7 +8397,7 @@
             effects: [
               {
                 kind: "place_item",
-                item: "greek-egypt-testimony",
+                item: "greek-shelter-blanket",
                 place: "greek-egypt-tomb"
               },
               {
@@ -9204,11 +8450,6 @@
               },
               {
                 kind: "holding",
-                item: "greek-troy-testimony",
-                role: "actor"
-              },
-              {
-                kind: "holding",
                 item: "greek-provisions",
                 role: "actor"
               },
@@ -9218,11 +8459,6 @@
               }
             ],
             effects: [
-              {
-                kind: "place_item",
-                item: "greek-troy-testimony",
-                place: "greek-troy-beach"
-              },
               {
                 kind: "retire_item",
                 item: "greek-provisions"
@@ -9245,7 +8481,7 @@
             subject: "greek-helen-troy",
             at: "greek-troy-beach",
             humanOnly: true,
-            text: "Helen keeps the tablet at the beach. She makes room under her awning and shares a cup of her own wine with its bearer.",
+            text: "Helen spreads the linen under her awning and makes room there for its bearer. She shares a cup of her own wine.",
             requires: [
               {
                 kind: "choice",
@@ -9259,7 +8495,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-troy-testimony",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -9270,7 +8506,7 @@
             effects: [
               {
                 kind: "place_item",
-                item: "greek-troy-testimony",
+                item: "greek-shelter-blanket",
                 place: "greek-troy-beach"
               },
               {
@@ -9291,18 +8527,42 @@
             on: "give"
           },
           {
+            id: "greek-atreid-hear-three-roads",
+            subject: "greek-argolid-road",
+            at: "greek-argolid-road",
+            on: "meet",
+            humanOnly: true,
+            text: "At the Argolid crossroads three roads lead into the House of Atreus: to Agamemnon\u2019s tomb, to the Mycenaean palace and to a farmer\u2019s house in the hills. In Thebes, Ismene, Creon and Dione each tell a different homecoming.",
+            requires: [
+              {
+                kind: "choice_unset",
+                key: "greek-atreid-account"
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "greek-atreid-roads-heard",
+                value: true
+              }
+            ]
+          },
+          {
             id: "greek-atreid-aeschylus",
             subject: "greek-ismene",
             at: "greek-sanctuary",
+            humanOnly: true,
+            label: "Ask Ismene for the tomb road",
+            text: "Ismene tells the tomb verse: Orestes slips home unseen and finds Electra at Agamemnon\u2019s tomb. She sends you down the Argolid road to the tomb.",
             requires: [
               {
                 kind: "choice_unset",
                 key: "greek-atreid-account"
               },
               {
-                kind: "holding",
-                item: "greek-atreid-record",
-                role: "actor"
+                kind: "flag",
+                key: "greek-atreid-roads-heard",
+                value: true
               }
             ],
             effects: [
@@ -9310,14 +8570,8 @@
                 kind: "choose",
                 key: "greek-atreid-account",
                 value: "aeschylus"
-              },
-              {
-                kind: "place_item",
-                item: "greek-atreid-record",
-                place: "greek-sanctuary"
               }
-            ],
-            on: "give"
+            ]
           },
           {
             id: "greek-hear-electra-aeschylus",
@@ -9343,6 +8597,7 @@
             id: "greek-atreid-aeschylus-hearing",
             subject: "greek-orestes-aeschylus",
             at: "greek-argos-tomb",
+            text: "Orestes pours the honey on his father\u2019s tomb beside Electra\u2019s offering. He promises the household a hearing before anything else is done.",
             requires: [
               {
                 kind: "choice",
@@ -9356,7 +8611,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-tomb-testimony",
+                item: "greek-antigone-grave-honey",
                 role: "actor"
               },
               {
@@ -9366,9 +8621,8 @@
             ],
             effects: [
               {
-                kind: "place_item",
-                item: "greek-tomb-testimony",
-                place: "greek-argos-tomb"
+                kind: "retire_item",
+                item: "greek-antigone-grave-honey"
               },
               {
                 kind: "choose",
@@ -9387,6 +8641,7 @@
             id: "greek-atreid-aeschylus-refusal",
             subject: "greek-electra-aeschylus",
             at: "greek-argos-tomb",
+            text: "Electra pours the honey at her father\u2019s tomb and refuses to swear revenge. She asks that the dead be remembered, not avenged.",
             requires: [
               {
                 kind: "choice",
@@ -9400,7 +8655,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-tomb-testimony",
+                item: "greek-antigone-grave-honey",
                 role: "actor"
               },
               {
@@ -9410,9 +8665,8 @@
             ],
             effects: [
               {
-                kind: "place_item",
-                item: "greek-tomb-testimony",
-                place: "greek-argos-tomb"
+                kind: "retire_item",
+                item: "greek-antigone-grave-honey"
               },
               {
                 kind: "choose",
@@ -9431,15 +8685,18 @@
             id: "greek-atreid-sophocles",
             subject: "greek-creon",
             at: "greek-palace",
+            humanOnly: true,
+            label: "Ask Creon for the palace road",
+            text: "Creon tells the palace verse: Electra still waits outside the Mycenaean palace for her brother. He names the road to Mycenae.",
             requires: [
               {
                 kind: "choice_unset",
                 key: "greek-atreid-account"
               },
               {
-                kind: "holding",
-                item: "greek-atreid-record",
-                role: "actor"
+                kind: "flag",
+                key: "greek-atreid-roads-heard",
+                value: true
               }
             ],
             effects: [
@@ -9447,14 +8704,8 @@
                 kind: "choose",
                 key: "greek-atreid-account",
                 value: "sophocles"
-              },
-              {
-                kind: "place_item",
-                item: "greek-atreid-record",
-                place: "greek-palace"
               }
-            ],
-            on: "give"
+            ]
           },
           {
             id: "greek-hear-electra-sophocles",
@@ -9480,6 +8731,7 @@
             id: "greek-atreid-sophocles-hearing",
             subject: "greek-orestes-sophocles",
             at: "greek-mycenae-palace",
+            text: "Orestes takes the urn that was said to hold his ashes and sets it aside. He tells Electra who he is and promises the household a hearing.",
             requires: [
               {
                 kind: "choice",
@@ -9493,7 +8745,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-palace-testimony",
+                item: "greek-ash-urn",
                 role: "actor"
               },
               {
@@ -9503,9 +8755,8 @@
             ],
             effects: [
               {
-                kind: "place_item",
-                item: "greek-palace-testimony",
-                place: "greek-mycenae-palace"
+                kind: "retire_item",
+                item: "greek-ash-urn"
               },
               {
                 kind: "choose",
@@ -9524,6 +8775,7 @@
             id: "greek-atreid-sophocles-refusal",
             subject: "greek-electra-sophocles",
             at: "greek-mycenae-palace",
+            text: "Electra holds the urn she believes holds her brother\u2019s ashes and mourns him. She will take no part in revenge.",
             requires: [
               {
                 kind: "choice",
@@ -9537,7 +8789,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-palace-testimony",
+                item: "greek-ash-urn",
                 role: "actor"
               },
               {
@@ -9547,9 +8799,8 @@
             ],
             effects: [
               {
-                kind: "place_item",
-                item: "greek-palace-testimony",
-                place: "greek-mycenae-palace"
+                kind: "retire_item",
+                item: "greek-ash-urn"
               },
               {
                 kind: "choose",
@@ -9568,15 +8819,18 @@
             id: "greek-atreid-euripides",
             subject: "greek-baker",
             at: "greek-courtyard",
+            humanOnly: true,
+            label: "Ask Dione for the farm road",
+            text: "Dione tells the farmhouse verse: Electra lives as a poor farmer\u2019s wife in the Argive hills. She names the farm that took her in.",
             requires: [
               {
                 kind: "choice_unset",
                 key: "greek-atreid-account"
               },
               {
-                kind: "holding",
-                item: "greek-atreid-record",
-                role: "actor"
+                kind: "flag",
+                key: "greek-atreid-roads-heard",
+                value: true
               }
             ],
             effects: [
@@ -9584,14 +8838,8 @@
                 kind: "choose",
                 key: "greek-atreid-account",
                 value: "euripides"
-              },
-              {
-                kind: "place_item",
-                item: "greek-atreid-record",
-                place: "greek-courtyard"
               }
-            ],
-            on: "give"
+            ]
           },
           {
             id: "greek-hear-electra-euripides",
@@ -9617,6 +8865,7 @@
             id: "greek-atreid-euripides-hearing",
             subject: "greek-orestes-euripides",
             at: "greek-argive-farm",
+            text: "Orestes shares the cheese at the farmer\u2019s table and agrees to hear the farmer\u2019s account before anything else is done.",
             requires: [
               {
                 kind: "choice",
@@ -9630,7 +8879,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-farm-testimony",
+                item: "greek-agora-cheese",
                 role: "actor"
               },
               {
@@ -9640,9 +8889,8 @@
             ],
             effects: [
               {
-                kind: "place_item",
-                item: "greek-farm-testimony",
-                place: "greek-argive-farm"
+                kind: "retire_item",
+                item: "greek-agora-cheese"
               },
               {
                 kind: "choose",
@@ -9661,6 +8909,7 @@
             id: "greek-atreid-euripides-refusal",
             subject: "greek-electra-euripides",
             at: "greek-argive-farm",
+            text: "Electra sets the cheese on the farmer\u2019s table for the guests and refuses to plan revenge at his hearth.",
             requires: [
               {
                 kind: "choice",
@@ -9674,7 +8923,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-farm-testimony",
+                item: "greek-agora-cheese",
                 role: "actor"
               },
               {
@@ -9684,9 +8933,8 @@
             ],
             effects: [
               {
-                kind: "place_item",
-                item: "greek-farm-testimony",
-                place: "greek-argive-farm"
+                kind: "retire_item",
+                item: "greek-agora-cheese"
               },
               {
                 kind: "choose",
@@ -11418,10 +10666,9 @@
             at: "greek-areopagus",
             workId: "aeschylus-eumenides",
             humanOnly: true,
-            on: "talk",
-            label: "File the Argive household testimony",
-            text: "Athena enters the household evidence beside Orestes\u2019s case and posts a witness order. Read it before visiting Cilissa, who is waiting at Agamemnon\u2019s tomb.",
-            summary: "Athena filed the Argive household evidence and issued a witness order separately from the ballot.",
+            label: "Tell Athena about the Argive household",
+            text: "Athena hears what you learned in Argos and sets it beside Orestes\u2019s case. She asks you to bring Cilissa, Orestes\u2019s nurse, from Agamemnon\u2019s tomb to tell the court what she heard.",
+            summary: "Athena heard the Argive household evidence and sent for Cilissa, separately from the ballot.",
             requires: [
               {
                 kind: "choice",
@@ -11432,69 +10679,22 @@
                 kind: "any",
                 conditions: [
                   {
-                    kind: "any",
-                    conditions: [
-                      {
-                        kind: "holding",
-                        item: "greek-tomb-testimony",
-                        role: "actor"
-                      },
-                      {
-                        kind: "holding",
-                        item: "greek-aeschylean-welcome-seal",
-                        role: "actor"
-                      },
-                      {
-                        kind: "holding",
-                        item: "greek-aeschylean-cassandra-deposition",
-                        role: "actor"
-                      }
-                    ]
+                    kind: "talked",
+                    person: "greek-electra-aeschylus"
                   },
                   {
-                    kind: "any",
-                    conditions: [
-                      {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-tomb-testimony:meeting",
-                        role: "actor"
-                      },
-                      {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-tomb-testimony:greek-atreid-aeschylus-hearing",
-                        role: "actor"
-                      },
-                      {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-tomb-testimony:greek-atreid-aeschylus-refusal",
-                        role: "actor"
-                      }
-                    ]
+                    kind: "talked",
+                    person: "greek-story-aeschylus-agamemnon-second"
                   },
                   {
-                    kind: "any",
-                    conditions: [
-                      {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-aeschylean-welcome-seal:welcome",
-                        role: "actor"
-                      },
-                      {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-aeschylean-cassandra-deposition:warning",
-                        role: "actor"
-                      },
-                      {
-                        kind: "choice",
-                        key: "greek-story-aeschylus-agamemnon-outcome",
-                        value: "first"
-                      },
-                      {
-                        kind: "choice",
-                        key: "greek-story-aeschylus-agamemnon-outcome",
-                        value: "second"
-                      }
-                    ]
+                    kind: "choice",
+                    key: "greek-story-aeschylus-agamemnon-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-aeschylus-agamemnon-outcome",
+                    value: "second"
                   }
                 ]
               }
@@ -11512,7 +10712,7 @@
             subject: "greek-story-aeschylus-persians-first",
             at: "greek-susa",
             workId: "aeschylus-persians",
-            text: "The fleet is lost at Salamis, and I have people waiting at my door for names. Bring me the roll if the elders are to hear the losses in council, or give it to the messenger so the families can hear him while there is light on the steps. Let Atossa enter the losses in the council record. Let the messenger read the names to the families.",
+            text: "The fleet is lost at Salamis, and families wait at my door for names. The messenger carries every name in his head. He can speak them to the elders in council, or to the families on the steps while there is still light.",
             on: "talk",
             requires: [],
             effects: [
@@ -11528,7 +10728,7 @@
                 "greek-story-aeschylus-persians-second-answer"
               ],
               lines: {
-                "greek-susa-read-missing-names": "The messenger let the waiting families correct the roll and read their missing names aloud on the palace steps."
+                "greek-susa-read-missing-names": "The messenger read the missing names aloud to the waiting families on the palace steps."
               }
             }
           },
@@ -11537,19 +10737,14 @@
             subject: "greek-story-aeschylus-persians-first",
             at: "greek-susa",
             workId: "aeschylus-persians",
-            on: "give",
+            label: "Send the messenger to the council",
             humanOnly: true,
-            text: "Atossa files the roll under her seal and calls the messenger to stand before the elders. The council can no longer claim it is waiting for word of the fleet.",
+            text: "Atossa calls the messenger before the elders, and he names the lost ships one by one. The council can no longer claim it is waiting for word of the fleet.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-aeschylus-persians-heard",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-persians-object",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -11561,11 +10756,6 @@
                 kind: "choose",
                 key: "greek-story-aeschylus-persians-outcome",
                 value: "first"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-story-aeschylus-persians-object",
-                forGood: true
               }
             ]
           },
@@ -11574,19 +10764,14 @@
             subject: "greek-story-aeschylus-persians-second",
             at: "greek-susa",
             workId: "aeschylus-persians",
-            on: "give",
+            label: "Let the messenger speak on the steps",
             humanOnly: true,
-            text: "The messenger reads the names on the palace steps and lays the roll where the families can check it. They stop waiting for the council doors to open.",
+            text: "The messenger stands on the palace steps and calls the names to the families. They stop waiting for the council doors to open.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-aeschylus-persians-heard",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-persians-object",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -11598,11 +10783,6 @@
                 kind: "choose",
                 key: "greek-story-aeschylus-persians-outcome",
                 value: "second"
-              },
-              {
-                kind: "place_item",
-                item: "greek-story-aeschylus-persians-object",
-                place: "greek-susa"
               }
             ]
           },
@@ -11611,7 +10791,7 @@
             subject: "greek-story-aeschylus-seven-thebes-first",
             at: "greek-seven-gates",
             workId: "aeschylus-seven-against-thebes",
-            text: "I have counted a defender at each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. Give me the tally to post their names at the gatehouse, or put it in the chorus leader\u2019s hands so she can keep track of the people coming to the shrine. Post both brothers\u2019 names at the seventh gate. Use the tally to reunite households at the shrine.",
+            text: "I have found a defender for each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. I can call their names from the gatehouse, or tell the chorus leader so she can answer the households at the shrine.",
             on: "talk",
             requires: [],
             effects: [
@@ -11636,19 +10816,14 @@
             subject: "greek-story-aeschylus-seven-thebes-first",
             at: "greek-seven-gates",
             workId: "aeschylus-seven-against-thebes",
-            on: "give",
+            label: "Call the names at the gatehouse",
             humanOnly: true,
-            text: "The scout hangs the tally at the gatehouse with both brothers named beside the seventh mark. People coming to ask who holds the gate can see the answer.",
+            text: "The scout calls the defenders\u2019 names from the gatehouse, both brothers at the seventh gate. People who come to ask who holds the gate hear the answer.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-aeschylus-seven-thebes-heard",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-seven-thebes-object",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -11660,11 +10835,6 @@
                 kind: "choose",
                 key: "greek-story-aeschylus-seven-thebes-outcome",
                 value: "first"
-              },
-              {
-                kind: "place_item",
-                item: "greek-story-aeschylus-seven-thebes-object",
-                place: "greek-seven-gates"
               }
             ]
           },
@@ -11673,19 +10843,14 @@
             subject: "greek-story-aeschylus-seven-thebes-second",
             at: "greek-seven-gates",
             workId: "aeschylus-seven-against-thebes",
-            on: "give",
+            label: "Tell the chorus leader",
             humanOnly: true,
-            text: "The chorus leader takes the tally to the shrine and starts a register on its reverse. A household missing someone now knows where to leave their name.",
+            text: "The chorus leader takes the names to the shrine and keeps a place there for each household. A family missing someone now knows where to wait.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-aeschylus-seven-thebes-heard",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-seven-thebes-object",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -11697,11 +10862,6 @@
                 kind: "choose",
                 key: "greek-story-aeschylus-seven-thebes-outcome",
                 value: "second"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-story-aeschylus-seven-thebes-object",
-                forGood: true
               }
             ]
           },
@@ -11759,8 +10919,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                forGood: true
+                item: "greek-story-aeschylus-suppliant-women-object"
               }
             ]
           },
@@ -11806,7 +10965,7 @@
             subject: "greek-story-aeschylus-prometheus-bound-first",
             at: "greek-scythian-crag",
             workId: "aeschylus-prometheus-bound",
-            text: "Hera\u2019s gadfly drives me from country to country. Prometheus has written out the crossings from this crag. I can take his tablet with me, or the Oceanid can leave it at the fork and tell me where to start.",
+            text: "Hera\u2019s gadfly drives me from country to country. Prometheus has told me the crossings from this crag. I can set out with his directions now, or the Oceanid can wait at the fork and tell travelers where to start.",
             on: "talk",
             requires: [],
             effects: [
@@ -11830,7 +10989,7 @@
             workId: "aeschylus-prometheus-bound",
             label: "Send Io with the directions",
             humanOnly: true,
-            text: "Io ties the tablet into her bundle and takes the path Prometheus named. She has the crossings to hand when she reaches the far side of the mountain.",
+            text: "Io repeats the crossings until she has them by heart and takes the path Prometheus named. She knows the way when she reaches the far side of the mountain.",
             requires: [
               {
                 kind: "flag",
@@ -11855,9 +11014,9 @@
             subject: "greek-story-aeschylus-prometheus-bound-second",
             at: "greek-scythian-crag",
             workId: "aeschylus-prometheus-bound",
-            label: "Mark the fork for later travelers",
+            label: "Leave the Oceanid at the fork",
             humanOnly: true,
-            text: "The Oceanid sets the tablet in the cleft by the fork. Io learns the first turn aloud, and the directions stay where other travelers can find them.",
+            text: "The Oceanid goes down to wait at the fork. Io learns the first turn aloud, and the Oceanid stays to tell later travelers the way.",
             requires: [
               {
                 kind: "flag",
@@ -12173,7 +11332,7 @@
             subject: "greek-story-sophocles-oedipus-tyrannus-first",
             at: "greek-oedipus-court",
             workId: "sophocles-oedipus-tyrannus",
-            text: "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd\u2019s name is on the summons. I ask for a word with him before the herald reads it out. Give Jocasta the summons for a private hearing. Give Oedipus the summons to post.",
+            text: "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the old shepherd from Cithaeron knows where our king comes from. The shepherd has come down and waits at the gate. Let me hear him before the herald calls him out.",
             on: "talk",
             requires: [],
             effects: [
@@ -12189,7 +11348,7 @@
                 "greek-story-sophocles-oedipus-tyrannus-second-answer"
               ],
               lines: {
-                "greek-oedipus-keep-summons-private": "Jocasta heard the shepherd privately and entrusted his summons to a traveler to keep it off the public steps."
+                "greek-oedipus-keep-summons-private": "Jocasta heard the shepherd in private and asked a traveler to see him back to the Cithaeron road."
               }
             }
           },
@@ -12198,19 +11357,14 @@
             subject: "greek-story-sophocles-oedipus-tyrannus-first",
             at: "greek-oedipus-court",
             workId: "sophocles-oedipus-tyrannus",
-            on: "give",
+            label: "Let Jocasta hear the shepherd",
             humanOnly: true,
-            text: "Jocasta sets the summons by the side door and has the shepherd shown into a private room. The herald waits to call the hearing until she has heard him.",
+            text: "Jocasta has the shepherd shown into a private room by the side door. The herald waits to call the hearing until she has heard him.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-sophocles-oedipus-tyrannus-heard",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-sophocles-oedipus-tyrannus-object",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -12222,11 +11376,6 @@
                 kind: "choose",
                 key: "greek-story-sophocles-oedipus-tyrannus-outcome",
                 value: "first"
-              },
-              {
-                kind: "place_item",
-                item: "greek-story-sophocles-oedipus-tyrannus-object",
-                place: "greek-oedipus-court"
               }
             ]
           },
@@ -12235,19 +11384,14 @@
             subject: "greek-story-sophocles-oedipus-tyrannus-second",
             at: "greek-oedipus-court",
             workId: "sophocles-oedipus-tyrannus",
-            on: "give",
+            label: "Bring the shepherd before Oedipus",
             humanOnly: true,
-            text: "Oedipus gives the summons to the herald, who fastens it to the palace steps. The shepherd and the Corinthian are called to give evidence side by side before the city.",
+            text: "Oedipus has the herald call the shepherd and the Corinthian to the palace steps. They give evidence side by side before the city.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-sophocles-oedipus-tyrannus-heard",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-sophocles-oedipus-tyrannus-object",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -12259,11 +11403,6 @@
                 kind: "choose",
                 key: "greek-story-sophocles-oedipus-tyrannus-outcome",
                 value: "second"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-story-sophocles-oedipus-tyrannus-object",
-                forGood: true
               }
             ]
           },
@@ -12464,7 +11603,7 @@
             subject: "greek-story-euripides-medea-first",
             at: "greek-corinth",
             workId: "euripides-medea",
-            text: "I have one day to get the children out before Creon\u2019s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens. Give the nurse the tally to send the children ahead. Give Medea the tally to take her children with her.",
+            text: "I have one day to get the children out before Creon\u2019s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens. The boys need linen against the sea wind. Give the nurse linen to send the children ahead. Give Medea linen to take her children with her.",
             on: "talk",
             requires: [],
             effects: [
@@ -12488,7 +11627,7 @@
             workId: "euripides-medea",
             on: "give",
             humanOnly: true,
-            text: "The nurse redeems the tally with the boatkeeper and takes both boys aboard under her care. Medea stays in Corinth to answer Creon\u2019s order herself.",
+            text: "The nurse wraps both boys in the linen and takes them aboard under her care. Medea stays in Corinth to answer Creon\u2019s order herself.",
             requires: [
               {
                 kind: "flag",
@@ -12497,7 +11636,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-medea-object",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -12513,8 +11652,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-euripides-medea-object",
-                forGood: true
+                item: "greek-shelter-blanket"
               }
             ]
           },
@@ -12525,7 +11663,7 @@
             workId: "euripides-medea",
             on: "give",
             humanOnly: true,
-            text: "Medea hands over the tally at the quay and secures passage for herself and her sons. She puts the boys aboard beside her, and the boatkeeper casts off for Athens.",
+            text: "Medea wraps her sons in the linen and takes them aboard beside her. The boatkeeper casts off for Athens.",
             requires: [
               {
                 kind: "flag",
@@ -12534,7 +11672,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-medea-object",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -12550,8 +11688,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-euripides-medea-object",
-                forGood: true
+                item: "greek-shelter-blanket"
               }
             ]
           },
@@ -12560,7 +11697,7 @@
             subject: "greek-story-euripides-andromache-first",
             at: "greek-thetis",
             workId: "euripides-andromache",
-            text: "I hold Thetis\u2019s altar because Hermione demands my life and Menelaus searches for my son. I can still claim sanctuary here, and old Peleus has come close enough to hear me. Give Andromache the linen to claim sanctuary before witnesses. Give Peleus the linen as Andromache\u2019s plea.",
+            text: "I hold Thetis\u2019s altar because Hermione demands my life and Menelaus searches for my son. I can still claim sanctuary here, and old Peleus has come close enough to hear me. Give Andromache a suppliant bough to claim sanctuary before witnesses. Give Peleus the bough as Andromache\u2019s plea.",
             on: "talk",
             requires: [],
             effects: [
@@ -12587,7 +11724,7 @@
             workId: "euripides-andromache",
             on: "give",
             humanOnly: true,
-            text: "Andromache binds the linen to the altar and two attendants come to stand with her. Menelaus leaves her at the sanctuary while he calls the household to hear his claim.",
+            text: "Andromache lays the bough on the altar and two attendants come to stand with her. Menelaus leaves her at the sanctuary while he calls the household to hear his claim.",
             requires: [
               {
                 kind: "flag",
@@ -12596,7 +11733,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-andromache-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 role: "actor"
               },
               {
@@ -12612,7 +11749,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-euripides-andromache-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 place: "greek-thetis"
               }
             ]
@@ -12624,7 +11761,7 @@
             workId: "euripides-andromache",
             on: "give",
             humanOnly: true,
-            text: "Peleus keeps the linen as a pledge and brings Andromache and her son under his own roof. He takes responsibility for answering Menelaus\u2019s charge.",
+            text: "Peleus takes the bough as her plea and brings Andromache and her son under his own roof. He answers Menelaus\u2019s charge himself.",
             requires: [
               {
                 kind: "flag",
@@ -12633,7 +11770,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-andromache-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 role: "actor"
               },
               {
@@ -12649,8 +11786,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-euripides-andromache-object",
-                forGood: true
+                item: "greek-story-aeschylus-suppliant-women-object"
               }
             ]
           },
@@ -12659,7 +11795,7 @@
             subject: "greek-story-euripides-hecuba-first",
             at: "greek-thrace",
             workId: "euripides-hecuba",
-            text: "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The purse found with him bears my household seal, and the woman who found it is afraid to speak alone. Give Hecuba the purse to keep with her son\u2019s burial goods. Give Agamemnon the purse and ask for a hearing.",
+            text: "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The gold Priam sent with him lay beside him, and the woman who found it is afraid to speak alone. Give Hecuba the gold to keep with her son\u2019s burial goods. Give Agamemnon the gold and ask for a hearing.",
             on: "talk",
             requires: [],
             effects: [
@@ -12675,8 +11811,8 @@
                 "greek-story-euripides-hecuba-second-answer"
               ],
               lines: {
-                "greek-story-euripides-hecuba-second-answer": "Agamemnon kept the purse as evidence and sent for Polymestor to answer the finder before the captains.",
-                "greek-thrace-protect-hearing-witness": "Agamemnon put the woman who found the purse under the captains\u2019 protection until Polymestor answered."
+                "greek-story-euripides-hecuba-second-answer": "Agamemnon kept Polydorus\u2019s gold as evidence and sent for Polymestor to answer the finder before the captains.",
+                "greek-thrace-protect-hearing-witness": "Agamemnon put the woman who found the gold under the captains\u2019 protection until Polymestor answered."
               }
             }
           },
@@ -12687,7 +11823,7 @@
             workId: "euripides-hecuba",
             on: "give",
             humanOnly: true,
-            text: "Hecuba folds the purse into Polydorus\u2019s burial cloth. The woman who found it walks beside her in the funeral party and tells the Trojan mourners where it lay.",
+            text: "Hecuba folds the gold into Polydorus\u2019s burial cloth. The woman who found it walks beside her in the funeral party and tells the Trojan mourners where it lay.",
             requires: [
               {
                 kind: "flag",
@@ -12724,7 +11860,7 @@
             workId: "euripides-hecuba",
             on: "give",
             humanOnly: true,
-            text: "Agamemnon takes the purse as evidence and calls the woman to speak before the Greek captains. He sends for Polymestor while she is still there to answer him.",
+            text: "Agamemnon takes the gold as evidence and calls the woman to speak before the Greek captains. He sends for Polymestor while she is still there to answer him.",
             requires: [
               {
                 kind: "flag",
@@ -12796,7 +11932,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-heracles-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 role: "actor"
               },
               {
@@ -12812,7 +11948,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-euripides-heracles-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 place: "greek-heracles-altar"
               }
             ]
@@ -12833,7 +11969,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-heracles-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 role: "actor"
               },
               {
@@ -12849,8 +11985,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-euripides-heracles-object",
-                forGood: true
+                item: "greek-story-aeschylus-suppliant-women-object"
               }
             ]
           },
@@ -12859,7 +11994,7 @@
             subject: "greek-story-euripides-trojan-women-first",
             at: "greek-troy",
             workId: "euripides-trojan-women",
-            text: "They send me to Neoptolemus, and I still wait to hear where they are taking my son. The roll names our ships and leaves room beside each one for the kin we are losing. Give Andromache the roll for a record of scattered kin. Give Talthybius the roll and ask him to keep two sisters together.",
+            text: "They send me to Neoptolemus, and they will not let me take my son. Astyanax is dead, and I have nothing to wrap him in. Give Andromache linen to wrap her son herself. Give Talthybius linen so he can bury the boy.",
             on: "talk",
             requires: [],
             effects: [
@@ -12875,8 +12010,8 @@
                 "greek-story-euripides-trojan-women-second-answer"
               ],
               lines: {
-                "greek-story-euripides-trojan-women-first-answer": "Andromache left a copy of the kin and ship names before folding the roll into her bundle.",
-                "greek-story-euripides-trojan-women-second-answer": "Talthybius moved the two sisters to the same boat and posted the changed boarding order."
+                "greek-story-euripides-trojan-women-first-answer": "Andromache wrapped her son in linen with her own hands before the ships took her.",
+                "greek-story-euripides-trojan-women-second-answer": "Talthybius washed Astyanax in the river, wrapped him in linen and buried him below Troy."
               }
             }
           },
@@ -12887,7 +12022,7 @@
             workId: "euripides-trojan-women",
             on: "give",
             humanOnly: true,
-            text: "Andromache has the women enter the names of their kin beside each ship. She folds the roll into her bundle, ready to carry it to the next shore.",
+            text: "Andromache wraps her son in the linen with her own hands. She lays him on Hector\u2019s shield for Hecuba to bury and walks down to the ships.",
             requires: [
               {
                 kind: "flag",
@@ -12896,7 +12031,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-trojan-women-object",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -12912,8 +12047,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-euripides-trojan-women-object",
-                forGood: true
+                item: "greek-shelter-blanket"
               }
             ]
           },
@@ -12924,7 +12058,7 @@
             workId: "euripides-trojan-women",
             on: "give",
             humanOnly: true,
-            text: "Talthybius moves two sisters onto the same boat before their captains take them. He pins the amended roll to the boarding post where the women can read it.",
+            text: "Talthybius takes the linen down to the river. He washes the boy, wraps him and digs his grave below the walls, and Andromache sails knowing where he lies.",
             requires: [
               {
                 kind: "flag",
@@ -12933,7 +12067,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-trojan-women-object",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -12949,7 +12083,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-euripides-trojan-women-object",
+                item: "greek-shelter-blanket",
                 place: "greek-troy"
               }
             ]
@@ -12959,7 +12093,7 @@
             subject: "greek-story-euripides-tauris-first",
             at: "greek-tauris",
             workId: "euripides-iphigenia-in-tauris",
-            text: "I can send one of these captives home if he takes my letter to Argos. The other must stay for the altar, and I do not know either man\u2019s name. Give Iphigenia the letter to read before the two captives. Give Pylades the sealed letter to carry to Argos.",
+            text: "I can send one of these captives home to Argos, and the other must stay for the altar. I do not know either man\u2019s name. As a girl in Argos I wove our family\u2019s story into linen. If I weave it again, a man of that house will know it. Give Iphigenia linen to weave before the captives. Give Pylades linen to carry home to Argos as a token.",
             on: "talk",
             requires: [],
             effects: [
@@ -12976,8 +12110,8 @@
               ],
               lines: {
                 "greek-story-euripides-tauris-first-answer": "Iphigenia recognized her brother and removed him from the altar line.",
-                "greek-tauris-entrust-letter": "Iphigenia entrusted her letter to a traveler to tell the household in Argos that Orestes was alive.",
-                "greek-story-euripides-tauris-second-answer": "Pylades took the letter to the boat while Iphigenia held the other captive and postponed the rite."
+                "greek-tauris-entrust-letter": "Iphigenia asked a traveler to tell the household in Argos that Orestes was alive.",
+                "greek-story-euripides-tauris-second-answer": "Pylades took the linen to the boat while Iphigenia held the other captive and put off the rite."
               }
             }
           },
@@ -12988,7 +12122,7 @@
             workId: "euripides-iphigenia-in-tauris",
             on: "give",
             humanOnly: true,
-            text: "Orestes hears his sister name their house and tells her who he is. Iphigenia sets the letter on the altar step and orders the attendant to take her brother out of the sacrifice line.",
+            text: "Iphigenia weaves the old pattern on the altar step and asks the captives what it shows. Orestes names it and names himself, and she orders the attendant to take her brother out of the sacrifice line.",
             requires: [
               {
                 kind: "flag",
@@ -12997,7 +12131,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-tauris-object",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -13013,7 +12147,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-euripides-tauris-object",
+                item: "greek-shelter-blanket",
                 place: "greek-tauris"
               }
             ]
@@ -13025,7 +12159,7 @@
             workId: "euripides-iphigenia-in-tauris",
             on: "give",
             humanOnly: true,
-            text: "Pylades takes the letter to the boat. Iphigenia sends the other captive back inside the temple and forbids the attendant to begin the rite before the boat departs.",
+            text: "Pylades folds the linen into his pack as a token for the house in Argos. Iphigenia sends the other captive back inside the temple and forbids the rite until the boat departs.",
             requires: [
               {
                 kind: "flag",
@@ -13034,7 +12168,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-tauris-object",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -13050,8 +12184,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-euripides-tauris-object",
-                forGood: true
+                item: "greek-shelter-blanket"
               }
             ]
           },
@@ -13196,7 +12329,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-phoenician-women-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 role: "actor"
               },
               {
@@ -13212,7 +12345,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-euripides-phoenician-women-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 place: "greek-jocasta-rooms"
               }
             ]
@@ -13233,7 +12366,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-phoenician-women-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 role: "actor"
               },
               {
@@ -13249,7 +12382,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-euripides-phoenician-women-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 place: "greek-jocasta-rooms"
               }
             ]
@@ -13259,7 +12392,7 @@
             subject: "greek-story-euripides-orestes-first",
             at: "greek-argive-jury",
             workId: "euripides-orestes",
-            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard without the written appeal that asks for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
+            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment, and I have nothing to show that we come as suppliants. Give Electra a suppliant bough to hold before the vote. Give Tyndareus the bough as a family plea.",
             on: "talk",
             requires: [],
             effects: [
@@ -13286,7 +12419,7 @@
             workId: "euripides-orestes",
             on: "give",
             humanOnly: true,
-            text: "Electra lays the board before the herald and reads the appeal aloud. The herald holds the vote until the jurors hear what she has to say.",
+            text: "Electra holds up the bough before the herald and speaks for her brother. The herald holds the vote until the jurors hear what she has to say.",
             requires: [
               {
                 kind: "flag",
@@ -13295,7 +12428,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-orestes-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 role: "actor"
               },
               {
@@ -13311,7 +12444,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-euripides-orestes-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 place: "greek-argive-jury"
               }
             ]
@@ -13323,7 +12456,7 @@
             workId: "euripides-orestes",
             on: "give",
             humanOnly: true,
-            text: "Tyndareus takes the board and keeps it as his pledge to meet Electra before addressing the city. The herald leaves her appeal off the public docket while the family speaks in the side court.",
+            text: "Tyndareus takes the bough and agrees to meet Electra before he addresses the city. The herald keeps her plea off the public steps while the family speaks in the side court.",
             requires: [
               {
                 kind: "flag",
@@ -13332,7 +12465,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-orestes-object",
+                item: "greek-story-aeschylus-suppliant-women-object",
                 role: "actor"
               },
               {
@@ -13348,8 +12481,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-euripides-orestes-object",
-                forGood: true
+                item: "greek-story-aeschylus-suppliant-women-object"
               }
             ]
           },
@@ -13457,7 +12589,7 @@
             subject: "greek-story-euripides-iphigenia-at-aulis-first",
             at: "greek-aulis",
             workId: "euripides-iphigenia-at-aulis",
-            text: "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I came on my husband\u2019s written promise. Give Clytemnestra the summons to show Iphigenia in private. Give Achilles the summons to challenge the wedding in public.",
+            text: "Agamemnon called my daughter here to marry Achilles, and she has no veil yet. Now the men at the quay say Artemis is waiting for a sacrifice. Give Clytemnestra linen for a veil to keep Iphigenia in her tent. Give Achilles linen to challenge the wedding in public.",
             on: "talk",
             requires: [],
             effects: [
@@ -13484,7 +12616,7 @@
             workId: "euripides-iphigenia-at-aulis",
             on: "give",
             humanOnly: true,
-            text: "Clytemnestra stops the wedding party at her tent and puts the summons in her daughter\u2019s hands. Iphigenia keeps it and calls for her father to come to her.",
+            text: "Clytemnestra stops the wedding party at her tent and lays the veil over her daughter\u2019s hands. Iphigenia keeps it and calls for her father to come to her.",
             requires: [
               {
                 kind: "flag",
@@ -13493,7 +12625,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-iphigenia-at-aulis-object",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -13509,8 +12641,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-euripides-iphigenia-at-aulis-object",
-                forGood: true
+                item: "greek-shelter-blanket"
               }
             ]
           },
@@ -13521,7 +12652,7 @@
             workId: "euripides-iphigenia-at-aulis",
             on: "give",
             humanOnly: true,
-            text: "Achilles lays the summons on the herald\u2019s table and denies the wedding before the waiting families. The herald delays the procession while he sends for Agamemnon.",
+            text: "Achilles lays the veil on the herald\u2019s table and denies the wedding before the waiting families. The herald delays the procession while he sends for Agamemnon.",
             requires: [
               {
                 kind: "flag",
@@ -13530,7 +12661,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-iphigenia-at-aulis-object",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -13546,7 +12677,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-euripides-iphigenia-at-aulis-object",
+                item: "greek-shelter-blanket",
                 place: "greek-aulis"
               }
             ]
@@ -13556,7 +12687,7 @@
             subject: "greek-story-aristophanes-acharnians-first",
             at: "greek-acharnae",
             workId: "aristophanes-acharnians",
-            text: "Athens is still at war, and my truce covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through. Give Dicaeopolis the seal for a household sale. Give the Megarian the seal to open the stall.",
+            text: "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through. Give Dicaeopolis Wine to drink to a household truce. Give the Megarian Wine to pour for the whole market.",
             on: "talk",
             requires: [],
             effects: [
@@ -13579,9 +12710,9 @@
             at: "greek-acharnae",
             workId: "aristophanes-acharnians",
             on: "give",
-            label: "Seal the household sale",
+            label: "Drink to the household truce",
             humanOnly: true,
-            text: "Dicaeopolis seals the private sale and buys salt for his table, while the charcoal burners go home with their bread unsalted. \u201CTalk to me for a household bond,\u201D he adds. \u201CTake it to Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.\u201D",
+            text: "Dicaeopolis drinks to his private truce and buys salt for his own table, while the charcoal burners go home with their bread unsalted. \u201CTalk to me before you go,\u201D he adds. \u201CI have oil from my press for Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.\u201D",
             requires: [
               {
                 kind: "flag",
@@ -13590,7 +12721,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-acharnians-object",
+                item: "greek-wine-skin",
                 role: "actor"
               },
               {
@@ -13606,8 +12737,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-acharnians-object",
-                forGood: true
+                item: "greek-wine-skin"
               }
             ]
           },
@@ -13619,7 +12749,7 @@
             on: "give",
             label: "Open the Megarian\u2019s stall",
             humanOnly: true,
-            text: "The Megarian lays the seal beside the scales and drops the rope, so the charcoal burners trade their bread for salt in the open market. \u201CRead our agreement here before you go,\u201D he says. \u201CTell Thaleia at Piraeus what the market agreed.\u201D",
+            text: "The Megarian pours the Wine for both sides of the rope and then drops it, so the charcoal burners trade their bread for salt in the open market. \u201CTell Thaleia at Piraeus what the market agreed,\u201D he says.",
             requires: [
               {
                 kind: "flag",
@@ -13628,7 +12758,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-acharnians-object",
+                item: "greek-wine-skin",
                 role: "actor"
               },
               {
@@ -13643,9 +12773,8 @@
                 value: "second"
               },
               {
-                kind: "place_item",
-                item: "greek-story-aristophanes-acharnians-object",
-                place: "greek-acharnae"
+                kind: "retire_item",
+                item: "greek-wine-skin"
               }
             ]
           },
@@ -13750,7 +12879,7 @@
             subject: "greek-story-aristophanes-clouds-first",
             at: "greek-thinkery",
             workId: "aristophanes-clouds",
-            text: "My son's horses eat better than I do, and their creditor wants payment. My son says the Thinkery can explain why a horse brought home before the contract was signed was never bought at all. Give Strepsiades the tablet to dispute the debt. Give the creditor the tablet to settle in oats.",
+            text: "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all. Give Strepsiades the Obols and let him argue the debt away. Give the creditor the Obols to settle the debt.",
             on: "talk",
             requires: [],
             effects: [
@@ -13774,7 +12903,7 @@
             workId: "aristophanes-clouds",
             on: "give",
             humanOnly: true,
-            text: "Strepsiades keeps the tablet as proof of the disputed sale, and his son uses the same argument about their last loaf before claiming it for himself.",
+            text: "Strepsiades pockets the obols and argues that a debt nobody can define was never owed, and his son uses the same argument about their last loaf before claiming it for himself.",
             requires: [
               {
                 kind: "flag",
@@ -13783,7 +12912,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-clouds-object",
+                item: "greek-jurors-pay",
                 role: "actor"
               },
               {
@@ -13799,8 +12928,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-clouds-object",
-                forGood: true
+                item: "greek-jurors-pay"
               }
             ]
           },
@@ -13811,7 +12939,7 @@
             workId: "aristophanes-clouds",
             on: "give",
             humanOnly: true,
-            text: "The creditor marks the tablet paid and sets it on the bench, then leaves with a sack of oats while Strepsiades keeps his loaf.",
+            text: "The creditor counts the obols twice, calls the horses paid for and leaves with a sack of oats while Strepsiades keeps his loaf.",
             requires: [
               {
                 kind: "flag",
@@ -13820,7 +12948,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-clouds-object",
+                item: "greek-jurors-pay",
                 role: "actor"
               },
               {
@@ -13835,9 +12963,8 @@
                 value: "second"
               },
               {
-                kind: "place_item",
-                item: "greek-story-aristophanes-clouds-object",
-                place: "greek-thinkery"
+                kind: "retire_item",
+                item: "greek-jurors-pay"
               }
             ]
           },
@@ -14062,7 +13189,7 @@
             workId: "aristophanes-birds",
             label: "Build the smoke gate",
             humanOnly: true,
-            text: "Peisthetaerus plants the peg for the smoke gate. The first builders string a line from it and leave no gap for a god who has arrived without a pass.",
+            text: "Peisthetaerus plants the peg for the smoke gate. The first builders string a line from it, and no supper smoke rises to the gods without the birds' leave.",
             requires: [
               {
                 kind: "flag",
@@ -14210,7 +13337,7 @@
             subject: "greek-story-aristophanes-frogs-first",
             at: "greek-underworld",
             workId: "aristophanes-frogs",
-            text: "Dionysus is looking for a poet Athens can use, and Charon has room for one of us. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars. Pay Aeschylus' passage to Athens. Pay Euripides' passage to Athens.",
+            text: "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars. Pay Aeschylus' passage to Athens. Pay Euripides' passage to Athens.",
             on: "talk",
             requires: [],
             effects: [
@@ -14243,7 +13370,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-frogs-object",
+                item: "greek-jurors-pay",
                 role: "actor"
               },
               {
@@ -14259,8 +13386,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-frogs-object",
-                forGood: true
+                item: "greek-jurors-pay"
               }
             ]
           },
@@ -14280,7 +13406,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-frogs-object",
+                item: "greek-jurors-pay",
                 role: "actor"
               },
               {
@@ -14296,8 +13422,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-frogs-object",
-                forGood: true
+                item: "greek-jurors-pay"
               }
             ]
           },
@@ -14385,7 +13510,7 @@
             subject: "greek-story-aristophanes-wealth-first",
             at: "greek-attic-farm",
             workId: "aristophanes-wealth",
-            text: "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a fee for telling the city what has happened. Give Chremylus the coin for seed. Give the informer the coin to file his claim.",
+            text: "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck. Give Chremylus the coin for seed. Give the informer the coin to keep him quiet.",
             on: "talk",
             requires: [],
             effects: [
@@ -14409,7 +13534,7 @@
             workId: "aristophanes-wealth",
             on: "give",
             humanOnly: true,
-            text: "Chremylus spends the coin on seed and starts sowing, while the informer takes his complaint home for lack of anyone who will finance it.",
+            text: "Chremylus spends the coin on seed and sows until the bag runs out one furrow short, while the informer goes home with nothing to tell.",
             requires: [
               {
                 kind: "flag",
@@ -14446,7 +13571,7 @@
             workId: "aristophanes-wealth",
             on: "give",
             humanOnly: true,
-            text: "The informer pays the filing fee and brings a fresh claim against Chremylus, leaving his field unseeded while the grain is kept back as surety.",
+            text: "The informer bites the coin, pockets it and loads Chremylus's seed grain onto his own cart for good measure. The field stays bare.",
             requires: [
               {
                 kind: "flag",
@@ -14600,7 +13725,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "The Megarian asks the traveler to carry the market terms to Thaleia, who keeps the quay ledger at Piraeus.",
+            text: "The Megarian asks the traveler to tell Thaleia at Piraeus that the Acharnae market is open to everyone.",
             requires: [
               {
                 kind: "choice",
@@ -14622,7 +13747,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Dicaeopolis signs his own name as surety and leaves the bond for the bearer to take to Thaleia at Piraeus.",
+            text: "Dicaeopolis fills a flask from his own press and sets it out for the bearer to take to Thaleia at Piraeus.",
             requires: [
               {
                 kind: "choice",
@@ -14645,7 +13770,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia enters the public Acharnae agreement in her quay ledger and approves the Bread allotment.",
+            text: "Thaleia hears what the Acharnae market agreed and tells her bakers to set Bread aside for the trade.",
             requires: [
               {
                 kind: "talked",
@@ -14676,7 +13801,7 @@
             on: "give",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia files the bond under Dicaeopolis\u2019s name and shares a cup of her own wine with its bearer at the quay. \u201CRead my entry, then ask me for Travel Provisions. I can put one basket on his account.\u201D",
+            text: "Thaleia sniffs the oil, knows Dicaeopolis\u2019s press by it and shares a cup of her own wine with its bearer at the quay. \u201CAsk me for Travel Provisions when you sail. I can put one basket on his account.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -14685,7 +13810,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-acharnae-household-bond",
+                item: "greek-oil-flask",
                 role: "actor"
               },
               {
@@ -14701,8 +13826,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-acharnae-household-bond",
-                forGood: true
+                item: "greek-oil-flask"
               },
               {
                 kind: "trust",
@@ -14728,11 +13852,6 @@
                 kind: "trusted",
                 actor: "greek-quay-host",
                 min: 2
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order",
-                role: "actor"
               }
             ],
             effects: [
@@ -14762,11 +13881,6 @@
                 min: 2
               },
               {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order",
-                role: "actor"
-              },
-              {
                 kind: "not",
                 condition: {
                   kind: "receipt",
@@ -14790,7 +13904,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia says, \u201CAsk Dicaeopolis at Acharnae what the market agreed. I need those terms before I can enter the order.\u201D",
+            text: "Thaleia says, \u201CAsk Dicaeopolis at Acharnae what the market agreed. I won\u2019t send Bread up that road on a stranger\u2019s word.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -14818,7 +13932,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia says, \u201CThe Acharnae order is stamped. I have no Bread to set out at this quay just now.\u201D",
+            text: "Thaleia says, \u201CThe Acharnae trade is agreed. I have no Bread to set out at this quay just now.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -14849,7 +13963,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia says, \u201CThe Acharnae order is stamped. You can Set out Bread here at the quay.\u201D",
+            text: "Thaleia says, \u201CThe Acharnae trade is agreed. You can Set out Bread here at the quay.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -14887,7 +14001,7 @@
             workId: "aeschylus-libation-bearers",
             on: "talk",
             humanOnly: true,
-            text: "Ismene says, \u201CMeet Electra at Agamemnon\u2019s tomb in Argos. Her tablet tells who met there. The palace account is a different source. Athena can hear either at the Areopagus beyond the Acropolis.\u201D",
+            text: "Ismene says, \u201CMeet Electra at Agamemnon\u2019s tomb in Argos and hear who met there. Cassandra, at the palace door, tells a different story. Athena can hear either at the Areopagus beyond the Acropolis.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -14909,7 +14023,7 @@
             workId: "aeschylus-libation-bearers",
             on: "talk",
             humanOnly: true,
-            text: "Electra says, \u201CRead the meeting on my tablet or bring it with you. Take the Saronic Road to Piraeus, then cross Athens to the Acropolis. Ask for Athena at the Areopagus.\u201D",
+            text: "Electra says, \u201CTell Athena what I told you. Take the Saronic Road to Piraeus, then cross Athens to the Acropolis. Ask for Athena at the Areopagus.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -14931,17 +14045,12 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "Cilissa hears the terms of Athena\u2019s order and agrees to go with you to Athens. She asks to go by the Saronic Road and through Piraeus so she can say in person what she heard at the palace.",
+            text: "Cilissa hears that Athena has asked for her and agrees to go with you to Athens. She asks to go by the Saronic Road and through Piraeus so she can say in person what she heard at the palace.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-areopagus-household-evidence-filed",
                 value: true
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-areopagus-witness-order:greek-areopagus-file-atreid-evidence",
-                role: "actor"
               }
             ],
             effects: [
@@ -14959,7 +14068,7 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "Cilissa tells how the palace sent her for Aegisthus and how the women at the door asked her to call him in alone. The clerk posts her testimony beside the witness order for anyone who comes later.",
+            text: "Cilissa tells how the palace sent her for Aegisthus and how the women at the door asked her to call him in alone. The Furies listen to every word.",
             requires: [
               {
                 kind: "flag",
@@ -14982,7 +14091,7 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "The Furies\u2019 leader reads the line about the women at the door. She opens the witness bench so they can be heard in their own names and sets out Water for anyone who waits with them.",
+            text: "The Furies\u2019 leader heard Cilissa speak of the women at the door. She opens the witness bench so they can be heard in their own names and sets out Water for anyone who waits with them.",
             requires: [
               {
                 kind: "choice",
@@ -14992,11 +14101,6 @@
               {
                 kind: "receipt",
                 choiceId: "greek-areopagus-hear-cilissa"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-areopagus-cilissa-testimony:greek-areopagus-hear-cilissa",
-                role: "actor"
               }
             ],
             effects: [
@@ -15007,44 +14111,13 @@
             ]
           },
           {
-            id: "greek-areopagus-ask-for-cilissas-statement",
-            subject: "greek-story-aeschylus-eumenides-second",
-            at: "greek-areopagus",
-            workId: "aeschylus-eumenides",
-            humanOnly: true,
-            on: "talk",
-            text: "The Furies\u2019 leader points to Cilissa\u2019s posted testimony. \u201CRead what the nurse actually heard at the palace door. Then ask me about opening the witness bench.\u201D",
-            requires: [
-              {
-                kind: "receipt",
-                choiceId: "greek-areopagus-hear-cilissa"
-              },
-              {
-                kind: "not",
-                condition: {
-                  kind: "receipt",
-                  choiceId: "greek-areopagus-open-witness-bench"
-                }
-              },
-              {
-                kind: "not",
-                condition: {
-                  kind: "knows",
-                  topic: "claim:greek-drama:greek-areopagus-cilissa-testimony:greek-areopagus-hear-cilissa",
-                  role: "actor"
-                }
-              }
-            ],
-            effects: []
-          },
-          {
             id: "greek-areopagus-show-witness-bench",
             subject: "greek-story-aeschylus-eumenides-second",
             at: "greek-areopagus",
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "The Furies\u2019 leader shows you the place where the door witnesses can wait. Anyone may use the water kept at the bench. The clerk has added the arrangement to the Witness Order.",
+            text: "The Furies\u2019 leader shows you the place where the door witnesses can wait. Anyone may use the water kept at the bench.",
             requires: [
               {
                 kind: "receipt",
@@ -15289,7 +14362,7 @@
             on: "give",
             humanOnly: true,
             label: "Give Bread for the common table",
-            text: "Praxagora sets the Bread on the common table and enters it in the register for anyone who needs a meal.",
+            text: "Praxagora sets the Bread on the common table for anyone who needs a meal.",
             requires: [
               {
                 kind: "holding",
@@ -15312,7 +14385,8 @@
             workId: "aristophanes-wealth",
             on: "give",
             humanOnly: true,
-            text: "Chremylus scatters the last seed in the far furrow and rakes the earth over it.",
+            label: "Give Grain for the last furrow",
+            text: "Chremylus scatters the Grain in the far furrow and rakes the earth over it.",
             requires: [
               {
                 kind: "choice",
@@ -15321,15 +14395,14 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-wealth-sowing-seed",
+                item: "greek-wheat",
                 role: "actor"
               }
             ],
             effects: [
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-wealth-sowing-seed",
-                forGood: true
+                item: "greek-wheat"
               }
             ]
           },
@@ -15378,7 +14451,7 @@
             at: "greek-troezen",
             workId: "euripides-hippolytus",
             on: "talk",
-            text: "Phaedra left a sealed accusation. I was the one who spoke to Hippolytus, and I will answer for what I said if Theseus calls me.",
+            text: "Phaedra is dead, and she left word accusing Hippolytus. I was the one who spoke to him, and I will answer for what I said if Theseus calls me.",
             requires: [],
             effects: [
               {
@@ -15404,18 +14477,16 @@
             subject: "greek-story-euripides-hippolytus-second",
             at: "greek-troezen",
             workId: "euripides-hippolytus",
-            on: "talk",
             humanOnly: true,
-            text: "Theseus leaves Phaedra\u2019s tablet unopened on the steps. He agrees to hear the nurse before ordering Hippolytus out of Troezen.",
+            text: "Theseus puts off Phaedra\u2019s accusation and agrees to hear the nurse before he orders Hippolytus out of Troezen.",
             requires: [
+              {
+                kind: "talked",
+                person: "greek-story-euripides-hippolytus-first"
+              },
               {
                 kind: "choice_unset",
                 key: "greek-story-euripides-hippolytus-outcome"
-              },
-              {
-                kind: "item_at",
-                item: "greek-story-euripides-hippolytus-object",
-                place: "greek-troezen"
               }
             ],
             effects: [
@@ -15424,25 +14495,24 @@
                 key: "greek-story-euripides-hippolytus-outcome",
                 value: "first"
               }
-            ]
+            ],
+            label: "Ask Theseus to hear the nurse"
           },
           {
             id: "greek-story-euripides-hippolytus-second-answer",
             subject: "greek-story-euripides-hippolytus-second",
             at: "greek-troezen",
             workId: "euripides-hippolytus",
-            on: "give",
             humanOnly: true,
-            text: "Theseus keeps Phaedra\u2019s tablet and sends an attendant to put his son out of the city. The nurse waits on the steps with her account still unheard.",
+            text: "Theseus takes Phaedra\u2019s word and sends an attendant to put his son out of the city. The nurse waits on the steps with her account still unheard.",
             requires: [
+              {
+                kind: "talked",
+                person: "greek-story-euripides-hippolytus-first"
+              },
               {
                 kind: "choice_unset",
                 key: "greek-story-euripides-hippolytus-outcome"
-              },
-              {
-                kind: "holding",
-                item: "greek-story-euripides-hippolytus-object",
-                role: "actor"
               }
             ],
             effects: [
@@ -15450,13 +14520,9 @@
                 kind: "choose",
                 key: "greek-story-euripides-hippolytus-outcome",
                 value: "second"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-story-euripides-hippolytus-object",
-                forGood: true
               }
-            ]
+            ],
+            label: "Let Theseus act on Phaedra\u2019s word"
           },
           {
             id: "greek-pherae-share-bread",
@@ -15627,7 +14693,7 @@
             at: "greek-trojan-camp",
             on: "talk",
             humanOnly: true,
-            text: "The charioteer tells you what he saw at Rhesus\u2019s camp, and the watch records his statement beside his mat.",
+            text: "The charioteer tells you what he saw at Rhesus\u2019s camp while the healer tends him by lantern light.",
             requires: [
               {
                 kind: "receipt",
@@ -15643,6 +14709,10 @@
                 kind: "set_flag",
                 key: "greek-rhesus-bedside-posted",
                 value: true
+              },
+              {
+                kind: "trust",
+                level: 2
               }
             ]
           },
@@ -15653,7 +14723,7 @@
             at: "greek-trojan-camp",
             on: "talk",
             humanOnly: true,
-            text: "Hector checks the occupied stalls and posts a count of the surviving teams at the inner pen.",
+            text: "Hector checks the occupied stalls and has the surviving teams moved to the inner pen.",
             requires: [
               {
                 kind: "daylight",
@@ -15665,6 +14735,10 @@
                 kind: "set_flag",
                 key: "greek-rhesus-stable-count-posted",
                 value: true
+              },
+              {
+                kind: "trust",
+                level: 2
               }
             ]
           },
@@ -15765,8 +14839,7 @@
             at: "greek-tauris",
             on: "talk",
             humanOnly: true,
-            text: "Iphigenia takes her letter from the altar step and puts it in your hands. Give it to her sister Electra at the Jury Yard of Argos so the household will know Orestes left the altar alive.",
-            fullHandsText: "You can carry three items. Put one down, then speak again.",
+            text: "Iphigenia asks you to carry word to her sister Electra at the Jury Yard of Argos: Orestes left the altar alive.",
             requires: [
               {
                 kind: "talked",
@@ -15776,17 +14849,12 @@
                 kind: "choice",
                 key: "greek-story-euripides-tauris-outcome",
                 value: "first"
-              },
-              {
-                kind: "item_at",
-                item: "greek-story-euripides-tauris-object",
-                place: "greek-tauris"
               }
             ],
             effects: [
               {
-                kind: "give_item",
-                item: "greek-story-euripides-tauris-object"
+                kind: "trust",
+                level: 2
               }
             ]
           },
@@ -15795,26 +14863,16 @@
             workId: "euripides-iphigenia-in-tauris",
             subject: "greek-story-euripides-orestes-first",
             at: "greek-argive-jury",
-            on: "give",
+            on: "talk",
             humanOnly: true,
-            text: "Electra unfolds Iphigenia\u2019s letter and writes a receipt on the back. She thanks you for carrying her sister\u2019s account of Orestes\u2019s release and lays it beside the household papers.",
+            text: "Electra hears that Iphigenia lives and that Orestes left the Taurian altar alive. She thanks you for carrying her sister\u2019s word across the sea.",
             requires: [
               {
                 kind: "receipt",
                 choiceId: "greek-tauris-entrust-letter"
-              },
-              {
-                kind: "holding",
-                item: "greek-story-euripides-tauris-object",
-                role: "actor"
               }
             ],
             effects: [
-              {
-                kind: "place_item",
-                item: "greek-story-euripides-tauris-object",
-                place: "greek-argive-jury"
-              },
               {
                 kind: "trust",
                 level: 2
@@ -15826,8 +14884,7 @@
             workId: "euripides-helen",
             subject: "greek-pagasae-pilot",
             at: "greek-pagasae",
-            label: "Give the Egyptian passage mark to Philon",
-            text: "Philon lays the passage mark beside his ledger and posts Menelaus\u2019s agreement at the mooring stones.",
+            text: "Philon hears that Menelaus has agreed to sail from Proteus\u2019s shore. He clears a berth at the mooring stones for the Spartan ship.",
             requires: [
               {
                 kind: "choice",
@@ -15840,11 +14897,6 @@
                 value: "passage"
               },
               {
-                kind: "holding",
-                item: "greek-helen-egypt-passage-mark",
-                role: "actor"
-              },
-              {
                 kind: "flag",
                 key: "greek-helen-egypt-pagasae-reported",
                 value: false
@@ -15852,18 +14904,39 @@
             ],
             effects: [
               {
-                kind: "place_item",
-                item: "greek-helen-egypt-passage-mark",
-                place: "greek-pagasae"
-              },
-              {
                 kind: "set_flag",
                 key: "greek-helen-egypt-pagasae-reported",
                 value: true
+              },
+              {
+                kind: "trust",
+                level: 1
               }
             ],
-            on: "give",
+            on: "talk",
             humanOnly: true
+          },
+          {
+            id: "greek-helen-hear-two-songs",
+            workId: "euripides-helen",
+            subject: "greek-story-aeschylus-suppliant-women-second",
+            at: "greek-argos-sanctuary",
+            on: "talk",
+            humanOnly: true,
+            text: "The Danaid leader remembers the Egyptian shore her sisters fled. Sailors there say Helen waited out the war beside Proteus\u2019s tomb while a phantom went to Troy, but the Theban song keeps her at Troy. Myrto the shipmaster tells the Egyptian story, and the Chorus Elder at the well sings the Trojan one.",
+            requires: [
+              {
+                kind: "choice_unset",
+                key: "greek-helen-account"
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "greek-helen-songs-heard",
+                value: true
+              }
+            ]
           },
           {
             id: "greek-susa-read-missing-names",
@@ -15872,7 +14945,7 @@
             at: "greek-susa",
             on: "talk",
             humanOnly: true,
-            text: "The messenger seats you with the families to check the roll. He calls out the names they add before the palace clerk leaves the steps.",
+            text: "The messenger seats you with the families on the steps. He calls out the names they add before the light goes.",
             requires: [
               {
                 kind: "talked",
@@ -15924,8 +14997,7 @@
             at: "greek-oedipus-court",
             on: "talk",
             humanOnly: true,
-            text: "Jocasta hears the shepherd behind the court doors. She entrusts the summons to you so it stays out of the herald\u2019s hands.",
-            fullHandsText: "You can carry three items. Put one down, then speak again.",
+            text: "Jocasta hears the shepherd behind the court doors. She asks you to walk him back to the Cithaeron road, out of the herald\u2019s sight.",
             requires: [
               {
                 kind: "talked",
@@ -15935,17 +15007,12 @@
                 kind: "choice",
                 key: "greek-story-sophocles-oedipus-tyrannus-outcome",
                 value: "first"
-              },
-              {
-                kind: "item_at",
-                item: "greek-story-sophocles-oedipus-tyrannus-object",
-                place: "greek-oedipus-court"
               }
             ],
             effects: [
               {
-                kind: "give_item",
-                item: "greek-story-sophocles-oedipus-tyrannus-object"
+                kind: "trust",
+                level: 2
               }
             ]
           },
@@ -15956,7 +15023,7 @@
             at: "greek-thetis",
             on: "talk",
             humanOnly: true,
-            text: "Andromache asks you to stand beside her linen on the altar rail. In your hearing the attendants promise to shelter her son here if Menelaus returns.",
+            text: "Andromache asks you to stand beside her bough at the altar. In your hearing the attendants promise to shelter her son here if Menelaus returns.",
             requires: [
               {
                 kind: "talked",
@@ -16034,7 +15101,7 @@
             at: "greek-thrace",
             on: "talk",
             humanOnly: true,
-            text: "Agamemnon seats you with the captains to hear the woman who found the purse. He puts her under their protection until Polymestor answers her account.",
+            text: "Agamemnon seats you with the captains to hear the woman who found the gold. He puts her under their protection until Polymestor answers her account.",
             requires: [
               {
                 kind: "talked",
@@ -16086,7 +15153,7 @@
             at: "greek-argos-tomb",
             on: "talk",
             humanOnly: true,
-            text: "Orestes hears the account the women kept at the grave. He asks you to stand with Electra if the household challenges their account.",
+            text: "Orestes hears what the women saw at the grave. He asks you to stand with Electra if the household challenges their account.",
             requires: [
               {
                 kind: "choice",
@@ -16099,9 +15166,34 @@
                 value: "hearing"
               },
               {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-tomb-testimony:greek-atreid-aeschylus-hearing",
-                role: "actor"
+                kind: "talked",
+                person: "greek-electra-aeschylus"
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 2
+              }
+            ]
+          },
+          {
+            id: "greek-argos-sit-with-cassandra",
+            workId: "aeschylus-agamemnon",
+            subject: "greek-story-aeschylus-agamemnon-second",
+            at: "greek-argos-palace",
+            on: "talk",
+            humanOnly: true,
+            text: "Cassandra makes room for you on the elders\u2019 bench outside the door. She tells you what she fears will happen inside the house.",
+            requires: [
+              {
+                kind: "talked",
+                person: "greek-story-aeschylus-agamemnon-first"
+              },
+              {
+                kind: "choice",
+                key: "greek-story-aeschylus-agamemnon-outcome",
+                value: "second"
               }
             ],
             effects: [
@@ -16161,6 +15253,60 @@
             ]
           },
           {
+            id: "greek-acharnae-press-oil",
+            subject: "greek-story-aristophanes-acharnians-first",
+            at: "greek-acharnae",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            label: "Bring Olives for Oil",
+            text: "Dicaeopolis tips the Olives into his press and sets a flask of Olive Oil on the bench.",
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-agora-olives",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-agora-olives"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-acharnae-oil"
+              }
+            ]
+          },
+          {
+            id: "greek-trachis-weave-linen",
+            subject: "greek-story-sophocles-women-of-trachis-first",
+            at: "greek-trachis",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            label: "Bring Wool for Linen",
+            text: "Deianeira sets the Wool on her loom and weaves a length of Linen. She folds it on the bench.",
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-wool-bale",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-wool-bale"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-trachis-linen"
+              }
+            ]
+          },
+          {
             id: "greek-delphi-rumour-pagasae",
             subject: "greek-story-euripides-ion-first",
             at: "greek-ion-court",
@@ -16184,7 +15330,7 @@
             at: "greek-ion-court",
             on: "talk",
             humanOnly: true,
-            text: "The Pythia points south to the Sacred Way. \u201CBeyond Athens, the Saronic Road runs to the Argolid. Medea\u2019s Nurse keeps the house at Corinth and seals jars for travelers.\u201D",
+            text: "The Pythia points south to the Sacred Way. \u201CBeyond Athens, the Saronic Road runs to the Argolid. Medea\u2019s Nurse keeps the house at Corinth.\u201D",
             requires: [
               {
                 kind: "not",
@@ -16341,7 +15487,7 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "The Fury checks the names on the posted order. She gives the witnesses the first bench and asks you to stand with them until the clerk calls their names.",
+            text: "The Fury hears that Athena has sent for the Argive witnesses. She gives them the first bench and asks you to stand with them until their names are called.",
             requires: [
               {
                 kind: "choice",
@@ -16352,11 +15498,6 @@
                 kind: "flag",
                 key: "greek-areopagus-household-evidence-filed",
                 value: true
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-areopagus-witness-order:greek-areopagus-file-atreid-evidence",
-                role: "actor"
               }
             ],
             effects: [
@@ -16378,7 +15519,7 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "Athena says, \u201CBring me Electra\u2019s tablet from Agamemnon\u2019s tomb, or tell me what you read there. I can also enter a record from the Argive Palace Threshold. An account of another household will not answer for this one.\u201D",
+            text: "Athena says, \u201CGo to Agamemnon\u2019s tomb in Argos and hear Electra, or stand at the Argive palace door and hear Cassandra. Then tell me what you heard. An account of another household will not answer for this one.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -16400,7 +15541,7 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "Athena says, \u201CElectra\u2019s tablet tells who met at the tomb. It leaves the palace summons unanswered. Read my Witness Order, then ask Cilissa who sent her for Aegisthus.\u201D",
+            text: "Athena says, \u201CElectra told you who met at the tomb. She could not say who was sent to fetch Aegisthus. Ask Cilissa that. She waits at Agamemnon\u2019s tomb.\u201D",
             requires: [
               {
                 kind: "flag",
@@ -16413,29 +15554,8 @@
                 value: false
               },
               {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "holding",
-                    item: "greek-tomb-testimony",
-                    role: "actor"
-                  },
-                  {
-                    kind: "knows",
-                    topic: "claim:greek-drama:greek-tomb-testimony:meeting",
-                    role: "actor"
-                  },
-                  {
-                    kind: "knows",
-                    topic: "claim:greek-drama:greek-tomb-testimony:greek-atreid-aeschylus-hearing",
-                    role: "actor"
-                  },
-                  {
-                    kind: "knows",
-                    topic: "claim:greek-drama:greek-tomb-testimony:greek-atreid-aeschylus-refusal",
-                    role: "actor"
-                  }
-                ]
+                kind: "talked",
+                person: "greek-electra-aeschylus"
               }
             ],
             effects: []
@@ -16447,7 +15567,7 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "The Furies\u2019 leader says, \u201CYour palace account concerns Agamemnon\u2019s welcome. Cilissa can tell us what happened later at that same door. Read Athena\u2019s order and ask Cilissa what the women there told her to change.\u201D",
+            text: "The Furies\u2019 leader says, \u201CYour palace account concerns Agamemnon\u2019s welcome. Cilissa can tell us what happened later at that same door. Ask her what the women there told her to change.\u201D",
             requires: [
               {
                 kind: "flag",
@@ -16463,44 +15583,18 @@
                 kind: "any",
                 conditions: [
                   {
-                    kind: "any",
-                    conditions: [
-                      {
-                        kind: "holding",
-                        item: "greek-aeschylean-welcome-seal",
-                        role: "actor"
-                      },
-                      {
-                        kind: "holding",
-                        item: "greek-aeschylean-cassandra-deposition",
-                        role: "actor"
-                      }
-                    ]
+                    kind: "talked",
+                    person: "greek-story-aeschylus-agamemnon-second"
                   },
                   {
-                    kind: "any",
-                    conditions: [
-                      {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-aeschylean-welcome-seal:welcome",
-                        role: "actor"
-                      },
-                      {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-aeschylean-cassandra-deposition:warning",
-                        role: "actor"
-                      },
-                      {
-                        kind: "choice",
-                        key: "greek-story-aeschylus-agamemnon-outcome",
-                        value: "first"
-                      },
-                      {
-                        kind: "choice",
-                        key: "greek-story-aeschylus-agamemnon-outcome",
-                        value: "second"
-                      }
-                    ]
+                    kind: "choice",
+                    key: "greek-story-aeschylus-agamemnon-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-aeschylus-agamemnon-outcome",
+                    value: "second"
                   }
                 ]
               }
@@ -16540,7 +15634,7 @@
             at: "greek-argive-jury",
             on: "talk",
             humanOnly: true,
-            text: "Electra brings the traveler before the herald. He seats them for the appeal and enters their attendance on the docket.",
+            text: "Electra brings the traveler before the herald. He seats them beside her for the appeal and lets them speak in her support.",
             requires: [
               {
                 kind: "talked",
@@ -16550,6 +15644,32 @@
                 kind: "choice",
                 key: "greek-story-euripides-orestes-outcome",
                 value: "first"
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 2
+              }
+            ]
+          },
+          {
+            id: "greek-argos-hear-family-plea",
+            workId: "euripides-orestes",
+            subject: "greek-story-euripides-orestes-second",
+            at: "greek-argive-jury",
+            on: "talk",
+            humanOnly: true,
+            text: "Tyndareus brings you into the side court while the family speaks. He lets you stand beside Electra as she pleads for her brother.",
+            requires: [
+              {
+                kind: "talked",
+                person: "greek-story-euripides-orestes-first"
+              },
+              {
+                kind: "choice",
+                key: "greek-story-euripides-orestes-outcome",
+                value: "second"
               }
             ],
             effects: [
@@ -18232,29 +17352,18 @@
             "greek-figs",
             "greek-wine-skin",
             "greek-wheat",
-            "greek-egypt-testimony",
-            "greek-troy-testimony",
-            "greek-tomb-testimony",
-            "greek-palace-testimony",
-            "greek-farm-testimony",
             "greek-ajax-shield",
             "greek-ajax-plea",
             "greek-ajax-cloth",
             "greek-ajax-tools",
-            "greek-atreid-record",
-            "greek-helen-accounts",
             "greek-shelter-blanket",
-            "greek-story-aeschylus-persians-object",
-            "greek-story-aeschylus-seven-thebes-object",
             "greek-story-aeschylus-suppliant-women-object",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
             "greek-story-sophocles-women-of-trachis-object",
-            "greek-story-sophocles-oedipus-tyrannus-object",
             "greek-story-sophocles-philoctetes-object",
             "greek-story-euripides-alcestis-object",
             "greek-story-euripides-medea-object",
-            "greek-story-euripides-hippolytus-object",
             "greek-story-euripides-andromache-object",
             "greek-story-euripides-hecuba-object",
             "greek-story-euripides-heracles-object",
@@ -18266,9 +17375,7 @@
             "greek-story-euripides-bacchae-object",
             "greek-story-euripides-iphigenia-at-aulis-object",
             "greek-story-euripides-cyclops-object",
-            "greek-story-aristophanes-acharnians-object",
             "greek-story-aristophanes-knights-object",
-            "greek-story-aristophanes-clouds-object",
             "greek-story-aristophanes-wasps-object",
             "greek-story-aristophanes-peace-object",
             "greek-story-aristophanes-lysistrata-object",
@@ -18277,38 +17384,22 @@
             "greek-story-aristophanes-wealth-object",
             "greek-marathon-captive-bond",
             "greek-acharnae-household-bond",
-            "greek-acharnae-quay-ledger",
-            "greek-areopagus-cilissa-testimony",
             "greek-areopagus-witness-water",
             "greek-agora-cheese",
             "greek-agora-olives",
-            "greek-quay-stores",
-            "greek-story-aristophanes-knights-private-supper-tally",
-            "greek-story-aristophanes-clouds-counter-plea",
             "greek-story-aristophanes-wasps-impounded-plate",
             "greek-story-aristophanes-wasps-licked-bowl",
             "greek-story-aristophanes-peace-rimstone-wedge",
-            "greek-story-aristophanes-peace-passage-token",
-            "greek-story-aristophanes-birds-smoke-gate-pass",
             "greek-story-aristophanes-birds-speaking-sprig",
-            "greek-story-aristophanes-lysistrata-empty-wagon-tally",
-            "greek-story-aristophanes-thesmophoria-speakers-roll",
             "greek-story-aristophanes-frogs-chorus-staff",
-            "greek-story-aristophanes-frogs-fare-complaint",
-            "greek-story-aristophanes-assemblywomen-barley-reserve",
-            "greek-story-aristophanes-wealth-sowing-seed",
-            "greek-story-aristophanes-wealth-grain-surety",
             "greek-wool-fillets",
             "greek-heralds-wand",
             "greek-ember-pot",
-            "greek-travel-cloaks",
             "greek-hearth-charcoal",
-            "greek-oracle-wreath",
             "greek-jurors-pay",
             "greek-honey-cake",
             "greek-truce-wine",
             "greek-pitch-jar",
-            "greek-little-oil-flask",
             "greek-gold-cup",
             "greek-olive-sprig",
             "greek-wool-bale",
@@ -18318,44 +17409,39 @@
             "greek-spare-oar",
             "greek-muster-seal",
             "greek-bordered-cloak",
-            "greek-corinth-nurse-berth-list",
+            "greek-thetis-cheese",
+            "greek-ion-court-honey",
+            "greek-corinth-olives",
             "greek-corinth-departure-basket",
             "greek-marathon-guard-summons",
             "greek-marathon-household-seal",
-            "greek-phthia-peleus-surety",
             "greek-eleusis-mothers-rite-cloth",
-            "greek-delphi-private-door-seal",
-            "greek-argos-family-pledge-seal",
-            "greek-hecuba-grave-wreath",
-            "greek-trojan-amended-boarding-post",
-            "greek-tauris-watch-register",
-            "greek-helen-egypt-passage-mark",
-            "greek-helen-egypt-shelter-bedroll",
-            "greek-jocasta-truce-terms",
+            "greek-thrace-libation-cup",
+            "greek-jocasta-rooms-wine",
+            "greek-cithaeron-cheese",
+            "greek-aulis-olives",
+            "greek-tauris-water",
+            "greek-troy-water",
             "greek-bacchae-libation-cup",
-            "greek-bacchae-forfeit-notice",
             "greek-aulis-waiting-tent-water",
-            "greek-aulis-heralds-stay",
-            "greek-rhesus-bedside-deposition",
-            "greek-rhesus-stable-count",
             "greek-cyclops-silenus-cheese",
-            "greek-helen-pagasae-report",
+            "greek-acharnae-oil",
+            "greek-trachis-linen",
+            "greek-delphi-wreath",
             "greek-argive-barley-cakes",
             "greek-corinth-amphora",
-            "greek-sea-stores",
             "greek-acharnae-barley",
             "greek-acharnae-olives",
-            "greek-cithaeron-basket",
+            "greek-argos-palace-wine",
+            "greek-argos-sanctuary-grain",
+            "greek-scythian-crag-water",
+            "greek-oedipus-court-cheese",
             "greek-susa-council-barley",
-            "greek-danaids-vote-writ",
-            "greek-crag-fork-marker",
-            "greek-aeschylean-welcome-seal",
-            "greek-aeschylean-cassandra-deposition",
-            "greek-areopagus-witness-order",
             "greek-ajax-appeal-witness-seal",
             "greek-antigone-grave-honey",
             "greek-trachis-guard-ration",
-            "greek-oedipus-public-witness-list",
+            "greek-argos-palace-honey",
+            "greek-argive-jury-cheese",
             "greek-mycenae-hearing-cup",
             "greek-lemnos-crew-food",
             "greek-lemnos-neoptolemus-water",
@@ -18400,6 +17486,7 @@
             "greek-hear-helen-troy",
             "greek-helen-troy-passage",
             "greek-helen-troy-shelter",
+            "greek-atreid-hear-three-roads",
             "greek-atreid-aeschylus",
             "greek-hear-electra-aeschylus",
             "greek-atreid-aeschylus-hearing",
@@ -18551,7 +17638,6 @@
             "greek-cilissa-agrees-to-testify",
             "greek-areopagus-hear-cilissa",
             "greek-areopagus-open-witness-bench",
-            "greek-areopagus-ask-for-cilissas-statement",
             "greek-areopagus-show-witness-bench",
             "greek-piraeus-pilot-roads",
             "greek-piraeus-bake-bread",
@@ -18583,6 +17669,7 @@
             "greek-tauris-entrust-letter",
             "greek-tauris-deliver-letter",
             "greek-helen-egypt-report-pagasae",
+            "greek-helen-hear-two-songs",
             "greek-susa-read-missing-names",
             "greek-seven-gates-set-watch",
             "greek-oedipus-keep-summons-private",
@@ -18592,8 +17679,11 @@
             "greek-thrace-protect-hearing-witness",
             "greek-jocasta-lodge-refugees",
             "greek-argos-hear-tomb-witness",
+            "greek-argos-sit-with-cassandra",
             "greek-ajax-household-receives-traveler",
             "greek-colonus-welcome-at-watch",
+            "greek-acharnae-press-oil",
+            "greek-trachis-weave-linen",
             "greek-delphi-rumour-pagasae",
             "greek-delphi-rumour-corinth",
             "greek-cithaeron-name-roads",
@@ -18608,6 +17698,7 @@
             "greek-areopagus-question-from-palace",
             "greek-delphi-hear-ion",
             "greek-argos-admit-appeal",
+            "greek-argos-hear-family-plea",
             "greek-acharnae-trader-loaf-supply",
             "greek-acharnae-private-loaf-supply",
             "greek-acharnae-quay-bread-supply",
@@ -27532,7 +26623,7 @@
   }
 
   // v2/card-game/world/history.mjs
-  var usesLegacyPlainChoiceText = (choiceId) => choiceId === "greek-helen-troy";
+  var legacyChoiceText = (choiceId, name) => choiceId === "greek-helen-troy" ? `${name} gives Helen\u2019s Account Tablet to The Chorus Elder at Theban Market Well.` : null;
 
   // v2/card-game/world/items.mjs
   var SHORT_CHAIN = 32;
@@ -29535,7 +28626,7 @@
     return choice.text ?? plainChoiceText(choice, actor);
   }
   function matchesChoiceWitness(choice, actor, text2) {
-    return text2 === choiceText(choice, actor) || usesLegacyPlainChoiceText(choice.id) && text2 === plainChoiceText(choice, actor);
+    return text2 === choiceText(choice, actor) || text2 === legacyChoiceText(choice.id, nameOf(actor));
   }
   var nameOf = (id) => humanAvatar(id)?.name || entities[id]?.name || forest_default.people[id]?.name || forest_default.things[id]?.name || forest_default.places[id]?.name || "An earlier traveler";
   var NAMED = /^(?:The|An?) |^\p{L}+['’]s? /u;
@@ -31101,7 +30192,19 @@
   // v2/card-game/merged-items.json
   var merged_items_default = {
     "greek-barley-sack": "greek-wheat",
-    "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese"
+    "greek-cithaeron-basket": "greek-provisions",
+    "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese",
+    "greek-farm-testimony": "greek-argive-jury-cheese",
+    "greek-helen-egypt-shelter-bedroll": "greek-shelter-blanket",
+    "greek-little-oil-flask": "greek-acharnae-oil",
+    "greek-oracle-wreath": "greek-delphi-wreath",
+    "greek-quay-stores": "greek-provisions",
+    "greek-sea-stores": "greek-provisions",
+    "greek-story-aristophanes-acharnians-object": "greek-wine-skin",
+    "greek-story-aristophanes-clouds-object": "greek-jurors-pay",
+    "greek-story-aristophanes-wealth-sowing-seed": "greek-wheat",
+    "greek-tomb-testimony": "greek-argos-palace-honey",
+    "greek-travel-cloaks": "greek-trachis-linen"
   };
 
   // v2/card-game/world/merged-items.mjs
@@ -31109,6 +30212,14 @@
   var authoredHolder = (id) => packThings[id]?.holder;
   var moved = (s, id) => !usedUp(s, id) && !gone(s, id) && (s.items[id].history.length > 0 || Boolean(s.actors?.[rootHolder(s, id)]));
   var untouched = (s, id) => !gone(s, id) && !s.items[id].history.length && (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
+  function enabledWhenMade(s, id) {
+    if (!usedUp(s, id)) return entityEnabled(s, id);
+    const was = s.usedUp;
+    s.usedUp = was.filter((other) => other !== id);
+    const ok = entityEnabled(s, id);
+    s.usedUp = was;
+    return ok;
+  }
   var mergedItems = (merges = merged_items_default) => Object.entries(merges ?? {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   function rewriteWants(a, map) {
     for (const w of [a?.want, ...a?.under || []].filter(Boolean)) {
@@ -31117,9 +30228,10 @@
         w.step.items = [...new Set(w.step.items.map((id) => map.get(id) ?? id))];
     }
   }
-  function keepHands(s, actors2) {
+  function keepHands(s, actors2, leaving) {
     const count = {};
     for (const id of Object.keys(s.items)) {
+      if (leaving.has(id)) continue;
       const root = rootHolder(s, id);
       count[root] = (count[root] ?? 0) + 1;
     }
@@ -31144,7 +30256,7 @@
     const taken = /* @__PURE__ */ new Set(), placed = /* @__PURE__ */ new Map();
     for (const [old, to] of [...pairs].sort((a, b) => human(a[0]) - human(b[0]))) {
       const item = s.items[old];
-      if (moved(s, old) && !taken.has(to) && untouched(s, to) && entityEnabled(s, to)) {
+      if (moved(s, old) && !taken.has(to) && untouched(s, to) && enabledWhenMade(s, to)) {
         if (usedUp(s, to)) s.usedUp = s.usedUp.filter((id) => id !== to);
         Object.assign(s.items[to], { holder: item.holder, history: item.history });
         taken.add(to);
@@ -31168,7 +30280,7 @@
         if (fact?.source?.about === old) fact.source.about = to;
     }
     for (const a of Object.values(s.actors || {})) rewriteWants(a, map);
-    keepHands(s, placed);
+    keepHands(s, placed, new Set(map.keys()));
     return [...taken].sort();
   }
 
@@ -31664,20 +30776,12 @@
   // v2/card-game/moved-homes.json
   var moved_homes_default = {
     "greek-ajax-plea": "greek-greek-camp",
-    "greek-egypt-testimony": "greek-egypt-tomb",
-    "greek-farm-testimony": "greek-argive-farm",
-    "greek-helen-accounts": "greek-harbor",
     "greek-household-token": "greek-sanctuary",
     "greek-marathon-captive-bond": "greek-marathon",
-    "greek-palace-testimony": "greek-mycenae-palace",
     "greek-story-aeschylus-agamemnon-object": "greek-argos-palace",
     "greek-story-aeschylus-eumenides-object": "greek-areopagus",
-    "greek-story-aeschylus-persians-object": "greek-susa",
-    "greek-story-aeschylus-seven-thebes-object": "greek-seven-gates",
     "greek-story-aeschylus-suppliant-women-object": "greek-argos-sanctuary",
-    "greek-story-aristophanes-acharnians-object": "greek-acharnae",
     "greek-story-aristophanes-birds-speaking-sprig": "greek-bird-wilderness",
-    "greek-story-aristophanes-clouds-object": "greek-thinkery",
     "greek-story-aristophanes-frogs-object": "greek-underworld",
     "greek-story-aristophanes-knights-object": "greek-demos-house",
     "greek-story-aristophanes-lysistrata-object": "greek-acropolis",
@@ -31686,14 +30790,12 @@
     "greek-story-aristophanes-wasps-licked-bowl": "greek-jury-house",
     "greek-story-aristophanes-wasps-object": "greek-jury-house",
     "greek-story-aristophanes-wealth-object": "greek-attic-farm",
-    "greek-story-aristophanes-wealth-sowing-seed": "greek-attic-farm",
     "greek-story-euripides-alcestis-object": "greek-pherae",
     "greek-story-euripides-andromache-object": "greek-thetis",
     "greek-story-euripides-bacchae-object": "greek-cithaeron-shrine",
     "greek-story-euripides-cyclops-object": "greek-sicily",
     "greek-story-euripides-hecuba-object": "greek-thrace",
     "greek-story-euripides-heracles-object": "greek-heracles-altar",
-    "greek-story-euripides-hippolytus-object": "greek-troezen",
     "greek-story-euripides-ion-object": "greek-ion-court",
     "greek-story-euripides-iphigenia-at-aulis-object": "greek-aulis",
     "greek-story-euripides-medea-object": "greek-corinth",
@@ -31701,11 +30803,8 @@
     "greek-story-euripides-phoenician-women-object": "greek-jocasta-rooms",
     "greek-story-euripides-tauris-object": "greek-tauris",
     "greek-story-euripides-trojan-women-object": "greek-troy",
-    "greek-story-sophocles-oedipus-tyrannus-object": "greek-oedipus-court",
     "greek-story-sophocles-philoctetes-object": "greek-lemnos",
     "greek-story-sophocles-women-of-trachis-object": "greek-trachis",
-    "greek-tomb-testimony": "greek-argos-tomb",
-    "greek-troy-testimony": "greek-troy-beach",
     "hoppycat-draft-page": "hoppycat-meraki-atelier",
     "hoppycat-halfway-cup": "hoppycat-halfway-tea-garden",
     "hoppycat-loop-token": "hoppycat-halfway-tea-garden",
@@ -32907,6 +32006,45 @@
     }
   }
 
+  // v2/card-game/world/greek-paperwork.mjs
+  var LINEN = "greek-story-euripides-trojan-women-object";
+  var HEARD = [
+    {
+      choice: "greek-helen-hear-two-songs",
+      flag: "greek-helen-songs-heard",
+      paper: "greek-helen-accounts",
+      accounts: ["greek-helen-egypt", "greek-helen-troy"]
+    },
+    {
+      choice: "greek-atreid-hear-three-roads",
+      flag: "greek-atreid-roads-heard",
+      paper: "greek-atreid-record",
+      accounts: ["greek-atreid-aeschylus", "greek-atreid-sophocles", "greek-atreid-euripides"]
+    }
+  ];
+  var touched = (s, id) => Boolean(s.items?.[id]?.history?.length);
+  function freeTurn(receipts, before) {
+    const used = new Set(Object.values(receipts));
+    for (let turn = before; turn >= 1; turn--) if (!used.has(turn)) return turn;
+    return null;
+  }
+  function settleGreekPaperwork(s) {
+    const state = s.packs?.["greek-drama"];
+    if (!state?.receipts || !state.flags) return;
+    for (const { choice, flag, paper, accounts } of HEARD) {
+      if (Object.hasOwn(state.receipts, choice)) continue;
+      const chosen = accounts.find((id) => Object.hasOwn(state.receipts, id));
+      if (!chosen && !touched(s, paper)) continue;
+      const turn = freeTurn(state.receipts, chosen ? state.receipts[chosen] - 1 : s.turn);
+      if (turn === null) continue;
+      state.receipts[choice] = turn;
+      state.flags[flag] = true;
+    }
+    const linen = s.items?.[LINEN];
+    if (linen && !linen.history?.length && linen.holder === "greek-trojan-camp" && !usedUp(s, LINEN))
+      linen.holder = "greek-story-euripides-rhesus-first";
+  }
+
   // v2/card-game/legacy-saves.mjs
   var SAVE_SCHEMA = 8;
   function canBackfillPackResidents(pack, previous) {
@@ -32941,6 +32079,7 @@
         postGreekRecords(s);
       }
       if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
+      if (greekRevision < 56) settleGreekPaperwork(s);
       if (greekRevision < 43) {
         reconcileGreekHoney(s);
         retainGreekResponseHistory(s);

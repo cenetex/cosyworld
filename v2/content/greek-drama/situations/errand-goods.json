@@ -17,27 +17,20 @@
       "art": "assets/greek-drama/libation-cup.png",
       "seed": "Embers from a sacred fire, banked in a clay pot."
     },
-    "greek-travel-cloaks": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-argive-jury"
-    },
     "greek-hearth-charcoal": {
       "name": "Basket of Charcoal",
       "holder": "greek-corinth",
       "art": "assets/greek-drama/provision-basket.png",
       "seed": "A basket of charcoal for a hearth that must not go out."
     },
-    "greek-oracle-wreath": {
-      "name": "Oracle Wreath",
-      "holder": "greek-argos-sanctuary",
-      "art": "assets/greek-drama/olive-branch.webp",
-      "seed": "A wreath a traveler wears home from an oracle."
-    },
     "greek-jurors-pay": {
-      "name": "Juror’s Pay",
+      "name": "Obols",
       "holder": "greek-assembly",
-      "art": "assets/greek-drama/household-token.png",
-      "seed": "Three obols, a day’s pay for a seat on a jury."
+      "home": "greek-assembly",
+      "art": "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
+      "seed": "A few silver obols, a day’s pay for a juror or a crossing for the dead.",
+      "tags": ["staple"],
+      "absentReturn": true
     },
     "greek-honey-cake": {
       "name": "Honey Cake",
@@ -56,11 +49,6 @@
       "art": "assets/greek-drama/water-jar.png",
       "seed": "A jar of pitch for caulking a ship’s seams."
     },
-    "greek-little-oil-flask": {
-      "type": "greek-oil-flask",
-      "holder": "greek-thinkery",
-      "home": "greek-thinkery"
-    },
     "greek-gold-cup": {
       "name": "Libation Cup",
       "holder": "greek-acropolis",
@@ -71,7 +59,9 @@
       "name": "Sacred Olive Sprig",
       "holder": "greek-colonus",
       "art": "assets/greek-drama/olive-branch.webp",
-      "seed": "A sprig cut from one of Athena’s sacred olives."
+      "seed": "A sprig cut from one of Athena’s sacred olives.",
+      "home": "greek-colonus",
+      "absentReturn": true
     },
     "greek-wool-bale": {
       "name": "Wool",

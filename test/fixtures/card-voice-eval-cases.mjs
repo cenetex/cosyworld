@@ -170,6 +170,7 @@ export function assistantRoleScenes() {
   const road = playCard(onward, "move", null, "greek-road-thebes");
   const bakery = playCard(road, "move", null, "greek-courtyard");
   bakery.items["greek-oil-flask"].holder = "vale";
+  bakery.items["greek-household-token"].holder = "greek-sanctuary";
   bakery.actors["greek-baker"].want = {
     kind: "item",
     target: "greek-oil-flask",

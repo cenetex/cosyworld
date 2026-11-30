@@ -21,7 +21,7 @@ import {
   playOpenDoor,
   traveler,
 } from "./helpers/open-door.mjs";
-import { objectStart } from "./helpers/greek-objects.mjs";
+import { handOver, objectStart, playObject } from "./helpers/greek-objects.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
@@ -31,7 +31,7 @@ const BREAD = "greek-bread";
 const PUBLIC_SUPPLY = "greek-acharnae-trader-loaf-supply";
 const PRIVATE_SUPPLY = "greek-acharnae-private-loaf-supply";
 const OUTCOME = "greek-story-aristophanes-acharnians-outcome";
-const SEAL = "greek-story-aristophanes-acharnians-object";
+const WINE = "greek-wine-skin";
 const DICAEOPOLIS = "greek-story-aristophanes-acharnians-first";
 const MEGARIAN = "greek-story-aristophanes-acharnians-second";
 const PACK_DEF = packDefinition(PACK);
@@ -39,7 +39,10 @@ const episodes = PACK_DEF.works.filter(({ hookChoiceIds }) =>
   hookChoiceIds.some((id) => id.startsWith("greek-story-")),
 );
 const offerEpisodes = episodes.filter(
-  ({ id }) => !["euripides-cyclops", "euripides-hippolytus", "euripides-rhesus"].includes(id),
+  ({ id }) =>
+    !["euripides-cyclops", "euripides-hippolytus", "euripides-rhesus"].includes(
+      id,
+    ),
 );
 const choices = new Map(PACK_DEF.choices.map((choice) => [choice.id, choice]));
 const supplies = PACK_DEF.choices.filter(
@@ -49,6 +52,8 @@ const localResponses = {
   "greek-story-euripides-alcestis-first-answer": "greek-pherae-tend-vigil-lamp",
   "greek-story-aeschylus-persians-second-answer":
     "greek-susa-read-missing-names",
+  "greek-story-aeschylus-agamemnon-second-answer":
+    "greek-argos-sit-with-cassandra",
   "greek-story-aeschylus-seven-thebes-first-answer":
     "greek-seven-gates-set-watch",
   "greek-story-sophocles-oedipus-tyrannus-first-answer":
@@ -61,6 +66,7 @@ const localResponses = {
     "greek-heracles-keep-children-inside",
   "greek-story-euripides-ion-first-answer": "greek-delphi-hear-ion",
   "greek-story-euripides-orestes-first-answer": "greek-argos-admit-appeal",
+  "greek-story-euripides-orestes-second-answer": "greek-argos-hear-family-plea",
   "greek-story-euripides-hecuba-second-answer":
     "greek-thrace-protect-hearing-witness",
   "greek-story-euripides-phoenician-women-second-answer":
@@ -92,12 +98,50 @@ const recordedAftermath = {
   "greek-story-euripides-trojan-women-first-answer": {
     former: "greek-trojan-kin-roll-copy",
     disposition: "retire_item",
-    text: "Andromache left a copy of the kin and ship names before folding the roll into her bundle.",
+    text: "Andromache wrapped her son in linen with her own hands before the ships took her.",
   },
   "greek-story-euripides-tauris-first-answer": {
     former: "greek-tauris-release-tablet",
     disposition: "place_item",
     text: "Iphigenia recognized her brother and removed him from the altar line.",
+  },
+  "greek-story-aristophanes-knights-first-answer": {
+    former: "greek-story-aristophanes-knights-private-supper-tally",
+    disposition: "retire_item",
+  },
+  "greek-story-aristophanes-clouds-first-answer": {
+    former: "greek-story-aristophanes-clouds-counter-plea",
+    disposition: "retire_item",
+  },
+  "greek-story-aristophanes-peace-second-answer": {
+    former: "greek-story-aristophanes-peace-passage-token",
+    disposition: "retire_item",
+  },
+  "greek-story-aristophanes-birds-first-answer": {
+    former: "greek-story-aristophanes-birds-smoke-gate-pass",
+  },
+  "greek-story-aristophanes-lysistrata-first-answer": {
+    former: "greek-story-aristophanes-lysistrata-empty-wagon-tally",
+    disposition: "place_item",
+  },
+  "greek-story-aristophanes-thesmophoria-first-answer": {
+    former: "greek-story-aristophanes-thesmophoria-speakers-roll",
+    disposition: "place_item",
+  },
+  "greek-story-aristophanes-frogs-second-answer": {
+    former: "greek-story-aristophanes-frogs-fare-complaint",
+    disposition: "retire_item",
+  },
+  "greek-story-aristophanes-assemblywomen-second-answer": {
+    former: "greek-story-aristophanes-assemblywomen-barley-reserve",
+  },
+  "greek-story-aristophanes-wealth-first-answer": {
+    former: "greek-story-aristophanes-wealth-sowing-seed",
+    disposition: "retire_item",
+  },
+  "greek-story-aristophanes-wealth-second-answer": {
+    former: "greek-story-aristophanes-wealth-grain-surety",
+    disposition: "retire_item",
   },
 };
 const localFollowups = [
@@ -106,10 +150,14 @@ const localFollowups = [
     scene: "greek-story-euripides-tauris",
     resident: "greek-story-euripides-tauris-first",
     response: "greek-tauris-entrust-letter",
-    entrustsProp: true,
+    entrustsProp: false,
   },
 ];
 const receipts = (world) => world.packs[PACK].receipts;
+const playProp = (hear, held) => {
+  const own = `${hear.id.slice(0, -"-hear".length)}-object`;
+  return PACK_DEF.items[own]?.type === held ? own : held;
+};
 const canGo = (world, target) =>
   legalActions(world).some(
     (action) => action.kind === "move" && action.target === target,
@@ -118,6 +166,11 @@ const canSupply = (world, id) =>
   legalActions(world).some(
     (action) => action.kind === "choose" && action.choiceId === id,
   );
+
+const withWine = (t) => {
+  t.s = handOver(t.s, WINE);
+  return t;
+};
 
 function fixtureAt(place, world = greekStart()) {
   world.actors.vale.place = place;
@@ -137,8 +190,8 @@ function cragAfterEatingFigs() {
 function reachArgivePalace() {
   const t = traveler(greekStart()).move("harbor", "piraeus", "argolid-road");
   expect(entityActive(t.s, "greek-argos-palace")).toBe(false);
-  t.take("atreid-record").move("piraeus", "harbor", "sanctuary").waitFor("ismene");
-  t.give("atreid-record", "ismene");
+  t.move("piraeus", "harbor", "sanctuary").waitFor("ismene");
+  t.act("choose", { choiceId: "greek-atreid-aeschylus" });
   expect(t.s.packs[PACK].choices["greek-atreid-account"]).toBe("aeschylus");
   t.move("harbor").s = playOpenDoor(t.s, "move", { target: "greek-ship" });
   return t.move("piraeus", "argolid-road", "argos-tomb", "argos-palace").s;
@@ -161,14 +214,14 @@ describe("the world of the Greek plays", () => {
   });
 
   it("keeps an irreversible episode gift under the traveler's control", () => {
-    const world = traveler(market).talk(DICAEOPOLIS).take(SEAL).s;
-    const gift = { kind: "give", target: MEGARIAN, item: SEAL };
+    const world = withWine(traveler(market).talk(DICAEOPOLIS)).s;
+    const gift = { kind: "give", target: MEGARIAN, item: WINE };
     expect(packGiveChoice(world, { ...gift, actor: "vale" })?.choiceId).toBe(
       "greek-story-aristophanes-acharnians-second-answer",
     );
     const resident = "greek-rhapsode";
     world.actors[resident].place = MARKET;
-    world.items[SEAL].holder = resident;
+    world.items[WINE].holder = resident;
     expect(packGiveChoice(world, { ...gift, actor: resident })).toBeNull();
     expect(world.packs[PACK].choices[OUTCOME]).toBeUndefined();
   });
@@ -177,7 +230,10 @@ describe("the world of the Greek plays", () => {
     const work = PACK_DEF.works.find(({ id }) => id === "euripides-medea");
     const [place] = work.placeIds;
     const [hear, answer] = work.hookChoiceIds.map((id) => choices.get(id));
-    const object = answer.requires.find((c) => c.kind === "holding").item;
+    const object = playProp(
+      hear,
+      answer.requires.find((c) => c.kind === "holding").item,
+    );
     const outcome = answer.effects.find((e) => e.kind === "choose");
     const resolved = traveler(fixtureAt(place))
       .talk(hear.subject)
@@ -205,9 +261,10 @@ describe("the world of the Greek plays", () => {
     const [place] = work.placeIds;
     const [hear, ...outcomes] = work.hookChoiceIds.map((id) => choices.get(id));
     const [first, second] = outcomes.map(({ subject }) => subject);
-    const item = outcomes[0].requires.find(
+    const held = outcomes[0].requires.find(
       ({ kind }) => kind === "holding",
     )?.item;
+    const item = held && playProp(hear, held);
 
     expect(work.status).toBe("branching-episode");
     expect(hear).toMatchObject({ on: "talk", at: place, subject: first });
@@ -236,7 +293,11 @@ describe("the world of the Greek plays", () => {
     const heard = playGreek(start, "talk", { target: first });
     expect(receipts(heard)[hear.id]).toBe(heard.turn);
     expect(entityActive(heard, second)).toBe(true);
-    const prepared = item ? playGreek(heard, "take", { item }) : heard;
+    const prepared = !item
+      ? heard
+      : playObject(item)
+        ? playGreek(heard, "take", { item })
+        : handOver(structuredClone(heard), item);
     for (const outcome of outcomes) {
       const other = outcomes.find(({ id }) => id !== outcome.id);
       const { action } = cardPlay(
@@ -305,13 +366,23 @@ describe("the world of the Greek plays", () => {
           expect(entityActive(closed, id), id).toBe(false);
       }
 
-      const itemEffect = outcome.effects.find((effect) => effect.item === item);
-      if (consolidated) expect(itemEffect.kind).toBe(consolidated.disposition);
+      const itemEffect = outcome.effects.find((effect) => effect.item === held);
+      if (consolidated?.disposition)
+        expect(itemEffect.kind).toBe(consolidated.disposition);
       if (!item) {
         expect(
           closed.items[`${hear.id.slice(0, -"-hear".length)}-object`],
         ).toBeUndefined();
         expect(canSupply(closed, other.id)).toBe(false);
+      } else if (
+        itemEffect.kind === "retire_item" &&
+        (!playObject(item) ||
+          PACK_DEF.items[item]?.home ||
+          PACK_DEF.items[item]?.type)
+      ) {
+        expect(itemEffect.forGood).toBeUndefined();
+        expect(closed.gone ?? []).not.toContain(item);
+        expect(closed.items[item].holder).not.toBe("vale");
       } else if (itemEffect.kind === "retire_item") {
         expect(itemEffect.forGood).toBe(true);
         expect(closed.gone).toContain(item);
@@ -323,14 +394,16 @@ describe("the world of the Greek plays", () => {
         ).toBe(false);
       } else {
         expect(itemEffect.kind).toBe("place_item");
-        expect(closed.items[item].holder).toBe(itemEffect.holder ?? itemEffect.place);
+        expect(closed.items[item].holder).toBe(
+          itemEffect.holder ?? itemEffect.place,
+        );
       }
 
       const told = recapLines(closed, PACK_DEF, hear);
       expect(told.map(([id]) => id)).toEqual([outcome.id]);
       const [[, line]] = told;
       const written = hear.recap.lines?.[outcome.id];
-      if (consolidated) expect(line).toBe(consolidated.text);
+      if (consolidated?.text) expect(line).toBe(consolidated.text);
       if (written) expect(line).toBe(written);
       else expect(outcome.text.startsWith(line)).toBe(true);
       const loaded = decodeSave(encodeSave(closed));
@@ -340,7 +413,10 @@ describe("the world of the Greek plays", () => {
       const resident = { actor: "vale", target: first };
       let reply = packTalkChoice(loaded, resident);
       if (reply?.choiceId)
-        reply = packTalkChoice(playGreek(loaded, "talk", { target: first }), resident);
+        reply = packTalkChoice(
+          playGreek(loaded, "talk", { target: first }),
+          resident,
+        );
       expect(reply.replyText.startsWith(line)).toBe(true);
       if (response) {
         const speaker = { actor: "vale", target: response.subject };
@@ -350,17 +426,11 @@ describe("the world of the Greek plays", () => {
         const replied = playGreek(loaded, "talk", { target: response.subject });
         expect(receipts(replied)[response.id]).toBe(replied.turn);
         expect(next(replied)).not.toBe(response.id);
-        if (response.id === "greek-oedipus-keep-summons-private")
-          expect(replied.items[item].holder).toBe("vale");
-        else
-          expect(replied.actors[response.subject].trust.vale).toBeGreaterThan(
-            0,
-          );
+        expect(replied.actors[response.subject].trust.vale).toBeGreaterThan(0);
         if (hear.recap.lines?.[response.id])
-          expect(recapLines(replied, PACK_DEF, hear).map(([id]) => id)).toEqual([
-            outcome.id,
-            response.id,
-          ]);
+          expect(recapLines(replied, PACK_DEF, hear).map(([id]) => id)).toEqual(
+            [outcome.id, response.id],
+          );
       }
     }
   });
@@ -391,11 +461,16 @@ describe("the world of the Greek plays", () => {
       if (entrustsProp) expect(resolved.s.items[item].holder).toBe("vale");
       else expect(resolved.s.actors[resident].trust.vale).toBe(2);
       const told = recapLines(resolved.s, PACK_DEF, hear);
-      expect(told.map(([id]) => id)).toEqual([`${scene}-first-answer`, response]);
+      expect(told.map(([id]) => id)).toEqual([
+        `${scene}-first-answer`,
+        response,
+      ]);
       resolved.talk(first);
-      expect(resolved.s.log.findLast((e) => e.verb === "talk" && e.actorId === "vale").text).toBe(
-        told.map(([, line]) => line).join(" "),
-      );
+      expect(
+        resolved.s.log.findLast(
+          (e) => e.verb === "talk" && e.actorId === "vale",
+        ).text,
+      ).toBe(told.map(([, line]) => line).join(" "));
       const saved = decodeSave(encodeSave(resolved.s));
       expect(recapLines(saved, PACK_DEF, hear)).toEqual(told);
     },
@@ -405,10 +480,10 @@ describe("the world of the Greek plays", () => {
     expect(canGo(market, STALL)).toBe(false);
     expect(canSupply(market, PUBLIC_SUPPLY)).toBe(false);
     expect(canSupply(market, PRIVATE_SUPPLY)).toBe(false);
-    const publicMarket = traveler(market)
-      .talk(DICAEOPOLIS)
-      .take(SEAL)
-      .give(SEAL, MEGARIAN);
+    const publicMarket = withWine(traveler(market).talk(DICAEOPOLIS)).give(
+      WINE,
+      MEGARIAN,
+    );
     expect(canGo(publicMarket.s, STALL)).toBe(true);
     expect(canSupply(publicMarket.s, PRIVATE_SUPPLY)).toBe(false);
     publicMarket.move(STALL);
@@ -427,7 +502,7 @@ describe("the world of the Greek plays", () => {
     publicMarket.take(BREAD).move(MARKET);
     expect(publicMarket.s.items[BREAD].holder).toBe("vale");
 
-    publicMarket.take(SEAL).give(SEAL, DICAEOPOLIS);
+    withWine(publicMarket).give(WINE, DICAEOPOLIS);
     expect(publicMarket.s.packs[PACK].choices[OUTCOME]).toBe("second");
     expect(
       receipts(publicMarket.s)[
@@ -437,10 +512,10 @@ describe("the world of the Greek plays", () => {
   });
 
   it("keeps the stall closed and lets the household supply Bread after a private sale", () => {
-    const privateMarket = traveler(market)
-      .talk(DICAEOPOLIS)
-      .take(SEAL)
-      .give(SEAL, DICAEOPOLIS);
+    const privateMarket = withWine(traveler(market).talk(DICAEOPOLIS)).give(
+      WINE,
+      DICAEOPOLIS,
+    );
     expect(canGo(privateMarket.s, STALL)).toBe(false);
     expect(canSupply(privateMarket.s, PUBLIC_SUPPLY)).toBe(false);
     privateMarket.act("choose", { choiceId: PRIVATE_SUPPLY });

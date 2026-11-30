@@ -36,6 +36,8 @@ it("records the consumed set, immediate result and witnessed source action", () 
     accepted: true,
   });
   expect(event.sourceSeq).toBeLessThan(event.seq);
+  expect(before.items["greek-household-token"].holder).toBe(baker);
+  expect(world.items["greek-household-token"].holder).toBe(baker);
   expect(Object.keys(world.items)).toEqual(Object.keys(before.items));
   expect(world.items[bread].holder).toBe(home);
   expect(world.usedUp).not.toContain(bread);

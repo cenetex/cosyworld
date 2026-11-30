@@ -1,23 +1,38 @@
 {
   "items": {
-    "greek-corinth-nurse-berth-list": {
-      "name": "The Nurse’s Berth List",
+    "greek-thetis-cheese": {
+      "type": "greek-agora-cheese",
+      "holder": "greek-thetis",
+      "home": "greek-thetis",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-story-euripides-andromache-outcome",
+          "value": "second"
+        }
+      ]
+    },
+    "greek-ion-court-honey": {
+      "type": "greek-antigone-grave-honey",
+      "holder": "greek-ion-court",
+      "home": "greek-ion-court",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-story-euripides-ion-outcome",
+          "value": "second"
+        }
+      ]
+    },
+    "greek-corinth-olives": {
+      "type": "greek-agora-olives",
       "holder": "greek-corinth",
-      "art": "assets/greek-drama/return-list.png",
-      "seed": "The nurse leaves a copy of the children’s berths with the Corinthian household.",
+      "home": "greek-corinth",
       "requires": [
         {
           "kind": "choice",
           "key": "greek-story-euripides-medea-outcome",
           "value": "first"
-        }
-      ],
-      "author": "greek-story-euripides-medea-first",
-      "claims": [
-        {
-          "id": "account",
-          "text": "Both boys sail under the nurse’s care while Medea remains in Corinth to answer Creon’s order.",
-          "about": "greek-corinth"
         }
       ]
     },
@@ -33,27 +48,6 @@
       ],
       "home": "greek-corinth"
     },
-    "greek-phthia-peleus-surety": {
-      "name": "Peleus’s Household Surety",
-      "holder": "greek-thetis",
-      "art": "assets/greek-drama/household-token.png",
-      "seed": "Peleus leaves a token of his surety at the temple before bringing mother and son under his roof.",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-euripides-andromache-outcome",
-          "value": "second"
-        }
-      ],
-      "author": "greek-story-euripides-andromache-second",
-      "claims": [
-        {
-          "id": "account",
-          "text": "Peleus shelters Andromache and her son and takes responsibility for answering Menelaus’s charge.",
-          "about": "greek-thetis"
-        }
-      ]
-    },
     "greek-eleusis-mothers-rite-cloth": {
       "type": "greek-shelter-blanket",
       "holder": "greek-eleusis",
@@ -62,32 +56,6 @@
           "kind": "choice",
           "key": "greek-eleusis-urn-disposition",
           "value": "altar"
-        }
-      ]
-    },
-    "greek-delphi-private-door-seal": {
-      "name": "Creusa’s Door Seal",
-      "holder": "greek-ion-court",
-      "art": "assets/greek-drama/household-token.png",
-      "seed": "Creusa leaves a seal for the attendant to mark her private appointment with Ion.",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-euripides-ion-outcome",
-          "value": "second"
-        }
-      ]
-    },
-    "greek-argos-family-pledge-seal": {
-      "name": "Tyndareus’s Kinship Seal",
-      "holder": "greek-argive-jury",
-      "art": "assets/greek-drama/household-token.png",
-      "seed": "Tyndareus leaves his seal as surety for a private family meeting in the side court.",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-euripides-orestes-outcome",
-          "value": "second"
         }
       ]
     }
@@ -99,10 +67,14 @@
       "at": "greek-troezen",
       "workId": "euripides-hippolytus",
       "on": "talk",
-      "text": "Phaedra left a sealed accusation. I was the one who spoke to Hippolytus, and I will answer for what I said if Theseus calls me.",
+      "text": "Phaedra is dead, and she left word accusing Hippolytus. I was the one who spoke to him, and I will answer for what I said if Theseus calls me.",
       "requires": [],
       "effects": [
-        { "kind": "set_flag", "key": "greek-story-euripides-hippolytus-heard", "value": true }
+        {
+          "kind": "set_flag",
+          "key": "greek-story-euripides-hippolytus-heard",
+          "value": true
+        }
       ],
       "recap": {
         "lines": {
@@ -110,10 +82,7 @@
           "greek-story-euripides-hippolytus-second-answer": "Theseus orders Hippolytus out of Troezen before hearing the nurse’s account.",
           "greek-troezen-hear-the-nurse": "Theseus heard the nurse say she had spoken to Hippolytus and told him to stay in Troezen while the accusation was examined."
         },
-        "answers": [
-          "greek-story-euripides-hippolytus-first-answer",
-          "greek-story-euripides-hippolytus-second-answer"
-        ]
+        "answers": ["greek-story-euripides-hippolytus-first-answer", "greek-story-euripides-hippolytus-second-answer"]
       }
     },
     {
@@ -121,33 +90,52 @@
       "subject": "greek-story-euripides-hippolytus-second",
       "at": "greek-troezen",
       "workId": "euripides-hippolytus",
-      "on": "talk",
       "humanOnly": true,
-      "text": "Theseus leaves Phaedra’s tablet unopened on the steps. He agrees to hear the nurse before ordering Hippolytus out of Troezen.",
+      "text": "Theseus puts off Phaedra’s accusation and agrees to hear the nurse before he orders Hippolytus out of Troezen.",
       "requires": [
-        { "kind": "choice_unset", "key": "greek-story-euripides-hippolytus-outcome" },
-        { "kind": "item_at", "item": "greek-story-euripides-hippolytus-object", "place": "greek-troezen" }
+        {
+          "kind": "talked",
+          "person": "greek-story-euripides-hippolytus-first"
+        },
+        {
+          "kind": "choice_unset",
+          "key": "greek-story-euripides-hippolytus-outcome"
+        }
       ],
       "effects": [
-        { "kind": "choose", "key": "greek-story-euripides-hippolytus-outcome", "value": "first" }
-      ]
+        {
+          "kind": "choose",
+          "key": "greek-story-euripides-hippolytus-outcome",
+          "value": "first"
+        }
+      ],
+      "label": "Ask Theseus to hear the nurse"
     },
     {
       "id": "greek-story-euripides-hippolytus-second-answer",
       "subject": "greek-story-euripides-hippolytus-second",
       "at": "greek-troezen",
       "workId": "euripides-hippolytus",
-      "on": "give",
       "humanOnly": true,
-      "text": "Theseus keeps Phaedra’s tablet and sends an attendant to put his son out of the city. The nurse waits on the steps with her account still unheard.",
+      "text": "Theseus takes Phaedra’s word and sends an attendant to put his son out of the city. The nurse waits on the steps with her account still unheard.",
       "requires": [
-        { "kind": "choice_unset", "key": "greek-story-euripides-hippolytus-outcome" },
-        { "kind": "holding", "item": "greek-story-euripides-hippolytus-object", "role": "actor" }
+        {
+          "kind": "talked",
+          "person": "greek-story-euripides-hippolytus-first"
+        },
+        {
+          "kind": "choice_unset",
+          "key": "greek-story-euripides-hippolytus-outcome"
+        }
       ],
       "effects": [
-        { "kind": "choose", "key": "greek-story-euripides-hippolytus-outcome", "value": "second" },
-        { "kind": "retire_item", "item": "greek-story-euripides-hippolytus-object", "forGood": true }
-      ]
+        {
+          "kind": "choose",
+          "key": "greek-story-euripides-hippolytus-outcome",
+          "value": "second"
+        }
+      ],
+      "label": "Let Theseus act on Phaedra’s word"
     },
     {
       "id": "greek-pherae-share-bread",

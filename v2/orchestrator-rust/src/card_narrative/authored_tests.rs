@@ -54,7 +54,7 @@ fn rules_sentences_are_authored_and_instructions_are_not() {
         ),
         (
             Field::Facts,
-            "I read this just now in Creon's Writ: The Gate Guard wants Creon's Writ.",
+            "I read this just now in Household Token: Ismene wants the Household Token.",
         ),
     ] {
         assert!(ok(text, 650, field), "{field:?}: {text}");

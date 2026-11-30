@@ -1,10 +1,10 @@
 {
   "items": {
     "greek-acharnae-household-bond": {
-      "name": "Dicaeopolis’s Household Bond",
+      "type": "greek-oil-flask",
       "holder": "greek-acharnae",
-      "art": "assets/greek-drama/atreid-record.png",
-      "seed": "Dicaeopolis pledges his own household as surety for a small order at Thaleia’s quay.",
+      "home": "greek-acharnae",
+      "absentReturn": true,
       "requires": [
         {
           "kind": "flag",
@@ -19,36 +19,6 @@
           "value": "private"
         }
       ]
-    },
-    "greek-acharnae-quay-ledger": {
-      "name": "Acharnae Orders in the Quay Ledger",
-      "holder": "greek-piraeus",
-      "art": "assets/greek-drama/burial-account.webp",
-      "seed": "Thaleia’s ledger names who backs an order and what she sets out for it.",
-      "lifecycle": "fixed",
-      "author": "greek-quay-host",
-      "records": [
-        "greek-acharnae-accept-public-order",
-        "greek-acharnae-accept-private-order",
-        "greek-acharnae-quay-travel-credit"
-      ],
-      "requires": [
-        {
-          "kind": "any",
-          "conditions": [
-            {
-              "kind": "choice",
-              "key": "greek-acharnae-quay-order",
-              "value": "public"
-            },
-            {
-              "kind": "choice",
-              "key": "greek-acharnae-quay-order",
-              "value": "private"
-            }
-          ]
-        }
-      ]
     }
   },
   "choices": [
@@ -59,7 +29,7 @@
       "on": "talk",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "The Megarian asks the traveler to carry the market terms to Thaleia, who keeps the quay ledger at Piraeus.",
+      "text": "The Megarian asks the traveler to tell Thaleia at Piraeus that the Acharnae market is open to everyone.",
       "requires": [
         {
           "kind": "choice",
@@ -76,7 +46,7 @@
       "on": "talk",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "Dicaeopolis signs his own name as surety and leaves the bond for the bearer to take to Thaleia at Piraeus.",
+      "text": "Dicaeopolis fills a flask from his own press and sets it out for the bearer to take to Thaleia at Piraeus.",
       "requires": [
         {
           "kind": "choice",
@@ -99,7 +69,7 @@
       "on": "talk",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "Thaleia enters the public Acharnae agreement in her quay ledger and approves the Bread allotment.",
+      "text": "Thaleia hears what the Acharnae market agreed and tells her bakers to set Bread aside for the trade.",
       "requires": [
         { "kind": "talked", "person": "greek-story-aristophanes-acharnians-first" },
         {
@@ -124,7 +94,7 @@
       "on": "give",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "Thaleia files the bond under Dicaeopolis’s name and shares a cup of her own wine with its bearer at the quay. “Read my entry, then ask me for Travel Provisions. I can put one basket on his account.”",
+      "text": "Thaleia sniffs the oil, knows Dicaeopolis’s press by it and shares a cup of her own wine with its bearer at the quay. “Ask me for Travel Provisions when you sail. I can put one basket on his account.”",
       "requires": [
         {
           "kind": "choice",
@@ -133,7 +103,7 @@
         },
         {
           "kind": "holding",
-          "item": "greek-acharnae-household-bond",
+          "item": "greek-oil-flask",
           "role": "actor"
         },
         { "kind": "choice_unset", "key": "greek-acharnae-quay-order" }
@@ -146,8 +116,7 @@
         },
         {
           "kind": "retire_item",
-          "item": "greek-acharnae-household-bond",
-          "forGood": true
+          "item": "greek-oil-flask"
         },
         { "kind": "trust", "level": 2 }
       ]
@@ -166,12 +135,7 @@
           "key": "greek-acharnae-quay-order",
           "value": "private"
         },
-        { "kind": "trusted", "actor": "greek-quay-host", "min": 2 },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order",
-          "role": "actor"
-        }
+        { "kind": "trusted", "actor": "greek-quay-host", "min": 2 }
       ],
       "effects": [{ "kind": "drop_item", "item": "greek-provisions" }]
     },
@@ -190,11 +154,6 @@
           "value": "private"
         },
         { "kind": "trusted", "actor": "greek-quay-host", "min": 2 },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order",
-          "role": "actor"
-        },
         {
           "kind": "not",
           "condition": {
@@ -216,7 +175,7 @@
       "on": "talk",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "Thaleia says, “Ask Dicaeopolis at Acharnae what the market agreed. I need those terms before I can enter the order.”",
+      "text": "Thaleia says, “Ask Dicaeopolis at Acharnae what the market agreed. I won’t send Bread up that road on a stranger’s word.”",
       "requires": [
         {
           "kind": "choice",
@@ -238,7 +197,7 @@
       "on": "talk",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "Thaleia says, “The Acharnae order is stamped. I have no Bread to set out at this quay just now.”",
+      "text": "Thaleia says, “The Acharnae trade is agreed. I have no Bread to set out at this quay just now.”",
       "requires": [
         {
           "kind": "choice",
@@ -266,7 +225,7 @@
       "on": "talk",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "Thaleia says, “The Acharnae order is stamped. You can Set out Bread here at the quay.”",
+      "text": "Thaleia says, “The Acharnae trade is agreed. You can Set out Bread here at the quay.”",
       "requires": [
         {
           "kind": "choice",

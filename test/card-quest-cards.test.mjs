@@ -70,7 +70,7 @@ describe("quest offers are held on Accept", () => {
     const held = heldOf(s.actors.vale).find((w) => w.from === `quest:from:${GUARD}`);
     expect(held).toMatchObject({
       kind: "item",
-      target: "greek-bread",
+      target: "greek-wine-skin",
       step: { verb: "give", to: GUARD },
     });
     expect(sources(s)[0]).toBe(`quest:from:${GUARD}`);

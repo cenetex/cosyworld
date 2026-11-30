@@ -25,12 +25,14 @@ beforeAll(() => {
 const fromEleusis = () => traveler(structuredClone(atEleusis));
 
 describe("5. three hands, one loaf: the first crossing", () => {
-  it("(a) by land: the loaf buys the decree, the decree the writ, and the gate opens", () => {
+  it("(a) by land: the guard takes the Wine to Myrto, and the gate opens while he is away", () => {
     const t = landRoad();
     expect(gateOpen(t.s)).toBe(true);
     expect(t.hands()).toEqual(["cloth", "greek-oil-flask", "greek-shovel"]);
+    expect(whereIs(t.s, "greek-wine-skin")).toBe("greek-guard");
+    expect(t.s.actors["greek-guard"].place).not.toBe("greek-gate");
     expect(t.s.usedUp).toContain("greek-bread");
-    expect(whereIs(t.s, "greek-wheat")).toBe("greek-piraeus");
+    expect(whereIs(t.s, "greek-wheat")).toBe("greek-baker");
     t.move("battlefield", "cithaeron", "eleusis");
     expect(entityActive(t.s, "greek-aethra")).toBe(true);
     valid(t.s);

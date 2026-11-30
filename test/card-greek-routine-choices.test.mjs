@@ -21,10 +21,37 @@ const scenes = [
     place: "greek-scythian-crag",
     labels: [
       "Send Io with the directions",
-      "Mark the fork for later travelers",
+      "Leave the Oceanid at the fork",
     ],
-    aftermaths: [null, "greek-crag-fork-marker"],
+    aftermaths: [null, "greek-scythian-crag-water"],
     formerlySpent: "first",
+  },
+  {
+    work: "aeschylus-persians",
+    place: "greek-susa",
+    labels: [
+      "Send the messenger to the council",
+      "Let the messenger speak on the steps",
+    ],
+    aftermaths: ["greek-susa-council-barley", null],
+    formerlySpent: "first",
+  },
+  {
+    work: "aeschylus-seven-thebes",
+    place: "greek-seven-gates",
+    labels: ["Call the names at the gatehouse", "Tell the chorus leader"],
+    aftermaths: [null, null],
+    formerlySpent: "second",
+  },
+  {
+    work: "sophocles-oedipus-tyrannus",
+    place: "greek-oedipus-court",
+    labels: [
+      "Let Jocasta hear the shepherd",
+      "Bring the shepherd before Oedipus",
+    ],
+    aftermaths: [null, "greek-oedipus-court-cheese"],
+    formerlySpent: "second",
   },
 ];
 
@@ -75,7 +102,7 @@ it.each(scenes)(
         if (id) expect(entityActive(settled.s, id)).toBe(index === other);
       if (aftermaths[index])
         expect(legalActions(settled.s)).toContainEqual(
-          expect.objectContaining({ kind: "read", item: aftermaths[index] }),
+          expect.objectContaining({ kind: "take", item: aftermaths[index] }),
         );
 
       // Revision 42 logged the same result as a gift and kept or spent its prop.

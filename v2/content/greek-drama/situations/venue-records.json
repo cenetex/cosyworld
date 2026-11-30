@@ -25,7 +25,7 @@
       "at": "greek-argive-jury",
       "on": "talk",
       "humanOnly": true,
-      "text": "Electra brings the traveler before the herald. He seats them for the appeal and enters their attendance on the docket.",
+      "text": "Electra brings the traveler before the herald. He seats them beside her for the appeal and lets them speak in her support.",
       "requires": [
         { "kind": "talked", "person": "greek-story-euripides-orestes-first" },
         {
@@ -35,6 +35,32 @@
         }
       ],
       "effects": [{ "kind": "trust", "level": 2 }]
+    },
+    {
+      "id": "greek-argos-hear-family-plea",
+      "workId": "euripides-orestes",
+      "subject": "greek-story-euripides-orestes-second",
+      "at": "greek-argive-jury",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "Tyndareus brings you into the side court while the family speaks. He lets you stand beside Electra as she pleads for her brother.",
+      "requires": [
+        {
+          "kind": "talked",
+          "person": "greek-story-euripides-orestes-first"
+        },
+        {
+          "kind": "choice",
+          "key": "greek-story-euripides-orestes-outcome",
+          "value": "second"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 2
+        }
+      ]
     }
   ]
 }

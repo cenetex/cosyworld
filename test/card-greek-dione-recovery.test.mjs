@@ -4,6 +4,7 @@ import { courseOptions } from "../v2/card-game/pack-transport.mjs";
 import { decodeSave, encodeSave, exits } from "../v2/card-game/world.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
+import { openGreekGate } from "./helpers/greek-gate.mjs";
 
 const PACK = "greek-drama";
 const COURTYARD = "greek-courtyard";
@@ -28,7 +29,7 @@ const bake = (t) =>
     .take(BREAD);
 
 function packCargo(t) {
-  t.move("gate").take("wine-skin").move(COURTYARD, "harbor");
+  t.move(COURTYARD).take("wine-skin").move("harbor");
   t.waitFor("shipmaster").give(BREAD, "shipmaster");
   t.waitFor("shipmaster").give("wine-skin", "shipmaster");
   t.move("well", "palace", "sanctuary").take("figs").move("harbor");
@@ -72,9 +73,8 @@ describe("Dione's wheat recovery", () => {
     expect(t.s.packs[PACK].receipts[RECOVER]).toBeGreaterThan(firstRecovery);
     expect(t.s.items[WHEAT].holder).toBe(COURTYARD);
     bake(t);
-    t.move("gate").give(BREAD, "guard").talk("guard");
-    t.move("palace").talk("creon");
-    t.move("gate").waitFor("guard").give("creon-writ", "guard");
+    t.act("eat", { item: BREAD, target: null });
+    openGreekGate(t.s);
     expect(exits(t.s, "greek-gate", "vale")).toContain("greek-battlefield");
     t.move(COURTYARD);
     expect(recovery(t.s)).toBe(false);
@@ -82,17 +82,18 @@ describe("Dione's wheat recovery", () => {
 
   it("can sail after using the first provision load for Helen's beach passage", () => {
     const t = traveler(greekStart());
-    t.s.items["greek-helen-accounts"].holder = "vale";
-    t.move("harbor").act("wait").move("well").waitFor("elder").give("helen-accounts", "elder");
+    t.s.actors.vale.place = "greek-argos-sanctuary";
+    t.talk("story-aeschylus-suppliant-women-second");
+    t.s.actors.vale.place = COURTYARD;
+    t.move("harbor").act("wait").move("well").waitFor("elder").act("choose", { choiceId: "greek-helen-troy" });
     packCargo(bake(t)).move(COURTYARD);
     expect(recovery(t.s)).toBe(false);
     t.move("harbor", SHIP).drop(PROVISIONS).act("course", { target: PIRAEUS }).act("wait");
     t.take(PROVISIONS).act("move", { target: PIRAEUS }).move(PAGASAE);
-    t.act("ask", { item: "greek-troy-testimony" });
     t.s = ajaxTalk(t.s, `lane:${PAGASAE}>${LEMNOS}`, { target: "greek-pagasae-pilot" });
     t.move(SCYLLA, BEACH).waitFor("helen-troy").talk("helen-troy");
     t.waitFor("menelaus-troy");
-    t.give("troy-testimony", "menelaus-troy");
+    t.give(PROVISIONS, "menelaus-troy");
     t.s = decodeSave(encodeSave(t.s));
 
     expect(t.s.packs[PACK].choices["greek-helen-response"]).toBe("passage");

@@ -13,6 +13,15 @@ const untouched = (s, id) =>
   !gone(s, id) && !s.items[id].history.length &&
   (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
 
+function enabledWhenMade(s, id) {
+  if (!usedUp(s, id)) return entityEnabled(s, id);
+  const was = s.usedUp;
+  s.usedUp = was.filter((other) => other !== id);
+  const ok = entityEnabled(s, id);
+  s.usedUp = was;
+  return ok;
+}
+
 export const mergedItems = (merges = merged) =>
   Object.entries(merges ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
@@ -24,9 +33,10 @@ function rewriteWants(a, map) {
   }
 }
 
-function keepHands(s, actors) {
+function keepHands(s, actors, leaving) {
   const count = {};
   for (const id of Object.keys(s.items)) {
+    if (leaving.has(id)) continue;
     const root = rootHolder(s, id);
     count[root] = (count[root] ?? 0) + 1;
   }
@@ -54,7 +64,7 @@ export function mergeItems(s, merges = merged) {
   const taken = new Set(), placed = new Map();
   for (const [old, to] of [...pairs].sort((a, b) => human(a[0]) - human(b[0]))) {
     const item = s.items[old];
-    if (moved(s, old) && !taken.has(to) && untouched(s, to) && entityEnabled(s, to)) {
+    if (moved(s, old) && !taken.has(to) && untouched(s, to) && enabledWhenMade(s, to)) {
       if (usedUp(s, to)) s.usedUp = s.usedUp.filter((id) => id !== to);
       Object.assign(s.items[to], { holder: item.holder, history: item.history });
       taken.add(to);
@@ -78,6 +88,6 @@ export function mergeItems(s, merges = merged) {
       if (fact?.source?.about === old) fact.source.about = to;
   }
   for (const a of Object.values(s.actors || {})) rewriteWants(a, map);
-  keepHands(s, placed);
+  keepHands(s, placed, new Set(map.keys()));
   return [...taken].sort();
 }

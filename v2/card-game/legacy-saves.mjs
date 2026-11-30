@@ -22,8 +22,9 @@ import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-trave
 import { leftHome, moveHomes } from "./world/moved-homes.mjs";
 import { reconcileThebanRoads } from "./world/greek-roads.mjs";
 import { forgetUntaughtQuests } from "./world/read-quests.mjs";
-import { creditGuardWord } from "./world/theban-word.mjs";
+import { settleThebanWine } from "./world/theban-wine.mjs";
 import { relocateAcademyResidents } from "./world/academy.mjs";
+import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
   laneEdges,
@@ -137,6 +138,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       postGreekRecords(s);
     }
     if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
+    if (greekRevision < 56) settleGreekPaperwork(s);
     if (greekRevision < 43) {
       reconcileGreekHoney(s);
       retainGreekResponseHistory(s);
@@ -146,7 +148,6 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       if (!item.locked && usedUp(s, id)) bringBack(s, id, item.holder);
     }
   }
-  if (reworked.has("greek-drama") && greekRevision < 54) creditGuardWord(s);
   reconcileContent(s);
   if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
   upgradeSubjectMemories(s);
@@ -176,6 +177,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       }
     }
     if (greekRevision < 51) reconcileThebanRoads(s);
+    if (greekRevision < 57) settleThebanWine(s);
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
