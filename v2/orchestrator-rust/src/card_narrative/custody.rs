@@ -444,13 +444,13 @@ mod tests {
     fn exchange_context(kind: &str, accepted: bool) -> Context {
         let mut c = tests::context();
         c.location = "greek-sanctuary".into();
-        c.focus = Some("greek-household-token".into());
+        c.focus = Some("greek-shelter-blanket".into());
         c.speakers = vec!["vale".into(), "greek-ismene".into()];
         c.action = None;
         for e in &mut c.entities {
             e.id = match e.id.as_str() {
                 "station" => "greek-sanctuary",
-                "lamp" => "greek-household-token",
+                "lamp" => "greek-shelter-blanket",
                 "moth" => "greek-ismene",
                 _ => "vale",
             }
@@ -474,15 +474,15 @@ mod tests {
         c.outcome = Some(
             serde_json::from_value(serde_json::json!({
                 "card":{"kind":kind,"target":"greek-ismene",
-                    "item":if kind == "ask" { "greek-household-token" } else { "lamp" },
-                    "receive":(kind == "trade").then_some("greek-household-token"),
+                    "item":if kind == "ask" { "greek-shelter-blanket" } else { "lamp" },
+                    "receive":(kind == "trade").then_some("greek-shelter-blanket"),
                     "accepted":(kind != "talk").then_some(accepted)},
                 "avatars":[
                     {"id":"vale","location":c.location,"holding":[]},
                     {"id":"greek-ismene","location":c.location,"holding":[]}
                 ],
                 "items":[
-                    {"id":"greek-household-token","holder":token,"location":c.location},
+                    {"id":"greek-shelter-blanket","holder":token,"location":c.location},
                     {"id":"lamp","holder":lamp,"location":c.location}
                 ]
             }))
@@ -530,8 +530,8 @@ mod tests {
                     }
                 }
                 assert!(facts(&c, "greek-sanctuary").is_empty());
-                c.concealed = vec!["lamp".into(), "greek-household-token".into()];
-                assert!(!facts(&c, "vale").join(" ").contains("Household Token"));
+                c.concealed = vec!["lamp".into(), "greek-shelter-blanket".into()];
+                assert!(!facts(&c, "vale").join(" ").contains("Linen"));
             }
         }
     }
@@ -541,7 +541,7 @@ mod tests {
         let json = serde_json::to_string(&exchange_context("talk", false))
             .unwrap()
             .replace("greek-ismene", "greek-baker")
-            .replace("greek-household-token", "greek-wheat");
+            .replace("greek-shelter-blanket", "greek-wheat");
         let c: Context = serde_json::from_str(&json).unwrap();
         let check = Check::new(&c, entity(&c, "greek-baker"), Part::Line);
         assert!(check
@@ -560,21 +560,21 @@ mod tests {
             let c = exchange_context(kind, false);
             let check = Check::new(&c, entity(&c, "greek-ismene"), Part::Line);
             for line in [
-                "I place the Household Token in Vale's hands.",
-                "I put the Household Token into your hands.",
-                "I hand the Household Token to Vale.",
-                "I give the Household Token to you.",
-                "I pass the Household Token to Vale.",
+                "I place the Linen in Vale's hands.",
+                "I put the Linen into your hands.",
+                "I hand the Linen to Vale.",
+                "I give the Linen to you.",
+                "I pass the Linen to Vale.",
             ] {
                 assert!(check.flags(line).contains(&"custody"), "{kind}: {line}");
             }
             for line in [
-                "I'd give you the Household Token if you asked.",
-                "If you asked, I would give the Household Token to you.",
-                "I would accept your Lamp in trade for my Household Token.",
-                "I won't give you the Household Token.",
-                "I gave the Household Token to you once.",
-                "May I place the Household Token in your hands?",
+                "I'd give you the Linen if you asked.",
+                "If you asked, I would give the Linen to you.",
+                "I would accept your Lamp in trade for my Linen.",
+                "I won't give you the Linen.",
+                "I gave the Linen to you once.",
+                "May I place the Linen in your hands?",
             ] {
                 assert!(consistent(line, &c, "greek-ismene"), "{kind}: {line}");
             }
@@ -582,12 +582,12 @@ mod tests {
         for kind in ["ask", "trade"] {
             let c = exchange_context(kind, true);
             assert!(consistent(
-                "I gave the Household Token to Vale.",
+                "I gave the Linen to Vale.",
                 &c,
                 "greek-ismene"
             ));
             assert!(consistent(
-                "I place the Household Token in Vale's hands.",
+                "I place the Linen in Vale's hands.",
                 &c,
                 "greek-ismene"
             ));
@@ -602,7 +602,7 @@ mod tests {
             "Thank you, Ismene. I’ll take good care of it—and return it when you need it.";
         for line in [
             screenshot,
-            "I'll look after the Household Token.",
+            "I'll look after the Linen.",
             "I will keep it safe.",
             "I'll return it tomorrow.",
             "I'll bring it back.",
@@ -617,7 +617,7 @@ mod tests {
             "Thank you for explaining.",
             "If you lend it to me, I'll return it when you need it.",
             "I'll keep it safe if you give it to me.",
-            "Once you hand me the Household Token, I'll keep it safe.",
+            "Once you hand me the Linen, I'll keep it safe.",
             "I'll return it when I receive it.",
             "I could look after it if you wished.",
             "May I borrow it?",
@@ -643,8 +643,8 @@ mod tests {
         assert!(!consistent("I'll keep it safe.", &give, "greek-ismene"));
         let trade = exchange_context("trade", false);
         for (speaker, retained, incoming) in [
-            ("vale", "Lamp", "Household Token"),
-            ("greek-ismene", "Household Token", "Lamp"),
+            ("vale", "Lamp", "Linen"),
+            ("greek-ismene", "Linen", "Lamp"),
         ] {
             let check = Check::new(&trade, entity(&trade, speaker), Part::Line);
             assert!(check.clean("I'll keep it safe.", true).is_ok());

@@ -155,7 +155,7 @@ describe("rules 95 item cycle", () => {
         );
       }),
     ).toMatch(/free way back/u);
-    expect(broken((p) => (p.kits[0].items = ["greek-decree"]))).toMatch(
+    expect(broken((p) => (p.kits[0].items = ["greek-creon-writ"]))).toMatch(
       /kit greek-test-kit/u,
     );
     // A thing used up by one choice and needed by another must renew: here

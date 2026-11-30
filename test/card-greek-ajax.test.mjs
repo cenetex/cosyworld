@@ -117,7 +117,6 @@ describe("Earth Beside the Ships", () => {
         shield: "greek-ajax-household",
         cloth: "greek-ajax-grave",
         tools: "greek-ajax-grave",
-        plea: "greek-courtyard",
       }))
         expect(world.items[`greek-ajax-${item}`].holder).toBe(holder);
       for (const choice of [
@@ -217,8 +216,6 @@ describe("Earth Beside the Ships", () => {
     expect(ajaxState(world).flags["greek-ajax-plea-heard"]).toBe(true);
     for (const route of ["public", "household", "appeal"]) {
       let signed = ajaxMove(ajaxBuried(route), "greek-greek-camp");
-      if (signed.items["greek-ajax-plea"].holder !== "vale")
-        signed = playOpenDoor(signed, "take", { item: "greek-ajax-plea" });
       signed = talkTo(signed, "greek-ajax-teucer", `account-${route}`);
       expect(ajaxState(signed).receipts[`greek-ajax-record-${route}`]).toBe(
         signed.turn,
@@ -247,7 +244,7 @@ describe("Earth Beside the Ships", () => {
   it("records the exact plea on Talk before any optional narration", () => {
     let world = shieldDelivered();
     const topic = pack.topics.find(({ id }) => id === "greek-ajax-plea");
-    expect(entityActive(world, "greek-ajax-plea")).toBe(false);
+    expect(world.items["greek-ajax-plea"]).toBeUndefined();
     const talk = legalActions(world).find(
       (a) => a.kind === "talk" && a.target === "greek-ajax-teucer",
     );
@@ -267,7 +264,6 @@ describe("Earth Beside the Ships", () => {
     expect(world.knowledge.known.vale[topic.id]).toMatchObject({
       kind: "heard", teller: topic.speaker, eventSeq: line.sourceSeq,
     });
-    expect(entityActive(world, "greek-ajax-plea")).toBe(true);
     expect(world.packs[pack.id].receipts[topic.choiceId]).toBe(world.turn);
 
     const context = narrativeContext(world, talk);
@@ -289,7 +285,6 @@ describe("Earth Beside the Ships", () => {
     expect(narrated.knowledge).toEqual(world.knowledge);
     expect(ajaxState(narrated).receipts[topic.choiceId]).toBe(world.turn);
     expect(knowsFact(narrated, "vale", "greek-ajax-plea")).toBe(true);
-    expect(entityActive(narrated, "greek-ajax-plea")).toBe(true);
   });
   it("walks through Camp Lane in both directions between the main camp, tent and grave", () => {
     const camp = "greek-greek-camp";
@@ -315,7 +310,7 @@ describe("Earth Beside the Ships", () => {
 });
 
 describe("shared Ajax testimony", () => {
-  it("lets a second carrier learn the signed account and bring its paper to Dione", () => {
+  it("lets a second carrier learn Teucer's account and carry it to Dione", () => {
     const original = ajaxAccount("public");
     let world = dispatchShared({
       op: "create",
@@ -350,7 +345,6 @@ describe("shared Ajax testimony", () => {
       return request("play", actor, { action });
     };
     act("mara", "move", { target: "greek-greek-camp" });
-    act("vale", "give", { item: "greek-ajax-plea", target: "mara" });
     expect(knowsFact(world, "mara", "greek-ajax-account-public")).toBe(false);
     const receipt = ajaxState(world).receipts["greek-ajax-record-public"];
     // The signed record survives loss of the facts from the shared cache.
@@ -379,11 +373,10 @@ describe("shared Ajax testimony", () => {
     act("mara", "move", { target: "greek-pagasae" });
     for (const target of greekTravelTargets("greek-pagasae", "greek-courtyard"))
       act("mara", "move", { target });
-    const handoff = { item: "greek-ajax-plea", target: "greek-baker" };
-    for (let n = 0; n < AJAX_RESIDENT_WAIT && !available("mara", "give", handoff); n++)
+    const dione = { target: "greek-baker" };
+    for (let n = 0; n < AJAX_RESIDENT_WAIT && !available("mara", "talk", dione); n++)
       act("mara", "wait");
-    act("mara", "give", handoff);
-    expect(world.items["greek-ajax-plea"].holder).toBe("greek-courtyard");
+    act("mara", "talk", dione);
     expect(ajaxState(world).receipts["greek-ajax-return-public"]).toBe(
       world.turn,
     );

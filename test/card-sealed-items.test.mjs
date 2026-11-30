@@ -30,10 +30,10 @@ import { act } from "./helpers/play.mjs";
 
 // Sealed items (rules 133): an item that lies shut where it is until its
 // `requires` hold. The shovel opens while the figs lie at the gate; the
-// household token while the wine skin lies in the sanctuary. The rules memo the box lists on first use,
+// linen while the wine skin lies in the sanctuary. The rules memo the box lists on first use,
 // so the content is patched here, before any world is read.
 const SHOVEL = "greek-shovel",
-  TOKEN = "greek-household-token",
+  LINEN = "greek-shelter-blanket",
   FIGS = "greek-figs",
   SKIN = "greek-wine-skin",
   gate = "greek-gate",
@@ -41,15 +41,15 @@ const SHOVEL = "greek-shovel",
 const at = (item, place) => [{ kind: "item_at", item, place }];
 packThings[SHOVEL].requires = at(FIGS, gate);
 packThings[SHOVEL].sealed = {};
-for (const token of [packThings[TOKEN], packDefinition("greek-drama").items[TOKEN]])
-  token.holder = sanctuary;
-packThings[TOKEN].requires = at(SKIN, sanctuary);
-packThings[TOKEN].sealed = {};
+for (const linen of [packThings[LINEN], packDefinition("greek-drama").items[LINEN]])
+  linen.holder = sanctuary;
+packThings[LINEN].requires = at(SKIN, sanctuary);
+packThings[LINEN].sealed = {};
 
 const world = (place = gate) => {
   const s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
   s.actors.vale.place = place;
-  s.items[TOKEN].holder = sanctuary;
+  s.items[LINEN].holder = sanctuary;
   return s;
 };
 const touches = (s, id) =>
@@ -132,8 +132,8 @@ describe("a seal locks again", () => {
     const s = world(sanctuary);
     const before = structuredClone(s);
     s.items[SKIN].holder = sanctuary;
-    s.items[TOKEN].holder = "vale";
-    expect(entityActive(s, TOKEN)).toBe(true);
+    s.items[LINEN].holder = "vale";
+    expect(entityActive(s, LINEN)).toBe(true);
     return { s, before };
   };
   it("sends a carried item home, shut, instead of stranding it", () => {
@@ -141,17 +141,17 @@ describe("a seal locks again", () => {
     s.items[SKIN].holder = gate;
     const lines = [];
     settleSealedItems(s, the, (text, where) => lines.push([text, where]));
-    expect(s.items[TOKEN].holder).toBe(packThings[TOKEN].holder);
-    expect(usedUp(s, TOKEN)).toBe(false);
-    expect(entityActive(s, TOKEN)).toBe(false);
-    expect(entityShown(s, TOKEN)).toBe(true);
+    expect(s.items[LINEN].holder).toBe(packThings[LINEN].holder);
+    expect(usedUp(s, LINEN)).toBe(false);
+    expect(entityActive(s, LINEN)).toBe(false);
+    expect(entityShown(s, LINEN)).toBe(true);
     expect(lines).toEqual([
       [expect.stringMatching(/sealed again/u), sanctuary],
     ]);
-    expect(boxesAt(s, sanctuary, "vale").some((b) => b.id === TOKEN)).toBe(
+    expect(boxesAt(s, sanctuary, "vale").some((b) => b.id === LINEN)).toBe(
       true,
     );
-    expect(touches(s, TOKEN)).toEqual([]);
+    expect(touches(s, LINEN)).toEqual([]);
     // Nothing moves a second time.
     settleSealedItems(s, the, () => lines.push("again"));
     expect(lines).toHaveLength(1);
@@ -162,24 +162,24 @@ describe("a seal locks again", () => {
     const xp = s.actors.vale.xp;
     s = act(s, { kind: "drop", item: SKIN });
     expect(s.actors.vale.xp).toBe(xp);
-    expect(s.opened[TOKEN]).toEqual(["vale"]);
-    s = act(s, { kind: "take", item: TOKEN });
-    expect(s.items[TOKEN].holder).toBe("vale");
-    // Taking the skin away shuts the token and it goes home.
+    expect(s.opened[LINEN]).toEqual(["vale"]);
+    s = act(s, { kind: "take", item: LINEN });
+    expect(s.items[LINEN].holder).toBe("vale");
+    // Taking the skin away shuts the linen and it goes home.
     s = act(s, { kind: "take", item: SKIN });
-    expect(s.items[TOKEN].holder).toBe(sanctuary);
-    expect(entityActive(s, TOKEN)).toBe(false);
+    expect(s.items[LINEN].holder).toBe(sanctuary);
+    expect(entityActive(s, LINEN)).toBe(false);
     expect(s.log.some((entry) => /sealed again/u.test(entry.text))).toBe(true);
     // Opening it again pays nothing more.
     const xpNow = s.actors.vale.xp;
     s = act(s, { kind: "drop", item: SKIN });
-    expect(entityActive(s, TOKEN)).toBe(true);
+    expect(entityActive(s, LINEN)).toBe(true);
     expect(s.actors.vale.xp).toBe(xpNow);
   });
   it("pays nothing to a second reading of the same opening", () => {
     const { s, before } = carried();
     const first = creditOpened(before, s, "vale").filter(
-      (box) => box.box === TOKEN,
+      (box) => box.box === LINEN,
     );
     expect(first).toHaveLength(1);
     expect(creditOpened(before, s, "vale")).toEqual([]);

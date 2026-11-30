@@ -100,11 +100,10 @@ describe("Dione's bread", () => {
   });
 });
 
-describe("the guard and the decree", () => {
+describe("the guard and Creon's writ", () => {
   it("guards the gate until he holds Creon's writ, and again once it leaves him", () => {
     const states = greekErrands();
     let s = states.decree;
-    expect(s.items["greek-decree"].holder).toBe(GUARD);
     expect(s.items["greek-creon-writ"].holder).toBe("greek-creon");
     expect(out(s)).toBe(false);
     // The card beyond is locked; its reason names him, and its quest is a card.
@@ -120,13 +119,13 @@ describe("the guard and the decree", () => {
         step: { verb: "give", to: GUARD },
       }),
     );
-    // He trades the decree for the bread, eats it, and guards on.
+    // He eats the bread, sends word to Creon, and guards on.
     s = states.traded;
-    expect(s.items["greek-decree"].holder).toBe("vale");
+    expect(s.packs["greek-drama"].flags["greek-guard-sent-word"]).toBe(true);
     expect(locked(s, "greek-bread")).toBe(true);
-    expect(s.actors[GUARD].want).toMatchObject({ target: "greek-creon-writ" });
+    expect(s.items["greek-creon-writ"].holder).toBe("greek-creon");
     expect(out(s)).toBe(false);
-    // The decree buys Creon's writ; the writ in his hands, he stands aside.
+    // Creon gives his writ; the writ in his hands, he stands aside.
     s = states.opened;
     expect(s.items["greek-creon-writ"].holder).toBe(GUARD);
     expect(out(s)).toBe(true);
@@ -149,7 +148,7 @@ describe("the guard and the decree", () => {
 
   it("yields the gate to a fight when the bread is gone", () => {
     // Vale eats the bread; the wheat is at Piraeus. Beating the guard at
-    // his post is the way out (rules 100), and the decree falls to the
+    // his post is the way out (rules 100), and the road falls to the
     // winner's reach.
     let s = take(
       walk(greekErrands().water, "courtyard"),
@@ -192,11 +191,7 @@ describe("the guard and the decree", () => {
   });
 
   it("bakes a second bread from wheat brought home", () => {
-    let s = greekErrands().traded;
-    s = act(walk(s, "courtyard"), "drop", {
-      item: "greek-decree",
-      target: "greek-courtyard",
-    });
+    let s = walk(greekErrands().traded, "courtyard");
     s = fetched(fetched(s, "greek-water-jar"), "greek-wheat");
     s = act(s, "give", { item: "greek-water-jar", target: "greek-baker" });
     expect(locked(s, "greek-bread")).toBe(true);
@@ -344,8 +339,8 @@ describe("the Charybdis's provisions", () => {
     expect(s.actors.vale.place).toBe("greek-harbor");
   });
   it("share the one bread with the guard: land first, then sea", () => {
-    // Land: the first bread buys the decree, the decree the writ, and the
-    // writ opens the gate.
+    // Land: the first bread feeds the guard, his word wins Creon's writ,
+    // and the writ opens the gate.
     let s = greekErrands().opened;
     expect(out(s)).toBe(true);
     // The wheat from Piraeus and the jar from the well bake the second.
@@ -379,17 +374,14 @@ describe("the Charybdis's provisions", () => {
     s = act(s, "give", { item: "greek-water-jar", target: "greek-baker" });
     s = act(s, "give", { item: "greek-wheat", target: "greek-baker" });
     expect(locked(s, "greek-bread")).toBe(false);
-    // The second bread buys the decree, the decree the writ, and the writ
-    // opens the gate.
+    // The second bread feeds the guard, his word wins Creon's writ, and
+    // the writ opens the gate.
     s = walk(take(s, "greek-bread"), "gate");
     expect(out(s)).toBe(false);
-    s = act(s, "trade", { item: "greek-bread", receive: "greek-decree" });
-    expect(locked(s, "greek-bread")).toBe(true);
+    s = act(s, "give", { item: "greek-bread", target: GUARD });
+    s = act(s, "talk", { target: GUARD });
     expect(out(s)).toBe(false);
-    s = act(walk(s, "palace"), "trade", {
-      item: "greek-decree",
-      receive: "greek-creon-writ",
-    });
+    s = act(walk(s, "palace"), "talk", { target: "greek-creon" });
     s = act(walk(s, "gate"), "give", {
       item: "greek-creon-writ",
       target: GUARD,

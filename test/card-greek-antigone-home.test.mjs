@@ -63,16 +63,13 @@ describe("Antigone's home is the Hollow", () => {
     world = act(world, { kind: "take", item: "greek-bread" });
     world = walk(world, "gate");
     world = act(world, {
-      kind: "trade",
+      kind: "give",
       item: "greek-bread",
-      receive: "greek-decree",
+      target: "greek-guard",
     });
+    world = act(world, { kind: "talk", target: "greek-guard" });
     world = walk(world, "palace");
-    world = act(world, {
-      kind: "trade",
-      item: "greek-decree",
-      receive: "greek-creon-writ",
-    });
+    world = act(world, { kind: "talk", target: "greek-creon" });
     world = walk(
       world,
       world.actors["greek-guard"].place.replace("greek-", ""),

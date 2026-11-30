@@ -50,7 +50,7 @@ describe("a claim's truth follows the world's branch", () => {
       ["egypt", "troy"].map((value) => [{ kind: "choice", key: "greek-helen-account", value }]),
     );
     expect(branch(ATREID).map((t) => t.map((c) => c.value))).toEqual([["aeschylus"], ["sophocles"], ["euripides"]]);
-    expect(branch("greek-decree")).toEqual([[]]);
+    expect(branch("greek-creon-writ")).toEqual([[]]);
   });
 
   for (const [value, other, at, subject, place] of [

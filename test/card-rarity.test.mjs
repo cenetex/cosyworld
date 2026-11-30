@@ -59,7 +59,7 @@ describe("card level presentation", () => {
   it("gives items their authored start level and tier, whatever holds them", () => {
     const world = { actors: { vale: { xp: 0 } }, items: {} };
     expect(cardLevel(world, "lamp")).toBe(19);
-    expect(levelTier(cardLevel(world, "greek-decree")).id).toBe("legendary");
+    expect(levelTier(cardLevel(world, "willows-pipe")).id).toBe("legendary");
     expect(levelTier(cardLevel(world, "greek-olive-branch")).id).toBe("epic");
     expect(levelTier(cardLevel(world, "willows-paddle")).id).toBe("rare");
     expect(levelTier(cardLevel(world, "hoppycat-context-seed")).id).toBe(

@@ -1,8 +1,8 @@
 // A ready play is a beat in front of the dialogue: what the play will do,
 // as one tap target. The spoken beat fades behind it, nothing sits between
 // the dialogue and the hand, and the hand never moves for it. Vale takes the
-// Burial Decree at the Theban Palace Forecourt (one "the" in the caption)
-// and offers it to Creon.
+// Olive Bough at the Theban City Gate (one "the" in the caption)
+// and offers it to the Gate Guard.
 import {
   clearSelection,
   readyActionButton,
@@ -29,10 +29,11 @@ async function naturalItemRatio(image) {
 const output = new URL("../../output/action-spot/", import.meta.url);
 await mkdir(output, { recursive: true });
 const world = createWorld();
-world.actors.vale.place = "greek-palace";
-world.items["greek-decree"].holder = "greek-palace";
-// Creon is Rare, so a play with him edges its box in his tier's colour.
-world.actors["greek-creon"].level = 25;
+world.actors.vale.place = "greek-gate";
+world.packs["greek-drama"].met["greek-theseus"] = 0;
+world.items["greek-olive-branch"].holder = "greek-gate";
+// The guard is Rare, so a play with him edges its box in his tier's colour.
+world.actors["greek-guard"].level = 25;
 const server = createServer();
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({
@@ -197,13 +198,13 @@ try {
     const port = server.address().port;
     await page.goto(`http://127.0.0.1:${port}/?table=action-spot-${name}`);
     await page
-      .locator('#hand [data-card="greek-decree"]')
+      .locator('#hand [data-card="greek-olive-branch"]')
       .waitFor({ state: "attached" });
     await page.waitForTimeout(800);
     await handUncut();
     await shot("idle");
 
-    await selectCard(page, "greek-decree");
+    await selectCard(page, "greek-olive-branch");
     await readyActionButton(page).waitFor();
     await page.waitForFunction(() =>
       !document.querySelector("#hand").getAnimations({ subtree: true }).some((animation) =>
@@ -212,10 +213,10 @@ try {
     const restHand = await box("#hand"),
       restDialogue = await box(".dialogue");
     const taking = await actionBeat("take");
-    assert.equal(taking.caption.trim(), "Vale takes the Burial Decree.");
-    assert.equal(taking.cards, 2, "Vale and the decree");
-    // The decree is the rarest card in the take, so its tier edges the box.
-    assert.equal(taking.tier, levelTier(cardLevel(world, "greek-decree")).id);
+    assert.equal(taking.caption.trim(), "Vale takes the Olive Bough.");
+    assert.equal(taking.cards, 2, "Vale and the bough");
+    // The bough is the rarest card in the take, so its tier edges the box.
+    assert.equal(taking.tier, levelTier(cardLevel(world, "greek-olive-branch")).id);
     // Selecting raised the hand; the beat appearing moves nothing more.
     await page.waitForTimeout(300);
     assert.deepEqual(await box("#hand"), restHand, "hand stays put");
@@ -229,14 +230,14 @@ try {
       .click();
     await page.waitForFunction(() =>
       [...document.querySelectorAll(".beat-caption, .dialogue")].some((e) =>
-        /took the Burial Decree/.test(e.textContent),
+        /took the Olive Bough/.test(e.textContent),
       ),
     );
     const captions = await page.locator(".dialogue").innerText();
     assert(!/the the/i.test(captions), captions);
     await takingReply();
     await page.waitForTimeout(600);
-    // Taking keeps the same decree chosen and rests the committed play.
+    // Taking keeps the same bough chosen and rests the committed play.
     // Opening a menu beat is an arrival, with no outgoing action to fold.
     await settled();
     const panel = page.locator(".action-panel");
@@ -246,9 +247,9 @@ try {
     await settled();
     assert(
       await page
-        .locator('#speaker-portrait .quest-thing[data-entity="greek-decree"]')
+        .locator('#speaker-portrait .quest-thing[data-entity="greek-olive-branch"]')
         .isVisible(),
-      `${name}: the taken decree stays in the action art`,
+      `${name}: the taken bough stays in the action art`,
     );
     await shot("taken");
     await naturalItemRatio(page.locator("#speaker-portrait .quest-thing"));
@@ -267,17 +268,17 @@ try {
     await panel.waitFor({ state: "hidden" });
     await settled();
     assert(await panel.isHidden(), `${name}: closing restores the rest`);
-    // Escape keeps the held decree; stow it before choosing the offer.
+    // Escape keeps the held bough; stow it before choosing the offer.
     await clearSelection(page);
-    await selectCard(page, "greek-decree");
-    await selectCard(page, "greek-creon");
+    await selectCard(page, "greek-olive-branch");
+    await selectCard(page, "greek-guard");
     const give = page.locator("#card-actions .card-primary");
     await readyActionButton(page).waitFor();
     assert.match(await give.getAttribute("aria-label"), /Give/);
     const offering = await actionBeat("give");
-    assert.equal(offering.cards, 3, "Vale, the decree and Creon");
+    assert.equal(offering.cards, 3, "Vale, the bough and the guard");
     assert(offering.spoken, "the spoken beat waits behind the offer");
-    assert.equal(offering.tier, taking.tier, "the decree outranks Rare Creon");
+    assert.equal(offering.tier, taking.tier, "the bough outranks the Rare guard");
     await handUncut();
     await shot("ready-dialogue");
     const givingReply = holdReply();
@@ -288,7 +289,7 @@ try {
     const given = await givingReply();
     // Receiving the response is not the same as reading its dialogue. Wait
     // for this turn's words, then advance them as a player before choosing
-    // Creon; choosing early deliberately holds the last reply for Continue.
+    // the guard; choosing early deliberately holds the last reply for Continue.
     await page.waitForFunction(
       ({ key, turn }) => {
         const saved = JSON.parse(localStorage.getItem(key));
@@ -298,9 +299,9 @@ try {
     );
     assert.equal(
       await page.evaluate((key) =>
-        JSON.parse(localStorage.getItem(key)).items["greek-decree"].holder,
+        JSON.parse(localStorage.getItem(key)).items["greek-olive-branch"].holder,
       key),
-      "greek-creon",
+      "greek-guard",
       "Give committed before returning to Talk",
     );
     for (let step = 0; step < 100; step++) {
@@ -315,7 +316,7 @@ try {
     await handUncut();
     // The peeking beat is Back. Live returns to the same ready action.
     await page.keyboard.press("Escape");
-    await selectCard(page, "greek-creon");
+    await selectCard(page, "greek-guard");
     await readyActionButton(page, "talk").waitFor();
     await actionBeat("talk");
     const speech = page.locator("#speech-row");
@@ -329,7 +330,7 @@ try {
     await panel.waitFor();
     assert(await give.isVisible());
     await settled();
-    await page.locator('#hand [data-card="greek-creon"]').focus();
+    await page.locator('#hand [data-card="greek-guard"]').focus();
     await page.keyboard.press("ArrowUp");
     await panel.waitFor({ state: "hidden" });
     await page.keyboard.press("ArrowDown");

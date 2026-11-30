@@ -1,6 +1,6 @@
 // Sea lanes past the Wine-Dark Harbor open while a named thing is aboard:
-// the Travel Provisions for Piraeus. The herald's truce, which Theseus trades
-// for the mothers' petition, opens no lane.
+// the Travel Provisions for Piraeus. The Olive Bough, which Theseus trades
+// for the Suppliant Bough, opens no lane.
 import { describe, expect, it } from "vitest";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { learnLane, transportExits } from "../v2/card-game/pack-transport.mjs";
@@ -19,12 +19,12 @@ function pleaWorld() {
 }
 
 describe("lanes that open with a thing aboard", () => {
-  it("Theseus trades the herald's truce; the provisions open Piraeus", () => {
+  it("Theseus trades the Olive Bough; the provisions open Piraeus", () => {
     const s = pleaWorld();
     expect(s.items[BRANCH].holder).toBe("vale");
     expect(entityActive(s, BRANCH)).toBe(true);
     stowProvisions(s, "greek-harbor");
-    // Ashore in Vale's hands, the truce opens nothing at sea.
+    // Ashore in Vale's hands, the bough opens nothing at sea.
     expect(courses(s, "greek-harbor")).not.toContain("greek-piraeus");
     // The provisions aboard open Piraeus; the way home is always open to a
     // traveler who has sailed it.

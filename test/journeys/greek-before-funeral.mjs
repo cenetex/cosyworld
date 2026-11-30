@@ -21,8 +21,8 @@ export const ashore = (scope) => {
 
 const toCourtyard = [{ walk: "courtyard" }, { at: "arrival" }];
 
-// Dione's water jar, her bread, the gate guard's decree, Creon's writ and the
-// open gate: the errands that come before the funeral, on today's rules.
+// Dione's water jar, her bread for the gate guard, his word to Creon, Creon's
+// writ and the open gate: the errands that come before the funeral.
 const errands = [
     ...toCourtyard,
     { walk: "well" },
@@ -36,10 +36,11 @@ const errands = [
     { walk: "courtyard" },
     { kind: "take", item: "greek-bread" },
     { walk: "gate" },
-    { kind: "trade", item: "greek-bread", receive: "greek-decree" },
+    { kind: "give", item: "greek-bread", target: "greek-guard" },
+    { kind: "talk", target: "greek-guard" },
     { at: "traded" },
     { walk: "palace" },
-    { kind: "trade", item: "greek-decree", receive: "greek-creon-writ" },
+    { kind: "talk", target: "greek-creon" },
     { at: "writ" },
     { walk: "gate" },
     { kind: "give", item: "greek-creon-writ", target: "greek-guard" },

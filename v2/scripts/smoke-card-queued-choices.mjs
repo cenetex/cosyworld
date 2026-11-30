@@ -19,9 +19,9 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ headless: true });
 const words = {
-  vale: "May I read the decree? I want to understand what the city has ordered.",
+  vale: "May I read the writ? I want to understand what the city has allowed.",
   "greek-guard":
-    "A body lies exposed beyond the gate. Creon's decree forbids burial. Read the seal before you go.",
+    "Creon lets the household bury the brother beyond the gate. Read it before you go.",
 };
 function fixture() {
   let s = createWorld({ packScopes: { "greek-drama": "full" } });
@@ -29,6 +29,7 @@ function fixture() {
   s.actors.vale.place = "greek-gate";
   s.actors.vale.visited.push("pond");
   s.items.cloth.holder = "greek-gate";
+  s.items["greek-creon-writ"].holder = "greek-guard";
   s = play(
     s,
     legalActions(s).find((a) => a.kind === "wait"),
@@ -131,7 +132,7 @@ try {
       );
       await page.goto(`${origin}/?table=${table}`);
       await selectCard(page, "greek-guard");
-      await selectCard(page, "greek-decree");
+      await selectCard(page, "greek-creon-writ");
       await readyActionButton(page, "ask").click();
       await page.waitForFunction(() => window.story?.input);
       await page.evaluate(
@@ -227,7 +228,7 @@ try {
       assert.equal(after.revision, before.revision + Number(choice === "take"));
       assert.equal(after.turn, before.turn + Number(choice === "take"));
       assert(
-        after.log.some((e) => e.verb === "ask" && e.itemId === "greek-decree"),
+        after.log.some((e) => e.verb === "ask" && e.itemId === "greek-creon-writ"),
       );
       assert.deepEqual(errors, []);
       console.log(JSON.stringify({ width, choice, revision: after.revision }));

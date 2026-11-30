@@ -21,6 +21,8 @@ import { compactTrust } from "./world/company.mjs";
 import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-travel.mjs";
 import { leftHome, moveHomes } from "./world/moved-homes.mjs";
 import { reconcileThebanRoads } from "./world/greek-roads.mjs";
+import { forgetUntaughtQuests } from "./world/read-quests.mjs";
+import { creditGuardWord } from "./world/theban-word.mjs";
 import { relocateAcademyResidents } from "./world/academy.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
@@ -144,6 +146,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       if (!item.locked && usedUp(s, id)) bringBack(s, id, item.holder);
     }
   }
+  if (reworked.has("greek-drama") && greekRevision < 54) creditGuardWord(s);
   reconcileContent(s);
   if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
   upgradeSubjectMemories(s);
@@ -186,6 +189,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   }
   reconcileTopics(s);
   reconcileClaims(s);
+  forgetUntaughtQuests(s);
   for (const pack of packDefinitions)
     if (reworked.has(pack.id)) s.packs[pack.id].revision = pack.revision;
   installQuestFacts(s);
@@ -321,7 +325,6 @@ function postGreekRecords(s) {
   for (const id of [
     "greek-areopagus-witness-order",
     "greek-danaids-vote-writ",
-    "greek-marathon-guard-summons",
     "greek-rhesus-bedside-deposition",
   ]) {
     const book = packEntity(id);

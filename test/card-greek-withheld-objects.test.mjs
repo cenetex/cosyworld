@@ -109,20 +109,15 @@ describe("a keeper hands the object over", () => {
       "vale",
     );
   });
-  it("returns the token for the baker’s want or for Water, and the token opens Ismene’s hands", () => {
-    const token = "greek-household-token",
+  it("opens Ismene’s hands once Bread is laid at the sanctuary", () => {
+    const bread = "greek-bread",
       bough = object("euripides-phoenician-women");
-    const bought = hold(at("greek-courtyard"), "greek-water-jar");
-    bought.trade("water-jar", "baker", token);
-    expect(bought.s.items[token].holder).toBe("vale");
-    let t = at("greek-courtyard").act("ask", { item: token });
-    expect(t.s.items[token].holder).toBe("greek-baker");
-    t = hold(t, "greek-water-jar")
-      .drop("water-jar")
-      .act("ask", { item: token });
-    t = t.move("well", "palace", "sanctuary").act("ask", { item: bough });
+    let t = at("greek-sanctuary").act("ask", { item: bough });
     expect(t.s.items[bough].holder).toBe("greek-ismene");
-    t = t.give(token, "ismene").act("ask", { item: bough });
+    t.s.usedUp = t.s.usedUp.filter((id) => id !== bread);
+    t = hold(t, bread).drop("bread");
+    expect(t.s.actors["greek-ismene"].trust.vale).toBe(1);
+    t = t.act("ask", { item: bough });
     expect(t.s.items[bough].holder).toBe("vale");
   });
 });

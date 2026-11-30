@@ -31,8 +31,8 @@ describe("sealed Greek ways after a commitment", () => {
     const market = traveler(greekStart())
       .move("well").take("water-jar")
       .move("courtyard").waitFor("baker").give("water-jar", "baker").take("bread")
-      .move("gate").waitFor("guard").trade("bread", "guard", "decree")
-      .move("palace").waitFor("creon").trade("decree", "creon", "creon-writ")
+      .move("gate").waitFor("guard").give("bread", "guard").talk("guard")
+      .move("palace").waitFor("creon").talk("creon")
       .move("gate").waitFor("guard").give("creon-writ", "guard")
       .move("battlefield", "cithaeron", "eleusis", "attic-farm", "acharnae");
     expectOffer(market.s, STALL, "shut");

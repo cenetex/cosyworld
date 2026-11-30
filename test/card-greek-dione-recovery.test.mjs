@@ -72,8 +72,8 @@ describe("Dione's wheat recovery", () => {
     expect(t.s.packs[PACK].receipts[RECOVER]).toBeGreaterThan(firstRecovery);
     expect(t.s.items[WHEAT].holder).toBe(COURTYARD);
     bake(t);
-    t.move("gate").trade(BREAD, "guard", "decree");
-    t.move("palace").trade("decree", "creon", "creon-writ");
+    t.move("gate").give(BREAD, "guard").talk("guard");
+    t.move("palace").talk("creon");
     t.move("gate").waitFor("guard").give("creon-writ", "guard");
     expect(exits(t.s, "greek-gate", "vale")).toContain("greek-battlefield");
     t.move(COURTYARD);

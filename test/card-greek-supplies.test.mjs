@@ -31,7 +31,6 @@ const KITCHEN_SUPPLY = `${KITCHEN_LOAF}-supply`;
 const HOUSE = "greek-demos-house";
 const GATE = "greek-gate";
 const GUARD = "greek-guard";
-const DECREE = "greek-decree";
 const HARBOR = "greek-harbor";
 const MYRTO = "greek-shipmaster";
 const FIGS = "greek-figs";
@@ -150,7 +149,7 @@ describe("Greek supplies", () => {
     }
   });
 
-  it("lets the guard accept Acharnae Bread for his ordinary want and for the decree", () => {
+  it("lets the guard accept Acharnae Bread for his want and send word to Creon", () => {
     const t = stock(
       settle(at(traveler(greekStart()), MARKET), ACHARNAE, "second").move(
         STALL,
@@ -184,12 +183,8 @@ describe("Greek supplies", () => {
     expect(gift.s.usedUp).toContain(BREAD);
     expect(gift.s.items[BREAD].holder).toBe(COURTYARD);
 
-    t.trade(BREAD, GUARD, DECREE);
-    expect(t.s.items[DECREE].holder).toBe("vale");
-    expect(t.s.log.findLast(({ verb }) => verb === "trade")).toMatchObject({
-      itemId: BREAD,
-      targetId: GUARD,
-    });
+    gift.act("talk", { target: GUARD });
+    expect(gift.s.packs["greek-drama"].flags["greek-guard-sent-word"]).toBe(true);
   });
 
   it("packs Bread into Myrto’s provisions before a second supplier can restock it", () => {

@@ -292,7 +292,7 @@ export async function checkOpenDoor(browser, origin) {
       assert.deepEqual(errors, []);
       assert.deepEqual(failedAssets, []);
       console.log(
-        `Open Door: ${width}px, the petition, the truce, the urn and the Argive Mother by ordinary plays, with a reload, passed.`,
+        `Open Door: ${width}px, the two boughs, the urn and the Argive Mother by ordinary plays, with a reload, passed.`,
       );
     } finally {
       await page.close();

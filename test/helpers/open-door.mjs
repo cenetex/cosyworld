@@ -154,8 +154,8 @@ export function playGreek(world, kind, fields = {}) {
 export function landRoad(t = traveler()) {
   t.move("well").take("water-jar");
   t.move("courtyard").give("water-jar", "baker").take("bread");
-  t.move("gate").trade("bread", "guard", "decree");
-  t.move("palace").trade("decree", "creon", "creon-writ");
+  t.move("gate").give("bread", "guard").talk("guard");
+  t.move("palace").talk("creon");
   t.move("gate").waitFor("guard").give("creon-writ", "guard");
   t.take("shovel");
   t.move("courtyard").take("oil-flask");

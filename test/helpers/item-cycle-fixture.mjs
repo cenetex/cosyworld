@@ -101,7 +101,7 @@ export function itemCycleFixture(compiled) {
   for (const r of greek.routes)
     if (r.from === "greek-gate" && r.to === "greek-battlefield")
       r.sealed = {
-        quest: { kind: "item", target: "greek-decree", to: "greek-guard" },
+        quest: { kind: "item", target: "greek-creon-writ", to: "greek-guard" },
       };
   return original;
 }

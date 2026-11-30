@@ -4,27 +4,16 @@ import {
   decodeSave,
   encodeSave,
   legalActions,
-  nameOf,
   play,
-  validateWorld,
 } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { claimsIn } from "../v2/card-game/claims.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
-import { knowledgeFacts } from "../v2/card-game/knowledge.mjs";
-import { tableQuest } from "../v2/card-game/quest-hand.mjs";
-import { readPage } from "../v2/card-game/read-view.mjs";
-import { newWant } from "../v2/card-game/want.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 
 const AUTHORS = {
-  "greek-decree": "greek-creon",
   "greek-creon-writ": "greek-creon",
-  "greek-household-token": "greek-ismene",
-  "greek-olive-branch": "greek-theseus",
-  "greek-burial-petition": "greek-argive-mother",
-  "greek-ajax-plea": "greek-ajax-teucer",
   "greek-helen-accounts": "greek-rhapsode",
   "greek-atreid-record": "greek-rhapsode",
   "greek-egypt-testimony": "greek-helen-egypt",
@@ -38,17 +27,14 @@ const AUTHORS = {
   "willows-map": "willows-swede",
   "willows-pipe": "willows-swede",
 };
-const DECREE = "greek-decree",
-  WRIT = "greek-creon-writ";
-const TOKEN = "greek-household-token",
-  ISMENE = "greek-ismene",
-  REQUEST = `quest:${ISMENE}:${TOKEN}`;
+const WRIT = "greek-creon-writ",
+  CREON = "greek-creon";
 const sanctuary = () => {
   const world = greekStart({ full: true });
   const here = "greek-sanctuary";
   world.actors.vale.place = here;
   world.actors.vale.visited.push(here);
-  world.items[TOKEN].holder = "vale";
+  world.items[WRIT].holder = "vale";
   const t = traveler(world);
   t.s.actors.moth.place = here;
   return t;
@@ -88,78 +74,35 @@ describe("text items that teach what they say", () => {
   });
 
   it("are read by the residents who hold them, one a turn, and stay in hand", () => {
-    let w = meeting("greek-gate");
+    let w = meeting("greek-palace");
     w = wait(w);
-    expect(knows(w, "greek-guard", DECREE)).toBe(true);
+    expect(knows(w, CREON, WRIT)).toBe(true);
     w.actors.vale.place = "willows-camp";
     w = wait(wait(w));
     for (const book of ["willows-map", "willows-pipe"])
       expect(knows(w, "willows-swede", book), book).toBe(true);
-    expect(w.items[DECREE].holder).toBe("greek-guard");
-    expect(knows(w, "vale", DECREE)).toBe(false);
-  });
-
-  it("turns Ismene's request face up only for the token's reader", () => {
-    const t = sanctuary();
-    const seen = t.s.eventSeq;
-    expect(tableQuest(t.s, "vale", ISMENE).quest).toBeNull();
-    t.act("read", { item: TOKEN });
-    const entry = t.s.log.find((e) => e.verb === "read" && e.itemId === TOKEN);
-    expect(entry.witnesses).toContain("moth");
-    expect(t.s.knowledge.known.moth?.[REQUEST]).toBeUndefined();
-    expect(t.s.knowledge.known.vale[REQUEST]).toMatchObject({
-      kind: "read",
-      book: TOKEN,
-      teller: null,
-      eventSeq: entry.seq,
-    });
-    expect(t.s.actors.vale.told ?? []).not.toContain(ISMENE);
-    expect(readPage(t.s, "vale", seen).claims).toContainEqual(expect.stringMatching(/^Ismene asks you/u));
-    expect(readPage(t.s, "moth", seen)).toBeNull();
-    expect(knowledgeFacts(t.s, "vale", nameOf, [REQUEST])[0]).toMatch(/Household Token: Ismene wants/u);
-    const wrongBook = structuredClone(t.s);
-    wrongBook.knowledge.known.vale[REQUEST].book = WRIT;
-    expect(() => validateWorld(wrongBook)).toThrow(expect.objectContaining({ check: "knowledge" }));
-    expect(tableQuest(t.s, "vale", ISMENE).quest).toMatchObject({
-      target: TOKEN,
-      step: { verb: "give", to: ISMENE },
-    });
-    expect(tableQuest(t.s, "moth", ISMENE).quest).toBeNull();
-    t.give(TOKEN, ISMENE);
-    expect(t.s.log).toContainEqual(expect.objectContaining({
-      verb: "want_met",
-      actorId: "vale",
-      ownerId: ISMENE,
-    }));
-  });
-
-  it("still shows the token's written claim when Ismene wants something else", () => {
-    const t = sanctuary();
-    t.s.actors[ISMENE].want = newWant("person", "greek-theseus", t.s.turn);
-    const seen = t.s.eventSeq;
-    t.act("read", { item: TOKEN });
-    expect(t.s.knowledge.known.vale[REQUEST]).toBeUndefined();
-    expect(readPage(t.s, "vale", seen).claims).toEqual(claimsIn(TOKEN).map((c) => c.text));
+    expect(w.items[WRIT].holder).toBe(CREON);
+    expect(knows(w, "vale", WRIT)).toBe(false);
   });
 
   it("replays the Read in shared play", () => {
     const run = (request) => dispatchShared(structuredClone(request));
     const started = run({ op: "create", save: encodeSave(sanctuary().s) });
     expect(started.ok, started.error).toBe(true);
-    const read = started.actions.find((a) => a.kind === "read" && a.item === TOKEN);
+    const read = started.actions.find((a) => a.kind === "read" && a.item === WRIT);
     const request = { op: "play", world: started.world, actor: "vale", action: read.key };
     const played = run(request);
     expect(played.ok, played.error).toBe(true);
-    expect(played.world.knowledge.known.vale[REQUEST]).toMatchObject({ kind: "read", book: TOKEN });
+    expect(played.world.knowledge.known.vale[claimsIn(WRIT)[0].id]).toMatchObject({ kind: "read", book: WRIT });
     expect(run(request).world).toEqual(played.world);
   });
 
   it("load from an older save, locally and shared, for their holders to read", () => {
-    const played = wait(meeting("greek-gate"));
+    const played = wait(meeting("greek-palace"));
     played.items[WRIT].holder = "vale";
     const older = (world) => {
       const s = structuredClone(world);
-      s.knowledge.facts[claimsIn(DECREE)[0].id].text = "The gate stays shut to the household.";
+      s.knowledge.facts[claimsIn(WRIT)[0].id].text = "The gate stays shut to the household.";
       s.packs["greek-drama"].revision -= 1;
       return s;
     };
@@ -168,8 +111,8 @@ describe("text items that teach what they say", () => {
       decodeSave(JSON.stringify(older(played))),
       dispatchShared({ op: "upgrade", from: "full-card-world/198", world: older(shared) }).world,
     ]) {
-      expect(world.knowledge.facts[claimsIn(DECREE)[0].id].text).toBe(claimsIn(DECREE)[0].text);
-      expect(world.items[DECREE].holder).toBe("greek-guard");
+      expect(world.knowledge.facts[claimsIn(WRIT)[0].id].text).toBe(claimsIn(WRIT)[0].text);
+      expect(world.items[WRIT].holder).toBe("vale");
       expect(world.packs["greek-drama"].revision).toBe(packDefinition("greek-drama").revision);
       const read = legalActions(world, "vale").find((a) => a.kind === "read" && a.item === WRIT);
       expect(knows(play(world, read).state, "vale", WRIT)).toBe(true);

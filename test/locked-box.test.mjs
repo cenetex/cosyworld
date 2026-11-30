@@ -113,20 +113,17 @@ describe("locked boxes", () => {
       expect.objectContaining({ kind: "item", target: "greek-bread" }),
     );
     expect(isLockedBox(s, "greek-battlefield")).toBe(true);
-    // The bread buys the decree, the decree Creon's writ, and the writ in
-    // the guard's hands opens the way.
+    // The fed guard sends word to Creon, Creon gives his writ, and the writ
+    // in the guard's hands opens the way.
     s = act(walk(s, "courtyard"), { kind: "take", item: "greek-bread" });
     s = act(walk(s, "gate"), {
-      kind: "trade",
+      kind: "give",
       item: "greek-bread",
-      receive: "greek-decree",
+      target: "greek-guard",
     });
+    s = act(s, { kind: "talk", target: "greek-guard" });
     expect(isLockedBox(s, "greek-battlefield")).toBe(true);
-    s = act(walk(s, "palace"), {
-      kind: "trade",
-      item: "greek-decree",
-      receive: "greek-creon-writ",
-    });
+    s = act(walk(s, "palace"), { kind: "talk", target: "greek-creon" });
     s = act(walk(s, "gate"), {
       kind: "give",
       item: "greek-creon-writ",

@@ -663,7 +663,7 @@ fn a_line_ends_on_what_the_speaker_perceives() {
     let antigone = view("Antigone at the gate", "greek-antigone");
     assert!(antigone.ends_with(
         "Fresh mortar smells damp on the gate; dust blows in from the road. \
-         The Gate Guard reads The Burial Decree. Vale, the Lamplighter is right here; I'm talking with them."
+         Vale, the Lamplighter is right here; I'm talking with them."
     ), "{antigone}");
     // P2 and P4: a return compared with the visit before it.
     let returning = view("P2 back at the pond", "vale");
@@ -689,16 +689,12 @@ fn a_line_ends_on_what_the_speaker_perceives() {
 }
 
 /// The Theban City Gate as the rules have it: every speaker there hears the
-/// way shut while it is shut and open once it opens, even after the decree
-/// that opened it has gone. No sense line, meeting or fact says otherwise.
+/// way shut while it is shut and open once it opens. No sense line, meeting
+/// or fact says otherwise.
 #[test]
 fn speakers_at_the_gate_hear_it_as_the_rules_have_it() {
     let cases = cases();
-    for (case, open) in [
-        ("gate shut", false),
-        ("gate open", true),
-        ("gate open, decree gone", true),
-    ] {
+    for (case, open) in [("gate shut", false), ("gate open", true)] {
         let (_, context, lines) = cases.iter().find(|(name, ..)| name == case).unwrap();
         for id in ["greek-guard", "vale"] {
             let heard = scene_for(context, lines, id);

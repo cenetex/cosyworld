@@ -17,21 +17,20 @@ const knowledge = (world, id, hidden = null) =>
     .filter((f) => /asked me for|in trade for my|is showing me|I would trade my/.test(f)) || [];
 const answer = (world, verb) => world.log.findLast((e) => e.verb === verb).accepted;
 
-it("knows Ismene's refusal before the request and retains the real custody afterward", () => {
-  let world = encounter("greek-ismene");
-  const token = "greek-household-token";
-  world.items[token].holder = "greek-ismene";
-  expect(world.items[token].holder).toBe("greek-ismene");
-  expect(knowledge(world, "greek-ismene")).toContain(
-    "If Vale asked me for Household Token, I would refuse to give it.");
-  world = act(world, {kind: "ask", item: token, target: "greek-ismene"});
+it("knows Creon's refusal before the request and retains the real custody afterward", () => {
+  let world = encounter("greek-creon");
+  const writ = "greek-creon-writ";
+  expect(world.items[writ].holder).toBe("greek-creon");
+  expect(knowledge(world, "greek-creon")).toContain(
+    "If Vale asked me for Creon's Writ, I would refuse to give it.");
+  world = act(world, {kind: "ask", item: writ, target: "greek-creon"});
   expect(answer(world, "ask")).toBe(false);
-  expect(world.items[token].holder).toBe("greek-ismene");
+  expect(world.items[writ].holder).toBe("greek-creon");
   const context = narrativeContext(world);
   expect(context.outcome.card.accepted).toBe(false);
-  expect(context.entities.find((e) => e.id === "greek-ismene").facts[0]).toContain("refused");
-  expect(knowledge(world, "greek-ismene")).toContain(
-    "If Vale asked me for Household Token, I would refuse to give it.");
+  expect(context.entities.find((e) => e.id === "greek-creon").facts[0]).toContain("refused");
+  expect(knowledge(world, "greek-creon")).toContain(
+    "If Vale asked me for Creon's Writ, I would refuse to give it.");
 });
 
 it("knows when a favour permits a gift and stops offering an item after giving it", () => {
@@ -139,7 +138,7 @@ it("does not offer a trade whose wrapped payment would exceed carrying capacity"
   world.actors.vale.heldItem = "bell";
   world.items.cloth.holder = "bell";
   world.items.lamp.holder = "keeper";
-  world.items["greek-household-token"].holder = "keeper";
+  world.items["greek-shovel"].holder = "keeper";
   expect(knowledge(world, "keeper")).toContain(
     "No item Vale is showing me would make me trade Oil flask now.");
   expect(legalActions(world).some((a) =>

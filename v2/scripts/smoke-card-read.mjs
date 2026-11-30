@@ -23,7 +23,7 @@ try {
   for (const [width, height, pack, id, place] of [
     [1440, 900, "willows", "willows-notebook", "willows-camp"],
     [390, 844, "willows", "willows-notebook", "willows-camp"],
-    [390, 844, "greek-drama", "greek-household-token", "greek-sanctuary"],
+    [390, 844, "greek-drama", "greek-creon-writ", "greek-palace"],
   ]) {
     const book = packDefinition(pack).items[id];
     const world = createWorld({

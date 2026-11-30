@@ -110,7 +110,7 @@ try {
     return world;
   };
   const journeys = [
-    // After the plea, the petition and the Suppliant's Olive Branch rest in
+    // After the plea, the Suppliant Bough and the Olive Bough rest in
     // the Agora, so the Sacred Way and the Long Walls stand open from both
     // ends. Thebes ended in exposure.
     { name: "athens", start: "greek-athens", route: athens, make: openSeas },
