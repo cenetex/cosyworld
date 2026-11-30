@@ -6640,7 +6640,7 @@
           },
           "greek-ajax-plea": {
             name: "Teucer\u2019s Written Plea",
-            holder: "greek-ajax-tecmessa",
+            holder: "greek-trojan-camp-lane",
             art: "assets/greek-drama/ajax-plea.png",
             requires: [
               {
@@ -15634,7 +15634,7 @@
             workId: "aeschylus-libation-bearers",
             on: "talk",
             humanOnly: true,
-            text: "Electra says, \u201CRead the meeting on my tablet or bring it with you. Take the Theban Gate past Cithaeron and Eleusis, then cross Athens to the Acropolis. Ask for Athena at the Areopagus.\u201D",
+            text: "Electra says, \u201CRead the meeting on my tablet or bring it with you. Take the Saronic Road to Piraeus, then cross Athens to the Acropolis. Ask for Athena at the Areopagus.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -15656,7 +15656,7 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "Cilissa hears the terms of Athena\u2019s order and agrees to go with you to Athens. She asks to go through the Theban gate and on past Eleusis so she can say in person what she heard at the palace.",
+            text: "Cilissa hears the terms of Athena\u2019s order and agrees to go with you to Athens. She asks to go by the Saronic Road and through Piraeus so she can say in person what she heard at the palace.",
             requires: [
               {
                 kind: "flag",
@@ -26872,7 +26872,8 @@
           "greek-athens-harbor",
           "greek-road-athens-harbor",
           "greek-road-piraeus-eleusis",
-          "greek-road-coast"
+          "greek-road-coast",
+          "greek-road-saronic"
         ],
         open: [
           "greek-city-road-fork",
@@ -26880,6 +26881,7 @@
           "greek-road-athens-piraeus",
           "greek-road-athens-colonus",
           "greek-road-athens-eleusis",
+          "greek-road-cithaeron-eleusis",
           "greek-road-athens-marathon",
           "greek-road-colonus-eleusis",
           "greek-road-colonus-marathon",
@@ -33278,6 +33280,34 @@
     ) || !!commit && Object.keys(known).some(sawCommit);
   }
 
+  // v2/card-game/world/greek-roads.mjs
+  var replacedRoads = [
+    [["harbor", "argolid-road"], ["piraeus", "road-saronic", "argolid-road"]],
+    [["well", "cadmea-street"], ["cithaeron", "cithaeron-shrine"]],
+    [["cithaeron", "eleusis"], ["cithaeron", "cithaeron-shrine", "road-cithaeron-eleusis", "eleusis"]]
+  ];
+  var greekPath = (path) => path.map((place) => `greek-${place}`);
+  var pathEdges = (path) => [path, path.toReversed()].flatMap((way) => way.slice(1).map((to, i) => [way[i], to]));
+  function reconcileThebanRoads(s) {
+    const live = new Set(authoredRouteEdges().map((edge) => edge.join(">")));
+    const replacements = /* @__PURE__ */ new Map();
+    for (const [former, road] of replacedRoads)
+      for (const edge of pathEdges(greekPath(former)))
+        if (!live.has(edge.join(">"))) replacements.set(edge.join(">"), pathEdges(greekPath(road)));
+    for (const [actor, edges] of Object.entries(s.routeKnowledge || {})) {
+      if (!Array.isArray(edges)) continue;
+      const learned = [];
+      const kept = edges.filter((edge) => {
+        const steps = Array.isArray(edge) && replacements.get(edge.join(">"));
+        if (steps) learned.push(...steps);
+        return !steps;
+      });
+      if (!learned.length) continue;
+      s.routeKnowledge[actor] = kept;
+      rememberRoutes(s, actor, learned);
+    }
+  }
+
   // v2/card-game/legacy-saves.mjs
   var SAVE_SCHEMA = 8;
   function canBackfillPackResidents(pack, previous) {
@@ -33346,6 +33376,7 @@
           host.crossed = 0;
         }
       }
+      if (greekRevision < 51) reconcileThebanRoads(s);
     }
     forgetPlaceCards(s, leftHome);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);

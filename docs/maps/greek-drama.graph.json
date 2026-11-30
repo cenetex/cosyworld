@@ -27025,7 +27025,7 @@
       {
         "id": "greek-ajax-plea",
         "name": "Teucer’s Written Plea",
-        "holder": "greek-ajax-tecmessa",
+        "holder": "greek-trojan-camp-lane",
         "consumedBy": [],
         "readBy": [
           "act:greek-ajax-choose-appeal",
