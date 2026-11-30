@@ -6497,15 +6497,6 @@
       "phone": "assets/optimized/phone/webp/hoppycat-archive/hoppycat-red-thread-spool.webp",
       "phoneHash": "9b06e3192470a6d3a488d60ebf72fa83df287b49f5f3e45882b34d36b74efbc9"
     },
-    "assets/hoppycat-archive/hoppycat-return-path-checklist-cutout.png": {
-      "sourceHash": "3a1ceafd8dc6db10d8adc5ea0affe28f282acfaa7ae6f67f516b0118a3265526",
-      "stage": "assets/optimized/stage/png/hoppycat-archive/hoppycat-return-path-checklist-cutout.webp",
-      "stageHash": "8c63e88c82b69aa92fb691b87582916e5e1140a0ca9a5de97dcb4239422feb27",
-      "card": "assets/optimized/card/png/hoppycat-archive/hoppycat-return-path-checklist-cutout.webp",
-      "cardHash": "687e9270276c94681dd39e0f9b0b1962f8c7f33aa7937a8674e5bf62d20f61ba",
-      "phone": "assets/optimized/phone/png/hoppycat-archive/hoppycat-return-path-checklist-cutout.webp",
-      "phoneHash": "6762efae5063b594a5f7571c531fb4be7fd3338506536f7965df4b03459ba970"
-    },
     "assets/hoppycat-archive/hoppycat-return-path-checklist.webp": {
       "sourceHash": "96d2205f9ee573aeaeaf3838132001ff34e79ffb826b2e2d8fb4205403911fbf",
       "stage": "assets/hoppycat-archive/hoppycat-return-path-checklist.webp",

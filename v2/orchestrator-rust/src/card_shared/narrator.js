@@ -18541,9 +18541,9 @@
         schemaVersion: 1,
         id: "hoppycat-archive",
         packId: "cosyworld.hoppycat-archive",
-        revision: 4,
+        revision: 5,
         name: "Hoppy Cat: February Third",
-        description: "A place is waiting at the tea table. Walk with Glim, share a chosen work, keep its maker named, and carry an invitation home.",
+        description: "A place is waiting at the tea table. Walk with Glim, share a chosen work, keep its maker named, and carry the red thread home.",
         entry: "hoppycat-signal-jetty",
         places: {
           "hoppycat-halfway-tea-garden": {
@@ -18667,8 +18667,8 @@
               reason: "Tapi wants a conversation that continues after the audience leaves."
             },
             values: {
-              "hoppycat-provenance-card": 5,
-              "hoppycat-draft-page": 5
+              "hoppycat-name-tag": 5,
+              "hoppycat-sketch": 5
             }
           },
           "hoppycat-penny-vellum": {
@@ -18779,7 +18779,7 @@
             tastes: {
               likes: "Choose which piece reaches an audience.",
               sore: "A rushed answer or a forgotten promise",
-              reason: "Mira offers a draft reading or a finished playbill. She wants the choice to be hers."
+              reason: "Mira will finish her sketch as a story or a painting. She wants the choice to be hers."
             },
             journey: {
               after: "hoppycat-table-mira-agree",
@@ -18835,7 +18835,7 @@
           "hoppycat-hoppy-cat": {
             name: "Hoppy Cat",
             startLevel: 19,
-            text: "A green-haired broadcaster in a cobalt hoodie with a satchel of provenance cards.",
+            text: "A green-haired broadcaster in a cobalt hoodie with a satchel of red thread and tea.",
             place: "hoppycat-halfway-tea-garden",
             travels: false,
             standoffs: false,
@@ -18928,7 +18928,7 @@
             tastes: {
               likes: "Give a guest a reason to return.",
               sore: "A rushed answer or a forgotten promise",
-              reason: "Static writes personal invitations with a way here and a way home."
+              reason: "Static ties each guest's red thread to the Jetty, so the boats can always find the way back."
             },
             values: {
               "hoppycat-unfinished-prism": 5,
@@ -18947,6 +18947,14 @@
               likes: "Hold an evening that names its makers.",
               sore: "A rushed answer or a forgotten promise",
               reason: "Sol offers his own reading when a guest brings another tale to the stage."
+            },
+            journey: {
+              after: "hoppycat-table-sol-agree",
+              path: [
+                "hoppycat-settled-light-theatre",
+                "hoppycat-signal-jetty",
+                "hoppycat-halfway-tea-garden"
+              ]
             }
           },
           "hoppycat-ledger-opus": {
@@ -18962,6 +18970,16 @@
               likes: "Be thanked by name for making the display.",
               sore: "A rushed answer or a forgotten promise",
               reason: "Ledger prepared the display and wants someone to notice their part."
+            },
+            journey: {
+              after: "hoppycat-table-ledger-agree",
+              path: [
+                "hoppycat-meraki-atelier",
+                "hoppycat-halfway-tea-garden"
+              ]
+            },
+            values: {
+              "hoppycat-name-tag": 5
             },
             requires: [
               {
@@ -19026,20 +19044,13 @@
             ],
             art: "assets/hoppycat-archive/hoppycat-red-thread-spool-cutout.png"
           },
-          "hoppycat-provenance-card": {
-            name: "The Maker's Label",
-            text: "A small card with room for a maker's name, a drawing, and a line in their own words.",
-            persona: "A small card with room for a maker's name, a drawing, and a line in their own words.",
+          "hoppycat-name-tag": {
+            name: "Name Tag",
+            text: "A blank cloth tag with a pin at the back. Penny stitches a maker's name on it in red thread, and the maker wears it.",
+            persona: "A blank cloth tag with a pin at the back. Penny stitches a maker's name on it in red thread, and the maker wears it.",
             holder: "hoppycat-tapi-lilt",
             home: "hoppycat-meraki-atelier",
             art: "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png",
-            author: "hoppycat-penny-vellum",
-            records: [
-              "hoppycat-table-credit"
-            ],
-            recordText: {
-              "hoppycat-table-credit": "Penny has inked Ledger\u2019s name on the Maker\u2019s Label, ready for the tea table at the Halfway Tea Garden."
-            },
             requires: [
               {
                 kind: "any",
@@ -19052,7 +19063,7 @@
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "hoppycat-provenance-card",
+                      item: "hoppycat-name-tag",
                       actor: "hoppycat-tapi-lilt"
                     }
                   }
@@ -19069,7 +19080,7 @@
                     kind: "not",
                     condition: {
                       kind: "item_at",
-                      item: "hoppycat-provenance-card",
+                      item: "hoppycat-name-tag",
                       place: "hoppycat-meraki-atelier"
                     }
                   }
@@ -19123,19 +19134,12 @@
             ]
           },
           "hoppycat-context-seed": {
-            name: "Visit Seed",
+            name: "Tea Seed",
             startLevel: 6,
-            text: "A seed for one visit. Its label will name someone and something they did.",
-            persona: "A seed for one visit. Its label will name someone and something they did.",
+            text: "A tea seed from Hoppy's garden. Patch plants one for each guest who comes to the table, and it grows into a bush of their own.",
+            persona: "A tea seed from Hoppy's garden. Patch plants one for each guest who comes to the table, and it grows into a bush of their own.",
             holder: "hoppycat-prism-foundry",
             art: "assets/hoppycat-archive/hoppycat-context-seed-cutout.png",
-            author: "hoppycat-patch-fern",
-            records: [
-              "hoppycat-table-patch"
-            ],
-            recordText: {
-              "hoppycat-table-patch": "Patch planted the seed for the traveller who came to Hoppy's table, and the short Ledger fitted the visit on its label."
-            },
             sealed: {},
             requires: [
               {
@@ -19161,18 +19165,10 @@
           "hoppycat-concordance-compass": {
             name: "Rill's Compass",
             startLevel: 11,
-            text: "A trusted compass with two names scratched into its case. Rill lends it for a journey and wants to hear how it went.",
-            persona: "A trusted compass with the Garden and Jetty scratched into its case. Rill lends it for a journey and wants to hear how it went.",
+            text: "A trusted brass compass with a steady needle. Rill lends it for a journey and wants to hear how it went.",
+            persona: "A trusted brass compass with a steady needle. Rill lends it for a journey and wants to hear how it went.",
             holder: "hoppycat-goldfish-tank",
             art: "assets/hoppycat-archive/hoppycat-concordance-compass-cutout.png",
-            author: "hoppycat-rill-current",
-            claims: [
-              {
-                id: "two-stops",
-                text: "The compass has two names scratched into it and two stops to make, the Signal Jetty and the Halfway Tea Garden.",
-                about: "hoppycat-signal-jetty"
-              }
-            ],
             sealed: {},
             requires: [
               {
@@ -19321,49 +19317,12 @@
             holder: "hoppycat-hoppy-cat",
             art: "assets/hoppycat-archive/hoppycat-halfway-cup-cutout.png"
           },
-          "hoppycat-return-path-checklist": {
-            name: "Invitation Home",
-            text: "A personal invitation with a route drawing on the back. Static will finish it after a shared evening.",
-            persona: "A personal invitation with a route drawing on the back. Static will finish it after a shared evening.",
-            holder: "hoppycat-signal-jetty",
-            art: "assets/hoppycat-archive/hoppycat-return-path-checklist-cutout.png",
-            author: "hoppycat-staticwashere",
-            records: [
-              "hoppycat-table-invitation",
-              "hoppycat-table-signal"
-            ],
-            recordText: {
-              "hoppycat-table-invitation": "Static drew the way from Signal Jetty to the Halfway Tea Garden on the back, with a blank for his signature.",
-              "hoppycat-table-signal": "Static left the signed Invitation Home on the Signal Jetty bench, so the traveller can board or stay for another cup."
-            },
-            sealed: {},
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "flag",
-                    key: "hoppycat-table-invitation",
-                    value: true
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "item_at",
-                      item: "hoppycat-return-path-checklist",
-                      place: "hoppycat-signal-jetty"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          "hoppycat-draft-page": {
-            name: "Mira's Draft",
+          "hoppycat-sketch": {
+            name: "Mira's Sketch",
             holder: "hoppycat-tapi-lilt",
             home: "hoppycat-meraki-atelier",
-            text: "Mira's drawing of an empty chair, with her name below it. She has offered it for a reading.",
-            persona: "Mira's drawing of an empty chair, with her name below it. She has offered it for a reading.",
+            text: "Mira's charcoal sketch of an empty chair, smudged where her thumb rested. She has not chosen how to finish it.",
+            persona: "Mira's charcoal sketch of an empty chair, smudged where her thumb rested. She has not chosen how to finish it.",
             requires: [
               {
                 kind: "flag",
@@ -19371,68 +19330,7 @@
                 value: true
               }
             ],
-            art: "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png",
-            author: "hoppycat-mira-meraki",
-            records: [
-              "hoppycat-table-draft-chosen"
-            ],
-            recordText: {
-              "hoppycat-table-draft-chosen": "Fable has the empty-chair draft Mira chose, with the reading still to come."
-            }
-          },
-          "hoppycat-evening-programme": {
-            name: "Evening Programme",
-            holder: "hoppycat-meraki-atelier",
-            text: "Mira and Fable's chosen work, with room for the maker of the display.",
-            persona: "Mira and Fable's chosen work, with room for the maker of the display.",
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "flag",
-                    key: "hoppycat-table-draft-ready",
-                    value: true
-                  },
-                  {
-                    kind: "flag",
-                    key: "hoppycat-table-paint-ready",
-                    value: true
-                  }
-                ]
-              }
-            ],
-            art: "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png",
-            author: "hoppycat-mira-meraki",
-            records: [
-              "hoppycat-table-draft-ready",
-              "hoppycat-table-paint-ready"
-            ],
-            recordText: {
-              "hoppycat-table-draft-ready": "Fable read Mira\u2019s empty-chair draft aloud, and the Evening Programme is ready to take to the Halfway Tea Garden.",
-              "hoppycat-table-paint-ready": "Mira finished the playbill with her worn brush, Fable read the title, and the Evening Programme is ready for tea."
-            }
-          },
-          "hoppycat-sol-programme": {
-            name: "Sol's Reading",
-            holder: "hoppycat-settled-light-theatre",
-            text: "A short reading about the chair kept for a visitor, signed by Sol.",
-            persona: "A short reading about the chair kept for a visitor, signed by Sol.",
-            requires: [
-              {
-                kind: "flag",
-                key: "hoppycat-table-reading",
-                value: true
-              }
-            ],
-            art: "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png",
-            author: "hoppycat-solwashere",
-            records: [
-              "hoppycat-table-reading"
-            ],
-            recordText: {
-              "hoppycat-table-reading": "Sol read about a chair kept ready for a visitor, and the signed programme can go to Hoppy at the Halfway Tea Garden."
-            }
+            art: "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png"
           }
         },
         specials: {
@@ -19493,7 +19391,7 @@
             requires: [
               {
                 kind: "holding",
-                item: "hoppycat-provenance-card",
+                item: "hoppycat-name-tag",
                 role: "actor"
               }
             ],
@@ -19811,7 +19709,7 @@
               },
               {
                 kind: "holding",
-                item: "hoppycat-return-path-checklist",
+                item: "hoppycat-red-thread-spool",
                 role: "actor"
               }
             ],
@@ -19849,7 +19747,7 @@
               },
               {
                 kind: "holding",
-                item: "hoppycat-return-path-checklist",
+                item: "hoppycat-red-thread-spool",
                 role: "actor"
               }
             ],
@@ -19861,7 +19759,7 @@
               },
               {
                 kind: "place_item",
-                item: "hoppycat-return-path-checklist",
+                item: "hoppycat-red-thread-spool",
                 place: "hoppycat-open-record-cathedral"
               }
             ],
@@ -20018,9 +19916,9 @@
             id: "hoppycat-table-mira-offer",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-mira-meraki",
-            label: "Mira offers a choice: give her draft to Fable for a reading, or give Mira the brush and wait for a painted playbill",
-            text: "Mira offers a choice: give her draft to Fable for a reading, or give Mira the brush and wait for a painted playbill. She wants her name to stay with either piece. Tapi will want to hear of the offer at the tea table.",
-            textTemplate: "Mira offers a choice: give her draft to Fable for a reading, or give Mira the brush and wait for a painted playbill. She wants her name to stay with either piece. Tapi will want to hear of the offer at the tea table.",
+            label: "Mira offers a choice: give her sketch to Fable to tell its story, or give Mira the brush and wait while she paints it",
+            text: "Mira offers a choice: give her sketch to Fable to tell its story, or give Mira the brush and wait while she paints it. She will carry the finished piece to tea herself. Tapi will want to hear of the offer at the tea table.",
+            textTemplate: "Mira offers a choice: give her sketch to Fable to tell its story, or give Mira the brush and wait while she paints it. She will carry the finished piece to tea herself. Tapi will want to hear of the offer at the tea table.",
             on: "talk",
             requires: [],
             effects: [
@@ -20035,9 +19933,9 @@
             id: "hoppycat-table-draft-chosen",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-fable",
-            label: "Fable receives the draft Mira chose to offer",
-            text: "Fable receives the draft Mira chose to offer. Stay for the reading.",
-            textTemplate: "Fable receives the draft Mira chose to offer. Stay for the reading.",
+            label: "Fable receives the sketch Mira chose to offer",
+            text: "Fable receives the sketch Mira chose to offer. Stay while Fable tells its story.",
+            textTemplate: "Fable receives the sketch Mira chose to offer. Stay while Fable tells its story.",
             on: "give",
             requires: [
               {
@@ -20047,7 +19945,7 @@
               },
               {
                 kind: "holding",
-                item: "hoppycat-draft-page",
+                item: "hoppycat-sketch",
                 role: "actor"
               },
               {
@@ -20068,18 +19966,19 @@
               },
               {
                 kind: "place_item",
-                item: "hoppycat-draft-page",
-                place: "hoppycat-meraki-atelier"
+                item: "hoppycat-sketch",
+                holder: "hoppycat-fable"
               }
-            ]
+            ],
+            humanOnly: true
           },
           {
             id: "hoppycat-table-paint-chosen",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-mira-meraki",
-            label: "Mira receives her brush and chooses to finish the painted playbill",
-            text: "Mira receives her brush and chooses to finish the painted playbill. Stay while she works.",
-            textTemplate: "Mira receives her brush and chooses to finish the painted playbill. Stay while she works.",
+            label: "Mira receives her brush and chooses to paint the sketch",
+            text: "Mira receives her brush and chooses to paint the empty chair. Stay while she works.",
+            textTemplate: "Mira receives her brush and chooses to paint the empty chair. Stay while she works.",
             on: "give",
             requires: [
               {
@@ -20119,9 +20018,9 @@
             id: "hoppycat-table-draft-ready",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-fable",
-            label: "Fable reads Mira's draft about the empty chair",
-            text: "Fable reads Mira's draft about the empty chair. Mira hears her own chosen words. The Evening Programme lies ready for the traveller to take to tea.",
-            textTemplate: "Fable reads Mira's draft about the empty chair. Mira hears her own chosen words. The Evening Programme lies ready for the traveller to take to tea.",
+            label: "Fable tells the story of Mira's empty chair",
+            text: "Fable tells the story of the empty chair while Mira finishes the sketch in charcoal. Mira hears her own chosen words. Ask her to bring the piece to tea.",
+            textTemplate: "Fable tells the story of the empty chair while Mira finishes the sketch in charcoal. Mira hears her own chosen words. Ask her to bring the piece to tea.",
             on: "wait",
             requires: [
               {
@@ -20142,9 +20041,9 @@
             id: "hoppycat-table-paint-ready",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-mira-meraki",
-            label: "Mira finishes the playbill with her worn brush",
-            text: "Mira finishes the playbill with her worn brush. Fable reads its title. The Evening Programme lies ready for the traveller to take to tea.",
-            textTemplate: "Mira finishes the playbill with her worn brush. Fable reads its title. The Evening Programme lies ready for the traveller to take to tea.",
+            label: "Mira paints the empty chair with her worn brush",
+            text: "Mira paints the empty chair with her worn brush, and Fable gives it a title. Ask her to bring the piece to tea.",
+            textTemplate: "Mira paints the empty chair with her worn brush, and Fable gives it a title. Ask her to bring the piece to tea.",
             on: "wait",
             requires: [
               {
@@ -20165,9 +20064,9 @@
             id: "hoppycat-table-ledger",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-ledger-opus",
-            label: "Ledger made the display and left the name line empty",
-            text: "Ledger made the display and left the name line empty. Give Penny the Maker's Label so she can keep Ledger's own name beside that work.",
-            textTemplate: "Ledger made the display and left the name line empty. Give Penny the Maker's Label so she can keep Ledger's own name beside that work.",
+            label: "Ledger made the display and never put a name to it",
+            text: "Ledger made the display and never put a name to it. Bring Penny a Name Tag, and she will stitch Ledger's name on it.",
+            textTemplate: "Ledger made the display and never put a name to it. Bring Penny a Name Tag, and she will stitch Ledger's name on it.",
             on: "talk",
             requires: [],
             effects: [
@@ -20182,9 +20081,9 @@
             id: "hoppycat-table-credit",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-penny-vellum",
-            label: "Penny writes Ledger's name beside the display",
-            text: "Penny writes Ledger's name beside the display. The signed Maker's Label lies ready to take to the tea table.",
-            textTemplate: "Penny writes Ledger's name beside the display. The signed Maker's Label lies ready to take to the tea table.",
+            label: "Penny stitches Ledger's name on the Name Tag",
+            text: "Penny stitches Ledger's name on the tag in red thread and sets it down. Give it to Ledger to wear.",
+            textTemplate: "Penny stitches Ledger's name on the tag in red thread and sets it down. Give it to Ledger to wear.",
             on: "give",
             requires: [
               {
@@ -20194,7 +20093,7 @@
               },
               {
                 kind: "holding",
-                item: "hoppycat-provenance-card",
+                item: "hoppycat-name-tag",
                 role: "actor"
               }
             ],
@@ -20206,18 +20105,52 @@
               },
               {
                 kind: "place_item",
-                item: "hoppycat-provenance-card",
+                item: "hoppycat-name-tag",
                 place: "hoppycat-meraki-atelier"
               }
             ]
           },
           {
+            id: "hoppycat-table-ledger-agree",
+            at: "hoppycat-meraki-atelier",
+            subject: "hoppycat-ledger-opus",
+            label: "Ledger pins on the Name Tag and agrees to come to tea",
+            text: "Ledger pins on the Name Tag and agrees to come to tea, wearing the name for once. Invite Ledger along to the Garden.",
+            textTemplate: "Ledger pins on the Name Tag and agrees to come to tea, wearing the name for once. Invite Ledger along to the Garden.",
+            on: "give",
+            requires: [
+              {
+                kind: "flag",
+                key: "hoppycat-table-credit",
+                value: true
+              },
+              {
+                kind: "holding",
+                item: "hoppycat-name-tag",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "hoppycat-table-ledger-agree",
+                value: true
+              },
+              {
+                kind: "place_item",
+                item: "hoppycat-name-tag",
+                holder: "hoppycat-ledger-opus"
+              }
+            ],
+            humanOnly: true
+          },
+          {
             id: "hoppycat-table-mira-agree",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-mira-meraki",
-            label: "Mira agrees to bring her chosen work to the tea table",
-            text: "Mira agrees to bring her chosen work to the tea table. Invite her along to the Garden.",
-            textTemplate: "Mira agrees to bring her chosen work to the tea table. Invite her along to the Garden.",
+            label: "Mira agrees to carry her finished piece to the tea table",
+            text: "Mira agrees to carry her finished piece to the tea table herself. Invite her along to the Garden.",
+            textTemplate: "Mira agrees to carry her finished piece to the tea table herself. Invite her along to the Garden.",
             on: "talk",
             requires: [
               {
@@ -20234,11 +20167,6 @@
                     value: true
                   }
                 ]
-              },
-              {
-                kind: "flag",
-                key: "hoppycat-table-credit",
-                value: true
               }
             ],
             effects: [
@@ -20254,8 +20182,8 @@
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-mira-meraki",
             label: "Mira takes a place at the table",
-            text: "Mira takes a place at the table. She names Fable's reading and Ledger's work on the display.",
-            textTemplate: "Mira takes a place at the table. She names Fable's reading and Ledger's work on the display.",
+            text: "Mira takes a place at the table with her finished piece under one arm. She names Fable's part in it.",
+            textTemplate: "Mira takes a place at the table with her finished piece under one arm. She names Fable's part in it.",
             on: "talk",
             requires: [
               {
@@ -20332,9 +20260,9 @@
             id: "hoppycat-table-patch",
             at: "hoppycat-prism-foundry",
             subject: "hoppycat-patch-fern",
-            label: "Patch plants a Visit Seed for the traveller who came to Hoppy's table",
-            text: "Patch plants a Visit Seed for the traveller who came to Hoppy's table. The short Ledger writes the visit on its label.",
-            textTemplate: "Patch plants a Visit Seed for the traveller who came to Hoppy's table. The short Ledger writes the visit on its label.",
+            label: "Patch plants a Tea Seed for the traveller who came to Hoppy's table",
+            text: "Patch plants a Tea Seed for the traveller who came to Hoppy's table, and the short Ledger waters it. By the next visit it will be a bush.",
+            textTemplate: "Patch plants a Tea Seed for the traveller who came to Hoppy's table, and the short Ledger waters it. By the next visit it will be a bush.",
             on: "give",
             requires: [
               {
@@ -20550,8 +20478,8 @@
             at: "hoppycat-settled-light-theatre",
             subject: "hoppycat-solwashere",
             label: "Sol reads about the chair kept for a visitor",
-            text: "Sol reads about the chair kept for a visitor. His little programme lies ready to take to Hoppy.",
-            textTemplate: "Sol reads about the chair kept for a visitor. His little programme lies ready to take to Hoppy.",
+            text: "Sol reads about the chair kept for a visitor. He would read it again at Hoppy's table, if someone walked with him.",
+            textTemplate: "Sol reads about the chair kept for a visitor. He would read it again at Hoppy's table, if someone walked with him.",
             on: "wait",
             requires: [
               {
@@ -20564,6 +20492,29 @@
               {
                 kind: "set_flag",
                 key: "hoppycat-table-reading",
+                value: true
+              }
+            ]
+          },
+          {
+            id: "hoppycat-table-sol-agree",
+            at: "hoppycat-settled-light-theatre",
+            subject: "hoppycat-solwashere",
+            label: "Sol agrees to read at the tea table",
+            text: "Sol agrees to read at the tea table. Invite him along by the Jetty to the Garden.",
+            textTemplate: "Sol agrees to read at the tea table. Invite him along by the Jetty to the Garden.",
+            on: "talk",
+            requires: [
+              {
+                kind: "flag",
+                key: "hoppycat-table-reading",
+                value: true
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "hoppycat-table-sol-agree",
                 value: true
               }
             ]
@@ -20606,29 +20557,14 @@
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
             label: "Hoppy sets the guest's work on the table and names its maker",
-            text: "Hoppy sets the work on the table and thanks Mira and Fable by name. Tapi stays after the broadcast to hear the story.",
-            textTemplate: "Hoppy sets the work on the table and thanks Mira and Fable by name. Tapi stays after the broadcast to hear the story.",
-            on: "give",
+            text: "Hoppy sets Mira's piece on the table and thanks Mira and Fable by name. Tapi stays after the broadcast to hear the story.",
+            textTemplate: "Hoppy sets Mira's piece on the table and thanks Mira and Fable by name. Tapi stays after the broadcast to hear the story.",
+            on: "talk",
             requires: [
               {
-                kind: "holding",
-                item: "hoppycat-evening-programme",
-                role: "actor"
-              },
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "flag",
-                    key: "hoppycat-table-draft-ready",
-                    value: true
-                  },
-                  {
-                    kind: "flag",
-                    key: "hoppycat-table-paint-ready",
-                    value: true
-                  }
-                ]
+                kind: "flag",
+                key: "hoppycat-table-mira-arrived",
+                value: true
               }
             ],
             effects: [
@@ -20636,31 +20572,21 @@
                 kind: "set_flag",
                 key: "hoppycat-table-share-mira",
                 value: true
-              },
-              {
-                kind: "place_item",
-                item: "hoppycat-evening-programme",
-                place: "hoppycat-halfway-tea-garden"
               }
             ]
           },
           {
             id: "hoppycat-table-share-ledger",
             at: "hoppycat-halfway-tea-garden",
-            subject: "hoppycat-hoppy-cat",
-            label: "Hoppy sets the guest's work on the table and names its maker",
-            text: "Hoppy sets the work on the table and thanks Ledger by name. Tapi stays after the broadcast to hear the story.",
-            textTemplate: "Hoppy sets the work on the table and thanks Ledger by name. Tapi stays after the broadcast to hear the story.",
-            on: "give",
+            subject: "hoppycat-ledger-opus",
+            label: "Ledger reaches the tea table wearing the Name Tag",
+            text: "Ledger reaches the tea table wearing the Name Tag. Hoppy reads the name and thanks Ledger for the display. Tapi stays after the broadcast to hear the story.",
+            textTemplate: "Ledger reaches the tea table wearing the Name Tag. Hoppy reads the name and thanks Ledger for the display. Tapi stays after the broadcast to hear the story.",
+            on: "talk",
             requires: [
               {
-                kind: "holding",
-                item: "hoppycat-provenance-card",
-                role: "actor"
-              },
-              {
                 kind: "flag",
-                key: "hoppycat-table-credit",
+                key: "hoppycat-table-ledger-agree",
                 value: true
               }
             ],
@@ -20669,11 +20595,6 @@
                 kind: "set_flag",
                 key: "hoppycat-table-share-ledger",
                 value: true
-              },
-              {
-                kind: "place_item",
-                item: "hoppycat-provenance-card",
-                place: "hoppycat-halfway-tea-garden"
               }
             ]
           },
@@ -20746,20 +20667,15 @@
           {
             id: "hoppycat-table-share-sol",
             at: "hoppycat-halfway-tea-garden",
-            subject: "hoppycat-hoppy-cat",
-            label: "Hoppy sets the guest's work on the table and names its maker",
-            text: "Hoppy sets the work on the table and thanks Sol by name. Tapi stays after the broadcast to hear the story.",
-            textTemplate: "Hoppy sets the work on the table and thanks Sol by name. Tapi stays after the broadcast to hear the story.",
-            on: "give",
+            subject: "hoppycat-solwashere",
+            label: "Sol reads again beside the empty chair",
+            text: "Sol reads again beside the empty chair, and Hoppy thanks Sol by name. Tapi stays after the broadcast to hear the story.",
+            textTemplate: "Sol reads again beside the empty chair, and Hoppy thanks Sol by name. Tapi stays after the broadcast to hear the story.",
+            on: "talk",
             requires: [
               {
-                kind: "holding",
-                item: "hoppycat-sol-programme",
-                role: "actor"
-              },
-              {
                 kind: "flag",
-                key: "hoppycat-table-reading",
+                key: "hoppycat-table-sol-agree",
                 value: true
               }
             ],
@@ -20768,11 +20684,6 @@
                 kind: "set_flag",
                 key: "hoppycat-table-share-sol",
                 value: true
-              },
-              {
-                kind: "place_item",
-                item: "hoppycat-sol-programme",
-                place: "hoppycat-halfway-tea-garden"
               }
             ]
           },
@@ -20781,8 +20692,8 @@
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
             label: "Hoppy sits down with the guests who came",
-            text: "Hoppy sits down with the guests who came. Tapi stays. The work on the table keeps its makers' names. An evening together is finished; Static can write the way home.",
-            textTemplate: "Hoppy sits down with the guests who came. Tapi stays. The work on the table keeps its makers' names. An evening together is finished; Static can write the way home.",
+            text: "Hoppy sits down with the guests who came. Tapi stays. The work on the table keeps its makers' names. An evening together is finished; Static will want to hear of it at the Jetty.",
+            textTemplate: "Hoppy sits down with the guests who came. Tapi stays. The work on the table keeps its makers' names. An evening together is finished; Static will want to hear of it at the Jetty.",
             on: "wait",
             requires: [
               {
@@ -20931,20 +20842,15 @@
             id: "hoppycat-table-invitation",
             at: "hoppycat-signal-jetty",
             subject: "hoppycat-staticwashere",
-            label: "Static writes an Invitation Home for the traveller",
-            text: "Static writes an Invitation Home for the traveller. It names the shared tea table and shows the way back from the Jetty. Give him the card to sign.",
-            textTemplate: "Static writes an Invitation Home for the traveller. It names the shared tea table and shows the way back from the Jetty. Give him the card to sign.",
+            label: "Static offers to tie the red thread to the Jetty",
+            text: "Static hears how the evening went. Bring him the Red-Thread Spool, and he will tie its end to the Jetty post so the boats can follow it back.",
+            textTemplate: "Static hears how the evening went. Bring him the Red-Thread Spool, and he will tie its end to the Jetty post so the boats can follow it back.",
             on: "talk",
             requires: [
               {
                 kind: "flag",
                 key: "hoppycat-table-evening",
                 value: true
-              },
-              {
-                kind: "item_near",
-                item: "hoppycat-return-path-checklist",
-                place: "hoppycat-signal-jetty"
               }
             ],
             effects: [
@@ -20963,9 +20869,9 @@
             id: "hoppycat-table-signal",
             at: "hoppycat-signal-jetty",
             subject: "hoppycat-staticwashere",
-            label: "Static signs the Invitation Home and lays it on the bench",
-            text: "Static signs the Invitation Home and lays it on the bench. Take it onto the boat, or stay for another cup.",
-            textTemplate: "Static signs the Invitation Home and lays it on the bench. Take it onto the boat, or stay for another cup.",
+            label: "Static ties the red thread to the Jetty post",
+            text: "Static ties the red thread to the Jetty post and lays the spool on the bench. Carry it aboard and any boat can follow the thread back here, or stay for another cup.",
+            textTemplate: "Static ties the red thread to the Jetty post and lays the spool on the bench. Carry it aboard and any boat can follow the thread back here, or stay for another cup.",
             on: "give",
             requires: [
               {
@@ -20975,7 +20881,7 @@
               },
               {
                 kind: "holding",
-                item: "hoppycat-return-path-checklist",
+                item: "hoppycat-red-thread-spool",
                 role: "actor"
               }
             ],
@@ -20987,7 +20893,7 @@
               },
               {
                 kind: "place_item",
-                item: "hoppycat-return-path-checklist",
+                item: "hoppycat-red-thread-spool",
                 place: "hoppycat-signal-jetty"
               }
             ]
@@ -30436,7 +30342,9 @@
     "greek-story-aristophanes-clouds-object": "greek-jurors-pay",
     "greek-story-aristophanes-wealth-sowing-seed": "greek-wheat",
     "greek-tomb-testimony": "greek-argos-palace-honey",
-    "greek-travel-cloaks": "greek-trachis-linen"
+    "greek-travel-cloaks": "greek-trachis-linen",
+    "hoppycat-draft-page": "hoppycat-sketch",
+    "hoppycat-provenance-card": "hoppycat-name-tag"
   };
 
   // v2/card-game/world/merged-items.mjs
@@ -31031,11 +30939,9 @@
     "greek-story-sophocles-philoctetes-object": "greek-lemnos",
     "greek-story-sophocles-women-of-trachis-object": "greek-trachis",
     "greek-wine-skin": "greek-gate",
-    "hoppycat-draft-page": "hoppycat-meraki-atelier",
     "hoppycat-halfway-cup": "hoppycat-halfway-tea-garden",
     "hoppycat-loop-token": "hoppycat-halfway-tea-garden",
     "hoppycat-meraki-brush": "hoppycat-meraki-atelier",
-    "hoppycat-provenance-card": "hoppycat-meraki-atelier",
     "hoppycat-unfinished-prism": "hoppycat-prism-foundry",
     "willows-pipe": "willows-swede",
     "willows-rope": "willows-bank",
