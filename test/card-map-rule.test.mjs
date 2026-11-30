@@ -15,6 +15,7 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { visitors } from "../v2/card-game/human-cast.mjs";
 import { guardedExits } from "../v2/card-game/resident-guard.mjs";
 import { exits } from "../v2/card-game/world.mjs";
+import { ACADEMY, academyRooms } from "../v2/card-game/world/academy-layout.mjs";
 
 const TOWNS = {
   ratiradio: ["ratiradio-staff-kitchen", "ratiradio-dispatch-window", "ratiradio-listening-room", "ratiradio-broadcast-booth"].filter((id) => packPlaces[id]),
@@ -55,6 +56,8 @@ const TOWNS = {
     "greek-eleusis",
     "greek-eleusis-lower-precinct",
     "greek-colonus",
+    ACADEMY,
+    ...academyRooms,
     "greek-attic-farm",
     "greek-acharnae",
     "greek-acharnae-stall",

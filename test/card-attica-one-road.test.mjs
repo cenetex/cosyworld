@@ -78,7 +78,7 @@ describe("one road in Attica", () => {
       grove,
       "greek-acharnae",
     ]);
-    expect(exits(local, grove, "vale")).toEqual([farm]);
+    expect(exits(local, grove, "vale")).toEqual([farm, "greek-academy"]);
     expect(exits(local, landing, "vale")).toEqual([precinct]);
 
     const visit = [precinct, landing, precinct, farm, grove, farm, precinct, sanctuary];

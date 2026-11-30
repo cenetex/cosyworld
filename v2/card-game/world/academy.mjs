@@ -172,8 +172,8 @@ function draw(world, index) {
 export function academyQuestText(world, place) {
   const index = rooms.indexOf(place);
   if (index === -1 || !packOn(world, PACK)) return null;
-  const quest = world.academy?.[index]?.quest;
-  return quests[quest ?? draw(world, index)]?.text ?? null;
+  const offer = world.academy?.[index];
+  return offer && !offer.opened ? quests[offer.quest]?.text ?? null : null;
 }
 
 function completes(before, after, quest, action) {

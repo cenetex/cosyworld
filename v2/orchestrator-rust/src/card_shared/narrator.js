@@ -2412,7 +2412,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 58,
+        revision: 59,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2458,7 +2458,7 @@
               "greek-colonus"
             ],
             backdrop: "assets/greek-drama/academy-entrance.webp",
-            text: "Beyond the grove, a stone portico leads to the Academy. The first door asks what you can do with another traveler."
+            seed: "Beyond the grove, a stone portico leads to the Academy. The first door asks what you can do with another traveler."
           },
           "greek-academy-porch": {
             name: "Socrates\u2019 Porch",
@@ -2466,7 +2466,7 @@
               "greek-academy"
             ],
             backdrop: "assets/greek-drama/academy-porch.webp",
-            text: "A stone bench faces the road. Socrates has worn a smooth spot into the step with his bare feet."
+            seed: "A stone bench faces the road. Socrates has worn a smooth spot into the step with his bare feet."
           },
           "greek-academy-court": {
             name: "Plato\u2019s Court",
@@ -2474,7 +2474,7 @@
               "greek-academy-porch"
             ],
             backdrop: "assets/greek-drama/academy-court.webp",
-            text: "Light falls from the open roof onto a wall marked with circles. Plato sits where the sun reaches the floor."
+            seed: "Light falls from the open roof onto a wall marked with circles. Plato sits where the sun reaches the floor."
           },
           "greek-academy-walk": {
             name: "Aristotle\u2019s Walk",
@@ -2482,7 +2482,7 @@
               "greek-academy-court"
             ],
             backdrop: "assets/greek-drama/academy-walk.webp",
-            text: "A covered walk borders a garden. Aristotle stops here to watch what grows along the edge of the path."
+            seed: "A covered walk borders a garden. Aristotle stops here to watch what grows along the edge of the path."
           },
           "greek-academy-workshop": {
             name: "Wittgenstein\u2019s Workshop",
@@ -2490,7 +2490,7 @@
               "greek-academy-walk"
             ],
             backdrop: "assets/greek-drama/academy-workshop.webp",
-            text: "A low workbench stands beside the door. Wittgenstein has put a chair near it for whoever comes in."
+            seed: "A low workbench stands beside the door. Wittgenstein has put a chair near it for whoever comes in."
           },
           "greek-academy-gallery": {
             name: "Baudrillard\u2019s Gallery",
@@ -2498,7 +2498,7 @@
               "greek-academy-workshop"
             ],
             backdrop: "assets/greek-drama/academy-gallery.webp",
-            text: "Rectangles of light cross the floor where pictures used to hang. Baudrillard watches the empty wall."
+            seed: "Rectangles of light cross the floor where pictures used to hang. Baudrillard watches the empty wall."
           },
           "greek-harbor": {
             name: "The Wine-Dark Harbor",
@@ -3689,8 +3689,7 @@
             home: "greek-academy-porch",
             travels: false,
             standoffs: false,
-            text: "An older Athenian in a plain cloak, barefoot on the porch.",
-            seed: "Socrates of Athens examines ordinary claims through short, direct questions.",
+            seed: "Barefoot and plainly dressed, Socrates of Athens tests ordinary claims with short, direct questions.",
             tastes: {
               likes: "A good question with a concrete example",
               sore: "Certainty about things nobody has examined"
@@ -3703,8 +3702,7 @@
             home: "greek-academy-court",
             travels: false,
             standoffs: false,
-            text: "An Athenian with a long beard and a sidelong look at the sunlit wall.",
-            seed: "Plato of Athens thinks in images and dialogues, asking what lies behind familiar appearances.",
+            seed: "Long-bearded Plato of Athens thinks in images and dialogues, asking what lies behind familiar appearances.",
             tastes: {
               likes: "A well-chosen comparison",
               sore: "Taking a familiar appearance for an explanation"
@@ -3717,8 +3715,7 @@
             home: "greek-academy-walk",
             travels: false,
             standoffs: false,
-            text: "A bearded man walks slowly along the edge of the garden.",
-            seed: "Aristotle of Stagira studies particular cases, living things, habits and what each thing does.",
+            seed: "As Aristotle of Stagira walks the garden, he studies living things and what each one does in a particular case.",
             tastes: {
               likes: "Careful observations of the particular case",
               sore: "A rule based on just one example"
@@ -5369,7 +5366,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Phaedra\u2019s Nurse asks for help with the dispute at The Palace Steps at Troezen.",
-            text: "Phaedra left a sealed accusation. I was the one who spoke to Hippolytus, and I will answer for what I said if Theseus calls me.",
+            text: "Phaedra is dead, and she left word accusing Hippolytus. I was the one who spoke to him, and I will answer for what I said if Theseus calls me.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -25422,9 +25419,15 @@
           "greek-road-colonus-marathon",
           "greek-assembly",
           "greek-attic-farm",
+          "greek-academy",
+          "greek-academy-court",
           "greek-marathon"
         ],
         shelter: [
+          "greek-academy-porch",
+          "greek-academy-walk",
+          "greek-academy-workshop",
+          "greek-academy-gallery",
           "greek-demos-house",
           "greek-thinkery",
           "greek-jury-house"
@@ -35410,6 +35413,9 @@
       ...sleepPortraitAssets.filter((file) => file.includes("/shared/")),
       ...castCombatFacings("right"),
       ...rarityPortraitAssets.filter((file) => file.startsWith("assets/combat/")),
+      "assets/greek-drama/academy-socrates.webp",
+      "assets/greek-drama/academy-plato.webp",
+      "assets/greek-drama/academy-aristotle.webp",
       "assets/boardyai/boardyai.png",
       "assets/wittgenstein/wittgenstein.webp",
       "assets/wittgenstein/wittgenstein-sleeping.webp",

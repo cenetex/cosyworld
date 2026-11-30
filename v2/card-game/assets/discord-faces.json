@@ -9,6 +9,16 @@
   "y": 0.005,
   "size": 0.35
  },
+ "assets/greek-drama/academy-plato.webp": {
+  "x": 0.225,
+  "y": 0,
+  "size": 0.55
+ },
+ "assets/greek-drama/academy-aristotle.webp": {
+  "x": 0.24,
+  "y": 0,
+  "size": 0.51
+ },
  "assets/greek-drama/chthonic-antigone.png": {
   "x": 0.258,
   "y": 0,
