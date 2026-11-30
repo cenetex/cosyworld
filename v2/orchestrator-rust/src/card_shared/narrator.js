@@ -2412,7 +2412,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 58,
+        revision: 59,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2535,7 +2535,7 @@
           },
           "greek-gate": {
             name: "Theban City Gate",
-            seed: "The gate opens onto the Exposed Battlefield. The guard accepts Creon\u2019s Writ or the Herald\u2019s Truce.",
+            seed: "The gate opens onto the Exposed Battlefield. The guard accepts Creon\u2019s Writ or an Olive Bough.",
             exits: [
               "greek-courtyard"
             ],
@@ -3803,13 +3803,18 @@
               {
                 want: {
                   kind: "person",
-                  target: "greek-theseus"
+                  target: "greek-creon"
                 },
                 when: [
                   {
                     kind: "holding",
                     item: "greek-household-token",
                     actor: "greek-ismene"
+                  },
+                  {
+                    kind: "holding",
+                    item: "greek-creon-writ",
+                    actor: "greek-creon"
                   }
                 ]
               },
@@ -3847,7 +3852,6 @@
             place: "greek-palace",
             home: "greek-palace",
             values: {
-              "greek-decree": 5,
               "greek-creon-writ": 5,
               "greek-household-token": 2
             },
@@ -3856,9 +3860,16 @@
             wants: [
               {
                 want: {
-                  kind: "item",
-                  target: "greek-decree"
-                }
+                  kind: "person",
+                  target: "greek-ismene"
+                },
+                when: [
+                  {
+                    kind: "holding",
+                    item: "greek-creon-writ",
+                    actor: "greek-creon"
+                  }
+                ]
               },
               {
                 want: {
@@ -3868,9 +3879,12 @@
                 },
                 when: [
                   {
-                    kind: "holding",
-                    item: "greek-decree",
-                    actor: "greek-creon"
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "greek-creon-writ",
+                      actor: "greek-creon"
+                    }
                   }
                 ]
               }
@@ -3884,10 +3898,20 @@
             name: "The Gate Guard",
             place: "greek-gate",
             home: "greek-gate",
+            homeWhen: {
+              place: "greek-harbor",
+              requires: [
+                {
+                  kind: "holding",
+                  item: "greek-wine-skin",
+                  actor: "greek-guard"
+                }
+              ]
+            },
             values: {
               "greek-provisions": 1,
-              "greek-decree": 5,
               "greek-bread": 2,
+              "greek-wine-skin": 4,
               "greek-creon-writ": 7,
               "greek-olive-branch": 6
             },
@@ -3899,17 +3923,42 @@
             },
             wants: [
               {
+                id: "wine",
                 want: {
                   kind: "item",
-                  target: "greek-bread",
+                  target: "greek-wine-skin"
+                },
+                when: [
+                  {
+                    kind: "holding",
+                    item: "greek-creon-writ",
+                    actor: "greek-creon"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "greek-wine-skin",
+                      actor: "greek-guard"
+                    }
+                  }
+                ]
+              },
+              {
+                id: "drink",
+                want: {
+                  kind: "item",
+                  target: "greek-wine-skin",
                   step: {
-                    verb: "eat"
+                    verb: "eat",
+                    at: "greek-harbor",
+                    with: "greek-shipmaster"
                   }
                 },
                 when: [
                   {
                     kind: "holding",
-                    item: "greek-decree",
+                    item: "greek-wine-skin",
                     actor: "greek-guard"
                   }
                 ]
@@ -3924,15 +3973,16 @@
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-decree",
-                      actor: "greek-guard"
+                      item: "greek-creon-writ",
+                      actor: "greek-creon"
                     }
                   }
                 ]
               }
             ],
             bonds: {
-              "greek-baker": 2
+              "greek-baker": 2,
+              "greek-shipmaster": 2
             }
           },
           "greek-baker": {
@@ -3971,7 +4021,6 @@
             place: "greek-well",
             home: "greek-well",
             values: {
-              "greek-decree": 3,
               "greek-household-token": 2
             },
             seed: "The Chorus Elder of Thebes.",
@@ -4015,6 +4064,9 @@
                 verb: "eat",
                 at: "greek-piraeus"
               }
+            },
+            bonds: {
+              "greek-guard": 2
             }
           },
           "greek-rhapsode": {
@@ -6465,9 +6517,9 @@
           },
           "greek-wine-skin": {
             name: "Wine",
-            holder: "greek-gate",
+            holder: "greek-courtyard",
             art: "assets/greek-drama/wine-skin.png",
-            home: "greek-gate",
+            home: "greek-courtyard",
             tags: [
               "drink",
               "staple"
@@ -6491,37 +6543,6 @@
             art: "assets/greek-drama/shovel.png",
             home: "greek-gate"
           },
-          "greek-decree": {
-            name: "The Burial Decree",
-            startLevel: 19,
-            holder: "greek-guard",
-            seed: "Creon\u2019s decree forbidding burial of the brother left outside the city.",
-            art: "assets/greek-drama/decree.png",
-            author: "greek-creon",
-            claims: [
-              {
-                id: "no-burial",
-                text: "By the seal of Thebes, Polynices shall lie outside the city walls without burial or mourning.",
-                about: "greek-polynices-hollow"
-              }
-            ]
-          },
-          "greek-household-token": {
-            name: "Household Token",
-            holder: "greek-baker",
-            seed: "A seal naming the bereaved household for a public petition.",
-            art: "assets/greek-drama/household-token.png",
-            author: "greek-ismene",
-            teachesQuest: "greek-household-token",
-            questReadText: "Ismene asks you to put the Household Token back into her hands so she can speak for her own house.",
-            claims: [
-              {
-                id: "seal",
-                text: "Let the bearer of this seal speak for the mourning house of Oedipus, even if the family can send only one voice.",
-                about: "greek-ismene"
-              }
-            ]
-          },
           "greek-provisions": {
             name: "Travel Provisions",
             holder: "greek-harbor",
@@ -6541,6 +6562,22 @@
               ]
             },
             absentReturn: true
+          },
+          "greek-household-token": {
+            name: "Household Token",
+            holder: "greek-baker",
+            seed: "A seal naming the bereaved household for a public petition.",
+            art: "assets/greek-drama/household-token.png",
+            author: "greek-ismene",
+            teachesQuest: "greek-household-token",
+            questReadText: "Ismene asks you to put the Household Token back into her hands so she can speak for her own house.",
+            claims: [
+              {
+                id: "seal",
+                text: "Let the bearer of this seal speak for the mourning house of Oedipus, even if the family can send only one voice.",
+                about: "greek-ismene"
+              }
+            ]
           },
           "greek-olive-branch": {
             name: "Olive Bough",
@@ -6610,31 +6647,6 @@
                 kind: "flag",
                 key: "greek-ajax-open",
                 value: true
-              }
-            ]
-          },
-          "greek-ajax-plea": {
-            name: "Teucer\u2019s Written Plea",
-            holder: "greek-trojan-camp-lane",
-            art: "assets/greek-drama/ajax-plea.png",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-ajax-open",
-                value: true
-              },
-              {
-                kind: "flag",
-                key: "greek-ajax-plea-heard",
-                value: true
-              }
-            ],
-            author: "greek-ajax-teucer",
-            claims: [
-              {
-                id: "bury-ajax",
-                text: "Let Odysseus speak for Ajax\u2019s burial, for the chiefs may keep their quarrel and Ajax is owed the earth.",
-                about: "greek-ajax-odysseus"
               }
             ]
           },
@@ -6959,27 +6971,6 @@
             ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-object.webp",
             seed: "The object Chremylus asks you to bring to the dispute."
-          },
-          "greek-marathon-captive-bond": {
-            name: "The Captive\u2019s Bond",
-            holder: "greek-road-athens-marathon",
-            art: "assets/greek-drama/repertoire-greek-marathon-captive-bond.webp",
-            seed: "The bearer stands surety for Eurystheus while the guards hold him at the altar.",
-            author: "greek-marathon-keeper",
-            claims: [
-              {
-                id: "custody-terms",
-                text: "The watch must answer for Eurystheus until the city assumes his custody or Alcmene pledges her household\u2019s surety.",
-                about: "greek-marathon"
-              }
-            ],
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-open-door-marathon-captive-heard",
-                value: true
-              }
-            ]
           },
           "greek-acharnae-household-bond": {
             type: "greek-oil-flask",
@@ -7309,41 +7300,6 @@
             tags: [
               "food",
               "staple"
-            ]
-          },
-          "greek-marathon-guard-summons": {
-            name: "The Marathon Guard\u2019s Summons",
-            holder: "greek-marathon",
-            art: "assets/greek-drama/ajax-plea.png",
-            seed: "The watch posts the summons beside the altar where it holds the captive.",
-            lifecycle: "fixed",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-marathon-captive-disposition",
-                value: "public"
-              }
-            ],
-            author: "greek-marathon-keeper",
-            claims: [
-              {
-                id: "account",
-                text: "Demophon keeps Eurystheus in the city\u2019s custody and summons witnesses to hear Alcmene\u2019s claim.",
-                about: "greek-marathon"
-              }
-            ]
-          },
-          "greek-marathon-household-seal": {
-            name: "Alcmene\u2019s Surety Seal",
-            holder: "greek-marathon",
-            art: "assets/greek-drama/household-token.png",
-            seed: "Alcmene leaves her household seal beside the bond as her attendants take Eurystheus into custody.",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-marathon-captive-disposition",
-                value: "household"
-              }
             ]
           },
           "greek-eleusis-mothers-rite-cloth": {
@@ -7700,32 +7656,6 @@
             art: "assets/greek-drama/wheat.png",
             tags: [
               "staple"
-            ]
-          },
-          "greek-ajax-appeal-witness-seal": {
-            name: "The Vigil\u2019s Witness Seal",
-            holder: "greek-ajax-landing",
-            art: "assets/greek-drama/household-token.png",
-            seed: "A seal left at the landing for travelers who witnessed the appeal.",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-ajax-ending",
-                value: "appeal"
-              },
-              {
-                kind: "flag",
-                key: "greek-ajax-account-ready",
-                value: true
-              }
-            ],
-            author: "greek-ajax-teucer",
-            claims: [
-              {
-                id: "appeal",
-                text: "Teucer signed that the appeal was witnessed and Ajax was buried after it.",
-                about: "greek-ajax-grave"
-              }
             ]
           },
           "greek-antigone-grave-honey": {
@@ -8219,7 +8149,8 @@
                 value: true
               }
             ],
-            on: "meet"
+            on: "meet",
+            archived: true
           },
           {
             id: "greek-gather-witness",
@@ -8239,7 +8170,86 @@
                 value: true
               }
             ],
-            on: "meet"
+            on: "meet",
+            archived: true
+          },
+          {
+            id: "greek-guard-asks-for-wine",
+            subject: "greek-guard",
+            at: "greek-gate",
+            text: "The guard leans on his spear. \u201CNobody goes out to the dead. Creon\u2019s order.\u201D He wets his dry lips. \u201CA man gets thirsty on this wall. Bring me Wine and I\u2019ll take it down to Myrto at the harbor. She never lets a man drink alone.\u201D",
+            humanOnly: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-creon-writ",
+                actor: "greek-creon"
+              },
+              {
+                kind: "not",
+                condition: {
+                  kind: "holding",
+                  item: "greek-wine-skin",
+                  actor: "greek-guard"
+                }
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "greek-decree-known",
+                value: true
+              }
+            ],
+            on: "talk"
+          },
+          {
+            id: "greek-creon-grants-writ",
+            subject: "greek-creon",
+            at: "greek-palace",
+            text: "Ismene holds up the token. \u201CI speak for our house, and I ask for our brother.\u201D Creon hears her out and hands you his writ. \u201CGive this to the guard. Let the household bury him, and let the city see it done.\u201D",
+            fullHandsText: "Creon holds out his writ, but your hands are full.",
+            humanOnly: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-creon-writ",
+                actor: "greek-creon"
+              },
+              {
+                kind: "holding",
+                item: "greek-household-token",
+                actor: "greek-ismene"
+              },
+              {
+                kind: "item_near",
+                item: "greek-household-token",
+                place: "greek-palace"
+              }
+            ],
+            effects: [
+              {
+                kind: "give_item",
+                item: "greek-creon-writ"
+              }
+            ],
+            on: "talk"
+          },
+          {
+            id: "greek-myrto-pours-for-guard",
+            subject: "greek-shipmaster",
+            at: "greek-harbor",
+            text: "Myrto laughs and sets out a second cup. \u201CSo the gate guard has Wine at last? Then he\u2019ll be down at my table before long. He never drinks alone, and Thebes can keep its own gate for an hour.\u201D",
+            humanOnly: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-wine-skin",
+                actor: "greek-guard"
+              }
+            ],
+            effects: [],
+            on: "talk"
           },
           {
             id: "greek-helen-egypt",
@@ -9137,11 +9147,6 @@
                 value: true
               },
               {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
-              },
-              {
                 kind: "knows",
                 topic: "greek-ajax-plea",
                 role: "actor"
@@ -9180,11 +9185,6 @@
               {
                 kind: "choice_unset",
                 key: "greek-ajax-route"
-              },
-              {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
               }
             ],
             effects: [
@@ -9192,15 +9192,10 @@
                 kind: "choose",
                 key: "greek-ajax-route",
                 value: "public"
-              },
-              {
-                kind: "place_item",
-                item: "greek-ajax-plea",
-                place: "greek-greek-camp"
               }
             ],
             workId: "sophocles-ajax",
-            on: "give"
+            on: "talk"
           },
           {
             id: "greek-ajax-choose-household",
@@ -9225,11 +9220,6 @@
               {
                 kind: "choice_unset",
                 key: "greek-ajax-route"
-              },
-              {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
               }
             ],
             effects: [
@@ -9237,15 +9227,10 @@
                 kind: "choose",
                 key: "greek-ajax-route",
                 value: "household"
-              },
-              {
-                kind: "place_item",
-                item: "greek-ajax-plea",
-                place: "greek-ajax-household"
               }
             ],
             workId: "sophocles-ajax",
-            on: "give"
+            on: "talk"
           },
           {
             id: "greek-ajax-choose-appeal",
@@ -9270,11 +9255,6 @@
               {
                 kind: "choice_unset",
                 key: "greek-ajax-route"
-              },
-              {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
               }
             ],
             effects: [
@@ -9282,15 +9262,10 @@
                 kind: "choose",
                 key: "greek-ajax-route",
                 value: "appeal"
-              },
-              {
-                kind: "place_item",
-                item: "greek-ajax-plea",
-                place: "greek-greek-camp"
               }
             ],
             workId: "sophocles-ajax",
-            on: "give"
+            on: "talk"
           },
           {
             id: "greek-ajax-witness-appeal",
@@ -9451,11 +9426,6 @@
                 value: true
               },
               {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
-              },
-              {
                 kind: "flag",
                 key: "greek-ajax-account-ready",
                 value: false
@@ -9487,11 +9457,6 @@
                 value: true
               },
               {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
-              },
-              {
                 kind: "knows",
                 topic: "greek-ajax-account-public",
                 role: "actor"
@@ -9502,11 +9467,6 @@
               }
             ],
             effects: [
-              {
-                kind: "place_item",
-                item: "greek-ajax-plea",
-                place: "greek-courtyard"
-              },
               {
                 kind: "choose",
                 key: "greek-ajax-return",
@@ -9519,7 +9479,7 @@
               }
             ],
             workId: "sophocles-ajax",
-            on: "give"
+            on: "talk"
           },
           {
             id: "greek-ajax-bury-household",
@@ -9593,11 +9553,6 @@
                 value: true
               },
               {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
-              },
-              {
                 kind: "flag",
                 key: "greek-ajax-account-ready",
                 value: false
@@ -9629,11 +9584,6 @@
                 value: true
               },
               {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
-              },
-              {
                 kind: "knows",
                 topic: "greek-ajax-account-household",
                 role: "actor"
@@ -9644,11 +9594,6 @@
               }
             ],
             effects: [
-              {
-                kind: "place_item",
-                item: "greek-ajax-plea",
-                place: "greek-courtyard"
-              },
               {
                 kind: "choose",
                 key: "greek-ajax-return",
@@ -9661,7 +9606,7 @@
               }
             ],
             workId: "sophocles-ajax",
-            on: "give"
+            on: "talk"
           },
           {
             id: "greek-ajax-bury-appeal",
@@ -9740,11 +9685,6 @@
                 value: true
               },
               {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
-              },
-              {
                 kind: "flag",
                 key: "greek-ajax-account-ready",
                 value: false
@@ -9776,11 +9716,6 @@
                 value: true
               },
               {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
-              },
-              {
                 kind: "knows",
                 topic: "greek-ajax-account-appeal",
                 role: "actor"
@@ -9791,11 +9726,6 @@
               }
             ],
             effects: [
-              {
-                kind: "place_item",
-                item: "greek-ajax-plea",
-                place: "greek-courtyard"
-              },
               {
                 kind: "choose",
                 key: "greek-ajax-return",
@@ -9808,7 +9738,7 @@
               }
             ],
             workId: "sophocles-ajax",
-            on: "give"
+            on: "talk"
           },
           {
             id: "greek-anoint-polynices",
@@ -10426,7 +10356,7 @@
             ],
             workId: "euripides-children-of-heracles",
             on: "talk",
-            text: "The guards bring Eurystheus to the altar alive. Demophon has a captive\u2019s bond drawn up and asks who will answer for him, while Alcmene demands custody for the family he drove from its home."
+            text: "The guards are bringing Eurystheus back alive. Demophon asks who will meet them on the road and walk the prisoner the last stretch to the altar, while Alcmene demands him for the family he drove from its home."
           },
           {
             id: "greek-open-door-return-dione",
@@ -13411,7 +13341,7 @@
           {
             id: "greek-marathon-public-custody",
             subject: "greek-marathon-keeper",
-            text: "Demophon seals the bond where it lies on the altar. The Athenian guards keep Eurystheus in the city\u2019s custody and call witnesses to hear Alcmene\u2019s claim.",
+            text: "You hand Eurystheus over to Demophon. The Athenian guards keep him in the city\u2019s custody and call witnesses to hear Alcmene\u2019s claim.",
             at: "greek-marathon",
             workId: "euripides-children-of-heracles",
             on: "talk",
@@ -13427,14 +13357,9 @@
                 key: "greek-marathon-captive-disposition"
               },
               {
-                kind: "item_at",
-                item: "greek-marathon-captive-bond",
-                place: "greek-marathon"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-marathon-captive-bond:custody-terms",
-                role: "actor"
+                kind: "flag",
+                key: "greek-marathon-captive-escorted",
+                value: true
               }
             ],
             effects: [
@@ -13448,11 +13373,11 @@
           {
             id: "greek-marathon-household-custody",
             subject: "greek-marathon-alcmene",
-            label: "Give Alcmene custody on her surety",
-            text: "Alcmene marks the bond in her household\u2019s name and sets it on the altar. The guards hand Eurystheus over to her attendants.",
+            text: "You walk Eurystheus across the altar yard to Alcmene. Her attendants take him into the household\u2019s custody.",
             at: "greek-marathon",
             workId: "euripides-children-of-heracles",
-            on: "give",
+            on: "talk",
+            humanOnly: true,
             requires: [
               {
                 kind: "flag",
@@ -13464,21 +13389,47 @@
                 key: "greek-marathon-captive-disposition"
               },
               {
-                kind: "holding",
-                item: "greek-marathon-captive-bond",
-                role: "actor"
+                kind: "flag",
+                key: "greek-marathon-captive-escorted",
+                value: true
               }
             ],
             effects: [
               {
-                kind: "place_item",
-                item: "greek-marathon-captive-bond",
-                place: "greek-marathon"
-              },
-              {
                 kind: "choose",
                 key: "greek-marathon-captive-disposition",
                 value: "household"
+              }
+            ]
+          },
+          {
+            id: "greek-marathon-escort-captive",
+            subject: "greek-road-athens-marathon",
+            text: "The guards on the Marathon road hand Eurystheus over to you. He walks beside you toward the altar with his hands bound.",
+            at: "greek-road-athens-marathon",
+            workId: "euripides-children-of-heracles",
+            on: "wait",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-open-door-marathon-captive-heard",
+                value: true
+              },
+              {
+                kind: "choice_unset",
+                key: "greek-marathon-captive-disposition"
+              },
+              {
+                kind: "flag",
+                key: "greek-marathon-captive-escorted",
+                value: false
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "greek-marathon-captive-escorted",
+                value: true
               }
             ]
           },
@@ -16538,6 +16489,7 @@
               "greek-open-door-marathon-daughter",
               "greek-open-door-marathon-battle",
               "greek-open-door-marathon-captive",
+              "greek-marathon-escort-captive",
               "greek-marathon-public-custody",
               "greek-marathon-household-custody"
             ],
@@ -17403,17 +17355,15 @@
             "greek-bread",
             "greek-oil-flask",
             "greek-shovel",
-            "greek-decree",
-            "greek-household-token",
             "greek-provisions",
             "greek-ash-urn",
             "greek-olive-branch",
             "greek-creon-writ",
+            "greek-household-token",
             "greek-figs",
             "greek-wine-skin",
             "greek-wheat",
             "greek-ajax-shield",
-            "greek-ajax-plea",
             "greek-ajax-cloth",
             "greek-ajax-tools",
             "greek-shelter-blanket",
@@ -17437,7 +17387,6 @@
             "greek-story-aristophanes-thesmophoria-object",
             "greek-story-aristophanes-frogs-object",
             "greek-story-aristophanes-wealth-object",
-            "greek-marathon-captive-bond",
             "greek-acharnae-household-bond",
             "greek-areopagus-witness-water",
             "greek-agora-cheese",
@@ -17468,8 +17417,6 @@
             "greek-ion-court-honey",
             "greek-corinth-olives",
             "greek-corinth-departure-basket",
-            "greek-marathon-guard-summons",
-            "greek-marathon-household-seal",
             "greek-eleusis-mothers-rite-cloth",
             "greek-thrace-libation-cup",
             "greek-jocasta-rooms-wine",
@@ -17492,7 +17439,6 @@
             "greek-scythian-crag-water",
             "greek-oedipus-court-cheese",
             "greek-susa-council-barley",
-            "greek-ajax-appeal-witness-seal",
             "greek-antigone-grave-honey",
             "greek-trachis-guard-ration",
             "greek-argos-palace-honey",
@@ -17508,6 +17454,9 @@
             "greek-return-water-jar",
             "greek-hear-decree",
             "greek-gather-witness",
+            "greek-guard-asks-for-wine",
+            "greek-creon-grants-writ",
+            "greek-myrto-pours-for-guard",
             "greek-anoint-polynices",
             "greek-shroud-polynices",
             "greek-bury-polynices",
@@ -17680,6 +17629,7 @@
             "greek-colonus-household-shelter",
             "greek-marathon-public-custody",
             "greek-marathon-household-custody",
+            "greek-marathon-escort-captive",
             "greek-acharnae-hear-quay-invitation",
             "greek-acharnae-sign-household-bond",
             "greek-acharnae-accept-public-order",
@@ -18031,7 +17981,7 @@
             id: "greek-ajax-account-public",
             speaker: "greek-ajax-teucer",
             at: "greek-greek-camp",
-            text: "Teucer\u2019s signed Trojan account records Ajax\u2019s public burial.",
+            text: "Teucer says Odysseus spoke for Ajax before the chiefs, and Ajax was buried in the open.",
             requires: [
               {
                 kind: "choice",
@@ -18042,11 +17992,6 @@
                 kind: "flag",
                 key: "greek-ajax-buried",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
               }
             ],
             choiceId: "greek-ajax-record-public"
@@ -18055,7 +18000,7 @@
             id: "greek-ajax-account-household",
             speaker: "greek-ajax-teucer",
             at: "greek-greek-camp",
-            text: "Teucer\u2019s signed Trojan account records Ajax\u2019s household burial.",
+            text: "Teucer says Tecmessa\u2019s household buried Ajax quietly, with his son beside the grave.",
             requires: [
               {
                 kind: "choice",
@@ -18066,11 +18011,6 @@
                 kind: "flag",
                 key: "greek-ajax-buried",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
               }
             ],
             choiceId: "greek-ajax-record-household"
@@ -18079,7 +18019,7 @@
             id: "greek-ajax-account-appeal",
             speaker: "greek-ajax-teucer",
             at: "greek-greek-camp",
-            text: "Teucer\u2019s signed Trojan account records Ajax\u2019s witnessed-appeal burial.",
+            text: "Teucer says his appeal was heard with Odysseus as witness, and Ajax was buried after it.",
             requires: [
               {
                 kind: "choice",
@@ -18090,11 +18030,6 @@
                 kind: "flag",
                 key: "greek-ajax-buried",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-ajax-plea",
-                role: "actor"
               }
             ],
             choiceId: "greek-ajax-record-appeal"
@@ -29295,6 +29230,8 @@
       "greek-ajax-odysseus": { range: 1 },
       "hoppycat-nix-fermata": { sleep: { from: 46, to: 22 } },
       "greek-guard": { range: 0, sleep: null, guards: "greek-battlefield" },
+      "greek-creon": { range: 0 },
+      "greek-ismene": { range: 0 },
       "greek-shipmaster": { sails: true, sleep: { from: 30, to: 45 } },
       "greek-patroclus": { sails: true },
       "greek-rhapsode": { sleep: null },
@@ -30987,9 +30924,7 @@
 
   // v2/card-game/moved-homes.json
   var moved_homes_default = {
-    "greek-ajax-plea": "greek-greek-camp",
     "greek-household-token": "greek-sanctuary",
-    "greek-marathon-captive-bond": "greek-marathon",
     "greek-story-aeschylus-agamemnon-object": "greek-argos-palace",
     "greek-story-aeschylus-eumenides-object": "greek-areopagus",
     "greek-story-aristophanes-birds-speaking-sprig": "greek-bird-wilderness",
@@ -31012,6 +30947,7 @@
     "greek-story-euripides-trojan-women-object": "greek-troy",
     "greek-story-sophocles-philoctetes-object": "greek-lemnos",
     "greek-story-sophocles-women-of-trachis-object": "greek-trachis",
+    "greek-wine-skin": "greek-gate",
     "hoppycat-draft-page": "hoppycat-meraki-atelier",
     "hoppycat-halfway-cup": "hoppycat-halfway-tea-garden",
     "hoppycat-loop-token": "hoppycat-halfway-tea-garden",
@@ -32259,6 +32195,40 @@
     }
   }
 
+  // v2/card-game/world/read-quests.mjs
+  var teaches = (book, id) => Boolean(things[book]) && [bookQuestId(book), bookQuestId(book, true)].includes(id);
+  function forgetUntaughtQuests(s) {
+    const k = s?.knowledge;
+    for (const [id, fact] of Object.entries(k?.facts || {})) {
+      if (fact?.source?.kind !== "quest") continue;
+      for (const known of Object.values(k.known || {}))
+        if (known?.[id]?.kind === "read" && !teaches(known[id].book, id))
+          delete known[id];
+    }
+  }
+
+  // v2/card-game/world/theban-wine.mjs
+  var GUARD = "greek-guard";
+  var MYRTO = "greek-shipmaster";
+  var RESTAGED = [GUARD, "greek-ismene", "greek-creon"];
+  var befriend = (a, other) => {
+    a.trust ??= {};
+    a.trust[other] = Math.max(2, a.trust[other] ?? 0);
+  };
+  function settleThebanWine(s) {
+    const guard = s.actors?.[GUARD], myrto = s.actors?.[MYRTO];
+    if (guard && myrto) {
+      befriend(guard, MYRTO);
+      befriend(myrto, GUARD);
+    }
+    for (const id of RESTAGED) {
+      const a = s.actors?.[id];
+      if (!a?.want) continue;
+      const open = stagedWants(s, id).filter((entry) => entry.open).map((entry) => questTerms(entry.want));
+      if (!open.includes(questTerms(a.want))) a.want = stagedNext(s, id);
+    }
+  }
+
   // v2/card-game/world/greek-paperwork.mjs
   var LINEN = "greek-story-euripides-trojan-women-object";
   var HEARD = [
@@ -32428,6 +32398,7 @@
         }
       }
       if (greekRevision < 51) reconcileThebanRoads(s);
+      if (greekRevision < 59) settleThebanWine(s);
     }
     forgetPlaceCards(s, leftHome);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -32439,6 +32410,7 @@
     }
     reconcileTopics(s);
     reconcileClaims(s);
+    forgetUntaughtQuests(s);
     for (const pack of packDefinitions)
       if (reworked.has(pack.id)) s.packs[pack.id].revision = pack.revision;
     installQuestFacts(s);
@@ -32552,7 +32524,6 @@
     for (const id of [
       "greek-areopagus-witness-order",
       "greek-danaids-vote-writ",
-      "greek-marathon-guard-summons",
       "greek-rhesus-bedside-deposition"
     ]) {
       const book = packEntity(id);

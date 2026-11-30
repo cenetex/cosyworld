@@ -2834,15 +2834,6 @@
       "phone": "assets/optimized/phone/png/greek-drama/ajax-odysseus.webp",
       "phoneHash": "b76064235e78c3bec694bd6ab437c0aaa294a466c4d22822c4b0d8689ad675e8"
     },
-    "assets/greek-drama/ajax-plea.png": {
-      "sourceHash": "311917b5e84a4649de75b75967716934fa25ce931f20e2f7039b1678c4a7a61f",
-      "stage": "assets/optimized/stage/png/greek-drama/ajax-plea.webp",
-      "stageHash": "ed22b0138dd9fb05555a9b3280abfbd3b076cb1b2c1c17c39c703c3c98b795ec",
-      "card": "assets/optimized/card/png/greek-drama/ajax-plea.webp",
-      "cardHash": "93e4f2feddfe787b08834208ada92bb1c481e725f3fd5a8cb89e9381a240a808",
-      "phone": "assets/optimized/phone/png/greek-drama/ajax-plea.webp",
-      "phoneHash": "3a9aa64708dec729f09ad436a59bcb7de6a5f8f13034943102f280219f242963"
-    },
     "assets/greek-drama/ajax-shield.png": {
       "sourceHash": "80198b6f8bb826b2a15a455ecf0e8a393904a72afa5bc793bb54fa006a231f23",
       "stage": "assets/optimized/stage/png/greek-drama/ajax-shield.webp",
@@ -3274,15 +3265,6 @@
       "cardHash": "8889c1a4c1873b16d63af0b5fa2db50d7c5b325496a9da7c1433b02db77b694d",
       "phone": "assets/optimized/phone/webp/greek-drama/creon-writ.webp",
       "phoneHash": "a4d1831c8261d822b6eee280cd8abf090c7ca95a3b1c42f5ed4aa29ad65f1bb2"
-    },
-    "assets/greek-drama/decree.png": {
-      "sourceHash": "ed08e73661fcb7ed7f5cf653cfbb4c035784fdab0597b9f4de73eaf8ab9df877",
-      "stage": "assets/optimized/stage/png/greek-drama/decree.webp",
-      "stageHash": "ede83e5b13bb3ccdd913344de08312f60a018a53c897e5da94b4c51962542ef7",
-      "card": "assets/optimized/card/png/greek-drama/decree.webp",
-      "cardHash": "a5350e7d14a6faa60d63056d0917b0da367ac1dc5e9bad800636d69b0fd552ee",
-      "phone": "assets/optimized/phone/png/greek-drama/decree.webp",
-      "phoneHash": "e9aeb3c8c5f7dc19c0bf7ac9243bd999330c45b38a137d7a8023cba96f3d0fa9"
     },
     "assets/greek-drama/figs.png": {
       "sourceHash": "f04fecdaf3c2c03500440173dd00e4805bbc0de382cab8d60e60c0572b8d9c87",
