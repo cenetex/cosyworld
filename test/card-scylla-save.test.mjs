@@ -199,8 +199,10 @@ describe("the Scylla takes the Charybdis's far ports", () => {
     fresh.actors.vale.place = harbor;
     fresh.actors.vale.visited.push(harbor);
     fresh.crossings["pond-greek-harbor"].discovered = true;
-    fresh.items["greek-helen-accounts"].holder = "vale";
-    const previous = act(fresh, { kind: "give", target: "greek-shipmaster" });
+    fresh.actors.vale.place = "greek-argos-sanctuary";
+    const told = act(fresh, { kind: "talk", target: "greek-story-aeschylus-suppliant-women-second" });
+    told.actors.vale.place = harbor;
+    const previous = act(told, { kind: "choose", choiceId: "greek-helen-egypt" });
     expect(previous.packs["greek-drama"].choices["greek-helen-account"]).toBe(
       "egypt",
     );

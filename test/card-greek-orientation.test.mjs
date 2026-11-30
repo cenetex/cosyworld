@@ -11,7 +11,7 @@ const pack = "greek-drama";
 const troezen = "greek-story-euripides-hippolytus";
 const nurse = `${troezen}-first`;
 const theseus = `${troezen}-second`;
-const tablet = `${troezen}-object`;
+const decide = (t, branch) => t.act("choose", { choiceId: `${troezen}-${branch}-answer` });
 const hearing = "greek-troezen-hear-the-nurse";
 const reachTroezen = () => traveler(greekStart()).move("harbor", "troezen");
 const choices = () => packDefinition(pack).choices;
@@ -65,8 +65,7 @@ it.each(["first", "second"])(
   "recaps only the %s Troezen decision after reload",
   (branch) => {
     const t = reachTroezen().talk(nurse);
-    if (branch === "first") t.take(tablet).drop(tablet).talk(theseus);
-    else t.take(tablet).give(tablet, theseus);
+    decide(t, branch);
     const expected = structuredClone(storyState(t.s));
     t.s = decodeSave(encodeSave(t.s));
     const [[answer, line]] = recapOf(t.s, troezen);
@@ -79,7 +78,7 @@ it.each(["first", "second"])(
   },
 );
 
-it("admits the nurse’s account without handing over Phaedra’s sealed tablet", () => {
+it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () => {
   const start = reachTroezen();
   const outcome = (t) => storyState(t.s).choices[`${troezen}-outcome`];
   const withoutProof = start.fork().act("wait").talk(theseus);
@@ -88,23 +87,17 @@ it("admits the nurse’s account without handing over Phaedra’s sealed tablet"
   expect(legalActions(start.s).some((action) => action.choiceId?.startsWith(troezen))).toBe(false);
 
   const oral = start.fork().talk(nurse);
-  const custodian = oral.fork().take(tablet).talk(theseus);
-  expect(outcome(custodian)).toBeUndefined();
-  expect(legalActions(custodian.s)).not.toContainEqual(
-    expect.objectContaining({ kind: "read", item: tablet }),
-  );
-  custodian.give(tablet, theseus);
-  expect(outcome(custodian)).toBe("second");
-  expect(custodian.s.gone).toContain(tablet);
-  custodian.talk(nurse).talk(theseus);
-  expect(storyState(custodian.s).receipts[hearing]).toBeUndefined();
+  const banished = oral.fork().talk(theseus);
+  expect(outcome(banished)).toBeUndefined();
+  decide(banished, "second");
+  expect(outcome(banished)).toBe("second");
+  banished.talk(nurse).talk(theseus);
+  expect(storyState(banished.s).receipts[hearing]).toBeUndefined();
 
   oral.talk(theseus);
   expect(outcome(oral)).toBeUndefined();
-  oral.take(tablet).drop(tablet).talk(theseus);
+  decide(oral, "first");
   expect(outcome(oral)).toBe("first");
-  expect(oral.s.items[tablet].holder).toBe("greek-troezen");
-  expect(oral.s.gone ?? []).not.toContain(tablet);
 
   const saved = dispatchShared({ op: "create", save: encodeSave(oral.s) });
   expect(saved.ok, saved.error).toBe(true);

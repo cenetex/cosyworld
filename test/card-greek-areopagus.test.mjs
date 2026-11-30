@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { claimsIn } from "../v2/card-game/claims.mjs";
-import { knowsFact } from "../v2/card-game/knowledge.mjs";
 import {
   entityActive,
   packTalkChoice,
@@ -23,13 +21,10 @@ const ballot = "greek-story-aeschylus-eumenides-object";
 const place = "greek-areopagus";
 const file = "greek-areopagus-file-atreid-evidence";
 const admit = "greek-areopagus-admit-atreid-witnesses";
-const order = "greek-areopagus-witness-order";
-const tomb = "greek-tomb-testimony";
-const deposition = "greek-aeschylean-cassandra-deposition";
 const choices = (t) => t.s.packs[pack].choices;
 const receipts = (t) => t.s.packs[pack].receipts;
 const hasFileAction = (t) =>
-  packTalkChoice(t.s, { actor: "vale", target: athena })?.choiceId === file;
+  legalActions(t.s).some((a) => a.kind === "choose" && a.choiceId === file);
 
 function goToCourt(t = traveler(greekStart())) {
   return t
@@ -48,13 +43,12 @@ function goToCourt(t = traveler(greekStart())) {
     .move("battlefield", "cithaeron", "eleusis", "athens", "acropolis", place);
 }
 
-function openAccount(keeper, spot) {
+function openAccount(keeper, spot, choice) {
   return traveler(greekStart())
     .move("harbor", "argolid-road")
-    .take("atreid-record")
     .move(spot)
     .waitFor(keeper)
-    .give("atreid-record", keeper)
+    .act("choose", { choiceId: `greek-atreid-${choice}` })
     .move("argolid-road");
 }
 
@@ -65,7 +59,6 @@ describe("Aeschylean household evidence at the Areopagus", () => {
     court.talk(athena);
     expect(choices(court)[account]).toBeUndefined();
     expect(hasFileAction(court)).toBe(false);
-    expect(entityActive(court.s, order)).toBe(false);
     court.take(ballot).give(ballot, athena);
     expect(choices(court)[outcome]).toBe("first");
     expect(court.s.usedUp).toContain(ballot);
@@ -76,48 +69,27 @@ describe("Aeschylean household evidence at the Areopagus", () => {
     expect(receipts(court)[file]).toBeUndefined();
   });
 
-  it("lets a carrier file the real tomb tablet and secure witness space before the ballot", () => {
-    const source = openAccount("ismene", "sanctuary")
+  it("files what Electra told and secures witness space before the ballot", () => {
+    const source = openAccount("ismene", "sanctuary", "aeschylus")
       .move("argos-tomb")
-      .talk("electra-aeschylus")
-      .move("argos-palace")
-      .take(tomb);
+      .talk("electra-aeschylus");
     const court = goToCourt(source);
     expect(choices(court)[account]).toBe("aeschylus");
-    expect(hasFileAction(court.fork().drop(tomb))).toBe(false);
     expect(hasFileAction(court)).toBe(true);
+    expect(packTalkChoice(court.s, { actor: "vale", target: fury })).toBeNull();
 
-    court.talk(athena);
+    court.act("choose", { choiceId: file });
     expect(receipts(court)[file]).toBe(court.s.turn);
     expect(court.s.packs[pack].flags[heard]).toBeUndefined();
     expect(choices(court)[outcome]).toBeUndefined();
-    expect(court.s.items[tomb].holder).toBe("vale");
-    expect(court.s.items[order].holder).toBe(place);
-    expect(entityActive(court.s, order)).toBe(true);
     expect(hasFileAction(court)).toBe(false);
-    expect(claimsIn(order, court.s).map((c) => c.claim)).toEqual([file]);
 
-    expect(
-      legalActions(court.s).some((a) => a.kind === "take" && a.item === order),
-    ).toBe(false);
-    expect(packTalkChoice(court.s, { actor: "vale", target: fury })).toBeNull();
-    court.act("read", { item: order });
-
-    const old = structuredClone(court.s);
-    old.packs[pack].revision = 40;
-    old.items[order].holder = "vale";
-    old.actors.vale.heldItem = order;
-    court.s = decodeSave(JSON.stringify(old));
-    expect(court.s.items[order].holder).toBe(place);
-    expect(court.s.actors.vale.heldItem).not.toBe(order);
     expect(packTalkChoice(court.s, { actor: "vale", target: fury })?.choiceId).toBe(admit);
     court.talk(fury);
     expect(receipts(court)[admit]).toBe(court.s.turn);
     expect(choices(court)[outcome]).toBeUndefined();
-    expect(court.s.items[order].holder).toBe(place);
     expect(court.s.items["greek-areopagus-waiting-water"]).toBeUndefined();
     expect(court.s.actors[fury].trust.vale).toBe(2);
-    expect(claimsIn(order, court.s).map((c) => c.claim)).toEqual([file, admit]);
     court.talk(athena);
     court.take(ballot).give(ballot, fury);
     const world = decodeSave(encodeSave(court.s));
@@ -125,65 +97,44 @@ describe("Aeschylean household evidence at the Areopagus", () => {
     expect(world.packs[pack].receipts[admit]).toBe(receipts(court)[admit]);
   });
 
-  it("admits a traveler who saw Cassandra's palace outcome without carrying her deposition", () => {
+  it("admits a traveler who saw Cassandra's palace outcome", () => {
     const stem = "greek-story-aeschylus-agamemnon";
-    const source = openAccount("ismene", "sanctuary")
+    const source = openAccount("ismene", "sanctuary", "aeschylus")
       .move("argos-tomb", "argos-palace")
       .talk(`${stem}-first`)
       .take(`${stem}-object`)
       .give(`${stem}-object`, `${stem}-second`);
-    expect(entityActive(source.s, deposition)).toBe(true);
-    expect(entityActive(source.s, "greek-aeschylean-welcome-seal")).toBe(false);
     expect(source.s.packs[pack].choices[`${stem}-outcome`]).toBe("second");
 
     const court = goToCourt(source);
-    expect(court.hands()).not.toContain(deposition);
-    expect(court.hands()).not.toContain(tomb);
     expect(hasFileAction(court)).toBe(true);
-    court.talk(athena);
+    court.act("choose", { choiceId: file });
     expect(receipts(court)[file]).toBe(court.s.turn);
     expect(court.s.packs[pack].flags[heard]).toBeUndefined();
-    expect(entityActive(court.s, order)).toBe(true);
-    expect(court.s.items[order].holder).toBe(place);
     expect(choices(court)[outcome]).toBeUndefined();
   });
 
-  it("lets a reader leave the tomb tablet in Argos and file before either local scene opens", () => {
-    const source = openAccount("ismene", "sanctuary")
+  it("files from Electra's account before either local scene opens", () => {
+    const source = openAccount("ismene", "sanctuary", "aeschylus")
       .move("argos-tomb")
-      .talk("electra-aeschylus")
-      .move("argos-palace")
-      .take(tomb)
-      .act("read", { item: tomb })
-      .drop(tomb);
-    const court = goToCourt(source).talk(athena);
+      .talk("electra-aeschylus");
+    const court = goToCourt(source).act("choose", { choiceId: file });
     const { flags } = court.s.packs[pack];
     expect(flags["greek-atreid-heard-aeschylus"]).toBe(true);
     expect(choices(court)["greek-atreid-response"]).toBeUndefined();
     expect(flags[heard]).toBeUndefined();
-    expect(court.s.items[tomb].holder).toBe("greek-argos-palace");
     expect(receipts(court)[file]).toBe(court.s.turn);
-    court.act("read", { item: order }).talk(fury);
+    court.talk(fury);
     expect(receipts(court)[admit]).toBe(court.s.turn);
     expect(choices(court)[outcome]).toBeUndefined();
   });
 
-  it("keeps the rival palace Electra's testimony outside this filing", () => {
-    const rival = "greek-palace-testimony";
-    const source = openAccount("creon", "palace")
+  it("keeps the rival palace Electra's account outside this filing", () => {
+    const source = openAccount("creon", "palace", "sophocles")
       .move("mycenae-palace")
-      .talk("electra-sophocles")
-      .move("argive-jury")
-      .take(rival)
-      .act("read", { item: rival });
-    expect(knowsFact(source.s, "vale", `claim:${pack}:${rival}:waiting`)).toBe(
-      true,
-    );
-
+      .talk("electra-sophocles");
     const court = goToCourt(source).talk(athena);
     expect(choices(court)[account]).toBe("sophocles");
-    expect(court.s.items[rival].holder).toBe("vale");
     expect(hasFileAction(court)).toBe(false);
-    expect(entityActive(court.s, order)).toBe(false);
   });
 });

@@ -27,7 +27,7 @@ it("keeps the world result separate from each traveler's own evidence", () => {
       title: "Prometheus Bound",
       personal: "You heard an account.",
       settled: false,
-      next: "Send Io with the directions or Mark the fork for later travelers",
+      next: "Send Io with the directions or Leave the Oceanid at the fork",
     }),
   ]);
   t.act("choose", { choiceId: `${prometheus}-second-answer` });

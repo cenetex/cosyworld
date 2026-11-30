@@ -45,22 +45,22 @@ const talkChoice = (t, target) =>
 function meetElectra(t = traveler(greekStart())) {
   return t
     .move("argolid-road")
-    .take("atreid-record")
     .move("sanctuary")
     .waitFor("ismene")
-    .give("atreid-record", "ismene")
+    .act("choose", { choiceId: "greek-atreid-aeschylus" })
     .move("palace", "well", "courtyard", TOMB)
     .talk(ELECTRA)
     .move("argos-palace")
-    .take("tomb-testimony")
+    .take("argos-palace-honey")
     .move(TOMB)
-    .give("tomb-testimony", ELECTRA);
+    .give("argos-palace-honey", ELECTRA);
 }
 
 describe("Greek Honey offerings", () => {
   it("makes Electra’s and the Furies’ offerings without requiring Polynices’s burial or sharing a second Honey", () => {
     const t = meetElectra();
-    expect(itemCopies(HONEY)).toEqual([HONEY]);
+    expect(itemCopies(HONEY)).not.toContain(ELECTRA_STOCK);
+    expect(itemCopies(HONEY)).not.toContain(FURY_STOCK);
     expect(t.s.packs[PACK].flags["greek-burial-performed"]).toBeUndefined();
     expect(talkChoice(t, ELECTRA)).toBe("greek-electra-tomb-offering");
     t.talk(ELECTRA)

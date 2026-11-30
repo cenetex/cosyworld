@@ -142,7 +142,6 @@ it("keeps the Trojan account and gives travelers saved at Homecoming Beach a way
   for (const loaded of [decodeSave(save), shared.world]) {
     expect(loaded.actors.vale.place).toBe(beach);
     expect(loaded.items.bell.holder).toBe("vale");
-    expect(loaded.items["greek-helen-accounts"].holder).toBe("greek-well");
     expect(loaded.packs[greek].receipts["greek-helen-troy"]).toBe(
       old.packs[greek].receipts["greek-helen-troy"],
     );
@@ -195,7 +194,7 @@ function releasedGreekVisit(prior, place) {
   };
 }
 
-it("keeps old Rhesus choices, direct action history, and attributed readings as report receipts", async () => {
+it("keeps old Rhesus choices and direct action history as report receipts, and forgets the readings", async () => {
   const prior = await releasedRules("0c5f4f1d683f33061a500ec64aebf4e8ce14df51", 232);
   const stem = "greek-story-euripides-rhesus";
   const camp = "greek-trojan-camp";
@@ -222,10 +221,10 @@ it("keeps old Rhesus choices, direct action history, and attributed readings as 
     expect(loaded.packs[greek].receipts[choiceId]).toBe(deed.turn);
     expect(loaded.log.find((entry) => entry.seq === deed.seq)).toEqual({
       ...deed,
-      items: deed.items.filter(({ id }) => id !== `${stem}-record`),
+      items: deed.items.filter(({ id }) => id !== `${stem}-record` && id !== record),
     });
-    expect(loaded.knowledge.facts[fact]).toEqual(world.knowledge.facts[fact]);
-    expect(loaded.knowledge.known.vale[fact]).toEqual(world.knowledge.known.vale[fact]);
+    expect(loaded.knowledge.facts[fact]).toBeUndefined();
+    expect(loaded.knowledge.known.vale[fact]).toBeUndefined();
     expect(decodeSave(encodeSave(loaded))).toEqual(loaded);
   }
 });

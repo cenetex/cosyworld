@@ -82,17 +82,18 @@ describe("Dione's wheat recovery", () => {
 
   it("can sail after using the first provision load for Helen's beach passage", () => {
     const t = traveler(greekStart());
-    t.s.items["greek-helen-accounts"].holder = "vale";
-    t.move("harbor").act("wait").move("well").waitFor("elder").give("helen-accounts", "elder");
+    t.s.actors.vale.place = "greek-argos-sanctuary";
+    t.talk("story-aeschylus-suppliant-women-second");
+    t.s.actors.vale.place = COURTYARD;
+    t.move("harbor").act("wait").move("well").waitFor("elder").act("choose", { choiceId: "greek-helen-troy" });
     packCargo(bake(t)).move(COURTYARD);
     expect(recovery(t.s)).toBe(false);
     t.move("harbor", SHIP).drop(PROVISIONS).act("course", { target: PIRAEUS }).act("wait");
     t.take(PROVISIONS).act("move", { target: PIRAEUS }).move(PAGASAE);
-    t.act("ask", { item: "greek-troy-testimony" });
     t.s = ajaxTalk(t.s, `lane:${PAGASAE}>${LEMNOS}`, { target: "greek-pagasae-pilot" });
     t.move(SCYLLA, BEACH).waitFor("helen-troy").talk("helen-troy");
     t.waitFor("menelaus-troy");
-    t.give("troy-testimony", "menelaus-troy");
+    t.give(PROVISIONS, "menelaus-troy");
     t.s = decodeSave(encodeSave(t.s));
 
     expect(t.s.packs[PACK].choices["greek-helen-response"]).toBe("passage");

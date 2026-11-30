@@ -1,18 +1,14 @@
 import { expect, it } from "vitest";
-import { claimsIn } from "../v2/card-game/claims.mjs";
 import { knowsFact } from "../v2/card-game/knowledge.mjs";
-import {
-  packGiveChoice,
-  packTalkChoice,
-} from "../v2/card-game/pack-registry.mjs";
+import { packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { knowsLane } from "../v2/card-game/pack-transport.mjs";
-import { readPage } from "../v2/card-game/read-view.mjs";
 import { legalActions } from "../v2/card-game/world.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
-const LETTER = "greek-story-euripides-tauris-object";
+const LINEN = "greek-story-euripides-tauris-object";
+const ENTRUST = "greek-tauris-entrust-letter";
 const ARGOS = "greek-argive-jury";
 const ELECTRA = "greek-story-euripides-orestes-first";
 const DELIVERY = "greek-tauris-deliver-letter";
@@ -41,46 +37,7 @@ function sailWithDirections(t, speaker, destination, returnTo) {
     .act("move", { target: destination });
 }
 
-function prepareHandoff(t, stem, response) {
-  const resident = `${stem}-first`;
-  const item = `${stem}-object`;
-  const talk = { actor: "vale", target: resident };
-  t.drop("shovel")
-    .talk(resident)
-    .take(item)
-    .give(item, resident)
-    .take("shovel");
-
-  const place = t.s.actors.vale.place;
-  expect(t.hands()).toHaveLength(3);
-  expect(packTalkChoice(t.s, talk)?.choiceId).not.toBe(response);
-  t.talk(resident);
-  expect(
-    t.s.log.findLast(
-      (entry) => entry.verb === "talk" && entry.actorId === "vale",
-    ).text,
-  ).toContain("carry three items");
-  expect(receipts(t)[response]).toBeUndefined();
-  expect(t.s.items[item].holder).toBe(place);
-
-  t.drop("shovel");
-  expect(packTalkChoice(t.s, talk)?.choiceId).toBe(response);
-  t.talk(resident);
-  expect(receipts(t)[response]).toBe(t.s.turn);
-  expect(t.s.items[item].holder).toBe("vale");
-  expect(packTalkChoice(t.s, talk)?.choiceId).not.toBe(response);
-  return t;
-}
-
-it("lets Jocasta hand over the original summons after the traveler makes room", () => {
-  prepareHandoff(
-    landRoad(traveler(greekStart())).move("oedipus-court"),
-    "greek-story-sophocles-oedipus-tyrannus",
-    "greek-oedipus-keep-summons-private",
-  );
-});
-
-it("carries Iphigenia’s original letter from Tauris to Electra and reads her acknowledgment", () => {
+it("carries Iphigenia’s word from Tauris to Electra", () => {
   const t = landRoad(traveler(greekStart())).move("pagasae");
   sailWithDirections(t, "greek-pagasae-pilot", "greek-lemnos");
   sailWithDirections(
@@ -95,34 +52,23 @@ it("carries Iphigenia’s original letter from Tauris to Electra and reads her a
     "greek-tauris",
     "greek-lemnos",
   );
-  prepareHandoff(
-    t,
-    "greek-story-euripides-tauris",
-    "greek-tauris-entrust-letter",
-  );
-  expect(claimsIn(LETTER, t.s)).toEqual([]);
+  const iphigenia = "greek-story-euripides-tauris-first";
+  t.talk(iphigenia).take(LINEN).give(LINEN, iphigenia);
+  expect(t.s.items[LINEN].holder).toBe("greek-tauris");
+  expect(packTalkChoice(t.s, { actor: "vale", target: iphigenia })?.choiceId).toBe(ENTRUST);
+  t.talk(iphigenia);
+  expect(receipts(t)[ENTRUST]).toBe(t.s.turn);
+  expect(t.s.items[LINEN].holder).toBe("greek-tauris");
 
   t.move("scylla", "pagasae", "harbor", "argos-sanctuary", ARGOS);
-  const gift = { actor: "vale", item: LETTER, target: ELECTRA };
-  expect(packGiveChoice(t.s, gift)?.choiceId).toBe(DELIVERY);
-  t.give(LETTER, ELECTRA);
+  const talk = { actor: "vale", target: ELECTRA };
+  if (packTalkChoice(t.s, talk)?.choiceId !== DELIVERY) t.talk(ELECTRA);
+  expect(packTalkChoice(t.s, talk)?.choiceId).toBe(DELIVERY);
+  t.talk(ELECTRA);
   expect(receipts(t)[DELIVERY]).toBe(t.s.turn);
-  expect(t.s.items[LETTER].holder).toBe(ARGOS);
   expect(t.s.actors[ELECTRA].trust.vale).toBe(2);
   expect(
     t.s.packs[PACK].choices["greek-story-euripides-orestes-outcome"],
   ).toBeUndefined();
-
-  t.take(LETTER).act("read", { item: LETTER });
-  expect(packGiveChoice(t.s, gift)).toBeNull();
-  const [acknowledgment] = claimsIn(LETTER, t.s);
-  expect(readPage(t.s, "vale", 0)).toMatchObject({
-    book: LETTER,
-    author: "Electra",
-    claims: [acknowledgment.text],
-  });
-  expect(t.s.knowledge.known.vale[acknowledgment.id]).toMatchObject({
-    kind: "read",
-    book: LETTER,
-  });
+  expect(packTalkChoice(t.s, talk)?.choiceId).not.toBe(DELIVERY);
 }, 60_000);

@@ -95,7 +95,7 @@ it("feeds a traveler bound for Corinth before the Danaids' civic decision", () =
     expect(choices[`${STEM}-outcome`]).toBeUndefined();
     expect(flags[`${STEM}-heard`]).toBeUndefined();
     expect(receipts["greek-danaids-altar-bread-supply"]).toBeUndefined();
-    expect(entityActive(world, "greek-danaids-vote-writ")).toBe(false);
+    expect(entityActive(world, "greek-argos-sanctuary-grain")).toBe(false);
     expect(world.items[`${STEM}-object`].holder).toBe(
       "greek-story-euripides-medea-first",
     );
