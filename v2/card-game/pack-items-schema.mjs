@@ -35,6 +35,7 @@ const STOCK_FIELDS = [
   "holder",
   "home",
   "startsUsed",
+  "locked",
   "absentReturn",
   "requires",
   "reservedUntil",

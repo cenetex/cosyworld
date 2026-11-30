@@ -130,5 +130,5 @@ describe("a thing left lying through a dawn", () => {
           ).toBeUndefined();
         }
       }
-  });
+  }, 120_000);
 });

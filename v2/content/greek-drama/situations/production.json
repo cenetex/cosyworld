@@ -1,0 +1,146 @@
+{
+  "items": {
+    "greek-grapes": {
+      "name": "Grapes",
+      "holder": "greek-attic-farm",
+      "home": "greek-attic-farm",
+      "art": "assets/greek-drama/provision-basket.png",
+      "tags": ["staple"],
+      "absentReturn": true
+    },
+    "greek-press": {
+      "name": "Press",
+      "holder": "greek-acharnae",
+      "home": "greek-acharnae",
+      "art": "assets/greek-drama/ajax-tools.png",
+      "tags": ["staple"],
+      "locked": {
+        "by": "greek-story-aristophanes-acharnians-first",
+        "consumes": ["greek-bread"]
+      },
+      "absentReturn": true
+    },
+    "greek-loom": {
+      "name": "Loom",
+      "holder": "greek-trachis",
+      "home": "greek-trachis",
+      "art": "assets/greek-drama/ajax-tools.png",
+      "tags": ["staple"],
+      "locked": {
+        "by": "greek-story-sophocles-women-of-trachis-first",
+        "consumes": ["greek-bread"]
+      },
+      "absentReturn": true
+    },
+    "greek-acharnae-wine": {
+      "type": "greek-wine-skin",
+      "holder": "greek-acharnae",
+      "home": "greek-acharnae",
+      "startsUsed": true,
+      "locked": {
+        "by": "greek-story-aristophanes-acharnians-first",
+        "consumes": ["greek-grapes", "greek-press"]
+      },
+      "absentReturn": true
+    }
+  },
+  "choices": [
+    {
+      "id": "greek-acharnae-press-wine",
+      "subject": "greek-story-aristophanes-acharnians-first",
+      "at": "greek-acharnae",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-grapes", "role": "actor" },
+        { "kind": "item_at", "item": "greek-press", "place": "greek-acharnae" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-grapes" },
+        { "kind": "retire_item", "item": "greek-press" },
+        { "kind": "drop_item", "item": "greek-acharnae-wine" }
+      ]
+    },
+    {
+      "id": "greek-press-bread-upkeep",
+      "subject": "greek-story-aristophanes-acharnians-first",
+      "at": "greek-acharnae",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-bread", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-bread" },
+        { "kind": "drop_item", "item": "greek-press" }
+      ]
+    },
+    {
+      "id": "greek-press-figs-upkeep",
+      "subject": "greek-story-aristophanes-acharnians-first",
+      "at": "greek-acharnae",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-figs", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-figs" },
+        { "kind": "drop_item", "item": "greek-press" }
+      ]
+    },
+    {
+      "id": "greek-loom-bread-upkeep",
+      "subject": "greek-story-sophocles-women-of-trachis-first",
+      "at": "greek-trachis",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-bread", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-bread" },
+        { "kind": "drop_item", "item": "greek-loom" }
+      ]
+    },
+    {
+      "id": "greek-loom-figs-upkeep",
+      "subject": "greek-story-sophocles-women-of-trachis-first",
+      "at": "greek-trachis",
+      "on": "give",
+      "humanOnly": true,
+      "repeats": true,
+      "requires": [
+        { "kind": "holding", "item": "greek-figs", "role": "actor" }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-figs" },
+        { "kind": "drop_item", "item": "greek-loom" }
+      ]
+    },
+    {
+      "id": "greek-shroud-polynices-woven",
+      "subject": "greek-antigone",
+      "at": "greek-polynices-hollow",
+      "on": "give",
+      "requires": [
+        { "kind": "flag", "key": "greek-polynices-anointed", "value": true },
+        { "kind": "holding", "item": "greek-shelter-blanket", "role": "actor" },
+        {
+          "kind": "item_near",
+          "item": "greek-shovel",
+          "place": "greek-polynices-hollow"
+        },
+        { "kind": "flag", "key": "greek-polynices-veiled", "value": false }
+      ],
+      "effects": [
+        { "kind": "retire_item", "item": "greek-shelter-blanket" },
+        { "kind": "set_flag", "key": "greek-polynices-veiled", "value": true }
+      ]
+    }
+  ]
+}

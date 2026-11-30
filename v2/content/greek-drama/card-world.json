@@ -6047,9 +6047,19 @@
           "role": "actor"
         },
         {
-          "kind": "item_present",
-          "item": "cloth",
-          "place": "greek-polynices-hollow"
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "item_present",
+              "item": "cloth",
+              "place": "greek-polynices-hollow"
+            },
+            {
+              "kind": "item_present",
+              "item": "greek-shelter-blanket",
+              "place": "greek-polynices-hollow"
+            }
+          ]
         },
         {
           "kind": "item_near",

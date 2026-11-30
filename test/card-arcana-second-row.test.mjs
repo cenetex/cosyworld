@@ -388,6 +388,7 @@ describe("the words added for these cards", () => {
     expect(candidates(s, "item", "lamp")).toEqual(["lamp"]);
     expect(slotBinding(s, { card: "arcanum-9", bind: { light: "station-lantern" } }, "vale").light).toBe("lamp");
     expect(candidates(s, "item", "drink")).toEqual([
+      "greek-acharnae-wine",
       "greek-corinth-amphora",
       "greek-lustral-water",
       "greek-truce-wine",
