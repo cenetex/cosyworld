@@ -21,7 +21,10 @@ import { compactTrust } from "./world/company.mjs";
 import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-travel.mjs";
 import { leftHome, moveHomes } from "./world/moved-homes.mjs";
 import { reconcileThebanRoads } from "./world/greek-roads.mjs";
-import { relocateAcademyResidents } from "./world/academy.mjs";
+import {
+  refreshAcademyQuest,
+  relocateAcademyResidents,
+} from "./world/academy.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { settleAgreedJourneys } from "./world/greek-suppliants.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
@@ -152,6 +155,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   upgradeSubjectMemories(s);
   reconcilePackProgress(s, reworked);
   if (reworked.has("greek-drama") && greekRevision < 57) settleAgreedJourneys(s);
+  refreshAcademyQuest(s);
   if (reworked.has("greek-drama")) {
     if (greekRevision < 37) reconcileGreekShips(s);
     if (greekRevision < 38 && packEntity("greek-road-north")?.retired)

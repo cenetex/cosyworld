@@ -440,7 +440,7 @@
             "greek-colonus"
           ],
           "backdrop": "assets/greek-drama/academy-entrance.webp",
-          "text": "Beyond the grove, a stone portico leads to the Academy. The first door bears a task for any traveler."
+          "text": "Beyond the grove, a stone portico leads to the Academy. The first door asks what you can do with another traveler."
         },
         "greek-academy-porch": {
           "name": "Socrates’ Porch",
