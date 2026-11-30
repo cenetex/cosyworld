@@ -107,32 +107,6 @@
         }
       ]
     },
-    "greek-ajax-appeal-witness-seal": {
-      "name": "The Vigil’s Witness Seal",
-      "holder": "greek-ajax-landing",
-      "art": "assets/greek-drama/household-token.png",
-      "seed": "A seal left at the landing for travelers who witnessed the appeal.",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-ajax-ending",
-          "value": "appeal"
-        },
-        {
-          "kind": "flag",
-          "key": "greek-ajax-account-ready",
-          "value": true
-        }
-      ],
-      "author": "greek-ajax-teucer",
-      "claims": [
-        {
-          "id": "appeal",
-          "text": "Teucer signed that the appeal was witnessed and Ajax was buried after it.",
-          "about": "greek-ajax-grave"
-        }
-      ]
-    },
     "greek-antigone-grave-honey": {
       "name": "Honey",
       "holder": "greek-sanctuary",

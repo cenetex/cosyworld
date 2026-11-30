@@ -14,6 +14,7 @@ import {
   encodeSave,
   legalActions,
 } from "../v2/card-game/world.mjs";
+import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { handOver, playObject } from "./helpers/greek-objects.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
@@ -34,7 +35,6 @@ const KITCHEN_SUPPLY = `${KITCHEN_LOAF}-supply`;
 const HOUSE = "greek-demos-house";
 const GATE = "greek-gate";
 const GUARD = "greek-guard";
-const DECREE = "greek-decree";
 const HARBOR = "greek-harbor";
 const MYRTO = "greek-shipmaster";
 const FIGS = "greek-figs";
@@ -160,45 +160,22 @@ describe("Greek supplies", () => {
     }
   });
 
-  it("lets the guard accept Acharnae Bread for his ordinary want and for the decree", () => {
-    const t = stock(
-      settle(at(traveler(greekStart()), MARKET), ACHARNAE, "second").move(
-        STALL,
-      ),
-      PUBLIC_SUPPLY,
-    );
-    expect(packThings[BREAD].name).toBe("Bread");
-
-    at(t, GATE);
-    expect(t.s.actors[GUARD].want?.target).toBe(BREAD);
-    expect(t.s.actors[GUARD].want?.step?.verb).toBe("eat");
-
-    const gift = t.fork().give(BREAD, GUARD);
-    expect(
-      gift.s.log.findLast(
-        ({ verb, itemId }) => verb === "give" && itemId === BREAD,
-      ),
-    ).toMatchObject({
+  it("lets the guard take any Wine for his want and carry it to Myrto", () => {
+    const t = at(traveler(greekStart()), GATE);
+    const truce = "greek-truce-wine";
+    expect(packThings[truce].type).toBe(WINE);
+    expect(t.s.actors[GUARD].want).toMatchObject({ kind: "item", target: WINE });
+    t.s.items[truce].holder = "vale";
+    t.give(truce, GUARD);
+    expect(t.s.log.findLast(({ verb }) => verb === "give")).toMatchObject({
+      itemId: truce,
       targetId: GUARD,
       accepted: true,
     });
-    const ate = () =>
-      gift.s.log.some(
-        (event) =>
-          event.verb === "eat" &&
-          event.actorId === GUARD &&
-          event.itemId === BREAD,
-      );
-    for (let i = 0; i < 6 && !ate(); i++) gift.act("wait");
-    expect(ate()).toBe(true);
-    expect(gift.s.usedUp).toContain(BREAD);
-    expect(gift.s.items[BREAD].holder).toBe(COURTYARD);
-
-    t.trade(BREAD, GUARD, DECREE);
-    expect(t.s.items[DECREE].holder).toBe("vale");
-    expect(t.s.log.findLast(({ verb }) => verb === "trade")).toMatchObject({
-      itemId: BREAD,
-      targetId: GUARD,
+    expect(homeOf(GUARD, t.s)).toBe(HARBOR);
+    expect(t.s.actors[GUARD].want).toMatchObject({
+      target: WINE,
+      step: { verb: "eat", at: HARBOR, with: MYRTO },
     });
   });
 

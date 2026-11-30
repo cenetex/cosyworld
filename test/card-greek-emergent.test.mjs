@@ -58,10 +58,12 @@ function reachAcropolis() {
     .move("courtyard")
     .give(WATER, "baker")
     .take(BREAD)
-    .move("gate")
-    .trade(BREAD, "guard", "decree")
-    .move("palace")
-    .trade("decree", "creon", "creon-writ")
+    .act("eat", { item: BREAD, target: null })
+    .act("ask", { item: "greek-household-token" })
+    .move("sanctuary")
+    .give("household-token", "ismene")
+    .walkWith("ismene", "palace")
+    .talk("creon")
     .move("courtyard")
     .act("talk", { target: "greek-baker" })
     .move("well")
@@ -205,7 +207,7 @@ describe("ordinary hospitality across Attica", () => {
     const atQuay = acropolis.fork().move(QUAY).give(WATER, HOST).take(BREAD);
     const getSupplies = (t) =>
       t
-        .move("gate")
+        .move("courtyard")
         .take(WINE)
         .move("palace", "sanctuary")
         .take(FIGS)

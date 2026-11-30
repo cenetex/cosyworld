@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   createWorld,
   knownActors,
   willingToGive,
 } from "../v2/card-game/world.mjs";
-import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
+import { DAY_TURNS, life } from "../v2/card-game/resident-home.mjs";
 import { lifeWorld, reload, wait, waitUntil } from "./helpers/world-life.mjs";
 
 const DUSK = DAY_TURNS + DAY_TURNS / 2;
@@ -28,6 +28,10 @@ function unmetPair(seed, setup) {
 
 describe("residents play at dawn and dusk where no player is", () => {
   it("walks one step toward a want and keeps going at the next light change", () => {
+    // Creon keeps to his palace; here he walks the default range.
+    const kept = life.residents["greek-creon"];
+    delete life.residents["greek-creon"];
+    onTestFinished(() => (life.residents["greek-creon"] = kept));
     let s = lifeWorld({ turn: 2 * DAY_TURNS - 1, place: "greek-harbor" });
     s.actors["greek-creon"].want = want(s, "place", "greek-courtyard");
     s = wait(reload(s));

@@ -64,7 +64,7 @@ it("lets a party through when the traveller passes, and keeps the guard posted",
 
 it("gives a real grievance priority over positive trust", () => {
   let s = lifeWorld({ place: gate });
-  s.actors[guard].trust.vale = 3;
+  s.actors[guard].trust.vale = 2;
   s = endStandoff(act(s, "threaten", { target: guard }));
   // A threat takes the guard's trust (rules 133); even trust given back
   // later loses to the standing grievance.

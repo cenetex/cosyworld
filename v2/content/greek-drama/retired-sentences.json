@@ -511,7 +511,29 @@
     "{actor} sets the filled jar beside Dione's table. She puts a loaf aside for Myrto's crew.",
     "{actor} sits with Aethra and the Argive mothers. Their sons died in the attack on Thebes. They ask Athens to recover the remains for burial. Aethra sets their petition and olive branch within reach.",
     "{actor} uses the prepared grave, cloth and tools to complete Ajax’s household burial. The account keeps Tecmessa and Eurysaces’s care beside the rite.",
-    "{actor} uses the prepared grave, cloth and tools to complete Ajax’s public burial. The account records Odysseus’s support for his former rival and the earth given to Ajax."
+    "{actor} uses the prepared grave, cloth and tools to complete Ajax’s public burial. The account records Odysseus’s support for his former rival and the earth given to Ajax.",
+    "A seal left at the landing for travelers who witnessed the appeal.",
+    "Alcmene leaves her household seal beside the bond as her attendants take Eurystheus into custody.",
+    "Alcmene marks the bond in her household’s name and sets it on the altar. The guards hand Eurystheus over to her attendants.",
+    "By the seal of Thebes, Polynices shall lie outside the city walls without burial or mourning.",
+    "Creon’s decree forbidding burial of the brother left outside the city.",
+    "Demophon keeps Eurystheus in the city’s custody and summons witnesses to hear Alcmene’s claim.",
+    "Demophon seals the bond where it lies on the altar. The Athenian guards keep Eurystheus in the city’s custody and call witnesses to hear Alcmene’s claim.",
+    "Give Alcmene custody on her surety",
+    "Let Odysseus speak for Ajax’s burial, for the chiefs may keep their quarrel and Ajax is owed the earth.",
+    "Teucer signed that the appeal was witnessed and Ajax was buried after it.",
+    "Teucer’s signed Trojan account records Ajax’s household burial.",
+    "Teucer’s signed Trojan account records Ajax’s public burial.",
+    "Teucer’s signed Trojan account records Ajax’s witnessed-appeal burial.",
+    "The Argive mothers at Eleusis ask Athens to return their sons’ bodies from Thebes so they can wash and bury them.",
+    "The Argive mothers’ request to Athens, with room left for the city’s answer.",
+    "The bearer stands surety for Eurystheus while the guards hold him at the altar.",
+    "The gate opens onto the Exposed Battlefield. The guard accepts Creon’s Writ or the Herald’s Truce.",
+    "The guards bring Eurystheus to the altar alive. Demophon has a captive’s bond drawn up and asks who will answer for him, while Alcmene demands custody for the family he drove from its home.",
+    "The herald’s burial truce: Thebes gives up the Argive dead under witness.",
+    "The watch must answer for Eurystheus until the city assumes his custody or Alcmene pledges her household’s surety.",
+    "The watch posts the summons beside the altar where it holds the captive.",
+    "Under the olive bough and before witnesses, Thebes yields the Argive dead to Athens for burial."
   ],
   "names": [
     "Acharnae Orders in the Quay Ledger",
@@ -607,6 +629,14 @@
     "Wedding Summons",
     "Witnesses’ Water",
     "Wool Fillets",
-    "Wool-bound suppliant bough"
+    "Wool-bound suppliant bough",
+    "Alcmene’s Surety Seal",
+    "Teucer’s Written Plea",
+    "The Burial Decree",
+    "The Captive’s Bond",
+    "The Herald’s Truce",
+    "The Marathon Guard’s Summons",
+    "The Mothers’ Petition",
+    "The Vigil’s Witness Seal"
   ]
 }

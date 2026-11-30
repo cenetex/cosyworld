@@ -17,9 +17,9 @@ const gate = (s) => backdrop("greek-gate", s);
 const night = (s) => ({ ...s, turn: DAYLIGHT_TURNS });
 
 describe("the Theban City Gate backdrop", () => {
-  it("follows the live road as the guard's papers change hands", () => {
+  it("follows the live road as Creon's Writ changes hands", () => {
     const s = greekErrands().decree;
-    expect(s.items["greek-decree"].holder).toBe("greek-guard");
+    expect(s.items["greek-creon-writ"].holder).toBe("greek-creon");
     s.turn = 0;
     expect(gate(s)).toBe(art("city-gate-closed-day"));
     expect(gate(night(s))).toBe(art("city-gate-closed-night"));
@@ -27,18 +27,13 @@ describe("the Theban City Gate backdrop", () => {
     s.items["greek-creon-writ"].holder = "vale";
     s.actors.vale.place = "greek-gate";
     expect(gate(s)).toBe(art("city-gate-closed-day"));
-    // The guard has the Writ and no duty order: the road is open.
+    // The guard has the Writ: the road is open.
     s.items["greek-creon-writ"].holder = "greek-guard";
-    s.items["greek-decree"].holder = "greek-elder";
     expect(s.actors["greek-guard"].place).toBe("greek-gate");
     expect(gate(s)).toBe(art("city-gate-day"));
     expect(gate(night(s))).toBe(art("city-gate-night"));
-    // Moving the order between other holders leaves the road open.
-    s.items["greek-decree"].holder = "greek-creon";
-    expect(gate(s)).toBe(art("city-gate-day"));
-    // The guard has his duty order but no Writ: the road closes again.
+    // The Writ leaves the guard: the road closes again.
     s.items["greek-creon-writ"].holder = "greek-gate";
-    s.items["greek-decree"].holder = "greek-guard";
     expect(gate(s)).toBe(art("city-gate-closed-day"));
     expect(gate(night(s))).toBe(art("city-gate-closed-night"));
   });

@@ -6,7 +6,7 @@ import {
   transports,
 } from "../../v2/card-game/pack-registry.mjs";
 import { knowsLaneFrom } from "../../v2/card-game/pack-transport.mjs";
-import { currentActor } from "../../v2/card-game/world.mjs";
+import { currentActor, exits } from "../../v2/card-game/world.mjs";
 
 export function greekTravelTargets(from, to, world = null) {
   if (packPlaces[from]?.exits.includes(to)) return [to];
@@ -49,7 +49,11 @@ const nextSteps = (here, { world, sail }) => [
   ...(packPlaces[here]?.exits || []).map((next) => [next]),
   ...routes
     .filter(
-      (r) => r.from === here && (!world || packRouteOpen(world, r.from, r.to)),
+      (r) =>
+        r.from === here &&
+        (!world ||
+          packRouteOpen(world, r.from, r.to) ||
+          exits(world, r.from, currentActor(world)).includes(r.to)),
     )
     .map((r) => [r.to]),
   ...(sail

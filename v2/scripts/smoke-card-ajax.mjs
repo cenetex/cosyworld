@@ -53,14 +53,13 @@ function steps(route) {
     move(campLane),
     move("greek-greek-camp"),
     choose("hear-plea"),
-    take("plea"),
     choose("deliver-plea"),
     ...(route === "household"
       ? [move(campLane), move("greek-ajax-household")]
       : []),
     choose(`choose-${route}`),
     ...(route === "household"
-      ? [take("plea"), move(campLane), move("greek-greek-camp")]
+      ? [move(campLane), move("greek-greek-camp")]
       : []),
     ...(route === "appeal" ? [choose("witness-appeal")] : []),
     take("tools"),
@@ -74,7 +73,6 @@ function steps(route) {
     choose(`bury-${route}`),
     move(campLane),
     move("greek-greek-camp"),
-    ...(route === "household" ? [] : [take("plea")]),
     choose(`record-${route}`),
     move("greek-ajax-landing"),
     move("greek-scylla"),
@@ -323,7 +321,6 @@ export async function checkAjax(browser, origin) {
           world.packs["greek-drama"].choices["greek-ajax-return"],
           route,
         );
-        assert.equal(world.items["greek-ajax-plea"].holder, "greek-courtyard");
         assert.equal(
           recitalPoem(world, packDefinition("greek-drama")).stanzas.filter(
             (v) => v.id.startsWith("greek-ajax-"),

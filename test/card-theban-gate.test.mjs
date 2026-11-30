@@ -4,6 +4,7 @@ import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { greekErrands } from "./helpers/greek-opening.mjs";
+import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
 // The Gate Guard guards the road from the Theban City Gate out to the
@@ -42,10 +43,11 @@ describe("the Theban City Gate", () => {
       ]);
   });
 
-  it("keeps the road, painting and voices aligned with the papers", () => {
+  it("keeps the road, painting and voices aligned with Creon's Writ", () => {
     let s = greekErrands().traded;
-    // Restore the duty order while the Writ remains with Creon.
-    s.items["greek-decree"].holder = "greek-guard";
+    for (const target of greekTravelTargets(s.actors.vale.place, "greek-gate"))
+      s = act(s, { kind: "move", target });
+    expect(s.items["greek-creon-writ"].holder).toBe("greek-creon");
     s = reload(s);
     expect(out(s)).toBe(false);
     expect(painted(s)).toBe(false);
@@ -69,13 +71,11 @@ describe("the Theban City Gate", () => {
   it("keeps a live route a toggle", () => {
     const s = structuredClone(greekErrands().opened);
     s.items["greek-creon-writ"].holder = "greek-elder";
-    s.items["greek-decree"].holder = "greek-guard";
     // The next round's settle puts him back on guard.
     const shut = act(reload(s), "wait");
     expect(out(shut)).toBe(false);
     expect(painted(shut)).toBe(false);
     s.items["greek-creon-writ"].holder = "greek-guard";
-    s.items["greek-decree"].holder = "greek-creon";
     const open = reload(s);
     expect(out(open)).toBe(true);
   });

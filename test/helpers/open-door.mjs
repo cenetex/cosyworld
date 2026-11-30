@@ -5,6 +5,7 @@ import {
   play,
 } from "../../v2/card-game/world.mjs";
 import { entityActive, transports } from "../../v2/card-game/pack-registry.mjs";
+import { worldLife } from "../../v2/card-game/resident-home.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { needsVoyage, sailTo } from "./voyage.mjs";
 import { endStandoff } from "./standoff.mjs";
@@ -151,11 +152,16 @@ export function playGreek(world, kind, fields = {}) {
 }
 
 export function landRoad(t = traveler()) {
-  t.move("well").take("water-jar");
-  t.move("courtyard").give("water-jar", "baker").take("bread");
-  t.move("gate").trade("bread", "guard", "decree");
-  t.move("palace").trade("decree", "creon", "creon-writ");
-  t.move("gate").waitFor("guard").give("creon-writ", "guard");
+  t.move("courtyard").take("wine-skin");
+  t.move("gate").give("wine-skin", "guard");
+  const still = worldLife.on;
+  worldLife.on = true;
+  try {
+    for (let i = 0; i < 8 && t.s.actors["greek-guard"].place === "greek-gate"; i++)
+      t.act("wait");
+  } finally {
+    worldLife.on = still;
+  }
   t.take("shovel");
   t.move("courtyard").take("oil-flask");
   t.s.items.cloth.holder = "vale";
@@ -165,9 +171,8 @@ export function landRoad(t = traveler()) {
 export function seaRoad(t = traveler()) {
   t.move("well").take("water-jar");
   t.move("courtyard").give("water-jar", "baker").take("bread");
-  t.take("oil-flask");
-  t.move("gate").take("wine-skin");
-  t.move("courtyard", "harbor").give("bread", "shipmaster");
+  t.take("oil-flask").take("wine-skin");
+  t.move("harbor").give("bread", "shipmaster");
   t.give("wine-skin", "shipmaster");
   t.move("road-thebes", "courtyard", "well", "palace", "sanctuary");
   t.take("figs");

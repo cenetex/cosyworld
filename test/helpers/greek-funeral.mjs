@@ -43,12 +43,13 @@ export function funeralJourney(world = null) {
     act("take", { item: "greek-water-jar" });
     move("courtyard");
     act("give", { item: "greek-water-jar", target: "greek-baker" });
-    act("take", { item: "greek-bread" });
+    act("ask", { item: "greek-household-token" });
     move("gate");
-    act("trade", { item: "greek-bread", receive: "greek-decree" });
     act("talk", { target: "greek-antigone" });
-    move("palace");
-    act("trade", { item: "greek-decree", receive: "greek-creon-writ" });
+    move("sanctuary");
+    act("give", { item: "greek-household-token", target: "greek-ismene" });
+    act("accompany", { target: "greek-ismene", destination: "greek-palace" });
+    act("talk", { target: "greek-creon" });
     move(world.actors["greek-guard"].place.replace("greek-", ""));
     worldLife.on = true;
     act("give", { item: "greek-creon-writ", target: "greek-guard" });

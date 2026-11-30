@@ -97,14 +97,10 @@ export function ajaxPlea(route = "public") {
   world = ajaxChoice(world, "deliver-shield");
   world = ajaxMove(world, "greek-greek-camp");
   world = ajaxTalk(world, "greek-ajax-plea");
-  world = ajaxMove(world, "greek-trojan-camp-lane");
-  world = playOpenDoor(world, "take", { item: "greek-ajax-plea" });
-  world = ajaxMove(world, "greek-greek-camp");
   world = ajaxChoice(world, "deliver-plea");
   if (route === "household") world = ajaxMove(world, "greek-ajax-household");
   world = ajaxChoice(world, `choose-${route}`);
   if (route !== "household") return world;
-  world = playOpenDoor(world, "take", { item: "greek-ajax-plea" });
   return ajaxMove(world, "greek-greek-camp");
 }
 
@@ -126,9 +122,7 @@ export function ajaxBuried(route = "public") {
 }
 
 export function ajaxAccount(route = "public") {
-  let world = ajaxMove(ajaxBuried(route), "greek-greek-camp");
-  if (world.items["greek-ajax-plea"].holder !== "vale")
-    world = playOpenDoor(world, "take", { item: "greek-ajax-plea" });
+  const world = ajaxMove(ajaxBuried(route), "greek-greek-camp");
   return ajaxTalk(world, `greek-ajax-account-${route}`);
 }
 

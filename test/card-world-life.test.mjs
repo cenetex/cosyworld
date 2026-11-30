@@ -1,7 +1,7 @@
 // Rules 100, world life: residents keep a home and a range, walk home when
 // displaced, and take a step at dawn and dusk where no player is. The world
 // stays deterministic and cheap.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   exits,
@@ -17,6 +17,7 @@ import {
   homeOf,
   mayBoard,
   rangeOf,
+  life,
 } from "../v2/card-game/resident-home.mjs";
 import { entityActive, packPeople } from "../v2/card-game/pack-registry.mjs";
 import { lifeWorld, reload, wait, waitUntil } from "./helpers/world-life.mjs";
@@ -33,7 +34,7 @@ describe("home and range", () => {
     // Aethra keeps to her altar (travels: false), whatever her range.
     expect(rangeOf(s, "greek-aethra")).toBe(0);
     expect(rangeOf(s, "greek-ajax-tecmessa")).toBe(1);
-    expect(rangeOf(s, "greek-creon")).toBe(2);
+    expect(rangeOf(s, "greek-creon")).toBe(0);
     expect(rangeOf(s, "greek-shipmaster")).toBe(2);
     expect(mayBoard(s, "greek-shipmaster")).toBe(true);
     expect(mayBoard(s, "greek-creon")).toBe(false);
@@ -41,8 +42,8 @@ describe("home and range", () => {
     expect(rangeOf(s, "moth")).toBe(Infinity);
     expect(rangeOf(s, "vale")).toBe(null);
     expect(homeOf(GUARD)).toBe(GATE);
-    expect(inRange(s, "greek-creon", "greek-well")).toBe(true);
-    expect(inRange(s, "greek-creon", "greek-harbor")).toBe(false);
+    expect(inRange(s, "greek-elder", "greek-palace")).toBe(true);
+    expect(inRange(s, "greek-elder", "greek-harbor")).toBe(false);
   });
 
   it("steps toward a want in range at dawn and dusk, never out of range", () => {
@@ -74,6 +75,11 @@ describe("home and range", () => {
   });
 
   it("meets a want to talk when two residents end in one place off-stage", () => {
+    // Ismene keeps home until a traveler walks her to Creon; here she walks
+    // the default range, as any resident with a want to talk.
+    const kept = life.residents["greek-ismene"];
+    delete life.residents["greek-ismene"];
+    onTestFinished(() => (life.residents["greek-ismene"] = kept));
     let s = lifeWorld({ turn: 2 * DAY_TURNS + 23, place: "greek-harbor" });
     s.actors["greek-ismene"].want = {
       kind: "person",

@@ -25,6 +25,8 @@ import {
   refreshAcademyQuest,
   relocateAcademyResidents,
 } from "./world/academy.mjs";
+import { forgetUntaughtQuests } from "./world/read-quests.mjs";
+import { settleThebanWine } from "./world/theban-wine.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { settleAgreedJourneys } from "./world/greek-suppliants.mjs";
 import { settleGreekWars } from "./world/greek-wars.mjs";
@@ -185,6 +187,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       }
     }
     if (greekRevision < 51) reconcileThebanRoads(s);
+    if (greekRevision < 59) settleThebanWine(s);
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -198,6 +201,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   }
   reconcileTopics(s);
   reconcileClaims(s);
+  forgetUntaughtQuests(s);
   for (const pack of packDefinitions)
     if (reworked.has(pack.id)) s.packs[pack.id].revision = pack.revision;
   installQuestFacts(s);
@@ -333,7 +337,6 @@ function postGreekRecords(s) {
   for (const id of [
     "greek-areopagus-witness-order",
     "greek-danaids-vote-writ",
-    "greek-marathon-guard-summons",
     "greek-rhesus-bedside-deposition",
   ]) {
     const book = packEntity(id);

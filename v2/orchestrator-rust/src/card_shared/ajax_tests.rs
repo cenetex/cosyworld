@@ -195,26 +195,8 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
             );
         }
     }
-    play(
-        &c,
-        &id,
-        &mut world,
-        0,
-        &[("kind", "take"), ("item", "greek-ajax-plea")],
-    );
     talk(&c, &id, &mut world, 0, "greek-ajax-account-appeal");
     let signed = world.game["packs"]["greek-drama"]["receipts"]["greek-ajax-record-appeal"].clone();
-    play(
-        &c,
-        &id,
-        &mut world,
-        0,
-        &[
-            ("kind", "give"),
-            ("item", "greek-ajax-plea"),
-            ("target", "mara"),
-        ],
-    );
     for topic in ["greek-ajax-plea", "greek-ajax-account-appeal"] {
         talk(&c, &id, &mut world, 1, topic);
     }
@@ -267,22 +249,15 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
             &[("kind", "move"), ("target", target)],
         );
     }
-    let give = [
-        ("kind", "give"),
-        ("item", "greek-ajax-plea"),
-        ("target", "greek-baker"),
-    ];
+    let tell = [("kind", "talk"), ("target", "greek-baker")];
     for _ in 0..60 {
-        if action(&world, 1, &give).is_some() {
+        if action(&world, 1, &tell).is_some() {
             break;
         }
         play(&c, &id, &mut world, 1, &[("kind", "wait")]);
     }
-    play(&c, &id, &mut world, 1, &give);
-    assert_eq!(
-        world.game["items"]["greek-ajax-plea"]["holder"],
-        "greek-courtyard"
-    );
+    play(&c, &id, &mut world, 1, &tell);
+    assert!(world.game["items"].get("greek-ajax-plea").is_none());
     // The return is Mara's recorded choice; no quest record carries it.
     assert!(world.game.get("quests").is_none());
     let returned = world.game["log"]
@@ -290,9 +265,7 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         .unwrap()
         .iter()
         .find(|e| {
-            e["verb"] == "give"
-                && e["itemId"] == "greek-ajax-plea"
-                && e["targetId"] == "greek-baker"
+            e["verb"] == "talk" && e["actorId"] == "mara" && e["targetId"] == "greek-baker"
         })
         .unwrap();
     assert_eq!(returned["actorId"], "mara");

@@ -84,7 +84,7 @@ describe("card image streaming", () => {
     expect(marked[1]).not.toMatch(/rel="preload"/);
   });
 
-  it("keeps the Herald's Truce a transparent floor prop at every size", async () => {
+  it("keeps the Olive Bough a transparent floor prop at every size", async () => {
     const image = variants.images["assets/greek-drama/olive-branch.webp"];
     for (const size of ["stage", "card", "phone"]) {
       const { data, info } = await sharp(await bytes(image[size]))
