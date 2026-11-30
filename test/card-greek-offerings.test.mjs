@@ -5,6 +5,7 @@ import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
 import { reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
+import { THEBES_ARGOS, endWar } from "./helpers/greek-wars.mjs";
 
 const PACK = "greek-drama";
 const HONEY = "greek-antigone-grave-honey";
@@ -156,12 +157,9 @@ describe("Greek Olive Oil", () => {
 
   it("uses Iphis’s quay oil locally after laying the crafted urn, leaving ritual Oil in Colonus", () => {
     const t = landRoad().move("battlefield", "cithaeron", "eleusis");
-    t.give(OIL, "aethra")
-      .take("burial-petition")
-      .move("athens")
-      .trade("burial-petition", "theseus", "olive-branch")
-      .move("eleusis")
-      .give("olive-branch", "aethra")
+    t.give(OIL, "aethra").s = endWar(t.s, THEBES_ARGOS);
+    t.take("war-thebes-argos-bough")
+      .give("war-thebes-argos-bough", "aethra")
       .take(URN)
       .move("athens", QUAY);
     expect(talkChoice(t, PILOT)).not.toBe("greek-piraeus-tend-iphis-lamp");

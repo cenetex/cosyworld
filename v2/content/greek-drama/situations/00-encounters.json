@@ -246,17 +246,23 @@
     },
     "euripides-phoenician-women": {
       "at": "greek-jocasta-rooms",
-      "opening": "Polynices waits outside with an army, and Eteocles still refuses him the throne. The guard will respect my truce bough, but I can open only one passage before my sons meet. Give Jocasta the bough for her sons’ meeting. Give Antigone the bough to bring households through the gate.",
+      "direct": true,
+      "requires": [
+        { "kind": "at_peace", "factions": ["greek-thebans", "greek-argives"] }
+      ],
+      "opening": "Polynices has brought the Argive army to our walls, and Eteocles will not give up the throne. While Thebes and Argos are at war, my sons will not sit at one table. Will you carry an olive bough to King Adrastus for me? When there is peace, I can seat my sons together, or Antigone can open the side gate to the households.",
       "recap": {
         "greek-jocasta-lodge-refugees": "Antigone gave the children who came through the side gate shelter by her room and admitted their families.",
-        "greek-story-euripides-phoenician-women-first-answer": "Jocasta heard both brothers give their terms with the truce bough between them."
+        "greek-story-euripides-phoenician-women-first-answer": "Jocasta heard both brothers give their terms at one table."
       },
       "outcomes": [
         {
-          "text": "Jocasta lays the bough between her sons’ seats. The guard admits Polynices, and Jocasta has each brother name his terms before the other can answer."
+          "label": "Seat both brothers at one table",
+          "text": "Jocasta seats Eteocles and Polynices at one table now that the armies have stood down. Each brother names his terms before the other can answer."
         },
         {
-          "text": "Antigone lays the bough at the side gate. The guard holds it open while three households bring their children and water jars into the court."
+          "label": "Open the side gate",
+          "text": "Antigone opens the side gate now that the Argives have stood down. Three households bring their children and water jars into the court."
         }
       ]
     },
@@ -314,16 +320,19 @@
     "aristophanes-acharnians": {
       "at": "greek-acharnae",
       "item": "greek-wine-skin",
-      "opening": "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through. Give Dicaeopolis Wine to drink to a household truce. Give the Megarian Wine to pour for the whole market.",
+      "requires": [
+        { "kind": "at_peace", "factions": ["greek-athenians", "greek-spartans"] }
+      ],
+      "opening": "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me? When there is peace, give Dicaeopolis Wine to drink to it at home. Give the Megarian Wine to pour for the whole market.",
       "outcomes": [
         {
-          "label": "Drink to the household truce",
-          "text": "Dicaeopolis drinks to his private truce and buys salt for his own table, while the charcoal burners go home with their bread unsalted. “Talk to me before you go,” he adds. “I have oil from my press for Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.”",
+          "label": "Drink to the peace at home",
+          "text": "Dicaeopolis drinks to the peace and buys salt for his own table before anyone else. “Talk to me before you go,” he adds. “I have oil from my press for Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.”",
           "spend": true
         },
         {
-          "label": "Open the Megarian’s stall",
-          "text": "The Megarian pours the Wine for both sides of the rope and then drops it, so the charcoal burners trade their bread for salt in the open market. “Tell Thaleia at Piraeus what the market agreed,” he says.",
+          "label": "Pour for the whole market",
+          "text": "The Megarian pours the Wine for both sides of the rope, and the charcoal burners trade their bread for his salt in the open market. “Tell Thaleia at Piraeus what the market agreed,” he says.",
           "spend": true
         }
       ]

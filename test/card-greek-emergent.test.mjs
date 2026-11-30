@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import { DAYLIGHT_TURNS, isNight } from "../v2/card-game/daylight.mjs";
 import { homecoming } from "../v2/card-game/homecoming.mjs";
@@ -243,7 +244,7 @@ describe("ordinary hospitality across Attica", () => {
   it("keeps ordinary baking separate from Dicaeopolis’s private credit", () => {
     const signer = `${ACHARNAE}-first`;
     const t = acropolis.fork().move("acharnae").talk(signer);
-    t.s = handOver(t.s, WINE);
+    t.s = handOver(endWar(t.s, ATHENS_SPARTA), WINE);
     t.give(WINE, signer).talk(signer).take(BOND).move(QUAY);
     expect(t.s.packs[PACK].choices[`${ACHARNAE}-outcome`]).toBe("first");
     expect(bakedWater(legalActions(t.s))).toBeDefined();

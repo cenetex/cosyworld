@@ -356,6 +356,7 @@ export function knownActors(world, place) {
 
 import { createWorld, seedRun } from "./world/create.mjs";
 import { settleAcademy, validAcademy } from "./world/academy.mjs";
+import { hostile } from "./world/factions.mjs";
 import { elysiumTokenLanding, settleStrandedWayfinder, wayfinderPassage } from "./world/elysium-travel.mjs";
 export { createWorld, seedRun };
 // Mount missing packs while preserving the save's history.
@@ -606,7 +607,7 @@ export function willingToGive(s, owner, item, recipient = null) {
     !humanHeld(s, owner) &&
     recipient !== null &&
     !keepsElysiumToken(owner, item) &&
-    !resentment(s, owner, recipient) &&
+    !resentment(s, owner, recipient) && !hostile(s, owner, recipient) &&
     !needed(s, owner, item) &&
     giftDecision(s, owner, item, recipient).accepted
   );
@@ -639,7 +640,7 @@ export function tradePossible(s, actor, give, receive) {
 function tradeWilling(s, actor, give, receive) {
   const other = s.items[receive].holder;
   return (
-    !needed(s, other, receive) &&
+    !needed(s, other, receive) && !hostile(s, other, actor) &&
     (needed(s, other, give) || tradeDecision(s, actor, give, receive).accepted)
   );
 }
@@ -677,7 +678,7 @@ function shareDecision(s, actor, companion) {
 }
 function refusalReason(s, a) {
   const other = a.kind === "trade" ? s.items[a.receive].holder : a.target;
-  if (resentment(s, other, a.actor)) return "grudge";
+  if (resentment(s, other, a.actor) || hostile(s, other, a.actor)) return "grudge";
   if (a.kind === "trade" && needed(s, other, a.receive)) return "needs-it";
   if (
     a.kind === "ask" &&
@@ -701,7 +702,7 @@ export function expects(s, a) {
     return keepsElysiumToken(a.target, a.item) && elysiumModelTalked(s, a.target);
   if (a.kind === "give" && keepsForGood(a.target)) return canSacrifice(a.item) && takes(s, a.actor);
   if (a.kind === "give")
-    return residentAsleep(s, a.target) || giftWilling(s, a.item, a.target);
+    return !hostile(s, a.actor, a.target) && (residentAsleep(s, a.target) || giftWilling(s, a.item, a.target));
   if (a.kind === "trade") return tradeWilling(s, a.actor, a.item, a.receive);
   return true;
 }
@@ -1193,7 +1194,7 @@ export function accompanyDecision(
     (routeApproved || exits(s, here, actor).includes(destination));
   if (!invited && !actorCanVisit(companion, destination, s))
     return { accepted: false, reason: "wants-something-else" };
-  if (standoffFor(s, actor) || standoffFor(s, companion))
+  if (standoffFor(s, actor) || standoffFor(s, companion) || hostile(s, actor, companion))
     return { accepted: false, reason: "wants-something-else" };
   if (s.peaceUntil[companion] > s.turn)
     return { accepted: false, reason: "wants-something-else" };

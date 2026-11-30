@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import { packDefinition, recapLines } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -140,7 +141,7 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
     .move("cithaeron", "eleusis", "attic-farm")
     .take(item)
     .move("acharnae");
-  t.talk(first);
+  t.talk(first).s = endWar(t.s, ATHENS_SPARTA);
   for (const [branch, target] of [
     ["first", first],
     ["second", second],

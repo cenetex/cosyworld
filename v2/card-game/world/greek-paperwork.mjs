@@ -17,7 +17,7 @@ const HEARD = [
 ];
 const touched = (s, id) => Boolean(s.items?.[id]?.history?.length);
 
-function freeTurn(receipts, before) {
+export function freeTurn(receipts, before) {
   const used = new Set(Object.values(receipts));
   for (let turn = before; turn >= 1; turn--) if (!used.has(turn)) return turn;
   return null;

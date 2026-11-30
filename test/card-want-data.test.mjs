@@ -110,9 +110,9 @@ describe("want data", () => {
       },
       "greek-story-aristophanes-lysistrata-second": {
         kind: "item",
-        target: "greek-truce-wine",
+        target: "greek-olive-branch",
       },
-      "greek-theseus":{ kind: "item", target: "greek-burial-petition" },
+      "greek-theseus":{ kind: "person", target: "greek-aethra" },
       "greek-quay-host": { kind: "person", target: "greek-household-witness" },
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
       "willows-swede": { kind: "place", target: "willows-landing" },

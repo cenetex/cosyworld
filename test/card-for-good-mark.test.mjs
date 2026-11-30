@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const rites = vi.hoisted(() =>
   [
-    ["greek-burial-petition", true],
+    ["greek-honey-cake", true],
     ["greek-wine-skin", undefined],
   ].map(([item, forGood]) => ({
     id: `greek-test-keep-${item}`,
@@ -40,7 +40,7 @@ import {
 import { packProblems, packWarnings } from "../v2/card-game/pack-schema.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 
-const PETITION = "greek-burial-petition",
+const CAKE = "greek-honey-cake",
   WINE = "greek-wine-skin";
 const edited = (change = () => {}) => {
   const p = structuredClone(packDefinition("greek-drama"));
@@ -59,7 +59,7 @@ function atCourtyard() {
   s.crossings["pond-greek-harbor"].discovered = true;
   s.actors.vale.place = s.actors["greek-baker"].place = "greek-courtyard";
   s.actors.vale.visited.push("pond", "greek-courtyard");
-  for (const id of [PETITION, WINE]) s.items[id].holder = "vale";
+  for (const id of [CAKE, WINE]) s.items[id].holder = "vale";
   for (const id of ["lamp", "cloth"]) s.items[id].holder = "pond";
   return s;
 }
@@ -80,10 +80,10 @@ describe("a retire_item marked forGood", () => {
     expect(packWarnings(edited())).toEqual(packWarnings(withoutRites));
     expect(
       problems((p) => (effect(p, rites[0].id)[0].waitAtHome = true)),
-    ).toMatch(/greek-test-keep-greek-burial-petition effect/);
+    ).toMatch(/greek-test-keep-greek-honey-cake effect/);
     expect(
       problems((p) => (effect(p, rites[0].id)[0].forGood = false)),
-    ).toMatch(/greek-test-keep-greek-burial-petition effect/);
+    ).toMatch(/greek-test-keep-greek-honey-cake effect/);
     const passage = (p) => {
       for (const item of Object.values(p.items))
         if (item === p.items["greek-provisions"] || item.type === "greek-provisions")
@@ -101,18 +101,18 @@ describe("a retire_item marked forGood", () => {
   });
 
   it("puts a homed pack item in world.gone, through reload and two dawns", () => {
-    let s = given(atCourtyard(), PETITION);
-    expect(s.gone).toEqual([PETITION]);
-    expect(s.usedUp).toContain(PETITION);
-    expect(neverBack(s, PETITION)).toBe(true);
+    let s = given(atCourtyard(), CAKE);
+    expect(s.gone).toEqual([CAKE]);
+    expect(s.usedUp).toContain(CAKE);
+    expect(neverBack(s, CAKE)).toBe(true);
     expect(decodeSave(encodeSave(s))).toEqual(s);
     for (let turn = 0; turn < 2 * DAYLIGHT_TURNS + 2; turn++) {
       const wait = legalActions(s).find((a) => a.kind === "wait" && !a.sleep);
       s = decodeSave(encodeSave(play(s, wait, s.revision).state));
-      expect(legalActions(s).filter((a) => a.item === PETITION)).toEqual([]);
+      expect(legalActions(s).filter((a) => a.item === CAKE)).toEqual([]);
     }
-    expect(s.gone).toEqual([PETITION]);
-    expect(s.items[PETITION]).toEqual({ holder: "greek-eleusis", history: [] });
+    expect(s.gone).toEqual([CAKE]);
+    expect(s.items[CAKE]).toEqual({ holder: "greek-festival", history: [] });
   });
 
   it("still sends the thing home when the use is not marked", () => {
@@ -126,8 +126,8 @@ describe("a retire_item marked forGood", () => {
   it("uses nothing up when the play is refused", () => {
     const s = atCourtyard();
     const saved = encodeSave(s);
-    expect(play(s, give(s, PETITION), s.revision - 1).ok).toBe(false);
-    s.items[PETITION].holder = "greek-baker";
+    expect(play(s, give(s, CAKE), s.revision - 1).ok).toBe(false);
+    s.items[CAKE].holder = "greek-baker";
     const held = encodeSave(s);
     expect(() =>
       applyPackChoice(
@@ -137,7 +137,7 @@ describe("a retire_item marked forGood", () => {
       ),
     ).toThrow(/no longer available/);
     expect(encodeSave(s)).toBe(held);
-    s.items[PETITION].holder = "vale";
+    s.items[CAKE].holder = "vale";
     expect(encodeSave(s)).toBe(saved);
   });
 });

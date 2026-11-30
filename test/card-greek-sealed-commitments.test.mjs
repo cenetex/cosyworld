@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 import { availableCards } from "../v2/card-game/cards.mjs";
 import { isLockedBox } from "../v2/card-game/locked-box.mjs";
 import { sealedWays } from "../v2/card-game/world/geography.mjs";
@@ -27,7 +28,7 @@ function expectOffer(world, id, mode) {
 }
 
 describe("sealed Greek ways after a commitment", () => {
-  it("removes the market stall's abandoned lock after a private sale", () => {
+  it("opens the market stall's lock with the peace, whichever sale follows", () => {
     const market = traveler(greekStart())
       .move("well").take("water-jar")
       .move("courtyard").waitFor("baker").give("water-jar", "baker").take("bread")
@@ -40,13 +41,15 @@ describe("sealed Greek ways after a commitment", () => {
     expectOffer(market.s, STALL, "shut");
 
     market.talk(DICAEOPOLIS);
+    market.s = endWar(market.s, ATHENS_SPARTA);
+    expectOffer(market.s, STALL, "passable");
     const publicSale = traveler(structuredClone(market.s)).give(WINE, MEGARIAN);
     expectOffer(publicSale.s, STALL, "passable");
     publicSale.act("move", { target: STALL }).act("move", { target: "greek-acharnae" });
 
     market.give(WINE, DICAEOPOLIS);
-    expectOffer(market.s, STALL, "gone");
-    expectOffer(decodeSave(encodeSave(market.s)), STALL, "gone");
+    expectOffer(market.s, STALL, "passable");
+    expectOffer(decodeSave(encodeSave(market.s)), STALL, "passable");
   });
 
   it("keeps the shoreline walk to Corinth and Troezen open before any settlement", () => {

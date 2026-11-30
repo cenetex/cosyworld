@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import {
   entityActive,
@@ -15,6 +16,11 @@ import { reload } from "./helpers/play.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
 import "./helpers/still-cast.mjs";
+
+const atPeace = (t) => {
+  t.s = endWar(t.s, ATHENS_SPARTA);
+  return t;
+};
 
 const PACK = "greek-drama";
 const COURTYARD = "greek-courtyard";
@@ -215,9 +221,9 @@ describe("Acharnae orders at Piraeus", () => {
   });
 
   it("honors the public agreement after hearing Dicaeopolis with the wheat still at Dione’s", () => {
-    const t = traveler(marketAfterRecovery).talk(DICAEOPOLIS);
+    const t = atPeace(traveler(marketAfterRecovery).talk(DICAEOPOLIS));
     expect(playLabel(cardPlay(t.s, [TRUCE_WINE, MEGARIAN]).action)).toBe(
-      "Open the Megarian’s stall",
+      "Pour for the whole market",
     );
     t.give(TRUCE_WINE, MEGARIAN);
     expect(
@@ -320,9 +326,9 @@ describe("Acharnae orders at Piraeus", () => {
   });
 
   it("takes Dicaeopolis’s oil and provides one basket on personal credit", () => {
-    const t = traveler(marketAfterRecovery).talk(DICAEOPOLIS);
+    const t = atPeace(traveler(marketAfterRecovery).talk(DICAEOPOLIS));
     expect(playLabel(cardPlay(t.s, [TRUCE_WINE, DICAEOPOLIS]).action)).toBe(
-      "Drink to the household truce",
+      "Drink to the peace at home",
     );
     t.give(TRUCE_WINE, DICAEOPOLIS);
     expect(
@@ -420,9 +426,7 @@ describe("Acharnae orders at Piraeus", () => {
   });
 
   it("does not offer an order to a late shared arrival who has not heard the agreement", () => {
-    const t = traveler(market)
-      .talk(DICAEOPOLIS)
-      .give(TRUCE_WINE, MEGARIAN);
+    const t = atPeace(traveler(market).talk(DICAEOPOLIS)).give(TRUCE_WINE, MEGARIAN);
     t.move(STALL)
       .act("choose", { choiceId: PUBLIC_STALL })
       .take(BREAD)

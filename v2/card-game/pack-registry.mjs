@@ -21,6 +21,7 @@ import {
 import { restForGood } from "./world/for-good.mjs";
 import { legacyChoiceText } from "./world/history.mjs";
 import { hasSpaceForItems } from "./world/items.mjs";
+import { makePeace, peaceKeys, validPeace } from "./world/factions.mjs";
 import compiled from "./packs.json" with { type: "json" };
 import forest from "./forest.json" with { type: "json" };
 import {
@@ -1084,6 +1085,7 @@ export function applyPackChoice(
     }
     if (e.kind === "choose") state.choices[e.key] = e.value;
     if (e.kind === "set_flag") state.flags[e.key] = e.value;
+    if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);
     if (e.kind === "fetch_item") {
       world.items[e.item].holder = choice.at;
       note(e.item);
@@ -1253,6 +1255,7 @@ export function packStatesFault(world) {
           "scope",
           ...(pack.recital ? ["recitals"] : []),
           ...(pack.specials && world.run ? ["specials"] : []),
+          ...peaceKeys(pack),
         ]
           .sort()
           .join() ||
@@ -1340,6 +1343,7 @@ export function packStatesFault(world) {
       Object.entries(a).every(([k, v]) => owns(b, k) && b[k] === v);
     if (!equals(choices, state.choices) || !equals(flags, state.flags))
       return `pack:${pack.id}:flags`;
+    if (!validPeace(pack, state)) return `pack:${pack.id}:peace`;
     for (const [id, actor] of Object.entries(pack.avatars))
       if (
         ((world.actors[id]?.place !== actor.place &&

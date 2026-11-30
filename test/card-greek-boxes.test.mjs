@@ -112,7 +112,6 @@ describe("the Greek pack's locked boxes", () => {
     const ids = [
       "greek-aethra",
       "greek-adrastus",
-      "greek-theseus",
       "greek-colonus-keeper",
     ];
     for (const id of ids) {
