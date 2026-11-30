@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { canTrade, createWorld, decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
-import { entityActive, packRouteOpen } from "../v2/card-game/pack-registry.mjs";
+import {
+  canTrade,
+  createWorld,
+  decodeSave,
+  encodeSave,
+  legalActions,
+} from "../v2/card-game/world.mjs";
+import {
+  entityActive,
+  packDefinition,
+  packRouteOpen,
+} from "../v2/card-game/pack-registry.mjs";
 import { lockWords } from "../v2/card-game/cards.mjs";
 import {
   ATHENS_SPARTA,
@@ -23,7 +33,8 @@ const OIL = "greek-oil-flask";
 const world = () => createWorld({ seed: 2, packScopes: { [PACK]: "full" } });
 const talk = (s, who) =>
   playWhere(s, (a) => a.kind === "talk" && a.target === who);
-const said = (s) => s.log.findLast((e) => e.verb === "talk" && e.actorId === "vale").text;
+const said = (s) =>
+  s.log.findLast((e) => e.verb === "talk" && e.actorId === "vale").text;
 const wait = (s) => playWhere(s, (a) => a.kind === "wait" && !a.sleep);
 const offered = (s, id) => legalActions(s).some((a) => a.choiceId === id);
 const hold = (s, ...items) => {
@@ -34,17 +45,27 @@ const hold = (s, ...items) => {
   return s;
 };
 const give = (s, item, target) =>
-  playWhere(s, (a) => a.kind === "give" && a.item === item && a.target === target);
+  playWhere(
+    s,
+    (a) => a.kind === "give" && a.item === item && a.target === target,
+  );
 
 describe("Thebes and Argos", () => {
   it("settles Jocasta's sons only once Adrastus has her bough", () => {
-    let s = playWhere(standAt(world(), "greek-jocasta-rooms"), (a) => a.kind === "wait" && !a.sleep);
+    let s = playWhere(
+      standAt(world(), "greek-jocasta-rooms"),
+      (a) => a.kind === "wait" && !a.sleep,
+    );
     s = talk(s, JOCASTA);
-    expect(said(s)).toContain("Will you carry an olive bough to King Adrastus for me?");
+    expect(said(s)).toContain(
+      "Will you carry an olive bough to King Adrastus for me?",
+    );
     expect(offered(s, `${PHOENICIAN}-first-answer`)).toBe(false);
     s = takeBough(s, THEBES_ARGOS);
     s = standAt(givePeace(s, THEBES_ARGOS), "greek-jocasta-rooms");
-    expect(s.log.some((e) => e.text?.includes("Thebes gives up the Argive dead"))).toBe(true);
+    expect(
+      s.log.some((e) => e.text?.includes("Thebes gives up the Argive dead")),
+    ).toBe(true);
     expect(offered(s, `${PHOENICIAN}-first-answer`)).toBe(true);
     s = playWhere(s, (a) => a.choiceId === `${PHOENICIAN}-second-answer`);
     expect(s.packs[PACK].choices[`${PHOENICIAN}-outcome`]).toBe("second");
@@ -52,14 +73,24 @@ describe("Thebes and Argos", () => {
   });
 
   it("lets Aethra make the Funeral Urn only after the Argive dead are given up", () => {
-    let s = playWhere(standAt(world(), "greek-eleusis"), (a) => a.kind === "wait" && !a.sleep);
+    let s = playWhere(
+      standAt(world(), "greek-eleusis"),
+      (a) => a.kind === "wait" && !a.sleep,
+    );
     expect(entityActive(s, "greek-theseus")).toBe(false);
     s = wait(hold(s, OIL, `${ATHENS_SPARTA}-bough`));
-    s = give(give(s, OIL, "greek-aethra"), `${ATHENS_SPARTA}-bough`, "greek-aethra");
+    s = give(
+      give(s, OIL, "greek-aethra"),
+      `${ATHENS_SPARTA}-bough`,
+      "greek-aethra",
+    );
     expect(s.usedUp).toContain(URN);
     s = endWar(s, THEBES_ARGOS);
     expect(s.items[`${THEBES_ARGOS}-bough`].holder).toBe("greek-eleusis");
-    s = playWhere(s, (a) => a.kind === "take" && a.item === `${THEBES_ARGOS}-bough`);
+    s = playWhere(
+      s,
+      (a) => a.kind === "take" && a.item === `${THEBES_ARGOS}-bough`,
+    );
     s = give(s, `${THEBES_ARGOS}-bough`, "greek-aethra");
     expect(s.usedUp).not.toContain(URN);
     expect(s.items[URN].holder).toBe("greek-eleusis");
@@ -69,18 +100,27 @@ describe("Thebes and Argos", () => {
 
 describe("Athens and Sparta", () => {
   it("opens the Megarian's stall and Dicaeopolis's toast when Lampito takes his bough", () => {
-    let s = playWhere(standAt(world(), "greek-acharnae"), (a) => a.kind === "wait" && !a.sleep);
+    let s = playWhere(
+      standAt(world(), "greek-acharnae"),
+      (a) => a.kind === "wait" && !a.sleep,
+    );
     s = talk(s, DICAEOPOLIS);
     expect(said(s)).toContain("Will you carry an olive bough to Lampito");
-    expect(packRouteOpen(s, "greek-acharnae", "greek-acharnae-stall")).toBe(false);
-    expect(lockWords(s, "greek-acharnae-stall", () => true)).toMatch(/Olive Bough/u);
+    expect(packRouteOpen(s, "greek-acharnae", "greek-acharnae-stall")).toBe(
+      false,
+    );
+    expect(lockWords(s, "greek-acharnae-stall", () => true)).toMatch(
+      /Olive Bough/u,
+    );
     s = hold(s, "greek-truce-wine");
     expect(offered(s, `${ACHARNIANS}-second-answer`)).toBe(false);
     s = takeBough(s, ATHENS_SPARTA);
     expect(said(s)).toContain("Dicaeopolis puts an Olive Bough in your hands.");
     s = standAt(givePeace(s, ATHENS_SPARTA), "greek-acharnae");
     expect(s.items[`${ATHENS_SPARTA}-bough`].holder).toBe("greek-acropolis");
-    expect(packRouteOpen(s, "greek-acharnae", "greek-acharnae-stall")).toBe(true);
+    expect(packRouteOpen(s, "greek-acharnae", "greek-acharnae-stall")).toBe(
+      true,
+    );
     s = give(s, "greek-truce-wine", MEGARIAN);
     expect(s.packs[PACK].choices[`${ACHARNIANS}-outcome`]).toBe("second");
   });
@@ -89,8 +129,15 @@ describe("Athens and Sparta", () => {
     const s = wait(talk(wait(standAt(world(), "greek-acharnae")), DICAEOPOLIS));
     s.items["greek-water-jar"].holder = DICAEOPOLIS;
     s.items["greek-figs"].holder = MEGARIAN;
-    s.usedUp = s.usedUp.filter((id) => !["greek-water-jar", "greek-figs"].includes(id));
-    s.actors[DICAEOPOLIS].want = { kind: "item", target: "greek-figs", since: 0, refusals: 0 };
+    s.usedUp = s.usedUp.filter(
+      (id) => !["greek-water-jar", "greek-figs"].includes(id),
+    );
+    s.actors[DICAEOPOLIS].want = {
+      kind: "item",
+      target: "greek-figs",
+      since: 0,
+      refusals: 0,
+    };
     const trade = () => canTrade(s, MEGARIAN, "greek-figs", "greek-water-jar");
     expect(trade()).toBe(false);
     s.packs[PACK].peace = [ATHENS_SPARTA];
@@ -102,7 +149,10 @@ describe("a revision 56 save", () => {
   it("ends the war its settled play already ended and carries Jocasta's old bough", () => {
     let s = wait(wait(wait(wait(standAt(world(), "greek-acharnae")))));
     const state = s.packs[PACK];
-    Object.assign(state.receipts, { [`${ACHARNIANS}-hear`]: 1, [`${ACHARNIANS}-second-answer`]: 2 });
+    Object.assign(state.receipts, {
+      [`${ACHARNIANS}-hear`]: 1,
+      [`${ACHARNIANS}-second-answer`]: 2,
+    });
     state.flags[`${ACHARNIANS}-heard`] = true;
     state.choices[`${ACHARNIANS}-outcome`] = "second";
     state.revision = 56;
@@ -113,11 +163,16 @@ describe("a revision 56 save", () => {
     delete s.items[`${THEBES_ARGOS}-bough`];
     delete s.memories[`${THEBES_ARGOS}-bough`];
     s = decodeSave(JSON.stringify(s));
-    expect(s.packs[PACK].revision).toBe(57);
+    expect(s.packs[PACK].revision).toBe(packDefinition(PACK).revision);
     expect(s.packs[PACK].peace).toEqual([ATHENS_SPARTA]);
     expect(s.packs[PACK].receipts[`${ATHENS_SPARTA}-peace`]).toBeGreaterThan(2);
     expect(s.items[old]).toBeUndefined();
-    expect(s.items[`${THEBES_ARGOS}-bough`]).toMatchObject({ holder: "vale", history: ["Turn 1: taken."] });
-    expect(packRouteOpen(s, "greek-acharnae", "greek-acharnae-stall")).toBe(true);
+    expect(s.items[`${THEBES_ARGOS}-bough`]).toMatchObject({
+      holder: "vale",
+      history: ["Turn 1: taken."],
+    });
+    expect(packRouteOpen(s, "greek-acharnae", "greek-acharnae-stall")).toBe(
+      true,
+    );
   });
 });

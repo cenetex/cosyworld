@@ -1,5 +1,5 @@
 import { ITEM_IDENTITY_FIELDS, itemTypeProblem } from "./rules.mjs";
-import { expandWars } from "./pack-wars.mjs";
+import { expandWars } from "./rules.mjs";
 
 const CATALOG = "00-encounters.json";
 const isRecord = (value) =>
