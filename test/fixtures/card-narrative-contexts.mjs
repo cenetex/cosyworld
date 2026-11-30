@@ -10,6 +10,7 @@ import {
 } from "../../v2/card-game/world.mjs";
 import { enableMotives } from "../../v2/card-game/motives.mjs";
 import { sailTo } from "../helpers/voyage.mjs";
+import { handOver } from "../helpers/greek-objects.mjs";
 import {
   narrativeContext,
   applyGeneratedText,
@@ -83,7 +84,7 @@ export function narrativeContractCases() {
   legacyHarbor.packs["greek-drama"].scope = "full";
   const tablet = "greek-helen-accounts";
   const egypt = playCard(
-    playCard(legacyHarbor, "take", tablet),
+    handOver(legacyHarbor, tablet),
     "give",
     tablet,
     "greek-shipmaster",

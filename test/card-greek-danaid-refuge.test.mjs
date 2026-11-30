@@ -4,6 +4,8 @@ import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave } from "../v2/card-game/world.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
+import { needsVoyage, sailTo } from "./helpers/voyage.mjs";
+import { transportPlace } from "../v2/card-game/pack-transport.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -40,8 +42,45 @@ it("feeds a traveler bound for Corinth before the Danaids' civic decision", () =
     world = result.world;
   };
   const walk = (actor, destination) => {
-    for (const target of greekTravelTargets(world.actors[actor].place, destination))
-      act(actor, "move", { target });
+    const step = (w, action) => {
+      const result = dispatchShared({
+        world: w,
+        actor,
+        claimed: seats,
+        present: seats,
+        op: "play",
+        action,
+      });
+      expect(result.ok, result.error).toBe(true);
+      return result.world;
+    };
+    const legal = (w) =>
+      dispatchShared({
+        world: w,
+        actor,
+        claimed: seats,
+        present: seats,
+        op: "view",
+      }).actions;
+    for (const target of greekTravelTargets(
+      world.actors[actor].place,
+      destination,
+      world,
+    )) {
+      if (needsVoyage(world, actor, target, legal))
+        world = sailTo(world, target, { actor, step, actions: legal });
+      else {
+        for (
+          let turn = 0;
+          turn < 40 &&
+          transportPlace(target) &&
+          !actions(actor).some((a) => a.kind === "move" && a.target === target);
+          turn++
+        )
+          act(actor, "wait", { sleep: undefined });
+        act(actor, "move", { target });
+      }
+    }
   };
   const bakeOffer = () =>
     actions("vale").find(

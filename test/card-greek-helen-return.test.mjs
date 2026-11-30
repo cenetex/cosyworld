@@ -49,6 +49,7 @@ describe("Helen’s passage records", () => {
     t.take("provisions").move(pagasae);
     expect(t.s.items["greek-egypt-testimony"].holder).toBe("greek-pagasae-pilot");
     t.act("ask", { item: "greek-egypt-testimony" });
+    const voyageTurn = t.s.turn;
     sail(t, egypt);
     t.act("talk", { target: "greek-helen-egypt" });
     t.give("egypt-testimony", "menelaus-egypt");
@@ -62,7 +63,10 @@ describe("Helen’s passage records", () => {
     t.s = reload(t.s);
     sail(t, pagasae);
     expect(t.s.items[mark].holder).toBe("vale");
-    expect(t.s.actors.vale.visited).not.toContain("greek-ship");
+    const aboard = (place) =>
+      t.s.log.filter((e) => e.turn >= voyageTurn && e.locationId === place);
+    expect(aboard("greek-ship")).toEqual([]);
+    expect(aboard(scylla)).not.toEqual([]);
     t.give(mark, "pagasae-pilot");
     expect(t.s.packs[pack].receipts[report]).toBe(t.s.turn);
     expect(t.s.items[mark].holder).toBe(pagasae);

@@ -19,6 +19,7 @@ import {
   greekStart,
   landRoad,
   playGreek,
+  playOpenDoor,
   traveler,
 } from "./helpers/open-door.mjs";
 import { objectStart } from "./helpers/greek-objects.mjs";
@@ -135,12 +136,13 @@ function cragAfterEatingFigs() {
 }
 
 function reachArgivePalace() {
-  const t = traveler(greekStart()).move("harbor", "argolid-road");
+  const t = traveler(greekStart()).move("harbor", "piraeus", "argolid-road");
   expect(entityActive(t.s, "greek-argos-palace")).toBe(false);
-  t.take("atreid-record").move("sanctuary").waitFor("ismene");
+  t.take("atreid-record").move("piraeus", "harbor", "sanctuary").waitFor("ismene");
   t.give("atreid-record", "ismene");
   expect(t.s.packs[PACK].choices["greek-atreid-account"]).toBe("aeschylus");
-  return t.move("argolid-road", "argos-tomb", "argos-palace").s;
+  t.move("harbor").s = playOpenDoor(t.s, "move", { target: "greek-ship" });
+  return t.move("piraeus", "argolid-road", "argos-tomb", "argos-palace").s;
 }
 
 describe("the world of the Greek plays", () => {

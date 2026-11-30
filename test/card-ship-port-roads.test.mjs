@@ -425,9 +425,10 @@ describe("ports reachable on foot or by a free leg home", () => {
 
   it("walks to Pagasae, sails to the Ajax landing and returns to the Wine-Dark Harbor cargo-free", () => {
     const start = traveler(greekStart()).move("harbor");
-    expect(exits(start.s, "greek-harbor", "vale")).toEqual(
-      expect.arrayContaining(["greek-road-thebes", "greek-argolid-road"]),
-    );
+    expect(exits(start.s, "greek-harbor", "vale")).toEqual([
+      "greek-road-thebes",
+      "greek-ship",
+    ]);
     start.act("talk", { target: "greek-shipmaster" });
     expect(start.s.packs["greek-drama"].flags["greek-ajax-open"]).toBe(true);
     stowProvisions(start.s, "greek-harbor");
@@ -436,6 +437,8 @@ describe("ports reachable on foot or by a free leg home", () => {
       "greek-gate",
       "greek-battlefield",
       "greek-cithaeron",
+      "greek-cithaeron-shrine",
+      "greek-road-cithaeron-eleusis",
       "greek-eleusis",
       "greek-road-athens-eleusis",
       "greek-athens",
@@ -496,6 +499,7 @@ describe("ports reachable on foot or by a free leg home", () => {
     // The Long Walls are open from the start; no truce opens them.
     expect(exits(s, "greek-piraeus", "vale")).toEqual([
       "greek-road-athens-piraeus",
+      "greek-road-saronic",
     ]);
     const step = (fields) => {
       const action = legalActions(s, "vale").find((a) =>
@@ -514,6 +518,8 @@ describe("ports reachable on foot or by a free leg home", () => {
       "greek-athens",
       "greek-road-athens-eleusis",
       "greek-eleusis",
+      "greek-road-cithaeron-eleusis",
+      "greek-cithaeron-shrine",
       "greek-cithaeron",
       "greek-battlefield",
       "greek-gate",

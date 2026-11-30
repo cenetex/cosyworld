@@ -68,7 +68,7 @@ describe("one road in Attica", () => {
     local.actors.vale.place = sanctuary;
     expect(local.packs[pack.id].scope).toBe("opening");
     expect(exits(local, sanctuary, "vale")).toEqual([
-      "greek-cithaeron",
+      "greek-road-cithaeron-eleusis",
       "greek-road-athens-eleusis",
       precinct,
     ]);

@@ -4,12 +4,15 @@ import {
   legalActions,
   play,
 } from "../../v2/card-game/world.mjs";
-import { entityActive } from "../../v2/card-game/pack-registry.mjs";
+import { entityActive, transports } from "../../v2/card-game/pack-registry.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { needsVoyage, sailTo } from "./voyage.mjs";
 import { endStandoff } from "./standoff.mjs";
 import { funeralJourney } from "./greek-funeral.mjs";
-import { summonTransport } from "../../v2/card-game/pack-transport.mjs";
+import {
+  summonTransport,
+  transportPlace,
+} from "../../v2/card-game/pack-transport.mjs";
 import { errandSkipped, handOver } from "./greek-objects.mjs";
 
 export const g = (id) =>
@@ -87,9 +90,12 @@ export function traveler(world = greekStart()) {
         for (const target of greekTravelTargets(
           t.s.actors.vale.place,
           g(place),
+          t.s,
         )) {
           if (needsVoyage(t.s, currentActor(t.s), target))
             t.s = sailTo(t.s, target);
+          else if (transportPlace(target))
+            t.s = playOpenDoor(t.s, "move", { target });
           else t.act("move", { target });
         }
       return t;
@@ -111,6 +117,7 @@ export function traveler(world = greekStart()) {
         for (const destination of greekTravelTargets(
           t.s.actors.vale.place,
           g(place),
+          t.s,
         ))
           t.act("accompany", { target: g(who), destination });
       return t;
@@ -220,17 +227,20 @@ export function openDoorAction(world, kind, fields = {}) {
   return action;
 }
 export function playOpenDoor(world, kind, fields = {}) {
-  if (kind === "move" && fields.target === "greek-ship")
+  const ship =
+    kind === "move" &&
+    Object.keys(transports).find((id) => transports[id].place === fields.target);
+  if (ship)
     for (
       let wait = 0;
       wait < 32 &&
       !legalActions(world).some(
-        (a) => a.kind === "move" && a.target === "greek-ship",
+        (a) => a.kind === "move" && a.target === fields.target,
       );
       wait++
     ) {
-      if (world.transports["greek-ship"].dock !== world.actors.vale.place)
-        summonTransport(world, "greek-ship", world.actors.vale.place);
+      if (world.transports[ship].dock !== world.actors.vale.place)
+        summonTransport(world, ship, world.actors.vale.place);
       world = playGreek(world, "wait");
     }
   return playGreek(world, kind, fields);

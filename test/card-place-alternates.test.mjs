@@ -20,6 +20,9 @@ describe("alternate place paintings", () => {
       ...mounted(before.day),
       "greek-road-athens-eleusis":
         "./assets/greek-drama/sacred-way-dipylon.webp",
+      "greek-road-cithaeron-eleusis": "./assets/greek-drama/attic-road.webp",
+      "greek-road-saronic":
+        "./assets/greek-drama/repertoire-greek-argolid-road.webp",
       "greek-polynices-hollow":
         "./assets/greek-drama/polynices-hollow-fallen-day.webp",
     });
@@ -27,6 +30,9 @@ describe("alternate place paintings", () => {
       ...mounted(before.night),
       "greek-road-athens-eleusis":
         "./assets/greek-drama/sacred-way-dipylon-night.webp",
+      "greek-road-cithaeron-eleusis": "./assets/greek-drama/attic-road.webp",
+      "greek-road-saronic":
+        "./assets/greek-drama/repertoire-greek-argolid-road.webp",
       "greek-polynices-hollow":
         "./assets/greek-drama/polynices-hollow-fallen-night.webp",
       "willows-landing": "./assets/willows/landing-night.webp",

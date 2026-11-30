@@ -55,7 +55,7 @@
       "workId": "aeschylus-libation-bearers",
       "on": "talk",
       "humanOnly": true,
-      "text": "Electra says, “Read the meeting on my tablet or bring it with you. Take the Theban Gate past Cithaeron and Eleusis, then cross Athens to the Acropolis. Ask for Athena at the Areopagus.”",
+      "text": "Electra says, “Read the meeting on my tablet or bring it with you. Take the Saronic Road to Piraeus, then cross Athens to the Acropolis. Ask for Athena at the Areopagus.”",
       "requires": [
         { "kind": "choice", "key": "greek-atreid-account", "value": "aeschylus" },
         { "kind": "flag", "key": "greek-areopagus-household-evidence-filed", "value": false }
@@ -69,7 +69,7 @@
       "workId": "aeschylus-eumenides",
       "humanOnly": true,
       "on": "talk",
-      "text": "Cilissa hears the terms of Athena’s order and agrees to go with you to Athens. She asks to go through the Theban gate and on past Eleusis so she can say in person what she heard at the palace.",
+      "text": "Cilissa hears the terms of Athena’s order and agrees to go with you to Athens. She asks to go by the Saronic Road and through Piraeus so she can say in person what she heard at the palace.",
       "requires": [
         {
           "kind": "flag",

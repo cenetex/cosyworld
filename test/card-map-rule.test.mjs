@@ -36,16 +36,18 @@ const TOWNS = {
     "greek-gate",
     "greek-sanctuary",
     "greek-palace",
-    "greek-cadmea-street",
-    "greek-seven-gates",
-    "greek-oedipus-court",
-    "greek-jocasta-rooms",
-    "greek-heracles-altar",
-    "greek-cithaeron-shrine",
     // Outside the walls but still Theban: the gate opens onto it directly,
     // by a route that needs the guard to hold the decree there. No road.
     "greek-battlefield",
     "greek-polynices-hollow",
+  ],
+  cadmea: [
+    "greek-cithaeron-shrine",
+    "greek-seven-gates",
+    "greek-cadmea-street",
+    "greek-oedipus-court",
+    "greek-jocasta-rooms",
+    "greek-heracles-altar",
   ],
   // Athens has three districts. The Sacred Way joins the countryside to the
   // city, and the Long Walls join the city to its harbour.

@@ -3906,7 +3906,7 @@
     },
     "greek-ajax-plea": {
       "name": "Teucer’s Written Plea",
-      "holder": "greek-ajax-tecmessa",
+      "holder": "greek-trojan-camp-lane",
       "art": "assets/greek-drama/ajax-plea.png",
       "requires": [
         {

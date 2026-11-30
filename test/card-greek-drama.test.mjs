@@ -3,7 +3,11 @@ import { selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { fillLampFuel } from "../v2/card-game/lamp-state.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
-import { knowsLane, summonTransport } from "../v2/card-game/pack-transport.mjs";
+import {
+  knowsLane,
+  summonTransport,
+  transportPlace,
+} from "../v2/card-game/pack-transport.mjs";
 import { sailTo } from "./helpers/voyage.mjs";
 import { describe, expect, it } from "vitest";
 import {
@@ -32,6 +36,7 @@ import {
   conditionsMet,
   entityActive,
   packDefinition,
+  transports,
 } from "../v2/card-game/pack-registry.mjs";
 
 import { endStandoff } from "./helpers/standoff.mjs";
@@ -58,9 +63,29 @@ const act = (world, kind, field = {}) =>
   playAct(endStandoff(world), { kind, ...field });
 
 function move(world, target) {
-  const roadSteps = greekTravelTargets(world.actors.vale.place, target);
-  if (roadSteps.length > 1 && !roadSteps.includes("greek-ship"))
-    return roadSteps.reduce(move, world);
+  const here = world.actors.vale.place;
+  const pondCrossing = [here, target].sort().join() === [HARBOR, "pond"].join();
+  const roadSteps = pondCrossing
+    ? [target]
+    : greekTravelTargets(here, target, world);
+  if (roadSteps.length > 1) return roadSteps.reduce(move, world);
+  if (transportPlace(here) && !pondCrossing) return sailTo(world, target);
+  if (transportPlace(target))
+    for (
+      let turn = 0;
+      turn < 8 &&
+      !legalActions(world).some(
+        (a) => a.kind === "move" && a.target === target,
+      );
+      turn++
+    ) {
+      const [ship] = Object.entries(transports).find(
+        ([, t]) => t.place === target,
+      );
+      if (world.transports[ship].dock !== here)
+        summonTransport(world, ship, here);
+      world = act(world, "wait");
+    }
   const boarding = world.actors.vale.place === "pond" && target === HARBOR;
   const nested = boarding && world.items.cloth.holder === "bell";
   if (boarding && !world.crossings["pond-greek-harbor"].discovered) {
@@ -363,7 +388,10 @@ describe("Greek choices and their receipts", () => {
     expect(world.quests).toBeUndefined();
     expect(stateOf(world).scope).toBe("opening");
     const roads = exits(world, HARBOR, "vale");
-    expect(roads).toContain("greek-argolid-road");
+    expect(roads).toEqual(["greek-road-thebes", "greek-ship"]);
+    expect(exits(world, "greek-road-saronic", "vale")).toContain(
+      "greek-argolid-road",
+    );
     expect(roads).not.toContain("greek-egypt-tomb");
     expect(roads).not.toContain("greek-troy-beach");
   });
@@ -434,11 +462,7 @@ describe("Before the Burial", () => {
       expect.arrayContaining([WELL, GATE]),
     );
     expect(exits(world, COURTYARD, "vale")).not.toContain(PALACE);
-    expect(exits(world, WELL, "vale")).toEqual([
-      COURTYARD,
-      PALACE,
-      "greek-cadmea-street",
-    ]);
+    expect(exits(world, WELL, "vale")).toEqual([COURTYARD, PALACE]);
     expect(exits(world, PALACE, "vale")).toEqual([WELL, SANCTUARY]);
     expect(availableCards(world)).not.toContain(PALACE);
     const there = walk(world, WELL, PALACE, SANCTUARY);
