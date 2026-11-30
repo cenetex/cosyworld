@@ -1756,7 +1756,11 @@
       "name": "Thaleia the Quay Host",
       "place": "greek-piraeus",
       "home": "greek-piraeus",
-      "values": {},
+      "values": {
+        "greek-agora-cheese": 2,
+        "greek-agora-olives": 2,
+        "greek-quay-stores": 1
+      },
       "seed": "Thaleia the Quay Host.",
       "portrait": "assets/greek-drama/open-door-quay-host.webp",
       "tastes": {
