@@ -47,7 +47,7 @@ describe("Baudrillard the wanderer", () => {
     expect(context.speakers).toContain(ID);
     expect(context.entities.some((entity) => entity.id === ID)).toBe(true);
     expect(profiles[ID].seed).toBe(
-      "Jean Baudrillard, a wandering French philosopher of signs, simulation and symbolic exchange. Dry, playful, paradoxical; notices the difference between things and their representations.",
+      "Jean Baudrillard, a wandering French philosopher of signs, simulation and symbolic exchange. Dry, playful, paradoxical.",
     );
     expect(
       world.memories[ID].events.some((event) =>

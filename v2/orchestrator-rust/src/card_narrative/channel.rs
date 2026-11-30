@@ -1275,12 +1275,12 @@ mod tests {
         let capped = recent(fixed.clone(), &many);
         assert_eq!(ids(&capped), many[..TALKED]);
         let few = recent(fixed.clone(), &["keeper".into(), "nobody".into()]);
-        assert_eq!(few[0].id, "keeper");
-        assert_eq!(few.len(), fixed.len());
-        assert!(fixed
-            .iter()
-            .all(|r| few.iter().filter(|f| f.id == r.id).count() == 1));
-        assert_eq!(recent(fixed.clone(), &[]), fixed);
+        let expected: Vec<_> = std::iter::once("keeper".to_string())
+            .chain(ids(&fixed).into_iter().filter(|id| id != "keeper"))
+            .take(TALKED)
+            .collect();
+        assert_eq!(ids(&few), expected);
+        assert_eq!(recent(fixed.clone(), &[]), fixed[..TALKED]);
     }
 
     #[test]

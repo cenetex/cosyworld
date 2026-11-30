@@ -276,7 +276,7 @@ mod tests {
         assert!(context.channel);
         assert_eq!(
             super::super::profile(&philosopher)["seed"],
-            "Jean Baudrillard, a wandering French philosopher of signs, simulation and symbolic exchange. Dry, playful, paradoxical; notices the difference between things and their representations."
+            "Jean Baudrillard, a wandering French philosopher of signs, simulation and symbolic exchange. Dry, playful, paradoxical."
         );
     }
 
