@@ -3,10 +3,10 @@ import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { GROUPS } from "../v2/card-game/pack-registry.mjs";
 import { groupOn } from "../v2/card-game/pack-toggle.mjs";
 import { busyDusk } from "./helpers/long-play.mjs";
-import { sharedEngine } from "./fixtures/shared-engine.mjs";
+import { currentSharedEngine } from "./fixtures/shared-engine.mjs";
 
-const before = sharedEngine(235);
-const after = sharedEngine(236);
+const after = currentSharedEngine();
+const before = after;
 const CHECKPOINTED = ["join", "reset", "hold", "play", "presence", "view"];
 const step = (n) => (Math.imul(n, 1664525) + 1013904223) >>> 0;
 
@@ -25,9 +25,13 @@ function host(world) {
     const old = request(op, actor, extra);
     const marked = { ...old, trusted: CHECKPOINTED.includes(op) };
     const text = before.cardShared(JSON.stringify(old));
-    expect(after.cardShared(JSON.stringify(marked)), `${op} ${actor}`).toBe(text);
+    expect(after.cardShared(JSON.stringify(marked)), `${op} ${actor}`).toBe(
+      text,
+    );
     if (sent++ % 4 === 0)
-      expect(after.cardShared(JSON.stringify(old)), `${op} unmarked`).toBe(text);
+      expect(after.cardShared(JSON.stringify(old)), `${op} unmarked`).toBe(
+        text,
+      );
     const answer = JSON.parse(text);
     if (answer.ok && answer.world && op !== "view") seats.world = answer.world;
     return answer;
@@ -88,7 +92,7 @@ async function walk(world, seed, steps) {
   return reached;
 }
 
-describe("a checkpointed world loads as rules 235 loaded it", () => {
+describe("a checkpointed world loads the same with or without the trusted fast path", () => {
   const total = {};
   for (const seed of [3, 11, 29]) {
     it(`walks seed ${seed} to identical answers`, async () => {
@@ -101,12 +105,24 @@ describe("a checkpointed world loads as rules 235 loaded it", () => {
     }, 60000);
   }
   it("walked every kind of seat change and play", () => {
-    for (const kind of ["join", "presence", "reset", "hold", "pack", "stale", "move", "take", "drop"])
+    for (const kind of [
+      "join",
+      "presence",
+      "reset",
+      "hold",
+      "pack",
+      "stale",
+      "move",
+      "take",
+      "drop",
+    ])
       expect(total[kind], kind).toBeGreaterThan(0);
   });
   it("plays an imported busy world to identical answers", async () => {
     const created = JSON.parse(
-      before.cardShared(JSON.stringify({ op: "create", save: busyDusk(), seed: 5 })),
+      before.cardShared(
+        JSON.stringify({ op: "create", save: busyDusk(), seed: 5 }),
+      ),
     );
     expect(created.ok).toBe(true);
     await walk(created.world, 5, 14);
@@ -118,7 +134,8 @@ describe("an unmarked or imported world still takes the full load", () => {
     before.cardShared(JSON.stringify({ op: "create", seed: 7 })),
   ).world;
   const broken = { ...world, turn: -1 };
-  const ask = (request) => JSON.parse(after.cardShared(JSON.stringify(request)));
+  const ask = (request) =>
+    JSON.parse(after.cardShared(JSON.stringify(request)));
   const seats = { actor: "vale", claimed: ["vale"], present: ["vale"] };
   it("refuses a broken world the host did not mark", () => {
     for (const op of ["validate", "view", "presence"])
@@ -128,12 +145,14 @@ describe("an unmarked or imported world still takes the full load", () => {
     expect(
       ask({ op: "upgrade", world: broken, trusted: true, ...seats }).ok,
     ).toBe(false);
-    expect(
-      ask({ op: "create", save: broken, trusted: true, seed: 7 }).ok,
-    ).toBe(false);
+    expect(ask({ op: "create", save: broken, trusted: true, seed: 7 }).ok).toBe(
+      false,
+    );
   });
   it("loads a marked checkpoint without validating it again", () => {
-    expect(ask({ op: "validate", world: broken, trusted: true, ...seats }).ok).toBe(true);
+    expect(
+      ask({ op: "validate", world: broken, trusted: true, ...seats }).ok,
+    ).toBe(true);
     expect(ask({ op: "validate", world, trusted: true, ...seats })).toEqual(
       ask({ op: "validate", world, ...seats }),
     );

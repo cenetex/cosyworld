@@ -167,16 +167,19 @@ export {
   layMet,
   levelFor,
   levelOf,
+  MAX_HELD,
   matchesWantedItem,
   missingLayItems,
   questTerms,
   questsOf,
+  slotsUsed,
   startXp,
   wantKey,
   wantOf,
   wantedItems,
 } from "./want.mjs";
 export { locationWeather } from "./weather.mjs";
+export { FOOL_PATHS, foolInscription } from "./world/fool-journey.mjs";
 export {
   REFUSED_VERBS,
   accompanyDecision,

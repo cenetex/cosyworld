@@ -1,5 +1,5 @@
 import { STARTER, currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, unlockedOf, homeOf } from "./rules.mjs";
-import { foolInscription } from "./world/fool-journey.mjs";
+import { foolInscription } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
