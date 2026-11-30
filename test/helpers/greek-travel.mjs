@@ -10,6 +10,7 @@ import { currentActor } from "../../v2/card-game/world.mjs";
 
 export function greekTravelTargets(from, to, world = null) {
   if (packPlaces[from]?.exits.includes(to)) return [to];
+  if (routes.some((r) => r.from === from && r.to === to)) return [to];
   if (from === "greek-harbor" && to === "greek-piraeus")
     return ["greek-ship", to];
   if (from === "greek-piraeus" && to === "greek-harbor")

@@ -44,6 +44,7 @@ const files = [
   "legacy-elysium-lines.json",
   "world/elysium-travel.mjs",
   "world/moved-homes.mjs",
+  "world/greek-roads.mjs",
   "moved-homes.json",
   "world/elysium-coordinates.mjs",
   "authoring-account-tools.mjs",

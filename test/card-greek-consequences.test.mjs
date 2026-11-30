@@ -7,7 +7,12 @@ import {
   packTalkChoice,
 } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
+import {
+  decodeSave,
+  encodeSave,
+  legalActions,
+  play,
+} from "../v2/card-game/world.mjs";
 import { reload } from "./helpers/play.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
@@ -100,7 +105,15 @@ function reachAcharnaeAfterWheatRecovery() {
     t.s = result.state;
   }
   expect(t.s.actors[GUARD].place).not.toBe(GATE);
-  t.move("battlefield", "cithaeron", "eleusis", "attic-farm", MARKET);
+  t.move(
+    "battlefield",
+    "cithaeron",
+    "cithaeron-shrine",
+    "road-cithaeron-eleusis",
+    "eleusis",
+    "attic-farm",
+    MARKET,
+  );
   expect(t.s.items[WHEAT].holder).toBe(COURTYARD);
   return t.s;
 }
@@ -144,7 +157,14 @@ describe("Acharnae orders at Piraeus", () => {
       .move("battlefield")
       .drop("shovel")
       .drop("oil-flask")
-      .move("cithaeron", "eleusis", "attic-farm", MARKET).s;
+      .move(
+        "cithaeron",
+        "cithaeron-shrine",
+        "road-cithaeron-eleusis",
+        "eleusis",
+        "attic-farm",
+        MARKET,
+      ).s;
   });
 
   it("bakes the one Bread from Water before the market dispute is heard", () => {
@@ -154,9 +174,29 @@ describe("Acharnae orders at Piraeus", () => {
     t.act("talk", { target: HOST });
     expectReply(t.s, BAKE_REPLY, BAKE_WORDS);
 
-    t.move("athens", "eleusis", "cithaeron", "battlefield", GATE, COURTYARD, "well")
+    t.move(
+      "athens",
+      "eleusis",
+      "road-cithaeron-eleusis",
+      "cithaeron-shrine",
+      "cithaeron",
+      "battlefield",
+      GATE,
+      COURTYARD,
+      "well",
+    )
       .take(WATER)
-      .move(COURTYARD, GATE, "battlefield", "cithaeron", "eleusis", "athens", PIREAUS);
+      .move(
+        COURTYARD,
+        GATE,
+        "battlefield",
+        "cithaeron",
+        "cithaeron-shrine",
+        "road-cithaeron-eleusis",
+        "eleusis",
+        "athens",
+        PIREAUS,
+      );
     expect(playLabel(cardPlay(t.s, [WATER, HOST]).action)).toBe(
       "Bring Water for Bread",
     );
@@ -389,11 +429,7 @@ describe("Acharnae orders at Piraeus", () => {
     stowProvisions(suppliedShip.s, "greek-ship");
     expect(supplier(legalActions(suppliedShip.s), CREDIT)).toBeUndefined();
     suppliedShip.act("talk", { target: HOST });
-    expectReply(
-      suppliedShip.s,
-      CREDIT_WAITING,
-      "Dicaeopolis’s credit is good",
-    );
+    expectReply(suppliedShip.s, CREDIT_WAITING, "Dicaeopolis’s credit is good");
     expect(suppliedShip.s.items[PROVISIONS].holder).toBe("greek-ship");
 
     const { action } = cardPlay(t.s, [HOST]);
