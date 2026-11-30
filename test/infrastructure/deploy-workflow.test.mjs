@@ -1111,10 +1111,24 @@ describe("deploy workflow", () => {
     expect(lonelyForestFlyConfig).toContain(
       `"requested_model_id":"${gemma}","provider":"openrouter"`,
     );
-    const cast = (vale, moth, badger) =>
-      `COSYWORLD_CARD_CHARACTER_MODELS_JSON = '{"vale":"${vale}","moth":"${moth}","keeper":"anthropic/claude-haiku-5.5","badger":"${badger}","listener":"${vale}","wittgenstein":"thinkingmachines/inkling-2-small","baudrillard":"qwen/qwen3.8-27b"}'`;
-    expect(primaryFlyConfig).toContain(cast(gemma, gemma, gemma));
-    expect(lonelyForestFlyConfig).toContain(cast(gemma, gemma, gemma));
+    const cast = {
+      vale: gemma,
+      moth: gemma,
+      keeper: "anthropic/claude-haiku-5.5",
+      badger: gemma,
+      listener: gemma,
+      "greek-academy-socrates": "thedrummer/cydonia-24b-v4.1",
+      "greek-academy-plato": "aion-labs/aion-3.5-mini",
+      "greek-academy-aristotle": "sao10k/l3-lunaris-8b",
+      wittgenstein: "thedrummer/unslopnemo-12b",
+      baudrillard: "sao10k/l3.1-euryale-70b",
+    };
+    for (const config of [primaryFlyConfig, lonelyForestFlyConfig]) {
+      const [, models] = config.match(
+        /COSYWORLD_CARD_CHARACTER_MODELS_JSON = '([^']+)'/,
+      );
+      expect(JSON.parse(models)).toEqual(cast);
+    }
   });
 
   it("copies every out-of-crate compile-time input into the release image build", () => {
