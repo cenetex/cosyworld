@@ -207,9 +207,15 @@ describe("world packs on the card table", () => {
       packDefinitions.find((p) => p.id === "hoppycat-archive"),
     );
     const id = "hoppycat-table-credit";
-    const book = Object.keys(pack.items).find((key) =>
-      pack.items[key].records?.includes(id),
-    );
+    const book = "hoppycat-record-sample";
+    pack.items[book] = {
+      name: "A Record",
+      text: "A record of one choice.",
+      holder: "hoppycat-meraki-atelier",
+      author: "hoppycat-penny-vellum",
+      records: [id],
+      art: pack.items["hoppycat-name-tag"].art,
+    };
     const proof = `claim:${pack.id}:${book}:${id}`;
     const choice = pack.choices.find((entry) => entry.id === id);
     const guard = { kind: "knows", role: "actor", topic: proof };

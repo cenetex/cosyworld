@@ -20,7 +20,6 @@ import { greekStart, traveler } from "./helpers/open-door.mjs";
 
 const AUTHORS = {
   "greek-creon-writ": "greek-creon",
-  "hoppycat-concordance-compass": "hoppycat-rill-current",
   "ratiradio-station-key": "ratiradio-rati",
   "ratiradio-request-slip": "ratiradio-rati",
 };
