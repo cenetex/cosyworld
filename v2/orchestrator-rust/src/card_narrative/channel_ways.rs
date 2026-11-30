@@ -30,10 +30,7 @@ mod tests {
             let places = world["places"].as_array().unwrap();
             places.iter().find(|p| p["name"] == name).unwrap()["paths"].clone()
         };
-        assert_eq!(
-            paths("The Wine-Dark Harbor"),
-            json!(["Theban Harbor Road"])
-        );
+        assert_eq!(paths("The Wine-Dark Harbor"), json!(["Theban Harbor Road"]));
         assert_eq!(paths("Proteus's Tomb in Egypt"), json!([]));
         assert_eq!(paths("Agamemnon's Tomb"), json!(["The Argolid Crossroads"]));
     }
