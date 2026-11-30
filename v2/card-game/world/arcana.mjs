@@ -1,3 +1,4 @@
+import { emptyCrossing, FOOL_PATHS, foolInscription, readingMemory, rememberFavor, validJourney } from "./fool-journey.mjs";
 import data from "../arcana.json" with { type: "json" };
 import {
   heldByHuman,
@@ -100,10 +101,7 @@ const ROOM = {
   carried: (s, who) =>
     candidates(s, "item").filter((id) => rootHolder(s, id) !== who).length,
   visited: (s, who) =>
-    Math.min(
-      64 - COUNTS.visited(s, who),
-      unseen(candidates(s, "place"), s.actors[who]?.visited || []),
-    ),
+    unseen(candidates(s, "place"), s.actors[who]?.visited || []),
   heard: (s, who) => unseen(residents(s), questOwners(s, who)),
   trusting: (s, who, c) =>
     residents(s).filter(
@@ -153,6 +151,8 @@ export function holds(s, condition, binding) {
       return (s.standoffs || []).some((fight) =>
         Object.hasOwn(fight.resolve || {}, binding.traveler),
       );
+    case "unburdened-arrival":
+      return emptyCrossing(binding.before, s, binding.traveler, binding.played);
     case "company":
       return binding.played?.verb === "accompany" && binding.played.accepted === true;
     case "lit":
@@ -573,6 +573,17 @@ export function acceptTarot(s, traveler, index, say = () => {}) {
     kind: "action", verb: "accept", actorId: traveler, witnesses: [traveler], consequence: true,
     ...detail,
   });
+  if (Object.hasOwn(FOOL_PATHS, index)) {
+    if (!pathChoices(s, traveler).includes(index)) return false;
+    const next = place(s, traveler, makeSlot(s, traveler, index, "up"));
+    record.spread = [...(record.spread || []), next];
+    record.need = [index];
+    record.foolPath = index;
+    delete record.sale;
+    collect(a, [index]);
+    act(`${nameOf(traveler)} follows ${nameOf(index)}.`);
+    return true;
+  }
   if (index === "offer") {
     const offer = listenerOffer(s, traveler);
     if (!offer?.ready) return false;
@@ -590,6 +601,7 @@ export function acceptTarot(s, traveler, index, say = () => {}) {
   }
   if (slot?.face !== "reward") return false;
   const id = slot.card;
+  if (slot === firstFoolSlot(s, traveler) && !slot.done) record.foolAt = null;
   record.level ??= arcanaLevel(s, traveler);
   if (slot.done) record.proved = sorted([...record.proved, id]);
   if (!slot.bonus && record.need?.includes(id))
@@ -616,7 +628,9 @@ function visit(s, traveler, talk, tell) {
   ) {
     if (!firstOfferSlot(s, traveler)) return;
     record.offer = talk.locationId ?? s.actors[LISTENER].place;
-    tell(listenerCardLine(traveler), {
+    const memory = readingMemory(record, traveler);
+    delete record.firstFavor;
+    tell([memory, listenerCardLine(traveler)].filter(Boolean).join(" "), {
       listenerEvent: { kind: "reading", offer: "fool", sourceSeq: talk.seq },
     });
   }
@@ -668,6 +682,7 @@ function rise(s, traveler, tell) {
     !(record.need || []).some(
       (id) => held.includes(id) && !(record.done || []).includes(id),
     ) &&
+    !(record.foolAt !== undefined && !record.foolPath && arcanaLevel(s, traveler) === 1) &&
     nextSpread(s, traveler).length
   )
     record.sale = true;
@@ -712,6 +727,13 @@ export function spreadOf(s, traveler) {
   }));
 }
 
+function pathChoices(s, actor) {
+  const person = s.actors[actor], record = person.arcana;
+  if (!record?.foolAt || record.foolPath || record.paid || record.offer || record.need?.length ||
+      slotsUsed(person) >= MAX_HELD || arcanaLevel(s, actor) !== 1) return [];
+  return Object.keys(FOOL_PATHS).filter((id) => cardOf(id) && dealable(s, cardOf(id), actor));
+}
+
 export function tarotActions(s, actor, offer) {
   const actions = spreadOf(s, actor).map(({ card, face, index, turnable }) => {
     if (turnable) {
@@ -730,6 +752,11 @@ export function tarotActions(s, actor, offer) {
       key: `${action.key}:tarot:${index}:${card}`,
     };
   });
+  for (const card of pathChoices(s, actor)) {
+    const text = `${nameOf(actor)} follows ${nameOf(card)}.`;
+    const choice = offer("accept", actor, null, null, text, [actor]);
+    actions.push({ ...choice, tarot: card, label: FOOL_PATHS[card], key: `${choice.key}:tarot:${card}` });
+  }
   const pending = listenerOffer(s, actor);
   if (pending?.ready) {
     const text = listenerAcceptLine(actor, pending.kind);
@@ -768,7 +795,12 @@ export function arcanumTerms(s, traveler, index) {
 export function discardTarot(s, traveler, index) {
   const record = s.actors[traveler]?.arcana;
   const slot = record?.spread?.[index];
-  if (slot && slot.face !== "reward" && slot !== firstFoolSlot(s, traveler)) leave(record, slot);
+  if (!slot || slot.face === "reward" || slot === firstFoolSlot(s, traveler)) return;
+  leave(record, slot);
+  if (slot.card === record.foolPath && record.level === 1 && record.need?.includes(slot.card)) {
+    delete record.need;
+    if (nextSpread(s, traveler).length) record.sale = true;
+  }
 }
 
 export function dreamCard(s, traveler) {
@@ -817,6 +849,14 @@ export function settleArcana(s, actor = null, since = 0, say = null, before = s)
         fresh.find((entry) => fits(entry, resolve(rule, { traveler })));
       seen.set(traveler, { visit: met(data.visit), price: met(data.price) });
       const record = s.actors[traveler].arcana;
+      rememberFavor(before, s, traveler, fresh);
+      if (record?.foolAt === null && fresh.some((e) => emptyCrossing(before, s, traveler, e))) {
+        record.foolAt = s.actors[traveler].place;
+        record.proved = sorted([...record.proved, STARTER]);
+        say?.(foolInscription(traveler, record.foolAt), {
+          kind: "narration", actorId: traveler, witnesses: [traveler], consequence: true,
+        });
+      }
       for (const slot of record?.spread || []) {
         if (["down", "reward"].includes(slot.face)) continue;
         const binding = slotBinding(s, slot, traveler);
@@ -827,7 +867,7 @@ export function settleArcana(s, actor = null, since = 0, say = null, before = s)
               (entry) =>
                 fits(entry, c) &&
                 (c.while || []).every((w) =>
-                  holds(s, w, { ...binding, played: entry }),
+                  holds(s, w, { ...binding, before, played: entry }),
                 ),
             )
           )
@@ -845,6 +885,11 @@ export function settleArcana(s, actor = null, since = 0, say = null, before = s)
       record.offer = events.price.locationId ?? s.actors[LISTENER].place;
       events.price.listenerEvent = { kind: "offer", offer: "spread" };
     }
+    const person = s.actors[traveler], record = person.arcana;
+    if (record?.foolAt && !record.foolPath && record.level === 1 &&
+        !record.sale && !record.need && slotsUsed(person) < MAX_HELD &&
+        !pathChoices(s, traveler).length && nextSpread(s, traveler).length)
+      record.sale = true;
     settleSlots(s, traveler);
     const tell = (text, detail) =>
       say?.(text, {
@@ -897,6 +942,8 @@ function validSlot(slot) {
   )
     return false;
   const rising = [...new Set(risingIn(card).map((c) => c.of))].sort();
+  if (card.id === STARTER && !rising.length && plainObject(slot.base) &&
+    Object.keys(slot.base).length === 1 && Number.isSafeInteger(slot.base.visited) && slot.base.visited >= 0) return true;
   if (!rising.length) return slot.base === undefined;
   return (
     plainObject(slot.base) &&
@@ -939,6 +986,9 @@ export function installArcana(s) {
       delete record.level;
     const owned = new Set(actor.upgrades || []);
     const needed = Array.isArray(record.need) ? record.need : [];
+    if (record.foolAt === undefined && record.level === 1 && owned.has(STARTER) &&
+      !proved.includes(STARTER) && !needed.length && !record.spread?.length &&
+      !record.paid && !record.offer) record.foolAt = null;
     for (const slot of Array.isArray(record.spread) ? record.spread : []) {
       if (!plainObject(slot)) continue;
       const firstFool = slot.card === STARTER &&
@@ -990,6 +1040,7 @@ export function validArcana(s) {
       keys.includes("proved") &&
       keys.every((key) =>
         [
+          "firstFavor", "foolAt", "foolPath",
           "callers",
           "calls",
           "did",
@@ -1017,7 +1068,7 @@ export function validArcana(s) {
       (record.spread === undefined || validSpread(record.spread)) &&
       (record.need === undefined || validNeed(record.need)) &&
       (record.done === undefined || validDone(record.done)) &&
-      validOffer(record) &&
+      validJourney(s, record) && validOffer(record) &&
       validList(record.did) &&
       validList(record.proved)
     );

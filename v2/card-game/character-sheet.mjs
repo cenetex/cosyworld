@@ -1,4 +1,5 @@
-import { currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, unlockedOf, homeOf } from "./rules.mjs";
+import { STARTER, currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, unlockedOf, homeOf } from "./rules.mjs";
+import { foolInscription } from "./world/fool-journey.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
@@ -16,7 +17,11 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
   const owned = new Set(unlockedOf(world, actor));
   const spread = new Map(record.spread.filter((_, index) => index !== withheldTarot).map((slot) => [slot.card, slot]));
   const ids = Object.keys(arcanaCards).sort((a, b) => arcanaCards[a].number - arcanaCards[b].number);
-  const face = (id) => ({ id, name: nameOf(id), art: arcanumArt(id) });
+  const face = (id) => ({
+    id, name: nameOf(id), art: arcanumArt(id),
+    ...(id === STARTER && person.arcana?.foolAt !== undefined
+      ? { inscription: foolInscription(actor, person.arcana.foolAt) } : {}),
+  });
   const cards = ids.filter((id) => owned.has(id)).map(face);
   const slots = ids.map((id) => {
     const slot = spread.get(id);
@@ -105,10 +110,10 @@ export function characterSheetSection(sheet, { viewCard, persona }) {
       tile.type = "button";
       tile.dataset.tarot = card.id;
       const status = card.state === "reward" ? "Ready to collect" : card.state === "active" ? "In spread" : "Collected";
-      tile.title = `${card.name} · ${status}`;
+      tile.title = card.inscription || `${card.name} · ${status}`;
       tile.setAttribute("aria-label", `View ${card.name}`);
-      tile.setAttribute("aria-description", status);
-      tile.onclick = () => viewCard(card.id, card.art);
+      tile.setAttribute("aria-description", card.inscription || status);
+      tile.onclick = () => viewCard(card.id, card.art, card.inscription);
     } else if (card.art) {
       tile.setAttribute("role", "img");
       tile.setAttribute("aria-label", card.state === "locked" ? "Locked tarot card" : "Unlocked tarot card");
@@ -126,6 +131,8 @@ export function characterSheetSection(sheet, { viewCard, persona }) {
     deck.append(tile);
   }
   tarot.append(deck);
+  const fool = sheet.cards.find((card) => card.id === STARTER);
+  if (fool?.inscription) tarot.append(element("p", "sheet-note", `${fool.name} · ${fool.inscription}`));
   const quests = element("section", "sheet-section");
   quests.setAttribute("aria-label", "Current quests");
   quests.append(element("h3", "", "Current quests"));

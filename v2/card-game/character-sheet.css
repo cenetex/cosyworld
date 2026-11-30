@@ -14,6 +14,20 @@
   padding: 0 4px 16px 0;
   overscroll-behavior: contain;
 }
+#item-view-inscription {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 1;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  font: italic 16px/1.4 Georgia, serif;
+  text-align: center;
+}
 .character-sheet { margin-bottom: 24px; }
 .sheet-identity { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 20px; }
 .sheet-portrait { width: 92px; height: 142px; object-fit: contain; object-position: center bottom; }

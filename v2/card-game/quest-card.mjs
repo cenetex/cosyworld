@@ -175,6 +175,7 @@ export function questCaption(
 ) {
   if (quest.face === "offered") return quest.caption;
   if (quest.turnable) return "The Listener dealt you a card";
+  if (quest.reading && quest.face === "reward") return "The Fool · Enter a place new to you with empty hands";
   if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
   const shown = (id) => !(covered && id === quest.target) && known(id);
   const want = quest.goal ??

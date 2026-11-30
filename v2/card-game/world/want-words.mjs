@@ -172,6 +172,7 @@ export function conditionWords(
   const words = (term) => {
     if (WANT_KINDS.includes(term?.kind))
       return wantWords(term, shown, { cards: table });
+    if (term?.kind === "unburdened-arrival") return "enter a place new to you with empty hands";
     if (term?.kind === "count") {
       const bound = term.min === undefined ? "max" : "min";
       return COUNT_WORDS[term.of]?.[bound]?.(term[bound], term) ?? null;

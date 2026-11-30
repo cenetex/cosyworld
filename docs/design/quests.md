@@ -1,5 +1,20 @@
 # Quests belong to avatars, items and places
 
+## The Fool’s first crossing
+
+Helping three different residents brings the Listener. The reading recalls a favor the
+traveler actually performed. Collecting the first Fool grants level 1. Its invitation
+is to enter an unfamiliar place empty-handed. The first qualifying crossing is written
+on the collected card and survives reloads.
+
+After the crossing, select the traveler’s avatar to choose a face-up quest. The
+Magician asks for a newly opened locked box. The High Priestess asks for the wants
+of three more residents. The chosen quest uses one slot and its proof starts at the
+moment of choice. Collecting its reward advances the traveler to level 2.
+
+Travelers loading an older save can finish the crossing. A spread already in
+hand keeps its terms, and a reading already paid for can still be redeemed.
+
 ## Tarot direction — 25 November 2026
 
 Revealing a new tarot adds it to the avatar's reusable pack while its current

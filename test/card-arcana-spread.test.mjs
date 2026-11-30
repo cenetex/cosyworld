@@ -291,8 +291,8 @@ describe("the face-down card", () => {
     expect(recordOf(s, "vale").proved).toEqual([]);
     expect(s.actors.vale.upgrades).toContain(FOOL);
     expect(arcanaLevel(s, "vale")).toBe(1);
-    expect(recordOf(s, "vale")).toMatchObject({ calls: 0, sale: true });
-    expect(sells(s, "vale")).toBe(true);
+    expect(recordOf(s, "vale")).toMatchObject({ calls: 0, sale: false });
+    expect(sells(s, "vale")).toBe(false);
     const told = s.log.slice(seen).filter((e) => e.consequence);
     expect(told).toEqual([
       expect.objectContaining({ text: "Vale turns over The Fool." }),
@@ -326,7 +326,7 @@ describe("the face-down card", () => {
     expect(s.actors.vale.upgrades).toContain(FOOL);
     expect(recordOf(s, "vale").proved).toEqual([]);
     expect(arcanaLevel(s, "vale")).toBe(1);
-    expect(recordOf(s, "vale").sale).toBe(true);
+    expect(recordOf(s, "vale").sale).toBe(false);
     expect(firstFoolProgress(s, "vale")).toBeNull();
   });
 
