@@ -1228,7 +1228,6 @@ describe("speech grounding in resolved card plays", () => {
     expect(outcome.items.map((item) => item.id).sort()).toEqual([
       "bell",
       "cloth",
-      "keeper-log",
       "lamp",
       "oil",
     ]);

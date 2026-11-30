@@ -29,7 +29,6 @@ describe("playing the world through cards", () => {
       "station",
       "lamp",
       "bell",
-      "keeper-log",
       "pond",
       "behind-station",
     ]);

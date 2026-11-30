@@ -53,10 +53,6 @@
     "persona": "A dark cloth with dense fibres and frayed edges. Folds hold the shape of things it has covered. Describe texture, wear, covering and its journeys between hands.",
     "idiolect": "I'm a black cloth, dense, frayed at the edges. Whatever I cover goes dark and quiet under me."
   },
-  "keeper-log": {
-    "kind": "item",
-    "name": "The keeper’s log"
-  },
   "station": {
     "kind": "location",
     "name": "Empty station",

@@ -19,7 +19,7 @@ await mkdir(output, { recursive: true });
 
 const station = createWorld({ opening: true, seed: 7 });
 station.actors.vale.place = "station";
-const stationProps = ["bell", "keeper-log", "ratiradio-red-beanie"];
+const stationProps = ["bell", "ratiradio-red-beanie"];
 assert.deepEqual(
   sceneStaging(station, { currentState: true }).floorItems.map(({ id }) => id),
   stationProps,
@@ -47,7 +47,7 @@ const known = [
   "ratiradio-station-key",
   lead,
 ];
-const covered = ["keeper-log", "willows-paddle", "cloth", "ratiradio-red-beanie"];
+const covered = ["willows-paddle", "cloth", "ratiradio-red-beanie"];
 for (const id of [...known, ...covered]) camp.items[id].holder = "station";
 camp.items.cloth.holder = "bell";
 camp.actors.vale.want = { kind: "item", target: lead, since: 0, refusals: 0 };

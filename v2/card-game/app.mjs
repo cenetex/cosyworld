@@ -1682,7 +1682,7 @@ function avatarStack(id) {
       open: false,
       top: true,
       under: 0,
-      shown: id === LISTENER_CARD || questOpen === id || Boolean(questEntry(id)?.quest.readFrom) ||
+      shown: id === LISTENER_CARD || questOpen === id || Boolean(questEntry(id)?.quest.atCall) ||
         expandedHolders.has(tableOwner(id, world, actor)),
     };
   if (isQuestId(id) || isTarotKey(id))

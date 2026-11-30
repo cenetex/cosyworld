@@ -1333,17 +1333,6 @@
         name: "Black cloth",
         startLevel: 11,
         text: "A square of heavy black cloth."
-      },
-      "keeper-log": {
-        name: "The keeper\u2019s log",
-        art: "assets/willows/notebook-book.png",
-        author: "keeper",
-        lifecycle: "fixed",
-        teachesQuest: "pond",
-        questReadText: "The keeper asks you to make the next call at Black pond and watch the far shore for the ship.",
-        claims: [
-          { id: "pond-signal", text: "The ship takes its signal at Black pond from the Black cloth held in hand and the Lamp burning on the ground.", about: "pond" }
-        ]
       }
     },
     initialState: {
@@ -1408,10 +1397,6 @@
         },
         cloth: {
           holder: "moth",
-          history: []
-        },
-        "keeper-log": {
-          holder: "station",
           history: []
         }
       },
@@ -2079,8 +2064,7 @@
         "lamp",
         "oil",
         "bell",
-        "cloth",
-        "keeper-log"
+        "cloth"
       ],
       observations: [
         {
@@ -23533,15 +23517,15 @@
         schemaVersion: 1,
         id: "ratiradio",
         packId: "cosyworld.ratiradio",
-        revision: 5,
+        revision: 6,
         name: "Night Shift at RatiRadio",
         description: "A late-night radio station opens through recovered possessions. Bring the glass, ceramic raven, red beanie home to the Listening Room. RATi roams from this home; Raven joins the world when the return is complete.",
         entry: "ratiradio-staff-kitchen",
         places: {
           "ratiradio-staff-kitchen": {
             name: "Staff Kitchen",
-            text: "The fridges keep the hours here. One door stands barely ajar. \u2018Leave the Station Key inside and the staff entrance will stay open,\u2019 reads a note by the lost-property tray.",
-            persona: "A worn teal staff kitchen with old refrigerators, pale tiles, a chair, a sink, a lost-property tray. The staff entrance leads back to Behind the Station. Movable possessions may be carried away.",
+            text: "The fridges keep the hours here. One door stands barely ajar. A little radio on the fridge repeats the night-shift notice: keep the Station Key inside, and the staff door stays open.",
+            persona: "A worn teal staff kitchen with old refrigerators, a little radio on the fridge, pale tiles, a chair, a sink, a lost-property tray. The staff entrance leads back to Behind the Station. Movable possessions may be carried away.",
             exits: [],
             backdrop: "assets/ratiradio/staff-kitchen.webp"
           },
@@ -23670,8 +23654,8 @@
         items: {
           "ratiradio-station-key": {
             name: "Station Key",
-            text: "A brass key with a worn tag that reads \u2018Staff Kitchen, Behind the Station.\u2019",
-            persona: "A brass station key with a chipped STAFF tag. Its carrier can open the Staff Kitchen entrance Behind the Station. Leaving the key inside RATiRadio opens that door to everyone.",
+            text: "A heavy brass key. It turns the lock on the rounded door Behind the Station.",
+            persona: "A heavy brass station key on a loop of red string. Its carrier can open the Staff Kitchen entrance Behind the Station. Leaving the key inside RATiRadio opens that door to everyone.",
             holder: "pond",
             art: "assets/ratiradio/station-key.webp",
             reservedUntil: [
@@ -23681,20 +23665,7 @@
                 value: true
               }
             ],
-            recoverTo: "pond",
-            author: "ratiradio-rati",
-            claims: [
-              {
-                id: "staff",
-                text: "The staff entrance Behind the Station has one brass key, and the staff have a bad habit of losing it.",
-                about: "ratiradio-staff-kitchen"
-              },
-              {
-                id: "leave-key-inside",
-                text: "The staff entrance stays open for everyone while the Station Key is inside the Staff Kitchen.",
-                about: "ratiradio-staff-kitchen"
-              }
-            ]
+            recoverTo: "pond"
           },
           "ratiradio-red-beanie": {
             name: "Red Beanie",
@@ -23778,28 +23749,6 @@
               "willows-landing",
               "forest-cottage",
               "elysium-void-001"
-            ]
-          },
-          "ratiradio-request-slip": {
-            name: "Request Slip",
-            text: "A lost-property slip with a short list on it.",
-            persona: "A creased radio request slip with a lost-property note. RATi keeps it by his radio. The glass, ceramic raven, red beanie belong in the Listening Room. This paper is a clue, not a required return.",
-            holder: "ratiradio-rati",
-            art: "assets/ratiradio/request-slip.webp",
-            requires: [
-              {
-                kind: "flag",
-                key: "rati-awake",
-                value: true
-              }
-            ],
-            author: "ratiradio-rati",
-            claims: [
-              {
-                id: "lost-property",
-                text: "The Red Beanie, Raven Figurine and Half-full Glass went missing beyond the station and are due back in the Listening Room.",
-                about: "ratiradio-listening-room"
-              }
             ]
           },
           "ratiradio-portable-radio": {
@@ -23912,7 +23861,7 @@
             subject: "ratiradio-listening-room",
             at: "ratiradio-listening-room",
             label: "RATi looks up from the radio. His chair has a visitor's place beside it.",
-            text: "RATi looks up from the radio. His chair has a visitor's place beside it.",
+            text: "RATi leans to the microphone: \u2018A request, for anyone out past the station. One red beanie, one ceramic raven, one half-full glass. Bring them home to the Listening Room.\u2019",
             requires: [],
             effects: [
               {
@@ -29786,10 +29735,6 @@
       name: "Black cloth",
       persona: "A dark cloth with dense fibres and frayed edges. Folds hold the shape of things it has covered. Describe texture, wear, covering and its journeys between hands.",
       idiolect: "I'm a black cloth, dense, frayed at the edges. Whatever I cover goes dark and quiet under me."
-    },
-    "keeper-log": {
-      kind: "item",
-      name: "The keeper\u2019s log"
     },
     station: {
       kind: "location",

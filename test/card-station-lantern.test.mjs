@@ -14,18 +14,23 @@ function oldStation() {
   const s = createPipWorld(17);
   s.actors.vale.place = "station";
   s.actors.vale.visited.push("station");
-  const read = legalActions(s).find((a) => a.kind === "read" && a.item === "keeper-log");
-  const readResult = play(s, read);
-  expect(readResult.ok, readResult.error).toBe(true);
-  const state = readResult.state;
-  const portable = state.knowledge.facts[portableClaim];
-  state.knowledge.facts[retiredClaim] = {
-    ...portable,
-    id: retiredClaim,
-    text: "Repair and light the Station lantern to call the ship.",
-    source: { ...portable.source, claim: "station-signal", about: "station" },
+  const talk = legalActions(s).find((a) => a.kind === "talk" && a.target === "keeper");
+  const talkResult = play(s, talk);
+  expect(talkResult.ok, talkResult.error).toBe(true);
+  const state = talkResult.state;
+  const entry = state.log.at(-1);
+  const claim = (id, claimId, about, text) => {
+    state.knowledge.facts[id] = {
+      id, text,
+      source: {
+        kind: "claim", eventSeq: entry.seq, turn: entry.turn, actorId: "vale", locationId: "station",
+        witnesses: [], topic: null, book: "keeper-log", claim: claimId, author: "keeper", about,
+      },
+    };
+    state.knowledge.known.vale[id] = { kind: "read", teller: null, book: "keeper-log", eventSeq: entry.seq, learnedTurn: entry.turn };
   };
-  state.knowledge.known.vale[retiredClaim] = { ...state.knowledge.known.vale[portableClaim] };
+  claim(portableClaim, "pond-signal", "pond", "The ship takes its signal at Black pond from the Black cloth held in hand and the Lamp burning on the ground.");
+  claim(retiredClaim, "station-signal", "station", "Repair and light the Station lantern to call the ship.");
   state.items[lantern] = { holder: "station", repaired: false, lit: false, fuel: 0, history: [] };
   state.items[wick] = { holder: "vale", history: [] };
   return state;
@@ -45,7 +50,7 @@ test("a carried retired wick, its want and its clue leave old saves", () => {
   expect(s.crossings[crossing]).toEqual({ discovered: false });
   expect(s.knowledge.facts[retiredClaim]).toBeUndefined();
   expect(s.knowledge.known.vale[retiredClaim]).toBeUndefined();
-  expect(s.knowledge.facts[portableClaim]).toEqual(old.knowledge.facts[portableClaim]);
+  expect(s.knowledge.facts[portableClaim]).toBeUndefined();
   expect(s.knowledge.known.vale["quest:keeper:pond"]).toBeDefined();
 });
 
