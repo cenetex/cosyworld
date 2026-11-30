@@ -40,21 +40,22 @@
         art: "assets/arcana/full-size/arcanum-0.png",
         proof: [
           {
-            kind: "count",
-            of: "carried",
-            max: 0
-          },
+            kind: "did",
+            key: "empty-crossing",
+            match: {
+              actorId: "$traveler",
+              verb: ["move", "accompany"]
+            },
+            while: [
+              {
+                kind: "unburdened-arrival"
+              }
+            ]
+          }
+        ],
+        desire: [
           {
-            kind: "not",
-            condition: {
-              kind: "actor_at",
-              place: "$home"
-            }
-          },
-          {
-            kind: "count",
-            of: "visited",
-            min: 6
+            kind: "unburdened-arrival"
           }
         ]
       },
@@ -32580,6 +32581,17 @@
     return movedNow;
   }
 
+  // v2/card-game/world/fool-journey.mjs
+  var FOOL_PATHS = {
+    "arcanum-1": "The Magician \xB7 Open a locked box",
+    "arcanum-2": "The High Priestess \xB7 Hear three residents\u2019 wants"
+  };
+  function validJourney(world, record7) {
+    const favor = record7.firstFavor;
+    if (favor !== void 0 && (!favor || !Object.hasOwn(world.actors, favor.resident) || Object.keys(favor).some((key2) => !["resident", "item"].includes(key2)) || favor.item !== void 0 && !Object.hasOwn(world.items, favor.item))) return false;
+    return (record7.foolAt === void 0 || record7.foolAt === null || Object.hasOwn(places, record7.foolAt)) && (record7.foolPath === void 0 || Boolean(record7.foolAt) && Object.hasOwn(FOOL_PATHS, record7.foolPath));
+  }
+
   // v2/card-game/world/arcana.mjs
   var deck = { cards: arcana_default.cards };
   function resolve(value, binding) {
@@ -32615,10 +32627,7 @@
   var unseen = (ids3, seen) => ids3.filter((id) => !seen.includes(id)).length;
   var ROOM = {
     carried: (s, who) => candidates(s, "item").filter((id) => rootHolder(s, id) !== who).length,
-    visited: (s, who) => Math.min(
-      64 - COUNTS.visited(s, who),
-      unseen(candidates(s, "place"), s.actors[who]?.visited || [])
-    ),
+    visited: (s, who) => unseen(candidates(s, "place"), s.actors[who]?.visited || []),
     heard: (s, who) => unseen(residents(s), questOwners(s, who)),
     trusting: (s, who, c) => residents(s).filter(
       (other) => other !== who && !conditionMet(
@@ -32882,6 +32891,7 @@
     if (roles.length ? !plainObject(slot.bind) || Object.keys(slot.bind).sort().join() !== roles.join() || !Object.values(slot.bind).every((id) => typeof id === "string" && id) : slot.bind !== void 0)
       return false;
     const rising = [...new Set(risingIn(card).map((c) => c.of))].sort();
+    if (card.id === STARTER && !rising.length && plainObject(slot.base) && Object.keys(slot.base).length === 1 && Number.isSafeInteger(slot.base.visited) && slot.base.visited >= 0) return true;
     if (!rising.length) return slot.base === void 0;
     return plainObject(slot.base) && Object.keys(slot.base).sort().join() === rising.join() && Object.values(slot.base).every((n) => Number.isSafeInteger(n) && n >= 0);
   }
@@ -32905,6 +32915,7 @@
         delete record7.level;
       const owned = new Set(actor.upgrades || []);
       const needed2 = Array.isArray(record7.need) ? record7.need : [];
+      if (record7.foolAt === void 0 && record7.level === 1 && owned.has(STARTER) && !proved.includes(STARTER) && !needed2.length && !record7.spread?.length && !record7.paid && !record7.offer) record7.foolAt = null;
       for (const slot of Array.isArray(record7.spread) ? record7.spread : []) {
         if (!plainObject(slot)) continue;
         const firstFool = slot.card === STARTER && (record7.level ?? proved.length) === 0 && needed2.includes(slot.card);
@@ -32948,6 +32959,9 @@
       const keys = Object.keys(record7);
       return Boolean(humanAvatar(id)) && keys.includes("did") && keys.includes("proved") && keys.every(
         (key2) => [
+          "firstFavor",
+          "foolAt",
+          "foolPath",
           "callers",
           "calls",
           "did",
@@ -32960,7 +32974,7 @@
           "sale",
           "spread"
         ].includes(key2)
-      ) && (record7.calls === void 0 || Number.isSafeInteger(record7.calls) && record7.calls >= 1 && record7.calls <= CALLS) && (record7.callers === void 0 || validList(record7.callers) && record7.callers.length >= 1 && record7.callers.length <= (record7.calls ?? 0)) && (record7.sale === void 0 || record7.sale === true) && (record7.paid === void 0 || record7.paid === true) && (record7.level === void 0 || validLevel(record7.level)) && (record7.spread === void 0 || validSpread(record7.spread)) && (record7.need === void 0 || validNeed(record7.need)) && (record7.done === void 0 || validDone(record7.done)) && validOffer(record7) && validList(record7.did) && validList(record7.proved);
+      ) && (record7.calls === void 0 || Number.isSafeInteger(record7.calls) && record7.calls >= 1 && record7.calls <= CALLS) && (record7.callers === void 0 || validList(record7.callers) && record7.callers.length >= 1 && record7.callers.length <= (record7.calls ?? 0)) && (record7.sale === void 0 || record7.sale === true) && (record7.paid === void 0 || record7.paid === true) && (record7.level === void 0 || validLevel(record7.level)) && (record7.spread === void 0 || validSpread(record7.spread)) && (record7.need === void 0 || validNeed(record7.need)) && (record7.done === void 0 || validDone(record7.done)) && validJourney(s, record7) && validOffer(record7) && validList(record7.did) && validList(record7.proved);
     });
   }
   var validOffer = (record7) => record7.offer === void 0 || typeof record7.offer === "string" && Object.hasOwn(places, record7.offer) && (record7.paid === true || (record7.level ?? record7.proved?.length) === 0 && !(Array.isArray(record7.spread) && record7.spread.some((slot) => slot.card === STARTER)));
@@ -35635,7 +35649,7 @@
       (entry) => entry.turn === world.turn && !entry.generated && !nativeDisclosure(entry) && (!entry.consequence || entry.witnesses?.includes(currentActor(world))) && (entry.locationId === location || entry.fromLocationId === location || entry.witnesses?.includes(currentActor(world)))
     ).slice(-8);
     const deal = listenerDeal(world, currentActor(world));
-    const events = eventEntries.map((entry) => entry === deal ? LISTENER_READING : entry.text);
+    const events = eventEntries.map((entry) => entry === deal ? `${entry.text} ${LISTENER_READING}` : entry.text);
     const bellHandled = localItems.includes("bell") || [played?.itemId, played?.receiveId].includes("bell");
     const bellRang = world.log.some(
       (entry) => entry.turn === world.turn && !entry.generated && entry.verb === "ring" && entry.itemId === "bell"

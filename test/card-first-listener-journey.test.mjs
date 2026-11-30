@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { cardActions } from "../v2/card-game/cards.mjs";
+import { characterSheet } from "../v2/card-game/character-sheet.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { knowsFact } from "../v2/card-game/knowledge.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
@@ -157,6 +159,7 @@ it.each(["solo", "shared"])(
     expect(listenerDeal(table.world, VALE)).toMatchObject({
       actorId: "listener",
       consequence: true,
+      text: expect.stringContaining("Vale gave the Lamp to Pip"),
     });
     expect(narrativeContext(table.world).speakers).toEqual([VALE, "listener"]);
     expect(progress()).toEqual({ count: 3, target: 3, phase: "offered" });
@@ -197,5 +200,34 @@ it.each(["solo", "shared"])(
     expect(table.world.actors.vale.upgrades).toContain(FOOL);
     expect(progress()).toBe(null);
     expect(mayCollect()).toBe(false);
+    const arcana = () => table.world.actors.vale.arcana;
+    expect(arcana().foolAt).toBeNull();
+    drop("bell", "pond");
+    move("station");
+    take(wayfinder);
+    hold(wayfinder);
+    for (let i = 0; i < DAYLIGHT_TURNS * 2 && !actions().some(
+      (a) => a.kind === "move" && a.target === "elysium-void-001",
+    ); i++) act("wait", { label: undefined });
+    move("elysium-void-001");
+    move("elysium-gold-spiral");
+    expect(arcana().foolAt).toBeNull(); // New place, still carrying the Wayfinder.
+    move("elysium-void-001");
+    drop(wayfinder, "elysium-void-001");
+    move("elysium-void-002");
+    expect(arcana().foolAt).toBeNull(); // Empty hands, familiar place.
+    move("elysium-void-003");
+    reload();
+    expect(arcana().proved).toContain(FOOL);
+    expect(characterSheet(table.world).cards[0].inscription).toBe("Vale entered Void 003 empty-handed.");
+    const branches = () => cardActions(table.world, [VALE]).actions.filter((a) =>
+      ["arcanum-1", "arcanum-2"].includes(a.tarot));
+    expect(branches().map((a) => a.tarot)).toEqual(["arcanum-1", "arcanum-2"]);
+    const path = mode === "solo" ? "arcanum-1" : "arcanum-2";
+    act("accept", { tarot: path });
+    reload();
+    expect(arcana()).toMatchObject({ foolAt: "elysium-void-003", foolPath: path, need: [path] });
+    expect(arcana().spread).toMatchObject([{ card: path, face: "up" }]);
+    expect(branches()).toEqual([]);
   },
 );

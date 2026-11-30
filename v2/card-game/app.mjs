@@ -2428,10 +2428,10 @@ async function travel(place, arrive, landed, lost = false) {
   revealTravel();
   landed();
 }
-
-function showItemView(id, source = `./${things[id].view}`) {
-  const dialog = $("item-view"),
-    image = $("item-view-image");
+function showItemView(id, source = `./${things[id].view}`, inscription = "") {
+  const dialog = $("item-view"), image = $("item-view-image"), note = $("item-view-inscription");
+  note.textContent = inscription;
+  note.hidden = !inscription;
   dialog.dataset.zoomed = "false";
   $("item-view-zoom").textContent = "Enlarge";
   dialog.setAttribute("aria-label", nameOf(id));

@@ -1,5 +1,6 @@
 export {
   LISTENER,
+  STARTER,
   firstFoolProgress,
   firstFoolSlot,
   recordOf,

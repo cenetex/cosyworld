@@ -352,6 +352,7 @@ describe("the data file", () => {
           "quest",
           "company",
           "daylight",
+          "unburdened-arrival",
         ]).toContain(want.kind);
         if (want.target !== undefined) expect(want.target).toBeTypeOf("string");
       }

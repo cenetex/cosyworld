@@ -674,8 +674,10 @@ export function settleWants(s, actors, api, action = null, stale = []) {
   for (const id of actors) {
     const a = s.actors[id];
     if (!a) continue;
-    if (!a.visited.includes(a.place))
-      a.visited = [...a.visited, a.place].slice(-64);
+    if (!a.visited.includes(a.place)) {
+      a.visited.push(a.place);
+      if (!humanAvatarIds.includes(id) && a.visited.length > 64) a.visited.shift();
+    }
     if (api.sanctuaries.includes(a.place)) a.sanctuary = a.place;
     if (talk && [talk.actor, talk.target].includes(id)) {
       const other = talk.actor === id ? talk.target : talk.actor;

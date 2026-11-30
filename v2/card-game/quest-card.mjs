@@ -175,6 +175,7 @@ export function questCaption(
 ) {
   if (quest.face === "offered") return quest.caption;
   if (quest.turnable) return "The Listener dealt you a card";
+  if (quest.reading && quest.face === "reward") return "The Fool · Enter a place new to you with empty hands";
   if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
   const shown = (id) => !(covered && id === quest.target) && known(id);
   const want = quest.goal ??
@@ -210,7 +211,7 @@ export function questLabel(quest, near, caption, known = () => true) {
   if (quest.face === "offered") return quest.ready ? `${quest.heading} from the Listener` : "View the Listener's card offer";
   if (quest.turnable) return "Turn over the face-down card";
   if (quest.face === "down") return "A face-down card";
-  if (quest.face === "reward") return questCaption(quest);
+  if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
   if (quest.offer) return offerWords(quest, known);
   if (quest.bonus) return `Bonus quest: ${caption}`;
   const title = quest.level ? `Level Up ${romanLevel(quest.level)}: ${caption}` : caption;

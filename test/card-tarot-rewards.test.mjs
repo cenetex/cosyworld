@@ -8,7 +8,7 @@ import {
 import { boxDefs } from "../v2/card-game/world/boxes.mjs";
 import { giveUpForGood } from "../v2/card-game/world/for-good.mjs";
 import {
-  createWorld, encodeSave, holdChoice, legalActions, places, play, validateWorld,
+  createWorld, encodeSave, holdChoice, legalActions, play, validateWorld,
 } from "../v2/card-game/world.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
@@ -27,16 +27,14 @@ const initial = () => {
 const turnFool = (s) => act(s, (a) => a.label === "Turn over");
 const finishFool = (s) => {
   for (const item of Object.values(s.items))
-    if (item.holder === "vale") item.holder = "pond";
-  const visited = s.actors.vale.visited;
-  visited.push(...Object.keys(places).filter((id) => !visited.includes(id)).slice(0, 6));
-  quiet(s);
+    if (item.holder === "vale") item.holder = s.actors.vale.place;
+  return act(s, { kind: "move", target: "station" });
 };
 
 describe("earned tarot rewards", () => {
   it("collects the helper objective quietly without proving the Fool's later deed", () => {
     let s = initial();
-    finishFool(s);
+    s = finishFool(s);
     expect(s.actors.vale.arcana.spread[0].done).toBeUndefined();
     s = reload(turnFool(s));
     expect(s.actors.vale.arcana.spread[0]).toMatchObject({ face: "reward" });
@@ -57,12 +55,14 @@ describe("earned tarot rewards", () => {
     expect(validateWorld(reload(s))).toBeTruthy();
   });
 
-  it("draws the collected Fool as a fresh canonical quest", () => {
+  it("redeems an older paid reading and proves its face-up Fool with a new crossing", () => {
     let s = claim(turnFool(initial()));
+    s.actors.vale.arcana = { level: 1, proved: [], did: [], paid: true, offer: "pond" };
+    s = reload(s);
     expect(nextSpread(s, "vale")).toContainEqual(expect.objectContaining({ card: FOOL, face: "up" }));
-    expect(dealSpread(s, "vale")).toBe(true);
+    s = act(s, { kind: "accept", tarot: "offer" });
     expect(reward(s)).toBeUndefined();
-    finishFool(s);
+    s = finishFool(s);
     expect(s.actors.vale.arcana.spread.find((slot) => slot.card === FOOL)).toMatchObject({ face: "reward", done: true });
     expect(recordOf(s, "vale").proved).not.toContain(FOOL);
     s = claim(s);

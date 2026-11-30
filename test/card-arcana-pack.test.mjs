@@ -114,6 +114,16 @@ describe("the revealed tarot pack", () => {
     expect(new Set(spread.map((slot) => slot.card)).size).toBe(spread.length);
   });
 
+  it("offers a crossing to an older level-one traveler and honors a paid reading", () => {
+    const world = createPipWorld(5);
+    const actor = world.actors.vale;
+    actor.upgrades = [FOOL];
+    actor.arcana = { proved: [], did: [], level: 1, sale: true };
+    expect(reload(world).actors.vale.arcana).toMatchObject({ foolAt: null, sale: true });
+    Object.assign(actor.arcana, { paid: true, offer: actor.place });
+    expect(reload(world).actors.vale.arcana).toEqual(actor.arcana);
+  });
+
   it("reserves the World for level twenty after the rest of the pack", () => {
     const s = createPipWorld(5);
     s.actors.vale.upgrades = data.cards.map((c) => c.id).sort();

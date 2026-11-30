@@ -131,7 +131,7 @@ describe("the words of a level card", () => {
   it("words the real deck from its conditions", () => {
     const s = createWorld({ seed: 7 });
     expect(words(s, "arcanum-0")).toBe(
-      "carry nothing, be away from home and visit six new places",
+      "enter a place new to you with empty hands",
     );
     expect(words(s, "arcanum-1")).toBe("open a locked box");
     expect(words(s, "arcanum-2")).toBe("hear the wants of three more people");
@@ -204,11 +204,11 @@ describe("the words of a level card", () => {
 
   it("counts down what is left and drops a step that is done", () => {
     const s = createWorld({ seed: 7 });
-    hold(s, "arcanum-0");
-    s.actors.vale.visited.push("pond", "station");
+    hold(s, "arcanum-2");
+    s.actors.vale.told = ["moth", "keeper"];
     const terms = arcanumTerms(s, "vale", 0);
     expect(conditionWords(terms, () => true, { home: homeOf("vale") })).toBe(
-      "carry nothing, be away from home and visit four more new places",
+      "hear the wants of one more person",
     );
     expect(JSON.stringify(terms)).not.toMatch(/2\/6|"min":6/u);
     const wheel = (did) =>

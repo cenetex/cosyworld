@@ -443,7 +443,7 @@ describe("the quest card", () => {
       home: homeOf("vale"),
     });
     expect(questCaption(card)).toBe(
-      "Level II: Carry nothing, be away from home and visit six new places",
+      "Level II: Enter a place new to you with empty hands",
     );
     expect(questTier(card, s)).toEqual(levelTier(2));
     expect(questNear(s, card)).toBe(false);
@@ -499,7 +499,7 @@ describe("the quest card", () => {
     expect(up).toMatchObject({ face: "reward", target: "arcanum-0", art: "./assets/arcana/full-size/arcanum-0.png", conditions: [] });
     expect(up.key).not.toBe(down.key);
     expect(boxes.draw(...spreadLocks(s, "vale"))).toEqual([]);
-    expect(questCaption(up)).toBe("Collect The Fool");
+    expect(questCaption(up)).toBe("The Fool · Enter a place new to you with empty hands");
   });
 
   it("forgets a completed hidden Fool before the next spread deals it face up", () => {
@@ -527,7 +527,7 @@ describe("the quest card", () => {
     const [reward] = levelCards(s, "vale");
     expect(reward.key).toBe("tarot:vale:arcanum-0");
     expect(reward.conditions).toEqual([]);
-    expect(questCaption(reward)).toBe("Collect The Fool");
+    expect(questCaption(reward)).toBe("The Fool · Enter a place new to you with empty hands");
     expect(questHeading(reward)).toBe("Collect");
     expect(questLabel(reward, false)).toBe("Collect The Fool");
     expect(discardable(reward)).toBe(false);
@@ -578,7 +578,7 @@ describe("the quest card", () => {
     s.actors.vale.arcana.spread[0].face = "up";
     const [required] = levelCards(s, "vale");
     const caption = questCaption({ ...required, level: null });
-    expect(caption).toBe("Carry nothing, be away from home and visit six new places");
+    expect(caption).toBe("Enter a place new to you with empty hands");
     expect(questHeading(required)).toBe("Level Up");
     expect(discardable(required)).toBe(true);
     s.actors.vale.arcana.spread[0].bonus = true;

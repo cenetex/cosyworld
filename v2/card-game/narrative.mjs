@@ -360,7 +360,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
     )
     .slice(-8);
   const deal = listenerDeal(world, currentActor(world));
-  const events = eventEntries.map((entry) => entry === deal ? LISTENER_READING : entry.text);
+  const events = eventEntries.map((entry) => entry === deal
+    ? `${entry.text} ${LISTENER_READING}` : entry.text);
   // A persona that minds noise reads a handled bell as a ring unless told
   // otherwise. Name the silence for those speakers when nothing rang.
   const bellHandled =

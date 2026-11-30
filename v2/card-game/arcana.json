@@ -37,21 +37,22 @@
       "art": "assets/arcana/full-size/arcanum-0.png",
       "proof": [
         {
-          "kind": "count",
-          "of": "carried",
-          "max": 0
-        },
+          "kind": "did",
+          "key": "empty-crossing",
+          "match": {
+            "actorId": "$traveler",
+            "verb": ["move", "accompany"]
+          },
+          "while": [
+            {
+              "kind": "unburdened-arrival"
+            }
+          ]
+        }
+      ],
+      "desire": [
         {
-          "kind": "not",
-          "condition": {
-            "kind": "actor_at",
-            "place": "$home"
-          }
-        },
-        {
-          "kind": "count",
-          "of": "visited",
-          "min": 6
+          "kind": "unburdened-arrival"
         }
       ]
     },

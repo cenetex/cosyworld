@@ -48,8 +48,11 @@ function breadAndListener() {
     .act("accept", { label: "Accept card" });
   t.act("drop", { item: BREAD, target: room });
   t.act("accept", { tarot: 0, label: "Turn over" })
-    .act("accept", { tarot: 0, label: "Collect" })
-    .take(BREAD);
+    .act("accept", { tarot: 0, label: "Collect" });
+  at(t, "greek-courtyard").move("gate")
+    .act("accept", { tarot: "arcanum-1" })
+    .act("drop", { tarot: 0 });
+  at(t, room).take(BREAD);
   expect(takes(t.s, "vale")).toBe(true);
   return t;
 }

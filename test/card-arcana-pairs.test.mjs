@@ -11,10 +11,7 @@ import {
 } from "../v2/card-game/world/arcana.mjs";
 import { giveUpForGood } from "../v2/card-game/world/for-good.mjs";
 import { homeOf } from "../v2/card-game/world/home.mjs";
-import {
-  createWorld,
-  places,
-} from "../v2/card-game/world.mjs";
+import { createWorld } from "../v2/card-game/world.mjs";
 import { act } from "./helpers/play.mjs";
 
 const only = (id) => {
@@ -111,8 +108,10 @@ describe("a card stays done once met", () => {
     for (const item of Object.values(s.items))
       if (item.holder === "vale") item.holder = "pond";
     s.actors.vale.place = "pond";
-    s.actors.vale.visited = Object.keys(places).slice(0, 8);
+    s.actors.vale.visited = ["attic", "pond"];
     s = wait(s);
+    expect(recordOf(s, "vale").spread[0].face).toBe("up");
+    s = act(s, walk("station"));
     expect(recordOf(s, "vale").spread[0]).toMatchObject({
       face: "reward",
       done: true,
