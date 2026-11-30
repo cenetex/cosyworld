@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 59,
+  "revision": 60,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -6739,56 +6739,6 @@
           ],
           "resident": [
             "greek-story-sophocles-philoctetes-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-colonus-private-household-seal",
-        "kind": "item",
-        "title": "Theseus’s Household Seal appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-open-door-colonus-done,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-colonus-household-welcome,value=true)"
-            }
-          ]
-        },
-        "words": "greek-open-door-colonus-done is set and greek-colonus-household-welcome is set",
-        "ids": "greek-open-door-colonus-done is set and greek-colonus-household-welcome is set",
-        "latch": [
-          "flag(key=greek-colonus-household-welcome,value=true)",
-          "flag(key=greek-open-door-colonus-done,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-colonus-household-shelter",
-            "greek-open-door-colonus-custom",
-            "greek-open-door-colonus-daughters",
-            "greek-open-door-colonus-enter",
-            "greek-open-door-colonus-farewell",
-            "greek-open-door-colonus-water"
-          ],
-          "flag": [
-            "greek-colonus-household-welcome",
-            "greek-open-door-colonus-daughters-heard",
-            "greek-open-door-colonus-done",
-            "greek-open-door-colonus-entered",
-            "greek-open-door-colonus-farewell-heard",
-            "greek-open-door-colonus-water-set"
-          ],
-          "item": [
-            "greek-oil-flask"
-          ],
-          "resident": [
-            "greek-colonus-keeper",
-            "greek-colonus-theseus"
           ]
         }
       }
@@ -19136,6 +19086,63 @@
         "retires": []
       },
       {
+        "id": "act:greek-colonus-welcome-in-house",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-open-door-colonus-done,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-colonus-household-welcome,value=true)"
+            }
+          ]
+        },
+        "words": "greek-open-door-colonus-done is set and greek-colonus-household-welcome is set",
+        "ids": "greek-open-door-colonus-done is set and greek-colonus-household-welcome is set",
+        "latch": [
+          "flag(key=greek-colonus-household-welcome,value=true)",
+          "flag(key=greek-open-door-colonus-done,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-colonus-household-shelter",
+            "greek-open-door-colonus-custom",
+            "greek-open-door-colonus-daughters",
+            "greek-open-door-colonus-enter",
+            "greek-open-door-colonus-farewell",
+            "greek-open-door-colonus-water"
+          ],
+          "flag": [
+            "greek-colonus-household-welcome",
+            "greek-open-door-colonus-daughters-heard",
+            "greek-open-door-colonus-done",
+            "greek-open-door-colonus-entered",
+            "greek-open-door-colonus-farewell-heard",
+            "greek-open-door-colonus-water-set"
+          ],
+          "item": [
+            "greek-oil-flask"
+          ],
+          "resident": [
+            "greek-colonus-keeper",
+            "greek-colonus-theseus"
+          ]
+        },
+        "at": "greek-colonus",
+        "subject": "greek-colonus-theseus",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-story-aeschylus-suppliant-women-hear",
         "kind": "act",
         "cond": {
@@ -22484,12 +22491,12 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-colonus-welcome-at-watch",
-          "item:greek-colonus-private-household-seal"
+          "act:greek-colonus-welcome-in-house"
         ],
-        "gates": [
-          "item:greek-colonus-private-household-seal"
-        ],
-        "acts": []
+        "gates": [],
+        "acts": [
+          "act:greek-colonus-welcome-in-house"
+        ]
       },
       "greek-decree-known": {
         "kind": "latch",
@@ -22815,8 +22822,7 @@
           "resident:greek-colonus-theseus"
         ],
         "gates": [
-          "resident:greek-colonus-theseus",
-          "item:greek-colonus-private-household-seal"
+          "resident:greek-colonus-theseus"
         ],
         "acts": [
           "act:greek-open-door-colonus-farewell",
@@ -22824,7 +22830,8 @@
           "act:greek-open-door-return-dione",
           "act:greek-homecoming-report-colonus-custom",
           "act:greek-colonus-household-shelter",
-          "act:greek-colonus-welcome-at-watch"
+          "act:greek-colonus-welcome-at-watch",
+          "act:greek-colonus-welcome-in-house"
         ]
       },
       "greek-open-door-colonus-done": {
@@ -22837,18 +22844,17 @@
         "readBy": [
           "act:greek-colonus-household-shelter",
           "act:greek-colonus-welcome-at-watch",
+          "act:greek-colonus-welcome-in-house",
           "act:greek-homecoming-report-colonus-custom",
           "act:greek-open-door-colonus-custom",
-          "act:greek-open-door-return-dione",
-          "item:greek-colonus-private-household-seal"
+          "act:greek-open-door-return-dione"
         ],
-        "gates": [
-          "item:greek-colonus-private-household-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-open-door-return-dione",
           "act:greek-homecoming-report-colonus-custom",
-          "act:greek-colonus-welcome-at-watch"
+          "act:greek-colonus-welcome-at-watch",
+          "act:greek-colonus-welcome-in-house"
         ]
       },
       "greek-open-door-colonus-entered": {
@@ -22861,8 +22867,7 @@
           "act:greek-open-door-colonus-water"
         ],
         "gates": [
-          "resident:greek-colonus-theseus",
-          "item:greek-colonus-private-household-seal"
+          "resident:greek-colonus-theseus"
         ],
         "acts": [
           "act:greek-open-door-colonus-water",
@@ -22872,7 +22877,8 @@
           "act:greek-open-door-return-dione",
           "act:greek-homecoming-report-colonus-custom",
           "act:greek-colonus-household-shelter",
-          "act:greek-colonus-welcome-at-watch"
+          "act:greek-colonus-welcome-at-watch",
+          "act:greek-colonus-welcome-in-house"
         ]
       },
       "greek-open-door-colonus-farewell-heard": {
@@ -22885,15 +22891,14 @@
           "act:greek-colonus-household-shelter",
           "act:greek-open-door-colonus-custom"
         ],
-        "gates": [
-          "item:greek-colonus-private-household-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-open-door-colonus-custom",
           "act:greek-open-door-return-dione",
           "act:greek-homecoming-report-colonus-custom",
           "act:greek-colonus-household-shelter",
-          "act:greek-colonus-welcome-at-watch"
+          "act:greek-colonus-welcome-at-watch",
+          "act:greek-colonus-welcome-in-house"
         ]
       },
       "greek-open-door-colonus-water-set": {
@@ -22906,8 +22911,7 @@
           "act:greek-open-door-colonus-daughters"
         ],
         "gates": [
-          "resident:greek-colonus-theseus",
-          "item:greek-colonus-private-household-seal"
+          "resident:greek-colonus-theseus"
         ],
         "acts": [
           "act:greek-open-door-colonus-daughters",
@@ -22916,7 +22920,8 @@
           "act:greek-open-door-return-dione",
           "act:greek-homecoming-report-colonus-custom",
           "act:greek-colonus-household-shelter",
-          "act:greek-colonus-welcome-at-watch"
+          "act:greek-colonus-welcome-at-watch",
+          "act:greek-colonus-welcome-in-house"
         ]
       },
       "greek-open-door-eleusis-done": {
@@ -25042,13 +25047,6 @@
         "readBy": []
       },
       {
-        "id": "greek-colonus-private-household-seal",
-        "name": "Theseus’s Household Seal",
-        "holder": "greek-colonus",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-war-thebes-argos-bough",
         "name": "Olive Bough",
         "holder": "greek-story-euripides-phoenician-women-first",
@@ -25497,6 +25495,12 @@
         "resident:greek-colonus-keeper"
       ],
       "act:greek-colonus-welcome-at-watch": [
+        "flag:greek-open-door-colonus-done",
+        "place:greek-colonus",
+        "resident:greek-colonus-theseus"
+      ],
+      "act:greek-colonus-welcome-in-house": [
+        "flag:greek-colonus-household-welcome",
         "flag:greek-open-door-colonus-done",
         "place:greek-colonus",
         "resident:greek-colonus-theseus"
@@ -27262,10 +27266,6 @@
       ],
       "item:greek-cithaeron-cheese": [
         "choice:greek-story-euripides-bacchae-outcome=second"
-      ],
-      "item:greek-colonus-private-household-seal": [
-        "flag:greek-colonus-household-welcome",
-        "flag:greek-open-door-colonus-done"
       ],
       "item:greek-corinth-departure-basket": [
         "choice:greek-story-euripides-medea-outcome=second"

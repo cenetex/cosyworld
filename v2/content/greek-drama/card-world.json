@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 59,
+  "revision": 60,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3789,18 +3789,8 @@
     "greek-household-token": {
       "name": "Household Token",
       "holder": "greek-baker",
-      "seed": "A seal naming the bereaved household for a public petition.",
-      "art": "assets/greek-drama/household-token.png",
-      "author": "greek-ismene",
-      "teachesQuest": "greek-household-token",
-      "questReadText": "Ismene asks you to put the Household Token back into her hands so she can speak for her own house.",
-      "claims": [
-        {
-          "id": "seal",
-          "text": "Let the bearer of this seal speak for the mourning house of Oedipus, even if the family can send only one voice.",
-          "about": "greek-ismene"
-        }
-      ]
+      "seed": "A clay token stamped with the house of Oedipus. Whoever holds it may speak for the family.",
+      "art": "assets/greek-drama/household-token.png"
     },
     "greek-olive-branch": {
       "name": "Olive Bough",

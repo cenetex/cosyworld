@@ -88,6 +88,7 @@ const RULES = [
   "world/greek-roads.mjs",
   "world/read-quests.mjs",
   "world/theban-wine.mjs",
+  "world/pack-records.mjs",
   "world/greek-paperwork.mjs",
   "world/greek-suppliants.mjs",
   "world/greek-wars.mjs",

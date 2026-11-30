@@ -1,7 +1,7 @@
 {
   "pack": "elysium",
   "name": "Elysium",
-  "revision": 4,
+  "revision": 5,
   "entry": "elysium-void-001",
   "entries": [
     {
@@ -468,7 +468,7 @@
             }
           ]
         },
-        "words": "Outer Keystone lies at Void 005 and Middle Keystone lies at Void 003 and Inner Keystone lies at Void 001",
+        "words": "Outer Sighting Stone lies at Void 005 and Middle Sighting Stone lies at Void 003 and Inner Sighting Stone lies at Void 001",
         "ids": "elysium-ring-outer lies at elysium-void-005 and elysium-ring-middle lies at elysium-void-003 and elysium-ring-inner lies at elysium-void-001",
         "latch": [],
         "live": [
@@ -506,7 +506,7 @@
             }
           ]
         },
-        "words": "Outer Keystone lies at Void 005 and Middle Keystone lies at Void 003 and Inner Keystone lies at Void 008",
+        "words": "Outer Sighting Stone lies at Void 005 and Middle Sighting Stone lies at Void 003 and Inner Sighting Stone lies at Void 008",
         "ids": "elysium-ring-outer lies at elysium-void-005 and elysium-ring-middle lies at elysium-void-003 and elysium-ring-inner lies at elysium-void-008",
         "latch": [],
         "live": [
@@ -544,7 +544,7 @@
             }
           ]
         },
-        "words": "Outer Keystone lies at Void 005 and Middle Keystone lies at Void 008 and Inner Keystone lies at Void 001",
+        "words": "Outer Sighting Stone lies at Void 005 and Middle Sighting Stone lies at Void 008 and Inner Sighting Stone lies at Void 001",
         "ids": "elysium-ring-outer lies at elysium-void-005 and elysium-ring-middle lies at elysium-void-008 and elysium-ring-inner lies at elysium-void-001",
         "latch": [],
         "live": [
@@ -582,7 +582,7 @@
             }
           ]
         },
-        "words": "Outer Keystone lies at Void 005 and Middle Keystone lies at Void 013 and Inner Keystone lies at Void 008",
+        "words": "Outer Sighting Stone lies at Void 005 and Middle Sighting Stone lies at Void 013 and Inner Sighting Stone lies at Void 008",
         "ids": "elysium-ring-outer lies at elysium-void-005 and elysium-ring-middle lies at elysium-void-013 and elysium-ring-inner lies at elysium-void-008",
         "latch": [],
         "live": [
@@ -600,7 +600,195 @@
         }
       }
     ],
-    "acts": [],
+    "acts": [
+      {
+        "id": "act:elysium-first-address-at-void",
+        "kind": "act",
+        "title": "The Silver Resident gives the first address",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=elysium-keystone,place=elysium-void-001)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=elysium-first-address-heard,value=false)"
+            }
+          ]
+        },
+        "words": "Obsidian Keystone lies at Void 001 and elysium-first-address-heard is not set",
+        "ids": "elysium-keystone lies at elysium-void-001 and elysium-first-address-heard is not set",
+        "latch": [
+          "flag(key=elysium-first-address-heard,value=false)"
+        ],
+        "live": [
+          "item_at(item=elysium-keystone,place=elysium-void-001)"
+        ],
+        "prerequisites": {
+          "item": [
+            "elysium-keystone"
+          ]
+        },
+        "at": "elysium-void-001",
+        "subject": "elysium-resident",
+        "on": "talk",
+        "sets": [
+          "elysium-first-address-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:elysium-first-address-at-spiral",
+        "kind": "act",
+        "title": "The Silver Resident gives the first address",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "item_at(item=elysium-keystone,place=elysium-void-001)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=elysium-first-address-heard,value=false)"
+            }
+          ]
+        },
+        "words": "Obsidian Keystone lies at Void 001 and elysium-first-address-heard is not set",
+        "ids": "elysium-keystone lies at elysium-void-001 and elysium-first-address-heard is not set",
+        "latch": [
+          "flag(key=elysium-first-address-heard,value=false)"
+        ],
+        "live": [
+          "item_at(item=elysium-keystone,place=elysium-void-001)"
+        ],
+        "prerequisites": {
+          "item": [
+            "elysium-keystone"
+          ]
+        },
+        "at": "elysium-gold-spiral",
+        "subject": "elysium-resident",
+        "on": "talk",
+        "sets": [
+          "elysium-first-address-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:elysium-sum-address",
+        "kind": "act",
+        "title": "The Sumkeeper shows the sum",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=elysium-sum-address-heard,value=false)"
+            }
+          ]
+        },
+        "words": "elysium-sum-address-heard is not set",
+        "ids": "elysium-sum-address-heard is not set",
+        "latch": [
+          "flag(key=elysium-sum-address-heard,value=false)"
+        ],
+        "live": [],
+        "prerequisites": {},
+        "at": "elysium-void-008",
+        "subject": "elysium-coordinate-008",
+        "on": "talk",
+        "sets": [
+          "elysium-sum-address-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:elysium-prime-spur",
+        "kind": "act",
+        "title": "The Sumkeeper gives a second setting",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=elysium-sum-address-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=elysium-prime-spur-heard,value=false)"
+            }
+          ]
+        },
+        "words": "elysium-sum-address-heard is set and elysium-prime-spur-heard is not set",
+        "ids": "elysium-sum-address-heard is set and elysium-prime-spur-heard is not set",
+        "latch": [
+          "flag(key=elysium-prime-spur-heard,value=false)",
+          "flag(key=elysium-sum-address-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "elysium-sum-address"
+          ],
+          "flag": [
+            "elysium-sum-address-heard"
+          ]
+        },
+        "at": "elysium-void-008",
+        "subject": "elysium-coordinate-008",
+        "on": "talk",
+        "sets": [
+          "elysium-prime-spur-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:elysium-mirror-address",
+        "kind": "act",
+        "title": "The Mirror Reader gives the last address",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=elysium-mirror-address-heard,value=false)"
+            }
+          ]
+        },
+        "words": "elysium-mirror-address-heard is not set",
+        "ids": "elysium-mirror-address-heard is not set",
+        "latch": [
+          "flag(key=elysium-mirror-address-heard,value=false)"
+        ],
+        "live": [],
+        "prerequisites": {},
+        "at": "elysium-void-013",
+        "subject": "elysium-coordinate-013",
+        "on": "talk",
+        "sets": [
+          "elysium-mirror-address-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      }
+    ],
     "wants": [
       {
         "avatar": "elysium-resident",
@@ -617,7 +805,61 @@
         "items": []
       }
     ],
-    "flags": {},
+    "flags": {
+      "elysium-first-address-heard": {
+        "kind": "latch",
+        "setBy": [
+          "act:elysium-first-address-at-spiral",
+          "act:elysium-first-address-at-void"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:elysium-first-address-at-spiral",
+          "act:elysium-first-address-at-void"
+        ],
+        "gates": [],
+        "acts": []
+      },
+      "elysium-mirror-address-heard": {
+        "kind": "latch",
+        "setBy": [
+          "act:elysium-mirror-address"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:elysium-mirror-address"
+        ],
+        "gates": [],
+        "acts": []
+      },
+      "elysium-prime-spur-heard": {
+        "kind": "latch",
+        "setBy": [
+          "act:elysium-prime-spur"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:elysium-prime-spur"
+        ],
+        "gates": [],
+        "acts": []
+      },
+      "elysium-sum-address-heard": {
+        "kind": "latch",
+        "setBy": [
+          "act:elysium-sum-address"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:elysium-prime-spur",
+          "act:elysium-sum-address"
+        ],
+        "gates": [],
+        "acts": [
+          "act:elysium-prime-spur"
+        ]
+      }
+    },
     "items": [
       {
         "id": "elysium-wayfinder",
@@ -635,6 +877,8 @@
         "holder": "elysium-keystone-ledge",
         "consumedBy": [],
         "readBy": [
+          "act:elysium-first-address-at-spiral",
+          "act:elysium-first-address-at-void",
           "route:elysium-void-001>elysium-gold-spiral"
         ]
       },
@@ -649,7 +893,7 @@
       },
       {
         "id": "elysium-ring-outer",
-        "name": "Outer Keystone",
+        "name": "Outer Sighting Stone",
         "holder": "elysium-observatory",
         "consumedBy": [],
         "readBy": [
@@ -661,7 +905,7 @@
       },
       {
         "id": "elysium-ring-middle",
-        "name": "Middle Keystone",
+        "name": "Middle Sighting Stone",
         "holder": "elysium-gold-spiral",
         "consumedBy": [],
         "readBy": [
@@ -673,7 +917,7 @@
       },
       {
         "id": "elysium-ring-inner",
-        "name": "Inner Keystone",
+        "name": "Inner Sighting Stone",
         "holder": "elysium-keystone-ledge",
         "consumedBy": [],
         "readBy": [
@@ -682,27 +926,6 @@
           "route:elysium-void-008>elysium-void-019",
           "route:elysium-void-013>elysium-void-021"
         ]
-      },
-      {
-        "id": "elysium-address-register",
-        "name": "Address Register",
-        "holder": "elysium-observatory",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "elysium-sum-register",
-        "name": "The Sumkeeper's Register",
-        "holder": "elysium-void-008",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "elysium-mirror-register",
-        "name": "Mirror Register",
-        "holder": "elysium-void-013",
-        "consumedBy": [],
-        "readBy": []
       },
       {
         "id": "elysium-claude-token",
@@ -754,6 +977,43 @@
       }
     ],
     "needs": {
+      "act:elysium-first-address-at-spiral": [
+        "item:elysium-keystone",
+        "place:elysium-gold-spiral",
+        "place:elysium-void-001",
+        "resident:elysium-resident"
+      ],
+      "act:elysium-first-address-at-void": [
+        "item:elysium-keystone",
+        "place:elysium-void-001",
+        "resident:elysium-resident"
+      ],
+      "act:elysium-mirror-address": [
+        "place:elysium-void-013",
+        "resident:elysium-coordinate-013"
+      ],
+      "act:elysium-prime-spur": [
+        "flag:elysium-sum-address-heard",
+        "place:elysium-void-008",
+        "resident:elysium-coordinate-008"
+      ],
+      "act:elysium-sum-address": [
+        "place:elysium-void-008",
+        "resident:elysium-coordinate-008"
+      ],
+      "flag:elysium-first-address-heard": [
+        "act:elysium-first-address-at-spiral",
+        "act:elysium-first-address-at-void"
+      ],
+      "flag:elysium-mirror-address-heard": [
+        "act:elysium-mirror-address"
+      ],
+      "flag:elysium-prime-spur-heard": [
+        "act:elysium-prime-spur"
+      ],
+      "flag:elysium-sum-address-heard": [
+        "act:elysium-sum-address"
+      ],
       "route:elysium-gold-spiral>elysium-observatory": [
         "item:elysium-wayfinder",
         "item:lamp",
@@ -811,6 +1071,31 @@
     }
   },
   "atoms": {
+    "flag(key=elysium-first-address-heard,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "elysium-first-address-heard is not set"
+    },
+    "flag(key=elysium-mirror-address-heard,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "elysium-mirror-address-heard is not set"
+    },
+    "flag(key=elysium-prime-spur-heard,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "elysium-prime-spur-heard is not set"
+    },
+    "flag(key=elysium-sum-address-heard,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "elysium-sum-address-heard is not set"
+    },
+    "flag(key=elysium-sum-address-heard,value=true)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "elysium-sum-address-heard is set"
+    },
     "holding(item=elysium-star-chart,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -868,6 +1153,7 @@
     }
   },
   "conditionKinds": [
+    "flag",
     "holding",
     "item_at",
     "light"

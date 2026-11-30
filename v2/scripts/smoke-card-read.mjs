@@ -22,7 +22,7 @@ const browser = await chromium.launch({
 try {
   for (const [width, height, pack, id, place] of [
     [1440, 900, "greek-drama", "greek-creon-writ", "greek-gate"],
-    [390, 844, "greek-drama", "greek-household-token", "greek-sanctuary"],
+    [390, 844, "greek-drama", "greek-creon-writ", "greek-gate"],
   ]) {
     const book = packDefinition(pack).items[id];
     const world = createWorld({

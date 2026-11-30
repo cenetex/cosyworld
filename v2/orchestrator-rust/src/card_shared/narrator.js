@@ -2412,7 +2412,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 59,
+        revision: 60,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6563,18 +6563,8 @@
           "greek-household-token": {
             name: "Household Token",
             holder: "greek-baker",
-            seed: "A seal naming the bereaved household for a public petition.",
-            art: "assets/greek-drama/household-token.png",
-            author: "greek-ismene",
-            teachesQuest: "greek-household-token",
-            questReadText: "Ismene asks you to put the Household Token back into her hands so she can speak for her own house.",
-            claims: [
-              {
-                id: "seal",
-                text: "Let the bearer of this seal speak for the mourning house of Oedipus, even if the family can send only one voice.",
-                about: "greek-ismene"
-              }
-            ]
+            seed: "A clay token stamped with the house of Oedipus. Whoever holds it may speak for the family.",
+            art: "assets/greek-drama/household-token.png"
           },
           "greek-olive-branch": {
             name: "Olive Bough",
@@ -7803,32 +7793,6 @@
             tags: [
               "drink",
               "staple"
-            ]
-          },
-          "greek-colonus-private-household-seal": {
-            name: "Theseus\u2019s Household Seal",
-            holder: "greek-colonus",
-            art: "assets/greek-drama/household-token.png",
-            seed: "The seal gives the daughters a private welcome without naming them on the grove\u2019s roll.",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-open-door-colonus-done",
-                value: true
-              },
-              {
-                kind: "flag",
-                key: "greek-colonus-household-welcome",
-                value: true
-              }
-            ],
-            author: "greek-colonus-theseus",
-            claims: [
-              {
-                id: "household",
-                text: "Theseus pledged a place in his own house for Oedipus\u2019s daughters and left their names off the public roll.",
-                about: "greek-colonus"
-              }
             ]
           },
           "greek-war-thebes-argos-bough": {
@@ -14965,6 +14929,33 @@
             ]
           },
           {
+            id: "greek-colonus-welcome-in-house",
+            workId: "sophocles-oedipus-at-colonus",
+            subject: "greek-colonus-theseus",
+            at: "greek-colonus",
+            on: "talk",
+            humanOnly: true,
+            text: "Theseus walks you past the stones to the door of his own house, where the daughters are safe inside. He tells his steward to let you in whenever you come, and to say nothing of who stays there.",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-open-door-colonus-done",
+                value: true
+              },
+              {
+                kind: "flag",
+                key: "greek-colonus-household-welcome",
+                value: true
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 2
+              }
+            ]
+          },
+          {
             id: "greek-story-aeschylus-suppliant-women-hear",
             subject: "greek-story-aeschylus-suppliant-women-first",
             at: "greek-argos-sanctuary",
@@ -17443,7 +17434,6 @@
             "greek-mycenae-hearing-cup",
             "greek-lemnos-crew-food",
             "greek-lemnos-neoptolemus-water",
-            "greek-colonus-private-household-seal",
             "greek-war-thebes-argos-bough",
             "greek-war-athens-sparta-bough"
           ],
@@ -17686,6 +17676,7 @@
             "greek-argos-sit-with-cassandra",
             "greek-ajax-household-receives-traveler",
             "greek-colonus-welcome-at-watch",
+            "greek-colonus-welcome-in-house",
             "greek-acharnae-press-oil",
             "greek-trachis-weave-linen",
             "greek-delphi-rumour-pagasae",
@@ -24192,7 +24183,7 @@
         schemaVersion: 1,
         id: "elysium",
         packId: "cosyworld.elysium",
-        revision: 4,
+        revision: 5,
         name: "Elysium",
         description: "Gold in the void. Filaments join stone islands, where silver figures keep strange tokens. Beyond the Gold Spiral an unlit passage leads to an old observatory.",
         entry: "elysium-void-001",
@@ -24250,7 +24241,7 @@
           },
           "elysium-observatory": {
             name: "Still Observatory",
-            persona: "Two immense bronze rings sight along a single star. An address register marks three keystones for the outer, middle, and inner rings. One groove leads to the Gold Spiral and another traces a near-invisible path down to Keystone Ledge. A third groove stops at the rim, waiting for the first address.",
+            persona: "Two immense bronze rings sight along a single star. Around the rim, three dials turn for the outer, middle, and inner rings, each counting the Void where its sighting stone rests. One groove leads to the Gold Spiral and another traces a near-invisible path down to Keystone Ledge. A third groove stops at the rim, waiting for the first address.",
             exits: [
               "elysium-gold-spiral",
               "elysium-keystone-ledge"
@@ -24314,7 +24305,7 @@
           },
           "elysium-void-008": {
             name: "Void 008",
-            persona: "In the Sum Gallery, gold strands pass through a tall stone loom. Three and five are picked out on separate bronze combs. Eight threads emerge over the open terrace. On either side of the loom is a groove for a new filament. A slim register rests by the way back to the Still Observatory.",
+            persona: "In the Sum Gallery, gold strands pass through a tall stone loom. Three and five are picked out on separate bronze combs. Eight threads emerge over the open terrace. On either side of the loom is a groove for a new filament. One filament leads back to the Still Observatory.",
             exits: [
               "elysium-observatory"
             ],
@@ -24543,91 +24534,25 @@
             art: "assets/elysium/star-chart.png"
           },
           "elysium-ring-outer": {
-            name: "Outer Keystone",
-            text: "A jade stone marked with the widest of three rings.",
-            persona: "A broad jade stone cut with the widest ring of the Observatory register. When left on the ground in a numbered Void, it sets that number on the outer ring.",
+            name: "Outer Sighting Stone",
+            text: "A jade stone cut with the widest of three rings.",
+            persona: "A broad jade stone cut with the widest ring of the Still Observatory. Left on the ground in a numbered Void, it turns the outer dial to that number.",
             holder: "elysium-observatory",
             art: "assets/elysium/void-007-token.png"
           },
           "elysium-ring-middle": {
-            name: "Middle Keystone",
-            text: "An indigo stone marked with the middle ring.",
-            persona: "An indigo stone cut with the middle ring of the Observatory register. When left on the ground in a numbered Void, it sets that number on the middle ring.",
+            name: "Middle Sighting Stone",
+            text: "An indigo stone cut with the middle ring.",
+            persona: "An indigo stone cut with the middle ring of the Still Observatory. Left on the ground in a numbered Void, it turns the middle dial to that number.",
             holder: "elysium-gold-spiral",
             art: "assets/elysium/void-006-token.png"
           },
           "elysium-ring-inner": {
-            name: "Inner Keystone",
-            text: "A pale stone marked with the smallest ring.",
-            persona: "A pale stone cut with the smallest ring of the Observatory register. When left on the ground in a numbered Void, it sets that number on the inner ring.",
+            name: "Inner Sighting Stone",
+            text: "A pale stone cut with the smallest ring.",
+            persona: "A pale stone cut with the smallest ring of the Still Observatory. Left on the ground in a numbered Void, it turns the inner dial to that number.",
             holder: "elysium-keystone-ledge",
             art: "assets/elysium/void-003-token.png"
-          },
-          "elysium-address-register": {
-            name: "Address Register",
-            text: "A bronze register fixed below the sighting rings. The first address is etched in a narrow margin.",
-            persona: "A fixed bronze register for the three marked keystones. Beside the outer, middle, and inner marks are drawings of the Still Observatory, the Gold Spiral, and Keystone Ledge, where the stones were put aside.",
-            holder: "elysium-observatory",
-            art: "assets/elysium/star-chart.png",
-            author: "elysium-observatory",
-            lifecycle: "fixed",
-            claims: [
-              {
-                id: "address-order",
-                text: "An address reads outer, middle, inner, and each stone sets the number of the Void where it rests on the ground."
-              },
-              {
-                id: "first-address",
-                text: "Lay the Outer Keystone in Void 005, the Middle Keystone in Void 003, and the Inner Keystone in Void 001.",
-                about: "elysium-observatory"
-              },
-              {
-                id: "kept-filament",
-                text: "Each filament stays lit after its first alignment, even if you lift the stones and set a new address."
-              }
-            ]
-          },
-          "elysium-sum-register": {
-            name: "The Sumkeeper's Register",
-            text: "Five and three meet at eight in the first column. A different hand has added a small entry below the sum.",
-            persona: "A short register fixed to one of the stone combs, with a map of the inner ring and a prime-number cipher inked below it.",
-            holder: "elysium-void-008",
-            art: "assets/elysium/star-chart.png",
-            author: "elysium-coordinate-008",
-            lifecycle: "fixed",
-            claims: [
-              {
-                id: "second-address",
-                text: "Leave Outer in Void 005 and Middle in Void 003, then lay Inner here in Void 008 to light the next filament from this gallery."
-              },
-              {
-                id: "prime-spur",
-                text: "A second setting is marked 1,049,760, written below as 32 \xD7 6,561 \xD7 5."
-              },
-              {
-                id: "prime-count",
-                text: "Count the twos in 32 for Outer, the threes in 6,561 for Middle, and the fives in 5 for Inner."
-              }
-            ]
-          },
-          "elysium-mirror-register": {
-            name: "Mirror Register",
-            text: "Two columns record the same light from different rails. Their last entry gives the last alignment.",
-            persona: "A fixed record in the Thirteenfold, filled in twice so the alignment can be read from either mirror rail.",
-            holder: "elysium-void-013",
-            art: "assets/elysium/star-chart.png",
-            author: "elysium-coordinate-013",
-            lifecycle: "fixed",
-            claims: [
-              {
-                id: "third-address",
-                text: "Leave Outer in Void 005 and Inner in Void 008, then lay Middle here in Void 013 to light the last filament."
-              },
-              {
-                id: "last-sum",
-                text: "Five and eight led here, and eight and thirteen lead to twenty-one."
-              }
-            ]
           },
           "elysium-claude-token": {
             name: "Amber Leaf",
@@ -24831,6 +24756,133 @@
                 place: "elysium-void-008"
               }
             ]
+          }
+        ],
+        choices: [
+          {
+            id: "elysium-first-address-at-void",
+            subject: "elysium-resident",
+            at: "elysium-void-001",
+            label: "The Silver Resident gives the first address",
+            text: "The Silver Resident looks along the gold lines at last. \u201CThe rings in the observatory read outer, middle, inner. Each counts the Void where its stone lies on the ground. Rest the outer stone in Void 005, the middle in Void 003, and the inner here in Void 001. Once a filament opens, it stays lit.\u201D",
+            requires: [
+              {
+                kind: "item_at",
+                item: "elysium-keystone",
+                place: "elysium-void-001"
+              },
+              {
+                kind: "flag",
+                key: "elysium-first-address-heard",
+                value: false
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "elysium-first-address-heard",
+                value: true
+              }
+            ],
+            on: "talk"
+          },
+          {
+            id: "elysium-first-address-at-spiral",
+            subject: "elysium-resident",
+            at: "elysium-gold-spiral",
+            label: "The Silver Resident gives the first address",
+            text: "The Silver Resident watches the gold wind toward the observatory. \u201CThe rings in the observatory read outer, middle, inner. Each counts the Void where its stone lies on the ground. Rest the outer stone in Void 005, the middle in Void 003, and the inner in Void 001. Once a filament opens, it stays lit.\u201D",
+            requires: [
+              {
+                kind: "item_at",
+                item: "elysium-keystone",
+                place: "elysium-void-001"
+              },
+              {
+                kind: "flag",
+                key: "elysium-first-address-heard",
+                value: false
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "elysium-first-address-heard",
+                value: true
+              }
+            ],
+            on: "talk"
+          },
+          {
+            id: "elysium-sum-address",
+            subject: "elysium-coordinate-008",
+            at: "elysium-void-008",
+            label: "The Sumkeeper shows the sum",
+            text: "The Sumkeeper draws a thread of three and a thread of five through the comb, and eight come out. \u201CLeave the outer stone in Void 005 and the middle in Void 003, and rest the inner here. The next filament leaves from this gallery.\u201D",
+            requires: [
+              {
+                kind: "flag",
+                key: "elysium-sum-address-heard",
+                value: false
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "elysium-sum-address-heard",
+                value: true
+              }
+            ],
+            on: "talk"
+          },
+          {
+            id: "elysium-prime-spur",
+            subject: "elysium-coordinate-008",
+            at: "elysium-void-008",
+            label: "The Sumkeeper gives a second setting",
+            text: "The Sumkeeper taps the comb below the sum. \u201CThis gallery has a second setting: thirty-two, six thousand five hundred and sixty-one, and five. Count the twos in the first for the outer stone, the threes in the second for the middle, and the fives in the last for the inner.\u201D",
+            requires: [
+              {
+                kind: "flag",
+                key: "elysium-sum-address-heard",
+                value: true
+              },
+              {
+                kind: "flag",
+                key: "elysium-prime-spur-heard",
+                value: false
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "elysium-prime-spur-heard",
+                value: true
+              }
+            ],
+            on: "talk"
+          },
+          {
+            id: "elysium-mirror-address",
+            subject: "elysium-coordinate-013",
+            at: "elysium-void-013",
+            label: "The Mirror Reader gives the last address",
+            text: "The Mirror Reader keeps both rails in view as the star crosses between them. \u201CFive and eight led here, and eight and thirteen lead on. Leave the outer stone in Void 005 and the inner in Void 008, and rest the middle here.\u201D",
+            requires: [
+              {
+                kind: "flag",
+                key: "elysium-mirror-address-heard",
+                value: false
+              }
+            ],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "elysium-mirror-address-heard",
+                value: true
+              }
+            ],
+            on: "talk"
           }
         ],
         bridge: {
@@ -32263,6 +32315,15 @@
     }
   }
 
+  // v2/card-game/world/pack-records.mjs
+  function extendPackRecords(s) {
+    for (const pack of packDefinitions) {
+      const saved = s.packs?.[pack.id];
+      if (!pack.choices || !saved || saved.choices) continue;
+      s.packs[pack.id] = { ...newPackRecord(pack), ...saved };
+    }
+  }
+
   // v2/card-game/world/greek-paperwork.mjs
   var LINEN = "greek-story-euripides-trojan-women-object";
   var HEARD = [
@@ -32379,6 +32440,7 @@
       delete a?.actedAt;
     }
     installPacks2(s);
+    extendPackRecords(s);
     if (savedGreekRevision < 53 || savedGreekRevision === void 0)
       relocateAcademyResidents(s);
     const greekRevision = s.packs?.["greek-drama"]?.revision;

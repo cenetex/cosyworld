@@ -533,7 +533,10 @@
     "The herald’s burial truce: Thebes gives up the Argive dead under witness.",
     "The watch must answer for Eurystheus until the city assumes his custody or Alcmene pledges her household’s surety.",
     "The watch posts the summons beside the altar where it holds the captive.",
-    "Under the olive bough and before witnesses, Thebes yields the Argive dead to Athens for burial."
+    "Under the olive bough and before witnesses, Thebes yields the Argive dead to Athens for burial.",
+    "Ismene asks you to put the Household Token back into her hands so she can speak for her own house.",
+    "Let the bearer of this seal speak for the mourning house of Oedipus, even if the family can send only one voice.",
+    "Theseus pledged a place in his own house for Oedipus’s daughters and left their names off the public roll."
   ],
   "names": [
     "Acharnae Orders in the Quay Ledger",
@@ -637,6 +640,7 @@
     "The Herald’s Truce",
     "The Marathon Guard’s Summons",
     "The Mothers’ Petition",
-    "The Vigil’s Witness Seal"
+    "The Vigil’s Witness Seal",
+    "Theseus’s Household Seal"
   ]
 }

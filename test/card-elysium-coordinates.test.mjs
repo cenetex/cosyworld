@@ -42,6 +42,8 @@ const coordinateMoves = (actions) =>
     ),
   );
 const atObservatory = (world) => move(world, spiral, OBSERVATORY);
+const said = (world) =>
+  world.log.findLast((entry) => entry.verb === "talk" && entry.actorId === "vale").text;
 
 function findStones() {
   let world = createWorld({ seed: 17 });
@@ -58,13 +60,14 @@ function findStones() {
 
   world = move(take(world, wayfinder), voidRoom(1), ledge);
   world = take(take(world, keystone), inner);
-  world = move(drop(move(world, voidRoom(1)), keystone), spiral);
+  world = act(drop(move(world, voidRoom(1)), keystone), "talk", "elysium-resident");
+  expect(world.packs.elysium.flags["elysium-first-address-heard"]).toBe(true);
+  expect(said(world)).toContain(
+    "Rest the outer stone in Void 005, the middle in Void 003, and the inner here in Void 001.",
+  );
+  world = move(world, spiral);
   world = take(drop(world, wayfinder), middle);
-  world = act(move(world, OBSERVATORY), "read", "elysium-address-register");
-  expect(world.knowledge.known.vale).toHaveProperty([
-    "claim:elysium:elysium-address-register:first-address",
-  ]);
-  world = take(world, outer);
+  world = take(move(world, OBSERVATORY), outer);
   expect(observatoryCoordinates(world, "vale")).toEqual({
     outer: null,
     middle: null,
@@ -211,6 +214,24 @@ it("aligns the three stones to open permanent Fibonacci doors through ordinary t
       .map(({ target }) => target)
       .sort(),
   ).toEqual([OBSERVATORY, voidRoom(13), voidRoom(19)].sort());
+});
+
+it("lets the Sumkeeper and the Mirror Reader say the next addresses", () => {
+  let world = drop(move(placeOuterAndMiddle(findStones()), voidRoom(2), voidRoom(1)), inner);
+  world = act(move(atObservatory(world), voidRoom(8)), "talk", "elysium-coordinate-008");
+  expect(said(world)).toContain("rest the inner here");
+  world = act(world, "talk", "elysium-coordinate-008");
+  expect(said(world)).toContain("thirty-two, six thousand five hundred and sixty-one, and five");
+  world = take(move(world, OBSERVATORY, spiral, voidRoom(1)), inner);
+  world = drop(move(world, spiral, OBSERVATORY, voidRoom(8)), inner);
+  world = act(move(world, voidRoom(13)), "talk", "elysium-coordinate-013");
+  expect(said(world)).toContain("rest the middle here");
+  expect(world.packs.elysium.flags).toEqual({
+    "elysium-first-address-heard": true,
+    "elysium-sum-address-heard": true,
+    "elysium-prime-spur-heard": true,
+    "elysium-mirror-address-heard": true,
+  });
 });
 
 it("opens a seeded coordinate for both shared travelers after a committed stone placement", () => {

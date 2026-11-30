@@ -269,7 +269,7 @@ it("keeps Void 005's quiet painting separate from its lightning strike", () => {
 
 it("adds the new destination and its chart to an older save without moving its keystone", () => {
   const old = fixture(spiral);
-  old.packs.elysium.revision = 1;
+  old.packs.elysium = { revision: 1, sounds: {} };
   old.items[keystone].holder = voidNode;
   old.crossings["pond-elysium-void-001"].discovered = true;
   old.crossings["elysium-void-001-pond"].discovered = true;
@@ -278,7 +278,11 @@ it("adds the new destination and its chart to an older save without moving its k
   delete old.memories[observatory];
 
   const s = decodeSave(JSON.stringify(old));
-  expect(s.packs.elysium.revision).toBe(packDefinition("elysium").revision);
+  expect(s.packs.elysium).toMatchObject({
+    revision: packDefinition("elysium").revision,
+    flags: {},
+    receipts: {},
+  });
   expect(s.actors.vale.place).toBe(spiral);
   expect(s.items[keystone].holder).toBe(voidNode);
   expect(s.items[chart].holder).toBe(observatory);
