@@ -17,14 +17,14 @@
       "file": "baudrillard.webp",
       "state": "standing",
       "facing": "right",
-      "prompt": "Jean Baudrillard as a wandering philosopher in a rumpled dark jacket, ivory shirt, charcoal trousers, spectacles, greying hair. Full body, facing right, antique engraved ink with restrained matte hand-colouring, transparent background."
+      "prompt": "Create a finished full-body transparent sprite of Jean Baudrillard for CosyWorld, vertical portrait aspect 2:3, 1024 by 1536 if possible. Recognisably the real late-middle-aged French philosopher Jean Baudrillard, tall forehead, swept-back greying hair, his distinctive thin wire-rim spectacles, lightly prominent nose, reserved dry expression. Full standing body facing to viewer's RIGHT at gentle three-quarter angle. Rumpled dark charcoal-brown jacket, open-collared ivory shirt, charcoal trousers, sturdy scuffed brown walking shoes. One hand tucked in jacket pocket, the other naturally relaxed. Hand-coloured antique engraving, fine expressive ink cross-hatching with muted matte watercolor, weathered tactile fabrics, aged storybook realism. Face readable at very small card size, no glasses glare. Show complete silhouette with modest margins above hair and below both soles. Figure alone on genuine transparent alpha, including gaps between legs and arms. No scenery, objects, ground, floor, cast shadow, halo, rectangle, paper texture outside figure, lettering, border or watermark."
     },
     {
       "file": "baudrillard-sleeping.webp",
       "state": "sleeping",
       "facing": "right",
       "reference": "baudrillard.webp",
-      "prompt": "The same character seated asleep with eyes closed, preserving clothes, face, spectacles, proportions and engraved illustration style. Transparent background, full silhouette."
+      "prompt": "Edit this exact character sprite into his sleeping state for CosyWorld. Preserve the recognizable Jean Baudrillard face and distinctive thin wire-rim spectacles, swept-back silver-grey hair, dark charcoal-brown rumpled jacket, ivory open-collared shirt, charcoal pants and scuffed brown shoes, antique expressive fine cross-hatched engraving with muted matte watercolor. Full-body single figure seated on the ground, knees bent naturally and together or loosely crossed, back stooped, chin slightly lowered, eyes closed visibly behind spectacles, empty hands at rest in his lap. Quiet sleep. Head still facing to the viewer's RIGHT in three-quarter view. Both shoes, hands and full hair visible. Arrange lower on a tall 2:3 transparent canvas with good margins beneath shoes and on sides. Keep the same proportions as the standing sprite. Remove all background, halo and shadow: genuine transparent alpha around the entire outline and in physical gaps. No visible floor, chair, prop, blanket, text, frame or border."
     }
   ]
 }

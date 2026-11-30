@@ -449,6 +449,24 @@
       "phone": "assets/optimized/phone/png/badger-forest/steam-clock-background.webp",
       "phoneHash": "c4baf0685a236d0e24c66cb355e5af3236e1df5b5c639010c9c4f4be55fab228"
     },
+    "assets/baudrillard/baudrillard-sleeping.webp": {
+      "sourceHash": "ea0af911e7d00e72dea9e06b804bb3627374c7f53861713eea3398ddc11a079b",
+      "stage": "assets/baudrillard/baudrillard-sleeping.webp",
+      "stageHash": "ea0af911e7d00e72dea9e06b804bb3627374c7f53861713eea3398ddc11a079b",
+      "card": "assets/optimized/card/webp/baudrillard/baudrillard-sleeping.webp",
+      "cardHash": "5e653f5e827c38514cff00d2e3a666b3478490594474abfb9562bc07f80f4e36",
+      "phone": "assets/optimized/phone/webp/baudrillard/baudrillard-sleeping.webp",
+      "phoneHash": "322b25c45f35ff4ac0782051cef2cc7059e65ca2462e7445ecfc62bd35992b15"
+    },
+    "assets/baudrillard/baudrillard.webp": {
+      "sourceHash": "a03debbaefbef4f4098fb7aac0384327f3a8734e11989a41381d0e4229f302be",
+      "stage": "assets/baudrillard/baudrillard.webp",
+      "stageHash": "a03debbaefbef4f4098fb7aac0384327f3a8734e11989a41381d0e4229f302be",
+      "card": "assets/optimized/card/webp/baudrillard/baudrillard.webp",
+      "cardHash": "584f8e4706d5c8b323d70573c3a1ccbfe9bebfe0e6413c2fe9a0152802f1236f",
+      "phone": "assets/optimized/phone/webp/baudrillard/baudrillard.webp",
+      "phoneHash": "4c89bba836034dd614ce41443bf182581462fe9ce1a2480638aa3b40cf6c088d"
+    },
     "assets/bell-card.png": {
       "sourceHash": "aa5405ab9f6d4ab3e7398e4c5383cdddadaee9dc215784e225475c33fb3ae763",
       "stage": "assets/optimized/stage/png/bell-card.webp",

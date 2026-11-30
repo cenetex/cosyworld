@@ -262,7 +262,7 @@ describe("dousing the lamp in the attic", () => {
     ).not.toContain("Paths visible now: Black pond.");
   });
 
-  it("meets the keeper at the station, then Wittgenstein behind it", () => {
+  it("meets the keeper at the station, then the philosophers behind it", () => {
     let s = selectLamp(fresh());
     s = act(s, "move", { target: "pond" });
     expect(knownActors(s)).toEqual(["vale", "moth"]);
@@ -280,6 +280,7 @@ describe("dousing the lamp in the attic", () => {
     expect(knownActors(s)).toEqual(["vale", "moth", "keeper"]);
     expect(availableCards(s)).toContain("keeper");
     expect(availableCards(s)).not.toContain("wittgenstein");
+    expect(availableCards(s)).not.toContain("baudrillard");
     expect(
       turnOutcome(s).avatars.find((a) => a.id === "keeper").travel,
     ).toBeNull();
@@ -297,14 +298,19 @@ describe("dousing the lamp in the attic", () => {
     s = act(s, "move", { target: "behind-station" });
     expect(s.actors.wittgenstein).toEqual(wittgenstein);
     expect(s.opening.met.wittgenstein).toBe(4);
+    expect(s.opening.met.baudrillard).toBe(4);
     expect(narrativeContext(s)).toMatchObject({
       occasion: "first_meeting",
       speakers: ["vale", "wittgenstein", "baudrillard"],
       scenery: true,
     });
     expect(availableCards(s)).toContain("wittgenstein");
+    expect(availableCards(s)).toContain("baudrillard");
     expect(legalActions(s)).toContainEqual(
       expect.objectContaining({ kind: "talk", target: "wittgenstein" }),
+    );
+    expect(legalActions(s)).toContainEqual(
+      expect.objectContaining({ kind: "talk", target: "baudrillard" }),
     );
   });
 

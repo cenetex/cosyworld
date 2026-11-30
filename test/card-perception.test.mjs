@@ -72,7 +72,7 @@ it("does not count a thing that is out of play as newly come", () => {
       ),
     ).state;
   const world = createWorld();
-  for (const id of ["moth", "keeper", "wittgenstein"])
+  for (const id of ["moth", "keeper", "wittgenstein", "baudrillard"])
     Object.assign(world.actors[id], { place: "pond", want: null });
   const home = world.actors.vale.place;
   const away = act(act(act(world, "move", "pond"), "move", home), "move", "pond");

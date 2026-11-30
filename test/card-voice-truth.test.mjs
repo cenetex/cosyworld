@@ -46,7 +46,8 @@ const NO_DESIRE = { items: [], location: null, avatars: [] };
 function seed() {
   const world = enableMotives(createWorld());
   for (const id of Object.values(CAST)) world.actors[id].place = PLACES.home;
-  Object.assign(world.actors.wittgenstein, { place: "behind-station", want: null });
+  for (const id of ["wittgenstein", "baudrillard"])
+    Object.assign(world.actors[id], { place: "behind-station", want: null });
   world.items["elysium-wayfinder"].holder = PLACES.away;
   world.items[ITEMS.offered].holder = CAST.player;
   world.items[ITEMS.kept].holder = CAST.near;

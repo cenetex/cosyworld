@@ -1267,6 +1267,19 @@
         want: { kind: "place", target: "pond" },
         portrait: "assets/wittgenstein/wittgenstein.webp"
       },
+      baudrillard: {
+        name: "Baudrillard",
+        text: "A philosopher in a rumpled dark jacket. He studies the space between a thing and its image.",
+        tastes: {
+          likes: "Quiet observations, reflections, a gift freely given",
+          sore: "Mistaking a sign for the thing itself"
+        },
+        place: "behind-station",
+        home: "behind-station",
+        values: {},
+        want: { kind: "place", target: "pond" },
+        portrait: "assets/baudrillard/baudrillard.webp"
+      },
       listener: {
         name: "The Listener",
         text: "A black confessional box on iron-rimmed wheels. Behind the brass grille, someone listens.",
@@ -2031,6 +2044,7 @@
         "moth",
         "keeper",
         "wittgenstein",
+        "baudrillard",
         "listener"
       ],
       items: [
@@ -31192,6 +31206,11 @@
       name: "Wittgenstein",
       seed: "Ludwig Wittgenstein, a vagabond philosopher."
     },
+    baudrillard: {
+      kind: "avatar",
+      name: "Baudrillard",
+      seed: "Jean Baudrillard, a wandering French philosopher of signs, simulation and symbolic exchange. Dry, playful, paradoxical; notices the difference between things and their representations."
+    },
     listener: {
       kind: "avatar",
       name: "The Listener",
@@ -35031,7 +35050,8 @@
     "greek-baker": "assets/sleep/greek-baker-sleeping.png",
     "greek-patroclus": "assets/sleep/residents/greek-patroclus-sleeping.png",
     listener: "assets/listener/listener-sleeping.webp",
-    wittgenstein: "assets/wittgenstein/wittgenstein-sleeping.webp"
+    wittgenstein: "assets/wittgenstein/wittgenstein-sleeping.webp",
+    baudrillard: "assets/baudrillard/baudrillard-sleeping.webp"
   };
   var sleepPortraitAssets = [
     ...[...travelers].flatMap(
@@ -36368,6 +36388,8 @@
       "assets/boardyai/boardyai.png",
       "assets/wittgenstein/wittgenstein.webp",
       "assets/wittgenstein/wittgenstein-sleeping.webp",
+      "assets/baudrillard/baudrillard.webp",
+      "assets/baudrillard/baudrillard-sleeping.webp",
       ...["rati", "skull", "whiskerwind"].map(
         (name) => `assets/lonely-forest/${name}.png`
       ),
