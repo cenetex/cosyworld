@@ -2414,6 +2414,9 @@
       "personalQuests": false,
       "seed": "Philoctetes asks for help with the dispute at The Lemnian Cave.",
       "text": "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering.",
+      "values": {
+        "greek-sea-stores": 4
+      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
