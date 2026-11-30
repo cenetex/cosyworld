@@ -252,6 +252,8 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         "greek-athens",
         "greek-road-athens-eleusis",
         "greek-eleusis",
+        "greek-road-cithaeron-eleusis",
+        "greek-cithaeron-shrine",
         "greek-cithaeron",
         "greek-battlefield",
         "greek-gate",
