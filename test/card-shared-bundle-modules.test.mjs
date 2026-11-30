@@ -70,6 +70,7 @@ const RULES = [
   "weather.mjs",
   "world.mjs",
   "world/academy-layout.mjs",
+  "world/academy.mjs",
   "world/arcana-record.mjs",
   "world/arcana.mjs",
   "world/boxes.mjs",
