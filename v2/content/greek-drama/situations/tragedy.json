@@ -512,8 +512,8 @@
               "conditions": [
                 { "kind": "knows", "topic": "claim:greek-drama:greek-aeschylean-welcome-seal:welcome", "role": "actor" },
                 { "kind": "knows", "topic": "claim:greek-drama:greek-aeschylean-cassandra-deposition:warning", "role": "actor" },
-                { "kind": "knows", "topic": "claim:greek-drama:greek-story-aeschylus-agamemnon-record:greek-story-aeschylus-agamemnon-first-answer", "role": "actor" },
-                { "kind": "knows", "topic": "claim:greek-drama:greek-story-aeschylus-agamemnon-record:greek-story-aeschylus-agamemnon-second-answer", "role": "actor" }
+                { "kind": "choice", "key": "greek-story-aeschylus-agamemnon-outcome", "value": "first" },
+                { "kind": "choice", "key": "greek-story-aeschylus-agamemnon-outcome", "value": "second" }
               ]
             }
           ]

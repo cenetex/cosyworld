@@ -220,7 +220,10 @@ it("keeps old Rhesus choices, direct action history, and attributed readings as 
     expect(loaded.packs[greek].choices[`${stem}-outcome`]).toBeUndefined();
     expect(loaded.packs[greek].flags[flag]).toBe(true);
     expect(loaded.packs[greek].receipts[choiceId]).toBe(deed.turn);
-    expect(loaded.log.find((entry) => entry.seq === deed.seq)).toEqual(deed);
+    expect(loaded.log.find((entry) => entry.seq === deed.seq)).toEqual({
+      ...deed,
+      items: deed.items.filter(({ id }) => id !== `${stem}-record`),
+    });
     expect(loaded.knowledge.facts[fact]).toEqual(world.knowledge.facts[fact]);
     expect(loaded.knowledge.known.vale[fact]).toEqual(world.knowledge.known.vale[fact]);
     expect(decodeSave(encodeSave(loaded))).toEqual(loaded);
@@ -231,25 +234,25 @@ it("preserves an old Polyphemus bargain made with the ship’s wineskin", async 
   const prior = await releasedRules("0c5f4f1d683f33061a500ec64aebf4e8ce14df51", 232);
   const stem = "greek-story-euripides-cyclops";
   const vesselWine = `${stem}-object`;
-  const record = `${stem}-record`;
   const answer = `${stem}-second-answer`;
-  const fact = `claim:${greek}:${record}:${answer}`;
+  const fact = `claim:${greek}:${stem}-record:${answer}`;
   const trip = releasedGreekVisit(prior, "greek-sicily");
   trip.act("talk", { target: `${stem}-first` });
   trip.act("take", { item: vesselWine });
   trip.act("give", { item: vesselWine, target: `${stem}-second` });
-  trip.act("read", { item: record });
+  trip.act("read", { item: `${stem}-record` });
   const world = trip.world;
   expect(prior.shared({ op: "validate", world }).ok).toBe(true);
-  expect(world.knowledge.known.vale[fact]).toMatchObject({ kind: "read", book: record });
+  expect(world.knowledge.known.vale[fact]).toMatchObject({ kind: "read", book: `${stem}-record` });
 
   const upgraded = decodeSave(JSON.stringify(world));
   expect(upgraded.packs[greek].receipts[answer]).toBe(world.packs[greek].receipts[answer]);
   expect(upgraded.packs[greek].choices[`${stem}-outcome`]).toBe("second");
   expect(upgraded.gone).toContain(vesselWine);
   expect(upgraded.items["greek-wine-skin"].holder).toBe("greek-gate");
-  expect(upgraded.knowledge.facts[fact]).toEqual(world.knowledge.facts[fact]);
-  expect(upgraded.knowledge.known.vale[fact]).toEqual(world.knowledge.known.vale[fact]);
+  expect(upgraded.knowledge.facts[fact]).toBeUndefined();
+  expect(upgraded.knowledge.known.vale[fact]).toBeUndefined();
+  expect(upgraded.items[`${stem}-record`]).toBeUndefined();
 });
 
 it("restores Lysistrata’s recorded Treasury Key custody so she keeps watch at night", async () => {

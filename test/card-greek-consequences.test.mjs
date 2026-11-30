@@ -29,7 +29,6 @@ const PIREAUS = "greek-piraeus";
 const DICAEOPOLIS = "greek-story-aristophanes-acharnians-first";
 const MEGARIAN = "greek-story-aristophanes-acharnians-second";
 const SEAL = "greek-story-aristophanes-acharnians-object";
-const AGREEMENT = "greek-story-aristophanes-acharnians-record";
 const HOST = "greek-quay-host";
 const ORDER = "greek-acharnae-quay-order";
 const PUBLIC = "greek-acharnae-accept-public-order";
@@ -221,7 +220,7 @@ describe("Acharnae orders at Piraeus", () => {
     expect(t.s.items[BREAD].holder).toBe("vale");
   });
 
-  it("honors the public agreement after a Read with the wheat still at Dione’s", () => {
+  it("honors the public agreement after hearing Dicaeopolis with the wheat still at Dione’s", () => {
     const t = traveler(marketAfterRecovery).talk(DICAEOPOLIS).take(SEAL);
     expect(playLabel(cardPlay(t.s, [SEAL, MEGARIAN]).action)).toBe(
       "Open the Megarian’s stall",
@@ -237,15 +236,16 @@ describe("Acharnae orders at Piraeus", () => {
     expect(packState(t.s).receipts["greek-acharnae-hear-quay-invitation"]).toBe(
       t.s.turn,
     );
-    const [proof] = claimsIn(AGREEMENT, t.s);
     const witness = walkToQuay(t.fork());
-    expect(knowsFact(witness.s, "vale", proof.id)).toBe(false);
+    witness.s.conversations = witness.s.conversations.filter(
+      ({ actors }) => !actors.includes(DICAEOPOLIS),
+    );
     expect(canReportPublic(witness.s)).toBe(false);
     witness.act("talk", { target: HOST });
     expectReply(
       witness.s,
       PROOF_REPLY,
-      "Read the market agreement at Acharnae",
+      "Ask Dicaeopolis at Acharnae what the market agreed",
     );
     expect(packState(witness.s).choices[ORDER]).toBeUndefined();
     expect(supplier(legalActions(witness.s), QUAY_SUPPLY)).toBeUndefined();
@@ -255,15 +255,10 @@ describe("Acharnae orders at Piraeus", () => {
     expectReply(
       witness.s,
       PROOF_REPLY,
-      "Read the market agreement at Acharnae",
+      "Ask Dicaeopolis at Acharnae what the market agreed",
     );
-    expect(knowsFact(witness.s, "vale", proof.id)).toBe(false);
+    expect(canReportPublic(witness.s)).toBe(false);
 
-    t.act("read", { item: AGREEMENT });
-    expect(t.s.knowledge.known.vale[proof.id]).toMatchObject({
-      kind: "read",
-      book: AGREEMENT,
-    });
     t.move(STALL)
       .act("choose", { choiceId: PUBLIC_STALL })
       .take(BREAD)
@@ -454,13 +449,11 @@ describe("Acharnae orders at Piraeus", () => {
     expect(supplier(legalActions(t.s), CREDIT)).toBeUndefined();
   });
 
-  it("does not offer an order to a late shared arrival without the agreement", () => {
+  it("does not offer an order to a late shared arrival who has not heard the agreement", () => {
     const t = traveler(market)
       .talk(DICAEOPOLIS)
       .take(SEAL)
       .give(SEAL, MEGARIAN);
-    t.act("read", { item: AGREEMENT });
-    const [proof] = claimsIn(AGREEMENT, t.s);
     t.move(STALL)
       .act("choose", { choiceId: PUBLIC_STALL })
       .take(BREAD)
@@ -485,7 +478,6 @@ describe("Acharnae orders at Piraeus", () => {
       return result;
     };
     const afterArrival = request("mara");
-    expect(knowsFact(world, "mara", proof.id)).toBe(false);
     expect(canReportPublic(world, "mara")).toBe(false);
     expect(supplier(afterArrival.actions, QUAY_SUPPLY)).toBeUndefined();
     const talk = quayTalk(afterArrival.actions);
@@ -494,11 +486,10 @@ describe("Acharnae orders at Piraeus", () => {
     expectReply(
       world,
       PROOF_REPLY,
-      "Read the market agreement at Acharnae",
+      "Ask Dicaeopolis at Acharnae what the market agreed",
       "mara",
     );
     expect(packState(world).choices[ORDER]).toBeUndefined();
-    expect(knowsFact(world, "mara", proof.id)).toBe(false);
     const report = quayTalk(request("vale").actions);
     expect(report).toBeDefined();
     expect(canReportPublic(world)).toBe(true);
@@ -516,7 +507,6 @@ describe("Acharnae orders at Piraeus", () => {
     expect(world.items[BREAD].holder).toBe("vale");
     expect(supplier(request("mara").actions, QUAY_SUPPLY)).toBeUndefined();
     expect(packState(world).receipts[PUBLIC]).toBe(reportedAt);
-    expect(knowsFact(world, "mara", proof.id)).toBe(false);
     const eat = request("vale").actions.find(
       ({ kind, item, target }) => kind === "eat" && item === BREAD && !target,
     );

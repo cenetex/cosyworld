@@ -1,14 +1,13 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { cardPlay } from "../v2/card-game/cards.mjs";
-import { claimsIn } from "../v2/card-game/claims.mjs";
 import {
   entityActive,
   neverBack,
   packDefinition,
   packGiveChoice,
   packTalkChoice,
+  recapLines,
 } from "../v2/card-game/pack-registry.mjs";
-import { readPage } from "../v2/card-game/read-view.mjs";
 import {
   decodeSave,
   encodeSave,
@@ -202,27 +201,19 @@ describe("the world of the Greek plays", () => {
     expect(loaded.items[object]?.holder).toBe(resolved.items[object]?.holder);
   });
 
-  it.each(offerEpisodes)("plays and reads both outcomes of $id", (work) => {
+  it.each(offerEpisodes)("plays and recaps both outcomes of $id", (work) => {
     const [place] = work.placeIds;
     const [hear, ...outcomes] = work.hookChoiceIds.map((id) => choices.get(id));
     const [first, second] = outcomes.map(({ subject }) => subject);
     const item = outcomes[0].requires.find(
       ({ kind }) => kind === "holding",
     )?.item;
-    const [record, book] = Object.entries(PACK_DEF.items).find(
-      ([, definition]) =>
-        outcomes.every(({ id }) => definition.records?.includes(id)),
-    );
 
     expect(work.status).toBe("branching-episode");
     expect(hear).toMatchObject({ on: "talk", at: place, subject: first });
     expect(outcomes).toHaveLength(2);
     expect(first).not.toBe(second);
-    expect(book).toMatchObject({
-      author: first,
-      lifecycle: "fixed",
-      holder: place,
-    });
+    expect(hear.recap.answers).toEqual(outcomes.map(({ id }) => id));
 
     const start =
       place === MARKET
@@ -240,8 +231,7 @@ describe("the world of the Greek plays", () => {
     else
       for (const outcome of outcomes)
         expect(canSupply(start, outcome.id)).toBe(false);
-    expect(entityActive(start, record)).toBe(false);
-    expect(claimsIn(record, start)).toEqual([]);
+    expect(recapLines(start, PACK_DEF, hear)).toEqual([]);
 
     const heard = playGreek(start, "talk", { target: first });
     expect(receipts(heard)[hear.id]).toBe(heard.turn);
@@ -269,12 +259,10 @@ describe("the world of the Greek plays", () => {
       const committed = outcome.effects.find(({ kind }) => kind === "choose");
       expect(receipts(closed)[outcome.id]).toBe(closed.turn);
       expect(receipts(closed)[other.id]).toBeUndefined();
-      expect(entityActive(closed, record)).toBe(true);
       expect(closed.packs[PACK].choices[committed.key]).toBe(committed.value);
 
       const aftermath = Object.entries(PACK_DEF.items).filter(
         ([id, definition]) =>
-          id !== record &&
           id !== item &&
           definition.requires?.some(
             (condition) =>
@@ -338,34 +326,26 @@ describe("the world of the Greek plays", () => {
         expect(closed.items[item].holder).toBe(itemEffect.holder ?? itemEffect.place);
       }
 
-      const claims = claimsIn(record, closed);
-      expect(claims).toHaveLength(1);
-      expect(claims[0]).toMatchObject({
-        claim: outcome.id,
-        author: first,
-      });
-      const written = book.recordText?.[outcome.id];
-      if (consolidated) expect(claims[0].text).toBe(consolidated.text);
-      if (written) expect(claims[0].text).toBe(written);
-      else expect(outcome.text.startsWith(claims[0].text)).toBe(true);
-      const read = playGreek(closed, "read", { item: record });
-      expect(readPage(read, "vale", 0)).toMatchObject({
-        book: record,
-        claims: [claims[0].text],
-      });
-      const loaded = decodeSave(encodeSave(read));
+      const told = recapLines(closed, PACK_DEF, hear);
+      expect(told.map(([id]) => id)).toEqual([outcome.id]);
+      const [[, line]] = told;
+      const written = hear.recap.lines?.[outcome.id];
+      if (consolidated) expect(line).toBe(consolidated.text);
+      if (written) expect(line).toBe(written);
+      else expect(outcome.text.startsWith(line)).toBe(true);
+      const loaded = decodeSave(encodeSave(closed));
       expect(loaded.packs[PACK].choices[committed.key]).toBe(committed.value);
       expect(receipts(loaded)[other.id]).toBeUndefined();
-      expect(loaded.knowledge.known.vale[claims[0].id]).toMatchObject({
-        kind: "read",
-        book: record,
-      });
+      expect(recapLines(loaded, PACK_DEF, hear)).toEqual(told);
+      const resident = { actor: "vale", target: first };
+      let reply = packTalkChoice(loaded, resident);
+      if (reply?.choiceId)
+        reply = packTalkChoice(playGreek(loaded, "talk", { target: first }), resident);
+      expect(reply.replyText.startsWith(line)).toBe(true);
       if (response) {
         const speaker = { actor: "vale", target: response.subject };
         const next = (world) => packTalkChoice(world, speaker)?.choiceId;
-        if (response.requires.some(({ kind }) => kind === "knows"))
-          expect(next(closed)).not.toBe(response.id);
-        else expect(next(closed)).toBe(response.id);
+        expect(next(closed)).toBe(response.id);
         expect(next(loaded)).toBe(response.id);
         const replied = playGreek(loaded, "talk", { target: response.subject });
         expect(receipts(replied)[response.id]).toBe(replied.turn);
@@ -376,8 +356,8 @@ describe("the world of the Greek plays", () => {
           expect(replied.actors[response.subject].trust.vale).toBeGreaterThan(
             0,
           );
-        if (book.records.includes(response.id))
-          expect(claimsIn(record, replied).map(({ claim }) => claim)).toEqual([
+        if (hear.recap.lines?.[response.id])
+          expect(recapLines(replied, PACK_DEF, hear).map(([id]) => id)).toEqual([
             outcome.id,
             response.id,
           ]);
@@ -386,22 +366,19 @@ describe("the world of the Greek plays", () => {
   });
 
   it.each(localFollowups)(
-    "lets a reader ask the resident to act at $place",
+    "lets a listener ask the resident to act at $place",
     ({ place, scene, resident, response, entrustsProp }) => {
       const first = `${scene}-first`;
       const second = `${scene}-second`;
-      const record = `${scene}-record`;
       const item = `${scene}-object`;
+      const hear = choices.get(`${scene}-hear`);
       const speaker = { actor: "vale", target: resident };
       const nextReply = (t) => packTalkChoice(t.s, speaker)?.choiceId;
       const start = traveler(fixtureAt(place)).talk(first).take(item);
       const alternate = start.fork().give(item, second);
-      alternate.act("read", { item: record });
       expect(nextReply(alternate)).not.toBe(response);
 
       const resolved = start.give(item, first);
-      expect(nextReply(resolved)).not.toBe(response);
-      resolved.act("read", { item: record });
       expect(nextReply(resolved)).toBe(response);
       if (entrustsProp) {
         const held = resolved.fork().take(item);
@@ -413,18 +390,14 @@ describe("the world of the Greek plays", () => {
       expect(nextReply(resolved)).not.toBe(response);
       if (entrustsProp) expect(resolved.s.items[item].holder).toBe("vale");
       else expect(resolved.s.actors[resident].trust.vale).toBe(2);
-      expect(claimsIn(record, resolved.s).map(({ claim }) => claim)).toEqual([
-        `${scene}-first-answer`,
-        response,
-      ]);
-      resolved.act("read", { item: record });
+      const told = recapLines(resolved.s, PACK_DEF, hear);
+      expect(told.map(([id]) => id)).toEqual([`${scene}-first-answer`, response]);
+      resolved.talk(first);
+      expect(resolved.s.log.findLast((e) => e.verb === "talk" && e.actorId === "vale").text).toBe(
+        told.map(([, line]) => line).join(" "),
+      );
       const saved = decodeSave(encodeSave(resolved.s));
-      expect(
-        saved.knowledge.known.vale[`claim:${PACK}:${record}:${response}`],
-      ).toMatchObject({
-        book: record,
-        kind: "read",
-      });
+      expect(recapLines(saved, PACK_DEF, hear)).toEqual(told);
     },
   );
 

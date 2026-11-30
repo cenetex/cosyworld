@@ -9,15 +9,11 @@
       "humanOnly": true,
       "text": "The messenger seats you with the families to check the roll. He calls out the names they add before the palace clerk leaves the steps.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-aeschylus-persians-first" },
         {
           "kind": "choice",
           "key": "greek-story-aeschylus-persians-outcome",
           "value": "second"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-aeschylus-persians-record:greek-story-aeschylus-persians-second-answer",
-          "role": "actor"
         }
       ],
       "effects": [
@@ -36,15 +32,11 @@
       "humanOnly": true,
       "text": "The scout walks you along the inner wall to see who holds each gate. He passes the watch to the captains and sends you back to the waiting households with the names.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-aeschylus-seven-thebes-first" },
         {
           "kind": "choice",
           "key": "greek-story-aeschylus-seven-thebes-outcome",
           "value": "first"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-aeschylus-seven-thebes-record:greek-story-aeschylus-seven-thebes-first-answer",
-          "role": "actor"
         }
       ],
       "effects": [
@@ -64,15 +56,11 @@
       "text": "Jocasta hears the shepherd behind the court doors. She entrusts the summons to you so it stays out of the herald’s hands.",
       "fullHandsText": "You can carry three items. Put one down, then speak again.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-sophocles-oedipus-tyrannus-first" },
         {
           "kind": "choice",
           "key": "greek-story-sophocles-oedipus-tyrannus-outcome",
           "value": "first"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-sophocles-oedipus-tyrannus-record:greek-story-sophocles-oedipus-tyrannus-first-answer",
-          "role": "actor"
         },
         {
           "kind": "item_at",
@@ -96,15 +84,11 @@
       "humanOnly": true,
       "text": "Andromache asks you to stand beside her linen on the altar rail. In your hearing the attendants promise to shelter her son here if Menelaus returns.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-euripides-andromache-first" },
         {
           "kind": "choice",
           "key": "greek-story-euripides-andromache-outcome",
           "value": "first"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-euripides-andromache-record:greek-story-euripides-andromache-first-answer",
-          "role": "actor"
         }
       ],
       "effects": [
@@ -123,15 +107,11 @@
       "humanOnly": true,
       "text": "Amphitryon asks you to keep watch beside the bough while Megara settles the children. He tells the messenger to address the witnesses at the altar if Lycus returns.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-euripides-heracles-first" },
         {
           "kind": "choice",
           "key": "greek-story-euripides-heracles-outcome",
           "value": "first"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-euripides-heracles-record:greek-story-euripides-heracles-first-answer",
-          "role": "actor"
         }
       ],
       "effects": [
@@ -150,15 +130,11 @@
       "humanOnly": true,
       "text": "Megara trusts you to keep the children together while she answers the messenger at the door. She takes the pledge before the guards herself, so they leave the children inside.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-euripides-heracles-first" },
         {
           "kind": "choice",
           "key": "greek-story-euripides-heracles-outcome",
           "value": "second"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-euripides-heracles-record:greek-story-euripides-heracles-second-answer",
-          "role": "actor"
         }
       ],
       "effects": [
@@ -177,15 +153,11 @@
       "humanOnly": true,
       "text": "Agamemnon seats you with the captains to hear the woman who found the purse. He puts her under their protection until Polymestor answers her account.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-euripides-hecuba-first" },
         {
           "kind": "choice",
           "key": "greek-story-euripides-hecuba-outcome",
           "value": "second"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-euripides-hecuba-record:greek-story-euripides-hecuba-second-answer",
-          "role": "actor"
         }
       ],
       "effects": [
@@ -204,15 +176,11 @@
       "humanOnly": true,
       "text": "Antigone lets you accompany the households from the side gate. She gives the children places beside her own room and tells the night watch to let their families join them.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-euripides-phoenician-women-first" },
         {
           "kind": "choice",
           "key": "greek-story-euripides-phoenician-women-outcome",
           "value": "second"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-euripides-phoenician-women-record:greek-story-euripides-phoenician-women-second-answer",
-          "role": "actor"
         }
       ],
       "effects": [

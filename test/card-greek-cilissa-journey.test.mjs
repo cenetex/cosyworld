@@ -229,14 +229,13 @@ it("finds the Argive testimony, escorts Cilissa, and lets a late arrival open th
   );
 }, 60_000);
 
-it("asks a different follow-up after reading the Agamemnon palace settlement", () => {
+it("asks a different follow-up after the Agamemnon palace outcome", () => {
   const agamemnon = "greek-story-aeschylus-agamemnon";
   const t = aeschyleanAccount()
     .move("argolid-road", TOMB, "argos-palace")
     .talk(`${agamemnon}-first`)
     .take(`${agamemnon}-object`)
     .give(`${agamemnon}-object`, `${agamemnon}-second`)
-    .act("read", { item: `${agamemnon}-record` })
     .move(TOMB, "argolid-road");
   expect(t.hands()).not.toContain("greek-tomb-testimony");
   expect(t.hands()).not.toContain("greek-aeschylean-cassandra-deposition");

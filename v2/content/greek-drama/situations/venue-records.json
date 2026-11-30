@@ -9,15 +9,11 @@
       "humanOnly": true,
       "text": "The Pythia invites the traveler to sit beside Ion while he asks Creusa about the tokens. She enters his questions in the public record.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-euripides-ion-first" },
         {
           "kind": "choice",
           "key": "greek-story-euripides-ion-outcome",
           "value": "first"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-euripides-ion-record:greek-story-euripides-ion-first-answer",
-          "role": "actor"
         }
       ],
       "effects": [{ "kind": "trust", "level": 2 }]
@@ -31,15 +27,11 @@
       "humanOnly": true,
       "text": "Electra brings the traveler before the herald. He seats them for the appeal and enters their attendance on the docket.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-euripides-orestes-first" },
         {
           "kind": "choice",
           "key": "greek-story-euripides-orestes-outcome",
           "value": "first"
-        },
-        {
-          "kind": "knows",
-          "topic": "claim:greek-drama:greek-story-euripides-orestes-record:greek-story-euripides-orestes-first-answer",
-          "role": "actor"
         }
       ],
       "effects": [{ "kind": "trust", "level": 2 }]

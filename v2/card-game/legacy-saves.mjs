@@ -276,16 +276,8 @@ function retainGreekResponseHistory(s) {
 }
 
 const mergedGreekClaims = [
-  ["greek-troezen-witness-tablet:account", "greek-story-euripides-hippolytus-record:greek-story-euripides-hippolytus-first-answer"],
-  ["greek-troezen-expulsion-writ:account", "greek-story-euripides-hippolytus-record:greek-story-euripides-hippolytus-second-answer"],
   ["greek-farmhouse-hearing-writ:account", "greek-farm-testimony:greek-atreid-euripides-hearing"],
-  ["greek-trojan-kin-roll-copy:greek-story-euripides-trojan-women-first-answer", "greek-story-euripides-trojan-women-record:greek-story-euripides-trojan-women-first-answer"],
-  ["greek-tauris-release-tablet:greek-story-euripides-tauris-first-answer", "greek-story-euripides-tauris-record:greek-story-euripides-tauris-first-answer"],
   ["greek-helen-troy-return-tally:greek-helen-troy-passage", "greek-troy-testimony:greek-helen-troy-passage"],
-  ["greek-areopagus-acquittal-counterseal:acquittal", "greek-story-aeschylus-eumenides-record:greek-story-aeschylus-eumenides-first-answer"],
-  ["greek-delphi-witness-tablet:account", "greek-story-euripides-ion-record:greek-story-euripides-ion-first-answer"],
-  ["greek-argos-herald-vote-tablet:account", "greek-story-euripides-orestes-record:greek-story-euripides-orestes-first-answer"],
-  ["greek-theban-messenger-pledge:account", "greek-story-euripides-heracles-record:greek-story-euripides-heracles-second-answer"],
 ];
 
 function reconcileGreekClaims(s) {

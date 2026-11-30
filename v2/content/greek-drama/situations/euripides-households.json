@@ -143,7 +143,11 @@
         { "kind": "set_flag", "key": "greek-story-euripides-hippolytus-heard", "value": true }
       ],
       "recap": {
-        "record": "greek-story-euripides-hippolytus-record",
+        "lines": {
+          "greek-story-euripides-hippolytus-first-answer": "Theseus agrees to hear the nurse’s testimony before he decides whether to expel Hippolytus.",
+          "greek-story-euripides-hippolytus-second-answer": "Theseus orders Hippolytus out of Troezen before hearing the nurse’s account.",
+          "greek-troezen-hear-the-nurse": "Theseus heard the nurse say she had spoken to Hippolytus and told him to stay in Troezen while the accusation was examined."
+        },
         "answers": [
           "greek-story-euripides-hippolytus-first-answer",
           "greek-story-euripides-hippolytus-second-answer"
@@ -160,8 +164,7 @@
       "text": "Theseus leaves Phaedra’s tablet unopened on the steps. He agrees to hear the nurse before ordering Hippolytus out of Troezen.",
       "requires": [
         { "kind": "choice_unset", "key": "greek-story-euripides-hippolytus-outcome" },
-        { "kind": "item_at", "item": "greek-story-euripides-hippolytus-object", "place": "greek-troezen" },
-        { "kind": "talked", "person": "greek-story-euripides-hippolytus-first" }
+        { "kind": "item_at", "item": "greek-story-euripides-hippolytus-object", "place": "greek-troezen" }
       ],
       "effects": [
         { "kind": "choose", "key": "greek-story-euripides-hippolytus-outcome", "value": "first" }
@@ -242,17 +245,11 @@
       "humanOnly": true,
       "text": "The nurse tells Theseus that she was the one who spoke to Hippolytus. Theseus hears her out and tells Hippolytus to stay in Troezen while he considers the accusation.",
       "requires": [
+        { "kind": "talked", "person": "greek-story-euripides-hippolytus-first" },
         {
           "kind": "choice",
           "key": "greek-story-euripides-hippolytus-outcome",
           "value": "first"
-        },
-        {
-          "kind": "any",
-          "conditions": [
-            { "kind": "talked", "person": "greek-story-euripides-hippolytus-first" },
-            { "kind": "knows", "topic": "claim:greek-drama:greek-story-euripides-hippolytus-record:greek-story-euripides-hippolytus-first-answer", "role": "actor" }
-          ]
         }
       ],
       "effects": [{ "kind": "trust", "level": 2 }]

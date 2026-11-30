@@ -15,7 +15,7 @@ export function validChoiceReceipt(condition, choices, keysOk, idOk, intOk) {
     choices.some((choice) => choice.id === condition.choiceId && choice.effects.length > 0 && !choice.archived);
 }
 
-export function choicePresentationProblems(pack, choice, items, choices, keysOk, textOk) {
+export function choicePresentationProblems(pack, choice, choices, keysOk, textOk) {
   const problems = [];
   const prefix = `${pack.id}: choice ${choice.id}`;
   if (choice.fullHandsText !== undefined &&
@@ -25,20 +25,21 @@ export function choicePresentationProblems(pack, choice, items, choices, keysOk,
     problems.push(`${prefix} fullHandsText needs a human Talk that hands over an item`);
 
   if (choice.recap === undefined) return problems;
-  const { record, answers } = choice.recap ?? {};
-  const book = Object.hasOwn(items, record) ? items[record] : null;
+  const { answers, lines } = choice.recap ?? {};
   const outcomes = Array.isArray(answers) && answers.length === 2
     ? answers.map((id) => choices.find((answer) => answer?.id === id && answer.at === choice.at)
         ?.effects?.find((effect) => effect?.kind === "choose"))
     : [];
-  if (!(keysOk(choice.recap, ["record", "answers"]) &&
+  const linesOk = lines === undefined ||
+    (lines && typeof lines === "object" && !Array.isArray(lines) && Object.keys(lines).length > 0 &&
+      Object.entries(lines).every(([id, line]) => textOk(line, 240) &&
+        choices.some((c) => c?.id === id && c.at === choice.at && !c.archived)));
+  if (!(keysOk(choice.recap, ["answers", "lines"]) &&
     choice.on === "talk" && choice.effects?.length > 0 &&
     !choice.repeats && !choice.archived &&
     !(pack.topics || []).some((topic) => topic.choiceId === choice.id) &&
-    book?.lifecycle === "fixed" && book.holder === choice.at &&
-    Array.isArray(book.records) && outcomes[0] && outcomes[1] &&
-    answers.every((id) => book.records.includes(id)) && outcomes[0].key === outcomes[1].key &&
+    outcomes[0] && outcomes[1] && linesOk && outcomes[0].key === outcomes[1].key &&
     outcomes[0].value !== outcomes[1].value))
-    problems.push(`${prefix} recap needs two local outcomes in a fixed record`);
+    problems.push(`${prefix} recap needs two local outcomes and local lines`);
   return problems;
 }

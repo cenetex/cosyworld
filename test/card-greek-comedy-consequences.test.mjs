@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { cardActions, cardPlay } from "../v2/card-game/cards.mjs";
-import { claimsIn } from "../v2/card-game/claims.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/daylight.mjs";
 import { bringBack } from "../v2/card-game/item-use.mjs";
 import {
@@ -8,6 +7,7 @@ import {
   packDefinition,
   packGiveChoice,
   packTalkChoice,
+  recapLines,
 } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import {
@@ -24,6 +24,8 @@ const choices = new Map(
   packDefinition(PACK).choices.map((choice) => [choice.id, choice]),
 );
 const stemFor = (work) => `greek-story-aristophanes-${work}`;
+const recapOf = (world, stem) =>
+  recapLines(world, packDefinition(PACK), choices.get(`${stem}-hear`));
 const treasury = "greek-acropolis";
 const lysistrata = stemFor("lysistrata");
 const breadAtTheTable = "greek-acropolis-lampito-shares-bread";
@@ -99,9 +101,7 @@ describe("comedy aftermath cards", () => {
         expect(
           world.packs[PACK].receipts[answerIds[1 - index]],
         ).toBeUndefined();
-        expect(
-          claimsIn(`${stem}-record`, world).map((claim) => claim.claim),
-        ).toEqual([choiceId]);
+        expect(recapOf(world, stem).map(([id]) => id)).toEqual([choiceId]);
         expect(available(world, aftermath[index])).toBe(true);
         expect(available(world, aftermath[1 - index])).toBe(false);
         expect(
@@ -161,23 +161,16 @@ describe("comedy aftermath cards", () => {
     },
   );
 
-  it("dispatches the summons after the traveler reads the assembly’s account", () => {
+  it("dispatches the summons after the traveler hears the assembly’s account", () => {
     const stem = stemFor("thesmophoria");
     const choiceId = `${stem}-dispatch-summons`;
     const { subject: target, text } = choices.get(choiceId);
-    const record = `${stem}-record`;
     const t = settle(stem, "second");
-    const canDispatch = () =>
-      packTalkChoice(t.s, { actor: "vale", target })?.choiceId === choiceId;
-    expect(canDispatch()).toBe(false);
-    t.act("talk", { target });
-    expect(t.s.packs[PACK].receipts[choiceId]).toBeUndefined();
-    const [claim] = claimsIn(record, t.s);
-    t.act("read", { item: record });
-    expect(t.s.knowledge.known.vale[claim.id]).toMatchObject({
-      kind: "read",
-      book: record,
-    });
+    const canDispatch = (world = t.s) =>
+      packTalkChoice(world, { actor: "vale", target })?.choiceId === choiceId;
+    const unheard = structuredClone(t.s);
+    unheard.conversations = [];
+    expect(canDispatch(unheard)).toBe(false);
     expect(canDispatch()).toBe(true);
     t.act("talk", { target });
     const world = decodeSave(encodeSave(t.s));
@@ -194,7 +187,6 @@ describe("comedy aftermath cards", () => {
     const stem = stemFor("assemblywomen");
     const assembly = "greek-assembly";
     const bread = "greek-bread";
-    const register = `${stem}-record`;
     const donation = "greek-assembly-register-bread";
     const praxagora = `${stem}-first`;
     const t = landRoad(traveler(greekStart()))
@@ -205,7 +197,7 @@ describe("comedy aftermath cards", () => {
 
     const laid = t.fork().drop(bread).s;
     expect(laid.items[bread].holder).toBe(assembly);
-    expect(entityActive(laid, register)).toBe(false);
+    expect(recapOf(laid, stem)).toEqual([]);
     const action = cardPlay(t.s, [bread, praxagora]).action;
     expect(action).toMatchObject({ kind: "give", label: "Give Bread for the common table" });
     expect(packGiveChoice(t.s, action)?.choiceId).toBe(donation);
@@ -216,16 +208,16 @@ describe("comedy aftermath cards", () => {
     expect(t.s.packs[PACK].receipts[donation]).toBe(t.s.turn);
     expect(t.s.packs[PACK].receipts[`${stem}-hear`]).toBeUndefined();
     expect(t.s.packs[PACK].choices[`${stem}-outcome`]).toBeUndefined();
-    const [claim] = claimsIn(register, t.s);
-    expect(claim).toMatchObject({ author: praxagora, claim: donation });
-    expect(claimsIn(register, t.s)).toHaveLength(1);
+    expect(recapOf(t.s, stem)).toEqual([]);
+    const decided = t.fork().talk(praxagora).act("choose", { choiceId: `${stem}-first-answer` });
+    expect(recapOf(decided.s, stem).map(([id]) => id)).toEqual([`${stem}-first-answer`, donation]);
 
     const hosted = dispatchShared({ op: "create", save: encodeSave(t.s) });
     expect(hosted.ok, hosted.error).toBe(true);
     hosted.world.actors.mara.place = assembly;
     let world = hosted.world;
     const seats = ["vale", "mara"];
-    for (const [kind, item] of [["read", register], ["take", bread]]) {
+    for (const [kind, item] of [["take", bread]]) {
       const request = { actor: "mara", claimed: seats, present: seats, world };
       const view = dispatchShared({ ...request, op: "view" });
       const action = view.actions.find((a) => a.kind === kind && a.item === item);
@@ -234,7 +226,6 @@ describe("comedy aftermath cards", () => {
       expect(played.ok, played.error).toBe(true);
       world = played.world;
     }
-    expect(world.knowledge.known.mara[claim.id]?.kind).toBe("read");
     expect(world.items[bread].holder).toBe("mara");
     expect(packGiveChoice(world, { actor: "mara", item: bread, target: praxagora })).toBeNull();
     expect(world.packs[PACK].choices[`${stem}-outcome`]).toBeUndefined();
@@ -327,14 +318,14 @@ describe("comedy aftermath cards", () => {
       expect(world.packs[PACK].choices[`${lysistrata}-outcome`]).toBe(branch);
       expect(world.packs[PACK].receipts[`${lysistrata}-hear`]).toBeUndefined();
       expect(world.packs[PACK].receipts[breadAtTheTable]).toBeUndefined();
-      const claims = claimsIn(`${lysistrata}-record`, world);
-      expect(claims.map(({ claim }) => claim)).toEqual([answer]);
+      const told = recapOf(world, lysistrata);
+      expect(told.map(([id]) => id)).toEqual([answer]);
       const returning = traveler(world).talk(`${lysistrata}-first`).s;
       expect(
-        returning.log.findLast((entry) => entry.verb === "talk"),
+        returning.log.findLast((entry) => entry.verb === "talk" && entry.actorId === "vale"),
       ).toMatchObject({
         targetId: `${lysistrata}-first`,
-        text: expect.stringContaining(claims[0].text),
+        text: told[0][1],
       });
       expect(
         returning.packs[PACK].receipts[`${lysistrata}-hear`],

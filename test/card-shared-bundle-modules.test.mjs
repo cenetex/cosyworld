@@ -76,6 +76,7 @@ const RULES = [
   "world/dwell.mjs",
   "world/elysium-coordinates.mjs",
   "world/elysium-travel.mjs",
+  "world/fool-journey.mjs",
   "world/catalog.mjs",
   "world/create.mjs",
   "world/geography.mjs",

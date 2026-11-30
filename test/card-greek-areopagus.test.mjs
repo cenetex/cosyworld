@@ -20,15 +20,12 @@ const outcome = "greek-story-aeschylus-eumenides-outcome";
 const athena = "greek-story-aeschylus-eumenides-first";
 const fury = "greek-story-aeschylus-eumenides-second";
 const ballot = "greek-story-aeschylus-eumenides-object";
-const judgment = "greek-story-aeschylus-eumenides-record";
 const place = "greek-areopagus";
 const file = "greek-areopagus-file-atreid-evidence";
 const admit = "greek-areopagus-admit-atreid-witnesses";
 const order = "greek-areopagus-witness-order";
 const tomb = "greek-tomb-testimony";
 const deposition = "greek-aeschylean-cassandra-deposition";
-const palaceRecord = "greek-story-aeschylus-agamemnon-record";
-const palaceRecordClaim = `claim:${pack}:${palaceRecord}:greek-story-aeschylus-agamemnon-second-answer`;
 const choices = (t) => t.s.packs[pack].choices;
 const receipts = (t) => t.s.packs[pack].receipts;
 const hasFileAction = (t) =>
@@ -72,17 +69,10 @@ describe("Aeschylean household evidence at the Areopagus", () => {
     court.take(ballot).give(ballot, athena);
     expect(choices(court)[outcome]).toBe("first");
     expect(court.s.usedUp).toContain(ballot);
-    expect(claimsIn(judgment, court.s).map(({ text }) => text)).toEqual([
+    court.talk(athena);
+    expect(court.s.log.findLast((e) => e.verb === "talk" && e.actorId === "vale").text).toBe(
       "Athena cast her stone for Orestes and the Areopagus declared him acquitted.",
-    ]);
-    court.act("read", { item: judgment });
-    expect(
-      knowsFact(
-        court.s,
-        "vale",
-        `claim:${pack}:${judgment}:greek-story-aeschylus-eumenides-first-answer`,
-      ),
-    ).toBe(true);
+    );
     expect(receipts(court)[file]).toBeUndefined();
   });
 
@@ -135,7 +125,7 @@ describe("Aeschylean household evidence at the Areopagus", () => {
     expect(world.packs[pack].receipts[admit]).toBe(receipts(court)[admit]);
   });
 
-  it("admits a traveler who read Cassandra's palace outcome without carrying her deposition", () => {
+  it("admits a traveler who saw Cassandra's palace outcome without carrying her deposition", () => {
     const stem = "greek-story-aeschylus-agamemnon";
     const source = openAccount("ismene", "sanctuary")
       .move("argos-tomb", "argos-palace")
@@ -144,8 +134,7 @@ describe("Aeschylean household evidence at the Areopagus", () => {
       .give(`${stem}-object`, `${stem}-second`);
     expect(entityActive(source.s, deposition)).toBe(true);
     expect(entityActive(source.s, "greek-aeschylean-welcome-seal")).toBe(false);
-    source.act("read", { item: palaceRecord });
-    expect(knowsFact(source.s, "vale", palaceRecordClaim)).toBe(true);
+    expect(source.s.packs[pack].choices[`${stem}-outcome`]).toBe("second");
 
     const court = goToCourt(source);
     expect(court.hands()).not.toContain(deposition);

@@ -920,16 +920,20 @@ export function applyDeparture(world, actor, to) {
   for (const item of Object.values(world.items))
     if (item.holder === actor) item.holder = world.actors[actor].place;
 }
-function encounterRecap(world, pack, choice, actor) {
-  const { record, answers } = choice.recap;
+export function recapLines(world, pack, choice) {
+  const { answers, lines = {} } = choice.recap;
   const receipts = packState(world, pack.id).receipts;
   const answer = answers.find((id) => owns(receipts, id));
-  if (!answer) return choiceText(choice, actor);
-  if (!entityActive(world, record)) return null;
-  const line =
-    pack.items[record].recordText?.[answer] ??
-    recordedChoiceLine(world, pack, pack.choices.find((c) => c.id === answer));
-  return `${nameOf(choice.subject)} points to ${theName(record)}. ${line}`;
+  if (!answer) return [];
+  const after = Object.keys(lines)
+    .filter((id) => !answers.includes(id) && owns(receipts, id))
+    .sort((a, b) => receipts[a] - receipts[b]);
+  return [answer, ...after].map((id) => [id,
+    lines[id] ?? recordedChoiceLine(world, pack, pack.choices.find((c) => c.id === id))]);
+}
+function encounterRecap(world, pack, choice, actor) {
+  const told = recapLines(world, pack, choice);
+  return told.length ? told.map(([, line]) => line).join(" ") : choiceText(choice, actor);
 }
 // A Talk choice linked to an authored topic waits for that topic to be spoken.
 // Other Talk choices are the action itself. Neither is offered as a card.
@@ -977,9 +981,11 @@ export function packTalkChoice(world, action, { turn = world.turn, topicId } = {
       if (c.effects.length) return choice;
       response ??= choice;
     }
-  if (response || fullHands || !recap) return response ?? fullHands;
-  const text = encounterRecap(atTurn, recap.pack, recap.choice, action.actor);
-  return text ? { replyText: text } : null;
+  const text = recap && encounterRecap(atTurn, recap.pack, recap.choice, action.actor);
+  const heard = () => (world.log || []).some((e) => e.verb === "talk" &&
+    e.actorId === action.actor && e.targetId === action.target && e.text === text);
+  if (text && !fullHands && !(response && heard())) return { replyText: text };
+  return response ?? fullHands;
 }
 export function applyPackChoice(
   world,

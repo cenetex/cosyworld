@@ -6714,29 +6714,6 @@
               }
             ]
           },
-          "greek-burial-account": {
-            name: "Burial Account",
-            records: [
-              "greek-anoint-polynices",
-              "greek-shroud-polynices",
-              "greek-bury-polynices"
-            ],
-            recordText: {
-              "greek-anoint-polynices": "At Polynices' Hollow, Antigone rubbed the Funeral Oil into the dust on her brother\u2019s skin.",
-              "greek-shroud-polynices": "At Polynices' Hollow, Antigone shook the folds from the Black cloth and drew it over her brother as a shroud.",
-              "greek-bury-polynices": "At Polynices' Hollow, Antigone left the Burial Shovel by the grave after the last earth went in."
-            },
-            holder: "greek-battlefield",
-            art: "assets/greek-drama/burial-account.webp",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-burial-performed",
-                value: true
-              }
-            ],
-            author: "greek-antigone"
-          },
           "greek-creon-writ": {
             name: "Creon's Writ",
             seed: "Creon\u2019s written leave for the household to bury the brother.",
@@ -6806,141 +6783,17 @@
             art: "assets/greek-drama/repertoire-greek-story-aeschylus-persians-object.webp",
             seed: "The object Atossa asks you to bring to the dispute."
           },
-          "greek-story-aeschylus-persians-record": {
-            name: "Persians Settlement",
-            holder: "greek-susa",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-persians-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aeschylus-persians-first",
-            records: [
-              "greek-story-aeschylus-persians-first-answer",
-              "greek-story-aeschylus-persians-second-answer",
-              "greek-susa-read-missing-names"
-            ],
-            recordText: {
-              "greek-susa-read-missing-names": "The messenger let the waiting families correct the roll and read their missing names aloud on the palace steps."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-persians-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-persians-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-aeschylus-seven-thebes-object": {
             name: "Seven-Gate Tally",
             holder: "greek-story-euripides-heracles-first",
             art: "assets/greek-drama/repertoire-greek-story-aeschylus-seven-thebes-object.webp",
             seed: "The object Theban Scout asks you to bring to the dispute."
           },
-          "greek-story-aeschylus-seven-thebes-record": {
-            name: "Seven Against Thebes Settlement",
-            holder: "greek-seven-gates",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-seven-thebes-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aeschylus-seven-thebes-first",
-            records: [
-              "greek-story-aeschylus-seven-thebes-first-answer",
-              "greek-story-aeschylus-seven-thebes-second-answer",
-              "greek-seven-gates-set-watch"
-            ],
-            recordText: {
-              "greek-seven-gates-set-watch": "The scout took a traveler along the inner wall to confirm the defenders\u2019 names before the captains took the watch."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-seven-thebes-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-seven-thebes-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-aeschylus-suppliant-women-object": {
             name: "Danaids\u2019 Wool-Bound Bough",
             holder: "greek-story-euripides-medea-first",
             art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp",
             seed: "The object Pelasgus asks you to bring to the dispute."
-          },
-          "greek-story-aeschylus-suppliant-women-record": {
-            name: "Suppliant Women Settlement",
-            holder: "greek-argos-sanctuary",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aeschylus-suppliant-women-first",
-            records: [
-              "greek-story-aeschylus-suppliant-women-first-answer",
-              "greek-story-aeschylus-suppliant-women-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-suppliant-women-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-suppliant-women-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
-          "greek-story-aeschylus-prometheus-bound-record": {
-            name: "Prometheus Bound Settlement",
-            holder: "greek-scythian-crag",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-prometheus-bound-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aeschylus-prometheus-bound-first",
-            records: [
-              "greek-story-aeschylus-prometheus-bound-first-answer",
-              "greek-story-aeschylus-prometheus-bound-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-prometheus-bound-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-prometheus-bound-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-aeschylus-agamemnon-object": {
             name: "Purple Welcome Cloth",
@@ -6971,77 +6824,11 @@
             art: "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-object.webp",
             seed: "The object Clytemnestra asks you to bring to the dispute."
           },
-          "greek-story-aeschylus-agamemnon-record": {
-            name: "Agamemnon Settlement",
-            holder: "greek-argos-palace",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aeschylus-agamemnon-first",
-            records: [
-              "greek-story-aeschylus-agamemnon-first-answer",
-              "greek-story-aeschylus-agamemnon-second-answer"
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "aeschylus"
-              },
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-agamemnon-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-agamemnon-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-aeschylus-eumenides-object": {
             name: "Court Ballot Stone",
             holder: "greek-story-aristophanes-wasps-first",
             art: "assets/greek-drama/repertoire-greek-story-aeschylus-eumenides-object.webp",
             seed: "The object Athena asks you to bring to the dispute."
-          },
-          "greek-story-aeschylus-eumenides-record": {
-            name: "Judgment of the Areopagus",
-            holder: "greek-areopagus",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-eumenides-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aeschylus-eumenides-first",
-            records: [
-              "greek-story-aeschylus-eumenides-first-answer",
-              "greek-story-aeschylus-eumenides-second-answer"
-            ],
-            recordText: {
-              "greek-story-aeschylus-eumenides-first-answer": "Athena cast her stone for Orestes and the Areopagus declared him acquitted."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-eumenides-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-eumenides-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-sophocles-women-of-trachis-object": {
             name: "Deianeira\u2019s Robe Chest",
@@ -7067,73 +6854,11 @@
             art: "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-object.webp",
             seed: "The object Deianeira asks you to bring to the dispute."
           },
-          "greek-story-sophocles-women-of-trachis-record": {
-            name: "Women of Trachis Settlement",
-            holder: "greek-trachis",
-            art: "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-sophocles-women-of-trachis-first",
-            records: [
-              "greek-story-sophocles-women-of-trachis-first-answer",
-              "greek-story-sophocles-women-of-trachis-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-sophocles-women-of-trachis-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-sophocles-women-of-trachis-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-sophocles-oedipus-tyrannus-object": {
             name: "Shepherd\u2019s Summons",
             holder: "greek-story-aeschylus-seven-thebes-first",
             art: "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-object.webp",
             seed: "The object Jocasta asks you to bring to the dispute."
-          },
-          "greek-story-sophocles-oedipus-tyrannus-record": {
-            name: "Oedipus Tyrannus Settlement",
-            holder: "greek-oedipus-court",
-            art: "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-sophocles-oedipus-tyrannus-first",
-            records: [
-              "greek-story-sophocles-oedipus-tyrannus-first-answer",
-              "greek-story-sophocles-oedipus-tyrannus-second-answer",
-              "greek-oedipus-keep-summons-private"
-            ],
-            recordText: {
-              "greek-oedipus-keep-summons-private": "Jocasta heard the shepherd privately and entrusted his summons to a traveler to keep it off the public steps."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-sophocles-oedipus-tyrannus-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-sophocles-oedipus-tyrannus-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-sophocles-philoctetes-object": {
             name: "Bow of Heracles",
@@ -7141,69 +6866,11 @@
             art: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
             seed: "The object Philoctetes asks you to bring to the dispute."
           },
-          "greek-story-sophocles-philoctetes-record": {
-            name: "Lemnian Passage Agreement",
-            holder: "greek-lemnos",
-            art: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-sophocles-philoctetes-first",
-            records: [
-              "greek-story-sophocles-philoctetes-first-answer",
-              "greek-story-sophocles-philoctetes-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-sophocles-philoctetes-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-sophocles-philoctetes-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-euripides-alcestis-object": {
             name: "Alcestis\u2019s mourning cloth",
             holder: "greek-story-sophocles-women-of-trachis-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-alcestis-object.webp",
             seed: "The object The Servant of Alcestis asks you to bring to the dispute."
-          },
-          "greek-story-euripides-alcestis-record": {
-            name: "Alcestis Settlement",
-            holder: "greek-pherae",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-alcestis-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-alcestis-first",
-            records: [
-              "greek-story-euripides-alcestis-first-answer",
-              "greek-story-euripides-alcestis-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-alcestis-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-alcestis-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-euripides-medea-object": {
             name: "Corinthian passage tally",
@@ -7229,114 +6896,17 @@
             art: "assets/greek-drama/repertoire-greek-story-euripides-medea-object.webp",
             seed: "The object Medea\u2019s Nurse asks you to bring to the dispute."
           },
-          "greek-story-euripides-medea-record": {
-            name: "Medea Settlement",
-            holder: "greek-corinth",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-medea-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-medea-first",
-            records: [
-              "greek-story-euripides-medea-first-answer",
-              "greek-story-euripides-medea-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-medea-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-medea-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-euripides-hippolytus-object": {
             name: "Phaedra\u2019s sealed tablet",
             holder: "greek-story-aeschylus-suppliant-women-second",
             art: "assets/greek-drama/repertoire-greek-story-euripides-hippolytus-object.webp",
             seed: "Phaedra\u2019s sealed accusation against Hippolytus. Its seal is unbroken."
           },
-          "greek-story-euripides-hippolytus-record": {
-            name: "Hippolytus Settlement",
-            holder: "greek-troezen",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-hippolytus-record.webp",
-            seed: "Theseus\u2019s order and any public testimony are posted on the palace steps.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-hippolytus-first",
-            records: [
-              "greek-story-euripides-hippolytus-first-answer",
-              "greek-story-euripides-hippolytus-second-answer",
-              "greek-troezen-hear-the-nurse"
-            ],
-            recordText: {
-              "greek-story-euripides-hippolytus-first-answer": "Theseus agrees to hear the nurse\u2019s testimony before he decides whether to expel Hippolytus.",
-              "greek-story-euripides-hippolytus-second-answer": "Theseus orders Hippolytus out of Troezen before hearing the nurse\u2019s account.",
-              "greek-troezen-hear-the-nurse": "Theseus heard the nurse say she had spoken to Hippolytus and told him to stay in Troezen while the accusation was examined."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-hippolytus-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-hippolytus-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-euripides-andromache-object": {
             name: "Thetis altar binding",
             holder: "greek-story-euripides-alcestis-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-andromache-object.webp",
             seed: "The object Andromache asks you to bring to the dispute."
-          },
-          "greek-story-euripides-andromache-record": {
-            name: "Andromache Settlement",
-            holder: "greek-thetis",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-andromache-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-andromache-first",
-            records: [
-              "greek-story-euripides-andromache-first-answer",
-              "greek-story-euripides-andromache-second-answer",
-              "greek-thetis-stand-with-andromache"
-            ],
-            recordText: {
-              "greek-thetis-stand-with-andromache": "The attendants promised before a traveler to shelter Andromache\u2019s son at Thetis\u2019s altar."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-andromache-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-andromache-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-euripides-hecuba-object": {
             name: "Purse with the Trojan Seal",
@@ -7362,40 +6932,6 @@
             art: "assets/greek-drama/repertoire-greek-story-euripides-hecuba-object.webp",
             seed: "The object Hecuba asks you to bring to the dispute."
           },
-          "greek-story-euripides-hecuba-record": {
-            name: "Hecuba Settlement",
-            holder: "greek-thrace",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-hecuba-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-hecuba-first",
-            records: [
-              "greek-story-euripides-hecuba-first-answer",
-              "greek-story-euripides-hecuba-second-answer",
-              "greek-thrace-protect-hearing-witness"
-            ],
-            recordText: {
-              "greek-story-euripides-hecuba-second-answer": "Agamemnon kept the purse as evidence and sent for Polymestor to answer the finder before the captains.",
-              "greek-thrace-protect-hearing-witness": "Agamemnon put the woman who found the purse under the captains\u2019 protection until Polymestor answered."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-hecuba-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-hecuba-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-euripides-heracles-object": {
             name: "Wool-bound suppliant bough",
             holder: "greek-argos-sanctuary",
@@ -7419,40 +6955,6 @@
             ],
             art: "assets/greek-drama/repertoire-greek-story-euripides-heracles-object.webp",
             seed: "The object Amphitryon asks you to bring to the dispute."
-          },
-          "greek-story-euripides-heracles-record": {
-            name: "Heracles Settlement",
-            holder: "greek-heracles-altar",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-heracles-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-heracles-first",
-            records: [
-              "greek-story-euripides-heracles-first-answer",
-              "greek-story-euripides-heracles-second-answer",
-              "greek-heracles-keep-altar-watch"
-            ],
-            recordText: {
-              "greek-story-euripides-heracles-second-answer": "The messenger accepts Megara\u2019s pledge and grants the children time to remain inside.",
-              "greek-heracles-keep-altar-watch": "Amphitryon accepted a traveler into the altar watch and directed Lycus\u2019s messenger to its witnesses."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-heracles-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-heracles-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-euripides-trojan-women-object": {
             name: "Departure Roll",
@@ -7478,38 +6980,6 @@
             art: "assets/greek-drama/repertoire-greek-story-euripides-trojan-women-object.webp",
             seed: "The object Andromache asks you to bring to the dispute."
           },
-          "greek-story-euripides-trojan-women-record": {
-            name: "Trojan Departure Roll",
-            holder: "greek-troy",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-trojan-women-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-trojan-women-first",
-            records: [
-              "greek-story-euripides-trojan-women-first-answer",
-              "greek-story-euripides-trojan-women-second-answer"
-            ],
-            recordText: {
-              "greek-story-euripides-trojan-women-first-answer": "Andromache left a copy of the kin and ship names before folding the roll into her bundle."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-trojan-women-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-trojan-women-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-euripides-tauris-object": {
             name: "Letter to Argos",
             holder: "greek-story-aeschylus-prometheus-bound-first",
@@ -7530,78 +7000,11 @@
               }
             ]
           },
-          "greek-story-euripides-tauris-record": {
-            name: "Taurian Departure Order",
-            holder: "greek-tauris",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-tauris-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-tauris-first",
-            records: [
-              "greek-story-euripides-tauris-first-answer",
-              "greek-story-euripides-tauris-second-answer",
-              "greek-tauris-entrust-letter"
-            ],
-            recordText: {
-              "greek-story-euripides-tauris-first-answer": "Iphigenia recognized her brother and removed him from the altar line.",
-              "greek-tauris-entrust-letter": "Iphigenia entrusted her letter to a traveler to tell the household in Argos that Orestes was alive."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-tauris-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-tauris-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-euripides-ion-object": {
             name: "Delphic cradle basket",
             holder: "greek-story-aeschylus-eumenides-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-ion-object.webp",
             seed: "The object The Pythia asks you to bring to the dispute."
-          },
-          "greek-story-euripides-ion-record": {
-            name: "Ion Settlement",
-            holder: "greek-ion-court",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-ion-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-ion-first",
-            records: [
-              "greek-story-euripides-ion-first-answer",
-              "greek-story-euripides-ion-second-answer",
-              "greek-delphi-hear-ion"
-            ],
-            recordText: {
-              "greek-story-euripides-ion-first-answer": "Creusa recognizes the tokens she left with her infant before Ion and the Pythia at the temple bench."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-ion-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-ion-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-euripides-phoenician-women-object": {
             name: "Jocasta\u2019s Truce Bough",
@@ -7609,112 +7012,17 @@
             art: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-object.webp",
             seed: "The object Jocasta asks you to bring to the dispute."
           },
-          "greek-story-euripides-phoenician-women-record": {
-            name: "Phoenician Women Settlement",
-            holder: "greek-jocasta-rooms",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-phoenician-women-first",
-            records: [
-              "greek-story-euripides-phoenician-women-first-answer",
-              "greek-story-euripides-phoenician-women-second-answer",
-              "greek-jocasta-lodge-refugees"
-            ],
-            recordText: {
-              "greek-jocasta-lodge-refugees": "Antigone gave the children who came through the side gate shelter by her room and admitted their families."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-phoenician-women-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-phoenician-women-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-euripides-orestes-object": {
             name: "Electra\u2019s appeal board",
             holder: "greek-story-euripides-hippolytus-second",
             art: "assets/greek-drama/repertoire-greek-story-euripides-orestes-object.webp",
             seed: "The object Electra asks you to bring to the dispute."
           },
-          "greek-story-euripides-orestes-record": {
-            name: "Orestes Settlement",
-            holder: "greek-argive-jury",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-orestes-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-orestes-first",
-            records: [
-              "greek-story-euripides-orestes-first-answer",
-              "greek-story-euripides-orestes-second-answer",
-              "greek-argos-admit-appeal"
-            ],
-            recordText: {
-              "greek-story-euripides-orestes-first-answer": "The herald delays the vote until the Argive jurors hear Electra\u2019s appeal."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-orestes-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-orestes-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-euripides-bacchae-object": {
             name: "Ivy-bound fennel staff",
             holder: "greek-story-euripides-phoenician-women-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-bacchae-object.webp",
             seed: "The object Cadmus asks you to bring to the dispute."
-          },
-          "greek-story-euripides-bacchae-record": {
-            name: "Bacchae Settlement",
-            holder: "greek-cithaeron-shrine",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-bacchae-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-bacchae-first",
-            records: [
-              "greek-story-euripides-bacchae-first-answer",
-              "greek-story-euripides-bacchae-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-bacchae-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-bacchae-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-euripides-iphigenia-at-aulis-object": {
             name: "Wedding Summons",
@@ -7729,62 +7037,6 @@
             art: "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-object.webp",
             seed: "The object Clytemnestra asks you to bring to the dispute."
           },
-          "greek-story-euripides-iphigenia-at-aulis-record": {
-            name: "Iphigenia at Aulis Settlement",
-            holder: "greek-aulis",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-iphigenia-at-aulis-first",
-            records: [
-              "greek-story-euripides-iphigenia-at-aulis-first-answer",
-              "greek-story-euripides-iphigenia-at-aulis-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-iphigenia-at-aulis-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-iphigenia-at-aulis-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
-          "greek-story-euripides-rhesus-record": {
-            name: "Rhesus Settlement",
-            holder: "greek-trojan-camp",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-rhesus-record.webp",
-            seed: "The watch keeps accounts from the bedside and the stalls here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-rhesus-first",
-            records: [
-              "greek-story-euripides-rhesus-first-answer",
-              "greek-story-euripides-rhesus-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "receipt",
-                    choiceId: "greek-story-euripides-rhesus-first-answer"
-                  },
-                  {
-                    kind: "receipt",
-                    choiceId: "greek-story-euripides-rhesus-second-answer"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-euripides-cyclops-object": {
             name: "Wine Skin from the Ship",
             holder: "greek-story-sophocles-philoctetes-second",
@@ -7798,69 +7050,11 @@
             art: "assets/greek-drama/wine-skin.png",
             seed: "The object Silenus asks you to bring to the dispute."
           },
-          "greek-story-euripides-cyclops-record": {
-            name: "Cyclops Settlement",
-            holder: "greek-sicily",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-cyclops-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-euripides-cyclops-first",
-            records: [
-              "greek-story-euripides-cyclops-first-answer",
-              "greek-story-euripides-cyclops-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-cyclops-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-cyclops-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-aristophanes-acharnians-object": {
             name: "Truce Seal",
             holder: "greek-story-aristophanes-lysistrata-second",
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-object.webp",
             seed: "The object Dicaeopolis asks you to bring to the dispute."
-          },
-          "greek-story-aristophanes-acharnians-record": {
-            name: "Acharnae Market Agreement",
-            holder: "greek-acharnae",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-acharnians-first",
-            records: [
-              "greek-story-aristophanes-acharnians-first-answer",
-              "greek-story-aristophanes-acharnians-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-acharnians-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-acharnians-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-aristophanes-knights-object": {
             name: "Covered Pantry Basket",
@@ -7886,69 +7080,11 @@
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-knights-object.webp",
             seed: "The object Demos asks you to bring to the dispute."
           },
-          "greek-story-aristophanes-knights-record": {
-            name: "Knights Settlement",
-            holder: "greek-demos-house",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-knights-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-knights-first",
-            records: [
-              "greek-story-aristophanes-knights-first-answer",
-              "greek-story-aristophanes-knights-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-knights-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-knights-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-aristophanes-clouds-object": {
             name: "Horse Debt Tablet",
             holder: "greek-story-aristophanes-assemblywomen-first",
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-object.webp",
             seed: "The object Strepsiades asks you to bring to the dispute."
-          },
-          "greek-story-aristophanes-clouds-record": {
-            name: "Clouds Settlement",
-            holder: "greek-thinkery",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-clouds-first",
-            records: [
-              "greek-story-aristophanes-clouds-first-answer",
-              "greek-story-aristophanes-clouds-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-clouds-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-clouds-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-aristophanes-wasps-object": {
             name: "Kitchen Jury Pebble",
@@ -7974,133 +7110,17 @@
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-object.webp",
             seed: "The object Philocleon asks you to bring to the dispute."
           },
-          "greek-story-aristophanes-wasps-record": {
-            name: "Wasps Settlement",
-            holder: "greek-jury-house",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-wasps-first",
-            records: [
-              "greek-story-aristophanes-wasps-first-answer",
-              "greek-story-aristophanes-wasps-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-wasps-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-wasps-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-aristophanes-peace-object": {
             name: "Hauling Rope",
             holder: "greek-piraeus-pilot",
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
             seed: "The object Trygaeus asks you to bring to the dispute."
           },
-          "greek-story-aristophanes-peace-record": {
-            name: "Peace Settlement",
-            holder: "greek-divine-heights",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-peace-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-peace-first",
-            records: [
-              "greek-story-aristophanes-peace-first-answer",
-              "greek-story-aristophanes-peace-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-peace-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-peace-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
-          "greek-story-aristophanes-birds-record": {
-            name: "Birds Settlement",
-            holder: "greek-bird-wilderness",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-birds-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-birds-first",
-            records: [
-              "greek-story-aristophanes-birds-first-answer",
-              "greek-story-aristophanes-birds-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-birds-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-birds-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-aristophanes-lysistrata-object": {
             name: "Treasury Key",
             holder: "greek-story-aristophanes-knights-first",
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-lysistrata-object.webp",
             seed: "The iron key opens the treasury chest above the steps."
-          },
-          "greek-story-aristophanes-lysistrata-record": {
-            name: "Lysistrata Settlement",
-            holder: "greek-acropolis",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-lysistrata-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-lysistrata-first",
-            records: [
-              "greek-story-aristophanes-lysistrata-first-answer",
-              "greek-story-aristophanes-lysistrata-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-lysistrata-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-lysistrata-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-aristophanes-thesmophoria-object": {
             name: "Agathon's Borrowed Gown",
@@ -8115,35 +7135,6 @@
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-object.webp",
             seed: "The object The First Woman asks you to bring to the dispute."
           },
-          "greek-story-aristophanes-thesmophoria-record": {
-            name: "Women at the Thesmophoria Settlement",
-            holder: "greek-festival",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-thesmophoria-first",
-            records: [
-              "greek-story-aristophanes-thesmophoria-first-answer",
-              "greek-story-aristophanes-thesmophoria-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-thesmophoria-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-thesmophoria-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
           "greek-story-aristophanes-frogs-object": {
             name: "Poet's Ferry Obol",
             holder: "greek-story-aristophanes-peace-second",
@@ -8156,72 +7147,6 @@
             ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
             seed: "The object Aeschylus asks you to bring to the dispute."
-          },
-          "greek-story-aristophanes-frogs-record": {
-            name: "Frogs Settlement",
-            holder: "greek-underworld",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-frogs-first",
-            records: [
-              "greek-story-aristophanes-frogs-first-answer",
-              "greek-story-aristophanes-frogs-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-frogs-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-frogs-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
-          },
-          "greek-story-aristophanes-assemblywomen-record": {
-            name: "Assembly Hill Register",
-            holder: "greek-assembly",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-assemblywomen-record.webp",
-            seed: "Praxagora records contributions to the common table and the assembly\u2019s decisions about its stores.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-assemblywomen-first",
-            records: [
-              "greek-story-aristophanes-assemblywomen-first-answer",
-              "greek-story-aristophanes-assemblywomen-second-answer",
-              "greek-assembly-register-bread"
-            ],
-            recordText: {
-              "greek-assembly-register-bread": "Praxagora accepted a loaf for the common table, where anyone waiting for a meal could take it."
-            },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-assemblywomen-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-assemblywomen-outcome",
-                    value: "second"
-                  },
-                  {
-                    kind: "receipt",
-                    choiceId: "greek-assembly-register-bread"
-                  }
-                ]
-              }
-            ]
           },
           "greek-story-aristophanes-wealth-object": {
             name: "Wealth's First Coin",
@@ -8246,35 +7171,6 @@
             ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-object.webp",
             seed: "The object Chremylus asks you to bring to the dispute."
-          },
-          "greek-story-aristophanes-wealth-record": {
-            name: "Wealth Settlement",
-            holder: "greek-attic-farm",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-record.webp",
-            seed: "A written account of the decision made here.",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-wealth-first",
-            records: [
-              "greek-story-aristophanes-wealth-first-answer",
-              "greek-story-aristophanes-wealth-second-answer"
-            ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-wealth-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aristophanes-wealth-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ]
           },
           "greek-marathon-captive-bond": {
             name: "The Captive\u2019s Bond",
@@ -12398,14 +11294,14 @@
                         role: "actor"
                       },
                       {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-story-aeschylus-agamemnon-record:greek-story-aeschylus-agamemnon-first-answer",
-                        role: "actor"
+                        kind: "choice",
+                        key: "greek-story-aeschylus-agamemnon-outcome",
+                        value: "first"
                       },
                       {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-story-aeschylus-agamemnon-record:greek-story-aeschylus-agamemnon-second-answer",
-                        role: "actor"
+                        kind: "choice",
+                        key: "greek-story-aeschylus-agamemnon-outcome",
+                        value: "second"
                       }
                     ]
                   }
@@ -12436,11 +11332,13 @@
               }
             ],
             recap: {
-              record: "greek-story-aeschylus-persians-record",
               answers: [
                 "greek-story-aeschylus-persians-first-answer",
                 "greek-story-aeschylus-persians-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-susa-read-missing-names": "The messenger let the waiting families correct the roll and read their missing names aloud on the palace steps."
+              }
             }
           },
           {
@@ -12533,11 +11431,13 @@
               }
             ],
             recap: {
-              record: "greek-story-aeschylus-seven-thebes-record",
               answers: [
                 "greek-story-aeschylus-seven-thebes-first-answer",
                 "greek-story-aeschylus-seven-thebes-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-seven-gates-set-watch": "The scout took a traveler along the inner wall to confirm the defenders\u2019 names before the captains took the watch."
+              }
             }
           },
           {
@@ -12630,7 +11530,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aeschylus-suppliant-women-record",
               answers: [
                 "greek-story-aeschylus-suppliant-women-first-answer",
                 "greek-story-aeschylus-suppliant-women-second-answer"
@@ -12727,7 +11626,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aeschylus-prometheus-bound-record",
               answers: [
                 "greek-story-aeschylus-prometheus-bound-first-answer",
                 "greek-story-aeschylus-prometheus-bound-second-answer"
@@ -12804,7 +11702,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aeschylus-agamemnon-record",
               answers: [
                 "greek-story-aeschylus-agamemnon-first-answer",
                 "greek-story-aeschylus-agamemnon-second-answer"
@@ -12901,11 +11798,13 @@
               }
             ],
             recap: {
-              record: "greek-story-aeschylus-eumenides-record",
               answers: [
                 "greek-story-aeschylus-eumenides-first-answer",
                 "greek-story-aeschylus-eumenides-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-story-aeschylus-eumenides-first-answer": "Athena cast her stone for Orestes and the Areopagus declared him acquitted."
+              }
             }
           },
           {
@@ -12998,7 +11897,6 @@
               }
             ],
             recap: {
-              record: "greek-story-sophocles-women-of-trachis-record",
               answers: [
                 "greek-story-sophocles-women-of-trachis-first-answer",
                 "greek-story-sophocles-women-of-trachis-second-answer"
@@ -13095,11 +11993,13 @@
               }
             ],
             recap: {
-              record: "greek-story-sophocles-oedipus-tyrannus-record",
               answers: [
                 "greek-story-sophocles-oedipus-tyrannus-first-answer",
                 "greek-story-sophocles-oedipus-tyrannus-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-oedipus-keep-summons-private": "Jocasta heard the shepherd privately and entrusted his summons to a traveler to keep it off the public steps."
+              }
             }
           },
           {
@@ -13192,7 +12092,6 @@
               }
             ],
             recap: {
-              record: "greek-story-sophocles-philoctetes-record",
               answers: [
                 "greek-story-sophocles-philoctetes-first-answer",
                 "greek-story-sophocles-philoctetes-second-answer"
@@ -13289,7 +12188,6 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-alcestis-record",
               answers: [
                 "greek-story-euripides-alcestis-first-answer",
                 "greek-story-euripides-alcestis-second-answer"
@@ -13386,7 +12284,6 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-medea-record",
               answers: [
                 "greek-story-euripides-medea-first-answer",
                 "greek-story-euripides-medea-second-answer"
@@ -13483,11 +12380,13 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-andromache-record",
               answers: [
                 "greek-story-euripides-andromache-first-answer",
                 "greek-story-euripides-andromache-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-thetis-stand-with-andromache": "The attendants promised before a traveler to shelter Andromache\u2019s son at Thetis\u2019s altar."
+              }
             }
           },
           {
@@ -13580,11 +12479,14 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-hecuba-record",
               answers: [
                 "greek-story-euripides-hecuba-first-answer",
                 "greek-story-euripides-hecuba-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-story-euripides-hecuba-second-answer": "Agamemnon kept the purse as evidence and sent for Polymestor to answer the finder before the captains.",
+                "greek-thrace-protect-hearing-witness": "Agamemnon put the woman who found the purse under the captains\u2019 protection until Polymestor answered."
+              }
             }
           },
           {
@@ -13677,11 +12579,14 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-heracles-record",
               answers: [
                 "greek-story-euripides-heracles-first-answer",
                 "greek-story-euripides-heracles-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-story-euripides-heracles-second-answer": "The messenger accepts Megara\u2019s pledge and grants the children time to remain inside.",
+                "greek-heracles-keep-altar-watch": "Amphitryon accepted a traveler into the altar watch and directed Lycus\u2019s messenger to its witnesses."
+              }
             }
           },
           {
@@ -13774,11 +12679,14 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-trojan-women-record",
               answers: [
                 "greek-story-euripides-trojan-women-first-answer",
                 "greek-story-euripides-trojan-women-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-story-euripides-trojan-women-first-answer": "Andromache left a copy of the kin and ship names before folding the roll into her bundle.",
+                "greek-story-euripides-trojan-women-second-answer": "Talthybius moved the two sisters to the same boat and posted the changed boarding order."
+              }
             }
           },
           {
@@ -13871,11 +12779,15 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-tauris-record",
               answers: [
                 "greek-story-euripides-tauris-first-answer",
                 "greek-story-euripides-tauris-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-story-euripides-tauris-first-answer": "Iphigenia recognized her brother and removed him from the altar line.",
+                "greek-tauris-entrust-letter": "Iphigenia entrusted her letter to a traveler to tell the household in Argos that Orestes was alive.",
+                "greek-story-euripides-tauris-second-answer": "Pylades took the letter to the boat while Iphigenia held the other captive and postponed the rite."
+              }
             }
           },
           {
@@ -13968,11 +12880,13 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-ion-record",
               answers: [
                 "greek-story-euripides-ion-first-answer",
                 "greek-story-euripides-ion-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-story-euripides-ion-first-answer": "Creusa recognizes the tokens she left with her infant before Ion and the Pythia at the temple bench."
+              }
             }
           },
           {
@@ -14065,11 +12979,14 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-phoenician-women-record",
               answers: [
                 "greek-story-euripides-phoenician-women-first-answer",
                 "greek-story-euripides-phoenician-women-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-jocasta-lodge-refugees": "Antigone gave the children who came through the side gate shelter by her room and admitted their families.",
+                "greek-story-euripides-phoenician-women-first-answer": "Jocasta heard both brothers give their terms with the truce bough between them."
+              }
             }
           },
           {
@@ -14162,11 +13079,13 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-orestes-record",
               answers: [
                 "greek-story-euripides-orestes-first-answer",
                 "greek-story-euripides-orestes-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-story-euripides-orestes-first-answer": "The herald delays the vote until the Argive jurors hear Electra\u2019s appeal."
+              }
             }
           },
           {
@@ -14259,11 +13178,13 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-bacchae-record",
               answers: [
                 "greek-story-euripides-bacchae-first-answer",
                 "greek-story-euripides-bacchae-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-story-euripides-bacchae-second-answer": "Pentheus confiscated the staff and sent the household down the hill before continuing his search."
+              }
             }
           },
           {
@@ -14356,11 +13277,13 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-iphigenia-at-aulis-record",
               answers: [
                 "greek-story-euripides-iphigenia-at-aulis-first-answer",
                 "greek-story-euripides-iphigenia-at-aulis-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-story-euripides-iphigenia-at-aulis-second-answer": "Achilles denied the wedding in public, and the herald stopped the procession to summon Agamemnon."
+              }
             }
           },
           {
@@ -14453,7 +13376,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-acharnians-record",
               answers: [
                 "greek-story-aristophanes-acharnians-first-answer",
                 "greek-story-aristophanes-acharnians-second-answer"
@@ -14552,7 +13474,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-knights-record",
               answers: [
                 "greek-story-aristophanes-knights-first-answer",
                 "greek-story-aristophanes-knights-second-answer"
@@ -14649,7 +13570,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-clouds-record",
               answers: [
                 "greek-story-aristophanes-clouds-first-answer",
                 "greek-story-aristophanes-clouds-second-answer"
@@ -14746,7 +13666,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-wasps-record",
               answers: [
                 "greek-story-aristophanes-wasps-first-answer",
                 "greek-story-aristophanes-wasps-second-answer"
@@ -14843,7 +13762,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-peace-record",
               answers: [
                 "greek-story-aristophanes-peace-first-answer",
                 "greek-story-aristophanes-peace-second-answer"
@@ -14940,7 +13858,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-birds-record",
               answers: [
                 "greek-story-aristophanes-birds-first-answer",
                 "greek-story-aristophanes-birds-second-answer"
@@ -15017,7 +13934,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-thesmophoria-record",
               answers: [
                 "greek-story-aristophanes-thesmophoria-first-answer",
                 "greek-story-aristophanes-thesmophoria-second-answer"
@@ -15114,7 +14030,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-frogs-record",
               answers: [
                 "greek-story-aristophanes-frogs-first-answer",
                 "greek-story-aristophanes-frogs-second-answer"
@@ -15211,11 +14126,13 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-assemblywomen-record",
               answers: [
                 "greek-story-aristophanes-assemblywomen-first-answer",
                 "greek-story-aristophanes-assemblywomen-second-answer"
-              ]
+              ],
+              lines: {
+                "greek-assembly-register-bread": "Praxagora accepted a loaf for the common table, where anyone waiting for a meal could take it."
+              }
             }
           },
           {
@@ -15288,7 +14205,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-wealth-record",
               answers: [
                 "greek-story-aristophanes-wealth-first-answer",
                 "greek-story-aristophanes-wealth-second-answer"
@@ -15493,7 +14409,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "The Megarian asks the traveler to read the market agreement here and report it to Thaleia, who keeps the quay ledger at Piraeus.",
+            text: "The Megarian asks the traveler to carry the market terms to Thaleia, who keeps the quay ledger at Piraeus.",
             requires: [
               {
                 kind: "choice",
@@ -15541,14 +14457,13 @@
             text: "Thaleia enters the public Acharnae agreement in her quay ledger and approves the Bread allotment.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-aristophanes-acharnians-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-aristophanes-acharnians-outcome",
                 value: "second"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-aristophanes-acharnians-record:greek-story-aristophanes-acharnians-second-answer",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -15684,7 +14599,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia says, \u201CRead the market agreement at Acharnae and tell me what it says. I need those terms before I can enter the order.\u201D",
+            text: "Thaleia says, \u201CAsk Dicaeopolis at Acharnae what the market agreed. I need those terms before I can enter the order.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -15698,9 +14613,8 @@
               {
                 kind: "not",
                 condition: {
-                  kind: "knows",
-                  topic: "claim:greek-drama:greek-story-aristophanes-acharnians-record:greek-story-aristophanes-acharnians-second-answer",
-                  role: "actor"
+                  kind: "talked",
+                  person: "greek-story-aristophanes-acharnians-first"
                 }
               }
             ],
@@ -16057,7 +14971,6 @@
               }
             ],
             recap: {
-              record: "greek-story-aristophanes-lysistrata-record",
               answers: [
                 "greek-story-aristophanes-lysistrata-first-answer",
                 "greek-story-aristophanes-lysistrata-second-answer"
@@ -16162,14 +15075,13 @@
             text: "Mnesilochus agrees to tell Euripides in person that the assembly expects him to answer under his own name.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-aristophanes-thesmophoria-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-aristophanes-thesmophoria-outcome",
                 value: "second"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-aristophanes-thesmophoria-record:greek-story-aristophanes-thesmophoria-second-answer",
-                role: "actor"
               }
             ],
             effects: [
@@ -16285,7 +15197,11 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-hippolytus-record",
+              lines: {
+                "greek-story-euripides-hippolytus-first-answer": "Theseus agrees to hear the nurse\u2019s testimony before he decides whether to expel Hippolytus.",
+                "greek-story-euripides-hippolytus-second-answer": "Theseus orders Hippolytus out of Troezen before hearing the nurse\u2019s account.",
+                "greek-troezen-hear-the-nurse": "Theseus heard the nurse say she had spoken to Hippolytus and told him to stay in Troezen while the accusation was examined."
+              },
               answers: [
                 "greek-story-euripides-hippolytus-first-answer",
                 "greek-story-euripides-hippolytus-second-answer"
@@ -16309,10 +15225,6 @@
                 kind: "item_at",
                 item: "greek-story-euripides-hippolytus-object",
                 place: "greek-troezen"
-              },
-              {
-                kind: "talked",
-                person: "greek-story-euripides-hippolytus-first"
               }
             ],
             effects: [
@@ -16433,23 +15345,13 @@
             text: "The nurse tells Theseus that she was the one who spoke to Hippolytus. Theseus hears her out and tells Hippolytus to stay in Troezen while he considers the accusation.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-euripides-hippolytus-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-euripides-hippolytus-outcome",
                 value: "first"
-              },
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "talked",
-                    person: "greek-story-euripides-hippolytus-first"
-                  },
-                  {
-                    kind: "knows",
-                    topic: "claim:greek-drama:greek-story-euripides-hippolytus-record:greek-story-euripides-hippolytus-first-answer",
-                    role: "actor"
-                  }
-                ]
               }
             ],
             effects: [
@@ -16591,7 +15493,6 @@
               }
             ],
             recap: {
-              record: "greek-story-euripides-cyclops-record",
               answers: [
                 "greek-story-euripides-cyclops-first-answer",
                 "greek-story-euripides-cyclops-second-answer"
@@ -16677,14 +15578,13 @@
             fullHandsText: "You can carry three items. Put one down, then speak again.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-euripides-tauris-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-euripides-tauris-outcome",
                 value: "first"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-euripides-tauris-record:greek-story-euripides-tauris-first-answer",
-                role: "actor"
               },
               {
                 kind: "item_at",
@@ -16784,14 +15684,13 @@
             text: "The messenger seats you with the families to check the roll. He calls out the names they add before the palace clerk leaves the steps.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-aeschylus-persians-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-aeschylus-persians-outcome",
                 value: "second"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-aeschylus-persians-record:greek-story-aeschylus-persians-second-answer",
-                role: "actor"
               }
             ],
             effects: [
@@ -16811,14 +15710,13 @@
             text: "The scout walks you along the inner wall to see who holds each gate. He passes the watch to the captains and sends you back to the waiting households with the names.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-aeschylus-seven-thebes-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-aeschylus-seven-thebes-outcome",
                 value: "first"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-aeschylus-seven-thebes-record:greek-story-aeschylus-seven-thebes-first-answer",
-                role: "actor"
               }
             ],
             effects: [
@@ -16839,14 +15737,13 @@
             fullHandsText: "You can carry three items. Put one down, then speak again.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-sophocles-oedipus-tyrannus-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-sophocles-oedipus-tyrannus-outcome",
                 value: "first"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-sophocles-oedipus-tyrannus-record:greek-story-sophocles-oedipus-tyrannus-first-answer",
-                role: "actor"
               },
               {
                 kind: "item_at",
@@ -16871,14 +15768,13 @@
             text: "Andromache asks you to stand beside her linen on the altar rail. In your hearing the attendants promise to shelter her son here if Menelaus returns.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-euripides-andromache-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-euripides-andromache-outcome",
                 value: "first"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-euripides-andromache-record:greek-story-euripides-andromache-first-answer",
-                role: "actor"
               }
             ],
             effects: [
@@ -16898,14 +15794,13 @@
             text: "Amphitryon asks you to keep watch beside the bough while Megara settles the children. He tells the messenger to address the witnesses at the altar if Lycus returns.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-euripides-heracles-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-euripides-heracles-outcome",
                 value: "first"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-euripides-heracles-record:greek-story-euripides-heracles-first-answer",
-                role: "actor"
               }
             ],
             effects: [
@@ -16925,14 +15820,13 @@
             text: "Megara trusts you to keep the children together while she answers the messenger at the door. She takes the pledge before the guards herself, so they leave the children inside.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-euripides-heracles-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-euripides-heracles-outcome",
                 value: "second"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-euripides-heracles-record:greek-story-euripides-heracles-second-answer",
-                role: "actor"
               }
             ],
             effects: [
@@ -16952,14 +15846,13 @@
             text: "Agamemnon seats you with the captains to hear the woman who found the purse. He puts her under their protection until Polymestor answers her account.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-euripides-hecuba-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-euripides-hecuba-outcome",
                 value: "second"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-euripides-hecuba-record:greek-story-euripides-hecuba-second-answer",
-                role: "actor"
               }
             ],
             effects: [
@@ -16979,14 +15872,13 @@
             text: "Antigone lets you accompany the households from the side gate. She gives the children places beside her own room and tells the night watch to let their families join them.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-euripides-phoenician-women-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-euripides-phoenician-women-outcome",
                 value: "second"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-euripides-phoenician-women-record:greek-story-euripides-phoenician-women-second-answer",
-                role: "actor"
               }
             ],
             effects: [
@@ -17408,14 +16300,14 @@
                         role: "actor"
                       },
                       {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-story-aeschylus-agamemnon-record:greek-story-aeschylus-agamemnon-first-answer",
-                        role: "actor"
+                        kind: "choice",
+                        key: "greek-story-aeschylus-agamemnon-outcome",
+                        value: "first"
                       },
                       {
-                        kind: "knows",
-                        topic: "claim:greek-drama:greek-story-aeschylus-agamemnon-record:greek-story-aeschylus-agamemnon-second-answer",
-                        role: "actor"
+                        kind: "choice",
+                        key: "greek-story-aeschylus-agamemnon-outcome",
+                        value: "second"
                       }
                     ]
                   }
@@ -17434,14 +16326,13 @@
             text: "The Pythia invites the traveler to sit beside Ion while he asks Creusa about the tokens. She enters his questions in the public record.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-euripides-ion-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-euripides-ion-outcome",
                 value: "first"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-euripides-ion-record:greek-story-euripides-ion-first-answer",
-                role: "actor"
               }
             ],
             effects: [
@@ -17461,14 +16352,13 @@
             text: "Electra brings the traveler before the herald. He seats them for the appeal and enters their attendance on the docket.",
             requires: [
               {
+                kind: "talked",
+                person: "greek-story-euripides-orestes-first"
+              },
+              {
                 kind: "choice",
                 key: "greek-story-euripides-orestes-outcome",
                 value: "first"
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-story-euripides-orestes-record:greek-story-euripides-orestes-first-answer",
-                role: "actor"
               }
             ],
             effects: [
@@ -19138,7 +18028,6 @@
             "greek-burial-petition",
             "greek-ash-urn",
             "greek-olive-branch",
-            "greek-burial-account",
             "greek-creon-writ",
             "greek-figs",
             "greek-wine-skin",
@@ -19156,71 +18045,36 @@
             "greek-helen-accounts",
             "greek-shelter-blanket",
             "greek-story-aeschylus-persians-object",
-            "greek-story-aeschylus-persians-record",
             "greek-story-aeschylus-seven-thebes-object",
-            "greek-story-aeschylus-seven-thebes-record",
             "greek-story-aeschylus-suppliant-women-object",
-            "greek-story-aeschylus-suppliant-women-record",
-            "greek-story-aeschylus-prometheus-bound-record",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-agamemnon-record",
             "greek-story-aeschylus-eumenides-object",
-            "greek-story-aeschylus-eumenides-record",
             "greek-story-sophocles-women-of-trachis-object",
-            "greek-story-sophocles-women-of-trachis-record",
             "greek-story-sophocles-oedipus-tyrannus-object",
-            "greek-story-sophocles-oedipus-tyrannus-record",
             "greek-story-sophocles-philoctetes-object",
-            "greek-story-sophocles-philoctetes-record",
             "greek-story-euripides-alcestis-object",
-            "greek-story-euripides-alcestis-record",
             "greek-story-euripides-medea-object",
-            "greek-story-euripides-medea-record",
             "greek-story-euripides-hippolytus-object",
-            "greek-story-euripides-hippolytus-record",
             "greek-story-euripides-andromache-object",
-            "greek-story-euripides-andromache-record",
             "greek-story-euripides-hecuba-object",
-            "greek-story-euripides-hecuba-record",
             "greek-story-euripides-heracles-object",
-            "greek-story-euripides-heracles-record",
             "greek-story-euripides-trojan-women-object",
-            "greek-story-euripides-trojan-women-record",
             "greek-story-euripides-tauris-object",
-            "greek-story-euripides-tauris-record",
             "greek-story-euripides-ion-object",
-            "greek-story-euripides-ion-record",
             "greek-story-euripides-phoenician-women-object",
-            "greek-story-euripides-phoenician-women-record",
             "greek-story-euripides-orestes-object",
-            "greek-story-euripides-orestes-record",
             "greek-story-euripides-bacchae-object",
-            "greek-story-euripides-bacchae-record",
             "greek-story-euripides-iphigenia-at-aulis-object",
-            "greek-story-euripides-iphigenia-at-aulis-record",
-            "greek-story-euripides-rhesus-record",
             "greek-story-euripides-cyclops-object",
-            "greek-story-euripides-cyclops-record",
             "greek-story-aristophanes-acharnians-object",
-            "greek-story-aristophanes-acharnians-record",
             "greek-story-aristophanes-knights-object",
-            "greek-story-aristophanes-knights-record",
             "greek-story-aristophanes-clouds-object",
-            "greek-story-aristophanes-clouds-record",
             "greek-story-aristophanes-wasps-object",
-            "greek-story-aristophanes-wasps-record",
             "greek-story-aristophanes-peace-object",
-            "greek-story-aristophanes-peace-record",
-            "greek-story-aristophanes-birds-record",
             "greek-story-aristophanes-lysistrata-object",
-            "greek-story-aristophanes-lysistrata-record",
             "greek-story-aristophanes-thesmophoria-object",
-            "greek-story-aristophanes-thesmophoria-record",
             "greek-story-aristophanes-frogs-object",
-            "greek-story-aristophanes-frogs-record",
-            "greek-story-aristophanes-assemblywomen-record",
             "greek-story-aristophanes-wealth-object",
-            "greek-story-aristophanes-wealth-record",
             "greek-marathon-captive-bond",
             "greek-acharnae-household-bond",
             "greek-acharnae-quay-ledger",
@@ -28845,17 +27699,17 @@
   function validChoiceReceipt(condition, choices, keysOk2, idOk4, intOk2) {
     return keysOk2(condition, ["kind", "choiceId", "within"]) && idOk4(condition.choiceId) && (condition.within === void 0 || intOk2(condition.within, 1, 48)) && choices.some((choice) => choice.id === condition.choiceId && choice.effects.length > 0 && !choice.archived);
   }
-  function choicePresentationProblems(pack, choice, items2, choices, keysOk2, textOk2) {
+  function choicePresentationProblems(pack, choice, choices, keysOk2, textOk2) {
     const problems2 = [];
     const prefix = `${pack.id}: choice ${choice.id}`;
     if (choice.fullHandsText !== void 0 && !(choice.on === "talk" && choice.humanOnly && Array.isArray(choice.effects) && choice.effects.some((effect) => effect?.kind === "give_item") && textOk2(choice.fullHandsText, 120)))
       problems2.push(`${prefix} fullHandsText needs a human Talk that hands over an item`);
     if (choice.recap === void 0) return problems2;
-    const { record: record7, answers } = choice.recap ?? {};
-    const book = Object.hasOwn(items2, record7) ? items2[record7] : null;
+    const { answers, lines } = choice.recap ?? {};
     const outcomes = Array.isArray(answers) && answers.length === 2 ? answers.map((id) => choices.find((answer) => answer?.id === id && answer.at === choice.at)?.effects?.find((effect) => effect?.kind === "choose")) : [];
-    if (!(keysOk2(choice.recap, ["record", "answers"]) && choice.on === "talk" && choice.effects?.length > 0 && !choice.repeats && !choice.archived && !(pack.topics || []).some((topic) => topic.choiceId === choice.id) && book?.lifecycle === "fixed" && book.holder === choice.at && Array.isArray(book.records) && outcomes[0] && outcomes[1] && answers.every((id) => book.records.includes(id)) && outcomes[0].key === outcomes[1].key && outcomes[0].value !== outcomes[1].value))
-      problems2.push(`${prefix} recap needs two local outcomes in a fixed record`);
+    const linesOk = lines === void 0 || lines && typeof lines === "object" && !Array.isArray(lines) && Object.keys(lines).length > 0 && Object.entries(lines).every(([id, line]) => textOk2(line, 240) && choices.some((c) => c?.id === id && c.at === choice.at && !c.archived));
+    if (!(keysOk2(choice.recap, ["answers", "lines"]) && choice.on === "talk" && choice.effects?.length > 0 && !choice.repeats && !choice.archived && !(pack.topics || []).some((topic) => topic.choiceId === choice.id) && outcomes[0] && outcomes[1] && linesOk && outcomes[0].key === outcomes[1].key && outcomes[0].value !== outcomes[1].value))
+      problems2.push(`${prefix} recap needs two local outcomes and local lines`);
     return problems2;
   }
 
@@ -29801,7 +28655,7 @@
         `choice ${c.id} is invalid`
       );
       choiceIds.add(c.id);
-      problems2.push(...choicePresentationProblems(pack, c, items2, choices, keysOk, textOk));
+      problems2.push(...choicePresentationProblems(pack, c, choices, keysOk, textOk));
       requirements(c.requires, `choice ${c.id} requires`, true, c.humanOnly ? "humanChoice" : void 0);
       for (const e of c.effects) {
         let valid = false;
@@ -33753,16 +32607,8 @@
     }
   }
   var mergedGreekClaims = [
-    ["greek-troezen-witness-tablet:account", "greek-story-euripides-hippolytus-record:greek-story-euripides-hippolytus-first-answer"],
-    ["greek-troezen-expulsion-writ:account", "greek-story-euripides-hippolytus-record:greek-story-euripides-hippolytus-second-answer"],
     ["greek-farmhouse-hearing-writ:account", "greek-farm-testimony:greek-atreid-euripides-hearing"],
-    ["greek-trojan-kin-roll-copy:greek-story-euripides-trojan-women-first-answer", "greek-story-euripides-trojan-women-record:greek-story-euripides-trojan-women-first-answer"],
-    ["greek-tauris-release-tablet:greek-story-euripides-tauris-first-answer", "greek-story-euripides-tauris-record:greek-story-euripides-tauris-first-answer"],
-    ["greek-helen-troy-return-tally:greek-helen-troy-passage", "greek-troy-testimony:greek-helen-troy-passage"],
-    ["greek-areopagus-acquittal-counterseal:acquittal", "greek-story-aeschylus-eumenides-record:greek-story-aeschylus-eumenides-first-answer"],
-    ["greek-delphi-witness-tablet:account", "greek-story-euripides-ion-record:greek-story-euripides-ion-first-answer"],
-    ["greek-argos-herald-vote-tablet:account", "greek-story-euripides-orestes-record:greek-story-euripides-orestes-first-answer"],
-    ["greek-theban-messenger-pledge:account", "greek-story-euripides-heracles-record:greek-story-euripides-heracles-second-answer"]
+    ["greek-helen-troy-return-tally:greek-helen-troy-passage", "greek-troy-testimony:greek-helen-troy-passage"]
   ];
   function reconcileGreekClaims(s) {
     const k = s.knowledge;

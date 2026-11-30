@@ -4,6 +4,9 @@
     "aeschylus-persians": {
       "at": "greek-susa",
       "opening": "The fleet is lost at Salamis, and I have people waiting at my door for names. Bring me the roll if the elders are to hear the losses in council, or give it to the messenger so the families can hear him while there is light on the steps. Let Atossa enter the losses in the council record. Let the messenger read the names to the families.",
+      "recap": {
+        "greek-susa-read-missing-names": "The messenger let the waiting families correct the roll and read their missing names aloud on the palace steps."
+      },
       "outcomes": [
         {
           "text": "Atossa files the roll under her seal and calls the messenger to stand before the elders. The council can no longer claim it is waiting for word of the fleet.",
@@ -18,6 +21,9 @@
       "stem": "aeschylus-seven-thebes",
       "at": "greek-seven-gates",
       "opening": "I have counted a defender at each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. Give me the tally to post their names at the gatehouse, or put it in the chorus leader’s hands so she can keep track of the people coming to the shrine. Post both brothers’ names at the seventh gate. Use the tally to reunite households at the shrine.",
+      "recap": {
+        "greek-seven-gates-set-watch": "The scout took a traveler along the inner wall to confirm the defenders’ names before the captains took the watch."
+      },
       "outcomes": [
         {
           "text": "The scout hangs the tally at the gatehouse with both brothers named beside the seventh mark. People coming to ask who holds the gate can see the answer."
@@ -71,6 +77,9 @@
     "aeschylus-eumenides": {
       "at": "greek-areopagus",
       "opening": "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court’s ballot, or hand it to their leader so she can set a seal on the place I have offered her people. Let Athena cast her stone for Orestes. Seal the Furies’ agreement to a place in Athens.",
+      "recap": {
+        "greek-story-aeschylus-eumenides-first-answer": "Athena cast her stone for Orestes and the Areopagus declared him acquitted."
+      },
       "outcomes": [
         {
           "text": "Athena casts the stone for Orestes and the court declares him acquitted. The clerk keeps the stone with the record of the first hearing.",
@@ -97,6 +106,9 @@
     "sophocles-oedipus-tyrannus": {
       "at": "greek-oedipus-court",
       "opening": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the same shepherd knows where our king comes from. The shepherd’s name is on the summons. I ask for a word with him before the herald reads it out. Give Jocasta the summons for a private hearing. Give Oedipus the summons to post.",
+      "recap": {
+        "greek-oedipus-keep-summons-private": "Jocasta heard the shepherd privately and entrusted his summons to a traveler to keep it off the public steps."
+      },
       "outcomes": [
         {
           "text": "Jocasta sets the summons by the side door and has the shepherd shown into a private room. The herald waits to call the hearing until she has heard him."
@@ -150,6 +162,9 @@
     "euripides-andromache": {
       "at": "greek-thetis",
       "opening": "I hold Thetis’s altar because Hermione demands my life and Menelaus searches for my son. I can still claim sanctuary here, and old Peleus has come close enough to hear me. Give Andromache the linen to claim sanctuary before witnesses. Give Peleus the linen as Andromache’s plea.",
+      "recap": {
+        "greek-thetis-stand-with-andromache": "The attendants promised before a traveler to shelter Andromache’s son at Thetis’s altar."
+      },
       "outcomes": [
         {
           "text": "Andromache binds the linen to the altar and two attendants come to stand with her. Menelaus leaves her at the sanctuary while he calls the household to hear his claim."
@@ -163,6 +178,10 @@
     "euripides-hecuba": {
       "at": "greek-thrace",
       "opening": "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The purse found with him bears my household seal, and the woman who found it is afraid to speak alone. Give Hecuba the purse to keep with her son’s burial goods. Give Agamemnon the purse and ask for a hearing.",
+      "recap": {
+        "greek-story-euripides-hecuba-second-answer": "Agamemnon kept the purse as evidence and sent for Polymestor to answer the finder before the captains.",
+        "greek-thrace-protect-hearing-witness": "Agamemnon put the woman who found the purse under the captains’ protection until Polymestor answered."
+      },
       "outcomes": [
         {
           "text": "Hecuba folds the purse into Polydorus’s burial cloth. The woman who found it walks beside her in the funeral party and tells the Trojan mourners where it lay.",
@@ -177,6 +196,10 @@
     "euripides-heracles": {
       "at": "greek-heracles-altar",
       "opening": "I wait at Zeus’s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper’s messenger wants an answer at the door. Give Amphitryon the bough to keep the children at the altar. Give Megara the bough to take the plea to the door.",
+      "recap": {
+        "greek-story-euripides-heracles-second-answer": "The messenger accepts Megara’s pledge and grants the children time to remain inside.",
+        "greek-heracles-keep-altar-watch": "Amphitryon accepted a traveler into the altar watch and directed Lycus’s messenger to its witnesses."
+      },
       "outcomes": [
         {
           "text": "Amphitryon sets the bough on Zeus’s altar and gathers the children around it. The messenger has to bring Lycus back in person to dispute their sanctuary."
@@ -190,6 +213,10 @@
     "euripides-trojan-women": {
       "at": "greek-troy",
       "opening": "They send me to Neoptolemus, and I still wait to hear where they are taking my son. The roll names our ships and leaves room beside each one for the kin we are losing. Give Andromache the roll for a record of scattered kin. Give Talthybius the roll and ask him to keep two sisters together.",
+      "recap": {
+        "greek-story-euripides-trojan-women-first-answer": "Andromache left a copy of the kin and ship names before folding the roll into her bundle.",
+        "greek-story-euripides-trojan-women-second-answer": "Talthybius moved the two sisters to the same boat and posted the changed boarding order."
+      },
       "outcomes": [
         {
           "text": "Andromache has the women enter the names of their kin beside each ship. She folds the roll into her bundle, ready to carry it to the next shore.",
@@ -204,6 +231,11 @@
       "stem": "euripides-tauris",
       "at": "greek-tauris",
       "opening": "I can send one of these captives home if he takes my letter to Argos. The other must stay for the altar, and I do not know either man’s name. Give Iphigenia the letter to read before the two captives. Give Pylades the sealed letter to carry to Argos.",
+      "recap": {
+        "greek-story-euripides-tauris-first-answer": "Iphigenia recognized her brother and removed him from the altar line.",
+        "greek-tauris-entrust-letter": "Iphigenia entrusted her letter to a traveler to tell the household in Argos that Orestes was alive.",
+        "greek-story-euripides-tauris-second-answer": "Pylades took the letter to the boat while Iphigenia held the other captive and postponed the rite."
+      },
       "outcomes": [
         {
           "text": "Orestes hears his sister name their house and tells her who he is. Iphigenia sets the letter on the altar step and orders the attendant to take her brother out of the sacrifice line."
@@ -217,6 +249,9 @@
     "euripides-ion": {
       "at": "greek-ion-court",
       "opening": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
+      "recap": {
+        "greek-story-euripides-ion-first-answer": "Creusa recognizes the tokens she left with her infant before Ion and the Pythia at the temple bench."
+      },
       "outcomes": [
         {
           "text": "The Pythia sets the basket on the temple bench and calls Ion to stand beside Creusa. Creusa recognizes what she left with her infant, and Ion hears her account himself."
@@ -230,6 +265,10 @@
     "euripides-phoenician-women": {
       "at": "greek-jocasta-rooms",
       "opening": "Polynices waits outside with an army, and Eteocles still refuses him the throne. The guard will respect my truce bough, but I can open only one passage before my sons meet. Give Jocasta the bough for her sons’ meeting. Give Antigone the bough to bring households through the gate.",
+      "recap": {
+        "greek-jocasta-lodge-refugees": "Antigone gave the children who came through the side gate shelter by her room and admitted their families.",
+        "greek-story-euripides-phoenician-women-first-answer": "Jocasta heard both brothers give their terms with the truce bough between them."
+      },
       "outcomes": [
         {
           "text": "Jocasta lays the bough between her sons’ seats. The guard admits Polynices, and Jocasta has each brother name his terms before the other can answer."
@@ -242,6 +281,9 @@
     "euripides-orestes": {
       "at": "greek-argive-jury",
       "opening": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment while I wait at the yard without the written appeal that asks for time to speak. Give Electra the board to lodge before the vote. Entrust Tyndareus with the appeal as a family plea.",
+      "recap": {
+        "greek-story-euripides-orestes-first-answer": "The herald delays the vote until the Argive jurors hear Electra’s appeal."
+      },
       "outcomes": [
         {
           "text": "Electra lays the board before the herald and reads the appeal aloud. The herald holds the vote until the jurors hear what she has to say."
@@ -255,6 +297,9 @@
     "euripides-bacchae": {
       "at": "greek-cithaeron-shrine",
       "opening": "I wear the ivy because Dionysus has come to claim his mother’s city. My grandson Pentheus demands our staff before he goes looking for the women on the mountain, and our offerings stand uncovered here in the sanctuary. Give Cadmus the staff to open the rite before Pentheus. Surrender the household staff to Pentheus.",
+      "recap": {
+        "greek-story-euripides-bacchae-second-answer": "Pentheus confiscated the staff and sent the household down the hill before continuing his search."
+      },
       "outcomes": [
         {
           "text": "Cadmus sets the staff among the offerings and asks Pentheus to watch from the sanctuary wall. Pentheus pauses his search while the household begins the rite in his sight."
@@ -268,6 +313,9 @@
     "euripides-iphigenia-at-aulis": {
       "at": "greek-aulis",
       "opening": "Agamemnon calls my daughter here to marry Achilles. Now the men at the quay say Artemis is waiting for a sacrifice, and I came on my husband’s written promise. Give Clytemnestra the summons to show Iphigenia in private. Give Achilles the summons to challenge the wedding in public.",
+      "recap": {
+        "greek-story-euripides-iphigenia-at-aulis-second-answer": "Achilles denied the wedding in public, and the herald stopped the procession to summon Agamemnon."
+      },
       "outcomes": [
         {
           "text": "Clytemnestra stops the wedding party at her tent and puts the summons in her daughter’s hands. Iphigenia keeps it and calls for her father to come to her.",
@@ -392,6 +440,9 @@
       "at": "greek-assembly",
       "direct": true,
       "opening": "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow’s bakers.",
+      "recap": {
+        "greek-assembly-register-bread": "Praxagora accepted a loaf for the common table, where anyone waiting for a meal could take it."
+      },
       "outcomes": [
         {
           "label": "Open the pot to everyone",

@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
-import { claimsIn } from "../v2/card-game/claims.mjs";
-import { packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { packDefinition, recapLines } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
@@ -11,11 +10,12 @@ const pack = "greek-drama";
 const troezen = "greek-story-euripides-hippolytus";
 const nurse = `${troezen}-first`;
 const theseus = `${troezen}-second`;
-const record = `${troezen}-record`;
 const tablet = `${troezen}-object`;
 const hearing = "greek-troezen-hear-the-nurse";
 const reachTroezen = () => traveler(greekStart()).move("harbor", "troezen");
 const choices = () => packDefinition(pack).choices;
+const recapOf = (world, stem) =>
+  recapLines(world, packDefinition(pack), choices().find((c) => c.id === `${stem}-hear`));
 const lastTalk = (world, actor) =>
   world.log.findLast(
     (entry) => entry.verb === "talk" && entry.actorId === actor,
@@ -68,25 +68,22 @@ it.each(["first", "second"])(
     else t.take(tablet).give(tablet, theseus);
     const expected = structuredClone(storyState(t.s));
     t.s = decodeSave(encodeSave(t.s));
-    const settlement = claimsIn(record, t.s).find(
-      ({ claim }) => claim === `${troezen}-${branch}-answer`,
-    );
-    expect(settlement).toBeDefined();
+    const [[answer, line]] = recapOf(t.s, troezen);
+    expect(answer).toBe(`${troezen}-${branch}-answer`);
     for (let repeat = 0; repeat < 2; repeat++) {
       t.talk(nurse);
-      expect(lastTalk(t.s, "vale").text).toContain("Hippolytus Settlement");
-      expect(lastTalk(t.s, "vale").text).toContain(settlement.text);
+      expect(lastTalk(t.s, "vale").text).toBe(line);
       expect(storyState(t.s)).toEqual(expected);
     }
   },
 );
 
-it("admits the nurse’s account without reading or handing over Phaedra’s sealed tablet", () => {
+it("admits the nurse’s account without handing over Phaedra’s sealed tablet", () => {
   const start = reachTroezen();
   const outcome = (t) => storyState(t.s).choices[`${troezen}-outcome`];
   const withoutProof = start.fork().act("wait").talk(theseus);
   expect(outcome(withoutProof)).toBeUndefined();
-  expect(claimsIn(record, start.s)).toEqual([]);
+  expect(recapOf(start.s, troezen)).toEqual([]);
   expect(legalActions(start.s).some((action) => action.choiceId?.startsWith(troezen))).toBe(false);
 
   const oral = start.fork().talk(nurse);
@@ -98,7 +95,7 @@ it("admits the nurse’s account without reading or handing over Phaedra’s sea
   custodian.give(tablet, theseus);
   expect(outcome(custodian)).toBe("second");
   expect(custodian.s.gone).toContain(tablet);
-  custodian.act("read", { item: record }).talk(theseus);
+  custodian.talk(nurse).talk(theseus);
   expect(storyState(custodian.s).receipts[hearing]).toBeUndefined();
 
   oral.talk(theseus);
@@ -127,13 +124,13 @@ it("admits the nurse’s account without reading or handing over Phaedra’s sea
   };
   lateAction("talk", { target: theseus });
   expect(storyState(world).receipts[hearing]).toBeUndefined();
-  lateAction("read", { item: record });
+  lateAction("talk", { target: nurse });
   lateAction("talk", { target: theseus });
   expect(storyState(world).receipts[hearing]).toBe(world.turn);
 
   oral.talk(theseus);
   expect(storyState(oral.s).receipts[hearing]).toBe(oral.s.turn);
-  expect(claimsIn(record, oral.s).map(({ claim }) => claim)).toContain(hearing);
+  expect(recapOf(oral.s, troezen).map(([id]) => id)).toContain(hearing);
   expect(decodeSave(encodeSave(oral.s))).toEqual(oral.s);
 });
 
@@ -175,8 +172,8 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
   expect(storyState(t.s).receipts[bond]).toBe(t.s.turn);
   expect(lastTalk(t.s, "vale").text).toContain("bond");
   const expected = structuredClone(storyState(t.s));
-  const [settlement] = claimsIn(`${stem}-record`, t.s);
+  const [[, settlement]] = recapOf(t.s, stem);
   t.talk(first);
-  expect(lastTalk(t.s, "vale").text).toContain(settlement.text);
+  expect(lastTalk(t.s, "vale").text).toBe(settlement);
   expect(storyState(t.s)).toEqual(expected);
 });

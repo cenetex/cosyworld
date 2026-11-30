@@ -198,7 +198,6 @@
         {"kind": "set_flag", "key": "greek-story-aristophanes-lysistrata-heard", "value": true}
       ],
       "recap": {
-        "record": "greek-story-aristophanes-lysistrata-record",
         "answers": [
           "greek-story-aristophanes-lysistrata-first-answer",
           "greek-story-aristophanes-lysistrata-second-answer"
@@ -265,8 +264,8 @@
       "humanOnly": true,
       "text": "Mnesilochus agrees to tell Euripides in person that the assembly expects him to answer under his own name.",
       "requires": [
-        {"kind": "choice", "key": "greek-story-aristophanes-thesmophoria-outcome", "value": "second"},
-        {"kind": "knows", "topic": "claim:greek-drama:greek-story-aristophanes-thesmophoria-record:greek-story-aristophanes-thesmophoria-second-answer", "role": "actor"}
+        { "kind": "talked", "person": "greek-story-aristophanes-thesmophoria-first" },
+        {"kind": "choice", "key": "greek-story-aristophanes-thesmophoria-outcome", "value": "second"}
       ],
       "effects": [{"kind": "trust", "level": 1}]
     },

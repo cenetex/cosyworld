@@ -34,21 +34,19 @@ it("keeps the world result separate from each traveler's own evidence", () => {
   expect(greekJournal(t.s, "vale", known)[0]).toMatchObject({ personal: "You took part.", settled: true });
   expect(greekJournal(t.s, "mara", known)).toEqual([]);
 
-  const record = `${prometheus}-record`;
   const shared = dispatchShared({ op: "create", save: encodeSave(t.s) });
   expect(shared.ok, shared.error).toBe(true);
   const late = visit(shared.world, "mara", crag);
   seatActors(late, ["vale", "mara"], ["vale", "mara"]);
   late.playerActorId = "mara";
-  expect(greekJournal(late, "mara", (id) => id !== record)).toEqual([]);
-  expect(characterSheet(late, { known }).greek[0]).toMatchObject({
-    personal: "", settled: true, next: "Read Prometheus Bound Settlement",
-  });
-  const read = legalActions(late, "mara").find((action) => action.kind === "read" && action.item === record);
-  const result = play(late, read, late.revision, "mara");
+  expect(greekJournal(late, "mara", known)).toEqual([]);
+  const talk = legalActions(late, "mara").find((action) => action.kind === "talk" && action.target === `${prometheus}-first`);
+  const result = play(late, talk, late.revision, "mara");
   expect(result.ok).toBe(true);
+  const told = result.state.log.findLast((entry) => entry.verb === "talk" && entry.actorId === "mara").text;
+  expect(told).not.toMatch(/points to|Settlement/u);
   const before = encodeSave(result.state);
-  expect(characterSheet(result.state, { known }).greek[0]).toMatchObject({ personal: "You read a record.", settled: true });
+  expect(characterSheet(result.state, { known }).greek[0]).toMatchObject({ personal: "You heard an account.", settled: true });
   expect(encodeSave(result.state)).toBe(before);
 });
 
@@ -62,10 +60,10 @@ it("names a Helen account only after personal evidence, without listing its undi
 it("offers a letter handoff only at a personally known destination and character", () => {
   const yard = "greek-argive-jury", tauris = "greek-tauris";
   const electra = "greek-story-euripides-orestes-first", iphigenia = "greek-story-euripides-tauris-first";
-  const letter = "greek-story-euripides-tauris-object", order = "greek-story-euripides-tauris-record";
+  const letter = "greek-story-euripides-tauris-object";
   const t = traveler(visit(greekStart(), "vale", yard)).talk(electra);
   visit(t.s, "vale", tauris);
-  t.talk(iphigenia).take(letter).give(letter, iphigenia).act("read", { item: order }).talk(iphigenia);
+  t.talk(iphigenia).take(letter).give(letter, iphigenia).talk(iphigenia);
   const story = (isKnown) => greekJournal(t.s, "vale", isKnown).find(({ title }) => title === "Iphigenia in Tauris");
   expect(story(known).next).toMatch(/Electra.*Jury Yard/);
   expect(story((id) => id !== yard).next).not.toContain("Jury Yard");

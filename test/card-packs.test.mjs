@@ -204,7 +204,7 @@ describe("world packs on the card table", () => {
 
   it("permits authored knowledge of an actual record and rejects forged IDs", () => {
     const pack = greek();
-    const id = "greek-story-aristophanes-acharnians-second-answer";
+    const id = "greek-acharnae-accept-public-order";
     const book = Object.keys(pack.items).find((key) =>
       pack.items[key].records?.includes(id),
     );
