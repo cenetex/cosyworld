@@ -48,41 +48,6 @@
       ],
       "home": "greek-corinth"
     },
-    "greek-marathon-guard-summons": {
-      "name": "The Marathon Guard’s Summons",
-      "holder": "greek-marathon",
-      "art": "assets/greek-drama/ajax-plea.png",
-      "seed": "The watch posts the summons beside the altar where it holds the captive.",
-      "lifecycle": "fixed",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-marathon-captive-disposition",
-          "value": "public"
-        }
-      ],
-      "author": "greek-marathon-keeper",
-      "claims": [
-        {
-          "id": "account",
-          "text": "Demophon keeps Eurystheus in the city’s custody and summons witnesses to hear Alcmene’s claim.",
-          "about": "greek-marathon"
-        }
-      ]
-    },
-    "greek-marathon-household-seal": {
-      "name": "Alcmene’s Surety Seal",
-      "holder": "greek-marathon",
-      "art": "assets/greek-drama/household-token.png",
-      "seed": "Alcmene leaves her household seal beside the bond as her attendants take Eurystheus into custody.",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-marathon-captive-disposition",
-          "value": "household"
-        }
-      ]
-    },
     "greek-eleusis-mothers-rite-cloth": {
       "type": "greek-shelter-blanket",
       "holder": "greek-eleusis",

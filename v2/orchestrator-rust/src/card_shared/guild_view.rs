@@ -287,6 +287,7 @@ mod tests {
         w.game["packs"]["greek-drama"]["scope"] = json!("full");
         w.game["crossings"]["pond-greek-harbor"]["discovered"] = json!(true);
         w.game["actors"]["vale"]["place"] = json!("greek-gate");
+        w.game["items"]["greek-creon-writ"]["holder"] = json!("greek-guard");
         let path = kept(&format!("discord-guild:{GUILD}"), &w);
         let c = store::open(&path).unwrap();
         for op in ["claim", "enter"] {
@@ -314,14 +315,14 @@ mod tests {
             .iter()
             .find(|pack| pack["id"] == "greek-drama")
             .unwrap();
-        let claim = greek["items"]["greek-decree"]["claims"]
+        let claim = greek["items"]["greek-creon-writ"]["claims"]
             .as_array()
             .unwrap()
             .iter()
-            .find(|claim| claim["id"] == "no-burial")
+            .find(|claim| claim["id"] == "leave-to-bury")
             .unwrap();
-        let decree = format!(
-            "in The Burial Decree, by Creon: {}",
+        let writ = format!(
+            "in Creon's Writ, by Creon: {}",
             claim["text"].as_str().unwrap()
         );
         assert!(
@@ -329,7 +330,7 @@ mod tests {
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|fact| fact.as_str().is_some_and(|fact| fact.contains(&decree))),
+                .any(|fact| fact.as_str().is_some_and(|fact| fact.contains(&writ))),
             "{known}"
         );
         for line in known.as_array().unwrap() {

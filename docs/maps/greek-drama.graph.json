@@ -2336,8 +2336,12 @@
         ],
         "follows": "live",
         "prerequisites": {
+          "act": [
+            "greek-creon-grants-writ"
+          ],
           "item": [
             "greek-creon-writ",
+            "greek-household-token",
             "greek-olive-branch"
           ],
           "resident": [
@@ -4674,62 +4678,6 @@
         }
       },
       {
-        "id": "item:greek-ajax-plea",
-        "kind": "item",
-        "title": "Teucer’s Written Plea appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-open,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-plea-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-ajax-open is set and greek-ajax-plea-heard is set",
-        "ids": "greek-ajax-open is set and greek-ajax-plea-heard is set",
-        "latch": [
-          "flag(key=greek-ajax-open,value=true)",
-          "flag(key=greek-ajax-plea-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-ajax-deliver-shield",
-            "greek-ajax-hear-plea",
-            "greek-ajax-invitation",
-            "greek-ajax-learn-shield-odysseus",
-            "greek-ajax-learn-shield-tecmessa",
-            "greek-ajax-learn-shield-teucer"
-          ],
-          "flag": [
-            "greek-ajax-open",
-            "greek-ajax-plea-heard",
-            "greek-ajax-shield-delivered"
-          ],
-          "item": [
-            "greek-ajax-shield"
-          ],
-          "place": [
-            "greek-ajax-household"
-          ],
-          "resident": [
-            "greek-ajax-odysseus",
-            "greek-ajax-tecmessa",
-            "greek-ajax-teucer"
-          ],
-          "topic": [
-            "greek-ajax-shield-odysseus",
-            "greek-ajax-shield-tecmessa",
-            "greek-ajax-shield-teucer"
-          ]
-        }
-      },
-      {
         "id": "item:greek-ajax-cloth",
         "kind": "item",
         "title": "Linen appears",
@@ -5287,45 +5235,6 @@
         }
       },
       {
-        "id": "item:greek-marathon-captive-bond",
-        "kind": "item",
-        "title": "The Captive’s Bond appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-open-door-marathon-captive-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-open-door-marathon-captive-heard is set",
-        "ids": "greek-open-door-marathon-captive-heard is set",
-        "latch": [
-          "flag(key=greek-open-door-marathon-captive-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-open-door-marathon-battle",
-            "greek-open-door-marathon-blanket",
-            "greek-open-door-marathon-captive",
-            "greek-open-door-marathon-daughter",
-            "greek-open-door-marathon-enter"
-          ],
-          "flag": [
-            "greek-open-door-marathon-battle-heard",
-            "greek-open-door-marathon-blanket-set",
-            "greek-open-door-marathon-captive-heard",
-            "greek-open-door-marathon-daughter-heard",
-            "greek-open-door-marathon-entered"
-          ],
-          "item": [
-            "greek-shelter-blanket"
-          ]
-        }
-      },
-      {
         "id": "item:greek-acharnae-household-bond",
         "kind": "item",
         "title": "Olive Oil appears",
@@ -5804,97 +5713,6 @@
           ],
           "resident": [
             "greek-story-euripides-medea-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-marathon-guard-summons",
-        "kind": "item",
-        "title": "The Marathon Guard’s Summons appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-marathon-captive-disposition,value=public)"
-            }
-          ]
-        },
-        "words": "greek-marathon-captive-disposition chosen as public",
-        "ids": "greek-marathon-captive-disposition chosen as public",
-        "latch": [
-          "choice(key=greek-marathon-captive-disposition,value=public)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-marathon-public-custody",
-            "greek-open-door-marathon-battle",
-            "greek-open-door-marathon-blanket",
-            "greek-open-door-marathon-captive",
-            "greek-open-door-marathon-daughter",
-            "greek-open-door-marathon-enter"
-          ],
-          "choice": [
-            "greek-marathon-captive-disposition=public"
-          ],
-          "flag": [
-            "greek-open-door-marathon-battle-heard",
-            "greek-open-door-marathon-blanket-set",
-            "greek-open-door-marathon-captive-heard",
-            "greek-open-door-marathon-daughter-heard",
-            "greek-open-door-marathon-entered"
-          ],
-          "item": [
-            "greek-marathon-captive-bond",
-            "greek-shelter-blanket"
-          ],
-          "topic": [
-            "claim:greek-drama:greek-marathon-captive-bond:custody-terms"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-marathon-household-seal",
-        "kind": "item",
-        "title": "Alcmene’s Surety Seal appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-marathon-captive-disposition,value=household)"
-            }
-          ]
-        },
-        "words": "greek-marathon-captive-disposition chosen as household",
-        "ids": "greek-marathon-captive-disposition chosen as household",
-        "latch": [
-          "choice(key=greek-marathon-captive-disposition,value=household)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-marathon-household-custody",
-            "greek-open-door-marathon-battle",
-            "greek-open-door-marathon-blanket",
-            "greek-open-door-marathon-captive",
-            "greek-open-door-marathon-daughter",
-            "greek-open-door-marathon-enter"
-          ],
-          "choice": [
-            "greek-marathon-captive-disposition=household"
-          ],
-          "flag": [
-            "greek-open-door-marathon-battle-heard",
-            "greek-open-door-marathon-blanket-set",
-            "greek-open-door-marathon-captive-heard",
-            "greek-open-door-marathon-daughter-heard",
-            "greek-open-door-marathon-entered"
-          ],
-          "item": [
-            "greek-marathon-captive-bond",
-            "greek-shelter-blanket"
           ]
         }
       },
@@ -6548,94 +6366,6 @@
         }
       },
       {
-        "id": "item:greek-ajax-appeal-witness-seal",
-        "kind": "item",
-        "title": "The Vigil’s Witness Seal appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-ajax-ending,value=appeal)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-account-ready,value=true)"
-            }
-          ]
-        },
-        "words": "greek-ajax-ending chosen as appeal and greek-ajax-account-ready is set",
-        "ids": "greek-ajax-ending chosen as appeal and greek-ajax-account-ready is set",
-        "latch": [
-          "choice(key=greek-ajax-ending,value=appeal)",
-          "flag(key=greek-ajax-account-ready,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-ajax-bury-appeal",
-            "greek-ajax-bury-household",
-            "greek-ajax-bury-public",
-            "greek-ajax-choose-appeal",
-            "greek-ajax-choose-household",
-            "greek-ajax-choose-public",
-            "greek-ajax-deliver-plea",
-            "greek-ajax-deliver-shield",
-            "greek-ajax-hear-plea",
-            "greek-ajax-invitation",
-            "greek-ajax-lay-cloth",
-            "greek-ajax-learn-shield-odysseus",
-            "greek-ajax-learn-shield-tecmessa",
-            "greek-ajax-learn-shield-teucer",
-            "greek-ajax-prepare-grave",
-            "greek-ajax-record-appeal",
-            "greek-ajax-record-household",
-            "greek-ajax-record-public",
-            "greek-ajax-witness-appeal"
-          ],
-          "choice": [
-            "greek-ajax-ending=appeal",
-            "greek-ajax-ending=household",
-            "greek-ajax-ending=public",
-            "greek-ajax-route=appeal",
-            "greek-ajax-route=household",
-            "greek-ajax-route=public"
-          ],
-          "flag": [
-            "greek-ajax-account-ready",
-            "greek-ajax-appeal-witnessed",
-            "greek-ajax-buried",
-            "greek-ajax-cloth-laid",
-            "greek-ajax-grave-prepared",
-            "greek-ajax-open",
-            "greek-ajax-plea-delivered",
-            "greek-ajax-plea-heard",
-            "greek-ajax-shield-delivered"
-          ],
-          "item": [
-            "greek-ajax-cloth",
-            "greek-ajax-plea",
-            "greek-ajax-shield",
-            "greek-ajax-tools"
-          ],
-          "place": [
-            "greek-ajax-grave",
-            "greek-ajax-household"
-          ],
-          "resident": [
-            "greek-ajax-odysseus",
-            "greek-ajax-tecmessa",
-            "greek-ajax-teucer"
-          ],
-          "topic": [
-            "greek-ajax-plea",
-            "greek-ajax-shield-odysseus",
-            "greek-ajax-shield-tecmessa",
-            "greek-ajax-shield-teucer"
-          ]
-        }
-      },
-      {
         "id": "item:greek-antigone-grave-honey",
         "kind": "item",
         "title": "Honey appears",
@@ -7141,10 +6871,16 @@
         "live": [],
         "prerequisites": {
           "act": [
+            "greek-creon-grants-writ",
+            "greek-guard-asks-for-wine",
             "greek-hear-decree"
           ],
           "flag": [
             "greek-decree-known"
+          ],
+          "item": [
+            "greek-creon-writ",
+            "greek-household-token"
           ]
         },
         "at": "greek-well",
@@ -7153,6 +6889,131 @@
         "sets": [
           "greek-witness-support"
         ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-guard-asks-for-wine",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(actor=greek-creon,item=greek-creon-writ)"
+            },
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=greek-guard,item=greek-wine-skin)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "Creon holds Creon's Writ and not (The Gate Guard holds Wine)",
+        "ids": "greek-creon holds greek-creon-writ and not (greek-guard holds greek-wine-skin)",
+        "latch": [],
+        "live": [
+          "holding(actor=greek-creon,item=greek-creon-writ)",
+          "holding(actor=greek-guard,item=greek-wine-skin)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-creon-grants-writ"
+          ],
+          "item": [
+            "greek-creon-writ",
+            "greek-household-token"
+          ]
+        },
+        "at": "greek-gate",
+        "subject": "greek-guard",
+        "on": "talk",
+        "sets": [
+          "greek-decree-known"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-creon-grants-writ",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(actor=greek-creon,item=greek-creon-writ)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(actor=greek-ismene,item=greek-household-token)"
+            },
+            {
+              "op": "atom",
+              "atom": "item_near(item=greek-household-token,place=greek-palace)"
+            }
+          ]
+        },
+        "words": "Creon holds Creon's Writ and Ismene holds Household Token and Household Token is in Theban Palace Forecourt",
+        "ids": "greek-creon holds greek-creon-writ and greek-ismene holds greek-household-token and greek-household-token is in greek-palace",
+        "latch": [],
+        "live": [
+          "holding(actor=greek-creon,item=greek-creon-writ)",
+          "holding(actor=greek-ismene,item=greek-household-token)",
+          "item_near(item=greek-household-token,place=greek-palace)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-creon-writ",
+            "greek-household-token"
+          ]
+        },
+        "at": "greek-palace",
+        "subject": "greek-creon",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [
+          "greek-creon-writ"
+        ],
+        "retires": []
+      },
+      {
+        "id": "act:greek-myrto-pours-for-guard",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(actor=greek-guard,item=greek-wine-skin)"
+            }
+          ]
+        },
+        "words": "The Gate Guard holds Wine",
+        "ids": "greek-guard holds greek-wine-skin",
+        "latch": [],
+        "live": [
+          "holding(actor=greek-guard,item=greek-wine-skin)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-wine-skin"
+          ]
+        },
+        "at": "greek-harbor",
+        "subject": "greek-shipmaster",
+        "on": "talk",
+        "sets": [],
         "clears": [],
         "chooses": [],
         "gives": [],
@@ -8742,24 +8603,18 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-ajax-plea,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "knows(role=actor,topic=greek-ajax-plea)"
             }
           ]
         },
-        "words": "greek-ajax-open is set and greek-ajax-plea-heard is set and the traveler holds Teucer’s Written Plea and the traveler knows greek-ajax-plea",
-        "ids": "greek-ajax-open is set and greek-ajax-plea-heard is set and the traveler holds greek-ajax-plea and the traveler knows greek-ajax-plea",
+        "words": "greek-ajax-open is set and greek-ajax-plea-heard is set and the traveler knows greek-ajax-plea",
+        "ids": "greek-ajax-open is set and greek-ajax-plea-heard is set and the traveler knows greek-ajax-plea",
         "latch": [
           "flag(key=greek-ajax-open,value=true)",
           "flag(key=greek-ajax-plea-heard,value=true)",
           "knows(role=actor,topic=greek-ajax-plea)"
         ],
-        "live": [
-          "holding(item=greek-ajax-plea,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-ajax-deliver-shield",
@@ -8775,7 +8630,6 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-plea",
             "greek-ajax-shield"
           ],
           "place": [
@@ -8825,24 +8679,18 @@
             {
               "op": "atom",
               "atom": "choice_unset(key=greek-ajax-route)"
-            },
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-ajax-plea,role=actor)"
             }
           ]
         },
-        "words": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet and the traveler holds Teucer’s Written Plea",
-        "ids": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet and the traveler holds greek-ajax-plea",
+        "words": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet",
+        "ids": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet",
         "latch": [
           "choice_unset(key=greek-ajax-route)",
           "flag(key=greek-ajax-open,value=true)",
           "flag(key=greek-ajax-plea-delivered,value=true)",
           "knows(role=actor,topic=greek-ajax-plea)"
         ],
-        "live": [
-          "holding(item=greek-ajax-plea,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-ajax-deliver-plea",
@@ -8860,7 +8708,6 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-plea",
             "greek-ajax-shield"
           ],
           "place": [
@@ -8880,7 +8727,7 @@
         },
         "at": "greek-greek-camp",
         "subject": "greek-ajax-odysseus",
-        "on": "give",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -8910,24 +8757,18 @@
             {
               "op": "atom",
               "atom": "choice_unset(key=greek-ajax-route)"
-            },
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-ajax-plea,role=actor)"
             }
           ]
         },
-        "words": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet and the traveler holds Teucer’s Written Plea",
-        "ids": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet and the traveler holds greek-ajax-plea",
+        "words": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet",
+        "ids": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet",
         "latch": [
           "choice_unset(key=greek-ajax-route)",
           "flag(key=greek-ajax-open,value=true)",
           "flag(key=greek-ajax-plea-delivered,value=true)",
           "knows(role=actor,topic=greek-ajax-plea)"
         ],
-        "live": [
-          "holding(item=greek-ajax-plea,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-ajax-deliver-plea",
@@ -8945,7 +8786,6 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-plea",
             "greek-ajax-shield"
           ],
           "place": [
@@ -8965,7 +8805,7 @@
         },
         "at": "greek-ajax-household",
         "subject": "greek-ajax-tecmessa",
-        "on": "give",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -8995,24 +8835,18 @@
             {
               "op": "atom",
               "atom": "choice_unset(key=greek-ajax-route)"
-            },
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-ajax-plea,role=actor)"
             }
           ]
         },
-        "words": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet and the traveler holds Teucer’s Written Plea",
-        "ids": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet and the traveler holds greek-ajax-plea",
+        "words": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet",
+        "ids": "greek-ajax-open is set and greek-ajax-plea-delivered is set and the traveler knows greek-ajax-plea and greek-ajax-route not chosen yet",
         "latch": [
           "choice_unset(key=greek-ajax-route)",
           "flag(key=greek-ajax-open,value=true)",
           "flag(key=greek-ajax-plea-delivered,value=true)",
           "knows(role=actor,topic=greek-ajax-plea)"
         ],
-        "live": [
-          "holding(item=greek-ajax-plea,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-ajax-deliver-plea",
@@ -9030,7 +8864,6 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-plea",
             "greek-ajax-shield"
           ],
           "place": [
@@ -9050,7 +8883,7 @@
         },
         "at": "greek-greek-camp",
         "subject": "greek-ajax-teucer",
-        "on": "give",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -9108,7 +8941,6 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-plea",
             "greek-ajax-shield"
           ],
           "place": [
@@ -9183,7 +9015,6 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -9258,7 +9089,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -9364,7 +9194,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -9413,24 +9242,18 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-ajax-plea,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-ajax-account-ready,value=false)"
             }
           ]
         },
-        "words": "greek-ajax-ending chosen as public and greek-ajax-buried is set and the traveler holds Teucer’s Written Plea and greek-ajax-account-ready is not set",
-        "ids": "greek-ajax-ending chosen as public and greek-ajax-buried is set and the traveler holds greek-ajax-plea and greek-ajax-account-ready is not set",
+        "words": "greek-ajax-ending chosen as public and greek-ajax-buried is set and greek-ajax-account-ready is not set",
+        "ids": "greek-ajax-ending chosen as public and greek-ajax-buried is set and greek-ajax-account-ready is not set",
         "latch": [
           "choice(key=greek-ajax-ending,value=public)",
           "flag(key=greek-ajax-account-ready,value=false)",
           "flag(key=greek-ajax-buried,value=true)"
         ],
-        "live": [
-          "holding(item=greek-ajax-plea,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-ajax-bury-appeal",
@@ -9468,7 +9291,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -9515,10 +9337,6 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-ajax-plea,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "knows(role=actor,topic=greek-ajax-account-public)"
             },
             {
@@ -9527,17 +9345,15 @@
             }
           ]
         },
-        "words": "greek-ajax-ending chosen as public and greek-ajax-account-ready is set and the traveler holds Teucer’s Written Plea and the traveler knows greek-ajax-account-public and greek-ajax-return not chosen yet",
-        "ids": "greek-ajax-ending chosen as public and greek-ajax-account-ready is set and the traveler holds greek-ajax-plea and the traveler knows greek-ajax-account-public and greek-ajax-return not chosen yet",
+        "words": "greek-ajax-ending chosen as public and greek-ajax-account-ready is set and the traveler knows greek-ajax-account-public and greek-ajax-return not chosen yet",
+        "ids": "greek-ajax-ending chosen as public and greek-ajax-account-ready is set and the traveler knows greek-ajax-account-public and greek-ajax-return not chosen yet",
         "latch": [
           "choice(key=greek-ajax-ending,value=public)",
           "choice_unset(key=greek-ajax-return)",
           "flag(key=greek-ajax-account-ready,value=true)",
           "knows(role=actor,topic=greek-ajax-account-public)"
         ],
-        "live": [
-          "holding(item=greek-ajax-plea,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-ajax-bury-appeal",
@@ -9581,7 +9397,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -9604,7 +9419,7 @@
         },
         "at": "greek-courtyard",
         "subject": "greek-baker",
-        "on": "give",
+        "on": "talk",
         "sets": [
           "greek-ajax-returned"
         ],
@@ -9690,7 +9505,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -9739,24 +9553,18 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-ajax-plea,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-ajax-account-ready,value=false)"
             }
           ]
         },
-        "words": "greek-ajax-ending chosen as household and greek-ajax-buried is set and the traveler holds Teucer’s Written Plea and greek-ajax-account-ready is not set",
-        "ids": "greek-ajax-ending chosen as household and greek-ajax-buried is set and the traveler holds greek-ajax-plea and greek-ajax-account-ready is not set",
+        "words": "greek-ajax-ending chosen as household and greek-ajax-buried is set and greek-ajax-account-ready is not set",
+        "ids": "greek-ajax-ending chosen as household and greek-ajax-buried is set and greek-ajax-account-ready is not set",
         "latch": [
           "choice(key=greek-ajax-ending,value=household)",
           "flag(key=greek-ajax-account-ready,value=false)",
           "flag(key=greek-ajax-buried,value=true)"
         ],
-        "live": [
-          "holding(item=greek-ajax-plea,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-ajax-bury-appeal",
@@ -9794,7 +9602,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -9841,10 +9648,6 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-ajax-plea,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "knows(role=actor,topic=greek-ajax-account-household)"
             },
             {
@@ -9853,17 +9656,15 @@
             }
           ]
         },
-        "words": "greek-ajax-ending chosen as household and greek-ajax-account-ready is set and the traveler holds Teucer’s Written Plea and the traveler knows greek-ajax-account-household and greek-ajax-return not chosen yet",
-        "ids": "greek-ajax-ending chosen as household and greek-ajax-account-ready is set and the traveler holds greek-ajax-plea and the traveler knows greek-ajax-account-household and greek-ajax-return not chosen yet",
+        "words": "greek-ajax-ending chosen as household and greek-ajax-account-ready is set and the traveler knows greek-ajax-account-household and greek-ajax-return not chosen yet",
+        "ids": "greek-ajax-ending chosen as household and greek-ajax-account-ready is set and the traveler knows greek-ajax-account-household and greek-ajax-return not chosen yet",
         "latch": [
           "choice(key=greek-ajax-ending,value=household)",
           "choice_unset(key=greek-ajax-return)",
           "flag(key=greek-ajax-account-ready,value=true)",
           "knows(role=actor,topic=greek-ajax-account-household)"
         ],
-        "live": [
-          "holding(item=greek-ajax-plea,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-ajax-bury-appeal",
@@ -9907,7 +9708,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -9930,7 +9730,7 @@
         },
         "at": "greek-courtyard",
         "subject": "greek-baker",
-        "on": "give",
+        "on": "talk",
         "sets": [
           "greek-ajax-returned"
         ],
@@ -10023,7 +9823,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -10072,24 +9871,18 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-ajax-plea,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=greek-ajax-account-ready,value=false)"
             }
           ]
         },
-        "words": "greek-ajax-ending chosen as appeal and greek-ajax-buried is set and the traveler holds Teucer’s Written Plea and greek-ajax-account-ready is not set",
-        "ids": "greek-ajax-ending chosen as appeal and greek-ajax-buried is set and the traveler holds greek-ajax-plea and greek-ajax-account-ready is not set",
+        "words": "greek-ajax-ending chosen as appeal and greek-ajax-buried is set and greek-ajax-account-ready is not set",
+        "ids": "greek-ajax-ending chosen as appeal and greek-ajax-buried is set and greek-ajax-account-ready is not set",
         "latch": [
           "choice(key=greek-ajax-ending,value=appeal)",
           "flag(key=greek-ajax-account-ready,value=false)",
           "flag(key=greek-ajax-buried,value=true)"
         ],
-        "live": [
-          "holding(item=greek-ajax-plea,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-ajax-bury-appeal",
@@ -10127,7 +9920,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -10174,10 +9966,6 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-ajax-plea,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "knows(role=actor,topic=greek-ajax-account-appeal)"
             },
             {
@@ -10186,17 +9974,15 @@
             }
           ]
         },
-        "words": "greek-ajax-ending chosen as appeal and greek-ajax-account-ready is set and the traveler holds Teucer’s Written Plea and the traveler knows greek-ajax-account-appeal and greek-ajax-return not chosen yet",
-        "ids": "greek-ajax-ending chosen as appeal and greek-ajax-account-ready is set and the traveler holds greek-ajax-plea and the traveler knows greek-ajax-account-appeal and greek-ajax-return not chosen yet",
+        "words": "greek-ajax-ending chosen as appeal and greek-ajax-account-ready is set and the traveler knows greek-ajax-account-appeal and greek-ajax-return not chosen yet",
+        "ids": "greek-ajax-ending chosen as appeal and greek-ajax-account-ready is set and the traveler knows greek-ajax-account-appeal and greek-ajax-return not chosen yet",
         "latch": [
           "choice(key=greek-ajax-ending,value=appeal)",
           "choice_unset(key=greek-ajax-return)",
           "flag(key=greek-ajax-account-ready,value=true)",
           "knows(role=actor,topic=greek-ajax-account-appeal)"
         ],
-        "live": [
-          "holding(item=greek-ajax-plea,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-ajax-bury-appeal",
@@ -10240,7 +10026,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -10263,7 +10048,7 @@
         },
         "at": "greek-courtyard",
         "subject": "greek-baker",
-        "on": "give",
+        "on": "talk",
         "sets": [
           "greek-ajax-returned"
         ],
@@ -16071,26 +15856,21 @@
             },
             {
               "op": "atom",
-              "atom": "item_at(item=greek-marathon-captive-bond,place=greek-marathon)"
-            },
-            {
-              "op": "atom",
-              "atom": "knows(role=actor,topic=claim:greek-drama:greek-marathon-captive-bond:custody-terms)"
+              "atom": "flag(key=greek-marathon-captive-escorted,value=true)"
             }
           ]
         },
-        "words": "greek-open-door-marathon-captive-heard is set and greek-marathon-captive-disposition not chosen yet and The Captive’s Bond lies at Marathon Altar and the traveler knows the testimony in The Captive’s Bond",
-        "ids": "greek-open-door-marathon-captive-heard is set and greek-marathon-captive-disposition not chosen yet and greek-marathon-captive-bond lies at greek-marathon and the traveler knows the testimony in greek-marathon-captive-bond",
+        "words": "greek-open-door-marathon-captive-heard is set and greek-marathon-captive-disposition not chosen yet and greek-marathon-captive-escorted is set",
+        "ids": "greek-open-door-marathon-captive-heard is set and greek-marathon-captive-disposition not chosen yet and greek-marathon-captive-escorted is set",
         "latch": [
           "choice_unset(key=greek-marathon-captive-disposition)",
-          "flag(key=greek-open-door-marathon-captive-heard,value=true)",
-          "knows(role=actor,topic=claim:greek-drama:greek-marathon-captive-bond:custody-terms)"
+          "flag(key=greek-marathon-captive-escorted,value=true)",
+          "flag(key=greek-open-door-marathon-captive-heard,value=true)"
         ],
-        "live": [
-          "item_at(item=greek-marathon-captive-bond,place=greek-marathon)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
+            "greek-marathon-escort-captive",
             "greek-open-door-marathon-battle",
             "greek-open-door-marathon-blanket",
             "greek-open-door-marathon-captive",
@@ -16098,6 +15878,7 @@
             "greek-open-door-marathon-enter"
           ],
           "flag": [
+            "greek-marathon-captive-escorted",
             "greek-open-door-marathon-battle-heard",
             "greek-open-door-marathon-blanket-set",
             "greek-open-door-marathon-captive-heard",
@@ -16105,11 +15886,7 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-marathon-captive-bond",
             "greek-shelter-blanket"
-          ],
-          "topic": [
-            "claim:greek-drama:greek-marathon-captive-bond:custody-terms"
           ]
         },
         "at": "greek-marathon",
@@ -16126,7 +15903,6 @@
       {
         "id": "act:greek-marathon-household-custody",
         "kind": "act",
-        "title": "Give Alcmene custody on her surety",
         "cond": {
           "op": "and",
           "of": [
@@ -16140,19 +15916,78 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-marathon-captive-bond,role=actor)"
+              "atom": "flag(key=greek-marathon-captive-escorted,value=true)"
             }
           ]
         },
-        "words": "greek-open-door-marathon-captive-heard is set and greek-marathon-captive-disposition not chosen yet and the traveler holds The Captive’s Bond",
-        "ids": "greek-open-door-marathon-captive-heard is set and greek-marathon-captive-disposition not chosen yet and the traveler holds greek-marathon-captive-bond",
+        "words": "greek-open-door-marathon-captive-heard is set and greek-marathon-captive-disposition not chosen yet and greek-marathon-captive-escorted is set",
+        "ids": "greek-open-door-marathon-captive-heard is set and greek-marathon-captive-disposition not chosen yet and greek-marathon-captive-escorted is set",
         "latch": [
           "choice_unset(key=greek-marathon-captive-disposition)",
+          "flag(key=greek-marathon-captive-escorted,value=true)",
           "flag(key=greek-open-door-marathon-captive-heard,value=true)"
         ],
-        "live": [
-          "holding(item=greek-marathon-captive-bond,role=actor)"
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-marathon-escort-captive",
+            "greek-open-door-marathon-battle",
+            "greek-open-door-marathon-blanket",
+            "greek-open-door-marathon-captive",
+            "greek-open-door-marathon-daughter",
+            "greek-open-door-marathon-enter"
+          ],
+          "flag": [
+            "greek-marathon-captive-escorted",
+            "greek-open-door-marathon-battle-heard",
+            "greek-open-door-marathon-blanket-set",
+            "greek-open-door-marathon-captive-heard",
+            "greek-open-door-marathon-daughter-heard",
+            "greek-open-door-marathon-entered"
+          ],
+          "item": [
+            "greek-shelter-blanket"
+          ]
+        },
+        "at": "greek-marathon",
+        "subject": "greek-marathon-alcmene",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-marathon-captive-disposition=household"
         ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-marathon-escort-captive",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-open-door-marathon-captive-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-marathon-captive-disposition)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-marathon-captive-escorted,value=false)"
+            }
+          ]
+        },
+        "words": "greek-open-door-marathon-captive-heard is set and greek-marathon-captive-disposition not chosen yet and greek-marathon-captive-escorted is not set",
+        "ids": "greek-open-door-marathon-captive-heard is set and greek-marathon-captive-disposition not chosen yet and greek-marathon-captive-escorted is not set",
+        "latch": [
+          "choice_unset(key=greek-marathon-captive-disposition)",
+          "flag(key=greek-marathon-captive-escorted,value=false)",
+          "flag(key=greek-open-door-marathon-captive-heard,value=true)"
+        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-open-door-marathon-battle",
@@ -16169,18 +16004,17 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-marathon-captive-bond",
             "greek-shelter-blanket"
           ]
         },
-        "at": "greek-marathon",
-        "subject": "greek-marathon-alcmene",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-marathon-captive-disposition=household"
+        "at": "greek-road-athens-marathon",
+        "subject": "greek-road-athens-marathon",
+        "on": "wait",
+        "sets": [
+          "greek-marathon-captive-escorted"
         ],
+        "clears": [],
+        "chooses": [],
         "gives": [],
         "retires": []
       },
@@ -19217,7 +19051,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -21257,7 +21090,6 @@
           ],
           "item": [
             "greek-ajax-cloth",
-            "greek-ajax-plea",
             "greek-ajax-shield",
             "greek-ajax-tools"
           ],
@@ -21669,7 +21501,7 @@
       {
         "avatar": "greek-ismene",
         "kind": "person",
-        "target": "greek-theseus",
+        "target": "greek-creon",
         "items": []
       },
       {
@@ -21680,8 +21512,8 @@
       },
       {
         "avatar": "greek-creon",
-        "kind": "item",
-        "target": "greek-decree",
+        "kind": "person",
+        "target": "greek-ismene",
         "items": []
       },
       {
@@ -21693,7 +21525,13 @@
       {
         "avatar": "greek-guard",
         "kind": "item",
-        "target": "greek-bread",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
         "items": []
       },
       {
@@ -21991,12 +21829,9 @@
           "act:greek-ajax-record-public",
           "act:greek-ajax-return-appeal",
           "act:greek-ajax-return-household",
-          "act:greek-ajax-return-public",
-          "item:greek-ajax-appeal-witness-seal"
+          "act:greek-ajax-return-public"
         ],
-        "gates": [
-          "item:greek-ajax-appeal-witness-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-ajax-return-public",
           "act:greek-ajax-return-household",
@@ -22012,9 +21847,7 @@
         "readBy": [
           "act:greek-ajax-bury-appeal"
         ],
-        "gates": [
-          "item:greek-ajax-appeal-witness-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-ajax-record-public",
           "act:greek-ajax-return-public",
@@ -22044,9 +21877,7 @@
           "topic:greek-ajax-account-household",
           "topic:greek-ajax-account-public"
         ],
-        "gates": [
-          "item:greek-ajax-appeal-witness-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-ajax-record-public",
           "act:greek-ajax-return-public",
@@ -22067,9 +21898,7 @@
           "act:greek-ajax-bury-household",
           "act:greek-ajax-bury-public"
         ],
-        "gates": [
-          "item:greek-ajax-appeal-witness-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-ajax-bury-public",
           "act:greek-ajax-record-public",
@@ -22096,9 +21925,7 @@
           "act:greek-ajax-bury-public",
           "act:greek-ajax-lay-cloth"
         ],
-        "gates": [
-          "item:greek-ajax-appeal-witness-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-ajax-lay-cloth",
           "act:greek-ajax-bury-public",
@@ -22135,7 +21962,6 @@
           "act:greek-ajax-learn-shield-teucer",
           "act:greek-ajax-prepare-grave",
           "item:greek-ajax-cloth",
-          "item:greek-ajax-plea",
           "item:greek-ajax-shield",
           "item:greek-ajax-tools",
           "place:greek-ajax-grave",
@@ -22159,10 +21985,8 @@
           "resident:greek-ajax-teucer",
           "resident:greek-ajax-odysseus",
           "item:greek-ajax-shield",
-          "item:greek-ajax-plea",
           "item:greek-ajax-cloth",
-          "item:greek-ajax-tools",
-          "item:greek-ajax-appeal-witness-seal"
+          "item:greek-ajax-tools"
         ],
         "acts": [
           "act:greek-ajax-learn-shield-teucer",
@@ -22202,9 +22026,7 @@
           "act:greek-ajax-choose-public",
           "act:greek-ajax-prepare-grave"
         ],
-        "gates": [
-          "item:greek-ajax-appeal-witness-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-ajax-choose-public",
           "act:greek-ajax-choose-household",
@@ -22232,13 +22054,9 @@
         ],
         "clearedBy": [],
         "readBy": [
-          "act:greek-ajax-deliver-plea",
-          "item:greek-ajax-plea"
+          "act:greek-ajax-deliver-plea"
         ],
-        "gates": [
-          "item:greek-ajax-plea",
-          "item:greek-ajax-appeal-witness-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-ajax-deliver-plea",
           "act:greek-ajax-choose-public",
@@ -22288,10 +22106,7 @@
           "topic:greek-ajax-shield-tecmessa",
           "topic:greek-ajax-shield-teucer"
         ],
-        "gates": [
-          "item:greek-ajax-plea",
-          "item:greek-ajax-appeal-witness-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-ajax-hear-plea",
           "act:greek-ajax-deliver-plea",
@@ -22679,6 +22494,7 @@
       "greek-decree-known": {
         "kind": "latch",
         "setBy": [
+          "act:greek-guard-asks-for-wine",
           "act:greek-hear-decree"
         ],
         "clearedBy": [],
@@ -22886,6 +22702,23 @@
         "readBy": [],
         "gates": [],
         "acts": []
+      },
+      "greek-marathon-captive-escorted": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-marathon-escort-captive"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-marathon-escort-captive",
+          "act:greek-marathon-household-custody",
+          "act:greek-marathon-public-custody"
+        ],
+        "gates": [],
+        "acts": [
+          "act:greek-marathon-public-custody",
+          "act:greek-marathon-household-custody"
+        ]
       },
       "greek-open-door-adrastus-heard": {
         "kind": "latch",
@@ -23116,16 +22949,13 @@
         "readBy": [
           "act:greek-open-door-marathon-captive"
         ],
-        "gates": [
-          "item:greek-marathon-captive-bond",
-          "item:greek-marathon-guard-summons",
-          "item:greek-marathon-household-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-open-door-marathon-captive",
           "act:greek-homecoming-report-marathon-alcmene",
           "act:greek-marathon-public-custody",
-          "act:greek-marathon-household-custody"
+          "act:greek-marathon-household-custody",
+          "act:greek-marathon-escort-captive"
         ]
       },
       "greek-open-door-marathon-blanket-set": {
@@ -23137,18 +22967,15 @@
         "readBy": [
           "act:greek-open-door-marathon-daughter"
         ],
-        "gates": [
-          "item:greek-marathon-captive-bond",
-          "item:greek-marathon-guard-summons",
-          "item:greek-marathon-household-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-open-door-marathon-daughter",
           "act:greek-open-door-marathon-battle",
           "act:greek-open-door-marathon-captive",
           "act:greek-homecoming-report-marathon-alcmene",
           "act:greek-marathon-public-custody",
-          "act:greek-marathon-household-custody"
+          "act:greek-marathon-household-custody",
+          "act:greek-marathon-escort-captive"
         ]
       },
       "greek-open-door-marathon-captive-heard": {
@@ -23158,18 +22985,15 @@
         ],
         "clearedBy": [],
         "readBy": [
+          "act:greek-marathon-escort-captive",
           "act:greek-marathon-household-custody",
-          "act:greek-marathon-public-custody",
-          "item:greek-marathon-captive-bond"
+          "act:greek-marathon-public-custody"
         ],
-        "gates": [
-          "item:greek-marathon-captive-bond",
-          "item:greek-marathon-guard-summons",
-          "item:greek-marathon-household-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-marathon-public-custody",
-          "act:greek-marathon-household-custody"
+          "act:greek-marathon-household-custody",
+          "act:greek-marathon-escort-captive"
         ]
       },
       "greek-open-door-marathon-daughter-heard": {
@@ -23181,17 +23005,14 @@
         "readBy": [
           "act:greek-open-door-marathon-battle"
         ],
-        "gates": [
-          "item:greek-marathon-captive-bond",
-          "item:greek-marathon-guard-summons",
-          "item:greek-marathon-household-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-open-door-marathon-battle",
           "act:greek-open-door-marathon-captive",
           "act:greek-homecoming-report-marathon-alcmene",
           "act:greek-marathon-public-custody",
-          "act:greek-marathon-household-custody"
+          "act:greek-marathon-household-custody",
+          "act:greek-marathon-escort-captive"
         ]
       },
       "greek-open-door-marathon-done": {
@@ -23218,11 +23039,7 @@
           "act:greek-marathon-name-roads",
           "act:greek-open-door-marathon-daughter"
         ],
-        "gates": [
-          "item:greek-marathon-captive-bond",
-          "item:greek-marathon-guard-summons",
-          "item:greek-marathon-household-seal"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-open-door-marathon-daughter",
           "act:greek-open-door-marathon-battle",
@@ -23230,6 +23047,7 @@
           "act:greek-homecoming-report-marathon-alcmene",
           "act:greek-marathon-public-custody",
           "act:greek-marathon-household-custody",
+          "act:greek-marathon-escort-captive",
           "act:greek-marathon-name-roads"
         ]
       },
@@ -24343,14 +24161,16 @@
       {
         "id": "greek-wine-skin",
         "name": "Wine",
-        "holder": "greek-gate",
-        "home": "greek-gate",
+        "holder": "greek-courtyard",
+        "home": "greek-courtyard",
         "consumedBy": [
           "greek-story-aristophanes-acharnians-first-answer",
           "greek-story-aristophanes-acharnians-second-answer",
           "greek-story-euripides-cyclops-second-answer"
         ],
         "readBy": [
+          "act:greek-guard-asks-for-wine",
+          "act:greek-myrto-pours-for-guard",
           "act:greek-story-aristophanes-acharnians-first-answer",
           "act:greek-story-aristophanes-acharnians-second-answer",
           "act:greek-story-euripides-cyclops-second-answer"
@@ -24387,20 +24207,6 @@
         ]
       },
       {
-        "id": "greek-decree",
-        "name": "The Burial Decree",
-        "holder": "greek-guard",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-household-token",
-        "name": "Household Token",
-        "holder": "greek-baker",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-provisions",
         "name": "Travel Provisions",
         "holder": "greek-harbor",
@@ -24416,6 +24222,15 @@
           "act:greek-helen-troy-passage",
           "lane:greek-ship:greek-harbor>greek-piraeus",
           "resident:greek-patroclus"
+        ]
+      },
+      {
+        "id": "greek-household-token",
+        "name": "Household Token",
+        "holder": "greek-baker",
+        "consumedBy": [],
+        "readBy": [
+          "act:greek-creon-grants-writ"
         ]
       },
       {
@@ -24485,27 +24300,6 @@
         ]
       },
       {
-        "id": "greek-ajax-plea",
-        "name": "Teucer’s Written Plea",
-        "holder": "greek-trojan-camp-lane",
-        "consumedBy": [],
-        "readBy": [
-          "act:greek-ajax-choose-appeal",
-          "act:greek-ajax-choose-household",
-          "act:greek-ajax-choose-public",
-          "act:greek-ajax-deliver-plea",
-          "act:greek-ajax-record-appeal",
-          "act:greek-ajax-record-household",
-          "act:greek-ajax-record-public",
-          "act:greek-ajax-return-appeal",
-          "act:greek-ajax-return-household",
-          "act:greek-ajax-return-public",
-          "topic:greek-ajax-account-appeal",
-          "topic:greek-ajax-account-household",
-          "topic:greek-ajax-account-public"
-        ]
-      },
-      {
         "id": "greek-ajax-cloth",
         "name": "Linen",
         "holder": "greek-greek-camp",
@@ -24535,6 +24329,8 @@
         "holder": "greek-creon",
         "consumedBy": [],
         "readBy": [
+          "act:greek-creon-grants-writ",
+          "act:greek-guard-asks-for-wine",
           "route:greek-gate>greek-battlefield"
         ]
       },
@@ -24750,16 +24546,6 @@
         "readBy": [
           "act:greek-story-aristophanes-wealth-first-answer",
           "act:greek-story-aristophanes-wealth-second-answer"
-        ]
-      },
-      {
-        "id": "greek-marathon-captive-bond",
-        "name": "The Captive’s Bond",
-        "holder": "greek-road-athens-marathon",
-        "consumedBy": [],
-        "readBy": [
-          "act:greek-marathon-household-custody",
-          "act:greek-marathon-public-custody"
         ]
       },
       {
@@ -25020,20 +24806,6 @@
         "readBy": []
       },
       {
-        "id": "greek-marathon-guard-summons",
-        "name": "The Marathon Guard’s Summons",
-        "holder": "greek-marathon",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-marathon-household-seal",
-        "name": "Alcmene’s Surety Seal",
-        "holder": "greek-marathon",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-eleusis-mothers-rite-cloth",
         "name": "Linen",
         "holder": "greek-eleusis",
@@ -25204,13 +24976,6 @@
         "name": "Grain",
         "holder": "greek-susa",
         "home": "greek-susa",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-ajax-appeal-witness-seal",
-        "name": "The Vigil’s Witness Seal",
-        "holder": "greek-ajax-landing",
         "consumedBy": [],
         "readBy": []
       },
@@ -25423,7 +25188,6 @@
       "act:greek-ajax-choose-appeal": [
         "flag:greek-ajax-open",
         "flag:greek-ajax-plea-delivered",
-        "item:greek-ajax-plea",
         "place:greek-greek-camp",
         "resident:greek-ajax-teucer",
         "topic:greek-ajax-plea"
@@ -25431,7 +25195,6 @@
       "act:greek-ajax-choose-household": [
         "flag:greek-ajax-open",
         "flag:greek-ajax-plea-delivered",
-        "item:greek-ajax-plea",
         "place:greek-ajax-household",
         "resident:greek-ajax-tecmessa",
         "topic:greek-ajax-plea"
@@ -25439,7 +25202,6 @@
       "act:greek-ajax-choose-public": [
         "flag:greek-ajax-open",
         "flag:greek-ajax-plea-delivered",
-        "item:greek-ajax-plea",
         "place:greek-greek-camp",
         "resident:greek-ajax-odysseus",
         "topic:greek-ajax-plea"
@@ -25447,7 +25209,6 @@
       "act:greek-ajax-deliver-plea": [
         "flag:greek-ajax-open",
         "flag:greek-ajax-plea-heard",
-        "item:greek-ajax-plea",
         "place:greek-greek-camp",
         "resident:greek-ajax-odysseus",
         "topic:greek-ajax-plea"
@@ -25512,28 +25273,24 @@
       "act:greek-ajax-record-appeal": [
         "choice:greek-ajax-ending=appeal",
         "flag:greek-ajax-buried",
-        "item:greek-ajax-plea",
         "place:greek-greek-camp",
         "resident:greek-ajax-teucer"
       ],
       "act:greek-ajax-record-household": [
         "choice:greek-ajax-ending=household",
         "flag:greek-ajax-buried",
-        "item:greek-ajax-plea",
         "place:greek-greek-camp",
         "resident:greek-ajax-teucer"
       ],
       "act:greek-ajax-record-public": [
         "choice:greek-ajax-ending=public",
         "flag:greek-ajax-buried",
-        "item:greek-ajax-plea",
         "place:greek-greek-camp",
         "resident:greek-ajax-teucer"
       ],
       "act:greek-ajax-return-appeal": [
         "choice:greek-ajax-ending=appeal",
         "flag:greek-ajax-account-ready",
-        "item:greek-ajax-plea",
         "place:greek-courtyard",
         "resident:greek-baker",
         "topic:greek-ajax-account-appeal"
@@ -25541,7 +25298,6 @@
       "act:greek-ajax-return-household": [
         "choice:greek-ajax-ending=household",
         "flag:greek-ajax-account-ready",
-        "item:greek-ajax-plea",
         "place:greek-courtyard",
         "resident:greek-baker",
         "topic:greek-ajax-account-household"
@@ -25549,7 +25305,6 @@
       "act:greek-ajax-return-public": [
         "choice:greek-ajax-ending=public",
         "flag:greek-ajax-account-ready",
-        "item:greek-ajax-plea",
         "place:greek-courtyard",
         "resident:greek-baker",
         "topic:greek-ajax-account-public"
@@ -25746,6 +25501,13 @@
         "place:greek-colonus",
         "resident:greek-colonus-theseus"
       ],
+      "act:greek-creon-grants-writ": [
+        "item:greek-creon-writ",
+        "item:greek-household-token",
+        "place:greek-palace",
+        "resident:greek-creon",
+        "resident:greek-ismene"
+      ],
       "act:greek-danaids-altar-bread-supply": [
         "choice:greek-story-aeschylus-suppliant-women-outcome=second",
         "place:greek-argos-sanctuary",
@@ -25812,6 +25574,12 @@
         "flag:greek-decree-known",
         "place:greek-well",
         "resident:greek-elder"
+      ],
+      "act:greek-guard-asks-for-wine": [
+        "item:greek-creon-writ",
+        "place:greek-gate",
+        "resident:greek-creon",
+        "resident:greek-guard"
       ],
       "act:greek-hear-decree": [
         "place:greek-gate",
@@ -25958,9 +25726,14 @@
         "resident:greek-story-euripides-phoenician-women-first",
         "resident:greek-story-euripides-phoenician-women-second"
       ],
-      "act:greek-marathon-household-custody": [
+      "act:greek-marathon-escort-captive": [
         "flag:greek-open-door-marathon-captive-heard",
-        "item:greek-marathon-captive-bond",
+        "place:greek-road-athens-marathon",
+        "resident:greek-road-athens-marathon"
+      ],
+      "act:greek-marathon-household-custody": [
+        "flag:greek-marathon-captive-escorted",
+        "flag:greek-open-door-marathon-captive-heard",
         "place:greek-marathon",
         "resident:greek-marathon-alcmene"
       ],
@@ -25970,11 +25743,10 @@
         "resident:greek-marathon-keeper"
       ],
       "act:greek-marathon-public-custody": [
+        "flag:greek-marathon-captive-escorted",
         "flag:greek-open-door-marathon-captive-heard",
-        "item:greek-marathon-captive-bond",
         "place:greek-marathon",
-        "resident:greek-marathon-keeper",
-        "topic:claim:greek-drama:greek-marathon-captive-bond:custody-terms"
+        "resident:greek-marathon-keeper"
       ],
       "act:greek-meet-patroclus": [
         "place:greek-piraeus",
@@ -25985,6 +25757,12 @@
         "choice:greek-atreid-response=refusal",
         "place:greek-mycenae-palace",
         "resident:greek-mycenae-palace"
+      ],
+      "act:greek-myrto-pours-for-guard": [
+        "item:greek-wine-skin",
+        "place:greek-harbor",
+        "resident:greek-guard",
+        "resident:greek-shipmaster"
       ],
       "act:greek-oedipus-keep-summons-private": [
         "choice:greek-story-sophocles-oedipus-tyrannus-outcome=first",
@@ -27176,6 +26954,7 @@
         "act:greek-colonus-household-shelter"
       ],
       "flag:greek-decree-known": [
+        "act:greek-guard-asks-for-wine",
         "act:greek-hear-decree"
       ],
       "flag:greek-helen-egypt-pagasae-reported": [
@@ -27221,6 +27000,9 @@
       ],
       "flag:greek-homecoming-witness-heard": [
         "act:greek-homecoming-report-piraeus-family"
+      ],
+      "flag:greek-marathon-captive-escorted": [
+        "act:greek-marathon-escort-captive"
       ],
       "flag:greek-open-door-adrastus-heard": [
         "act:greek-open-door-hear-adrastus"
@@ -27427,16 +27209,8 @@
       "item:greek-acharnae-household-bond": [
         "flag:greek-acharnae-household-bond-signed"
       ],
-      "item:greek-ajax-appeal-witness-seal": [
-        "choice:greek-ajax-ending=appeal",
-        "flag:greek-ajax-account-ready"
-      ],
       "item:greek-ajax-cloth": [
         "flag:greek-ajax-open"
-      ],
-      "item:greek-ajax-plea": [
-        "flag:greek-ajax-open",
-        "flag:greek-ajax-plea-heard"
       ],
       "item:greek-ajax-shield": [
         "flag:greek-ajax-open"
@@ -27499,6 +27273,9 @@
       "item:greek-corinth-olives": [
         "choice:greek-story-euripides-medea-outcome=first"
       ],
+      "item:greek-creon-writ": [
+        "act:greek-creon-grants-writ"
+      ],
       "item:greek-cyclops-silenus-cheese": [
         "choice:greek-story-euripides-cyclops-outcome=first",
         "choice:greek-story-euripides-cyclops-outcome=second"
@@ -27522,15 +27299,6 @@
       ],
       "item:greek-lemnos-neoptolemus-water": [
         "choice:greek-story-sophocles-philoctetes-outcome=second"
-      ],
-      "item:greek-marathon-captive-bond": [
-        "flag:greek-open-door-marathon-captive-heard"
-      ],
-      "item:greek-marathon-guard-summons": [
-        "choice:greek-marathon-captive-disposition=public"
-      ],
-      "item:greek-marathon-household-seal": [
-        "choice:greek-marathon-captive-disposition=household"
       ],
       "item:greek-mycenae-hearing-cup": [
         "choice:greek-atreid-account=sophocles",
@@ -27892,14 +27660,10 @@
         "item:greek-olive-branch",
         "resident:greek-guard"
       ],
-      "topic:claim:greek-drama:greek-marathon-captive-bond:custody-terms": [
-        "item:greek-marathon-captive-bond"
-      ],
       "topic:greek-ajax-account-appeal": [
         "act:greek-ajax-record-appeal",
         "choice:greek-ajax-ending=appeal",
         "flag:greek-ajax-buried",
-        "item:greek-ajax-plea",
         "place:greek-greek-camp",
         "resident:greek-ajax-teucer"
       ],
@@ -27907,7 +27671,6 @@
         "act:greek-ajax-record-household",
         "choice:greek-ajax-ending=household",
         "flag:greek-ajax-buried",
-        "item:greek-ajax-plea",
         "place:greek-greek-camp",
         "resident:greek-ajax-teucer"
       ],
@@ -27915,7 +27678,6 @@
         "act:greek-ajax-record-public",
         "choice:greek-ajax-ending=public",
         "flag:greek-ajax-buried",
-        "item:greek-ajax-plea",
         "place:greek-greek-camp",
         "resident:greek-ajax-teucer"
       ],
@@ -28479,16 +28241,6 @@
       "class": "latch",
       "words": "greek-homecoming-care chosen as family"
     },
-    "choice(key=greek-marathon-captive-disposition,value=household)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-marathon-captive-disposition chosen as household"
-    },
-    "choice(key=greek-marathon-captive-disposition,value=public)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-marathon-captive-disposition chosen as public"
-    },
     "choice(key=greek-open-door-berth,value=family)": {
       "kind": "choice",
       "class": "latch",
@@ -28999,6 +28751,16 @@
       "class": "latch",
       "words": "greek-homecoming-piraeus-reported is not set"
     },
+    "flag(key=greek-marathon-captive-escorted,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-marathon-captive-escorted is not set"
+    },
+    "flag(key=greek-marathon-captive-escorted,value=true)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-marathon-captive-escorted is set"
+    },
     "flag(key=greek-open-door-adrastus-heard,value=true)": {
       "kind": "flag",
       "class": "latch",
@@ -29319,6 +29081,11 @@
       "class": "live",
       "words": "greek-argive-mother holds greek-ash-urn"
     },
+    "holding(actor=greek-creon,item=greek-creon-writ)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "greek-creon holds greek-creon-writ"
+    },
     "holding(actor=greek-guard,item=greek-creon-writ)": {
       "kind": "holding",
       "class": "live",
@@ -29328,6 +29095,16 @@
       "kind": "holding",
       "class": "live",
       "words": "greek-guard holds greek-olive-branch"
+    },
+    "holding(actor=greek-guard,item=greek-wine-skin)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "greek-guard holds greek-wine-skin"
+    },
+    "holding(actor=greek-ismene,item=greek-household-token)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "greek-ismene holds greek-household-token"
     },
     "holding(actor=greek-story-aristophanes-acharnians-first,item=greek-war-athens-sparta-bough)": {
       "kind": "holding",
@@ -29359,11 +29136,6 @@
       "class": "live",
       "words": "the traveler holds greek-agora-olives"
     },
-    "holding(item=greek-ajax-plea,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-ajax-plea"
-    },
     "holding(item=greek-ajax-shield,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -29388,11 +29160,6 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-jurors-pay"
-    },
-    "holding(item=greek-marathon-captive-bond,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-marathon-captive-bond"
     },
     "holding(item=greek-oil-flask,role=actor)": {
       "kind": "holding",
@@ -29549,11 +29316,6 @@
       "class": "live",
       "words": "greek-ash-urn lies at greek-piraeus"
     },
-    "item_at(item=greek-marathon-captive-bond,place=greek-marathon)": {
-      "kind": "item_at",
-      "class": "live",
-      "words": "greek-marathon-captive-bond lies at greek-marathon"
-    },
     "item_at(item=greek-oil-flask,place=greek-colonus)": {
       "kind": "item_at",
       "class": "live",
@@ -29578,6 +29340,11 @@
       "kind": "item_near",
       "class": "live",
       "words": "greek-ash-urn is in greek-eleusis"
+    },
+    "item_near(item=greek-household-token,place=greek-palace)": {
+      "kind": "item_near",
+      "class": "live",
+      "words": "greek-household-token is in greek-palace"
     },
     "item_near(item=greek-oil-flask,place=greek-colonus)": {
       "kind": "item_near",
@@ -29613,11 +29380,6 @@
       "kind": "item_used_up",
       "class": "live",
       "words": "greek-provisions is used up"
-    },
-    "knows(role=actor,topic=claim:greek-drama:greek-marathon-captive-bond:custody-terms)": {
-      "kind": "knows",
-      "class": "latch",
-      "words": "the traveler knows the testimony in greek-marathon-captive-bond"
     },
     "knows(role=actor,topic=greek-ajax-account-appeal)": {
       "kind": "knows",

@@ -724,23 +724,21 @@ describe("learned facts in the avatar's own view", () => {
 describe("authored topics are said at their Talk choice", () => {
   const pack = packDefinition("greek-drama");
   const originalTopics = pack.topics;
-  // The guard's decree commits on meeting him. These cases make it a Talk
-  // choice with a topic.
-  const decree = pack.choices.find((c) => c.id === "greek-hear-decree");
+  // The guard's request for Wine is a Talk choice; these cases give it a
+  // topic.
+  const decree = pack.choices.find((c) => c.id === "greek-guard-asks-for-wine");
   const topic = {
     id: decree.id,
     speaker: decree.subject,
     at: decree.at,
-    text: "A public decree forbids burial of the brother left outside the city.",
+    text: "The guard will take Wine down to Myrto at the harbor.",
     requires: decree.requires,
     choiceId: decree.id,
   };
   beforeEach(() => {
-    decree.on = "talk";
     pack.topics = [topic];
   });
   afterEach(() => {
-    decree.on = "meet";
     if (originalTopics === undefined) delete pack.topics;
     else pack.topics = originalTopics;
   });
@@ -770,7 +768,7 @@ describe("authored topics are said at their Talk choice", () => {
     expect(knowsFact(world, "vale", topic.id)).toBe(false);
     world = applyGeneratedText(world, context, response(
       context,
-      "The decree leaves his brother outside the walls without a burial.",
+      "The guard says he will drink the Wine with Myrto at the harbor.",
       marker(context.disclosures[0]),
     ));
     const restored = decodeSave(encodeSave(world));

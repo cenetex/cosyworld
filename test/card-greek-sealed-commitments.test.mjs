@@ -31,9 +31,10 @@ describe("sealed Greek ways after a commitment", () => {
   it("opens the market stall's lock with the peace, whichever sale follows", () => {
     const market = traveler(greekStart())
       .move("well").take("water-jar")
-      .move("courtyard").waitFor("baker").give("water-jar", "baker").take("bread")
-      .move("gate").waitFor("guard").trade("bread", "guard", "decree")
-      .move("palace").waitFor("creon").trade("decree", "creon", "creon-writ")
+      .move("courtyard").waitFor("baker").give("water-jar", "baker")
+      .act("ask", { item: "greek-household-token" })
+      .move("sanctuary").give("household-token", "ismene")
+      .walkWith("ismene", "palace").waitFor("creon").talk("creon")
       .move("gate").waitFor("guard").give("creon-writ", "guard")
       .move("battlefield", "cithaeron", "eleusis", "attic-farm")
       .take(WINE)

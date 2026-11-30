@@ -46,7 +46,8 @@ describe("Antigone's home is the Hollow", () => {
   });
 
   it("walks to the Hollow on her own once the way is open, carrying nothing", () => {
-    // The player earns the gate's key: bread, decree, writ, given to the guard.
+    // The player earns the gate's key: Ismene, with her token, asks Creon
+    // for his writ, and the writ goes to the guard.
     let world = createWorld();
     world.crossings["pond-greek-harbor"].discovered = true;
     world.actors.vale.place = "greek-courtyard";
@@ -60,19 +61,19 @@ describe("Antigone's home is the Hollow", () => {
       item: "greek-water-jar",
       target: "greek-baker",
     });
-    world = act(world, { kind: "take", item: "greek-bread" });
-    world = walk(world, "gate");
+    world = act(world, { kind: "ask", item: "greek-household-token" });
+    world = walk(world, "sanctuary");
     world = act(world, {
-      kind: "trade",
-      item: "greek-bread",
-      receive: "greek-decree",
+      kind: "give",
+      item: "greek-household-token",
+      target: "greek-ismene",
     });
-    world = walk(world, "palace");
     world = act(world, {
-      kind: "trade",
-      item: "greek-decree",
-      receive: "greek-creon-writ",
+      kind: "accompany",
+      target: "greek-ismene",
+      destination: "greek-palace",
     });
+    world = act(world, { kind: "talk", target: "greek-creon" });
     world = walk(
       world,
       world.actors["greek-guard"].place.replace("greek-", ""),

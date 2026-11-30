@@ -19,18 +19,16 @@ import { newWant } from "../v2/card-game/want.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 
 const AUTHORS = {
-  "greek-decree": "greek-creon",
   "greek-creon-writ": "greek-creon",
   "greek-household-token": "greek-ismene",
-  "greek-ajax-plea": "greek-ajax-teucer",
   "hoppycat-concordance-compass": "hoppycat-rill-current",
   "ratiradio-station-key": "ratiradio-rati",
   "ratiradio-request-slip": "ratiradio-rati",
   "willows-map": "willows-swede",
   "willows-pipe": "willows-swede",
 };
-const DECREE = "greek-decree",
-  WRIT = "greek-creon-writ";
+const WRIT = "greek-creon-writ",
+  CREON = "greek-creon";
 const TOKEN = "greek-household-token",
   ISMENE = "greek-ismene",
   REQUEST = `quest:${ISMENE}:${TOKEN}`;
@@ -77,15 +75,15 @@ describe("text items that teach what they say", () => {
   });
 
   it("are read by the residents who hold them, one a turn, and stay in hand", () => {
-    let w = meeting("greek-gate");
+    let w = meeting("greek-palace");
     w = wait(w);
-    expect(knows(w, "greek-guard", DECREE)).toBe(true);
+    expect(knows(w, CREON, WRIT)).toBe(true);
     w.actors.vale.place = "willows-camp";
     w = wait(wait(w));
     for (const book of ["willows-map", "willows-pipe"])
       expect(knows(w, "willows-swede", book), book).toBe(true);
-    expect(w.items[DECREE].holder).toBe("greek-guard");
-    expect(knows(w, "vale", DECREE)).toBe(false);
+    expect(w.items[WRIT].holder).toBe(CREON);
+    expect(knows(w, "vale", WRIT)).toBe(false);
   });
 
   it("turns Ismene's request face up only for the token's reader", () => {
@@ -144,11 +142,11 @@ describe("text items that teach what they say", () => {
   });
 
   it("load from an older save, locally and shared, for their holders to read", () => {
-    const played = wait(meeting("greek-gate"));
+    const played = wait(meeting("greek-palace"));
     played.items[WRIT].holder = "vale";
     const older = (world) => {
       const s = structuredClone(world);
-      s.knowledge.facts[claimsIn(DECREE)[0].id].text = "The gate stays shut to the household.";
+      s.knowledge.facts[claimsIn(WRIT)[0].id].text = "The gate stays shut to the household.";
       s.packs["greek-drama"].revision -= 1;
       return s;
     };
@@ -157,8 +155,8 @@ describe("text items that teach what they say", () => {
       decodeSave(JSON.stringify(older(played))),
       dispatchShared({ op: "upgrade", from: "full-card-world/198", world: older(shared) }).world,
     ]) {
-      expect(world.knowledge.facts[claimsIn(DECREE)[0].id].text).toBe(claimsIn(DECREE)[0].text);
-      expect(world.items[DECREE].holder).toBe("greek-guard");
+      expect(world.knowledge.facts[claimsIn(WRIT)[0].id].text).toBe(claimsIn(WRIT)[0].text);
+      expect(world.items[WRIT].holder).toBe("vale");
       expect(world.packs["greek-drama"].revision).toBe(packDefinition("greek-drama").revision);
       const read = legalActions(world, "vale").find((a) => a.kind === "read" && a.item === WRIT);
       expect(knows(play(world, read).state, "vale", WRIT)).toBe(true);

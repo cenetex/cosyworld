@@ -248,7 +248,7 @@ it("preserves an old Polyphemus bargain made with the ship’s wineskin", async 
   expect(upgraded.packs[greek].receipts[answer]).toBe(world.packs[greek].receipts[answer]);
   expect(upgraded.packs[greek].choices[`${stem}-outcome`]).toBe("second");
   expect(upgraded.gone).toContain(vesselWine);
-  expect(upgraded.items["greek-wine-skin"].holder).toBe("greek-gate");
+  expect(upgraded.items["greek-wine-skin"].holder).toBe("greek-courtyard");
   expect(upgraded.knowledge.facts[fact]).toBeUndefined();
   expect(upgraded.knowledge.known.vale[fact]).toBeUndefined();
   expect(upgraded.items[`${stem}-record`]).toBeUndefined();

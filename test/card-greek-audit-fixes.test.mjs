@@ -23,8 +23,7 @@ const marathon = "greek-marathon";
 const marathonRoad = "greek-road-athens-marathon";
 const blanket = "greek-shelter-blanket";
 const progress = "greek-open-door-marathon";
-const bond = "greek-marathon-captive-bond";
-const summons = "greek-marathon-guard-summons";
+const escorted = "greek-marathon-captive-escorted";
 const disposition = "greek-marathon-captive-disposition";
 
 describe("Attica is simply there", () => {
@@ -100,8 +99,7 @@ describe("Attica is simply there", () => {
     expect(aidState.receipts[`${progress}-blanket`]).toBe(ordinaryAid.s.turn);
     for (const step of ["enter", "daughter", "battle", "captive"])
       expect(aidState.receipts[`${progress}-${step}`]).toBeUndefined();
-    expect(entityActive(ordinaryAid.s, bond)).toBe(false);
-    expect(entityActive(ordinaryAid.s, summons)).toBe(false);
+    expect(aidState.flags[escorted]).toBeUndefined();
 
     t.talk("marathon-keeper").talk("marathon-keeper");
     expect(pack().flags[`${progress}-entered`]).toBe(true);
@@ -114,26 +112,19 @@ describe("Attica is simply there", () => {
       expect(pack().receipts[`${progress}-${step}`]).toBe(t.s.turn);
     }
     expect(pack().flags[`${progress}-done`]).toBe(true);
-    expect(t.s.items[bond].holder).toBe(marathonRoad);
     const publicCase = t.fork();
     const publicState = () => publicCase.s.packs["greek-drama"];
-    expect(entityActive(publicCase.s, summons)).toBe(false);
     publicCase.talk("marathon-keeper");
     expect(publicState().choices[disposition]).toBeUndefined();
-    publicCase.move(marathonRoad).take(bond).move(marathon);
-    publicCase.act("read", { item: bond }).talk("marathon-keeper");
+    publicCase.move(marathonRoad).act("wait");
+    expect(publicState().flags[escorted]).toBe(true);
     expect(publicState().choices[disposition]).toBeUndefined();
-    publicCase.drop(bond).act("wait");
-    expect(publicState().choices[disposition]).toBeUndefined();
-    publicCase.talk("marathon-keeper");
+    publicCase.move(marathon).talk("marathon-keeper");
     expect(publicState().choices[disposition]).toBe("public");
-    expect(publicCase.s.items[bond].holder).toBe(marathon);
-    expect(entityActive(publicCase.s, summons)).toBe(true);
     expect(decodeSave(encodeSave(publicCase.s))).toEqual(publicCase.s);
 
-    t.move(marathonRoad).take(bond).move(marathon).give(bond, "marathon-alcmene");
+    t.move(marathonRoad).act("wait").move(marathon).talk("marathon-alcmene");
     expect(pack().choices[disposition]).toBe("household");
-    expect(t.s.items[bond].holder).toBe(marathon);
     expect(decodeSave(encodeSave(t.s))).toEqual(t.s);
     t.move(marathonRoad, "athens", "piraeus");
     expect(t.s.actors.vale.place).toBe("greek-piraeus");

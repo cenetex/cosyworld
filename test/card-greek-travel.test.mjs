@@ -27,7 +27,7 @@ const docks = ["pond", "greek-harbor", "greek-piraeus"];
 const players = ["vale", "mara"];
 const pack = packDefinition("greek-drama");
 function shared(dock, seas = false, ajax = false) {
-  // After the plea at the Agora the petition and the olive branch rest
+  // After the plea at the Agora the Suppliant Bough and the Olive Bough rest
   // there, so both Athenian gates stand open. Ajax's roads open with his
   // story.
   const local = ajax

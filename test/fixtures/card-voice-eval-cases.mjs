@@ -275,9 +275,8 @@ export function perceptionScenes() {
   ].map(({ name, context, lines = {} }) => ({ name, context, lines }));
 }
 
-// The Theban City Gate shut, open, and open after the decree has gone: Vale
-// asks the Gate Guard to open it. Each speaker hears the way as the rules
-// have it.
+// The Theban City Gate shut and open: Vale asks the Gate Guard to open it.
+// Each speaker hears the way as the rules have it.
 export function gateScenes() {
   let world = selectLamp(enableMotives(atticOpening()));
   world = selectLamp(playCard(world, "move", null, "pond"), "lamp");
@@ -294,13 +293,10 @@ export function gateScenes() {
   opened.items["greek-creon-writ"].holder = "greek-guard";
   opened.actors["greek-guard"].trust.vale = 1;
   const open = playCard(opened, "move", null, "greek-gate");
-  const latched = structuredClone(open);
-  latched.items["greek-decree"].holder = "greek-palace";
   const lines = { vale: "Will you open the gate for us?" };
   return [
     ["gate shut", playCard(court, "move", null, "greek-gate")],
     ["gate open", open],
-    ["gate open, decree gone", latched],
   ].map(([name, w]) => ({
     name,
     context: step(w, "talk", "greek-guard", 0).context,

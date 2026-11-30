@@ -13,17 +13,17 @@ import { knowledgeFacts } from "../v2/card-game/knowledge.mjs";
 
 const items = packDefinition("greek-drama").items;
 const WRIT = "greek-creon-writ",
-  DECREE = "greek-decree";
+  OTHER = "greek-shovel";
 const claim = (book) => `claim:greek-drama:${book}:c0`;
 const said = (book) => `${items[book].name} says the gate stays shut.`;
 beforeEach(() => {
-  for (const book of [WRIT, DECREE]) {
+  for (const book of [WRIT, OTHER]) {
     items[book].author = "greek-creon";
     items[book].claims = [{ id: "c0", text: said(book) }];
   }
 });
 afterEach(() => {
-  for (const book of [WRIT, DECREE])
+  for (const book of [WRIT, OTHER])
     for (const key of ["author", "claims", "lifecycle"]) delete items[book][key];
 });
 
@@ -87,7 +87,7 @@ describe("the read play", () => {
   });
 
   it("lets one resident a turn read a book it holds, once", () => {
-    let w = at({ [WRIT]: "moth", [DECREE]: "keeper" });
+    let w = at({ [WRIT]: "moth", [OTHER]: "keeper" });
     const first = [];
     for (let turn = 0; turn < 3; turn++) {
       w = wait(w);
@@ -96,17 +96,17 @@ describe("the read play", () => {
     expect(first.map((r) => r.length)).toEqual([1, 1, 0]);
     expect(new Set(first.flat())).toEqual(new Set(["moth", "keeper"]));
     expect(knows(w, "moth", claim(WRIT))).toBe("read");
-    expect(knows(w, "keeper", claim(DECREE))).toBe("read");
-    w = read(at({ [WRIT]: "vale", [DECREE]: "moth" }));
+    expect(knows(w, "keeper", claim(OTHER))).toBe("read");
+    w = read(at({ [WRIT]: "vale", [OTHER]: "moth" }));
     expect(readers(w)).toEqual(["vale", "moth"]);
   });
 
   it("offers residents a claim book like any other thing", () => {
-    const w = at({ [WRIT]: "moth", [DECREE]: "station" });
+    const w = at({ [WRIT]: "moth", [OTHER]: "station" });
     expect(offers(w, WRIT, "moth")).toEqual(
       expect.arrayContaining(["read", "drop", "give"]),
     );
-    expect(offers(w, DECREE, "moth")).toContain("take");
+    expect(offers(w, OTHER, "moth")).toContain("take");
     expect(offers(w, WRIT, "keeper")).toContain("ask");
   });
 });

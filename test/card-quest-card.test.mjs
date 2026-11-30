@@ -47,11 +47,11 @@ describe("the quest card", () => {
   it("shows a Give's place only when the gift is bound to one", () => {
     const s = baseCreateWorld();
     s.actors.vale.place = "greek-gate";
-    s.items["greek-decree"].holder = "vale";
+    s.items["greek-creon-writ"].holder = "vale";
     const give = (step) => ({
       actor: "vale",
       kind: "item",
-      target: "greek-decree",
+      target: "greek-creon-writ",
       step: { verb: "give", to: "greek-guard", ...step },
     });
     // Unbound: the player, the thing and the recipient, with no place.
@@ -102,16 +102,16 @@ describe("the quest card", () => {
     const quest = {
       actor: "vale",
       kind: "item",
-      target: "greek-decree",
+      target: "greek-olive-branch",
       step: { verb: "give", to: "greek-guard" },
     };
     // The label is the verb; the caption is the card's accessible name.
     expect(questVerb(s, quest)).toBe("Give");
     expect(questCaption(quest)).toBe(
-      "Give the Burial Decree to the Gate Guard",
+      "Give Olive Bough to the Gate Guard",
     );
     const top = Math.max(
-      cardLevel(s, "greek-decree"),
+      cardLevel(s, "greek-olive-branch"),
       cardLevel(s, "greek-guard"),
     );
     expect(questTier(quest, s).id).toBe(levelTier(top).id);

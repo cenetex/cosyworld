@@ -14,17 +14,17 @@ const gate = createWorld();
 gate.actors.vale.place = "greek-gate";
 gate.actors.vale.visited.push("pond");
 gate.crossings["pond-greek-harbor"].discovered = true;
-gate.items["greek-decree"].holder = "vale";
+gate.items["greek-creon-writ"].holder = "vale";
 gate.items.lamp.holder = "attic";
 gate.actors.vale.want = {
   kind: "item",
-  target: "greek-decree",
+  target: "greek-creon-writ",
   step: { verb: "give", to: "greek-guard" },
   since: 0,
   refusals: 0,
   story: true,
 };
-gate.actors["greek-guard"].want = { kind: "item", target: "greek-decree", since: 0, refusals: 0 };
+gate.actors["greek-guard"].want = { kind: "item", target: "greek-creon-writ", since: 0, refusals: 0 };
 Object.assign(gate.actors["greek-guard"], { level: 9, xp: 36 });
 await mkdir(output, { recursive: true });
 try {
@@ -249,7 +249,7 @@ try {
     );
     assert.equal(await page.locator("#card-actions button").count(), 0, "no Discard");
 
-    // A step quest at the Theban City Gate: giving the Decree meets it and pays no XP.
+    // A step quest at the Theban City Gate: giving the Writ meets it and pays no XP.
     const gateKey = `cosyworld.reflected-shore.v1.quest-give-${width}`;
     await page.evaluate(
       ({ gateKey, save, seen }) => {
@@ -272,7 +272,7 @@ try {
     });
     assert.equal(
       await page.locator('#hand .want-frame[data-quest-id="quest:0"] > .want-card').getAttribute("aria-label"),
-      "Quest: Give the Burial Decree to the Gate Guard, near",
+      "Quest: Give Creon's Writ to the Gate Guard, near",
     );
     // The fold's tap names the quest, with no button.
     await page.locator(".action-beat-heading:not([hidden])").waitFor();
@@ -280,7 +280,7 @@ try {
       (
         await page.locator(".action-beat-heading:not([hidden])").textContent()
       ).trim(),
-      "Give the Burial Decree to the Gate Guard",
+      "Give Creon's Writ to the Gate Guard",
     );
     assert.equal(await page.locator("#card-actions button").count(), 0);
     assert.equal(
@@ -301,13 +301,13 @@ try {
     const guardTier = () =>
       page.locator('#hand [data-card="greek-guard"]').evaluate((el) => [el.dataset.tier, getComputedStyle(el).getPropertyValue("--tier-color").trim()]);
     assert.deepEqual(await guardTier(), ["common", "#c8dce6"]);
-    // The Give is done as any give is, by choosing the Decree and the guard.
+    // The Give is done as any give is, by choosing the Writ and the guard.
     await clearSelection(page);
-    await selectCard(page, "greek-decree");
+    await selectCard(page, "greek-creon-writ");
     await selectCard(page, "greek-guard");
     await readyActionButton(page, "give").click();
     await page.waitForFunction(
-      (k) => JSON.parse(localStorage.getItem(k)).actors.vale.want?.target !== "greek-decree",
+      (k) => JSON.parse(localStorage.getItem(k)).actors.vale.want?.target !== "greek-creon-writ",
       gateKey,
     );
     await ready();

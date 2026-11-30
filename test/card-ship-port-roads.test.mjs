@@ -13,10 +13,12 @@ import {
   play,
 } from "../v2/card-game/world.mjs";
 import {
+  applyPackChoice,
   entityActive,
   packDefinition,
   packDefinitions,
   packPeople,
+  packTalkChoice,
   packThings,
   transports,
 } from "../v2/card-game/pack-registry.mjs";
@@ -106,6 +108,25 @@ const KEYS = [
     ),
   ]),
 ];
+const handsKey = (c) =>
+  c.on === "talk" &&
+  c.effects.some((e) => e.kind === "give_item" && KEYS.includes(e.item));
+const sentFor = new Set(
+  pack.choices
+    .filter(handsKey)
+    .flatMap((c) => c.requires.filter((r) => r.kind === "flag" && r.value))
+    .map((r) => r.key),
+);
+const WORDS = new Set(
+  pack.choices
+    .filter(
+      (c) =>
+        handsKey(c) ||
+        (c.on === "talk" &&
+          c.effects.some((e) => e.kind === "set_flag" && sentFor.has(e.key))),
+    )
+    .map((c) => c.id),
+);
 
 const placeOf = (s, item) => {
   let holder = s.items[item]?.holder;
@@ -212,14 +233,29 @@ function reach(
       const residents = Object.keys(packPeople).filter(
         (id) => entityActive(s, id) && s.actors[id]?.place === place,
       );
-      // A trade: what a resident holds, for the thing it wants.
-      for (const id of residents)
-        if (carriable().includes(wanted(id)))
+      // A trade or a gift: what a resident holds, and its trust, for the
+      // thing it wants; then the word it sends, or the key it hands over.
+      for (const id of residents) {
+        if (carriable().includes(wanted(id))) {
+          s.actors[id].trust.vale = Math.max(1, s.actors[id].trust.vale ?? 0);
           for (const item of goods)
             if (s.items[item]?.holder === id && !pinned.includes(item)) {
               s.items[item].holder = place;
               grew = true;
             }
+        }
+        const was = s.actors.vale.place;
+        s.actors.vale.place = place;
+        const told = packTalkChoice(s, { actor: "vale", target: id });
+        if (WORDS.has(told?.choiceId) && !told.topicId) {
+          applyPackChoice(s, told, { mode: "talk" });
+          for (const item of goods)
+            if (s.items[item]?.holder === "vale" && pinned.includes(item))
+              s.items[item].holder = id;
+          grew = true;
+        }
+        s.actors.vale.place = was;
+      }
       // A making: the maker at home, each thing it consumes in its hands or
       // to hand, makes the locked thing where it waits.
       for (const id of goods) {
@@ -311,7 +347,6 @@ describe("ports reachable on foot or by a free leg home", () => {
         pinned: [
           "greek-provisions",
           "greek-creon-writ",
-          "greek-decree",
           "greek-olive-branch",
         ],
         ship: true,
@@ -560,8 +595,7 @@ const CITY = [
 const holding = (world, item, holder) => {
   world.items[item].holder = holder;
   if (item === "greek-creon-writ" && holder === "greek-guard") {
-    // An open-gate fixture supplies both authority papers and personal trust.
-    world.items["greek-decree"].holder = holder;
+    // An open-gate fixture supplies the writ and personal trust.
     world.actors[holder].trust.vale = 1;
   }
   return settleGate(world);
@@ -574,18 +608,13 @@ describe("the roads home keep the Greek story gates", () => {
       const s = stages[stage]();
       const starts = ["greek-harbor"];
       for (const from of starts) {
-        // Keep the Decree with its guard and the Writ out of reach.
+        // Keep the Writ out of reach.
         // Carrying, trading and making other goods cannot open his gate.
         const before = reach(s, from, {
-          pinned: ["greek-creon-writ", "greek-decree"],
+          pinned: ["greek-creon-writ"],
         });
         expect(has(before, BATTLEFIELD), from).toEqual([]);
-        // Nor with the decree alone: the guard holds it from the start.
-        const decree = reach(s, from, {
-          pinned: ["greek-creon-writ", "greek-decree", "greek-bread"],
-        });
-        expect(has(decree, BATTLEFIELD), from).toEqual([]);
-        // With both papers, the guard admits this trusted traveller.
+        // With the writ, the guard admits this trusted traveller.
         const after = reach(
           holding(structuredClone(s), "greek-creon-writ", "greek-guard"),
           from,
@@ -594,11 +623,12 @@ describe("the roads home keep the Greek story gates", () => {
         expect(has(after, [...AJAX_PLACES, "greek-troy"]), from).toEqual([]);
         expect(has(after, FAR_SHORES), from).toEqual([]);
       }
-      // The search itself finds the gate's key by the chain of rules 102:
-      // Dione bakes the bread from the water jar and her wheat, the bread
-      // buys the guard's decree, and the decree buys Creon's writ.
-      expect(s.usedUp).toContain("greek-bread");
-      expect(reach(s, "greek-harbor").has("greek-battlefield")).toBe(true);
+      // Creon hands over his writ once Ismene stands before him with her
+      // Household Token. The search walks no companions, so she stands there.
+      const escorted = structuredClone(s);
+      escorted.actors["greek-ismene"].place = "greek-palace";
+      escorted.items["greek-household-token"].holder = "greek-ismene";
+      expect(reach(escorted, "greek-harbor").has("greek-battlefield")).toBe(true);
     });
 
   for (const stage of ["open door", "ajax"])
@@ -609,15 +639,15 @@ describe("the roads home keep the Greek story gates", () => {
         // reaches the battlefield but never the city: the guard bars his
         // gate both ways.
         const before = reach(s, from, {
-          pinned: ["greek-creon-writ", "greek-decree"],
+          pinned: ["greek-creon-writ"],
         });
         expect(before.has("greek-battlefield"), from).toBe(true);
         expect(has(before, THEBES), from).toEqual([]);
-        // Both papers and personal trust open the city to the land route.
+        // The writ and personal trust open the city to the land route.
         const after = reach(
           holding(structuredClone(s), "greek-creon-writ", "greek-guard"),
           from,
-          { pinned: ["greek-creon-writ", "greek-decree"] },
+          { pinned: ["greek-creon-writ"] },
         );
         expect(has(after, THEBES), from).toEqual(THEBES);
       }
@@ -651,7 +681,7 @@ describe("the roads home keep the Greek story gates", () => {
         "greek-olive-branch",
         "greek-provisions",
       ];
-      // On foot, with no petition, truce or provisions: the Sacred Way and
+      // On foot, with no bough or provisions: the Sacred Way and
       // the Long Walls need nothing.
       const walked = reach(s, "greek-harbor", { pinned: keys });
       expect(has(walked, CITY)).toEqual(CITY);

@@ -484,7 +484,6 @@ describe("Before the Burial", () => {
 
   it("earns the guard's passage through Dione's bread and Creon's writ", () => {
     const { supplied } = funeralJourney(courtyard("opening"));
-    expect(supplied.items["greek-decree"].holder).toBe("greek-creon");
     expect(supplied.items["greek-creon-writ"].holder).toBe("greek-guard");
     expect(exits(supplied, GATE, "vale")).toContain(BATTLEFIELD);
     expect(done(supplied, "return-water-jar")).toBeTruthy();

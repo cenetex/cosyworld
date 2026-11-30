@@ -148,7 +148,7 @@ describe("claims learned by reading", () => {
     const memory = (v) => v.knowledge.known.vale[id(0)];
     for (const change of [
       (v) => (memory(v).teller = "moth"),
-      (v) => (memory(v).book = "greek-decree"),
+      (v) => (memory(v).book = "greek-shovel"),
       (v) => delete memory(v).book,
       (v) => delete Object.assign(memory(v), { kind: "witnessed" }).book,
       (v) => (v.knowledge.facts[id(0)].source.witnesses = ["moth"]),

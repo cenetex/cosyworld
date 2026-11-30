@@ -17,7 +17,6 @@ function learnedGuard(commit = (world, action) => play(world, action)) {
   world.actors.vale.place = "greek-gate";
   world.packs["greek-drama"].met[guard] = 0;
   world.items["greek-creon-writ"].holder = guard;
-  world.items["greek-decree"].holder = "vale";
   settleGuards(world);
   for (const pick of [
     (a) => a.kind === "ask" && a.item === "greek-creon-writ",

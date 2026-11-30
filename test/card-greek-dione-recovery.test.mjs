@@ -4,6 +4,7 @@ import { courseOptions } from "../v2/card-game/pack-transport.mjs";
 import { decodeSave, encodeSave, exits } from "../v2/card-game/world.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
+import { openGreekGate } from "./helpers/greek-gate.mjs";
 
 const PACK = "greek-drama";
 const COURTYARD = "greek-courtyard";
@@ -28,7 +29,7 @@ const bake = (t) =>
     .take(BREAD);
 
 function packCargo(t) {
-  t.move("gate").take("wine-skin").move(COURTYARD, "harbor");
+  t.move(COURTYARD).take("wine-skin").move("harbor");
   t.waitFor("shipmaster").give(BREAD, "shipmaster");
   t.waitFor("shipmaster").give("wine-skin", "shipmaster");
   t.move("well", "palace", "sanctuary").take("figs").move("harbor");
@@ -72,9 +73,8 @@ describe("Dione's wheat recovery", () => {
     expect(t.s.packs[PACK].receipts[RECOVER]).toBeGreaterThan(firstRecovery);
     expect(t.s.items[WHEAT].holder).toBe(COURTYARD);
     bake(t);
-    t.move("gate").trade(BREAD, "guard", "decree");
-    t.move("palace").trade("decree", "creon", "creon-writ");
-    t.move("gate").waitFor("guard").give("creon-writ", "guard");
+    t.act("eat", { item: BREAD, target: null });
+    openGreekGate(t.s);
     expect(exits(t.s, "greek-gate", "vale")).toContain("greek-battlefield");
     t.move(COURTYARD);
     expect(recovery(t.s)).toBe(false);

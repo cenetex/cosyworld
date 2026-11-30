@@ -5,7 +5,7 @@ import { openDoorStart, theseusBough, traveler } from "./helpers/open-door.mjs";
 
 // The Sacred Way joins Eleusis and the Agora. The Long Walls join the
 // City Road Fork and Piraeus. Both roads are open from either end
-// from the start: no petition, burial or truce is read by either road.
+// from the start: no bough or burial is read by either road.
 const SACRED = "greek-road-athens-eleusis",
   WALLS = "greek-road-athens-piraeus";
 const opens = (s, from, road) => exits(s, from, "vale").includes(road);

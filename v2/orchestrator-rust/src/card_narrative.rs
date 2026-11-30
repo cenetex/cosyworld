@@ -3184,8 +3184,8 @@ pub(crate) mod tests {
         }
         assert!(profiles()["greek-courtyard"]["persona"].is_null());
         assert_eq!(
-            profiles()["greek-decree"]["persona"],
-            "Creon’s decree forbidding burial of the brother left outside the city."
+            profiles()["greek-creon-writ"]["persona"],
+            "Creon’s written leave for the household to bury the brother."
         );
     }
 
