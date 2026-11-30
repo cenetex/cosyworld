@@ -206,7 +206,7 @@ mod tests {
         let philosopher = resident("wittgenstein").unwrap();
         assert!(fixed.contains(&philosopher));
         assert_eq!(philosopher.name, "Wittgenstein");
-        assert_eq!(philosopher.place, "behind-station");
+        assert_eq!(philosopher.place, "greek-academy-workshop");
         assert_eq!(
             philosopher.portrait,
             "/card-game/assets/wittgenstein/wittgenstein.webp"
@@ -232,7 +232,7 @@ mod tests {
         assert_eq!(super::super::validate(&request, &roster), Ok(()));
         let context = super::super::scene(&philosopher, &roster, &request).unwrap();
         assert_eq!(context.speakers, ["wittgenstein"]);
-        assert_eq!(context.location, "behind-station");
+        assert_eq!(context.location, "greek-academy-workshop");
         assert!(context.channel);
         assert_eq!(
             super::super::profile(&philosopher)["seed"],
@@ -246,7 +246,7 @@ mod tests {
         let philosopher = resident("baudrillard").unwrap();
         assert!(fixed.contains(&philosopher));
         assert_eq!(philosopher.name, "Baudrillard");
-        assert_eq!(philosopher.place, "behind-station");
+        assert_eq!(philosopher.place, "greek-academy-gallery");
         assert_eq!(
             philosopher.portrait,
             "/card-game/assets/baudrillard/baudrillard.webp"
@@ -272,7 +272,7 @@ mod tests {
         assert_eq!(super::super::validate(&request, &roster), Ok(()));
         let context = super::super::scene(&philosopher, &roster, &request).unwrap();
         assert_eq!(context.speakers, ["baudrillard"]);
-        assert_eq!(context.location, "behind-station");
+        assert_eq!(context.location, "greek-academy-gallery");
         assert!(context.channel);
         assert_eq!(
             super::super::profile(&philosopher)["seed"],

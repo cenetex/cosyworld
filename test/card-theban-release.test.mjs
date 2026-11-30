@@ -19,6 +19,7 @@ import {
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { conditionMet } from "../v2/card-game/pack-rules.mjs";
+import { academyRooms } from "../v2/card-game/world/academy-layout.mjs";
 import { learnLane, summonTransport } from "../v2/card-game/pack-transport.mjs";
 import {
   backdrop,
@@ -91,7 +92,7 @@ const scyllaPlaces = [
 ];
 const openRoads = pack.release.places.filter(
   (id) =>
-    ![...openingPlaces, ...gatedPlaces, ...beyondAjax, ...scyllaPlaces].includes(
+    ![...openingPlaces, ...gatedPlaces, ...beyondAjax, ...scyllaPlaces, ...academyRooms].includes(
       id,
     ),
 );

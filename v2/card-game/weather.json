@@ -76,9 +76,15 @@
         "greek-road-colonus-marathon",
         "greek-assembly",
         "greek-attic-farm",
+        "greek-academy",
+        "greek-academy-court",
         "greek-marathon"
       ],
       "shelter": [
+        "greek-academy-porch",
+        "greek-academy-walk",
+        "greek-academy-workshop",
+        "greek-academy-gallery",
         "greek-demos-house",
         "greek-thinkery",
         "greek-jury-house"

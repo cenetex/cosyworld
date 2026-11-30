@@ -71,7 +71,7 @@ fn pack_sources(v2: &Path, id: &str) -> Result<(Pack, Bridge), String> {
             return Err(format!("{id}: invalid place id or exits at {place_id}"));
         }
     }
-    release::add_encounter_choices(&mut pack, &directory.join("situations/00-encounters.json"))?;
+    release::add_situation_choices(&mut pack, &directory.join("situations"))?;
     release::check(&pack)?;
     Ok((pack, bridge))
 }

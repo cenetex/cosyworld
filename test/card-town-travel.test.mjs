@@ -56,7 +56,10 @@ describe("local town visits and road history", () => {
     expect(exits(w, "greek-city-road-fork", "vale")).toContain(
       "greek-road-athens-piraeus",
     );
-    expect(exits(w, "greek-colonus", "vale")).toEqual(["greek-attic-farm"]);
+    expect(exits(w, "greek-colonus", "vale")).toEqual([
+      "greek-attic-farm",
+      "greek-academy",
+    ]);
     expect(exits(w, "greek-piraeus", "vale")).toEqual([
       "greek-road-athens-piraeus",
       "greek-road-saronic",

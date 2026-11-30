@@ -179,7 +179,7 @@ describe("the second row, played in a created world", () => {
   });
 
   it("XV: carries off a thing that someone else wants", () => {
-    let s = only("arcanum-15", 20);
+    let s = only("arcanum-15", 16);
     expect(bindingOf(s, deck.cards[0], "vale").thing).toBe("lamp");
     expect(s.actors.moth.want).toMatchObject({ kind: "item", target: "lamp" });
     s = act(s, { kind: "take", item: "lamp" });
@@ -187,7 +187,7 @@ describe("the second row, played in a created world", () => {
     expect(reward(s)).toBe(false);
     s = act(s, walk("pond"));
     expect(proved(collect(s))).toEqual(["arcanum-15"]);
-    let t = only("arcanum-15", 20);
+    let t = only("arcanum-15", 16);
     t.items.cloth.holder = "station";
     t = act(t, { kind: "take", item: "cloth" });
     t = act(t, walk("pond"));

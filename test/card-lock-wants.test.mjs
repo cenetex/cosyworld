@@ -1,3 +1,4 @@
+import { academyRoom } from "../v2/card-game/world/academy-layout.mjs";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import "./helpers/still-cast.mjs";
@@ -530,6 +531,7 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     const empty = [];
     for (const def of boxDefs()) {
       if (def.kind === "ship" && !entityActive(s, def.at)) continue;
+      if (def.kind === "way" && academyRoom(def.id)) continue;
       const goalsOfBox = goalsFor(s, def, "vale").slice(0, MOST_GOALS);
       if (!goalsOfBox.length) empty.push(`${def.kind}:${def.at}>${def.id}`);
       for (const goal of goalsOfBox) {
@@ -562,8 +564,8 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     const s = world();
     const def = boxDefs().find((d) => d.id === "greek-argos-tomb");
     s.actors.vale.place = def.at;
-    expect(lockWords(s, def.id)).not.toContain("Record");
-    expect(lockWords(s, def.id, () => true)).toContain("Record");
+    expect(lockWords(s, def.id)).toBe("Discover somewhere");
+    expect(lockWords(s, def.id, () => true)).toBe("Discover the Argolid Crossroads");
   });
 
   it("words a quest a fresh traveler knows without its undiscovered names", () => {

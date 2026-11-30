@@ -1,3 +1,4 @@
+import { academyHomes } from "../v2/card-game/world/academy-layout.mjs";
 import { questing } from "./helpers/first-quest.mjs";
 import { describe, expect, it } from "vitest";
 import {
@@ -413,9 +414,11 @@ describe("one want per avatar", () => {
           !world.actors[id].want &&
           !world.actors[id].content &&
           !isElysiumModel(id) &&
+          !Object.hasOwn(academyHomes, id) &&
           !(id === "vale" || players.includes(id)),
       );
     const checkWants = () => {
+      for (const id of Object.keys(academyHomes)) expect(world.actors[id].want).toBeNull();
       expect(wantless(), `turn ${world.turn}`).toEqual([]);
       for (const id of ELYSIUM_MODEL_IDS) {
         const encounter = world.elysiumEncounters?.[id];

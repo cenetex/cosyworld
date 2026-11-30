@@ -233,8 +233,8 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
 // waited on until just before dusk (test/helpers/long-play.mjs).
 #[test]
 fn a_busy_played_world_plays_well_inside_the_deadline() {
-    let mut world: Value =
-        serde_json::from_str(&played_save("test/helpers/long-play.mjs", "busyDusk()")).unwrap();
+    let save = played_save("test/helpers/long-play.mjs", "busyDusk()");
+    let mut world: Value = serde_json::from_str(&save).unwrap();
     let seats = |op: &str, world: &Value| json!({"op":op,"world":world,"actor":"vale","claimed":["vale"],"present":["vale"]});
     let mut slowest = std::time::Duration::ZERO;
     for _ in 0..12 {
@@ -256,15 +256,34 @@ fn a_busy_played_world_plays_well_inside_the_deadline() {
     }
     eprintln!("busy played world: slowest play {slowest:?}");
     assert!(slowest < std::time::Duration::from_millis(1500));
-    let save = played_save("test/helpers/long-play.mjs", "busyDusk()");
-    let mut created = World::create(Some(&save)).unwrap();
-    created.claimed[0] = 1;
-    created.present[0] = 1;
-    for version in ["full-card-world/235", engine::version()] {
-        let mut world = World {
-            version: version.into(),
-            ..created.clone()
-        };
+    let historical_version = "full-card-world/235";
+    let historical_content = include_str!("../../../../test/fixtures/card-content-rules-235.json");
+    let historical_hash = content::hash(historical_content);
+    let c = rusqlite::Connection::open_in_memory().unwrap();
+    full_store::schema(&c).unwrap();
+    c.execute(
+        "INSERT INTO card_full_packs(hash,revision,content) VALUES(?,?,?)",
+        rusqlite::params![historical_hash, historical_version, historical_content],
+    )
+    .unwrap();
+    content::preload(&c, &historical_hash).unwrap();
+    let historical_game = engine::reduce_pack(
+        historical_version,
+        Some(&historical_hash),
+        json!({"op":"create","seed":9,"history":true}),
+    )
+    .unwrap();
+    let current = World::create(Some(&save)).unwrap();
+    let historical = World {
+        version: historical_version.into(),
+        game: historical_game["world"].clone(),
+        claimed: [0; 8],
+        present: [0; 8],
+        pack: Some(historical_hash),
+    };
+    for mut world in [historical, current] {
+        world.claimed[0] = 1;
+        world.present[0] = 1;
         let (mut slowest, mut total) = (std::time::Duration::ZERO, std::time::Duration::ZERO);
         let mut viewing = std::time::Duration::ZERO;
         for _ in 0..12 {
@@ -278,7 +297,8 @@ fn a_busy_played_world_plays_well_inside_the_deadline() {
             total += started.elapsed();
         }
         eprintln!(
-            "busy checkpoint at {version}: slowest play {slowest:?}, mean {:?}, mean view {:?}",
+            "busy checkpoint at {}: slowest play {slowest:?}, mean {:?}, mean view {:?}",
+            world.version,
             total / 12,
             viewing / 12
         );
