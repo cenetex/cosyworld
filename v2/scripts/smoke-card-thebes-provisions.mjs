@@ -263,7 +263,7 @@ try {
     assert.equal(home.items["greek-provisions"].holder, "vale");
     assert.ok(!home.usedUp.includes("greek-provisions"));
     // Back at Dione's courtyard the eaten-in bread waits locked again;
-    // nothing regrows: it waits for the jar and the wheat.
+    // it waits for the jar and the grain.
     await go("greek-courtyard");
     const bread = card("greek-bread");
     await bread.waitFor({ state: "attached" });

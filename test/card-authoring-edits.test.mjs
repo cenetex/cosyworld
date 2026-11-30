@@ -72,7 +72,7 @@ describe("atomic authoring edits", () => {
       holder: "vale",
     });
     assert.equal(data.pack.items.oil.holder, "a");
-    data.pack.items.oil.regrow = "dawn";
+    data.pack.items.oil.startsUsed = true;
     assert.throws(() => moveCard(data, "items", "oil", "vale"), /location/);
     assert.doesNotThrow(() => moveCard(data, "items", "oil", "b"));
     assert.throws(() => moveCard(data, "avatars", "vale", "vale"));

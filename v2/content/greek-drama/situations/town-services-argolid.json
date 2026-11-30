@@ -1,42 +1,30 @@
 {
   "items": {
     "greek-argive-barley-cakes": {
-      "name": "Argive Barley Cakes",
+      "type": "greek-wheat",
       "holder": "greek-argolid-road",
       "home": "greek-argolid-road",
-      "tags": ["food", "staple"],
-      "regrow": "dawn",
-      "absentReturn": true,
-      "art": "assets/greek-drama/provision-basket.png",
-      "seed": "Barley cakes from the Argive farms, set out at the crossroads each morning."
+      "absentReturn": true
     },
     "greek-corinth-amphora": {
-      "name": "Corinthian Amphora",
+      "type": "greek-wine-skin",
       "holder": "greek-corinth",
       "home": "greek-corinth",
-      "startsUsed": true,
-      "tags": ["staple"],
-      "locked": {
-        "by": "greek-story-euripides-medea-first",
-        "consumes": ["greek-oil-flask", "greek-wine-skin"]
-      },
-      "absentReturn": true,
-      "art": "assets/greek-drama/water-jar.png",
-      "seed": "A painted Corinthian jar of wine, sealed with oil for a long road."
+      "absentReturn": true
     },
     "greek-sea-stores": {
-      "name": "Sea Stores",
+      "name": "Travel Provisions",
       "holder": "greek-pagasae",
       "home": "greek-pagasae",
+      "art": "assets/greek-drama/provisions.png",
+      "seed": "Grain and wine packed for the road or the sea.",
+      "tags": ["food", "staple"],
       "startsUsed": true,
-      "tags": ["staple"],
       "locked": {
         "by": "greek-pagasae-pilot",
-        "consumes": ["greek-argive-barley-cakes", "greek-corinth-amphora"]
+        "consumes": ["greek-wheat", "greek-wine-skin"]
       },
-      "absentReturn": true,
-      "art": "assets/greek-drama/provisions.png",
-      "seed": "Barley cakes and sealed wine packed for a crossing to the islands."
+      "absentReturn": true
     }
   },
   "choices": [

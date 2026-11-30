@@ -163,7 +163,7 @@ it("leaves human choices undecided and does not inspect a sleeping partner's han
   expect(knowledge(world, "mara")).toEqual([]);
 });
 
-it("Dione's wheat offer during Talk is conditional and does not transfer the sack", () => {
+it("Dione's wheat offer during Talk is conditional and does not transfer the grain", () => {
   let world = encounter("greek-baker");
   world.items["greek-wheat"].holder = "greek-baker";
   world.actors["greek-baker"].want = null;
@@ -173,5 +173,5 @@ it("Dione's wheat offer during Talk is conditional and does not transfer the sac
   expect(context.outcome.card.kind).toBe("talk");
   expect(world.items["greek-wheat"].holder).toBe("greek-baker");
   expect(knowledge(world, "greek-baker")).toContain(
-    "If Vale asked me for Sack of Wheat, I would agree to give it.");
+    "If Vale asked me for Grain, I would agree to give it.");
 });

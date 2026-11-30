@@ -326,7 +326,7 @@ it("translates known directions in revision 47 saves and lets travelers leave th
   const shared = dispatchShared({ op: "create", save });
   expect(shared.ok, shared.error).toBe(true);
   for (const loaded of [decodeSave(save), shared.world]) {
-    expect(loaded.packs[greek].revision).toBe(51);
+    expect(loaded.packs[greek].revision).toBe(packDefinition(greek).revision);
     expect(loaded.items.bell.holder).toBe("vale");
     expect(loaded.actors.vale.place).toBe(walls);
     expect(knownRoute(loaded, "vale", agora, walls)).toEqual([agora, avenue, fork, walls]);

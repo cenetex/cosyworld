@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 // The server hosts the shared rules bundle with content from the host; the
 // browser runs the same modules directly. Through a whole item cycle (the
-// set give, a spending voyage with the cargo on deck, regrowth, the dawn safeguard, a kit scatter
+// set give, a spending voyage with the cargo on deck, the return home, the dawn safeguard, a kit scatter
 // and a sealed gate's quest) both must commit the same world, step by step.
 vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
   const { sealedGardenFixture } = await import(

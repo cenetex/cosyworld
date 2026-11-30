@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 51,
+  "revision": 52,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3437,7 +3437,7 @@
         "target": "greek-assembly",
         "step": {
           "verb": "lay",
-          "items": ["greek-barley-sack"]
+          "items": ["greek-wheat"]
         }
       },
       "tastes": {
@@ -3595,7 +3595,7 @@
       "absentReturn": true
     },
     "greek-wheat": {
-      "name": "Sack of Wheat",
+      "name": "Grain",
       "holder": "greek-baker",
       "art": "assets/greek-drama/wheat.png",
       "home": "greek-piraeus",
@@ -3608,7 +3608,6 @@
       "art": "assets/greek-drama/figs.png",
       "home": "greek-sanctuary",
       "tags": ["food", "staple"],
-      "regrow": "dawn",
       "absentReturn": true
     },
     "greek-wine-skin": {
@@ -3898,10 +3897,10 @@
       "absentReturn": true
     },
     "greek-shelter-blanket": {
-      "name": "The Shelter Blanket",
+      "name": "Linen",
       "holder": "greek-piraeus",
-      "art": "assets/greek-drama/shelter-blanket.png",
-      "seed": "A dry blanket for guests at the Marathon Altar."
+      "art": "assets/greek-drama/funeral-cloth.png",
+      "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak."
     },
     "greek-ajax-shield": {
       "name": "Ajax’s Shield",
@@ -3942,9 +3941,8 @@
       ]
     },
     "greek-ajax-cloth": {
-      "name": "The Camp’s Burial Cloth",
+      "type": "greek-shelter-blanket",
       "holder": "greek-greek-camp",
-      "art": "assets/greek-drama/ajax-cloth.png",
       "requires": [
         {
           "kind": "flag",

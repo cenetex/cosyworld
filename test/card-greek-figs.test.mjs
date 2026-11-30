@@ -104,7 +104,7 @@ describe("Greek Dried Figs", () => {
       expect(world.items[FIGS].holder).toBe(PALACE);
       world = play(world, "vale", "take", { item: FIGS });
       world = play(world, "vale", "eat", { item: FIGS, target: null });
-      expect(world.usedUp).toContain(FIGS);
+      expect(world.usedUp).not.toContain(FIGS);
       expect(world.items[FIGS].holder).toBe(SANCTUARY);
 
       arrive(world, "vale", CRAG);
@@ -127,7 +127,8 @@ describe("Greek Dried Figs", () => {
 
       world = play(claimed.world, "mara", "take", { item: FIGS });
       world = play(world, "mara", "eat", { item: FIGS, target: null });
-      expect(world.usedUp).toContain(FIGS);
+      expect(world.usedUp).not.toContain(FIGS);
+      expect(world.items[FIGS].holder).toBe(SANCTUARY);
       expect(claim(world, "mara")).toBeUndefined();
       expect(decodeSave(encodeSave(world)).packs[PACK].receipts[SUPPLY]).toBe(
         claimed.world.turn,
@@ -135,7 +136,7 @@ describe("Greek Dried Figs", () => {
     },
   );
 
-  it("uses the Sanctuary Figs to pack Myrto’s provisions and renews them at dawn", () => {
+  it("uses the Sanctuary Figs to pack Myrto’s provisions and sends them straight home", () => {
     const t = seaRoad(traveler(greekStart()));
     const craft = t.s.log.findLast(({ verb }) => verb === "craft");
     expect(craft).toMatchObject({
@@ -143,9 +144,10 @@ describe("Greek Dried Figs", () => {
       consumedIds: ["greek-bread", FIGS, "greek-wine-skin"],
     });
     expect(t.s.actors.vale.place).toBe("greek-piraeus");
-    expect(t.s.usedUp).toContain(FIGS);
+    expect(t.s.usedUp).not.toContain(FIGS);
+    expect(t.s.items[FIGS].holder).toBe(SANCTUARY);
     expect(t.s.usedUp).not.toContain("greek-wine-skin");
-    expect(entityActive(decodeSave(encodeSave(t.s)), FIGS)).toBe(false);
+    expect(entityActive(decodeSave(encodeSave(t.s)), FIGS)).toBe(true);
     const atCrag = t.fork();
     arrive(atCrag.s, "vale", CRAG);
     expect(legalActions(atCrag.s).some((a) => a.choiceId === SUPPLY)).toBe(
@@ -154,10 +156,6 @@ describe("Greek Dried Figs", () => {
     followIo(atCrag).act("choose", { choiceId: SUPPLY });
     expect(atCrag.s.items[FIGS].holder).toBe(CRAG);
     expect(atCrag.s.usedUp).not.toContain(FIGS);
-    beforeDawn(t.s);
-    t.act("wait");
-    expect(entityActive(t.s, FIGS)).toBe(true);
-    expect(t.s.items[FIGS].holder).toBe(SANCTUARY);
   });
 
   it("upgrades a revision 41 Crag stock without taking live Sanctuary Figs", () => {

@@ -2,7 +2,7 @@
 // field shapes, this proves the loops cannot strand a world: a thing that is
 // used up and still needed elsewhere renews, a spending lane has a free way
 // back, and a repeating give is fed only by things that renew.
-const REGROW_EVENTS = ["dawn", "dusk", "rest"];
+const ITEM_EVENTS = ["dawn", "dusk", "rest"];
 const CUSTODY = ["holding", "item_near", "item_at", "item_present"];
 const record = (v) => v && typeof v === "object" && !Array.isArray(v);
 const owns = (o, key) =>
@@ -34,7 +34,6 @@ const STOCK_FIELDS = [
   "type",
   "holder",
   "home",
-  "regrow",
   "startsUsed",
   "absentReturn",
   "requires",
@@ -136,9 +135,9 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
     choices.filter((c) =>
       (c.effects || []).some((e) => e.kind === "drop_item" && e.item === id),
     );
-  // A thing renews when it has a home (regrowing there, made there again,
-  // or, rules 102, sent straight back there once used), or when a repeating
-  // give makes it from things that renew.
+  // A thing renews when it has a home (made there again, or sent straight
+  // back there once used), or when a repeating give makes it from things
+  // that renew.
   const renews = (id, seen = new Set()) => {
     const thing = items[id];
     if (!thing || seen.has(id)) return false;
@@ -186,7 +185,6 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
       );
     if (
       i.home === undefined &&
-      i.regrow === undefined &&
       !i.startsUsed &&
       !i.locked &&
       i.absentReturn === undefined
@@ -194,8 +192,6 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
       continue;
     check(
       (i.home === undefined || owns(places, i.home)) &&
-        (i.regrow === undefined ||
-          (REGROW_EVENTS.includes(i.regrow) && i.home !== undefined)) &&
         (i.startsUsed === undefined || i.startsUsed === true) &&
         (i.absentReturn === undefined ||
           (i.absentReturn === true && i.home !== undefined)) &&
@@ -203,14 +199,12 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
         // (rules 102); one that rests used up rests in a place.
         (owns(places, i.holder) ||
           (owns(pack.avatars, i.holder) &&
-            !i.regrow &&
             !i.startsUsed &&
             !i.locked)),
-      `item ${id} home, regrow and startsUsed need a place of the pack to rest at`,
+      `item ${id} home and startsUsed need a place of the pack to rest at`,
     );
     check(
       !i.startsUsed ||
-        i.regrow !== undefined ||
         i.locked !== undefined ||
         drops(id).length > 0,
       `item ${id} starts used up but nothing brings it into play`,
@@ -285,7 +279,7 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
       ) &&
       idOk(kit.id) &&
       !kitIds.has(kit.id) &&
-      REGROW_EVENTS.includes(kit.on) &&
+      ITEM_EVENTS.includes(kit.on) &&
       Array.isArray(kit.items) &&
       kit.items.length >= 1 &&
       kit.items.length <= 12 &&

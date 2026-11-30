@@ -4,7 +4,7 @@
       "id": "greek-dione-recover-wheat",
       "subject": "greek-baker",
       "at": "greek-courtyard",
-      "text": "Dione has the sack of wheat brought back from Piraeus. Bring her water to bake another loaf.",
+      "text": "Dione has the grain brought back from Piraeus. Bring her water to bake another loaf.",
       "on": "talk",
       "humanOnly": true,
       "repeats": true,

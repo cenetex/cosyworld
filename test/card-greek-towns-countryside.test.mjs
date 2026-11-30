@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
-import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import { handOver } from "./helpers/greek-objects.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
@@ -23,33 +22,23 @@ function at(place) {
   if (s.items.lamp.holder === "vale") s.items.lamp.holder = "pond";
   return reload(s);
 }
-function dawn(s) {
-  let t = (Math.floor(s.turn / DAYLIGHT_TURNS) + 1) * DAYLIGHT_TURNS;
-  if ((t / DAYLIGHT_TURNS) % 2 !== 0) t += DAYLIGHT_TURNS;
-  s.turn = t - 1;
-  s.revision = Math.max(s.revision, s.turn);
-  return act(reload(s), { kind: "wait", sleep: undefined });
-}
 const said = (s, text) => s.log.some((e) => e.text?.includes(text));
 
 describe("Acharnae Market", () => {
-  it("restocks barley meal and olives at dawn after they are eaten", () => {
-    for (const id of [BARLEY, OLIVES]) {
-      expect(pack.items[id]).toMatchObject({ home: MARKET, regrow: "dawn" });
-      let s = at(MARKET);
-      expect(s.items[id].holder).toBe(MARKET);
-      s = act(s, { kind: "take", item: id });
-      s = act(s, { kind: "eat", item: id });
-      expect(s.usedUp).toContain(id);
-      s = dawn(s);
-      expect(s.usedUp).not.toContain(id);
-      expect(s.items[id].holder).toBe(MARKET);
-    }
+  it("keeps Grain and Olives at the market, back home as soon as they are used", () => {
+    expect(pack.items[BARLEY]).toMatchObject({ home: MARKET, type: "greek-wheat" });
+    expect(pack.items[OLIVES]).toMatchObject({ home: MARKET, type: "greek-agora-olives" });
+    let s = at(MARKET);
+    for (const id of [BARLEY, OLIVES]) expect(s.items[id].holder).toBe(MARKET);
+    s = act(s, { kind: "take", item: OLIVES });
+    s = act(s, { kind: "eat", item: OLIVES });
+    expect(s.usedUp).not.toContain(OLIVES);
+    expect(s.items[OLIVES].holder).toBe(MARKET);
   });
 });
 
 describe("the Cithaeron sanctuary", () => {
-  it("has Cadmus pack a basket from Acharnae's barley and olives", () => {
+  it("has Cadmus pack Travel Provisions from Acharnae's grain and olives", () => {
     let s = at(SHRINE);
     expect(s.usedUp).toContain(BASKET);
     s.items[BARLEY].holder = "vale";
@@ -60,7 +49,10 @@ describe("the Cithaeron sanctuary", () => {
     s = act(s, { kind: "give", item: OLIVES, target: CADMUS });
     expect(s.usedUp).not.toContain(BASKET);
     expect(s.items[BASKET].holder).toBe(SHRINE);
-    expect(s.usedUp).toEqual(expect.arrayContaining([BARLEY, OLIVES]));
+    for (const id of [BARLEY, OLIVES]) {
+      expect(s.usedUp).not.toContain(id);
+      expect(s.items[id].holder).toBe(MARKET);
+    }
   });
 
   it("has Cadmus name the roads on and back once the rite is settled", () => {

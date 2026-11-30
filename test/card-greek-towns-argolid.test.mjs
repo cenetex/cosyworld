@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
@@ -22,47 +21,23 @@ const carry = (s, ...items) => {
   return s;
 };
 const lastWords = (t) => t.s.log.filter((e) => e.verb === "talk").at(-1)?.text;
-function nextDawn(s) {
-  let t = (Math.floor(s.turn / DAYLIGHT_TURNS) + 1) * DAYLIGHT_TURNS;
-  if ((t / DAYLIGHT_TURNS) % 2 !== 0) t += DAYLIGHT_TURNS;
-  s.turn = t - 1;
-  s.revision = Math.max(s.revision, s.turn);
-  return traveler(reload(s)).act("wait", {});
-}
-
 describe("the Argolid, the makers' town", () => {
-  it("sets out fresh barley cakes at the crossroads each dawn", () => {
+  it("keeps Grain at the crossroads and Wine at Corinth, back home once used", () => {
     const fresh = greekStart();
     expect(fresh.items[CAKES].holder).toBe(CROSSROADS);
-    const t = standAt(fresh, CROSSROADS).take(CAKES);
-    t.act("eat", { item: CAKES, target: null });
-    expect(t.s.usedUp).toContain(CAKES);
-    const after = nextDawn(t.s);
-    expect(after.s.usedUp).not.toContain(CAKES);
-    expect(after.s.items[CAKES].holder).toBe(CROSSROADS);
-  });
-
-  it("has Medea's Nurse seal an amphora from Theban oil and wine", () => {
-    const fresh = greekStart();
-    expect(fresh.usedUp).toContain(AMPHORA);
-    expect(fresh.items["greek-oil-flask"].holder).not.toBe(CORINTH);
-    expect(fresh.items["greek-wine-skin"].holder).not.toBe(CORINTH);
-    const t = standAt(carry(fresh, "greek-oil-flask", "greek-wine-skin"), CORINTH)
-      .drop("oil-flask")
-      .drop("wine-skin");
+    expect(fresh.items[AMPHORA].holder).toBe(CORINTH);
+    expect(fresh.usedUp).not.toContain(AMPHORA);
+    const t = standAt(fresh, CORINTH).take(AMPHORA);
+    t.act("eat", { item: AMPHORA, target: null });
     expect(t.s.usedUp).not.toContain(AMPHORA);
     expect(t.s.items[AMPHORA].holder).toBe(CORINTH);
-    expect(t.s.log.find((e) => e.verb === "craft")?.text).toBe(
-      "Medea’s Nurse uses the Olive Oil and the Wine. The Corinthian Amphora is ready.",
-    );
   });
 });
 
 describe("Pagasae, the Scylla's supply port", () => {
-  it("has Philon pack sea stores from Argive cakes and a Corinthian amphora", () => {
+  it("has Philon pack Travel Provisions from any Grain and Wine", () => {
     const fresh = greekStart();
     expect(fresh.usedUp).toContain(STORES);
-    fresh.usedUp = fresh.usedUp.filter((id) => id !== AMPHORA);
     const t = standAt(carry(fresh, CAKES, AMPHORA), PAGASAE)
       .drop("argive-barley-cakes")
       .drop("corinth-amphora");
@@ -70,6 +45,9 @@ describe("Pagasae, the Scylla's supply port", () => {
     expect(t.s.items[STORES].holder).toBe(PAGASAE);
     expect(t.s.items[CAKES].holder).toBe(CROSSROADS);
     expect(t.s.items[AMPHORA].holder).toBe(CORINTH);
+    expect(t.s.log.find((e) => e.verb === "craft")?.text).toBe(
+      "Philon the Pilot uses the Grain and the Wine. The Travel Provisions is ready.",
+    );
   });
 });
 

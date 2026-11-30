@@ -548,7 +548,7 @@ async fn each_voice_call_counts_its_attempts_reasons_and_tokens() {
 }
 
 /// Dione wants the Olive Oil Vale carries (.dev, 2026-11-03: "Ask Vale to
-/// hand you the Funeral Oil."). Under rules 102 she holds her Sack of Wheat. Her view is her own assistant turn after
+/// hand you the Funeral Oil."). Under rules 102 she holds her Grain. Her view is her own assistant turn after
 /// silence, the line she answers is the user turn, and the checks still read
 /// the structured facts and the view.
 #[test]
@@ -572,7 +572,7 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
         "I smell bread cooling under a cloth; one place at the table is empty. I ask Vale for the Olive Oil. \
          Vale keeps it for now. Vale, the Lamplighter is right here; I'm talking with them."
     ), "{view}");
-    assert!(view.contains("I'm carrying the Sack of Wheat."));
+    assert!(view.contains("I'm carrying the Grain."));
     // A fact she witnessed is not told again as the fact she may share.
     assert_eq!(view.matches("Ships for Piraeus Quays leave").count(), 1);
     assert!(prompt.assistant.contains("I want the Olive Oil."));
@@ -589,7 +589,7 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
         assert_eq!(text, claim);
         assert!(flags.contains(&"custody"), "{claim}");
     }
-    let echo = "I'm carrying the Sack of Wheat I'm holding the Sack of Wheat.";
+    let echo = "I'm carrying the Grain I'm holding the Grain.";
     assert_eq!(check.verdict(echo, true), Err("echoed brief"));
     // The heard line said back first is dropped; her own words stay.
     let reply = "Good evening, Dione! What are you baking? Bread for the rites, Vale.";

@@ -124,7 +124,7 @@ describe("the second row, played in a created world", () => {
   it("X: eats a thing and finds it again at its home", () => {
     let s = greek(only("arcanum-10"));
     const thing = bindingOf(s, deck.cards[0], "vale").thing;
-    expect(thing).toBe("greek-figs");
+    expect(s.items[thing].holder).toBe(packDefinition("greek-drama").items[thing].home);
     s.actors.vale.place = s.items[thing].holder;
     s = act(s, { kind: "take", item: thing });
     s = act(s, (a) => a.kind === "eat" && a.item === thing && !a.target);
@@ -387,7 +387,14 @@ describe("the words added for these cards", () => {
     expect(candidates(s, "transport")).toEqual(["greek-scylla", "greek-ship"]);
     expect(candidates(s, "item", "lamp")).toEqual(["lamp"]);
     expect(slotBinding(s, { card: "arcanum-9", bind: { light: "station-lantern" } }, "vale").light).toBe("lamp");
-    expect(candidates(s, "item", "drink")).toEqual(["greek-water-jar", "greek-wine-skin"]);
+    expect(candidates(s, "item", "drink")).toEqual([
+      "greek-corinth-amphora",
+      "greek-lustral-water",
+      "greek-truce-wine",
+      "greek-unmixed-wine",
+      "greek-water-jar",
+      "greek-wine-skin",
+    ]);
     expect(candidates(s, "item", "wanted")).toContain("lamp");
     s.actors.moth.want = null;
     expect(candidates(s, "item", "wanted")).not.toContain("lamp");
