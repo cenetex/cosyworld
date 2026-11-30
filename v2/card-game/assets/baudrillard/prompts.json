@@ -1,0 +1,30 @@
+{
+  "created": "2026-11-30",
+  "generator": "image_gen",
+  "character": "Jean Baudrillard",
+  "format": {
+    "width": 1024,
+    "height": 1536,
+    "background": "transparent",
+    "webp": {
+      "quality": 90,
+      "alphaQuality": 100,
+      "effort": 6
+    }
+  },
+  "assets": [
+    {
+      "file": "baudrillard.webp",
+      "state": "standing",
+      "facing": "right",
+      "prompt": "Jean Baudrillard as a wandering philosopher in a rumpled dark jacket, ivory shirt, charcoal trousers, spectacles, greying hair. Full body, facing right, antique engraved ink with restrained matte hand-colouring, transparent background."
+    },
+    {
+      "file": "baudrillard-sleeping.webp",
+      "state": "sleeping",
+      "facing": "right",
+      "reference": "baudrillard.webp",
+      "prompt": "The same character seated asleep with eyes closed, preserving clothes, face, spectacles, proportions and engraved illustration style. Transparent background, full silhouette."
+    }
+  ]
+}

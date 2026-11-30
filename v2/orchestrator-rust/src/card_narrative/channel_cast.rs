@@ -20,11 +20,12 @@ pub(super) fn face_avatar(portrait: &str) -> Option<String> {
     Some(format!("/card-game/assets/faces/{pack_dir}-{stem}.webp"))
 }
 
-pub(super) const CORE: [(&str, &str); 4] = [
+pub(super) const CORE: [(&str, &str); 5] = [
     ("vale", "Vale"),
     ("moth", "Pip"),
     ("keeper", "Keeper"),
     ("wittgenstein", "Wittgenstein"),
+    ("baudrillard", "Baudrillard"),
 ];
 
 fn core() -> Vec<Resident> {
@@ -236,6 +237,46 @@ mod tests {
         assert_eq!(
             super::super::profile(&philosopher)["seed"],
             "Ludwig Wittgenstein, a vagabond philosopher."
+        );
+    }
+
+    #[test]
+    fn baudrillard_resolves_in_the_default_cast_and_guild_encounters() {
+        let fixed = cast(DEFAULT_PACK).unwrap();
+        let philosopher = resident("baudrillard").unwrap();
+        assert!(fixed.contains(&philosopher));
+        assert_eq!(philosopher.name, "Baudrillard");
+        assert_eq!(philosopher.place, "behind-station");
+        assert_eq!(
+            philosopher.portrait,
+            "/card-game/assets/baudrillard/baudrillard.webp"
+        );
+        assert_eq!(
+            philosopher.avatar.as_deref(),
+            Some("/card-game/assets/faces/baudrillard-baudrillard.webp")
+        );
+        let path = philosopher.portrait.strip_prefix("/card-game/").unwrap();
+        assert_eq!(card_assets::get(path).unwrap().0, "image/webp");
+
+        let spoken = ["vale".into(), "baudrillard".into(), "keeper".into()];
+        let roster = recent(fixed, &spoken);
+        let ids: Vec<_> = roster.iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, ["vale", "baudrillard", "keeper"]);
+
+        let request: super::super::LinesRequest = serde_json::from_value(serde_json::json!({
+            "pack": DEFAULT_PACK,
+            "addressed": "baudrillard",
+            "messages": [{"author": "Traveler", "text": "What do you mean by home?"}]
+        }))
+        .unwrap();
+        assert_eq!(super::super::validate(&request, &roster), Ok(()));
+        let context = super::super::scene(&philosopher, &roster, &request).unwrap();
+        assert_eq!(context.speakers, ["baudrillard"]);
+        assert_eq!(context.location, "behind-station");
+        assert!(context.channel);
+        assert_eq!(
+            super::super::profile(&philosopher)["seed"],
+            "Jean Baudrillard, a wandering French philosopher of signs, simulation and symbolic exchange. Dry, playful, paradoxical; notices the difference between things and their representations."
         );
     }
 

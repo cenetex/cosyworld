@@ -299,7 +299,7 @@ describe("dousing the lamp in the attic", () => {
     expect(s.opening.met.wittgenstein).toBe(4);
     expect(narrativeContext(s)).toMatchObject({
       occasion: "first_meeting",
-      speakers: ["vale", "wittgenstein"],
+      speakers: ["vale", "wittgenstein", "baudrillard"],
       scenery: true,
     });
     expect(availableCards(s)).toContain("wittgenstein");

@@ -116,6 +116,19 @@
       "want": { "kind": "place", "target": "pond" },
       "portrait": "assets/wittgenstein/wittgenstein.webp"
     },
+    "baudrillard": {
+      "name": "Baudrillard",
+      "text": "A philosopher in a rumpled dark jacket. He studies the space between a thing and its image.",
+      "tastes": {
+        "likes": "Quiet observations, reflections, a gift freely given",
+        "sore": "Mistaking a sign for the thing itself"
+      },
+      "place": "behind-station",
+      "home": "behind-station",
+      "values": {},
+      "want": { "kind": "place", "target": "pond" },
+      "portrait": "assets/baudrillard/baudrillard.webp"
+    },
     "listener": {
       "name": "The Listener",
       "text": "A black confessional box on iron-rimmed wheels. Behind the brass grille, someone listens.",

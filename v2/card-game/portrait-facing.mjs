@@ -27,6 +27,8 @@ const groups = {
     "assets/boardyai/boardyai.png",
     "assets/wittgenstein/wittgenstein.webp",
     "assets/wittgenstein/wittgenstein-sleeping.webp",
+    "assets/baudrillard/baudrillard.webp",
+    "assets/baudrillard/baudrillard-sleeping.webp",
     ...["rati", "skull", "whiskerwind"].map(
       (name) => `assets/lonely-forest/${name}.png`,
     ),

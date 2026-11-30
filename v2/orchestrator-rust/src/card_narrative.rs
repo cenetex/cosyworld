@@ -5432,7 +5432,7 @@ pub(crate) mod tests {
         let server = tokio::spawn(async move {
             axum::serve(listener, provider).await.unwrap();
         });
-        let mut models = parse_character_models(r#"{"vale":"vale-model","moth":"moth-model","keeper":"keeper-model","badger":"badger-model","listener":"listener-model","wittgenstein":"wittgenstein-model"}"#).unwrap();
+        let mut models = parse_character_models(r#"{"vale":"vale-model","moth":"moth-model","keeper":"keeper-model","badger":"badger-model","listener":"listener-model","wittgenstein":"wittgenstein-model","baudrillard":"baudrillard-model"}"#).unwrap();
         for model in models.values_mut() {
             *model = "test-entity-model".into();
         }

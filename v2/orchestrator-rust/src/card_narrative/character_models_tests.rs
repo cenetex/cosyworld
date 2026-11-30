@@ -38,7 +38,7 @@ fn both_deployments_pin_every_card_character_to_an_eligible_model() {
         }
         maps.push(models);
     }
-    let cast = |models: [&str; 6]| {
+    let cast = |models: [&str; 7]| {
         let ids = [
             "vale",
             "moth",
@@ -46,6 +46,7 @@ fn both_deployments_pin_every_card_character_to_an_eligible_model() {
             "badger",
             "listener",
             "wittgenstein",
+            "baudrillard",
         ];
         let models = models.map(String::from);
         ids.map(String::from)
@@ -56,13 +57,20 @@ fn both_deployments_pin_every_card_character_to_an_eligible_model() {
     let gemma = "google/gemma-4-26b-a4b-it";
     let haiku = "anthropic/claude-haiku-5.5";
     let inkling = "thinkingmachines/inkling-2-small";
-    assert_eq!(maps[0], cast([gemma, gemma, haiku, gemma, gemma, inkling]));
-    assert_eq!(maps[1], cast([gemma, gemma, haiku, gemma, gemma, inkling]));
+    let qwen = "qwen/qwen3.8-27b";
+    assert_eq!(
+        maps[0],
+        cast([gemma, gemma, haiku, gemma, gemma, inkling, qwen])
+    );
+    assert_eq!(
+        maps[1],
+        cast([gemma, gemma, haiku, gemma, gemma, inkling, qwen])
+    );
 }
 
 #[test]
 fn character_model_config_covers_every_avatar_with_exact_ids() {
     assert!(parse_character_models(r#"{"vale":"one"}"#).is_err());
-    let all = r#"{"vale":"one","moth":"two","keeper":"three","badger":"four","listener":"five","wittgenstein":"thinkingmachines/inkling-2-small"}"#;
+    let all = r#"{"vale":"one","moth":"two","keeper":"three","badger":"four","listener":"five","wittgenstein":"thinkingmachines/inkling-2-small","baudrillard":"qwen/qwen3.8-27b"}"#;
     assert!(parse_character_models(all).is_ok());
 }
