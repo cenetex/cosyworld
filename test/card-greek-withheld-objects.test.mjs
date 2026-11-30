@@ -39,7 +39,7 @@ const hold = (t, item) => {
 
 describe("a play's object is kept somewhere else", () => {
   it("covers every play that asks for an object", () => {
-    expect(new Set(scenes.map((scene) => scene.item)).size).toBe(25);
+    expect(new Set(scenes.map((scene) => scene.item)).size).toBe(21);
   });
   it.each(scenes)("$item starts away from $at behind a gate", (scene) => {
     const item = pack.items[scene.item],
@@ -76,28 +76,27 @@ describe("a play's object is kept somewhere else", () => {
 });
 
 describe("a keeper hands the object over", () => {
-  const bough = object("euripides-orestes"),
-    theseus = story("euripides-hippolytus-second"),
-    electra = story("euripides-orestes-first"),
-    wreath = "greek-delphi-wreath";
+  const linen = object("euripides-tauris"),
+    io = story("aeschylus-prometheus-bound-first"),
+    iphigenia = story("euripides-tauris-first"),
+    earth = "greek-healing-earth";
   it("refuses a stranger and trades for the thing the keeper wants", () => {
-    let t = hold(at("greek-corinth"), wreath);
-    t = t.move("troezen");
-    expect(t.act("ask", { item: bough }).s.items[bough].holder).toBe(theseus);
-    t = t.trade(wreath, theseus, bough);
-    t = t.move("corinth", "argos-sanctuary", "argive-jury").talk(electra);
-    t = t.give(bough, electra);
+    let t = hold(at("greek-scythian-crag"), earth);
+    expect(t.act("ask", { item: linen }).s.items[linen].holder).toBe(io);
+    t = t.trade(earth, io, linen);
+    t = t.move("road-scythia", "tauris").talk(iphigenia);
+    t = t.give(linen, iphigenia);
     expect(
-      t.s.packs[PACK].choices[`${story("euripides-orestes")}-outcome`],
+      t.s.packs[PACK].choices[`${story("euripides-tauris")}-outcome`],
     ).toBe("first");
   });
   it("gives it for a gift, or trades once the want has passed", () => {
-    const gift = hold(at("greek-troezen"), wreath).give(wreath, theseus);
-    expect(gift.act("ask", { item: bough }).s.items[bough].holder).toBe("vale");
-    const later = hold(at("greek-troezen"), wreath);
-    later.s.actors[theseus].want = null;
-    later.trade(wreath, theseus, bough);
-    expect(later.s.items[bough].holder).toBe("vale");
+    const gift = hold(at("greek-scythian-crag"), earth).give(earth, io);
+    expect(gift.act("ask", { item: linen }).s.items[linen].holder).toBe("vale");
+    const later = hold(at("greek-scythian-crag"), earth);
+    later.s.actors[io].want = null;
+    later.trade(earth, io, linen);
+    expect(later.s.items[linen].holder).toBe("vale");
   });
   it("trusts a traveler who lays what the keeper asked for at the keeper’s place", () => {
     const bow = object("sophocles-philoctetes"),
@@ -128,16 +127,6 @@ describe("a keeper hands the object over", () => {
 });
 
 describe("a sealed object opens on another play's settlement", () => {
-  it("lies hidden at the Argive altar until the Danaids are answered", () => {
-    const bough = object("euripides-heracles"),
-      danaids = story("aeschylus-suppliant-women");
-    let t = at("greek-argos-sanctuary");
-    expect(entityActive(t.s, bough)).toBe(false);
-    expect(legalActions(t.s).some((a) => a.item === bough)).toBe(false);
-    t = hold(t.talk(`${danaids}-first`), `${danaids}-object`);
-    t = t.give(`${danaids}-object`, `${danaids}-second`).take(bough);
-    expect(t.s.items[bough].holder).toBe("vale");
-  });
   it.each(
     scenes.filter(
       ({ item, at: place }) =>

@@ -39,10 +39,9 @@ it.each(migrations)(
     t.s.actors.vale.place = place;
     t.s.actors.vale.visited.push(place);
     t.talk(`${episode}-first`);
-    t.take(`${episode}-object`);
-    if (work === "hippolytus")
-      t.drop(`${episode}-object`).talk(`${episode}-second`);
-    else t.give(`${episode}-object`, `${episode}-${answer}`);
+    if (work === "ion")
+      t.take(`${episode}-object`).give(`${episode}-object`, `${episode}-${answer}`);
+    else t.act("choose", { choiceId: response });
     const line = recapLines(t.s, packDefinition(PACK), recap(episode))[0][1];
 
     const old = structuredClone(t.s);

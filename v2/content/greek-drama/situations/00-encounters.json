@@ -38,20 +38,6 @@
         }
       ]
     },
-    "aeschylus-suppliant-women": {
-      "at": "greek-argos-sanctuary",
-      "item": "greek-story-aeschylus-suppliant-women-object",
-      "opening": "The daughters of Danaus ask me for shelter from the men who mean to marry them by force. Put their wool-bound bough in my hands and I will take it to the citizens, or return it to their leader so I can see exactly where they claim sanctuary. Take the Danaids’ claim to the Argive assembly. Mark the Danaids’ sanctuary at Zeus’s altar.",
-      "outcomes": [
-        {
-          "text": "Pelasgus takes the bough into Argos and summons the citizens to vote. The right to shelter the Danaids becomes a decision for the whole city.",
-          "spend": true
-        },
-        {
-          "text": "The Danaid leader sets the bough on Zeus’s altar and gathers her sisters around it. Pelasgus gives them a keeper and pledges that the herald cannot take them from the altar while their appeal is heard."
-        }
-      ]
-    },
     "aeschylus-prometheus-bound": {
       "at": "greek-scythian-crag",
       "direct": true,
@@ -167,23 +153,6 @@
         }
       ]
     },
-    "euripides-andromache": {
-      "at": "greek-thetis",
-      "item": "greek-story-aeschylus-suppliant-women-object",
-      "opening": "I hold Thetis’s altar because Hermione demands my life and Menelaus searches for my son. I can still claim sanctuary here, and old Peleus has come close enough to hear me. Give Andromache a suppliant bough to claim sanctuary before witnesses. Give Peleus the bough as Andromache’s plea.",
-      "recap": {
-        "greek-thetis-stand-with-andromache": "The attendants promised before a traveler to shelter Andromache’s son at Thetis’s altar."
-      },
-      "outcomes": [
-        {
-          "text": "Andromache lays the bough on the altar and two attendants come to stand with her. Menelaus leaves her at the sanctuary while he calls the household to hear his claim."
-        },
-        {
-          "text": "Peleus takes the bough as her plea and brings Andromache and her son under his own roof. He answers Menelaus’s charge himself.",
-          "spend": true
-        }
-      ]
-    },
     "euripides-hecuba": {
       "at": "greek-thrace",
       "opening": "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The gold Priam sent with him lay beside him, and the woman who found it is afraid to speak alone. Give Hecuba the gold to keep with her son’s burial goods. Give Agamemnon the gold and ask for a hearing.",
@@ -204,19 +173,20 @@
     },
     "euripides-heracles": {
       "at": "greek-heracles-altar",
-      "item": "greek-story-aeschylus-suppliant-women-object",
-      "opening": "I wait at Zeus’s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper’s messenger wants an answer at the door. Give Amphitryon the bough to keep the children at the altar. Give Megara the bough to take the plea to the door.",
+      "direct": true,
+      "opening": "I wait at Zeus’s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper’s messenger wants an answer at the door. I would keep the children here at the altar. Megara would rather go out and answer him herself.",
       "recap": {
         "greek-story-euripides-heracles-second-answer": "The messenger accepts Megara’s pledge and grants the children time to remain inside.",
         "greek-heracles-keep-altar-watch": "Amphitryon accepted a traveler into the altar watch and directed Lycus’s messenger to its witnesses."
       },
       "outcomes": [
         {
-          "text": "Amphitryon sets the bough on Zeus’s altar and gathers the children around it. The messenger has to bring Lycus back in person to dispute their sanctuary."
+          "label": "Keep the children at the altar",
+          "text": "Amphitryon gathers the children around Zeus’s altar and will not move them. The messenger has to bring Lycus back in person to dispute their sanctuary."
         },
         {
-          "text": "Megara puts the bough in the messenger’s hands and asks him to carry it as her pledge to answer Lycus in public. He takes the pledge and grants the children time to remain inside.",
-          "spend": true
+          "label": "Let Megara answer at the door",
+          "text": "Megara goes to the door and gives the messenger her word that she will answer Lycus in public. He accepts her pledge and grants the children time to remain inside."
         }
       ]
     },
@@ -276,7 +246,6 @@
     },
     "euripides-phoenician-women": {
       "at": "greek-jocasta-rooms",
-      "item": "greek-story-aeschylus-suppliant-women-object",
       "opening": "Polynices waits outside with an army, and Eteocles still refuses him the throne. The guard will respect my truce bough, but I can open only one passage before my sons meet. Give Jocasta the bough for her sons’ meeting. Give Antigone the bough to bring households through the gate.",
       "recap": {
         "greek-jocasta-lodge-refugees": "Antigone gave the children who came through the side gate shelter by her room and admitted their families.",
@@ -293,18 +262,19 @@
     },
     "euripides-orestes": {
       "at": "greek-argive-jury",
-      "item": "greek-story-aeschylus-suppliant-women-object",
-      "opening": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment, and I have nothing to show that we come as suppliants. Give Electra a suppliant bough to hold before the vote. Give Tyndareus the bough as a family plea.",
+      "direct": true,
+      "opening": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment. I can plead for my brother before the jurors, or Tyndareus can hear us as family before he speaks to the city.",
       "recap": {
         "greek-story-euripides-orestes-first-answer": "The herald delays the vote until the Argive jurors hear Electra’s appeal."
       },
       "outcomes": [
         {
-          "text": "Electra holds up the bough before the herald and speaks for her brother. The herald holds the vote until the jurors hear what she has to say."
+          "label": "Let Electra plead before the jurors",
+          "text": "Electra stands before the herald and speaks for her brother. The herald holds the vote until the jurors hear what she has to say."
         },
         {
-          "text": "Tyndareus takes the bough and agrees to meet Electra before he addresses the city. The herald keeps her plea off the public steps while the family speaks in the side court.",
-          "spend": true
+          "label": "Ask Tyndareus to hear the family",
+          "text": "Tyndareus agrees to meet Electra before he addresses the city. The herald keeps her plea off the public steps while the family speaks in the side court."
         }
       ]
     },
