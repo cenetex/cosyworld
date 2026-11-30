@@ -55,8 +55,21 @@ const dramaResidents = Object.fromEntries(
     .filter((id) => id.startsWith("greek-story-"))
     .map((id) => [id, "The local conflict and its gifts take place here."]),
 );
+const academyResidents = Object.fromEntries(
+  [
+    "greek-academy-socrates",
+    "greek-academy-plato",
+    "greek-academy-aristotle",
+    "wittgenstein",
+    "baudrillard",
+  ].map((id) => [
+    id,
+    "The philosopher receives visitors in their own Academy room.",
+  ]),
+);
 const NO_INVITE = {
   ...dramaResidents,
+  ...academyResidents,
   oak: "Oak stays in one place by design (a backdrop tree).",
   badger: "The Badger stays on his moss by design; his clearing has no way out.",
   skull:
@@ -99,6 +112,7 @@ const NO_INVITE = {
 // Residents who do not join a standoff.
 const NO_STANDOFF = {
   ...dramaResidents,
+  ...academyResidents,
   "greek-cilissa": "Cilissa gives testimony at the court and does not join standoffs.",
   "greek-piraeus-pilot": "Nausicrates keeps the quay open for travelers.",
   "greek-pagasae-pilot": "Philon guides travelers from the mooring stones.",

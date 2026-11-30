@@ -262,7 +262,7 @@ describe("dousing the lamp in the attic", () => {
     ).not.toContain("Paths visible now: Black pond.");
   });
 
-  it("meets the keeper at the station, then the philosophers behind it", () => {
+  it("meets the keeper at the station and leaves the philosophers at the Academy", () => {
     let s = selectLamp(fresh());
     s = act(s, "move", { target: "pond" });
     expect(knownActors(s)).toEqual(["vale", "moth"]);
@@ -294,24 +294,11 @@ describe("dousing the lamp in the attic", () => {
       place: "station",
       want: keeper.want,
     });
-    const wittgenstein = structuredClone(s.actors.wittgenstein);
     s = act(s, "move", { target: "behind-station" });
-    expect(s.actors.wittgenstein).toEqual(wittgenstein);
-    expect(s.opening.met.wittgenstein).toBe(4);
-    expect(s.opening.met.baudrillard).toBe(4);
-    expect(narrativeContext(s)).toMatchObject({
-      occasion: "first_meeting",
-      speakers: ["vale", "wittgenstein", "baudrillard"],
-      scenery: true,
-    });
-    expect(availableCards(s)).toContain("wittgenstein");
-    expect(availableCards(s)).toContain("baudrillard");
-    expect(legalActions(s)).toContainEqual(
-      expect.objectContaining({ kind: "talk", target: "wittgenstein" }),
-    );
-    expect(legalActions(s)).toContainEqual(
-      expect.objectContaining({ kind: "talk", target: "baudrillard" }),
-    );
+    expect(s.opening.met.wittgenstein).toBeUndefined();
+    expect(s.opening.met.baudrillard).toBeUndefined();
+    expect(availableCards(s)).not.toContain("wittgenstein");
+    expect(availableCards(s)).not.toContain("baudrillard");
   });
 
   // A scarf opens the attic stair at once; it used to fail the opening check

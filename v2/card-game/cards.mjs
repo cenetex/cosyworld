@@ -3,6 +3,7 @@ import { FOOL_PATHS } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
+import { academyQuestText } from "./world/academy.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
 // 133, world/boxes.mjs). The hand draws each face down and the context
@@ -165,6 +166,8 @@ export const LOCKED_BOX = "A locked box.";
 export function lockWords(world, id, known = () => false) {
   const box = shutBox(world, id);
   if (!box) return null;
+  const academy = academyQuestText(world, id);
+  if (academy) return academy;
   const actor = currentActor(world);
   const text = joinWants(
     (box.goals.length ? box.goals : box.want ? [box.want] : [])

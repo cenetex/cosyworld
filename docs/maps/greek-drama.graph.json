@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 52,
+  "revision": 53,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -23,6 +23,12 @@
         "id": "d-greek-acharnae",
         "name": "Acharnae Market",
         "places": [
+          "greek-academy",
+          "greek-academy-court",
+          "greek-academy-gallery",
+          "greek-academy-porch",
+          "greek-academy-walk",
+          "greek-academy-workshop",
           "greek-acharnae",
           "greek-acharnae-stall",
           "greek-attic-farm",
@@ -208,6 +214,42 @@
       }
     ],
     "nodes": [
+      {
+        "id": "greek-academy",
+        "name": "The Academy",
+        "kind": "place",
+        "district": "d-greek-acharnae"
+      },
+      {
+        "id": "greek-academy-court",
+        "name": "Plato’s Court",
+        "kind": "place",
+        "district": "d-greek-acharnae"
+      },
+      {
+        "id": "greek-academy-gallery",
+        "name": "Baudrillard’s Gallery",
+        "kind": "place",
+        "district": "d-greek-acharnae"
+      },
+      {
+        "id": "greek-academy-porch",
+        "name": "Socrates’ Porch",
+        "kind": "place",
+        "district": "d-greek-acharnae"
+      },
+      {
+        "id": "greek-academy-walk",
+        "name": "Aristotle’s Walk",
+        "kind": "place",
+        "district": "d-greek-acharnae"
+      },
+      {
+        "id": "greek-academy-workshop",
+        "name": "Wittgenstein’s Workshop",
+        "kind": "place",
+        "district": "d-greek-acharnae"
+      },
       {
         "id": "greek-acharnae",
         "name": "Acharnae Market",
@@ -699,6 +741,72 @@
     ],
     "edges": [
       {
+        "from": "greek-academy-court",
+        "to": "greek-academy-porch",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-academy-court",
+        "to": "greek-academy-walk",
+        "kind": "route",
+        "gate": "route:greek-academy-court>greek-academy-walk"
+      },
+      {
+        "from": "greek-academy-gallery",
+        "to": "greek-academy-workshop",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-academy-porch",
+        "to": "greek-academy-court",
+        "kind": "route",
+        "gate": "route:greek-academy-porch>greek-academy-court"
+      },
+      {
+        "from": "greek-academy-porch",
+        "to": "greek-academy",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-academy-walk",
+        "to": "greek-academy-court",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-academy-walk",
+        "to": "greek-academy-workshop",
+        "kind": "route",
+        "gate": "route:greek-academy-walk>greek-academy-workshop"
+      },
+      {
+        "from": "greek-academy-workshop",
+        "to": "greek-academy-gallery",
+        "kind": "route",
+        "gate": "route:greek-academy-workshop>greek-academy-gallery"
+      },
+      {
+        "from": "greek-academy-workshop",
+        "to": "greek-academy-walk",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-academy",
+        "to": "greek-academy-porch",
+        "kind": "route",
+        "gate": "route:greek-academy>greek-academy-porch"
+      },
+      {
+        "from": "greek-academy",
+        "to": "greek-colonus",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-acharnae-stall",
         "to": "greek-acharnae",
         "kind": "exit",
@@ -1015,6 +1123,12 @@
       {
         "from": "greek-civic-avenue",
         "to": "greek-road-sacred-way",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-colonus",
+        "to": "greek-academy",
         "kind": "exit",
         "gate": null
       },
@@ -2071,6 +2185,136 @@
             "greek-story-aristophanes-acharnians-second"
           ]
         }
+      },
+      {
+        "id": "route:greek-academy>greek-academy-porch",
+        "kind": "route",
+        "title": "The Academy to Socrates’ Porch",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "academy_open(place=greek-academy-porch)"
+            }
+          ]
+        },
+        "words": "the drawn quest for Socrates’ Porch is complete",
+        "ids": "the drawn quest for greek-academy-porch is complete",
+        "latch": [
+          "academy_open(place=greek-academy-porch)"
+        ],
+        "live": [],
+        "follows": "live",
+        "seal": {
+          "kind": "place",
+          "target": "greek-academy-porch"
+        },
+        "prerequisites": {}
+      },
+      {
+        "id": "route:greek-academy-porch>greek-academy-court",
+        "kind": "route",
+        "title": "Socrates’ Porch to Plato’s Court",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "academy_open(place=greek-academy-court)"
+            }
+          ]
+        },
+        "words": "the drawn quest for Plato’s Court is complete",
+        "ids": "the drawn quest for greek-academy-court is complete",
+        "latch": [
+          "academy_open(place=greek-academy-court)"
+        ],
+        "live": [],
+        "follows": "live",
+        "seal": {
+          "kind": "place",
+          "target": "greek-academy-court"
+        },
+        "prerequisites": {}
+      },
+      {
+        "id": "route:greek-academy-court>greek-academy-walk",
+        "kind": "route",
+        "title": "Plato’s Court to Aristotle’s Walk",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "academy_open(place=greek-academy-walk)"
+            }
+          ]
+        },
+        "words": "the drawn quest for Aristotle’s Walk is complete",
+        "ids": "the drawn quest for greek-academy-walk is complete",
+        "latch": [
+          "academy_open(place=greek-academy-walk)"
+        ],
+        "live": [],
+        "follows": "live",
+        "seal": {
+          "kind": "place",
+          "target": "greek-academy-walk"
+        },
+        "prerequisites": {}
+      },
+      {
+        "id": "route:greek-academy-walk>greek-academy-workshop",
+        "kind": "route",
+        "title": "Aristotle’s Walk to Wittgenstein’s Workshop",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "academy_open(place=greek-academy-workshop)"
+            }
+          ]
+        },
+        "words": "the drawn quest for Wittgenstein’s Workshop is complete",
+        "ids": "the drawn quest for greek-academy-workshop is complete",
+        "latch": [
+          "academy_open(place=greek-academy-workshop)"
+        ],
+        "live": [],
+        "follows": "live",
+        "seal": {
+          "kind": "place",
+          "target": "greek-academy-workshop"
+        },
+        "prerequisites": {}
+      },
+      {
+        "id": "route:greek-academy-workshop>greek-academy-gallery",
+        "kind": "route",
+        "title": "Wittgenstein’s Workshop to Baudrillard’s Gallery",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "academy_open(place=greek-academy-gallery)"
+            }
+          ]
+        },
+        "words": "the drawn quest for Baudrillard’s Gallery is complete",
+        "ids": "the drawn quest for greek-academy-gallery is complete",
+        "latch": [
+          "academy_open(place=greek-academy-gallery)"
+        ],
+        "live": [],
+        "follows": "live",
+        "seal": {
+          "kind": "place",
+          "target": "greek-academy-gallery"
+        },
+        "prerequisites": {}
       },
       {
         "id": "route:greek-gate>greek-battlefield",
@@ -28874,6 +29118,21 @@
         "place:greek-athens",
         "resident:greek-theseus"
       ],
+      "route:greek-academy-court>greek-academy-walk": [
+        "place:greek-academy-walk"
+      ],
+      "route:greek-academy-porch>greek-academy-court": [
+        "place:greek-academy-court"
+      ],
+      "route:greek-academy-walk>greek-academy-workshop": [
+        "place:greek-academy-workshop"
+      ],
+      "route:greek-academy-workshop>greek-academy-gallery": [
+        "place:greek-academy-gallery"
+      ],
+      "route:greek-academy>greek-academy-porch": [
+        "place:greek-academy-porch"
+      ],
       "route:greek-acharnae>greek-acharnae-stall": [
         "choice:greek-story-aristophanes-acharnians-outcome=second",
         "item:greek-story-aristophanes-acharnians-object",
@@ -29142,6 +29401,31 @@
     }
   },
   "atoms": {
+    "academy_open(place=greek-academy-court)": {
+      "kind": "academy_open",
+      "class": "latch",
+      "words": "the drawn quest for greek-academy-court is complete"
+    },
+    "academy_open(place=greek-academy-gallery)": {
+      "kind": "academy_open",
+      "class": "latch",
+      "words": "the drawn quest for greek-academy-gallery is complete"
+    },
+    "academy_open(place=greek-academy-porch)": {
+      "kind": "academy_open",
+      "class": "latch",
+      "words": "the drawn quest for greek-academy-porch is complete"
+    },
+    "academy_open(place=greek-academy-walk)": {
+      "kind": "academy_open",
+      "class": "latch",
+      "words": "the drawn quest for greek-academy-walk is complete"
+    },
+    "academy_open(place=greek-academy-workshop)": {
+      "kind": "academy_open",
+      "class": "latch",
+      "words": "the drawn quest for greek-academy-workshop is complete"
+    },
     "actor_at(place=pond)": {
       "kind": "actor_at",
       "class": "live",
@@ -31024,6 +31308,7 @@
     }
   },
   "conditionKinds": [
+    "academy_open",
     "actor_at",
     "choice",
     "choice_unset",

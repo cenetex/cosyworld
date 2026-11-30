@@ -14,6 +14,7 @@ import { locationWeather } from "./weather.mjs";
 import { usedUp } from "./item-use.mjs";
 import { calledTravelers, selling } from "./world/arcana-record.mjs";
 import { restForGood } from "./world/for-good.mjs";
+import { academyOpen } from "./world/academy-layout.mjs";
 // General rules over world-pack data: crossings and their signals, fixtures
 // that sound, and residents with a temperament. No rule here names a pack,
 // place, resident or hub object; the compiled packs supply every name.
@@ -122,6 +123,8 @@ export function presentStock(s, c) {
 export function conditionMet(s, c, senses, packId = null, actor = null) {
   const state = s.packs?.[packId];
   switch (c.kind) {
+    case "academy_open":
+      return academyOpen(s, c.place);
     case "item_used_up":
       return usedUp(s, c.item);
     case "receipt": {

@@ -355,6 +355,7 @@ export function knownActors(world, place) {
 }
 
 import { createWorld, seedRun } from "./world/create.mjs";
+import { settleAcademy, validAcademy } from "./world/academy.mjs";
 import { elysiumTokenLanding, settleStrandedWayfinder, wayfinderPassage } from "./world/elysium-travel.mjs";
 export { createWorld, seedRun };
 // Mount missing packs while preserving the save's history.
@@ -3111,6 +3112,7 @@ export function play(
     settleLamp(next);
     settleCrossingUnlocks(next, sensesFor(next));
     settleStationExits(next);
+    settleAcademy(s, next);
     settleQuests(next);
     validateWorld(next);
     return { ok: true, state: next };
@@ -3333,6 +3335,13 @@ export function play(
   settleHeldItems(next, handSnapshot(s));
   settleLamp(next);
   settleStationExits(next);
+  settleAcademy(s, next, exact, (place) =>
+    addLog(next, "World", `The Academy opens the door to ${nameOf(place)}.`, {
+      actorId: actor,
+      locationId: next.actors[actor].place,
+      witnesses: [actor],
+    }),
+  );
   settleQuests(next);
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
@@ -3374,6 +3383,7 @@ export function validateWorld(s) {
     fail("turn");
   if (!validStationExitOrder(s, stationTargets)) fail("station-exits");
   if (!validPondLampLoan(s)) fail("pond-lamp-loan");
+  if (!validAcademy(s)) fail("academy");
   if (
     !validKnowledge(
       s,

@@ -6,6 +6,7 @@ import { RARITY_WEIGHTS } from "./pack-specials.mjs";
 import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect } from "./pack-items-schema.mjs";
 import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, validChoiceReceipt } from "./pack-choice-schema.mjs";
 import { laneProblems } from "./pack-transport-schema.mjs";
+import { academyRoom } from "./world/academy-layout.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
@@ -56,6 +57,7 @@ export const SIGNAL_VERBS = [
   "move",
 ];
 export const CONDITION_KINDS = [
+  "academy_open",
   "sound",
   "light",
   "not",
@@ -897,6 +899,9 @@ export function packProblems(
     let ok = record(c) && CONDITION_KINDS.includes(c.kind) && depth <= 2;
     if (ok)
       switch (c.kind) {
+        case "academy_open":
+          ok = keysOk(c, ["kind", "place"]) && owns(places, c.place) && academyRoom(c.place);
+          break;
         case "in_hand":
         case "grounded":
         case "item_used_up":
@@ -1137,6 +1142,7 @@ export function packProblems(
             "upgraded",
             "gate_open",
             "home_door",
+            "academy_open",
           ].includes(c?.kind);
   // The first condition kind in a list that reads one traveler's own facts
   // (trust, talks, what they know or carry), or null.

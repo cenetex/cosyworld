@@ -2,6 +2,7 @@ import { recordRecital, recitalVisit, validRecitals } from "./pack-recital.mjs";
 import { boardyPack, BOARDY, boardyActive } from "./boardyai.mjs";
 import { sectionAllows } from "./pack-sections.mjs";
 import { specialsAllow, validSpecials } from "./pack-specials.mjs";
+import { academyHomes } from "./world/academy-layout.mjs";
 import {
   journeyNextPlace,
   validJourneyProgress,
@@ -366,7 +367,8 @@ const hubIds = new Set(
   ),
 );
 export const packIdOf = (id) =>
-  packEntity(id)?.packId ?? (hubIds.has(id) ? "hub" : null);
+  (packEntity(id) ?? packEntity(academyHomes[id]))?.packId ??
+  (hubIds.has(id) ? "hub" : null);
 // A group is awake unless it, or the group it is reached by, is off.
 export const groupAwake = (off, g) =>
   !off?.includes(g) && !off?.includes(GROUPS[g]?.reachedBy);
@@ -602,6 +604,7 @@ export function packExits(world, place, actor = null) {
 }
 export function actorCanVisit(actor, place, world = null) {
   if (actor === BOARDY) return true;
+  if (academyHomes[actor] === place) return true;
   if (world?.invitedPlaces?.[actor]?.includes(place)) return true;
   if (
     !actor ||
