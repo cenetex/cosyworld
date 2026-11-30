@@ -608,9 +608,12 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
     assert!(vale.system.starts_with("You are Vale"));
     assert!(!vale.system.contains(super::conversation::SAY_ALOUD));
     assert!(vale.lead.starts_with("You are standing in Black pond."));
-    assert!(vale
-        .assistant
-        .contains("Pip and Wittgenstein are here with me."));
+    assert!(
+        vale.assistant
+            .contains("Pip and Wittgenstein and Baudrillard are here with me."),
+        "{}",
+        vale.assistant
+    );
 }
 
 /// P3: a line ends on what the speaker perceives now, worded from the

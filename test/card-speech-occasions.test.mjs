@@ -25,6 +25,7 @@ const meeting = () => {
   s.actors.moth.place = "station";
   s.actors.keeper.place = "pond";
   Object.assign(s.actors.wittgenstein, { place: "pond", want: null, metTurn: 0 });
+  s.actors.baudrillard.want = null;
   s.items.lamp.holder = "moth";
   s.actors.moth.want = s.actors.keeper.want = null;
   s.actors.moth.metTurn = s.actors.keeper.metTurn = 0;

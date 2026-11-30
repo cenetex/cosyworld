@@ -33,7 +33,9 @@ it("keeps chosen hands within the item cap after the committed action item", () 
   world.packs["greek-drama"].scope = "full";
   world.sharedVersion = 1;
   world = seatActors(world, ["vale", "mara"], ["vale", "mara"]);
-  const actors = knownActors(world).slice(0, 8), here = world.actors.vale.place;
+  const { target } = turnOutcome(world).card;
+  const actors = [...new Set([target, ...knownActors(world)])].slice(0, 8);
+  const here = world.actors.vale.place;
   world.items["greek-shovel"].holder = here;
   for (const id of actors) world.actors[id].place = here;
   const items = Object.keys(world.items).filter((id) => id !== "greek-shovel" && entityActive(world, id)).slice(0, 24);

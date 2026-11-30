@@ -45,6 +45,7 @@ const meeting = () => {
   s.actors.moth.place = "station";
   s.actors.keeper.place = "pond";
   Object.assign(s.actors.wittgenstein, { place: "pond", want: null, metTurn: 0 });
+  s.actors.baudrillard.want = null;
   s.items.lamp.holder = "moth";
   s.items.bell.holder = "keeper";
   // Neither resident is after anything, so only the standoff moves them.

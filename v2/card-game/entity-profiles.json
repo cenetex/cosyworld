@@ -19,6 +19,11 @@
     "name": "Wittgenstein",
     "seed": "Ludwig Wittgenstein, a vagabond philosopher."
   },
+  "baudrillard": {
+    "kind": "avatar",
+    "name": "Baudrillard",
+    "seed": "Jean Baudrillard, a wandering French philosopher of signs, simulation and symbolic exchange. Dry, playful, paradoxical."
+  },
   "listener": {
     "kind": "avatar",
     "name": "The Listener",

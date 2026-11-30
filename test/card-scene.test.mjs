@@ -33,6 +33,7 @@ function gathered() {
   const s = createWorld();
   for (const id of ["vale", "moth", "keeper"]) s.actors[id].place = "station";
   Object.assign(s.actors.wittgenstein, { place: "pond", want: null, metTurn: 0 });
+  s.actors.baudrillard.want = null;
   return s;
 }
 function dialogue(s, id, extra = {}) {

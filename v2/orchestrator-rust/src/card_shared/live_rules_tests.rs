@@ -38,6 +38,7 @@ fn station(c: &rusqlite::Connection, id: &str, with: &[&str], armed: bool, reaso
         }
     }
     if armed {
+        game["actors"]["baudrillard"]["want"] = Value::Null;
         game["items"]["lamp"]["holder"] = json!("moth");
     }
     full_store::seed(c, id, &w, reason, now()).unwrap();
