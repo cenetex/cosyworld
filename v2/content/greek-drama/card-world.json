@@ -3833,6 +3833,7 @@
     "greek-shelter-blanket": {
       "name": "Linen",
       "holder": "greek-piraeus",
+      "home": "greek-piraeus",
       "art": "assets/greek-drama/funeral-cloth.png",
       "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak."
     },
@@ -3914,6 +3915,7 @@
     "greek-story-aeschylus-suppliant-women-object": {
       "name": "Suppliant Bough",
       "holder": "greek-story-euripides-medea-first",
+      "home": "greek-argos-sanctuary",
       "art": "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp",
       "seed": "An olive bough bound with wool, held out by those who ask for sanctuary."
     },
