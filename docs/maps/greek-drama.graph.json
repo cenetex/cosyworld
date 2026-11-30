@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 56,
+  "revision": 57,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -4968,9 +4968,6 @@
           "flag": [
             "greek-story-euripides-andromache-heard"
           ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
-          ],
           "resident": [
             "greek-story-euripides-andromache-second"
           ]
@@ -5063,53 +5060,6 @@
           ],
           "resident": [
             "greek-story-euripides-tauris-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-story-euripides-heracles-object",
-        "kind": "item",
-        "title": "Suppliant Bough appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "choice(key=greek-story-aeschylus-suppliant-women-outcome,value=first)"
-                },
-                {
-                  "op": "atom",
-                  "atom": "choice(key=greek-story-aeschylus-suppliant-women-outcome,value=second)"
-                }
-              ]
-            }
-          ]
-        },
-        "words": "(greek-story-aeschylus-suppliant-women-outcome chosen as first or greek-story-aeschylus-suppliant-women-outcome chosen as second)",
-        "ids": "(greek-story-aeschylus-suppliant-women-outcome chosen as first or greek-story-aeschylus-suppliant-women-outcome chosen as second)",
-        "latch": [
-          "choice(key=greek-story-aeschylus-suppliant-women-outcome,value=first)",
-          "choice(key=greek-story-aeschylus-suppliant-women-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-suppliant-women-first-answer",
-            "greek-story-aeschylus-suppliant-women-hear",
-            "greek-story-aeschylus-suppliant-women-second-answer"
-          ],
-          "choice": [
-            "greek-story-aeschylus-suppliant-women-outcome=first",
-            "greek-story-aeschylus-suppliant-women-outcome=second"
-          ],
-          "flag": [
-            "greek-story-aeschylus-suppliant-women-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
           ]
         }
       },
@@ -5778,9 +5728,6 @@
           "flag": [
             "greek-story-euripides-andromache-heard"
           ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
-          ],
           "resident": [
             "greek-story-euripides-andromache-second"
           ]
@@ -6103,7 +6050,7 @@
             "greek-story-euripides-phoenician-women-heard"
           ],
           "item": [
-            "greek-story-aeschylus-suppliant-women-object"
+            "greek-story-euripides-phoenician-women-object"
           ]
         }
       },
@@ -6537,9 +6484,6 @@
           ],
           "flag": [
             "greek-story-aeschylus-suppliant-women-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
           ]
         }
       },
@@ -6847,7 +6791,6 @@
             "greek-story-sophocles-women-of-trachis-heard"
           ],
           "item": [
-            "greek-story-aeschylus-suppliant-women-object",
             "greek-story-sophocles-women-of-trachis-object"
           ],
           "resident": [
@@ -12455,133 +12398,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-story-aeschylus-suppliant-women-hear",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "prerequisites": {},
-        "at": "greek-argos-sanctuary",
-        "subject": "greek-story-aeschylus-suppliant-women-first",
-        "on": "talk",
-        "sets": [
-          "greek-story-aeschylus-suppliant-women-heard"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-aeschylus-suppliant-women-first-answer",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aeschylus-suppliant-women-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aeschylus-suppliant-women-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-suppliant-women-heard is set and the traveler holds Suppliant Bough and greek-story-aeschylus-suppliant-women-outcome not chosen yet",
-        "ids": "greek-story-aeschylus-suppliant-women-heard is set and the traveler holds greek-story-aeschylus-suppliant-women-object and greek-story-aeschylus-suppliant-women-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aeschylus-suppliant-women-outcome)",
-          "flag(key=greek-story-aeschylus-suppliant-women-heard,value=true)"
-        ],
-        "live": [
-          "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-        ],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-suppliant-women-hear"
-          ],
-          "flag": [
-            "greek-story-aeschylus-suppliant-women-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
-          ]
-        },
-        "at": "greek-argos-sanctuary",
-        "subject": "greek-story-aeschylus-suppliant-women-first",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aeschylus-suppliant-women-outcome=first"
-        ],
-        "gives": [],
-        "retires": [
-          "greek-story-aeschylus-suppliant-women-object"
-        ]
-      },
-      {
-        "id": "act:greek-story-aeschylus-suppliant-women-second-answer",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aeschylus-suppliant-women-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aeschylus-suppliant-women-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-suppliant-women-heard is set and the traveler holds Suppliant Bough and greek-story-aeschylus-suppliant-women-outcome not chosen yet",
-        "ids": "greek-story-aeschylus-suppliant-women-heard is set and the traveler holds greek-story-aeschylus-suppliant-women-object and greek-story-aeschylus-suppliant-women-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aeschylus-suppliant-women-outcome)",
-          "flag(key=greek-story-aeschylus-suppliant-women-heard,value=true)"
-        ],
-        "live": [
-          "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-        ],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-suppliant-women-hear"
-          ],
-          "flag": [
-            "greek-story-aeschylus-suppliant-women-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
-          ]
-        },
-        "at": "greek-argos-sanctuary",
-        "subject": "greek-story-aeschylus-suppliant-women-second",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aeschylus-suppliant-women-outcome=second"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-story-aeschylus-prometheus-bound-hear",
         "kind": "act",
         "cond": {
@@ -13159,7 +12975,6 @@
             "greek-story-sophocles-women-of-trachis-heard"
           ],
           "item": [
-            "greek-story-aeschylus-suppliant-women-object",
             "greek-story-sophocles-women-of-trachis-object"
           ],
           "resident": [
@@ -13222,7 +13037,6 @@
             "greek-story-sophocles-women-of-trachis-heard"
           ],
           "item": [
-            "greek-story-aeschylus-suppliant-women-object",
             "greek-story-sophocles-women-of-trachis-object"
           ],
           "resident": [
@@ -13746,136 +13560,6 @@
         ]
       },
       {
-        "id": "act:greek-story-euripides-andromache-hear",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "prerequisites": {},
-        "at": "greek-thetis",
-        "subject": "greek-story-euripides-andromache-first",
-        "on": "talk",
-        "sets": [
-          "greek-story-euripides-andromache-heard"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-euripides-andromache-first-answer",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-euripides-andromache-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-euripides-andromache-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-andromache-heard is set and the traveler holds Suppliant Bough and greek-story-euripides-andromache-outcome not chosen yet",
-        "ids": "greek-story-euripides-andromache-heard is set and the traveler holds greek-story-aeschylus-suppliant-women-object and greek-story-euripides-andromache-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-euripides-andromache-outcome)",
-          "flag(key=greek-story-euripides-andromache-heard,value=true)"
-        ],
-        "live": [
-          "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-        ],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-andromache-hear"
-          ],
-          "flag": [
-            "greek-story-euripides-andromache-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
-          ]
-        },
-        "at": "greek-thetis",
-        "subject": "greek-story-euripides-andromache-first",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-euripides-andromache-outcome=first"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-euripides-andromache-second-answer",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-euripides-andromache-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-euripides-andromache-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-andromache-heard is set and the traveler holds Suppliant Bough and greek-story-euripides-andromache-outcome not chosen yet",
-        "ids": "greek-story-euripides-andromache-heard is set and the traveler holds greek-story-aeschylus-suppliant-women-object and greek-story-euripides-andromache-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-euripides-andromache-outcome)",
-          "flag(key=greek-story-euripides-andromache-heard,value=true)"
-        ],
-        "live": [
-          "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-        ],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-andromache-hear"
-          ],
-          "flag": [
-            "greek-story-euripides-andromache-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
-          ],
-          "resident": [
-            "greek-story-euripides-andromache-second"
-          ]
-        },
-        "at": "greek-thetis",
-        "subject": "greek-story-euripides-andromache-second",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-euripides-andromache-outcome=second"
-        ],
-        "gives": [],
-        "retires": [
-          "greek-story-aeschylus-suppliant-women-object"
-        ]
-      },
-      {
         "id": "act:greek-story-euripides-hecuba-hear",
         "kind": "act",
         "cond": {
@@ -14055,6 +13739,7 @@
       {
         "id": "act:greek-story-euripides-heracles-first-answer",
         "kind": "act",
+        "title": "Keep the children at the altar",
         "cond": {
           "op": "and",
           "of": [
@@ -14064,37 +13749,27 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "choice_unset(key=greek-story-euripides-heracles-outcome)"
             }
           ]
         },
-        "words": "greek-story-euripides-heracles-heard is set and the traveler holds Suppliant Bough and greek-story-euripides-heracles-outcome not chosen yet",
-        "ids": "greek-story-euripides-heracles-heard is set and the traveler holds greek-story-aeschylus-suppliant-women-object and greek-story-euripides-heracles-outcome not chosen yet",
+        "words": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
+        "ids": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-euripides-heracles-outcome)",
           "flag(key=greek-story-euripides-heracles-heard,value=true)"
         ],
-        "live": [
-          "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-story-euripides-heracles-hear"
           ],
           "flag": [
             "greek-story-euripides-heracles-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
           ]
         },
         "at": "greek-heracles-altar",
         "subject": "greek-story-euripides-heracles-first",
-        "on": "give",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -14106,6 +13781,7 @@
       {
         "id": "act:greek-story-euripides-heracles-second-answer",
         "kind": "act",
+        "title": "Let Megara answer at the door",
         "cond": {
           "op": "and",
           "of": [
@@ -14115,23 +13791,17 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "choice_unset(key=greek-story-euripides-heracles-outcome)"
             }
           ]
         },
-        "words": "greek-story-euripides-heracles-heard is set and the traveler holds Suppliant Bough and greek-story-euripides-heracles-outcome not chosen yet",
-        "ids": "greek-story-euripides-heracles-heard is set and the traveler holds greek-story-aeschylus-suppliant-women-object and greek-story-euripides-heracles-outcome not chosen yet",
+        "words": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
+        "ids": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-euripides-heracles-outcome)",
           "flag(key=greek-story-euripides-heracles-heard,value=true)"
         ],
-        "live": [
-          "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-story-euripides-heracles-hear"
@@ -14139,25 +13809,19 @@
           "flag": [
             "greek-story-euripides-heracles-heard"
           ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
-          ],
           "resident": [
             "greek-story-euripides-heracles-second"
           ]
         },
         "at": "greek-heracles-altar",
         "subject": "greek-story-euripides-heracles-second",
-        "on": "give",
         "sets": [],
         "clears": [],
         "chooses": [
           "greek-story-euripides-heracles-outcome=second"
         ],
         "gives": [],
-        "retires": [
-          "greek-story-aeschylus-suppliant-women-object"
-        ]
+        "retires": []
       },
       {
         "id": "act:greek-story-euripides-trojan-women-hear",
@@ -14584,7 +14248,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
+              "atom": "holding(item=greek-story-euripides-phoenician-women-object,role=actor)"
             },
             {
               "op": "atom",
@@ -14592,14 +14256,14 @@
             }
           ]
         },
-        "words": "greek-story-euripides-phoenician-women-heard is set and the traveler holds Suppliant Bough and greek-story-euripides-phoenician-women-outcome not chosen yet",
-        "ids": "greek-story-euripides-phoenician-women-heard is set and the traveler holds greek-story-aeschylus-suppliant-women-object and greek-story-euripides-phoenician-women-outcome not chosen yet",
+        "words": "greek-story-euripides-phoenician-women-heard is set and the traveler holds Jocasta’s Truce Bough and greek-story-euripides-phoenician-women-outcome not chosen yet",
+        "ids": "greek-story-euripides-phoenician-women-heard is set and the traveler holds greek-story-euripides-phoenician-women-object and greek-story-euripides-phoenician-women-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-euripides-phoenician-women-outcome)",
           "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
+          "holding(item=greek-story-euripides-phoenician-women-object,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -14609,7 +14273,7 @@
             "greek-story-euripides-phoenician-women-heard"
           ],
           "item": [
-            "greek-story-aeschylus-suppliant-women-object"
+            "greek-story-euripides-phoenician-women-object"
           ]
         },
         "at": "greek-jocasta-rooms",
@@ -14635,7 +14299,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
+              "atom": "holding(item=greek-story-euripides-phoenician-women-object,role=actor)"
             },
             {
               "op": "atom",
@@ -14643,14 +14307,14 @@
             }
           ]
         },
-        "words": "greek-story-euripides-phoenician-women-heard is set and the traveler holds Suppliant Bough and greek-story-euripides-phoenician-women-outcome not chosen yet",
-        "ids": "greek-story-euripides-phoenician-women-heard is set and the traveler holds greek-story-aeschylus-suppliant-women-object and greek-story-euripides-phoenician-women-outcome not chosen yet",
+        "words": "greek-story-euripides-phoenician-women-heard is set and the traveler holds Jocasta’s Truce Bough and greek-story-euripides-phoenician-women-outcome not chosen yet",
+        "ids": "greek-story-euripides-phoenician-women-heard is set and the traveler holds greek-story-euripides-phoenician-women-object and greek-story-euripides-phoenician-women-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-euripides-phoenician-women-outcome)",
           "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
+          "holding(item=greek-story-euripides-phoenician-women-object,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -14660,7 +14324,7 @@
             "greek-story-euripides-phoenician-women-heard"
           ],
           "item": [
-            "greek-story-aeschylus-suppliant-women-object"
+            "greek-story-euripides-phoenician-women-object"
           ],
           "resident": [
             "greek-story-euripides-phoenician-women-second"
@@ -14703,6 +14367,7 @@
       {
         "id": "act:greek-story-euripides-orestes-first-answer",
         "kind": "act",
+        "title": "Let Electra plead before the jurors",
         "cond": {
           "op": "and",
           "of": [
@@ -14712,37 +14377,27 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "choice_unset(key=greek-story-euripides-orestes-outcome)"
             }
           ]
         },
-        "words": "greek-story-euripides-orestes-heard is set and the traveler holds Suppliant Bough and greek-story-euripides-orestes-outcome not chosen yet",
-        "ids": "greek-story-euripides-orestes-heard is set and the traveler holds greek-story-aeschylus-suppliant-women-object and greek-story-euripides-orestes-outcome not chosen yet",
+        "words": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
+        "ids": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-euripides-orestes-outcome)",
           "flag(key=greek-story-euripides-orestes-heard,value=true)"
         ],
-        "live": [
-          "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-story-euripides-orestes-hear"
           ],
           "flag": [
             "greek-story-euripides-orestes-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
           ]
         },
         "at": "greek-argive-jury",
         "subject": "greek-story-euripides-orestes-first",
-        "on": "give",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -14754,6 +14409,7 @@
       {
         "id": "act:greek-story-euripides-orestes-second-answer",
         "kind": "act",
+        "title": "Ask Tyndareus to hear the family",
         "cond": {
           "op": "and",
           "of": [
@@ -14763,23 +14419,17 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-            },
-            {
-              "op": "atom",
               "atom": "choice_unset(key=greek-story-euripides-orestes-outcome)"
             }
           ]
         },
-        "words": "greek-story-euripides-orestes-heard is set and the traveler holds Suppliant Bough and greek-story-euripides-orestes-outcome not chosen yet",
-        "ids": "greek-story-euripides-orestes-heard is set and the traveler holds greek-story-aeschylus-suppliant-women-object and greek-story-euripides-orestes-outcome not chosen yet",
+        "words": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
+        "ids": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-euripides-orestes-outcome)",
           "flag(key=greek-story-euripides-orestes-heard,value=true)"
         ],
-        "live": [
-          "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)"
-        ],
+        "live": [],
         "prerequisites": {
           "act": [
             "greek-story-euripides-orestes-hear"
@@ -14787,25 +14437,19 @@
           "flag": [
             "greek-story-euripides-orestes-heard"
           ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
-          ],
           "resident": [
             "greek-story-euripides-orestes-second"
           ]
         },
         "at": "greek-argive-jury",
         "subject": "greek-story-euripides-orestes-second",
-        "on": "give",
         "sets": [],
         "clears": [],
         "chooses": [
           "greek-story-euripides-orestes-outcome=second"
         ],
         "gives": [],
-        "retires": [
-          "greek-story-aeschylus-suppliant-women-object"
-        ]
+        "retires": []
       },
       {
         "id": "act:greek-story-euripides-bacchae-hear",
@@ -19172,9 +18816,6 @@
           ],
           "flag": [
             "greek-story-euripides-andromache-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
           ]
         },
         "at": "greek-thetis",
@@ -19219,9 +18860,6 @@
           ],
           "flag": [
             "greek-story-euripides-heracles-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
           ]
         },
         "at": "greek-heracles-altar",
@@ -19266,9 +18904,6 @@
           ],
           "flag": [
             "greek-story-euripides-heracles-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
           ],
           "resident": [
             "greek-story-euripides-heracles-second"
@@ -19376,7 +19011,7 @@
             "greek-story-euripides-phoenician-women-heard"
           ],
           "item": [
-            "greek-story-aeschylus-suppliant-women-object"
+            "greek-story-euripides-phoenician-women-object"
           ],
           "resident": [
             "greek-story-euripides-phoenician-women-second"
@@ -19735,6 +19370,235 @@
         "sets": [],
         "clears": [],
         "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aeschylus-suppliant-women-hear",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "prerequisites": {},
+        "at": "greek-argos-sanctuary",
+        "subject": "greek-story-aeschylus-suppliant-women-first",
+        "on": "talk",
+        "sets": [
+          "greek-story-aeschylus-suppliant-women-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aeschylus-suppliant-women-first-answer",
+        "kind": "act",
+        "title": "Ask Pelasgus to put it to the vote",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aeschylus-suppliant-women-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aeschylus-suppliant-women-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aeschylus-suppliant-women-heard is set and greek-story-aeschylus-suppliant-women-outcome not chosen yet",
+        "ids": "greek-story-aeschylus-suppliant-women-heard is set and greek-story-aeschylus-suppliant-women-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aeschylus-suppliant-women-outcome)",
+          "flag(key=greek-story-aeschylus-suppliant-women-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aeschylus-suppliant-women-hear"
+          ],
+          "flag": [
+            "greek-story-aeschylus-suppliant-women-heard"
+          ]
+        },
+        "at": "greek-argive-jury",
+        "subject": "greek-story-aeschylus-suppliant-women-first",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aeschylus-suppliant-women-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aeschylus-suppliant-women-second-answer",
+        "kind": "act",
+        "title": "Ask the Danaid leader to keep the altar",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aeschylus-suppliant-women-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "trusted(actor=greek-story-aeschylus-suppliant-women-second,min=1)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aeschylus-suppliant-women-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aeschylus-suppliant-women-heard is set and Danaid Chorus Leader trusts the traveler (level 1) and greek-story-aeschylus-suppliant-women-outcome not chosen yet",
+        "ids": "greek-story-aeschylus-suppliant-women-heard is set and greek-story-aeschylus-suppliant-women-second trusts the traveler (level 1) and greek-story-aeschylus-suppliant-women-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aeschylus-suppliant-women-outcome)",
+          "flag(key=greek-story-aeschylus-suppliant-women-heard,value=true)"
+        ],
+        "live": [
+          "trusted(actor=greek-story-aeschylus-suppliant-women-second,min=1)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-story-aeschylus-suppliant-women-hear"
+          ],
+          "flag": [
+            "greek-story-aeschylus-suppliant-women-heard"
+          ]
+        },
+        "at": "greek-argos-sanctuary",
+        "subject": "greek-story-aeschylus-suppliant-women-second",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aeschylus-suppliant-women-outcome=second"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-andromache-hear",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "prerequisites": {},
+        "at": "greek-thetis",
+        "subject": "greek-story-euripides-andromache-first",
+        "on": "talk",
+        "sets": [
+          "greek-story-euripides-andromache-heard"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-andromache-first-answer",
+        "kind": "act",
+        "title": "Ask Andromache to hold the altar",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-andromache-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "trusted(actor=greek-story-euripides-andromache-first,min=1)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-andromache-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-andromache-heard is set and Andromache trusts the traveler (level 1) and greek-story-euripides-andromache-outcome not chosen yet",
+        "ids": "greek-story-euripides-andromache-heard is set and greek-story-euripides-andromache-first trusts the traveler (level 1) and greek-story-euripides-andromache-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-euripides-andromache-outcome)",
+          "flag(key=greek-story-euripides-andromache-heard,value=true)"
+        ],
+        "live": [
+          "trusted(actor=greek-story-euripides-andromache-first,min=1)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-andromache-hear"
+          ],
+          "flag": [
+            "greek-story-euripides-andromache-heard"
+          ]
+        },
+        "at": "greek-thetis",
+        "subject": "greek-story-euripides-andromache-first",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-euripides-andromache-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-andromache-second-answer",
+        "kind": "act",
+        "title": "Ask Peleus to take her in",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-andromache-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-andromache-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-andromache-heard is set and greek-story-euripides-andromache-outcome not chosen yet",
+        "ids": "greek-story-euripides-andromache-heard is set and greek-story-euripides-andromache-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-euripides-andromache-outcome)",
+          "flag(key=greek-story-euripides-andromache-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-andromache-hear"
+          ],
+          "flag": [
+            "greek-story-euripides-andromache-heard"
+          ],
+          "resident": [
+            "greek-story-euripides-andromache-second"
+          ]
+        },
+        "at": "greek-thetis",
+        "subject": "greek-story-euripides-andromache-second",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-euripides-andromache-outcome=second"
+        ],
         "gives": [],
         "retires": []
       },
@@ -20662,9 +20526,6 @@
           ],
           "flag": [
             "greek-story-euripides-orestes-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
           ]
         },
         "at": "greek-argive-jury",
@@ -20709,9 +20570,6 @@
           ],
           "flag": [
             "greek-story-euripides-orestes-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
           ],
           "resident": [
             "greek-story-euripides-orestes-second"
@@ -21250,9 +21108,6 @@
           ],
           "flag": [
             "greek-story-aeschylus-suppliant-women-heard"
-          ],
-          "item": [
-            "greek-story-aeschylus-suppliant-women-object"
           ]
         },
         "at": "greek-argos-sanctuary",
@@ -21375,7 +21230,6 @@
             "greek-story-sophocles-women-of-trachis-heard"
           ],
           "item": [
-            "greek-story-aeschylus-suppliant-women-object",
             "greek-story-sophocles-women-of-trachis-object"
           ],
           "resident": [
@@ -23707,7 +23561,6 @@
           "act:greek-story-aeschylus-suppliant-women-second-answer"
         ],
         "gates": [
-          "item:greek-story-euripides-heracles-object",
           "item:greek-argos-sanctuary-grain"
         ],
         "acts": [
@@ -23995,9 +23848,9 @@
         "acts": [
           "act:greek-story-sophocles-women-of-trachis-first-answer",
           "act:greek-story-sophocles-women-of-trachis-second-answer",
+          "act:greek-thetis-stand-with-andromache",
           "act:greek-story-euripides-andromache-first-answer",
           "act:greek-story-euripides-andromache-second-answer",
-          "act:greek-thetis-stand-with-andromache",
           "act:greek-trachis-iole-bread-supply"
         ]
       },
@@ -24607,30 +24460,6 @@
         ]
       },
       {
-        "id": "greek-story-aeschylus-suppliant-women-object",
-        "name": "Suppliant Bough",
-        "holder": "greek-story-euripides-medea-first",
-        "home": "greek-argos-sanctuary",
-        "consumedBy": [
-          "greek-story-aeschylus-suppliant-women-first-answer",
-          "greek-story-euripides-andromache-second-answer",
-          "greek-story-euripides-heracles-second-answer",
-          "greek-story-euripides-orestes-second-answer"
-        ],
-        "readBy": [
-          "act:greek-story-aeschylus-suppliant-women-first-answer",
-          "act:greek-story-aeschylus-suppliant-women-second-answer",
-          "act:greek-story-euripides-andromache-first-answer",
-          "act:greek-story-euripides-andromache-second-answer",
-          "act:greek-story-euripides-heracles-first-answer",
-          "act:greek-story-euripides-heracles-second-answer",
-          "act:greek-story-euripides-orestes-first-answer",
-          "act:greek-story-euripides-orestes-second-answer",
-          "act:greek-story-euripides-phoenician-women-first-answer",
-          "act:greek-story-euripides-phoenician-women-second-answer"
-        ]
-      },
-      {
         "id": "greek-story-aeschylus-agamemnon-object",
         "name": "Purple Welcome Cloth",
         "holder": "greek-argos-tomb",
@@ -24696,13 +24525,6 @@
         "readBy": []
       },
       {
-        "id": "greek-story-euripides-andromache-object",
-        "name": "Suppliant Bough",
-        "holder": "greek-story-euripides-alcestis-first",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-story-euripides-hecuba-object",
         "name": "Polydorus’s Gold",
         "holder": "greek-tauris",
@@ -24714,13 +24536,6 @@
           "act:greek-story-euripides-hecuba-first-answer",
           "act:greek-story-euripides-hecuba-second-answer"
         ]
-      },
-      {
-        "id": "greek-story-euripides-heracles-object",
-        "name": "Suppliant Bough",
-        "holder": "greek-argos-sanctuary",
-        "consumedBy": [],
-        "readBy": []
       },
       {
         "id": "greek-story-euripides-trojan-women-object",
@@ -24750,17 +24565,13 @@
       },
       {
         "id": "greek-story-euripides-phoenician-women-object",
-        "name": "Suppliant Bough",
+        "name": "Jocasta’s Truce Bough",
         "holder": "greek-ismene",
         "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-story-euripides-orestes-object",
-        "name": "Suppliant Bough",
-        "holder": "greek-story-euripides-hippolytus-second",
-        "consumedBy": [],
-        "readBy": []
+        "readBy": [
+          "act:greek-story-euripides-phoenician-women-first-answer",
+          "act:greek-story-euripides-phoenician-women-second-answer"
+        ]
       },
       {
         "id": "greek-story-euripides-bacchae-object",
@@ -26327,8 +26138,7 @@
       ],
       "act:greek-story-aeschylus-suppliant-women-first-answer": [
         "flag:greek-story-aeschylus-suppliant-women-heard",
-        "item:greek-story-aeschylus-suppliant-women-object",
-        "place:greek-argos-sanctuary",
+        "place:greek-argive-jury",
         "resident:greek-story-aeschylus-suppliant-women-first"
       ],
       "act:greek-story-aeschylus-suppliant-women-hear": [
@@ -26337,7 +26147,6 @@
       ],
       "act:greek-story-aeschylus-suppliant-women-second-answer": [
         "flag:greek-story-aeschylus-suppliant-women-heard",
-        "item:greek-story-aeschylus-suppliant-women-object",
         "place:greek-argos-sanctuary",
         "resident:greek-story-aeschylus-suppliant-women-second"
       ],
@@ -26573,7 +26382,6 @@
       ],
       "act:greek-story-euripides-andromache-first-answer": [
         "flag:greek-story-euripides-andromache-heard",
-        "item:greek-story-aeschylus-suppliant-women-object",
         "place:greek-thetis",
         "resident:greek-story-euripides-andromache-first"
       ],
@@ -26583,7 +26391,6 @@
       ],
       "act:greek-story-euripides-andromache-second-answer": [
         "flag:greek-story-euripides-andromache-heard",
-        "item:greek-story-aeschylus-suppliant-women-object",
         "place:greek-thetis",
         "resident:greek-story-euripides-andromache-second"
       ],
@@ -26636,7 +26443,6 @@
       ],
       "act:greek-story-euripides-heracles-first-answer": [
         "flag:greek-story-euripides-heracles-heard",
-        "item:greek-story-aeschylus-suppliant-women-object",
         "place:greek-heracles-altar",
         "resident:greek-story-euripides-heracles-first"
       ],
@@ -26646,7 +26452,6 @@
       ],
       "act:greek-story-euripides-heracles-second-answer": [
         "flag:greek-story-euripides-heracles-heard",
-        "item:greek-story-aeschylus-suppliant-women-object",
         "place:greek-heracles-altar",
         "resident:greek-story-euripides-heracles-second"
       ],
@@ -26714,7 +26519,6 @@
       ],
       "act:greek-story-euripides-orestes-first-answer": [
         "flag:greek-story-euripides-orestes-heard",
-        "item:greek-story-aeschylus-suppliant-women-object",
         "place:greek-argive-jury",
         "resident:greek-story-euripides-orestes-first"
       ],
@@ -26724,13 +26528,12 @@
       ],
       "act:greek-story-euripides-orestes-second-answer": [
         "flag:greek-story-euripides-orestes-heard",
-        "item:greek-story-aeschylus-suppliant-women-object",
         "place:greek-argive-jury",
         "resident:greek-story-euripides-orestes-second"
       ],
       "act:greek-story-euripides-phoenician-women-first-answer": [
         "flag:greek-story-euripides-phoenician-women-heard",
-        "item:greek-story-aeschylus-suppliant-women-object",
+        "item:greek-story-euripides-phoenician-women-object",
         "place:greek-jocasta-rooms",
         "resident:greek-story-euripides-phoenician-women-first"
       ],
@@ -26740,7 +26543,7 @@
       ],
       "act:greek-story-euripides-phoenician-women-second-answer": [
         "flag:greek-story-euripides-phoenician-women-heard",
-        "item:greek-story-aeschylus-suppliant-women-object",
+        "item:greek-story-euripides-phoenician-women-object",
         "place:greek-jocasta-rooms",
         "resident:greek-story-euripides-phoenician-women-second"
       ],
@@ -27685,10 +27488,6 @@
       "item:greek-story-euripides-hecuba-object": [
         "choice:greek-story-euripides-tauris-outcome=first",
         "choice:greek-story-euripides-tauris-outcome=second"
-      ],
-      "item:greek-story-euripides-heracles-object": [
-        "choice:greek-story-aeschylus-suppliant-women-outcome=first",
-        "choice:greek-story-aeschylus-suppliant-women-outcome=second"
       ],
       "item:greek-story-euripides-iphigenia-at-aulis-object": [
         "flag:greek-story-euripides-hecuba-heard"
@@ -29486,11 +29285,6 @@
       "class": "live",
       "words": "the traveler holds greek-story-aeschylus-eumenides-object"
     },
-    "holding(item=greek-story-aeschylus-suppliant-women-object,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-story-aeschylus-suppliant-women-object"
-    },
     "holding(item=greek-story-aristophanes-birds-speaking-sprig,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -29555,6 +29349,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-story-euripides-ion-object"
+    },
+    "holding(item=greek-story-euripides-phoenician-women-object,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-story-euripides-phoenician-women-object"
     },
     "holding(item=greek-story-sophocles-philoctetes-object,role=actor)": {
       "kind": "holding",
@@ -29895,6 +29694,16 @@
       "kind": "trusted",
       "class": "live",
       "words": "greek-quay-host trusts the traveler (level 2)"
+    },
+    "trusted(actor=greek-story-aeschylus-suppliant-women-second,min=1)": {
+      "kind": "trusted",
+      "class": "live",
+      "words": "greek-story-aeschylus-suppliant-women-second trusts the traveler (level 1)"
+    },
+    "trusted(actor=greek-story-euripides-andromache-first,min=1)": {
+      "kind": "trusted",
+      "class": "live",
+      "words": "greek-story-euripides-andromache-first trusts the traveler (level 1)"
     }
   },
   "conditionKinds": [

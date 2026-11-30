@@ -2405,7 +2405,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 56,
+        revision: 57,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4954,7 +4954,14 @@
             standoffs: false,
             personalQuests: false,
             seed: "Pelasgus asks for help with the dispute at Argive Shore Altar.",
-            text: "The daughters of Danaus ask me for shelter from the men who mean to marry them by force. Put their wool-bound bough in my hands and I will take it to the citizens, or return it to their leader so I can see exactly where they claim sanctuary.",
+            text: "The daughters of Danaus have taken this altar and ask me for shelter from the cousins who mean to marry them by force. I will not answer for Argos alone. Walk with me to the Jury Yard and I will put it to the citizens. Or, if their leader trusts you to stand with her, I will give my word here at the altar.",
+            journey: {
+              after: "greek-story-aeschylus-suppliant-women-hear",
+              path: [
+                "greek-argos-sanctuary",
+                "greek-argive-jury"
+              ]
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5269,7 +5276,6 @@
             seed: "The Servant of Alcestis asks for help with the dispute at The House of Admetus at Pherae.",
             text: "I keep watch beside Alcestis, who died in Admetus\u2019s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
             values: {
-              "greek-story-euripides-andromache-object": 5,
               "greek-lustral-water": 6
             },
             want: {
@@ -5313,7 +5319,6 @@
             seed: "Medea\u2019s Nurse asks for help with the dispute at Medea\u2019s House in Corinth.",
             text: "I have one day to get the children out before Creon\u2019s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens. The boys need linen against the sea wind.",
             values: {
-              "greek-story-aeschylus-suppliant-women-object": 5,
               "greek-trachis-linen": 6
             },
             want: {
@@ -5371,7 +5376,6 @@
             personalQuests: false,
             seed: "Theseus has a stake in the dispute at The Palace Steps at Troezen.",
             values: {
-              "greek-story-euripides-orestes-object": 5,
               "greek-delphi-wreath": 6
             },
             want: {
@@ -5392,7 +5396,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Andromache asks for help with the dispute at Thetis\u2019s Altar in Phthia.",
-            text: "I hold Thetis\u2019s altar because Hermione demands my life and Menelaus searches for my son. I can still claim sanctuary here, and old Peleus has come close enough to hear me.",
+            text: "I hold Thetis\u2019s altar because Hermione demands my life and Menelaus searches for my son. I will stay at the altar if someone I trust stands with me. Old Peleus has come close enough to hear me, and he could take us under his own roof.",
             values: {
               "greek-story-sophocles-philoctetes-object": 5
             },
@@ -5485,7 +5489,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Amphitryon asks for help with the dispute at Zeus\u2019s Altar in the House of Heracles.",
-            text: "I wait at Zeus\u2019s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper\u2019s messenger wants an answer at the door.",
+            text: "I wait at Zeus\u2019s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper\u2019s messenger wants an answer at the door. I would keep the children here at the altar. Megara would rather go out and answer him herself.",
             values: {
               "greek-wool-fillets": 6
             },
@@ -5694,7 +5698,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Electra asks for help with the dispute at The Jury Yard of Argos.",
-            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment, and I have nothing to show that we come as suppliants. Give Electra a suppliant bough to hold before the vote. Give Tyndareus the bough as a family plea.",
+            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment. I can plead for my brother before the jurors, or Tyndareus can hear us as family before he speaks to the city.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -6680,13 +6684,6 @@
               }
             ]
           },
-          "greek-story-aeschylus-suppliant-women-object": {
-            name: "Suppliant Bough",
-            holder: "greek-story-euripides-medea-first",
-            home: "greek-argos-sanctuary",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp",
-            seed: "An olive bough bound with wool, held out by those who ask for sanctuary."
-          },
           "greek-story-aeschylus-agamemnon-object": {
             name: "Purple Welcome Cloth",
             holder: "greek-argos-tomb",
@@ -6781,12 +6778,6 @@
             name: "Linen",
             art: "assets/greek-drama/funeral-cloth.png"
           },
-          "greek-story-euripides-andromache-object": {
-            type: "greek-story-aeschylus-suppliant-women-object",
-            holder: "greek-story-euripides-alcestis-first",
-            name: "Suppliant Bough",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp"
-          },
           "greek-story-euripides-hecuba-object": {
             name: "Polydorus\u2019s Gold",
             holder: "greek-tauris",
@@ -6811,29 +6802,6 @@
             art: "assets/greek-drama/repertoire-greek-story-euripides-hecuba-object.webp",
             seed: "The object Hecuba asks you to bring to the dispute."
           },
-          "greek-story-euripides-heracles-object": {
-            type: "greek-story-aeschylus-suppliant-women-object",
-            holder: "greek-argos-sanctuary",
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-suppliant-women-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-aeschylus-suppliant-women-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ],
-            name: "Suppliant Bough",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp"
-          },
           "greek-story-euripides-trojan-women-object": {
             type: "greek-shelter-blanket",
             holder: "greek-story-euripides-rhesus-first",
@@ -6853,16 +6821,10 @@
             seed: "The object The Pythia asks you to bring to the dispute."
           },
           "greek-story-euripides-phoenician-women-object": {
-            type: "greek-story-aeschylus-suppliant-women-object",
+            name: "Jocasta\u2019s Truce Bough",
             holder: "greek-ismene",
-            name: "Suppliant Bough",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp"
-          },
-          "greek-story-euripides-orestes-object": {
-            type: "greek-story-aeschylus-suppliant-women-object",
-            holder: "greek-story-euripides-hippolytus-second",
-            name: "Suppliant Bough",
-            art: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-object.webp"
+            art: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-object.webp",
+            seed: "An olive bough bound with wool, raised to ask for a truce."
           },
           "greek-story-euripides-bacchae-object": {
             name: "Ivy-bound fennel staff",
@@ -10866,101 +10828,6 @@
             ]
           },
           {
-            id: "greek-story-aeschylus-suppliant-women-hear",
-            subject: "greek-story-aeschylus-suppliant-women-first",
-            at: "greek-argos-sanctuary",
-            workId: "aeschylus-suppliant-women",
-            text: "The daughters of Danaus ask me for shelter from the men who mean to marry them by force. Put their wool-bound bough in my hands and I will take it to the citizens, or return it to their leader so I can see exactly where they claim sanctuary. Take the Danaids\u2019 claim to the Argive assembly. Mark the Danaids\u2019 sanctuary at Zeus\u2019s altar.",
-            on: "talk",
-            requires: [],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "greek-story-aeschylus-suppliant-women-heard",
-                value: true
-              }
-            ],
-            recap: {
-              answers: [
-                "greek-story-aeschylus-suppliant-women-first-answer",
-                "greek-story-aeschylus-suppliant-women-second-answer"
-              ]
-            }
-          },
-          {
-            id: "greek-story-aeschylus-suppliant-women-first-answer",
-            subject: "greek-story-aeschylus-suppliant-women-first",
-            at: "greek-argos-sanctuary",
-            workId: "aeschylus-suppliant-women",
-            on: "give",
-            humanOnly: true,
-            text: "Pelasgus takes the bough into Argos and summons the citizens to vote. The right to shelter the Danaids becomes a decision for the whole city.",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-story-aeschylus-suppliant-women-heard",
-                value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                role: "actor"
-              },
-              {
-                kind: "choice_unset",
-                key: "greek-story-aeschylus-suppliant-women-outcome"
-              }
-            ],
-            effects: [
-              {
-                kind: "choose",
-                key: "greek-story-aeschylus-suppliant-women-outcome",
-                value: "first"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-story-aeschylus-suppliant-women-object"
-              }
-            ]
-          },
-          {
-            id: "greek-story-aeschylus-suppliant-women-second-answer",
-            subject: "greek-story-aeschylus-suppliant-women-second",
-            at: "greek-argos-sanctuary",
-            workId: "aeschylus-suppliant-women",
-            on: "give",
-            humanOnly: true,
-            text: "The Danaid leader sets the bough on Zeus\u2019s altar and gathers her sisters around it. Pelasgus gives them a keeper and pledges that the herald cannot take them from the altar while their appeal is heard.",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-story-aeschylus-suppliant-women-heard",
-                value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                role: "actor"
-              },
-              {
-                kind: "choice_unset",
-                key: "greek-story-aeschylus-suppliant-women-outcome"
-              }
-            ],
-            effects: [
-              {
-                kind: "choose",
-                key: "greek-story-aeschylus-suppliant-women-outcome",
-                value: "second"
-              },
-              {
-                kind: "place_item",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                place: "greek-argos-sanctuary"
-              }
-            ]
-          },
-          {
             id: "greek-story-aeschylus-prometheus-bound-hear",
             subject: "greek-story-aeschylus-prometheus-bound-first",
             at: "greek-scythian-crag",
@@ -11693,104 +11560,6 @@
             ]
           },
           {
-            id: "greek-story-euripides-andromache-hear",
-            subject: "greek-story-euripides-andromache-first",
-            at: "greek-thetis",
-            workId: "euripides-andromache",
-            text: "I hold Thetis\u2019s altar because Hermione demands my life and Menelaus searches for my son. I can still claim sanctuary here, and old Peleus has come close enough to hear me. Give Andromache a suppliant bough to claim sanctuary before witnesses. Give Peleus the bough as Andromache\u2019s plea.",
-            on: "talk",
-            requires: [],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "greek-story-euripides-andromache-heard",
-                value: true
-              }
-            ],
-            recap: {
-              answers: [
-                "greek-story-euripides-andromache-first-answer",
-                "greek-story-euripides-andromache-second-answer"
-              ],
-              lines: {
-                "greek-thetis-stand-with-andromache": "The attendants promised before a traveler to shelter Andromache\u2019s son at Thetis\u2019s altar."
-              }
-            }
-          },
-          {
-            id: "greek-story-euripides-andromache-first-answer",
-            subject: "greek-story-euripides-andromache-first",
-            at: "greek-thetis",
-            workId: "euripides-andromache",
-            on: "give",
-            humanOnly: true,
-            text: "Andromache lays the bough on the altar and two attendants come to stand with her. Menelaus leaves her at the sanctuary while he calls the household to hear his claim.",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-story-euripides-andromache-heard",
-                value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                role: "actor"
-              },
-              {
-                kind: "choice_unset",
-                key: "greek-story-euripides-andromache-outcome"
-              }
-            ],
-            effects: [
-              {
-                kind: "choose",
-                key: "greek-story-euripides-andromache-outcome",
-                value: "first"
-              },
-              {
-                kind: "place_item",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                place: "greek-thetis"
-              }
-            ]
-          },
-          {
-            id: "greek-story-euripides-andromache-second-answer",
-            subject: "greek-story-euripides-andromache-second",
-            at: "greek-thetis",
-            workId: "euripides-andromache",
-            on: "give",
-            humanOnly: true,
-            text: "Peleus takes the bough as her plea and brings Andromache and her son under his own roof. He answers Menelaus\u2019s charge himself.",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-story-euripides-andromache-heard",
-                value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                role: "actor"
-              },
-              {
-                kind: "choice_unset",
-                key: "greek-story-euripides-andromache-outcome"
-              }
-            ],
-            effects: [
-              {
-                kind: "choose",
-                key: "greek-story-euripides-andromache-outcome",
-                value: "second"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-story-aeschylus-suppliant-women-object"
-              }
-            ]
-          },
-          {
             id: "greek-story-euripides-hecuba-hear",
             subject: "greek-story-euripides-hecuba-first",
             at: "greek-thrace",
@@ -11895,7 +11664,7 @@
             subject: "greek-story-euripides-heracles-first",
             at: "greek-heracles-altar",
             workId: "euripides-heracles",
-            text: "I wait at Zeus\u2019s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper\u2019s messenger wants an answer at the door. Give Amphitryon the bough to keep the children at the altar. Give Megara the bough to take the plea to the door.",
+            text: "I wait at Zeus\u2019s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper\u2019s messenger wants an answer at the door. I would keep the children here at the altar. Megara would rather go out and answer him herself.",
             on: "talk",
             requires: [],
             effects: [
@@ -11921,19 +11690,14 @@
             subject: "greek-story-euripides-heracles-first",
             at: "greek-heracles-altar",
             workId: "euripides-heracles",
-            on: "give",
+            label: "Keep the children at the altar",
             humanOnly: true,
-            text: "Amphitryon sets the bough on Zeus\u2019s altar and gathers the children around it. The messenger has to bring Lycus back in person to dispute their sanctuary.",
+            text: "Amphitryon gathers the children around Zeus\u2019s altar and will not move them. The messenger has to bring Lycus back in person to dispute their sanctuary.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-euripides-heracles-heard",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -11945,11 +11709,6 @@
                 kind: "choose",
                 key: "greek-story-euripides-heracles-outcome",
                 value: "first"
-              },
-              {
-                kind: "place_item",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                place: "greek-heracles-altar"
               }
             ]
           },
@@ -11958,19 +11717,14 @@
             subject: "greek-story-euripides-heracles-second",
             at: "greek-heracles-altar",
             workId: "euripides-heracles",
-            on: "give",
+            label: "Let Megara answer at the door",
             humanOnly: true,
-            text: "Megara puts the bough in the messenger\u2019s hands and asks him to carry it as her pledge to answer Lycus in public. He takes the pledge and grants the children time to remain inside.",
+            text: "Megara goes to the door and gives the messenger her word that she will answer Lycus in public. He accepts her pledge and grants the children time to remain inside.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-euripides-heracles-heard",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -11982,10 +11736,6 @@
                 kind: "choose",
                 key: "greek-story-euripides-heracles-outcome",
                 value: "second"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-story-aeschylus-suppliant-women-object"
               }
             ]
           },
@@ -12329,7 +12079,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aeschylus-suppliant-women-object",
+                item: "greek-story-euripides-phoenician-women-object",
                 role: "actor"
               },
               {
@@ -12345,7 +12095,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-aeschylus-suppliant-women-object",
+                item: "greek-story-euripides-phoenician-women-object",
                 place: "greek-jocasta-rooms"
               }
             ]
@@ -12366,7 +12116,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aeschylus-suppliant-women-object",
+                item: "greek-story-euripides-phoenician-women-object",
                 role: "actor"
               },
               {
@@ -12382,7 +12132,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-aeschylus-suppliant-women-object",
+                item: "greek-story-euripides-phoenician-women-object",
                 place: "greek-jocasta-rooms"
               }
             ]
@@ -12392,7 +12142,7 @@
             subject: "greek-story-euripides-orestes-first",
             at: "greek-argive-jury",
             workId: "euripides-orestes",
-            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment, and I have nothing to show that we come as suppliants. Give Electra a suppliant bough to hold before the vote. Give Tyndareus the bough as a family plea.",
+            text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment. I can plead for my brother before the jurors, or Tyndareus can hear us as family before he speaks to the city.",
             on: "talk",
             requires: [],
             effects: [
@@ -12417,19 +12167,14 @@
             subject: "greek-story-euripides-orestes-first",
             at: "greek-argive-jury",
             workId: "euripides-orestes",
-            on: "give",
+            label: "Let Electra plead before the jurors",
             humanOnly: true,
-            text: "Electra holds up the bough before the herald and speaks for her brother. The herald holds the vote until the jurors hear what she has to say.",
+            text: "Electra stands before the herald and speaks for her brother. The herald holds the vote until the jurors hear what she has to say.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-euripides-orestes-heard",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -12441,11 +12186,6 @@
                 kind: "choose",
                 key: "greek-story-euripides-orestes-outcome",
                 value: "first"
-              },
-              {
-                kind: "place_item",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                place: "greek-argive-jury"
               }
             ]
           },
@@ -12454,19 +12194,14 @@
             subject: "greek-story-euripides-orestes-second",
             at: "greek-argive-jury",
             workId: "euripides-orestes",
-            on: "give",
+            label: "Ask Tyndareus to hear the family",
             humanOnly: true,
-            text: "Tyndareus takes the bough and agrees to meet Electra before he addresses the city. The herald keeps her plea off the public steps while the family speaks in the side court.",
+            text: "Tyndareus agrees to meet Electra before he addresses the city. The herald keeps her plea off the public steps while the family speaks in the side court.",
             requires: [
               {
                 kind: "flag",
                 key: "greek-story-euripides-orestes-heard",
                 value: true
-              },
-              {
-                kind: "holding",
-                item: "greek-story-aeschylus-suppliant-women-object",
-                role: "actor"
               },
               {
                 kind: "choice_unset",
@@ -12478,10 +12213,6 @@
                 kind: "choose",
                 key: "greek-story-euripides-orestes-outcome",
                 value: "second"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-story-aeschylus-suppliant-women-object"
               }
             ]
           },
@@ -15023,7 +14754,7 @@
             at: "greek-thetis",
             on: "talk",
             humanOnly: true,
-            text: "Andromache asks you to stand beside her bough at the altar. In your hearing the attendants promise to shelter her son here if Menelaus returns.",
+            text: "Andromache asks you to stand beside her at the altar. In your hearing the attendants promise to shelter her son here if Menelaus returns.",
             requires: [
               {
                 kind: "talked",
@@ -15049,7 +14780,7 @@
             at: "greek-heracles-altar",
             on: "talk",
             humanOnly: true,
-            text: "Amphitryon asks you to keep watch beside the bough while Megara settles the children. He tells the messenger to address the witnesses at the altar if Lycus returns.",
+            text: "Amphitryon asks you to keep watch at the altar while Megara settles the children. He tells the messenger to address the witnesses at the altar if Lycus returns.",
             requires: [
               {
                 kind: "talked",
@@ -15249,6 +14980,165 @@
               {
                 kind: "trust",
                 level: 2
+              }
+            ]
+          },
+          {
+            id: "greek-story-aeschylus-suppliant-women-hear",
+            subject: "greek-story-aeschylus-suppliant-women-first",
+            at: "greek-argos-sanctuary",
+            workId: "aeschylus-suppliant-women",
+            on: "talk",
+            text: "The daughters of Danaus have taken this altar and ask me for shelter from the cousins who mean to marry them by force. I will not answer for Argos alone. Walk with me to the Jury Yard and I will put it to the citizens. Or, if their leader trusts you to stand with her, I will give my word here at the altar.",
+            requires: [],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "greek-story-aeschylus-suppliant-women-heard",
+                value: true
+              }
+            ]
+          },
+          {
+            id: "greek-story-aeschylus-suppliant-women-first-answer",
+            subject: "greek-story-aeschylus-suppliant-women-first",
+            at: "greek-argive-jury",
+            workId: "aeschylus-suppliant-women",
+            humanOnly: true,
+            label: "Ask Pelasgus to put it to the vote",
+            text: "Pelasgus speaks for the Danaids in the Jury Yard, and the citizens raise their hands to shelter them. The right to shelter the Danaids becomes a decision for the whole city.",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-story-aeschylus-suppliant-women-heard",
+                value: true
+              },
+              {
+                kind: "choice_unset",
+                key: "greek-story-aeschylus-suppliant-women-outcome"
+              }
+            ],
+            effects: [
+              {
+                kind: "choose",
+                key: "greek-story-aeschylus-suppliant-women-outcome",
+                value: "first"
+              }
+            ]
+          },
+          {
+            id: "greek-story-aeschylus-suppliant-women-second-answer",
+            subject: "greek-story-aeschylus-suppliant-women-second",
+            at: "greek-argos-sanctuary",
+            workId: "aeschylus-suppliant-women",
+            humanOnly: true,
+            label: "Ask the Danaid leader to keep the altar",
+            text: "The Danaid leader gathers her sisters around Zeus\u2019s altar, and you stand with them while Pelasgus gives his word. He gives them a keeper and pledges that the herald cannot take them from the altar while their appeal is heard.",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-story-aeschylus-suppliant-women-heard",
+                value: true
+              },
+              {
+                kind: "trusted",
+                actor: "greek-story-aeschylus-suppliant-women-second",
+                min: 1
+              },
+              {
+                kind: "choice_unset",
+                key: "greek-story-aeschylus-suppliant-women-outcome"
+              }
+            ],
+            effects: [
+              {
+                kind: "choose",
+                key: "greek-story-aeschylus-suppliant-women-outcome",
+                value: "second"
+              }
+            ]
+          },
+          {
+            id: "greek-story-euripides-andromache-hear",
+            subject: "greek-story-euripides-andromache-first",
+            at: "greek-thetis",
+            workId: "euripides-andromache",
+            on: "talk",
+            text: "I hold Thetis\u2019s altar because Hermione demands my life and Menelaus searches for my son. I will stay at the altar if someone I trust stands with me. Old Peleus has come close enough to hear me, and he could take us under his own roof.",
+            requires: [],
+            effects: [
+              {
+                kind: "set_flag",
+                key: "greek-story-euripides-andromache-heard",
+                value: true
+              }
+            ],
+            recap: {
+              answers: [
+                "greek-story-euripides-andromache-first-answer",
+                "greek-story-euripides-andromache-second-answer"
+              ],
+              lines: {
+                "greek-thetis-stand-with-andromache": "The attendants promised before a traveler to shelter Andromache\u2019s son at Thetis\u2019s altar."
+              }
+            }
+          },
+          {
+            id: "greek-story-euripides-andromache-first-answer",
+            subject: "greek-story-euripides-andromache-first",
+            at: "greek-thetis",
+            workId: "euripides-andromache",
+            humanOnly: true,
+            label: "Ask Andromache to hold the altar",
+            text: "Andromache keeps her place at the altar, and two attendants come to stand with her. Menelaus leaves her at the sanctuary while he calls the household to hear his claim.",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-story-euripides-andromache-heard",
+                value: true
+              },
+              {
+                kind: "trusted",
+                actor: "greek-story-euripides-andromache-first",
+                min: 1
+              },
+              {
+                kind: "choice_unset",
+                key: "greek-story-euripides-andromache-outcome"
+              }
+            ],
+            effects: [
+              {
+                kind: "choose",
+                key: "greek-story-euripides-andromache-outcome",
+                value: "first"
+              }
+            ]
+          },
+          {
+            id: "greek-story-euripides-andromache-second-answer",
+            subject: "greek-story-euripides-andromache-second",
+            at: "greek-thetis",
+            workId: "euripides-andromache",
+            humanOnly: true,
+            label: "Ask Peleus to take her in",
+            text: "Peleus brings Andromache and her son under his own roof. He answers Menelaus\u2019s charge himself.",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-story-euripides-andromache-heard",
+                value: true
+              },
+              {
+                kind: "choice_unset",
+                key: "greek-story-euripides-andromache-outcome"
+              }
+            ],
+            effects: [
+              {
+                kind: "choose",
+                key: "greek-story-euripides-andromache-outcome",
+                value: "second"
               }
             ]
           },
@@ -17357,21 +17247,17 @@
             "greek-ajax-cloth",
             "greek-ajax-tools",
             "greek-shelter-blanket",
-            "greek-story-aeschylus-suppliant-women-object",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
             "greek-story-sophocles-women-of-trachis-object",
             "greek-story-sophocles-philoctetes-object",
             "greek-story-euripides-alcestis-object",
             "greek-story-euripides-medea-object",
-            "greek-story-euripides-andromache-object",
             "greek-story-euripides-hecuba-object",
-            "greek-story-euripides-heracles-object",
             "greek-story-euripides-trojan-women-object",
             "greek-story-euripides-tauris-object",
             "greek-story-euripides-ion-object",
             "greek-story-euripides-phoenician-women-object",
-            "greek-story-euripides-orestes-object",
             "greek-story-euripides-bacchae-object",
             "greek-story-euripides-iphigenia-at-aulis-object",
             "greek-story-euripides-cyclops-object",
@@ -30780,7 +30666,6 @@
     "greek-marathon-captive-bond": "greek-marathon",
     "greek-story-aeschylus-agamemnon-object": "greek-argos-palace",
     "greek-story-aeschylus-eumenides-object": "greek-areopagus",
-    "greek-story-aeschylus-suppliant-women-object": "greek-argos-sanctuary",
     "greek-story-aristophanes-birds-speaking-sprig": "greek-bird-wilderness",
     "greek-story-aristophanes-frogs-object": "greek-underworld",
     "greek-story-aristophanes-knights-object": "greek-demos-house",
@@ -32045,6 +31930,20 @@
       linen.holder = "greek-story-euripides-rhesus-first";
   }
 
+  // v2/card-game/world/greek-suppliants.mjs
+  function settleAgreedJourneys(s) {
+    for (const pack of packDefinitions)
+      for (const [id, { journey }] of Object.entries(pack.avatars || {})) {
+        const receipts = s.packs?.[pack.id]?.receipts;
+        if (!journey || !receipts || !Object.hasOwn(receipts, journey.after)) continue;
+        s.journeyProgress ??= {};
+        s.journeyProgress[id] ??= {
+          agreement: journey.after,
+          step: Math.max(0, journey.path.indexOf(s.actors?.[id]?.place))
+        };
+      }
+  }
+
   // v2/card-game/legacy-saves.mjs
   var SAVE_SCHEMA = 8;
   function canBackfillPackResidents(pack, previous) {
@@ -32093,6 +31992,7 @@
     if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
     upgradeSubjectMemories(s);
     reconcilePackProgress(s, reworked);
+    if (reworked.has("greek-drama") && greekRevision < 57) settleAgreedJourneys(s);
     if (reworked.has("greek-drama")) {
       if (greekRevision < 37) reconcileGreekShips(s);
       if (greekRevision < 38 && packEntity("greek-road-north")?.retired)
