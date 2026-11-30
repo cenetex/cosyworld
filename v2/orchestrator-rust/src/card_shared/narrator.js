@@ -6514,6 +6514,7 @@
             tags: [
               "staple"
             ],
+            refuels: "lamp",
             absentReturn: true
           },
           "greek-shovel": {
@@ -7452,11 +7453,80 @@
               "staple"
             ]
           },
+          "greek-grapes": {
+            name: "Grapes",
+            holder: "greek-attic-farm",
+            home: "greek-attic-farm",
+            art: "assets/greek-drama/provision-basket.png",
+            tags: [
+              "staple"
+            ],
+            absentReturn: true
+          },
+          "greek-press": {
+            name: "Press",
+            holder: "greek-acharnae",
+            home: "greek-acharnae",
+            art: "assets/greek-drama/ajax-tools.png",
+            tags: [
+              "staple"
+            ],
+            locked: {
+              by: "greek-story-aristophanes-acharnians-first",
+              consumes: [
+                "greek-bread"
+              ]
+            },
+            absentReturn: true
+          },
+          "greek-loom": {
+            name: "Loom",
+            holder: "greek-trachis",
+            home: "greek-trachis",
+            art: "assets/greek-drama/ajax-tools.png",
+            tags: [
+              "staple"
+            ],
+            locked: {
+              by: "greek-story-sophocles-women-of-trachis-first",
+              consumes: [
+                "greek-bread"
+              ]
+            },
+            absentReturn: true
+          },
+          "greek-acharnae-wine": {
+            type: "greek-wine-skin",
+            holder: "greek-acharnae",
+            home: "greek-acharnae",
+            startsUsed: true,
+            locked: {
+              by: "greek-story-aristophanes-acharnians-first",
+              consumes: [
+                "greek-grapes",
+                "greek-press"
+              ]
+            },
+            absentReturn: true,
+            name: "Wine",
+            art: "assets/greek-drama/wine-skin.png",
+            tags: [
+              "drink",
+              "staple"
+            ]
+          },
           "greek-acharnae-oil": {
             type: "greek-oil-flask",
             holder: "greek-acharnae",
             home: "greek-acharnae",
             startsUsed: true,
+            locked: {
+              by: "greek-story-aristophanes-acharnians-first",
+              consumes: [
+                "greek-agora-olives",
+                "greek-press"
+              ]
+            },
             absentReturn: true,
             name: "Olive Oil",
             art: "assets/greek-drama/oil-lekythos.png",
@@ -7469,6 +7539,13 @@
             holder: "greek-trachis",
             home: "greek-trachis",
             startsUsed: true,
+            locked: {
+              by: "greek-story-sophocles-women-of-trachis-first",
+              consumes: [
+                "greek-wool-bale",
+                "greek-loom"
+              ]
+            },
             absentReturn: true,
             name: "Linen",
             art: "assets/greek-drama/funeral-cloth.png"
@@ -9700,9 +9777,19 @@
                 role: "actor"
               },
               {
-                kind: "item_present",
-                item: "cloth",
-                place: "greek-polynices-hollow"
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "item_present",
+                    item: "cloth",
+                    place: "greek-polynices-hollow"
+                  },
+                  {
+                    kind: "item_present",
+                    item: "greek-shelter-blanket",
+                    place: "greek-polynices-hollow"
+                  }
+                ]
               },
               {
                 kind: "item_near",
@@ -14939,6 +15026,179 @@
             ]
           },
           {
+            id: "greek-acharnae-press-wine",
+            subject: "greek-story-aristophanes-acharnians-first",
+            at: "greek-acharnae",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-grapes",
+                role: "actor"
+              },
+              {
+                kind: "item_at",
+                item: "greek-press",
+                place: "greek-acharnae"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-grapes"
+              },
+              {
+                kind: "retire_item",
+                item: "greek-press"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-acharnae-wine"
+              }
+            ]
+          },
+          {
+            id: "greek-press-bread-upkeep",
+            subject: "greek-story-aristophanes-acharnians-first",
+            at: "greek-acharnae",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-bread",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-bread"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-press"
+              }
+            ]
+          },
+          {
+            id: "greek-press-figs-upkeep",
+            subject: "greek-story-aristophanes-acharnians-first",
+            at: "greek-acharnae",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-figs",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-figs"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-press"
+              }
+            ]
+          },
+          {
+            id: "greek-loom-bread-upkeep",
+            subject: "greek-story-sophocles-women-of-trachis-first",
+            at: "greek-trachis",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-bread",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-bread"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-loom"
+              }
+            ]
+          },
+          {
+            id: "greek-loom-figs-upkeep",
+            subject: "greek-story-sophocles-women-of-trachis-first",
+            at: "greek-trachis",
+            on: "give",
+            humanOnly: true,
+            repeats: true,
+            requires: [
+              {
+                kind: "holding",
+                item: "greek-figs",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-figs"
+              },
+              {
+                kind: "drop_item",
+                item: "greek-loom"
+              }
+            ]
+          },
+          {
+            id: "greek-shroud-polynices-woven",
+            subject: "greek-antigone",
+            at: "greek-polynices-hollow",
+            on: "give",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-polynices-anointed",
+                value: true
+              },
+              {
+                kind: "holding",
+                item: "greek-shelter-blanket",
+                role: "actor"
+              },
+              {
+                kind: "item_near",
+                item: "greek-shovel",
+                place: "greek-polynices-hollow"
+              },
+              {
+                kind: "flag",
+                key: "greek-polynices-veiled",
+                value: false
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-shelter-blanket"
+              },
+              {
+                kind: "set_flag",
+                key: "greek-polynices-veiled",
+                value: true
+              }
+            ]
+          },
+          {
             id: "greek-story-aeschylus-suppliant-women-hear",
             subject: "greek-story-aeschylus-suppliant-women-first",
             at: "greek-argos-sanctuary",
@@ -15111,12 +15371,21 @@
                 kind: "holding",
                 item: "greek-agora-olives",
                 role: "actor"
+              },
+              {
+                kind: "item_at",
+                item: "greek-press",
+                place: "greek-acharnae"
               }
             ],
             effects: [
               {
                 kind: "retire_item",
                 item: "greek-agora-olives"
+              },
+              {
+                kind: "retire_item",
+                item: "greek-press"
               },
               {
                 kind: "drop_item",
@@ -15138,12 +15407,21 @@
                 kind: "holding",
                 item: "greek-wool-bale",
                 role: "actor"
+              },
+              {
+                kind: "item_at",
+                item: "greek-loom",
+                place: "greek-trachis"
               }
             ],
             effects: [
               {
                 kind: "retire_item",
                 item: "greek-wool-bale"
+              },
+              {
+                kind: "retire_item",
+                item: "greek-loom"
               },
               {
                 kind: "drop_item",
@@ -17398,6 +17676,10 @@
             "greek-bacchae-libation-cup",
             "greek-aulis-waiting-tent-water",
             "greek-cyclops-silenus-cheese",
+            "greek-grapes",
+            "greek-press",
+            "greek-loom",
+            "greek-acharnae-wine",
             "greek-acharnae-oil",
             "greek-trachis-linen",
             "greek-delphi-wreath",
@@ -17660,6 +17942,12 @@
             "greek-ajax-household-receives-traveler",
             "greek-colonus-welcome-at-watch",
             "greek-colonus-welcome-in-house",
+            "greek-acharnae-press-wine",
+            "greek-press-bread-upkeep",
+            "greek-press-figs-upkeep",
+            "greek-loom-bread-upkeep",
+            "greek-loom-figs-upkeep",
+            "greek-shroud-polynices-woven",
             "greek-acharnae-press-oil",
             "greek-trachis-weave-linen",
             "greek-delphi-rumour-pagasae",
@@ -27023,6 +27311,7 @@
     "holder",
     "home",
     "startsUsed",
+    "locked",
     "absentReturn",
     "requires",
     "reservedUntil"
@@ -27107,7 +27396,7 @@
         `item ${id} is food or drink, so it needs a home to go back to`
       );
       check(
-        i.refuels === void 0 || i.refuels === "lamp" && i.type === void 0 && owns4(places2, i.home),
+        i.refuels === void 0 || i.refuels === "lamp" && i.type === void 0 && owns5(places2, i.home),
         `item ${id} refuels must name the lamp, and needs a home to go back to`
       );
       const lock = i.locked;
@@ -27192,7 +27481,7 @@
   }
 
   // v2/card-game/pack-choice-schema.mjs
-  var ACTIVE_CHOICE_LIMIT = 264;
+  var ACTIVE_CHOICE_LIMIT = 272;
   var ARCHIVED_CHOICE_LIMIT = 64;
   var PACK_CHOICE_LIMIT = ACTIVE_CHOICE_LIMIT + ARCHIVED_CHOICE_LIMIT;
   function choiceCountProblem(choices = []) {
@@ -30789,7 +31078,10 @@
   }
 
   // v2/card-game/lamp-refuel.mjs
-  var fuelOf = (id) => (packThings[id] ?? forest_default.things[id]).refuels;
+  var fuelOf = (id) => {
+    const thing = packThings[id] ?? forest_default.things[id];
+    return thing.refuels ?? packThings[thing.type]?.refuels;
+  };
   var fuelItems = [
     ...Object.keys(forest_default.things),
     ...Object.keys(packThings).sort()

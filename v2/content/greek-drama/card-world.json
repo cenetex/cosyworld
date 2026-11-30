@@ -3764,6 +3764,7 @@
       "art": "assets/greek-drama/oil-lekythos.png",
       "home": "greek-colonus",
       "tags": ["staple"],
+      "refuels": "lamp",
       "absentReturn": true
     },
     "greek-shovel": {

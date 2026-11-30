@@ -8,7 +8,10 @@ import { entityActive, packThings } from "./pack-registry.mjs";
 import { giveUpForGood } from "./world/for-good.mjs";
 import { rootHolder } from "./world/items.mjs";
 
-const fuelOf = (id) => (packThings[id] ?? forest.things[id]).refuels;
+const fuelOf = (id) => {
+  const thing = packThings[id] ?? forest.things[id];
+  return thing.refuels ?? packThings[thing.type]?.refuels;
+};
 export const fuelItems = [
   ...Object.keys(forest.things),
   ...Object.keys(packThings).sort(),

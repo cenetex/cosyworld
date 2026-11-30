@@ -35,7 +35,7 @@ use crate::{
 /// Three names can no longer be produced by the table on rules 132 and stay
 /// here only because an older client may still send them: `play.light` and
 /// `play.snuff` (Light and Snuff stopped being plays) and `play.retreat` (a
-/// battle's outcome). `play.refuel` is a play again from rules 250: fuel and
+/// battle's outcome). `play.refuel` is a play again from rules 251: fuel and
 /// a dry Lamp played together. `play.attack`, `play.intercept` and `play.guard`
 /// remain, and `eat`, `gate`, `pack` and `craft` plays count as `play.other`.
 pub(crate) const COUNTERS: &str = "\
