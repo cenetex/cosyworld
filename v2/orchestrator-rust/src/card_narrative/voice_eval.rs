@@ -589,7 +589,8 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
         assert_eq!(text, claim);
         assert!(flags.contains(&"custody"), "{claim}");
     }
-    let echo = "I'm carrying the Grain I'm holding the Grain.";
+    let echo = "I smell bread cooling under a cloth; one place at the table is empty. \
+                I ask Vale for the Olive Oil.";
     assert_eq!(check.verdict(echo, true), Err("echoed brief"));
     // The heard line said back first is dropped; her own words stay.
     let reply = "Good evening, Dione! What are you baking? Bread for the rites, Vale.";
@@ -609,8 +610,7 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
     assert!(!vale.system.contains(super::conversation::SAY_ALOUD));
     assert!(vale.lead.starts_with("You are standing in Black pond."));
     assert!(
-        vale.assistant
-            .contains("Pip and Wittgenstein and Baudrillard are here with me."),
+        vale.assistant.contains("Pip is here with me."),
         "{}",
         vale.assistant
     );

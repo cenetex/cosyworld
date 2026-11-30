@@ -2,11 +2,15 @@ use super::{distinct, load, schema::Pack, valid_id};
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
+use std::fs;
 use std::path::Path;
 
 #[derive(Deserialize)]
-struct Catalog {
+struct Situation {
+    #[serde(default)]
     encounters: BTreeMap<String, Encounter>,
+    #[serde(default)]
+    choices: Vec<BTreeMap<String, Value>>,
 }
 
 #[derive(Deserialize)]
@@ -15,26 +19,36 @@ struct Encounter {
     at: String,
 }
 
-pub(super) fn add_encounter_choices(pack: &mut Pack, path: &Path) -> Result<(), String> {
-    if !path
-        .try_exists()
-        .map_err(|error| format!("{}: {error}", path.display()))?
-    {
-        return Ok(());
-    }
-    let Catalog { encounters } = load(path)?;
-    for (work, encounter) in encounters {
-        let stem = format!("greek-story-{}", encounter.stem.as_deref().unwrap_or(&work));
-        for (suffix, subject) in [
-            ("hear", "first"),
-            ("first-answer", "first"),
-            ("second-answer", "second"),
-        ] {
-            pack.choices.push(BTreeMap::from([
-                ("id".into(), Value::String(format!("{stem}-{suffix}"))),
-                ("at".into(), Value::String(encounter.at.clone())),
-                ("subject".into(), Value::String(format!("{stem}-{subject}"))),
-            ]));
+pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result<(), String> {
+    let entries = match fs::read_dir(directory) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(format!("{}: {error}", directory.display())),
+    };
+    for entry in entries {
+        let entry = entry.map_err(|error| format!("{}: {error}", directory.display()))?;
+        let path = entry.path();
+        if path.extension().is_none_or(|ext| ext != "json") || !path.is_file() {
+            continue;
+        }
+        let Situation {
+            encounters,
+            choices,
+        } = load(&path)?;
+        pack.choices.extend(choices);
+        for (work, encounter) in encounters {
+            let stem = format!("greek-story-{}", encounter.stem.as_deref().unwrap_or(&work));
+            for (suffix, subject) in [
+                ("hear", "first"),
+                ("first-answer", "first"),
+                ("second-answer", "second"),
+            ] {
+                pack.choices.push(BTreeMap::from([
+                    ("id".into(), Value::String(format!("{stem}-{suffix}"))),
+                    ("at".into(), Value::String(encounter.at.clone())),
+                    ("subject".into(), Value::String(format!("{stem}-{subject}"))),
+                ]));
+            }
         }
     }
     Ok(())
@@ -181,17 +195,20 @@ mod tests {
     }
 
     #[test]
-    fn checks_released_encounters_defined_in_the_catalog() {
+    fn checks_released_choices_defined_in_situations() {
         let v2 = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-        let (mut pack, _) = crate::pack_sources(&v2, "greek-drama").unwrap();
-        let id = "greek-story-aeschylus-persians-first-answer";
-        let choice = pack
-            .choices
-            .iter_mut()
-            .find(|choice| choice["id"] == id)
-            .unwrap();
-        assert_eq!(choice["subject"], "greek-story-aeschylus-persians-first");
-        choice.insert("at".into(), json!("unknown-place"));
-        assert!(check(&pack).unwrap_err().contains(id));
+        for stem in ["aeschylus-persians", "aeschylus-suppliant-women"] {
+            let (mut pack, _) = crate::pack_sources(&v2, "greek-drama").unwrap();
+            let subject = format!("greek-story-{stem}-first");
+            let id = format!("{subject}-answer");
+            let choice = pack
+                .choices
+                .iter_mut()
+                .find(|choice| choice["id"] == id)
+                .unwrap();
+            assert_eq!(choice["subject"], subject);
+            choice.insert("at".into(), json!("unknown-place"));
+            assert!(check(&pack).unwrap_err().contains(&id));
+        }
     }
 }

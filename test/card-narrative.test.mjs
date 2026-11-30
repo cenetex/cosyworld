@@ -1,3 +1,4 @@
+import { academyHomes } from "../v2/card-game/world/academy-layout.mjs";
 import "./helpers/no-dwell.mjs";
 import { atticOpening, selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { endStandoff } from "./helpers/standoff.mjs";
@@ -1219,9 +1220,9 @@ describe("speech grounding in resolved card plays", () => {
     const outcome = turnOutcome(world);
     expect(outcome.card.kind).toBe("arrive");
     expect(outcome.avatars).toHaveLength(5);
-    for (const id of ["wittgenstein", "baudrillard"])
+    for (const [id, home] of Object.entries(academyHomes))
       expect(avatar(outcome, id)).toMatchObject({
-        location: "behind-station",
+        location: home,
         travel: null,
       });
     expect(outcome.items.map((item) => item.id).sort()).toEqual([

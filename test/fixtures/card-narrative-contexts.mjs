@@ -10,7 +10,7 @@ import {
 } from "../../v2/card-game/world.mjs";
 import { enableMotives } from "../../v2/card-game/motives.mjs";
 import { sailTo } from "../helpers/voyage.mjs";
-import { handOver } from "../helpers/greek-objects.mjs";
+import { act } from "./card-branch-ways.mjs";
 import {
   narrativeContext,
   applyGeneratedText,
@@ -82,13 +82,15 @@ export function narrativeContractCases() {
   );
   const legacyHarbor = structuredClone(harbor);
   legacyHarbor.packs["greek-drama"].scope = "full";
-  const tablet = "greek-helen-accounts";
-  const egypt = playCard(
-    handOver(legacyHarbor, tablet),
-    "give",
-    tablet,
-    "greek-shipmaster",
+  legacyHarbor.actors.vale.place = "greek-argos-sanctuary";
+  const songs = playCard(
+    playCard(legacyHarbor, "wait"),
+    "talk",
+    null,
+    "greek-story-aeschylus-suppliant-women-second",
   );
+  songs.actors.vale.place = "greek-harbor";
+  const egypt = act(songs, "choose", (a) => a.choiceId === "greek-helen-egypt");
   const atPagasae = structuredClone(egypt);
   atPagasae.actors.vale.place = "greek-pagasae";
   const helen = sailTo(
