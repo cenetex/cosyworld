@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 51,
+  "revision": 52,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -4691,7 +4691,7 @@
       {
         "id": "item:greek-ajax-cloth",
         "kind": "item",
-        "title": "The Camp’s Burial Cloth appears",
+        "title": "Linen appears",
         "cond": {
           "op": "and",
           "of": [
@@ -5547,7 +5547,7 @@
       {
         "id": "item:greek-areopagus-witness-water",
         "kind": "item",
-        "title": "Witnesses’ Water appears",
+        "title": "Water appears",
         "cond": {
           "op": "and",
           "of": [
@@ -5645,7 +5645,7 @@
       {
         "id": "item:greek-quay-stores",
         "kind": "recipe",
-        "title": "Quay Stores is made",
+        "title": "Travel Provisions is made",
         "cond": {
           "op": "and",
           "of": []
@@ -6300,7 +6300,7 @@
       {
         "id": "item:greek-corinth-departure-basket",
         "kind": "item",
-        "title": "The Corinthian Departure Basket appears",
+        "title": "Travel Provisions appears",
         "cond": {
           "op": "and",
           "of": [
@@ -6472,7 +6472,7 @@
       {
         "id": "item:greek-eleusis-mothers-rite-cloth",
         "kind": "item",
-        "title": "The Eleusinian Rite Cloth appears",
+        "title": "Linen appears",
         "cond": {
           "op": "and",
           "of": [
@@ -6778,7 +6778,7 @@
       {
         "id": "item:greek-helen-egypt-shelter-bedroll",
         "kind": "item",
-        "title": "Tomb Shelter Bedroll appears",
+        "title": "Linen appears",
         "cond": {
           "op": "and",
           "of": [
@@ -6870,7 +6870,7 @@
       {
         "id": "item:greek-bacchae-libation-cup",
         "kind": "item",
-        "title": "Sanctuary Libation Cup appears",
+        "title": "Wine appears",
         "cond": {
           "op": "and",
           "of": [
@@ -7071,67 +7071,49 @@
       {
         "id": "item:greek-cyclops-silenus-cheese",
         "kind": "item",
-        "title": "Silenus’s Round of Cheese appears",
+        "title": "Cheese appears",
         "cond": {
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-cyclops-outcome,value=first)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "choice(key=greek-story-euripides-cyclops-outcome,value=first)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "choice(key=greek-story-euripides-cyclops-outcome,value=second)"
+                }
+              ]
             }
           ]
         },
-        "words": "greek-story-euripides-cyclops-outcome chosen as first",
-        "ids": "greek-story-euripides-cyclops-outcome chosen as first",
+        "words": "(greek-story-euripides-cyclops-outcome chosen as first or greek-story-euripides-cyclops-outcome chosen as second)",
+        "ids": "(greek-story-euripides-cyclops-outcome chosen as first or greek-story-euripides-cyclops-outcome chosen as second)",
         "latch": [
-          "choice(key=greek-story-euripides-cyclops-outcome,value=first)"
+          "choice(key=greek-story-euripides-cyclops-outcome,value=first)",
+          "choice(key=greek-story-euripides-cyclops-outcome,value=second)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
             "greek-story-euripides-cyclops-first-answer",
             "greek-story-euripides-cyclops-hear",
+            "greek-story-euripides-cyclops-second-answer",
             "greek-story-sophocles-philoctetes-hear"
           ],
           "choice": [
-            "greek-story-euripides-cyclops-outcome=first"
+            "greek-story-euripides-cyclops-outcome=first",
+            "greek-story-euripides-cyclops-outcome=second"
           ],
           "flag": [
             "greek-story-euripides-cyclops-heard",
             "greek-story-sophocles-philoctetes-heard"
           ],
           "item": [
-            "greek-story-euripides-cyclops-object"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-cyclops-chorus-milk",
-        "kind": "item",
-        "title": "Satyrs’ Chorus Milk appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-cyclops-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-cyclops-outcome chosen as second",
-        "ids": "greek-story-euripides-cyclops-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-euripides-cyclops-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-cyclops-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-cyclops-outcome=second"
-          ],
-          "item": [
+            "greek-story-euripides-cyclops-object",
             "greek-wine-skin"
           ]
         }
@@ -7210,35 +7192,9 @@
         }
       },
       {
-        "id": "item:greek-corinth-amphora",
-        "kind": "recipe",
-        "title": "Corinthian Amphora is made",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "recipe": {
-          "by": "greek-story-euripides-medea-first",
-          "consumes": [
-            "greek-oil-flask",
-            "greek-wine-skin"
-          ]
-        },
-        "prerequisites": {
-          "item": [
-            "greek-oil-flask",
-            "greek-wine-skin"
-          ]
-        }
-      },
-      {
         "id": "item:greek-sea-stores",
         "kind": "recipe",
-        "title": "Sea Stores is made",
+        "title": "Travel Provisions is made",
         "cond": {
           "op": "and",
           "of": []
@@ -7250,15 +7206,13 @@
         "recipe": {
           "by": "greek-pagasae-pilot",
           "consumes": [
-            "greek-argive-barley-cakes",
-            "greek-corinth-amphora"
+            "greek-wheat",
+            "greek-wine-skin"
           ]
         },
         "prerequisites": {
           "item": [
-            "greek-argive-barley-cakes",
-            "greek-corinth-amphora",
-            "greek-oil-flask",
+            "greek-wheat",
             "greek-wine-skin"
           ]
         }
@@ -7266,7 +7220,7 @@
       {
         "id": "item:greek-cithaeron-basket",
         "kind": "recipe",
-        "title": "Pilgrim’s Basket is made",
+        "title": "Travel Provisions is made",
         "cond": {
           "op": "and",
           "of": []
@@ -7278,21 +7232,21 @@
         "recipe": {
           "by": "greek-story-euripides-bacchae-first",
           "consumes": [
-            "greek-acharnae-barley",
-            "greek-acharnae-olives"
+            "greek-wheat",
+            "greek-agora-olives"
           ]
         },
         "prerequisites": {
           "item": [
-            "greek-acharnae-barley",
-            "greek-acharnae-olives"
+            "greek-agora-olives",
+            "greek-wheat"
           ]
         }
       },
       {
         "id": "item:greek-susa-council-barley",
         "kind": "item",
-        "title": "Council Ration of Barley appears",
+        "title": "Grain appears",
         "cond": {
           "op": "and",
           "of": [
@@ -7814,7 +7768,7 @@
       {
         "id": "item:greek-trachis-guard-ration",
         "kind": "item",
-        "title": "Ration for Lichas’s Watch appears",
+        "title": "Travel Provisions appears",
         "cond": {
           "op": "and",
           "of": [
@@ -7898,7 +7852,7 @@
       {
         "id": "item:greek-mycenae-hearing-cup",
         "kind": "item",
-        "title": "Cup for the Palace Hearing appears",
+        "title": "Libation Cup appears",
         "cond": {
           "op": "and",
           "of": [
@@ -7966,7 +7920,7 @@
       {
         "id": "item:greek-lemnos-crew-food",
         "kind": "item",
-        "title": "The Crew’s Food Ashore appears",
+        "title": "Travel Provisions appears",
         "cond": {
           "op": "and",
           "of": [
@@ -10152,7 +10106,7 @@
             }
           ]
         },
-        "words": "greek-ajax-grave-prepared is set and The Camp’s Burial Cloth lies at Ajax’s Grave",
+        "words": "greek-ajax-grave-prepared is set and Linen lies at Ajax’s Grave",
         "ids": "greek-ajax-grave-prepared is set and greek-ajax-cloth lies at greek-ajax-grave",
         "latch": [
           "flag(key=greek-ajax-grave-prepared,value=true)"
@@ -10247,7 +10201,7 @@
             }
           ]
         },
-        "words": "greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and The Camp’s Burial Cloth lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
+        "words": "greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
         "ids": "greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-ajax-cloth lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
         "latch": [
           "choice(key=greek-ajax-route,value=public)",
@@ -10573,7 +10527,7 @@
             }
           ]
         },
-        "words": "greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and The Camp’s Burial Cloth lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
+        "words": "greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
         "ids": "greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-ajax-cloth lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
         "latch": [
           "choice(key=greek-ajax-route,value=household)",
@@ -10903,7 +10857,7 @@
             }
           ]
         },
-        "words": "greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and The Camp’s Burial Cloth lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
+        "words": "greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
         "ids": "greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-ajax-cloth lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
         "latch": [
           "choice(key=greek-ajax-route,value=appeal)",
@@ -12204,7 +12158,7 @@
             }
           ]
         },
-        "words": "the traveler holds The Shelter Blanket",
+        "words": "the traveler holds Linen",
         "ids": "the traveler holds greek-shelter-blanket",
         "latch": [],
         "live": [
@@ -19236,7 +19190,7 @@
             }
           ]
         },
-        "words": "Bread is used up and Travel Provisions is used up and Sack of Wheat lies at Piraeus Quays and not (the way Theban City Gate to The Exposed Battlefield is open)",
+        "words": "Bread is used up and Travel Provisions is used up and Grain lies at Piraeus Quays and not (the way Theban City Gate to The Exposed Battlefield is open)",
         "ids": "greek-bread is used up and greek-provisions is used up and greek-wheat lies at greek-piraeus and not (the way greek-gate to greek-battlefield is open)",
         "latch": [
           "gate_open(from=greek-gate,to=greek-battlefield)"
@@ -22734,7 +22688,7 @@
         "kind": "place",
         "target": "greek-assembly",
         "items": [
-          "greek-barley-sack"
+          "greek-wheat"
         ]
       },
       {
@@ -24995,7 +24949,7 @@
       },
       {
         "id": "greek-wheat",
-        "name": "Sack of Wheat",
+        "name": "Grain",
         "holder": "greek-baker",
         "home": "greek-piraeus",
         "consumedBy": [],
@@ -25174,7 +25128,7 @@
       },
       {
         "id": "greek-shelter-blanket",
-        "name": "The Shelter Blanket",
+        "name": "Linen",
         "holder": "greek-piraeus",
         "consumedBy": [],
         "readBy": [
@@ -25213,7 +25167,7 @@
       },
       {
         "id": "greek-ajax-cloth",
-        "name": "The Camp’s Burial Cloth",
+        "name": "Linen",
         "holder": "greek-greek-camp",
         "consumedBy": [],
         "readBy": [
@@ -25681,7 +25635,7 @@
       },
       {
         "id": "greek-areopagus-witness-water",
-        "name": "Witnesses’ Water",
+        "name": "Water",
         "holder": "greek-areopagus",
         "home": "greek-areopagus",
         "consumedBy": [],
@@ -25689,7 +25643,7 @@
       },
       {
         "id": "greek-agora-cheese",
-        "name": "Goat Cheese",
+        "name": "Cheese",
         "holder": "greek-athens",
         "home": "greek-athens",
         "consumedBy": [],
@@ -25697,7 +25651,7 @@
       },
       {
         "id": "greek-agora-olives",
-        "name": "Jar of Olives",
+        "name": "Olives",
         "holder": "greek-athens",
         "home": "greek-athens",
         "consumedBy": [],
@@ -25705,7 +25659,7 @@
       },
       {
         "id": "greek-quay-stores",
-        "name": "Quay Stores",
+        "name": "Travel Provisions",
         "holder": "greek-piraeus",
         "home": "greek-piraeus",
         "consumedBy": [],
@@ -25830,8 +25784,9 @@
       },
       {
         "id": "greek-wool-fillets",
-        "name": "Wool Fillets",
+        "name": "Wool",
         "holder": "greek-cithaeron-shrine",
+        "home": "greek-cithaeron-shrine",
         "consumedBy": [],
         "readBy": []
       },
@@ -25851,7 +25806,7 @@
       },
       {
         "id": "greek-travel-cloaks",
-        "name": "Children’s Travel Cloaks",
+        "name": "Linen",
         "holder": "greek-argive-jury",
         "consumedBy": [],
         "readBy": []
@@ -25885,16 +25840,10 @@
         "readBy": []
       },
       {
-        "id": "greek-barley-sack",
-        "name": "Sack of Barley",
-        "holder": "greek-demos-house",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-truce-wine",
-        "name": "Thirty-Year Truce Wine",
+        "name": "Wine",
         "holder": "greek-attic-farm",
+        "home": "greek-attic-farm",
         "consumedBy": [],
         "readBy": []
       },
@@ -25907,14 +25856,15 @@
       },
       {
         "id": "greek-little-oil-flask",
-        "name": "Little Oil Flask",
+        "name": "Olive Oil",
         "holder": "greek-thinkery",
+        "home": "greek-thinkery",
         "consumedBy": [],
         "readBy": []
       },
       {
         "id": "greek-gold-cup",
-        "name": "Gold Libation Cup",
+        "name": "Libation Cup",
         "holder": "greek-acropolis",
         "consumedBy": [],
         "readBy": []
@@ -25928,22 +25878,25 @@
       },
       {
         "id": "greek-wool-bale",
-        "name": "Bale of Wool",
+        "name": "Wool",
         "holder": "greek-thetis",
+        "home": "greek-thetis",
         "consumedBy": [],
         "readBy": []
       },
       {
         "id": "greek-lustral-water",
-        "name": "Lustral Water",
+        "name": "Water",
         "holder": "greek-delphi",
+        "home": "greek-delphi",
         "consumedBy": [],
         "readBy": []
       },
       {
         "id": "greek-unmixed-wine",
-        "name": "Unmixed Wine",
+        "name": "Wine",
         "holder": "greek-trachis",
+        "home": "greek-trachis",
         "consumedBy": [],
         "readBy": []
       },
@@ -25970,7 +25923,7 @@
       },
       {
         "id": "greek-bordered-cloak",
-        "name": "Crimson-Bordered Cloak",
+        "name": "Linen",
         "holder": "greek-trojan-camp",
         "consumedBy": [],
         "readBy": []
@@ -25984,8 +25937,9 @@
       },
       {
         "id": "greek-corinth-departure-basket",
-        "name": "The Corinthian Departure Basket",
+        "name": "Travel Provisions",
         "holder": "greek-corinth",
+        "home": "greek-corinth",
         "consumedBy": [],
         "readBy": []
       },
@@ -26012,7 +25966,7 @@
       },
       {
         "id": "greek-eleusis-mothers-rite-cloth",
-        "name": "The Eleusinian Rite Cloth",
+        "name": "Linen",
         "holder": "greek-eleusis",
         "consumedBy": [],
         "readBy": []
@@ -26063,7 +26017,7 @@
       },
       {
         "id": "greek-helen-egypt-shelter-bedroll",
-        "name": "Tomb Shelter Bedroll",
+        "name": "Linen",
         "holder": "greek-egypt-tomb",
         "consumedBy": [],
         "readBy": []
@@ -26077,7 +26031,7 @@
       },
       {
         "id": "greek-bacchae-libation-cup",
-        "name": "Sanctuary Libation Cup",
+        "name": "Wine",
         "holder": "greek-cithaeron-shrine",
         "home": "greek-cithaeron-shrine",
         "consumedBy": [],
@@ -26121,15 +26075,7 @@
       },
       {
         "id": "greek-cyclops-silenus-cheese",
-        "name": "Silenus’s Round of Cheese",
-        "holder": "greek-sicily",
-        "home": "greek-sicily",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-cyclops-chorus-milk",
-        "name": "Satyrs’ Chorus Milk",
+        "name": "Cheese",
         "holder": "greek-sicily",
         "home": "greek-sicily",
         "consumedBy": [],
@@ -26144,7 +26090,7 @@
       },
       {
         "id": "greek-argive-barley-cakes",
-        "name": "Argive Barley Cakes",
+        "name": "Grain",
         "holder": "greek-argolid-road",
         "home": "greek-argolid-road",
         "consumedBy": [],
@@ -26152,7 +26098,7 @@
       },
       {
         "id": "greek-corinth-amphora",
-        "name": "Corinthian Amphora",
+        "name": "Wine",
         "holder": "greek-corinth",
         "home": "greek-corinth",
         "consumedBy": [],
@@ -26160,7 +26106,7 @@
       },
       {
         "id": "greek-sea-stores",
-        "name": "Sea Stores",
+        "name": "Travel Provisions",
         "holder": "greek-pagasae",
         "home": "greek-pagasae",
         "consumedBy": [],
@@ -26168,7 +26114,7 @@
       },
       {
         "id": "greek-acharnae-barley",
-        "name": "Barley Meal",
+        "name": "Grain",
         "holder": "greek-acharnae",
         "home": "greek-acharnae",
         "consumedBy": [],
@@ -26176,7 +26122,7 @@
       },
       {
         "id": "greek-acharnae-olives",
-        "name": "Attic Olives",
+        "name": "Olives",
         "holder": "greek-acharnae",
         "home": "greek-acharnae",
         "consumedBy": [],
@@ -26184,7 +26130,7 @@
       },
       {
         "id": "greek-cithaeron-basket",
-        "name": "Pilgrim’s Basket",
+        "name": "Travel Provisions",
         "holder": "greek-cithaeron-shrine",
         "home": "greek-cithaeron-shrine",
         "consumedBy": [],
@@ -26192,7 +26138,7 @@
       },
       {
         "id": "greek-susa-council-barley",
-        "name": "Council Ration of Barley",
+        "name": "Grain",
         "holder": "greek-susa",
         "home": "greek-susa",
         "consumedBy": [],
@@ -26259,7 +26205,7 @@
       },
       {
         "id": "greek-trachis-guard-ration",
-        "name": "Ration for Lichas’s Watch",
+        "name": "Travel Provisions",
         "holder": "greek-trachis",
         "home": "greek-trachis",
         "consumedBy": [],
@@ -26274,7 +26220,7 @@
       },
       {
         "id": "greek-mycenae-hearing-cup",
-        "name": "Cup for the Palace Hearing",
+        "name": "Libation Cup",
         "holder": "greek-mycenae-palace",
         "home": "greek-mycenae-palace",
         "consumedBy": [],
@@ -26282,7 +26228,7 @@
       },
       {
         "id": "greek-lemnos-crew-food",
-        "name": "The Crew’s Food Ashore",
+        "name": "Travel Provisions",
         "holder": "greek-lemnos",
         "home": "greek-lemnos",
         "consumedBy": [],
@@ -28483,18 +28429,13 @@
         "resident:greek-baker"
       ],
       "item:greek-cithaeron-basket": [
-        "item:greek-acharnae-barley",
-        "item:greek-acharnae-olives",
+        "item:greek-agora-olives",
+        "item:greek-wheat",
         "resident:greek-story-euripides-bacchae-first"
       ],
       "item:greek-colonus-private-household-seal": [
         "flag:greek-colonus-household-welcome",
         "flag:greek-open-door-colonus-done"
-      ],
-      "item:greek-corinth-amphora": [
-        "item:greek-oil-flask",
-        "item:greek-wine-skin",
-        "resident:greek-story-euripides-medea-first"
       ],
       "item:greek-corinth-departure-basket": [
         "choice:greek-story-euripides-medea-outcome=second"
@@ -28505,11 +28446,9 @@
       "item:greek-crag-fork-marker": [
         "choice:greek-story-aeschylus-prometheus-bound-outcome=second"
       ],
-      "item:greek-cyclops-chorus-milk": [
-        "choice:greek-story-euripides-cyclops-outcome=second"
-      ],
       "item:greek-cyclops-silenus-cheese": [
-        "choice:greek-story-euripides-cyclops-outcome=first"
+        "choice:greek-story-euripides-cyclops-outcome=first",
+        "choice:greek-story-euripides-cyclops-outcome=second"
       ],
       "item:greek-danaids-vote-writ": [
         "choice:greek-story-aeschylus-suppliant-women-outcome=first"
@@ -28598,8 +28537,8 @@
         "act:greek-story-euripides-rhesus-second-answer"
       ],
       "item:greek-sea-stores": [
-        "item:greek-argive-barley-cakes",
-        "item:greek-corinth-amphora",
+        "item:greek-wheat",
+        "item:greek-wine-skin",
         "resident:greek-pagasae-pilot"
       ],
       "item:greek-story-aeschylus-agamemnon-object": [
@@ -29142,7 +29081,7 @@
         "resident:greek-story-aeschylus-suppliant-women-second"
       ],
       "want:greek-story-aristophanes-assemblywomen-first": [
-        "item:greek-barley-sack",
+        "item:greek-wheat",
         "place:greek-assembly",
         "resident:greek-story-aristophanes-assemblywomen-first"
       ],
