@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 59,
+  "revision": 60,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -2921,6 +2921,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
@@ -2956,6 +2957,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -3546,7 +3548,8 @@
             "greek-anoint-polynices",
             "greek-bury-polynices",
             "greek-meet-patroclus",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-burial-performed",
@@ -3560,6 +3563,7 @@
             "greek-figs",
             "greek-oil-flask",
             "greek-provisions",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-water-jar",
             "greek-wheat",
@@ -4785,6 +4789,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -4813,6 +4818,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object"
           ],
@@ -5312,6 +5318,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
@@ -5348,6 +5355,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -6104,6 +6112,145 @@
         }
       },
       {
+        "id": "item:greek-press",
+        "kind": "recipe",
+        "title": "Press is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-aristophanes-acharnians-first",
+          "consumes": [
+            "greek-bread"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-loom",
+        "kind": "recipe",
+        "title": "Loom is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-sophocles-women-of-trachis-first",
+          "consumes": [
+            "greek-bread"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-acharnae-wine",
+        "kind": "recipe",
+        "title": "Wine is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-aristophanes-acharnians-first",
+          "consumes": [
+            "greek-grapes",
+            "greek-press"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-grapes",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-acharnae-oil",
+        "kind": "recipe",
+        "title": "Olive Oil is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-aristophanes-acharnians-first",
+          "consumes": [
+            "greek-agora-olives",
+            "greek-press"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-agora-olives",
+            "greek-bread",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-trachis-linen",
+        "kind": "recipe",
+        "title": "Linen is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-sophocles-women-of-trachis-first",
+          "consumes": [
+            "greek-wool-bale",
+            "greek-loom"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-loom",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-bale"
+          ]
+        }
+      },
+      {
         "id": "item:greek-delphi-wreath",
         "kind": "recipe",
         "title": "Oracle Wreath is made",
@@ -6171,6 +6318,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-eumenides-hear",
@@ -6203,6 +6351,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -6408,6 +6557,7 @@
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -6426,6 +6576,7 @@
           "item": [
             "cloth",
             "greek-oil-flask",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object"
           ],
@@ -6617,6 +6768,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -6644,6 +6796,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object"
           ],
@@ -7655,6 +7808,7 @@
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -7674,6 +7828,7 @@
             "cloth",
             "greek-antigone-grave-honey",
             "greek-oil-flask",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object"
           ],
@@ -7747,6 +7902,7 @@
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -7766,6 +7922,7 @@
             "cloth",
             "greek-antigone-grave-honey",
             "greek-oil-flask",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object"
           ],
@@ -10074,8 +10231,17 @@
               "atom": "holding(item=greek-oil-flask,role=actor)"
             },
             {
-              "op": "atom",
-              "atom": "item_present(item=cloth,place=greek-polynices-hollow)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "item_present(item=cloth,place=greek-polynices-hollow)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "item_present(item=greek-shelter-blanket,place=greek-polynices-hollow)"
+                }
+              ]
             },
             {
               "op": "atom",
@@ -10087,8 +10253,8 @@
             }
           ]
         },
-        "words": "greek-burial-performed is not set and the traveler holds Olive Oil and Black cloth is in Polynices' Hollow and Burial Shovel is in Polynices' Hollow and greek-polynices-anointed is not set",
-        "ids": "greek-burial-performed is not set and the traveler holds greek-oil-flask and cloth is in greek-polynices-hollow and greek-shovel is in greek-polynices-hollow and greek-polynices-anointed is not set",
+        "words": "greek-burial-performed is not set and the traveler holds Olive Oil and (Black cloth is in Polynices' Hollow or Linen is in Polynices' Hollow) and Burial Shovel is in Polynices' Hollow and greek-polynices-anointed is not set",
+        "ids": "greek-burial-performed is not set and the traveler holds greek-oil-flask and (cloth is in greek-polynices-hollow or greek-shelter-blanket is in greek-polynices-hollow) and greek-shovel is in greek-polynices-hollow and greek-polynices-anointed is not set",
         "latch": [
           "flag(key=greek-burial-performed,value=false)",
           "flag(key=greek-polynices-anointed,value=false)"
@@ -10096,12 +10262,14 @@
         "live": [
           "holding(item=greek-oil-flask,role=actor)",
           "item_near(item=greek-shovel,place=greek-polynices-hollow)",
-          "item_present(item=cloth,place=greek-polynices-hollow)"
+          "item_present(item=cloth,place=greek-polynices-hollow)",
+          "item_present(item=greek-shelter-blanket,place=greek-polynices-hollow)"
         ],
         "prerequisites": {
           "item": [
             "cloth",
             "greek-oil-flask",
+            "greek-shelter-blanket",
             "greek-shovel"
           ]
         },
@@ -10162,6 +10330,7 @@
           "item": [
             "cloth",
             "greek-oil-flask",
+            "greek-shelter-blanket",
             "greek-shovel"
           ]
         },
@@ -10210,7 +10379,8 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-polynices-anointed",
@@ -10219,6 +10389,7 @@
           "item": [
             "cloth",
             "greek-oil-flask",
+            "greek-shelter-blanket",
             "greek-shovel"
           ]
         },
@@ -10282,7 +10453,8 @@
           "act": [
             "greek-anoint-polynices",
             "greek-bury-polynices",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-burial-performed",
@@ -10296,6 +10468,7 @@
             "greek-figs",
             "greek-oil-flask",
             "greek-provisions",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-water-jar",
             "greek-wheat",
@@ -11831,6 +12004,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
@@ -11865,6 +12039,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -12320,6 +12495,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
@@ -12350,6 +12526,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -12435,6 +12612,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
@@ -12465,6 +12643,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -16690,6 +16869,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
@@ -16725,6 +16905,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -16803,6 +16984,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
@@ -16839,6 +17021,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -16923,6 +17106,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
@@ -16959,6 +17143,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -17037,6 +17222,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
@@ -17073,6 +17259,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -18835,6 +19022,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -18862,6 +19050,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object"
           ],
@@ -18936,6 +19125,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
             "greek-story-aeschylus-eumenides-hear",
@@ -18968,6 +19158,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -19134,6 +19325,251 @@
         "chooses": [],
         "gives": [],
         "retires": []
+      },
+      {
+        "id": "act:greek-acharnae-press-wine",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-grapes,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "item_at(item=greek-press,place=greek-acharnae)"
+            }
+          ]
+        },
+        "words": "the traveler holds Grapes and Press lies at Acharnae Market",
+        "ids": "the traveler holds greek-grapes and greek-press lies at greek-acharnae",
+        "latch": [],
+        "live": [
+          "holding(item=greek-grapes,role=actor)",
+          "item_at(item=greek-press,place=greek-acharnae)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-grapes",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        },
+        "at": "greek-acharnae",
+        "subject": "greek-story-aristophanes-acharnians-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-grapes",
+          "greek-press"
+        ]
+      },
+      {
+        "id": "act:greek-press-bread-upkeep",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-bread,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Bread",
+        "ids": "the traveler holds greek-bread",
+        "latch": [],
+        "live": [
+          "holding(item=greek-bread,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        },
+        "at": "greek-acharnae",
+        "subject": "greek-story-aristophanes-acharnians-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-bread"
+        ]
+      },
+      {
+        "id": "act:greek-press-figs-upkeep",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-figs,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Dried Figs",
+        "ids": "the traveler holds greek-figs",
+        "latch": [],
+        "live": [
+          "holding(item=greek-figs,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-figs"
+          ]
+        },
+        "at": "greek-acharnae",
+        "subject": "greek-story-aristophanes-acharnians-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-figs"
+        ]
+      },
+      {
+        "id": "act:greek-loom-bread-upkeep",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-bread,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Bread",
+        "ids": "the traveler holds greek-bread",
+        "latch": [],
+        "live": [
+          "holding(item=greek-bread,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-water-jar",
+            "greek-wheat"
+          ]
+        },
+        "at": "greek-trachis",
+        "subject": "greek-story-sophocles-women-of-trachis-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-bread"
+        ]
+      },
+      {
+        "id": "act:greek-loom-figs-upkeep",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-figs,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Dried Figs",
+        "ids": "the traveler holds greek-figs",
+        "latch": [],
+        "live": [
+          "holding(item=greek-figs,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-figs"
+          ]
+        },
+        "at": "greek-trachis",
+        "subject": "greek-story-sophocles-women-of-trachis-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-figs"
+        ]
+      },
+      {
+        "id": "act:greek-shroud-polynices-woven",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-polynices-anointed,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-shelter-blanket,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "item_near(item=greek-shovel,place=greek-polynices-hollow)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-polynices-veiled,value=false)"
+            }
+          ]
+        },
+        "words": "greek-polynices-anointed is set and the traveler holds Linen and Burial Shovel is in Polynices' Hollow and greek-polynices-veiled is not set",
+        "ids": "greek-polynices-anointed is set and the traveler holds greek-shelter-blanket and greek-shovel is in greek-polynices-hollow and greek-polynices-veiled is not set",
+        "latch": [
+          "flag(key=greek-polynices-anointed,value=true)",
+          "flag(key=greek-polynices-veiled,value=false)"
+        ],
+        "live": [
+          "holding(item=greek-shelter-blanket,role=actor)",
+          "item_near(item=greek-shovel,place=greek-polynices-hollow)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices"
+          ],
+          "flag": [
+            "greek-polynices-anointed"
+          ],
+          "item": [
+            "cloth",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel"
+          ]
+        },
+        "at": "greek-polynices-hollow",
+        "subject": "greek-antigone",
+        "on": "give",
+        "sets": [
+          "greek-polynices-veiled"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-shelter-blanket"
+        ]
       },
       {
         "id": "act:greek-story-aeschylus-suppliant-women-hear",
@@ -19374,18 +19810,27 @@
             {
               "op": "atom",
               "atom": "holding(item=greek-agora-olives,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "item_at(item=greek-press,place=greek-acharnae)"
             }
           ]
         },
-        "words": "the traveler holds Olives",
-        "ids": "the traveler holds greek-agora-olives",
+        "words": "the traveler holds Olives and Press lies at Acharnae Market",
+        "ids": "the traveler holds greek-agora-olives and greek-press lies at greek-acharnae",
         "latch": [],
         "live": [
-          "holding(item=greek-agora-olives,role=actor)"
+          "holding(item=greek-agora-olives,role=actor)",
+          "item_at(item=greek-press,place=greek-acharnae)"
         ],
         "prerequisites": {
           "item": [
-            "greek-agora-olives"
+            "greek-agora-olives",
+            "greek-bread",
+            "greek-press",
+            "greek-water-jar",
+            "greek-wheat"
           ]
         },
         "at": "greek-acharnae",
@@ -19396,7 +19841,8 @@
         "chooses": [],
         "gives": [],
         "retires": [
-          "greek-agora-olives"
+          "greek-agora-olives",
+          "greek-press"
         ]
       },
       {
@@ -19409,17 +19855,26 @@
             {
               "op": "atom",
               "atom": "holding(item=greek-wool-bale,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "item_at(item=greek-loom,place=greek-trachis)"
             }
           ]
         },
-        "words": "the traveler holds Wool",
-        "ids": "the traveler holds greek-wool-bale",
+        "words": "the traveler holds Wool and Loom lies at House at Trachis",
+        "ids": "the traveler holds greek-wool-bale and greek-loom lies at greek-trachis",
         "latch": [],
         "live": [
-          "holding(item=greek-wool-bale,role=actor)"
+          "holding(item=greek-wool-bale,role=actor)",
+          "item_at(item=greek-loom,place=greek-trachis)"
         ],
         "prerequisites": {
           "item": [
+            "greek-bread",
+            "greek-loom",
+            "greek-water-jar",
+            "greek-wheat",
             "greek-wool-bale"
           ]
         },
@@ -19431,6 +19886,7 @@
         "chooses": [],
         "gives": [],
         "retires": [
+          "greek-loom",
           "greek-wool-bale"
         ]
       },
@@ -19650,7 +20106,8 @@
           "act": [
             "greek-anoint-polynices",
             "greek-bury-polynices",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-burial-performed",
@@ -19660,6 +20117,7 @@
           "item": [
             "cloth",
             "greek-oil-flask",
+            "greek-shelter-blanket",
             "greek-shovel"
           ],
           "resident": [
@@ -19707,6 +20165,7 @@
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -19726,6 +20185,7 @@
             "cloth",
             "greek-antigone-grave-honey",
             "greek-oil-flask",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object"
           ],
@@ -19834,6 +20294,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
@@ -19869,6 +20330,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -19999,6 +20461,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
@@ -20034,6 +20497,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -20133,6 +20597,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-agamemnon-first-answer",
             "greek-story-aeschylus-agamemnon-hear",
             "greek-story-aeschylus-agamemnon-second-answer",
@@ -20168,6 +20633,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object"
@@ -20906,6 +21372,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -20933,6 +21400,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object"
           ],
@@ -21207,6 +21675,7 @@
             "greek-hear-electra-euripides",
             "greek-hear-electra-sophocles",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -21234,6 +21703,7 @@
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object"
           ],
@@ -21287,7 +21757,8 @@
             "greek-anoint-polynices",
             "greek-bury-polynices",
             "greek-polynices-grave-offering",
-            "greek-shroud-polynices"
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
           ],
           "flag": [
             "greek-burial-performed",
@@ -21298,6 +21769,7 @@
           "item": [
             "cloth",
             "greek-oil-flask",
+            "greek-shelter-blanket",
             "greek-shovel"
           ],
           "resident": [
@@ -21344,6 +21816,7 @@
             "greek-bury-polynices",
             "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
             "greek-story-aeschylus-eumenides-hear",
             "greek-story-aeschylus-eumenides-second-answer"
           ],
@@ -21363,6 +21836,7 @@
             "cloth",
             "greek-antigone-grave-honey",
             "greek-oil-flask",
+            "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object"
           ],
@@ -23187,7 +23661,8 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-anoint-polynices",
-          "act:greek-shroud-polynices"
+          "act:greek-shroud-polynices",
+          "act:greek-shroud-polynices-woven"
         ],
         "gates": [
           "resident:greek-cilissa",
@@ -23213,6 +23688,7 @@
           "act:greek-areopagus-show-witness-bench",
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
+          "act:greek-shroud-polynices-woven",
           "act:greek-polynices-grave-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
@@ -23255,12 +23731,14 @@
       "greek-polynices-veiled": {
         "kind": "latch",
         "setBy": [
-          "act:greek-shroud-polynices"
+          "act:greek-shroud-polynices",
+          "act:greek-shroud-polynices-woven"
         ],
         "clearedBy": [],
         "readBy": [
           "act:greek-bury-polynices",
-          "act:greek-shroud-polynices"
+          "act:greek-shroud-polynices",
+          "act:greek-shroud-polynices-woven"
         ],
         "gates": [
           "resident:greek-cilissa",
@@ -24126,7 +24604,9 @@
         "home": "greek-courtyard",
         "consumedBy": [
           "greek-acropolis-lampito-shares-bread",
-          "greek-pherae-share-bread"
+          "greek-loom-bread-upkeep",
+          "greek-pherae-share-bread",
+          "greek-press-bread-upkeep"
         ],
         "readBy": [
           "act:greek-acharnae-quay-bread-ready",
@@ -24134,7 +24614,9 @@
           "act:greek-acropolis-lampito-shares-bread",
           "act:greek-assembly-register-bread",
           "act:greek-dione-recover-wheat",
-          "act:greek-pherae-share-bread"
+          "act:greek-loom-bread-upkeep",
+          "act:greek-pherae-share-bread",
+          "act:greek-press-bread-upkeep"
         ]
       },
       {
@@ -24155,8 +24637,14 @@
         "name": "Dried Figs",
         "holder": "greek-sanctuary",
         "home": "greek-sanctuary",
-        "consumedBy": [],
-        "readBy": []
+        "consumedBy": [
+          "greek-loom-figs-upkeep",
+          "greek-press-figs-upkeep"
+        ],
+        "readBy": [
+          "act:greek-loom-figs-upkeep",
+          "act:greek-press-figs-upkeep"
+        ]
       },
       {
         "id": "greek-wine-skin",
@@ -24203,7 +24691,8 @@
         "readBy": [
           "act:greek-anoint-polynices",
           "act:greek-bury-polynices",
-          "act:greek-shroud-polynices"
+          "act:greek-shroud-polynices",
+          "act:greek-shroud-polynices-woven"
         ]
       },
       {
@@ -24270,6 +24759,7 @@
         "holder": "greek-piraeus",
         "home": "greek-piraeus",
         "consumedBy": [
+          "greek-shroud-polynices-woven",
           "greek-story-euripides-iphigenia-at-aulis-first-answer",
           "greek-story-euripides-medea-first-answer",
           "greek-story-euripides-medea-second-answer",
@@ -24277,9 +24767,11 @@
           "greek-story-euripides-trojan-women-first-answer"
         ],
         "readBy": [
+          "act:greek-anoint-polynices",
           "act:greek-helen-egypt-shelter",
           "act:greek-helen-troy-shelter",
           "act:greek-open-door-marathon-blanket",
+          "act:greek-shroud-polynices-woven",
           "act:greek-story-euripides-iphigenia-at-aulis-first-answer",
           "act:greek-story-euripides-iphigenia-at-aulis-second-answer",
           "act:greek-story-euripides-medea-first-answer",
@@ -24884,6 +25376,52 @@
         "readBy": []
       },
       {
+        "id": "greek-grapes",
+        "name": "Grapes",
+        "holder": "greek-attic-farm",
+        "home": "greek-attic-farm",
+        "consumedBy": [
+          "greek-acharnae-press-wine"
+        ],
+        "readBy": [
+          "act:greek-acharnae-press-wine"
+        ]
+      },
+      {
+        "id": "greek-press",
+        "name": "Press",
+        "holder": "greek-acharnae",
+        "home": "greek-acharnae",
+        "consumedBy": [
+          "greek-acharnae-press-oil",
+          "greek-acharnae-press-wine"
+        ],
+        "readBy": [
+          "act:greek-acharnae-press-oil",
+          "act:greek-acharnae-press-wine"
+        ]
+      },
+      {
+        "id": "greek-loom",
+        "name": "Loom",
+        "holder": "greek-trachis",
+        "home": "greek-trachis",
+        "consumedBy": [
+          "greek-trachis-weave-linen"
+        ],
+        "readBy": [
+          "act:greek-trachis-weave-linen"
+        ]
+      },
+      {
+        "id": "greek-acharnae-wine",
+        "name": "Wine",
+        "holder": "greek-acharnae",
+        "home": "greek-acharnae",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
         "id": "greek-acharnae-oil",
         "name": "Olive Oil",
         "holder": "greek-acharnae",
@@ -25091,6 +25629,13 @@
       ],
       "act:greek-acharnae-press-oil": [
         "item:greek-agora-olives",
+        "item:greek-press",
+        "place:greek-acharnae",
+        "resident:greek-story-aristophanes-acharnians-first"
+      ],
+      "act:greek-acharnae-press-wine": [
+        "item:greek-grapes",
+        "item:greek-press",
         "place:greek-acharnae",
         "resident:greek-story-aristophanes-acharnians-first"
       ],
@@ -25319,6 +25864,7 @@
       "act:greek-anoint-polynices": [
         "item:cloth",
         "item:greek-oil-flask",
+        "item:greek-shelter-blanket",
         "item:greek-shovel",
         "place:greek-polynices-hollow",
         "resident:greek-antigone"
@@ -25726,6 +26272,16 @@
         "resident:greek-story-euripides-phoenician-women-first",
         "resident:greek-story-euripides-phoenician-women-second"
       ],
+      "act:greek-loom-bread-upkeep": [
+        "item:greek-bread",
+        "place:greek-trachis",
+        "resident:greek-story-sophocles-women-of-trachis-first"
+      ],
+      "act:greek-loom-figs-upkeep": [
+        "item:greek-figs",
+        "place:greek-trachis",
+        "resident:greek-story-sophocles-women-of-trachis-first"
+      ],
       "act:greek-marathon-escort-captive": [
         "flag:greek-open-door-marathon-captive-heard",
         "place:greek-road-athens-marathon",
@@ -25909,6 +26465,16 @@
         "place:greek-polynices-hollow",
         "resident:greek-polynices-hollow"
       ],
+      "act:greek-press-bread-upkeep": [
+        "item:greek-bread",
+        "place:greek-acharnae",
+        "resident:greek-story-aristophanes-acharnians-first"
+      ],
+      "act:greek-press-figs-upkeep": [
+        "item:greek-figs",
+        "place:greek-acharnae",
+        "resident:greek-story-aristophanes-acharnians-first"
+      ],
       "act:greek-return-water-jar": [
         "item:greek-water-jar",
         "place:greek-courtyard",
@@ -25927,6 +26493,13 @@
       "act:greek-shroud-polynices": [
         "flag:greek-polynices-anointed",
         "item:cloth",
+        "item:greek-shovel",
+        "place:greek-polynices-hollow",
+        "resident:greek-antigone"
+      ],
+      "act:greek-shroud-polynices-woven": [
+        "flag:greek-polynices-anointed",
+        "item:greek-shelter-blanket",
         "item:greek-shovel",
         "place:greek-polynices-hollow",
         "resident:greek-antigone"
@@ -26538,6 +27111,7 @@
         "resident:greek-trachis"
       ],
       "act:greek-trachis-weave-linen": [
+        "item:greek-loom",
         "item:greek-wool-bale",
         "place:greek-trachis",
         "resident:greek-story-sophocles-women-of-trachis-first"
@@ -27087,7 +27661,8 @@
         "act:greek-polynices-grave-offering"
       ],
       "flag:greek-polynices-veiled": [
-        "act:greek-shroud-polynices"
+        "act:greek-shroud-polynices",
+        "act:greek-shroud-polynices-woven"
       ],
       "flag:greek-rhesus-bedside-posted": [
         "act:greek-story-euripides-rhesus-first-answer"
@@ -27209,6 +27784,16 @@
       "item:greek-acharnae-household-bond": [
         "flag:greek-acharnae-household-bond-signed"
       ],
+      "item:greek-acharnae-oil": [
+        "item:greek-agora-olives",
+        "item:greek-press",
+        "resident:greek-story-aristophanes-acharnians-first"
+      ],
+      "item:greek-acharnae-wine": [
+        "item:greek-grapes",
+        "item:greek-press",
+        "resident:greek-story-aristophanes-acharnians-first"
+      ],
       "item:greek-ajax-cloth": [
         "flag:greek-ajax-open"
       ],
@@ -27300,6 +27885,10 @@
       "item:greek-lemnos-neoptolemus-water": [
         "choice:greek-story-sophocles-philoctetes-outcome=second"
       ],
+      "item:greek-loom": [
+        "item:greek-bread",
+        "resident:greek-story-sophocles-women-of-trachis-first"
+      ],
       "item:greek-mycenae-hearing-cup": [
         "choice:greek-atreid-account=sophocles",
         "choice:greek-atreid-response=hearing"
@@ -27311,6 +27900,10 @@
         "item:greek-olive-branch",
         "place:greek-athens",
         "resident:greek-theseus"
+      ],
+      "item:greek-press": [
+        "item:greek-bread",
+        "resident:greek-story-aristophanes-acharnians-first"
       ],
       "item:greek-provisions": [
         "item:greek-bread",
@@ -27391,6 +27984,11 @@
       ],
       "item:greek-trachis-guard-ration": [
         "choice:greek-story-sophocles-women-of-trachis-outcome=second"
+      ],
+      "item:greek-trachis-linen": [
+        "item:greek-loom",
+        "item:greek-wool-bale",
+        "resident:greek-story-sophocles-women-of-trachis-first"
       ],
       "item:greek-troy-water": [
         "choice:greek-story-euripides-trojan-women-outcome=second"
@@ -29156,6 +29754,16 @@
       "class": "live",
       "words": "the traveler holds greek-bread"
     },
+    "holding(item=greek-figs,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-figs"
+    },
+    "holding(item=greek-grapes,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-grapes"
+    },
     "holding(item=greek-jurors-pay,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -29316,6 +29924,11 @@
       "class": "live",
       "words": "greek-ash-urn lies at greek-piraeus"
     },
+    "item_at(item=greek-loom,place=greek-trachis)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "greek-loom lies at greek-trachis"
+    },
     "item_at(item=greek-oil-flask,place=greek-colonus)": {
       "kind": "item_at",
       "class": "live",
@@ -29325,6 +29938,11 @@
       "kind": "item_at",
       "class": "live",
       "words": "greek-olive-branch lies at greek-athens"
+    },
+    "item_at(item=greek-press,place=greek-acharnae)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "greek-press lies at greek-acharnae"
     },
     "item_at(item=greek-provisions,place=greek-ship)": {
       "kind": "item_at",
@@ -29370,6 +29988,11 @@
       "kind": "item_present",
       "class": "live",
       "words": "cloth is in greek-polynices-hollow"
+    },
+    "item_present(item=greek-shelter-blanket,place=greek-polynices-hollow)": {
+      "kind": "item_present",
+      "class": "live",
+      "words": "greek-shelter-blanket is in greek-polynices-hollow"
     },
     "item_used_up(item=greek-bread)": {
       "kind": "item_used_up",

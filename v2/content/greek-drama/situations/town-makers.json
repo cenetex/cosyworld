@@ -5,6 +5,10 @@
       "holder": "greek-acharnae",
       "home": "greek-acharnae",
       "startsUsed": true,
+      "locked": {
+        "by": "greek-story-aristophanes-acharnians-first",
+        "consumes": ["greek-agora-olives", "greek-press"]
+      },
       "absentReturn": true
     },
     "greek-trachis-linen": {
@@ -12,6 +16,10 @@
       "holder": "greek-trachis",
       "home": "greek-trachis",
       "startsUsed": true,
+      "locked": {
+        "by": "greek-story-sophocles-women-of-trachis-first",
+        "consumes": ["greek-wool-bale", "greek-loom"]
+      },
       "absentReturn": true
     },
     "greek-delphi-wreath": {
@@ -39,10 +47,12 @@
       "label": "Bring Olives for Oil",
       "text": "Dicaeopolis tips the Olives into his press and sets a flask of Olive Oil on the bench.",
       "requires": [
-        { "kind": "holding", "item": "greek-agora-olives", "role": "actor" }
+        { "kind": "holding", "item": "greek-agora-olives", "role": "actor" },
+        { "kind": "item_at", "item": "greek-press", "place": "greek-acharnae" }
       ],
       "effects": [
         { "kind": "retire_item", "item": "greek-agora-olives" },
+        { "kind": "retire_item", "item": "greek-press" },
         { "kind": "drop_item", "item": "greek-acharnae-oil" }
       ]
     },
@@ -56,10 +66,12 @@
       "label": "Bring Wool for Linen",
       "text": "Deianeira sets the Wool on her loom and weaves a length of Linen. She folds it on the bench.",
       "requires": [
-        { "kind": "holding", "item": "greek-wool-bale", "role": "actor" }
+        { "kind": "holding", "item": "greek-wool-bale", "role": "actor" },
+        { "kind": "item_at", "item": "greek-loom", "place": "greek-trachis" }
       ],
       "effects": [
         { "kind": "retire_item", "item": "greek-wool-bale" },
+        { "kind": "retire_item", "item": "greek-loom" },
         { "kind": "drop_item", "item": "greek-trachis-linen" }
       ]
     }
