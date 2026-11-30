@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { boxesAt } from "../v2/card-game/world/boxes.mjs";
 import {
   entityActive,
   packDefinition,
@@ -13,10 +12,15 @@ const PACK = "greek-drama";
 const pack = packDefinition(PACK);
 const story = (stem) => `greek-story-${stem}`;
 const object = (stem) => `${story(stem)}-object`;
+const ownProp = (choice, item) => {
+  const own = choice.id.replace(/-(?:first|second)-answer$/u, "-object");
+  return pack.items[own]?.type === item ? own : item;
+};
 const scenes = pack.choices.flatMap((c) =>
   (c.on === "give" ? c.requires : [])
-    .filter((r) => r.kind === "holding" && playObject(r.item))
-    .map(({ item }) => ({ answer: c, at: c.at, item })),
+    .filter((r) => r.kind === "holding")
+    .map(({ item }) => ({ answer: c, at: c.at, item: ownProp(c, item) }))
+    .filter(({ item }) => playObject(item)),
 );
 const authoredWant = (keeper) => keeper.want ?? keeper.wants?.[0]?.want;
 const wantedThings = (want) => want.step?.items ?? [want.target];
@@ -34,13 +38,16 @@ const hold = (t, item) => {
 
 describe("a play's object is kept somewhere else", () => {
   it("covers every play that asks for an object", () => {
-    expect(new Set(scenes.map((scene) => scene.item)).size).toBe(28);
+    expect(new Set(scenes.map((scene) => scene.item)).size).toBe(PLAY_OBJECTS);
   });
   it.each(scenes)("$item starts away from $at behind a gate", (scene) => {
     const item = pack.items[scene.item],
       keeper = pack.avatars[item.holder];
     expect(objectStart(scene.item)).not.toBe(scene.at);
-    if (!keeper) return expect(item).toMatchObject({ sealed: {} });
+    if (!keeper)
+      return item.type
+        ? expect(item.requires?.length).toBeGreaterThan(0)
+        : expect(item).toMatchObject({ sealed: {} });
     const want = authoredWant(keeper);
     expect(keeper.travels).not.toBe(true);
     expect(item.requires).toEqual(keeper.appearsWhen);
@@ -58,7 +65,7 @@ describe("a play's object is kept somewhere else", () => {
       if (keeper.values && authoredWant(keeper))
         for (const id of wantedThings(authoredWant(keeper)))
           if (pack.items[id]) sought.add(id);
-    expect(sought.size).toBeGreaterThan(50);
+    expect(sought.size).toBeGreaterThan(40);
     for (const id of sought) {
       const { holder, seed = "", name } = pack.items[id];
       for (const hint of [pack.places[objectStart(id)], pack.avatars[holder]])
@@ -68,46 +75,38 @@ describe("a play's object is kept somewhere else", () => {
 });
 
 describe("a keeper hands the object over", () => {
-  const tally = object("aeschylus-seven-thebes"),
-    amphitryon = story("euripides-heracles-first"),
-    scout = story("aeschylus-seven-thebes-first"),
-    wool = "greek-wool-fillets";
+  const bough = object("euripides-orestes"),
+    theseus = story("euripides-hippolytus-second"),
+    electra = story("euripides-orestes-first"),
+    wreath = "greek-oracle-wreath";
   it("refuses a stranger and trades for the thing the keeper wants", () => {
-    let t = at("greek-cithaeron-shrine").take(wool);
-    t = t.move(
-      "seven-gates",
-      "cadmea-street",
-      "oedipus-court",
-      "heracles-altar",
-    );
-    expect(t.act("ask", { item: tally }).s.items[tally].holder).toBe(
-      amphitryon,
-    );
-    t = t.trade(wool, amphitryon, tally);
-    t = t.move("oedipus-court", "cadmea-street", "seven-gates").talk(scout);
-    t = t.give(tally, scout);
+    let t = at("greek-argos-sanctuary").take(wreath);
+    t = t.move("corinth", "troezen");
+    expect(t.act("ask", { item: bough }).s.items[bough].holder).toBe(theseus);
+    t = t.trade(wreath, theseus, bough);
+    t = t.move("corinth", "argos-sanctuary", "argive-jury").talk(electra);
+    t = t.give(bough, electra);
     expect(
-      t.s.packs[PACK].choices[`${story("aeschylus-seven-thebes")}-outcome`],
+      t.s.packs[PACK].choices[`${story("euripides-orestes")}-outcome`],
     ).toBe("first");
   });
   it("gives it for a gift, or trades once the want has passed", () => {
-    const gift = hold(at("greek-heracles-altar"), wool).give(wool, amphitryon);
-    expect(gift.act("ask", { item: tally }).s.items[tally].holder).toBe("vale");
-    const later = hold(at("greek-heracles-altar"), wool);
-    later.s.actors[amphitryon].want = null;
-    later.trade(wool, amphitryon, tally);
-    expect(later.s.items[tally].holder).toBe("vale");
+    const gift = hold(at("greek-troezen"), wreath).give(wreath, theseus);
+    expect(gift.act("ask", { item: bough }).s.items[bough].holder).toBe("vale");
+    const later = hold(at("greek-troezen"), wreath);
+    later.s.actors[theseus].want = null;
+    later.trade(wreath, theseus, bough);
+    expect(later.s.items[bough].holder).toBe("vale");
   });
   it("trusts a traveler who lays what the keeper asked for at the keeper’s place", () => {
-    const summons = object("sophocles-oedipus-tyrannus"),
-      embers = "greek-ember-pot";
-    let t = at("greek-seven-gates").act("ask", { item: summons });
-    expect(t.s.items[summons].holder).toBe(scout);
-    t = hold(t, embers).drop(embers);
-    expect(t.s.actors[scout].trust.vale).toBe(1);
-    expect(t.act("ask", { item: summons }).s.items[summons].holder).toBe(
-      "vale",
-    );
+    const bow = object("sophocles-philoctetes"),
+      andromache = story("euripides-andromache-first"),
+      wine = "greek-unmixed-wine";
+    let t = at("greek-thetis").act("ask", { item: bow });
+    expect(t.s.items[bow].holder).toBe(andromache);
+    t = hold(t, wine).drop(wine);
+    expect(t.s.actors[andromache].trust.vale).toBe(1);
+    expect(t.act("ask", { item: bow }).s.items[bow].holder).toBe("vale");
   });
   it("returns the token for the baker’s want or for Water, and the token opens Ismene’s hands", () => {
     const token = "greek-household-token",
@@ -128,14 +127,11 @@ describe("a keeper hands the object over", () => {
 });
 
 describe("a sealed object opens on another play's settlement", () => {
-  it("lies shut at the Argive altar until the Danaids are answered", () => {
+  it("lies hidden at the Argive altar until the Danaids are answered", () => {
     const bough = object("euripides-heracles"),
       danaids = story("aeschylus-suppliant-women");
     let t = at("greek-argos-sanctuary");
     expect(entityActive(t.s, bough)).toBe(false);
-    expect(boxesAt(t.s, t.s.actors.vale.place).map((b) => b.id)).toContain(
-      bough,
-    );
     expect(legalActions(t.s).some((a) => a.item === bough)).toBe(false);
     t = hold(t.talk(`${danaids}-first`), `${danaids}-object`);
     t = t.give(`${danaids}-object`, `${danaids}-second`).take(bough);

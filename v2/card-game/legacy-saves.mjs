@@ -22,6 +22,7 @@ import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-trave
 import { leftHome, moveHomes } from "./world/moved-homes.mjs";
 import { reconcileThebanRoads } from "./world/greek-roads.mjs";
 import { relocateAcademyResidents } from "./world/academy.mjs";
+import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
   laneEdges,
@@ -135,6 +136,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       postGreekRecords(s);
     }
     if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
+    if (greekRevision < 56) settleGreekPaperwork(s);
     if (greekRevision < 43) {
       reconcileGreekHoney(s);
       retainGreekResponseHistory(s);

@@ -73,11 +73,11 @@ describe("sealed Greek ways after a commitment", () => {
       for (const [id, , , from] of ATREID_ROUTES)
         expectOffer(from === CROSSROADS ? road.s : shutYard, id, "shut");
 
+      const account = { ismene: "aeschylus", creon: "sophocles", baker: "euripides" }[keeper];
       road
-        .take("atreid-record")
         .move("road-saronic", "piraeus", "harbor", home)
         .waitFor(keeper)
-        .give("atreid-record", keeper)
+        .act("choose", { choiceId: `greek-atreid-${account}` })
         .move("harbor", "piraeus", "road-saronic", CROSSROADS);
       const settledYard = road.fork().move(ALTAR, JURY).s;
       for (const [id, , , from] of ATREID_ROUTES)

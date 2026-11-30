@@ -19,7 +19,7 @@ import {
   bringBack,
 } from "./item-use.mjs";
 import { restForGood } from "./world/for-good.mjs";
-import { usesLegacyPlainChoiceText } from "./world/history.mjs";
+import { legacyChoiceText } from "./world/history.mjs";
 import { hasSpaceForItems } from "./world/items.mjs";
 import compiled from "./packs.json" with { type: "json" };
 import forest from "./forest.json" with { type: "json" };
@@ -392,7 +392,7 @@ export function choiceText(choice, actor) {
 }
 export function matchesChoiceWitness(choice, actor, text) {
   return text === choiceText(choice, actor) ||
-    (usesLegacyPlainChoiceText(choice.id) && text === plainChoiceText(choice, actor));
+    text === legacyChoiceText(choice.id, nameOf(actor));
 }
 const nameOf = (id) =>
   humanAvatar(id)?.name ||

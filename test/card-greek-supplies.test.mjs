@@ -330,7 +330,7 @@ describe("Greek supplies", () => {
 
   it("returns the offered Water to Dione and bakes with that exact portion", () => {
     expect(new Set(itemCopies(WATER))).toEqual(
-      new Set([WATER, AULIS_WATER, "greek-lemnos-neoptolemus-water", "greek-areopagus-witness-water", "greek-lustral-water"]),
+      new Set([WATER, AULIS_WATER, "greek-lemnos-neoptolemus-water", "greek-areopagus-witness-water", "greek-lustral-water", "greek-scythian-crag-water", "greek-tauris-water", "greek-troy-water"]),
     );
     const aulis = "greek-aulis", pagasae = "greek-pagasae";
     const t = traveler(openGreekGate(greekStart())).move(pagasae);

@@ -5,7 +5,7 @@ import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { perception } from "../v2/card-game/perception.mjs";
 import { knowsPackChoice } from "../v2/card-game/speech-knowledge.mjs";
-import { HELEN, act, committed, greek, wait, witnessed } from "./fixtures/card-branch-ways.mjs";
+import { act, committed, greek, wait, witnessed } from "./fixtures/card-branch-ways.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 
 const TOMB = "greek-egypt-tomb",
@@ -54,30 +54,20 @@ describe("a way on one branch of the story is said only to who has settled it", 
     expect(said(later, HARBOR)).not.toContain(openWay(BEACH));
   });
 
-  it("records the Elder’s directions for a reader of the settled account", () => {
-    let w = committed("troy");
-    w.items[HELEN].holder = "vale";
-    w = act(w, "read", (a) => a.item === HELEN);
-    expect(said(w, "vale")).toMatch(/from Pagasae to Lemnos aboard the Scylla.*Homecoming Beach/);
-    expect(said(w, "vale")).not.toContain(nameOf(TOMB));
-    expect(said(w, SHIPMASTER)).not.toContain(openWay(BEACH));
-  });
-
   it("preserves the directions for a traveler who heard the Elder before revision 47", () => {
     const pack = packDefinition("greek-drama");
     const choice = pack.choices.find((c) => c.id === "greek-helen-troy");
-    const text = choice.text;
-    let old;
-    try {
-      // Play the actual old Give, which used the ordinary action line.
-      delete choice.text;
-      old = witnessed("troy");
-    } finally {
-      choice.text = text;
-    }
-    const oldFact = Object.values(old.knowledge.facts).find((fact) =>
-      fact.text === "Vale gives Helen’s Account Tablet to The Chorus Elder at Theban Market Well.");
-    expect(oldFact).toBeDefined();
+    const old = witnessed("troy");
+    const turn = old.packs[pack.id].receipts[choice.id];
+    const { seq } = old.log.findLast((entry) => entry.turn === turn && entry.actorId === "vale");
+    // The old Give used the ordinary action line, with the tablet that is gone now.
+    const oldFact = {
+      id: `event:${seq}`,
+      text: "Vale gives Helen’s Account Tablet to The Chorus Elder at Theban Market Well.",
+      source: { kind: "event", eventSeq: seq, turn, actorId: "vale", locationId: choice.at, witnesses: ["vale"], topic: null },
+    };
+    old.knowledge.facts[oldFact.id] = oldFact;
+    old.knowledge.known.vale[oldFact.id] = { kind: "witnessed", teller: null, eventSeq: seq, learnedTurn: turn };
     old.packs[pack.id].revision = 46;
     const loaded = decodeSave(JSON.stringify(old));
     expect(loaded.knowledge.facts[oldFact.id]).toEqual(oldFact);
@@ -107,7 +97,7 @@ describe("a way on one branch of the story is said only to who has settled it", 
       expect(pull(w, TOMB)).toBeUndefined();
       expect(JSON.stringify(narrativeContext(w))).not.toContain(openWay(TOMB));
     }
-    expect(said(heard, "vale")).toMatch(/Pagasae, where the Scylla can take them/);
+    expect(said(heard, "vale")).toMatch(/Pagasae, where the Scylla can take you/);
     for (const [w, canSetCourse] of [[greek(), false], [heard, true]]) {
       w.actors.vale.place = PAGASAE;
       const briefed = ajaxTalk(w, `lane:${PAGASAE}>greek-lemnos`, {

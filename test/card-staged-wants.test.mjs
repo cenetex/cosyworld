@@ -162,7 +162,7 @@ describe("schema", () => {
     ]);
     expect(
       packWarnings(packDefinition("greek-drama")).filter(
-        (w) => !/choice greek-story-[\w-]+ uses up greek-story-[\w-]+ for good, which closes /u.test(w),
+        (w) => !/choice greek-story-[\w-]+ uses up greek-[\w-]+ for good, which closes /u.test(w),
       ),
     ).toEqual([]);
   });

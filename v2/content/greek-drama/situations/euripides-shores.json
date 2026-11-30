@@ -1,115 +1,75 @@
 {
   "items": {
-    "greek-hecuba-grave-wreath": {
-      "name": "Polydorus’s Grave Wreath",
+    "greek-thrace-libation-cup": {
+      "type": "greek-gold-cup",
       "holder": "greek-thrace",
-      "art": "assets/greek-drama/olive-branch.webp",
       "requires": [
         {
           "kind": "choice",
           "key": "greek-story-euripides-hecuba-outcome",
           "value": "first"
         }
-      ],
-      "author": "greek-story-euripides-hecuba-first",
-      "lifecycle": "fixed",
-      "records": ["greek-story-euripides-hecuba-first-answer"],
-      "recordText": {
-        "greek-story-euripides-hecuba-first-answer": "Hecuba folded the purse into Polydorus’s burial cloth and heard the finder before the Trojan mourners."
-      }
-    },
-    "greek-trojan-amended-boarding-post": {
-      "name": "Amended Boarding Post",
-      "holder": "greek-troy",
-      "art": "assets/greek-drama/refuge-tablet.png",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-euripides-trojan-women-outcome",
-          "value": "second"
-        }
-      ],
-      "author": "greek-story-euripides-trojan-women-second",
-      "lifecycle": "fixed",
-      "records": ["greek-story-euripides-trojan-women-second-answer"],
-      "recordText": {
-        "greek-story-euripides-trojan-women-second-answer": "Talthybius moved the two sisters to the same boat and posted the changed boarding order."
-      }
-    },
-    "greek-tauris-watch-register": {
-      "name": "Taurian Temple Watch Register",
-      "holder": "greek-tauris",
-      "art": "assets/greek-drama/guard-tablet.webp",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-euripides-tauris-outcome",
-          "value": "second"
-        }
-      ],
-      "author": "greek-story-euripides-tauris-first",
-      "lifecycle": "fixed",
-      "records": ["greek-story-euripides-tauris-second-answer"],
-      "recordText": {
-        "greek-story-euripides-tauris-second-answer": "Pylades took the letter to the boat while Iphigenia held the other captive and postponed the rite."
-      }
-    },
-    "greek-helen-egypt-passage-mark": {
-      "name": "Egyptian Passage Mark",
-      "holder": "greek-egypt-tomb",
-      "art": "assets/greek-drama/household-token.png",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-helen-account",
-          "value": "egypt"
-        },
-        {
-          "kind": "choice",
-          "key": "greek-helen-response",
-          "value": "passage"
-        }
-      ],
-      "author": "greek-menelaus-egypt",
-      "lifecycle": "kept",
-      "records": ["greek-helen-egypt-passage"],
-      "recordText": {
-        "greek-helen-egypt-passage": "Menelaus agreed to passage from Proteus’s shore and the Travel Provisions were spent."
-      }
-    },
-    "greek-helen-egypt-shelter-bedroll": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-egypt-tomb",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-helen-account",
-          "value": "egypt"
-        },
-        {
-          "kind": "choice",
-          "key": "greek-helen-response",
-          "value": "shelter"
-        }
       ]
     },
-    "greek-jocasta-truce-terms": {
-      "name": "Jocasta’s Table of Truce Terms",
+    "greek-jocasta-rooms-wine": {
+      "type": "greek-wine-skin",
       "holder": "greek-jocasta-rooms",
-      "art": "assets/greek-drama/guard-tablet.webp",
+      "home": "greek-jocasta-rooms",
       "requires": [
         {
           "kind": "choice",
           "key": "greek-story-euripides-phoenician-women-outcome",
           "value": "first"
         }
-      ],
-      "author": "greek-story-euripides-phoenician-women-first",
-      "lifecycle": "fixed",
-      "records": ["greek-story-euripides-phoenician-women-first-answer"],
-      "recordText": {
-        "greek-story-euripides-phoenician-women-first-answer": "Jocasta heard both brothers give their terms with the truce bough between them."
-      }
+      ]
+    },
+    "greek-cithaeron-cheese": {
+      "type": "greek-agora-cheese",
+      "holder": "greek-cithaeron-shrine",
+      "home": "greek-cithaeron-shrine",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-story-euripides-bacchae-outcome",
+          "value": "second"
+        }
+      ]
+    },
+    "greek-aulis-olives": {
+      "type": "greek-agora-olives",
+      "holder": "greek-aulis",
+      "home": "greek-aulis",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-story-euripides-iphigenia-at-aulis-outcome",
+          "value": "second"
+        }
+      ]
+    },
+    "greek-tauris-water": {
+      "type": "greek-water-jar",
+      "holder": "greek-tauris",
+      "home": "greek-tauris",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-story-euripides-tauris-outcome",
+          "value": "second"
+        }
+      ]
+    },
+    "greek-troy-water": {
+      "type": "greek-water-jar",
+      "holder": "greek-troy",
+      "home": "greek-troy",
+      "requires": [
+        {
+          "kind": "choice",
+          "key": "greek-story-euripides-trojan-women-outcome",
+          "value": "second"
+        }
+      ]
     },
     "greek-bacchae-libation-cup": {
       "type": "greek-wine-skin",
@@ -123,24 +83,6 @@
         }
       ]
     },
-    "greek-bacchae-forfeit-notice": {
-      "name": "Notice of the Staff’s Forfeit",
-      "holder": "greek-cithaeron-shrine",
-      "art": "assets/greek-drama/guard-tablet.webp",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-euripides-bacchae-outcome",
-          "value": "second"
-        }
-      ],
-      "author": "greek-story-euripides-bacchae-second",
-      "lifecycle": "fixed",
-      "records": ["greek-story-euripides-bacchae-second-answer"],
-      "recordText": {
-        "greek-story-euripides-bacchae-second-answer": "Pentheus confiscated the staff and sent the household down the hill before continuing his search."
-      }
-    },
     "greek-aulis-waiting-tent-water": {
       "type": "greek-water-jar",
       "holder": "greek-aulis",
@@ -152,58 +94,6 @@
           "value": "first"
         }
       ]
-    },
-    "greek-aulis-heralds-stay": {
-      "name": "Herald’s Stay of Procession",
-      "holder": "greek-aulis",
-      "art": "assets/greek-drama/refuge-tablet.png",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-euripides-iphigenia-at-aulis-outcome",
-          "value": "second"
-        }
-      ],
-      "author": "greek-story-euripides-iphigenia-at-aulis-second",
-      "lifecycle": "fixed",
-      "records": ["greek-story-euripides-iphigenia-at-aulis-second-answer"],
-      "recordText": {
-        "greek-story-euripides-iphigenia-at-aulis-second-answer": "Achilles denied the wedding in public, and the herald stopped the procession to summon Agamemnon."
-      }
-    },
-    "greek-rhesus-bedside-deposition": {
-      "name": "Charioteer’s Bedside Deposition",
-      "holder": "greek-trojan-camp",
-      "art": "assets/greek-drama/testimony.png",
-      "requires": [
-        {
-          "kind": "receipt",
-          "choiceId": "greek-story-euripides-rhesus-first-answer"
-        }
-      ],
-      "author": "greek-story-euripides-rhesus-first",
-      "lifecycle": "fixed",
-      "records": ["greek-story-euripides-rhesus-first-answer"],
-      "recordText": {
-        "greek-story-euripides-rhesus-first-answer": "The watch heard the wounded charioteer’s account while the healer tended him by lantern light."
-      }
-    },
-    "greek-rhesus-stable-count": {
-      "name": "Trojan Stable Count",
-      "holder": "greek-trojan-camp",
-      "art": "assets/greek-drama/guard-tablet.webp",
-      "requires": [
-        {
-          "kind": "receipt",
-          "choiceId": "greek-story-euripides-rhesus-second-answer"
-        }
-      ],
-      "author": "greek-story-euripides-rhesus-second",
-      "lifecycle": "fixed",
-      "records": ["greek-story-euripides-rhesus-second-answer"],
-      "recordText": {
-        "greek-story-euripides-rhesus-second-answer": "Hector counted the surviving teams and posted the missing horses after the stable hands moved the rest."
-      }
     },
     "greek-cyclops-silenus-cheese": {
       "type": "greek-agora-cheese",
@@ -226,34 +116,6 @@
           ]
         }
       ]
-    },
-    "greek-helen-pagasae-report": {
-      "name": "Pagasae’s Egyptian Return Notice",
-      "holder": "greek-pagasae",
-      "art": "assets/greek-drama/guard-tablet.webp",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-helen-account",
-          "value": "egypt"
-        },
-        {
-          "kind": "choice",
-          "key": "greek-helen-response",
-          "value": "passage"
-        },
-        {
-          "kind": "flag",
-          "key": "greek-helen-egypt-pagasae-reported",
-          "value": true
-        }
-      ],
-      "author": "greek-pagasae-pilot",
-      "lifecycle": "fixed",
-      "records": ["greek-helen-egypt-report-pagasae"],
-      "recordText": {
-        "greek-helen-egypt-report-pagasae": "Philon received the Egyptian passage mark and posted Menelaus’s agreement at the Pagasae berth."
-      }
     }
   },
   "choices": [
@@ -274,12 +136,28 @@
       "at": "greek-trojan-camp",
       "on": "talk",
       "humanOnly": true,
-      "text": "The charioteer tells you what he saw at Rhesus’s camp, and the watch records his statement beside his mat.",
+      "text": "The charioteer tells you what he saw at Rhesus’s camp while the healer tends him by lantern light.",
       "requires": [
-        { "kind": "receipt", "choiceId": "greek-story-euripides-rhesus-hear" },
-        { "kind": "daylight", "phase": "night" }
+        {
+          "kind": "receipt",
+          "choiceId": "greek-story-euripides-rhesus-hear"
+        },
+        {
+          "kind": "daylight",
+          "phase": "night"
+        }
       ],
-      "effects": [{ "kind": "set_flag", "key": "greek-rhesus-bedside-posted", "value": true }]
+      "effects": [
+        {
+          "kind": "set_flag",
+          "key": "greek-rhesus-bedside-posted",
+          "value": true
+        },
+        {
+          "kind": "trust",
+          "level": 2
+        }
+      ]
     },
     {
       "id": "greek-story-euripides-rhesus-second-answer",
@@ -288,9 +166,24 @@
       "at": "greek-trojan-camp",
       "on": "talk",
       "humanOnly": true,
-      "text": "Hector checks the occupied stalls and posts a count of the surviving teams at the inner pen.",
-      "requires": [{ "kind": "daylight", "phase": "day" }],
-      "effects": [{ "kind": "set_flag", "key": "greek-rhesus-stable-count-posted", "value": true }]
+      "text": "Hector checks the occupied stalls and has the surviving teams moved to the inner pen.",
+      "requires": [
+        {
+          "kind": "daylight",
+          "phase": "day"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "set_flag",
+          "key": "greek-rhesus-stable-count-posted",
+          "value": true
+        },
+        {
+          "kind": "trust",
+          "level": 2
+        }
+      ]
     },
     {
       "id": "greek-story-euripides-cyclops-hear",
@@ -347,23 +240,23 @@
       "at": "greek-tauris",
       "on": "talk",
       "humanOnly": true,
-      "text": "Iphigenia takes her letter from the altar step and puts it in your hands. Give it to her sister Electra at the Jury Yard of Argos so the household will know Orestes left the altar alive.",
-      "fullHandsText": "You can carry three items. Put one down, then speak again.",
+      "text": "Iphigenia asks you to carry word to her sister Electra at the Jury Yard of Argos: Orestes left the altar alive.",
       "requires": [
-        { "kind": "talked", "person": "greek-story-euripides-tauris-first" },
+        {
+          "kind": "talked",
+          "person": "greek-story-euripides-tauris-first"
+        },
         {
           "kind": "choice",
           "key": "greek-story-euripides-tauris-outcome",
           "value": "first"
-        },
-        {
-          "kind": "item_at",
-          "item": "greek-story-euripides-tauris-object",
-          "place": "greek-tauris"
         }
       ],
       "effects": [
-        {"kind": "give_item", "item": "greek-story-euripides-tauris-object"}
+        {
+          "kind": "trust",
+          "level": 2
+        }
       ]
     },
     {
@@ -371,24 +264,20 @@
       "workId": "euripides-iphigenia-in-tauris",
       "subject": "greek-story-euripides-orestes-first",
       "at": "greek-argive-jury",
-      "on": "give",
+      "on": "talk",
       "humanOnly": true,
-      "text": "Electra unfolds Iphigenia’s letter and writes a receipt on the back. She thanks you for carrying her sister’s account of Orestes’s release and lays it beside the household papers.",
+      "text": "Electra hears that Iphigenia lives and that Orestes left the Taurian altar alive. She thanks you for carrying her sister’s word across the sea.",
       "requires": [
-        { "kind": "receipt", "choiceId": "greek-tauris-entrust-letter" },
         {
-          "kind": "holding",
-          "item": "greek-story-euripides-tauris-object",
-          "role": "actor"
+          "kind": "receipt",
+          "choiceId": "greek-tauris-entrust-letter"
         }
       ],
       "effects": [
         {
-          "kind": "place_item",
-          "item": "greek-story-euripides-tauris-object",
-          "place": "greek-argive-jury"
-        },
-        { "kind": "trust", "level": 2 }
+          "kind": "trust",
+          "level": 2
+        }
       ]
     },
     {
@@ -396,8 +285,7 @@
       "workId": "euripides-helen",
       "subject": "greek-pagasae-pilot",
       "at": "greek-pagasae",
-      "label": "Give the Egyptian passage mark to Philon",
-      "text": "Philon lays the passage mark beside his ledger and posts Menelaus’s agreement at the mooring stones.",
+      "text": "Philon hears that Menelaus has agreed to sail from Proteus’s shore. He clears a berth at the mooring stones for the Spartan ship.",
       "requires": [
         {
           "kind": "choice",
@@ -410,11 +298,6 @@
           "value": "passage"
         },
         {
-          "kind": "holding",
-          "item": "greek-helen-egypt-passage-mark",
-          "role": "actor"
-        },
-        {
           "kind": "flag",
           "key": "greek-helen-egypt-pagasae-reported",
           "value": false
@@ -422,18 +305,39 @@
       ],
       "effects": [
         {
-          "kind": "place_item",
-          "item": "greek-helen-egypt-passage-mark",
-          "place": "greek-pagasae"
-        },
-        {
           "kind": "set_flag",
           "key": "greek-helen-egypt-pagasae-reported",
           "value": true
+        },
+        {
+          "kind": "trust",
+          "level": 1
         }
       ],
-      "on": "give",
+      "on": "talk",
       "humanOnly": true
+    },
+    {
+      "id": "greek-helen-hear-two-songs",
+      "workId": "euripides-helen",
+      "subject": "greek-story-aeschylus-suppliant-women-second",
+      "at": "greek-argos-sanctuary",
+      "on": "talk",
+      "humanOnly": true,
+      "text": "The Danaid leader remembers the Egyptian shore her sisters fled. Sailors there say Helen waited out the war beside Proteus’s tomb while a phantom went to Troy, but the Theban song keeps her at Troy. Myrto the shipmaster tells the Egyptian story, and the Chorus Elder at the well sings the Trojan one.",
+      "requires": [
+        {
+          "kind": "choice_unset",
+          "key": "greek-helen-account"
+        }
+      ],
+      "effects": [
+        {
+          "kind": "set_flag",
+          "key": "greek-helen-songs-heard",
+          "value": true
+        }
+      ]
     }
   ]
 }

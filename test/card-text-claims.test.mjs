@@ -25,13 +25,6 @@ const AUTHORS = {
   "greek-olive-branch": "greek-theseus",
   "greek-burial-petition": "greek-argive-mother",
   "greek-ajax-plea": "greek-ajax-teucer",
-  "greek-helen-accounts": "greek-rhapsode",
-  "greek-atreid-record": "greek-rhapsode",
-  "greek-egypt-testimony": "greek-helen-egypt",
-  "greek-troy-testimony": "greek-helen-troy",
-  "greek-tomb-testimony": "greek-electra-aeschylus",
-  "greek-palace-testimony": "greek-electra-sophocles",
-  "greek-farm-testimony": "greek-electra-euripides",
   "hoppycat-concordance-compass": "hoppycat-rill-current",
   "ratiradio-station-key": "ratiradio-rati",
   "ratiradio-request-slip": "ratiradio-rati",
@@ -71,20 +64,18 @@ describe("text items that teach what they say", () => {
       expect(claims.length, book).toBeGreaterThan(0);
       expect(claims.every((c) => c.author === author), book).toBe(true);
     }
-    expect(claimsIn("greek-helen-accounts").map((c) => c.claim)).toEqual(["egypt", "troy"]);
-    expect(claimsIn("greek-atreid-record")).toHaveLength(3);
     expect(claimsIn("hoppycat-loop-token")).toEqual([]);
   });
 
-  it("give a reader of Helen's tablet both accounts, each told as the Bard's from it", () => {
+  it("give a reader of Creon's Writ its claims, each told as Creon's from it", () => {
     let w = createWorld({ packScopes: { "greek-drama": "full" } });
     w.crossings["pond-greek-harbor"].discovered = true;
     w.actors.vale.place = "greek-harbor";
-    w.items["greek-helen-accounts"].holder = "vale";
-    w = play(w, legalActions(w).find((a) => a.kind === "read" && a.item === "greek-helen-accounts")).state;
+    w.items[WRIT].holder = "vale";
+    w = play(w, legalActions(w).find((a) => a.kind === "read" && a.item === WRIT)).state;
     const facts = narrativeContext(w).entities.find((e) => e.id === "vale").facts;
-    for (const { text } of claimsIn("greek-helen-accounts"))
-      expect(facts).toContain(`I read this just now in Helen’s Account Tablet, by The Bard: ${text}`);
+    for (const { text } of claimsIn(WRIT))
+      expect(facts).toContain(`I read this just now in Creon's Writ, by Creon: ${text}`);
   });
 
   it("are read by the residents who hold them, one a turn, and stay in hand", () => {

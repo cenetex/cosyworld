@@ -46,6 +46,7 @@ const files = [
   "world/moved-homes.mjs",
   "world/merged-items.mjs",
   "world/greek-roads.mjs",
+  "world/greek-paperwork.mjs",
   "world/fool-journey.mjs",
   "world/academy.mjs",
   "world/academy-layout.mjs",
