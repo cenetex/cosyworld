@@ -179,21 +179,19 @@ pub(super) async fn generate(
         .reflection_model
         .as_deref()
         .or_else(|| models.get(&request.actor).map(String::as_str));
-    let config = tier_config(config, model);
+    let (config, capability) = tier_config(config, model);
     let user = request.payload().to_string();
     let format = json!({"type": "json_object"});
-    let json_mode = config
-        .pin_model(ModelCapability::WorldContent)
-        .is_ok_and(|model| {
-            let parameters = model.candidate().supported_parameters();
-            parameters.json_mode || parameters.structured_output
-        });
+    let json_mode = config.pin_model(capability.clone()).is_ok_and(|model| {
+        let parameters = model.candidate().supported_parameters();
+        parameters.json_mode || parameters.structured_output
+    });
     let completion = request_chat_completion(
         &config,
         ChatCompletionRequest {
             feature: "card_memory",
             prompt_version: "card-memory/2",
-            capability: ModelCapability::WorldContent,
+            capability,
             system: PROMPT,
             user: &user,
             temperature: 0.5,
