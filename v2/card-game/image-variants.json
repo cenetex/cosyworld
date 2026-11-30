@@ -2763,13 +2763,13 @@
       "phoneHash": "80afd47429c67bfdfeeacb1217290756a93087f9dc9888c8f10b44991abfe690"
     },
     "assets/greek-drama/academy-socrates.webp": {
-      "sourceHash": "700c638bd1b46e2febe96a331988eca5123756a3bb1d39f609f9dd4da0305b49",
+      "sourceHash": "ca9cebb8d730b5629761982e6485cf7575ed17b47cd4a130f9df99fb6719da6c",
       "stage": "assets/greek-drama/academy-socrates.webp",
-      "stageHash": "700c638bd1b46e2febe96a331988eca5123756a3bb1d39f609f9dd4da0305b49",
+      "stageHash": "ca9cebb8d730b5629761982e6485cf7575ed17b47cd4a130f9df99fb6719da6c",
       "card": "assets/optimized/card/webp/greek-drama/academy-socrates.webp",
-      "cardHash": "6b5934a20576d71644d85a1ad46cd488a71364e318e431bd369e15bae6a3524b",
-      "phone": "assets/greek-drama/academy-socrates.webp",
-      "phoneHash": "700c638bd1b46e2febe96a331988eca5123756a3bb1d39f609f9dd4da0305b49"
+      "cardHash": "8ee9029b079ce28fd30a2ed4b4e851ed28b88b7bd3109941eb7e8efdb5027f01",
+      "phone": "assets/optimized/phone/webp/greek-drama/academy-socrates.webp",
+      "phoneHash": "e8c44edf48f79d7a28c44dfd23fadaafdfa7a9513db3d6d00ffc9318138b26c4"
     },
     "assets/greek-drama/academy-walk.webp": {
       "sourceHash": "99ffca4a42ec29cab7bec5b021c80ddaa168fef468e361f826b135675824c959",

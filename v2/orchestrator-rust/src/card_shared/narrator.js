@@ -1799,6 +1799,13 @@
             step: journey.path.indexOf(world.actors[id]?.place)
           };
   }
+  function journeyNextPlace(world, pack, id) {
+    const journey = pack?.avatars[id]?.journey;
+    const progress = world.journeyProgress?.[id];
+    if (!journey || !progress || !agreed(world, pack, journey)) return null;
+    const waypoint = journey.path[progress.step];
+    return world.actors[id]?.place === waypoint ? journey.path[progress.step + 1] || null : waypoint;
+  }
   function validJourneyProgress(world, packs) {
     const records = world.journeyProgress;
     if (!records || typeof records !== "object" || Array.isArray(records))
@@ -2405,7 +2412,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 56,
+        revision: 57,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2451,7 +2458,7 @@
               "greek-colonus"
             ],
             backdrop: "assets/greek-drama/academy-entrance.webp",
-            text: "Beyond the grove, a stone portico leads to the Academy. The first door bears a task for any traveler."
+            text: "Beyond the grove, a stone portico leads to the Academy. The first door asks what you can do with another traveler."
           },
           "greek-academy-porch": {
             name: "Socrates\u2019 Porch",
@@ -28528,6 +28535,7 @@
   var packOf = (id) => packDefinition(entities[id]?.packId);
   var roamingQuestActor = (id, world = null) => packPeople[id]?.roamingQuest === "latest-completion" && (!world || conditionsMet(world, packPeople[id].packId, packPeople[id].requires));
   var freed = (world, id) => !!world && Array.isArray(packPeople[id]?.stayUntil) && conditionsMet(world, packPeople[id].packId, packPeople[id].stayUntil, id);
+  var packJourneyDestination = (world, id) => journeyNextPlace(world, packOf(id), id);
   var fixturesAt = (place) => Object.entries(packFixtures).filter(([, f]) => f.at === place).map(([id, f]) => ({ id, ...f }));
   var packProfiles = Object.fromEntries([
     ...Object.entries(packThings).map(([id, item]) => [
@@ -29102,13 +29110,13 @@
     );
     return [...earlier, ...candidates2.filter((id) => !earlier.includes(id))];
   }
-  function stationExits(world, eligible, available = eligible) {
+  function stationExits(world, eligible, available2 = eligible) {
     const fixed = roads.filter((id) => eligible.includes(id));
     const admitted = [...fixed, ...stationExitOrder(world, eligible)].slice(
       0,
       STATION_EXIT_LIMIT
     );
-    return admitted.filter((id) => available.includes(id));
+    return admitted.filter((id) => available2.includes(id));
   }
   var validStationExitOrder = (world, targets) => world.stationExitOrder === void 0 || Array.isArray(world.stationExitOrder) && new Set(world.stationExitOrder).size === world.stationExitOrder.length && [...world.stationExitOrder].every(
     (id) => !roads.includes(id) && targets.includes(id)
@@ -30835,120 +30843,166 @@
 
   // v2/card-game/world/academy.mjs
   var approaches = [ACADEMY, ...academyRooms.slice(0, -1)];
-  var travel = (from, to) => ({
-    verb: "move",
-    fromLocationId: from,
-    targetId: to
+  var PACK = "greek-drama";
+  var accompany = (targetId, destinationId) => ({
+    verb: "accompany",
+    targetId,
+    destinationId,
+    accepted: true
   });
-  var course = (to) => ({
-    verb: "course",
-    fromLocationId: "greek-ship",
-    targetId: to
+  var share = (fromLocationId) => ({
+    verb: "eat",
+    fromLocationId,
+    accepted: true
   });
   var quests = {
-    "pip-to-pond": {
+    "pip-to-station": {
       tier: 0,
-      pack: "hub",
-      text: "Accompany Pip from the Empty station to Black pond while carrying the lit Lamp.",
-      items: ["lamp"],
+      text: "Accompany Pip to Empty station. Look for Pip at Black pond.",
+      event: accompany("moth", "station")
+    },
+    "neighbor-to-avenue": {
+      tier: 0,
+      text: "Accompany the Agora Neighbor to Civic Avenue. Look for the potter at the Athenian Agora.",
+      event: accompany("greek-market-neighbor", "greek-civic-avenue")
+    },
+    "ferryman-to-farm": {
+      tier: 0,
+      text: "Accompany the Lower Ferryman from Colonus Grove to the Attic Farm.",
       event: {
-        verb: "accompany",
-        fromLocationId: "station",
-        targetId: "moth",
-        destinationId: "pond",
-        accepted: true
-      },
-      ready: (world, actor) => world.items.lamp.lit && world.items.lamp.holder === actor
+        ...accompany("greek-ferryman", "greek-attic-farm"),
+        fromLocationId: "greek-colonus"
+      }
     },
-    "agora-to-avenue": {
+    "rati-to-garden": {
       tier: 0,
-      text: "In Athens, travel from the Athenian Agora to Civic Avenue.",
-      event: travel("greek-athens", "greek-civic-avenue")
+      text: "Accompany RATi to the Rain-Soft Garden. Look for RATi at Cosy Cottage.",
+      event: accompany("rati", "forest-garden")
     },
-    "attic-farm-to-market": {
+    "elder-to-courtyard": {
       tier: 0,
-      text: "Travel from the Attic Farm to Acharnae Market.",
-      event: travel("greek-attic-farm", "greek-acharnae")
-    },
-    "steam-clock-return": {
-      tier: 0,
-      pack: "badger-forest",
-      needsPond: true,
-      text: "Ring the Steam Clock in the Forest Clearing, then travel back to Black pond while it is sounding. Ring the Bell twice at the pond to reach the clearing.",
-      items: ["bell"],
-      event: travel("clearing", "pond"),
-      ready: (world) => fixtureSounding(world, "steam-clock")
-    },
-    "radio-key": {
-      tier: 1,
-      pack: "ratiradio",
-      text: "Put down the Station Key in RatiRadio\u2019s Staff Kitchen so the entrance can be used again.",
-      items: ["ratiradio-station-key"],
+      text: "Accompany the Chorus Elder from the Theban Market Well to the Theban Courtyard.",
       event: {
-        verb: "drop",
-        fromLocationId: "ratiradio-staff-kitchen",
-        itemId: "ratiradio-station-key"
+        ...accompany("greek-elder", "greek-courtyard"),
+        fromLocationId: "greek-well"
+      }
+    },
+    "dione-to-well": {
+      tier: 0,
+      text: "Accompany Dione the Baker from the Theban Courtyard to the Theban Market Well.",
+      event: {
+        ...accompany("greek-baker", "greek-well"),
+        fromLocationId: "greek-courtyard"
+      }
+    },
+    "meal-at-marathon": {
+      tier: 1,
+      text: "Share food or a drink with someone at Marathon Altar.",
+      event: share("greek-marathon")
+    },
+    "cover-at-agora": {
+      tier: 1,
+      text: "Use Cover to shield someone during a standoff in the Athenian Agora.",
+      event: { verb: "intercept", fromLocationId: "greek-athens" }
+    },
+    "meal-in-clearing": {
+      tier: 1,
+      text: "Share food or a drink with someone in the Forest Clearing.",
+      event: share("clearing")
+    },
+    "meal-in-tea-garden": {
+      tier: 1,
+      text: "Share food or a drink with someone in Halfway Tea Garden.",
+      event: share("hoppycat-halfway-tea-garden")
+    },
+    "glim-to-tea": {
+      tier: 1,
+      text: "Accompany Glim Twice from Signal Jetty to Halfway Tea Garden.",
+      event: {
+        ...accompany("hoppycat-glim-twice", "hoppycat-halfway-tea-garden"),
+        fromLocationId: "hoppycat-signal-jetty"
       },
-      available: (world) => world.packs.ratiradio.flags["raven-awake"],
-      fulfilled: (world) => world.items["ratiradio-station-key"].holder === "ratiradio-staff-kitchen"
+      available: (world) => world.actors["hoppycat-glim-twice"].place === "hoppycat-signal-jetty" && packJourneyDestination(world, "hoppycat-glim-twice") === "hoppycat-halfway-tea-garden"
     },
-    "oak-to-trail": {
+    "raven-to-window": {
       tier: 1,
-      pack: "lonely-forest",
-      text: "Travel from the Old Oak Tree to the Moonlit Trail. Bring the Wolfprint Charm to Oak to open the path.",
-      items: ["forest-wolfprint-charm"],
-      event: travel("forest-oak", "forest-trail")
+      text: "Accompany the living Raven to the Dispatch Window at RatiRadio.",
+      event: accompany("ratiradio-raven", "ratiradio-dispatch-window")
     },
-    "willows-canoe": {
+    "meal-at-river-camp": {
       tier: 2,
-      pack: "willows",
-      needsPond: true,
-      text: "Return the Worn Paddle, Waterproof Sheet, Tent Rope and Food Sack to River Camp, then travel from River Landing to Black pond in the canoe.",
-      items: [
-        "willows-paddle",
-        "willows-sheet",
-        "willows-rope",
-        "willows-provisions"
-      ],
-      event: travel("willows-landing", "pond")
+      text: "Share food or a drink with someone at River Camp in the Willows.",
+      event: share("willows-camp")
     },
-    "guard-in-standoff": {
-      tier: 1,
-      pack: "hub",
-      text: "Use Brace or Cover during a standoff at Empty station or Black pond.",
-      event: (event) => ["guard", "intercept"].includes(event?.verb) && ["station", "pond"].includes(event.fromLocationId)
-    },
-    "course-to-piraeus": {
-      tier: 1,
-      text: "Put Travel Provisions on the deck of the Charybdis at the Wine-Dark Harbor and set course for Piraeus.",
-      event: course("greek-piraeus"),
-      ready: (world) => world.transports["greek-ship"].dock === "greek-harbor"
-    },
-    "elysium-return": {
+    "silver-resident-to-spiral": {
       tier: 2,
-      pack: "elysium",
-      text: "Follow the silver filament from Elysium\u2019s Void 002 back to Empty station.",
-      items: ["elysium-wayfinder"],
-      event: travel("elysium-void-002", "station")
+      text: "Accompany the Silver Resident from Void 001 to Gold Spiral. Returning the Keystone to Void 001 opens the path.",
+      event: {
+        ...accompany("elysium-resident", "elysium-gold-spiral"),
+        fromLocationId: "elysium-void-001"
+      }
     },
-    "jetty-course": {
+    "neighbor-to-academy": {
       tier: 2,
-      pack: "hoppycat-archive",
-      text: "Set course for the Signal Jetty on the Charybdis with a Hoppy Cat item aboard. The Red-Thread Spool is one such item.",
-      event: course("hoppycat-signal-jetty")
+      text: "Bring the Agora Neighbor to the Academy entrance. Start at the Athenian Agora and use Accompany for each leg.",
+      event: accompany("greek-market-neighbor", ACADEMY)
     },
-    "ship-through-pond": {
+    "elder-to-academy": {
       tier: 2,
-      pack: "hub",
-      text: "Set course for Black pond from the Wine-Dark Harbor on the Charybdis.",
-      event: course("pond"),
-      ready: (world) => world.transports["greek-ship"].dock === "greek-harbor"
+      text: "Bring the Chorus Elder to the Academy entrance. Start near the Theban Market Well and use Accompany for each leg.",
+      event: accompany("greek-elder", ACADEMY)
     }
   };
+  var retiredQuests = /* @__PURE__ */ new Set([
+    "pip-to-pond",
+    "agora-to-avenue",
+    "attic-farm-to-market",
+    "steam-clock-return",
+    "radio-key",
+    "oak-to-trail",
+    "willows-canoe",
+    "guard-in-standoff",
+    "course-to-piraeus",
+    "elysium-return",
+    "jetty-course",
+    "ship-through-pond"
+  ]);
+  var available = (world, quest) => [
+    quest.event.targetId,
+    quest.event.destinationId,
+    quest.event.fromLocationId
+  ].every((id) => !id || entityActive(world, id)) && (!quest.available || quest.available(world));
+  function draw2(world, index) {
+    const earlier = new Set(
+      (world.academy || []).slice(0, index).map(({ quest }) => quest)
+    );
+    const all = Object.keys(quests).filter((id) => available(world, quests[id]));
+    const unused = all.filter((id) => !earlier.has(id));
+    const pool = unused.length ? unused : all;
+    const tier = [0, 0, 1, 1, 2][index];
+    const exact = pool.filter((id) => quests[id].tier === tier);
+    const eligible = exact.length ? exact : pool;
+    const score = (id) => runHash(world, `academy:${academyRooms[index]}:${id}`);
+    return eligible.reduce(
+      (best, id) => !best || score(id) < score(best) ? id : best,
+      null
+    );
+  }
+  function refreshAcademyQuest(world) {
+    if (!Array.isArray(world.academy) || !packOn(world, PACK)) return;
+    const index = world.academy.findIndex((slot2) => slot2 && !slot2.opened);
+    if (index < 0) return;
+    const slot = world.academy[index];
+    const quest = Object.hasOwn(quests, slot.quest) && quests[slot.quest];
+    if (retiredQuests.has(slot.quest) || quest && !available(world, quest)) {
+      const replacement = draw2(world, index);
+      if (replacement) slot.quest = replacement;
+    }
+  }
   function validAcademy(world) {
     const offers = world.academy;
     return offers === void 0 || Array.isArray(offers) && offers.length > 0 && offers.length <= academyRooms.length && offers.every(
-      (offer, index) => offer && Object.hasOwn(quests, offer.quest) && Object.keys(offer).length === (offer.opened === void 0 ? 1 : 2) && (offer.opened === void 0 ? index === offers.length - 1 : Number.isSafeInteger(offer.opened) && offer.opened > 0 && offer.opened <= world.turn && (index === 0 || offer.opened > offers[index - 1].opened))
+      (offer, index) => offer && (Object.hasOwn(quests, offer.quest) || retiredQuests.has(offer.quest)) && Object.keys(offer).length === (offer.opened === void 0 ? 1 : 2) && (offer.opened === void 0 ? index === offers.length - 1 : Number.isSafeInteger(offer.opened) && offer.opened > 0 && offer.opened <= world.turn && (index === 0 || offer.opened > offers[index - 1].opened))
     );
   }
   function relocateAcademyResidents(world) {
@@ -32093,6 +32147,7 @@
     if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
     upgradeSubjectMemories(s);
     reconcilePackProgress(s, reworked);
+    refreshAcademyQuest(s);
     if (reworked.has("greek-drama")) {
       if (greekRevision < 37) reconcileGreekShips(s);
       if (greekRevision < 38 && packEntity("greek-road-north")?.retired)
