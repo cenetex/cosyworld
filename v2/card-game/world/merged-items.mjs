@@ -1,0 +1,83 @@
+import merged from "../merged-items.json" with { type: "json" };
+import { gone, usedUp } from "../item-use.mjs";
+import { humanAvatarIds } from "../human-cast.mjs";
+import { entityEnabled, packThings } from "../pack-registry.mjs";
+import { rootHolder } from "./items.mjs";
+
+const HANDS = 3;
+const authoredHolder = (id) => packThings[id]?.holder;
+const moved = (s, id) =>
+  !usedUp(s, id) && !gone(s, id) &&
+  (s.items[id].history.length > 0 || Boolean(s.actors?.[rootHolder(s, id)]));
+const untouched = (s, id) =>
+  !gone(s, id) && !s.items[id].history.length &&
+  (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
+
+export const mergedItems = (merges = merged) =>
+  Object.entries(merges ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+
+function rewriteWants(a, map) {
+  for (const w of [a?.want, ...(a?.under || [])].filter(Boolean)) {
+    if (w.kind === "item" && map.has(w.target)) w.target = map.get(w.target);
+    if (Array.isArray(w.step?.items))
+      w.step.items = [...new Set(w.step.items.map((id) => map.get(id) ?? id))];
+  }
+}
+
+function keepHands(s, actors) {
+  const count = {};
+  for (const id of Object.keys(s.items)) {
+    const root = rootHolder(s, id);
+    count[root] = (count[root] ?? 0) + 1;
+  }
+  for (const [actor, targets] of actors) {
+    const a = s.actors[actor];
+    if (s.sharedMigration?.inventoryAllowances?.[actor]) continue;
+    for (const id of [...targets].reverse()) {
+      if ((count[actor] ?? 0) <= HANDS || s.items[id].holder !== actor) continue;
+      s.items[id].holder = a.place;
+      if (a.heldItem === id) delete a.heldItem;
+      count[actor] -= 1;
+    }
+  }
+}
+
+// A thing folded into another keeps its custody: the one that survives takes
+// its holder and history when it is itself untouched, a human's copy first.
+export function mergeItems(s, merges = merged) {
+  const pairs = mergedItems(merges).filter(
+    ([old, to]) => old !== to && s.items?.[old] && s.items[to],
+  );
+  if (!pairs.length) return [];
+  const map = new Map(pairs);
+  const human = (id) => humanAvatarIds.includes(rootHolder(s, id)) ? 0 : 1;
+  const taken = new Set(), placed = new Map();
+  for (const [old, to] of [...pairs].sort((a, b) => human(a[0]) - human(b[0]))) {
+    const item = s.items[old];
+    if (moved(s, old) && !taken.has(to) && untouched(s, to) && entityEnabled(s, to)) {
+      if (usedUp(s, to)) s.usedUp = s.usedUp.filter((id) => id !== to);
+      Object.assign(s.items[to], { holder: item.holder, history: item.history });
+      taken.add(to);
+      for (const other of Object.values(s.items))
+        if (other?.holder === old) other.holder = to;
+      const root = rootHolder(s, to);
+      if (s.actors?.[root]) placed.set(root, [...(placed.get(root) || []), to]);
+    }
+    for (const [id, a] of Object.entries(s.actors || {})) {
+      if (a.heldItem !== old) continue;
+      if (s.items[to].holder === id) a.heldItem = to;
+      else delete a.heldItem;
+    }
+    for (const life of Object.values(s.life?.actors || {})) {
+      const kept = life?.attachments?.[old];
+      if (kept === undefined) continue;
+      life.attachments[to] ??= kept;
+      delete life.attachments[old];
+    }
+    for (const fact of Object.values(s.knowledge?.facts || {}))
+      if (fact?.source?.about === old) fact.source.about = to;
+  }
+  for (const a of Object.values(s.actors || {})) rewriteWants(a, map);
+  keepHands(s, placed);
+  return [...taken].sort();
+}

@@ -2385,7 +2385,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 51,
+        revision: 52,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6150,7 +6150,7 @@
               step: {
                 verb: "lay",
                 items: [
-                  "greek-barley-sack"
+                  "greek-wheat"
                 ]
               }
             },
@@ -6318,7 +6318,7 @@
             absentReturn: true
           },
           "greek-wheat": {
-            name: "Sack of Wheat",
+            name: "Grain",
             holder: "greek-baker",
             art: "assets/greek-drama/wheat.png",
             home: "greek-piraeus",
@@ -6336,7 +6336,6 @@
               "food",
               "staple"
             ],
-            regrow: "dawn",
             absentReturn: true
           },
           "greek-wine-skin": {
@@ -6647,10 +6646,10 @@
             absentReturn: true
           },
           "greek-shelter-blanket": {
-            name: "The Shelter Blanket",
+            name: "Linen",
             holder: "greek-piraeus",
-            art: "assets/greek-drama/shelter-blanket.png",
-            seed: "A dry blanket for guests at the Marathon Altar."
+            art: "assets/greek-drama/funeral-cloth.png",
+            seed: "A length of plain linen, woven for a blanket, a shroud or a cloak."
           },
           "greek-ajax-shield": {
             name: "Ajax\u2019s Shield",
@@ -6691,16 +6690,17 @@
             ]
           },
           "greek-ajax-cloth": {
-            name: "The Camp\u2019s Burial Cloth",
+            type: "greek-shelter-blanket",
             holder: "greek-greek-camp",
-            art: "assets/greek-drama/ajax-cloth.png",
             requires: [
               {
                 kind: "flag",
                 key: "greek-ajax-open",
                 value: true
               }
-            ]
+            ],
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-ajax-tools": {
             name: "The Camp\u2019s Grave Tools",
@@ -7265,15 +7265,9 @@
             }
           },
           "greek-areopagus-witness-water": {
-            name: "Witnesses\u2019 Water",
+            type: "greek-water-jar",
             holder: "greek-areopagus",
             home: "greek-areopagus",
-            art: "assets/greek-drama/water-jar.png",
-            seed: "The Furies\u2019 leader keeps this jar filled at the court bench for people waiting to speak.",
-            tags: [
-              "drink",
-              "staple"
-            ],
             startsUsed: true,
             absentReturn: true,
             requires: [
@@ -7281,53 +7275,57 @@
                 kind: "receipt",
                 choiceId: "greek-areopagus-open-witness-bench"
               }
+            ],
+            name: "Water",
+            art: "assets/greek-drama/water-jar.png",
+            tags: [
+              "drink",
+              "staple"
             ]
           },
           "greek-agora-cheese": {
-            name: "Goat Cheese",
+            name: "Cheese",
             holder: "greek-athens",
             home: "greek-athens",
             tags: [
               "food",
               "staple"
             ],
-            regrow: "dawn",
             absentReturn: true,
             art: "assets/greek-drama/grove-cup.png",
-            seed: "A round of hard goat cheese from an Agora stall."
+            seed: "A round of hard goat cheese."
           },
           "greek-agora-olives": {
-            name: "Jar of Olives",
+            name: "Olives",
             holder: "greek-athens",
             home: "greek-athens",
             tags: [
               "food",
               "staple"
             ],
-            regrow: "dawn",
             absentReturn: true,
             art: "assets/greek-drama/oil-flask.png",
-            seed: "A sealed jar of olives in brine from an Agora stall."
+            seed: "A jar of olives cured in brine."
           },
           "greek-quay-stores": {
-            name: "Quay Stores",
+            name: "Travel Provisions",
             holder: "greek-piraeus",
             home: "greek-piraeus",
-            startsUsed: true,
+            art: "assets/greek-drama/provisions.png",
+            seed: "Cheese and olives packed for the road or the sea.",
             tags: [
               "food",
               "staple"
             ],
-            absentReturn: true,
-            art: "assets/greek-drama/provision-basket.png",
-            seed: "Cheese and olives packed in a basket for a crew at sea.",
+            startsUsed: true,
             locked: {
               by: "greek-quay-host",
               consumes: [
                 "greek-agora-cheese",
                 "greek-agora-olives"
               ]
-            }
+            },
+            absentReturn: true
           },
           "greek-story-aristophanes-knights-private-supper-tally": {
             name: "Private Supper Tally",
@@ -7602,10 +7600,11 @@
             ]
           },
           "greek-wool-fillets": {
-            name: "Wool Fillets",
+            type: "greek-wool-bale",
             holder: "greek-cithaeron-shrine",
-            art: "assets/greek-drama/return-cloths.png",
-            seed: "Strips of white wool for binding a suppliant\u2019s bough."
+            home: "greek-cithaeron-shrine",
+            name: "Wool",
+            art: "assets/greek-drama/return-cloths.png"
           },
           "greek-heralds-wand": {
             name: "Herald\u2019s Wand",
@@ -7620,10 +7619,10 @@
             seed: "Embers from a sacred fire, banked in a clay pot."
           },
           "greek-travel-cloaks": {
-            name: "Children\u2019s Travel Cloaks",
+            type: "greek-shelter-blanket",
             holder: "greek-argive-jury",
-            art: "assets/greek-drama/shelter-blanket.png",
-            seed: "Small wool cloaks cut for a journey by sea."
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-hearth-charcoal": {
             name: "Basket of Charcoal",
@@ -7649,17 +7648,16 @@
             art: "assets/greek-drama/grove-honey.png",
             seed: "A honey cake, still warm."
           },
-          "greek-barley-sack": {
-            name: "Sack of Barley",
-            holder: "greek-demos-house",
-            art: "assets/greek-drama/wheat.png",
-            seed: "A sack of barley that never reached the common store."
-          },
           "greek-truce-wine": {
-            name: "Thirty-Year Truce Wine",
+            type: "greek-wine-skin",
             holder: "greek-attic-farm",
+            home: "greek-attic-farm",
+            name: "Wine",
             art: "assets/greek-drama/wine-skin.png",
-            seed: "A skin of the wine poured to seal a truce for thirty years."
+            tags: [
+              "drink",
+              "staple"
+            ]
           },
           "greek-pitch-jar": {
             name: "Jar of Pitch",
@@ -7668,16 +7666,20 @@
             seed: "A jar of pitch for caulking a ship\u2019s seams."
           },
           "greek-little-oil-flask": {
-            name: "Little Oil Flask",
+            type: "greek-oil-flask",
             holder: "greek-thinkery",
+            home: "greek-thinkery",
+            name: "Olive Oil",
             art: "assets/greek-drama/oil-lekythos.png",
-            seed: "A little flask of oil, easily lost."
+            tags: [
+              "staple"
+            ]
           },
           "greek-gold-cup": {
-            name: "Gold Libation Cup",
+            name: "Libation Cup",
             holder: "greek-acropolis",
             art: "assets/greek-drama/libation-cup.png",
-            seed: "A gold cup of the kind poured out to a god."
+            seed: "A cup for pouring out wine to a god."
           },
           "greek-olive-sprig": {
             name: "Sacred Olive Sprig",
@@ -7686,22 +7688,33 @@
             seed: "A sprig cut from one of Athena\u2019s sacred olives."
           },
           "greek-wool-bale": {
-            name: "Bale of Wool",
+            name: "Wool",
             holder: "greek-thetis",
-            art: "assets/greek-drama/funeral-cloth.png",
-            seed: "A bale of raw wool ready for the loom."
+            art: "assets/greek-drama/return-cloths.png",
+            seed: "A bundle of raw wool ready for the loom.",
+            home: "greek-thetis"
           },
           "greek-lustral-water": {
-            name: "Lustral Water",
+            type: "greek-water-jar",
             holder: "greek-delphi",
+            home: "greek-delphi",
+            name: "Water",
             art: "assets/greek-drama/water-jar.png",
-            seed: "Spring water drawn for washing before a rite."
+            tags: [
+              "drink",
+              "staple"
+            ]
           },
           "greek-unmixed-wine": {
-            name: "Unmixed Wine",
+            type: "greek-wine-skin",
             holder: "greek-trachis",
+            home: "greek-trachis",
+            name: "Wine",
             art: "assets/greek-drama/wine-skin.png",
-            seed: "Strong wine with no water in it."
+            tags: [
+              "drink",
+              "staple"
+            ]
           },
           "greek-healing-earth": {
             name: "Healing Earth",
@@ -7722,10 +7735,10 @@
             seed: "A seal used to stamp the fleet\u2019s muster orders."
           },
           "greek-bordered-cloak": {
-            name: "Crimson-Bordered Cloak",
+            type: "greek-shelter-blanket",
             holder: "greek-trojan-camp",
-            art: "assets/greek-drama/ajax-cloth.png",
-            seed: "A soldier\u2019s cloak with a crimson border."
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-corinth-nurse-berth-list": {
             name: "The Nurse\u2019s Berth List",
@@ -7749,16 +7762,21 @@
             ]
           },
           "greek-corinth-departure-basket": {
-            name: "The Corinthian Departure Basket",
+            type: "greek-provisions",
             holder: "greek-corinth",
-            art: "assets/greek-drama/provision-basket.png",
-            seed: "This food basket remains at the door after Medea and both boys depart together.",
             requires: [
               {
                 kind: "choice",
                 key: "greek-story-euripides-medea-outcome",
                 value: "second"
               }
+            ],
+            home: "greek-corinth",
+            name: "Travel Provisions",
+            art: "assets/greek-drama/provisions.png",
+            tags: [
+              "food",
+              "staple"
             ]
           },
           "greek-marathon-guard-summons": {
@@ -7818,17 +7836,17 @@
             ]
           },
           "greek-eleusis-mothers-rite-cloth": {
-            name: "The Eleusinian Rite Cloth",
+            type: "greek-shelter-blanket",
             holder: "greek-eleusis",
-            art: "assets/greek-drama/funeral-cloth.png",
-            seed: "The Argive mother lays linen beside the altar after receiving the urn.",
             requires: [
               {
                 kind: "choice",
                 key: "greek-eleusis-urn-disposition",
                 value: "altar"
               }
-            ]
+            ],
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-delphi-private-door-seal": {
             name: "Creusa\u2019s Door Seal",
@@ -7942,9 +7960,8 @@
             }
           },
           "greek-helen-egypt-shelter-bedroll": {
-            name: "Tomb Shelter Bedroll",
+            type: "greek-shelter-blanket",
             holder: "greek-egypt-tomb",
-            art: "assets/greek-drama/return-cloths.png",
             requires: [
               {
                 kind: "choice",
@@ -7957,7 +7974,8 @@
                 value: "shelter"
               }
             ],
-            seed: "Helen spreads a linen bedroll beside the tomb for the shelter she requested."
+            name: "Linen",
+            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-jocasta-truce-terms": {
             name: "Jocasta\u2019s Table of Truce Terms",
@@ -7980,10 +7998,9 @@
             }
           },
           "greek-bacchae-libation-cup": {
-            name: "Sanctuary Libation Cup",
+            type: "greek-wine-skin",
             holder: "greek-cithaeron-shrine",
             home: "greek-cithaeron-shrine",
-            art: "assets/greek-drama/libation-cup.png",
             requires: [
               {
                 kind: "choice",
@@ -7991,9 +8008,11 @@
                 value: "first"
               }
             ],
-            seed: "Cadmus leaves a cup of wine beside the offerings for the household\u2019s rite.",
+            name: "Wine",
+            art: "assets/greek-drama/wine-skin.png",
             tags: [
-              "drink"
+              "drink",
+              "staple"
             ]
           },
           "greek-bacchae-forfeit-notice": {
@@ -8093,37 +8112,31 @@
             }
           },
           "greek-cyclops-silenus-cheese": {
-            name: "Silenus\u2019s Round of Cheese",
+            type: "greek-agora-cheese",
             holder: "greek-sicily",
             home: "greek-sicily",
-            art: "assets/greek-drama/bread.png",
             requires: [
               {
-                kind: "choice",
-                key: "greek-story-euripides-cyclops-outcome",
-                value: "first"
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-cyclops-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-cyclops-outcome",
+                    value: "second"
+                  }
+                ]
               }
             ],
-            seed: "The strangers\u2019 sack holds the round of cheese that Silenus traded for the wine.",
-            tags: [
-              "food"
-            ]
-          },
-          "greek-cyclops-chorus-milk": {
-            name: "Satyrs\u2019 Chorus Milk",
-            holder: "greek-sicily",
-            home: "greek-sicily",
+            name: "Cheese",
             art: "assets/greek-drama/grove-cup.png",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-cyclops-outcome",
-                value: "second"
-              }
-            ],
-            seed: "The satyrs leave a cup of goat milk by the churns before they join the drinking song.",
             tags: [
-              "drink"
+              "food",
+              "staple"
             ]
           },
           "greek-helen-pagasae-report": {
@@ -8157,88 +8170,77 @@
             }
           },
           "greek-argive-barley-cakes": {
-            name: "Argive Barley Cakes",
+            type: "greek-wheat",
             holder: "greek-argolid-road",
             home: "greek-argolid-road",
+            absentReturn: true,
+            name: "Grain",
+            art: "assets/greek-drama/wheat.png",
+            tags: [
+              "staple"
+            ]
+          },
+          "greek-corinth-amphora": {
+            type: "greek-wine-skin",
+            holder: "greek-corinth",
+            home: "greek-corinth",
+            absentReturn: true,
+            name: "Wine",
+            art: "assets/greek-drama/wine-skin.png",
+            tags: [
+              "drink",
+              "staple"
+            ]
+          },
+          "greek-sea-stores": {
+            name: "Travel Provisions",
+            holder: "greek-pagasae",
+            home: "greek-pagasae",
+            art: "assets/greek-drama/provisions.png",
+            seed: "Grain and wine packed for the road or the sea.",
             tags: [
               "food",
               "staple"
             ],
-            regrow: "dawn",
-            absentReturn: true,
-            art: "assets/greek-drama/provision-basket.png",
-            seed: "Barley cakes from the Argive farms, set out at the crossroads each morning."
-          },
-          "greek-corinth-amphora": {
-            name: "Corinthian Amphora",
-            holder: "greek-corinth",
-            home: "greek-corinth",
             startsUsed: true,
-            tags: [
-              "staple"
-            ],
-            locked: {
-              by: "greek-story-euripides-medea-first",
-              consumes: [
-                "greek-oil-flask",
-                "greek-wine-skin"
-              ]
-            },
-            absentReturn: true,
-            art: "assets/greek-drama/water-jar.png",
-            seed: "A painted Corinthian jar of wine, sealed with oil for a long road."
-          },
-          "greek-sea-stores": {
-            name: "Sea Stores",
-            holder: "greek-pagasae",
-            home: "greek-pagasae",
-            startsUsed: true,
-            tags: [
-              "staple"
-            ],
             locked: {
               by: "greek-pagasae-pilot",
               consumes: [
-                "greek-argive-barley-cakes",
-                "greek-corinth-amphora"
+                "greek-wheat",
+                "greek-wine-skin"
               ]
             },
-            absentReturn: true,
-            art: "assets/greek-drama/provisions.png",
-            seed: "Barley cakes and sealed wine packed for a crossing to the islands."
+            absentReturn: true
           },
           "greek-acharnae-barley": {
-            name: "Barley Meal",
+            type: "greek-wheat",
             holder: "greek-acharnae",
             home: "greek-acharnae",
+            absentReturn: true,
+            name: "Grain",
             art: "assets/greek-drama/wheat.png",
-            seed: "Coarse barley meal from the Attic farms, sold by the measure at Acharnae.",
             tags: [
-              "food",
               "staple"
-            ],
-            regrow: "dawn",
-            absentReturn: true
+            ]
           },
           "greek-acharnae-olives": {
-            name: "Attic Olives",
+            type: "greek-agora-olives",
             holder: "greek-acharnae",
             home: "greek-acharnae",
-            art: "assets/greek-drama/olive-branch.webp",
-            seed: "A jar of cured olives from the groves around Acharnae.",
+            absentReturn: true,
+            name: "Olives",
+            art: "assets/greek-drama/oil-flask.png",
             tags: [
               "food",
               "staple"
-            ],
-            regrow: "dawn",
-            absentReturn: true
+            ]
           },
           "greek-cithaeron-basket": {
-            name: "Pilgrim\u2019s Basket",
+            name: "Travel Provisions",
             holder: "greek-cithaeron-shrine",
             home: "greek-cithaeron-shrine",
-            art: "assets/greek-drama/provision-basket.png",
-            seed: "Barley cakes and olives packed at the Cithaeron sanctuary for the road.",
+            art: "assets/greek-drama/provisions.png",
+            seed: "Grain and olives packed for the road or the sea.",
             tags: [
               "food",
               "staple"
@@ -8247,17 +8249,16 @@
             locked: {
               by: "greek-story-euripides-bacchae-first",
               consumes: [
-                "greek-acharnae-barley",
-                "greek-acharnae-olives"
+                "greek-wheat",
+                "greek-agora-olives"
               ]
             },
             absentReturn: true
           },
           "greek-susa-council-barley": {
-            name: "Council Ration of Barley",
+            type: "greek-wheat",
             holder: "greek-susa",
-            art: "assets/greek-drama/wheat.png",
-            seed: "Atossa\u2019s household issues barley to the messenger once the council sits.",
+            home: "greek-susa",
             requires: [
               {
                 kind: "choice",
@@ -8265,10 +8266,11 @@
                 value: "first"
               }
             ],
+            name: "Grain",
+            art: "assets/greek-drama/wheat.png",
             tags: [
-              "food"
-            ],
-            home: "greek-susa"
+              "staple"
+            ]
           },
           "greek-danaids-vote-writ": {
             name: "Summons to the Argive Assembly",
@@ -8452,14 +8454,12 @@
             ],
             home: "greek-sanctuary",
             startsUsed: true,
-            regrow: "dawn",
             absentReturn: true
           },
           "greek-trachis-guard-ration": {
-            name: "Ration for Lichas\u2019s Watch",
+            type: "greek-provisions",
             holder: "greek-trachis",
-            art: "assets/greek-drama/provision-basket.png",
-            seed: "The watch receives this ration when Lichas leaves with the sealed chest.",
+            home: "greek-trachis",
             requires: [
               {
                 kind: "choice",
@@ -8467,10 +8467,12 @@
                 value: "second"
               }
             ],
+            name: "Travel Provisions",
+            art: "assets/greek-drama/provisions.png",
             tags: [
-              "food"
-            ],
-            home: "greek-trachis"
+              "food",
+              "staple"
+            ]
           },
           "greek-oedipus-public-witness-list": {
             name: "The Herald\u2019s Witness List",
@@ -8495,10 +8497,9 @@
             ]
           },
           "greek-mycenae-hearing-cup": {
-            name: "Cup for the Palace Hearing",
+            type: "greek-gold-cup",
             holder: "greek-mycenae-palace",
-            art: "assets/greek-drama/grove-cup.png",
-            seed: "Orestes leaves a cup at the door where the palace witnesses are to gather.",
+            home: "greek-mycenae-palace",
             requires: [
               {
                 kind: "choice",
@@ -8511,16 +8512,13 @@
                 value: "hearing"
               }
             ],
-            tags: [
-              "drink"
-            ],
-            home: "greek-mycenae-palace"
+            name: "Libation Cup",
+            art: "assets/greek-drama/libation-cup.png"
           },
           "greek-lemnos-crew-food": {
-            name: "The Crew\u2019s Food Ashore",
+            type: "greek-provisions",
             holder: "greek-lemnos",
-            art: "assets/greek-drama/provision-basket.png",
-            seed: "Philoctetes makes the ship\u2019s people carry food ashore before hearing their terms.",
+            home: "greek-lemnos",
             requires: [
               {
                 kind: "choice",
@@ -8528,10 +8526,12 @@
                 value: "first"
               }
             ],
+            name: "Travel Provisions",
+            art: "assets/greek-drama/provisions.png",
             tags: [
-              "food"
-            ],
-            home: "greek-lemnos"
+              "food",
+              "staple"
+            ]
           },
           "greek-lemnos-neoptolemus-water": {
             type: "greek-water-jar",
@@ -15146,7 +15146,7 @@
             id: "greek-dione-recover-wheat",
             subject: "greek-baker",
             at: "greek-courtyard",
-            text: "Dione has the sack of wheat brought back from Piraeus. Bring her water to bake another loaf.",
+            text: "Dione has the grain brought back from Piraeus. Bring her water to bake another loaf.",
             on: "talk",
             humanOnly: true,
             repeats: true,
@@ -18106,7 +18106,6 @@
             "greek-oracle-wreath",
             "greek-jurors-pay",
             "greek-honey-cake",
-            "greek-barley-sack",
             "greek-truce-wine",
             "greek-pitch-jar",
             "greek-little-oil-flask",
@@ -18140,7 +18139,6 @@
             "greek-rhesus-bedside-deposition",
             "greek-rhesus-stable-count",
             "greek-cyclops-silenus-cheese",
-            "greek-cyclops-chorus-milk",
             "greek-helen-pagasae-report",
             "greek-argive-barley-cakes",
             "greek-corinth-amphora",
@@ -27499,7 +27497,7 @@
   var orderedSymbols = Object.keys(emoji_symbols_default).sort((a, b) => b.length - a.length);
 
   // v2/card-game/pack-items-schema.mjs
-  var REGROW_EVENTS = ["dawn", "dusk", "rest"];
+  var ITEM_EVENTS = ["dawn", "dusk", "rest"];
   var CUSTODY = ["holding", "item_near", "item_at", "item_present"];
   var record3 = (v) => v && typeof v === "object" && !Array.isArray(v);
   var owns3 = (o, key2) => record3(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
@@ -27522,7 +27520,6 @@
     "type",
     "holder",
     "home",
-    "regrow",
     "startsUsed",
     "absentReturn",
     "requires",
@@ -27613,16 +27610,16 @@
           record3(lock) && Object.keys(lock).length === 2 && owns3(pack.avatars, lock.by) && owns3(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns3(places2, items2[c]?.home)),
           `item ${id} locked needs a maker of the pack, a home and homed things it consumes`
         );
-      if (i.home === void 0 && i.regrow === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
+      if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
         continue;
       check(
-        (i.home === void 0 || owns3(places2, i.home)) && (i.regrow === void 0 || REGROW_EVENTS.includes(i.regrow) && i.home !== void 0) && (i.startsUsed === void 0 || i.startsUsed === true) && (i.absentReturn === void 0 || i.absentReturn === true && i.home !== void 0) && // A thing may start in someone's hands and be homed elsewhere
+        (i.home === void 0 || owns3(places2, i.home)) && (i.startsUsed === void 0 || i.startsUsed === true) && (i.absentReturn === void 0 || i.absentReturn === true && i.home !== void 0) && // A thing may start in someone's hands and be homed elsewhere
         // (rules 102); one that rests used up rests in a place.
-        (owns3(places2, i.holder) || owns3(pack.avatars, i.holder) && !i.regrow && !i.startsUsed && !i.locked),
-        `item ${id} home, regrow and startsUsed need a place of the pack to rest at`
+        (owns3(places2, i.holder) || owns3(pack.avatars, i.holder) && !i.startsUsed && !i.locked),
+        `item ${id} home and startsUsed need a place of the pack to rest at`
       );
       check(
-        !i.startsUsed || i.regrow !== void 0 || i.locked !== void 0 || drops(id).length > 0,
+        !i.startsUsed || i.locked !== void 0 || drops(id).length > 0,
         `item ${id} starts used up but nothing brings it into play`
       );
     }
@@ -27674,7 +27671,7 @@
     for (const kit of Array.isArray(kits) ? kits : []) {
       const ok = record3(kit) && Object.keys(kit).every(
         (k) => ["id", "items", "places", "on", "requires"].includes(k)
-      ) && idOk2(kit.id) && !kitIds.has(kit.id) && REGROW_EVENTS.includes(kit.on) && Array.isArray(kit.items) && kit.items.length >= 1 && kit.items.length <= 12 && kit.items.every(
+      ) && idOk2(kit.id) && !kitIds.has(kit.id) && ITEM_EVENTS.includes(kit.on) && Array.isArray(kit.items) && kit.items.length >= 1 && kit.items.length <= 12 && kit.items.every(
         (i) => Boolean(items2[i]?.home) && !kitItems.has(i) && !items2[i].startsUsed
       ) && new Set(kit.items).size === kit.items.length && Array.isArray(kit.places) && kit.places.length >= 1 && kit.places.length <= 16 && new Set(kit.places).size === kit.places.length && kit.places.every((p) => known.has(p));
       check(
@@ -28567,7 +28564,6 @@
           "holder",
           "requires",
           "home",
-          "regrow",
           "startsUsed",
           "absentReturn",
           "locked",
@@ -28679,7 +28675,7 @@
         if (e.kind === "upgrade")
           valid = keysOk(e, ["kind", "upgrade"]) && idOk3(e.upgrade) && c.for !== void 0;
         if (e.kind === "retire_item")
-          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns4(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns4(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].regrow && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
+          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns4(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns4(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
             (r) => r.item === e.item && (r.kind === "holding" && r.role === "actor" || ["item_near", "item_at"].includes(r.kind) && r.place === c.at)
           );
         if (e.kind === "drop_item")
@@ -29517,7 +29513,7 @@
     const thing = packThings[id];
     if (!thing || !usedUp(world, id)) return false;
     if (thing.locked) return neverBack(world, thing.locked.by);
-    if (thing.home && thing.regrow) return false;
+    if (thing.home && !thing.startsUsed) return false;
     return !packDefinitions.some(
       (pack) => (pack.choices || []).some(
         (c) => !c.archived && (c.repeats || !owns5(packState(world, pack.id)?.receipts, c.id)) && c.effects.some((e) => e.kind === "drop_item" && e.item === id)
@@ -30574,7 +30570,17 @@
       `Turn ${s.turn}: ${text2}`
     ].slice(-12);
   };
+  function tryBack(s, id, holder) {
+    if (gone(s, id)) return false;
+    bringBack(s, id, holder);
+    if (entityEnabled(s, id) || packThings[id].sealed && entityShown(s, id))
+      return true;
+    s.items[id].holder = packThings[id].holder;
+    s.usedUp = [...s.usedUp, id].sort();
+    return false;
+  }
   var restOf2 = (id) => packThings[id].home ?? packThings[id].holder;
+  var rawThing = (id) => Boolean(packThings[id]?.home && !packThings[id].locked);
   var lockedThings = Object.keys(packThings).filter((id) => packThings[id].locked).sort();
   function validCraftEvent(s, event) {
     if (event.verb !== "craft") return event.consumedIds === void 0;
@@ -30583,6 +30589,17 @@
       return false;
     const source = s.log.find((entry) => entry.seq === sourceSeq);
     return !source || source.kind === "action" && source.turn === event.turn && ["give", "trade", "drop"].includes(source.verb) && (source.verb === "drop" || source.accepted === true) && consumedIds.includes(source.itemId) && source.targetId === (source.verb === "drop" ? event.locationId : event.actorId);
+  }
+  var appeared = (s, id) => !packThings[id].startsUsed || packDefinitions.some((pack) => (pack.choices || []).some((c) => s.packs?.[pack.id]?.receipts?.[c.id] !== void 0 && c.effects.some((e) => e.kind === "drop_item" && e.item === id)));
+  function returnRawHome(s) {
+    const back = [];
+    for (const id of homed) {
+      const { home } = packThings[id];
+      if (!rawThing(id) || !usedUp(s, id) || gone(s, id) || !entityActive(s, home) || !appeared(s, id))
+        continue;
+      if (tryBack(s, id, home)) back.push(id);
+    }
+    return back;
   }
   var scatteredItems = Object.keys(packThings).filter((id) => packThings[id].scatterOutside).sort();
   function scatterOutside(s) {
@@ -30871,6 +30888,80 @@
         (id, i) => Object.hasOwn(s.actors || {}, id) && (!i || who[i - 1] < id)
       )
     );
+  }
+
+  // v2/card-game/merged-items.json
+  var merged_items_default = {
+    "greek-barley-sack": "greek-wheat",
+    "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese"
+  };
+
+  // v2/card-game/world/merged-items.mjs
+  var HANDS = 3;
+  var authoredHolder = (id) => packThings[id]?.holder;
+  var moved = (s, id) => !usedUp(s, id) && !gone(s, id) && (s.items[id].history.length > 0 || Boolean(s.actors?.[rootHolder(s, id)]));
+  var untouched = (s, id) => !gone(s, id) && !s.items[id].history.length && (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
+  var mergedItems = (merges = merged_items_default) => Object.entries(merges ?? {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  function rewriteWants(a, map) {
+    for (const w of [a?.want, ...a?.under || []].filter(Boolean)) {
+      if (w.kind === "item" && map.has(w.target)) w.target = map.get(w.target);
+      if (Array.isArray(w.step?.items))
+        w.step.items = [...new Set(w.step.items.map((id) => map.get(id) ?? id))];
+    }
+  }
+  function keepHands(s, actors2) {
+    const count = {};
+    for (const id of Object.keys(s.items)) {
+      const root = rootHolder(s, id);
+      count[root] = (count[root] ?? 0) + 1;
+    }
+    for (const [actor, targets] of actors2) {
+      const a = s.actors[actor];
+      if (s.sharedMigration?.inventoryAllowances?.[actor]) continue;
+      for (const id of [...targets].reverse()) {
+        if ((count[actor] ?? 0) <= HANDS || s.items[id].holder !== actor) continue;
+        s.items[id].holder = a.place;
+        if (a.heldItem === id) delete a.heldItem;
+        count[actor] -= 1;
+      }
+    }
+  }
+  function mergeItems(s, merges = merged_items_default) {
+    const pairs = mergedItems(merges).filter(
+      ([old, to]) => old !== to && s.items?.[old] && s.items[to]
+    );
+    if (!pairs.length) return [];
+    const map = new Map(pairs);
+    const human = (id) => humanAvatarIds.includes(rootHolder(s, id)) ? 0 : 1;
+    const taken = /* @__PURE__ */ new Set(), placed = /* @__PURE__ */ new Map();
+    for (const [old, to] of [...pairs].sort((a, b) => human(a[0]) - human(b[0]))) {
+      const item = s.items[old];
+      if (moved(s, old) && !taken.has(to) && untouched(s, to) && entityEnabled(s, to)) {
+        if (usedUp(s, to)) s.usedUp = s.usedUp.filter((id) => id !== to);
+        Object.assign(s.items[to], { holder: item.holder, history: item.history });
+        taken.add(to);
+        for (const other of Object.values(s.items))
+          if (other?.holder === old) other.holder = to;
+        const root = rootHolder(s, to);
+        if (s.actors?.[root]) placed.set(root, [...placed.get(root) || [], to]);
+      }
+      for (const [id, a] of Object.entries(s.actors || {})) {
+        if (a.heldItem !== old) continue;
+        if (s.items[to].holder === id) a.heldItem = to;
+        else delete a.heldItem;
+      }
+      for (const life of Object.values(s.life?.actors || {})) {
+        const kept = life?.attachments?.[old];
+        if (kept === void 0) continue;
+        life.attachments[to] ??= kept;
+        delete life.attachments[old];
+      }
+      for (const fact of Object.values(s.knowledge?.facts || {}))
+        if (fact?.source?.about === old) fact.source.about = to;
+    }
+    for (const a of Object.values(s.actors || {})) rewriteWants(a, map);
+    keepHands(s, placed);
+    return [...taken].sort();
   }
 
   // v2/card-game/world/want-words.mjs
@@ -31313,12 +31404,12 @@
   }
 
   // v2/card-game/visit-speech.mjs
-  var moved = (entry, id) => !entry.generated && entry.fromLocationId && entry.fromLocationId !== entry.locationId && (entry.actorId === id || entry.verb === "accompany" && entry.accepted && entry.targetId === id);
+  var moved2 = (entry, id) => !entry.generated && entry.fromLocationId && entry.fromLocationId !== entry.locationId && (entry.actorId === id || entry.verb === "accompany" && entry.accepted && entry.targetId === id);
   var ordinaryWait = (a) => (a.kind === "wait" || a.verb === "wait") && !a.sleep && !a.guards;
   function visitSpeech(world, id) {
     const actor = world.actors[id];
     if (actor.waitSpeech?.place === actor.place) return actor.waitSpeech;
-    const arrival2 = world.log.findLast((e) => moved(e, id))?.seq ?? 0;
+    const arrival2 = world.log.findLast((e) => moved2(e, id))?.seq ?? 0;
     const waited = !actor.waitSpeech && world.log.find(
       (e) => e.seq > arrival2 && e.actorId === id && e.locationId === actor.place && !e.generated && ordinaryWait(e)
     );
@@ -31416,8 +31507,8 @@
   };
 
   // v2/card-game/world/moved-homes.mjs
-  var authoredHolder = (id) => packThings[id]?.holder ?? forest_default.initialState.items[id]?.holder;
-  var leftHome = (place, item) => moved_homes_default?.[item] === place && authoredHolder(item) !== place;
+  var authoredHolder2 = (id) => packThings[id]?.holder ?? forest_default.initialState.items[id]?.holder;
+  var leftHome = (place, item) => moved_homes_default?.[item] === place && authoredHolder2(item) !== place;
   var homesMoved = (homes2 = moved_homes_default) => Object.keys(homes2 ?? {}).sort();
   function moveHomes(world, homes2 = moved_homes_default ?? {}) {
     const done = new Set(Array.isArray(world.homesMoved) ? world.homesMoved : []);
@@ -31425,7 +31516,7 @@
     for (const id of homesMoved(homes2)) {
       if (done.has(id)) continue;
       done.add(id);
-      const item = world.items?.[id], home = authoredHolder(id);
+      const item = world.items?.[id], home = authoredHolder2(id);
       if (!item || !home || home === homes2[id] || item.holder !== homes2[id] || item.history.length || usedUp(world, id))
         continue;
       item.holder = home;
@@ -32496,6 +32587,7 @@
       }
     }
     reconcileContent(s);
+    if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
     upgradeSubjectMemories(s);
     reconcilePackProgress(s, reworked);
     if (reworked.has("greek-drama")) {
@@ -32879,6 +32971,7 @@
         if (s.memories) s.memories[id] ??= fresh[id];
         added.push(id);
       }
+    mergeItems(s);
     const root = (id) => {
       let holder = s.items[id]?.holder;
       const seen = /* @__PURE__ */ new Set([id]);
@@ -33154,11 +33247,11 @@
   }
   function defeatedBy(world, location) {
     const actor = currentActor(world);
-    const moved2 = world.log.findLast(
+    const moved3 = world.log.findLast(
       (e) => e.turn === world.turn && !e.generated && e.actorId === actor && e.locationId === location && e.fromLocationId && e.fromLocationId !== location && (["retreat", "sent-home"].includes(e.verb) || !e.verb && /after yielding to/u.test(e.text || ""))
     );
-    const blow = moved2 && world.log.findLast(
-      (e) => e.turn === world.turn && e.verb === "attack" && e.targetId === actor && e.seq < moved2.seq
+    const blow = moved3 && world.log.findLast(
+      (e) => e.turn === world.turn && e.verb === "attack" && e.targetId === actor && e.seq < moved3.seq
     );
     return blow ? blow.actorId : null;
   }

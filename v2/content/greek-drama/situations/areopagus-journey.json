@@ -20,16 +20,16 @@
       }
     },
     "greek-areopagus-witness-water": {
-      "name": "Witnesses’ Water",
+      "type": "greek-water-jar",
       "holder": "greek-areopagus",
       "home": "greek-areopagus",
-      "art": "assets/greek-drama/water-jar.png",
-      "seed": "The Furies’ leader keeps this jar filled at the court bench for people waiting to speak.",
-      "tags": ["drink", "staple"],
       "startsUsed": true,
       "absentReturn": true,
       "requires": [
-        { "kind": "receipt", "choiceId": "greek-areopagus-open-witness-bench" }
+        {
+          "kind": "receipt",
+          "choiceId": "greek-areopagus-open-witness-bench"
+        }
       ]
     }
   },

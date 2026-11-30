@@ -199,7 +199,7 @@ it("keeps source and history intact after stale selections or atomic edits", () 
 
 it("switches and cancels arms explicitly and shows guards for invalid targets", () => {
   const source = fixture();
-  source.pack.items.oil.regrow = "dawn";
+  source.pack.items.oil.startsUsed = true;
   const state = pair(
     createAuthoringState(source),
     id("avatars", "vale", "contents"),

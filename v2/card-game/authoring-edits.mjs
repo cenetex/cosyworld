@@ -143,7 +143,7 @@ export function moveCard(source, kind, id, holder) {
     place || (kind === "items" && own(source.pack?.avatars, holder)),
     "Choose a location, or an avatar for this item.",
   );
-  if (kind === "items" && (card.regrow || card.startsUsed || card.locked))
+  if (kind === "items" && (card.startsUsed || card.locked))
     need(place, "This item's starting rules need a location.");
   return sourceEdit(source, `Place ${card.name}`, [
     {

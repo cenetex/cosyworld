@@ -4,8 +4,9 @@ import { act as playOne, reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
 
 // Rules 95: things used up and coming back, on a test copy of the Greek pack.
-// The fixture adds a homed loop (bread, figs and wine regrow; Myrto makes the
-// provisions from them; the Piraeus voyage spends them) and a two-thing kit.
+// The fixture adds a homed loop (figs and wine go straight home once used,
+// Dione bakes the bread again; Myrto makes the provisions from them; the
+// Piraeus voyage spends them) and a two-thing kit.
 // The shipped pack no longer spends the provisions (rules 102), so this copy
 // keeps the spending lane of rules 95 to test the engine's `spends`: the
 // cargo it spends is the provisions present on deck. Travellers still lay
@@ -77,17 +78,6 @@ const inLoop = (used) =>
 const act = (s, kind, fields = {}, actor = "vale") =>
   reload(playOne(s, { kind, ...fields }, actor));
 const wait = (s) => act(s, "wait", { sleep: undefined });
-// A long rest at the sanctuary: sleep again if a passer-by wakes the sleeper
-// first (the roaming Bard follows other residents' wants).
-function longRest(s) {
-  for (let i = 0; i < 6; i++) {
-    const turn = s.turn;
-    s = act(s, "wait", { sleep: true });
-    if (s.log.some((e) => e.turn > turn && e.rest === "long")) return s;
-    s = wait(s);
-  }
-  throw new Error("no long rest");
-}
 // A world at the Wine-Dark Harbor, with the bread already baked.
 function harbor() {
   let s = enableMotives(createWorld());
@@ -138,7 +128,6 @@ describe("rules 95 item cycle", () => {
     };
     for (const edit of [
       (p) => delete p.items["greek-oil-flask"].home,
-      (p) => (p.items["greek-oil-flask"].regrow = "dawn"),
       (p) =>
         (p.choices.find(
           (c) => c.id === "greek-anoint-polynices",
@@ -146,13 +135,12 @@ describe("rules 95 item cycle", () => {
     ])
       expect(broken(edit)).toMatch(/greek-anoint-polynices/);
     expect(broken((p) => delete p.items["greek-test-figs"].home)).toMatch(
-      /regrow need|must renew/u,
+      /must renew/u,
     );
     // A homed thing renews by going home once used (rules 102); without a
     // home it cannot.
     expect(
       broken((p) => {
-        delete p.items["greek-test-wine"].regrow;
         delete p.items["greek-test-wine"].home;
       }),
     ).toMatch(/greek-test-wine must renew/u);
@@ -226,7 +214,7 @@ describe("rules 95 item cycle", () => {
     );
     s = act(s, "give", { item: "greek-test-figs", target: "greek-shipmaster" });
     expect(s.items["greek-provisions"].holder).toBe("greek-harbor");
-    expect(inLoop(s.usedUp)).toEqual([...LOOP].sort());
+    expect(inLoop(s.usedUp)).toEqual(["greek-bread"]);
     unique(s);
     // Myrto leaves what she makes on the landing.
     s = wait(wait(s));
@@ -240,31 +228,22 @@ describe("rules 95 item cycle", () => {
     unique(s);
   });
 
-  it("regrows each thing at home on its own event and never while in play", () => {
+  it("sends raw things home at once and leaves the bread for its baker", () => {
     let s = gather(harbor());
     s = act(s, "give", { item: "greek-bread", target: "greek-shipmaster" });
-    s = toTurn(s, DAYLIGHT_TURNS * 2 - 1);
-    s = wait(s);
-    expect(itemEvents(s)).toEqual(["dawn"]);
-    expect(s.items["greek-bread"].holder).toBe("greek-courtyard");
-    expect(usedUp(s, "greek-test-wine")).toBe(true);
-    expect(usedUp(s, "greek-test-figs")).toBe(true);
-    expect(
-      s.log.some(
-        (e) => e.text === "The Theban Courtyard has the Bread again.",
-      ),
-    ).toBe(true);
-    s = toTurn(s, DAYLIGHT_TURNS * 3 - 1);
-    s = wait(s);
-    expect(itemEvents(s)).toEqual(["dusk"]);
-    expect(s.items["greek-test-wine"].holder).toBe("greek-gate");
-    expect(usedUp(s, "greek-test-figs")).toBe(true);
-    // A long rest at the sanctuary brings the figs back.
-    s.actors.vale.place = "greek-sanctuary";
-    s = reload(s);
-    s = longRest(s);
-    expect(s.actors.vale.sleeping).toBeUndefined();
     expect(s.items["greek-test-figs"].holder).toBe("greek-sanctuary");
+    expect(s.items["greek-test-wine"].holder).toBe("greek-gate");
+    expect(inLoop(s.usedUp)).toEqual(["greek-bread"]);
+    for (const event of [2, 3]) {
+      s = wait(toTurn(s, DAYLIGHT_TURNS * event - 1));
+      expect(itemEvents(s)).toEqual([event === 2 ? "dawn" : "dusk"]);
+      expect(usedUp(s, "greek-bread")).toBe(true);
+    }
+    s.items["greek-water-jar"].holder = "vale";
+    s.items["greek-wheat"].holder = "greek-baker";
+    s.actors.vale.place = "greek-courtyard";
+    s = act(reload(s), "give", { item: "greek-water-jar", target: "greek-baker" });
+    expect(s.items["greek-bread"].holder).toBe("greek-courtyard");
     expect(inLoop(s.usedUp)).toEqual([]);
     unique(s);
   });
@@ -405,18 +384,16 @@ describe("rules 95 item cycle", () => {
   it("keeps one of everything over three laps of the loop", () => {
     let s = harbor();
     for (let lap = 1; lap <= 3; lap++) {
-      // Each lap waits for the next dawn, dusk and a long rest to regrow
-      // the set, gathers it, and spends the provisions on the voyage.
+      // Each lap bakes the bread again, gathers the set that went home, and
+      // spends the provisions on the voyage.
       if (lap > 1) {
-        for (const light of [0, 1]) {
-          let t = (Math.floor(s.turn / DAYLIGHT_TURNS) + 1) * DAYLIGHT_TURNS;
-          if ((t / DAYLIGHT_TURNS) % 2 !== light) t += DAYLIGHT_TURNS;
-          s = wait(toTurn(s, t - 1));
-        }
-        s.actors.vale.place = "greek-sanctuary";
-        s = longRest(reload(s));
         unique(s);
-        expect(inLoop(s.usedUp)).toEqual(["greek-provisions"]);
+        expect(inLoop(s.usedUp)).toEqual(["greek-bread", "greek-provisions"]);
+        s.items["greek-water-jar"].holder = "vale";
+        s.items["greek-wheat"].holder = "greek-baker";
+        s.actors["greek-baker"].place = "greek-courtyard";
+        s.actors.vale.place = "greek-courtyard";
+        s = act(reload(s), "give", { item: "greek-water-jar", target: "greek-baker" });
         for (const id of LOOP) s.items[id].holder = "vale";
         s.actors.vale.place = "greek-harbor";
         // The roaming Bard may have taken the ship; call it back.
@@ -431,7 +408,7 @@ describe("rules 95 item cycle", () => {
       s = act(s, "course", { target: "greek-piraeus" });
       s = wait(s);
       unique(s);
-      expect(inLoop(s.usedUp)).toEqual([...LOOP, "greek-provisions"].sort());
+      expect(inLoop(s.usedUp)).toEqual(["greek-bread", "greek-provisions"]);
       s = act(s, "course", { target: "greek-harbor" });
       s = wait(s);
       s = act(s, "move", { target: "greek-harbor" });
@@ -447,7 +424,8 @@ describe("rules 95 item cycle", () => {
       target: "greek-shipmaster",
     });
     expect(s.items["greek-provisions"].holder).toBe("greek-harbor");
-    expect(usedUp(s, "greek-test-water")).toBe(true);
+    expect(usedUp(s, "greek-test-water")).toBe(false);
+    expect(s.items["greek-test-water"].holder).toBe("greek-well");
     expect(s.items["greek-test-wine"].holder).toBe("greek-gate");
     expect(usedUp(s, "greek-test-wine")).toBe(false);
     s.actors["greek-shipmaster"].want = {

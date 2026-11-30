@@ -1,38 +1,36 @@
 {
   "items": {
     "greek-agora-cheese": {
-      "name": "Goat Cheese",
+      "name": "Cheese",
       "holder": "greek-athens",
       "home": "greek-athens",
       "tags": ["food", "staple"],
-      "regrow": "dawn",
       "absentReturn": true,
       "art": "assets/greek-drama/grove-cup.png",
-      "seed": "A round of hard goat cheese from an Agora stall."
+      "seed": "A round of hard goat cheese."
     },
     "greek-agora-olives": {
-      "name": "Jar of Olives",
+      "name": "Olives",
       "holder": "greek-athens",
       "home": "greek-athens",
       "tags": ["food", "staple"],
-      "regrow": "dawn",
       "absentReturn": true,
       "art": "assets/greek-drama/oil-flask.png",
-      "seed": "A sealed jar of olives in brine from an Agora stall."
+      "seed": "A jar of olives cured in brine."
     },
     "greek-quay-stores": {
-      "name": "Quay Stores",
+      "name": "Travel Provisions",
       "holder": "greek-piraeus",
       "home": "greek-piraeus",
-      "startsUsed": true,
+      "art": "assets/greek-drama/provisions.png",
+      "seed": "Cheese and olives packed for the road or the sea.",
       "tags": ["food", "staple"],
-      "absentReturn": true,
-      "art": "assets/greek-drama/provision-basket.png",
-      "seed": "Cheese and olives packed in a basket for a crew at sea.",
+      "startsUsed": true,
       "locked": {
         "by": "greek-quay-host",
         "consumes": ["greek-agora-cheese", "greek-agora-olives"]
-      }
+      },
+      "absentReturn": true
     }
   },
   "choices": [

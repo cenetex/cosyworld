@@ -1,8 +1,9 @@
 // Things that are used up and come back (rules 95). Each physical thing has
 // its own saved record, even when several portions share one recipe type.
 //
-//   home + regrow   A used-up thing with a `home` place and `regrow` (dawn,
-//                   dusk or rest) reappears at home on the next such event.
+//   home            A raw thing (homed, not made) goes straight back home,
+//                   in play, whenever it is eaten, spent or made into
+//                   something; a made thing waits there for its maker.
 //   absent hands    At dawn a thing marked `absentReturn` goes home from an
 //                   absent traveler's hands (held for the owner's decision
 //                   on absence penalties). A thing left lying stays there.
@@ -32,7 +33,6 @@ import {
 import { laneBetween } from "./pack-transport.mjs";
 import { restForGood } from "./world/for-good.mjs";
 
-export const REGROW_EVENTS = ["dawn", "dusk", "rest"];
 const homed = Object.keys(packThings)
   .filter((id) => packThings[id].home)
   .sort();
@@ -78,13 +78,13 @@ function tryBack(s, id, holder) {
 
 // A thing consumed (rules 102), eaten or made into something: it leaves
 // whoever held it and goes back to its home, as the one thing it always was.
-// A crafted thing waits for its maker and a thing with regrow waits for its
-// event. Other homed things come back at once, ready to fetch again.
+// A crafted thing waits for its maker; a raw thing comes back at once.
 export const restOf = (id) => packThings[id].home ?? packThings[id].holder;
+export const rawThing = (id) =>
+  Boolean(packThings[id]?.home && !packThings[id].locked);
 export function consume(s, id) {
-  const thing = packThings[id];
   useUp(s, id, restOf(id));
-  if (!thing.locked && !thing.regrow && thing.home) tryBack(s, id, thing.home);
+  if (rawThing(id)) tryBack(s, id, packThings[id].home);
 }
 const lockedThings = Object.keys(packThings)
   .filter((id) => packThings[id].locked)
@@ -275,7 +275,7 @@ export function settleVoyageCargo(s, voyages, nameOf, log) {
       for (const id of cargo(s, t, laneBetween(t, v.from, v.dock).opensWith)) {
         // Only a thing with a home is ever spent, so it can come back.
         if (!packThings[id].home) continue;
-        useUp(s, id, packThings[id].holder);
+        consume(s, id);
         log(`The voyage uses up ${the(nameOf(id))}.`, t.place);
       }
     if (v.kind === "sail" && returnVoyage(t, v.from, v.to))
@@ -299,16 +299,30 @@ const absentHolder = (s, holder, id) =>
 const heldByAbsent = (s, id) =>
   packThings[id].absentReturn && absentHolder(s, rootOf(s, id), id);
 
+const appeared = (s, id) =>
+  !packThings[id].startsUsed ||
+  packDefinitions.some((pack) => (pack.choices || []).some((c) =>
+    s.packs?.[pack.id]?.receipts?.[c.id] !== undefined &&
+    c.effects.some((e) => e.kind === "drop_item" && e.item === id)));
+export function returnRawHome(s) {
+  const back = [];
+  for (const id of homed) {
+    const { home } = packThings[id];
+    if (!rawThing(id) || !usedUp(s, id) || gone(s, id) ||
+        !entityActive(s, home) || !appeared(s, id))
+      continue;
+    if (tryBack(s, id, home)) back.push(id);
+  }
+  return back;
+}
+
 export function settleItemCycle(s, nameOf, log) {
+  for (const id of returnRawHome(s)) {
+    const { home } = packThings[id];
+    log(`${capital(the(nameOf(home)))} has ${the(nameOf(id))} again.`, home);
+  }
   const events = itemEvents(s);
   if (!events.length) return;
-  for (const id of homed) {
-    const { home, regrow } = packThings[id];
-    if (!usedUp(s, id) || !events.includes(regrow) || !entityActive(s, home))
-      continue;
-    if (tryBack(s, id, home))
-      log(`${capital(the(nameOf(home)))} has ${the(nameOf(id))} again.`, home);
-  }
   if (events.includes("dawn")) {
     for (const [id, thing] of Object.entries(packThings)) {
       const to = thing.recoverTo;

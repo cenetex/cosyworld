@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import {
   createWorld,
   decodeSave,
   encodeSave,
+  nameOf,
   validateWorld,
 } from "../v2/card-game/world.mjs";
 import { act, reload } from "./helpers/play.mjs";
@@ -21,31 +21,30 @@ function arrive(s, place) {
   return reload(s);
 }
 
-function beforeDawn(s) {
-  const cycle = 2 * DAYLIGHT_TURNS;
-  s.turn = (Math.floor(s.turn / cycle) + 1) * cycle - 1;
-  s.revision = Math.max(s.revision, s.turn);
-  return reload(s);
-}
-
 describe("the Athens towns", () => {
-  it("restocks the Agora's cheese and olives at dawn", () => {
+  it("sends the Agora's cheese and olives straight home once eaten", () => {
     let s = arrive(createWorld(), AGORA);
     expect(validateWorld(decodeSave(encodeSave(s)))).toBeTruthy();
     for (const id of [CHEESE, OLIVES]) {
       expect(s.items[id].holder).toBe(AGORA);
       s = act(s, { kind: "take", item: id });
-      s = act(s, { kind: "eat", item: id });
-      expect(s.usedUp).toContain(id);
-    }
-    s = act(beforeDawn(s), { kind: "wait", sleep: undefined });
-    for (const id of [CHEESE, OLIVES]) {
+      s = act(arrive(s, QUAY), { kind: "eat", item: id });
       expect(s.usedUp).not.toContain(id);
       expect(s.items[id].holder).toBe(AGORA);
+      s = arrive(s, AGORA);
     }
   });
 
-  it("has Thaleia pack Quay Stores at Piraeus from the Agora's goods", () => {
+  it("brings a raw good an older save left used up back home", () => {
+    const old = JSON.parse(encodeSave(arrive(createWorld(), QUAY)));
+    old.packs["greek-drama"].revision = 51;
+    old.usedUp = [...old.usedUp, CHEESE].sort();
+    const s = decodeSave(JSON.stringify(old));
+    expect(s.usedUp).not.toContain(CHEESE);
+    expect(s.items[CHEESE].holder).toBe(AGORA);
+  });
+
+  it("has Thaleia pack Travel Provisions at Piraeus from the Agora's goods", () => {
     let s = arrive(createWorld(), AGORA);
     s = act(s, { kind: "take", item: CHEESE });
     s = act(s, { kind: "take", item: OLIVES });
@@ -56,10 +55,18 @@ describe("the Athens towns", () => {
     s = act(s, { kind: "give", item: OLIVES, target: "greek-quay-host" });
     expect(s.usedUp).not.toContain(STORES);
     expect(s.items[STORES].holder).toBe(QUAY);
-    expect(s.usedUp).toEqual(expect.arrayContaining([CHEESE, OLIVES]));
+    expect(s.usedUp).not.toContain(CHEESE);
+    expect(s.usedUp).not.toContain(OLIVES);
     expect(s.items[CHEESE].holder).toBe(AGORA);
+    expect(s.items[OLIVES].holder).toBe(AGORA);
     s = act(s, { kind: "take", item: STORES });
     expect(s.items[STORES].holder).toBe("vale");
+  });
+
+  it("names the stores Travel Provisions, made only by Thaleia", () => {
+    const s = createWorld();
+    expect(nameOf(STORES)).toBe("Travel Provisions");
+    expect(s.usedUp).toContain(STORES);
   });
 
   it("has Nausicrates point the way to the Argolid and the Agora", () => {

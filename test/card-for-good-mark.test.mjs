@@ -85,7 +85,9 @@ describe("a retire_item marked forGood", () => {
       problems((p) => (effect(p, rites[0].id)[0].forGood = false)),
     ).toMatch(/greek-test-keep-greek-burial-petition effect/);
     const passage = (p) => {
-      p.items["greek-provisions"].tags = ["food"];
+      for (const item of Object.values(p.items))
+        if (item === p.items["greek-provisions"] || item.type === "greek-provisions")
+          item.tags = ["food"];
       effect(p, "greek-helen-egypt-passage").find(
         (e) => e.kind === "retire_item",
       ).forGood = true;

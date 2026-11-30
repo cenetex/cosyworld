@@ -43,19 +43,16 @@
   },
   "items": {
     "greek-susa-council-barley": {
-      "name": "Council Ration of Barley",
+      "type": "greek-wheat",
       "holder": "greek-susa",
-      "art": "assets/greek-drama/wheat.png",
-      "seed": "Atossa’s household issues barley to the messenger once the council sits.",
+      "home": "greek-susa",
       "requires": [
         {
           "kind": "choice",
           "key": "greek-story-aeschylus-persians-outcome",
           "value": "first"
         }
-      ],
-      "tags": ["food"],
-      "home": "greek-susa"
+      ]
     },
     "greek-danaids-vote-writ": {
       "name": "Summons to the Argive Assembly",
@@ -217,8 +214,15 @@
         {
           "kind": "any",
           "conditions": [
-            { "kind": "flag", "key": "greek-burial-performed", "value": true },
-            { "kind": "receipt", "choiceId": "greek-atreid-aeschylus-refusal" },
+            {
+              "kind": "flag",
+              "key": "greek-burial-performed",
+              "value": true
+            },
+            {
+              "kind": "receipt",
+              "choiceId": "greek-atreid-aeschylus-refusal"
+            },
             {
               "kind": "choice",
               "key": "greek-story-aeschylus-eumenides-outcome",
@@ -230,23 +234,19 @@
       "tags": ["food"],
       "home": "greek-sanctuary",
       "startsUsed": true,
-      "regrow": "dawn",
       "absentReturn": true
     },
     "greek-trachis-guard-ration": {
-      "name": "Ration for Lichas’s Watch",
+      "type": "greek-provisions",
       "holder": "greek-trachis",
-      "art": "assets/greek-drama/provision-basket.png",
-      "seed": "The watch receives this ration when Lichas leaves with the sealed chest.",
+      "home": "greek-trachis",
       "requires": [
         {
           "kind": "choice",
           "key": "greek-story-sophocles-women-of-trachis-outcome",
           "value": "second"
         }
-      ],
-      "tags": ["food"],
-      "home": "greek-trachis"
+      ]
     },
     "greek-oedipus-public-witness-list": {
       "name": "The Herald’s Witness List",
@@ -271,10 +271,9 @@
       ]
     },
     "greek-mycenae-hearing-cup": {
-      "name": "Cup for the Palace Hearing",
+      "type": "greek-gold-cup",
       "holder": "greek-mycenae-palace",
-      "art": "assets/greek-drama/grove-cup.png",
-      "seed": "Orestes leaves a cup at the door where the palace witnesses are to gather.",
+      "home": "greek-mycenae-palace",
       "requires": [
         {
           "kind": "choice",
@@ -286,24 +285,19 @@
           "key": "greek-atreid-response",
           "value": "hearing"
         }
-      ],
-      "tags": ["drink"],
-      "home": "greek-mycenae-palace"
+      ]
     },
     "greek-lemnos-crew-food": {
-      "name": "The Crew’s Food Ashore",
+      "type": "greek-provisions",
       "holder": "greek-lemnos",
-      "art": "assets/greek-drama/provision-basket.png",
-      "seed": "Philoctetes makes the ship’s people carry food ashore before hearing their terms.",
+      "home": "greek-lemnos",
       "requires": [
         {
           "kind": "choice",
           "key": "greek-story-sophocles-philoctetes-outcome",
           "value": "first"
         }
-      ],
-      "tags": ["food"],
-      "home": "greek-lemnos"
+      ]
     },
     "greek-lemnos-neoptolemus-water": {
       "type": "greek-water-jar",

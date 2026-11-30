@@ -78,9 +78,8 @@
       }
     },
     "greek-helen-egypt-shelter-bedroll": {
-      "name": "Tomb Shelter Bedroll",
+      "type": "greek-shelter-blanket",
       "holder": "greek-egypt-tomb",
-      "art": "assets/greek-drama/return-cloths.png",
       "requires": [
         {
           "kind": "choice",
@@ -92,8 +91,7 @@
           "key": "greek-helen-response",
           "value": "shelter"
         }
-      ],
-      "seed": "Helen spreads a linen bedroll beside the tomb for the shelter she requested."
+      ]
     },
     "greek-jocasta-truce-terms": {
       "name": "Jocasta’s Table of Truce Terms",
@@ -114,19 +112,16 @@
       }
     },
     "greek-bacchae-libation-cup": {
-      "name": "Sanctuary Libation Cup",
+      "type": "greek-wine-skin",
       "holder": "greek-cithaeron-shrine",
       "home": "greek-cithaeron-shrine",
-      "art": "assets/greek-drama/libation-cup.png",
       "requires": [
         {
           "kind": "choice",
           "key": "greek-story-euripides-bacchae-outcome",
           "value": "first"
         }
-      ],
-      "seed": "Cadmus leaves a cup of wine beside the offerings for the household’s rite.",
-      "tags": ["drink"]
+      ]
     },
     "greek-bacchae-forfeit-notice": {
       "name": "Notice of the Staff’s Forfeit",
@@ -211,34 +206,26 @@
       }
     },
     "greek-cyclops-silenus-cheese": {
-      "name": "Silenus’s Round of Cheese",
+      "type": "greek-agora-cheese",
       "holder": "greek-sicily",
       "home": "greek-sicily",
-      "art": "assets/greek-drama/bread.png",
       "requires": [
         {
-          "kind": "choice",
-          "key": "greek-story-euripides-cyclops-outcome",
-          "value": "first"
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-cyclops-outcome",
+              "value": "first"
+            },
+            {
+              "kind": "choice",
+              "key": "greek-story-euripides-cyclops-outcome",
+              "value": "second"
+            }
+          ]
         }
-      ],
-      "seed": "The strangers’ sack holds the round of cheese that Silenus traded for the wine.",
-      "tags": ["food"]
-    },
-    "greek-cyclops-chorus-milk": {
-      "name": "Satyrs’ Chorus Milk",
-      "holder": "greek-sicily",
-      "home": "greek-sicily",
-      "art": "assets/greek-drama/grove-cup.png",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-euripides-cyclops-outcome",
-          "value": "second"
-        }
-      ],
-      "seed": "The satyrs leave a cup of goat milk by the churns before they join the drinking song.",
-      "tags": ["drink"]
+      ]
     },
     "greek-helen-pagasae-report": {
       "name": "Pagasae’s Egyptian Return Notice",

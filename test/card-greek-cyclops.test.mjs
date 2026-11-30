@@ -14,15 +14,14 @@ const polyphemus = `${stem}-second`;
 const vesselWine = `${stem}-object`;
 const wine = "greek-wine-skin";
 const cheese = "greek-cyclops-silenus-cheese";
-const milk = "greek-cyclops-chorus-milk";
 
-it("trades the Gate Wine for a public respite before any opener and leaves the real milk", () => {
+it("trades the Gate Wine for a public respite before any opener and leaves the cheese", () => {
   const t = traveler(greekStart()).move("gate").take(wine);
   t.s.actors.vale.place = cave;
   expect(entityActive(t.s, polyphemus)).toBe(true);
   expect(t.s.packs[pack].receipts[`${stem}-hear`]).toBeUndefined();
   expect(t.s.packs[pack].choices[`${stem}-outcome`]).toBeUndefined();
-  expect(entityActive(t.s, milk)).toBe(false);
+  expect(entityActive(t.s, cheese)).toBe(false);
   const action = cardPlay(t.s, [wine, polyphemus]).action;
   expect(action).toMatchObject({ kind: "give", item: wine, target: polyphemus });
   expect(packGiveChoice(t.s, action)?.choiceId).toBe(`${stem}-second-answer`);
@@ -34,7 +33,7 @@ it("trades the Gate Wine for a public respite before any opener and leaves the r
   expect(t.s.items[wine].holder).toBe("greek-gate");
   expect(t.s.items[vesselWine]).toEqual(originalVessel);
   expect(t.s.gone ?? []).not.toContain(wine);
-  expect(entityActive(t.s, cheese)).toBe(false);
+  expect(entityActive(t.s, cheese)).toBe(true);
 
   const shared = dispatchShared({ op: "create", save: encodeSave(t.s) });
   expect(shared.ok, shared.error).toBe(true);
@@ -58,8 +57,8 @@ it("trades the Gate Wine for a public respite before any opener and leaves the r
     world = result.world;
   };
   playAsMara("move", { target: cave });
-  playAsMara("take", { item: milk });
-  expect(world.items[milk].holder).toBe("mara");
+  playAsMara("take", { item: cheese });
+  expect(world.items[cheese].holder).toBe("mara");
   expect(world.packs[pack].receipts[`${stem}-second-answer`]).toBe(t.s.turn);
 });
 
@@ -71,6 +70,5 @@ it("still buys Silenus’s cheese with the ship’s distinct wineskin", () => {
   expect(t.s.packs[pack].receipts[`${stem}-first-answer`]).toBe(t.s.turn);
   expect(t.s.gone).toContain(vesselWine);
   expect(t.s.items[wine].holder).toBe("greek-gate");
-  expect(entityActive(t.s, milk)).toBe(false);
   expect(legalActions(t.s).some((action) => action.kind === "take" && action.item === cheese)).toBe(true);
 });

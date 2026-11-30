@@ -545,10 +545,10 @@ mod tests {
         let c: Context = serde_json::from_str(&json).unwrap();
         let check = Check::new(&c, entity(&c, "greek-baker"), Part::Line);
         assert!(check
-            .flags("I place the Sack of Wheat in Vale’s hands.")
+            .flags("I place the Grain in Vale’s hands.")
             .contains(&"custody"));
         assert!(consistent(
-            "I'd give you the Sack of Wheat if you asked.",
+            "I'd give you the Grain if you asked.",
             &c,
             "greek-baker"
         ));

@@ -16,7 +16,7 @@ export function neverBackSet(w) {
     if (c.on === "depart") gone.add(c.subject);
     for (const e of c.effects || []) (e.kind === "retire_item" ? gone : e.kind === "place_item" ? back : new Set()).add(e.item);
   }
-  return new Set([...gone].filter((id) => !back.has(id) && !(w.items[id]?.home && w.items[id]?.regrow)));
+  return new Set([...gone].filter((id) => !back.has(id) && !(w.items[id]?.home && !w.items[id]?.locked)));
 }
 
 function pools(w, packs, tags) {

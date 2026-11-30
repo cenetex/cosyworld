@@ -394,7 +394,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 51,
+      "revision": 52,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4159,7 +4159,7 @@
             "step": {
               "verb": "lay",
               "items": [
-                "greek-barley-sack"
+                "greek-wheat"
               ]
             }
           },
@@ -4327,7 +4327,7 @@
           "absentReturn": true
         },
         "greek-wheat": {
-          "name": "Sack of Wheat",
+          "name": "Grain",
           "holder": "greek-baker",
           "art": "assets/greek-drama/wheat.png",
           "home": "greek-piraeus",
@@ -4345,7 +4345,6 @@
             "food",
             "staple"
           ],
-          "regrow": "dawn",
           "absentReturn": true
         },
         "greek-wine-skin": {
@@ -4656,10 +4655,10 @@
           "absentReturn": true
         },
         "greek-shelter-blanket": {
-          "name": "The Shelter Blanket",
+          "name": "Linen",
           "holder": "greek-piraeus",
-          "art": "assets/greek-drama/shelter-blanket.png",
-          "seed": "A dry blanket for guests at the Marathon Altar."
+          "art": "assets/greek-drama/funeral-cloth.png",
+          "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak."
         },
         "greek-ajax-shield": {
           "name": "Ajax’s Shield",
@@ -4700,16 +4699,17 @@
           ]
         },
         "greek-ajax-cloth": {
-          "name": "The Camp’s Burial Cloth",
+          "type": "greek-shelter-blanket",
           "holder": "greek-greek-camp",
-          "art": "assets/greek-drama/ajax-cloth.png",
           "requires": [
             {
               "kind": "flag",
               "key": "greek-ajax-open",
               "value": true
             }
-          ]
+          ],
+          "name": "Linen",
+          "art": "assets/greek-drama/funeral-cloth.png"
         },
         "greek-ajax-tools": {
           "name": "The Camp’s Grave Tools",
@@ -5274,15 +5274,9 @@
           }
         },
         "greek-areopagus-witness-water": {
-          "name": "Witnesses’ Water",
+          "type": "greek-water-jar",
           "holder": "greek-areopagus",
           "home": "greek-areopagus",
-          "art": "assets/greek-drama/water-jar.png",
-          "seed": "The Furies’ leader keeps this jar filled at the court bench for people waiting to speak.",
-          "tags": [
-            "drink",
-            "staple"
-          ],
           "startsUsed": true,
           "absentReturn": true,
           "requires": [
@@ -5290,53 +5284,57 @@
               "kind": "receipt",
               "choiceId": "greek-areopagus-open-witness-bench"
             }
+          ],
+          "name": "Water",
+          "art": "assets/greek-drama/water-jar.png",
+          "tags": [
+            "drink",
+            "staple"
           ]
         },
         "greek-agora-cheese": {
-          "name": "Goat Cheese",
+          "name": "Cheese",
           "holder": "greek-athens",
           "home": "greek-athens",
           "tags": [
             "food",
             "staple"
           ],
-          "regrow": "dawn",
           "absentReturn": true,
           "art": "assets/greek-drama/grove-cup.png",
-          "seed": "A round of hard goat cheese from an Agora stall."
+          "seed": "A round of hard goat cheese."
         },
         "greek-agora-olives": {
-          "name": "Jar of Olives",
+          "name": "Olives",
           "holder": "greek-athens",
           "home": "greek-athens",
           "tags": [
             "food",
             "staple"
           ],
-          "regrow": "dawn",
           "absentReturn": true,
           "art": "assets/greek-drama/oil-flask.png",
-          "seed": "A sealed jar of olives in brine from an Agora stall."
+          "seed": "A jar of olives cured in brine."
         },
         "greek-quay-stores": {
-          "name": "Quay Stores",
+          "name": "Travel Provisions",
           "holder": "greek-piraeus",
           "home": "greek-piraeus",
-          "startsUsed": true,
+          "art": "assets/greek-drama/provisions.png",
+          "seed": "Cheese and olives packed for the road or the sea.",
           "tags": [
             "food",
             "staple"
           ],
-          "absentReturn": true,
-          "art": "assets/greek-drama/provision-basket.png",
-          "seed": "Cheese and olives packed in a basket for a crew at sea.",
+          "startsUsed": true,
           "locked": {
             "by": "greek-quay-host",
             "consumes": [
               "greek-agora-cheese",
               "greek-agora-olives"
             ]
-          }
+          },
+          "absentReturn": true
         },
         "greek-story-aristophanes-knights-private-supper-tally": {
           "name": "Private Supper Tally",
@@ -5611,10 +5609,11 @@
           ]
         },
         "greek-wool-fillets": {
-          "name": "Wool Fillets",
+          "type": "greek-wool-bale",
           "holder": "greek-cithaeron-shrine",
-          "art": "assets/greek-drama/return-cloths.png",
-          "seed": "Strips of white wool for binding a suppliant’s bough."
+          "home": "greek-cithaeron-shrine",
+          "name": "Wool",
+          "art": "assets/greek-drama/return-cloths.png"
         },
         "greek-heralds-wand": {
           "name": "Herald’s Wand",
@@ -5629,10 +5628,10 @@
           "seed": "Embers from a sacred fire, banked in a clay pot."
         },
         "greek-travel-cloaks": {
-          "name": "Children’s Travel Cloaks",
+          "type": "greek-shelter-blanket",
           "holder": "greek-argive-jury",
-          "art": "assets/greek-drama/shelter-blanket.png",
-          "seed": "Small wool cloaks cut for a journey by sea."
+          "name": "Linen",
+          "art": "assets/greek-drama/funeral-cloth.png"
         },
         "greek-hearth-charcoal": {
           "name": "Basket of Charcoal",
@@ -5658,17 +5657,16 @@
           "art": "assets/greek-drama/grove-honey.png",
           "seed": "A honey cake, still warm."
         },
-        "greek-barley-sack": {
-          "name": "Sack of Barley",
-          "holder": "greek-demos-house",
-          "art": "assets/greek-drama/wheat.png",
-          "seed": "A sack of barley that never reached the common store."
-        },
         "greek-truce-wine": {
-          "name": "Thirty-Year Truce Wine",
+          "type": "greek-wine-skin",
           "holder": "greek-attic-farm",
+          "home": "greek-attic-farm",
+          "name": "Wine",
           "art": "assets/greek-drama/wine-skin.png",
-          "seed": "A skin of the wine poured to seal a truce for thirty years."
+          "tags": [
+            "drink",
+            "staple"
+          ]
         },
         "greek-pitch-jar": {
           "name": "Jar of Pitch",
@@ -5677,16 +5675,20 @@
           "seed": "A jar of pitch for caulking a ship’s seams."
         },
         "greek-little-oil-flask": {
-          "name": "Little Oil Flask",
+          "type": "greek-oil-flask",
           "holder": "greek-thinkery",
+          "home": "greek-thinkery",
+          "name": "Olive Oil",
           "art": "assets/greek-drama/oil-lekythos.png",
-          "seed": "A little flask of oil, easily lost."
+          "tags": [
+            "staple"
+          ]
         },
         "greek-gold-cup": {
-          "name": "Gold Libation Cup",
+          "name": "Libation Cup",
           "holder": "greek-acropolis",
           "art": "assets/greek-drama/libation-cup.png",
-          "seed": "A gold cup of the kind poured out to a god."
+          "seed": "A cup for pouring out wine to a god."
         },
         "greek-olive-sprig": {
           "name": "Sacred Olive Sprig",
@@ -5695,22 +5697,33 @@
           "seed": "A sprig cut from one of Athena’s sacred olives."
         },
         "greek-wool-bale": {
-          "name": "Bale of Wool",
+          "name": "Wool",
           "holder": "greek-thetis",
-          "art": "assets/greek-drama/funeral-cloth.png",
-          "seed": "A bale of raw wool ready for the loom."
+          "art": "assets/greek-drama/return-cloths.png",
+          "seed": "A bundle of raw wool ready for the loom.",
+          "home": "greek-thetis"
         },
         "greek-lustral-water": {
-          "name": "Lustral Water",
+          "type": "greek-water-jar",
           "holder": "greek-delphi",
+          "home": "greek-delphi",
+          "name": "Water",
           "art": "assets/greek-drama/water-jar.png",
-          "seed": "Spring water drawn for washing before a rite."
+          "tags": [
+            "drink",
+            "staple"
+          ]
         },
         "greek-unmixed-wine": {
-          "name": "Unmixed Wine",
+          "type": "greek-wine-skin",
           "holder": "greek-trachis",
+          "home": "greek-trachis",
+          "name": "Wine",
           "art": "assets/greek-drama/wine-skin.png",
-          "seed": "Strong wine with no water in it."
+          "tags": [
+            "drink",
+            "staple"
+          ]
         },
         "greek-healing-earth": {
           "name": "Healing Earth",
@@ -5731,10 +5744,10 @@
           "seed": "A seal used to stamp the fleet’s muster orders."
         },
         "greek-bordered-cloak": {
-          "name": "Crimson-Bordered Cloak",
+          "type": "greek-shelter-blanket",
           "holder": "greek-trojan-camp",
-          "art": "assets/greek-drama/ajax-cloth.png",
-          "seed": "A soldier’s cloak with a crimson border."
+          "name": "Linen",
+          "art": "assets/greek-drama/funeral-cloth.png"
         },
         "greek-corinth-nurse-berth-list": {
           "name": "The Nurse’s Berth List",
@@ -5758,16 +5771,21 @@
           ]
         },
         "greek-corinth-departure-basket": {
-          "name": "The Corinthian Departure Basket",
+          "type": "greek-provisions",
           "holder": "greek-corinth",
-          "art": "assets/greek-drama/provision-basket.png",
-          "seed": "This food basket remains at the door after Medea and both boys depart together.",
           "requires": [
             {
               "kind": "choice",
               "key": "greek-story-euripides-medea-outcome",
               "value": "second"
             }
+          ],
+          "home": "greek-corinth",
+          "name": "Travel Provisions",
+          "art": "assets/greek-drama/provisions.png",
+          "tags": [
+            "food",
+            "staple"
           ]
         },
         "greek-marathon-guard-summons": {
@@ -5827,17 +5845,17 @@
           ]
         },
         "greek-eleusis-mothers-rite-cloth": {
-          "name": "The Eleusinian Rite Cloth",
+          "type": "greek-shelter-blanket",
           "holder": "greek-eleusis",
-          "art": "assets/greek-drama/funeral-cloth.png",
-          "seed": "The Argive mother lays linen beside the altar after receiving the urn.",
           "requires": [
             {
               "kind": "choice",
               "key": "greek-eleusis-urn-disposition",
               "value": "altar"
             }
-          ]
+          ],
+          "name": "Linen",
+          "art": "assets/greek-drama/funeral-cloth.png"
         },
         "greek-delphi-private-door-seal": {
           "name": "Creusa’s Door Seal",
@@ -5951,9 +5969,8 @@
           }
         },
         "greek-helen-egypt-shelter-bedroll": {
-          "name": "Tomb Shelter Bedroll",
+          "type": "greek-shelter-blanket",
           "holder": "greek-egypt-tomb",
-          "art": "assets/greek-drama/return-cloths.png",
           "requires": [
             {
               "kind": "choice",
@@ -5966,7 +5983,8 @@
               "value": "shelter"
             }
           ],
-          "seed": "Helen spreads a linen bedroll beside the tomb for the shelter she requested."
+          "name": "Linen",
+          "art": "assets/greek-drama/funeral-cloth.png"
         },
         "greek-jocasta-truce-terms": {
           "name": "Jocasta’s Table of Truce Terms",
@@ -5989,10 +6007,9 @@
           }
         },
         "greek-bacchae-libation-cup": {
-          "name": "Sanctuary Libation Cup",
+          "type": "greek-wine-skin",
           "holder": "greek-cithaeron-shrine",
           "home": "greek-cithaeron-shrine",
-          "art": "assets/greek-drama/libation-cup.png",
           "requires": [
             {
               "kind": "choice",
@@ -6000,9 +6017,11 @@
               "value": "first"
             }
           ],
-          "seed": "Cadmus leaves a cup of wine beside the offerings for the household’s rite.",
+          "name": "Wine",
+          "art": "assets/greek-drama/wine-skin.png",
           "tags": [
-            "drink"
+            "drink",
+            "staple"
           ]
         },
         "greek-bacchae-forfeit-notice": {
@@ -6102,37 +6121,31 @@
           }
         },
         "greek-cyclops-silenus-cheese": {
-          "name": "Silenus’s Round of Cheese",
+          "type": "greek-agora-cheese",
           "holder": "greek-sicily",
           "home": "greek-sicily",
-          "art": "assets/greek-drama/bread.png",
           "requires": [
             {
-              "kind": "choice",
-              "key": "greek-story-euripides-cyclops-outcome",
-              "value": "first"
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "choice",
+                  "key": "greek-story-euripides-cyclops-outcome",
+                  "value": "first"
+                },
+                {
+                  "kind": "choice",
+                  "key": "greek-story-euripides-cyclops-outcome",
+                  "value": "second"
+                }
+              ]
             }
           ],
-          "seed": "The strangers’ sack holds the round of cheese that Silenus traded for the wine.",
-          "tags": [
-            "food"
-          ]
-        },
-        "greek-cyclops-chorus-milk": {
-          "name": "Satyrs’ Chorus Milk",
-          "holder": "greek-sicily",
-          "home": "greek-sicily",
+          "name": "Cheese",
           "art": "assets/greek-drama/grove-cup.png",
-          "requires": [
-            {
-              "kind": "choice",
-              "key": "greek-story-euripides-cyclops-outcome",
-              "value": "second"
-            }
-          ],
-          "seed": "The satyrs leave a cup of goat milk by the churns before they join the drinking song.",
           "tags": [
-            "drink"
+            "food",
+            "staple"
           ]
         },
         "greek-helen-pagasae-report": {
@@ -6166,88 +6179,77 @@
           }
         },
         "greek-argive-barley-cakes": {
-          "name": "Argive Barley Cakes",
+          "type": "greek-wheat",
           "holder": "greek-argolid-road",
           "home": "greek-argolid-road",
+          "absentReturn": true,
+          "name": "Grain",
+          "art": "assets/greek-drama/wheat.png",
+          "tags": [
+            "staple"
+          ]
+        },
+        "greek-corinth-amphora": {
+          "type": "greek-wine-skin",
+          "holder": "greek-corinth",
+          "home": "greek-corinth",
+          "absentReturn": true,
+          "name": "Wine",
+          "art": "assets/greek-drama/wine-skin.png",
+          "tags": [
+            "drink",
+            "staple"
+          ]
+        },
+        "greek-sea-stores": {
+          "name": "Travel Provisions",
+          "holder": "greek-pagasae",
+          "home": "greek-pagasae",
+          "art": "assets/greek-drama/provisions.png",
+          "seed": "Grain and wine packed for the road or the sea.",
           "tags": [
             "food",
             "staple"
           ],
-          "regrow": "dawn",
-          "absentReturn": true,
-          "art": "assets/greek-drama/provision-basket.png",
-          "seed": "Barley cakes from the Argive farms, set out at the crossroads each morning."
-        },
-        "greek-corinth-amphora": {
-          "name": "Corinthian Amphora",
-          "holder": "greek-corinth",
-          "home": "greek-corinth",
           "startsUsed": true,
-          "tags": [
-            "staple"
-          ],
-          "locked": {
-            "by": "greek-story-euripides-medea-first",
-            "consumes": [
-              "greek-oil-flask",
-              "greek-wine-skin"
-            ]
-          },
-          "absentReturn": true,
-          "art": "assets/greek-drama/water-jar.png",
-          "seed": "A painted Corinthian jar of wine, sealed with oil for a long road."
-        },
-        "greek-sea-stores": {
-          "name": "Sea Stores",
-          "holder": "greek-pagasae",
-          "home": "greek-pagasae",
-          "startsUsed": true,
-          "tags": [
-            "staple"
-          ],
           "locked": {
             "by": "greek-pagasae-pilot",
             "consumes": [
-              "greek-argive-barley-cakes",
-              "greek-corinth-amphora"
+              "greek-wheat",
+              "greek-wine-skin"
             ]
           },
-          "absentReturn": true,
-          "art": "assets/greek-drama/provisions.png",
-          "seed": "Barley cakes and sealed wine packed for a crossing to the islands."
+          "absentReturn": true
         },
         "greek-acharnae-barley": {
-          "name": "Barley Meal",
+          "type": "greek-wheat",
           "holder": "greek-acharnae",
           "home": "greek-acharnae",
+          "absentReturn": true,
+          "name": "Grain",
           "art": "assets/greek-drama/wheat.png",
-          "seed": "Coarse barley meal from the Attic farms, sold by the measure at Acharnae.",
           "tags": [
-            "food",
             "staple"
-          ],
-          "regrow": "dawn",
-          "absentReturn": true
+          ]
         },
         "greek-acharnae-olives": {
-          "name": "Attic Olives",
+          "type": "greek-agora-olives",
           "holder": "greek-acharnae",
           "home": "greek-acharnae",
-          "art": "assets/greek-drama/olive-branch.webp",
-          "seed": "A jar of cured olives from the groves around Acharnae.",
+          "absentReturn": true,
+          "name": "Olives",
+          "art": "assets/greek-drama/oil-flask.png",
           "tags": [
             "food",
             "staple"
-          ],
-          "regrow": "dawn",
-          "absentReturn": true
+          ]
         },
         "greek-cithaeron-basket": {
-          "name": "Pilgrim’s Basket",
+          "name": "Travel Provisions",
           "holder": "greek-cithaeron-shrine",
           "home": "greek-cithaeron-shrine",
-          "art": "assets/greek-drama/provision-basket.png",
-          "seed": "Barley cakes and olives packed at the Cithaeron sanctuary for the road.",
+          "art": "assets/greek-drama/provisions.png",
+          "seed": "Grain and olives packed for the road or the sea.",
           "tags": [
             "food",
             "staple"
@@ -6256,17 +6258,16 @@
           "locked": {
             "by": "greek-story-euripides-bacchae-first",
             "consumes": [
-              "greek-acharnae-barley",
-              "greek-acharnae-olives"
+              "greek-wheat",
+              "greek-agora-olives"
             ]
           },
           "absentReturn": true
         },
         "greek-susa-council-barley": {
-          "name": "Council Ration of Barley",
+          "type": "greek-wheat",
           "holder": "greek-susa",
-          "art": "assets/greek-drama/wheat.png",
-          "seed": "Atossa’s household issues barley to the messenger once the council sits.",
+          "home": "greek-susa",
           "requires": [
             {
               "kind": "choice",
@@ -6274,10 +6275,11 @@
               "value": "first"
             }
           ],
+          "name": "Grain",
+          "art": "assets/greek-drama/wheat.png",
           "tags": [
-            "food"
-          ],
-          "home": "greek-susa"
+            "staple"
+          ]
         },
         "greek-danaids-vote-writ": {
           "name": "Summons to the Argive Assembly",
@@ -6461,14 +6463,12 @@
           ],
           "home": "greek-sanctuary",
           "startsUsed": true,
-          "regrow": "dawn",
           "absentReturn": true
         },
         "greek-trachis-guard-ration": {
-          "name": "Ration for Lichas’s Watch",
+          "type": "greek-provisions",
           "holder": "greek-trachis",
-          "art": "assets/greek-drama/provision-basket.png",
-          "seed": "The watch receives this ration when Lichas leaves with the sealed chest.",
+          "home": "greek-trachis",
           "requires": [
             {
               "kind": "choice",
@@ -6476,10 +6476,12 @@
               "value": "second"
             }
           ],
+          "name": "Travel Provisions",
+          "art": "assets/greek-drama/provisions.png",
           "tags": [
-            "food"
-          ],
-          "home": "greek-trachis"
+            "food",
+            "staple"
+          ]
         },
         "greek-oedipus-public-witness-list": {
           "name": "The Herald’s Witness List",
@@ -6504,10 +6506,9 @@
           ]
         },
         "greek-mycenae-hearing-cup": {
-          "name": "Cup for the Palace Hearing",
+          "type": "greek-gold-cup",
           "holder": "greek-mycenae-palace",
-          "art": "assets/greek-drama/grove-cup.png",
-          "seed": "Orestes leaves a cup at the door where the palace witnesses are to gather.",
+          "home": "greek-mycenae-palace",
           "requires": [
             {
               "kind": "choice",
@@ -6520,16 +6521,13 @@
               "value": "hearing"
             }
           ],
-          "tags": [
-            "drink"
-          ],
-          "home": "greek-mycenae-palace"
+          "name": "Libation Cup",
+          "art": "assets/greek-drama/libation-cup.png"
         },
         "greek-lemnos-crew-food": {
-          "name": "The Crew’s Food Ashore",
+          "type": "greek-provisions",
           "holder": "greek-lemnos",
-          "art": "assets/greek-drama/provision-basket.png",
-          "seed": "Philoctetes makes the ship’s people carry food ashore before hearing their terms.",
+          "home": "greek-lemnos",
           "requires": [
             {
               "kind": "choice",
@@ -6537,10 +6535,12 @@
               "value": "first"
             }
           ],
+          "name": "Travel Provisions",
+          "art": "assets/greek-drama/provisions.png",
           "tags": [
-            "food"
-          ],
-          "home": "greek-lemnos"
+            "food",
+            "staple"
+          ]
         },
         "greek-lemnos-neoptolemus-water": {
           "type": "greek-water-jar",
@@ -13155,7 +13155,7 @@
           "id": "greek-dione-recover-wheat",
           "subject": "greek-baker",
           "at": "greek-courtyard",
-          "text": "Dione has the sack of wheat brought back from Piraeus. Bring her water to bake another loaf.",
+          "text": "Dione has the grain brought back from Piraeus. Bring her water to bake another loaf.",
           "on": "talk",
           "humanOnly": true,
           "repeats": true,
@@ -16115,7 +16115,6 @@
           "greek-oracle-wreath",
           "greek-jurors-pay",
           "greek-honey-cake",
-          "greek-barley-sack",
           "greek-truce-wine",
           "greek-pitch-jar",
           "greek-little-oil-flask",
@@ -16149,7 +16148,6 @@
           "greek-rhesus-bedside-deposition",
           "greek-rhesus-stable-count",
           "greek-cyclops-silenus-cheese",
-          "greek-cyclops-chorus-milk",
           "greek-helen-pagasae-report",
           "greek-argive-barley-cakes",
           "greek-corinth-amphora",

@@ -1,5 +1,5 @@
-// A test copy of the Greek pack with the rules 95 item cycle: bread, figs and
-// wine regrow at home; Myrto makes the provisions from them in a repeating
+// A test copy of the Greek pack with the item cycle: figs, water and wine go
+// straight home once used; Myrto makes the provisions from them in a repeating
 // give; the Piraeus voyage spends them; two homed things form a kit; and the
 // City Gate's road shows a sealed card.
 export function itemCycleFixture(compiled) {
@@ -13,23 +13,17 @@ export function itemCycleFixture(compiled) {
     art: "assets/greek-drama/bread.png",
     ...extra,
   });
-  Object.assign(greek.items["greek-bread"], {
-    home: "greek-courtyard",
-    regrow: "dawn",
-  });
+  Object.assign(greek.items["greek-bread"], { home: "greek-courtyard" });
   Object.assign(greek.items, {
     "greek-test-figs": thing("Test Figs", "greek-sanctuary", {
       home: "greek-sanctuary",
-      regrow: "rest",
       absentReturn: true,
     }),
     "greek-test-water": thing("Test Water", "greek-well", {
       home: "greek-well",
-      regrow: "dawn",
     }),
     "greek-test-wine": thing("Test Wine", "greek-gate", {
       home: "greek-gate",
-      regrow: "dusk",
     }),
     "greek-test-shell": thing("Test Shell", "greek-well", {
       home: "greek-well",

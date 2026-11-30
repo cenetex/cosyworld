@@ -22,17 +22,16 @@
       ]
     },
     "greek-corinth-departure-basket": {
-      "name": "The Corinthian Departure Basket",
+      "type": "greek-provisions",
       "holder": "greek-corinth",
-      "art": "assets/greek-drama/provision-basket.png",
-      "seed": "This food basket remains at the door after Medea and both boys depart together.",
       "requires": [
         {
           "kind": "choice",
           "key": "greek-story-euripides-medea-outcome",
           "value": "second"
         }
-      ]
+      ],
+      "home": "greek-corinth"
     },
     "greek-marathon-guard-summons": {
       "name": "The Marathon Guard’s Summons",
@@ -91,10 +90,8 @@
       ]
     },
     "greek-eleusis-mothers-rite-cloth": {
-      "name": "The Eleusinian Rite Cloth",
+      "type": "greek-shelter-blanket",
       "holder": "greek-eleusis",
-      "art": "assets/greek-drama/funeral-cloth.png",
-      "seed": "The Argive mother lays linen beside the altar after receiving the urn.",
       "requires": [
         {
           "kind": "choice",

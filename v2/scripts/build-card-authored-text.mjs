@@ -537,10 +537,10 @@ for (const pack of (await readdir(contentDir, { withFileTypes: true }))
   .map((entry) => entry.name)
   .sort()) {
   const file = new URL(`${pack}/retired-sentences.json`, contentDir);
-  if (existsSync(file))
-    retiredSentences.push(
-      ...JSON.parse(await readFile(file, "utf8")).sentences,
-    );
+  if (!existsSync(file)) continue;
+  const retired = JSON.parse(await readFile(file, "utf8"));
+  retiredSentences.push(...retired.sentences);
+  for (const name of retired.names ?? []) names.add(name);
 }
 for (const sentence of retiredSentences) {
   const parts = sentence.split(/\{[A-Za-z]+\}/u);

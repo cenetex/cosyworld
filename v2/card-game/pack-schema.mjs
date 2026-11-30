@@ -1269,7 +1269,6 @@ export function packProblems(
         "holder",
         "requires",
         "home",
-        "regrow",
         "startsUsed",
         "absentReturn",
         "locked",
@@ -1484,7 +1483,6 @@ export function packProblems(
           (e.waitAtHome === undefined ||
             (e.waitAtHome === true &&
               items[e.item]?.home &&
-              !items[e.item].regrow &&
               !items[e.item].locked)) &&
           (c.requires || [])
             .flatMap((r) => (r.kind === "any" ? r.conditions : [r]))

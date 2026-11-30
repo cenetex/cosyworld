@@ -194,6 +194,9 @@ export const consumable = (id) =>
       null)
     : null;
 export const isFood = (id) => consumable(id) !== null;
+export const restsAtSource = (world, id) =>
+  Boolean(packThings[id]?.home && !packThings[id].locked && !usedUp(world, id) &&
+    world.items?.[id]?.holder === packThings[id].home);
 const entities = {
   ...packPlaces,
   ...packPeople,
@@ -699,7 +702,7 @@ function choiceFeasible(
         : e.kind === "fetch_item"
           ? world.items[e.item]?.holder === e.from && entityActive(atTurn, e.item)
           : e.kind === "drop_item"
-            ? usedUp(world, e.item) && !gone(world, e.item)
+            ? (usedUp(world, e.item) && !gone(world, e.item)) || restsAtSource(world, e.item)
             : true,
   );
 }
@@ -896,7 +899,7 @@ export function neverBack(world, id) {
   const thing = packThings[id];
   if (!thing || !usedUp(world, id)) return false;
   if (thing.locked) return neverBack(world, thing.locked.by);
-  if (thing.home && thing.regrow) return false;
+  if (thing.home && !thing.startsUsed) return false;
   return !packDefinitions.some((pack) =>
     (pack.choices || []).some(
       (c) =>
@@ -1022,7 +1025,7 @@ export function applyPackChoice(
         useUpForGood(world, id, restForGood(id));
       } else {
         useUp(world, id, thing.holder);
-        if (thing.home && !thing.regrow && !thing.locked) {
+        if (thing.home && !thing.locked) {
           bringBack(
             world,
             id,

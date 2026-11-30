@@ -12,7 +12,8 @@ import { boxDefs } from "./world/boxes.mjs";
 import { sectionAllows } from "./pack-sections.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import forest from "./forest.json" with { type: "json" };
-import { installItemCycle } from "./pack-items.mjs";
+import { installItemCycle, returnRawHome } from "./pack-items.mjs";
+import { mergeItems } from "./world/merged-items.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "./item-use.mjs";
 import { savedClaim } from "./claims.mjs";
 import { installQuestFacts } from "./quest-learn.mjs";
@@ -141,6 +142,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     }
   }
   reconcileContent(s);
+  if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
   upgradeSubjectMemories(s);
   reconcilePackProgress(s, reworked);
   if (reworked.has("greek-drama")) {
@@ -591,6 +593,7 @@ export function reconcileContent(s) {
       if (s.memories) s.memories[id] ??= fresh[id];
       added.push(id);
     }
+  mergeItems(s);
   const root = (id) => {
     let holder = s.items[id]?.holder;
     const seen = new Set([id]);

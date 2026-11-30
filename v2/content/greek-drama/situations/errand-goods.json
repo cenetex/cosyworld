@@ -1,10 +1,9 @@
 {
   "items": {
     "greek-wool-fillets": {
-      "name": "Wool Fillets",
+      "type": "greek-wool-bale",
       "holder": "greek-cithaeron-shrine",
-      "art": "assets/greek-drama/return-cloths.png",
-      "seed": "Strips of white wool for binding a suppliant’s bough."
+      "home": "greek-cithaeron-shrine"
     },
     "greek-heralds-wand": {
       "name": "Herald’s Wand",
@@ -19,10 +18,8 @@
       "seed": "Embers from a sacred fire, banked in a clay pot."
     },
     "greek-travel-cloaks": {
-      "name": "Children’s Travel Cloaks",
-      "holder": "greek-argive-jury",
-      "art": "assets/greek-drama/shelter-blanket.png",
-      "seed": "Small wool cloaks cut for a journey by sea."
+      "type": "greek-shelter-blanket",
+      "holder": "greek-argive-jury"
     },
     "greek-hearth-charcoal": {
       "name": "Basket of Charcoal",
@@ -48,17 +45,10 @@
       "art": "assets/greek-drama/grove-honey.png",
       "seed": "A honey cake, still warm."
     },
-    "greek-barley-sack": {
-      "name": "Sack of Barley",
-      "holder": "greek-demos-house",
-      "art": "assets/greek-drama/wheat.png",
-      "seed": "A sack of barley that never reached the common store."
-    },
     "greek-truce-wine": {
-      "name": "Thirty-Year Truce Wine",
+      "type": "greek-wine-skin",
       "holder": "greek-attic-farm",
-      "art": "assets/greek-drama/wine-skin.png",
-      "seed": "A skin of the wine poured to seal a truce for thirty years."
+      "home": "greek-attic-farm"
     },
     "greek-pitch-jar": {
       "name": "Jar of Pitch",
@@ -67,16 +57,15 @@
       "seed": "A jar of pitch for caulking a ship’s seams."
     },
     "greek-little-oil-flask": {
-      "name": "Little Oil Flask",
+      "type": "greek-oil-flask",
       "holder": "greek-thinkery",
-      "art": "assets/greek-drama/oil-lekythos.png",
-      "seed": "A little flask of oil, easily lost."
+      "home": "greek-thinkery"
     },
     "greek-gold-cup": {
-      "name": "Gold Libation Cup",
+      "name": "Libation Cup",
       "holder": "greek-acropolis",
       "art": "assets/greek-drama/libation-cup.png",
-      "seed": "A gold cup of the kind poured out to a god."
+      "seed": "A cup for pouring out wine to a god."
     },
     "greek-olive-sprig": {
       "name": "Sacred Olive Sprig",
@@ -85,22 +74,21 @@
       "seed": "A sprig cut from one of Athena’s sacred olives."
     },
     "greek-wool-bale": {
-      "name": "Bale of Wool",
+      "name": "Wool",
       "holder": "greek-thetis",
-      "art": "assets/greek-drama/funeral-cloth.png",
-      "seed": "A bale of raw wool ready for the loom."
+      "art": "assets/greek-drama/return-cloths.png",
+      "seed": "A bundle of raw wool ready for the loom.",
+      "home": "greek-thetis"
     },
     "greek-lustral-water": {
-      "name": "Lustral Water",
+      "type": "greek-water-jar",
       "holder": "greek-delphi",
-      "art": "assets/greek-drama/water-jar.png",
-      "seed": "Spring water drawn for washing before a rite."
+      "home": "greek-delphi"
     },
     "greek-unmixed-wine": {
-      "name": "Unmixed Wine",
+      "type": "greek-wine-skin",
       "holder": "greek-trachis",
-      "art": "assets/greek-drama/wine-skin.png",
-      "seed": "Strong wine with no water in it."
+      "home": "greek-trachis"
     },
     "greek-healing-earth": {
       "name": "Healing Earth",
@@ -121,10 +109,8 @@
       "seed": "A seal used to stamp the fleet’s muster orders."
     },
     "greek-bordered-cloak": {
-      "name": "Crimson-Bordered Cloak",
-      "holder": "greek-trojan-camp",
-      "art": "assets/greek-drama/ajax-cloth.png",
-      "seed": "A soldier’s cloak with a crimson border."
+      "type": "greek-shelter-blanket",
+      "holder": "greek-trojan-camp"
     }
   }
 }

@@ -8,6 +8,7 @@ import { arcanumArt, glimpseCompanion } from "../v2/card-game/glimpse-card.mjs";
 import { homeOf } from "../v2/card-game/world/home.mjs";
 import { conditionWords, UNKNOWN } from "../v2/card-game/world/want-words.mjs";
 import { createWorld, nameOf } from "../v2/card-game/world.mjs";
+import { consumable } from "../v2/card-game/pack-registry.mjs";
 import { questOwners } from "../v2/card-game/quest-learn.mjs";
 
 const cards = {
@@ -157,14 +158,20 @@ describe("the words of a level card", () => {
     );
   });
 
+  const wheelOf = (s) => {
+    const thing = bindingOf(s, cardOf("arcanum-10"), "vale").thing;
+    return { verb: consumable(thing) === "drink" ? "drink" : "eat", name: nameOf(thing) };
+  };
+
   it("words the second row from its desires, hidden until found", () => {
     const s = createWorld({ seed: 7 });
+    const wheel = wheelOf(s);
     const hidden = {
       6: "invite someone and travel with them",
       7: `sail ${UNKNOWN.place}`,
       8: "trade something for something",
       9: "walk alone at night holding a light",
-      10: `eat ${UNKNOWN.item} and find something`,
+      10: `${wheel.verb} ${UNKNOWN.item} and find something`,
       11: "brace against someone",
       12: "let go of a quest",
       14: `drink ${UNKNOWN.item} with someone`,
@@ -178,7 +185,7 @@ describe("the words of a level card", () => {
     const shown = {
       7: "sail The Charybdis",
       9: "walk alone at night holding the lit Lamp",
-      10: "eat Dried Figs and find Dried Figs",
+      10: `${wheel.verb} ${wheel.name} and find ${wheel.name}`,
       14: "drink Wine with someone",
       18: "walk at night with no light",
     };
@@ -213,8 +220,9 @@ describe("the words of a level card", () => {
     expect(JSON.stringify(terms)).not.toMatch(/2\/6|"min":6/u);
     const wheel = (did) =>
       conditionWords(arcanumTerms(hold(s, "arcanum-10", "up", did), "vale", 0));
-    expect(wheel([])).toBe("eat Dried Figs and find Dried Figs");
-    expect(wheel(["spent"])).toBe("find Dried Figs");
+    const { verb, name } = wheelOf(s);
+    expect(wheel([])).toBe(`${verb} ${name} and find ${name}`);
+    expect(wheel(["spent"])).toBe(`find ${name}`);
   });
 
   it("words a face-down card by the people still to help", () => {
