@@ -3946,7 +3946,8 @@
             place: "greek-colonus",
             home: "greek-colonus",
             values: {
-              "greek-provisions": 2
+              "greek-provisions": 2,
+              "greek-cithaeron-basket": 2
             },
             seed: "The Lower Ferryman.",
             portrait: "assets/greek-drama/chthonic-ferryman.png",
@@ -4427,7 +4428,11 @@
             name: "Thaleia the Quay Host",
             place: "greek-piraeus",
             home: "greek-piraeus",
-            values: {},
+            values: {
+              "greek-agora-cheese": 2,
+              "greek-agora-olives": 2,
+              "greek-quay-stores": 1
+            },
             seed: "Thaleia the Quay Host.",
             portrait: "assets/greek-drama/open-door-quay-host.webp",
             tastes: {
@@ -5099,6 +5104,9 @@
             personalQuests: false,
             seed: "Philoctetes asks for help with the dispute at The Lemnian Cave.",
             text: "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering.",
+            values: {
+              "greek-sea-stores": 4
+            },
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5601,6 +5609,10 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-bacchae-first.png",
             place: "greek-cithaeron-shrine",
             home: "greek-cithaeron-shrine",
+            values: {
+              "greek-acharnae-barley": 2,
+              "greek-acharnae-olives": 2
+            },
             travels: false,
             standoffs: false,
             personalQuests: false,
@@ -8360,6 +8372,52 @@
               }
             ]
           },
+          "greek-agora-cheese": {
+            name: "Goat Cheese",
+            holder: "greek-athens",
+            home: "greek-athens",
+            tags: [
+              "food",
+              "staple"
+            ],
+            regrow: "dawn",
+            absentReturn: true,
+            art: "assets/greek-drama/grove-cup.png",
+            seed: "A round of hard goat cheese from an Agora stall."
+          },
+          "greek-agora-olives": {
+            name: "Jar of Olives",
+            holder: "greek-athens",
+            home: "greek-athens",
+            tags: [
+              "food",
+              "staple"
+            ],
+            regrow: "dawn",
+            absentReturn: true,
+            art: "assets/greek-drama/oil-flask.png",
+            seed: "A sealed jar of olives in brine from an Agora stall."
+          },
+          "greek-quay-stores": {
+            name: "Quay Stores",
+            holder: "greek-piraeus",
+            home: "greek-piraeus",
+            startsUsed: true,
+            tags: [
+              "food",
+              "staple"
+            ],
+            absentReturn: true,
+            art: "assets/greek-drama/provision-basket.png",
+            seed: "Cheese and olives packed in a basket for a crew at sea.",
+            locked: {
+              by: "greek-quay-host",
+              consumes: [
+                "greek-agora-cheese",
+                "greek-agora-olives"
+              ]
+            }
+          },
           "greek-story-aristophanes-knights-private-supper-tally": {
             name: "Private Supper Tally",
             holder: "greek-demos-house",
@@ -9186,6 +9244,103 @@
             recordText: {
               "greek-helen-egypt-report-pagasae": "Philon received the Egyptian passage mark and posted Menelaus\u2019s agreement at the Pagasae berth."
             }
+          },
+          "greek-argive-barley-cakes": {
+            name: "Argive Barley Cakes",
+            holder: "greek-argolid-road",
+            home: "greek-argolid-road",
+            tags: [
+              "food",
+              "staple"
+            ],
+            regrow: "dawn",
+            absentReturn: true,
+            art: "assets/greek-drama/provision-basket.png",
+            seed: "Barley cakes from the Argive farms, set out at the crossroads each morning."
+          },
+          "greek-corinth-amphora": {
+            name: "Corinthian Amphora",
+            holder: "greek-corinth",
+            home: "greek-corinth",
+            startsUsed: true,
+            tags: [
+              "staple"
+            ],
+            locked: {
+              by: "greek-story-euripides-medea-first",
+              consumes: [
+                "greek-oil-flask",
+                "greek-wine-skin"
+              ]
+            },
+            absentReturn: true,
+            art: "assets/greek-drama/water-jar.png",
+            seed: "A painted Corinthian jar of wine, sealed with oil for a long road."
+          },
+          "greek-sea-stores": {
+            name: "Sea Stores",
+            holder: "greek-pagasae",
+            home: "greek-pagasae",
+            startsUsed: true,
+            tags: [
+              "staple"
+            ],
+            locked: {
+              by: "greek-pagasae-pilot",
+              consumes: [
+                "greek-argive-barley-cakes",
+                "greek-corinth-amphora"
+              ]
+            },
+            absentReturn: true,
+            art: "assets/greek-drama/provisions.png",
+            seed: "Barley cakes and sealed wine packed for a crossing to the islands."
+          },
+          "greek-acharnae-barley": {
+            name: "Barley Meal",
+            holder: "greek-acharnae",
+            home: "greek-acharnae",
+            art: "assets/greek-drama/wheat.png",
+            seed: "Coarse barley meal from the Attic farms, sold by the measure at Acharnae.",
+            tags: [
+              "food",
+              "staple"
+            ],
+            regrow: "dawn",
+            absentReturn: true
+          },
+          "greek-acharnae-olives": {
+            name: "Attic Olives",
+            holder: "greek-acharnae",
+            home: "greek-acharnae",
+            art: "assets/greek-drama/olive-branch.webp",
+            seed: "A jar of cured olives from the groves around Acharnae.",
+            tags: [
+              "food",
+              "staple"
+            ],
+            regrow: "dawn",
+            absentReturn: true
+          },
+          "greek-cithaeron-basket": {
+            name: "Pilgrim\u2019s Basket",
+            holder: "greek-cithaeron-shrine",
+            home: "greek-cithaeron-shrine",
+            art: "assets/greek-drama/provision-basket.png",
+            seed: "Barley cakes and olives packed at the Cithaeron sanctuary for the road.",
+            tags: [
+              "food",
+              "staple"
+            ],
+            startsUsed: true,
+            locked: {
+              by: "greek-story-euripides-bacchae-first",
+              consumes: [
+                "greek-acharnae-barley",
+                "greek-acharnae-olives"
+              ]
+            },
+            absentReturn: true
           },
           "greek-susa-council-barley": {
             name: "Council Ration of Barley",
@@ -15779,6 +15934,16 @@
             effects: []
           },
           {
+            id: "greek-piraeus-pilot-roads",
+            subject: "greek-piraeus-pilot",
+            at: "greek-piraeus",
+            on: "talk",
+            humanOnly: true,
+            text: "Nausicrates says, \u201CThe Charybdis sails from this quay. The Saronic Road runs west to the Argolid, and the Long Walls run up to the Agora in Athens.\u201D",
+            requires: [],
+            effects: []
+          },
+          {
             id: "greek-piraeus-bake-bread",
             subject: "greek-quay-host",
             at: "greek-piraeus",
@@ -16896,6 +17061,86 @@
                 level: 2
               }
             ]
+          },
+          {
+            id: "greek-delphi-rumour-pagasae",
+            subject: "greek-story-euripides-ion-first",
+            at: "greek-ion-court",
+            on: "talk",
+            humanOnly: true,
+            text: "The Pythia points north to the Oeta road. \u201CPast Trachis and Pherae lies Pagasae Anchorage. Ask Philon the pilot where the Scylla sails.\u201D",
+            requires: [
+              {
+                kind: "not",
+                condition: {
+                  kind: "talked",
+                  person: "greek-pagasae-pilot"
+                }
+              }
+            ],
+            effects: []
+          },
+          {
+            id: "greek-delphi-rumour-corinth",
+            subject: "greek-story-euripides-ion-first",
+            at: "greek-ion-court",
+            on: "talk",
+            humanOnly: true,
+            text: "The Pythia points south to the Sacred Way. \u201CBeyond Athens, the Saronic Road runs to the Argolid. Medea\u2019s Nurse keeps the house at Corinth and seals jars for travelers.\u201D",
+            requires: [
+              {
+                kind: "not",
+                condition: {
+                  kind: "talked",
+                  person: "greek-story-euripides-medea-first"
+                }
+              }
+            ],
+            effects: []
+          },
+          {
+            id: "greek-cithaeron-name-roads",
+            workId: "euripides-bacchae",
+            subject: "greek-story-euripides-bacchae-first",
+            at: "greek-cithaeron-shrine",
+            on: "talk",
+            humanOnly: true,
+            text: "Cadmus says, \u201CThe Cithaeron Road runs back down to the battlefield before Thebes. The Eleusis Pass runs on to Eleusis, and the Sacred Way from there to Athens.\u201D",
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-bacchae-outcome",
+                    value: "first"
+                  },
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-bacchae-outcome",
+                    value: "second"
+                  }
+                ]
+              }
+            ],
+            effects: []
+          },
+          {
+            id: "greek-marathon-name-roads",
+            workId: "euripides-children-of-heracles",
+            subject: "greek-marathon-keeper",
+            at: "greek-marathon",
+            on: "talk",
+            humanOnly: true,
+            text: "Demophon says, \u201CThe Marathon Road runs back to the North Gate of Athens. Travelers bound for Thebes take the Sacred Way to Eleusis, then the pass to Cadmus at Cithaeron.\u201D",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-open-door-marathon-entered",
+                value: true
+              }
+            ],
+            effects: []
           },
           {
             id: "greek-danaids-bake-for-road",
@@ -18966,6 +19211,9 @@
             "greek-acharnae-quay-ledger",
             "greek-areopagus-cilissa-testimony",
             "greek-areopagus-witness-water",
+            "greek-agora-cheese",
+            "greek-agora-olives",
+            "greek-quay-stores",
             "greek-story-aristophanes-knights-private-supper-tally",
             "greek-story-aristophanes-clouds-counter-plea",
             "greek-story-aristophanes-wasps-impounded-plate",
@@ -19025,6 +19273,12 @@
             "greek-cyclops-silenus-cheese",
             "greek-cyclops-chorus-milk",
             "greek-helen-pagasae-report",
+            "greek-argive-barley-cakes",
+            "greek-corinth-amphora",
+            "greek-sea-stores",
+            "greek-acharnae-barley",
+            "greek-acharnae-olives",
+            "greek-cithaeron-basket",
             "greek-susa-council-barley",
             "greek-danaids-vote-writ",
             "greek-crag-fork-marker",
@@ -19232,6 +19486,7 @@
             "greek-areopagus-open-witness-bench",
             "greek-areopagus-ask-for-cilissas-statement",
             "greek-areopagus-show-witness-bench",
+            "greek-piraeus-pilot-roads",
             "greek-piraeus-bake-bread",
             "greek-story-aristophanes-wasps-set-bowl-aside",
             "greek-story-aristophanes-birds-mark-council-turn",
@@ -19272,6 +19527,10 @@
             "greek-argos-hear-tomb-witness",
             "greek-ajax-household-receives-traveler",
             "greek-colonus-welcome-at-watch",
+            "greek-delphi-rumour-pagasae",
+            "greek-delphi-rumour-corinth",
+            "greek-cithaeron-name-roads",
+            "greek-marathon-name-roads",
             "greek-danaids-bake-for-road",
             "greek-polynices-grave-offering",
             "greek-electra-tomb-offering",
