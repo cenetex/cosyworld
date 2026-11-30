@@ -2405,7 +2405,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 54,
+        revision: 55,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -5875,7 +5875,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Dicaeopolis asks for help with the dispute at Acharnae Market.",
-            text: "Athens is still at war, and my truce covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through.",
+            text: "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -5955,7 +5955,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Strepsiades asks for help with the dispute at The Thinkery.",
-            text: "My son's horses eat better than I do, and their creditor wants payment. My son says the Thinkery can explain why a horse brought home before the contract was signed was never bought at all.",
+            text: "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -6152,7 +6152,6 @@
             personalQuests: false,
             seed: "Lampito keeps a table on the treasury steps and makes room for travelers.",
             values: {
-              "greek-story-aristophanes-acharnians-object": 5,
               "greek-truce-wine": 6
             },
             want: {
@@ -6209,7 +6208,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Aeschylus asks for help with the dispute at The Underworld Landing.",
-            text: "Dionysus is looking for a poet Athens can use, and Charon has room for one of us. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
+            text: "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -6254,9 +6253,6 @@
             personalQuests: false,
             seed: "Praxagora asks for help with the dispute at The Assembly Hill.",
             text: "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow\u2019s bakers.",
-            values: {
-              "greek-story-aristophanes-clouds-object": 5
-            },
             want: {
               kind: "place",
               target: "greek-assembly",
@@ -6302,7 +6298,7 @@
             standoffs: false,
             personalQuests: false,
             seed: "Chremylus asks for help with the dispute at The Attic Farm.",
-            text: "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a fee for telling the city what has happened.",
+            text: "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -7170,12 +7166,6 @@
             art: "assets/greek-drama/wine-skin.png",
             seed: "The object Silenus asks you to bring to the dispute."
           },
-          "greek-story-aristophanes-acharnians-object": {
-            name: "Truce Seal",
-            holder: "greek-story-aristophanes-lysistrata-second",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-object.webp",
-            seed: "The object Dicaeopolis asks you to bring to the dispute."
-          },
           "greek-story-aristophanes-knights-object": {
             name: "Covered Pantry Basket",
             holder: "greek-acharnae",
@@ -7199,12 +7189,6 @@
             ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-knights-object.webp",
             seed: "The object Demos asks you to bring to the dispute."
-          },
-          "greek-story-aristophanes-clouds-object": {
-            name: "Horse Debt Tablet",
-            holder: "greek-story-aristophanes-assemblywomen-first",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-object.webp",
-            seed: "The object Strepsiades asks you to bring to the dispute."
           },
           "greek-story-aristophanes-wasps-object": {
             name: "Kitchen Jury Pebble",
@@ -7256,8 +7240,10 @@
             seed: "The object The First Woman asks you to bring to the dispute."
           },
           "greek-story-aristophanes-frogs-object": {
-            name: "Poet's Ferry Obol",
+            type: "greek-jurors-pay",
             holder: "greek-story-aristophanes-peace-second",
+            home: "greek-divine-heights",
+            absentReturn: true,
             requires: [
               {
                 kind: "flag",
@@ -7265,8 +7251,11 @@
                 value: true
               }
             ],
+            name: "Obols",
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
-            seed: "The object Aeschylus asks you to bring to the dispute."
+            tags: [
+              "staple"
+            ]
           },
           "greek-story-aristophanes-wealth-object": {
             name: "Wealth's First Coin",
@@ -7314,10 +7303,10 @@
             ]
           },
           "greek-acharnae-household-bond": {
-            name: "Dicaeopolis\u2019s Household Bond",
+            type: "greek-oil-flask",
             holder: "greek-acharnae",
-            art: "assets/greek-drama/atreid-record.png",
-            seed: "Dicaeopolis pledges his own household as surety for a small order at Thaleia\u2019s quay.",
+            home: "greek-acharnae",
+            absentReturn: true,
             requires: [
               {
                 kind: "flag",
@@ -7331,36 +7320,11 @@
                 key: "greek-acharnae-quay-order",
                 value: "private"
               }
-            ]
-          },
-          "greek-acharnae-quay-ledger": {
-            name: "Acharnae Orders in the Quay Ledger",
-            holder: "greek-piraeus",
-            art: "assets/greek-drama/burial-account.webp",
-            seed: "Thaleia\u2019s ledger names who backs an order and what she sets out for it.",
-            lifecycle: "fixed",
-            author: "greek-quay-host",
-            records: [
-              "greek-acharnae-accept-public-order",
-              "greek-acharnae-accept-private-order",
-              "greek-acharnae-quay-travel-credit"
             ],
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-acharnae-quay-order",
-                    value: "public"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-acharnae-quay-order",
-                    value: "private"
-                  }
-                ]
-              }
+            name: "Olive Oil",
+            art: "assets/greek-drama/oil-lekythos.png",
+            tags: [
+              "staple"
             ]
           },
           "greek-areopagus-cilissa-testimony": {
@@ -7427,61 +7391,11 @@
             art: "assets/greek-drama/oil-flask.png",
             seed: "A jar of olives cured in brine."
           },
-          "greek-story-aristophanes-knights-private-supper-tally": {
-            name: "Private Supper Tally",
-            holder: "greek-demos-house",
-            art: "assets/greek-drama/return-list.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-knights-first",
-            seed: "A tally of the households allowed to draw flour from Demos\u2019s pantry.",
-            claims: [
-              {
-                id: "pantry",
-                text: "The Paphlagonian keeps Demos\u2019s pantry key and issues supper only to the names on his tally."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-knights-outcome",
-                value: "first"
-              }
-            ]
-          },
-          "greek-story-aristophanes-clouds-counter-plea": {
-            name: "Counter-Plea Tablet",
-            holder: "greek-thinkery",
-            art: "assets/greek-drama/guard-tablet.webp",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-clouds-first",
-            seed: "The Thinkery\u2019s argument about the horses, copied by a son who means to apply it to the bread.",
-            claims: [
-              {
-                id: "disputed",
-                text: "Strepsiades disputes the horse bill and his son claims the household\u2019s loaf under the same argument."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-clouds-outcome",
-                value: "first"
-              }
-            ]
-          },
           "greek-story-aristophanes-wasps-impounded-plate": {
             name: "The Dog\u2019s Impounded Plate",
             holder: "greek-jury-house",
             art: "assets/greek-drama/grove-cup.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-wasps-first",
-            seed: "Philocleon keeps the plate by his breakfast with an evidence label tied around it.",
-            claims: [
-              {
-                id: "conviction",
-                text: "Philocleon labels the dog\u2019s full plate as evidence after sealing the conviction jar."
-              }
-            ],
+            seed: "The dog\u2019s full plate, which Philocleon keeps beside his breakfast as evidence.",
             requires: [
               {
                 kind: "choice",
@@ -7516,46 +7430,6 @@
               }
             ]
           },
-          "greek-story-aristophanes-peace-passage-token": {
-            name: "Hermes\u2019s Passage Token",
-            holder: "greek-divine-heights",
-            art: "assets/greek-drama/household-token.png",
-            author: "greek-story-aristophanes-peace-second",
-            seed: "The token Hermes gave the farmers after taking their line as his fee.",
-            claims: [
-              {
-                id: "fee",
-                text: "Hermes accepted the hauling rope as payment for letting the farmers approach Peace\u2019s pit."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-peace-outcome",
-                value: "second"
-              }
-            ]
-          },
-          "greek-story-aristophanes-birds-smoke-gate-pass": {
-            name: "Smoke Gate Pass",
-            holder: "greek-bird-wilderness",
-            art: "assets/greek-drama/guard-tablet.webp",
-            author: "greek-story-aristophanes-birds-first",
-            seed: "Peisthetaerus\u2019s first pass after the builders strung the smoke gate.",
-            claims: [
-              {
-                id: "pass",
-                text: "Peisthetaerus requires even the gods to present a pass at the smoke gate."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-birds-outcome",
-                value: "first"
-              }
-            ]
-          },
           "greek-story-aristophanes-birds-speaking-sprig": {
             name: "The Sparrows\u2019 Speaking Sprig",
             holder: "greek-story-aristophanes-peace-first",
@@ -7569,48 +7443,6 @@
               }
             ]
           },
-          "greek-story-aristophanes-lysistrata-empty-wagon-tally": {
-            name: "Empty Pay Wagon Tally",
-            holder: "greek-acropolis",
-            art: "assets/greek-drama/return-list.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-lysistrata-first",
-            seed: "The treasury clerk\u2019s tally for an army wagon that leaves without a single coin.",
-            claims: [
-              {
-                id: "wagon",
-                text: "Lysistrata withheld the army chest and the pay wagon left empty."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-lysistrata-outcome",
-                value: "first"
-              }
-            ]
-          },
-          "greek-story-aristophanes-thesmophoria-speakers-roll": {
-            name: "Festival Speakers\u2019 Roll",
-            holder: "greek-festival",
-            art: "assets/greek-drama/return-list.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-thesmophoria-first",
-            seed: "The First Woman leaves the speakers\u2019 roll beside Agathon\u2019s gown on the assembly bench.",
-            claims: [
-              {
-                id: "turn",
-                text: "The First Woman restored the speaking turn Mnesilochus interrupted and kept Agathon\u2019s gown before the assembly."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-thesmophoria-outcome",
-                value: "first"
-              }
-            ]
-          },
           "greek-story-aristophanes-frogs-chorus-staff": {
             name: "Aeschylus\u2019s Chorus Staff",
             holder: "greek-underworld",
@@ -7621,81 +7453,6 @@
                 kind: "choice",
                 key: "greek-story-aristophanes-frogs-outcome",
                 value: "first"
-              }
-            ]
-          },
-          "greek-story-aristophanes-frogs-fare-complaint": {
-            name: "Complaint Against Charon\u2019s Fare",
-            holder: "greek-underworld",
-            art: "assets/greek-drama/refuge-tablet.png",
-            author: "greek-story-aristophanes-frogs-second",
-            seed: "The first few lines of Euripides\u2019s speech against the ferry fare, scratched on a wax tablet.",
-            claims: [
-              {
-                id: "fare",
-                text: "Euripides paid Charon for the Athens crossing and challenged the price from the bow."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-frogs-outcome",
-                value: "second"
-              }
-            ]
-          },
-          "greek-story-aristophanes-assemblywomen-barley-reserve": {
-            name: "Tomorrow\u2019s Barley Reserve",
-            holder: "greek-assembly",
-            art: "assets/greek-drama/wheat.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-assemblywomen-second",
-            seed: "A sealed sack with a tally for the people who need to bake tomorrow.",
-            claims: [
-              {
-                id: "reserve",
-                text: "Chremes measured out barley for the next day\u2019s bakers after the neighbor brought his grain."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-assemblywomen-outcome",
-                value: "second"
-              }
-            ]
-          },
-          "greek-story-aristophanes-wealth-sowing-seed": {
-            name: "Chremylus\u2019s Sowing Seed",
-            holder: "greek-story-aristophanes-acharnians-first",
-            art: "assets/greek-drama/wheat.png",
-            seed: "The last seed Chremylus bought with the coin. Take it to him for the final furrow.",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-wealth-outcome",
-                value: "first"
-              }
-            ]
-          },
-          "greek-story-aristophanes-wealth-grain-surety": {
-            name: "Grain Surety Seal",
-            holder: "greek-attic-farm",
-            art: "assets/greek-drama/household-token.png",
-            lifecycle: "fixed",
-            author: "greek-story-aristophanes-wealth-second",
-            seed: "The informer\u2019s seal hangs on the sack of grain held while his claim is heard.",
-            claims: [
-              {
-                id: "surety",
-                text: "The informer filed his claim and the grain remains held as surety while Chremylus\u2019s field waits."
-              }
-            ],
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aristophanes-wealth-outcome",
-                value: "second"
               }
             ]
           },
@@ -7725,10 +7482,15 @@
             seed: "A basket of charcoal for a hearth that must not go out."
           },
           "greek-jurors-pay": {
-            name: "Juror\u2019s Pay",
+            name: "Obols",
             holder: "greek-assembly",
-            art: "assets/greek-drama/household-token.png",
-            seed: "Three obols, a day\u2019s pay for a seat on a jury."
+            home: "greek-assembly",
+            art: "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
+            seed: "A few silver obols, a day\u2019s pay for a juror or a crossing for the dead.",
+            tags: [
+              "staple"
+            ],
+            absentReturn: true
           },
           "greek-honey-cake": {
             name: "Honey Cake",
@@ -8890,7 +8652,7 @@
             sealed: {
               quest: {
                 kind: "item",
-                target: "greek-story-aristophanes-acharnians-object",
+                target: "greek-wine-skin",
                 to: "greek-story-aristophanes-acharnians-second"
               }
             }
@@ -13522,7 +13284,7 @@
             subject: "greek-story-aristophanes-acharnians-first",
             at: "greek-acharnae",
             workId: "aristophanes-acharnians",
-            text: "Athens is still at war, and my truce covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through. Give Dicaeopolis the seal for a household sale. Give the Megarian the seal to open the stall.",
+            text: "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through. Give Dicaeopolis Wine to drink to a household truce. Give the Megarian Wine to pour for the whole market.",
             on: "talk",
             requires: [],
             effects: [
@@ -13545,9 +13307,9 @@
             at: "greek-acharnae",
             workId: "aristophanes-acharnians",
             on: "give",
-            label: "Seal the household sale",
+            label: "Drink to the household truce",
             humanOnly: true,
-            text: "Dicaeopolis seals the private sale and buys salt for his table, while the charcoal burners go home with their bread unsalted. \u201CTalk to me for a household bond,\u201D he adds. \u201CTake it to Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.\u201D",
+            text: "Dicaeopolis drinks to his private truce and buys salt for his own table, while the charcoal burners go home with their bread unsalted. \u201CTalk to me before you go,\u201D he adds. \u201CI have oil from my press for Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.\u201D",
             requires: [
               {
                 kind: "flag",
@@ -13556,7 +13318,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-acharnians-object",
+                item: "greek-wine-skin",
                 role: "actor"
               },
               {
@@ -13572,8 +13334,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-acharnians-object",
-                forGood: true
+                item: "greek-wine-skin"
               }
             ]
           },
@@ -13585,7 +13346,7 @@
             on: "give",
             label: "Open the Megarian\u2019s stall",
             humanOnly: true,
-            text: "The Megarian lays the seal beside the scales and drops the rope, so the charcoal burners trade their bread for salt in the open market. \u201CRead our agreement here before you go,\u201D he says. \u201CTell Thaleia at Piraeus what the market agreed.\u201D",
+            text: "The Megarian pours the Wine for both sides of the rope and then drops it, so the charcoal burners trade their bread for salt in the open market. \u201CTell Thaleia at Piraeus what the market agreed,\u201D he says.",
             requires: [
               {
                 kind: "flag",
@@ -13594,7 +13355,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-acharnians-object",
+                item: "greek-wine-skin",
                 role: "actor"
               },
               {
@@ -13609,9 +13370,8 @@
                 value: "second"
               },
               {
-                kind: "place_item",
-                item: "greek-story-aristophanes-acharnians-object",
-                place: "greek-acharnae"
+                kind: "retire_item",
+                item: "greek-wine-skin"
               }
             ]
           },
@@ -13716,7 +13476,7 @@
             subject: "greek-story-aristophanes-clouds-first",
             at: "greek-thinkery",
             workId: "aristophanes-clouds",
-            text: "My son's horses eat better than I do, and their creditor wants payment. My son says the Thinkery can explain why a horse brought home before the contract was signed was never bought at all. Give Strepsiades the tablet to dispute the debt. Give the creditor the tablet to settle in oats.",
+            text: "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all. Give Strepsiades the Obols and let him argue the debt away. Give the creditor the Obols to settle the debt.",
             on: "talk",
             requires: [],
             effects: [
@@ -13740,7 +13500,7 @@
             workId: "aristophanes-clouds",
             on: "give",
             humanOnly: true,
-            text: "Strepsiades keeps the tablet as proof of the disputed sale, and his son uses the same argument about their last loaf before claiming it for himself.",
+            text: "Strepsiades pockets the obols and argues that a debt nobody can define was never owed, and his son uses the same argument about their last loaf before claiming it for himself.",
             requires: [
               {
                 kind: "flag",
@@ -13749,7 +13509,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-clouds-object",
+                item: "greek-jurors-pay",
                 role: "actor"
               },
               {
@@ -13765,8 +13525,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-clouds-object",
-                forGood: true
+                item: "greek-jurors-pay"
               }
             ]
           },
@@ -13777,7 +13536,7 @@
             workId: "aristophanes-clouds",
             on: "give",
             humanOnly: true,
-            text: "The creditor marks the tablet paid and sets it on the bench, then leaves with a sack of oats while Strepsiades keeps his loaf.",
+            text: "The creditor counts the obols twice, calls the horses paid for and leaves with a sack of oats while Strepsiades keeps his loaf.",
             requires: [
               {
                 kind: "flag",
@@ -13786,7 +13545,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-clouds-object",
+                item: "greek-jurors-pay",
                 role: "actor"
               },
               {
@@ -13801,9 +13560,8 @@
                 value: "second"
               },
               {
-                kind: "place_item",
-                item: "greek-story-aristophanes-clouds-object",
-                place: "greek-thinkery"
+                kind: "retire_item",
+                item: "greek-jurors-pay"
               }
             ]
           },
@@ -14028,7 +13786,7 @@
             workId: "aristophanes-birds",
             label: "Build the smoke gate",
             humanOnly: true,
-            text: "Peisthetaerus plants the peg for the smoke gate. The first builders string a line from it and leave no gap for a god who has arrived without a pass.",
+            text: "Peisthetaerus plants the peg for the smoke gate. The first builders string a line from it, and no supper smoke rises to the gods without the birds' leave.",
             requires: [
               {
                 kind: "flag",
@@ -14176,7 +13934,7 @@
             subject: "greek-story-aristophanes-frogs-first",
             at: "greek-underworld",
             workId: "aristophanes-frogs",
-            text: "Dionysus is looking for a poet Athens can use, and Charon has room for one of us. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars. Pay Aeschylus' passage to Athens. Pay Euripides' passage to Athens.",
+            text: "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars. Pay Aeschylus' passage to Athens. Pay Euripides' passage to Athens.",
             on: "talk",
             requires: [],
             effects: [
@@ -14209,7 +13967,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-frogs-object",
+                item: "greek-jurors-pay",
                 role: "actor"
               },
               {
@@ -14225,8 +13983,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-frogs-object",
-                forGood: true
+                item: "greek-jurors-pay"
               }
             ]
           },
@@ -14246,7 +14003,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-frogs-object",
+                item: "greek-jurors-pay",
                 role: "actor"
               },
               {
@@ -14262,8 +14019,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-frogs-object",
-                forGood: true
+                item: "greek-jurors-pay"
               }
             ]
           },
@@ -14351,7 +14107,7 @@
             subject: "greek-story-aristophanes-wealth-first",
             at: "greek-attic-farm",
             workId: "aristophanes-wealth",
-            text: "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a fee for telling the city what has happened. Give Chremylus the coin for seed. Give the informer the coin to file his claim.",
+            text: "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck. Give Chremylus the coin for seed. Give the informer the coin to keep him quiet.",
             on: "talk",
             requires: [],
             effects: [
@@ -14375,7 +14131,7 @@
             workId: "aristophanes-wealth",
             on: "give",
             humanOnly: true,
-            text: "Chremylus spends the coin on seed and starts sowing, while the informer takes his complaint home for lack of anyone who will finance it.",
+            text: "Chremylus spends the coin on seed and sows until the bag runs out one furrow short, while the informer goes home with nothing to tell.",
             requires: [
               {
                 kind: "flag",
@@ -14412,7 +14168,7 @@
             workId: "aristophanes-wealth",
             on: "give",
             humanOnly: true,
-            text: "The informer pays the filing fee and brings a fresh claim against Chremylus, leaving his field unseeded while the grain is kept back as surety.",
+            text: "The informer bites the coin, pockets it and loads Chremylus's seed grain onto his own cart for good measure. The field stays bare.",
             requires: [
               {
                 kind: "flag",
@@ -14566,7 +14322,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "The Megarian asks the traveler to carry the market terms to Thaleia, who keeps the quay ledger at Piraeus.",
+            text: "The Megarian asks the traveler to tell Thaleia at Piraeus that the Acharnae market is open to everyone.",
             requires: [
               {
                 kind: "choice",
@@ -14588,7 +14344,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Dicaeopolis signs his own name as surety and leaves the bond for the bearer to take to Thaleia at Piraeus.",
+            text: "Dicaeopolis fills a flask from his own press and sets it out for the bearer to take to Thaleia at Piraeus.",
             requires: [
               {
                 kind: "choice",
@@ -14611,7 +14367,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia enters the public Acharnae agreement in her quay ledger and approves the Bread allotment.",
+            text: "Thaleia hears what the Acharnae market agreed and tells her bakers to set Bread aside for the trade.",
             requires: [
               {
                 kind: "talked",
@@ -14642,7 +14398,7 @@
             on: "give",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia files the bond under Dicaeopolis\u2019s name and shares a cup of her own wine with its bearer at the quay. \u201CRead my entry, then ask me for Travel Provisions. I can put one basket on his account.\u201D",
+            text: "Thaleia sniffs the oil, knows Dicaeopolis\u2019s press by it and shares a cup of her own wine with its bearer at the quay. \u201CAsk me for Travel Provisions when you sail. I can put one basket on his account.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -14651,7 +14407,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-acharnae-household-bond",
+                item: "greek-oil-flask",
                 role: "actor"
               },
               {
@@ -14667,8 +14423,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-acharnae-household-bond",
-                forGood: true
+                item: "greek-oil-flask"
               },
               {
                 kind: "trust",
@@ -14694,11 +14449,6 @@
                 kind: "trusted",
                 actor: "greek-quay-host",
                 min: 2
-              },
-              {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order",
-                role: "actor"
               }
             ],
             effects: [
@@ -14728,11 +14478,6 @@
                 min: 2
               },
               {
-                kind: "knows",
-                topic: "claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order",
-                role: "actor"
-              },
-              {
                 kind: "not",
                 condition: {
                   kind: "receipt",
@@ -14756,7 +14501,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia says, \u201CAsk Dicaeopolis at Acharnae what the market agreed. I need those terms before I can enter the order.\u201D",
+            text: "Thaleia says, \u201CAsk Dicaeopolis at Acharnae what the market agreed. I won\u2019t send Bread up that road on a stranger\u2019s word.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -14784,7 +14529,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia says, \u201CThe Acharnae order is stamped. I have no Bread to set out at this quay just now.\u201D",
+            text: "Thaleia says, \u201CThe Acharnae trade is agreed. I have no Bread to set out at this quay just now.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -14815,7 +14560,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Thaleia says, \u201CThe Acharnae order is stamped. You can Set out Bread here at the quay.\u201D",
+            text: "Thaleia says, \u201CThe Acharnae trade is agreed. You can Set out Bread here at the quay.\u201D",
             requires: [
               {
                 kind: "choice",
@@ -15255,7 +15000,7 @@
             on: "give",
             humanOnly: true,
             label: "Give Bread for the common table",
-            text: "Praxagora sets the Bread on the common table and enters it in the register for anyone who needs a meal.",
+            text: "Praxagora sets the Bread on the common table for anyone who needs a meal.",
             requires: [
               {
                 kind: "holding",
@@ -15278,7 +15023,8 @@
             workId: "aristophanes-wealth",
             on: "give",
             humanOnly: true,
-            text: "Chremylus scatters the last seed in the far furrow and rakes the earth over it.",
+            label: "Give Grain for the last furrow",
+            text: "Chremylus scatters the Grain in the far furrow and rakes the earth over it.",
             requires: [
               {
                 kind: "choice",
@@ -15287,15 +15033,14 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-wealth-sowing-seed",
+                item: "greek-wheat",
                 role: "actor"
               }
             ],
             effects: [
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-wealth-sowing-seed",
-                forGood: true
+                item: "greek-wheat"
               }
             ]
           },
@@ -18286,9 +18031,7 @@
             "greek-story-euripides-bacchae-object",
             "greek-story-euripides-iphigenia-at-aulis-object",
             "greek-story-euripides-cyclops-object",
-            "greek-story-aristophanes-acharnians-object",
             "greek-story-aristophanes-knights-object",
-            "greek-story-aristophanes-clouds-object",
             "greek-story-aristophanes-wasps-object",
             "greek-story-aristophanes-peace-object",
             "greek-story-aristophanes-lysistrata-object",
@@ -18297,26 +18040,15 @@
             "greek-story-aristophanes-wealth-object",
             "greek-marathon-captive-bond",
             "greek-acharnae-household-bond",
-            "greek-acharnae-quay-ledger",
             "greek-areopagus-cilissa-testimony",
             "greek-areopagus-witness-water",
             "greek-agora-cheese",
             "greek-agora-olives",
-            "greek-story-aristophanes-knights-private-supper-tally",
-            "greek-story-aristophanes-clouds-counter-plea",
             "greek-story-aristophanes-wasps-impounded-plate",
             "greek-story-aristophanes-wasps-licked-bowl",
             "greek-story-aristophanes-peace-rimstone-wedge",
-            "greek-story-aristophanes-peace-passage-token",
-            "greek-story-aristophanes-birds-smoke-gate-pass",
             "greek-story-aristophanes-birds-speaking-sprig",
-            "greek-story-aristophanes-lysistrata-empty-wagon-tally",
-            "greek-story-aristophanes-thesmophoria-speakers-roll",
             "greek-story-aristophanes-frogs-chorus-staff",
-            "greek-story-aristophanes-frogs-fare-complaint",
-            "greek-story-aristophanes-assemblywomen-barley-reserve",
-            "greek-story-aristophanes-wealth-sowing-seed",
-            "greek-story-aristophanes-wealth-grain-surety",
             "greek-wool-fillets",
             "greek-heralds-wand",
             "greek-ember-pot",
@@ -31126,6 +30858,9 @@
     "greek-oracle-wreath": "greek-delphi-wreath",
     "greek-quay-stores": "greek-provisions",
     "greek-sea-stores": "greek-provisions",
+    "greek-story-aristophanes-acharnians-object": "greek-wine-skin",
+    "greek-story-aristophanes-clouds-object": "greek-jurors-pay",
+    "greek-story-aristophanes-wealth-sowing-seed": "greek-wheat",
     "greek-travel-cloaks": "greek-trachis-linen"
   };
 
@@ -31709,9 +31444,7 @@
     "greek-story-aeschylus-persians-object": "greek-susa",
     "greek-story-aeschylus-seven-thebes-object": "greek-seven-gates",
     "greek-story-aeschylus-suppliant-women-object": "greek-argos-sanctuary",
-    "greek-story-aristophanes-acharnians-object": "greek-acharnae",
     "greek-story-aristophanes-birds-speaking-sprig": "greek-bird-wilderness",
-    "greek-story-aristophanes-clouds-object": "greek-thinkery",
     "greek-story-aristophanes-frogs-object": "greek-underworld",
     "greek-story-aristophanes-knights-object": "greek-demos-house",
     "greek-story-aristophanes-lysistrata-object": "greek-acropolis",
@@ -31720,7 +31453,6 @@
     "greek-story-aristophanes-wasps-licked-bowl": "greek-jury-house",
     "greek-story-aristophanes-wasps-object": "greek-jury-house",
     "greek-story-aristophanes-wealth-object": "greek-attic-farm",
-    "greek-story-aristophanes-wealth-sowing-seed": "greek-attic-farm",
     "greek-story-euripides-alcestis-object": "greek-pherae",
     "greek-story-euripides-andromache-object": "greek-thetis",
     "greek-story-euripides-bacchae-object": "greek-cithaeron-shrine",

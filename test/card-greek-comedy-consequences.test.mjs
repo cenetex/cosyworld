@@ -16,6 +16,7 @@ import {
   legalActions,
   play,
 } from "../v2/card-game/world.mjs";
+import { handOver } from "./helpers/greek-objects.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -52,13 +53,13 @@ describe("comedy aftermath cards", () => {
       work: "birds",
       place: "greek-bird-wilderness",
       labels: ["Build the smoke gate", "Call the birds to council"],
-      aftermath: ["smoke-gate-pass", "speaking-sprig"],
+      aftermath: [null, "speaking-sprig"],
     },
     {
       work: "assemblywomen",
       place: "greek-assembly",
       labels: ["Open the pot to everyone", "Reserve grain for tomorrow"],
-      aftermath: ["open-pot-bread-supply", "barley-reserve"],
+      aftermath: ["open-pot-bread-supply", null],
     },
   ])(
     "offers both civic decisions in $work after hearing the dispute",
@@ -102,8 +103,10 @@ describe("comedy aftermath cards", () => {
           world.packs[PACK].receipts[answerIds[1 - index]],
         ).toBeUndefined();
         expect(recapOf(world, stem).map(([id]) => id)).toEqual([choiceId]);
-        expect(available(world, aftermath[index])).toBe(true);
-        expect(available(world, aftermath[1 - index])).toBe(false);
+        if (aftermath[index])
+          expect(available(world, aftermath[index])).toBe(true);
+        if (aftermath[1 - index])
+          expect(available(world, aftermath[1 - index])).toBe(false);
         expect(
           legalActions(world).some((a) => answerIds.includes(a.choiceId)),
         ).toBe(false);
@@ -114,7 +117,6 @@ describe("comedy aftermath cards", () => {
   it.each([
     ["wasps", "second", "licked-bowl", "set-bowl-aside"],
     ["birds", "second", "speaking-sprig", "mark-council-turn"],
-    ["wealth", "first", "sowing-seed", "sow-last-furrow"],
   ])(
     "commits the %s follow-up gift and uses its object for good",
     (work, branch, reward, followup) => {
@@ -160,6 +162,31 @@ describe("comedy aftermath cards", () => {
       );
     },
   );
+
+  it("takes Grain for Chremylus's last furrow and sends it home", () => {
+    const stem = stemFor("wealth");
+    const choiceId = `${stem}-sow-last-furrow`;
+    const grain = "greek-wheat";
+    const { subject: target, text } = choices.get(choiceId);
+    const before = comedyAt("greek-attic-farm");
+    before.s = handOver(before.s, grain);
+    expect(packGiveChoice(before.s, {
+      kind: "give", actor: "vale", item: grain, target,
+    })).toBeNull();
+    const settled = settle(stem, "first");
+    settled.s = handOver(settled.s, grain);
+    const { action } = cardPlay(settled.s, [grain, target]);
+    expect(action).toMatchObject({ kind: "give", item: grain, target });
+    expect(packGiveChoice(settled.s, action)?.choiceId).toBe(choiceId);
+    const completed = play(settled.s, action, settled.s.revision);
+    expect(completed.ok, completed.error).toBe(true);
+    const world = decodeSave(encodeSave(completed.state));
+    expect(world.packs[PACK].receipts[choiceId]).toBe(world.turn);
+    expect(world.log.findLast((e) => e.verb === "give" && e.itemId === grain))
+      .toMatchObject({ targetId: target, accepted: true, text });
+    expect(world.gone ?? []).not.toContain(grain);
+    expect(world.items[grain].holder).not.toBe("vale");
+  });
 
   it("dispatches the summons after the traveler hears the assembly’s account", () => {
     const stem = stemFor("thesmophoria");

@@ -137,7 +137,11 @@ describe("Greek Honey offerings", () => {
 describe("Greek Olive Oil", () => {
   it("uses the Pherae vigil oil locally while the portable flask remains in hand", () => {
     const t = traveler(greekStart()).take(OIL);
-    expect(itemCopies(OIL)).toEqual([OIL, "greek-acharnae-oil"]);
+    expect(itemCopies(OIL)).toEqual([
+      OIL,
+      "greek-acharnae-household-bond",
+      "greek-acharnae-oil",
+    ]);
     const lampOil = structuredClone(t.s.items.oil);
     settle(arrive(t, PHERAE), ALC, "first");
     const servant = `${ALC}-first`;

@@ -328,16 +328,18 @@
     },
     "aristophanes-acharnians": {
       "at": "greek-acharnae",
-      "opening": "Athens is still at war, and my truce covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through. Give Dicaeopolis the seal for a household sale. Give the Megarian the seal to open the stall.",
+      "item": "greek-wine-skin",
+      "opening": "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through. Give Dicaeopolis Wine to drink to a household truce. Give the Megarian Wine to pour for the whole market.",
       "outcomes": [
         {
-          "label": "Seal the household sale",
-          "text": "Dicaeopolis seals the private sale and buys salt for his table, while the charcoal burners go home with their bread unsalted. “Talk to me for a household bond,” he adds. “Take it to Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.”",
+          "label": "Drink to the household truce",
+          "text": "Dicaeopolis drinks to his private truce and buys salt for his own table, while the charcoal burners go home with their bread unsalted. “Talk to me before you go,” he adds. “I have oil from my press for Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.”",
           "spend": true
         },
         {
           "label": "Open the Megarian’s stall",
-          "text": "The Megarian lays the seal beside the scales and drops the rope, so the charcoal burners trade their bread for salt in the open market. “Read our agreement here before you go,” he says. “Tell Thaleia at Piraeus what the market agreed.”"
+          "text": "The Megarian pours the Wine for both sides of the rope and then drops it, so the charcoal burners trade their bread for salt in the open market. “Tell Thaleia at Piraeus what the market agreed,” he says.",
+          "spend": true
         }
       ]
     },
@@ -356,14 +358,16 @@
     },
     "aristophanes-clouds": {
       "at": "greek-thinkery",
-      "opening": "My son's horses eat better than I do, and their creditor wants payment. My son says the Thinkery can explain why a horse brought home before the contract was signed was never bought at all. Give Strepsiades the tablet to dispute the debt. Give the creditor the tablet to settle in oats.",
+      "item": "greek-jurors-pay",
+      "opening": "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all. Give Strepsiades the Obols and let him argue the debt away. Give the creditor the Obols to settle the debt.",
       "outcomes": [
         {
-          "text": "Strepsiades keeps the tablet as proof of the disputed sale, and his son uses the same argument about their last loaf before claiming it for himself.",
+          "text": "Strepsiades pockets the obols and argues that a debt nobody can define was never owed, and his son uses the same argument about their last loaf before claiming it for himself.",
           "spend": true
         },
         {
-          "text": "The creditor marks the tablet paid and sets it on the bench, then leaves with a sack of oats while Strepsiades keeps his loaf."
+          "text": "The creditor counts the obols twice, calls the horses paid for and leaves with a sack of oats while Strepsiades keeps his loaf.",
+          "spend": true
         }
       ]
     },
@@ -400,7 +404,7 @@
       "outcomes": [
         {
           "label": "Build the smoke gate",
-          "text": "Peisthetaerus plants the peg for the smoke gate. The first builders string a line from it and leave no gap for a god who has arrived without a pass."
+          "text": "Peisthetaerus plants the peg for the smoke gate. The first builders string a line from it, and no supper smoke rises to the gods without the birds' leave."
         },
         {
           "label": "Call the birds to council",
@@ -424,7 +428,8 @@
     },
     "aristophanes-frogs": {
       "at": "greek-underworld",
-      "opening": "Dionysus is looking for a poet Athens can use, and Charon has room for one of us. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars. Pay Aeschylus' passage to Athens. Pay Euripides' passage to Athens.",
+      "item": "greek-jurors-pay",
+      "opening": "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars. Pay Aeschylus' passage to Athens. Pay Euripides' passage to Athens.",
       "outcomes": [
         {
           "text": "Aeschylus pays Charon, claims the seat in the bow and calls for a chorus that can march in time. Euripides is left with the seat of tragedy below and an audience that has heard all his endings.",
@@ -456,14 +461,14 @@
     },
     "aristophanes-wealth": {
       "at": "greek-attic-farm",
-      "opening": "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a fee for telling the city what has happened. Give Chremylus the coin for seed. Give the informer the coin to file his claim.",
+      "opening": "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck. Give Chremylus the coin for seed. Give the informer the coin to keep him quiet.",
       "outcomes": [
         {
-          "text": "Chremylus spends the coin on seed and starts sowing, while the informer takes his complaint home for lack of anyone who will finance it.",
+          "text": "Chremylus spends the coin on seed and sows until the bag runs out one furrow short, while the informer goes home with nothing to tell.",
           "spend": true
         },
         {
-          "text": "The informer pays the filing fee and brings a fresh claim against Chremylus, leaving his field unseeded while the grain is kept back as surety.",
+          "text": "The informer bites the coin, pockets it and loads Chremylus's seed grain onto his own cart for good measure. The field stays bare.",
           "spend": true
         }
       ]

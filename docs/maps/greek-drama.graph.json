@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 54,
+  "revision": 55,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -2179,7 +2179,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -2565,7 +2565,7 @@
         "follows": "live",
         "seal": {
           "kind": "item",
-          "target": "greek-story-aristophanes-acharnians-object",
+          "target": "greek-wine-skin",
           "to": "greek-story-aristophanes-acharnians-second"
         },
         "prerequisites": {
@@ -2580,7 +2580,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -5400,7 +5400,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -5485,7 +5485,7 @@
       {
         "id": "item:greek-story-aristophanes-frogs-object",
         "kind": "item",
-        "title": "Poet's Ferry Obol appears",
+        "title": "Obols appears",
         "cond": {
           "op": "and",
           "of": [
@@ -5602,7 +5602,7 @@
       {
         "id": "item:greek-acharnae-household-bond",
         "kind": "item",
-        "title": "Dicaeopolis’s Household Bond appears",
+        "title": "Olive Oil appears",
         "cond": {
           "op": "and",
           "of": [
@@ -5632,64 +5632,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-acharnae-quay-ledger",
-        "kind": "item",
-        "title": "Acharnae Orders in the Quay Ledger appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "choice(key=greek-acharnae-quay-order,value=public)"
-                },
-                {
-                  "op": "atom",
-                  "atom": "choice(key=greek-acharnae-quay-order,value=private)"
-                }
-              ]
-            }
-          ]
-        },
-        "words": "(greek-acharnae-quay-order chosen as public or greek-acharnae-quay-order chosen as private)",
-        "ids": "(greek-acharnae-quay-order chosen as public or greek-acharnae-quay-order chosen as private)",
-        "latch": [
-          "choice(key=greek-acharnae-quay-order,value=private)",
-          "choice(key=greek-acharnae-quay-order,value=public)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-acharnae-accept-private-order",
-            "greek-acharnae-accept-public-order",
-            "greek-acharnae-sign-household-bond",
-            "greek-story-aristophanes-acharnians-first-answer",
-            "greek-story-aristophanes-acharnians-hear",
-            "greek-story-aristophanes-acharnians-second-answer"
-          ],
-          "choice": [
-            "greek-acharnae-quay-order=private",
-            "greek-acharnae-quay-order=public",
-            "greek-story-aristophanes-acharnians-outcome=first",
-            "greek-story-aristophanes-acharnians-outcome=second"
-          ],
-          "flag": [
-            "greek-acharnae-household-bond-signed",
-            "greek-story-aristophanes-acharnians-heard"
-          ],
-          "item": [
-            "greek-acharnae-household-bond",
-            "greek-story-aristophanes-acharnians-object"
-          ],
-          "resident": [
-            "greek-story-aristophanes-acharnians-second"
+            "greek-wine-skin"
           ]
         }
       },
@@ -5887,86 +5830,6 @@
         }
       },
       {
-        "id": "item:greek-story-aristophanes-knights-private-supper-tally",
-        "kind": "item",
-        "title": "Private Supper Tally appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aristophanes-knights-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-knights-outcome chosen as first",
-        "ids": "greek-story-aristophanes-knights-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-aristophanes-knights-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-acharnians-first-answer",
-            "greek-story-aristophanes-acharnians-hear",
-            "greek-story-aristophanes-acharnians-second-answer",
-            "greek-story-aristophanes-knights-first-answer",
-            "greek-story-aristophanes-knights-hear"
-          ],
-          "choice": [
-            "greek-story-aristophanes-acharnians-outcome=first",
-            "greek-story-aristophanes-acharnians-outcome=second",
-            "greek-story-aristophanes-knights-outcome=first"
-          ],
-          "flag": [
-            "greek-story-aristophanes-acharnians-heard",
-            "greek-story-aristophanes-knights-heard"
-          ],
-          "item": [
-            "greek-story-aristophanes-acharnians-object",
-            "greek-story-aristophanes-knights-object"
-          ],
-          "resident": [
-            "greek-story-aristophanes-acharnians-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-story-aristophanes-clouds-counter-plea",
-        "kind": "item",
-        "title": "Counter-Plea Tablet appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aristophanes-clouds-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-clouds-outcome chosen as first",
-        "ids": "greek-story-aristophanes-clouds-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-aristophanes-clouds-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-clouds-first-answer",
-            "greek-story-aristophanes-clouds-hear"
-          ],
-          "choice": [
-            "greek-story-aristophanes-clouds-outcome=first"
-          ],
-          "flag": [
-            "greek-story-aristophanes-clouds-heard"
-          ],
-          "item": [
-            "greek-story-aristophanes-clouds-object"
-          ]
-        }
-      },
-      {
         "id": "item:greek-story-aristophanes-wasps-impounded-plate",
         "kind": "item",
         "title": "The Dog’s Impounded Plate appears",
@@ -6089,76 +5952,6 @@
         }
       },
       {
-        "id": "item:greek-story-aristophanes-peace-passage-token",
-        "kind": "item",
-        "title": "Hermes’s Passage Token appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aristophanes-peace-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-peace-outcome chosen as second",
-        "ids": "greek-story-aristophanes-peace-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-aristophanes-peace-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-peace-hear",
-            "greek-story-aristophanes-peace-second-answer"
-          ],
-          "choice": [
-            "greek-story-aristophanes-peace-outcome=second"
-          ],
-          "flag": [
-            "greek-story-aristophanes-peace-heard"
-          ],
-          "item": [
-            "greek-story-aristophanes-peace-object"
-          ],
-          "resident": [
-            "greek-story-aristophanes-peace-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-story-aristophanes-birds-smoke-gate-pass",
-        "kind": "item",
-        "title": "Smoke Gate Pass appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aristophanes-birds-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-birds-outcome chosen as first",
-        "ids": "greek-story-aristophanes-birds-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-aristophanes-birds-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-birds-first-answer",
-            "greek-story-aristophanes-birds-hear"
-          ],
-          "choice": [
-            "greek-story-aristophanes-birds-outcome=first"
-          ],
-          "flag": [
-            "greek-story-aristophanes-birds-heard"
-          ]
-        }
-      },
-      {
         "id": "item:greek-story-aristophanes-birds-speaking-sprig",
         "kind": "item",
         "title": "The Sparrows’ Speaking Sprig appears",
@@ -6194,81 +5987,6 @@
         }
       },
       {
-        "id": "item:greek-story-aristophanes-lysistrata-empty-wagon-tally",
-        "kind": "item",
-        "title": "Empty Pay Wagon Tally appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aristophanes-lysistrata-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-lysistrata-outcome chosen as first",
-        "ids": "greek-story-aristophanes-lysistrata-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-aristophanes-lysistrata-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-acropolis-lampito-shares-bread",
-            "greek-story-aristophanes-lysistrata-first-answer"
-          ],
-          "choice": [
-            "greek-story-aristophanes-lysistrata-outcome=first"
-          ],
-          "item": [
-            "greek-bread",
-            "greek-story-aristophanes-lysistrata-object",
-            "greek-water-jar",
-            "greek-wheat"
-          ],
-          "resident": [
-            "greek-story-aristophanes-lysistrata-first"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-story-aristophanes-thesmophoria-speakers-roll",
-        "kind": "item",
-        "title": "Festival Speakers’ Roll appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aristophanes-thesmophoria-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-thesmophoria-outcome chosen as first",
-        "ids": "greek-story-aristophanes-thesmophoria-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-aristophanes-thesmophoria-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-frogs-hear",
-            "greek-story-aristophanes-thesmophoria-first-answer",
-            "greek-story-aristophanes-thesmophoria-hear"
-          ],
-          "choice": [
-            "greek-story-aristophanes-thesmophoria-outcome=first"
-          ],
-          "flag": [
-            "greek-story-aristophanes-frogs-heard",
-            "greek-story-aristophanes-thesmophoria-heard"
-          ],
-          "item": [
-            "greek-story-aristophanes-thesmophoria-object"
-          ]
-        }
-      },
-      {
         "id": "item:greek-story-aristophanes-frogs-chorus-staff",
         "kind": "item",
         "title": "Aeschylus’s Chorus Staff appears",
@@ -6290,188 +6008,16 @@
         "prerequisites": {
           "act": [
             "greek-story-aristophanes-frogs-first-answer",
-            "greek-story-aristophanes-frogs-hear",
-            "greek-story-aristophanes-peace-hear"
+            "greek-story-aristophanes-frogs-hear"
           ],
           "choice": [
             "greek-story-aristophanes-frogs-outcome=first"
           ],
           "flag": [
-            "greek-story-aristophanes-frogs-heard",
-            "greek-story-aristophanes-peace-heard"
+            "greek-story-aristophanes-frogs-heard"
           ],
           "item": [
-            "greek-story-aristophanes-frogs-object"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-story-aristophanes-frogs-fare-complaint",
-        "kind": "item",
-        "title": "Complaint Against Charon’s Fare appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aristophanes-frogs-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-frogs-outcome chosen as second",
-        "ids": "greek-story-aristophanes-frogs-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-aristophanes-frogs-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-frogs-hear",
-            "greek-story-aristophanes-frogs-second-answer",
-            "greek-story-aristophanes-peace-hear"
-          ],
-          "choice": [
-            "greek-story-aristophanes-frogs-outcome=second"
-          ],
-          "flag": [
-            "greek-story-aristophanes-frogs-heard",
-            "greek-story-aristophanes-peace-heard"
-          ],
-          "item": [
-            "greek-story-aristophanes-frogs-object"
-          ],
-          "resident": [
-            "greek-story-aristophanes-frogs-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-story-aristophanes-assemblywomen-barley-reserve",
-        "kind": "item",
-        "title": "Tomorrow’s Barley Reserve appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aristophanes-assemblywomen-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-assemblywomen-outcome chosen as second",
-        "ids": "greek-story-aristophanes-assemblywomen-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-aristophanes-assemblywomen-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-assemblywomen-hear",
-            "greek-story-aristophanes-assemblywomen-second-answer"
-          ],
-          "choice": [
-            "greek-story-aristophanes-assemblywomen-outcome=second"
-          ],
-          "flag": [
-            "greek-story-aristophanes-assemblywomen-heard"
-          ],
-          "resident": [
-            "greek-story-aristophanes-assemblywomen-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-story-aristophanes-wealth-sowing-seed",
-        "kind": "item",
-        "title": "Chremylus’s Sowing Seed appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aristophanes-wealth-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-wealth-outcome chosen as first",
-        "ids": "greek-story-aristophanes-wealth-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-aristophanes-wealth-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-acropolis-lampito-shares-bread",
-            "greek-story-aristophanes-lysistrata-first-answer",
-            "greek-story-aristophanes-lysistrata-second-answer",
-            "greek-story-aristophanes-wealth-first-answer",
-            "greek-story-aristophanes-wealth-hear"
-          ],
-          "choice": [
-            "greek-story-aristophanes-lysistrata-outcome=first",
-            "greek-story-aristophanes-lysistrata-outcome=second",
-            "greek-story-aristophanes-wealth-outcome=first"
-          ],
-          "flag": [
-            "greek-story-aristophanes-wealth-heard"
-          ],
-          "item": [
-            "greek-bread",
-            "greek-story-aristophanes-lysistrata-object",
-            "greek-story-aristophanes-wealth-object",
-            "greek-water-jar",
-            "greek-wheat"
-          ],
-          "resident": [
-            "greek-story-aristophanes-lysistrata-first"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-story-aristophanes-wealth-grain-surety",
-        "kind": "item",
-        "title": "Grain Surety Seal appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aristophanes-wealth-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-wealth-outcome chosen as second",
-        "ids": "greek-story-aristophanes-wealth-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-aristophanes-wealth-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-acropolis-lampito-shares-bread",
-            "greek-story-aristophanes-lysistrata-first-answer",
-            "greek-story-aristophanes-lysistrata-second-answer",
-            "greek-story-aristophanes-wealth-hear",
-            "greek-story-aristophanes-wealth-second-answer"
-          ],
-          "choice": [
-            "greek-story-aristophanes-lysistrata-outcome=first",
-            "greek-story-aristophanes-lysistrata-outcome=second",
-            "greek-story-aristophanes-wealth-outcome=second"
-          ],
-          "flag": [
-            "greek-story-aristophanes-wealth-heard"
-          ],
-          "item": [
-            "greek-bread",
-            "greek-story-aristophanes-lysistrata-object",
-            "greek-story-aristophanes-wealth-object",
-            "greek-water-jar",
-            "greek-wheat"
-          ],
-          "resident": [
-            "greek-story-aristophanes-lysistrata-first",
-            "greek-story-aristophanes-wealth-second"
+            "greek-jurors-pay"
           ]
         }
       },
@@ -16148,7 +15694,7 @@
       {
         "id": "act:greek-story-aristophanes-acharnians-first-answer",
         "kind": "act",
-        "title": "Seal the household sale",
+        "title": "Drink to the household truce",
         "cond": {
           "op": "and",
           "of": [
@@ -16158,7 +15704,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-acharnians-object,role=actor)"
+              "atom": "holding(item=greek-wine-skin,role=actor)"
             },
             {
               "op": "atom",
@@ -16166,14 +15712,14 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-acharnians-heard is set and the traveler holds Truce Seal and greek-story-aristophanes-acharnians-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-acharnians-heard is set and the traveler holds greek-story-aristophanes-acharnians-object and greek-story-aristophanes-acharnians-outcome not chosen yet",
+        "words": "greek-story-aristophanes-acharnians-heard is set and the traveler holds Wine and greek-story-aristophanes-acharnians-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-acharnians-heard is set and the traveler holds greek-wine-skin and greek-story-aristophanes-acharnians-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-aristophanes-acharnians-outcome)",
           "flag(key=greek-story-aristophanes-acharnians-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-acharnians-object,role=actor)"
+          "holding(item=greek-wine-skin,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -16183,7 +15729,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ]
         },
         "at": "greek-acharnae",
@@ -16196,7 +15742,7 @@
         ],
         "gives": [],
         "retires": [
-          "greek-story-aristophanes-acharnians-object"
+          "greek-wine-skin"
         ]
       },
       {
@@ -16212,7 +15758,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-acharnians-object,role=actor)"
+              "atom": "holding(item=greek-wine-skin,role=actor)"
             },
             {
               "op": "atom",
@@ -16220,14 +15766,14 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-acharnians-heard is set and the traveler holds Truce Seal and greek-story-aristophanes-acharnians-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-acharnians-heard is set and the traveler holds greek-story-aristophanes-acharnians-object and greek-story-aristophanes-acharnians-outcome not chosen yet",
+        "words": "greek-story-aristophanes-acharnians-heard is set and the traveler holds Wine and greek-story-aristophanes-acharnians-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-acharnians-heard is set and the traveler holds greek-wine-skin and greek-story-aristophanes-acharnians-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-aristophanes-acharnians-outcome)",
           "flag(key=greek-story-aristophanes-acharnians-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-acharnians-object,role=actor)"
+          "holding(item=greek-wine-skin,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -16237,7 +15783,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -16252,7 +15798,9 @@
           "greek-story-aristophanes-acharnians-outcome=second"
         ],
         "gives": [],
-        "retires": []
+        "retires": [
+          "greek-wine-skin"
+        ]
       },
       {
         "id": "act:greek-story-aristophanes-knights-hear",
@@ -16322,8 +15870,8 @@
             "greek-story-aristophanes-knights-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object",
-            "greek-story-aristophanes-knights-object"
+            "greek-story-aristophanes-knights-object",
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -16387,8 +15935,8 @@
             "greek-story-aristophanes-knights-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object",
-            "greek-story-aristophanes-knights-object"
+            "greek-story-aristophanes-knights-object",
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second",
@@ -16441,7 +15989,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-clouds-object,role=actor)"
+              "atom": "holding(item=greek-jurors-pay,role=actor)"
             },
             {
               "op": "atom",
@@ -16449,14 +15997,14 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-clouds-heard is set and the traveler holds Horse Debt Tablet and greek-story-aristophanes-clouds-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-clouds-heard is set and the traveler holds greek-story-aristophanes-clouds-object and greek-story-aristophanes-clouds-outcome not chosen yet",
+        "words": "greek-story-aristophanes-clouds-heard is set and the traveler holds Obols and greek-story-aristophanes-clouds-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-clouds-heard is set and the traveler holds greek-jurors-pay and greek-story-aristophanes-clouds-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-aristophanes-clouds-outcome)",
           "flag(key=greek-story-aristophanes-clouds-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-clouds-object,role=actor)"
+          "holding(item=greek-jurors-pay,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -16466,7 +16014,7 @@
             "greek-story-aristophanes-clouds-heard"
           ],
           "item": [
-            "greek-story-aristophanes-clouds-object"
+            "greek-jurors-pay"
           ]
         },
         "at": "greek-thinkery",
@@ -16479,7 +16027,7 @@
         ],
         "gives": [],
         "retires": [
-          "greek-story-aristophanes-clouds-object"
+          "greek-jurors-pay"
         ]
       },
       {
@@ -16494,7 +16042,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-clouds-object,role=actor)"
+              "atom": "holding(item=greek-jurors-pay,role=actor)"
             },
             {
               "op": "atom",
@@ -16502,14 +16050,14 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-clouds-heard is set and the traveler holds Horse Debt Tablet and greek-story-aristophanes-clouds-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-clouds-heard is set and the traveler holds greek-story-aristophanes-clouds-object and greek-story-aristophanes-clouds-outcome not chosen yet",
+        "words": "greek-story-aristophanes-clouds-heard is set and the traveler holds Obols and greek-story-aristophanes-clouds-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-clouds-heard is set and the traveler holds greek-jurors-pay and greek-story-aristophanes-clouds-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-aristophanes-clouds-outcome)",
           "flag(key=greek-story-aristophanes-clouds-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-clouds-object,role=actor)"
+          "holding(item=greek-jurors-pay,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -16519,7 +16067,7 @@
             "greek-story-aristophanes-clouds-heard"
           ],
           "item": [
-            "greek-story-aristophanes-clouds-object"
+            "greek-jurors-pay"
           ],
           "resident": [
             "greek-story-aristophanes-clouds-second"
@@ -16534,7 +16082,9 @@
           "greek-story-aristophanes-clouds-outcome=second"
         ],
         "gives": [],
-        "retires": []
+        "retires": [
+          "greek-jurors-pay"
+        ]
       },
       {
         "id": "act:greek-story-aristophanes-wasps-hear",
@@ -17093,7 +16643,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-frogs-object,role=actor)"
+              "atom": "holding(item=greek-jurors-pay,role=actor)"
             },
             {
               "op": "atom",
@@ -17101,26 +16651,24 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-frogs-heard is set and the traveler holds Poet's Ferry Obol and greek-story-aristophanes-frogs-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-frogs-heard is set and the traveler holds greek-story-aristophanes-frogs-object and greek-story-aristophanes-frogs-outcome not chosen yet",
+        "words": "greek-story-aristophanes-frogs-heard is set and the traveler holds Obols and greek-story-aristophanes-frogs-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-frogs-heard is set and the traveler holds greek-jurors-pay and greek-story-aristophanes-frogs-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-aristophanes-frogs-outcome)",
           "flag(key=greek-story-aristophanes-frogs-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-frogs-object,role=actor)"
+          "holding(item=greek-jurors-pay,role=actor)"
         ],
         "prerequisites": {
           "act": [
-            "greek-story-aristophanes-frogs-hear",
-            "greek-story-aristophanes-peace-hear"
+            "greek-story-aristophanes-frogs-hear"
           ],
           "flag": [
-            "greek-story-aristophanes-frogs-heard",
-            "greek-story-aristophanes-peace-heard"
+            "greek-story-aristophanes-frogs-heard"
           ],
           "item": [
-            "greek-story-aristophanes-frogs-object"
+            "greek-jurors-pay"
           ]
         },
         "at": "greek-underworld",
@@ -17133,7 +16681,7 @@
         ],
         "gives": [],
         "retires": [
-          "greek-story-aristophanes-frogs-object"
+          "greek-jurors-pay"
         ]
       },
       {
@@ -17148,7 +16696,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-frogs-object,role=actor)"
+              "atom": "holding(item=greek-jurors-pay,role=actor)"
             },
             {
               "op": "atom",
@@ -17156,26 +16704,24 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-frogs-heard is set and the traveler holds Poet's Ferry Obol and greek-story-aristophanes-frogs-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-frogs-heard is set and the traveler holds greek-story-aristophanes-frogs-object and greek-story-aristophanes-frogs-outcome not chosen yet",
+        "words": "greek-story-aristophanes-frogs-heard is set and the traveler holds Obols and greek-story-aristophanes-frogs-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-frogs-heard is set and the traveler holds greek-jurors-pay and greek-story-aristophanes-frogs-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-aristophanes-frogs-outcome)",
           "flag(key=greek-story-aristophanes-frogs-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-frogs-object,role=actor)"
+          "holding(item=greek-jurors-pay,role=actor)"
         ],
         "prerequisites": {
           "act": [
-            "greek-story-aristophanes-frogs-hear",
-            "greek-story-aristophanes-peace-hear"
+            "greek-story-aristophanes-frogs-hear"
           ],
           "flag": [
-            "greek-story-aristophanes-frogs-heard",
-            "greek-story-aristophanes-peace-heard"
+            "greek-story-aristophanes-frogs-heard"
           ],
           "item": [
-            "greek-story-aristophanes-frogs-object"
+            "greek-jurors-pay"
           ],
           "resident": [
             "greek-story-aristophanes-frogs-second"
@@ -17191,7 +16737,7 @@
         ],
         "gives": [],
         "retires": [
-          "greek-story-aristophanes-frogs-object"
+          "greek-jurors-pay"
         ]
       },
       {
@@ -17684,7 +17230,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -17729,7 +17275,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ]
         },
         "at": "greek-acharnae",
@@ -17783,7 +17329,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -17812,7 +17358,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-acharnae-household-bond,role=actor)"
+              "atom": "holding(item=greek-oil-flask,role=actor)"
             },
             {
               "op": "atom",
@@ -17820,18 +17366,17 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-acharnians-outcome chosen as first and the traveler holds Dicaeopolis’s Household Bond and greek-acharnae-quay-order not chosen yet",
-        "ids": "greek-story-aristophanes-acharnians-outcome chosen as first and the traveler holds greek-acharnae-household-bond and greek-acharnae-quay-order not chosen yet",
+        "words": "greek-story-aristophanes-acharnians-outcome chosen as first and the traveler holds Olive Oil and greek-acharnae-quay-order not chosen yet",
+        "ids": "greek-story-aristophanes-acharnians-outcome chosen as first and the traveler holds greek-oil-flask and greek-acharnae-quay-order not chosen yet",
         "latch": [
           "choice(key=greek-story-aristophanes-acharnians-outcome,value=first)",
           "choice_unset(key=greek-acharnae-quay-order)"
         ],
         "live": [
-          "holding(item=greek-acharnae-household-bond,role=actor)"
+          "holding(item=greek-oil-flask,role=actor)"
         ],
         "prerequisites": {
           "act": [
-            "greek-acharnae-sign-household-bond",
             "greek-story-aristophanes-acharnians-first-answer",
             "greek-story-aristophanes-acharnians-hear"
           ],
@@ -17839,12 +17384,11 @@
             "greek-story-aristophanes-acharnians-outcome=first"
           ],
           "flag": [
-            "greek-acharnae-household-bond-signed",
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-acharnae-household-bond",
-            "greek-story-aristophanes-acharnians-object"
+            "greek-oil-flask",
+            "greek-wine-skin"
           ]
         },
         "at": "greek-piraeus",
@@ -17857,7 +17401,7 @@
         ],
         "gives": [],
         "retires": [
-          "greek-acharnae-household-bond"
+          "greek-oil-flask"
         ]
       },
       {
@@ -17874,18 +17418,13 @@
             {
               "op": "atom",
               "atom": "trusted(actor=greek-quay-host,min=2)"
-            },
-            {
-              "op": "atom",
-              "atom": "knows(role=actor,topic=claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order)"
             }
           ]
         },
-        "words": "greek-acharnae-quay-order chosen as private and Thaleia the Quay Host trusts the traveler (level 2) and the traveler knows the testimony in Acharnae Orders in the Quay Ledger",
-        "ids": "greek-acharnae-quay-order chosen as private and greek-quay-host trusts the traveler (level 2) and the traveler knows the testimony in greek-acharnae-quay-ledger",
+        "words": "greek-acharnae-quay-order chosen as private and Thaleia the Quay Host trusts the traveler (level 2)",
+        "ids": "greek-acharnae-quay-order chosen as private and greek-quay-host trusts the traveler (level 2)",
         "latch": [
-          "choice(key=greek-acharnae-quay-order,value=private)",
-          "knows(role=actor,topic=claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order)"
+          "choice(key=greek-acharnae-quay-order,value=private)"
         ],
         "live": [
           "trusted(actor=greek-quay-host,min=2)"
@@ -17893,32 +17432,19 @@
         "prerequisites": {
           "act": [
             "greek-acharnae-accept-private-order",
-            "greek-acharnae-accept-public-order",
-            "greek-acharnae-sign-household-bond",
             "greek-story-aristophanes-acharnians-first-answer",
-            "greek-story-aristophanes-acharnians-hear",
-            "greek-story-aristophanes-acharnians-second-answer"
+            "greek-story-aristophanes-acharnians-hear"
           ],
           "choice": [
             "greek-acharnae-quay-order=private",
-            "greek-acharnae-quay-order=public",
-            "greek-story-aristophanes-acharnians-outcome=first",
-            "greek-story-aristophanes-acharnians-outcome=second"
+            "greek-story-aristophanes-acharnians-outcome=first"
           ],
           "flag": [
-            "greek-acharnae-household-bond-signed",
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-acharnae-household-bond",
-            "greek-acharnae-quay-ledger",
-            "greek-story-aristophanes-acharnians-object"
-          ],
-          "resident": [
-            "greek-story-aristophanes-acharnians-second"
-          ],
-          "topic": [
-            "claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order"
+            "greek-oil-flask",
+            "greek-wine-skin"
           ]
         },
         "at": "greek-piraeus",
@@ -17944,10 +17470,6 @@
               "atom": "trusted(actor=greek-quay-host,min=2)"
             },
             {
-              "op": "atom",
-              "atom": "knows(role=actor,topic=claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order)"
-            },
-            {
               "op": "not",
               "of": [
                 {
@@ -17967,11 +17489,10 @@
             }
           ]
         },
-        "words": "greek-acharnae-quay-order chosen as private and Thaleia the Quay Host trusts the traveler (level 2) and the traveler knows the testimony in Acharnae Orders in the Quay Ledger and not (greek-acharnae-quay-travel-credit has happened) and not (Travel Provisions is used up)",
-        "ids": "greek-acharnae-quay-order chosen as private and greek-quay-host trusts the traveler (level 2) and the traveler knows the testimony in greek-acharnae-quay-ledger and not (greek-acharnae-quay-travel-credit has happened) and not (greek-provisions is used up)",
+        "words": "greek-acharnae-quay-order chosen as private and Thaleia the Quay Host trusts the traveler (level 2) and not (greek-acharnae-quay-travel-credit has happened) and not (Travel Provisions is used up)",
+        "ids": "greek-acharnae-quay-order chosen as private and greek-quay-host trusts the traveler (level 2) and not (greek-acharnae-quay-travel-credit has happened) and not (greek-provisions is used up)",
         "latch": [
           "choice(key=greek-acharnae-quay-order,value=private)",
-          "knows(role=actor,topic=claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order)",
           "receipt(choiceId=greek-acharnae-quay-travel-credit)"
         ],
         "live": [
@@ -17981,32 +17502,19 @@
         "prerequisites": {
           "act": [
             "greek-acharnae-accept-private-order",
-            "greek-acharnae-accept-public-order",
-            "greek-acharnae-sign-household-bond",
             "greek-story-aristophanes-acharnians-first-answer",
-            "greek-story-aristophanes-acharnians-hear",
-            "greek-story-aristophanes-acharnians-second-answer"
+            "greek-story-aristophanes-acharnians-hear"
           ],
           "choice": [
             "greek-acharnae-quay-order=private",
-            "greek-acharnae-quay-order=public",
-            "greek-story-aristophanes-acharnians-outcome=first",
-            "greek-story-aristophanes-acharnians-outcome=second"
+            "greek-story-aristophanes-acharnians-outcome=first"
           ],
           "flag": [
-            "greek-acharnae-household-bond-signed",
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-acharnae-household-bond",
-            "greek-acharnae-quay-ledger",
-            "greek-story-aristophanes-acharnians-object"
-          ],
-          "resident": [
-            "greek-story-aristophanes-acharnians-second"
-          ],
-          "topic": [
-            "claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order"
+            "greek-oil-flask",
+            "greek-wine-skin"
           ]
         },
         "at": "greek-piraeus",
@@ -18063,7 +17571,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -18131,7 +17639,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -18195,9 +17703,9 @@
           ],
           "item": [
             "greek-bread",
-            "greek-story-aristophanes-acharnians-object",
             "greek-water-jar",
-            "greek-wheat"
+            "greek-wheat",
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -19293,6 +18801,7 @@
       {
         "id": "act:greek-story-aristophanes-wealth-sow-last-furrow",
         "kind": "act",
+        "title": "Give Grain for the last furrow",
         "cond": {
           "op": "and",
           "of": [
@@ -19302,17 +18811,17 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-wealth-sowing-seed,role=actor)"
+              "atom": "holding(item=greek-wheat,role=actor)"
             }
           ]
         },
-        "words": "greek-story-aristophanes-wealth-outcome chosen as first and the traveler holds Chremylus’s Sowing Seed",
-        "ids": "greek-story-aristophanes-wealth-outcome chosen as first and the traveler holds greek-story-aristophanes-wealth-sowing-seed",
+        "words": "greek-story-aristophanes-wealth-outcome chosen as first and the traveler holds Grain",
+        "ids": "greek-story-aristophanes-wealth-outcome chosen as first and the traveler holds greek-wheat",
         "latch": [
           "choice(key=greek-story-aristophanes-wealth-outcome,value=first)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-wealth-sowing-seed,role=actor)"
+          "holding(item=greek-wheat,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -19334,7 +18843,6 @@
             "greek-bread",
             "greek-story-aristophanes-lysistrata-object",
             "greek-story-aristophanes-wealth-object",
-            "greek-story-aristophanes-wealth-sowing-seed",
             "greek-water-jar",
             "greek-wheat"
           ],
@@ -19350,7 +18858,7 @@
         "chooses": [],
         "gives": [],
         "retires": [
-          "greek-story-aristophanes-wealth-sowing-seed"
+          "greek-wheat"
         ]
       },
       {
@@ -21777,7 +21285,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ],
           "place": [
             "greek-acharnae-stall"
@@ -21825,7 +21333,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ]
         },
         "at": "greek-acharnae",
@@ -21869,7 +21377,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object"
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second"
@@ -21920,8 +21428,8 @@
             "greek-story-aristophanes-knights-heard"
           ],
           "item": [
-            "greek-story-aristophanes-acharnians-object",
-            "greek-story-aristophanes-knights-object"
+            "greek-story-aristophanes-knights-object",
+            "greek-wine-skin"
           ],
           "resident": [
             "greek-story-aristophanes-acharnians-second",
@@ -21967,7 +21475,7 @@
             "greek-story-aristophanes-clouds-heard"
           ],
           "item": [
-            "greek-story-aristophanes-clouds-object"
+            "greek-jurors-pay"
           ],
           "resident": [
             "greek-story-aristophanes-clouds-second"
@@ -22977,14 +22485,9 @@
           "item:greek-acharnae-household-bond"
         ],
         "gates": [
-          "item:greek-acharnae-household-bond",
-          "item:greek-acharnae-quay-ledger"
+          "item:greek-acharnae-household-bond"
         ],
-        "acts": [
-          "act:greek-acharnae-accept-private-order",
-          "act:greek-acharnae-quay-travel-credit",
-          "act:greek-acharnae-quay-travel-credit-waiting"
-        ]
+        "acts": []
       },
       "greek-ajax-account-ready": {
         "kind": "latch",
@@ -24550,9 +24053,7 @@
           "route:greek-acharnae>greek-acharnae-stall",
           "resident:greek-story-aristophanes-acharnians-second",
           "item:greek-story-aristophanes-knights-object",
-          "item:greek-acharnae-household-bond",
-          "item:greek-acharnae-quay-ledger",
-          "item:greek-story-aristophanes-knights-private-supper-tally"
+          "item:greek-acharnae-household-bond"
         ],
         "acts": [
           "act:greek-story-aristophanes-acharnians-first-answer",
@@ -24586,8 +24087,7 @@
           "resident:greek-story-aristophanes-assemblywomen-second"
         ],
         "gates": [
-          "resident:greek-story-aristophanes-assemblywomen-second",
-          "item:greek-story-aristophanes-assemblywomen-barley-reserve"
+          "resident:greek-story-aristophanes-assemblywomen-second"
         ],
         "acts": [
           "act:greek-story-aristophanes-assemblywomen-first-answer",
@@ -24608,7 +24108,6 @@
         ],
         "gates": [
           "resident:greek-story-aristophanes-birds-second",
-          "item:greek-story-aristophanes-birds-smoke-gate-pass",
           "item:greek-story-aristophanes-birds-speaking-sprig"
         ],
         "acts": [
@@ -24629,8 +24128,7 @@
           "resident:greek-story-aristophanes-clouds-second"
         ],
         "gates": [
-          "resident:greek-story-aristophanes-clouds-second",
-          "item:greek-story-aristophanes-clouds-counter-plea"
+          "resident:greek-story-aristophanes-clouds-second"
         ],
         "acts": [
           "act:greek-story-aristophanes-clouds-first-answer",
@@ -24653,9 +24151,7 @@
         "gates": [
           "resident:greek-story-aristophanes-frogs-second",
           "item:greek-story-aristophanes-thesmophoria-object",
-          "item:greek-story-aristophanes-thesmophoria-speakers-roll",
-          "item:greek-story-aristophanes-frogs-chorus-staff",
-          "item:greek-story-aristophanes-frogs-fare-complaint"
+          "item:greek-story-aristophanes-frogs-chorus-staff"
         ],
         "acts": [
           "act:greek-story-aristophanes-thesmophoria-first-answer",
@@ -24677,8 +24173,7 @@
           "resident:greek-story-aristophanes-knights-second"
         ],
         "gates": [
-          "resident:greek-story-aristophanes-knights-second",
-          "item:greek-story-aristophanes-knights-private-supper-tally"
+          "resident:greek-story-aristophanes-knights-second"
         ],
         "acts": [
           "act:greek-story-aristophanes-knights-first-answer",
@@ -24711,16 +24206,11 @@
         "gates": [
           "resident:greek-story-aristophanes-peace-second",
           "item:greek-story-aristophanes-frogs-object",
-          "item:greek-story-aristophanes-peace-rimstone-wedge",
-          "item:greek-story-aristophanes-peace-passage-token",
-          "item:greek-story-aristophanes-frogs-chorus-staff",
-          "item:greek-story-aristophanes-frogs-fare-complaint"
+          "item:greek-story-aristophanes-peace-rimstone-wedge"
         ],
         "acts": [
           "act:greek-story-aristophanes-peace-first-answer",
-          "act:greek-story-aristophanes-peace-second-answer",
-          "act:greek-story-aristophanes-frogs-first-answer",
-          "act:greek-story-aristophanes-frogs-second-answer"
+          "act:greek-story-aristophanes-peace-second-answer"
         ]
       },
       "greek-story-aristophanes-thesmophoria-heard": {
@@ -24735,8 +24225,7 @@
           "resident:greek-story-aristophanes-thesmophoria-second"
         ],
         "gates": [
-          "resident:greek-story-aristophanes-thesmophoria-second",
-          "item:greek-story-aristophanes-thesmophoria-speakers-roll"
+          "resident:greek-story-aristophanes-thesmophoria-second"
         ],
         "acts": [
           "act:greek-story-aristophanes-thesmophoria-first-answer",
@@ -24778,9 +24267,7 @@
           "resident:greek-story-aristophanes-wealth-second"
         ],
         "gates": [
-          "resident:greek-story-aristophanes-wealth-second",
-          "item:greek-story-aristophanes-wealth-sowing-seed",
-          "item:greek-story-aristophanes-wealth-grain-surety"
+          "resident:greek-story-aristophanes-wealth-second"
         ],
         "acts": [
           "act:greek-story-aristophanes-wealth-first-answer",
@@ -25220,9 +24707,12 @@
         "name": "Grain",
         "holder": "greek-baker",
         "home": "greek-piraeus",
-        "consumedBy": [],
+        "consumedBy": [
+          "greek-story-aristophanes-wealth-sow-last-furrow"
+        ],
         "readBy": [
-          "act:greek-dione-recover-wheat"
+          "act:greek-dione-recover-wheat",
+          "act:greek-story-aristophanes-wealth-sow-last-furrow"
         ]
       },
       {
@@ -25239,9 +24729,13 @@
         "holder": "greek-gate",
         "home": "greek-gate",
         "consumedBy": [
+          "greek-story-aristophanes-acharnians-first-answer",
+          "greek-story-aristophanes-acharnians-second-answer",
           "greek-story-euripides-cyclops-second-answer"
         ],
         "readBy": [
+          "act:greek-story-aristophanes-acharnians-first-answer",
+          "act:greek-story-aristophanes-acharnians-second-answer",
           "act:greek-story-euripides-cyclops-second-answer"
         ]
       },
@@ -25251,9 +24745,11 @@
         "holder": "greek-courtyard",
         "home": "greek-colonus",
         "consumedBy": [
+          "greek-acharnae-accept-private-order",
           "greek-anoint-polynices"
         ],
         "readBy": [
+          "act:greek-acharnae-accept-private-order",
           "act:greek-anoint-polynices",
           "act:greek-colonus-household-shelter",
           "act:greek-open-door-colonus-water",
@@ -25752,18 +25248,6 @@
         ]
       },
       {
-        "id": "greek-story-aristophanes-acharnians-object",
-        "name": "Truce Seal",
-        "holder": "greek-story-aristophanes-lysistrata-second",
-        "consumedBy": [
-          "greek-story-aristophanes-acharnians-first-answer"
-        ],
-        "readBy": [
-          "act:greek-story-aristophanes-acharnians-first-answer",
-          "act:greek-story-aristophanes-acharnians-second-answer"
-        ]
-      },
-      {
         "id": "greek-story-aristophanes-knights-object",
         "name": "Covered Pantry Basket",
         "holder": "greek-acharnae",
@@ -25773,18 +25257,6 @@
         "readBy": [
           "act:greek-story-aristophanes-knights-first-answer",
           "act:greek-story-aristophanes-knights-second-answer"
-        ]
-      },
-      {
-        "id": "greek-story-aristophanes-clouds-object",
-        "name": "Horse Debt Tablet",
-        "holder": "greek-story-aristophanes-assemblywomen-first",
-        "consumedBy": [
-          "greek-story-aristophanes-clouds-first-answer"
-        ],
-        "readBy": [
-          "act:greek-story-aristophanes-clouds-first-answer",
-          "act:greek-story-aristophanes-clouds-second-answer"
         ]
       },
       {
@@ -25836,16 +25308,11 @@
       },
       {
         "id": "greek-story-aristophanes-frogs-object",
-        "name": "Poet's Ferry Obol",
+        "name": "Obols",
         "holder": "greek-story-aristophanes-peace-second",
-        "consumedBy": [
-          "greek-story-aristophanes-frogs-first-answer",
-          "greek-story-aristophanes-frogs-second-answer"
-        ],
-        "readBy": [
-          "act:greek-story-aristophanes-frogs-first-answer",
-          "act:greek-story-aristophanes-frogs-second-answer"
-        ]
+        "home": "greek-divine-heights",
+        "consumedBy": [],
+        "readBy": []
       },
       {
         "id": "greek-story-aristophanes-wealth-object",
@@ -25872,24 +25339,11 @@
       },
       {
         "id": "greek-acharnae-household-bond",
-        "name": "Dicaeopolis’s Household Bond",
+        "name": "Olive Oil",
         "holder": "greek-acharnae",
-        "consumedBy": [
-          "greek-acharnae-accept-private-order"
-        ],
-        "readBy": [
-          "act:greek-acharnae-accept-private-order"
-        ]
-      },
-      {
-        "id": "greek-acharnae-quay-ledger",
-        "name": "Acharnae Orders in the Quay Ledger",
-        "holder": "greek-piraeus",
+        "home": "greek-acharnae",
         "consumedBy": [],
-        "readBy": [
-          "act:greek-acharnae-quay-travel-credit",
-          "act:greek-acharnae-quay-travel-credit-waiting"
-        ]
+        "readBy": []
       },
       {
         "id": "greek-areopagus-cilissa-testimony",
@@ -25930,20 +25384,6 @@
         ]
       },
       {
-        "id": "greek-story-aristophanes-knights-private-supper-tally",
-        "name": "Private Supper Tally",
-        "holder": "greek-demos-house",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-story-aristophanes-clouds-counter-plea",
-        "name": "Counter-Plea Tablet",
-        "holder": "greek-thinkery",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-story-aristophanes-wasps-impounded-plate",
         "name": "The Dog’s Impounded Plate",
         "holder": "greek-jury-house",
@@ -25969,20 +25409,6 @@
         "readBy": []
       },
       {
-        "id": "greek-story-aristophanes-peace-passage-token",
-        "name": "Hermes’s Passage Token",
-        "holder": "greek-divine-heights",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-story-aristophanes-birds-smoke-gate-pass",
-        "name": "Smoke Gate Pass",
-        "holder": "greek-bird-wilderness",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-story-aristophanes-birds-speaking-sprig",
         "name": "The Sparrows’ Speaking Sprig",
         "holder": "greek-story-aristophanes-peace-first",
@@ -25994,55 +25420,9 @@
         ]
       },
       {
-        "id": "greek-story-aristophanes-lysistrata-empty-wagon-tally",
-        "name": "Empty Pay Wagon Tally",
-        "holder": "greek-acropolis",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-story-aristophanes-thesmophoria-speakers-roll",
-        "name": "Festival Speakers’ Roll",
-        "holder": "greek-festival",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-story-aristophanes-frogs-chorus-staff",
         "name": "Aeschylus’s Chorus Staff",
         "holder": "greek-underworld",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-story-aristophanes-frogs-fare-complaint",
-        "name": "Complaint Against Charon’s Fare",
-        "holder": "greek-underworld",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-story-aristophanes-assemblywomen-barley-reserve",
-        "name": "Tomorrow’s Barley Reserve",
-        "holder": "greek-assembly",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-story-aristophanes-wealth-sowing-seed",
-        "name": "Chremylus’s Sowing Seed",
-        "holder": "greek-story-aristophanes-acharnians-first",
-        "consumedBy": [
-          "greek-story-aristophanes-wealth-sow-last-furrow"
-        ],
-        "readBy": [
-          "act:greek-story-aristophanes-wealth-sow-last-furrow"
-        ]
-      },
-      {
-        "id": "greek-story-aristophanes-wealth-grain-surety",
-        "name": "Grain Surety Seal",
-        "holder": "greek-attic-farm",
         "consumedBy": [],
         "readBy": []
       },
@@ -26077,10 +25457,21 @@
       },
       {
         "id": "greek-jurors-pay",
-        "name": "Juror’s Pay",
+        "name": "Obols",
         "holder": "greek-assembly",
-        "consumedBy": [],
-        "readBy": []
+        "home": "greek-assembly",
+        "consumedBy": [
+          "greek-story-aristophanes-clouds-first-answer",
+          "greek-story-aristophanes-clouds-second-answer",
+          "greek-story-aristophanes-frogs-first-answer",
+          "greek-story-aristophanes-frogs-second-answer"
+        ],
+        "readBy": [
+          "act:greek-story-aristophanes-clouds-first-answer",
+          "act:greek-story-aristophanes-clouds-second-answer",
+          "act:greek-story-aristophanes-frogs-first-answer",
+          "act:greek-story-aristophanes-frogs-second-answer"
+        ]
       },
       {
         "id": "greek-honey-cake",
@@ -26508,7 +25899,7 @@
     "needs": {
       "act:greek-acharnae-accept-private-order": [
         "choice:greek-story-aristophanes-acharnians-outcome=first",
-        "item:greek-acharnae-household-bond",
+        "item:greek-oil-flask",
         "place:greek-piraeus",
         "resident:greek-quay-host"
       ],
@@ -26561,14 +25952,12 @@
       "act:greek-acharnae-quay-travel-credit": [
         "choice:greek-acharnae-quay-order=private",
         "place:greek-piraeus",
-        "resident:greek-quay-host",
-        "topic:claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order"
+        "resident:greek-quay-host"
       ],
       "act:greek-acharnae-quay-travel-credit-waiting": [
         "choice:greek-acharnae-quay-order=private",
         "place:greek-piraeus",
-        "resident:greek-quay-host",
-        "topic:claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order"
+        "resident:greek-quay-host"
       ],
       "act:greek-acharnae-sign-household-bond": [
         "choice:greek-story-aristophanes-acharnians-outcome=first",
@@ -27454,7 +26843,7 @@
       ],
       "act:greek-story-aristophanes-acharnians-first-answer": [
         "flag:greek-story-aristophanes-acharnians-heard",
-        "item:greek-story-aristophanes-acharnians-object",
+        "item:greek-wine-skin",
         "place:greek-acharnae",
         "resident:greek-story-aristophanes-acharnians-first"
       ],
@@ -27464,7 +26853,7 @@
       ],
       "act:greek-story-aristophanes-acharnians-second-answer": [
         "flag:greek-story-aristophanes-acharnians-heard",
-        "item:greek-story-aristophanes-acharnians-object",
+        "item:greek-wine-skin",
         "place:greek-acharnae",
         "resident:greek-story-aristophanes-acharnians-second"
       ],
@@ -27509,7 +26898,7 @@
       ],
       "act:greek-story-aristophanes-clouds-first-answer": [
         "flag:greek-story-aristophanes-clouds-heard",
-        "item:greek-story-aristophanes-clouds-object",
+        "item:greek-jurors-pay",
         "place:greek-thinkery",
         "resident:greek-story-aristophanes-clouds-first"
       ],
@@ -27524,13 +26913,13 @@
       ],
       "act:greek-story-aristophanes-clouds-second-answer": [
         "flag:greek-story-aristophanes-clouds-heard",
-        "item:greek-story-aristophanes-clouds-object",
+        "item:greek-jurors-pay",
         "place:greek-thinkery",
         "resident:greek-story-aristophanes-clouds-second"
       ],
       "act:greek-story-aristophanes-frogs-first-answer": [
         "flag:greek-story-aristophanes-frogs-heard",
-        "item:greek-story-aristophanes-frogs-object",
+        "item:greek-jurors-pay",
         "place:greek-underworld",
         "resident:greek-story-aristophanes-frogs-first"
       ],
@@ -27540,7 +26929,7 @@
       ],
       "act:greek-story-aristophanes-frogs-second-answer": [
         "flag:greek-story-aristophanes-frogs-heard",
-        "item:greek-story-aristophanes-frogs-object",
+        "item:greek-jurors-pay",
         "place:greek-underworld",
         "resident:greek-story-aristophanes-frogs-second"
       ],
@@ -27662,7 +27051,7 @@
       ],
       "act:greek-story-aristophanes-wealth-sow-last-furrow": [
         "choice:greek-story-aristophanes-wealth-outcome=first",
-        "item:greek-story-aristophanes-wealth-sowing-seed",
+        "item:greek-wheat",
         "place:greek-attic-farm",
         "resident:greek-story-aristophanes-wealth-first"
       ],
@@ -28624,10 +28013,6 @@
       "item:greek-acharnae-household-bond": [
         "flag:greek-acharnae-household-bond-signed"
       ],
-      "item:greek-acharnae-quay-ledger": [
-        "choice:greek-acharnae-quay-order=private",
-        "choice:greek-acharnae-quay-order=public"
-      ],
       "item:greek-aeschylean-cassandra-deposition": [
         "choice:greek-atreid-account=aeschylus",
         "choice:greek-story-aeschylus-agamemnon-outcome=second"
@@ -28801,23 +28186,11 @@
         "choice:greek-atreid-response=hearing",
         "choice:greek-atreid-response=refusal"
       ],
-      "item:greek-story-aristophanes-assemblywomen-barley-reserve": [
-        "choice:greek-story-aristophanes-assemblywomen-outcome=second"
-      ],
-      "item:greek-story-aristophanes-birds-smoke-gate-pass": [
-        "choice:greek-story-aristophanes-birds-outcome=first"
-      ],
       "item:greek-story-aristophanes-birds-speaking-sprig": [
         "choice:greek-story-aristophanes-birds-outcome=second"
       ],
-      "item:greek-story-aristophanes-clouds-counter-plea": [
-        "choice:greek-story-aristophanes-clouds-outcome=first"
-      ],
       "item:greek-story-aristophanes-frogs-chorus-staff": [
         "choice:greek-story-aristophanes-frogs-outcome=first"
-      ],
-      "item:greek-story-aristophanes-frogs-fare-complaint": [
-        "choice:greek-story-aristophanes-frogs-outcome=second"
       ],
       "item:greek-story-aristophanes-frogs-object": [
         "flag:greek-story-aristophanes-peace-heard"
@@ -28826,23 +28199,11 @@
         "choice:greek-story-aristophanes-acharnians-outcome=first",
         "choice:greek-story-aristophanes-acharnians-outcome=second"
       ],
-      "item:greek-story-aristophanes-knights-private-supper-tally": [
-        "choice:greek-story-aristophanes-knights-outcome=first"
-      ],
-      "item:greek-story-aristophanes-lysistrata-empty-wagon-tally": [
-        "choice:greek-story-aristophanes-lysistrata-outcome=first"
-      ],
-      "item:greek-story-aristophanes-peace-passage-token": [
-        "choice:greek-story-aristophanes-peace-outcome=second"
-      ],
       "item:greek-story-aristophanes-peace-rimstone-wedge": [
         "choice:greek-story-aristophanes-peace-outcome=first"
       ],
       "item:greek-story-aristophanes-thesmophoria-object": [
         "flag:greek-story-aristophanes-frogs-heard"
-      ],
-      "item:greek-story-aristophanes-thesmophoria-speakers-roll": [
-        "choice:greek-story-aristophanes-thesmophoria-outcome=first"
       ],
       "item:greek-story-aristophanes-wasps-impounded-plate": [
         "choice:greek-story-aristophanes-wasps-outcome=first"
@@ -28854,15 +28215,9 @@
         "choice:greek-story-aeschylus-eumenides-outcome=first",
         "choice:greek-story-aeschylus-eumenides-outcome=second"
       ],
-      "item:greek-story-aristophanes-wealth-grain-surety": [
-        "choice:greek-story-aristophanes-wealth-outcome=second"
-      ],
       "item:greek-story-aristophanes-wealth-object": [
         "choice:greek-story-aristophanes-lysistrata-outcome=first",
         "choice:greek-story-aristophanes-lysistrata-outcome=second"
-      ],
-      "item:greek-story-aristophanes-wealth-sowing-seed": [
-        "choice:greek-story-aristophanes-wealth-outcome=first"
       ],
       "item:greek-story-euripides-cyclops-object": [
         "flag:greek-story-sophocles-philoctetes-heard"
@@ -29146,7 +28501,7 @@
       ],
       "route:greek-acharnae>greek-acharnae-stall": [
         "choice:greek-story-aristophanes-acharnians-outcome=second",
-        "item:greek-story-aristophanes-acharnians-object",
+        "item:greek-wine-skin",
         "resident:greek-story-aristophanes-acharnians-second"
       ],
       "route:greek-argive-jury>greek-argive-farm": [
@@ -29176,10 +28531,6 @@
         "item:greek-creon-writ",
         "item:greek-olive-branch",
         "resident:greek-guard"
-      ],
-      "topic:claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order": [
-        "act:greek-acharnae-accept-private-order",
-        "item:greek-acharnae-quay-ledger"
       ],
       "topic:claim:greek-drama:greek-aeschylean-cassandra-deposition:warning": [
         "item:greek-aeschylean-cassandra-deposition"
@@ -29870,25 +29221,10 @@
       "class": "latch",
       "words": "greek-story-aristophanes-assemblywomen-outcome chosen as first"
     },
-    "choice(key=greek-story-aristophanes-assemblywomen-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aristophanes-assemblywomen-outcome chosen as second"
-    },
-    "choice(key=greek-story-aristophanes-birds-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aristophanes-birds-outcome chosen as first"
-    },
     "choice(key=greek-story-aristophanes-birds-outcome,value=second)": {
       "kind": "choice",
       "class": "latch",
       "words": "greek-story-aristophanes-birds-outcome chosen as second"
-    },
-    "choice(key=greek-story-aristophanes-clouds-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aristophanes-clouds-outcome chosen as first"
     },
     "choice(key=greek-story-aristophanes-clouds-outcome,value=second)": {
       "kind": "choice",
@@ -29899,16 +29235,6 @@
       "kind": "choice",
       "class": "latch",
       "words": "greek-story-aristophanes-frogs-outcome chosen as first"
-    },
-    "choice(key=greek-story-aristophanes-frogs-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aristophanes-frogs-outcome chosen as second"
-    },
-    "choice(key=greek-story-aristophanes-knights-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aristophanes-knights-outcome chosen as first"
     },
     "choice(key=greek-story-aristophanes-knights-outcome,value=second)": {
       "kind": "choice",
@@ -29930,16 +29256,6 @@
       "class": "latch",
       "words": "greek-story-aristophanes-peace-outcome chosen as first"
     },
-    "choice(key=greek-story-aristophanes-peace-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aristophanes-peace-outcome chosen as second"
-    },
-    "choice(key=greek-story-aristophanes-thesmophoria-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aristophanes-thesmophoria-outcome chosen as first"
-    },
     "choice(key=greek-story-aristophanes-thesmophoria-outcome,value=second)": {
       "kind": "choice",
       "class": "latch",
@@ -29959,11 +29275,6 @@
       "kind": "choice",
       "class": "latch",
       "words": "greek-story-aristophanes-wealth-outcome chosen as first"
-    },
-    "choice(key=greek-story-aristophanes-wealth-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aristophanes-wealth-outcome chosen as second"
     },
     "choice(key=greek-story-euripides-alcestis-outcome,value=first)": {
       "kind": "choice",
@@ -30685,11 +29996,6 @@
       "class": "live",
       "words": "the traveler holds cloth"
     },
-    "holding(item=greek-acharnae-household-bond,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-acharnae-household-bond"
-    },
     "holding(item=greek-aeschylean-cassandra-deposition,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -30744,6 +30050,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-helen-egypt-passage-mark"
+    },
+    "holding(item=greek-jurors-pay,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-jurors-pay"
     },
     "holding(item=greek-marathon-captive-bond,role=actor)": {
       "kind": "holding",
@@ -30800,25 +30111,10 @@
       "class": "live",
       "words": "the traveler holds greek-story-aeschylus-suppliant-women-object"
     },
-    "holding(item=greek-story-aristophanes-acharnians-object,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-story-aristophanes-acharnians-object"
-    },
     "holding(item=greek-story-aristophanes-birds-speaking-sprig,role=actor)": {
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-story-aristophanes-birds-speaking-sprig"
-    },
-    "holding(item=greek-story-aristophanes-clouds-object,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-story-aristophanes-clouds-object"
-    },
-    "holding(item=greek-story-aristophanes-frogs-object,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-story-aristophanes-frogs-object"
     },
     "holding(item=greek-story-aristophanes-knights-object,role=actor)": {
       "kind": "holding",
@@ -30854,11 +30150,6 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-story-aristophanes-wealth-object"
-    },
-    "holding(item=greek-story-aristophanes-wealth-sowing-seed,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-story-aristophanes-wealth-sowing-seed"
     },
     "holding(item=greek-story-euripides-alcestis-object,role=actor)": {
       "kind": "holding",
@@ -30959,6 +30250,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-water-jar"
+    },
+    "holding(item=greek-wheat,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-wheat"
     },
     "holding(item=greek-wine-skin,role=actor)": {
       "kind": "holding",
@@ -31074,11 +30370,6 @@
       "kind": "item_used_up",
       "class": "live",
       "words": "greek-provisions is used up"
-    },
-    "knows(role=actor,topic=claim:greek-drama:greek-acharnae-quay-ledger:greek-acharnae-accept-private-order)": {
-      "kind": "knows",
-      "class": "latch",
-      "words": "the traveler knows the testimony in greek-acharnae-quay-ledger"
     },
     "knows(role=actor,topic=claim:greek-drama:greek-aeschylean-cassandra-deposition:warning)": {
       "kind": "knows",

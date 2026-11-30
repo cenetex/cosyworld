@@ -203,8 +203,10 @@ describe("world packs on the card table", () => {
   });
 
   it("permits authored knowledge of an actual record and rejects forged IDs", () => {
-    const pack = greek();
-    const id = "greek-acharnae-accept-public-order";
+    const pack = structuredClone(
+      packDefinitions.find((p) => p.id === "hoppycat-archive"),
+    );
+    const id = "hoppycat-table-credit";
     const book = Object.keys(pack.items).find((key) =>
       pack.items[key].records?.includes(id),
     );
@@ -217,7 +219,7 @@ describe("world packs on the card table", () => {
     for (const bogus of [`${proof}:extra`, proof.replace(id, "unknown-result")]) {
       guard.topic = bogus;
       expect(packProblems(pack, hub, mounted)).toContain(
-        `greek-drama: choice ${id} requires must use the closed condition vocabulary with valid references`,
+        `${pack.id}: choice ${id} requires must use the closed condition vocabulary with valid references`,
       );
     }
   });

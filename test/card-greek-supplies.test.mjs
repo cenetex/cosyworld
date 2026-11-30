@@ -4,6 +4,7 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { knowsLane } from "../v2/card-game/pack-transport.mjs";
 import {
   itemCopies,
+  packDefinition,
   packGiveChoice,
   packThings,
 } from "../v2/card-game/pack-registry.mjs";
@@ -12,6 +13,7 @@ import {
   encodeSave,
   legalActions,
 } from "../v2/card-game/world.mjs";
+import { handOver, playObject } from "./helpers/greek-objects.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
 import "./helpers/still-cast.mjs";
@@ -53,11 +55,16 @@ function at(t, place) {
   return t;
 }
 
-const settle = (t, stem, branch) =>
-  t
-    .talk(`${stem}-first`)
-    .take(`${stem}-object`)
-    .give(`${stem}-object`, `${stem}-${branch}`);
+const settle = (t, stem, branch) => {
+  const answer = packDefinition("greek-drama").choices.find(
+    ({ id }) => id === `${stem}-${branch}-answer`,
+  );
+  const { item } = answer.requires.find(({ kind }) => kind === "holding");
+  t.talk(`${stem}-first`);
+  if (playObject(item)) t.take(item);
+  else t.s = handOver(t.s, item);
+  return t.give(item, `${stem}-${branch}`);
+};
 
 const available = (t, choiceId) =>
   legalActions(t.s).find((a) => a.kind === "choose" && a.choiceId === choiceId);

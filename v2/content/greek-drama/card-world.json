@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 54,
+  "revision": 55,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3149,7 +3149,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Dicaeopolis asks for help with the dispute at Acharnae Market.",
-      "text": "Athens is still at war, and my truce covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through.",
+      "text": "Athens is still at war. My truce came in a wineskin, and it covers only my house. The Megarian at the rope has salt for our unsalted bread, and the charcoal burners are waiting to see who I let through.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -3229,7 +3229,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Strepsiades asks for help with the dispute at The Thinkery.",
-      "text": "My son's horses eat better than I do, and their creditor wants payment. My son says the Thinkery can explain why a horse brought home before the contract was signed was never bought at all.",
+      "text": "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -3419,7 +3419,6 @@
       "personalQuests": false,
       "seed": "Lampito keeps a table on the treasury steps and makes room for travelers.",
       "values": {
-        "greek-story-aristophanes-acharnians-object": 5,
         "greek-truce-wine": 6
       },
       "want": {
@@ -3476,7 +3475,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Aeschylus asks for help with the dispute at The Underworld Landing.",
-      "text": "Dionysus is looking for a poet Athens can use, and Charon has room for one of us. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
+      "text": "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -3521,9 +3520,6 @@
       "personalQuests": false,
       "seed": "Praxagora asks for help with the dispute at The Assembly Hill.",
       "text": "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow’s bakers.",
-      "values": {
-        "greek-story-aristophanes-clouds-object": 5
-      },
       "want": {
         "kind": "place",
         "target": "greek-assembly",
@@ -3567,7 +3563,7 @@
       "standoffs": false,
       "personalQuests": false,
       "seed": "Chremylus asks for help with the dispute at The Attic Farm.",
-      "text": "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a fee for telling the city what has happened.",
+      "text": "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -4389,12 +4385,6 @@
       "art": "assets/greek-drama/wine-skin.png",
       "seed": "The object Silenus asks you to bring to the dispute."
     },
-    "greek-story-aristophanes-acharnians-object": {
-      "name": "Truce Seal",
-      "holder": "greek-story-aristophanes-lysistrata-second",
-      "art": "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-object.webp",
-      "seed": "The object Dicaeopolis asks you to bring to the dispute."
-    },
     "greek-story-aristophanes-knights-object": {
       "name": "Covered Pantry Basket",
       "holder": "greek-acharnae",
@@ -4418,12 +4408,6 @@
       ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-knights-object.webp",
       "seed": "The object Demos asks you to bring to the dispute."
-    },
-    "greek-story-aristophanes-clouds-object": {
-      "name": "Horse Debt Tablet",
-      "holder": "greek-story-aristophanes-assemblywomen-first",
-      "art": "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-object.webp",
-      "seed": "The object Strepsiades asks you to bring to the dispute."
     },
     "greek-story-aristophanes-wasps-object": {
       "name": "Kitchen Jury Pebble",
@@ -4475,17 +4459,17 @@
       "seed": "The object The First Woman asks you to bring to the dispute."
     },
     "greek-story-aristophanes-frogs-object": {
-      "name": "Poet's Ferry Obol",
+      "type": "greek-jurors-pay",
       "holder": "greek-story-aristophanes-peace-second",
+      "home": "greek-divine-heights",
+      "absentReturn": true,
       "requires": [
         {
           "kind": "flag",
           "key": "greek-story-aristophanes-peace-heard",
           "value": true
         }
-      ],
-      "art": "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
-      "seed": "The object Aeschylus asks you to bring to the dispute."
+      ]
     },
     "greek-story-aristophanes-wealth-object": {
       "name": "Wealth's First Coin",
@@ -4768,7 +4752,7 @@
       "sealed": {
         "quest": {
           "kind": "item",
-          "target": "greek-story-aristophanes-acharnians-object",
+          "target": "greek-wine-skin",
           "to": "greek-story-aristophanes-acharnians-second"
         }
       }
@@ -8640,9 +8624,7 @@
       "greek-story-euripides-bacchae-object",
       "greek-story-euripides-iphigenia-at-aulis-object",
       "greek-story-euripides-cyclops-object",
-      "greek-story-aristophanes-acharnians-object",
       "greek-story-aristophanes-knights-object",
-      "greek-story-aristophanes-clouds-object",
       "greek-story-aristophanes-wasps-object",
       "greek-story-aristophanes-peace-object",
       "greek-story-aristophanes-lysistrata-object",
