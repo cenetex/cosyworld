@@ -80,8 +80,11 @@ describe("named card actions", () => {
     world.items.oil.holder = "vale";
     world.items.cloth.holder = "vale";
     expect(kinds(world, ["vale", "lamp"])).toEqual([]);
-    // The flask refuels an empty lamp on its own; the pair has no play.
+    // The flask and a lamp that still has oil have no play; a dry lamp is filled.
     expect(kinds(world, ["oil", "lamp"])).toEqual([]);
+    const dry = structuredClone(world);
+    Object.assign(dry.items.lamp, { fuel: 0, fuelRooms: 0, lit: false });
+    expect(playLabel(primary(dry, ["oil", "lamp"]))).toBe("Fill Lamp");
     world.items.cloth.holder = "lamp";
     expect(playLabel(primary(world, ["cloth", "lamp"]))).toBe("Uncover");
     world.items.lamp.holder = "station";

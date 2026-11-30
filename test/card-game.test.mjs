@@ -114,68 +114,59 @@ describe("the reflected shore card game", () => {
     expect(next.log.some((e) => e.verb === "refuel")).toBe(false);
   });
 
-  it("refuels a lamp that runs dry in a hand holding the flask, then returns the flask to the station", () => {
+  it("leaves a lamp that runs dry beside the flask dry until the pair is played", () => {
     let s = createWorld();
     s.items.lamp.holder = "vale";
     s.actors.vale.heldItem = "lamp";
     Object.assign(s.items.lamp, { fuel: 4, fuelRooms: 1, lit: true });
     s.items.oil.holder = "vale";
     s = act(s, "move", null, "pond");
+    expect(s.items.lamp).toMatchObject({ fuel: 0, fuelRooms: 0, lit: false });
+    expect(s.items.oil.holder).toBe("vale");
+    expect(s.log.some((e) => e.verb === "refuel")).toBe(false);
+    expect(matchingActions(s, ["lamp", "oil"]).map((a) => a.kind)).toEqual(["refuel"]);
+    s = act(s, "refuel", "oil", "lamp");
     expect(s.items.lamp).toMatchObject({
       fuel: 12, fuelRooms: 3, lit: true, holder: "vale",
     });
-    expect(s.items.oil.holder).toBe("station");
+    expect(carried(s, "vale")).not.toContain("oil");
+    expect(s.gone).toContain("oil");
     expect(s.items.oil).not.toHaveProperty("doses");
-    const dry = s.log.findIndex((e) => e.verb === "move" && e.actorId === "vale");
-    expect(dry).toBeGreaterThanOrEqual(0);
-    expect(s.log[dry].items.find((item) => item.id === "lamp")).toMatchObject({
-      fuelRooms: 0, lit: false,
-    });
-    const refuel = s.log.findIndex((e) => e.verb === "refuel");
-    expect(refuel).toBeGreaterThan(dry);
-    expect(s.log[refuel]).toMatchObject({
-      kind: "narration",
-      verb: "refuel",
+    expect(s.log.findLast((e) => e.verb === "refuel")).toMatchObject({
+      kind: "action",
       actorId: "vale",
       itemId: "oil",
       targetId: "lamp",
-      itemIds: ["oil", "lamp"],
-      locationId: "pond",
-      returnLocationId: "station",
+      fromLocationId: "pond",
       turn: s.turn,
     });
     expect(decodeSave(encodeSave(s))).toEqual(s);
   });
 
-  it("refuels during the play that puts the flask and the empty lamp in one hand", () => {
+  it("does not pour during the play that puts the flask and the empty lamp in one hand", () => {
     let s = createWorld();
     s.actors.vale.place = "station";
     s.items.lamp.holder = "vale";
     Object.assign(s.items.lamp, { fuel: 0, fuelRooms: 0, lit: false });
     s.items.oil.holder = "station";
     s = act(s, "take", "oil");
-    expect(s.items.lamp.fuel).toBe(12);
-    expect(s.items.oil.holder).toBe("station");
-    const take = s.log.findIndex((e) => e.verb === "take" && e.itemId === "oil");
-    const refuel = s.log.findIndex((e) => e.verb === "refuel");
-    expect(refuel).toBeGreaterThan(take);
-    expect(s.log[refuel]).toMatchObject({ turn: s.turn, actorId: "vale", locationId: "station" });
+    expect(s.items.lamp.fuel).toBe(0);
+    expect(s.items.oil.holder).toBe("vale");
+    expect(s.log.some((e) => e.verb === "refuel")).toBe(false);
   });
 
-  it("refuels a resident's lamp by the same rule", () => {
+  it("never pours for a resident who holds the flask and the dry lamp", () => {
     let s = createWorld();
     s.actors.keeper.place = "station";
     s.items.lamp.holder = "keeper";
     s.actors.keeper.heldItem = "lamp";
     Object.assign(s.items.lamp, { fuel: 0, fuelRooms: 0, lit: false });
     s.items.oil.holder = "keeper";
+    expect(legalActions(s, "keeper").some((a) => a.kind === "refuel")).toBe(false);
     s = act(s, "wait");
-    expect(s.items.lamp.fuel).toBe(12);
-    expect(s.items.oil.holder).toBe("station");
-    expect(s.log.find((e) => e.verb === "refuel")).toMatchObject({
-      actorId: "keeper",
-      locationId: "station",
-    });
+    expect(s.items.lamp.fuel).toBe(0);
+    expect(s.gone ?? []).not.toContain("oil");
+    expect(s.log.some((e) => e.verb === "refuel")).toBe(false);
   });
 
   it("lets the keeper go for its wanted bell and carry it", () => {

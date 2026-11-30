@@ -169,25 +169,26 @@ describe("three-room lamp authority", () => {
       lit: true,
     });
   });
-  it("refills an exhausted lamp and returns the oil to its authored station", () => {
+  it("refills an exhausted lamp and spends the oil", () => {
     let world = lampInHand();
     for (const target of ["pond", "station", "pond", "station"])
       world = act(world, { kind: "move", target });
     expect(world.items.lamp).toMatchObject({ fuelRooms: 0, lit: false });
-    // Put the authored flask within reach; the actual take must perform refill.
+    // Put the authored flask within reach; taking it pours nothing.
     world.items.oil.holder = "station";
     world = act(world, { kind: "take", item: "oil" });
+    expect(world.items.lamp).toMatchObject({ fuelRooms: 0, lit: false });
+    world = act(world, { kind: "refuel", item: "oil" });
     expect(world.items.lamp).toMatchObject({
       fuelRooms: 3,
       fuel: 12,
       fuelPlace: "station",
     });
-    expect(world.items.oil.holder).toBe("station");
+    expect(world.gone).toContain("oil");
     expect(world.log.findLast((e) => e.verb === "refuel")).toMatchObject({
       actorId: "vale",
       itemId: "oil",
       targetId: "lamp",
-      returnLocationId: "station",
     });
     hold(world, "lamp");
     expect(world.items.lamp).toMatchObject({ fuelRooms: 3, lit: true });

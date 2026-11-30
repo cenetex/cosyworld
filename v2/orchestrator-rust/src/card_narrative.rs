@@ -729,6 +729,7 @@ fn valid_outcome(outcome: &TurnOutcome) -> bool {
             | "light"
             | "snuff"
             | "ring"
+            | "refuel"
             | "cover"
             | "threaten"
             | "guard"
@@ -4841,6 +4842,14 @@ pub(crate) mod tests {
         }
         o.card.destination = Some("pond".into());
         assert!(!valid_outcome(&o));
+    }
+
+    #[test]
+    fn accepts_a_pour_into_the_lamp() {
+        let mut o = solo_departure();
+        o.card.kind = "refuel".into();
+        (o.card.item, o.card.target) = (Some("oil".into()), Some("lamp".into()));
+        assert!(valid_outcome(&o));
     }
 
     #[test]

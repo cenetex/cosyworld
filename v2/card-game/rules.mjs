@@ -73,7 +73,7 @@ export {
   questFactId,
 } from "./knowledge.mjs";
 export { lampRoomFlame } from "./lamp-room-fuel.mjs";
-export { settleLamp } from "./lamp-state.mjs";
+export { lampDry, settleLamp } from "./lamp-state.mjs";
 export { learningFacts } from "./learning.mjs";
 export {
   SAVE_SCHEMA,

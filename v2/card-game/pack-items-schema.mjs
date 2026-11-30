@@ -169,6 +169,11 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
         owns(places, i.home),
       `item ${id} is food or drink, so it needs a home to go back to`,
     );
+    check(
+      i.refuels === undefined ||
+        (i.refuels === "lamp" && i.type === undefined && owns(places, i.home)),
+      `item ${id} refuels must name the lamp, and needs a home to go back to`,
+    );
     const lock = i.locked;
     if (lock !== undefined)
       check(

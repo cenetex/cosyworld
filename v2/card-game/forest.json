@@ -167,7 +167,6 @@
       "startLevel": 6,
       "text": "A corked glass flask of lamp oil.",
       "refuels": "lamp",
-      "returnsTo": "station",
       "valueRules": [
         { "when": [{ "holds": "lamp" }, { "item": "lamp", "field": "fuel", "max": 2 }], "add": 9 }
       ]
