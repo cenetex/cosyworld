@@ -227,7 +227,7 @@ export function perceptionScenes() {
   const crowd = enableMotives(createWorld());
   crowd.actors.wittgenstein.want = null;
   crowd.actors.keeper.want = { kind: "item", target: "bell", since: crowd.turn, refusals: 0 };
-  for (const id of ["moth", "keeper"]) crowd.actors[id].place = "station";
+  for (const id of ["moth", "keeper", "wittgenstein"]) crowd.actors[id].place = "station";
   for (const id of ["bell", "oil", "cloth"]) crowd.items[id].holder = "station";
   crowd.items.lamp.holder = "vale";
   // The keeper wants the pond, one path away.
@@ -239,8 +239,9 @@ export function perceptionScenes() {
     since: pull.turn,
     refusals: 0,
   };
-  // Vale leaves the pond with Pip there and comes back to find the Bell.
+  // Vale returns to the same pond cast to notice the Bell.
   let back = enableMotives(createWorld());
+  back.actors.wittgenstein.place = "station";
   back.items.lamp.holder = "vale";
   back = step(back, "move", "pond", 0).world;
   back = step(back, "move", "station", 0).world;

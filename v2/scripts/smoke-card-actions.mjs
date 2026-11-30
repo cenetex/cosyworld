@@ -64,14 +64,22 @@ async function measureHand(page, selector) {
           state: motion.playState,
           duration: motion.effect.getTiming().duration,
         }));
-    // Seek the actual animations so a busy worker cannot miss their midpoint.
+    const settle = (promise) => promise.catch((error) => {
+      if (error?.name !== "AbortError") throw error;
+    });
+    // Seek the midpoint directly; a redraw can cancel a replaced card's motion.
     for (const motion of motions) motion.pause();
-    await Promise.all(motions.map((motion) => motion.ready));
+    await Promise.all(motions.map((motion) => settle(motion.ready)));
     for (const motion of motions)
-      motion.currentTime = Number(motion.effect.getTiming().duration) / 2;
+      if (motion.playState !== "idle")
+        motion.currentTime = Number(motion.effect.getTiming().duration) / 2;
     const during = frame.getBoundingClientRect().top;
-    for (const motion of motions) motion.finish();
-    await Promise.all(motions.map((motion) => motion.finished));
+    await Promise.all(motions.map((motion) => {
+      if (motion.playState === "idle") return;
+      const finished = settle(motion.finished);
+      motion.finish();
+      return finished;
+    }));
     return {
       start,
       immediate,

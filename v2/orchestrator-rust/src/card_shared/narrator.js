@@ -1261,8 +1261,8 @@
           likes: "Plain speech, useful work, a quiet walk",
           sore: "Grand claims with no example"
         },
-        place: "station",
-        home: "station",
+        place: "behind-station",
+        home: "behind-station",
         values: {},
         want: { kind: "place", target: "pond" },
         portrait: "assets/wittgenstein/wittgenstein.webp"

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { profiles } from "../v2/card-game/memory.mjs";
+import { homeOf } from "../v2/card-game/resident-home.mjs";
 import {
   createWorld,
   decodeSave,
@@ -28,7 +29,7 @@ describe("Wittgenstein the wanderer", () => {
     for (const actor of Object.values(old.actors)) delete actor.trust[ID];
 
     const loaded = decodeSave(JSON.stringify(old));
-    expect(loaded.actors[ID].place).toBe("station");
+    expect(loaded.actors[ID].place).toBe("behind-station");
     expect(loaded.memories[ID]).toBeDefined();
     expect(loaded.life.actors[ID]).toBeDefined();
     expect(loaded.items).toEqual(old.items);
@@ -39,7 +40,9 @@ describe("Wittgenstein the wanderer", () => {
   });
 
   it("answers a legal Talk card with his own identity in the speech context", () => {
-    const world = act(createWorld({ seed: 5 }), { kind: "talk", target: ID });
+    const start = createWorld({ seed: 5 });
+    start.actors.vale.place = "behind-station";
+    const world = act(start, { kind: "talk", target: ID });
     const context = narrativeContext(world);
     expect(context.speakers).toContain(ID);
     expect(context.entities.some((entity) => entity.id === ID)).toBe(true);
@@ -55,21 +58,23 @@ describe("Wittgenstein the wanderer", () => {
 
   it("takes his planned walk on a player turn and keeps it across reloads", () => {
     const start = createWorld({ seed: 5 });
+    expect(start.actors[ID].place).toBe("behind-station");
+    expect(homeOf(ID, start)).toBe("behind-station");
     expect(plan(start, ID).action).toMatchObject({
       kind: "move",
-      target: "pond",
+      target: "station",
     });
     const world = act(
       start,
       (action) => action.kind === "wait" && !action.sleep && !action.guards,
     );
-    expect(world.actors[ID].place).toBe("pond");
+    expect(world.actors[ID].place).toBe("station");
     expect(world.log).toContainEqual(
       expect.objectContaining({
         actorId: ID,
         verb: "move",
-        fromLocationId: "station",
-        locationId: "pond",
+        fromLocationId: "behind-station",
+        locationId: "station",
       }),
     );
     const loaded = reload(reload(world));

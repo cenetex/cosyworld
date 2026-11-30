@@ -20,14 +20,20 @@ pub(super) fn face_avatar(portrait: &str) -> Option<String> {
     Some(format!("/card-game/assets/faces/{pack_dir}-{stem}.webp"))
 }
 
-pub(super) const CORE: [(&str, &str); 3] =
-    [("vale", "Vale"), ("moth", "Pip"), ("keeper", "Keeper")];
+pub(super) const CORE: [(&str, &str); 4] = [
+    ("vale", "Vale"),
+    ("moth", "Pip"),
+    ("keeper", "Keeper"),
+    ("wittgenstein", "Wittgenstein"),
+];
 
 fn core() -> Vec<Resident> {
     let forest = forest_data();
     CORE.iter()
         .filter_map(|(id, name)| {
-            let portrait = format!("assets/{id}.png");
+            let portrait = forest["people"][*id]["portrait"]
+                .as_str()
+                .map_or_else(|| format!("assets/{id}.png"), str::to_string);
             Some(Resident {
                 id: (*id).to_string(),
                 name: (*name).to_string(),
@@ -192,6 +198,46 @@ pub(super) fn joined(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wittgenstein_resolves_in_the_default_cast_and_guild_encounters() {
+        let fixed = cast(DEFAULT_PACK).unwrap();
+        let philosopher = resident("wittgenstein").unwrap();
+        assert!(fixed.contains(&philosopher));
+        assert_eq!(philosopher.name, "Wittgenstein");
+        assert_eq!(philosopher.place, "behind-station");
+        assert_eq!(
+            philosopher.portrait,
+            "/card-game/assets/wittgenstein/wittgenstein.webp"
+        );
+        assert_eq!(
+            philosopher.avatar.as_deref(),
+            Some("/card-game/assets/faces/wittgenstein-wittgenstein.webp")
+        );
+        let path = philosopher.portrait.strip_prefix("/card-game/").unwrap();
+        assert_eq!(card_assets::get(path).unwrap().0, "image/webp");
+
+        let spoken = ["vale".into(), "wittgenstein".into(), "keeper".into()];
+        let roster = recent(fixed, &spoken);
+        let ids: Vec<_> = roster.iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, ["vale", "wittgenstein", "keeper"]);
+
+        let request: super::super::LinesRequest = serde_json::from_value(serde_json::json!({
+            "pack": DEFAULT_PACK,
+            "addressed": "wittgenstein",
+            "messages": [{"author": "Traveler", "text": "What do you mean by home?"}]
+        }))
+        .unwrap();
+        assert_eq!(super::super::validate(&request, &roster), Ok(()));
+        let context = super::super::scene(&philosopher, &roster, &request).unwrap();
+        assert_eq!(context.speakers, ["wittgenstein"]);
+        assert_eq!(context.location, "behind-station");
+        assert!(context.channel);
+        assert_eq!(
+            super::super::profile(&philosopher)["seed"],
+            "Ludwig Wittgenstein, a vagabond philosopher."
+        );
+    }
 
     #[test]
     fn a_resident_hears_the_others_by_their_chosen_names() {

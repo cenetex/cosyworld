@@ -262,7 +262,7 @@ describe("dousing the lamp in the attic", () => {
     ).not.toContain("Paths visible now: Black pond.");
   });
 
-  it("meets the keeper and Wittgenstein on reaching the station", () => {
+  it("meets the keeper at the station, then Wittgenstein behind it", () => {
     let s = selectLamp(fresh());
     s = act(s, "move", { target: "pond" });
     expect(knownActors(s)).toEqual(["vale", "moth"]);
@@ -270,16 +270,16 @@ describe("dousing the lamp in the attic", () => {
     s = act(s, "move", { target: "station" });
     expect(s.actors.keeper).toEqual(keeper);
     expect(s.opening.met.keeper).toBe(2);
-    expect(s.opening.met.wittgenstein).toBe(2);
-    // The newcomers greet; the first arrival also captions the station.
+    expect(s.opening.met.wittgenstein).toBeUndefined();
+    // The newcomer greets; the first arrival also captions the station.
     expect(narrativeContext(s)).toMatchObject({
       occasion: "first_meeting",
-      speakers: ["vale", "keeper", "wittgenstein"],
+      speakers: ["vale", "keeper"],
       scenery: true,
     });
-    expect(knownActors(s)).toEqual(["vale", "moth", "keeper", "wittgenstein"]);
+    expect(knownActors(s)).toEqual(["vale", "moth", "keeper"]);
     expect(availableCards(s)).toContain("keeper");
-    expect(availableCards(s)).toContain("wittgenstein");
+    expect(availableCards(s)).not.toContain("wittgenstein");
     expect(
       turnOutcome(s).avatars.find((a) => a.id === "keeper").travel,
     ).toBeNull();
@@ -293,6 +293,19 @@ describe("dousing the lamp in the attic", () => {
       place: "station",
       want: keeper.want,
     });
+    const wittgenstein = structuredClone(s.actors.wittgenstein);
+    s = act(s, "move", { target: "behind-station" });
+    expect(s.actors.wittgenstein).toEqual(wittgenstein);
+    expect(s.opening.met.wittgenstein).toBe(4);
+    expect(narrativeContext(s)).toMatchObject({
+      occasion: "first_meeting",
+      speakers: ["vale", "wittgenstein"],
+      scenery: true,
+    });
+    expect(availableCards(s)).toContain("wittgenstein");
+    expect(legalActions(s)).toContainEqual(
+      expect.objectContaining({ kind: "talk", target: "wittgenstein" }),
+    );
   });
 
   // A scarf opens the attic stair at once; it used to fail the opening check
