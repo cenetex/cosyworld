@@ -18388,12 +18388,7 @@
               "greek-colonus-keeper"
             ],
             guard: "greek-colonus-theseus",
-            posts: [
-              {
-                from: "greek-road-athens-piraeus",
-                to: "greek-piraeus"
-              }
-            ],
+            posts: [],
             want: "greek-oil-flask",
             forbids: "greek-creon-writ"
           },

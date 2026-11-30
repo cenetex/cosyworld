@@ -185,7 +185,10 @@ describe("at ease or aroused, read from where things are", () => {
     hold(s, OIL, "greek-colonus");
     expect(factionMood(s, athens).atEase).toBe(true);
     hold(s, OIL, "greek-piraeus");
-    expect(factionMood(s, athens).atEase).toBe(true);
+    expect(factionMood(s, athens).atEase).toBe(false);
+    factionData.override = REQUESTED;
+    expect(factionMood(s, faction("greek-athenians")).atEase).toBe(true);
+    factionData.override = null;
     hold(s, OIL, "greek-colonus-keeper");
     expect(factionMood(s, athens).atEase).toBe(true);
     hold(s, OIL, "vale");
@@ -214,7 +217,7 @@ describe("at ease or aroused, read from where things are", () => {
       factionTable(s).map((f) => [f.id, f.atEase, f.guardAt, f.guarding, f.post?.to ?? null]),
     ).toEqual([
       ["greek-argives", true, ALTAR, null, null],
-      ["greek-athenians", true, "greek-colonus", null, "greek-piraeus"],
+      ["greek-athenians", true, "greek-colonus", null, null],
       ["greek-creons-thebes", false, GATE, FIELD, FIELD],
       ["greek-house-of-oedipus", false, GATE, null, null],
     ]);
