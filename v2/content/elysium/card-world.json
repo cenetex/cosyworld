@@ -461,7 +461,6 @@
       "id": "elysium-first-address-at-void",
       "subject": "elysium-resident",
       "at": "elysium-void-001",
-      "label": "The Silver Resident gives the first address",
       "text": "The Silver Resident looks along the gold lines at last. “The rings in the observatory read outer, middle, inner. Each counts the Void where its stone lies on the ground. Rest the outer stone in Void 005, the middle in Void 003, and the inner here in Void 001. Once a filament opens, it stays lit.”",
       "requires": [
         { "kind": "item_at", "item": "elysium-keystone", "place": "elysium-void-001" },
@@ -476,7 +475,6 @@
       "id": "elysium-first-address-at-spiral",
       "subject": "elysium-resident",
       "at": "elysium-gold-spiral",
-      "label": "The Silver Resident gives the first address",
       "text": "The Silver Resident watches the gold wind toward the observatory. “The rings in the observatory read outer, middle, inner. Each counts the Void where its stone lies on the ground. Rest the outer stone in Void 005, the middle in Void 003, and the inner in Void 001. Once a filament opens, it stays lit.”",
       "requires": [
         { "kind": "item_at", "item": "elysium-keystone", "place": "elysium-void-001" },
@@ -491,7 +489,6 @@
       "id": "elysium-sum-address",
       "subject": "elysium-coordinate-008",
       "at": "elysium-void-008",
-      "label": "The Sumkeeper shows the sum",
       "text": "The Sumkeeper draws a thread of three and a thread of five through the comb, and eight come out. “Leave the outer stone in Void 005 and the middle in Void 003, and rest the inner here. The next filament leaves from this gallery.”",
       "requires": [
         { "kind": "flag", "key": "elysium-sum-address-heard", "value": false }
@@ -505,7 +502,6 @@
       "id": "elysium-prime-spur",
       "subject": "elysium-coordinate-008",
       "at": "elysium-void-008",
-      "label": "The Sumkeeper gives a second setting",
       "text": "The Sumkeeper taps the comb below the sum. “This gallery has a second setting: thirty-two, six thousand five hundred and sixty-one, and five. Count the twos in the first for the outer stone, the threes in the second for the middle, and the fives in the last for the inner.”",
       "requires": [
         { "kind": "flag", "key": "elysium-sum-address-heard", "value": true },
@@ -520,7 +516,6 @@
       "id": "elysium-mirror-address",
       "subject": "elysium-coordinate-013",
       "at": "elysium-void-013",
-      "label": "The Mirror Reader gives the last address",
       "text": "The Mirror Reader keeps both rails in view as the star crosses between them. “Five and eight led here, and eight and thirteen lead on. Leave the outer stone in Void 005 and the inner in Void 008, and rest the middle here.”",
       "requires": [
         { "kind": "flag", "key": "elysium-mirror-address-heard", "value": false }

@@ -165,7 +165,7 @@ it("retrieves a Cottage Thermos from a fresh attic using the shore lamp and clot
   s = selectLamp(s, "lamp");
   act({ kind: "give", item: "lamp", target: "moth" });
   act({ kind: "ask", item: "cloth", target: "moth" });
-  act({ label: "Borrow Lamp" });
+  act({ kind: "ask", item: "lamp", text: "Vale asks to borrow the Lamp from Pip." });
   s = selectLamp(s, "lamp");
   act({ kind: "move", target: "attic" });
   act({ kind: "move", target: "forest-cottage" });

@@ -1,6 +1,5 @@
 import { expect, it } from "vitest";
-import { playLabel } from "../v2/card-game/cards.mjs";
-import { entityActive } from "../v2/card-game/pack-registry.mjs";
+import { entityActive, packGiveChoice } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
@@ -130,14 +129,16 @@ it("feeds a traveler bound for Corinth before the Danaids' civic decision", () =
       }
     }
   };
-  const bakeOffer = () =>
-    actions("vale").find(
+  const bakeOffer = () => {
+    const seen = request("vale", { op: "view" });
+    return seen.actions.find(
       (action) =>
         action.kind === "give" &&
         action.item === WATER &&
         action.target === LEADER &&
-        playLabel(action) === "Bring Water for Altar Bread",
+        packGiveChoice(seen.world, action)?.choiceId === BAKE,
     );
+  };
   const expectOpenDecision = () => {
     const { choices, flags, receipts } = world.packs[PACK];
     expect(choices[`${STEM}-outcome`]).toBeUndefined();

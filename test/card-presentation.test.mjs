@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { cardObservation } from "../v2/card-game/cards.mjs";
 import { createWorld, encodeSave } from "../v2/card-game/world.mjs";
-import { handFocusId, revealedBeat } from "../v2/card-game/presentation.mjs";
+import {
+  actionTapVerb,
+  handFocusId,
+  revealedBeat,
+  tapPrompt,
+} from "../v2/card-game/presentation.mjs";
 import { withPending } from "../v2/card-game/beats.mjs";
 
 describe("where focus rests in the hand after a play", () => {
@@ -39,6 +44,35 @@ describe("where focus rests in the hand after a play", () => {
     expect(handFocusId([{ id: "lamp", hidden: true }], ["lamp"])).toBeUndefined();
   });
 });
+describe("the Tap to prompt", () => {
+  const hint = (verb, isName) => tapPrompt(verb, true, verb, isName).hint;
+  it("lowers a capitalised common word", () => {
+    expect(["Give", "Travel", "Wait", "Put down", "Ring"].map((v) => hint(v)))
+      .toEqual([
+        "Tap to give",
+        "Tap to travel",
+        "Tap to wait",
+        "Tap to put down",
+        "Tap to ring",
+      ]);
+  });
+  it("keeps a word with a later capital and a name as written", () => {
+    expect(hint("RATi sews your black button")).toBe(
+      "Tap to RATi sews your black button",
+    );
+    const isName = (word) => word === "Vale";
+    expect(hint("Vale keeps the charm", isName)).toBe(
+      "Tap to Vale keeps the charm",
+    );
+    expect(hint("Give to Vale", isName)).toBe("Tap to give to Vale");
+  });
+  it("reads a move by its fixed verb", () => {
+    const move = { kind: "move", target: "attic" };
+    expect(actionTapVerb(move, "Travel")).toBe("Travel");
+    expect(hint(actionTapVerb(move, "Travel"))).toBe("Tap to travel");
+  });
+});
+
 describe("reading saved words with revealed cards", () => {
   const beat = {
     key: "line:12",

@@ -188,7 +188,8 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
     }
     // While he is away the way is open, and Vale stands guard over it.
     let guard = pick(&world, |a| a["guards"] == "greek-battlefield").expect("Guard");
-    assert_eq!(guard["label"], "Guard");
+    // A guard is a plain Wait: no button word of its own (rules 252).
+    assert!(guard.get("label").is_none());
     commit(&mut world, play(guard));
     assert_eq!(
         world.game["actors"]["vale"]["guarding"],

@@ -176,13 +176,11 @@ describe("a real voyage", () => {
       riders: ["mara", "vale"],
     });
     expect(targets(s, "vale", "move")).toEqual(["greek-harbor"]);
-    expect(
-      playLabel(
-        ask(s, "vale").actions.find(
-          (a) => a.kind === "move" && a.target === "greek-harbor",
-        ),
-      ),
-    ).toBe("Disembark");
+    const ashore = ask(s, "vale").actions.find(
+      (a) => a.kind === "move" && a.target === "greek-harbor",
+    );
+    expect(playLabel(ashore)).toBe("Travel");
+    expect(ashore.text).toMatch(/^Vale disembarks at /u);
     s = act(s, "vale", "move", "greek-harbor");
     expect(s.actors.vale.place).toBe("greek-harbor");
     expect(state(s)).toMatchObject({ phase: "arrived", dock: "greek-harbor" });
@@ -453,7 +451,8 @@ describe("calling the empty ship", () => {
       (action) => action.kind === "move" && action.target === piraeus,
     );
     expect(disembark).toBeDefined();
-    expect(playLabel(disembark)).toBe("Disembark");
+    expect(playLabel(disembark)).toBe("Travel");
+    expect(disembark.text).toContain(" disembarks at ");
     s = act(s, "vale", "move", piraeus);
     expect(s.actors.vale.place).toBe(piraeus);
     expect(state(s)).toMatchObject({ phase: "docked", dock: piraeus });

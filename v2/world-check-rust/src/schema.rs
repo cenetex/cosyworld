@@ -150,8 +150,6 @@ pub(crate) struct Transport {
     pub at: String,
     pub lanes: Vec<Lane>,
     pub shipmaster: Option<String>,
-    pub wait_verb: Option<String>,
-    pub wait_sentence: Option<String>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -190,7 +188,6 @@ pub(crate) struct Crossing {
     pub scenery: Option<Record>,
     pub opened: Option<String>,
     pub closed: Option<String>,
-    pub travel_label: Option<String>,
     pub transport: Option<String>,
     #[serde(default)]
     pub retired: bool,

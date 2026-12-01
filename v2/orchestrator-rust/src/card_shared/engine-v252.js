@@ -1822,19 +1822,13 @@
     for (const [id, t] of Object.entries(transports)) {
       if (to === t.place && t.docks.includes(from)) {
         const c = crossings.find((c2) => c2.transport === id && c2.from === from);
-        return { ...c, to, travel: "aboard", travelLabel: "Board" };
+        return { ...c, to, travel: "aboard" };
       }
       if (from === t.place && t.docks.includes(to)) {
         const state = read(s, id);
         if (!atBerth(state) || state.dock !== to) continue;
         const c = crossings.find((c2) => c2.transport === id && c2.from === to);
-        return {
-          ...c,
-          from,
-          to,
-          travel: "from the ship",
-          travelLabel: "Disembark"
-        };
+        return { ...c, from, to, travel: "from the ship" };
       }
     }
     return null;
@@ -2220,8 +2214,7 @@
       text: fill(v.greet, {
         actor: senses2.nameOf(actor),
         name: senses2.nameOf(id)
-      }),
-      ...v.label ? { label: v.label } : {}
+      })
     };
   };
   function wakeByVoice(s, id) {
@@ -3950,10 +3943,6 @@
   var idOk4 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
   var proseOk = (v, max = 1200) => v === void 0 || textOk2(v, max);
   var textOk2 = (v, max = 1200) => typeof v === "string" && v.trim().length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v);
-  function waitWordsOk(t) {
-    if (t.waitVerb === void 0 && t.waitSentence === void 0) return true;
-    return typeof t.waitVerb === "string" && /^[A-Z][A-Za-z' -]{0,23}$/u.test(t.waitVerb) && textOk2(t.waitSentence, 80) && !/[<>&`]/u.test(t.waitSentence) && t.waitSentence.replace("{actor}", "").length === t.waitSentence.length - 7 && !/[{}]/u.test(t.waitSentence.replace("{actor}", ""));
-  }
   var intOk = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
   function specialsProblems(pack) {
     const sp = pack.specials, pool = Array.isArray(sp?.pool) ? sp.pool : [], ids3 = pool.map((e) => e?.id).filter(Boolean), own3 = (id) => ["places", "avatars", "items"].some((k) => owns6(pack[k], id));
@@ -4409,7 +4398,7 @@
       for (const [name, v] of Object.entries(a.variants || {})) {
         const base = name !== "irritated";
         check(
-          keysOk(v, ["portrait", "alt", "greet", "label", "want", "note"]) && (base || v.portrait === void 0 && v.alt === void 0) && (!base || templateOk(v.greet, 200, ["actor", "name"]) && textOk2(v.alt, 240)) && (v.greet === void 0 || templateOk(v.greet, 200, ["actor", "name"])) && (v.label === void 0 || textOk2(v.label, 40)) && textOk2(v.want, 120) && textOk2(v.note, 400),
+          keysOk(v, ["portrait", "alt", "greet", "want", "note"]) && (base || v.portrait === void 0 && v.alt === void 0) && (!base || templateOk(v.greet, 200, ["actor", "name"]) && textOk2(v.alt, 240)) && (v.greet === void 0 || templateOk(v.greet, 200, ["actor", "name"])) && textOk2(v.want, 120) && textOk2(v.note, 400),
           `avatar ${id} variant ${name} needs want and note text${base ? ", a greeting, alt text and a portrait" : ""}`
         );
         if (base) media(v.portrait, `avatar ${id} ${name} portrait`);
@@ -5031,9 +5020,7 @@
           "docks",
           "at",
           "lanes",
-          "shipmaster",
-          "waitVerb",
-          "waitSentence"
+          "shipmaster"
         ]) && owns6(places2, t.place) && !transportPlaces.has(t.place) && places2[t.place]?.exits.length === 0 && Array.isArray(t.docks) && t.docks.length >= 2 && t.docks.length <= 12 && new Set(t.docks).size === t.docks.length && t.docks.every((p) => anyPlace(p) && p !== t.place) && t.docks.includes(t.at),
         `transport ${id} needs its own place, two to twelve docks and an initial dock`
       );
@@ -5052,10 +5039,6 @@
           for (const c of Array.isArray(lane.opensWith) ? lane.opensWith : [])
             condition(c, `transport ${id} lane condition`);
         }
-      check(
-        waitWordsOk(t),
-        `transport ${id} waitVerb and waitSentence are a short plain pair`
-      );
       check(
         t.shipmaster === void 0 || typeof t.shipmaster === "string" && t.shipmaster.length > 0,
         `transport ${id} shipmaster names a resident`
@@ -5097,7 +5080,6 @@
           "scenery",
           "opened",
           "closed",
-          "travelLabel",
           "transport",
           "retired",
           "sealed"
@@ -5687,14 +5669,6 @@
   var heldSlots = (requires = []) => requires.map(
     (r) => r.kind === "any" ? r.conditions.filter((c) => c.kind === "holding" && c.role === "actor") : r.kind === "holding" && r.role === "actor" ? [r] : []
   ).filter((slot) => slot.length).map((slot) => slot.map((r) => r.item));
-  var labelledGiftTargets = new Set(
-    packDefinitions.flatMap(
-      (pack) => (pack.choices || []).filter((c) => c.on === "give" && c.label).map((c) => c.subject)
-    )
-  );
-  function packGiveLabel(world, action) {
-    return labelledGiftTargets.has(action.target) ? packGiveChoice(world, action)?.label : void 0;
-  }
   function packGiveChoice(world, action, { turn = world.turn } = {}) {
     if (world.items[action.item]?.holder !== action.actor) return null;
     for (const pack of packDefinitions)
@@ -5706,8 +5680,7 @@
             packId: pack.id,
             choiceId: c.id,
             actor: action.actor,
-            item: action.item,
-            ...c.label && { label: c.label }
+            item: action.item
           };
     return null;
   }
@@ -10950,7 +10923,6 @@
             [actor, to]
           ),
           key: `guard-way:${actor}::${to}`,
-          label: "Guard",
           guards: to
         });
     }
@@ -10994,7 +10966,7 @@
           actor,
           null,
           to,
-          crossing?.transport ? `${nameOf2(actor)} ${crossing.travelLabel === "Board" ? "boards" : "disembarks at"} ${nameOf2(to)}.` : `${nameOf2(actor)} goes to ${nameOf2(to)}${way}.`,
+          crossing?.transport ? `${nameOf2(actor)} ${transportPlace(to) ? "boards" : "disembarks at"} ${nameOf2(to)}.` : `${nameOf2(actor)} goes to ${nameOf2(to)}${way}.`,
           [to]
         )
       );
@@ -11005,7 +10977,7 @@
             actor,
             id,
             to,
-            crossing?.transport ? `${nameOf2(actor)} carries ${theName2(id)} ${crossing.travelLabel === "Board" ? "aboard" : "ashore at"} ${nameOf2(to)}.` : `${nameOf2(actor)} carries ${theName2(id)} to ${nameOf2(to)}${way}.`,
+            crossing?.transport ? `${nameOf2(actor)} carries ${theName2(id)} ${transportPlace(to) ? "aboard" : "ashore at"} ${nameOf2(to)}.` : `${nameOf2(actor)} carries ${theName2(id)} to ${nameOf2(to)}${way}.`,
             [id, to]
           )
         );
@@ -11014,9 +10986,7 @@
     for (const other of company) {
       if (hasTemperament(other)) {
         const greet = greeting(s, other, actor, senses);
-        const talk = offer("talk", actor, null, other, greet.text, [other]);
-        if (greet.label) talk.label = greet.label;
-        out.push(talk);
+        out.push(offer("talk", actor, null, other, greet.text, [other]));
       }
       if (conflict && Object.hasOwn(conflict.resolve, other)) {
         out.push(
@@ -11144,40 +11114,22 @@
           if (keepsForGood(other) && !canSacrifice(id)) continue;
           const returning = returnsPondLamp(s, { actor, item: id, target: other });
           const words = returning ? "returns" : "gives";
-          const gift = offer(
+          out.push(offer(
             "give",
             actor,
             id,
             other,
             `${nameOf2(actor)} ${words} ${theName2(id)} to ${nameOf2(other)}.`,
             [id, other]
-          );
-          const label = returning ? "Return Lamp" : packGiveLabel(s, gift);
-          if (label) gift.label = label;
-          out.push(gift);
+          ));
         }
       } else if (actorIds.includes(item.holder) && item.holder !== actor && !keepsElysiumToken(item.holder, id) && hasSpace2(s, actor, id)) {
         const owner2 = item.holder;
         const borrowing = canBorrowPondLamp(s, actor, id, owner2);
         const text2 = borrowing ? `${nameOf2(actor)} asks to borrow the Lamp from Pip.` : `${nameOf2(actor)} asks ${nameOf2(owner2)} for ${theName2(id)}.`;
-        const ask = offer("ask", actor, id, owner2, text2, [id, owner2]);
-        if (borrowing) ask.label = "Borrow Lamp";
-        out.push(ask);
+        out.push(offer("ask", actor, id, owner2, text2, [id, owner2]));
       }
       if (!canUse(s, actor, id)) continue;
-      const belonging = humanAvatarIds.map(humanAvatar).find((a) => a.id !== "vale" && a.item.id === id);
-      if (belonging) {
-        const use = offer(
-          "use",
-          actor,
-          id,
-          null,
-          `${nameOf2(actor)} ${belonging.item.effect}.`,
-          [id]
-        );
-        use.label = belonging.item.verb;
-        out.push(use);
-      }
       if (id === "bell")
         out.push(
           offer(
@@ -11248,14 +11200,6 @@
       });
     if (actor === currentActor(s) || controlledByHuman(s, actor))
       out.push(...tarotActions(s, actor, offer));
-    for (const action of out) {
-      if (action.kind === "take" && things[s.items[action.item]?.holder])
-        action.label = "Uncover";
-      if (action.kind === "move") {
-        const crossing = crossingBetween(here, action.target, s);
-        if (crossing?.travelLabel) action.label = crossing.travelLabel;
-      }
-    }
     const open = roomLocked(s, here, actor, out).filter(
       (a) => !["ask", "trade", "accompany"].includes(a.kind) || !residentAsleep(s, a.target)
     );
@@ -11686,9 +11630,6 @@
     switch (a.kind) {
       case "radio":
         s.items[RADIO_ITEM].radioOn = a.radioOn;
-        break;
-      case "use":
-        remember3(s, a.item, a.text);
         break;
       case "choose":
         text2 = choiceText(applyPackChoice(s, a, { turn: s.turn - 1 }), a.actor);

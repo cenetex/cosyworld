@@ -112,20 +112,6 @@ const textOk = (v, max = 1200) =>
   v.trim().length > 0 &&
   v.length <= max &&
   !/[\u0000-\u001f]/.test(v);
-// A transport may name the Wait played aboard while it is under way
-// ("Sail", "{actor} sails on."). Both or neither; plain words, no markup.
-export function waitWordsOk(t) {
-  if (t.waitVerb === undefined && t.waitSentence === undefined) return true;
-  return (
-    typeof t.waitVerb === "string" &&
-    /^[A-Z][A-Za-z' -]{0,23}$/u.test(t.waitVerb) &&
-    textOk(t.waitSentence, 80) &&
-    !/[<>&`]/u.test(t.waitSentence) &&
-    t.waitSentence.replace("{actor}", "").length ===
-      t.waitSentence.length - 7 &&
-    !/[{}]/u.test(t.waitSentence.replace("{actor}", ""))
-  );
-}
 const intOk = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 // A pack's specials pool: places, residents and things drawn once per run.
 // The entry stays core, and an anchor is a core place.
@@ -843,14 +829,13 @@ export function packProblems(
     for (const [name, v] of Object.entries(a.variants || {})) {
       const base = name !== "irritated";
       check(
-        keysOk(v, ["portrait", "alt", "greet", "label", "want", "note"]) &&
+        keysOk(v, ["portrait", "alt", "greet", "want", "note"]) &&
           (base || (v.portrait === undefined && v.alt === undefined)) &&
           (!base ||
             (templateOk(v.greet, 200, ["actor", "name"]) &&
               textOk(v.alt, 240))) &&
           (v.greet === undefined ||
             templateOk(v.greet, 200, ["actor", "name"])) &&
-          (v.label === undefined || textOk(v.label, 40)) &&
           textOk(v.want, 120) &&
           textOk(v.note, 400),
         `avatar ${id} variant ${name} needs want and note text${base ? ", a greeting, alt text and a portrait" : ""}`,
@@ -1820,8 +1805,6 @@ export function packProblems(
           "at",
           "lanes",
           "shipmaster",
-          "waitVerb",
-          "waitSentence",
         ]) &&
         owns(places, t.place) &&
         !transportPlaces.has(t.place) &&
@@ -1852,10 +1835,6 @@ export function packProblems(
         for (const c of Array.isArray(lane.opensWith) ? lane.opensWith : [])
           condition(c, `transport ${id} lane condition`);
       }
-    check(
-      waitWordsOk(t),
-      `transport ${id} waitVerb and waitSentence are a short plain pair`,
-    );
     check(
       t.shipmaster === undefined ||
         (typeof t.shipmaster === "string" && t.shipmaster.length > 0),
@@ -1898,7 +1877,6 @@ export function packProblems(
         "scenery",
         "opened",
         "closed",
-        "travelLabel",
         "transport",
         "retired",
         "sealed",

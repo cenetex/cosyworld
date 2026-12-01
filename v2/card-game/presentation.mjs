@@ -61,21 +61,19 @@ const shortActions = {
 };
 // The message already names the target. Keep the verb and any authored detail.
 export function actionTapVerb(action, label = "") {
-  if (action?.label) {
-    if (/^Ring the /u.test(label)) return "Ring";
-    if (/^Up to /u.test(label)) return "Go up";
-    if (/^Down to /u.test(label)) return "Go down";
-    return label;
-  }
+  if (action?.label) return /^Ring the /u.test(label) ? "Ring" : label;
   if (action?.kind === "move" && action.item) return "Carry";
   if (action?.kind === "eat")
     return label.startsWith("Drink") ? "Drink" : "Eat";
   if (!action && label.startsWith("Bring to ")) return "Bring";
   return shortActions[action?.kind] ?? label;
 }
-export function tapPrompt(verb, complete, label = verb) {
+// "Tap to" lowers a capitalised common word, never a name (`isName`) or "RATi".
+export function tapPrompt(verb, complete, label = verb, isName = () => false) {
   if (!complete) return { hint: "Tap to finish", label: "Finish reading" };
-  const word = verb?.replace(/^\p{L}/u, (first) => first.toLowerCase());
+  const word = verb?.replace(/^\p{Lu}\p{Ll}*(?!\p{L})/u, (first) =>
+    isName(first) ? first : first.toLowerCase(),
+  );
   // A confirm already says how to tap ("Tap again to sign out").
   if (/^Tap /u.test(verb ?? "")) return { hint: verb, label };
   return { hint: word ? `Tap to ${word}` : "", label };

@@ -316,11 +316,7 @@ function isSpeech(entry, { here, shared, viewer }) {
 // A ship's saved cast-off or arrival proves which waits carried a voyage.
 // Its present phase may belong to a later journey, so history uses the log.
 function voyageTurns(entries) {
-  const ships = new Set(
-    Object.values(transports)
-      .filter((ship) => ship.waitVerb === "Sail")
-      .map((ship) => ship.place),
-  );
+  const ships = new Set(Object.values(transports).map((ship) => ship.place));
   const turns = new Map();
   for (const entry of entries) {
     if (

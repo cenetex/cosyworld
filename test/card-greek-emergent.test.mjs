@@ -22,7 +22,6 @@ const SHIPMASTER = "greek-shipmaster";
 const QUAY = "greek-piraeus";
 const HOST = "greek-quay-host";
 const BAKE = "greek-piraeus-bake-bread";
-const BAKE_LABEL = "Bring Water for Bread";
 const ACROPOLIS = "greek-acropolis";
 const LYSISTRATA = "greek-story-aristophanes-lysistrata";
 const LAMPITO = `${LYSISTRATA}-second`;
@@ -34,13 +33,13 @@ const ORDER = "greek-acharnae-quay-order";
 const PRIVATE = "greek-acharnae-accept-private-order";
 
 const receipts = (world) => world.packs[PACK].receipts;
-const bakedWater = (actions) =>
+const bakedWater = (actions, world) =>
   actions.find(
     (a) =>
       a.kind === "give" &&
       a.item === WATER &&
       a.target === HOST &&
-      playLabel(a) === BAKE_LABEL,
+      packGiveChoice(world, a)?.choiceId === BAKE,
   );
 
 function expectNoPoliticalDecision(world) {
@@ -85,7 +84,7 @@ describe("ordinary hospitality across Attica", () => {
     const waitFirst = acropolis.fork().act("wait").move(QUAY);
     const arriveFirst = acropolis.fork().move(QUAY).act("wait");
     expect(waitFirst.s.turn).toBe(arriveFirst.s.turn);
-    const offer = (t) => bakedWater(legalActions(t.s));
+    const offer = (t) => bakedWater(legalActions(t.s), t.s);
     expect(offer(waitFirst)).toMatchObject({
       kind: "give",
       item: WATER,
@@ -99,7 +98,8 @@ describe("ordinary hospitality across Attica", () => {
       expect(receipts(t.s)[BAKE]).toBeUndefined();
       expect(receipts(t.s)[MEAL]).toBeUndefined();
       const { action } = cardPlay(t.s, [WATER, HOST]);
-      expect(playLabel(action)).toBe(BAKE_LABEL);
+      expect(playLabel(action)).toBe("Give to Thaleia the Quay Host");
+      expect(packGiveChoice(t.s, action)?.choiceId).toBe(BAKE);
       t.give(WATER, HOST);
       expect(receipts(t.s)[BAKE]).toBe(t.s.turn);
       expect(t.s.items[WATER].holder).toBe("greek-well");
@@ -123,6 +123,10 @@ describe("ordinary hospitality across Attica", () => {
         ...input,
       });
     const actions = (actor) => request(actor).actions;
+    const bakedFor = (actor) => {
+      const seen = request(actor);
+      return bakedWater(seen.actions, seen.world);
+    };
     const act = (actor, kind, fields = {}) => {
       const action = actions(actor).find(
         (entry) =>
@@ -157,7 +161,7 @@ describe("ordinary hospitality across Attica", () => {
     act("mara", "take", { item: WATER });
     walk("mara", "greek-athens");
     walk("mara", QUAY);
-    expect(bakedWater(actions("mara"))).toBeUndefined();
+    expect(bakedFor("mara")).toBeUndefined();
     const valeTake = actions("vale").find(
       (a) => a.kind === "take" && a.item === BREAD,
     );
@@ -165,12 +169,12 @@ describe("ordinary hospitality across Attica", () => {
     act("mara", "take", { item: BREAD });
     expect(world.items[BREAD].holder).toBe("mara");
     expect(request("vale", { op: "play", action: valeTake }).ok).toBe(false);
-    expect(bakedWater(actions("mara"))).toBeUndefined();
+    expect(bakedFor("mara")).toBeUndefined();
 
     const withLoaf = world;
     act("mara", "eat", { item: BREAD, target: null });
     expect(world.items[WATER].holder).toBe("mara");
-    expect(bakedWater(actions("mara"))).toBeDefined();
+    expect(bakedFor("mara")).toBeDefined();
     world = withLoaf;
 
     const key = structuredClone(world.items[KEY]);
@@ -193,7 +197,7 @@ describe("ordinary hospitality across Attica", () => {
     expectNoPoliticalDecision(world);
 
     walk("mara", QUAY);
-    expect(bakedWater(actions("mara"))).toBeDefined();
+    expect(bakedFor("mara")).toBeDefined();
     act("mara", "give", { item: WATER, target: HOST });
     expect(receipts(world)[BAKE]).toBe(world.turn);
     expect(world.items[BREAD].holder).toBe(QUAY);
@@ -249,7 +253,7 @@ describe("ordinary hospitality across Attica", () => {
     t.s = handOver(endWar(t.s, ATHENS_SPARTA), WINE);
     t.give(WINE, signer).talk(signer).take(BOND).move(QUAY);
     expect(t.s.packs[PACK].choices[`${ACHARNAE}-outcome`]).toBe("first");
-    expect(bakedWater(legalActions(t.s))).toBeDefined();
+    expect(bakedWater(legalActions(t.s), t.s)).toBeDefined();
     t.give(WATER, HOST);
     expect(t.s.items[BREAD].holder).toBe(QUAY);
     expect(t.s.items[BOND].holder).toBe("vale");

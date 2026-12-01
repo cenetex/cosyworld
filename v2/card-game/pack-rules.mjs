@@ -586,7 +586,6 @@ export const greeting = (s, id, actor, senses) => {
       actor: senses.nameOf(actor),
       name: senses.nameOf(id),
     }),
-    ...(v.label ? { label: v.label } : {}),
   };
 };
 /** Talking to a sleeping resident wakes it. Returns narration or null. */

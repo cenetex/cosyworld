@@ -47,7 +47,6 @@ import { placeDoors, validDoors } from "./homecoming.mjs";
 import {
   currentActor,
   humanAvatar,
-  humanAvatarIds,
   controlledByHuman,
   humanPresent,
   sharedEnabled,
@@ -156,7 +155,6 @@ import {
   applyMeetingChoices,
   applyHoldChoices,
   packGiveChoice,
-  packGiveLabel,
   makerChoice,
   packWaitChoice,
   applyDeparture,
@@ -1258,7 +1256,6 @@ export function legalActions(s, actor = currentActor(s)) {
           [actor, to],
         ),
         key: `guard-way:${actor}::${to}`,
-        label: "Guard",
         guards: to,
       });
   }
@@ -1319,7 +1316,7 @@ export function legalActions(s, actor = currentActor(s)) {
         null,
         to,
         crossing?.transport
-          ? `${nameOf(actor)} ${crossing.travelLabel === "Board" ? "boards" : "disembarks at"} ${nameOf(to)}.`
+          ? `${nameOf(actor)} ${transportPlace(to) ? "boards" : "disembarks at"} ${nameOf(to)}.`
           : `${nameOf(actor)} goes to ${nameOf(to)}${way}.`,
         [to],
       ),
@@ -1332,7 +1329,7 @@ export function legalActions(s, actor = currentActor(s)) {
           id,
           to,
           crossing?.transport
-            ? `${nameOf(actor)} carries ${theName(id)} ${crossing.travelLabel === "Board" ? "aboard" : "ashore at"} ${nameOf(to)}.`
+            ? `${nameOf(actor)} carries ${theName(id)} ${transportPlace(to) ? "aboard" : "ashore at"} ${nameOf(to)}.`
             : `${nameOf(actor)} carries ${theName(id)} to ${nameOf(to)}${way}.`,
           [id, to],
         ),
@@ -1344,9 +1341,7 @@ export function legalActions(s, actor = currentActor(s)) {
     // what it wants, and one that avoids standoffs cannot be threatened.
     if (hasTemperament(other)) {
       const greet = greeting(s, other, actor, senses);
-      const talk = offer("talk", actor, null, other, greet.text, [other]);
-      if (greet.label) talk.label = greet.label;
-      out.push(talk);
+      out.push(offer("talk", actor, null, other, greet.text, [other]));
     }
     // In battle, Guard covers another combatant and Strike hits one.
     if (conflict && Object.hasOwn(conflict.resolve, other)) {
@@ -1491,11 +1486,8 @@ export function legalActions(s, actor = currentActor(s)) {
         if (keepsForGood(other) && !canSacrifice(id)) continue;
         const returning = returnsPondLamp(s, { actor, item: id, target: other });
         const words = returning ? "returns" : "gives";
-        const gift = offer("give", actor, id, other,
-          `${nameOf(actor)} ${words} ${theName(id)} to ${nameOf(other)}.`, [id, other]);
-        const label = returning ? "Return Lamp" : packGiveLabel(s, gift);
-        if (label) gift.label = label;
-        out.push(gift);
+        out.push(offer("give", actor, id, other,
+          `${nameOf(actor)} ${words} ${theName(id)} to ${nameOf(other)}.`, [id, other]));
       }
     } else if (
       actorIds.includes(item.holder) &&
@@ -1507,26 +1499,9 @@ export function legalActions(s, actor = currentActor(s)) {
       const borrowing = canBorrowPondLamp(s, actor, id, owner);
       const text = borrowing ? `${nameOf(actor)} asks to borrow the Lamp from Pip.`
         : `${nameOf(actor)} asks ${nameOf(owner)} for ${theName(id)}.`;
-      const ask = offer("ask", actor, id, owner, text, [id, owner]);
-      if (borrowing) ask.label = "Borrow Lamp";
-      out.push(ask);
+      out.push(offer("ask", actor, id, owner, text, [id, owner]));
     }
     if (!canUse(s, actor, id)) continue;
-    const belonging = humanAvatarIds
-      .map(humanAvatar)
-      .find((a) => a.id !== "vale" && a.item.id === id);
-    if (belonging) {
-      const use = offer(
-        "use",
-        actor,
-        id,
-        null,
-        `${nameOf(actor)} ${belonging.item.effect}.`,
-        [id],
-      );
-      use.label = belonging.item.verb;
-      out.push(use);
-    }
     if (id === "bell")
       out.push(
         offer(
@@ -1600,14 +1575,6 @@ export function legalActions(s, actor = currentActor(s)) {
     });
   if (actor === currentActor(s) || controlledByHuman(s, actor))
     out.push(...tarotActions(s, actor, offer));
-  for (const action of out) {
-    if (action.kind === "take" && things[s.items[action.item]?.holder])
-      action.label = "Uncover";
-    if (action.kind === "move") {
-      const crossing = crossingBetween(here, action.target, s);
-      if (crossing?.travelLabel) action.label = crossing.travelLabel;
-    }
-  }
   // A sleeping resident is asked, traded with and invited only once awake;
   // a Give it keeps for waking (rules 100).
   const open = roomLocked(s, here, actor, out).filter(
@@ -2183,9 +2150,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   switch (a.kind) {
     case "radio":
       s.items[RADIO_ITEM].radioOn = a.radioOn;
-      break;
-    case "use":
-      remember(s, a.item, a.text);
       break;
     case "choose":
       text = choiceText(applyPackChoice(s, a, { turn: s.turn - 1 }), a.actor);

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
-import { packDefinition, recapLines } from "../v2/card-game/pack-registry.mjs";
+import { packDefinition, packGiveChoice, recapLines } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { handOver } from "./helpers/greek-objects.mjs";
@@ -150,14 +150,9 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
       (choice) => choice.id === `${stem}-${branch}-answer`,
     );
     const { action } = cardPlay(t.s, [item, target]);
-    expect(action).toMatchObject({
-      kind: "give",
-      item,
-      target,
-      label: answer.label,
-    });
-    expect(playLabel(action)).toBe(answer.label);
-    expect(answer.label).toBeTruthy();
+    expect(action).toMatchObject({ kind: "give", item, target });
+    expect(action.label).toBeUndefined();
+    expect(packGiveChoice(t.s, action)?.choiceId).toBe(answer.id);
   }
   const publicSale = t.fork().give(item, second);
   publicSale.s = handOver(publicSale.s, item);

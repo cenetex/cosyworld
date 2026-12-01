@@ -142,22 +142,18 @@ try {
         assert.equal(world.turn, turn + 1, `${name} ${card} commits`);
       }
       async function move(page, actor, target) {
-        await playCard(
-          page,
-          target,
-          target === "greek-ship" ? "Board" : "Disembark",
-        );
+        await playCard(page, target, "Travel");
         await page.waitForFunction(
           (place) => document.body.dataset.place === place,
           target,
         );
         assert.equal(world.actors[actor].place, target);
       }
-      // The port card aboard sets the course; the deck card sails a round (Sail).
+      // The port card aboard sets the course; the deck card's Wait sails a round.
       async function sail(page, port) {
         await playCard(page, port, "Set course");
         assert.equal(world.transports["greek-ship"].phase, "sea");
-        await playCard(page, "greek-ship", "Sail");
+        await playCard(page, "greek-ship", "Wait");
         assert.equal(world.transports["greek-ship"].phase, "arrived");
         assert.equal(world.transports["greek-ship"].dock, port);
       }
@@ -191,7 +187,7 @@ try {
       await vale.screenshot({
         path: new URL(`at-sea-${width}.png`, output).pathname,
       });
-      await playCard(vale, "greek-ship", "Sail");
+      await playCard(vale, "greek-ship", "Wait");
       await move(vale, "vale", "greek-harbor");
       assert.equal(world.transports["greek-ship"].dock, "greek-harbor");
       await mara

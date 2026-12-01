@@ -38,6 +38,7 @@ use crate::{
 /// battle's outcome) and `play.refuel` (a play on rules 251 only; the lamp
 /// refuels by itself again). `play.attack`, `play.intercept` and `play.guard`
 /// remain, and `eat`, `gate`, `pack` and `craft` plays count as `play.other`.
+/// `play.use` stays for old clients and saves; item plays ended after rules 251.
 pub(crate) const COUNTERS: &str = "\
     session.start session.end play.accompany play.ask play.attack \
     play.course play.cover play.drop play.give play.guard \
