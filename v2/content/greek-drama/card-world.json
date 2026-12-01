@@ -4548,7 +4548,7 @@
       "subject": "greek-shipmaster",
       "at": "greek-harbor",
       "humanOnly": true,
-      "label": "Ask Myrto about Helen in Egypt",
+      "on": "talk",
       "text": "Myrto tells the Egyptian story: Helen sat out the war beside Proteus’s tomb while a phantom went to Troy. She sends you to Pagasae, where the Scylla can take you to the tomb.",
       "requires": [
         {
@@ -4574,7 +4574,7 @@
       "subject": "greek-elder",
       "at": "greek-well",
       "humanOnly": true,
-      "label": "Ask the Elder for the song of Troy",
+      "on": "talk",
       "text": "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course before sailing on to Homecoming Beach.",
       "requires": [
         {
@@ -4841,7 +4841,7 @@
       "subject": "greek-ismene",
       "at": "greek-sanctuary",
       "humanOnly": true,
-      "label": "Ask Ismene for the tomb road",
+      "on": "talk",
       "text": "Ismene tells the tomb verse: Orestes slips home unseen and finds Electra at Agamemnon’s tomb. She sends you down the Argolid road to the tomb.",
       "requires": [
         {
@@ -4975,7 +4975,7 @@
       "subject": "greek-creon",
       "at": "greek-palace",
       "humanOnly": true,
-      "label": "Ask Creon for the palace road",
+      "on": "talk",
       "text": "Creon tells the palace verse: Electra still waits outside the Mycenaean palace for her brother. He names the road to Mycenae.",
       "requires": [
         {
@@ -5103,32 +5103,6 @@
         }
       ],
       "on": "give"
-    },
-    {
-      "id": "greek-atreid-euripides",
-      "subject": "greek-baker",
-      "at": "greek-courtyard",
-      "humanOnly": true,
-      "label": "Ask Dione for the farm road",
-      "text": "Dione tells the farmhouse verse: Electra lives as a poor farmer’s wife in the Argive hills. She names the farm that took her in.",
-      "requires": [
-        {
-          "kind": "choice_unset",
-          "key": "greek-atreid-account"
-        },
-        {
-          "kind": "flag",
-          "key": "greek-atreid-roads-heard",
-          "value": true
-        }
-      ],
-      "effects": [
-        {
-          "kind": "choose",
-          "key": "greek-atreid-account",
-          "value": "euripides"
-        }
-      ]
     },
     {
       "id": "greek-hear-electra-euripides",
@@ -6879,7 +6853,7 @@
       "at": "greek-areopagus",
       "workId": "aeschylus-eumenides",
       "humanOnly": true,
-      "label": "Tell Athena about the Argive household",
+      "on": "talk",
       "text": "Athena hears what you learned in Argos and sets it beside Orestes’s case. She asks you to bring Cilissa, Orestes’s nurse, from Agamemnon’s tomb to tell the court what she heard.",
       "summary": "Athena heard the Argive household evidence and sent for Cilissa, separately from the ballot.",
       "requires": [
@@ -6926,7 +6900,6 @@
       "at": "greek-colonus",
       "workId": "sophocles-oedipus-at-colonus",
       "on": "give",
-      "label": "Keep the daughters’ welcome private",
       "text": "Oedipus sets the oil behind the stones and asks Theseus to shelter his daughters under his own roof. Theseus sends word to his household and leaves their names off the grove’s public roll.",
       "requires": [
         {

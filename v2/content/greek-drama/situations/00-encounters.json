@@ -3,18 +3,16 @@
   "encounters": {
     "aeschylus-persians": {
       "at": "greek-susa",
-      "direct": true,
+      "on": "talk",
       "opening": "The fleet is lost at Salamis, and families wait at my door for names. The messenger carries every name in his head. He can speak them to the elders in council, or to the families on the steps while there is still light.",
       "recap": {
         "greek-susa-read-missing-names": "The messenger read the missing names aloud to the waiting families on the palace steps."
       },
       "outcomes": [
         {
-          "label": "Send the messenger to the council",
           "text": "Atossa calls the messenger before the elders, and he names the lost ships one by one. The council can no longer claim it is waiting for word of the fleet."
         },
         {
-          "label": "Let the messenger speak on the steps",
           "text": "The messenger stands on the palace steps and calls the names to the families. They stop waiting for the council doors to open."
         }
       ]
@@ -22,33 +20,29 @@
     "aeschylus-seven-against-thebes": {
       "stem": "aeschylus-seven-thebes",
       "at": "greek-seven-gates",
-      "direct": true,
+      "on": "talk",
       "opening": "I have found a defender for each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. I can call their names from the gatehouse, or tell the chorus leader so she can answer the households at the shrine.",
       "recap": {
         "greek-seven-gates-set-watch": "The scout took a traveler along the inner wall to confirm the defenders’ names before the captains took the watch."
       },
       "outcomes": [
         {
-          "label": "Call the names at the gatehouse",
           "text": "The scout calls the defenders’ names from the gatehouse, both brothers at the seventh gate. People who come to ask who holds the gate hear the answer."
         },
         {
-          "label": "Tell the chorus leader",
           "text": "The chorus leader takes the names to the shrine and keeps a place there for each household. A family missing someone now knows where to wait."
         }
       ]
     },
     "aeschylus-prometheus-bound": {
       "at": "greek-scythian-crag",
-      "direct": true,
+      "on": "talk",
       "opening": "Hera’s gadfly drives me from country to country. Prometheus has told me the crossings from this crag. I can set out with his directions now, or the Oceanid can wait at the fork and tell travelers where to start.",
       "outcomes": [
         {
-          "label": "Send Io with the directions",
           "text": "Io repeats the crossings until she has them by heart and takes the path Prometheus named. She knows the way when she reaches the far side of the mountain."
         },
         {
-          "label": "Leave the Oceanid at the fork",
           "text": "The Oceanid goes down to wait at the fork. Io learns the first turn aloud, and the Oceanid stays to tell later travelers the way."
         }
       ]
@@ -96,18 +90,16 @@
     },
     "sophocles-oedipus-tyrannus": {
       "at": "greek-oedipus-court",
-      "direct": true,
+      "on": "talk",
       "opening": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the old shepherd from Cithaeron knows where our king comes from. The shepherd has come down and waits at the gate. Let me hear him before the herald calls him out.",
       "recap": {
         "greek-oedipus-keep-summons-private": "Jocasta heard the shepherd in private and asked a traveler to see him back to the Cithaeron road."
       },
       "outcomes": [
         {
-          "label": "Let Jocasta hear the shepherd",
           "text": "Jocasta has the shepherd shown into a private room by the side door. The herald waits to call the hearing until she has heard him."
         },
         {
-          "label": "Bring the shepherd before Oedipus",
           "text": "Oedipus has the herald call the shepherd and the Corinthian to the palace steps. They give evidence side by side before the city."
         }
       ]
@@ -173,7 +165,7 @@
     },
     "euripides-heracles": {
       "at": "greek-heracles-altar",
-      "direct": true,
+      "on": "talk",
       "opening": "I wait at Zeus’s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper’s messenger wants an answer at the door. I would keep the children here at the altar. Megara would rather go out and answer him herself.",
       "recap": {
         "greek-story-euripides-heracles-second-answer": "The messenger accepts Megara’s pledge and grants the children time to remain inside.",
@@ -181,11 +173,9 @@
       },
       "outcomes": [
         {
-          "label": "Keep the children at the altar",
           "text": "Amphitryon gathers the children around Zeus’s altar and will not move them. The messenger has to bring Lycus back in person to dispute their sanctuary."
         },
         {
-          "label": "Let Megara answer at the door",
           "text": "Megara goes to the door and gives the messenger her word that she will answer Lycus in public. He accepts her pledge and grants the children time to remain inside."
         }
       ]
@@ -246,7 +236,7 @@
     },
     "euripides-phoenician-women": {
       "at": "greek-jocasta-rooms",
-      "direct": true,
+      "on": "talk",
       "requires": [
         { "kind": "at_peace", "factions": ["greek-thebans", "greek-argives"] }
       ],
@@ -257,29 +247,25 @@
       },
       "outcomes": [
         {
-          "label": "Seat both brothers at one table",
           "text": "Jocasta seats Eteocles and Polynices at one table now that the armies have stood down. Each brother names his terms before the other can answer."
         },
         {
-          "label": "Open the side gate",
           "text": "Antigone opens the side gate now that the Argives have stood down. Three households bring their children and water jars into the court."
         }
       ]
     },
     "euripides-orestes": {
       "at": "greek-argive-jury",
-      "direct": true,
+      "on": "talk",
       "opening": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment. I can plead for my brother before the jurors, or Tyndareus can hear us as family before he speaks to the city.",
       "recap": {
         "greek-story-euripides-orestes-first-answer": "The herald delays the vote until the Argive jurors hear Electra’s appeal."
       },
       "outcomes": [
         {
-          "label": "Let Electra plead before the jurors",
           "text": "Electra stands before the herald and speaks for her brother. The herald holds the vote until the jurors hear what she has to say."
         },
         {
-          "label": "Ask Tyndareus to hear the family",
           "text": "Tyndareus agrees to meet Electra before he addresses the city. The herald keeps her plea off the public steps while the family speaks in the side court."
         }
       ]
@@ -326,12 +312,10 @@
       "opening": "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me? When there is peace, give Dicaeopolis Wine to drink to it at home. Give the Megarian Wine to pour for the whole market.",
       "outcomes": [
         {
-          "label": "Drink to the peace at home",
           "text": "Dicaeopolis drinks to the peace and buys salt for his own table before anyone else. “Talk to me before you go,” he adds. “I have oil from my press for Thaleia at Piraeus. She trusts my name farther than the Assembly trusts my salt.”",
           "spend": true
         },
         {
-          "label": "Pour for the whole market",
           "text": "The Megarian pours the Wine for both sides of the rope, and the charcoal burners trade their bread for his salt in the open market. “Tell Thaleia at Piraeus what the market agreed,” he says.",
           "spend": true
         }
@@ -393,15 +377,13 @@
     },
     "aristophanes-birds": {
       "at": "greek-bird-wilderness",
-      "direct": true,
+      "on": "talk",
       "opening": "Put a city between earth and heaven and Zeus will have to ask our permission before he smells his supper. Let my builders string the smoke gate now, or let the Hoopoe hear what every sparrow in Greece thinks of the plan before they start.",
       "outcomes": [
         {
-          "label": "Build the smoke gate",
           "text": "Peisthetaerus plants the peg for the smoke gate. The first builders string a line from it, and no supper smoke rises to the gods without the birds' leave."
         },
         {
-          "label": "Call the birds to council",
           "text": "The Hoopoe carries the peg into the branches as a perch for whichever bird has the floor. The builders set down their tools while the smallest sparrows claim the first turn."
         }
       ]
@@ -437,18 +419,16 @@
     },
     "aristophanes-assemblywomen": {
       "at": "greek-assembly",
-      "direct": true,
+      "on": "talk",
       "opening": "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow’s bakers.",
       "recap": {
         "greek-assembly-register-bread": "Praxagora accepted a loaf for the common table, where anyone waiting for a meal could take it."
       },
       "outcomes": [
         {
-          "label": "Open the pot to everyone",
           "text": "Praxagora leaves the scoop at the open pot and everyone eats, including the neighbor with the hidden barley, while the bakers go without a reserve."
         },
         {
-          "label": "Reserve grain for tomorrow",
           "text": "Chremes takes the scoop for the grain store and persuades the neighbor to bring his barley, setting aside enough for tomorrow without turning away the hungry."
         }
       ]

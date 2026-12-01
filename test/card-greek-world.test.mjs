@@ -7,6 +7,7 @@ import {
   packDefinition,
   packGiveChoice,
   packTalkChoice,
+  packWaitChoice,
   recapLines,
 } from "../v2/card-game/pack-registry.mjs";
 import {
@@ -51,7 +52,7 @@ const offerEpisodes = episodes.filter(
 );
 const choices = new Map(PACK_DEF.choices.map((choice) => [choice.id, choice]));
 const supplies = PACK_DEF.choices.filter(
-  ({ on, effects }) => !on && effects.some(({ kind }) => kind === "drop_item"),
+  ({ on, effects }) => on === "wait" && effects.some(({ kind }) => kind === "drop_item"),
 );
 const localResponses = {
   "greek-story-euripides-alcestis-first-answer": "greek-pherae-tend-vigil-lamp",
@@ -165,10 +166,13 @@ const canGo = (world, target) =>
   legalActions(world).some(
     (action) => action.kind === "move" && action.target === target,
   );
-const canSupply = (world, id) =>
-  legalActions(world).some(
-    (action) => action.kind === "choose" && action.choiceId === id,
-  );
+const canSupply = (world, id) => {
+  const { on, subject: target } = choices.get(id);
+  const next = on === "wait"
+    ? packWaitChoice(world, "vale")
+    : packTalkChoice(world, { actor: "vale", target });
+  return next?.choiceId === id;
+};
 
 const withWine = (t) => {
   t.s = handOver(endWar(t.s, ATHENS_SPARTA), WINE);
@@ -194,7 +198,7 @@ function reachArgivePalace() {
   const t = traveler(greekStart()).move("harbor", "piraeus", "argolid-road");
   expect(entityActive(t.s, "greek-argos-palace")).toBe(false);
   t.move("piraeus", "harbor", "sanctuary").waitFor("ismene");
-  t.act("choose", { choiceId: "greek-atreid-aeschylus" });
+  t.act("talk", { target: "greek-ismene" });
   expect(t.s.packs[PACK].choices["greek-atreid-account"]).toBe("aeschylus");
   t.move("harbor").s = playOpenDoor(t.s, "move", { target: "greek-ship" });
   return t.move("piraeus", "argolid-road", "argos-tomb", "argos-palace").s;
@@ -309,16 +313,13 @@ describe("the world of the Greek plays", () => {
         prepared,
         item ? [item, outcome.subject] : [outcome.subject],
       );
-      expect(action).toMatchObject(
-        item
-          ? { kind: "give", item, target: outcome.subject }
-          : {
-              kind: "choose",
-              choiceId: outcome.id,
-              label: outcome.label,
-              target: outcome.subject,
-            },
-      );
+      expect(action).toMatchObject({
+        kind: item ? "give" : "talk",
+        ...(item && { item }),
+        target: outcome.subject,
+      });
+      expect(action.label).toBeUndefined();
+      if (!item) expect(canSupply(prepared, outcome.id)).toBe(true);
       const result = play(prepared, action, prepared.revision);
       expect(result.ok, result.error).toBe(true);
       const closed = result.state;
@@ -493,12 +494,9 @@ describe("the world of the Greek plays", () => {
     expect(canSupply(publicMarket.s, PRIVATE_SUPPLY)).toBe(false);
     publicMarket.move(STALL);
     const { action } = cardPlay(publicMarket.s, [STALL]);
-    expect(action).toMatchObject({
-      kind: "choose",
-      target: STALL,
-      label: "Set out Bread",
-      choiceId: PUBLIC_SUPPLY,
-    });
+    expect(action).toMatchObject({ kind: "wait", actor: "vale" });
+    expect(action.label).toBeUndefined();
+    expect(canSupply(publicMarket.s, PUBLIC_SUPPLY)).toBe(true);
     const supplied = play(publicMarket.s, action, publicMarket.s.revision);
     expect(supplied.ok, supplied.error).toBe(true);
     publicMarket.s = supplied.state;
@@ -523,7 +521,8 @@ describe("the world of the Greek plays", () => {
     );
     expect(canGo(privateMarket.s, STALL)).toBe(true);
     expect(canSupply(privateMarket.s, PUBLIC_SUPPLY)).toBe(false);
-    privateMarket.act("choose", { choiceId: PRIVATE_SUPPLY });
+    expect(canSupply(privateMarket.s, PRIVATE_SUPPLY)).toBe(true);
+    privateMarket.act("wait");
     expect(receipts(privateMarket.s)[PRIVATE_SUPPLY]).toBe(
       privateMarket.s.turn,
     );

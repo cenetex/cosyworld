@@ -1390,7 +1390,7 @@ export function packProblems(
         "fullHandsText",
       ]) &&
         idOk(c.id) &&
-        (c.on === undefined ||
+        ((c.on === undefined && c.archived === true) ||
           c.on === "meet" ||
           c.on === "wait" ||
           (c.on === "depart" && Boolean(avatars[c.subject])) ||

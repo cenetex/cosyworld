@@ -9,7 +9,9 @@ import {
 import {
   entityActive,
   packDefinition,
+  packGiveChoice,
   packRouteOpen,
+  packTalkChoice,
 } from "../v2/card-game/pack-registry.mjs";
 import { lockWords } from "../v2/card-game/cards.mjs";
 import {
@@ -36,7 +38,12 @@ const talk = (s, who) =>
 const said = (s) =>
   s.log.findLast((e) => e.verb === "talk" && e.actorId === "vale").text;
 const wait = (s) => playWhere(s, (a) => a.kind === "wait" && !a.sleep);
-const offered = (s, id) => legalActions(s).some((a) => a.choiceId === id);
+const offered = (s, id) => {
+  const c = packDefinition(PACK).choices.find((choice) => choice.id === id);
+  const story = c.on === "talk" ? packTalkChoice : packGiveChoice;
+  return legalActions(s).some((a) => a.kind === c.on && a.target === c.subject &&
+    story(s, a)?.choiceId === id);
+};
 const hold = (s, ...items) => {
   for (const id of items) {
     s.items[id].holder = "vale";
@@ -67,7 +74,7 @@ describe("Thebes and Argos", () => {
       s.log.some((e) => e.text?.includes("Thebes gives up the Argive dead")),
     ).toBe(true);
     expect(offered(s, `${PHOENICIAN}-first-answer`)).toBe(true);
-    s = playWhere(s, (a) => a.choiceId === `${PHOENICIAN}-second-answer`);
+    s = talk(s, `${PHOENICIAN}-second`);
     expect(s.packs[PACK].choices[`${PHOENICIAN}-outcome`]).toBe("second");
     expect(decodeSave(encodeSave(s))).toEqual(s);
   });

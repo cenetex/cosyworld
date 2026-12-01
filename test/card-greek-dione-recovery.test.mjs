@@ -85,7 +85,7 @@ describe("Dione's wheat recovery", () => {
     t.s.actors.vale.place = "greek-argos-sanctuary";
     t.talk("story-aeschylus-suppliant-women-second");
     t.s.actors.vale.place = COURTYARD;
-    t.move("harbor").act("wait").move("well").waitFor("elder").act("choose", { choiceId: "greek-helen-troy" });
+    t.move("harbor").act("wait").move("well").waitFor("elder").act("talk", { target: "greek-elder" });
     packCargo(bake(t)).move(COURTYARD);
     expect(recovery(t.s)).toBe(false);
     t.move("harbor", SHIP).drop(PROVISIONS).act("course", { target: PIRAEUS }).act("wait");

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { reload } from "./helpers/play.mjs";
-import { packThings } from "../v2/card-game/pack-registry.mjs";
+import { packGiveChoice, packThings } from "../v2/card-game/pack-registry.mjs";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -64,7 +64,9 @@ describe("Trachis, the loom", () => {
     const fresh = greekStart();
     expect(fresh.usedUp).toContain(LINEN);
     let t = standAt(carry(fresh, WOOL), TRACHIS);
-    expect(playLabel(cardPlay(t.s, [WOOL, DEIANEIRA]).action)).toBe("Give to Deianeira");
+    const loom = cardPlay(t.s, [WOOL, DEIANEIRA]).action;
+    expect(playLabel(loom)).toBe("Give to Deianeira");
+    expect(packGiveChoice(t.s, loom)?.choiceId).toBe("greek-trachis-weave-linen");
     t = t.give(WOOL, DEIANEIRA);
     expect(t.s.usedUp).not.toContain(LINEN);
     expect(t.s.items[LINEN].holder).toBe(TRACHIS);

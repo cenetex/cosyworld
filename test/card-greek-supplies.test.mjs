@@ -8,6 +8,7 @@ import {
   packDefinition,
   packGiveChoice,
   packThings,
+  packWaitChoice,
 } from "../v2/card-game/pack-registry.mjs";
 import {
   decodeSave,
@@ -69,10 +70,17 @@ const settle = (t, stem, branch) => {
   return t.give(item, `${stem}-${branch}`);
 };
 
-const available = (t, choiceId) =>
-  legalActions(t.s).find((a) => a.kind === "choose" && a.choiceId === choiceId);
+const available = (t, choiceId) => {
+  const sign = packWaitChoice(t.s, "vale");
+  return sign?.choiceId === choiceId ? sign : undefined;
+};
 
-const stock = (t, choiceId) => t.act("choose", { choiceId }).take(BREAD);
+const stock = (t, choiceId) => {
+  expect(available(t, choiceId)).toBeDefined();
+  t.act("wait");
+  expect(t.s.packs[PACK].receipts[choiceId]).toBe(t.s.turn);
+  return t.take(BREAD);
+};
 
 const revision40 = (state) => {
   const old = structuredClone(state);
@@ -123,7 +131,7 @@ describe("Greek supplies", () => {
     expect(decodeSave(encodeSave(t.s))).toEqual(t.s);
   }, 60_000);
 
-  it("locks a direct supply choice for everyone in a shared battle room", () => {
+  it("offers no supply button in a shared battle room; one Wait sets the loaf out once", () => {
     const t = settle(at(traveler(greekStart()), MARKET), ACHARNAE, "first");
     const { world } = dispatchShared({
       op: "create",
@@ -145,19 +153,25 @@ describe("Greek supplies", () => {
     expect(battle.ok).toBe(true);
     expect(battle.world.standoffs).toHaveLength(1);
 
-    for (const actor of ["vale", "ash"]) {
-      const choice = request(world, "view", actor).actions.find(
-        (a) => a.choiceId === PRIVATE_SUPPLY,
-      );
-      expect(choice?.label).toBe("Set out Bread");
-      expect(request(battle.world, "view", actor).actions).not.toContainEqual(
-        expect.objectContaining({ choiceId: PRIVATE_SUPPLY }),
-      );
-      const denied = request(battle.world, "play", actor, choice);
-      expect(denied.ok).toBe(false);
-      expect(denied.world.usedUp).toContain(BREAD);
-      expect(denied.world.packs[PACK].receipts[PRIVATE_SUPPLY]).toBeUndefined();
-    }
+    for (const actor of ["vale", "ash"])
+      for (const room of [world, battle.world])
+        expect(
+          request(room, "view", actor).actions.filter(
+            (a) => a.choiceId || a.kind === "choose",
+          ),
+        ).toEqual([]);
+    const wait = (room, actor) =>
+      request(room, "play", actor, request(room, "view", actor).actions.find(
+        (a) => a.kind === "wait" && !a.sleep && !a.guards,
+      ));
+    const first = wait(battle.world, "ash");
+    expect(first.ok).toBe(true);
+    const turn = first.world.packs[PACK].receipts[PRIVATE_SUPPLY];
+    expect(turn).toBe(first.world.turn);
+    expect(first.world.items[BREAD].holder).toBe(MARKET);
+    const again = wait(first.world, "vale");
+    expect(again.ok).toBe(true);
+    expect(again.world.packs[PACK].receipts[PRIVATE_SUPPLY]).toBe(turn);
   });
 
   it("lets the guard take any Wine for his want and carry it to Myrto", () => {
@@ -220,7 +234,7 @@ describe("Greek supplies", () => {
     expect(t.s.packs[PACK].receipts[KITCHEN_SUPPLY]).toBeGreaterThan(0);
     at(t, MARKET);
     expect(available(t, PRIVATE_SUPPLY)).toBeDefined();
-    t.act("choose", { choiceId: PRIVATE_SUPPLY });
+    t.act("wait");
     expect(t.s.packs[PACK].receipts[PRIVATE_SUPPLY]).toBe(t.s.turn);
     expect(t.s.items[BREAD].holder).toBe(MARKET);
     t.take(BREAD);

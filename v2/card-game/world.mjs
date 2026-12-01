@@ -150,7 +150,6 @@ import {
   entityActive,
   actorCanVisit,
   packExits,
-  packChoices,
   applyPackChoice,
   applyMeetingChoices,
   applyHoldChoices,
@@ -1219,7 +1218,6 @@ export function legalActions(s, actor = currentActor(s)) {
   const out = [
     ...(asleep ? [sleep] : []),
     transportWait(s, offer("wait", actor, null, null, `${nameOf(actor)} waits one turn.`, [])),
-    ...packChoices(s, actor),
   ];
   const conflict = standoffFor(s, actor);
   if (conflict)
@@ -1590,7 +1588,6 @@ export function legalActions(s, actor = currentActor(s)) {
 // Wait, combat plays and the defender's demanded handover are still allowed.
 const ROOM_LOCKED = new Set([
   "accept",
-  "choose",
   "eat",
   "talk",
   "threaten",
@@ -2151,9 +2148,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     case "radio":
       s.items[RADIO_ITEM].radioOn = a.radioOn;
       break;
-    case "choose":
-      text = choiceText(applyPackChoice(s, a, { turn: s.turn - 1 }), a.actor);
-      break;
     case "course":
       setCourse(s, here, a.target);
       break;
@@ -2400,7 +2394,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     fromLocationId: here,
     witnesses,
     itemId: a.item,
-    ...(a.kind === "choose" ? { packId: a.packId, choiceId: a.choiceId, locationId: here } : {}),
     ...(affected ? { entityId: affected } : {}),
     targetId: a.target,
     ...(a.receive ? { receiveId: a.receive } : {}),
@@ -2689,7 +2682,7 @@ function readPlan(s, actor) {
   );
 }
 const unspent = (actor, a) =>
-  !["threaten", "attack", "accept", "choose"].includes(a.kind) &&
+  !["threaten", "attack", "accept"].includes(a.kind) &&
   !(a.kind === "drop" && (a.quest !== undefined || a.tarot !== undefined)) &&
   !(
     ["give", "trade", "drop", "eat"].includes(a.kind) &&

@@ -7125,7 +7125,6 @@
       {
         "id": "act:greek-helen-egypt",
         "kind": "act",
-        "title": "Ask Myrto about Helen in Egypt",
         "cond": {
           "op": "and",
           "of": [
@@ -7156,6 +7155,7 @@
         },
         "at": "greek-harbor",
         "subject": "greek-shipmaster",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -7167,7 +7167,6 @@
       {
         "id": "act:greek-helen-troy",
         "kind": "act",
-        "title": "Ask the Elder for the song of Troy",
         "cond": {
           "op": "and",
           "of": [
@@ -7198,6 +7197,7 @@
         },
         "at": "greek-well",
         "subject": "greek-elder",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -7629,7 +7629,6 @@
       {
         "id": "act:greek-atreid-aeschylus",
         "kind": "act",
-        "title": "Ask Ismene for the tomb road",
         "cond": {
           "op": "and",
           "of": [
@@ -7660,6 +7659,7 @@
         },
         "at": "greek-sanctuary",
         "subject": "greek-ismene",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -7906,7 +7906,6 @@
       {
         "id": "act:greek-atreid-sophocles",
         "kind": "act",
-        "title": "Ask Creon for the palace road",
         "cond": {
           "op": "and",
           "of": [
@@ -7937,6 +7936,7 @@
         },
         "at": "greek-palace",
         "subject": "greek-creon",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -8144,48 +8144,6 @@
         "retires": [
           "greek-ash-urn"
         ]
-      },
-      {
-        "id": "act:greek-atreid-euripides",
-        "kind": "act",
-        "title": "Ask Dione for the farm road",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-atreid-account)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-atreid-roads-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account not chosen yet and greek-atreid-roads-heard is set",
-        "ids": "greek-atreid-account not chosen yet and greek-atreid-roads-heard is set",
-        "latch": [
-          "choice_unset(key=greek-atreid-account)",
-          "flag(key=greek-atreid-roads-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-hear-three-roads"
-          ],
-          "flag": [
-            "greek-atreid-roads-heard"
-          ]
-        },
-        "at": "greek-courtyard",
-        "subject": "greek-baker",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-atreid-account=euripides"
-        ],
-        "gives": [],
-        "retires": []
       },
       {
         "id": "act:greek-hear-electra-euripides",
@@ -11895,7 +11853,6 @@
       {
         "id": "act:greek-areopagus-file-atreid-evidence",
         "kind": "act",
-        "title": "Tell Athena about the Argive household",
         "cond": {
           "op": "and",
           "of": [
@@ -12020,6 +11977,7 @@
         },
         "at": "greek-areopagus",
         "subject": "greek-story-aeschylus-eumenides-first",
+        "on": "talk",
         "sets": [
           "greek-areopagus-household-evidence-filed"
         ],
@@ -12052,93 +12010,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-story-aeschylus-persians-first-answer",
-        "kind": "act",
-        "title": "Send the messenger to the council",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aeschylus-persians-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aeschylus-persians-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-persians-heard is set and greek-story-aeschylus-persians-outcome not chosen yet",
-        "ids": "greek-story-aeschylus-persians-heard is set and greek-story-aeschylus-persians-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aeschylus-persians-outcome)",
-          "flag(key=greek-story-aeschylus-persians-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-persians-hear"
-          ],
-          "flag": [
-            "greek-story-aeschylus-persians-heard"
-          ]
-        },
-        "at": "greek-susa",
-        "subject": "greek-story-aeschylus-persians-first",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aeschylus-persians-outcome=first"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-aeschylus-persians-second-answer",
-        "kind": "act",
-        "title": "Let the messenger speak on the steps",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aeschylus-persians-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aeschylus-persians-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-persians-heard is set and greek-story-aeschylus-persians-outcome not chosen yet",
-        "ids": "greek-story-aeschylus-persians-heard is set and greek-story-aeschylus-persians-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aeschylus-persians-outcome)",
-          "flag(key=greek-story-aeschylus-persians-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-persians-hear"
-          ],
-          "flag": [
-            "greek-story-aeschylus-persians-heard"
-          ],
-          "resident": [
-            "greek-story-aeschylus-persians-second"
-          ]
-        },
-        "at": "greek-susa",
-        "subject": "greek-story-aeschylus-persians-second",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aeschylus-persians-outcome=second"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-story-aeschylus-seven-thebes-hear",
         "kind": "act",
         "cond": {
@@ -12162,93 +12033,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-story-aeschylus-seven-thebes-first-answer",
-        "kind": "act",
-        "title": "Call the names at the gatehouse",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aeschylus-seven-thebes-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aeschylus-seven-thebes-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-seven-thebes-heard is set and greek-story-aeschylus-seven-thebes-outcome not chosen yet",
-        "ids": "greek-story-aeschylus-seven-thebes-heard is set and greek-story-aeschylus-seven-thebes-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aeschylus-seven-thebes-outcome)",
-          "flag(key=greek-story-aeschylus-seven-thebes-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-seven-thebes-hear"
-          ],
-          "flag": [
-            "greek-story-aeschylus-seven-thebes-heard"
-          ]
-        },
-        "at": "greek-seven-gates",
-        "subject": "greek-story-aeschylus-seven-thebes-first",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aeschylus-seven-thebes-outcome=first"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-aeschylus-seven-thebes-second-answer",
-        "kind": "act",
-        "title": "Tell the chorus leader",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aeschylus-seven-thebes-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aeschylus-seven-thebes-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-seven-thebes-heard is set and greek-story-aeschylus-seven-thebes-outcome not chosen yet",
-        "ids": "greek-story-aeschylus-seven-thebes-heard is set and greek-story-aeschylus-seven-thebes-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aeschylus-seven-thebes-outcome)",
-          "flag(key=greek-story-aeschylus-seven-thebes-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-seven-thebes-hear"
-          ],
-          "flag": [
-            "greek-story-aeschylus-seven-thebes-heard"
-          ],
-          "resident": [
-            "greek-story-aeschylus-seven-thebes-second"
-          ]
-        },
-        "at": "greek-seven-gates",
-        "subject": "greek-story-aeschylus-seven-thebes-second",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aeschylus-seven-thebes-outcome=second"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-story-aeschylus-prometheus-bound-hear",
         "kind": "act",
         "cond": {
@@ -12268,93 +12052,6 @@
         ],
         "clears": [],
         "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-aeschylus-prometheus-bound-first-answer",
-        "kind": "act",
-        "title": "Send Io with the directions",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aeschylus-prometheus-bound-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aeschylus-prometheus-bound-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-prometheus-bound-heard is set and greek-story-aeschylus-prometheus-bound-outcome not chosen yet",
-        "ids": "greek-story-aeschylus-prometheus-bound-heard is set and greek-story-aeschylus-prometheus-bound-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aeschylus-prometheus-bound-outcome)",
-          "flag(key=greek-story-aeschylus-prometheus-bound-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-prometheus-bound-hear"
-          ],
-          "flag": [
-            "greek-story-aeschylus-prometheus-bound-heard"
-          ]
-        },
-        "at": "greek-scythian-crag",
-        "subject": "greek-story-aeschylus-prometheus-bound-first",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aeschylus-prometheus-bound-outcome=first"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-aeschylus-prometheus-bound-second-answer",
-        "kind": "act",
-        "title": "Leave the Oceanid at the fork",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aeschylus-prometheus-bound-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aeschylus-prometheus-bound-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-prometheus-bound-heard is set and greek-story-aeschylus-prometheus-bound-outcome not chosen yet",
-        "ids": "greek-story-aeschylus-prometheus-bound-heard is set and greek-story-aeschylus-prometheus-bound-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aeschylus-prometheus-bound-outcome)",
-          "flag(key=greek-story-aeschylus-prometheus-bound-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-prometheus-bound-hear"
-          ],
-          "flag": [
-            "greek-story-aeschylus-prometheus-bound-heard"
-          ],
-          "resident": [
-            "greek-story-aeschylus-prometheus-bound-second"
-          ]
-        },
-        "at": "greek-scythian-crag",
-        "subject": "greek-story-aeschylus-prometheus-bound-second",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aeschylus-prometheus-bound-outcome=second"
-        ],
         "gives": [],
         "retires": []
       },
@@ -12934,93 +12631,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-story-sophocles-oedipus-tyrannus-first-answer",
-        "kind": "act",
-        "title": "Let Jocasta hear the shepherd",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-sophocles-oedipus-tyrannus-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-sophocles-oedipus-tyrannus-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-sophocles-oedipus-tyrannus-heard is set and greek-story-sophocles-oedipus-tyrannus-outcome not chosen yet",
-        "ids": "greek-story-sophocles-oedipus-tyrannus-heard is set and greek-story-sophocles-oedipus-tyrannus-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-sophocles-oedipus-tyrannus-outcome)",
-          "flag(key=greek-story-sophocles-oedipus-tyrannus-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-sophocles-oedipus-tyrannus-hear"
-          ],
-          "flag": [
-            "greek-story-sophocles-oedipus-tyrannus-heard"
-          ]
-        },
-        "at": "greek-oedipus-court",
-        "subject": "greek-story-sophocles-oedipus-tyrannus-first",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-sophocles-oedipus-tyrannus-outcome=first"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-sophocles-oedipus-tyrannus-second-answer",
-        "kind": "act",
-        "title": "Bring the shepherd before Oedipus",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-sophocles-oedipus-tyrannus-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-sophocles-oedipus-tyrannus-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-sophocles-oedipus-tyrannus-heard is set and greek-story-sophocles-oedipus-tyrannus-outcome not chosen yet",
-        "ids": "greek-story-sophocles-oedipus-tyrannus-heard is set and greek-story-sophocles-oedipus-tyrannus-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-sophocles-oedipus-tyrannus-outcome)",
-          "flag(key=greek-story-sophocles-oedipus-tyrannus-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-sophocles-oedipus-tyrannus-hear"
-          ],
-          "flag": [
-            "greek-story-sophocles-oedipus-tyrannus-heard"
-          ],
-          "resident": [
-            "greek-story-sophocles-oedipus-tyrannus-second"
-          ]
-        },
-        "at": "greek-oedipus-court",
-        "subject": "greek-story-sophocles-oedipus-tyrannus-second",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-sophocles-oedipus-tyrannus-outcome=second"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-story-sophocles-philoctetes-hear",
         "kind": "act",
         "cond": {
@@ -13590,93 +13200,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-story-euripides-heracles-first-answer",
-        "kind": "act",
-        "title": "Keep the children at the altar",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-euripides-heracles-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-euripides-heracles-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
-        "ids": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-euripides-heracles-outcome)",
-          "flag(key=greek-story-euripides-heracles-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-heracles-hear"
-          ],
-          "flag": [
-            "greek-story-euripides-heracles-heard"
-          ]
-        },
-        "at": "greek-heracles-altar",
-        "subject": "greek-story-euripides-heracles-first",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-euripides-heracles-outcome=first"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-euripides-heracles-second-answer",
-        "kind": "act",
-        "title": "Let Megara answer at the door",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-euripides-heracles-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-euripides-heracles-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
-        "ids": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-euripides-heracles-outcome)",
-          "flag(key=greek-story-euripides-heracles-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-heracles-hear"
-          ],
-          "flag": [
-            "greek-story-euripides-heracles-heard"
-          ],
-          "resident": [
-            "greek-story-euripides-heracles-second"
-          ]
-        },
-        "at": "greek-heracles-altar",
-        "subject": "greek-story-euripides-heracles-second",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-euripides-heracles-outcome=second"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-story-euripides-trojan-women-hear",
         "kind": "act",
         "cond": {
@@ -14090,103 +13613,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-story-euripides-phoenician-women-first-answer",
-        "kind": "act",
-        "title": "Seat both brothers at one table",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "at_peace(factions=greek-thebans|greek-argives)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-euripides-phoenician-women-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-phoenician-women-heard is set and greek-thebans and greek-argives are at peace and greek-story-euripides-phoenician-women-outcome not chosen yet",
-        "ids": "greek-story-euripides-phoenician-women-heard is set and greek-thebans and greek-argives are at peace and greek-story-euripides-phoenician-women-outcome not chosen yet",
-        "latch": [
-          "at_peace(factions=greek-thebans|greek-argives)",
-          "choice_unset(key=greek-story-euripides-phoenician-women-outcome)",
-          "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-phoenician-women-hear"
-          ],
-          "flag": [
-            "greek-story-euripides-phoenician-women-heard"
-          ]
-        },
-        "at": "greek-jocasta-rooms",
-        "subject": "greek-story-euripides-phoenician-women-first",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-euripides-phoenician-women-outcome=first"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-euripides-phoenician-women-second-answer",
-        "kind": "act",
-        "title": "Open the side gate",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "at_peace(factions=greek-thebans|greek-argives)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-euripides-phoenician-women-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-phoenician-women-heard is set and greek-thebans and greek-argives are at peace and greek-story-euripides-phoenician-women-outcome not chosen yet",
-        "ids": "greek-story-euripides-phoenician-women-heard is set and greek-thebans and greek-argives are at peace and greek-story-euripides-phoenician-women-outcome not chosen yet",
-        "latch": [
-          "at_peace(factions=greek-thebans|greek-argives)",
-          "choice_unset(key=greek-story-euripides-phoenician-women-outcome)",
-          "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-phoenician-women-hear"
-          ],
-          "flag": [
-            "greek-story-euripides-phoenician-women-heard"
-          ],
-          "resident": [
-            "greek-story-euripides-phoenician-women-second"
-          ]
-        },
-        "at": "greek-jocasta-rooms",
-        "subject": "greek-story-euripides-phoenician-women-second",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-euripides-phoenician-women-outcome=second"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-story-euripides-orestes-hear",
         "kind": "act",
         "cond": {
@@ -14206,93 +13632,6 @@
         ],
         "clears": [],
         "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-euripides-orestes-first-answer",
-        "kind": "act",
-        "title": "Let Electra plead before the jurors",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-euripides-orestes-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-euripides-orestes-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
-        "ids": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-euripides-orestes-outcome)",
-          "flag(key=greek-story-euripides-orestes-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-orestes-hear"
-          ],
-          "flag": [
-            "greek-story-euripides-orestes-heard"
-          ]
-        },
-        "at": "greek-argive-jury",
-        "subject": "greek-story-euripides-orestes-first",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-euripides-orestes-outcome=first"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-euripides-orestes-second-answer",
-        "kind": "act",
-        "title": "Ask Tyndareus to hear the family",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-euripides-orestes-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-euripides-orestes-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
-        "ids": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-euripides-orestes-outcome)",
-          "flag(key=greek-story-euripides-orestes-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-orestes-hear"
-          ],
-          "flag": [
-            "greek-story-euripides-orestes-heard"
-          ],
-          "resident": [
-            "greek-story-euripides-orestes-second"
-          ]
-        },
-        "at": "greek-argive-jury",
-        "subject": "greek-story-euripides-orestes-second",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-euripides-orestes-outcome=second"
-        ],
         "gives": [],
         "retires": []
       },
@@ -14582,7 +13921,6 @@
       {
         "id": "act:greek-story-aristophanes-acharnians-first-answer",
         "kind": "act",
-        "title": "Drink to the peace at home",
         "cond": {
           "op": "and",
           "of": [
@@ -14641,7 +13979,6 @@
       {
         "id": "act:greek-story-aristophanes-acharnians-second-answer",
         "kind": "act",
-        "title": "Pour for the whole market",
         "cond": {
           "op": "and",
           "of": [
@@ -15286,93 +14623,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-story-aristophanes-birds-first-answer",
-        "kind": "act",
-        "title": "Build the smoke gate",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aristophanes-birds-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aristophanes-birds-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-birds-heard is set and greek-story-aristophanes-birds-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-birds-heard is set and greek-story-aristophanes-birds-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aristophanes-birds-outcome)",
-          "flag(key=greek-story-aristophanes-birds-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-birds-hear"
-          ],
-          "flag": [
-            "greek-story-aristophanes-birds-heard"
-          ]
-        },
-        "at": "greek-bird-wilderness",
-        "subject": "greek-story-aristophanes-birds-first",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aristophanes-birds-outcome=first"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-aristophanes-birds-second-answer",
-        "kind": "act",
-        "title": "Call the birds to council",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aristophanes-birds-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aristophanes-birds-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-birds-heard is set and greek-story-aristophanes-birds-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-birds-heard is set and greek-story-aristophanes-birds-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aristophanes-birds-outcome)",
-          "flag(key=greek-story-aristophanes-birds-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-birds-hear"
-          ],
-          "flag": [
-            "greek-story-aristophanes-birds-heard"
-          ],
-          "resident": [
-            "greek-story-aristophanes-birds-second"
-          ]
-        },
-        "at": "greek-bird-wilderness",
-        "subject": "greek-story-aristophanes-birds-second",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aristophanes-birds-outcome=second"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-story-aristophanes-thesmophoria-hear",
         "kind": "act",
         "cond": {
@@ -15662,93 +14912,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-story-aristophanes-assemblywomen-first-answer",
-        "kind": "act",
-        "title": "Open the pot to everyone",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aristophanes-assemblywomen-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aristophanes-assemblywomen-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-assemblywomen-heard is set and greek-story-aristophanes-assemblywomen-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-assemblywomen-heard is set and greek-story-aristophanes-assemblywomen-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aristophanes-assemblywomen-outcome)",
-          "flag(key=greek-story-aristophanes-assemblywomen-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-assemblywomen-hear"
-          ],
-          "flag": [
-            "greek-story-aristophanes-assemblywomen-heard"
-          ]
-        },
-        "at": "greek-assembly",
-        "subject": "greek-story-aristophanes-assemblywomen-first",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aristophanes-assemblywomen-outcome=first"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:greek-story-aristophanes-assemblywomen-second-answer",
-        "kind": "act",
-        "title": "Reserve grain for tomorrow",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aristophanes-assemblywomen-heard,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice_unset(key=greek-story-aristophanes-assemblywomen-outcome)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-assemblywomen-heard is set and greek-story-aristophanes-assemblywomen-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-assemblywomen-heard is set and greek-story-aristophanes-assemblywomen-outcome not chosen yet",
-        "latch": [
-          "choice_unset(key=greek-story-aristophanes-assemblywomen-outcome)",
-          "flag(key=greek-story-aristophanes-assemblywomen-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-assemblywomen-hear"
-          ],
-          "flag": [
-            "greek-story-aristophanes-assemblywomen-heard"
-          ],
-          "resident": [
-            "greek-story-aristophanes-assemblywomen-second"
-          ]
-        },
-        "at": "greek-assembly",
-        "subject": "greek-story-aristophanes-assemblywomen-second",
-        "sets": [],
-        "clears": [],
-        "chooses": [
-          "greek-story-aristophanes-assemblywomen-outcome=second"
-        ],
-        "gives": [],
-        "retires": []
-      },
-      {
         "id": "act:greek-story-aristophanes-wealth-hear",
         "kind": "act",
         "cond": {
@@ -15909,7 +15072,6 @@
       {
         "id": "act:greek-colonus-household-shelter",
         "kind": "act",
-        "title": "Keep the daughters’ welcome private",
         "cond": {
           "op": "and",
           "of": [
@@ -16354,7 +15516,6 @@
       {
         "id": "act:greek-acharnae-quay-travel-credit",
         "kind": "act",
-        "title": "Ask for Travel Provisions",
         "cond": {
           "op": "and",
           "of": [
@@ -16396,6 +15557,7 @@
         },
         "at": "greek-piraeus",
         "subject": "greek-quay-host",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -17272,7 +16434,6 @@
       {
         "id": "act:greek-piraeus-bake-bread",
         "kind": "act",
-        "title": "Bring Water for Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -17634,7 +16795,6 @@
       {
         "id": "act:greek-assembly-register-bread",
         "kind": "act",
-        "title": "Give Bread for the common table",
         "cond": {
           "op": "and",
           "of": [
@@ -17669,7 +16829,6 @@
       {
         "id": "act:greek-story-aristophanes-wealth-sow-last-furrow",
         "kind": "act",
-        "title": "Give Grain for the last furrow",
         "cond": {
           "op": "and",
           "of": [
@@ -17795,6 +16954,48 @@
         ]
       },
       {
+        "id": "act:greek-atreid-euripides",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-atreid-account)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-roads-heard,value=true)"
+            }
+          ]
+        },
+        "words": "greek-atreid-account not chosen yet and greek-atreid-roads-heard is set",
+        "ids": "greek-atreid-account not chosen yet and greek-atreid-roads-heard is set",
+        "latch": [
+          "choice_unset(key=greek-atreid-account)",
+          "flag(key=greek-atreid-roads-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-atreid-hear-three-roads"
+          ],
+          "flag": [
+            "greek-atreid-roads-heard"
+          ]
+        },
+        "at": "greek-courtyard",
+        "subject": "greek-baker",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-atreid-account=euripides"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-story-euripides-hippolytus-hear",
         "kind": "act",
         "cond": {
@@ -17820,7 +17021,6 @@
       {
         "id": "act:greek-story-euripides-hippolytus-first-answer",
         "kind": "act",
-        "title": "Ask Theseus to hear the nurse",
         "cond": {
           "op": "and",
           "of": [
@@ -17843,7 +17043,8 @@
         "live": [],
         "prerequisites": {},
         "at": "greek-troezen",
-        "subject": "greek-story-euripides-hippolytus-second",
+        "subject": "greek-story-euripides-hippolytus-first",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -17855,7 +17056,6 @@
       {
         "id": "act:greek-story-euripides-hippolytus-second-answer",
         "kind": "act",
-        "title": "Let Theseus act on Phaedra’s word",
         "cond": {
           "op": "and",
           "of": [
@@ -17879,6 +17079,7 @@
         "prerequisites": {},
         "at": "greek-troezen",
         "subject": "greek-story-euripides-hippolytus-second",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -19604,7 +18805,6 @@
       {
         "id": "act:greek-story-aeschylus-suppliant-women-first-answer",
         "kind": "act",
-        "title": "Ask Pelasgus to put it to the vote",
         "cond": {
           "op": "and",
           "of": [
@@ -19635,6 +18835,7 @@
         },
         "at": "greek-argive-jury",
         "subject": "greek-story-aeschylus-suppliant-women-first",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -19646,7 +18847,6 @@
       {
         "id": "act:greek-story-aeschylus-suppliant-women-second-answer",
         "kind": "act",
-        "title": "Ask the Danaid leader to keep the altar",
         "cond": {
           "op": "and",
           "of": [
@@ -19683,6 +18883,7 @@
         },
         "at": "greek-argos-sanctuary",
         "subject": "greek-story-aeschylus-suppliant-women-second",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -19717,7 +18918,6 @@
       {
         "id": "act:greek-story-euripides-andromache-first-answer",
         "kind": "act",
-        "title": "Ask Andromache to hold the altar",
         "cond": {
           "op": "and",
           "of": [
@@ -19754,6 +18954,7 @@
         },
         "at": "greek-thetis",
         "subject": "greek-story-euripides-andromache-first",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -19765,7 +18966,6 @@
       {
         "id": "act:greek-story-euripides-andromache-second-answer",
         "kind": "act",
-        "title": "Ask Peleus to take her in",
         "cond": {
           "op": "and",
           "of": [
@@ -19799,6 +18999,7 @@
         },
         "at": "greek-thetis",
         "subject": "greek-story-euripides-andromache-second",
+        "on": "talk",
         "sets": [],
         "clears": [],
         "chooses": [
@@ -19810,7 +19011,6 @@
       {
         "id": "act:greek-acharnae-press-oil",
         "kind": "act",
-        "title": "Bring Olives for Oil",
         "cond": {
           "op": "and",
           "of": [
@@ -19855,7 +19055,6 @@
       {
         "id": "act:greek-trachis-weave-linen",
         "kind": "act",
-        "title": "Bring Wool for Linen",
         "cond": {
           "op": "and",
           "of": [
@@ -20058,7 +19257,6 @@
       {
         "id": "act:greek-danaids-bake-for-road",
         "kind": "act",
-        "title": "Bring Water for Altar Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -20093,41 +19291,65 @@
       {
         "id": "act:greek-polynices-grave-offering",
         "kind": "act",
-        "title": "Pour honey at the grave",
         "cond": {
           "op": "and",
           "of": [
             {
               "op": "atom",
               "atom": "flag(key=greek-burial-performed,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-antigone-grave-honey,role=actor)"
             }
           ]
         },
-        "words": "greek-burial-performed is set",
-        "ids": "greek-burial-performed is set",
+        "words": "greek-burial-performed is set and the traveler holds Honey",
+        "ids": "greek-burial-performed is set and the traveler holds greek-antigone-grave-honey",
         "latch": [
           "flag(key=greek-burial-performed,value=true)"
         ],
-        "live": [],
+        "live": [
+          "holding(item=greek-antigone-grave-honey,role=actor)"
+        ],
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
+            "greek-atreid-aeschylus",
+            "greek-atreid-aeschylus-refusal",
+            "greek-atreid-hear-three-roads",
             "greek-bury-polynices",
+            "greek-hear-electra-aeschylus",
             "greek-shroud-polynices",
-            "greek-shroud-polynices-woven"
+            "greek-shroud-polynices-woven",
+            "greek-story-aeschylus-eumenides-hear",
+            "greek-story-aeschylus-eumenides-second-answer"
+          ],
+          "choice": [
+            "greek-atreid-account=aeschylus",
+            "greek-story-aeschylus-eumenides-outcome=second"
           ],
           "flag": [
+            "greek-atreid-heard-aeschylus",
+            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
-            "greek-polynices-veiled"
+            "greek-polynices-veiled",
+            "greek-story-aeschylus-eumenides-heard"
           ],
           "item": [
             "cloth",
+            "greek-antigone-grave-honey",
             "greek-oil-flask",
             "greek-shelter-blanket",
-            "greek-shovel"
+            "greek-shovel",
+            "greek-story-aeschylus-eumenides-object"
+          ],
+          "place": [
+            "greek-argos-tomb"
           ],
           "resident": [
+            "greek-electra-aeschylus",
             "greek-polynices-shade"
           ],
           "want": [
@@ -20136,7 +19358,8 @@
           ]
         },
         "at": "greek-polynices-hollow",
-        "subject": "greek-polynices-hollow",
+        "subject": "greek-antigone",
+        "on": "give",
         "sets": [
           "greek-polynices-honey-offered"
         ],
@@ -20984,9 +20207,801 @@
         "retires": []
       },
       {
+        "id": "act:greek-story-aeschylus-persians-first-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aeschylus-persians-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aeschylus-persians-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aeschylus-persians-heard is set and greek-story-aeschylus-persians-outcome not chosen yet",
+        "ids": "greek-story-aeschylus-persians-heard is set and greek-story-aeschylus-persians-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aeschylus-persians-outcome)",
+          "flag(key=greek-story-aeschylus-persians-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aeschylus-persians-hear"
+          ],
+          "flag": [
+            "greek-story-aeschylus-persians-heard"
+          ]
+        },
+        "at": "greek-susa",
+        "subject": "greek-story-aeschylus-persians-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aeschylus-persians-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aeschylus-persians-second-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aeschylus-persians-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aeschylus-persians-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aeschylus-persians-heard is set and greek-story-aeschylus-persians-outcome not chosen yet",
+        "ids": "greek-story-aeschylus-persians-heard is set and greek-story-aeschylus-persians-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aeschylus-persians-outcome)",
+          "flag(key=greek-story-aeschylus-persians-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aeschylus-persians-hear"
+          ],
+          "flag": [
+            "greek-story-aeschylus-persians-heard"
+          ],
+          "resident": [
+            "greek-story-aeschylus-persians-second"
+          ]
+        },
+        "at": "greek-susa",
+        "subject": "greek-story-aeschylus-persians-second",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aeschylus-persians-outcome=second"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aeschylus-seven-thebes-first-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aeschylus-seven-thebes-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aeschylus-seven-thebes-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aeschylus-seven-thebes-heard is set and greek-story-aeschylus-seven-thebes-outcome not chosen yet",
+        "ids": "greek-story-aeschylus-seven-thebes-heard is set and greek-story-aeschylus-seven-thebes-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aeschylus-seven-thebes-outcome)",
+          "flag(key=greek-story-aeschylus-seven-thebes-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aeschylus-seven-thebes-hear"
+          ],
+          "flag": [
+            "greek-story-aeschylus-seven-thebes-heard"
+          ]
+        },
+        "at": "greek-seven-gates",
+        "subject": "greek-story-aeschylus-seven-thebes-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aeschylus-seven-thebes-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aeschylus-seven-thebes-second-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aeschylus-seven-thebes-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aeschylus-seven-thebes-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aeschylus-seven-thebes-heard is set and greek-story-aeschylus-seven-thebes-outcome not chosen yet",
+        "ids": "greek-story-aeschylus-seven-thebes-heard is set and greek-story-aeschylus-seven-thebes-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aeschylus-seven-thebes-outcome)",
+          "flag(key=greek-story-aeschylus-seven-thebes-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aeschylus-seven-thebes-hear"
+          ],
+          "flag": [
+            "greek-story-aeschylus-seven-thebes-heard"
+          ],
+          "resident": [
+            "greek-story-aeschylus-seven-thebes-second"
+          ]
+        },
+        "at": "greek-seven-gates",
+        "subject": "greek-story-aeschylus-seven-thebes-second",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aeschylus-seven-thebes-outcome=second"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aeschylus-prometheus-bound-first-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aeschylus-prometheus-bound-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aeschylus-prometheus-bound-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aeschylus-prometheus-bound-heard is set and greek-story-aeschylus-prometheus-bound-outcome not chosen yet",
+        "ids": "greek-story-aeschylus-prometheus-bound-heard is set and greek-story-aeschylus-prometheus-bound-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aeschylus-prometheus-bound-outcome)",
+          "flag(key=greek-story-aeschylus-prometheus-bound-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aeschylus-prometheus-bound-hear"
+          ],
+          "flag": [
+            "greek-story-aeschylus-prometheus-bound-heard"
+          ]
+        },
+        "at": "greek-scythian-crag",
+        "subject": "greek-story-aeschylus-prometheus-bound-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aeschylus-prometheus-bound-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aeschylus-prometheus-bound-second-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aeschylus-prometheus-bound-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aeschylus-prometheus-bound-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aeschylus-prometheus-bound-heard is set and greek-story-aeschylus-prometheus-bound-outcome not chosen yet",
+        "ids": "greek-story-aeschylus-prometheus-bound-heard is set and greek-story-aeschylus-prometheus-bound-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aeschylus-prometheus-bound-outcome)",
+          "flag(key=greek-story-aeschylus-prometheus-bound-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aeschylus-prometheus-bound-hear"
+          ],
+          "flag": [
+            "greek-story-aeschylus-prometheus-bound-heard"
+          ],
+          "resident": [
+            "greek-story-aeschylus-prometheus-bound-second"
+          ]
+        },
+        "at": "greek-scythian-crag",
+        "subject": "greek-story-aeschylus-prometheus-bound-second",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aeschylus-prometheus-bound-outcome=second"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-sophocles-oedipus-tyrannus-first-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-sophocles-oedipus-tyrannus-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-sophocles-oedipus-tyrannus-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-sophocles-oedipus-tyrannus-heard is set and greek-story-sophocles-oedipus-tyrannus-outcome not chosen yet",
+        "ids": "greek-story-sophocles-oedipus-tyrannus-heard is set and greek-story-sophocles-oedipus-tyrannus-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-sophocles-oedipus-tyrannus-outcome)",
+          "flag(key=greek-story-sophocles-oedipus-tyrannus-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-sophocles-oedipus-tyrannus-hear"
+          ],
+          "flag": [
+            "greek-story-sophocles-oedipus-tyrannus-heard"
+          ]
+        },
+        "at": "greek-oedipus-court",
+        "subject": "greek-story-sophocles-oedipus-tyrannus-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-sophocles-oedipus-tyrannus-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-sophocles-oedipus-tyrannus-second-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-sophocles-oedipus-tyrannus-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-sophocles-oedipus-tyrannus-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-sophocles-oedipus-tyrannus-heard is set and greek-story-sophocles-oedipus-tyrannus-outcome not chosen yet",
+        "ids": "greek-story-sophocles-oedipus-tyrannus-heard is set and greek-story-sophocles-oedipus-tyrannus-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-sophocles-oedipus-tyrannus-outcome)",
+          "flag(key=greek-story-sophocles-oedipus-tyrannus-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-sophocles-oedipus-tyrannus-hear"
+          ],
+          "flag": [
+            "greek-story-sophocles-oedipus-tyrannus-heard"
+          ],
+          "resident": [
+            "greek-story-sophocles-oedipus-tyrannus-second"
+          ]
+        },
+        "at": "greek-oedipus-court",
+        "subject": "greek-story-sophocles-oedipus-tyrannus-second",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-sophocles-oedipus-tyrannus-outcome=second"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-heracles-first-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-heracles-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-heracles-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
+        "ids": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-euripides-heracles-outcome)",
+          "flag(key=greek-story-euripides-heracles-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-heracles-hear"
+          ],
+          "flag": [
+            "greek-story-euripides-heracles-heard"
+          ]
+        },
+        "at": "greek-heracles-altar",
+        "subject": "greek-story-euripides-heracles-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-euripides-heracles-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-heracles-second-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-heracles-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-heracles-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
+        "ids": "greek-story-euripides-heracles-heard is set and greek-story-euripides-heracles-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-euripides-heracles-outcome)",
+          "flag(key=greek-story-euripides-heracles-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-heracles-hear"
+          ],
+          "flag": [
+            "greek-story-euripides-heracles-heard"
+          ],
+          "resident": [
+            "greek-story-euripides-heracles-second"
+          ]
+        },
+        "at": "greek-heracles-altar",
+        "subject": "greek-story-euripides-heracles-second",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-euripides-heracles-outcome=second"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-phoenician-women-first-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "at_peace(factions=greek-thebans|greek-argives)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-phoenician-women-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-phoenician-women-heard is set and greek-thebans and greek-argives are at peace and greek-story-euripides-phoenician-women-outcome not chosen yet",
+        "ids": "greek-story-euripides-phoenician-women-heard is set and greek-thebans and greek-argives are at peace and greek-story-euripides-phoenician-women-outcome not chosen yet",
+        "latch": [
+          "at_peace(factions=greek-thebans|greek-argives)",
+          "choice_unset(key=greek-story-euripides-phoenician-women-outcome)",
+          "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-phoenician-women-hear"
+          ],
+          "flag": [
+            "greek-story-euripides-phoenician-women-heard"
+          ]
+        },
+        "at": "greek-jocasta-rooms",
+        "subject": "greek-story-euripides-phoenician-women-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-euripides-phoenician-women-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-phoenician-women-second-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "at_peace(factions=greek-thebans|greek-argives)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-phoenician-women-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-phoenician-women-heard is set and greek-thebans and greek-argives are at peace and greek-story-euripides-phoenician-women-outcome not chosen yet",
+        "ids": "greek-story-euripides-phoenician-women-heard is set and greek-thebans and greek-argives are at peace and greek-story-euripides-phoenician-women-outcome not chosen yet",
+        "latch": [
+          "at_peace(factions=greek-thebans|greek-argives)",
+          "choice_unset(key=greek-story-euripides-phoenician-women-outcome)",
+          "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-phoenician-women-hear"
+          ],
+          "flag": [
+            "greek-story-euripides-phoenician-women-heard"
+          ],
+          "resident": [
+            "greek-story-euripides-phoenician-women-second"
+          ]
+        },
+        "at": "greek-jocasta-rooms",
+        "subject": "greek-story-euripides-phoenician-women-second",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-euripides-phoenician-women-outcome=second"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-orestes-first-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-orestes-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-orestes-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
+        "ids": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-euripides-orestes-outcome)",
+          "flag(key=greek-story-euripides-orestes-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-orestes-hear"
+          ],
+          "flag": [
+            "greek-story-euripides-orestes-heard"
+          ]
+        },
+        "at": "greek-argive-jury",
+        "subject": "greek-story-euripides-orestes-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-euripides-orestes-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-euripides-orestes-second-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-orestes-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-orestes-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
+        "ids": "greek-story-euripides-orestes-heard is set and greek-story-euripides-orestes-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-euripides-orestes-outcome)",
+          "flag(key=greek-story-euripides-orestes-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-orestes-hear"
+          ],
+          "flag": [
+            "greek-story-euripides-orestes-heard"
+          ],
+          "resident": [
+            "greek-story-euripides-orestes-second"
+          ]
+        },
+        "at": "greek-argive-jury",
+        "subject": "greek-story-euripides-orestes-second",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-euripides-orestes-outcome=second"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aristophanes-birds-first-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aristophanes-birds-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aristophanes-birds-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aristophanes-birds-heard is set and greek-story-aristophanes-birds-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-birds-heard is set and greek-story-aristophanes-birds-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aristophanes-birds-outcome)",
+          "flag(key=greek-story-aristophanes-birds-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aristophanes-birds-hear"
+          ],
+          "flag": [
+            "greek-story-aristophanes-birds-heard"
+          ]
+        },
+        "at": "greek-bird-wilderness",
+        "subject": "greek-story-aristophanes-birds-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aristophanes-birds-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aristophanes-birds-second-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aristophanes-birds-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aristophanes-birds-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aristophanes-birds-heard is set and greek-story-aristophanes-birds-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-birds-heard is set and greek-story-aristophanes-birds-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aristophanes-birds-outcome)",
+          "flag(key=greek-story-aristophanes-birds-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aristophanes-birds-hear"
+          ],
+          "flag": [
+            "greek-story-aristophanes-birds-heard"
+          ],
+          "resident": [
+            "greek-story-aristophanes-birds-second"
+          ]
+        },
+        "at": "greek-bird-wilderness",
+        "subject": "greek-story-aristophanes-birds-second",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aristophanes-birds-outcome=second"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aristophanes-assemblywomen-first-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aristophanes-assemblywomen-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aristophanes-assemblywomen-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aristophanes-assemblywomen-heard is set and greek-story-aristophanes-assemblywomen-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-assemblywomen-heard is set and greek-story-aristophanes-assemblywomen-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aristophanes-assemblywomen-outcome)",
+          "flag(key=greek-story-aristophanes-assemblywomen-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aristophanes-assemblywomen-hear"
+          ],
+          "flag": [
+            "greek-story-aristophanes-assemblywomen-heard"
+          ]
+        },
+        "at": "greek-assembly",
+        "subject": "greek-story-aristophanes-assemblywomen-first",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aristophanes-assemblywomen-outcome=first"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-story-aristophanes-assemblywomen-second-answer",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-aristophanes-assemblywomen-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-aristophanes-assemblywomen-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-aristophanes-assemblywomen-heard is set and greek-story-aristophanes-assemblywomen-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-assemblywomen-heard is set and greek-story-aristophanes-assemblywomen-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-aristophanes-assemblywomen-outcome)",
+          "flag(key=greek-story-aristophanes-assemblywomen-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-aristophanes-assemblywomen-hear"
+          ],
+          "flag": [
+            "greek-story-aristophanes-assemblywomen-heard"
+          ],
+          "resident": [
+            "greek-story-aristophanes-assemblywomen-second"
+          ]
+        },
+        "at": "greek-assembly",
+        "subject": "greek-story-aristophanes-assemblywomen-second",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [
+          "greek-story-aristophanes-assemblywomen-outcome=second"
+        ],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-acharnae-trader-loaf-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21025,6 +21040,7 @@
         },
         "at": "greek-acharnae-stall",
         "subject": "greek-acharnae-stall",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21034,7 +21050,6 @@
       {
         "id": "act:greek-acharnae-private-loaf-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21067,6 +21082,7 @@
         },
         "at": "greek-acharnae",
         "subject": "greek-acharnae",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21076,7 +21092,6 @@
       {
         "id": "act:greek-acharnae-quay-bread-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21114,6 +21129,7 @@
         },
         "at": "greek-piraeus",
         "subject": "greek-piraeus",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21123,7 +21139,6 @@
       {
         "id": "act:greek-story-aristophanes-knights-kitchen-hands-bread-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21167,6 +21182,7 @@
         },
         "at": "greek-demos-house",
         "subject": "greek-demos-house",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21176,7 +21192,6 @@
       {
         "id": "act:greek-story-aristophanes-clouds-kept-bread-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21212,6 +21227,7 @@
         },
         "at": "greek-thinkery",
         "subject": "greek-thinkery",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21221,7 +21237,6 @@
       {
         "id": "act:greek-story-aristophanes-lysistrata-peace-table-bread-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21250,6 +21265,7 @@
         },
         "at": "greek-acropolis",
         "subject": "greek-acropolis",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21259,7 +21275,6 @@
       {
         "id": "act:greek-story-aristophanes-assemblywomen-open-pot-bread-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21289,6 +21304,7 @@
         },
         "at": "greek-assembly",
         "subject": "greek-assembly",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21298,7 +21314,6 @@
       {
         "id": "act:greek-pherae-guest-loaf-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21334,6 +21349,7 @@
         },
         "at": "greek-pherae",
         "subject": "greek-pherae",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21343,7 +21359,6 @@
       {
         "id": "act:greek-farmhouse-departure-loaf-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21431,6 +21446,7 @@
         },
         "at": "greek-argive-farm",
         "subject": "greek-argive-farm",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21440,7 +21456,6 @@
       {
         "id": "act:greek-seven-gates-refuge-bread-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21473,6 +21488,7 @@
         },
         "at": "greek-seven-gates",
         "subject": "greek-seven-gates",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21482,7 +21498,6 @@
       {
         "id": "act:greek-danaids-altar-bread-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21512,6 +21527,7 @@
         },
         "at": "greek-argos-sanctuary",
         "subject": "greek-argos-sanctuary",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21521,7 +21537,6 @@
       {
         "id": "act:greek-ajax-public-vigil-bread-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21586,6 +21601,7 @@
         },
         "at": "greek-ajax-grave",
         "subject": "greek-ajax-grave",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21595,7 +21611,6 @@
       {
         "id": "act:greek-trachis-iole-bread-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21637,6 +21652,7 @@
         },
         "at": "greek-trachis",
         "subject": "greek-trachis",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21646,7 +21662,6 @@
       {
         "id": "act:greek-mycenae-electra-watch-bread-supply",
         "kind": "act",
-        "title": "Set out Bread",
         "cond": {
           "op": "and",
           "of": [
@@ -21734,6 +21749,7 @@
         },
         "at": "greek-mycenae-palace",
         "subject": "greek-mycenae-palace",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21743,7 +21759,6 @@
       {
         "id": "act:greek-antigone-grave-honey-supply",
         "kind": "act",
-        "title": "Set out Honey",
         "cond": {
           "op": "and",
           "of": [
@@ -21762,24 +21777,43 @@
         "prerequisites": {
           "act": [
             "greek-anoint-polynices",
+            "greek-atreid-aeschylus",
+            "greek-atreid-aeschylus-refusal",
+            "greek-atreid-hear-three-roads",
             "greek-bury-polynices",
+            "greek-hear-electra-aeschylus",
             "greek-polynices-grave-offering",
             "greek-shroud-polynices",
-            "greek-shroud-polynices-woven"
+            "greek-shroud-polynices-woven",
+            "greek-story-aeschylus-eumenides-hear",
+            "greek-story-aeschylus-eumenides-second-answer"
+          ],
+          "choice": [
+            "greek-atreid-account=aeschylus",
+            "greek-story-aeschylus-eumenides-outcome=second"
           ],
           "flag": [
+            "greek-atreid-heard-aeschylus",
+            "greek-atreid-roads-heard",
             "greek-burial-performed",
             "greek-polynices-anointed",
             "greek-polynices-honey-offered",
-            "greek-polynices-veiled"
+            "greek-polynices-veiled",
+            "greek-story-aeschylus-eumenides-heard"
           ],
           "item": [
             "cloth",
+            "greek-antigone-grave-honey",
             "greek-oil-flask",
             "greek-shelter-blanket",
-            "greek-shovel"
+            "greek-shovel",
+            "greek-story-aeschylus-eumenides-object"
+          ],
+          "place": [
+            "greek-argos-tomb"
           ],
           "resident": [
+            "greek-electra-aeschylus",
             "greek-polynices-shade"
           ],
           "want": [
@@ -21789,6 +21823,7 @@
         },
         "at": "greek-polynices-hollow",
         "subject": "greek-polynices-hollow",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21798,7 +21833,6 @@
       {
         "id": "act:greek-aeschylean-electra-offering-supply",
         "kind": "act",
-        "title": "Set out Honey",
         "cond": {
           "op": "and",
           "of": [
@@ -21861,6 +21895,7 @@
         },
         "at": "greek-argos-tomb",
         "subject": "greek-argos-tomb",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21870,7 +21905,6 @@
       {
         "id": "act:greek-areopagus-first-offering-supply",
         "kind": "act",
-        "title": "Set out Honey",
         "cond": {
           "op": "and",
           "of": [
@@ -21903,6 +21937,7 @@
         },
         "at": "greek-areopagus",
         "subject": "greek-areopagus",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -21912,7 +21947,6 @@
       {
         "id": "act:greek-io-trail-figs-supply",
         "kind": "act",
-        "title": "Set out Dried Figs",
         "cond": {
           "op": "and",
           "of": [
@@ -21942,6 +21976,7 @@
         },
         "at": "greek-scythian-crag",
         "subject": "greek-scythian-crag",
+        "on": "wait",
         "sets": [],
         "clears": [],
         "chooses": [],
@@ -22729,12 +22764,14 @@
           "act:greek-areopagus-show-witness-bench",
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
+          "act:greek-polynices-grave-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-question-from-tomb",
           "act:greek-areopagus-question-from-palace",
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
+          "act:greek-antigone-grave-honey-supply",
           "act:greek-aeschylean-electra-offering-supply"
         ]
       },
@@ -22882,7 +22919,6 @@
           "act:greek-hear-electra-sophocles",
           "act:greek-atreid-sophocles-hearing",
           "act:greek-atreid-sophocles-refusal",
-          "act:greek-atreid-euripides",
           "act:greek-hear-electra-euripides",
           "act:greek-atreid-euripides-hearing",
           "act:greek-atreid-euripides-refusal",
@@ -22896,8 +22932,10 @@
           "act:greek-areopagus-hear-cilissa",
           "act:greek-areopagus-open-witness-bench",
           "act:greek-areopagus-show-witness-bench",
+          "act:greek-atreid-euripides",
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
+          "act:greek-polynices-grave-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
           "act:greek-areopagus-explain-household-proof",
@@ -22905,6 +22943,7 @@
           "act:greek-areopagus-question-from-palace",
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
+          "act:greek-antigone-grave-honey-supply",
           "act:greek-aeschylean-electra-offering-supply"
         ]
       },
@@ -23868,6 +23907,7 @@
           "act:greek-story-aristophanes-wasps-set-bowl-aside",
           "act:greek-argos-hear-tomb-witness",
           "act:greek-argos-sit-with-cassandra",
+          "act:greek-polynices-grave-offering",
           "act:greek-electra-tomb-offering",
           "act:greek-furies-welcome-offering",
           "act:greek-areopagus-admit-atreid-witnesses",
@@ -23875,6 +23915,7 @@
           "act:greek-areopagus-question-from-palace",
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
+          "act:greek-antigone-grave-honey-supply",
           "act:greek-aeschylean-electra-offering-supply",
           "act:greek-areopagus-first-offering-supply"
         ]
@@ -23895,9 +23936,9 @@
           "item:greek-susa-council-barley"
         ],
         "acts": [
+          "act:greek-susa-read-missing-names",
           "act:greek-story-aeschylus-persians-first-answer",
-          "act:greek-story-aeschylus-persians-second-answer",
-          "act:greek-susa-read-missing-names"
+          "act:greek-story-aeschylus-persians-second-answer"
         ]
       },
       "greek-story-aeschylus-prometheus-bound-heard": {
@@ -23936,9 +23977,9 @@
           "resident:greek-story-aeschylus-seven-thebes-second"
         ],
         "acts": [
+          "act:greek-seven-gates-set-watch",
           "act:greek-story-aeschylus-seven-thebes-first-answer",
           "act:greek-story-aeschylus-seven-thebes-second-answer",
-          "act:greek-seven-gates-set-watch",
           "act:greek-seven-gates-refuge-bread-supply"
         ]
       },
@@ -24033,9 +24074,9 @@
           "item:greek-story-aristophanes-birds-speaking-sprig"
         ],
         "acts": [
+          "act:greek-story-aristophanes-birds-mark-council-turn",
           "act:greek-story-aristophanes-birds-first-answer",
-          "act:greek-story-aristophanes-birds-second-answer",
-          "act:greek-story-aristophanes-birds-mark-council-turn"
+          "act:greek-story-aristophanes-birds-second-answer"
         ]
       },
       "greek-story-aristophanes-clouds-heard": {
@@ -24320,10 +24361,10 @@
           "resident:greek-story-euripides-heracles-second"
         ],
         "acts": [
-          "act:greek-story-euripides-heracles-first-answer",
-          "act:greek-story-euripides-heracles-second-answer",
           "act:greek-heracles-keep-altar-watch",
-          "act:greek-heracles-keep-children-inside"
+          "act:greek-heracles-keep-children-inside",
+          "act:greek-story-euripides-heracles-first-answer",
+          "act:greek-story-euripides-heracles-second-answer"
         ]
       },
       "greek-story-euripides-hippolytus-heard": {
@@ -24414,10 +24455,10 @@
           "resident:greek-story-euripides-orestes-second"
         ],
         "acts": [
-          "act:greek-story-euripides-orestes-first-answer",
-          "act:greek-story-euripides-orestes-second-answer",
           "act:greek-argos-admit-appeal",
-          "act:greek-argos-hear-family-plea"
+          "act:greek-argos-hear-family-plea",
+          "act:greek-story-euripides-orestes-first-answer",
+          "act:greek-story-euripides-orestes-second-answer"
         ]
       },
       "greek-story-euripides-phoenician-women-heard": {
@@ -24436,9 +24477,9 @@
           "item:greek-jocasta-rooms-wine"
         ],
         "acts": [
+          "act:greek-jocasta-lodge-refugees",
           "act:greek-story-euripides-phoenician-women-first-answer",
-          "act:greek-story-euripides-phoenician-women-second-answer",
-          "act:greek-jocasta-lodge-refugees"
+          "act:greek-story-euripides-phoenician-women-second-answer"
         ]
       },
       "greek-story-euripides-rhesus-heard": {
@@ -24514,9 +24555,9 @@
           "item:greek-oedipus-court-cheese"
         ],
         "acts": [
+          "act:greek-oedipus-keep-summons-private",
           "act:greek-story-sophocles-oedipus-tyrannus-first-answer",
-          "act:greek-story-sophocles-oedipus-tyrannus-second-answer",
-          "act:greek-oedipus-keep-summons-private"
+          "act:greek-story-sophocles-oedipus-tyrannus-second-answer"
         ]
       },
       "greek-story-sophocles-philoctetes-heard": {
@@ -25533,7 +25574,8 @@
         ],
         "readBy": [
           "act:greek-atreid-aeschylus-hearing",
-          "act:greek-atreid-aeschylus-refusal"
+          "act:greek-atreid-aeschylus-refusal",
+          "act:greek-polynices-grave-offering"
         ]
       },
       {
@@ -26466,8 +26508,9 @@
       ],
       "act:greek-polynices-grave-offering": [
         "flag:greek-burial-performed",
+        "item:greek-antigone-grave-honey",
         "place:greek-polynices-hollow",
-        "resident:greek-polynices-hollow"
+        "resident:greek-antigone"
       ],
       "act:greek-press-bread-upkeep": [
         "item:greek-bread",
@@ -26903,8 +26946,7 @@
       ],
       "act:greek-story-euripides-hippolytus-first-answer": [
         "place:greek-troezen",
-        "resident:greek-story-euripides-hippolytus-first",
-        "resident:greek-story-euripides-hippolytus-second"
+        "resident:greek-story-euripides-hippolytus-first"
       ],
       "act:greek-story-euripides-hippolytus-hear": [
         "place:greek-troezen",

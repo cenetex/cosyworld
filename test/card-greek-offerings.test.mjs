@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { itemCopies, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
+import { itemCopies, packTalkChoice, packWaitChoice } from "../v2/card-game/pack-registry.mjs";
+import { cardPlay } from "../v2/card-game/cards.mjs";
 import { decodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
@@ -38,7 +39,8 @@ const settle = (t, stem, branch) =>
     .talk(`${stem}-first`)
     .take(`${stem}-object`)
     .give(`${stem}-object`, `${stem}-${branch}`);
-const available = (t, id) => legalActions(t.s).find((a) => a.choiceId === id);
+const available = (t, id) =>
+  [packWaitChoice(t.s, "vale")].find((sign) => sign?.choiceId === id);
 const receipts = (t) => t.s.packs[PACK].receipts;
 const talkChoice = (t, target) =>
   packTalkChoice(t.s, { actor: "vale", target })?.choiceId;
@@ -48,7 +50,7 @@ function meetElectra(t = traveler(greekStart())) {
     .move("argolid-road")
     .move("sanctuary")
     .waitFor("ismene")
-    .act("choose", { choiceId: "greek-atreid-aeschylus" })
+    .act("talk", { target: "greek-ismene" })
     .move("palace", "well", "courtyard", TOMB)
     .talk(ELECTRA)
     .move("argos-palace")
@@ -64,13 +66,15 @@ describe("Greek Honey offerings", () => {
     expect(itemCopies(HONEY)).not.toContain(FURY_STOCK);
     expect(t.s.packs[PACK].flags["greek-burial-performed"]).toBeUndefined();
     expect(talkChoice(t, ELECTRA)).toBe("greek-electra-tomb-offering");
-    t.talk(ELECTRA)
-      .act("choose", { choiceId: `${ELECTRA_STOCK}-supply` })
-      .take(HONEY);
+    t.talk(ELECTRA).act("wait");
+    expect(receipts(t)[`${ELECTRA_STOCK}-supply`]).toBe(t.s.turn);
+    t.take(HONEY);
     expect(receipts(t)["greek-electra-tomb-offering"]).toBeTypeOf("number");
     expect(t.s.items[HONEY].holder).toBe("vale");
 
-    settle(arrive(t, COURT), EUM, "second");
+    arrive(t, COURT).act("talk", { target: `${EUM}-first` });
+    expect(receipts(t)["greek-areopagus-file-atreid-evidence"]).toBe(t.s.turn);
+    settle(t, EUM, "second");
     expect(available(t, `${FURY_STOCK}-supply`)).toBeUndefined();
     expect(talkChoice(t, `${EUM}-second`)).toBe(
       "greek-furies-welcome-offering",
@@ -78,28 +82,35 @@ describe("Greek Honey offerings", () => {
     t.talk(`${EUM}-second`);
     expect(receipts(t)["greek-furies-welcome-offering"]).toBe(t.s.turn);
     expect(t.s.items[HONEY].holder).toBe("vale");
-    t.act("eat", { item: HONEY, target: null }).act("choose", {
-      choiceId: `${FURY_STOCK}-supply`,
-    });
+    t.act("eat", { item: HONEY, target: null }).act("wait");
+    expect(receipts(t)[`${FURY_STOCK}-supply`]).toBe(t.s.turn);
     expect(reload(t.s).items[HONEY].holder).toBe(COURT);
     expect(t.s.items[FURY_STOCK]).toBeUndefined();
     expect(t.s.items[ELECTRA_STOCK]).toBeUndefined();
   });
 
-  it("keeps the grave offering and its original local branch", () => {
+  it("pours Honey brought to the grave through Antigone and leaves it there", () => {
     const t = traveler(funeralJourney(greekStart()).buried);
     expect(t.s.actors.vale.place).toBe(GRAVE);
     const offering = "greek-polynices-grave-offering";
-    expect(available(t, offering)).toBeDefined();
+    const ANTIGONE = "greek-antigone";
     expect(available(t, `${HONEY}-supply`)).toBeUndefined();
-    t.act("choose", { choiceId: offering });
+    expect(legalActions(t.s).some((a) => a.choiceId === offering)).toBe(false);
+    t.s.usedUp = t.s.usedUp.filter((id) => id !== HONEY);
+    t.s.items[HONEY].holder = "vale";
+    const { action } = cardPlay(t.s, [HONEY, ANTIGONE]);
+    expect(action).toMatchObject({ kind: "give", item: HONEY, target: ANTIGONE });
+    expect(action.label).toBeUndefined();
+    t.give(HONEY, ANTIGONE);
+    expect(receipts(t)[offering]).toBe(t.s.turn);
     expect(t.s.packs[PACK].flags["greek-polynices-honey-offered"]).toBe(true);
-    t.act("choose", { choiceId: `${HONEY}-supply` });
+    expect(t.s.items[HONEY].holder).toBe(GRAVE);
+    expect(available(t, `${HONEY}-supply`)).toBeUndefined();
     expect(reload(t.s).items[HONEY].holder).toBe(GRAVE);
   });
 
   it("replays receipt prerequisites before accepting a saved offering", () => {
-    const t = meetElectra().talk(ELECTRA).act("wait");
+    const t = meetElectra().talk(ELECTRA).move("argos-palace");
     const offeringTurn = receipts(t)[TOMB_OFFERING];
     expect(receipts(t)[REFUSAL]).toBeLessThan(offeringTurn);
     expect(reload(t.s).packs[PACK].receipts[TOMB_OFFERING]).toBe(offeringTurn);

@@ -4,7 +4,7 @@ import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import { DAYLIGHT_TURNS, isNight } from "../v2/card-game/daylight.mjs";
 import { homecoming } from "../v2/card-game/homecoming.mjs";
 import { packGiveChoice } from "../v2/card-game/pack-registry.mjs";
-import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { dispatchShared, load } from "../v2/card-game/shared-world.mjs";
 import { encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { handOver } from "./helpers/greek-objects.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";

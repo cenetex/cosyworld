@@ -6,7 +6,6 @@ import {
 import {
   decodeSave,
   encodeSave,
-  legalActions,
 } from "../v2/card-game/world.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
@@ -24,7 +23,7 @@ const admit = "greek-areopagus-admit-atreid-witnesses";
 const choices = (t) => t.s.packs[pack].choices;
 const receipts = (t) => t.s.packs[pack].receipts;
 const hasFileAction = (t) =>
-  legalActions(t.s).some((a) => a.kind === "choose" && a.choiceId === file);
+  packTalkChoice(t.s, { actor: "vale", target: athena })?.choiceId === file;
 
 function goToCourt(t = traveler(greekStart())) {
   return t
@@ -48,7 +47,7 @@ function openAccount(keeper, spot, choice) {
     .move("harbor", "argolid-road")
     .move(spot)
     .waitFor(keeper)
-    .act("choose", { choiceId: `greek-atreid-${choice}` })
+    .act("talk", { target: `greek-${keeper}` })
     .move("argolid-road");
 }
 
@@ -78,7 +77,7 @@ describe("Aeschylean household evidence at the Areopagus", () => {
     expect(hasFileAction(court)).toBe(true);
     expect(packTalkChoice(court.s, { actor: "vale", target: fury })).toBeNull();
 
-    court.act("choose", { choiceId: file });
+    court.act("talk", { target: athena });
     expect(receipts(court)[file]).toBe(court.s.turn);
     expect(court.s.packs[pack].flags[heard]).toBeUndefined();
     expect(choices(court)[outcome]).toBeUndefined();
@@ -108,7 +107,7 @@ describe("Aeschylean household evidence at the Areopagus", () => {
 
     const court = goToCourt(source);
     expect(hasFileAction(court)).toBe(true);
-    court.act("choose", { choiceId: file });
+    court.act("talk", { target: athena });
     expect(receipts(court)[file]).toBe(court.s.turn);
     expect(court.s.packs[pack].flags[heard]).toBeUndefined();
     expect(choices(court)[outcome]).toBeUndefined();
@@ -118,7 +117,7 @@ describe("Aeschylean household evidence at the Areopagus", () => {
     const source = openAccount("ismene", "sanctuary", "aeschylus")
       .move("argos-tomb")
       .talk("electra-aeschylus");
-    const court = goToCourt(source).act("choose", { choiceId: file });
+    const court = goToCourt(source).act("talk", { target: athena });
     const { flags } = court.s.packs[pack];
     expect(flags["greek-atreid-heard-aeschylus"]).toBe(true);
     expect(choices(court)["greek-atreid-response"]).toBeUndefined();

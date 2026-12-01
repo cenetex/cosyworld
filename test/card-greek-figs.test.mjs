@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { entityActive, itemCopies } from "../v2/card-game/pack-registry.mjs";
+import {
+  entityActive,
+  itemCopies,
+  packWaitChoice,
+} from "../v2/card-game/pack-registry.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
-import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { dispatchShared, load } from "../v2/card-game/shared-world.mjs";
 import {
   decodeSave,
   encodeSave,
-  legalActions,
 } from "../v2/card-game/world.mjs";
 import { greekStart, seaRoad, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
@@ -61,12 +64,15 @@ function play(world, actor, kind, fields) {
 }
 
 const claim = (world, actor) =>
-  actionFor(world, actor, "choose", { choiceId: SUPPLY });
+  packWaitChoice(load({ world, actor, claimed: seats, present: seats }), actor)
+    ?.choiceId === SUPPLY;
+const waitFor = (world, actor) =>
+  actionFor(world, actor, "wait", { sleep: undefined, guards: undefined });
 
 const followIo = (t) =>
   t
     .talk(`${PROMETHEUS}-first`)
-    .act("choose", { choiceId: `${PROMETHEUS}-first-answer` });
+    .act("talk", { target: `${PROMETHEUS}-first` });
 
 describe("Greek Dried Figs", () => {
   it.each([false, true])(
@@ -86,17 +92,15 @@ describe("Greek Dried Figs", () => {
       expect(world.packs[PACK].scope).toBe(full ? "full" : "opening");
       arrive(world, "mara", CRAG);
 
-      expect(claim(world, "mara")).toBeUndefined();
+      expect(claim(world, "mara")).toBe(false);
       world = play(world, "mara", "talk", { target: `${PROMETHEUS}-first` });
-      world = play(world, "mara", "choose", {
-        choiceId: `${PROMETHEUS}-first-answer`,
-      });
+      world = play(world, "mara", "talk", { target: `${PROMETHEUS}-first` });
       expect(world.packs[PACK].choices[`${PROMETHEUS}-outcome`]).toBe("first");
-      expect(claim(world, "mara")).toBeUndefined();
+      expect(claim(world, "mara")).toBe(false);
 
       world = play(world, "vale", "move", { target: PALACE });
       world = play(world, "vale", "drop", { item: FIGS, target: PALACE });
-      expect(claim(world, "mara")).toBeUndefined();
+      expect(claim(world, "mara")).toBe(false);
       world = play(beforeDawn(world), "mara", "wait", {
         sleep: undefined,
         guards: undefined,
@@ -108,10 +112,11 @@ describe("Greek Dried Figs", () => {
       expect(world.items[FIGS].holder).toBe(SANCTUARY);
 
       arrive(world, "vale", CRAG);
-      const valeClaim = claim(world, "vale"),
-        maraClaim = claim(world, "mara");
-      expect(valeClaim?.label).toBe("Set out Dried Figs");
-      expect(maraClaim?.label).toBe("Set out Dried Figs");
+      expect(claim(world, "vale")).toBe(true);
+      expect(claim(world, "mara")).toBe(true);
+      const valeClaim = waitFor(world, "vale"),
+        maraClaim = waitFor(world, "mara");
+      expect(valeClaim.label).toBeUndefined();
       const claimed = shared(world, "mara", "play", { action: maraClaim });
       expect(claimed.ok, claimed.error).toBe(true);
       expect(claimed.world.items[FIGS].holder).toBe(CRAG);
@@ -123,13 +128,13 @@ describe("Greek Dried Figs", () => {
       expect(stale.ok).toBe(false);
       expect(stale.error).toMatch(/world changed/i);
       expect(stale.world.items[FIGS]).toEqual(claimed.world.items[FIGS]);
-      expect(claim(claimed.world, "vale")).toBeUndefined();
+      expect(claim(claimed.world, "vale")).toBe(false);
 
       world = play(claimed.world, "mara", "take", { item: FIGS });
       world = play(world, "mara", "eat", { item: FIGS, target: null });
       expect(world.usedUp).not.toContain(FIGS);
       expect(world.items[FIGS].holder).toBe(SANCTUARY);
-      expect(claim(world, "mara")).toBeUndefined();
+      expect(claim(world, "mara")).toBe(false);
       expect(decodeSave(encodeSave(world)).packs[PACK].receipts[SUPPLY]).toBe(
         claimed.world.turn,
       );
@@ -150,10 +155,9 @@ describe("Greek Dried Figs", () => {
     expect(entityActive(decodeSave(encodeSave(t.s)), FIGS)).toBe(true);
     const atCrag = t.fork();
     arrive(atCrag.s, "vale", CRAG);
-    expect(legalActions(atCrag.s).some((a) => a.choiceId === SUPPLY)).toBe(
-      false,
-    );
-    followIo(atCrag).act("choose", { choiceId: SUPPLY });
+    expect(packWaitChoice(atCrag.s, "vale")?.choiceId).not.toBe(SUPPLY);
+    followIo(atCrag).act("wait");
+    expect(atCrag.s.packs[PACK].receipts[SUPPLY]).toBe(atCrag.s.turn);
     expect(atCrag.s.items[FIGS].holder).toBe(CRAG);
     expect(atCrag.s.usedUp).not.toContain(FIGS);
   });

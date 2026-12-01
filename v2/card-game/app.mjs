@@ -2095,8 +2095,6 @@ function commitAction(action, revision, renderedAt = -Infinity) {
   queueChoice();
   if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS)
     return;
-  // The drone falls silent just before a discovery is revealed.
-  if (action.choiceId) hum.hush();
   // The same play chosen again keeps it; its Thinking card cancels it.
   if (playQueue.pending?.action.key === action.key) return;
   // A play leaves the hand where it is: raised stays raised. Its beat rests

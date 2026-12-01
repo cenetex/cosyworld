@@ -41,7 +41,7 @@ it.each(migrations)(
     t.talk(`${episode}-first`);
     if (work === "ion")
       t.take(`${episode}-object`).give(`${episode}-object`, `${episode}-${answer}`);
-    else t.act("choose", { choiceId: response });
+    else t.act("talk", { target: `${episode}-${answer}` });
     const line = recapLines(t.s, packDefinition(PACK), recap(episode))[0][1];
 
     const old = structuredClone(t.s);
@@ -60,7 +60,7 @@ it.each(migrations)(
     };
     const learned = { kind: "read", turn: old.turn, eventSeq: old.eventSeq - 1 };
     old.knowledge.facts[from] = { id: from, text: line, source: { ...source, book: formerBook } };
-    old.knowledge.known.vale[from] = { ...learned, book: formerBook };
+    (old.knowledge.known.vale ??= {})[from] = { ...learned, book: formerBook };
     if (alsoReadRecord) {
       old.knowledge.facts[settlement] = {
         id: settlement, text: line,

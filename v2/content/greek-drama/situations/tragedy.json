@@ -234,7 +234,6 @@
       "on": "give",
       "humanOnly": true,
       "repeats": true,
-      "label": "Bring Water for Altar Bread",
       "text": "The Danaids mix your Water with their meal and bake Bread at the altar hearth. Their leader sets the loaf on the bench for whoever is taking the coast road.",
       "requires": [
         { "kind": "holding", "item": "greek-water-jar", "role": "actor" }
@@ -246,20 +245,26 @@
     },
     {
       "id": "greek-polynices-grave-offering",
-      "subject": "greek-polynices-hollow",
+      "subject": "greek-antigone",
       "at": "greek-polynices-hollow",
+      "on": "give",
       "humanOnly": true,
       "workId": "sophocles-antigone",
-      "label": "Pour honey at the grave",
       "text": "The honey stays in the earth at Polynices’s grave. Antigone’s burial has a place for those who come to mourn him.",
       "requires": [
-        { "kind": "flag", "key": "greek-burial-performed", "value": true }
+        { "kind": "flag", "key": "greek-burial-performed", "value": true },
+        { "kind": "holding", "item": "greek-antigone-grave-honey", "role": "actor" }
       ],
       "effects": [
         {
           "kind": "set_flag",
           "key": "greek-polynices-honey-offered",
           "value": true
+        },
+        {
+          "kind": "place_item",
+          "item": "greek-antigone-grave-honey",
+          "place": "greek-polynices-hollow"
         }
       ]
     },

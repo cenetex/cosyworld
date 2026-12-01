@@ -41,7 +41,7 @@ describe("boxes the Greek and RatiRadio content credits", () => {
     world.actors.vale.place = "greek-harbor";
     const before = xp(world);
     const xpBefore = paid(world);
-    world = act(world, { kind: "choose", choiceId: "greek-helen-egypt" });
+    world = act(world, { kind: "talk", target: "greek-shipmaster" });
     expect(world.packs["greek-drama"].choices["greek-helen-account"]).toBe(
       "egypt",
     );

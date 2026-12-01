@@ -87,9 +87,10 @@
     },
     {
       "id": "greek-story-euripides-hippolytus-first-answer",
-      "subject": "greek-story-euripides-hippolytus-second",
+      "subject": "greek-story-euripides-hippolytus-first",
       "at": "greek-troezen",
       "workId": "euripides-hippolytus",
+      "on": "talk",
       "humanOnly": true,
       "text": "Theseus puts off Phaedra’s accusation and agrees to hear the nurse before he orders Hippolytus out of Troezen.",
       "requires": [
@@ -108,14 +109,14 @@
           "key": "greek-story-euripides-hippolytus-outcome",
           "value": "first"
         }
-      ],
-      "label": "Ask Theseus to hear the nurse"
+      ]
     },
     {
       "id": "greek-story-euripides-hippolytus-second-answer",
       "subject": "greek-story-euripides-hippolytus-second",
       "at": "greek-troezen",
       "workId": "euripides-hippolytus",
+      "on": "talk",
       "humanOnly": true,
       "text": "Theseus takes Phaedra’s word and sends an attendant to put his son out of the city. The nurse waits on the steps with her account still unheard.",
       "requires": [
@@ -134,8 +135,7 @@
           "key": "greek-story-euripides-hippolytus-outcome",
           "value": "second"
         }
-      ],
-      "label": "Let Theseus act on Phaedra’s word"
+      ]
     },
     {
       "id": "greek-pherae-share-bread",
