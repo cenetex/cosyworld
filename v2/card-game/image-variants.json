@@ -2717,6 +2717,15 @@
       "phone": "assets/greek-drama/academy-aristotle.webp",
       "phoneHash": "bc1fcc1ac4ab291c64b1c1ee0a9e569477b0a74cbb1b6432bd4bc5bf7aa24026"
     },
+    "assets/greek-drama/academy-court-night.webp": {
+      "sourceHash": "cc4fdf6423929c00e4087188f43c2280ff65832cbfdaaf25ca4dcd5de3b01f90",
+      "stage": "assets/greek-drama/academy-court-night.webp",
+      "stageHash": "cc4fdf6423929c00e4087188f43c2280ff65832cbfdaaf25ca4dcd5de3b01f90",
+      "card": "assets/optimized/card/webp/greek-drama/academy-court-night.webp",
+      "cardHash": "020fe977afff10300db909145f84be12bbc8cede45395cefe34d6224f87dac1e",
+      "phone": "assets/optimized/phone/webp/greek-drama/academy-court-night.webp",
+      "phoneHash": "6a1fe4275df95695e12e736f40f9aaf0ee705ba87a1eef873db27303267cd05e"
+    },
     "assets/greek-drama/academy-court.webp": {
       "sourceHash": "884447a38fd3d88ce3c5519f83e01d6dbf54470b6476596bc378f2920613f191",
       "stage": "assets/greek-drama/academy-court.webp",
@@ -2726,6 +2735,15 @@
       "phone": "assets/greek-drama/academy-court.webp",
       "phoneHash": "884447a38fd3d88ce3c5519f83e01d6dbf54470b6476596bc378f2920613f191"
     },
+    "assets/greek-drama/academy-entrance-night.webp": {
+      "sourceHash": "a118c1119254e736d4870f843f4b5d82a20a85c0d377da8fd7ea399214ed7732",
+      "stage": "assets/greek-drama/academy-entrance-night.webp",
+      "stageHash": "a118c1119254e736d4870f843f4b5d82a20a85c0d377da8fd7ea399214ed7732",
+      "card": "assets/optimized/card/webp/greek-drama/academy-entrance-night.webp",
+      "cardHash": "e4055e4ff2b55f5d155b6e618e31b0ff932a2a6288be2314ca49af0dfa60833c",
+      "phone": "assets/optimized/phone/webp/greek-drama/academy-entrance-night.webp",
+      "phoneHash": "513de61b7ddfef5f6376e5f945136122981622735640212720c17b8bf7164210"
+    },
     "assets/greek-drama/academy-entrance.webp": {
       "sourceHash": "a92a188582dfb9dc34c58f44e668ed68fc65dd958f9ced9bd00f2e7fde34307d",
       "stage": "assets/greek-drama/academy-entrance.webp",
@@ -2734,6 +2752,15 @@
       "cardHash": "a92a188582dfb9dc34c58f44e668ed68fc65dd958f9ced9bd00f2e7fde34307d",
       "phone": "assets/greek-drama/academy-entrance.webp",
       "phoneHash": "a92a188582dfb9dc34c58f44e668ed68fc65dd958f9ced9bd00f2e7fde34307d"
+    },
+    "assets/greek-drama/academy-gallery-night.webp": {
+      "sourceHash": "022f8a8ac711c5e1247cab1d99df1b1ecefac4c2fabf453e3fe850ffc720c412",
+      "stage": "assets/greek-drama/academy-gallery-night.webp",
+      "stageHash": "022f8a8ac711c5e1247cab1d99df1b1ecefac4c2fabf453e3fe850ffc720c412",
+      "card": "assets/optimized/card/webp/greek-drama/academy-gallery-night.webp",
+      "cardHash": "09f982567b5c4596661052e4eb1d0fa3226f993490366c2a5499a3be14ed6223",
+      "phone": "assets/optimized/phone/webp/greek-drama/academy-gallery-night.webp",
+      "phoneHash": "90ecdc15f88d0b2ee3ecfce29314a526f2741681a6ec160f2bcdcc475cc8e3dd"
     },
     "assets/greek-drama/academy-gallery.webp": {
       "sourceHash": "467ec13a6cff3891b857c428ab5320fa99698f5a79cd2f24f77924e521dc8439",
@@ -2753,6 +2780,15 @@
       "phone": "assets/greek-drama/academy-plato.webp",
       "phoneHash": "0b8450787e91e1ef0ad266ab7c76e3c637fc0483b93365a23ca45ad471b08b07"
     },
+    "assets/greek-drama/academy-porch-night.webp": {
+      "sourceHash": "b1fcef3b2b135e9654776dc858816c7244b21100503893157a927d1b5032598f",
+      "stage": "assets/greek-drama/academy-porch-night.webp",
+      "stageHash": "b1fcef3b2b135e9654776dc858816c7244b21100503893157a927d1b5032598f",
+      "card": "assets/optimized/card/webp/greek-drama/academy-porch-night.webp",
+      "cardHash": "2dc80f1bfdc9e914142e7336567bfecea2ae228c1dc352e6b681b053cbe7ab47",
+      "phone": "assets/optimized/phone/webp/greek-drama/academy-porch-night.webp",
+      "phoneHash": "46dd5fb3c9c634b7cdfcaa676cd0a68894dcf2a130fb5b2a541dc29e53d79c82"
+    },
     "assets/greek-drama/academy-porch.webp": {
       "sourceHash": "80afd47429c67bfdfeeacb1217290756a93087f9dc9888c8f10b44991abfe690",
       "stage": "assets/greek-drama/academy-porch.webp",
@@ -2771,6 +2807,15 @@
       "phone": "assets/optimized/phone/webp/greek-drama/academy-socrates.webp",
       "phoneHash": "e8c44edf48f79d7a28c44dfd23fadaafdfa7a9513db3d6d00ffc9318138b26c4"
     },
+    "assets/greek-drama/academy-walk-night.webp": {
+      "sourceHash": "261d38fc6156d982de25efcfdeb1f49e75adc935b5e3c2279ec2a04125afc879",
+      "stage": "assets/greek-drama/academy-walk-night.webp",
+      "stageHash": "261d38fc6156d982de25efcfdeb1f49e75adc935b5e3c2279ec2a04125afc879",
+      "card": "assets/optimized/card/webp/greek-drama/academy-walk-night.webp",
+      "cardHash": "a147fc4990b75f0e62ee60465d1a2977c0f223f897984e1a1ab79ad0822fe01c",
+      "phone": "assets/optimized/phone/webp/greek-drama/academy-walk-night.webp",
+      "phoneHash": "6b04e18fd139ef666be11be4c665c004f200efc21eb458e697838d50b0d2ce82"
+    },
     "assets/greek-drama/academy-walk.webp": {
       "sourceHash": "99ffca4a42ec29cab7bec5b021c80ddaa168fef468e361f826b135675824c959",
       "stage": "assets/greek-drama/academy-walk.webp",
@@ -2779,6 +2824,15 @@
       "cardHash": "99ffca4a42ec29cab7bec5b021c80ddaa168fef468e361f826b135675824c959",
       "phone": "assets/greek-drama/academy-walk.webp",
       "phoneHash": "99ffca4a42ec29cab7bec5b021c80ddaa168fef468e361f826b135675824c959"
+    },
+    "assets/greek-drama/academy-workshop-night.webp": {
+      "sourceHash": "07b6bb6b5c33f6533e8fd6cb009a8dbeea1e7c657a1cb23920e7eeb850082a6a",
+      "stage": "assets/greek-drama/academy-workshop-night.webp",
+      "stageHash": "07b6bb6b5c33f6533e8fd6cb009a8dbeea1e7c657a1cb23920e7eeb850082a6a",
+      "card": "assets/optimized/card/webp/greek-drama/academy-workshop-night.webp",
+      "cardHash": "d0f66da1766a8ac84f661cdee6937575ddea67b53e0104090729062ccbfac23a",
+      "phone": "assets/optimized/phone/webp/greek-drama/academy-workshop-night.webp",
+      "phoneHash": "041207f42ab1fee67ac68e38717eaa82d7e8a86520a06d85c461f91a3b8d1a7a"
     },
     "assets/greek-drama/academy-workshop.webp": {
       "sourceHash": "d92bf97bf364e3826d360442f2b09ed4279fd4faee722b4f6d1f74d0815ffaf8",
@@ -3724,6 +3778,15 @@
       "cardHash": "c236bfc2edbac266d3f4cf49477712061b4c8c4d50f43e42e16d5a62092e06f6",
       "phone": "assets/optimized/phone/webp/greek-drama/open-door-theseus.webp",
       "phoneHash": "1ad10c2cf828779bcc9156ed3e18618ab700f04109c21bf476d421ea5ad2f6b6"
+    },
+    "assets/greek-drama/oracle-wreath.webp": {
+      "sourceHash": "c6ebe7eb35612741726b7f3e7e125a52d3687c25f226a219e7794868e78006c2",
+      "stage": "assets/greek-drama/oracle-wreath.webp",
+      "stageHash": "c6ebe7eb35612741726b7f3e7e125a52d3687c25f226a219e7794868e78006c2",
+      "card": "assets/optimized/card/webp/greek-drama/oracle-wreath.webp",
+      "cardHash": "84024500655b3bc1f430b1fabb6a4c43e60f4f7b78da6851f4c5ed9f6fb73104",
+      "phone": "assets/optimized/phone/webp/greek-drama/oracle-wreath.webp",
+      "phoneHash": "d6e6413eac79d505e6177a307be919fc02cf88af2c133ca22c73fd033a7ab6fc"
     },
     "assets/greek-drama/pagasae-anchorage-night.webp": {
       "sourceHash": "61fc916c1848a2bb61c499d77ec4d268cb30308fbe4ed1a3476e8dcf469ab6aa",
@@ -5750,15 +5813,6 @@
       "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-underworld.webp",
       "phoneHash": "b1c204ae5cdd45efdd14909d68922cf9e63b096806ebfc4dd09727927e22e71f"
     },
-    "assets/greek-drama/return-cloths.png": {
-      "sourceHash": "89a66f6d976431331deb35b1a28db10a6cd965e97eeb9ca49c0136d0ece27f5c",
-      "stage": "assets/optimized/stage/png/greek-drama/return-cloths.webp",
-      "stageHash": "d93a3a0800b157827728a959d81706f5825c4b60c30a955d55d46b507c705812",
-      "card": "assets/optimized/card/png/greek-drama/return-cloths.webp",
-      "cardHash": "8727b6be4aa242fd7b441df3a5090ee0ed972862fcd9718fa144c4a751ac9542",
-      "phone": "assets/optimized/phone/png/greek-drama/return-cloths.webp",
-      "phoneHash": "f797cfa25d78494386b39a6f194b4295106903e32bd81c9b83ee6cd22201e16c"
-    },
     "assets/greek-drama/sacred-way-dipylon-night.webp": {
       "sourceHash": "42976e661c604600f008ab1bd67ddd2781c93a0f19aa156f565f8c483284a76a",
       "stage": "assets/greek-drama/sacred-way-dipylon-night.webp",
@@ -6046,6 +6100,15 @@
       "cardHash": "dc632d944c5b8b59f578e4f96cafb88a0f21d5b145145781c9f6d3f16b906ade",
       "phone": "assets/optimized/phone/png/greek-drama/wine-skin.webp",
       "phoneHash": "11feec74ebc0e9aaca3c4a4bfa45ee9879d7529a90bc3c4c6b3f27c87020335c"
+    },
+    "assets/greek-drama/wool.webp": {
+      "sourceHash": "adfa46218d0334aaadbaf43b03b5f407f32ce0cffb37d57d5204e7bf3a29d3f9",
+      "stage": "assets/greek-drama/wool.webp",
+      "stageHash": "adfa46218d0334aaadbaf43b03b5f407f32ce0cffb37d57d5204e7bf3a29d3f9",
+      "card": "assets/optimized/card/webp/greek-drama/wool.webp",
+      "cardHash": "0418f20b1a7ff50776a04250dd1a23e8e896fb2821a1aa6d8652a7e498e64acf",
+      "phone": "assets/optimized/phone/webp/greek-drama/wool.webp",
+      "phoneHash": "8d059faaeda1feef3397a33503276de9f4633f5aa22ded8bc84d7a6aab4c4cb1"
     },
     "assets/hoppycat-archive/hoppycat-arc-cutout.png": {
       "sourceHash": "921b74b9477e89e2458ac560de0b47bafc8b9ab12f250957fc256e31b16d3ce3",

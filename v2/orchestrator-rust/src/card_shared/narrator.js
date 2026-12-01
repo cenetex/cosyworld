@@ -2394,7 +2394,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 60,
+        revision: 61,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2440,6 +2440,17 @@
               "greek-colonus"
             ],
             backdrop: "assets/greek-drama/academy-entrance.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/academy-entrance-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ],
             seed: "Beyond the grove, a stone portico leads to the Academy. The first door asks what you can do with another traveler."
           },
           "greek-academy-porch": {
@@ -2448,6 +2459,17 @@
               "greek-academy"
             ],
             backdrop: "assets/greek-drama/academy-porch.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/academy-porch-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ],
             seed: "A stone bench faces the road. Socrates has worn a smooth spot into the step with his bare feet."
           },
           "greek-academy-court": {
@@ -2456,6 +2478,17 @@
               "greek-academy-porch"
             ],
             backdrop: "assets/greek-drama/academy-court.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/academy-court-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ],
             seed: "Light falls from the open roof onto a wall marked with circles. Plato sits where the sun reaches the floor."
           },
           "greek-academy-walk": {
@@ -2464,6 +2497,17 @@
               "greek-academy-court"
             ],
             backdrop: "assets/greek-drama/academy-walk.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/academy-walk-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ],
             seed: "A covered walk borders a garden. Aristotle stops here to watch what grows along the edge of the path."
           },
           "greek-academy-workshop": {
@@ -2472,6 +2516,17 @@
               "greek-academy-walk"
             ],
             backdrop: "assets/greek-drama/academy-workshop.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/academy-workshop-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ],
             seed: "A low workbench stands beside the door. Wittgenstein has put a chair near it for whoever comes in."
           },
           "greek-academy-gallery": {
@@ -2480,6 +2535,17 @@
               "greek-academy-workshop"
             ],
             backdrop: "assets/greek-drama/academy-gallery.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/academy-gallery-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ],
             seed: "Rectangles of light cross the floor where pictures used to hang. Baudrillard watches the empty wall."
           },
           "greek-harbor": {
@@ -7080,7 +7146,7 @@
             holder: "greek-cithaeron-shrine",
             home: "greek-cithaeron-shrine",
             name: "Wool",
-            art: "assets/greek-drama/return-cloths.png"
+            art: "assets/greek-drama/wool.webp"
           },
           "greek-heralds-wand": {
             name: "Herald\u2019s Wand",
@@ -7151,7 +7217,7 @@
           "greek-wool-bale": {
             name: "Wool",
             holder: "greek-thetis",
-            art: "assets/greek-drama/return-cloths.png",
+            art: "assets/greek-drama/wool.webp",
             seed: "A bundle of raw wool ready for the loom.",
             home: "greek-thetis"
           },
@@ -7553,7 +7619,7 @@
             name: "Oracle Wreath",
             holder: "greek-ion-court",
             home: "greek-ion-court",
-            art: "assets/greek-drama/olive-branch.webp",
+            art: "assets/greek-drama/oracle-wreath.webp",
             seed: "A wreath a traveler wears home from an oracle.",
             startsUsed: true,
             locked: {
