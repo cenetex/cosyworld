@@ -168,7 +168,7 @@ jobs:
       - run: cargo run --locked --manifest-path v2/world-check-rust/Cargo.toml -- v2
 
   # The core smokes and every smoke the changed paths choose, packed by
-  # measured time into at most four jobs (scripts/fast-smokes.json packing).
+  # measured time into at most eight jobs (scripts/fast-smokes.json packing).
   smoke:
     name: Browser smokes (${{ matrix.smokes }})
     needs: plan

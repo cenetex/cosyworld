@@ -71,27 +71,18 @@ describe("fast check smoke selection", () => {
   });
 
   it("runs a journey the full suite splits by width one width per job", () => {
-    const checks = { "smoke-card-ajax@1440": 1, "smoke-card-ajax@390": 1 };
+    const checks = { "smoke-card-quest-offers@1440": 1, "smoke-card-quest-offers@390": 1 };
     expect(
-      selectSmokes(["v2/scripts/smoke-card-ajax.mjs"], config, checks),
-    ).toEqual([...config.core, "smoke-card-ajax@1440", "smoke-card-ajax@390"]);
+      selectSmokes(["v2/scripts/smoke-card-quest-offers.mjs"], config, checks),
+    ).toEqual([...config.core, "smoke-card-quest-offers@1440", "smoke-card-quest-offers@390"]);
   });
 
   it("chooses smokes by changed path", () => {
     expect(pick("v2/card-game/dialogue.mjs")).toContain(
       "smoke-card-dialogue-timing",
     );
-    expect(pick("v2/card-game/hum.mjs")).toEqual([
-      ...config.core,
-      "smoke-card-music",
-    ]);
-    // The music smoke drives the opening's Put out and its helper checks.
-    for (const file of [
-      "v2/card-game/opening.mjs",
-      "v2/scripts/music-reveal-check.mjs",
-    ])
-      expect(pick(file)).toContain("smoke-card-music");
     expect(pick("v2/card-game/app.mjs")).toContain("smoke-card-read");
+    expect(pick("v2/card-game/images.mjs")).toContain("smoke-card-image-first");
   });
 
   it("checks dream lifetime when the sleep owner changes", () => {
@@ -130,7 +121,9 @@ describe("fast check smoke selection", () => {
       ...config.core,
       "smoke-card-combat",
       "smoke-card-shade-wake",
+      "smoke-card-beat-stack",
       "smoke-card-dialogue-timing",
+      "smoke-card-actions",
       "smoke-card-pond-access",
       "smoke-card-save-validation",
       "smoke-card-quest-offers",
@@ -192,6 +185,32 @@ describe("fast check smoke selection", () => {
   });
 });
 
+describe("fast check time budget", () => {
+  const { packing } = config;
+  const over = Object.keys(packing.seconds).filter(
+    (smoke) => packing.seconds[smoke] > packing.budgetSeconds,
+  );
+
+  it("lists every smoke measured over budget, and the list only shrinks", () => {
+    expect(packing.overBudget.toSorted()).toEqual(over.toSorted());
+    expect(packing.overBudget.length).toBeLessThanOrEqual(5);
+  });
+
+  it("keeps the core fast", () => {
+    for (const smoke of config.core)
+      expect(packing.seconds[smoke], smoke).toBeLessThanOrEqual(60);
+  });
+
+  it("runs an over-budget smoke only when its own script changes", () => {
+    for (const file of ["v2/card-game/hum.mjs", "v2/card-game/opening.mjs"])
+      expect(pick(file)).not.toContain("smoke-card-music");
+    expect(pick("v2/scripts/smoke-card-music.mjs")).toEqual([
+      ...config.core,
+      "smoke-card-music",
+    ]);
+  });
+});
+
 describe("fast check smoke packing", () => {
   const shards = JSON.parse(readFileSync("scripts/browser-shards.json", "utf8"));
   const { packing } = config;
@@ -222,7 +241,7 @@ describe("fast check smoke packing", () => {
     expect(packs.length).toBeLessThan(packing.jobs);
     expect(split(packs).sort()).toEqual([...config.core].sort());
     const [first] = packs[0].split(" ");
-    expect(first).toBe("smoke-card-unveil");
+    expect(first).toBe("check-card-awakening");
     expect(packSmokes(["smoke-card-boot"], config)).toEqual(["smoke-card-boot"]);
   });
 
