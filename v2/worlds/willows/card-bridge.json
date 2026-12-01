@@ -46,8 +46,7 @@
       "scenery": {
         "open": "River mist gathers beside the rail. Beyond it, a canoe rests on a sandy willow island.",
         "cardArt": "assets/willows/landing.webp"
-      },
-      "travelLabel": "Visit the Willows"
+      }
     },
     {
       "id": "willows-landing-greek-ship",
@@ -68,8 +67,7 @@
       ],
       "scenery": {
         "open": "Beyond the quiet backwater, river mist parts onto the Greek ship's deck."
-      },
-      "travelLabel": "Return to the ship"
+      }
     },
     {
       "id": "willows-landing-pond",
@@ -102,8 +100,7 @@
       "scenery": {
         "open": "The mended canoe waits at the water's edge, with its paddle, coiled rope and folded sheet.",
         "backdrop": "assets/willows/landing-mended.webp"
-      },
-      "travelLabel": "Paddle the canoe home"
+      }
     },
     {
       "id": "pond-willows-landing",
@@ -132,8 +129,7 @@
           "item": "willows-provisions",
           "place": "willows-camp"
         }
-      ],
-      "travelLabel": "Paddle to the Willows"
+      ]
     }
   ]
 }

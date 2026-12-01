@@ -425,10 +425,7 @@ async function checkRefusalFits(width, height, zoom = 1) {
     await selectCard(page, "forest-cottage", { touch: true });
     const primary = readyActionButton(page);
     await primary.waitFor();
-    assert.equal(
-      await primary.getAttribute("aria-label"),
-      "Down to the cottage",
-    );
+    assert.equal(await primary.getAttribute("aria-label"), "Travel");
     await primary.tap();
     await page.waitForFunction(() =>
       document.querySelector("#card-actions [data-blocked=refused]"),
@@ -463,7 +460,7 @@ async function checkRefusalFits(width, height, zoom = 1) {
         status: document.querySelector("#play-status").hidden,
         spills: spills.map((el) => el.className || el.id),
         inView: panel.left >= 0 && panel.right <= innerWidth,
-        repeats: ["Down to the cottage", "Waiting for an update"].filter(
+        repeats: ["Travel", "Waiting for an update"].filter(
           (text) => once(text) > 1,
         ),
         update: once("This world is waiting"),

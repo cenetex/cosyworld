@@ -116,7 +116,16 @@ it("replays the reachable shared Radio entry trace", () => {
   };
   let entranceLegs = 0;
   for (const [index, step] of fixture.steps.entries()) {
-    const { actor, action: recorded } = step.request;
+    const { actor } = step.request;
+    let { action: recorded } = step.request;
+    // Mara's recorded Perform with the mask is no longer a play: she waits.
+    if (index === 9) {
+      expect(recorded).toMatchObject({ kind: "use", actor: "mara", item: "mask" });
+      recorded = dispatchShared({ ...step.request, op: "view", world }).actions.find(
+        (a) => a.kind === "wait" && !a.sleep && !a.guards,
+      );
+      expect(recorded).toBeDefined();
+    }
     let action = recorded;
     // The recorded journey re-entered without the key. The key still lies
     // inside RATiRadio, so the door stays open without a saved flag.
@@ -170,12 +179,11 @@ const thermos = "ratiradio-thermos",
 // key in the kitchen, and setting the beanie and Thermos down in the
 // Listening Room.
 const skipped = new Set([37, 44, 45]);
-// Meet the keeper, return to Pip's pond, and pour the oil once the lamp is dry.
+// Meet the keeper at the station, then return to Pip's pond.
 const localRoutePlays = (index) =>
   ({
     11: [["move", "station"]],
     12: [["move", "pond"]],
-    16: [["refuel", "oil"]],
     38: [["drop", glass]],
     41: [
       ["drop", stationKey],
@@ -203,6 +211,12 @@ it("reaches a local Raven return using the local NPC route and reloads every pla
   for (const [index, recorded] of ravenTrace.localRoute.commands.entries()) {
     if (skipped.has(index)) continue;
     let command = recorded;
+    // Recorded stair and ship moves carried a button word; a move has none now.
+    if (command.action?.kind === "move" && command.action.label) {
+      const action = { ...command.action };
+      delete action.label;
+      command = { ...command, action };
+    }
     for (const [kind, to] of localRoutePlays(index)) {
       const action = legalActions(world).find(
         (a) => a.kind === kind && (a.item === to || a.target === to),

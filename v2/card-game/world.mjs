@@ -14,7 +14,7 @@ import { wantWords } from "./world/want-words.mjs";
 import { stepGoal } from "./world/lock-goals.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
 import { settleLamp } from "./lamp-state.mjs";
-import { pour, pourOffers } from "./lamp-refuel.mjs";
+import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
 import { validStationExitOrder } from "./station-exits.mjs";
 import {
   recordConversation,
@@ -47,7 +47,6 @@ import { placeDoors, validDoors } from "./homecoming.mjs";
 import {
   currentActor,
   humanAvatar,
-  humanAvatarIds,
   controlledByHuman,
   humanPresent,
   sharedEnabled,
@@ -156,7 +155,6 @@ import {
   applyMeetingChoices,
   applyHoldChoices,
   packGiveChoice,
-  packGiveLabel,
   makerChoice,
   packWaitChoice,
   applyDeparture,
@@ -937,6 +935,7 @@ export function holdChoice(s, actor, choice) {
   const before = structuredClone(s);
   applyHeldChoice(s, actor, choice);
   settleLamp(s);
+  refuelCarried(s, addLog);
   settleHeldItems(s);
   settleLamp(s);
   settleCrossingUnlocks(s, sensesFor(s));
@@ -1257,7 +1256,6 @@ export function legalActions(s, actor = currentActor(s)) {
           [actor, to],
         ),
         key: `guard-way:${actor}::${to}`,
-        label: "Guard",
         guards: to,
       });
   }
@@ -1318,7 +1316,7 @@ export function legalActions(s, actor = currentActor(s)) {
         null,
         to,
         crossing?.transport
-          ? `${nameOf(actor)} ${crossing.travelLabel === "Board" ? "boards" : "disembarks at"} ${nameOf(to)}.`
+          ? `${nameOf(actor)} ${transportPlace(to) ? "boards" : "disembarks at"} ${nameOf(to)}.`
           : `${nameOf(actor)} goes to ${nameOf(to)}${way}.`,
         [to],
       ),
@@ -1331,7 +1329,7 @@ export function legalActions(s, actor = currentActor(s)) {
           id,
           to,
           crossing?.transport
-            ? `${nameOf(actor)} carries ${theName(id)} ${crossing.travelLabel === "Board" ? "aboard" : "ashore at"} ${nameOf(to)}.`
+            ? `${nameOf(actor)} carries ${theName(id)} ${transportPlace(to) ? "aboard" : "ashore at"} ${nameOf(to)}.`
             : `${nameOf(actor)} carries ${theName(id)} to ${nameOf(to)}${way}.`,
           [id, to],
         ),
@@ -1343,9 +1341,7 @@ export function legalActions(s, actor = currentActor(s)) {
     // what it wants, and one that avoids standoffs cannot be threatened.
     if (hasTemperament(other)) {
       const greet = greeting(s, other, actor, senses);
-      const talk = offer("talk", actor, null, other, greet.text, [other]);
-      if (greet.label) talk.label = greet.label;
-      out.push(talk);
+      out.push(offer("talk", actor, null, other, greet.text, [other]));
     }
     // In battle, Guard covers another combatant and Strike hits one.
     if (conflict && Object.hasOwn(conflict.resolve, other)) {
@@ -1490,11 +1486,8 @@ export function legalActions(s, actor = currentActor(s)) {
         if (keepsForGood(other) && !canSacrifice(id)) continue;
         const returning = returnsPondLamp(s, { actor, item: id, target: other });
         const words = returning ? "returns" : "gives";
-        const gift = offer("give", actor, id, other,
-          `${nameOf(actor)} ${words} ${theName(id)} to ${nameOf(other)}.`, [id, other]);
-        const label = returning ? "Return Lamp" : packGiveLabel(s, gift);
-        if (label) gift.label = label;
-        out.push(gift);
+        out.push(offer("give", actor, id, other,
+          `${nameOf(actor)} ${words} ${theName(id)} to ${nameOf(other)}.`, [id, other]));
       }
     } else if (
       actorIds.includes(item.holder) &&
@@ -1506,26 +1499,9 @@ export function legalActions(s, actor = currentActor(s)) {
       const borrowing = canBorrowPondLamp(s, actor, id, owner);
       const text = borrowing ? `${nameOf(actor)} asks to borrow the Lamp from Pip.`
         : `${nameOf(actor)} asks ${nameOf(owner)} for ${theName(id)}.`;
-      const ask = offer("ask", actor, id, owner, text, [id, owner]);
-      if (borrowing) ask.label = "Borrow Lamp";
-      out.push(ask);
+      out.push(offer("ask", actor, id, owner, text, [id, owner]));
     }
     if (!canUse(s, actor, id)) continue;
-    const belonging = humanAvatarIds
-      .map(humanAvatar)
-      .find((a) => a.id !== "vale" && a.item.id === id);
-    if (belonging) {
-      const use = offer(
-        "use",
-        actor,
-        id,
-        null,
-        `${nameOf(actor)} ${belonging.item.effect}.`,
-        [id],
-      );
-      use.label = belonging.item.verb;
-      out.push(use);
-    }
     if (id === "bell")
       out.push(
         offer(
@@ -1598,15 +1574,7 @@ export function legalActions(s, actor = currentActor(s)) {
       out.push({ ...drop, quest, key: `${drop.key}:${quest}` });
     });
   if (actor === currentActor(s) || controlledByHuman(s, actor))
-    out.push(...tarotActions(s, actor, offer), ...pourOffers(s, actor, nameOf));
-  for (const action of out) {
-    if (action.kind === "take" && things[s.items[action.item]?.holder])
-      action.label = "Uncover";
-    if (action.kind === "move") {
-      const crossing = crossingBetween(here, action.target, s);
-      if (crossing?.travelLabel) action.label = crossing.travelLabel;
-    }
-  }
+    out.push(...tarotActions(s, actor, offer));
   // A sleeping resident is asked, traded with and invited only once awake;
   // a Give it keeps for waking (rules 100).
   const open = roomLocked(s, here, actor, out).filter(
@@ -1635,7 +1603,7 @@ const ROOM_LOCKED = new Set([
   "give",
   "trade",
   "ask",
-  "read", "refuel",
+  "read",
 ]);
 function roomLocked(s, here, actor, actions) {
   if (!s.standoffs.some((c) => c.location === here)) return actions;
@@ -2087,7 +2055,7 @@ function perform(s, a, round = null, settle = []) {
   settleLost(s, wantAPI(s), a);
   settleInvitedPlaces(s);
   settleHeldItems(s, hands);
-  settleLamp(s);
+  settleCarriedFuel(s, addLog);
   settleClaims(s);
   if (a.kind === "wait")
     settleWants(s, wantActors(s, [a.actor, ...settle]), wantAPI(s), a, stale);
@@ -2182,13 +2150,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   switch (a.kind) {
     case "radio":
       s.items[RADIO_ITEM].radioOn = a.radioOn;
-      break;
-    case "use":
-      remember(s, a.item, a.text);
-      break;
-    case "refuel":
-      remember(s, a.target, a.text);
-      pour(s, a.item);
       break;
     case "choose":
       text = choiceText(applyPackChoice(s, a, { turn: s.turn - 1 }), a.actor);
@@ -2545,6 +2506,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     noteAct(s, a, here, holder, round, sensesFor(s), (line, locationId) =>
       addLog(s, "World", line, { locationId }),
     );
+  refuelCarried(s, addLog);
   if (requestAccepted || a.kind === "drop") settleCrafting(s, a, nameOf, (text, locationId, outcome) =>
     addLog(s, "World", text, {
       kind: "narration",
@@ -2785,11 +2747,11 @@ function awayPlan(s, actor) {
   return { action: (!quests.length && go(homeOf(actor, s))) || wait || acts[0] };
 }
 function plannedActions(s, actor) {
-  return legalActions(s, actor).filter((a) => a.kind !== "refuel" && (controlledByHuman(s, actor) || awayAvatar(s, actor) ||
+  return legalActions(s, actor).filter((a) => controlledByHuman(s, actor) || awayAvatar(s, actor) ||
     !(actor === "moth" && a.kind === "take" && a.item === "lamp" && pipWaitsForLamp(s)) &&
     !(["take", "steal", "ask", "threaten"].includes(a.kind) && isElysiumModelToken(a.item)) &&
     !(["take", "steal", "ask", "threaten"].includes(a.kind) && reservedItem(s, a.item)) &&
-    !(a.kind === "trade" && (reservedItem(s, a.receive) || isElysiumModelToken(a.receive)))));
+    !(a.kind === "trade" && (reservedItem(s, a.receive) || isElysiumModelToken(a.receive))));
 }
 // One legal step toward a place. Travellers who learn the roads keep to
 // the routes they know and explore the edge of that map; the others use
@@ -3236,7 +3198,7 @@ export function play(
   }
   settleVoyageCargo(next, voyages, nameOf, worldLine);
   settleHeldItems(next, handSnapshot(s));
-  settleLamp(next);
+  settleCarriedFuel(next, addLog);
   settleCrossingUnlocks(next, sensesFor(next));
   // Break unfinished signals and narrate crossings that opened or closed.
   endRound(next, round, sensesFor(next), (line, locationId) =>

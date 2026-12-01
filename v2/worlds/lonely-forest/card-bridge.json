@@ -18,7 +18,6 @@
       "to": "forest-cottage",
       "travelers": "player",
       "travel": "down the attic stairs",
-      "travelLabel": "Down to the cottage",
       "requires": [
         {
           "kind": "light",
@@ -61,7 +60,6 @@
       "to": "attic",
       "travelers": "player",
       "travel": "up the cottage stairs",
-      "travelLabel": "Up to the attic",
       "requires": [],
       "scenery": {
         "open": "A narrow stair leads up to the attic."

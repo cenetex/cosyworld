@@ -2256,7 +2256,6 @@
                 portrait: "assets/badger-forest/badger-sleeping.png",
                 alt: "Grumpy Badger asleep beside the clock.",
                 greet: "{actor} gently wakes {name}.",
-                label: "Wake gently",
                 want: "An uninterrupted nap",
                 note: "Asleep on the moss. Give a third-person sleeping movement for this card. The next direct greeting can wake Badger."
               },
@@ -18462,7 +18461,6 @@
             to: "greek-harbor",
             travelers: "any",
             travel: "aboard the ship",
-            travelLabel: "Board",
             requires: [],
             scenery: {
               open: "The Charybdis waits on the black water.",
@@ -18502,7 +18500,6 @@
             travel: "back across the black water",
             requires: [],
             transport: "greek-ship",
-            travelLabel: "Board",
             scenery: {
               open: "The Charybdis waits against the stone landing.",
               backdrop: "assets/greek-drama/harbor-ship-at-berth.webp",
@@ -18517,7 +18514,6 @@
             travelers: "any",
             travel: "aboard the ship",
             requires: [],
-            travelLabel: "Board",
             scenery: {
               open: "The Greek ship waits beside the quay.",
               cardName: "Greek ship",
@@ -18535,7 +18531,6 @@
             travel: "aboard the ship",
             requires: [],
             transport: "greek-ship",
-            travelLabel: "Board",
             scenery: {
               open: "The Charybdis waits beside the quay.",
               cardName: "The Charybdis",
@@ -18551,7 +18546,6 @@
             travel: "aboard the Scylla",
             requires: [],
             transport: "greek-scylla",
-            travelLabel: "Board",
             scenery: {
               open: "The path from the landing leads up to the Greek camp.",
               cardName: "The Scylla",
@@ -18570,7 +18564,6 @@
             travelers: "any",
             travel: "aboard the Scylla",
             requires: [],
-            travelLabel: "Board",
             scenery: {
               open: "The mooring lies below Helen\u2019s shelter.",
               cardName: "The Scylla",
@@ -18586,7 +18579,6 @@
             travel: "aboard the ship",
             requires: [],
             transport: "greek-ship",
-            travelLabel: "Board",
             scenery: {
               open: "Mooring posts stand at the end of the jetty.",
               cardName: "The Charybdis",
@@ -18605,7 +18597,6 @@
             travelers: "any",
             travel: "aboard the ship",
             requires: [],
-            travelLabel: "Board",
             scenery: {
               open: "The Greek ship waits offshore.",
               closed: "The shared ship is sailing elsewhere. The shore waits beside open water.",
@@ -18622,7 +18613,6 @@
             travel: "aboard the Scylla",
             requires: [],
             transport: "greek-scylla",
-            travelLabel: "Board",
             scenery: {
               open: "The path from Pherae ends at the mooring stones.",
               cardName: "The Scylla",
@@ -18636,7 +18626,6 @@
             travelers: "any",
             travel: "aboard the Scylla",
             requires: [],
-            travelLabel: "Board",
             scenery: {
               open: "The mooring lies below Philoctetes\u2019s cave.",
               cardName: "The Scylla",
@@ -18652,7 +18641,6 @@
             travelers: "any",
             travel: "aboard the Scylla",
             requires: [],
-            travelLabel: "Board",
             scenery: {
               open: "The landing is below the shore where Hecuba keeps watch.",
               cardName: "The Scylla",
@@ -18669,7 +18657,6 @@
             travel: "aboard the Scylla",
             requires: [],
             transport: "greek-scylla",
-            travelLabel: "Board",
             scenery: {
               open: "The path from the landing climbs to Proteus\u2019s tomb.",
               cardName: "The Scylla",
@@ -18683,7 +18670,6 @@
             travelers: "any",
             travel: "aboard the Scylla",
             requires: [],
-            travelLabel: "Board",
             scenery: {
               open: "The Scythian Coast Road climbs inland from the landing.",
               cardName: "The Scylla",
@@ -18699,7 +18685,6 @@
             travelers: "any",
             travel: "aboard the Scylla",
             requires: [],
-            travelLabel: "Board",
             scenery: {
               open: "The Scylla moors below the waiting tents.",
               cardName: "The Scylla",
@@ -18714,7 +18699,6 @@
             travelers: "any",
             travel: "aboard the Scylla",
             requires: [],
-            travelLabel: "Board",
             scenery: {
               open: "The mooring lies below Polyphemus\u2019s cave.",
               cardName: "The Scylla",
@@ -18793,9 +18777,7 @@
               }
             ],
             at: "greek-harbor",
-            shipmaster: "greek-shipmaster",
-            waitVerb: "Sail",
-            waitSentence: "{actor} sails on."
+            shipmaster: "greek-shipmaster"
           },
           "greek-scylla": {
             place: "greek-scylla",
@@ -18845,9 +18827,7 @@
               }
             ],
             at: "greek-pagasae",
-            shipmaster: "greek-pagasae-pilot",
-            waitVerb: "Sail",
-            waitSentence: "{actor} sails on."
+            shipmaster: "greek-pagasae-pilot"
           }
         }
       },
@@ -19677,7 +19657,6 @@
             id: "hoppycat-welcome",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-hoppy-cat",
-            label: "Share the Halfway Cup",
             text: "Hoppy Cat welcomed Vale with the Halfway Cup.",
             requires: [
               {
@@ -19700,7 +19679,6 @@
             id: "hoppycat-record",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-penny-vellum",
-            label: "Keep the correction beside the story",
             text: "Vale showed Penny the Provenance Card.",
             requires: [
               {
@@ -19723,7 +19701,6 @@
             id: "hoppycat-memory",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-patch-fern",
-            label: "Plant one useful memory",
             text: "Vale gave Patch the Context Seed.",
             requires: [
               {
@@ -19756,7 +19733,6 @@
             id: "hoppycat-facet",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-lumen-facet",
-            label: "Bring the Unfinished Prism to Lumen",
             text: "Vale brought Lumen the Unfinished Prism.",
             requires: [
               {
@@ -19779,7 +19755,6 @@
             id: "hoppycat-route",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-rill-current",
-            label: "Trace a reflection to its source",
             text: "Vale brought Rill the Concordance Compass.",
             requires: [
               {
@@ -19807,7 +19782,6 @@
             id: "hoppycat-pause",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-nix-fermata",
-            label: "Give Nix time to hear the bell plan",
             text: "Vale waited with Nix in the belfry.",
             requires: [
               {
@@ -19840,7 +19814,6 @@
             id: "hoppycat-thread",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-nix-fermata",
-            label: "Tie the chosen thread to the wheel",
             text: "Vale gave Nix the Red-Thread Spool.",
             requires: [
               {
@@ -19873,7 +19846,6 @@
             id: "hoppycat-tomorrow",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-nix-fermata",
-            label: "Fit the clapper and welcome February Third",
             text: "Vale gave Nix the Fermata Clapper.",
             requires: [
               {
@@ -19906,7 +19878,6 @@
             id: "hoppycat-draft",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-mira-meraki",
-            label: "Paint a playbill with Mira",
             text: "Vale brought Mira the Meraki Brush.",
             requires: [
               {
@@ -19929,7 +19900,6 @@
             id: "hoppycat-credits",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-solwashere",
-            label: "Give each performer a line of credit",
             text: "Vale heard Sol credit each performer.",
             requires: [
               {
@@ -19957,7 +19927,6 @@
             id: "hoppycat-performance",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-solwashere",
-            label: "Stage the shared evening",
             text: "Vale stayed for the shared evening.",
             requires: [
               {
@@ -19985,7 +19954,6 @@
             id: "hoppycat-rehearsal",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-glim-twice",
-            label: "Try the dream a second time",
             text: "Vale brought Glim the Loop Token.",
             requires: [
               {
@@ -20008,7 +19976,6 @@
             id: "hoppycat-return",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-staticwashere",
-            label: "Write the source and the way home",
             text: "Vale showed Static the Return-Path Checklist.",
             requires: [
               {
@@ -20041,7 +20008,6 @@
             id: "hoppycat-signal",
             at: "hoppycat-open-record-cathedral",
             subject: "hoppycat-staticwashere",
-            label: "Send the invitation for tomorrow",
             text: "Vale gave Static the Return-Path Checklist.",
             requires: [
               {
@@ -20084,7 +20050,6 @@
             id: "hoppycat-table-welcome",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
-            label: "Hoppy says a place is waiting",
             text: "Hoppy says a place is waiting. Bring a finished piece or walk here with someone. Tapi will stay for tea after the broadcast. Let Static know at the Jetty that a place is kept for you.",
             textTemplate: "Hoppy says a place is waiting. Bring a finished piece or walk here with someone. Tapi will stay for tea after the broadcast. Let Static know at the Jetty that a place is kept for you.",
             on: "talk",
@@ -20101,7 +20066,6 @@
             id: "hoppycat-table-ring",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
-            label: "Hoppy points to Glim's Place Ring",
             text: "Hoppy points to Glim's name on the ring. Give it to Glim in the Water Garden; Phase has drawn the way to tea.",
             textTemplate: "Hoppy points to Glim's name on the ring. Give it to Glim in the Water Garden; Phase has drawn the way to tea.",
             on: "talk",
@@ -20129,7 +20093,6 @@
             id: "hoppycat-table-plan",
             at: "hoppycat-goldfish-tank",
             subject: "hoppycat-phase-two",
-            label: "Phase shows the route: Water Garden, Signal Jetty, Tea Garden",
             text: "Phase shows the route: Water Garden, Signal Jetty, Tea Garden. Give Glim his Place Ring, then ask him to walk the whole way.",
             textTemplate: "Phase shows the route: Water Garden, Signal Jetty, Tea Garden. Give Glim his Place Ring, then ask him to walk the whole way.",
             on: "talk",
@@ -20146,7 +20109,6 @@
             id: "hoppycat-table-glim-agree",
             at: "hoppycat-goldfish-tank",
             subject: "hoppycat-glim-twice",
-            label: "Glim agrees to follow Phase's route all the way to tea",
             text: "Glim agrees to follow Phase's route all the way to tea. Invite him along to the Jetty, then the Garden.",
             textTemplate: "Glim agrees to follow Phase's route all the way to tea. Invite him along to the Jetty, then the Garden.",
             on: "talk",
@@ -20174,7 +20136,6 @@
             id: "hoppycat-table-glim-arrived",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-glim-twice",
-            label: "Glim reaches the tea table on his six brass feet",
             text: "Glim reaches the tea table on his six brass feet. He carries his Place Ring. Phase's whole route worked.",
             textTemplate: "Glim reaches the tea table on his six brass feet. He carries his Place Ring. Phase's whole route worked.",
             on: "talk",
@@ -20197,7 +20158,6 @@
             id: "hoppycat-table-cup",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-glim-twice",
-            label: "Glim takes the low handle of the cup",
             text: "Glim takes the low handle of the cup. Hoppy holds the high one. His first trip ends with tea.",
             textTemplate: "Glim takes the low handle of the cup. Hoppy holds the high one. His first trip ends with tea.",
             on: "give",
@@ -20230,7 +20190,6 @@
             id: "hoppycat-table-mira-offer",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-mira-meraki",
-            label: "Mira offers a choice: give her sketch to Fable to tell its story, or give Mira the brush and wait while she paints it",
             text: "Mira offers a choice: give her sketch to Fable to tell its story, or give Mira the brush and wait while she paints it. She will carry the finished piece to tea herself. Tapi will want to hear of the offer at the tea table.",
             textTemplate: "Mira offers a choice: give her sketch to Fable to tell its story, or give Mira the brush and wait while she paints it. She will carry the finished piece to tea herself. Tapi will want to hear of the offer at the tea table.",
             on: "talk",
@@ -20247,7 +20206,6 @@
             id: "hoppycat-table-draft-chosen",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-fable",
-            label: "Fable receives the sketch Mira chose to offer",
             text: "Fable receives the sketch Mira chose to offer. Stay while Fable tells its story.",
             textTemplate: "Fable receives the sketch Mira chose to offer. Stay while Fable tells its story.",
             on: "give",
@@ -20290,7 +20248,6 @@
             id: "hoppycat-table-paint-chosen",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-mira-meraki",
-            label: "Mira receives her brush and chooses to paint the sketch",
             text: "Mira receives her brush and chooses to paint the empty chair. Stay while she works.",
             textTemplate: "Mira receives her brush and chooses to paint the empty chair. Stay while she works.",
             on: "give",
@@ -20332,7 +20289,6 @@
             id: "hoppycat-table-draft-ready",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-fable",
-            label: "Fable tells the story of Mira's empty chair",
             text: "Fable tells the story of the empty chair while Mira finishes the sketch in charcoal. Mira hears her own chosen words. Ask her to bring the piece to tea.",
             textTemplate: "Fable tells the story of the empty chair while Mira finishes the sketch in charcoal. Mira hears her own chosen words. Ask her to bring the piece to tea.",
             on: "wait",
@@ -20355,7 +20311,6 @@
             id: "hoppycat-table-paint-ready",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-mira-meraki",
-            label: "Mira paints the empty chair with her worn brush",
             text: "Mira paints the empty chair with her worn brush, and Fable gives it a title. Ask her to bring the piece to tea.",
             textTemplate: "Mira paints the empty chair with her worn brush, and Fable gives it a title. Ask her to bring the piece to tea.",
             on: "wait",
@@ -20378,7 +20333,6 @@
             id: "hoppycat-table-ledger",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-ledger-opus",
-            label: "Ledger made the display and never put a name to it",
             text: "Ledger made the display and never put a name to it. Bring Penny a Name Tag, and she will stitch Ledger's name on it.",
             textTemplate: "Ledger made the display and never put a name to it. Bring Penny a Name Tag, and she will stitch Ledger's name on it.",
             on: "talk",
@@ -20395,7 +20349,6 @@
             id: "hoppycat-table-credit",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-penny-vellum",
-            label: "Penny stitches Ledger's name on the Name Tag",
             text: "Penny stitches Ledger's name on the tag in red thread and sets it down. Give it to Ledger to wear.",
             textTemplate: "Penny stitches Ledger's name on the tag in red thread and sets it down. Give it to Ledger to wear.",
             on: "give",
@@ -20428,7 +20381,6 @@
             id: "hoppycat-table-ledger-agree",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-ledger-opus",
-            label: "Ledger pins on the Name Tag and agrees to come to tea",
             text: "Ledger pins on the Name Tag and agrees to come to tea, wearing the name for once. Invite Ledger along to the Garden.",
             textTemplate: "Ledger pins on the Name Tag and agrees to come to tea, wearing the name for once. Invite Ledger along to the Garden.",
             on: "give",
@@ -20462,7 +20414,6 @@
             id: "hoppycat-table-mira-agree",
             at: "hoppycat-meraki-atelier",
             subject: "hoppycat-mira-meraki",
-            label: "Mira agrees to carry her finished piece to the tea table",
             text: "Mira agrees to carry her finished piece to the tea table herself. Invite her along to the Garden.",
             textTemplate: "Mira agrees to carry her finished piece to the tea table herself. Invite her along to the Garden.",
             on: "talk",
@@ -20495,7 +20446,6 @@
             id: "hoppycat-table-mira-arrived",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-mira-meraki",
-            label: "Mira takes a place at the table",
             text: "Mira takes a place at the table with her finished piece under one arm. She names Fable's part in it.",
             textTemplate: "Mira takes a place at the table with her finished piece under one arm. She names Fable's part in it.",
             on: "talk",
@@ -20518,7 +20468,6 @@
             id: "hoppycat-table-lumen",
             at: "hoppycat-prism-foundry",
             subject: "hoppycat-lumen-facet",
-            label: "Lumen sets the prism on his bench for one last look",
             text: "Lumen sets the prism on his bench for one last look. Stay while he finishes the edge.",
             textTemplate: "Lumen sets the prism on his bench for one last look. Stay while he finishes the edge.",
             on: "give",
@@ -20546,7 +20495,6 @@
             id: "hoppycat-table-prism-ready",
             at: "hoppycat-prism-foundry",
             subject: "hoppycat-lumen-facet",
-            label: "Lumen finishes the edge and keeps its uneven colour",
             text: "Lumen finishes the edge and keeps its uneven colour. The prism rests on the bench, ready to take to the tea table.",
             textTemplate: "Lumen finishes the edge and keeps its uneven colour. The prism rests on the bench, ready to take to the tea table.",
             on: "wait",
@@ -20574,7 +20522,6 @@
             id: "hoppycat-table-patch",
             at: "hoppycat-prism-foundry",
             subject: "hoppycat-patch-fern",
-            label: "Patch plants a Tea Seed for the traveller who came to Hoppy's table",
             text: "Patch plants a Tea Seed for the traveller who came to Hoppy's table, and the short Ledger waters it. By the next visit it will be a bush.",
             textTemplate: "Patch plants a Tea Seed for the traveller who came to Hoppy's table, and the short Ledger waters it. By the next visit it will be a bush.",
             on: "give",
@@ -20607,7 +20554,6 @@
             id: "hoppycat-table-lumen-agree",
             at: "hoppycat-prism-foundry",
             subject: "hoppycat-lumen-facet",
-            label: "Lumen agrees to leave his bench and see the prism at the tea table",
             text: "Lumen agrees to leave his bench and see the prism at the tea table. Invite him along to the Garden.",
             textTemplate: "Lumen agrees to leave his bench and see the prism at the tea table. Invite him along to the Garden.",
             on: "talk",
@@ -20635,7 +20581,6 @@
             id: "hoppycat-table-lumen-arrived",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-lumen-facet",
-            label: "Lumen reaches the tea table",
             text: "Lumen reaches the tea table. His prism has a life beyond the workbench.",
             textTemplate: "Lumen reaches the tea table. His prism has a life beyond the workbench.",
             on: "talk",
@@ -20658,7 +20603,6 @@
             id: "hoppycat-table-rill",
             at: "hoppycat-goldfish-tank",
             subject: "hoppycat-rill-current",
-            label: "Rill lends his compass for the route through the Jetty to the Garden",
             text: "Rill lends his compass for the route through the Jetty to the Garden. Talk with Static and Hoppy while carrying it, then return to Arc.",
             textTemplate: "Rill lends his compass for the route through the Jetty to the Garden. Talk with Static and Hoppy while carrying it, then return to Arc.",
             on: "talk",
@@ -20681,7 +20625,6 @@
             id: "hoppycat-table-route-jetty",
             at: "hoppycat-signal-jetty",
             subject: "hoppycat-staticwashere",
-            label: "Static checks the Jetty mark on Rill's compass",
             text: "Static checks the Jetty mark on Rill's compass. The Garden is the next stop.",
             textTemplate: "Static checks the Jetty mark on Rill's compass. The Garden is the next stop.",
             on: "talk",
@@ -20713,7 +20656,6 @@
             id: "hoppycat-table-route-garden",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
-            label: "Hoppy checks the Garden mark on Rill's compass",
             text: "Hoppy checks the Garden mark on Rill's compass. Arc can now record the two stops.",
             textTemplate: "Hoppy checks the Garden mark on Rill's compass. Arc can now record the two stops.",
             on: "talk",
@@ -20741,7 +20683,6 @@
             id: "hoppycat-table-route-ready",
             at: "hoppycat-goldfish-tank",
             subject: "hoppycat-arc",
-            label: "Arc signs the route the traveller walked",
             text: "Arc signs the route the traveller walked. Rill hears how both stops went. Carry the checked compass to the table.",
             textTemplate: "Arc signs the route the traveller walked. Rill hears how both stops went. Carry the checked compass to the table.",
             on: "talk",
@@ -20774,7 +20715,6 @@
             id: "hoppycat-table-sol",
             at: "hoppycat-settled-light-theatre",
             subject: "hoppycat-solwashere",
-            label: "Sol offers his own short reading about the Garden's empty chair",
             text: "Sol offers his own short reading about the Garden's empty chair. Stay for it; every small evening can begin with one voice.",
             textTemplate: "Sol offers his own short reading about the Garden's empty chair. Stay for it; every small evening can begin with one voice.",
             on: "talk",
@@ -20791,7 +20731,6 @@
             id: "hoppycat-table-reading",
             at: "hoppycat-settled-light-theatre",
             subject: "hoppycat-solwashere",
-            label: "Sol reads about the chair kept for a visitor",
             text: "Sol reads about the chair kept for a visitor. He would read it again at Hoppy's table, if someone walked with him.",
             textTemplate: "Sol reads about the chair kept for a visitor. He would read it again at Hoppy's table, if someone walked with him.",
             on: "wait",
@@ -20814,7 +20753,6 @@
             id: "hoppycat-table-sol-agree",
             at: "hoppycat-settled-light-theatre",
             subject: "hoppycat-solwashere",
-            label: "Sol agrees to read at the tea table",
             text: "Sol agrees to read at the tea table. Invite him along by the Jetty to the Garden.",
             textTemplate: "Sol agrees to read at the tea table. Invite him along by the Jetty to the Garden.",
             on: "talk",
@@ -20837,7 +20775,6 @@
             id: "hoppycat-table-share-glim",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
-            label: "Hoppy sets the guest's work on the table and names its maker",
             text: "Hoppy sets the work on the table and thanks Glim and Phase Two by name. Tapi stays after the broadcast to hear the story.",
             textTemplate: "Hoppy sets the work on the table and thanks Glim and Phase Two by name. Tapi stays after the broadcast to hear the story.",
             on: "give",
@@ -20870,7 +20807,6 @@
             id: "hoppycat-table-share-mira",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
-            label: "Hoppy sets the guest's work on the table and names its maker",
             text: "Hoppy sets Mira's piece on the table and thanks Mira and Fable by name. Tapi stays after the broadcast to hear the story.",
             textTemplate: "Hoppy sets Mira's piece on the table and thanks Mira and Fable by name. Tapi stays after the broadcast to hear the story.",
             on: "talk",
@@ -20893,7 +20829,6 @@
             id: "hoppycat-table-share-ledger",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-ledger-opus",
-            label: "Ledger reaches the tea table wearing the Name Tag",
             text: "Ledger reaches the tea table wearing the Name Tag. Hoppy reads the name and thanks Ledger for the display. Tapi stays after the broadcast to hear the story.",
             textTemplate: "Ledger reaches the tea table wearing the Name Tag. Hoppy reads the name and thanks Ledger for the display. Tapi stays after the broadcast to hear the story.",
             on: "talk",
@@ -20916,7 +20851,6 @@
             id: "hoppycat-table-share-lumen",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
-            label: "Hoppy sets the guest's work on the table and names its maker",
             text: "Hoppy sets the work on the table and thanks Lumen by name. Tapi stays after the broadcast to hear the story.",
             textTemplate: "Hoppy sets the work on the table and thanks Lumen by name. Tapi stays after the broadcast to hear the story.",
             on: "give",
@@ -20949,7 +20883,6 @@
             id: "hoppycat-table-share-rill",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
-            label: "Hoppy sets the guest's work on the table and names its maker",
             text: "Hoppy sets the work on the table and thanks Rill and Arc by name. Tapi stays after the broadcast to hear the story.",
             textTemplate: "Hoppy sets the work on the table and thanks Rill and Arc by name. Tapi stays after the broadcast to hear the story.",
             on: "give",
@@ -20982,7 +20915,6 @@
             id: "hoppycat-table-share-sol",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-solwashere",
-            label: "Sol reads again beside the empty chair",
             text: "Sol reads again beside the empty chair, and Hoppy thanks Sol by name. Tapi stays after the broadcast to hear the story.",
             textTemplate: "Sol reads again beside the empty chair, and Hoppy thanks Sol by name. Tapi stays after the broadcast to hear the story.",
             on: "talk",
@@ -21005,7 +20937,6 @@
             id: "hoppycat-table-evening",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
-            label: "Hoppy sits down with the guests who came",
             text: "Hoppy sits down with the guests who came. Tapi stays. The work on the table keeps its makers' names. An evening together is finished; Static will want to hear of it at the Jetty.",
             textTemplate: "Hoppy sits down with the guests who came. Tapi stays. The work on the table keeps its makers' names. An evening together is finished; Static will want to hear of it at the Jetty.",
             on: "wait",
@@ -21078,7 +21009,6 @@
             id: "hoppycat-table-nix",
             at: "hoppycat-settled-light-theatre",
             subject: "hoppycat-nix-fermata",
-            label: "Nix asks for one quiet pause",
             text: "Nix asks for one quiet pause. He likes having everyone nearby. Stay with him before giving back the Bell's Heart.",
             textTemplate: "Nix asks for one quiet pause. He likes having everyone nearby. Stay with him before giving back the Bell's Heart.",
             on: "talk",
@@ -21095,7 +21025,6 @@
             id: "hoppycat-table-pause",
             at: "hoppycat-settled-light-theatre",
             subject: "hoppycat-nix-fermata",
-            label: "The traveller keeps Nix company through a quiet pause",
             text: "The traveller keeps Nix company through a quiet pause. He is ready to hear about the evening.",
             textTemplate: "{actor} keeps Nix company through a quiet pause. He is ready to hear about the evening.",
             on: "wait",
@@ -21118,7 +21047,6 @@
             id: "hoppycat-table-tomorrow",
             at: "hoppycat-settled-light-theatre",
             subject: "hoppycat-nix-fermata",
-            label: "Nix fits the Bell's Heart after the shared evening",
             text: "Nix fits the Bell's Heart after the shared evening. The February Third bell welcomes tomorrow. He trusts there will be another gathering.",
             textTemplate: "Nix fits the Bell's Heart after the shared evening. The February Third bell welcomes tomorrow. He trusts there will be another gathering.",
             on: "give",
@@ -21156,7 +21084,6 @@
             id: "hoppycat-table-invitation",
             at: "hoppycat-signal-jetty",
             subject: "hoppycat-staticwashere",
-            label: "Static offers to tie the red thread to the Jetty",
             text: "Static hears how the evening went. Bring him the Red-Thread Spool, and he will tie its end to the Jetty post so the boats can follow it back.",
             textTemplate: "Static hears how the evening went. Bring him the Red-Thread Spool, and he will tie its end to the Jetty post so the boats can follow it back.",
             on: "talk",
@@ -21183,7 +21110,6 @@
             id: "hoppycat-table-signal",
             at: "hoppycat-signal-jetty",
             subject: "hoppycat-staticwashere",
-            label: "Static ties the red thread to the Jetty post",
             text: "Static ties the red thread to the Jetty post and lays the spool on the bench. Carry it aboard and any boat can follow the thread back here, or stay for another cup.",
             textTemplate: "Static ties the red thread to the Jetty post and lays the spool on the bench. Carry it aboard and any boat can follow the thread back here, or stay for another cup.",
             on: "give",
@@ -21216,7 +21142,6 @@
             id: "hoppycat-table-thread",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-hoppy-cat",
-            label: "Hoppy ties the red thread to the empty chair",
             text: "Hoppy ties the red thread to the empty chair. The traveller chose to carry it to her table, and she counts that as a friend's errand.",
             textTemplate: "Hoppy ties the red thread to the empty chair. {actor} chose to carry it to her table, and she counts that as a friend's errand.",
             on: "give",
@@ -21249,7 +21174,6 @@
             id: "hoppycat-table-jetty-friend",
             at: "hoppycat-signal-jetty",
             subject: "hoppycat-staticwashere",
-            label: "Static hears that Hoppy keeps a place for the traveller",
             text: "Static hears that Hoppy keeps a place for the traveller. He counts a guest of the tea table as a friend of the Jetty.",
             textTemplate: "Static hears that Hoppy keeps a place for the traveller. He counts a guest of the tea table as a friend of the Jetty.",
             on: "talk",
@@ -21276,7 +21200,6 @@
             id: "hoppycat-table-broadcast",
             at: "hoppycat-halfway-tea-garden",
             subject: "hoppycat-tapi-lilt",
-            label: "Tapi hears what Mira has offered",
             text: "Tapi hears what Mira has offered. She reads the offer out on her broadcast and counts its messenger as a friend of the makers.",
             textTemplate: "Tapi hears what Mira has offered. She reads the offer out on her broadcast and counts its messenger as a friend of the makers.",
             on: "talk",
@@ -21734,7 +21657,6 @@
             id: "willows-examine-hull",
             subject: "willows-landing",
             at: "willows-landing",
-            label: "Examine the canoe",
             text: "A fine slit runs the length of the canoe, as though a snag had eaten down her. The steering paddle is gone. A snag. It must have been a snag.",
             summary: "The canoe has a fine slit in its hull. The steering paddle is missing, and the remaining paddle is scraped thin.",
             requires: [],
@@ -21751,7 +21673,6 @@
             id: "willows-count-stores",
             subject: "willows-camp",
             at: "willows-camp",
-            label: "Count the camp supplies",
             text: "The food sack is lighter than it was. Oatmeal and tea for another morning. The bread is gone, and the space where it lay is strangely clean.",
             summary: "The camp stores were counted. Oatmeal and tea remain; the bread is missing.",
             requires: [
@@ -21774,7 +21695,6 @@
             id: "willows-examine-hollows",
             subject: "willows-thicket",
             at: "willows-thicket",
-            label: "Examine the sand hollows",
             text: "Hollows in the sand between our roots, smooth and round, cup to bowl. Pressed from above. We count them. We count them again.",
             summary: "Smooth round hollows were found in the sand between the willow roots.",
             requires: [
@@ -21806,7 +21726,6 @@
             id: "willows-hear-humming",
             subject: "willows-bank",
             at: "willows-bank",
-            label: "Listen across the river",
             text: "A humming across the water, like a gong hung far up in the sky. A steamer, far off. There are no steamers here.",
             summary: "A metallic humming was heard across the river and through the sand beneath the bank.",
             requires: [],
@@ -21823,7 +21742,6 @@
             id: "willows-look-beneath-roots",
             subject: "willows-bank",
             at: "willows-bank",
-            label: "Look beneath the roots",
             text: "Something turns below my roots. A drowned man. The current swings him round, and his skin is marked with small smooth hollows, like the sand.",
             summary: "A drowned man caught below the roots bears hollows like those found in the sand.",
             requires: [
@@ -21855,7 +21773,6 @@
             id: "willows-pace-willows",
             subject: "willows-camp",
             at: "willows-camp",
-            label: "Pace out the willows",
             text: "Eleven paces over the warm sand, from the tent door to the nearest willow. I count them aloud.",
             summary: "Paced by day: eleven paces from the tent door to the nearest willow.",
             requires: [
@@ -21877,7 +21794,6 @@
             id: "willows-pace-again",
             subject: "willows-camp",
             at: "willows-camp",
-            label: "Pace it again",
             text: "Nine paces from the tent door to the nearest willow. I counted twice. The sand between is smooth.",
             summary: "Paced again at night: nine paces from the tent door to the nearest willow, where by day there were eleven.",
             requires: [
@@ -21904,7 +21820,6 @@
             id: "willows-listen-tent",
             subject: "willows-camp",
             at: "willows-camp",
-            label: "Lie still in the tent",
             text: "Little patterings come and go around the tent, multitudinous. The canvas sags inward, as if a weight pressed on it from above. Rain. The leaves dripping.",
             summary: "At night, little patterings circled the tent and a weight pressed the canvas from above.",
             requires: [
@@ -21926,7 +21841,6 @@
             id: "willows-look-up-willows",
             subject: "willows-thicket",
             at: "willows-thicket",
-            label: "Look up at the willow tops",
             text: "Shapes pour upward through our tops in a slow bending column, dull bronze, into the dark. Their faces never show. We lean. We count.",
             summary: "At night, shapes poured upward through the willow tops in a bronze column; no faces showed.",
             requires: [
@@ -21948,7 +21862,6 @@
             id: "willows-compare-signs",
             subject: "willows-swede",
             at: "willows-camp",
-            label: "Compare the strange signs",
             text: "The Swede hears out the slit hull, the missing bread and the marks beneath the roots. He lays his hands flat on his knees. The fire crackles between us.",
             summary: "The Swede and the traveller compared the canoe damage, the missing bread and the marks beneath the roots.",
             requires: [
@@ -21985,7 +21898,6 @@
             id: "willows-hook-paddle",
             subject: "willows-bank",
             at: "willows-bank",
-            label: "Lower the rope beneath the roots",
             text: "A paddle hangs in my roots, a hand above the current. The rope goes down and brings it up, dripping. Driftwood snags here. That is all.",
             summary: "The Worn Paddle was fished up from the roots below the bank on the Tent Rope.",
             requires: [
@@ -22008,7 +21920,6 @@
             id: "willows-light-pipe",
             subject: "willows-swede",
             at: "willows-camp",
-            label: "Sit with the Swede while he smokes",
             text: "The Swede knocks the sand from his pipe, fills it and lights it from the embers. \u201CThe wind has dropped,\u201D he says, \u201Cand still they hum.\u201D After that he keeps me close.",
             summary: "With his lost pipe back, the Swede smoked at his fire and spoke of the humming; he trusts the one who brought it.",
             requires: [
@@ -22036,7 +21947,6 @@
             id: "willows-swede-departs",
             subject: "willows-swede",
             at: "willows-landing",
-            label: "The Swede leaves the island",
             on: "depart",
             text: "The Swede leaves the island without looking back. The willows close over the place where he went.",
             summary: "The Swede left the island for good.",
@@ -22117,8 +22027,7 @@
             scenery: {
               open: "River mist gathers beside the rail. Beyond it, a canoe rests on a sandy willow island.",
               cardArt: "assets/willows/landing.webp"
-            },
-            travelLabel: "Visit the Willows"
+            }
           },
           {
             id: "willows-landing-greek-ship",
@@ -22154,8 +22063,7 @@
             ],
             scenery: {
               open: "Beyond the quiet backwater, river mist parts onto the Greek ship's deck."
-            },
-            travelLabel: "Return to the ship"
+            }
           },
           {
             id: "willows-landing-pond",
@@ -22188,8 +22096,7 @@
             scenery: {
               open: "The mended canoe waits at the water's edge, with its paddle, coiled rope and folded sheet.",
               backdrop: "assets/willows/landing-mended.webp"
-            },
-            travelLabel: "Paddle the canoe home"
+            }
           },
           {
             id: "pond-willows-landing",
@@ -22218,8 +22125,7 @@
                 item: "willows-provisions",
                 place: "willows-camp"
               }
-            ],
-            travelLabel: "Paddle to the Willows"
+            ]
           }
         ]
       },
@@ -22728,7 +22634,6 @@
             id: "forest-clear-drain",
             subject: "forest-garden",
             at: "forest-garden",
-            label: "The garden drain",
             text: "Vale cleared the garden drain.",
             textTemplate: "{actor} cleared the garden drain.",
             requires: [
@@ -22751,7 +22656,6 @@
             id: "forest-mark-pawprints",
             subject: "skull",
             at: "forest-trail",
-            label: "Skull shows the pawprints",
             text: "Skull showed Vale the pawprints home.",
             textTemplate: "Skull showed {actor} the pawprints home.",
             requires: [
@@ -22774,7 +22678,6 @@
             id: "forest-tell-hearth",
             subject: "oak",
             at: "forest-oak",
-            label: "Oak hears of the hearth",
             text: "Vale brought the Wolfprint Charm to Oak.",
             textTemplate: "{actor} brought the Wolfprint Charm to Oak.",
             requires: [
@@ -22802,7 +22705,6 @@
             id: "forest-leave-charm",
             subject: "rati",
             at: "forest-cottage",
-            label: "RATi keeps the charm",
             text: "Vale gave RATi the Wolfprint Charm.",
             textTemplate: "{actor} gave RATi the Wolfprint Charm.",
             requires: [
@@ -22840,7 +22742,6 @@
             id: "forest-keep-charm",
             subject: "rati",
             at: "forest-cottage",
-            label: "Vale keeps the charm",
             text: "Vale kept the Wolfprint Charm for the next journey.",
             textTemplate: "{actor} kept the Wolfprint Charm for the next journey.",
             requires: [
@@ -22873,7 +22774,6 @@
             id: "forest-hear-walkers-rati",
             subject: "rati",
             at: "forest-cottage",
-            label: "Hear RATi on the three walkers",
             text: "RATi told Vale about the three walkers.",
             textTemplate: "RATi told {actor} about the three walkers.",
             requires: [
@@ -22901,7 +22801,6 @@
             id: "forest-hear-walkers-oak",
             subject: "oak",
             at: "forest-oak",
-            label: "Hear Root on the three walkers",
             text: "Root told Vale about the three walkers.",
             textTemplate: "Root told {actor} about the three walkers.",
             requires: [
@@ -22929,7 +22828,6 @@
             id: "forest-sit-watch",
             subject: "skull",
             at: "forest-trail",
-            label: "The evening watch",
             text: "Vale kept the evening watch with Skull.",
             textTemplate: "{actor} kept the evening watch with Skull.",
             requires: [
@@ -22962,7 +22860,6 @@
             at: "forest-cottage",
             on: "meet",
             for: "vale",
-            label: "Vale meets RATi",
             text: "RATi looks at Vale's coat and finds a thread where a black button should be. Somewhere in the world, the button has gone.",
             requires: [
               {
@@ -22992,7 +22889,6 @@
             at: "forest-cottage",
             on: "meet",
             for: "mara",
-            label: "Mara meets RATi",
             text: "RATi looks at Mara's coat and finds a thread where a red button should be. Somewhere in the world, the button has gone.",
             requires: [
               {
@@ -23022,7 +22918,6 @@
             at: "forest-cottage",
             on: "meet",
             for: "ash",
-            label: "Ash meets RATi",
             text: "RATi looks at Ash's coat and finds a thread where an orange button should be. Somewhere in the world, the button has gone.",
             requires: [
               {
@@ -23052,7 +22947,6 @@
             at: "forest-cottage",
             on: "meet",
             for: "nell",
-            label: "Iris meets RATi",
             text: "RATi looks at Iris's coat and finds a thread where a yellow button should be. Somewhere in the world, the button has gone.",
             requires: [
               {
@@ -23082,7 +22976,6 @@
             at: "forest-cottage",
             on: "meet",
             for: "tavi",
-            label: "Tavi meets RATi",
             text: "RATi looks at Tavi's coat and finds a thread where a green button should be. Somewhere in the world, the button has gone.",
             requires: [
               {
@@ -23112,7 +23005,6 @@
             at: "forest-cottage",
             on: "meet",
             for: "rue",
-            label: "Rue meets RATi",
             text: "RATi looks at Rue's coat and finds a thread where a blue button should be. Somewhere in the world, the button has gone.",
             requires: [
               {
@@ -23142,7 +23034,6 @@
             at: "forest-cottage",
             on: "meet",
             for: "orin",
-            label: "Cass meets RATi",
             text: "RATi looks at Cass's coat and finds a thread where an indigo button should be. Somewhere in the world, the button has gone.",
             requires: [
               {
@@ -23172,7 +23063,6 @@
             at: "forest-cottage",
             on: "meet",
             for: "ada",
-            label: "Sage meets RATi",
             text: "RATi looks at Sage's coat and finds a thread where a violet button should be. Somewhere in the world, the button has gone.",
             requires: [
               {
@@ -23201,7 +23091,6 @@
             subject: "rati",
             at: "forest-cottage",
             for: "vale",
-            label: "RATi sews your black button",
             text: "Vale gives RATi the black button. She sews it into a white scarf and lays the scarf on the basket beside the kettle.",
             requires: [
               {
@@ -23234,7 +23123,6 @@
             at: "forest-cottage",
             on: "hold",
             for: "vale",
-            label: "Vale wears the white scarf",
             text: "Vale ties on the white scarf RATi sewed. From now on, Vale wears it everywhere.",
             requires: [
               {
@@ -23264,7 +23152,6 @@
             subject: "rati",
             at: "forest-cottage",
             for: "mara",
-            label: "RATi sews your red button",
             text: "Mara gives RATi the red button. She sews it into a green scarf and lays the scarf on the basket beside the kettle.",
             requires: [
               {
@@ -23297,7 +23184,6 @@
             at: "forest-cottage",
             on: "hold",
             for: "mara",
-            label: "Mara wears the green scarf",
             text: "Mara ties on the green scarf RATi sewed. From now on, Mara wears it everywhere.",
             requires: [
               {
@@ -23327,7 +23213,6 @@
             subject: "rati",
             at: "forest-cottage",
             for: "ash",
-            label: "RATi sews your orange button",
             text: "Ash gives RATi the orange button. She sews it into a blue scarf and lays the scarf on the basket beside the kettle.",
             requires: [
               {
@@ -23360,7 +23245,6 @@
             at: "forest-cottage",
             on: "hold",
             for: "ash",
-            label: "Ash wears the blue scarf",
             text: "Ash ties on the blue scarf RATi sewed. From now on, Ash wears it everywhere.",
             requires: [
               {
@@ -23390,7 +23274,6 @@
             subject: "rati",
             at: "forest-cottage",
             for: "nell",
-            label: "RATi sews your yellow button",
             text: "Iris gives RATi the yellow button. She sews it into a violet scarf and lays the scarf on the basket beside the kettle.",
             requires: [
               {
@@ -23423,7 +23306,6 @@
             at: "forest-cottage",
             on: "hold",
             for: "nell",
-            label: "Iris wears the violet scarf",
             text: "Iris ties on the violet scarf RATi sewed. From now on, Iris wears it everywhere.",
             requires: [
               {
@@ -23453,7 +23335,6 @@
             subject: "rati",
             at: "forest-cottage",
             for: "tavi",
-            label: "RATi sews your green button",
             text: "Tavi gives RATi the green button. She sews it into a red scarf and lays the scarf on the basket beside the kettle.",
             requires: [
               {
@@ -23486,7 +23367,6 @@
             at: "forest-cottage",
             on: "hold",
             for: "tavi",
-            label: "Tavi wears the red scarf",
             text: "Tavi ties on the red scarf RATi sewed. From now on, Tavi wears it everywhere.",
             requires: [
               {
@@ -23516,7 +23396,6 @@
             subject: "rati",
             at: "forest-cottage",
             for: "rue",
-            label: "RATi sews your blue button",
             text: "Rue gives RATi the blue button. She sews it into an orange scarf and lays the scarf on the basket beside the kettle.",
             requires: [
               {
@@ -23549,7 +23428,6 @@
             at: "forest-cottage",
             on: "hold",
             for: "rue",
-            label: "Rue wears the orange scarf",
             text: "Rue ties on the orange scarf RATi sewed. From now on, Rue wears it everywhere.",
             requires: [
               {
@@ -23579,7 +23457,6 @@
             subject: "rati",
             at: "forest-cottage",
             for: "orin",
-            label: "RATi sews your indigo button",
             text: "Cass gives RATi the indigo button. She sews it into an amber scarf and lays the scarf on the basket beside the kettle.",
             requires: [
               {
@@ -23612,7 +23489,6 @@
             at: "forest-cottage",
             on: "hold",
             for: "orin",
-            label: "Cass wears the amber scarf",
             text: "Cass ties on the amber scarf RATi sewed. From now on, Cass wears it everywhere.",
             requires: [
               {
@@ -23642,7 +23518,6 @@
             subject: "rati",
             at: "forest-cottage",
             for: "ada",
-            label: "RATi sews your violet button",
             text: "Sage gives RATi the violet button. She sews it into a yellow scarf and lays the scarf on the basket beside the kettle.",
             requires: [
               {
@@ -23675,7 +23550,6 @@
             at: "forest-cottage",
             on: "hold",
             for: "ada",
-            label: "Sage wears the yellow scarf",
             text: "Sage ties on the yellow scarf RATi sewed. From now on, Sage wears it everywhere.",
             requires: [
               {
@@ -23704,7 +23578,6 @@
             id: "forest-stay-for-tea",
             subject: "rati",
             at: "forest-cottage",
-            label: "RATi welcomes a traveler",
             text: "RATi welcomed Vale to the cottage.",
             textTemplate: "RATi welcomed {actor} to the cottage.",
             requires: [
@@ -23790,7 +23663,6 @@
             to: "forest-cottage",
             travelers: "player",
             travel: "down the attic stairs",
-            travelLabel: "Down to the cottage",
             requires: [
               {
                 kind: "light",
@@ -23835,7 +23707,6 @@
             to: "attic",
             travelers: "player",
             travel: "up the cottage stairs",
-            travelLabel: "Up to the attic",
             requires: [],
             scenery: {
               open: "A narrow stair leads up to the attic."
@@ -24190,7 +24061,6 @@
             id: "ratiradio-wake-rati",
             subject: "ratiradio-listening-room",
             at: "ratiradio-listening-room",
-            label: "RATi looks up from the radio. His chair has a visitor's place beside it.",
             text: "RATi leans to the microphone: \u2018A request, for anyone out past the station. One red beanie, one ceramic raven, one half-full glass. Bring them home to the Listening Room.\u2019",
             requires: [],
             effects: [
@@ -24206,7 +24076,6 @@
             id: "ratiradio-open-broadcast-booth",
             subject: "ratiradio-rati",
             at: "ratiradio-listening-room",
-            label: "The Broadcast Booth door clicks open.",
             text: "RATi watches the figurine's glazed eye catch a sliver of light. The Broadcast Booth door clicks open.",
             requires: [
               {
@@ -24228,7 +24097,6 @@
             id: "ratiradio-open-broadcast-booth-kitchen",
             subject: "ratiradio-rati",
             at: "ratiradio-staff-kitchen",
-            label: "The Broadcast Booth door clicks open.",
             text: "RATi watches the figurine's glazed eye catch a sliver of light. The Broadcast Booth door clicks open.",
             requires: [
               {
@@ -24250,7 +24118,6 @@
             id: "ratiradio-open-broadcast-booth-dispatch",
             subject: "ratiradio-rati",
             at: "ratiradio-dispatch-window",
-            label: "The Broadcast Booth door clicks open.",
             text: "RATi watches the figurine's glazed eye catch a sliver of light. The Broadcast Booth door clicks open.",
             requires: [
               {
@@ -24272,7 +24139,6 @@
             id: "ratiradio-return-things",
             subject: "ratiradio-listening-room",
             at: "ratiradio-listening-room",
-            label: "A claw catches the chair back. Raven blinks once. On the ledge, the ceramic bird stays perfectly still.",
             text: "A claw catches the chair back. Raven blinks once. On the ledge, the ceramic bird stays perfectly still.",
             requires: [
               {
@@ -24948,7 +24814,6 @@
             id: "elysium-first-address-at-void",
             subject: "elysium-resident",
             at: "elysium-void-001",
-            label: "The Silver Resident gives the first address",
             text: "The Silver Resident looks along the gold lines at last. \u201CThe rings in the observatory read outer, middle, inner. Each counts the Void where its stone lies on the ground. Rest the outer stone in Void 005, the middle in Void 003, and the inner here in Void 001. Once a filament opens, it stays lit.\u201D",
             requires: [
               {
@@ -24975,7 +24840,6 @@
             id: "elysium-first-address-at-spiral",
             subject: "elysium-resident",
             at: "elysium-gold-spiral",
-            label: "The Silver Resident gives the first address",
             text: "The Silver Resident watches the gold wind toward the observatory. \u201CThe rings in the observatory read outer, middle, inner. Each counts the Void where its stone lies on the ground. Rest the outer stone in Void 005, the middle in Void 003, and the inner in Void 001. Once a filament opens, it stays lit.\u201D",
             requires: [
               {
@@ -25002,7 +24866,6 @@
             id: "elysium-sum-address",
             subject: "elysium-coordinate-008",
             at: "elysium-void-008",
-            label: "The Sumkeeper shows the sum",
             text: "The Sumkeeper draws a thread of three and a thread of five through the comb, and eight come out. \u201CLeave the outer stone in Void 005 and the middle in Void 003, and rest the inner here. The next filament leaves from this gallery.\u201D",
             requires: [
               {
@@ -25024,7 +24887,6 @@
             id: "elysium-prime-spur",
             subject: "elysium-coordinate-008",
             at: "elysium-void-008",
-            label: "The Sumkeeper gives a second setting",
             text: "The Sumkeeper taps the comb below the sum. \u201CThis gallery has a second setting: thirty-two, six thousand five hundred and sixty-one, and five. Count the twos in the first for the outer stone, the threes in the second for the middle, and the fives in the last for the inner.\u201D",
             requires: [
               {
@@ -25051,7 +24913,6 @@
             id: "elysium-mirror-address",
             subject: "elysium-coordinate-013",
             at: "elysium-void-013",
-            label: "The Mirror Reader gives the last address",
             text: "The Mirror Reader keeps both rails in view as the star crosses between them. \u201CFive and eight led here, and eight and thirteen lead on. Leave the outer stone in Void 005 and the inner in Void 008, and rest the middle here.\u201D",
             requires: [
               {
@@ -27632,10 +27493,6 @@
   var idOk4 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
   var proseOk = (v, max = 1200) => v === void 0 || textOk2(v, max);
   var textOk2 = (v, max = 1200) => typeof v === "string" && v.trim().length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v);
-  function waitWordsOk(t) {
-    if (t.waitVerb === void 0 && t.waitSentence === void 0) return true;
-    return typeof t.waitVerb === "string" && /^[A-Z][A-Za-z' -]{0,23}$/u.test(t.waitVerb) && textOk2(t.waitSentence, 80) && !/[<>&`]/u.test(t.waitSentence) && t.waitSentence.replace("{actor}", "").length === t.waitSentence.length - 7 && !/[{}]/u.test(t.waitSentence.replace("{actor}", ""));
-  }
   var intOk = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
   function specialsProblems(pack) {
     const sp = pack.specials, pool = Array.isArray(sp?.pool) ? sp.pool : [], ids3 = pool.map((e) => e?.id).filter(Boolean), own2 = (id) => ["places", "avatars", "items"].some((k) => owns6(pack[k], id));
@@ -28091,7 +27948,7 @@
       for (const [name, v] of Object.entries(a.variants || {})) {
         const base = name !== "irritated";
         check(
-          keysOk(v, ["portrait", "alt", "greet", "label", "want", "note"]) && (base || v.portrait === void 0 && v.alt === void 0) && (!base || templateOk(v.greet, 200, ["actor", "name"]) && textOk2(v.alt, 240)) && (v.greet === void 0 || templateOk(v.greet, 200, ["actor", "name"])) && (v.label === void 0 || textOk2(v.label, 40)) && textOk2(v.want, 120) && textOk2(v.note, 400),
+          keysOk(v, ["portrait", "alt", "greet", "want", "note"]) && (base || v.portrait === void 0 && v.alt === void 0) && (!base || templateOk(v.greet, 200, ["actor", "name"]) && textOk2(v.alt, 240)) && (v.greet === void 0 || templateOk(v.greet, 200, ["actor", "name"])) && textOk2(v.want, 120) && textOk2(v.note, 400),
           `avatar ${id} variant ${name} needs want and note text${base ? ", a greeting, alt text and a portrait" : ""}`
         );
         if (base) media(v.portrait, `avatar ${id} ${name} portrait`);
@@ -28713,9 +28570,7 @@
           "docks",
           "at",
           "lanes",
-          "shipmaster",
-          "waitVerb",
-          "waitSentence"
+          "shipmaster"
         ]) && owns6(places2, t.place) && !transportPlaces.has(t.place) && places2[t.place]?.exits.length === 0 && Array.isArray(t.docks) && t.docks.length >= 2 && t.docks.length <= 12 && new Set(t.docks).size === t.docks.length && t.docks.every((p) => anyPlace(p) && p !== t.place) && t.docks.includes(t.at),
         `transport ${id} needs its own place, two to twelve docks and an initial dock`
       );
@@ -28734,10 +28589,6 @@
           for (const c of Array.isArray(lane.opensWith) ? lane.opensWith : [])
             condition(c, `transport ${id} lane condition`);
         }
-      check(
-        waitWordsOk(t),
-        `transport ${id} waitVerb and waitSentence are a short plain pair`
-      );
       check(
         t.shipmaster === void 0 || typeof t.shipmaster === "string" && t.shipmaster.length > 0,
         `transport ${id} shipmaster names a resident`
@@ -28779,7 +28630,6 @@
           "scenery",
           "opened",
           "closed",
-          "travelLabel",
           "transport",
           "retired",
           "sealed"
@@ -29298,11 +29148,6 @@
   var heldSlots = (requires = []) => requires.map(
     (r) => r.kind === "any" ? r.conditions.filter((c) => c.kind === "holding" && c.role === "actor") : r.kind === "holding" && r.role === "actor" ? [r] : []
   ).filter((slot) => slot.length).map((slot) => slot.map((r) => r.item));
-  var labelledGiftTargets = new Set(
-    packDefinitions.flatMap(
-      (pack) => (pack.choices || []).filter((c) => c.on === "give" && c.label).map((c) => c.subject)
-    )
-  );
   var makerChoice = (subject, item) => packDefinitions.flatMap((pack) => pack.choices || []).find(
     (c) => c.repeats && c.subject === subject && c.effects.some((e) => e.kind === "drop_item" && e.item === item)
   ) ?? null;
@@ -33753,7 +33598,6 @@
         "eat",
         "use",
         "ring",
-        "refuel",
         "give",
         "trade",
         "choose",
@@ -35030,7 +34874,7 @@
             );
           if (things[id]?.refuels)
             facts.push(
-              `Full. Played with an empty ${nameOf2(things[id].refuels)}, it fills it and is used up.`
+              `Full. Held with an empty ${nameOf2(things[id].refuels)}, it fills it and is used up.`
             );
           if (id === "bell")
             facts.push(

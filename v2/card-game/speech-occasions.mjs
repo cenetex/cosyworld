@@ -160,7 +160,6 @@ export function speechOccasions(world, cast) {
         "eat",
         "use",
         "ring",
-        "refuel",
         "give",
         "trade",
         "choose",

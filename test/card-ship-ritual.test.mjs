@@ -260,7 +260,9 @@ test("boarding and disembarking move the ship between shores", () => {
   assert.equal(greekShipPresent(s), false);
   s = act(s, "wait");
   assert.equal(s.transports["greek-ship"].phase, "arrived");
-  assert.equal(playLabel(cardPlay(s, ["greek-harbor"]).action), "Disembark");
+  const ashore = cardPlay(s, ["greek-harbor"]).action;
+  assert.equal(playLabel(ashore), "Travel");
+  assert.match(ashore.text, / disembarks at /u);
   s = act(s, { kind: "move", target: "greek-harbor" });
   assert.equal(s.transports["greek-ship"].dock, "greek-harbor");
   assert(availableCards(s).includes("greek-ship"));
@@ -343,10 +345,8 @@ test("filling the lamp supplies three rooms and the grounded arrangement", () =>
   let s = pond({ lit: false, fuel: 0 });
   s.items.oil.holder = "vale";
   s.items.bell.holder = "pond";
-  // Holding the flask with the empty lamp does nothing; the pair is played.
+  // Holding the flask with the empty lamp fills it on the next play.
   s = act(s, "wait");
-  assert.equal(s.items.lamp.fuel, 0);
-  s = act(s, { kind: "refuel", item: "oil" });
   assert.equal(s.items.lamp.fuel, 12);
   assert.ok(s.gone.includes("oil"));
   s = summon(s);

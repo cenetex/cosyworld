@@ -604,7 +604,6 @@
       {
         "id": "act:elysium-first-address-at-void",
         "kind": "act",
-        "title": "The Silver Resident gives the first address",
         "cond": {
           "op": "and",
           "of": [
@@ -645,7 +644,6 @@
       {
         "id": "act:elysium-first-address-at-spiral",
         "kind": "act",
-        "title": "The Silver Resident gives the first address",
         "cond": {
           "op": "and",
           "of": [
@@ -686,7 +684,6 @@
       {
         "id": "act:elysium-sum-address",
         "kind": "act",
-        "title": "The Sumkeeper shows the sum",
         "cond": {
           "op": "and",
           "of": [
@@ -717,7 +714,6 @@
       {
         "id": "act:elysium-prime-spur",
         "kind": "act",
-        "title": "The Sumkeeper gives a second setting",
         "cond": {
           "op": "and",
           "of": [
@@ -760,7 +756,6 @@
       {
         "id": "act:elysium-mirror-address",
         "kind": "act",
-        "title": "The Mirror Reader gives the last address",
         "cond": {
           "op": "and",
           "of": [

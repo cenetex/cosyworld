@@ -782,18 +782,6 @@ export const heldSlots = (requires = []) =>
     )
     .filter((slot) => slot.length)
     .map((slot) => slot.map((r) => r.item));
-const labelledGiftTargets = new Set(
-  packDefinitions.flatMap((pack) =>
-    (pack.choices || [])
-      .filter((c) => c.on === "give" && c.label)
-      .map((c) => c.subject),
-  ),
-);
-export function packGiveLabel(world, action) {
-  return labelledGiftTargets.has(action.target)
-    ? packGiveChoice(world, action)?.label
-    : undefined;
-}
 // Choices marked "on": "give" are the effect of giving their subject the
 // item the choice needs the actor to hold. They are never offered as cards.
 export function packGiveChoice(world, action, { turn = world.turn } = {}) {
@@ -813,7 +801,6 @@ export function packGiveChoice(world, action, { turn = world.turn } = {}) {
           choiceId: c.id,
           actor: action.actor,
           item: action.item,
-          ...(c.label && { label: c.label }),
         };
   return null;
 }

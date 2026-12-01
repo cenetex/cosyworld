@@ -1,6 +1,6 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, enableMotives, seatActors, retiredSave, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, exits as placeExits, packOf, variantOf } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, exits as placeExits, packOf, variantOf } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
 import { pondSignalBeat, pondSignalNote } from "./pond-signal-view.mjs";
@@ -2615,7 +2615,7 @@ function showBorrowedBeat() {
   syncActionBeat();
 }
 function paintActionTap(button, complete) {
-  const cue = tapPrompt(button.dataset.tapVerb, complete, button.dataset.tapName);
+  const cue = tapPrompt(button.dataset.tapVerb, complete, button.dataset.tapName, (word) => word !== "The" && Object.keys(people).some((id) => nameOf(id).split(" ")[0] === word));
   const revealing = String(!complete);
   if (button.dataset.revealing !== revealing) button.dataset.revealing = revealing;
   if (button.dataset.tapHint !== cue.hint) button.dataset.tapHint = cue.hint;
@@ -3032,7 +3032,7 @@ function renderActions() {
   const note = document.querySelector(".action-beat-note");
   let noteText = !rested && !packAsk && !lockShown && !picked && !pipPrelude()
     ? (!closed && elysiumPortrait.note(viewed)) ||
-      (only?.label === "Return Lamp" ? "" : pondSignalNote(world, known, selected)) || firstFoolNote(world, known)
+      (only?.kind === "give" && returnsPondLamp(world, only) ? "" : pondSignalNote(world, known, selected)) || firstFoolNote(world, known)
     : "";
   if (abandonQuest) {
     panel.dataset.tier = "danger";

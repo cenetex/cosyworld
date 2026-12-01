@@ -163,7 +163,7 @@ test("a previously selected ship offer is rechecked against its dock", () => {
   const a = legalActions(s).find(
     (a) => a.kind === "move" && a.target === "greek-ship",
   );
-  assert.equal(playLabel(a), "Board");
+  assert.equal(playLabel(a), "Travel");
   s.transports["greek-ship"].dock = "greek-harbor";
   assert.equal(play(s, a).ok, false);
 });

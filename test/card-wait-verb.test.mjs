@@ -1,5 +1,5 @@
-// A transport names the Wait played aboard while under way (waitVerb and
-// waitSentence): the Greek ship's reads Sail. Packs without the pair keep Wait.
+// A Wait played aboard reads Wait, docked or under way, whichever cards are
+// chosen. A transport cannot rename it: the schema refuses wait words.
 import { describe, expect, it } from "vitest";
 import {
   cardActions,
@@ -7,61 +7,34 @@ import {
   playText,
   restPlays,
 } from "../v2/card-game/cards.mjs";
-import {
-  createWorld,
-  legalActions,
-  people,
-  play,
-} from "../v2/card-game/world.mjs";
+import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import {
   hub,
   packDefinition,
   packDefinitions,
-  transports,
 } from "../v2/card-game/pack-registry.mjs";
-import { packProblems, waitWordsOk } from "../v2/card-game/pack-schema.mjs";
+import { packProblems } from "../v2/card-game/pack-schema.mjs";
 
 const mounted = packDefinitions.flatMap((p) => Object.keys(p.places));
 const problems = (pack) => packProblems(pack, hub, mounted);
 
 describe("transport wait words in the pack schema", () => {
-  it("accepts the Greek ship's pair and a pack without one", () => {
+  it("accepts the Greek ship as it is and refuses a renamed Wait", () => {
     const pack = structuredClone(packDefinition("greek-drama"));
-    expect(pack.transports["greek-ship"]).toMatchObject({
-      waitVerb: "Sail",
-      waitSentence: "{actor} sails on.",
-    });
     expect(problems(pack)).toEqual([]);
-    delete pack.transports["greek-ship"].waitVerb;
-    delete pack.transports["greek-ship"].waitSentence;
-    expect(problems(pack)).toEqual([]);
-  });
-  it("rejects a half pair, markup, long words and a missing actor", () => {
-    for (const bad of [
+    for (const words of [
       { waitVerb: "Sail" },
       { waitSentence: "{actor} sails on." },
-      { waitVerb: "<b>Sail</b>", waitSentence: "{actor} sails on." },
-      { waitVerb: "sail", waitSentence: "{actor} sails on." },
-      { waitVerb: "S".repeat(25), waitSentence: "{actor} sails on." },
-      { waitVerb: "Sail", waitSentence: "{actor} <i>sails</i> on." },
-      { waitVerb: "Sail", waitSentence: "The ship sails on." },
-      { waitVerb: "Sail", waitSentence: "{actor} and {actor} sail." },
-      { waitVerb: "Sail", waitSentence: "{actor} sails to {place}." },
-      { waitVerb: "Sail", waitSentence: `{actor} ${"x".repeat(80)}` },
-      { waitVerb: 3, waitSentence: "{actor} sails on." },
+      { waitVerb: "Sail", waitSentence: "{actor} sails on." },
     ]) {
-      expect(waitWordsOk(bad)).toBe(false);
-      const pack = structuredClone(packDefinition("greek-drama"));
-      const ship = pack.transports["greek-ship"];
-      delete ship.waitVerb;
-      delete ship.waitSentence;
-      Object.assign(ship, bad);
-      expect(problems(pack).join(" ")).toContain("waitVerb");
+      const renamed = structuredClone(pack);
+      Object.assign(renamed.transports["greek-ship"], words);
+      expect(problems(renamed).join(" ")).toContain("transport greek-ship");
     }
   });
 });
 
-describe("the table reads the transport's wait words", () => {
+describe("the table's Wait aboard", () => {
   const shown = (world, cards) =>
     restPlays(world, cardActions(world, cards).actions, false, cards);
   function voyage() {
@@ -75,45 +48,21 @@ describe("the table reads the transport's wait words", () => {
     step((a) => a.target === "pond" && a.kind !== "wait");
     return { docked, atSea: world };
   }
-  it("shows Sail at sea from the data and Wait while docked", () => {
+  it("reads Wait docked and at sea, with the rules' own sentence", () => {
     const { docked, atSea } = voyage();
     expect(shown(docked, ["greek-ship"]).map(playLabel)).toEqual(["Wait"]);
-    const [sail] = shown(atSea, ["greek-ship"]);
-    expect([playLabel(sail), playText(sail), sail.kind]).toEqual([
-      "Sail",
-      "Vale sails on.",
+    const [wait] = shown(atSea, ["greek-ship"]);
+    expect([playLabel(wait), playText(wait), wait.kind]).toEqual([
+      "Wait",
+      wait.text,
       "wait",
     ]);
   });
-  it("keeps Wait for Vale alone and Sail for the ship's card", () => {
+  it("reads Wait for Vale alone and with the ship's card", () => {
     const { atSea } = voyage();
     expect(shown(atSea, ["vale"]).map(playLabel)).toEqual(["Wait"]);
     expect(shown(atSea, ["vale", "greek-ship"]).map(playLabel)).toEqual([
-      "Sail",
+      "Wait",
     ]);
-  });
-  it("puts a name with replacement patterns into the sentence as written", () => {
-    const { atSea } = voyage();
-    const saved = people.vale.name;
-    people.vale.name = "Va$&le$'";
-    try {
-      const [sail] = shown(atSea, ["greek-ship"]);
-      expect(playText(sail)).toBe("Va$&le$' sails on.");
-    } finally {
-      people.vale.name = saved;
-    }
-  });
-  it("keeps Wait aboard a transport without wait words", () => {
-    const { atSea } = voyage();
-    const ship = transports["greek-ship"];
-    const saved = { ...ship };
-    delete ship.waitVerb;
-    delete ship.waitSentence;
-    try {
-      const [wait] = shown(atSea, ["greek-ship"]);
-      expect([playLabel(wait), playText(wait)]).toEqual(["Wait", wait.text]);
-    } finally {
-      Object.assign(ship, saved);
-    }
   });
 });

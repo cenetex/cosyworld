@@ -1,7 +1,6 @@
 import "./helpers/no-dwell.mjs";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { gunzipSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
@@ -26,15 +25,15 @@ import {
   encodeSave,
   holdChoice,
   legalActions,
-  plan,
   play,
   validateWorld,
 } from "../v2/card-game/world.mjs";
 import { usedUp } from "../v2/card-game/item-use.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { cardActions, playLabel } from "../v2/card-game/cards.mjs";
+import { cardActions } from "../v2/card-game/cards.mjs";
 import { fuelItems } from "../v2/card-game/lamp-refuel.mjs";
 import { lampDry } from "../v2/card-game/lamp-state.mjs";
+import { lockedAt } from "../v2/card-game/pack-items.mjs";
 import {
   hub,
   neverBack,
@@ -56,11 +55,11 @@ function dryLamp(place = "station") {
   return s;
 }
 const refuels = (s) => s.log.filter((e) => e.verb === "refuel");
-const pours = (s, actor = "vale") =>
-  legalActions(s, actor).filter((a) => a.kind === "refuel");
-const fill = (item) => ({ kind: "refuel", item });
+const noRefuelPlay = (s, actor = "vale") =>
+  expect(legalActions(s, actor).filter((a) => a.kind === "refuel")).toEqual([]);
+const hubPour = "Vale empties the Oil flask into the dry Lamp. The Lamp is full.";
 
-describe("lamp oil is poured by a play and spent", () => {
+describe("lamp oil pours by itself and is spent", () => {
   it("names every fuel from data", () => {
     expect(fuelItems).toEqual([
       "oil",
@@ -71,54 +70,27 @@ describe("lamp oil is poured by a play and spent", () => {
     ]);
   });
 
-  it("leaves the flask and the dry lamp alone until the pair is played", () => {
+  it("pours the hub flask taken beside a dry lamp, once and never again", () => {
     let s = dryLamp();
     s.items.oil.holder = "station";
     s = act(s, { kind: "take", item: "oil" });
-    for (const target of ["pond", "station"]) s = act(s, { kind: "move", target });
-    s = act(s, "wait");
-    holdChoice(s, "vale", { item: "oil", revision: s.revision });
-    expect(s.items.oil.holder).toBe("vale");
-    expect(usedUp(s, "oil")).toBe(false);
-    expect(s.items.lamp).toMatchObject(dry);
-    expect(lampDry(s)).toBe(true);
-    expect(refuels(s)).toEqual([]);
-    expect(reload(s)).toEqual(s);
-  });
-
-  it("gives the hub flask one refill and never a second", () => {
-    let s = dryLamp();
-    s.items.oil.holder = "vale";
-    const [offer] = pours(s);
-    expect(pours(s)).toHaveLength(1);
-    expect(offer).toMatchObject({
-      kind: "refuel",
-      actor: "vale",
-      item: "oil",
-      target: "lamp",
-      cards: ["oil", "lamp"],
-      label: "Fill Lamp",
-      text: "Vale empties the Oil flask into the dry Lamp. The Lamp is full.",
-    });
-    for (const cards of [["oil", "lamp"], ["lamp", "oil"]]) {
-      expect(cardActions(s, cards).actions).toEqual([offer]);
-      expect(playLabel(cardActions(s, cards).actions[0])).toBe("Fill Lamp");
-    }
-    const before = s.turn;
-    s = act(s, fill("oil"));
-    expect(s.turn).toBe(before + 1);
     expect(lampDry(s)).toBe(false);
     expect(s.items.lamp).toMatchObject({ fuel: 12, fuelRooms: 3 });
     expect(usedUp(s, "oil")).toBe(true);
     expect(neverBack(s, "oil")).toBe(true);
+    expect(s.gone).toContain("oil");
     const [entry] = refuels(s);
     expect(entry).toMatchObject({
-      kind: "action",
+      kind: "narration",
       actorId: "vale",
       itemId: "oil",
       targetId: "lamp",
-      text: offer.text,
+      itemIds: ["oil", "lamp"],
+      locationId: "station",
+      text: hubPour,
     });
+    expect(entry).not.toHaveProperty("returnLocationId");
+    expect(s.items.lamp.history.at(-1)).toBe(`Turn ${entry.turn}: ${hubPour}`);
     expect(reload(s)).toEqual(s);
 
     Object.assign(s.items.lamp, dry);
@@ -136,59 +108,66 @@ describe("lamp oil is poured by a play and spent", () => {
     const s = dryLamp();
     s.items.oil.holder = "vale";
     s.actors.vale.heldItem = "oil";
-    const next = act(s, fill("oil"));
+    const next = act(s, "wait");
     expect(usedUp(next, "oil")).toBe(true);
     expect(next.items.lamp.fuelRooms).toBe(3);
     expect(next.actors.vale.heldItem).not.toBe("oil");
     expect(reload(next)).toEqual(next);
   });
 
-  it("offers no pour unless the actor holds fuel and a dry lamp", () => {
+  it("pours when a hand choice settles the flask and the dry lamp together", () => {
     const s = dryLamp();
-    expect(pours(s)).toEqual([]);
-    s.items.oil.holder = "station";
-    expect(pours(s)).toEqual([]);
-    expect(cardActions(s, ["oil", "lamp"]).actions.map((a) => a.kind)).not.toContain("refuel");
     s.items.oil.holder = "vale";
-    expect(pours(s)).toHaveLength(1);
-    Object.assign(s.items.lamp, { fuel: 4, fuelRooms: 1 });
-    expect(pours(s)).toEqual([]);
-    expect(cardActions(s, ["oil", "lamp"]).actions).toEqual([]);
-    Object.assign(s.items.lamp, dry);
-    s.items.lamp.holder = "station";
-    expect(pours(s)).toEqual([]);
-    const stale = { ...pours(dryLampWithOil())[0] };
-    expect(play(s, stale, s.revision).ok).toBe(false);
+    holdChoice(s, "vale", { item: "oil", revision: s.revision });
+    expect(s.items.lamp.fuelRooms).toBe(3);
+    expect(usedUp(s, "oil")).toBe(true);
+    expect(refuels(s)).toHaveLength(1);
   });
 
-  it("never lets a resident pour, by offer or by plan", () => {
+  it("never offers a refuel play, and refuses one sent anyway", () => {
+    const s = dryLampWithOil();
+    noRefuelPlay(s);
+    expect(cardActions(s, ["oil", "lamp"]).actions).toEqual([]);
+    expect(cardActions(s, ["lamp", "oil"]).actions).toEqual([]);
+    const sent = {
+      kind: "refuel",
+      actor: "vale",
+      item: "oil",
+      target: "lamp",
+      cards: ["oil", "lamp"],
+      key: "refuel:vale:oil:lamp",
+    };
+    expect(play(s, sent, s.revision).ok).toBe(false);
+    Object.assign(s.items.lamp, { fuel: 4, fuelRooms: 1 });
+    noRefuelPlay(s);
+    expect(cardActions(s, ["oil", "lamp"]).actions).toEqual([]);
+  });
+
+  it("pours for a resident by the same rule", () => {
     let s = dryLamp();
     s.actors.keeper.place = "station";
     s.items.lamp.holder = "keeper";
     s.items.oil.holder = "keeper";
-    expect(pours(s, "keeper")).toEqual([]);
-    for (let i = 0; i < 6; i++) s = act(s, "wait");
-    expect(refuels(s)).toEqual([]);
-    expect(usedUp(s, "oil")).toBe(false);
-    expect(lampDry(s)).toBe(true);
-    const mine = dryLampWithOil();
-    expect(plan(mine, "vale").action?.kind).not.toBe("refuel");
+    noRefuelPlay(s, "keeper");
+    s = act(s, "wait");
+    expect(s.items.lamp.fuelRooms).toBe(3);
+    expect(usedUp(s, "oil")).toBe(true);
+    expect(refuels(s)).toMatchObject([{ actorId: "keeper", locationId: "station" }]);
   });
 
-  it("pours the same way in a shared world, by selected cards or by the play", () => {
+  it("pours on the next play in a shared world, which offers no refuel play", () => {
     const request = (world, op, extra = {}) =>
       dispatchShared({ world, op, actor: "vale", claimed: ["vale"], present: ["vale"], ...extra });
     let world = dispatchShared({ op: "create", save: encodeSave(dryLampWithOil()) }).world;
     world = request(world, "join").world;
-    const offer = request(world, "view").actions.find((a) => a.kind === "refuel");
-    expect(offer).toMatchObject({ item: "oil", target: "lamp", label: "Fill Lamp" });
-    const selected = request(world, "play", { selectedIds: ["lamp", "oil"] });
-    const explicit = request(world, "play", { action: offer });
-    expect(selected.ok, selected.error).toBe(true);
-    expect(selected.world).toEqual(explicit.world);
-    expect(selected.world.items.lamp).toMatchObject({ fuel: 12, fuelRooms: 3 });
-    expect(selected.world.gone).toContain("oil");
-    expect(request(selected.world, "view").actions.some((a) => a.kind === "refuel")).toBe(false);
+    const { actions } = request(world, "view");
+    expect(actions.some((a) => a.kind === "refuel")).toBe(false);
+    expect(request(world, "play", { selectedIds: ["lamp", "oil"] }).ok).toBe(false);
+    const next = request(world, "play", { action: actions.find((a) => a.kind === "wait") });
+    expect(next.ok, next.error).toBe(true);
+    expect(next.world.items.lamp).toMatchObject({ fuel: 12, fuelRooms: 3 });
+    expect(next.world.gone).toContain("oil");
+    expect(refuels(next.world).map((e) => e.text)).toEqual([hubPour]);
   });
 
   it("keeps the one refill of a save whose flask stood full at the station", () => {
@@ -217,26 +196,31 @@ describe("lamp oil is poured by a play and spent", () => {
     expect(s.items.oil.holder).toBe("station");
     Object.assign(s.items.lamp, dry);
     s = act(s, { kind: "move", target: "station" });
-    s = act(s, { kind: "take", item: "oil" });
     expect(lampDry(s)).toBe(true);
-    s = act(s, fill("oil"));
+    s = act(s, { kind: "take", item: "oil" });
     expect(s.items.lamp.fuelRooms).toBe(3);
     expect(usedUp(s, "oil")).toBe(true);
-    expect(pours(s)).toEqual([]);
+    expect(refuels(s)).toHaveLength(2);
     expect(reload(s)).toEqual(s);
   });
 
-  it("stays a valid world through long play, pouring at most once", () => {
-    let s = dryLampWithOil();
+  it("stays a valid world through long play after the flask is poured", () => {
+    let s = dryLamp();
+    s.items.oil.holder = "station";
+    s = act(s, { kind: "take", item: "oil" });
+    const poured = new Map(refuels(s).map((e) => [e.seq, e.itemId]));
     const pick = seeded(7);
     for (let i = 0; i < 120; i++) {
       const actions = legalActions(s);
       if (!actions.length) break;
+      expect(actions.some((a) => a.kind === "refuel")).toBe(false);
       const result = play(s, actions[pick(actions.length)], s.revision);
       if (result.ok) s = result.state;
+      for (const e of refuels(s)) poured.set(e.seq, e.itemId);
     }
     validateWorld(s);
-    expect(refuels(s).length).toBeLessThanOrEqual(1);
+    expect([...poured.values()]).toEqual(["oil"]);
+    expect(usedUp(s, "oil")).toBe(true);
     expect(reload(s)).toEqual(s);
   });
 });
@@ -253,49 +237,61 @@ describe("a pack item that refuels the lamp", () => {
     s.actors.vale.place = place;
     s.actors.vale.visited.push("pond", place);
     s.items.lamp.fuelPlace = place;
+    s.usedUp = s.usedUp.filter((id) => id !== item);
     s.items[item].holder = place;
-    return s;
+    return reload(s);
   }
 
-  it("is taken and carried beside a dry lamp without being poured", () => {
+  it("fills the dry lamp when taken and goes back home to Colonus", () => {
     let s = atGreece("greek-courtyard", "greek-oil-flask");
     s = act(s, { kind: "take", item: "greek-oil-flask" });
-    s = act(s, "wait");
-    expect(s.items["greek-oil-flask"].holder).toBe("vale");
-    expect(s.items.lamp).toMatchObject(dry);
-    expect(refuels(s)).toEqual([]);
-    expect(reload(s)).toEqual(s);
-  });
-
-  it("fills the dry lamp when played and goes back to its home", () => {
-    let s = atGreece("greek-courtyard", "greek-oil-flask");
-    s = act(s, { kind: "take", item: "greek-oil-flask" });
-    expect(playLabel(cardActions(s, ["lamp", "greek-oil-flask"]).actions[0])).toBe("Fill Lamp");
-    s = act(s, fill("greek-oil-flask"));
     expect(s.items.lamp).toMatchObject({ fuel: 12, fuelRooms: 3 });
-    expect(refuels(s)[0]).toMatchObject({
-      kind: "action",
+    expect(refuels(s)).toMatchObject([{
+      kind: "narration",
       actorId: "vale",
       itemId: "greek-oil-flask",
       targetId: "lamp",
+      locationId: "greek-courtyard",
       text: "Vale empties the Olive Oil into the dry Lamp. The Lamp is full.",
-    });
+    }]);
     expect(s.items["greek-oil-flask"].holder).toBe("greek-colonus");
     expect(usedUp(s, "greek-oil-flask")).toBe(false);
     expect(usedUp(s, "oil")).toBe(false);
     expect(reload(s)).toEqual(s);
   });
 
-  it("offers one pour for each fuel the actor holds", () => {
+  it("leaves the pressed Oil waiting with its maker", () => {
+    const market = "greek-acharnae";
+    let s = atGreece(market, "greek-acharnae-oil");
+    expect(lockedAt(s, market)).not.toContain("greek-acharnae-oil");
+    s = act(s, { kind: "take", item: "greek-acharnae-oil" });
+    expect(s.items.lamp.fuelRooms).toBe(3);
+    expect(refuels(s)).toMatchObject([{ itemId: "greek-acharnae-oil", actorId: "vale" }]);
+    expect(usedUp(s, "greek-acharnae-oil")).toBe(true);
+    expect(neverBack(s, "greek-acharnae-oil")).toBe(false);
+    expect(s.items["greek-acharnae-oil"].holder).toBe(market);
+    expect(lockedAt(s, market)).toContain("greek-acharnae-oil");
+    expect(reload(s)).toEqual(s);
+  });
+
+  it("pours one fuel into one dry lamp and leaves the other in hand", () => {
     const s = atGreece("greek-courtyard", "greek-test-oil");
     s.items["greek-test-oil"].holder = "vale";
     s.items.oil.holder = "vale";
-    expect(pours(s).map((a) => a.item)).toEqual(["oil", "greek-test-oil"]);
-    const next = act(s, fill("greek-test-oil"));
-    expect(next.items["greek-test-oil"].holder).toBe("greek-colonus");
-    expect(next.items.oil.holder).toBe("vale");
-    expect(usedUp(next, "oil")).toBe(false);
-    expect(pours(next)).toEqual([]);
+    const next = act(s, "wait");
+    expect(refuels(next).map((e) => e.itemId)).toEqual(["oil"]);
+    expect(usedUp(next, "oil")).toBe(true);
+    expect(next.items["greek-test-oil"].holder).toBe("vale");
+    expect(usedUp(next, "greek-test-oil")).toBe(false);
+  });
+
+  it("does not pour into a lamp that still has oil", () => {
+    const s = atGreece("greek-courtyard", "greek-oil-flask");
+    Object.assign(s.items.lamp, { fuel: 4, fuelRooms: 1 });
+    s.items["greek-oil-flask"].holder = "vale";
+    holdChoice(s, "vale", { item: "greek-oil-flask", revision: s.revision });
+    expect(refuels(s)).toEqual([]);
+    expect(s.items["greek-oil-flask"].holder).toBe("vale");
   });
 
   it("is checked by the pack schema", () => {
@@ -314,32 +310,21 @@ describe("a pack item that refuels the lamp", () => {
 
 describe("engine bundles from before fuel items", () => {
   const dir = new URL("../v2/orchestrator-rust/src/card_shared/", import.meta.url);
-  const fuelled = () => {
-    const snapshot = new URL("./fixtures/card-content-rules-250.json.gz", import.meta.url);
-    const content = JSON.parse(gunzipSync(readFileSync(snapshot)));
-    content.files["v2/card-game/packs.json"].packs.find(
-      (p) => p.id === "greek-drama",
-    ).items["greek-oil-flask"].refuels = "lamp";
-    return content;
-  };
-  const load = (version, cardContent) =>
-    vm.runInContext(
-      readFileSync(new URL(`engine-v${version}.js`, dir), "utf8"),
-      vm.createContext({ structuredClone, cardContent }),
-    );
+  const current = () => JSON.parse(readFileSync(new URL("content.json", dir), "utf8"));
   const flask = (content) =>
     content.files["v2/card-game/packs.json"].packs.find((p) => p.id === "greek-drama")
       .items["greek-oil-flask"];
 
-  it("load current content once the fixture drops the field they never knew", () => {
+  it("get content without the field they never knew", () => {
     const since = PACK_ITEM_FIELD_SINCE.refuels;
-    expect(() => load(since - 1, fuelled())).toThrow(/greek-oil-flask is invalid/);
-    const old = contentFor(since - 1, fuelled());
-    expect(flask(old)).not.toHaveProperty("refuels");
-    expect(() => load(since - 1, old)).not.toThrow();
-    const now = contentFor(since, fuelled());
-    expect(flask(now).refuels).toBe("lamp");
-    const current = JSON.parse(readFileSync(new URL("content.json", dir), "utf8"));
-    expect(() => load(since, contentFor(since, current))).not.toThrow();
+    expect(flask(current()).refuels).toBe("lamp");
+    expect(flask(contentFor(since - 1, current()))).not.toHaveProperty("refuels");
+    expect(flask(contentFor(since, current())).refuels).toBe("lamp");
+    const context = vm.createContext({
+      structuredClone,
+      cardContent: contentFor(since, current()),
+    });
+    vm.runInContext(readFileSync(new URL(`engine-v${since}.js`, dir), "utf8"), context);
+    expect(typeof context.cardShared).toBe("function");
   });
 });

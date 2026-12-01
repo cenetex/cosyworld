@@ -80,13 +80,10 @@ describe("named card actions", () => {
     world.items.oil.holder = "vale";
     world.items.cloth.holder = "vale";
     expect(kinds(world, ["vale", "lamp"])).toEqual([]);
-    // The flask and a lamp that still has oil have no play; a dry lamp is filled.
+    // The flask refuels an empty lamp on its own; the pair has no play.
     expect(kinds(world, ["oil", "lamp"])).toEqual([]);
-    const dry = structuredClone(world);
-    Object.assign(dry.items.lamp, { fuel: 0, fuelRooms: 0, lit: false });
-    expect(playLabel(primary(dry, ["oil", "lamp"]))).toBe("Fill Lamp");
     world.items.cloth.holder = "lamp";
-    expect(playLabel(primary(world, ["cloth", "lamp"]))).toBe("Uncover");
+    expect(playLabel(primary(world, ["cloth", "lamp"]))).toBe("Take");
     world.items.lamp.holder = "station";
     world.items.cloth.holder = "vale";
     expect(kinds(world, ["lamp", "station"])).toEqual(["take"]);
@@ -316,7 +313,7 @@ describe("Wait gives way; a wait at sea is Sail (#2027)", () => {
     ]);
     expect(shown(waited, rest).map(playLabel)).toEqual(["Sleep on"]);
   });
-  it("names the Wait aboard a ship at sea Sail and carries the voyage on", () => {
+  it("keeps the Wait aboard a ship at sea a Wait and carries the voyage on", () => {
     let world = createWorld();
     world.crossings["pond-greek-harbor"].discovered = true;
     world.actors.vale.place = "greek-harbor";
@@ -331,18 +328,18 @@ describe("Wait gives way; a wait at sea is Sail (#2027)", () => {
     step((a) => a.target === "pond" && a.kind !== "wait");
     expect(world.transports["greek-ship"].phase).toBe("sea");
     const [sail] = shown(world, ["greek-ship"]);
-    expect(playLabel(sail)).toBe("Sail");
-    expect(playText(sail)).toBe("Vale sails on.");
+    expect(playLabel(sail)).toBe("Wait");
+    expect(playText(sail)).toBe("Vale waits one turn.");
     expect(sail.kind).toBe("wait");
-    // Sail is choosing the ship: the ship's card, alone or with Vale's.
+    // The ship's card, alone or with Vale's, plays the same Wait.
     for (const cards of [["greek-ship"], ["vale", "greek-ship"]]) {
       const [play] = shown(world, cards);
       expect([playLabel(play), playText(play), play.kind]).toEqual([
-        "Sail",
-        "Vale sails on.",
+        "Wait",
+        "Vale waits one turn.",
         "wait",
       ]);
-      expect(playLabel(cardPlay(world, cards).action)).toBe("Sail");
+      expect(playLabel(cardPlay(world, cards).action)).toBe("Wait");
     }
     // Vale alone waits, the same rules wait, and Sleep stays off aboard.
     const [wait] = shown(world, ["vale"]);

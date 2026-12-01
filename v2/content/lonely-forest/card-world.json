@@ -477,7 +477,6 @@
       "id": "forest-clear-drain",
       "subject": "forest-garden",
       "at": "forest-garden",
-      "label": "The garden drain",
       "text": "Vale cleared the garden drain.",
       "textTemplate": "{actor} cleared the garden drain.",
       "requires": [
@@ -500,7 +499,6 @@
       "id": "forest-mark-pawprints",
       "subject": "skull",
       "at": "forest-trail",
-      "label": "Skull shows the pawprints",
       "text": "Skull showed Vale the pawprints home.",
       "textTemplate": "Skull showed {actor} the pawprints home.",
       "requires": [
@@ -523,7 +521,6 @@
       "id": "forest-tell-hearth",
       "subject": "oak",
       "at": "forest-oak",
-      "label": "Oak hears of the hearth",
       "text": "Vale brought the Wolfprint Charm to Oak.",
       "textTemplate": "{actor} brought the Wolfprint Charm to Oak.",
       "requires": [
@@ -551,7 +548,6 @@
       "id": "forest-leave-charm",
       "subject": "rati",
       "at": "forest-cottage",
-      "label": "RATi keeps the charm",
       "text": "Vale gave RATi the Wolfprint Charm.",
       "textTemplate": "{actor} gave RATi the Wolfprint Charm.",
       "requires": [
@@ -589,7 +585,6 @@
       "id": "forest-keep-charm",
       "subject": "rati",
       "at": "forest-cottage",
-      "label": "Vale keeps the charm",
       "text": "Vale kept the Wolfprint Charm for the next journey.",
       "textTemplate": "{actor} kept the Wolfprint Charm for the next journey.",
       "requires": [
@@ -622,7 +617,6 @@
       "id": "forest-hear-walkers-rati",
       "subject": "rati",
       "at": "forest-cottage",
-      "label": "Hear RATi on the three walkers",
       "text": "RATi told Vale about the three walkers.",
       "textTemplate": "RATi told {actor} about the three walkers.",
       "requires": [
@@ -650,7 +644,6 @@
       "id": "forest-hear-walkers-oak",
       "subject": "oak",
       "at": "forest-oak",
-      "label": "Hear Root on the three walkers",
       "text": "Root told Vale about the three walkers.",
       "textTemplate": "Root told {actor} about the three walkers.",
       "requires": [
@@ -678,7 +671,6 @@
       "id": "forest-sit-watch",
       "subject": "skull",
       "at": "forest-trail",
-      "label": "The evening watch",
       "text": "Vale kept the evening watch with Skull.",
       "textTemplate": "{actor} kept the evening watch with Skull.",
       "requires": [
@@ -708,7 +700,6 @@
       "at": "forest-cottage",
       "on": "meet",
       "for": "vale",
-      "label": "Vale meets RATi",
       "text": "RATi looks at Vale's coat and finds a thread where a black button should be. Somewhere in the world, the button has gone.",
       "requires": [
         {
@@ -738,7 +729,6 @@
       "at": "forest-cottage",
       "on": "meet",
       "for": "mara",
-      "label": "Mara meets RATi",
       "text": "RATi looks at Mara's coat and finds a thread where a red button should be. Somewhere in the world, the button has gone.",
       "requires": [
         {
@@ -768,7 +758,6 @@
       "at": "forest-cottage",
       "on": "meet",
       "for": "ash",
-      "label": "Ash meets RATi",
       "text": "RATi looks at Ash's coat and finds a thread where an orange button should be. Somewhere in the world, the button has gone.",
       "requires": [
         {
@@ -798,7 +787,6 @@
       "at": "forest-cottage",
       "on": "meet",
       "for": "nell",
-      "label": "Iris meets RATi",
       "text": "RATi looks at Iris's coat and finds a thread where a yellow button should be. Somewhere in the world, the button has gone.",
       "requires": [
         {
@@ -828,7 +816,6 @@
       "at": "forest-cottage",
       "on": "meet",
       "for": "tavi",
-      "label": "Tavi meets RATi",
       "text": "RATi looks at Tavi's coat and finds a thread where a green button should be. Somewhere in the world, the button has gone.",
       "requires": [
         {
@@ -858,7 +845,6 @@
       "at": "forest-cottage",
       "on": "meet",
       "for": "rue",
-      "label": "Rue meets RATi",
       "text": "RATi looks at Rue's coat and finds a thread where a blue button should be. Somewhere in the world, the button has gone.",
       "requires": [
         {
@@ -888,7 +874,6 @@
       "at": "forest-cottage",
       "on": "meet",
       "for": "orin",
-      "label": "Cass meets RATi",
       "text": "RATi looks at Cass's coat and finds a thread where an indigo button should be. Somewhere in the world, the button has gone.",
       "requires": [
         {
@@ -918,7 +903,6 @@
       "at": "forest-cottage",
       "on": "meet",
       "for": "ada",
-      "label": "Sage meets RATi",
       "text": "RATi looks at Sage's coat and finds a thread where a violet button should be. Somewhere in the world, the button has gone.",
       "requires": [
         {
@@ -947,7 +931,6 @@
       "subject": "rati",
       "at": "forest-cottage",
       "for": "vale",
-      "label": "RATi sews your black button",
       "text": "Vale gives RATi the black button. She sews it into a white scarf and lays the scarf on the basket beside the kettle.",
       "requires": [
         {
@@ -980,7 +963,6 @@
       "at": "forest-cottage",
       "on": "hold",
       "for": "vale",
-      "label": "Vale wears the white scarf",
       "text": "Vale ties on the white scarf RATi sewed. From now on, Vale wears it everywhere.",
       "requires": [
         {
@@ -1010,7 +992,6 @@
       "subject": "rati",
       "at": "forest-cottage",
       "for": "mara",
-      "label": "RATi sews your red button",
       "text": "Mara gives RATi the red button. She sews it into a green scarf and lays the scarf on the basket beside the kettle.",
       "requires": [
         {
@@ -1043,7 +1024,6 @@
       "at": "forest-cottage",
       "on": "hold",
       "for": "mara",
-      "label": "Mara wears the green scarf",
       "text": "Mara ties on the green scarf RATi sewed. From now on, Mara wears it everywhere.",
       "requires": [
         {
@@ -1073,7 +1053,6 @@
       "subject": "rati",
       "at": "forest-cottage",
       "for": "ash",
-      "label": "RATi sews your orange button",
       "text": "Ash gives RATi the orange button. She sews it into a blue scarf and lays the scarf on the basket beside the kettle.",
       "requires": [
         {
@@ -1106,7 +1085,6 @@
       "at": "forest-cottage",
       "on": "hold",
       "for": "ash",
-      "label": "Ash wears the blue scarf",
       "text": "Ash ties on the blue scarf RATi sewed. From now on, Ash wears it everywhere.",
       "requires": [
         {
@@ -1136,7 +1114,6 @@
       "subject": "rati",
       "at": "forest-cottage",
       "for": "nell",
-      "label": "RATi sews your yellow button",
       "text": "Iris gives RATi the yellow button. She sews it into a violet scarf and lays the scarf on the basket beside the kettle.",
       "requires": [
         {
@@ -1169,7 +1146,6 @@
       "at": "forest-cottage",
       "on": "hold",
       "for": "nell",
-      "label": "Iris wears the violet scarf",
       "text": "Iris ties on the violet scarf RATi sewed. From now on, Iris wears it everywhere.",
       "requires": [
         {
@@ -1199,7 +1175,6 @@
       "subject": "rati",
       "at": "forest-cottage",
       "for": "tavi",
-      "label": "RATi sews your green button",
       "text": "Tavi gives RATi the green button. She sews it into a red scarf and lays the scarf on the basket beside the kettle.",
       "requires": [
         {
@@ -1232,7 +1207,6 @@
       "at": "forest-cottage",
       "on": "hold",
       "for": "tavi",
-      "label": "Tavi wears the red scarf",
       "text": "Tavi ties on the red scarf RATi sewed. From now on, Tavi wears it everywhere.",
       "requires": [
         {
@@ -1262,7 +1236,6 @@
       "subject": "rati",
       "at": "forest-cottage",
       "for": "rue",
-      "label": "RATi sews your blue button",
       "text": "Rue gives RATi the blue button. She sews it into an orange scarf and lays the scarf on the basket beside the kettle.",
       "requires": [
         {
@@ -1295,7 +1268,6 @@
       "at": "forest-cottage",
       "on": "hold",
       "for": "rue",
-      "label": "Rue wears the orange scarf",
       "text": "Rue ties on the orange scarf RATi sewed. From now on, Rue wears it everywhere.",
       "requires": [
         {
@@ -1325,7 +1297,6 @@
       "subject": "rati",
       "at": "forest-cottage",
       "for": "orin",
-      "label": "RATi sews your indigo button",
       "text": "Cass gives RATi the indigo button. She sews it into an amber scarf and lays the scarf on the basket beside the kettle.",
       "requires": [
         {
@@ -1358,7 +1329,6 @@
       "at": "forest-cottage",
       "on": "hold",
       "for": "orin",
-      "label": "Cass wears the amber scarf",
       "text": "Cass ties on the amber scarf RATi sewed. From now on, Cass wears it everywhere.",
       "requires": [
         {
@@ -1388,7 +1358,6 @@
       "subject": "rati",
       "at": "forest-cottage",
       "for": "ada",
-      "label": "RATi sews your violet button",
       "text": "Sage gives RATi the violet button. She sews it into a yellow scarf and lays the scarf on the basket beside the kettle.",
       "requires": [
         {
@@ -1421,7 +1390,6 @@
       "at": "forest-cottage",
       "on": "hold",
       "for": "ada",
-      "label": "Sage wears the yellow scarf",
       "text": "Sage ties on the yellow scarf RATi sewed. From now on, Sage wears it everywhere.",
       "requires": [
         {
@@ -1450,7 +1418,6 @@
       "id": "forest-stay-for-tea",
       "subject": "rati",
       "at": "forest-cottage",
-      "label": "RATi welcomes a traveler",
       "text": "RATi welcomed Vale to the cottage.",
       "textTemplate": "RATi welcomed {actor} to the cottage.",
       "requires": [

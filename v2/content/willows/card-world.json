@@ -360,7 +360,6 @@
       "id": "willows-examine-hull",
       "subject": "willows-landing",
       "at": "willows-landing",
-      "label": "Examine the canoe",
       "text": "A fine slit runs the length of the canoe, as though a snag had eaten down her. The steering paddle is gone. A snag. It must have been a snag.",
       "summary": "The canoe has a fine slit in its hull. The steering paddle is missing, and the remaining paddle is scraped thin.",
       "requires": [],
@@ -377,7 +376,6 @@
       "id": "willows-count-stores",
       "subject": "willows-camp",
       "at": "willows-camp",
-      "label": "Count the camp supplies",
       "text": "The food sack is lighter than it was. Oatmeal and tea for another morning. The bread is gone, and the space where it lay is strangely clean.",
       "summary": "The camp stores were counted. Oatmeal and tea remain; the bread is missing.",
       "requires": [
@@ -400,7 +398,6 @@
       "id": "willows-examine-hollows",
       "subject": "willows-thicket",
       "at": "willows-thicket",
-      "label": "Examine the sand hollows",
       "text": "Hollows in the sand between our roots, smooth and round, cup to bowl. Pressed from above. We count them. We count them again.",
       "summary": "Smooth round hollows were found in the sand between the willow roots.",
       "requires": [
@@ -432,7 +429,6 @@
       "id": "willows-hear-humming",
       "subject": "willows-bank",
       "at": "willows-bank",
-      "label": "Listen across the river",
       "text": "A humming across the water, like a gong hung far up in the sky. A steamer, far off. There are no steamers here.",
       "summary": "A metallic humming was heard across the river and through the sand beneath the bank.",
       "requires": [],
@@ -449,7 +445,6 @@
       "id": "willows-look-beneath-roots",
       "subject": "willows-bank",
       "at": "willows-bank",
-      "label": "Look beneath the roots",
       "text": "Something turns below my roots. A drowned man. The current swings him round, and his skin is marked with small smooth hollows, like the sand.",
       "summary": "A drowned man caught below the roots bears hollows like those found in the sand.",
       "requires": [
@@ -481,7 +476,6 @@
       "id": "willows-pace-willows",
       "subject": "willows-camp",
       "at": "willows-camp",
-      "label": "Pace out the willows",
       "text": "Eleven paces over the warm sand, from the tent door to the nearest willow. I count them aloud.",
       "summary": "Paced by day: eleven paces from the tent door to the nearest willow.",
       "requires": [
@@ -503,7 +497,6 @@
       "id": "willows-pace-again",
       "subject": "willows-camp",
       "at": "willows-camp",
-      "label": "Pace it again",
       "text": "Nine paces from the tent door to the nearest willow. I counted twice. The sand between is smooth.",
       "summary": "Paced again at night: nine paces from the tent door to the nearest willow, where by day there were eleven.",
       "requires": [
@@ -530,7 +523,6 @@
       "id": "willows-listen-tent",
       "subject": "willows-camp",
       "at": "willows-camp",
-      "label": "Lie still in the tent",
       "text": "Little patterings come and go around the tent, multitudinous. The canvas sags inward, as if a weight pressed on it from above. Rain. The leaves dripping.",
       "summary": "At night, little patterings circled the tent and a weight pressed the canvas from above.",
       "requires": [
@@ -552,7 +544,6 @@
       "id": "willows-look-up-willows",
       "subject": "willows-thicket",
       "at": "willows-thicket",
-      "label": "Look up at the willow tops",
       "text": "Shapes pour upward through our tops in a slow bending column, dull bronze, into the dark. Their faces never show. We lean. We count.",
       "summary": "At night, shapes poured upward through the willow tops in a bronze column; no faces showed.",
       "requires": [
@@ -574,7 +565,6 @@
       "id": "willows-compare-signs",
       "subject": "willows-swede",
       "at": "willows-camp",
-      "label": "Compare the strange signs",
       "text": "The Swede hears out the slit hull, the missing bread and the marks beneath the roots. He lays his hands flat on his knees. The fire crackles between us.",
       "summary": "The Swede and the traveller compared the canoe damage, the missing bread and the marks beneath the roots.",
       "requires": [
@@ -611,7 +601,6 @@
       "id": "willows-hook-paddle",
       "subject": "willows-bank",
       "at": "willows-bank",
-      "label": "Lower the rope beneath the roots",
       "text": "A paddle hangs in my roots, a hand above the current. The rope goes down and brings it up, dripping. Driftwood snags here. That is all.",
       "summary": "The Worn Paddle was fished up from the roots below the bank on the Tent Rope.",
       "requires": [
@@ -634,7 +623,6 @@
       "id": "willows-light-pipe",
       "subject": "willows-swede",
       "at": "willows-camp",
-      "label": "Sit with the Swede while he smokes",
       "text": "The Swede knocks the sand from his pipe, fills it and lights it from the embers. “The wind has dropped,” he says, “and still they hum.” After that he keeps me close.",
       "summary": "With his lost pipe back, the Swede smoked at his fire and spoke of the humming; he trusts the one who brought it.",
       "requires": [
@@ -662,7 +650,6 @@
       "id": "willows-swede-departs",
       "subject": "willows-swede",
       "at": "willows-landing",
-      "label": "The Swede leaves the island",
       "on": "depart",
       "text": "The Swede leaves the island without looking back. The willows close over the place where he went.",
       "summary": "The Swede left the island for good.",

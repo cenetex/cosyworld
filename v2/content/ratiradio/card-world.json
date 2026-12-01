@@ -325,7 +325,6 @@
       "id": "ratiradio-wake-rati",
       "subject": "ratiradio-listening-room",
       "at": "ratiradio-listening-room",
-      "label": "RATi looks up from the radio. His chair has a visitor's place beside it.",
       "text": "RATi leans to the microphone: ‘A request, for anyone out past the station. One red beanie, one ceramic raven, one half-full glass. Bring them home to the Listening Room.’",
       "requires": [],
       "effects": [
@@ -341,7 +340,6 @@
       "id": "ratiradio-open-broadcast-booth",
       "subject": "ratiradio-rati",
       "at": "ratiradio-listening-room",
-      "label": "The Broadcast Booth door clicks open.",
       "text": "RATi watches the figurine's glazed eye catch a sliver of light. The Broadcast Booth door clicks open.",
       "requires": [
         {
@@ -363,7 +361,6 @@
       "id": "ratiradio-open-broadcast-booth-kitchen",
       "subject": "ratiradio-rati",
       "at": "ratiradio-staff-kitchen",
-      "label": "The Broadcast Booth door clicks open.",
       "text": "RATi watches the figurine's glazed eye catch a sliver of light. The Broadcast Booth door clicks open.",
       "requires": [
         {
@@ -385,7 +382,6 @@
       "id": "ratiradio-open-broadcast-booth-dispatch",
       "subject": "ratiradio-rati",
       "at": "ratiradio-dispatch-window",
-      "label": "The Broadcast Booth door clicks open.",
       "text": "RATi watches the figurine's glazed eye catch a sliver of light. The Broadcast Booth door clicks open.",
       "requires": [
         {
@@ -407,7 +403,6 @@
       "id": "ratiradio-return-things",
       "subject": "ratiradio-listening-room",
       "at": "ratiradio-listening-room",
-      "label": "A claw catches the chair back. Raven blinks once. On the ledge, the ceramic bird stays perfectly still.",
       "text": "A claw catches the chair back. Raven blinks once. On the ledge, the ceramic bird stays perfectly still.",
       "requires": [
         {

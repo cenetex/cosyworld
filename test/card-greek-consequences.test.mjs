@@ -3,6 +3,7 @@ import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import {
   entityActive,
+  packGiveChoice,
   packTalkChoice,
 } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -198,7 +199,7 @@ describe("Acharnae orders at Piraeus", () => {
         PIREAUS,
       );
     expect(playLabel(cardPlay(t.s, [WATER, HOST]).action)).toBe(
-      "Bring Water for Bread",
+      "Give to Thaleia the Quay Host",
     );
     t.give(WATER, HOST);
     expect(packState(t.s).receipts[QUAY_BAKE]).toBe(t.s.turn);
@@ -223,7 +224,7 @@ describe("Acharnae orders at Piraeus", () => {
   it("honors the public agreement after hearing Dicaeopolis with the wheat still at Dione’s", () => {
     const t = atPeace(traveler(marketAfterRecovery).talk(DICAEOPOLIS));
     expect(playLabel(cardPlay(t.s, [TRUCE_WINE, MEGARIAN]).action)).toBe(
-      "Pour for the whole market",
+      "Give to Megarian Trader",
     );
     t.give(TRUCE_WINE, MEGARIAN);
     expect(
@@ -303,10 +304,15 @@ describe("Acharnae orders at Piraeus", () => {
     const refill = t.fork();
     refill.s.items[WATER].holder = "vale";
     const waterPlay = () => cardPlay(refill.s, [WATER, HOST]).action;
-    expect(waterPlay()?.label).not.toBe("Bring Water for Bread");
+    const bakes = () => {
+      const give = waterPlay();
+      return Boolean(give) && packGiveChoice(refill.s, give)?.choiceId === QUAY_BAKE;
+    };
+    expect(bakes()).toBe(false);
     for (let i = 0; i < 2; i++) {
       refill.act("eat", { item: BREAD, target: null });
-      expect(playLabel(waterPlay())).toBe("Bring Water for Bread");
+      expect(playLabel(waterPlay())).toBe("Give to Thaleia the Quay Host");
+      expect(bakes()).toBe(true);
       refill.give(WATER, HOST);
       expect(refill.s.items[WATER].holder).toBe("greek-well");
       expect(refill.s.items[BREAD].holder).toBe(PIREAUS);
@@ -328,7 +334,7 @@ describe("Acharnae orders at Piraeus", () => {
   it("takes Dicaeopolis’s oil and provides one basket on personal credit", () => {
     const t = atPeace(traveler(marketAfterRecovery).talk(DICAEOPOLIS));
     expect(playLabel(cardPlay(t.s, [TRUCE_WINE, DICAEOPOLIS]).action)).toBe(
-      "Drink to the peace at home",
+      "Give to Dicaeopolis",
     );
     t.give(TRUCE_WINE, DICAEOPOLIS);
     expect(

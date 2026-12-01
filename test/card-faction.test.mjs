@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   decodeSave,
@@ -555,10 +554,8 @@ describe("agreement with the Theban gate", () => {
   });
 });
 
-describe("a save from before guards had factions", () => {
-  const save = gunzipSync(
-    readFileSync(new URL("./fixtures/save-main-rules-249.json.gz", import.meta.url)),
-  ).toString("utf8");
+describe("a save written before the guard moves", () => {
+  const save = encodeSave(lifeWorld({ place: CROSSROADS }));
 
   it("loads as it is and plays on under the guards", () => {
     let s = decodeSave(save);

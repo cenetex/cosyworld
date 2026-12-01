@@ -551,19 +551,13 @@ export function transportCrossing(s, from, to) {
   for (const [id, t] of Object.entries(transports)) {
     if (to === t.place && t.docks.includes(from)) {
       const c = crossings.find((c) => c.transport === id && c.from === from);
-      return { ...c, to, travel: "aboard", travelLabel: "Board" };
+      return { ...c, to, travel: "aboard" };
     }
     if (from === t.place && t.docks.includes(to)) {
       const state = read(s, id);
       if (!atBerth(state) || state.dock !== to) continue;
       const c = crossings.find((c) => c.transport === id && c.from === to);
-      return {
-        ...c,
-        from,
-        to,
-        travel: "from the ship",
-        travelLabel: "Disembark",
-      };
+      return { ...c, from, to, travel: "from the ship" };
     }
   }
   return null;

@@ -700,7 +700,6 @@
       {
         "id": "act:hoppycat-welcome",
         "kind": "act",
-        "title": "Share the Halfway Cup",
         "cond": {
           "op": "and",
           "of": [
@@ -735,7 +734,6 @@
       {
         "id": "act:hoppycat-record",
         "kind": "act",
-        "title": "Keep the correction beside the story",
         "cond": {
           "op": "and",
           "of": [
@@ -779,7 +777,6 @@
       {
         "id": "act:hoppycat-memory",
         "kind": "act",
-        "title": "Plant one useful memory",
         "cond": {
           "op": "and",
           "of": [
@@ -833,7 +830,6 @@
       {
         "id": "act:hoppycat-facet",
         "kind": "act",
-        "title": "Bring the Unfinished Prism to Lumen",
         "cond": {
           "op": "and",
           "of": [
@@ -868,7 +864,6 @@
       {
         "id": "act:hoppycat-route",
         "kind": "act",
-        "title": "Trace a reflection to its source",
         "cond": {
           "op": "and",
           "of": [
@@ -925,7 +920,6 @@
       {
         "id": "act:hoppycat-pause",
         "kind": "act",
-        "title": "Give Nix time to hear the bell plan",
         "cond": {
           "op": "and",
           "of": [
@@ -995,7 +989,6 @@
       {
         "id": "act:hoppycat-thread",
         "kind": "act",
-        "title": "Tie the chosen thread to the wheel",
         "cond": {
           "op": "and",
           "of": [
@@ -1063,7 +1056,6 @@
       {
         "id": "act:hoppycat-tomorrow",
         "kind": "act",
-        "title": "Fit the clapper and welcome February Third",
         "cond": {
           "op": "and",
           "of": [
@@ -1134,7 +1126,6 @@
       {
         "id": "act:hoppycat-draft",
         "kind": "act",
-        "title": "Paint a playbill with Mira",
         "cond": {
           "op": "and",
           "of": [
@@ -1169,7 +1160,6 @@
       {
         "id": "act:hoppycat-credits",
         "kind": "act",
-        "title": "Give each performer a line of credit",
         "cond": {
           "op": "and",
           "of": [
@@ -1223,7 +1213,6 @@
       {
         "id": "act:hoppycat-performance",
         "kind": "act",
-        "title": "Stage the shared evening",
         "cond": {
           "op": "and",
           "of": [
@@ -1282,7 +1271,6 @@
       {
         "id": "act:hoppycat-rehearsal",
         "kind": "act",
-        "title": "Try the dream a second time",
         "cond": {
           "op": "and",
           "of": [
@@ -1317,7 +1305,6 @@
       {
         "id": "act:hoppycat-return",
         "kind": "act",
-        "title": "Write the source and the way home",
         "cond": {
           "op": "and",
           "of": [
@@ -1384,7 +1371,6 @@
       {
         "id": "act:hoppycat-signal",
         "kind": "act",
-        "title": "Send the invitation for tomorrow",
         "cond": {
           "op": "and",
           "of": [
@@ -1481,7 +1467,6 @@
       {
         "id": "act:hoppycat-table-welcome",
         "kind": "act",
-        "title": "Hoppy says a place is waiting",
         "cond": {
           "op": "and",
           "of": []
@@ -1505,7 +1490,6 @@
       {
         "id": "act:hoppycat-table-ring",
         "kind": "act",
-        "title": "Hoppy points to Glim's Place Ring",
         "cond": {
           "op": "and",
           "of": [
@@ -1552,7 +1536,6 @@
       {
         "id": "act:hoppycat-table-plan",
         "kind": "act",
-        "title": "Phase shows the route: Water Garden, Signal Jetty, Tea Garden",
         "cond": {
           "op": "and",
           "of": []
@@ -1576,7 +1559,6 @@
       {
         "id": "act:hoppycat-table-glim-agree",
         "kind": "act",
-        "title": "Glim agrees to follow Phase's route all the way to tea",
         "cond": {
           "op": "and",
           "of": [
@@ -1623,7 +1605,6 @@
       {
         "id": "act:hoppycat-table-glim-arrived",
         "kind": "act",
-        "title": "Glim reaches the tea table on his six brass feet",
         "cond": {
           "op": "and",
           "of": [
@@ -1666,7 +1647,6 @@
       {
         "id": "act:hoppycat-table-cup",
         "kind": "act",
-        "title": "Glim takes the low handle of the cup",
         "cond": {
           "op": "and",
           "of": [
@@ -1718,7 +1698,6 @@
       {
         "id": "act:hoppycat-table-mira-offer",
         "kind": "act",
-        "title": "Mira offers a choice: give her sketch to Fable to tell its story, or give Mira the brush and wait while she paints it",
         "cond": {
           "op": "and",
           "of": []
@@ -1742,7 +1721,6 @@
       {
         "id": "act:hoppycat-table-draft-chosen",
         "kind": "act",
-        "title": "Fable receives the sketch Mira chose to offer",
         "cond": {
           "op": "and",
           "of": [
@@ -1796,7 +1774,6 @@
       {
         "id": "act:hoppycat-table-paint-chosen",
         "kind": "act",
-        "title": "Mira receives her brush and chooses to paint the sketch",
         "cond": {
           "op": "and",
           "of": [
@@ -1850,7 +1827,6 @@
       {
         "id": "act:hoppycat-table-draft-ready",
         "kind": "act",
-        "title": "Fable tells the story of Mira's empty chair",
         "cond": {
           "op": "and",
           "of": [
@@ -1895,7 +1871,6 @@
       {
         "id": "act:hoppycat-table-paint-ready",
         "kind": "act",
-        "title": "Mira paints the empty chair with her worn brush",
         "cond": {
           "op": "and",
           "of": [
@@ -1940,7 +1915,6 @@
       {
         "id": "act:hoppycat-table-ledger",
         "kind": "act",
-        "title": "Ledger made the display and never put a name to it",
         "cond": {
           "op": "and",
           "of": []
@@ -1974,7 +1948,6 @@
       {
         "id": "act:hoppycat-table-credit",
         "kind": "act",
-        "title": "Penny stitches Ledger's name on the Name Tag",
         "cond": {
           "op": "and",
           "of": [
@@ -2027,7 +2000,6 @@
       {
         "id": "act:hoppycat-table-ledger-agree",
         "kind": "act",
-        "title": "Ledger pins on the Name Tag and agrees to come to tea",
         "cond": {
           "op": "and",
           "of": [
@@ -2082,7 +2054,6 @@
       {
         "id": "act:hoppycat-table-mira-agree",
         "kind": "act",
-        "title": "Mira agrees to carry her finished piece to the tea table",
         "cond": {
           "op": "and",
           "of": [
@@ -2144,7 +2115,6 @@
       {
         "id": "act:hoppycat-table-mira-arrived",
         "kind": "act",
-        "title": "Mira takes a place at the table",
         "cond": {
           "op": "and",
           "of": [
@@ -2198,7 +2168,6 @@
       {
         "id": "act:hoppycat-table-lumen",
         "kind": "act",
-        "title": "Lumen sets the prism on his bench for one last look",
         "cond": {
           "op": "and",
           "of": [
@@ -2233,7 +2202,6 @@
       {
         "id": "act:hoppycat-table-prism-ready",
         "kind": "act",
-        "title": "Lumen finishes the edge and keeps its uneven colour",
         "cond": {
           "op": "and",
           "of": [
@@ -2280,7 +2248,6 @@
       {
         "id": "act:hoppycat-table-patch",
         "kind": "act",
-        "title": "Patch plants a Tea Seed for the traveller who came to Hoppy's table",
         "cond": {
           "op": "and",
           "of": [
@@ -2328,7 +2295,6 @@
       {
         "id": "act:hoppycat-table-lumen-agree",
         "kind": "act",
-        "title": "Lumen agrees to leave his bench and see the prism at the tea table",
         "cond": {
           "op": "and",
           "of": [
@@ -2382,7 +2348,6 @@
       {
         "id": "act:hoppycat-table-lumen-arrived",
         "kind": "act",
-        "title": "Lumen reaches the tea table",
         "cond": {
           "op": "and",
           "of": [
@@ -2433,7 +2398,6 @@
       {
         "id": "act:hoppycat-table-rill",
         "kind": "act",
-        "title": "Rill lends his compass for the route through the Jetty to the Garden",
         "cond": {
           "op": "and",
           "of": [
@@ -2478,7 +2442,6 @@
       {
         "id": "act:hoppycat-table-route-jetty",
         "kind": "act",
-        "title": "Static checks the Jetty mark on Rill's compass",
         "cond": {
           "op": "and",
           "of": [
@@ -2531,7 +2494,6 @@
       {
         "id": "act:hoppycat-table-route-garden",
         "kind": "act",
-        "title": "Hoppy checks the Garden mark on Rill's compass",
         "cond": {
           "op": "and",
           "of": [
@@ -2584,7 +2546,6 @@
       {
         "id": "act:hoppycat-table-route-ready",
         "kind": "act",
-        "title": "Arc signs the route the traveller walked",
         "cond": {
           "op": "and",
           "of": [
@@ -2647,7 +2608,6 @@
       {
         "id": "act:hoppycat-table-sol",
         "kind": "act",
-        "title": "Sol offers his own short reading about the Garden's empty chair",
         "cond": {
           "op": "and",
           "of": []
@@ -2671,7 +2631,6 @@
       {
         "id": "act:hoppycat-table-reading",
         "kind": "act",
-        "title": "Sol reads about the chair kept for a visitor",
         "cond": {
           "op": "and",
           "of": [
@@ -2709,7 +2668,6 @@
       {
         "id": "act:hoppycat-table-sol-agree",
         "kind": "act",
-        "title": "Sol agrees to read at the tea table",
         "cond": {
           "op": "and",
           "of": [
@@ -2749,7 +2707,6 @@
       {
         "id": "act:hoppycat-table-share-glim",
         "kind": "act",
-        "title": "Hoppy sets the guest's work on the table and names its maker",
         "cond": {
           "op": "and",
           "of": [
@@ -2800,7 +2757,6 @@
       {
         "id": "act:hoppycat-table-share-mira",
         "kind": "act",
-        "title": "Hoppy sets the guest's work on the table and names its maker",
         "cond": {
           "op": "and",
           "of": [
@@ -2856,7 +2812,6 @@
       {
         "id": "act:hoppycat-table-share-ledger",
         "kind": "act",
-        "title": "Ledger reaches the tea table wearing the Name Tag",
         "cond": {
           "op": "and",
           "of": [
@@ -2907,7 +2862,6 @@
       {
         "id": "act:hoppycat-table-share-lumen",
         "kind": "act",
-        "title": "Hoppy sets the guest's work on the table and names its maker",
         "cond": {
           "op": "and",
           "of": [
@@ -2956,7 +2910,6 @@
       {
         "id": "act:hoppycat-table-share-rill",
         "kind": "act",
-        "title": "Hoppy sets the guest's work on the table and names its maker",
         "cond": {
           "op": "and",
           "of": [
@@ -3016,7 +2969,6 @@
       {
         "id": "act:hoppycat-table-share-sol",
         "kind": "act",
-        "title": "Sol reads again beside the empty chair",
         "cond": {
           "op": "and",
           "of": [
@@ -3058,7 +3010,6 @@
       {
         "id": "act:hoppycat-table-evening",
         "kind": "act",
-        "title": "Hoppy sits down with the guests who came",
         "cond": {
           "op": "and",
           "of": [
@@ -3221,7 +3172,6 @@
       {
         "id": "act:hoppycat-table-nix",
         "kind": "act",
-        "title": "Nix asks for one quiet pause",
         "cond": {
           "op": "and",
           "of": []
@@ -3245,7 +3195,6 @@
       {
         "id": "act:hoppycat-table-pause",
         "kind": "act",
-        "title": "The traveller keeps Nix company through a quiet pause",
         "cond": {
           "op": "and",
           "of": [
@@ -3283,7 +3232,6 @@
       {
         "id": "act:hoppycat-table-tomorrow",
         "kind": "act",
-        "title": "Nix fits the Bell's Heart after the shared evening",
         "cond": {
           "op": "and",
           "of": [
@@ -3415,7 +3363,6 @@
       {
         "id": "act:hoppycat-table-invitation",
         "kind": "act",
-        "title": "Static offers to tie the red thread to the Jetty",
         "cond": {
           "op": "and",
           "of": [
@@ -3530,7 +3477,6 @@
       {
         "id": "act:hoppycat-table-signal",
         "kind": "act",
-        "title": "Static ties the red thread to the Jetty post",
         "cond": {
           "op": "and",
           "of": [
@@ -3654,7 +3600,6 @@
       {
         "id": "act:hoppycat-table-thread",
         "kind": "act",
-        "title": "Hoppy ties the red thread to the empty chair",
         "cond": {
           "op": "and",
           "of": [
@@ -3689,7 +3634,6 @@
       {
         "id": "act:hoppycat-table-jetty-friend",
         "kind": "act",
-        "title": "Static hears that Hoppy keeps a place for the traveller",
         "cond": {
           "op": "and",
           "of": [
@@ -3727,7 +3671,6 @@
       {
         "id": "act:hoppycat-table-broadcast",
         "kind": "act",
-        "title": "Tapi hears what Mira has offered",
         "cond": {
           "op": "and",
           "of": [
