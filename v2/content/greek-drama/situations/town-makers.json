@@ -44,7 +44,6 @@
       "on": "give",
       "humanOnly": true,
       "repeats": true,
-      "label": "Bring Olives for Oil",
       "text": "Dicaeopolis tips the Olives into his press and sets a flask of Olive Oil on the bench.",
       "requires": [
         { "kind": "holding", "item": "greek-agora-olives", "role": "actor" },
@@ -63,7 +62,6 @@
       "on": "give",
       "humanOnly": true,
       "repeats": true,
-      "label": "Bring Wool for Linen",
       "text": "Deianeira sets the Wool on her loom and weaves a length of Linen. She folds it on the bench.",
       "requires": [
         { "kind": "holding", "item": "greek-wool-bale", "role": "actor" },

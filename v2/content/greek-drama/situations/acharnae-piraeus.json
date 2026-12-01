@@ -127,7 +127,7 @@
       "at": "greek-piraeus",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "label": "Ask for Travel Provisions",
+      "on": "talk",
       "text": "Thaleia sends her dockhands to set out one basket of Travel Provisions on Dicaeopolis’s credit. “Tell him I put the fish on top.”",
       "requires": [
         {
@@ -225,7 +225,7 @@
       "on": "talk",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "Thaleia says, “The Acharnae trade is agreed. You can Set out Bread here at the quay.”",
+      "text": "Thaleia says, “The Acharnae trade is agreed.”",
       "requires": [
         {
           "kind": "choice",

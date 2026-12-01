@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { entityActive } from "../v2/card-game/pack-registry.mjs";
-import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
+import { entityActive, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
+import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -13,8 +13,9 @@ const ALTAR = `${STEM}-first-answer`;
 const ROOF = `${STEM}-second-answer`;
 const WINE = "greek-unmixed-wine";
 
+const speaker = { [ALTAR]: ANDROMACHE, [ROOF]: PELEUS };
 const offered = (t, id) =>
-  legalActions(t.s).some((a) => a.kind === "choose" && a.choiceId === id);
+  packTalkChoice(t.s, { actor: "vale", target: speaker[id] })?.choiceId === id;
 const outcome = (t) => t.s.packs[PACK].choices[`${STEM}-outcome`];
 function heard() {
   const world = greekStart();
@@ -31,7 +32,7 @@ it("lets Andromache hold Thetis's altar once she trusts the traveler", () => {
   t.drop(WINE);
   expect(t.s.actors[ANDROMACHE].trust.vale).toBe(1);
   expect(offered(t, ALTAR)).toBe(true);
-  t.act("choose", { choiceId: ALTAR });
+  t.act("talk", { target: ANDROMACHE });
   expect(outcome(t)).toBe("first");
   expect(offered(t, ROOF)).toBe(false);
   t.talk(ANDROMACHE);
@@ -42,7 +43,7 @@ it("lets Andromache hold Thetis's altar once she trusts the traveler", () => {
 it("lets Peleus take Andromache and her son under his roof", () => {
   const t = heard();
   expect(entityActive(t.s, "greek-thetis-cheese")).toBe(false);
-  t.act("choose", { choiceId: ROOF });
+  t.act("talk", { target: PELEUS });
   expect(outcome(t)).toBe("second");
   expect(entityActive(t.s, "greek-thetis-cheese")).toBe(true);
   expect(offered(t, ALTAR)).toBe(false);

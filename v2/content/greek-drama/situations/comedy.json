@@ -158,7 +158,6 @@
       "at": "greek-assembly",
       "on": "give",
       "humanOnly": true,
-      "label": "Give Bread for the common table",
       "text": "Praxagora sets the Bread on the common table for anyone who needs a meal.",
       "requires": [
         {"kind": "holding", "item": "greek-bread", "role": "actor"}
@@ -174,7 +173,6 @@
       "workId": "aristophanes-wealth",
       "on": "give",
       "humanOnly": true,
-      "label": "Give Grain for the last furrow",
       "text": "Chremylus scatters the Grain in the far furrow and rakes the earth over it.",
       "requires": [
         {"kind": "choice", "key": "greek-story-aristophanes-wealth-outcome", "value": "first"},

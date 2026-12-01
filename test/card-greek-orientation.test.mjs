@@ -1,7 +1,11 @@
 import { expect, it } from "vitest";
 import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
-import { packDefinition, recapLines } from "../v2/card-game/pack-registry.mjs";
+import {
+  packDefinition,
+  packGiveChoice,
+  recapLines,
+} from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { handOver } from "./helpers/greek-objects.mjs";
@@ -12,7 +16,8 @@ const pack = "greek-drama";
 const troezen = "greek-story-euripides-hippolytus";
 const nurse = `${troezen}-first`;
 const theseus = `${troezen}-second`;
-const decide = (t, branch) => t.act("choose", { choiceId: `${troezen}-${branch}-answer` });
+const decide = (t, branch) =>
+  t.act("talk", { target: branch === "first" ? nurse : theseus });
 const hearing = "greek-troezen-hear-the-nurse";
 const reachTroezen = () => traveler(greekStart()).move("harbor", "troezen");
 const choices = () => packDefinition(pack).choices;
@@ -88,16 +93,13 @@ it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () 
   expect(legalActions(start.s).some((action) => action.choiceId?.startsWith(troezen))).toBe(false);
 
   const oral = start.fork().talk(nurse);
+  expect(outcome(oral)).toBeUndefined();
   const banished = oral.fork().talk(theseus);
-  expect(outcome(banished)).toBeUndefined();
-  decide(banished, "second");
   expect(outcome(banished)).toBe("second");
   banished.talk(nurse).talk(theseus);
   expect(storyState(banished.s).receipts[hearing]).toBeUndefined();
 
-  oral.talk(theseus);
-  expect(outcome(oral)).toBeUndefined();
-  decide(oral, "first");
+  oral.talk(nurse);
   expect(outcome(oral)).toBe("first");
 
   const saved = dispatchShared({ op: "create", save: encodeSave(oral.s) });
@@ -150,14 +152,10 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
       (choice) => choice.id === `${stem}-${branch}-answer`,
     );
     const { action } = cardPlay(t.s, [item, target]);
-    expect(action).toMatchObject({
-      kind: "give",
-      item,
-      target,
-      label: answer.label,
-    });
-    expect(playLabel(action)).toBe(answer.label);
-    expect(answer.label).toBeTruthy();
+    expect(action).toMatchObject({ kind: "give", item, target });
+    expect(action.label).toBeUndefined();
+    expect(playLabel(action)).toMatch(/^Give to /u);
+    expect(packGiveChoice(t.s, action)?.choiceId).toBe(answer.id);
   }
   const publicSale = t.fork().give(item, second);
   publicSale.s = handOver(publicSale.s, item);

@@ -7,6 +7,7 @@ import {
   packDefinition,
   packGiveChoice,
   packTalkChoice,
+  packWaitChoice,
   recapLines,
 } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -43,7 +44,7 @@ function settle(stem, branch) {
   const opening = choices.get(`${stem}-hear`);
   const answer = choices.get(`${stem}-${branch}-answer`);
   const t = comedyAt(opening.at).talk(opening.subject);
-  if (!answer.on) return t.act("choose", { choiceId: answer.id });
+  if (answer.on === "talk") return t.act("talk", { target: answer.subject });
   return t.take(`${stem}-object`).give(`${stem}-object`, answer.subject);
 }
 
@@ -52,48 +53,44 @@ describe("comedy aftermath cards", () => {
     {
       work: "birds",
       place: "greek-bird-wilderness",
-      labels: ["Build the smoke gate", "Call the birds to council"],
       aftermath: [null, "speaking-sprig"],
     },
     {
       work: "assemblywomen",
       place: "greek-assembly",
-      labels: ["Open the pot to everyone", "Reserve grain for tomorrow"],
       aftermath: ["open-pot-bread-supply", null],
     },
   ])(
     "offers both civic decisions in $work after hearing the dispute",
-    ({ work, place, labels, aftermath }) => {
+    ({ work, place, aftermath }) => {
       const stem = stemFor(work);
       const speakers = [`${stem}-first`, `${stem}-second`];
       const answerIds = speakers.map((speaker) => `${speaker}-answer`);
+      const offered = (world) =>
+        speakers
+          .map((target) => packTalkChoice(world, { actor: "vale", target }))
+          .some((choice) => answerIds.includes(choice?.choiceId));
       const t = comedyAt(place);
       expect(t.s.items[`${stem}-object`]).toBeUndefined();
       expect(cardPlay(t.s, [speakers[0]]).action).toMatchObject({
         kind: "talk",
       });
-      expect(
-        legalActions(t.s).some((a) => answerIds.includes(a.choiceId)),
-      ).toBe(false);
+      expect(offered(t.s)).toBe(false);
       t.talk(speakers[0]);
       expect(t.hands()).toEqual([]);
 
       const available = (world, suffix) =>
         suffix.endsWith("-supply")
-          ? legalActions(world).some((a) => a.choiceId === `${stem}-${suffix}`)
+          ? packWaitChoice(world, "vale")?.choiceId === `${stem}-${suffix}`
           : entityActive(world, `${stem}-${suffix}`);
       for (const [index, speaker] of speakers.entries()) {
         const choiceId = answerIds[index];
         const { actions } = cardActions(t.s, [speaker]);
         expect(actions).toHaveLength(1);
         const [action] = actions;
-        expect(action).toMatchObject({
-          kind: "choose",
-          item: null,
-          target: speaker,
-          choiceId,
-          label: labels[index],
-        });
+        expect(action).toMatchObject({ kind: "talk", target: speaker });
+        expect(action.label).toBeUndefined();
+        expect(packTalkChoice(t.s, action)?.choiceId).toBe(choiceId);
         const result = play(t.s, action, t.s.revision);
         expect(result.ok, result.error).toBe(true);
         const world = decodeSave(encodeSave(result.state));
@@ -107,9 +104,7 @@ describe("comedy aftermath cards", () => {
           expect(available(world, aftermath[index])).toBe(true);
         if (aftermath[1 - index])
           expect(available(world, aftermath[1 - index])).toBe(false);
-        expect(
-          legalActions(world).some((a) => answerIds.includes(a.choiceId)),
-        ).toBe(false);
+        expect(offered(world)).toBe(false);
       }
     },
   );
@@ -226,7 +221,8 @@ describe("comedy aftermath cards", () => {
     expect(laid.items[bread].holder).toBe(assembly);
     expect(recapOf(laid, stem)).toEqual([]);
     const action = cardPlay(t.s, [bread, praxagora]).action;
-    expect(action).toMatchObject({ kind: "give", label: "Give Bread for the common table" });
+    expect(action).toMatchObject({ kind: "give", item: bread, target: praxagora });
+    expect(action.label).toBeUndefined();
     expect(packGiveChoice(t.s, action)?.choiceId).toBe(donation);
     t.give(bread, praxagora);
     t.s = decodeSave(encodeSave(t.s));
@@ -236,7 +232,8 @@ describe("comedy aftermath cards", () => {
     expect(t.s.packs[PACK].receipts[`${stem}-hear`]).toBeUndefined();
     expect(t.s.packs[PACK].choices[`${stem}-outcome`]).toBeUndefined();
     expect(recapOf(t.s, stem)).toEqual([]);
-    const decided = t.fork().talk(praxagora).act("choose", { choiceId: `${stem}-first-answer` });
+    const decided = t.fork().talk(praxagora).act("talk", { target: praxagora });
+    expect(decided.s.packs[PACK].receipts[`${stem}-first-answer`]).toBe(decided.s.turn);
     expect(recapOf(decided.s, stem).map(([id]) => id)).toEqual([`${stem}-first-answer`, donation]);
 
     const hosted = dispatchShared({ op: "create", save: encodeSave(t.s) });
@@ -262,7 +259,7 @@ describe("comedy aftermath cards", () => {
     const stem = stemFor("knights");
     const bread = "greek-bread";
     const supply = `${stem}-kitchen-hands-bread-supply`;
-    const kitchen = settle(stem, "second").act("choose", { choiceId: supply });
+    const kitchen = settle(stem, "second").act("wait");
     expect(kitchen.s.items[bread].holder).toBe("greek-demos-house");
     expect(kitchen.s.packs[PACK].receipts[supply]).toBe(kitchen.s.turn);
     const { s: carrying } = kitchen.take(bread);

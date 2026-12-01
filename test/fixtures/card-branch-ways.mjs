@@ -27,7 +27,7 @@ export const witnessed = (value) => {
   const w = act(greek("greek-argos-sanctuary"), "talk",
     (a) => a.target === "greek-story-aeschylus-suppliant-women-second");
   w.actors.vale.place = at;
-  const after = act(w, "choose", (a) => a.choiceId === `greek-helen-${value}` && a.target === subject);
+  const after = act(w, "talk", (a) => a.target === subject);
   after.actors.vale.place = "greek-harbor";
   return wait(after);
 };

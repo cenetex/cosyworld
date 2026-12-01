@@ -3,13 +3,13 @@ import { cardPlay } from "../v2/card-game/cards.mjs";
 import {
   entityActive,
   packDefinition,
+  packTalkChoice,
   recapLines,
 } from "../v2/card-game/pack-registry.mjs";
 import {
   decodeSave,
   encodeSave,
   legalActions,
-  play,
 } from "../v2/card-game/world.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
@@ -19,37 +19,24 @@ const scenes = [
   {
     work: "aeschylus-prometheus-bound",
     place: "greek-scythian-crag",
-    labels: [
-      "Send Io with the directions",
-      "Leave the Oceanid at the fork",
-    ],
     aftermaths: [null, "greek-scythian-crag-water"],
     formerlySpent: "first",
   },
   {
     work: "aeschylus-persians",
     place: "greek-susa",
-    labels: [
-      "Send the messenger to the council",
-      "Let the messenger speak on the steps",
-    ],
     aftermaths: ["greek-susa-council-barley", null],
     formerlySpent: "first",
   },
   {
     work: "aeschylus-seven-thebes",
     place: "greek-seven-gates",
-    labels: ["Call the names at the gatehouse", "Tell the chorus leader"],
     aftermaths: [null, null],
     formerlySpent: "second",
   },
   {
     work: "sophocles-oedipus-tyrannus",
     place: "greek-oedipus-court",
-    labels: [
-      "Let Jocasta hear the shepherd",
-      "Bring the shepherd before Oedipus",
-    ],
     aftermaths: [null, "greek-oedipus-court-cheese"],
     formerlySpent: "second",
   },
@@ -57,15 +44,18 @@ const scenes = [
 
 it.each(scenes)(
   "keeps both $work decisions and their recaps without a carried prop",
-  ({ work, place, labels, aftermaths, formerlySpent }) => {
+  ({ work, place, aftermaths, formerlySpent }) => {
     const stem = `greek-story-${work}`;
     const prop = `${stem}-object`;
     const hear = packDefinition(PACK).choices.find((c) => c.id === `${stem}-hear`);
     const recap = (world) => recapLines(world, packDefinition(PACK), hear);
     const answers = (world) =>
-      legalActions(world).filter(
-        (a) => a.kind === "choose" && a.choiceId.startsWith(`${stem}-`),
-      );
+      ["first", "second"]
+        .map((branch) =>
+          packTalkChoice(world, { actor: "vale", target: `${stem}-${branch}` }),
+        )
+        .map((choice) => choice?.choiceId)
+        .filter((id) => id?.endsWith("-answer"));
     const world = greekStart();
     world.actors.vale.place = place;
     world.actors.vale.visited.push(place);
@@ -74,7 +64,10 @@ it.each(scenes)(
     expect(recap(world)).toEqual([]);
 
     const heard = traveler(world).talk(`${stem}-first`);
-    expect(answers(heard.s).map((a) => a.label)).toEqual(labels);
+    expect(answers(heard.s)).toEqual([
+      `${stem}-first-answer`,
+      `${stem}-second-answer`,
+    ]);
     const away = heard.fork();
     away.s.actors.vale.place = "greek-harbor";
     expect(answers(away.s)).toEqual([]);
@@ -83,19 +76,15 @@ it.each(scenes)(
       const choiceId = `${stem}-${branch}-answer`;
       const subject = `${stem}-${branch}`;
       const { action } = cardPlay(heard.s, [subject]);
-      expect(action).toMatchObject({
-        kind: "choose",
-        choiceId,
-        target: subject,
-        label: labels[index],
-      });
-      const settled = heard.fork().act("choose", { choiceId });
+      expect(action).toMatchObject({ kind: "talk", target: subject });
+      expect(action.label).toBeUndefined();
+      const settled = heard.fork().act("talk", { target: subject });
       expect(settled.hands()).toEqual(heard.hands());
       const committed = settled.s.packs[PACK];
       expect(committed.choices[`${stem}-outcome`]).toBe(branch);
       expect(committed.receipts[choiceId]).toBe(settled.s.turn);
       expect(answers(settled.s)).toEqual([]);
-      expect(play(settled.s, action).ok).toBe(false);
+      expect(packTalkChoice(settled.s, action)?.choiceId).not.toBe(choiceId);
       const claims = recap(settled.s);
       expect(claims.map(([id]) => id)).toEqual([choiceId]);
       for (const [other, id] of aftermaths.entries())
@@ -109,10 +98,14 @@ it.each(scenes)(
       const old = structuredClone(settled.s);
       old.packs[PACK].revision = 42;
       old.items[prop] = { holder: place, history: [] };
-      const gift = old.log.find((entry) => entry.choiceId === choiceId);
+      const gift = old.log.find((entry) => entry.verb === "talk" &&
+        entry.targetId === subject && entry.turn === committed.receipts[choiceId]);
       Object.assign(gift, { verb: "give", itemId: prop, accepted: true });
-      delete gift.packId;
-      delete gift.choiceId;
+      old.conversations = old.conversations.flatMap((row) => {
+        if (row.seq === gift.seq) return [];
+        if (row.company === gift.seq) row.company = row.seq;
+        return [row];
+      });
       if (branch === formerlySpent) {
         old.usedUp = [...old.usedUp, prop].sort();
         old.gone = [...(old.gone || []), prop].sort();

@@ -710,26 +710,6 @@ function choiceFeasible(
             : true,
   );
 }
-export function packChoices(world, actor = "vale") {
-  if (!controlledByHuman(world, actor)) return [];
-  const here = world.actors[actor]?.place;
-  return packDefinitions.flatMap((pack) =>
-    (pack.choices || [])
-      .filter((c) => !c.on && c.effects.length && c.at === here && choiceFeasible(world, pack, c, actor))
-      .map((c) => ({
-        kind: "choose",
-        actor,
-        item: null,
-        target: c.subject,
-        packId: pack.id,
-        choiceId: c.id,
-        label: c.label,
-        text: choiceText(c, actor),
-        key: `choose:${actor}:${pack.id}:${c.id}`,
-        cards: [c.subject],
-      })),
-  );
-}
 // A hidden thing can rest in any place the world holds, near or far, except
 // the room its finder stands in. The pick is a stable hash of the choice,
 // traveler and turn over the sorted places, so each world hides it in its own

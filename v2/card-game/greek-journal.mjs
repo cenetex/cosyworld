@@ -103,15 +103,12 @@ function localLeads(world, actor, known) {
     if (!pack.avatars[act.target] && !pack.places[act.target]) continue;
     if (!known(act.target)) continue;
     let choice, text;
-    if (act.kind === "choose") {
-      choice = act;
-      text = act.label;
-    } else if (act.kind === "talk") {
+    if (act.kind === "talk") {
       choice = packTalkChoice(world, act);
       text = `Talk to ${nameOf(act.target)}`;
     } else if (act.kind === "give" && known(act.item)) {
       choice = packGiveChoice(world, act);
-      text = act.label ?? `Give ${nameOf(act.item)} to ${nameOf(act.target)}`;
+      text = `Give ${nameOf(act.item)} to ${nameOf(act.target)}`;
     }
     if (text && choice?.packId === PACK && byId.get(choice.choiceId)?.effects.length)
       byChoice.set(choice.choiceId, text);

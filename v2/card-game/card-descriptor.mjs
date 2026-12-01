@@ -35,10 +35,6 @@ export function renderPlayButtons(row, actions, sentence, commit) {
         button.dataset.blocked = "refused";
         button.setAttribute("aria-disabled", "true");
       }
-      if (action.choiceId) {
-        button.dataset.choice = action.choiceId;
-        button.dataset.pack = action.packId;
-      }
     }
     const { shownAt } = nativeActions.get(button);
     button.onclick = () => {

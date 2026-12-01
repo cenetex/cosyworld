@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 import { gone, usedUp } from "../v2/card-game/item-use.mjs";
-import { packThings } from "../v2/card-game/pack-registry.mjs";
+import { packThings, packWaitChoice } from "../v2/card-game/pack-registry.mjs";
 import { takes } from "../v2/card-game/world/arcana.mjs";
 import {
   decodeSave,
@@ -22,7 +22,8 @@ const PACK = "greek-drama";
 const ACHARNIANS = "greek-story-aristophanes-acharnians";
 const payments = ({ s }) =>
   legalActions(s).filter((a) => a.kind === "give" && a.target === LISTENER);
-const supply = ({ s }) => legalActions(s).find((a) => a.choiceId === SUPPLY);
+const supply = ({ s }) =>
+  [packWaitChoice(s, "vale")].find((sign) => sign?.choiceId === SUPPLY);
 
 function at(t, place) {
   const vale = t.s.actors.vale;
@@ -99,8 +100,8 @@ it("restores the supply path for Bread already surrendered in a revision 41 save
   expect(gone(t.s, BREAD)).toBe(false);
   expect(usedUp(t.s, BREAD)).toBe(true);
   expect(t.s.log.find((event) => event.seq === paid.seq)).toEqual(paid);
-  expect(supply(t)?.kind).toBe("choose");
-  t.act("choose", { choiceId: SUPPLY }).take(BREAD);
+  expect(supply(t)).toBeDefined();
+  t.act("wait").take(BREAD);
   expect(t.s.items[BREAD].holder).toBe("vale");
   expect(t.s.packs[PACK].receipts[SUPPLY]).toBe(t.s.turn - 1);
   expect(decodeSave(encodeSave(t.s))).toEqual(t.s);

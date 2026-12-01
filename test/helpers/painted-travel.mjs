@@ -35,7 +35,7 @@ export function argosPaintingWorld(place, account, night) {
   world.actors.vale.place = "greek-argolid-road";
   world = paintedStep(world, "wait");
   world.actors.vale.place = choice.at;
-  world = paintedStep(world, "choose", { choiceId: choice.id });
+  world = paintedStep(world, "talk", { target: choice.subject });
   // The art fixture visits the selected account's place without releasing Argos.
   world.actors.vale.place = place;
   return atNight(world, night);

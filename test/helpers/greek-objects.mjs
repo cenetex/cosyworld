@@ -144,7 +144,7 @@ function settleChoice(world, choice, actor) {
         (a.item === given || pack().items[a.item]?.type === given)
       : choice.on === "talk"
         ? a.kind === "talk" && a.target === choice.subject
-        : a.kind === "choose" && a.choiceId === choice.id;
+        : choice.on === "wait" && a.kind === "wait" && !a.sleep && !a.guards;
   const settled = () => next.packs[PACK].receipts[choice.id];
   if (choice.on === "meet") applyMeetingChoices(next, actor, []);
   for (let tries = 0; tries < 3 && !settled(); tries++)
