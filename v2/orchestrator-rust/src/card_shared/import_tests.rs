@@ -275,6 +275,7 @@ fn a_call_receipt_keeps_only_authored_crossing_ids() {
 
 #[test]
 fn released_listener_turnovers_keep_their_words_without_vouching_for_forgery() {
+    let today = World::create(None).unwrap().game;
     for done in [false, true] {
         let save = played_save(
             "test/helpers/listener-208-import.mjs",
@@ -283,6 +284,11 @@ fn released_listener_turnovers_keep_their_words_without_vouching_for_forgery() {
         let honest: Value = serde_json::from_str(&save).unwrap();
         let same = |side: &Value| {
             for (id, memory) in honest["memories"].as_object().unwrap() {
+                // A thing retired since rules 208 leaves with its memory.
+                if today["memories"].get(id).is_none() {
+                    assert!(side["memories"].get(id).is_none(), "{id}");
+                    continue;
+                }
                 let mut imported = side["memories"][id].clone();
                 let subjects = imported.as_object_mut().unwrap().remove("subjects");
                 assert_eq!(&imported, memory, "done={done} {id}");

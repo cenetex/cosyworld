@@ -10,8 +10,7 @@ import { knowsLane } from "../card-game/pack-transport.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import { packDefinition } from "../card-game/pack-registry.mjs";
 import { recitalPoem } from "../card-game/pack-recital.mjs";
-import { MAX_DWELL } from "../card-game/world/dwell.mjs";
-import { ajaxStart } from "../../test/helpers/greek-ajax.mjs";
+import { AJAX_RESIDENT_WAIT, ajaxStart } from "../../test/helpers/greek-ajax.mjs";
 import {
   clearSelection,
   readyActionButton,
@@ -241,11 +240,12 @@ export async function checkAjax(browser, origin) {
                   Object.entries(fields).every(([k, v]) => a[k] === v),
             );
           // A resident kept to a range walks to its edge on a want and
-          // drifts home (rules 100): a choice told to someone who has
-          // stepped out waits for them, as a player would.
+          // drifts home (rules 100), and rests at night: a choice told to
+          // someone who has stepped out waits for them, as a player would,
+          // as long as the rules tests wait.
           for (
             let wait = 0;
-            wait < 2 * MAX_DWELL && choiceId && !offer(await state());
+            wait < AJAX_RESIDENT_WAIT && choiceId && !offer(await state());
             wait++
           )
             await step({ kind: "wait" });

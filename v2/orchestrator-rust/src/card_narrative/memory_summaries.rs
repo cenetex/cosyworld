@@ -182,7 +182,7 @@ pub(super) async fn generate(
     let (config, capability) = tier_config(config, model);
     let user = request.payload().to_string();
     let format = json!({"type": "json_object"});
-    let json_mode = config.pin_model(capability.clone()).is_ok_and(|model| {
+    let json_mode = config.pin_model(capability).is_ok_and(|model| {
         let parameters = model.candidate().supported_parameters();
         parameters.json_mode || parameters.structured_output
     });

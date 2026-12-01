@@ -35,7 +35,7 @@ pub(super) struct Link {
 
 impl Link {
     fn of((config, capability): (AiConfig, ModelCapability), fallback: bool) -> Option<Self> {
-        let selected = config.pin_model(capability.clone()).ok()?;
+        let selected = config.pin_model(capability).ok()?;
         let candidate = selected.candidate();
         Some(Self {
             model: candidate.requested_model_id().to_string(),
@@ -215,7 +215,7 @@ mod tests {
             let own = tier_config(&config, cast.get(id).map(String::as_str));
             let chain = chain(&config, own, &fallbacks).unwrap();
             for link in &chain {
-                let pinned = link.config.pin_model(link.capability.clone());
+                let pinned = link.config.pin_model(link.capability);
                 assert!(pinned.unwrap().candidate().supported_parameters().reasoning);
             }
             chain.into_iter().map(|link| link.model).collect::<Vec<_>>()

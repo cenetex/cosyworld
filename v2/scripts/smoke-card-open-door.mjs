@@ -18,6 +18,7 @@ import {
   openDoorStart,
 } from "../../test/helpers/open-door.mjs";
 import { greekMoveSteps } from "../../test/helpers/greek-travel.mjs";
+import { THEBES_ARGOS, endWar } from "../../test/helpers/greek-wars.mjs";
 import {
   clearSelection,
   selectCard,
@@ -126,7 +127,19 @@ export async function checkOpenDoor(browser, origin) {
           });
         }
       };
+      // The Theban war ends off the table: the leaders' bough walk has its
+      // own tests. The saved world is made peaceful and reloaded.
+      const makePeace = async () => {
+        await settle();
+        await page.evaluate(({ key, save }) => localStorage.setItem(key, save), {
+          key,
+          save: encodeSave(endWar(await state(), THEBES_ARGOS)),
+        });
+        await page.reload();
+        await settle();
+      };
       const step = async ({ kind, ...fields }) => {
+        if (kind === "peace") return makePeace();
         await settle();
         for (let n = 0; n < 12 && kind === "move"; n++) {
           const world = await state();
@@ -215,42 +228,19 @@ export async function checkOpenDoor(browser, origin) {
         (await state()).packs["greek-drama"].flags["greek-open-door-open"],
         undefined,
       );
-      const move = greekMoveSteps("greek-courtyard");
+      const BOUGH = `${THEBES_ARGOS}-bough`;
       const steps = [
-        ...move("eleusis"),
-        { kind: "take", item: "greek-burial-petition" },
-        ...greekMoveSteps("greek-eleusis")("athens"),
-        {
-          kind: "trade",
-          item: "greek-burial-petition",
-          receive: "greek-olive-branch",
-        },
-        ...greekMoveSteps("greek-athens")("eleusis", "colonus"),
+        ...greekMoveSteps("greek-courtyard")("eleusis", "colonus"),
         { kind: "take", item: "greek-oil-flask" },
         ...greekMoveSteps("greek-colonus")("eleusis"),
         { kind: "give", item: "greek-oil-flask", target: "greek-aethra" },
-        { kind: "give", item: "greek-olive-branch", target: "greek-aethra" },
+        { kind: "peace" },
+        { kind: "take", item: BOUGH },
+        { kind: "give", item: BOUGH, target: "greek-aethra" },
         { kind: "take", item: "greek-ash-urn" },
         { kind: "give", item: "greek-ash-urn", target: "greek-argive-mother" },
       ];
-      const tradeOrThanks = async (trade) => {
-        for (let n = 0; n < 2 * MAX_DWELL; n++) {
-          const world = await state();
-          if (world.items[trade.receive].holder === "vale")
-            return { kind: "give", item: trade.item, target: "greek-theseus" };
-          if (
-            legalActions(world).some(
-              (a) => a.kind === "trade" && a.receive === trade.receive,
-            )
-          )
-            break;
-          await step({ kind: "wait" });
-        }
-        return trade;
-      };
-      for (const planned of steps) {
-        const action =
-          planned.kind === "trade" ? await tradeOrThanks(planned) : planned;
+      for (const action of steps) {
         await step(action);
         const now = await state();
         assert.equal(
@@ -258,10 +248,9 @@ export async function checkOpenDoor(browser, origin) {
           false,
           "No story button is offered",
         );
-        if (action.kind === "give" && action.item === "greek-olive-branch") {
+        if (action.kind === "give" && action.item === BOUGH) {
           assert.equal(now.usedUp.includes("greek-ash-urn"), false);
-          assert.equal(now.items["greek-olive-branch"].holder, "greek-courtyard");
-          assert.equal(now.items["greek-oil-flask"].holder, "greek-colonus");
+          assert.notEqual(now.items[BOUGH].holder, "vale");
           await page.screenshot({
             path: new URL(`eleusis-urn-${width}.png`, output).pathname,
             fullPage: true,
@@ -277,7 +266,6 @@ export async function checkOpenDoor(browser, origin) {
       }
       const world = await state();
       assert.equal(world.items["greek-ash-urn"].holder, "greek-argive-mother");
-      assert.equal(world.items["greek-burial-petition"].holder, "greek-theseus");
       assert.ok(world.actors["greek-argive-mother"].metTurn !== undefined);
       assert.deepEqual(
         Object.keys(world.packs["greek-drama"].flags).filter((k) =>
@@ -287,12 +275,12 @@ export async function checkOpenDoor(browser, origin) {
         "No Open Door flag is set",
       );
       assert.equal(world.quests, undefined, "No quest records remain");
-      for (const place of ["greek-athens", "greek-colonus", "greek-eleusis"])
+      for (const place of ["greek-colonus", "greek-eleusis"])
         assert.ok(photographed.has(place), `${place} was seen`);
       assert.deepEqual(errors, []);
       assert.deepEqual(failedAssets, []);
       console.log(
-        `Open Door: ${width}px, the two boughs, the urn and the Argive Mother by ordinary plays, with a reload, passed.`,
+        `Open Door: ${width}px, the oil and the bough for Aethra, the urn and the Argive Mother by ordinary plays, with a reload, passed.`,
       );
     } finally {
       await page.close();

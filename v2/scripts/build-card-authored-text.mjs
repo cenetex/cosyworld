@@ -556,17 +556,26 @@ for (const sentence of retiredSentences) {
 // comes from the immutable rules-137 catalog at 521c76cb39df10c2e552a9e2d88dc4a8d02d6fe9;
 // open-door-import.mjs verifies each ID/name against that original catalog.
 const retiredNames = [
+  ["greek-ajax-plea", "Teucer’s Written Plea"],
+  ["greek-atreid-record", "Record of the House of Atreus"],
   ["greek-burial-account", "Burial Account"],
-  ["greek-return-cloths", "Clean Burial Cloths"],
   ["greek-burial-petition", "The Mothers’ Petition"],
+  ["greek-decree", "The Burial Decree"],
+  ["greek-egypt-testimony", "The Egyptian Witness Tablet"],
+  ["greek-farm-testimony", "The Farmer's Witness Tablet"],
   ["greek-funeral-cloth", "Funeral Cloth"],
-  ["greek-provision-basket", "The Quay Basket"],
-  ["greek-return-list", "The Return List"],
   ["greek-grove-cup", "The Grove Cup"],
   ["greek-grove-honey", "Honey for the Grove"],
-  ["greek-refuge-tablet", "The Refuge Tablet"],
-  ["greek-pyre-account", "The Pyre Account"],
+  ["greek-helen-accounts", "Helen’s Account Tablet"],
   ["greek-marathon-record", "The Marathon Record"],
+  ["greek-palace-testimony", "The Palace Witness Tablet"],
+  ["greek-provision-basket", "The Quay Basket"],
+  ["greek-pyre-account", "The Pyre Account"],
+  ["greek-refuge-tablet", "The Refuge Tablet"],
+  ["greek-return-cloths", "Clean Burial Cloths"],
+  ["greek-return-list", "The Return List"],
+  ["greek-tomb-testimony", "The Tomb Witness Tablet"],
+  ["greek-troy-testimony", "The Trojan Witness Tablet"],
 ].sort(([a], [b]) => a.localeCompare(b));
 for (const [, name] of retiredNames) names.add(name);
 

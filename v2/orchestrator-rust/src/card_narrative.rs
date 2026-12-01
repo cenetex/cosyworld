@@ -2158,7 +2158,7 @@ async fn speak(
                 let request = ChatCompletionRequest {
                     feature: "card_voice",
                     prompt_version: "card-voice-v6",
-                    capability: link.capability.clone(),
+                    capability: link.capability,
                     system: &prompt.system,
                     user: &prompt.user,
                     temperature: if part == Part::Dream {

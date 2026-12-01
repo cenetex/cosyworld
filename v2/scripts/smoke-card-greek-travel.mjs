@@ -59,14 +59,16 @@ try {
     "greek-courtyard",
   ];
   // The land route from Piraeus (#2049, rules 94): the Long Walls, the
-  // Agora, the Sacred Way, Eleusis and Cithaeron to the battlefield outside
-  // the Theban City Gate.
+  // Agora, the Sacred Way, Eleusis, the Cithaeron road past its shrine and
+  // Cithaeron to the battlefield outside the Theban City Gate.
   const land = [
     "greek-road-athens-piraeus",
     ...cityApproach.toReversed(),
     "greek-athens",
     "greek-road-athens-eleusis",
     "greek-eleusis",
+    "greek-road-cithaeron-eleusis",
+    "greek-cithaeron-shrine",
     "greek-cithaeron",
     "greek-battlefield",
   ];

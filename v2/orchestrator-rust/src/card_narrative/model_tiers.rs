@@ -10,9 +10,8 @@ pub(super) fn tier_config(config: &AiConfig, model: Option<&str>) -> (AiConfig, 
     let Some(model) = model else {
         return (tier, capability);
     };
-    tier.capability_models
-        .insert(capability.clone(), model.into());
-    let mut selection = tier.pin_model(capability.clone());
+    tier.capability_models.insert(capability, model.into());
+    let mut selection = tier.pin_model(capability);
     if selection.is_err() {
         let mut voice = config.clone();
         voice
