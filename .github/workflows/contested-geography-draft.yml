@@ -1,0 +1,36 @@
+name: Contested geography draft validation
+on:
+  push:
+    branches: [rules/contested-greek-territories]
+permissions:
+  contents: write
+concurrency:
+  group: contested-geography-draft
+  cancel-in-progress: true
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/rules/contested-greek-territories'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Regenerate immutable rules and compiled pack
+        run: npm run regen -- --base 87903c5da5e77bdd13fd3778567237f15007e3ca
+      - name: Push generated files to draft branch only
+        run: |
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Regenerate contested Greek geography rules"
+            git push origin HEAD:refs/heads/rules/contested-greek-territories
+          fi
+      - run: npm run regen:check
+      - run: npx vitest run test/card-faction.test.mjs test/card-faction-geography.test.mjs test/card-greek-purposeful-roads.test.mjs test/card-greek-travel.test.mjs test/card-greek-production.test.mjs test/card-greek-save-upgrade.test.mjs
