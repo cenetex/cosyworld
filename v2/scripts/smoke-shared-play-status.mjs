@@ -425,7 +425,6 @@ async function checkRefusalFits(width, height, zoom = 1) {
     await selectCard(page, "forest-cottage", { touch: true });
     const primary = readyActionButton(page);
     await primary.waitFor();
-    // The Lamp goes too, so the play carries it (cards.mjs playLabel).
     assert.equal(
       await primary.getAttribute("aria-label"),
       "Carry to Cosy Cottage",

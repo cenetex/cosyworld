@@ -240,9 +240,8 @@ export async function checkAjax(browser, origin) {
                   Object.entries(fields).every(([k, v]) => a[k] === v),
             );
           // A resident kept to a range walks to its edge on a want and
-          // drifts home (rules 100), and rests at night: a choice told to
-          // someone who has stepped out waits for them, as a player would,
-          // as long as the rules tests wait.
+          // drifts home (rules 100): a choice told to someone who has
+          // stepped out waits for them, as long as the rules tests wait.
           for (
             let wait = 0;
             wait < AJAX_RESIDENT_WAIT && choiceId && !offer(await state());

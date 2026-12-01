@@ -284,7 +284,6 @@ fn released_listener_turnovers_keep_their_words_without_vouching_for_forgery() {
         let honest: Value = serde_json::from_str(&save).unwrap();
         let same = |side: &Value| {
             for (id, memory) in honest["memories"].as_object().unwrap() {
-                // A thing retired since rules 208 leaves with its memory.
                 if today["memories"].get(id).is_none() {
                     assert!(side["memories"].get(id).is_none(), "{id}");
                     continue;

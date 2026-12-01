@@ -127,8 +127,6 @@ export async function checkOpenDoor(browser, origin) {
           });
         }
       };
-      // The Theban war ends off the table: the leaders' bough walk has its
-      // own tests. The saved world is made peaceful and reloaded.
       const makePeace = async () => {
         await settle();
         await page.evaluate(({ key, save }) => localStorage.setItem(key, save), {
