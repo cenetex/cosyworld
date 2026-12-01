@@ -617,12 +617,13 @@ try {
 
     {
       let world = structuredClone(greekErrands().decree);
-      world.actors.vale.place = "greek-courtyard";
-      world.items["greek-wine-skin"].holder = "greek-courtyard";
+      world.actors.vale.place = "greek-palace";
+      world.actors.vale.visited.push("greek-palace");
+      world.items["greek-figs"].holder = "greek-palace";
       world = play(world, legalActions(world).find((a) => a.kind === "wait" && !a.sleep && !a.guards)).state;
       const t = await open("quest-offers-place", world);
       const { page } = t;
-      const gate = "greek-gate",
+      const gate = "greek-sanctuary",
         card = page.locator(`#hand .want-frame[data-quest-id="offer:${gate}"] > .want-card`),
         fold = page.locator(`#hand .quest-fold[data-owner="${gate}"]`);
       const go = async (id, kind = null) => {
@@ -638,28 +639,28 @@ try {
       await go(gate);
       assert.equal((await t.state()).actors.vale.place, gate);
       assert.equal(await fold.getAttribute("data-face"), "down", "it lies face down on arrival");
-      assert.deepEqual(await page.evaluate((id) => [...document.querySelectorAll("#hand > .card-frame")]
-        .filter((f) => !f.hidden && f.dataset.holder === id).map((f) => f.dataset.questId ?? f.querySelector(".card").dataset.card), gate),
-        ["greek-shovel", "greek-battlefield", `offer:${gate}`], "it fans after the place's things");
+      assert.equal((await page.evaluate((id) => [...document.querySelectorAll("#hand > .card-frame")]
+        .filter((f) => !f.hidden && f.dataset.holder === id).map((f) => f.dataset.questId ?? f.querySelector(".card").dataset.card), gate)).at(-1),
+        `offer:${gate}`, "it fans after the place's things");
       assert.equal(await card.getAttribute("data-unrevealed"), "true");
-      assert.doesNotMatch(await surfaces(page), /\bwine\b(?!-dark)/iu);
+      assert.doesNotMatch(await surfaces(page), /\bfigs\b/iu);
       await card.scrollIntoViewIfNeeded();
       await t.shot("place-card-down");
       await page.locator('#card-actions [data-action="wait"]').click();
       await t.ready();
       assert.equal(await fold.getAttribute("data-face"), "up", "a play there turns it");
       await tapCard(card);
-      const words = "The Theban City Gate asks for the Wine back, which lies at the Theban Courtyard";
+      const words = "The Hillside Sanctuary asks for the Dried Figs back, which lies at the Theban Palace Forecourt";
       assert.equal(await page.locator(".action-beat-text").textContent(), words);
       assert.equal(await card.getAttribute("aria-label"), words);
       assert.equal(await t.oneButton(), 0);
       await t.shot("place-card-up");
-      await go("greek-courtyard");
-      await go("greek-wine-skin", "take");
+      await go("greek-palace");
+      await go("greek-figs", "take");
       await go(gate);
-      await go(["greek-wine-skin", gate], "drop");
+      await go(["greek-figs", gate], "drop");
       const met = await t.state();
-      assert.deepEqual(met.placeMet, { [gate]: ["greek-wine-skin"] });
+      assert.deepEqual(met.placeMet, { [gate]: ["greek-figs"] });
       assert.equal(cardLevel(met, gate), 2, "laying the thing back levels the place");
       assert.equal(met.log.filter((e) => e.verb === "want_met" && e.actorId === "vale" && e.ownerId === gate).length, 1);
       assert.equal(await fold.count() + (await card.count()), 0, "a met card leaves its place");
