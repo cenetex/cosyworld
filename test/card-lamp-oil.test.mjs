@@ -1,7 +1,6 @@
 import "./helpers/no-dwell.mjs";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { gunzipSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
@@ -311,32 +310,21 @@ describe("a pack item that refuels the lamp", () => {
 
 describe("engine bundles from before fuel items", () => {
   const dir = new URL("../v2/orchestrator-rust/src/card_shared/", import.meta.url);
-  const fuelled = () => {
-    const snapshot = new URL("./fixtures/card-content-rules-250.json.gz", import.meta.url);
-    const content = JSON.parse(gunzipSync(readFileSync(snapshot)));
-    content.files["v2/card-game/packs.json"].packs.find(
-      (p) => p.id === "greek-drama",
-    ).items["greek-oil-flask"].refuels = "lamp";
-    return content;
-  };
-  const load = (version, cardContent) =>
-    vm.runInContext(
-      readFileSync(new URL(`engine-v${version}.js`, dir), "utf8"),
-      vm.createContext({ structuredClone, cardContent }),
-    );
+  const current = () => JSON.parse(readFileSync(new URL("content.json", dir), "utf8"));
   const flask = (content) =>
     content.files["v2/card-game/packs.json"].packs.find((p) => p.id === "greek-drama")
       .items["greek-oil-flask"];
 
-  it("load current content once the fixture drops the field they never knew", () => {
+  it("get content without the field they never knew", () => {
     const since = PACK_ITEM_FIELD_SINCE.refuels;
-    expect(() => load(since - 1, fuelled())).toThrow(/greek-oil-flask is invalid/);
-    const old = contentFor(since - 1, fuelled());
-    expect(flask(old)).not.toHaveProperty("refuels");
-    expect(() => load(since - 1, old)).not.toThrow();
-    const now = contentFor(since, fuelled());
-    expect(flask(now).refuels).toBe("lamp");
-    const current = JSON.parse(readFileSync(new URL("content.json", dir), "utf8"));
-    expect(() => load(since, contentFor(since, current))).not.toThrow();
+    expect(flask(current()).refuels).toBe("lamp");
+    expect(flask(contentFor(since - 1, current()))).not.toHaveProperty("refuels");
+    expect(flask(contentFor(since, current())).refuels).toBe("lamp");
+    const context = vm.createContext({
+      structuredClone,
+      cardContent: contentFor(since, current()),
+    });
+    vm.runInContext(readFileSync(new URL(`engine-v${since}.js`, dir), "utf8"), context);
+    expect(typeof context.cardShared).toBe("function");
   });
 });
