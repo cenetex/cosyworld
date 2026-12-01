@@ -174,11 +174,9 @@ describe("three-room lamp authority", () => {
     for (const target of ["pond", "station", "pond", "station"])
       world = act(world, { kind: "move", target });
     expect(world.items.lamp).toMatchObject({ fuelRooms: 0, lit: false });
-    // Put the authored flask within reach; taking it pours nothing.
+    // Put the authored flask within reach; the actual take must perform refill.
     world.items.oil.holder = "station";
     world = act(world, { kind: "take", item: "oil" });
-    expect(world.items.lamp).toMatchObject({ fuelRooms: 0, lit: false });
-    world = act(world, { kind: "refuel", item: "oil" });
     expect(world.items.lamp).toMatchObject({
       fuelRooms: 3,
       fuel: 12,

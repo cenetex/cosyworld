@@ -67,17 +67,13 @@ describe("playing the world through cards", () => {
     expect(reflectionOpen(s)).toBe(false);
     s = selectLamp(s);
     expect(reflectionOpen(s)).toBe(true);
-    // The flask has no pour play while the lamp still has oil.
+    // The flask has no pour play; it waits until the lamp runs dry.
     expect(cardPlay(s, ["oil", "lamp"]).action).toBeFalsy();
     expect(s.items.oil.holder).toBe("vale");
     s = cards(s, "pond");
     expect(s.actors.vale.crossed).toBe(2);
     expect(reflectionOpen(s)).toBe(false);
     s = selectLamp(s, "lamp");
-    expect(reflectionOpen(s)).toBe(false);
-    expect(s.items.lamp.fuelRooms).toBe(0);
-    expect(s.items.oil.holder).toBe("vale");
-    s = cards(s, "oil", "lamp");
     expect(reflectionOpen(s)).toBe(true);
     expect(s.items.lamp.fuelRooms).toBe(3);
     expect(s.gone).toContain("oil");

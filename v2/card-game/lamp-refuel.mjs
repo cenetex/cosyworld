@@ -1,10 +1,11 @@
-// A `refuels` thing fills its dry target only when its holder plays the two
-// cards together, and is used up: a pack thing by its cycle, a hub thing for good.
+// A thing whose data says `refuels` fills its dry target when one avatar holds
+// both, and is used up: a pack thing by its own cycle, a hub thing for good.
 import forest from "./forest.json" with { type: "json" };
 import { usedUp } from "./item-use.mjs";
-import { fillLampFuel, lampDry } from "./lamp-state.mjs";
+import { fillLampFuel, lampDry, settleLamp } from "./lamp-state.mjs";
 import { consume } from "./pack-items.mjs";
 import { entityActive, packThings } from "./pack-registry.mjs";
+import { nameOf } from "./world/catalog.mjs";
 import { giveUpForGood } from "./world/for-good.mjs";
 import { rootHolder } from "./world/items.mjs";
 
@@ -18,34 +19,40 @@ export const fuelItems = [
 ].filter(fuelOf);
 const the = (name) => (/^(the|a|an) /iu.test(name) ? name : `the ${name}`);
 
-export const canPour = (s, actor, id) =>
-  Boolean(s.actors[actor] && s.items[id] && fuelOf(id)) &&
+const canPour = (s, actor, id) =>
+  Boolean(s.actors[actor]) &&
   !usedUp(s, id) &&
-  rootHolder(s, id) === actor &&
   rootHolder(s, fuelOf(id)) === actor &&
   lampDry(s) &&
   entityActive(s, id) &&
   entityActive(s, fuelOf(id));
 
-export const pourOffers = (s, actor, nameOf) =>
-  fuelItems
-    .filter((id) => canPour(s, actor, id))
-    .map((id) => {
-      const target = fuelOf(id);
-      return {
-        kind: "refuel",
-        actor,
-        item: id,
-        target,
-        text: `${nameOf(actor)} empties ${the(nameOf(id))} into the dry ${nameOf(target)}. The ${nameOf(target)} is full.`,
-        cards: [id, target],
-        key: `refuel:${actor}:${id}:${target}`,
-        label: `Fill ${nameOf(target)}`,
-      };
+export function refuelCarried(s, addLog) {
+  for (const id of fuelItems) {
+    const target = fuelOf(id),
+      actor = s.items[id] && rootHolder(s, id);
+    if (!canPour(s, actor, id)) continue;
+    const text = `${nameOf(actor)} empties ${the(nameOf(id))} into the dry ${nameOf(target)}. The ${nameOf(target)} is full.`;
+    fillLampFuel(s);
+    s.items[target].history = [
+      ...s.items[target].history,
+      `Turn ${s.turn}: ${text}`,
+    ].slice(-12);
+    if (packThings[id]) consume(s, id);
+    else giveUpForGood(s, id);
+    addLog(s, "World", text, {
+      kind: "narration",
+      verb: "refuel",
+      actorId: actor,
+      itemId: id,
+      targetId: target,
+      itemIds: [id, target],
+      locationId: s.actors[actor].place,
     });
-
-export function pour(s, id) {
-  fillLampFuel(s);
-  if (packThings[id]) consume(s, id);
-  else giveUpForGood(s, id);
+  }
+}
+export function settleCarriedFuel(s, addLog) {
+  settleLamp(s);
+  refuelCarried(s, addLog);
+  settleLamp(s);
 }
