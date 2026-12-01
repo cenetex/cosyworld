@@ -15,8 +15,10 @@ const SHARDS = fileURLToPath(new URL("./browser-shards.json", import.meta.url));
 // Every change runs the core smokes, then every smoke a changed path selects;
 // a core smoke a path also selects runs once. A journey the full suite splits
 // by width (scripts/browser-shards.json) runs one width per entry here too.
+// A smoke over the time budget runs only when its own script changes.
 export function selectSmokes(changed, config, shardChecks = {}) {
   const rust = new Set(config.needsRust);
+  const slow = new Set(config.packing?.overBudget || []);
   const runs = (smoke) => {
     const widths = Object.keys(shardChecks).filter((check) =>
       check.startsWith(`${smoke}@`),
@@ -37,7 +39,8 @@ export function selectSmokes(changed, config, shardChecks = {}) {
   }
   for (const rule of config.rules) {
     const pattern = new RegExp(rule.paths);
-    if (changed.some((file) => pattern.test(file))) rule.smokes.forEach(add);
+    if (changed.some((file) => pattern.test(file)))
+      rule.smokes.filter((smoke) => !slow.has(smoke)).forEach(add);
   }
   return [...core, ...picked];
 }
