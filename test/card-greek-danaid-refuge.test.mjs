@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { entityActive, packGiveChoice } from "../v2/card-game/pack-registry.mjs";
+import { entityActive, packGiveChoice, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";

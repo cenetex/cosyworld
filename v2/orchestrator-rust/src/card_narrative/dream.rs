@@ -127,7 +127,7 @@ mod tests {
                 InnerMoment {
                     signed: None,
                     turn: 30,
-                    text: "The storybook map's right here.".into(),
+                    text: "The Olive Bough's right here.".into(),
                 },
             ],
         });
@@ -147,8 +147,8 @@ mod tests {
         for absent in [
             "PERSONA SENTINEL",
             "HOPE SENTINEL",
-            // A retired item in an old save does not return (#1850).
-            "storybook map",
+            // An item the scene does not know does not return (#1850).
+            "Olive Bough",
             "Current scene:",
             "voice samples",
         ] {

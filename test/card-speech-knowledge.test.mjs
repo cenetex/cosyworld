@@ -210,10 +210,10 @@ describe("speech names only what its speaker has found (#1850)", () => {
     expect(JSON.stringify(narrativeContext(s))).not.toContain(text);
   });
 
-  it("drops a persona naming the retired storybook map", () => {
+  it("drops a persona naming an item the speaker has never been near", () => {
     const s = seeking();
     s.memories.vale.innerLife = {
-      persona: "I keep the storybook map close; the map's right here.",
+      persona: "I keep the Olive Bough close; the bough's right here.",
       thoughts: [],
       dreams: [],
     };

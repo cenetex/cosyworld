@@ -661,10 +661,13 @@ fn a_line_ends_on_what_the_speaker_perceives() {
     ), "{myrto}");
     // L4: Antigone at the gate, no "Vale and Antigone are both at…".
     let antigone = view("Antigone at the gate", "greek-antigone");
-    assert!(antigone.ends_with(
-        "Fresh mortar smells damp on the gate; dust blows in from the road. \
+    assert!(
+        antigone.ends_with(
+            "Fresh mortar smells damp on the gate; dust blows in from the road. \
          Vale, the Lamplighter is right here; I'm talking with them."
-    ), "{antigone}");
+        ),
+        "{antigone}"
+    );
     // P2 and P4: a return compared with the visit before it.
     let returning = view("P2 back at the pond", "vale");
     assert!(

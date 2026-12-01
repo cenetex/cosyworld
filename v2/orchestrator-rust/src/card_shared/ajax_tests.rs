@@ -264,9 +264,7 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         .as_array()
         .unwrap()
         .iter()
-        .find(|e| {
-            e["verb"] == "talk" && e["actorId"] == "mara" && e["targetId"] == "greek-baker"
-        })
+        .find(|e| e["verb"] == "talk" && e["actorId"] == "mara" && e["targetId"] == "greek-baker")
         .unwrap();
     assert_eq!(returned["actorId"], "mara");
     assert_eq!(

@@ -3382,7 +3382,7 @@ pub(crate) mod tests {
                 "third person",
             ),
             ("My compass is ready.", "unknown item"),
-            ("The map's right here, I know it.", "unknown item"),
+            ("The bough's right here, I know it.", "unknown item"),
             (
                 "Over here first,\u{201d} she called. I go.",
                 "narration tag",
