@@ -74,7 +74,12 @@ describe("fast check smoke selection", () => {
     const checks = { "smoke-card-quest-offers@1440": 1, "smoke-card-quest-offers@390": 1 };
     expect(
       selectSmokes(["v2/scripts/smoke-card-quest-offers.mjs"], config, checks),
-    ).toEqual([...config.core, "smoke-card-quest-offers@1440", "smoke-card-quest-offers@390"]);
+    ).toEqual([
+      ...config.core,
+      "smoke-card-quest-offers@1440",
+      "smoke-card-quest-offers@390",
+      "smoke-card-locked-box",
+    ]);
   });
 
   it("chooses smokes by changed path", () => {
