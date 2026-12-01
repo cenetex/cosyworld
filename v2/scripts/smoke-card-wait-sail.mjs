@@ -1,8 +1,7 @@
-// Wait gives way to another play, and a Wait at sea is Sail (#2027): the
-// Forest Clearing's card offers only Ring the Steam Clock. Aboard the Greek
-// ship under way, choosing the ship's card (alone or with Vale's) reads Sail
-// and carries the voyage on; Vale's card alone reads Wait. Docked, every
-// selection reads Wait.
+// Wait gives way to another play (#2027): the Forest Clearing's card offers
+// only Ring the Steam Clock. Aboard the Greek ship, docked or under way,
+// every selection reads Wait, and the Wait with the ship's card carries the
+// voyage on.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -132,7 +131,7 @@ try {
           "Vale waits one turn.",
         )
       ).close();
-    // Under way, Vale alone waits; choosing the ship sails.
+    // Under way, every selection is the same Wait.
     await (
       await check(
         width,
@@ -149,8 +148,8 @@ try {
         "sea-vale-ship",
         aboard(true),
         ["vale", "greek-ship"],
-        "Sail",
-        "Vale sails on.",
+        "Wait",
+        "Vale waits one turn.",
       )
     ).close();
     const ship = await check(
@@ -158,10 +157,10 @@ try {
       "ship",
       aboard(true),
       "greek-ship",
-      "Sail",
-      "Vale sails on.",
+      "Wait",
+      "Vale waits one turn.",
     );
-    // The Sail is the rules' Wait: the ship reaches the pond.
+    // The Wait carries the voyage: the ship reaches the pond.
     await ship.locator('#card-actions [data-action="wait"]').click();
     await ship.waitForFunction(
       () =>

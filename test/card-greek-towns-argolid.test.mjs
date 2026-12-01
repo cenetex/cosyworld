@@ -64,7 +64,7 @@ describe("Trachis, the loom", () => {
     const fresh = greekStart();
     expect(fresh.usedUp).toContain(LINEN);
     let t = standAt(carry(fresh, WOOL), TRACHIS);
-    expect(playLabel(cardPlay(t.s, [WOOL, DEIANEIRA]).action)).toBe("Bring Wool for Linen");
+    expect(playLabel(cardPlay(t.s, [WOOL, DEIANEIRA]).action)).toBe("Give to Deianeira");
     t = t.give(WOOL, DEIANEIRA);
     expect(t.s.usedUp).not.toContain(LINEN);
     expect(t.s.items[LINEN].holder).toBe(TRACHIS);

@@ -260,7 +260,9 @@ test("boarding and disembarking move the ship between shores", () => {
   assert.equal(greekShipPresent(s), false);
   s = act(s, "wait");
   assert.equal(s.transports["greek-ship"].phase, "arrived");
-  assert.equal(playLabel(cardPlay(s, ["greek-harbor"]).action), "Disembark");
+  const ashore = cardPlay(s, ["greek-harbor"]).action;
+  assert.equal(playLabel(ashore), "Travel");
+  assert.match(ashore.text, / disembarks at /u);
   s = act(s, { kind: "move", target: "greek-harbor" });
   assert.equal(s.transports["greek-ship"].dock, "greek-harbor");
   assert(availableCards(s).includes("greek-ship"));

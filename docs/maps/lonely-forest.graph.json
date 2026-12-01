@@ -800,7 +800,6 @@
       {
         "id": "act:forest-clear-drain",
         "kind": "act",
-        "title": "The garden drain",
         "cond": {
           "op": "and",
           "of": [
@@ -838,7 +837,6 @@
       {
         "id": "act:forest-mark-pawprints",
         "kind": "act",
-        "title": "Skull shows the pawprints",
         "cond": {
           "op": "and",
           "of": [
@@ -878,7 +876,6 @@
       {
         "id": "act:forest-tell-hearth",
         "kind": "act",
-        "title": "Oak hears of the hearth",
         "cond": {
           "op": "and",
           "of": [
@@ -929,7 +926,6 @@
       {
         "id": "act:forest-leave-charm",
         "kind": "act",
-        "title": "RATi keeps the charm",
         "cond": {
           "op": "and",
           "of": [
@@ -987,7 +983,6 @@
       {
         "id": "act:forest-keep-charm",
         "kind": "act",
-        "title": "Vale keeps the charm",
         "cond": {
           "op": "and",
           "of": [
@@ -1045,7 +1040,6 @@
       {
         "id": "act:forest-hear-walkers-rati",
         "kind": "act",
-        "title": "Hear RATi on the three walkers",
         "cond": {
           "op": "and",
           "of": [
@@ -1100,7 +1094,6 @@
       {
         "id": "act:forest-hear-walkers-oak",
         "kind": "act",
-        "title": "Hear Root on the three walkers",
         "cond": {
           "op": "and",
           "of": [
@@ -1155,7 +1148,6 @@
       {
         "id": "act:forest-sit-watch",
         "kind": "act",
-        "title": "The evening watch",
         "cond": {
           "op": "and",
           "of": [
@@ -1216,7 +1208,6 @@
       {
         "id": "act:forest-hide-button-vale",
         "kind": "act",
-        "title": "Vale meets RATi",
         "cond": {
           "op": "and",
           "of": [
@@ -1252,7 +1243,6 @@
       {
         "id": "act:forest-hide-button-mara",
         "kind": "act",
-        "title": "Mara meets RATi",
         "cond": {
           "op": "and",
           "of": [
@@ -1288,7 +1278,6 @@
       {
         "id": "act:forest-hide-button-ash",
         "kind": "act",
-        "title": "Ash meets RATi",
         "cond": {
           "op": "and",
           "of": [
@@ -1324,7 +1313,6 @@
       {
         "id": "act:forest-hide-button-nell",
         "kind": "act",
-        "title": "Iris meets RATi",
         "cond": {
           "op": "and",
           "of": [
@@ -1360,7 +1348,6 @@
       {
         "id": "act:forest-hide-button-tavi",
         "kind": "act",
-        "title": "Tavi meets RATi",
         "cond": {
           "op": "and",
           "of": [
@@ -1396,7 +1383,6 @@
       {
         "id": "act:forest-hide-button-rue",
         "kind": "act",
-        "title": "Rue meets RATi",
         "cond": {
           "op": "and",
           "of": [
@@ -1432,7 +1418,6 @@
       {
         "id": "act:forest-hide-button-orin",
         "kind": "act",
-        "title": "Cass meets RATi",
         "cond": {
           "op": "and",
           "of": [
@@ -1468,7 +1453,6 @@
       {
         "id": "act:forest-hide-button-ada",
         "kind": "act",
-        "title": "Sage meets RATi",
         "cond": {
           "op": "and",
           "of": [
@@ -1504,7 +1488,6 @@
       {
         "id": "act:forest-sew-scarf-vale",
         "kind": "act",
-        "title": "RATi sews your black button",
         "cond": {
           "op": "and",
           "of": [
@@ -1553,7 +1536,6 @@
       {
         "id": "act:forest-wear-scarf-vale",
         "kind": "act",
-        "title": "Vale wears the white scarf",
         "cond": {
           "op": "and",
           "of": [
@@ -1599,7 +1581,6 @@
       {
         "id": "act:forest-sew-scarf-mara",
         "kind": "act",
-        "title": "RATi sews your red button",
         "cond": {
           "op": "and",
           "of": [
@@ -1648,7 +1629,6 @@
       {
         "id": "act:forest-wear-scarf-mara",
         "kind": "act",
-        "title": "Mara wears the green scarf",
         "cond": {
           "op": "and",
           "of": [
@@ -1694,7 +1674,6 @@
       {
         "id": "act:forest-sew-scarf-ash",
         "kind": "act",
-        "title": "RATi sews your orange button",
         "cond": {
           "op": "and",
           "of": [
@@ -1743,7 +1722,6 @@
       {
         "id": "act:forest-wear-scarf-ash",
         "kind": "act",
-        "title": "Ash wears the blue scarf",
         "cond": {
           "op": "and",
           "of": [
@@ -1789,7 +1767,6 @@
       {
         "id": "act:forest-sew-scarf-nell",
         "kind": "act",
-        "title": "RATi sews your yellow button",
         "cond": {
           "op": "and",
           "of": [
@@ -1838,7 +1815,6 @@
       {
         "id": "act:forest-wear-scarf-nell",
         "kind": "act",
-        "title": "Iris wears the violet scarf",
         "cond": {
           "op": "and",
           "of": [
@@ -1884,7 +1860,6 @@
       {
         "id": "act:forest-sew-scarf-tavi",
         "kind": "act",
-        "title": "RATi sews your green button",
         "cond": {
           "op": "and",
           "of": [
@@ -1933,7 +1908,6 @@
       {
         "id": "act:forest-wear-scarf-tavi",
         "kind": "act",
-        "title": "Tavi wears the red scarf",
         "cond": {
           "op": "and",
           "of": [
@@ -1979,7 +1953,6 @@
       {
         "id": "act:forest-sew-scarf-rue",
         "kind": "act",
-        "title": "RATi sews your blue button",
         "cond": {
           "op": "and",
           "of": [
@@ -2028,7 +2001,6 @@
       {
         "id": "act:forest-wear-scarf-rue",
         "kind": "act",
-        "title": "Rue wears the orange scarf",
         "cond": {
           "op": "and",
           "of": [
@@ -2074,7 +2046,6 @@
       {
         "id": "act:forest-sew-scarf-orin",
         "kind": "act",
-        "title": "RATi sews your indigo button",
         "cond": {
           "op": "and",
           "of": [
@@ -2123,7 +2094,6 @@
       {
         "id": "act:forest-wear-scarf-orin",
         "kind": "act",
-        "title": "Cass wears the amber scarf",
         "cond": {
           "op": "and",
           "of": [
@@ -2169,7 +2139,6 @@
       {
         "id": "act:forest-sew-scarf-ada",
         "kind": "act",
-        "title": "RATi sews your violet button",
         "cond": {
           "op": "and",
           "of": [
@@ -2218,7 +2187,6 @@
       {
         "id": "act:forest-wear-scarf-ada",
         "kind": "act",
-        "title": "Sage wears the yellow scarf",
         "cond": {
           "op": "and",
           "of": [
@@ -2264,7 +2232,6 @@
       {
         "id": "act:forest-stay-for-tea",
         "kind": "act",
-        "title": "RATi welcomes a traveler",
         "cond": {
           "op": "and",
           "of": [

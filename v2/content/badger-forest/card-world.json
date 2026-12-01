@@ -70,7 +70,6 @@
           "portrait": "assets/badger-forest/badger-sleeping.png",
           "alt": "Grumpy Badger asleep beside the clock.",
           "greet": "{actor} gently wakes {name}.",
-          "label": "Wake gently",
           "want": "An uninterrupted nap",
           "note": "Asleep on the moss. Give a third-person sleeping movement for this card. The next direct greeting can wake Badger."
         },

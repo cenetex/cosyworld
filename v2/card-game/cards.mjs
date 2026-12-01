@@ -1,4 +1,4 @@
-import { lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, transports, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole } from "./rules.mjs";
+import { lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole } from "./rules.mjs";
 import { FOOL_PATHS } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
@@ -236,7 +236,7 @@ function playFromHand(world, cards, available) {
 function selectionPlay(world, selected, available = availableCards(world)) {
   const cards = [...new Set(selected)];
   const result = (found, hint) => {
-    const action = shownPlay(world, found, cards);
+    const action = shownPlay(world, found);
     return { action, hint: playText(action) || hint };
   };
   if (!cards.length || cards.some((id) => !available.includes(id)))
@@ -318,9 +318,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       "Pair with a person to give it, or this place to put it down.",
     );
   }
-  const usePair =
-    matchingPairAction(actions, "use", cards, true) ||
-    matchingPairAction(actions, "refuel", cards, true);
+  const usePair = matchingPairAction(actions, "refuel", cards, true);
   if (usePair) return result(usePair);
   const item = cards.find((id) => things[id]);
   const location = cards.find((id) => places[id]);
@@ -452,18 +450,7 @@ export function cardActions(world, selected) {
   return { actions, hint };
 }
 
-// Wait advances a transport under way. A selected transport card uses the
-// pack's Wait label and sentence while preserving the rule and journal entry.
-function underWay(world, actor) {
-  const here = world.actors[actor]?.place;
-  return Object.entries(transports).find(
-    ([id, t]) =>
-      t.place === here &&
-      t.waitVerb &&
-      ["course", "sea"].includes(world.transports?.[id]?.phase),
-  )?.[1];
-}
-function shownPlay(world, action, cards = []) {
+function shownPlay(world, action) {
   if (
     action?.kind === "wait" &&
     !action.guards &&
@@ -476,17 +463,7 @@ function shownPlay(world, action, cards = []) {
         ? `${nameOf(action.actor)} sleeps on.`
         : `Wake ${nameOf(action.actor)}`,
     };
-  const t =
-    action?.kind === "wait" &&
-    !action.sleep &&
-    cards.includes(world.actors[action.actor]?.place) &&
-    underWay(world, action.actor);
-  if (!t) return action;
-  return {
-    ...action,
-    label: t.waitVerb,
-    shown: t.waitSentence.replace("{actor}", () => nameOf(action.actor)),
-  };
+  return action;
 }
 
 // The combat verbs read Strike and Brace at the table. The rules keep their
@@ -504,7 +481,7 @@ export function playText(action) {
 }
 
 export function playLabel(action, world = null) {
-  // Pack data can name a play (a fixture, or greeting a sleeping resident).
+  // A fixture, a quest or tarot card, or a rest names its own play.
   if (action?.label) return action.label;
   if (action?.kind === "trade")
     return `Trade ${inSentence(action.item)} for ${inSentence(action.receive)}`;
@@ -552,9 +529,9 @@ export function restPlays(world, actions, again, cards = []) {
     actions.some(plainWait) &&
     legalActions(world).find((a) => a.sleep);
   return actions.flatMap((a) => {
-    const shown = shownPlay(world, a, cards);
+    const shown = shownPlay(world, a);
     if (!sleep || !plainWait(a)) return [shown];
-    const rest = shownPlay(world, sleep, cards);
+    const rest = shownPlay(world, sleep);
     return a.label && !asleep ? [shown, rest] : [rest];
   });
 }

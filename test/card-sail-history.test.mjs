@@ -37,7 +37,7 @@ describe("sailing action history", () => {
     const world = act(aboard(), { kind: "course", target: "pond" });
     const sail = chosen(world, [ship]),
       wait = chosen(world, ["vale"]);
-    expect([playLabel(sail), playLabel(wait)]).toEqual(["Sail", "Wait"]);
+    expect([playLabel(sail), playLabel(wait)]).toEqual(["Wait", "Wait"]);
     expect(sail.key).toBe(wait.key);
     const sailed = play(world, sail).state,
       waited = play(world, wait).state;

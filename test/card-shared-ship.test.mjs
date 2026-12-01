@@ -46,13 +46,7 @@ function playKind(world, actor, kind, target, label) {
   return decodeSave(encodeSave(result.world));
 }
 const move = (world, actor, target) =>
-  playKind(
-    world,
-    actor,
-    "move",
-    target,
-    target === "greek-ship" ? "Board" : "Disembark",
-  );
+  playKind(world, actor, "move", target, "Travel");
 const course = (world, actor, target) =>
   playKind(world, actor, "course", target, "Set course");
 const wait = (world, actor) => playKind(world, actor, "wait");

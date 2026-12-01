@@ -389,7 +389,6 @@
       {
         "id": "act:willows-examine-hull",
         "kind": "act",
-        "title": "Examine the canoe",
         "cond": {
           "op": "and",
           "of": []
@@ -413,7 +412,6 @@
       {
         "id": "act:willows-count-stores",
         "kind": "act",
-        "title": "Count the camp supplies",
         "cond": {
           "op": "and",
           "of": [
@@ -448,7 +446,6 @@
       {
         "id": "act:willows-examine-hollows",
         "kind": "act",
-        "title": "Examine the sand hollows",
         "cond": {
           "op": "and",
           "of": [
@@ -493,7 +490,6 @@
       {
         "id": "act:willows-hear-humming",
         "kind": "act",
-        "title": "Listen across the river",
         "cond": {
           "op": "and",
           "of": []
@@ -517,7 +513,6 @@
       {
         "id": "act:willows-look-beneath-roots",
         "kind": "act",
-        "title": "Look beneath the roots",
         "cond": {
           "op": "and",
           "of": [
@@ -562,7 +557,6 @@
       {
         "id": "act:willows-pace-willows",
         "kind": "act",
-        "title": "Pace out the willows",
         "cond": {
           "op": "and",
           "of": [
@@ -593,7 +587,6 @@
       {
         "id": "act:willows-pace-again",
         "kind": "act",
-        "title": "Pace it again",
         "cond": {
           "op": "and",
           "of": [
@@ -637,7 +630,6 @@
       {
         "id": "act:willows-listen-tent",
         "kind": "act",
-        "title": "Lie still in the tent",
         "cond": {
           "op": "and",
           "of": [
@@ -668,7 +660,6 @@
       {
         "id": "act:willows-look-up-willows",
         "kind": "act",
-        "title": "Look up at the willow tops",
         "cond": {
           "op": "and",
           "of": [
@@ -699,7 +690,6 @@
       {
         "id": "act:willows-compare-signs",
         "kind": "act",
-        "title": "Compare the strange signs",
         "cond": {
           "op": "and",
           "of": [
@@ -763,7 +753,6 @@
       {
         "id": "act:willows-hook-paddle",
         "kind": "act",
-        "title": "Lower the rope beneath the roots",
         "cond": {
           "op": "and",
           "of": [
@@ -798,7 +787,6 @@
       {
         "id": "act:willows-light-pipe",
         "kind": "act",
-        "title": "Sit with the Swede while he smokes",
         "cond": {
           "op": "and",
           "of": [
@@ -836,7 +824,6 @@
       {
         "id": "act:willows-swede-departs",
         "kind": "act",
-        "title": "The Swede leaves the island",
         "cond": {
           "op": "and",
           "of": []

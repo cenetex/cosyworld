@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { lockText } from "./helpers/lock-text.mjs";
 import { encodeSave, exits, legalActions, play, questOffers, sealedWays } from "../v2/card-game/world.mjs";
-import { cardActions, sealedReason } from "../v2/card-game/cards.mjs";
+import { cardActions, playLabel, sealedReason } from "../v2/card-game/cards.mjs";
 import { placeBackdrop } from "../v2/card-game/scene.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import {
@@ -121,11 +121,8 @@ describe("a player's guard", () => {
       "move",
     ]);
     const [guard] = actions;
-    expect(guard).toMatchObject({
-      kind: "wait",
-      label: "Guard",
-      cards: ["vale", FIELD],
-    });
+    expect(guard).toMatchObject({ kind: "wait", cards: ["vale", FIELD] });
+    expect(playLabel(guard)).toBe("Wait");
     const done = play(s, guard, s.revision);
     expect(done.ok, done.error).toBe(true);
     s = done.state;

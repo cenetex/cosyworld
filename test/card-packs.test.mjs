@@ -442,7 +442,7 @@ describe("a resident's temperament", () => {
     const wake = legalActions(s).find(
       (a) => a.kind === "talk" && a.target === "badger",
     );
-    expect(playLabel(wake)).toBe("Wake gently");
+    expect(playLabel(wake)).toBe("Talk");
     expect(wake.text).toBe("Vale gently wakes Grumpy Badger.");
     expect(
       legalActions(s).some(

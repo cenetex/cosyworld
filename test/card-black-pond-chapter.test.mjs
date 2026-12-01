@@ -21,6 +21,18 @@ const vale = "vale",
   seed = 17;
 const crossing = "pond-greek-harbor",
   fact = "quest:keeper:pond";
+const borrowLamp = {
+    kind: "ask",
+    item: "lamp",
+    target: "moth",
+    text: "Vale asks to borrow the Lamp from Pip.",
+  },
+  returnLamp = {
+    kind: "give",
+    item: "lamp",
+    target: "moth",
+    text: "Vale returns the Lamp to Pip.",
+  };
 
 function table(shared = false) {
   let world = shared
@@ -131,15 +143,15 @@ function preparePipSignal(t) {
   t.hold("lamp");
   give(t, "lamp");
   ask(t, "cloth");
-  expect(t.actions(vale).some((action) => action.label === "Borrow Lamp")).toBe(
-    false,
-  );
+  expect(
+    t.actions(vale).some((action) => action.text === borrowLamp.text),
+  ).toBe(false);
   t.pipReplies(talk(), true);
   expect(t.world.knowledge.known.vale[fact]).toMatchObject({
     kind: "heard",
     teller: "moth",
   });
-  t.act(vale, { label: "Borrow Lamp" }, ["lamp", "moth"]);
+  t.act(vale, borrowLamp, ["lamp", "moth"]);
   t.hold("cloth");
   expect(t.world.items.lamp.holder).toBe(vale);
   expect(t.world.pondLampLoan).toEqual({
@@ -184,7 +196,7 @@ it("borrows Pip's Lamp and calls the ship by the original signal", () => {
   drop(t, vale, "lamp", "pond");
   expect(t.signal.method).toBe("pond-lamp");
   take(t, vale, "lamp");
-  t.act(vale, { label: "Return Lamp" }, ["lamp", "moth"]);
+  t.act(vale, returnLamp, ["lamp", "moth"]);
   expect(t.world.items.lamp.holder).toBe("moth");
   expect(t.world.pondLampLoan.returnedTurn).toBe(t.world.turn);
   expect(t.world.actors.keeper.completedQuest.by).toBe(vale);
@@ -219,7 +231,7 @@ it("settles the portable signal once after another traveler advances the shared 
   t.act(vale, dropLamp);
   expect(t.world.actors.keeper.completedQuest.by).toBe(vale);
   take(t, vale, "lamp");
-  t.act(vale, { label: "Return Lamp" }, ["lamp", "moth"]);
+  t.act(vale, returnLamp, ["lamp", "moth"]);
   checkReturn(t, "pond-lamp", "Pip has the Lamp back.");
   expect(
     t.world.log.filter(

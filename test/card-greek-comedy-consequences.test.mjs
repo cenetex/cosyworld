@@ -226,7 +226,8 @@ describe("comedy aftermath cards", () => {
     expect(laid.items[bread].holder).toBe(assembly);
     expect(recapOf(laid, stem)).toEqual([]);
     const action = cardPlay(t.s, [bread, praxagora]).action;
-    expect(action).toMatchObject({ kind: "give", label: "Give Bread for the common table" });
+    expect(action).toMatchObject({ kind: "give", item: bread, target: praxagora });
+    expect(action.label).toBeUndefined();
     expect(packGiveChoice(t.s, action)?.choiceId).toBe(donation);
     t.give(bread, praxagora);
     t.s = decodeSave(encodeSave(t.s));

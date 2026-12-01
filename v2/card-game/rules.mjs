@@ -131,7 +131,7 @@ export {
 export { laneProblems } from "./pack-schema.mjs";
 export { RARITY_WEIGHTS, validSeed } from "./pack-specials.mjs";
 export { groupOn, packToggleBlock } from "./pack-toggle.mjs";
-export { owedPondLamp } from "./pond-lamp-loan.mjs";
+export { owedPondLamp, returnsPondLamp } from "./pond-lamp-loan.mjs";
 export { callTeller, ownerWant } from "./quest-call.mjs";
 export { learnTold } from "./quest-learn.mjs";
 export { RADIO_ITEM, radioAudible } from "./radio-item.mjs";

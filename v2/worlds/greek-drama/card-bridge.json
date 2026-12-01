@@ -24,7 +24,6 @@
       "to": "greek-harbor",
       "travelers": "any",
       "travel": "aboard the ship",
-      "travelLabel": "Board",
       "requires": [],
       "scenery": {
         "open": "The Charybdis waits on the black water.",
@@ -62,7 +61,6 @@
       "travel": "back across the black water",
       "requires": [],
       "transport": "greek-ship",
-      "travelLabel": "Board",
       "scenery": {
         "open": "The Charybdis waits against the stone landing.",
         "backdrop": "assets/greek-drama/harbor-ship-at-berth.webp",
@@ -77,7 +75,6 @@
       "travelers": "any",
       "travel": "aboard the ship",
       "requires": [],
-      "travelLabel": "Board",
       "scenery": {
         "open": "The Greek ship waits beside the quay.",
         "cardName": "Greek ship",
@@ -95,7 +92,6 @@
       "travel": "aboard the ship",
       "requires": [],
       "transport": "greek-ship",
-      "travelLabel": "Board",
       "scenery": {
         "open": "The Charybdis waits beside the quay.",
         "cardName": "The Charybdis",
@@ -111,7 +107,6 @@
       "travel": "aboard the Scylla",
       "requires": [],
       "transport": "greek-scylla",
-      "travelLabel": "Board",
       "scenery": {
         "open": "The path from the landing leads up to the Greek camp.",
         "cardName": "The Scylla",
@@ -130,7 +125,6 @@
       "travelers": "any",
       "travel": "aboard the Scylla",
       "requires": [],
-      "travelLabel": "Board",
       "scenery": {
         "open": "The mooring lies below Helen’s shelter.",
         "cardName": "The Scylla",
@@ -146,7 +140,6 @@
       "travel": "aboard the ship",
       "requires": [],
       "transport": "greek-ship",
-      "travelLabel": "Board",
       "scenery": {
         "open": "Mooring posts stand at the end of the jetty.",
         "cardName": "The Charybdis",
@@ -165,7 +158,6 @@
       "travelers": "any",
       "travel": "aboard the ship",
       "requires": [],
-      "travelLabel": "Board",
       "scenery": {
         "open": "The Greek ship waits offshore.",
         "closed": "The shared ship is sailing elsewhere. The shore waits beside open water.",
@@ -182,7 +174,6 @@
       "travel": "aboard the Scylla",
       "requires": [],
       "transport": "greek-scylla",
-      "travelLabel": "Board",
       "scenery": {
         "open": "The path from Pherae ends at the mooring stones.",
         "cardName": "The Scylla",
@@ -196,7 +187,6 @@
       "travelers": "any",
       "travel": "aboard the Scylla",
       "requires": [],
-      "travelLabel": "Board",
       "scenery": {
         "open": "The mooring lies below Philoctetes’s cave.",
         "cardName": "The Scylla",
@@ -212,7 +202,6 @@
       "travelers": "any",
       "travel": "aboard the Scylla",
       "requires": [],
-      "travelLabel": "Board",
       "scenery": {
         "open": "The landing is below the shore where Hecuba keeps watch.",
         "cardName": "The Scylla",
@@ -229,7 +218,6 @@
       "travel": "aboard the Scylla",
       "requires": [],
       "transport": "greek-scylla",
-      "travelLabel": "Board",
       "scenery": {
         "open": "The path from the landing climbs to Proteus’s tomb.",
         "cardName": "The Scylla",
@@ -243,7 +231,6 @@
       "travelers": "any",
       "travel": "aboard the Scylla",
       "requires": [],
-      "travelLabel": "Board",
       "scenery": {
         "open": "The Scythian Coast Road climbs inland from the landing.",
         "cardName": "The Scylla",
@@ -259,7 +246,6 @@
       "travelers": "any",
       "travel": "aboard the Scylla",
       "requires": [],
-      "travelLabel": "Board",
       "scenery": {
         "open": "The Scylla moors below the waiting tents.",
         "cardName": "The Scylla",
@@ -274,7 +260,6 @@
       "travelers": "any",
       "travel": "aboard the Scylla",
       "requires": [],
-      "travelLabel": "Board",
       "scenery": {
         "open": "The mooring lies below Polyphemus’s cave.",
         "cardName": "The Scylla",
@@ -353,9 +338,7 @@
         }
       ],
       "at": "greek-harbor",
-      "shipmaster": "greek-shipmaster",
-      "waitVerb": "Sail",
-      "waitSentence": "{actor} sails on."
+      "shipmaster": "greek-shipmaster"
     },
     "greek-scylla": {
       "place": "greek-scylla",
@@ -405,9 +388,7 @@
         }
       ],
       "at": "greek-pagasae",
-      "shipmaster": "greek-pagasae-pilot",
-      "waitVerb": "Sail",
-      "waitSentence": "{actor} sails on."
+      "shipmaster": "greek-pagasae-pilot"
     }
   }
 }
