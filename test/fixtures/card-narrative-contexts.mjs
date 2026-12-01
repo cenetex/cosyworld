@@ -90,7 +90,7 @@ export function narrativeContractCases() {
     "greek-story-aeschylus-suppliant-women-second",
   );
   songs.actors.vale.place = "greek-harbor";
-  const egypt = act(songs, "choose", (a) => a.choiceId === "greek-helen-egypt");
+  const egypt = act(songs, "talk", (a) => a.target === "greek-shipmaster");
   const atPagasae = structuredClone(egypt);
   atPagasae.actors.vale.place = "greek-pagasae";
   const helen = sailTo(

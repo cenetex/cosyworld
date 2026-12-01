@@ -12,7 +12,8 @@ const pack = "greek-drama";
 const troezen = "greek-story-euripides-hippolytus";
 const nurse = `${troezen}-first`;
 const theseus = `${troezen}-second`;
-const decide = (t, branch) => t.act("choose", { choiceId: `${troezen}-${branch}-answer` });
+const decide = (t, branch) =>
+  t.act("talk", { target: branch === "first" ? nurse : theseus });
 const hearing = "greek-troezen-hear-the-nurse";
 const reachTroezen = () => traveler(greekStart()).move("harbor", "troezen");
 const choices = () => packDefinition(pack).choices;
@@ -88,16 +89,13 @@ it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () 
   expect(legalActions(start.s).some((action) => action.choiceId?.startsWith(troezen))).toBe(false);
 
   const oral = start.fork().talk(nurse);
+  expect(outcome(oral)).toBeUndefined();
   const banished = oral.fork().talk(theseus);
-  expect(outcome(banished)).toBeUndefined();
-  decide(banished, "second");
   expect(outcome(banished)).toBe("second");
   banished.talk(nurse).talk(theseus);
   expect(storyState(banished.s).receipts[hearing]).toBeUndefined();
 
-  oral.talk(theseus);
-  expect(outcome(oral)).toBeUndefined();
-  decide(oral, "first");
+  oral.talk(nurse);
   expect(outcome(oral)).toBe("first");
 
   const saved = dispatchShared({ op: "create", save: encodeSave(oral.s) });

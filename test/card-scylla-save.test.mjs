@@ -202,7 +202,7 @@ describe("the Scylla takes the Charybdis's far ports", () => {
     fresh.actors.vale.place = "greek-argos-sanctuary";
     const told = act(fresh, { kind: "talk", target: "greek-story-aeschylus-suppliant-women-second" });
     told.actors.vale.place = harbor;
-    const previous = act(told, { kind: "choose", choiceId: "greek-helen-egypt" });
+    const previous = act(told, { kind: "talk", target: "greek-shipmaster" });
     expect(previous.packs["greek-drama"].choices["greek-helen-account"]).toBe(
       "egypt",
     );

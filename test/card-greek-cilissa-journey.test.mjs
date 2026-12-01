@@ -72,7 +72,7 @@ function fileEvidence(t) {
     .waitFor("guard")
     .give("creon-writ", "guard")
     .move(COURT)
-    .act("choose", { choiceId: FILED });
+    .act("talk", { target: "greek-story-aeschylus-eumenides-first" });
 }
 
 function accompany(t, step) {
@@ -89,7 +89,7 @@ function aeschyleanAccount() {
     .move("harbor", "argolid-road")
     .move("sanctuary")
     .waitFor(ISMENE)
-    .act("choose", { choiceId: "greek-atreid-aeschylus" });
+    .act("talk", { target: ISMENE });
 }
 
 it("hears Electra, escorts Cilissa, and lets a late arrival open the witness bench independently of the ballot", () => {

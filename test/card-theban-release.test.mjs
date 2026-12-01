@@ -13,7 +13,8 @@ import {
   packDefinition,
   packMediaFiles,
   entityActive,
-  packChoices,
+  packTalkChoice,
+  packWaitChoice,
   hub,
   packDefinitions,
 } from "../v2/card-game/pack-registry.mjs";
@@ -192,11 +193,19 @@ describe("the Theban release and its ship", () => {
     const s = createWorld();
     for (const place of pack.release.places) {
       s.actors.vale.place = place;
-      const ids = packChoices(s).map((c) => c.choiceId);
+      const ids = [
+        packWaitChoice(s, "vale"),
+        ...Object.keys(s.actors)
+          .filter((id) => id !== "vale" && s.actors[id].place === place)
+          .map((target) => packTalkChoice(s, { actor: "vale", target })),
+      ].flatMap((c) => c?.choiceId ?? []);
+      const picksBranch = (id) =>
+        pack.choices.find((c) => c.id === id).effects.some((e) => e.kind === "choose");
       expect(
         ids.some(
           (id) =>
-            id.startsWith("greek-inquire-") || id.startsWith("greek-helen-"),
+            id.startsWith("greek-inquire-") ||
+            (id.startsWith("greek-helen-") && picksBranch(id)),
         ),
       ).toBe(false);
     }

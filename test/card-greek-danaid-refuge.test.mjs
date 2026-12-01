@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { entityActive, packGiveChoice } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
+import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { needsVoyage, sailTo } from "./helpers/voyage.mjs";
 import { transportPlace } from "../v2/card-game/pack-transport.mjs";
@@ -22,8 +22,9 @@ const VOTE = `${STEM}-first-answer`;
 const KEEP = `${STEM}-second-answer`;
 const EMBERS = "greek-hearth-charcoal";
 
+const speaker = { [VOTE]: PELASGUS, [KEEP]: LEADER };
 const offered = (t, id) =>
-  legalActions(t.s).some((a) => a.kind === "choose" && a.choiceId === id);
+  packTalkChoice(t.s, { actor: "vale", target: speaker[id] })?.choiceId === id;
 const outcome = (t) => t.s.packs[PACK].choices[`${STEM}-outcome`];
 const heard = () => traveler(greekStart()).move(ALTAR).talk(PELASGUS);
 
@@ -35,7 +36,7 @@ it("settles the Danaids' plea when Pelasgus walks to the Jury Yard for the vote"
   t.act("accompany", { target: PELASGUS, destination: JURY });
   expect(t.s.actors[PELASGUS].place).toBe(JURY);
   expect(offered(t, VOTE)).toBe(true);
-  t.act("choose", { choiceId: VOTE });
+  t.act("talk", { target: PELASGUS });
   expect(outcome(t)).toBe("first");
   expect(entityActive(t.s, "greek-argos-sanctuary-grain")).toBe(true);
   expect(decodeSave(encodeSave(t.s)).packs[PACK].choices[`${STEM}-outcome`]).toBe("first");
@@ -46,8 +47,11 @@ it("lets the Danaids keep the altar once their leader trusts the traveler", () =
   expect(offered(t, KEEP)).toBe(false);
   t.move("greek-corinth").take(EMBERS).move(ALTAR).drop(EMBERS);
   expect(t.s.actors[LEADER].trust.vale).toBeGreaterThan(0);
+  expect(offered(t, KEEP)).toBe(false);
+  t.act("talk", { target: LEADER });
+  expect(t.s.packs[PACK].receipts["greek-helen-hear-two-songs"]).toBe(t.s.turn);
   expect(offered(t, KEEP)).toBe(true);
-  t.act("choose", { choiceId: KEEP });
+  t.act("talk", { target: LEADER });
   expect(outcome(t)).toBe("second");
   expect(offered(t, VOTE)).toBe(false);
   t.act("accompany", { target: PELASGUS, destination: JURY });
@@ -61,7 +65,7 @@ it("gives a revision 56 save that heard Pelasgus his walk to the Jury Yard", () 
   const loaded = traveler(decodeSave(JSON.stringify(t.s)));
   expect(loaded.s.journeyProgress[PELASGUS].step).toBe(0);
   loaded.act("accompany", { target: PELASGUS, destination: JURY });
-  loaded.act("choose", { choiceId: VOTE });
+  loaded.act("talk", { target: PELASGUS });
   expect(outcome(loaded)).toBe("first");
 });
 

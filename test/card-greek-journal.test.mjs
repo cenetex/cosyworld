@@ -27,10 +27,11 @@ it("keeps the world result separate from each traveler's own evidence", () => {
       title: "Prometheus Bound",
       personal: "You heard an account.",
       settled: false,
-      next: "Send Io with the directions or Leave the Oceanid at the fork",
+      next: "Talk to Io or Talk to Oceanid",
     }),
   ]);
-  t.act("choose", { choiceId: `${prometheus}-second-answer` });
+  t.act("talk", { target: `${prometheus}-second` });
+  expect(t.s.packs["greek-drama"].receipts[`${prometheus}-second-answer`]).toBe(t.s.turn);
   expect(greekJournal(t.s, "vale", known)[0]).toMatchObject({ personal: "You took part.", settled: true });
   expect(greekJournal(t.s, "mara", known)).toEqual([]);
 

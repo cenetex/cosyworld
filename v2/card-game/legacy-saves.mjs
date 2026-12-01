@@ -161,6 +161,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
   upgradeSubjectMemories(s);
   reconcilePackProgress(s, reworked);
+  retargetOldChoosePlays(s);
   if (reworked.has("greek-drama") && greekRevision < 57) settleAgreedJourneys(s);
   refreshAcademyQuest(s);
   settlePeace(s);
@@ -210,6 +211,15 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   if (Number.isSafeInteger(savedGreekRevision) && savedGreekRevision < s.packs["greek-drama"].revision)
     compactTrust(s.actors);
   return s;
+}
+
+function retargetOldChoosePlays(s) {
+  for (const entry of Array.isArray(s.log) ? s.log : []) {
+    if (entry?.verb !== "choose") continue;
+    const choice = packDefinitions.find(({ id }) => id === entry.packId)
+      ?.choices?.find(({ id }) => id === entry.choiceId);
+    if (choice) entry.targetId = choice.subject;
+  }
 }
 
 // Recover staples surrendered before the rule that protects their renewal.
@@ -269,7 +279,7 @@ function retainGreekResponseHistory(s) {
   const pack = packDefinitions.find(({ id }) => id === "greek-drama");
   const receipts = s.packs[pack.id].receipts ?? {};
   const outcomes = (pack.choices || []).filter((choice) =>
-    !choice.on && choice.workId && /-(?:first|second)-answer$/u.test(choice.id) &&
+    choice.on !== "give" && choice.workId && /-(?:first|second)-answer$/u.test(choice.id) &&
     Object.hasOwn(receipts, choice.id),
   );
   for (const choice of outcomes) {

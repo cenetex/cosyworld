@@ -24,7 +24,6 @@ import {
 } from "../v2/card-game/world.mjs";
 import {
   availableCards,
-  cardChoices,
   cardPlay,
 } from "../v2/card-game/cards.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
@@ -193,7 +192,11 @@ function returnFromHelen(world) {
 
 function choose(world, choiceId) {
   const choice = packDefinition(PACK).choices.find((c) => c.id === choiceId);
-  if (["give", "talk"].includes(choice?.on)) {
+  expect(["give", "talk", "wait"], `choice ${choiceId}`).toContain(choice?.on);
+  if (choice.on === "wait") {
+    expect(cardPlay(world, [choice.at]).action).toMatchObject({ kind: "wait" });
+    world = act(world, "wait");
+  } else {
     const { subject: target } = choice;
     const kind = choice.on;
     const wanted = choice.requires.find((r) => r.kind === "holding")?.item;
@@ -202,30 +205,11 @@ function choose(world, choiceId) {
       packDefinition(PACK).items[id]?.type === wanted) ?? wanted);
     const cards = item ? [item, target] : [target];
     expect(cardPlay(world, cards).action).toMatchObject({ kind, target });
-    expect(cardChoices(world, target).map((a) => a.choiceId)).not.toContain(
-      choiceId,
-    );
+    expect(cardPlay(world, cards).action.label).toBeUndefined();
     world = act(world, kind, item ? { item, target } : { target });
-    expect(stateOf(world).receipts[choiceId]).toBe(world.turn);
-    return world;
   }
-  const action = legalActions(world).find((a) => a.choiceId === choiceId);
-  expect(action, `choice ${choiceId}`).toBeTruthy();
-  const topic = packDefinition(PACK).topics?.find(
-    (topic) => topic.choiceId === choiceId,
-  );
-  const choices = cardChoices(world, action.cards[0]).map((a) => a.choiceId);
-  if (topic) {
-    expect(choices).not.toContain(choiceId);
-    expect(
-      legalActions(world).some(
-        (a) => a.kind === "talk" && a.target === topic.speaker,
-      ),
-    ).toBe(true);
-  } else expect(choices).toContain(choiceId);
-  const result = play(world, action);
-  expect(result.ok, result.error).toBe(true);
-  return result.state;
+  expect(stateOf(world).receipts[choiceId]).toBe(world.turn);
+  return world;
 }
 
 function pond(scope = "full") {
@@ -555,7 +539,8 @@ describe("incompatible histories become playable branches", () => {
     world.actors[chooser].place = "greek-argos-sanctuary";
     commit(chooser, "talk", { target: "greek-story-aeschylus-suppliant-women-second" });
     world.actors[chooser].place = HARBOR;
-    const chosen = commit(chooser, "choose", { choiceId: "greek-helen-egypt" });
+    const chosen = commit(chooser, "talk", { target: "greek-shipmaster" });
+    expect(stateOf(world).receipts["greek-helen-egypt"]).toBe(world.turn);
     const account = `Established account: ${chosen.text}`;
     expect(chosen.witnesses).toContain(witness);
     commit(arrived, "move", { target: HARBOR });

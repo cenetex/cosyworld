@@ -22,7 +22,7 @@
       "at": "greek-argive-jury",
       "workId": "aeschylus-suppliant-women",
       "humanOnly": true,
-      "label": "Ask Pelasgus to put it to the vote",
+      "on": "talk",
       "text": "Pelasgus speaks for the Danaids in the Jury Yard, and the citizens raise their hands to shelter them. The right to shelter the Danaids becomes a decision for the whole city.",
       "requires": [
         {
@@ -49,7 +49,7 @@
       "at": "greek-argos-sanctuary",
       "workId": "aeschylus-suppliant-women",
       "humanOnly": true,
-      "label": "Ask the Danaid leader to keep the altar",
+      "on": "talk",
       "text": "The Danaid leader gathers her sisters around Zeus’s altar, and you stand with them while Pelasgus gives his word. He gives them a keeper and pledges that the herald cannot take them from the altar while their appeal is heard.",
       "requires": [
         {
@@ -106,7 +106,7 @@
       "at": "greek-thetis",
       "workId": "euripides-andromache",
       "humanOnly": true,
-      "label": "Ask Andromache to hold the altar",
+      "on": "talk",
       "text": "Andromache keeps her place at the altar, and two attendants come to stand with her. Menelaus leaves her at the sanctuary while he calls the household to hear his claim.",
       "requires": [
         {
@@ -138,7 +138,7 @@
       "at": "greek-thetis",
       "workId": "euripides-andromache",
       "humanOnly": true,
-      "label": "Ask Peleus to take her in",
+      "on": "talk",
       "text": "Peleus brings Andromache and her son under his own roof. He answers Menelaus’s charge himself.",
       "requires": [
         {

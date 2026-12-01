@@ -81,7 +81,7 @@ describe("sealed Greek ways after a commitment", () => {
       road
         .move("road-saronic", "piraeus", "harbor", home)
         .waitFor(keeper)
-        .act("choose", { choiceId: `greek-atreid-${account}` })
+        .act("talk", { target: `greek-${keeper}` })
         .move("harbor", "piraeus", "road-saronic", CROSSROADS);
       const settledYard = road.fork().move(ALTAR, JURY).s;
       for (const [id, , , from] of ATREID_ROUTES)

@@ -21,18 +21,18 @@ function encounterChoices(catalog, file) {
       `${file}: the encounter catalog needs insertBefore and encounters`,
     );
   return Object.entries(catalog.encounters).flatMap(([workId, scene]) => {
-    const direct = scene?.direct === true;
+    const talk = scene?.on === "talk";
     if (
       !isId(workId) ||
-      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "direct", "recap", "item", "requires"]) ||
+      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "on", "recap", "item", "requires"]) ||
       (scene.requires !== undefined && (!Array.isArray(scene.requires) || !scene.requires.length)) ||
-      (scene.item !== undefined && (direct || !isId(scene.item))) ||
+      (scene.item !== undefined && (talk || !isId(scene.item))) ||
       (scene.recap !== undefined &&
         !(isRecord(scene.recap) &&
           Object.entries(scene.recap).every(
             ([id, line]) => isId(id) && isText(line),
           ))) ||
-      (scene.direct !== undefined && !direct) ||
+      (scene.on !== undefined && !talk) ||
       (scene.stem !== undefined && !isId(scene.stem)) ||
       !isId(scene.at) ||
       !isText(scene.opening) ||
@@ -40,12 +40,8 @@ function encounterChoices(catalog, file) {
       scene.outcomes.length !== 2 ||
       !scene.outcomes.every(
         (entry) =>
-          hasOnly(
-            entry,
-            direct ? ["text", "label"] : ["text", "spend", "label"],
-          ) &&
+          hasOnly(entry, talk ? ["text"] : ["text", "spend"]) &&
           isText(entry.text) &&
-          (isText(entry.label) || (!direct && entry.label === undefined)) &&
           (entry.spend === undefined || entry.spend === true),
       ) ||
       scene.outcomes[0].text === scene.outcomes[1].text
@@ -72,7 +68,7 @@ function encounterChoices(catalog, file) {
       },
     };
     const answers = ["first", "second"].map((answer, index) => {
-      const { text, spend, label } = scene.outcomes[index];
+      const { text, spend } = scene.outcomes[index];
       const commit = { kind: "choose", key: outcome, value: answer };
       const custody = spend
         ? { kind: "retire_item", item, ...(!scene.item && { forGood: true }) }
@@ -82,17 +78,16 @@ function encounterChoices(catalog, file) {
         subject: `${stem}-${answer}`,
         at,
         workId,
-        ...(!direct && { on: "give" }),
-        ...(label && { label }),
+        on: talk ? "talk" : "give",
         humanOnly: true,
         text,
         requires: [
           heard,
           ...(scene.requires ?? []),
-          ...(direct ? [] : [{ kind: "holding", item, role: "actor" }]),
+          ...(talk ? [] : [{ kind: "holding", item, role: "actor" }]),
           { kind: "choice_unset", key: outcome },
         ],
-        effects: direct ? [commit] : [commit, custody],
+        effects: talk ? [commit] : [commit, custody],
       };
     });
     return [hear, ...answers];
@@ -145,7 +140,8 @@ export function compilePackSituations(source, sidecars) {
     (pack.choices ?? []).map((choice) => [choice.id, choice]),
   );
   const placeBackdrops = new Map(),
-    supplies = [];
+    supplies = [],
+    settlingTalks = [];
   const release = (kind, id) => {
     const ids = pack.release?.[kind];
     if (Array.isArray(ids) && !ids.includes(id)) ids.push(id);
@@ -201,7 +197,10 @@ export function compilePackSituations(source, sidecars) {
       if (at === undefined || at < 0)
         throw new Error(`${file}: no choice named ${sidecar.insertBefore}`);
       for (const choice of choices) addChoice(choice, file);
-      pack.choices.splice(at, 0, ...choices);
+      // A Talk that settles a scene comes after every other Talk of its speaker.
+      const settles = (c) => c.on === "talk" && c.effects.some((e) => e.kind === "choose");
+      pack.choices.splice(at, 0, ...choices.filter((c) => !settles(c)));
+      settlingTalks.push(...choices.filter(settles));
       continue;
     }
     validateSidecar(sidecar, file);
@@ -237,6 +236,7 @@ export function compilePackSituations(source, sidecars) {
       ...(pack.places[id].backdrops ?? []),
     ];
   pack = expandItemTypes(expandWars(pack));
+  pack.choices.push(...settlingTalks);
   for (const { id, supply, file } of supplies) {
     if (
       !hasOnly(supply, ["item", "at", "requires"]) ||
@@ -259,8 +259,8 @@ export function compilePackSituations(source, sidecars) {
       id,
       at,
       subject: at,
+      on: "wait",
       humanOnly: true,
-      label: `Set out ${name}`,
       text: `${name} is set out at ${place}.`,
       requires,
       effects: [{ kind: "drop_item", item }],

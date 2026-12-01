@@ -101,23 +101,10 @@ export function avatarPlays(world, id) {
 }
 export function cardChoices(world, id) {
   if (!availableCards(world).includes(id)) return [];
-  return choicesOn(id, legalActions(world));
+  return fixturesOn(id, legalActions(world));
 }
-function choicesOn(id, actions) {
-  const spokenChoices = new Set(
-    packDefinitions.flatMap((pack) =>
-      (pack.topics || []).flatMap((topic) =>
-        topic.choiceId ? [topic.choiceId] : [],
-      ),
-    ),
-  );
-  return actions.filter(
-    (a) =>
-      a.target === id &&
-      (a.kind === "choose" || Boolean(a.fixture)) &&
-      !spokenChoices.has(a.choiceId),
-  );
-}
+const fixturesOn = (id, actions) =>
+  actions.filter((a) => a.target === id && Boolean(a.fixture));
 
 // A place card offers the plays its fixtures make there (ringing a clock).
 export function placePlays(world, id) {
@@ -273,37 +260,35 @@ function selectionPlay(world, selected, available = availableCards(world)) {
         : undefined;
   if (cards.length === 1) {
     const id = cards[0];
-    const authored = () => choicesOn(id, actions)[0];
-    const single = (found, hint) => result(found || authored(), hint);
     // A local fixture takes the place of a plain Wait.
     if (places[id])
-      return single(
+      return result(
         id === here
-          ? authored() || wait
+          ? fixturesOn(id, actions)[0] || wait
           : find("move", null, id) ||
               find("course", null, id),
         sealedReason(world, id) || `Travel to ${nameOf(id)}.`,
       );
-    if (id === currentActor(world)) return single(find("guard") || wait);
+    if (id === currentActor(world)) return result(find("guard") || wait);
     if (people[id])
-      return single(
-        authored() || find("talk", null, id) || find("attack", null, id),
+      return result(
+        find("talk", null, id) || find("attack", null, id),
         sealedReason(world, id) || `Meet ${nameOf(id)} here.`,
       );
-    if (sealedReason(world, id)) return single(null, sealedReason(world, id));
+    if (sealedReason(world, id)) return result(null, sealedReason(world, id));
     const holder = world.items[id].holder;
     if (
       people[rootHolder(world, id)] &&
       rootHolder(world, id) !== currentActor(world)
     )
-      return single(
+      return result(
         find("ask", id),
         things[holder]
           ? `Play ${nameOf(holder)} to ask for the covered pair.`
           : `Make room to ask for ${theName(id)}.`,
       );
     if (holder !== currentActor(world))
-      return single(
+      return result(
         find("take", id) || find("read", id),
         carryFull(world, id)
           ? TOO_MANY_ITEMS
@@ -313,7 +298,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       (a) => a.kind === "eat" && a.item === id && !a.target,
     );
     if (meal) return result(meal);
-    return single(
+    return result(
       use(id) || find("read", id),
       "Pair with a person to give it, or this place to put it down.",
     );
