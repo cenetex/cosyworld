@@ -318,9 +318,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       "Pair with a person to give it, or this place to put it down.",
     );
   }
-  const usePair =
-    matchingPairAction(actions, "use", cards, true) ||
-    matchingPairAction(actions, "refuel", cards, true);
+  const usePair = matchingPairAction(actions, "use", cards, true);
   if (usePair) return result(usePair);
   const item = cards.find((id) => things[id]);
   const location = cards.find((id) => places[id]);

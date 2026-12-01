@@ -1,5 +1,5 @@
-// Taking the Oil flask beside the empty Lamp pours nothing. Playing the two
-// cards together fills the lamp, and the flask is spent for good.
+// Holding the Oil flask with the empty Lamp fills the lamp at once, and the
+// flask is spent: it does not wait anywhere to be used again.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -99,17 +99,6 @@ try {
     );
     await page.locator("#card-actions .card-primary").click();
     await ready();
-    const carried = await saved();
-    assert.equal(carried.items.oil.holder, "vale");
-    assert.equal(carried.items.lamp.fuel, 0, "taking the flask pours nothing");
-    await ready();
-    for (const id of ["oil", "lamp"]) await selectCard(page, id, { touch });
-    assert.equal(
-      await page.locator("#card-actions .card-primary").innerText(),
-      "Fill Lamp",
-    );
-    await page.locator("#card-actions .card-primary").click();
-    await ready();
     await page.waitForFunction(
       (key) => JSON.parse(localStorage.getItem(key)).items.lamp.fuel === 12,
       key,
@@ -120,16 +109,14 @@ try {
     const refuel = world.log.find((e) => e.verb === "refuel");
     assert.deepEqual(
       {
-        kind: refuel.kind,
         actorId: refuel.actorId,
-        itemId: refuel.itemId,
-        targetId: refuel.targetId,
+        itemIds: refuel.itemIds,
+        locationId: refuel.locationId,
       },
       {
-        kind: "action",
         actorId: "vale",
-        itemId: "oil",
-        targetId: "lamp",
+        itemIds: ["oil", "lamp"],
+        locationId: "pond",
       },
     );
     assert.doesNotMatch(refuel.text, /full again/u);

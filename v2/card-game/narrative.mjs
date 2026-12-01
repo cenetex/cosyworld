@@ -617,7 +617,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           );
         if (things[id]?.refuels)
           facts.push(
-            `Full. Played with an empty ${nameOf(things[id].refuels)}, it fills it and is used up.`,
+            `Full. Held with an empty ${nameOf(things[id].refuels)}, it fills it and is used up.`,
           );
         if (id === "bell")
           facts.push(
