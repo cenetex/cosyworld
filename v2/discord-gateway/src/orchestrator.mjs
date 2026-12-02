@@ -56,8 +56,8 @@ export async function sceneLines(fetch, origin, token, guild, after = null) {
     const body = response.status === 200 ? await response.json() : null;
     if (!Number.isSafeInteger(body?.cursor)) return null;
     const text = (line, key) => typeof line?.[key] === "string" && line[key] !== "";
-    const lines = (Array.isArray(body.lines) ? body.lines : []).filter((line) => ["place", "name", "text"].every((key) => text(line, key)));
-    return { cursor: body.cursor, lines };
+    const lines = (Array.isArray(body.lines) ? body.lines : []).filter((line) => ["place", "id", "name", "text"].every((key) => text(line, key)));
+    return { cursor: body.cursor, lines, standing: body.standing ?? null };
   } catch {
     return null;
   }

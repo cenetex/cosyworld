@@ -90,12 +90,38 @@ test("nothing is followed without a world, when turned off, or while a look is u
 test("scene lines are read with the bot token and anything unreadable is nothing", async () => {
   const calls = [];
   const reply = (status, body) => async (url, options) => (calls.push([url, options.headers.authorization]), { status, json: async () => body });
-  const good = { seq: 2, place: "pond", name: "Pip", text: "Hi." };
+  const good = { seq: 2, place: "pond", id: "moth", name: "Pip", text: "Hi." };
   const found = await sceneLines(reply(200, { cursor: 2, lines: [good, { place: "pond", name: "Pip", text: "" }, null] }), "https://x", "tok", "123", 1);
-  assert.deepEqual(found, { cursor: 2, lines: [good] });
+  assert.deepEqual(found, { cursor: 2, lines: [good], standing: null });
   assert.deepEqual(calls[0], ["https://x/discord/scenes?guild=123&after=1", "Bearer tok"]);
   await sceneLines(reply(200, { cursor: 0, lines: [] }), "https://x", "tok", "123");
   assert.equal(calls[1][0], "https://x/discord/scenes?guild=123");
   assert.equal(await sceneLines(reply(409, {}), "https://x", "tok", "123", 1), null);
   assert.equal(await sceneLines(reply(200, { lines: [] }), "https://x", "tok", "123", 1), null);
+});
+
+test("in a lull, those still standing in a place go on talking in its thread until Jev says nobody", async () => {
+  const delays = [];
+  const timers = { setTimeout: (fn, ms) => (delays.push(ms), fn(), 1), clearTimeout: () => {} };
+  const asks = [];
+  const picks = ["vale", "pip", "pip"].map((id) => ({ answers: { next: { choice: id, confidence: 0.9, probabilities: { [id]: 0.9 } } } }));
+  const voiced = [];
+  const page = { cursor: 3, standing: { pip: "pond", vale: "pond", oak: "attic" }, lines: [line(3, "pond", "Pip", "Still water."), line(3, "pond", "Vale", "x".repeat(500)), line(3, "pond", "Oak", "I am leaving.")].map((said) => ({ ...said, at: Date.now() })) };
+  const fixed = fixture([{ cursor: 2, lines: [] }, page], {
+    timers,
+    now: Date.now,
+    coordinate: async (body) => (asks.push(body), picks.shift()),
+    lines: async (body) => (voiced.push(body), { lines: [{ id: body.addressed ?? body.continuing, text: `Chatter ${voiced.length}.` }] }),
+    send: async (_room, payload) => (fixed.sent.push(payload), { id: `s${fixed.sent.length}`, createdTimestamp: NOW }),
+  });
+  await follow(fixed.room, fixed.deps);
+  await follow(fixed.room, fixed.deps);
+  await fixed.room.places.pond.turning;
+  assert.deepEqual(delays, [20000]);
+  assert.deepEqual(fixed.sent.slice(3).map((sent) => [sent.threadId, sent.username, sent.content]), [["t1", "Vale", "Chatter 1."], ["t1", "Pip", "Chatter 2."]]);
+  assert.deepEqual(asks[0].residents, ["vale", "pip"]);
+  assert.equal(asks[0].guild, "g1");
+  assert.deepEqual(asks[0].state.history.map((entry) => entry.text.length), [12, 400, 13]);
+  assert.equal(voiced[1].messages.length, 4);
+  assert.deepEqual([asks.length, fixed.deps.stats.skips["resident-run"], fixed.state.guilds.g1.replies], [2, 1, 2]);
 });

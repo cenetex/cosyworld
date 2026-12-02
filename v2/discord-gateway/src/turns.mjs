@@ -10,7 +10,7 @@ function bump(table, key) {
 
 function run(messages) {
   let count = 0;
-  for (let index = messages.length - 1; index >= 0 && messages[index].resident; index -= 1) count += 1;
+  for (let index = messages.length - 1; index >= 0 && messages[index].resident && !messages[index].scene; index -= 1) count += 1;
   return count;
 }
 
@@ -129,12 +129,16 @@ export function heard(room, entry, deps, timers = globalThis) {
     bump(deps.stats.skips, risks[0]);
     if (!pending) return null;
   }
+  return begin(room, deps, timers);
+}
+
+export function begin(room, deps, timers = globalThis, delay = deps.config.DISCORD_ADDRESSED_DEBOUNCE_MS) {
   const halt = new AbortController();
   room.turn = halt;
   room.askTimer = timers.setTimeout(() => {
     room.turning = cycle(room, deps, halt).finally(() => {
       if (room.turn === halt) room.turn = null;
     });
-  }, deps.config.DISCORD_ADDRESSED_DEBOUNCE_MS);
+  }, delay);
   return halt;
 }

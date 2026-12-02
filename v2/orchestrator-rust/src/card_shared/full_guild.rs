@@ -166,7 +166,7 @@ pub(super) fn scenes(c: &Connection, guild: &str, after: Option<i64>) -> Result<
         )
         .map_err(sql_error)?;
     let saved = q
-        .query_map(params![after, owner], |r| {
+        .query_map(params![after, &owner], |r| {
             Ok((r.get(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?))
         })
         .map_err(sql_error)?
@@ -185,7 +185,17 @@ pub(super) fn scenes(c: &Connection, guild: &str, after: Option<i64>) -> Result<
             }
         }
     }
-    Ok(json!({"cursor": cursor, "lines": lines}))
+    let standing: Option<String> = c
+        .query_row(
+            "SELECT json_group_object(a.key,json_extract(a.value,'$.place')) FROM card_tables t \
+             JOIN card_full_checkpoints k ON k.world=t.id, json_each(k.state,'$.game.actors') a \
+             WHERE t.owner=? AND t.retired_at IS NULL",
+            [owner],
+            |r| r.get(0),
+        )
+        .map_err(sql_error)?;
+    let standing: Value = serde_json::from_str(&standing.unwrap_or_default()).unwrap_or_default();
+    Ok(json!({"cursor": cursor, "lines": lines, "standing": standing}))
 }
 
 pub(super) async fn scenes_route(
@@ -378,14 +388,18 @@ mod tests {
         );
         save(&id, "three", json!([]));
         let line = json!({"seq": 3, "place": "pond", "id": "moth", "name": "Pip", "text": "second", "at": 7});
-        assert_eq!(
-            scenes(&c, GUILD, Some(1)).unwrap(),
-            json!({"cursor": 4, "lines": [line]})
+        let mut found = scenes(&c, GUILD, Some(1)).unwrap();
+        let home = store::world(&c, &id, T).unwrap().game["actors"]["moth"]["place"].take();
+        assert!(
+            home.is_string() && found["standing"]["moth"] == home,
+            "{found}"
         );
+        found["standing"].take();
         assert_eq!(
-            scenes(&c, GUILD, Some(4)).unwrap(),
-            json!({"cursor": 4, "lines": []})
+            found,
+            json!({"cursor": 4, "lines": [line], "standing": null})
         );
+        assert_eq!(scenes(&c, GUILD, Some(4)).unwrap()["lines"], json!([]));
         assert!(scenes(&c, "1 OR 1", Some(0)).is_err());
     }
 

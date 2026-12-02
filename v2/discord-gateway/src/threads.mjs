@@ -1,6 +1,8 @@
 import { guildState } from "./channel.mjs";
 import { residentIdentity } from "./identity.mjs";
 import { wait } from "./beats.mjs";
+import { createRoom, RING } from "./room.mjs";
+import { begin, hush } from "./turns.mjs";
 
 const PUBLIC_THREAD = 11;
 const WEEK_MINUTES = 10080;
@@ -43,6 +45,30 @@ async function say(room, line, threads, deps) {
   }
 }
 
+function heardAt(room, line, threadId, at) {
+  room.places ??= {};
+  if (room.places[line.place]?.channelId !== threadId) room.places[line.place] = { ...createRoom(room.guildId, threadId), faces: {} };
+  const spot = room.places[line.place];
+  spot.world = room.world;
+  spot.faces[line.id] = line;
+  const text = Array.from(line.text).slice(0, 400).join("");
+  spot.messages.push({ id: `scene:${line.seq}:${line.id}`, at, text, resident: line.id, scene: true });
+  spot.messages.splice(0, spot.messages.length - RING);
+  return spot;
+}
+
+function stir(room, place, standing, deps) {
+  const { config, timers } = deps;
+  const spot = room.places[place];
+  hush(spot, timers);
+  spot.heard += 1;
+  const cast = Object.values(spot.faces).filter((face) => standing?.[face.id] === place);
+  if (!config.DISCORD_PLACE_RUN || !cast.length) return;
+  const tuned = { ...config, DISCORD_MAX_RESIDENT_RUN: config.DISCORD_PLACE_RUN, DISCORD_CONTEXT_MESSAGES: Math.min(5, config.DISCORD_CONTEXT_MESSAGES) };
+  const send = (_spot, payload) => deps.send(room, { ...payload, threadId: spot.channelId });
+  begin(spot, { ...deps, config: tuned, cast, send, typing: null, notes: null }, timers, config.DISCORD_PLACE_QUIET_MS);
+}
+
 export async function follow(room, deps) {
   const { config, state, scenes, save, stats, sleep = wait, now = Date.now } = deps;
   if (!config.DISCORD_SCENE_THREADS || !room.world || room.following) return;
@@ -54,12 +80,16 @@ export async function follow(room, deps) {
     entry.scenes = found.cursor;
     entry.threads ??= {};
     save();
+    const spoken = new Set();
     for (const line of found.lines) {
       if (Number.isFinite(line.at) && now() - line.at > config.DISCORD_SCENE_FRESH_MS) continue;
       if (!(await say(room, line, entry.threads, deps))) continue;
       stats.actions.scene = (stats.actions.scene ?? 0) + 1;
+      heardAt(room, line, entry.threads[line.place], now());
+      spoken.add(line.place);
       await sleep(config.DISCORD_SCENE_GAP_MS);
     }
+    for (const place of spoken) stir(room, place, found.standing, deps);
     if (found.lines.length) save();
   } finally {
     room.following = false;
