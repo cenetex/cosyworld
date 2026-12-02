@@ -496,7 +496,7 @@ jobs:
           npm run regen:check
 
   production-unit:
-    name: Production JavaScript unit tests (${{ matrix.shard }}/3)
+    name: Production JavaScript unit tests (${{ matrix.shard }}/8)
     needs: [release-owner]
     if: needs.release-owner.outputs.owns == 'true'
     runs-on: ubuntu-latest
@@ -504,7 +504,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       CI: true
     steps:
@@ -532,7 +532,7 @@ jobs:
         run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Run unit tests
-        run: npx vitest run --shard=${{ matrix.shard }}/3 --maxWorkers=2
+        run: npx vitest run --shard=${{ matrix.shard }}/8 --maxWorkers=2
 
   production-rust-gate:
     name: Production Rust gate

@@ -4,7 +4,7 @@
     "about": "The chosen smokes are packed longest first into as few jobs as keep each lane near targetSeconds, never more than jobs, so a run stays under the account's 20 concurrent jobs. A smoke must run in budgetSeconds. Those measured over it are listed in overBudget: a rule never selects them, and they run only when their own script changes, until they are shortened and leave the list. The list only shrinks. Each job runs lanes smokes at a time. seconds holds each smoke's measured run time (fast check p50 to 2026-11-24, else the nightly's); an unlisted smoke counts defaultSeconds.",
     "jobs": 8,
     "lanes": 2,
-    "targetSeconds": 150,
+    "targetSeconds": 75,
     "budgetSeconds": 150,
     "overBudget": [
       "smoke-card-lock-quests",

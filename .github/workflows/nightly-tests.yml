@@ -1,0 +1,38 @@
+name: Nightly tests
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: All JavaScript unit tests (${{ matrix.shard }}/8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/checkout@v7
+        with:
+          repository: Tabyltop/CC-SRD
+          ref: c05c0438ea6c638bb7cb25224d97c9bd0e187c49
+          path: reference-library/rpg-systems/sources/cc-srd-5e
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npx vitest run --shard=${{ matrix.shard }}/8

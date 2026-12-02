@@ -102,15 +102,15 @@ jobs:
       # A stale generated output fails here with the fix (`npm run regen`).
       - run: npm run regen:check
 
-  # Three vitest shards balanced by test/durations.json, three workers each.
+  # Eight shards (test/durations.json); a JavaScript change runs the tests that import it.
   unit-shard:
-    name: JavaScript unit tests (${{ matrix.shard }}/3)
+    name: JavaScript unit tests (${{ matrix.shard }}/8)
     runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       CI: true
     steps:
@@ -121,7 +121,21 @@ jobs:
           cache: "npm"
           cache-dependency-path: package-lock.json
       - run: npm ci --prefer-offline --no-audit --no-fund
-      - run: npx vitest run --shard=${{ matrix.shard }}/3
+      - name: Run unit tests
+        env:
+          BASE: ${{ inputs.base }}
+          SHARD: ${{ matrix.shard }}/8
+        run: |
+          base="$BASE"
+          git cat-file -e "$base^{commit}" 2>/dev/null || base="$GITHUB_SHA~1"
+          git diff --name-only "$base" "$GITHUB_SHA" > "$RUNNER_TEMP/changed.txt"
+          mapfile -t files < <(node scripts/select-unit-tests.mjs "$RUNNER_TEMP/changed.txt")
+          echo "Unit tests: ${files[*]}"
+          case "${files[0]}" in
+            none) ;;
+            full) npx vitest run --shard="$SHARD" ;;
+            *) npx vitest related --run --passWithNoTests --shard="$SHARD" "${files[@]}" ;;
+          esac
 
   # Formatting checks use stable Rust and skip compilation.
   rustfmt:
@@ -167,8 +181,7 @@ jobs:
       - run: cargo test --locked --manifest-path v2/world-check-rust/Cargo.toml
       - run: cargo run --locked --manifest-path v2/world-check-rust/Cargo.toml -- v2
 
-  # The core smokes and every smoke the changed paths choose, packed by
-  # measured time into at most eight jobs (scripts/fast-smokes.json packing).
+  # The core smokes and the smokes changed paths choose (scripts/fast-smokes.json).
   smoke:
     name: Browser smokes (${{ matrix.smokes }})
     needs: plan
@@ -181,7 +194,10 @@ jobs:
     env:
       CI: true
     steps:
-      - *checkout
+      - &shallow
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
@@ -314,7 +330,7 @@ jobs:
     env:
       CI: true
     steps:
-      - *checkout
+      - *shallow
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
