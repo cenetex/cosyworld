@@ -41,7 +41,6 @@ async function say(room, line, threads, deps) {
       }
     }
   }
-  return false;
 }
 
 export async function follow(room, deps) {

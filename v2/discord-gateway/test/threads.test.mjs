@@ -51,8 +51,7 @@ test("the first look only marks the place in the story, then each place gets one
   assert.deepEqual(fixed.sent[0].allowedMentions, { parse: [] });
   assert.equal(fixed.sent[0].avatarURL, "https://cosyworld.example/faces/Pip.webp");
   assert.deepEqual(fixed.state.guilds.g1.threads, { pond: "t1", attic: "t2" });
-  assert.equal(fixed.state.guilds.g1.scenes, 10);
-  assert.equal(fixed.deps.stats.actions.scene, 4);
+  assert.deepEqual([fixed.state.guilds.g1.scenes, fixed.deps.stats.actions.scene], [10, 4]);
 });
 
 test("a deleted thread is opened again once, old lines are passed over, and a refusal loses only its line", async () => {
