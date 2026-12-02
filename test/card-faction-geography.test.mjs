@@ -3,6 +3,7 @@ import { factions } from "../v2/card-game/faction.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { guardOf } from "../v2/card-game/resident-guard.mjs";
 import { lifeWorld } from "./helpers/world-life.mjs";
+import { openGreekGate } from "./helpers/greek-gate.mjs";
 import { decodeSave, encodeSave, exits } from "../v2/card-game/world.mjs";
 
 const pack = packDefinition("greek-drama");
@@ -25,7 +26,11 @@ const land = (gateOpen) => [
   ...Object.entries(pack.places).flatMap(([from, p]) => p.exits.map((to) => [from, to])),
   ...pack.routes.filter((r) => !r.requires?.length || (gateOpen && isGate(r.from, r.to)))
     .map((r) => [r.from, r.to]),
-].filter(([from, to]) => !pack.places[from].retired && !pack.places[to].retired);
+].filter(([from, to]) =>
+  !pack.places[from].retired && !pack.places[to].retired &&
+  // The authored gate order blocks both directions while it is closed.
+  (gateOpen || (!isGate(from, to) && !isGate(to, from))),
+);
 function reached(edges, start) {
   const seen = new Set([start]), queue = [start];
   for (let i = 0; i < queue.length; i++)
@@ -73,7 +78,11 @@ describe("contested Greek geography", () => {
   it("keeps the authored Theban gate closed until its papers open it", () => {
     const s = lifeWorld({ place: GATE });
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
+    expect(exits(s, FIELD, "vale")).not.toContain(GATE);
     expect(reached(land(false), HARBOR)).not.toContain("greek-athens");
+    openGreekGate(s);
+    expect(exits(s, GATE, "vale")).toContain(FIELD);
+    expect(exits(s, FIELD, "vale")).toContain(GATE);
   });
 
   it("preserves land access and resource homes under every simultaneous posting", () => {
