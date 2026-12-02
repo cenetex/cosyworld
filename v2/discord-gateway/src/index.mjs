@@ -5,8 +5,9 @@ import { ensureChannel, guildState, loadState, saveState } from "./channel.mjs";
 import { castDue, castOf, createRoom, createStats, record, seed, summary } from "./room.mjs";
 import { startHealth } from "./health.mjs";
 import { wait } from "./beats.mjs";
-import { channelLines, conversationNotes, coordinate, ensureWorld, fetchCast } from "./orchestrator.mjs";
+import { channelLines, conversationNotes, coordinate, ensureWorld, fetchCast, sceneLines } from "./orchestrator.mjs";
 import { heard, hush } from "./turns.mjs";
+import { follow } from "./threads.mjs";
 
 const config = readConfig(process.env);
 
@@ -102,6 +103,11 @@ function ask(body, signal) {
 
 function poll() {
   lastTickAt = Date.now();
+  const scenes = (guild, after) => sceneLines(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, guild, after);
+  const open = (room, options) => channels.get(room.channelId)?.threads.create(options);
+  for (const room of rooms.values()) {
+    follow(room, { ...turnDeps(room), scenes, open }).catch(() => log(`scenes failed in guild ${room.guildId}`));
+  }
 }
 
 function turnDeps(room) {

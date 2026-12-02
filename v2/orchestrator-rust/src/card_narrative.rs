@@ -32,7 +32,7 @@ mod authored;
 #[path = "card_narrative/between.rs"]
 mod between;
 #[path = "card_narrative/channel.rs"]
-mod channel;
+pub(crate) mod channel;
 #[path = "card_narrative/conversation.rs"]
 mod conversation;
 use conversation::SpokenLine;

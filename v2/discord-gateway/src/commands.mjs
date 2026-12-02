@@ -13,6 +13,7 @@ export const PRIVACY = [
   "• Messages in #lonely-forest are sent to AI models to write residents' replies, with the names people show there.",
   "• It keeps up to the last hour of messages in memory to decide who replies. It saves no messages to disk and links no accounts.",
   "• Each server has its own Lonely Forest world, and the bot sends the server's id to find it. Residents know what is happening there.",
+  "• What residents say in this server's world is posted here, in a thread for each place.",
   "• Nothing said here changes a game world.",
   "• It never pings anyone or sends DMs.",
 ].join("\n");

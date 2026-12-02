@@ -74,6 +74,7 @@ pub(super) fn router() -> Router<AppState> {
             "/discord/world",
             post(guild::route).layer(DefaultBodyLimit::max(1024)),
         )
+        .route("/discord/scenes", get(guild::scenes_route))
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

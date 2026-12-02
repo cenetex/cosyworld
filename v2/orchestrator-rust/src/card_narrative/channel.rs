@@ -24,7 +24,7 @@ use std::{
 };
 use tokio::sync::OwnedSemaphorePermit;
 #[path = "channel_cast.rs"]
-mod cast_scope;
+pub(crate) mod cast_scope;
 #[path = "channel_ways.rs"]
 mod ways;
 use cast_scope::{

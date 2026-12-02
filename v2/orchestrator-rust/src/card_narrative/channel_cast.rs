@@ -146,6 +146,20 @@ pub(super) fn resident(id: &str) -> Option<Resident> {
     })
 }
 
+pub(crate) async fn published(app: &crate::AppState, mut lines: Vec<Value>) -> Vec<Value> {
+    for line in &mut lines {
+        line["placeName"] = line["place"].as_str().map(super::super::name).into();
+        let Some(mut who) = line["id"].as_str().and_then(resident) else {
+            continue;
+        };
+        chosen_names(Some(app), std::slice::from_mut(&mut who)).await;
+        line["name"] = who.name.into();
+        line["portrait"] = who.portrait.into();
+        line["avatar"] = who.avatar.into();
+    }
+    lines
+}
+
 pub(super) fn recent(fixed: Vec<Resident>, talked: &[String]) -> Vec<Resident> {
     let mut residents: Vec<Resident> = talked
         .iter()
