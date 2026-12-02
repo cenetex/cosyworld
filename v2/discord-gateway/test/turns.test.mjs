@@ -222,8 +222,7 @@ test("a passing lol does not lose the answer someone was waiting for", async () 
   await fixed.hear("m1", "Vale, where is the lamp?");
   await fixed.room.turning;
   assert.deepEqual(fixed.sent, ["Vale"]);
-  assert.equal(fixed.stats.skips["low-signal"], 1);
-  assert.equal(fixed.stats.actions.silent, 1);
+  assert.deepEqual([fixed.stats.skips["low-signal"], fixed.stats.actions.silent], [1, 1]);
   const alone = fixture([next("vale", 0.9)]);
   assert.equal(await alone.hear("m1", "lol"), undefined);
   assert.equal(alone.asks.length, 0);
