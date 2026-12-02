@@ -161,8 +161,8 @@ describe("deploy workflow", () => {
     for (const check of ["npm run lint", "npm run check:test-guards", "npm run regen:check"])
       expect(nodeGate).toContain(check);
     const unit = job("production-unit", "production-rust-gate");
-    expect(unit).toContain("shard: [1, 2, 3]");
-    expect(unit).toContain("npx vitest run --shard=${{ matrix.shard }}/3");
+    expect(unit).toContain("shard: [1, 2, 3, 4, 5, 6, 7, 8]");
+    expect(unit).toContain("npx vitest run --shard=${{ matrix.shard }}/8");
     expect(rustGate).toContain("uses: actions/cache/restore@v6");
     expect(rustGate).toContain(
       "restore-keys: ${{ runner.os }}-cargo-deps-v1-\n",

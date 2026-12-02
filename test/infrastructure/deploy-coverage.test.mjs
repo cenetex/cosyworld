@@ -9,6 +9,10 @@ const deployWorkflow = readFileSync(
   new URL("../../.github/workflows/deploy.yml", import.meta.url),
   "utf8",
 );
+const nightlyWorkflow = readFileSync(
+  new URL("../../.github/workflows/nightly-tests.yml", import.meta.url),
+  "utf8",
+);
 const vitestConfig = readFileSync(
   new URL("../../vitest.config.js", import.meta.url),
   "utf8",
@@ -16,9 +20,10 @@ const vitestConfig = readFileSync(
 
 describe("deployment checks", () => {
   it("runs every infrastructure test in the full unit shards for both release paths", () => {
-    for (const source of [checksWorkflow, deployWorkflow]) {
-      expect(source).toContain("npx vitest run --shard=${{ matrix.shard }}/3");
-    }
+    for (const source of [deployWorkflow, nightlyWorkflow])
+      expect(source).toContain("npx vitest run --shard=${{ matrix.shard }}/8");
+    expect(checksWorkflow).toContain('full) npx vitest run --shard="$SHARD" ;;');
+    expect(checksWorkflow).toContain("npx vitest related --run --passWithNoTests");
     expect(vitestConfig).toMatch(/include:\s*\[\s*'test\/\*\*\/\*\.test\.\{js,mjs\}'/);
   });
 
