@@ -10,7 +10,7 @@ function bump(table, key) {
 
 function run(messages) {
   let count = 0;
-  for (let index = messages.length - 1; index >= 0 && messages[index].resident; index -= 1) count += 1;
+  for (let index = messages.length - 1; index >= 0 && messages[index].resident && !messages[index].scene; index -= 1) count += 1;
   return count;
 }
 
@@ -34,7 +34,7 @@ export async function next(room, { config, cast, coordinate, stats, log }, signa
   try {
     result = await Promise.race([
       coordinate(payload(room, config, cast), halt.signal),
-      wait(config.DISCORD_COORDINATE_INLINE_MS * 2).then(() => null),
+      wait(config.DISCORD_COORDINATE_INLINE_MS * 2, halt.signal).then(() => null),
     ]);
   } catch {}
   signal?.removeEventListener("abort", stop);
@@ -78,10 +78,8 @@ async function cycle(room, deps, halt) {
     if (run(room.messages) >= config.DISCORD_MAX_RESIDENT_RUN) return bump(stats.skips, "resident-run");
     const id = await next(room, deps, halt.signal);
     const resident = cast.find((candidate) => candidate.id === id);
-    if (!resident || halt.signal.aborted || room.heard !== heard) {
-      if (!resident) bump(stats.actions, "silent");
-      return;
-    }
+    if (halt.signal.aborted || room.heard !== heard) return;
+    if (!resident) return bump(stats.actions, "silent");
     const stop = typist(room, typing, config.DISCORD_TYPING_MS);
     try {
       await sleep(Math.max(0, (room.lastResidentAt ?? 0) + config.DISCORD_LINE_GAP_MS - Date.now()), halt.signal);
@@ -124,18 +122,23 @@ export function hush(room, timers = globalThis) {
 
 export function heard(room, entry, deps, timers = globalThis) {
   if (!entry || entry.resident) return null;
+  const pending = Boolean(room.turn);
   hush(room, timers);
   const risks = assess(entry.text).risks.filter((risk) => !(risk === "low-signal" && entry.images?.length));
   if (risks.length) {
     bump(deps.stats.skips, risks[0]);
-    return null;
+    if (!pending) return null;
   }
+  return begin(room, deps, timers);
+}
+
+export function begin(room, deps, timers = globalThis, delay = deps.config.DISCORD_ADDRESSED_DEBOUNCE_MS) {
   const halt = new AbortController();
   room.turn = halt;
   room.askTimer = timers.setTimeout(() => {
     room.turning = cycle(room, deps, halt).finally(() => {
       if (room.turn === halt) room.turn = null;
     });
-  }, deps.config.DISCORD_ADDRESSED_DEBOUNCE_MS);
+  }, delay);
   return halt;
 }

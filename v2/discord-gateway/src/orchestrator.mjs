@@ -46,6 +46,23 @@ export async function ensureWorld(fetch, origin, token, guild) {
   }
 }
 
+export async function sceneLines(fetch, origin, token, guild, after = null) {
+  try {
+    const from = after === null ? "" : `&after=${after}`;
+    const response = await fetch(`${origin}/discord/scenes?guild=${encodeURIComponent(guild)}${from}`, {
+      headers: headers(token),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    const body = response.status === 200 ? await response.json() : null;
+    if (!Number.isSafeInteger(body?.cursor)) return null;
+    const text = (line, key) => typeof line?.[key] === "string" && line[key] !== "";
+    const lines = (Array.isArray(body.lines) ? body.lines : []).filter((line) => ["place", "id", "name", "text"].every((key) => text(line, key)));
+    return { cursor: body.cursor, lines, standing: body.standing ?? null };
+  } catch {
+    return null;
+  }
+}
+
 export async function coordinate(fetch, origin, token, body, signal) {
   try {
     const response = await fetch(`${origin}/discord/coordinate`, {

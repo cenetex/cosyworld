@@ -24,7 +24,7 @@ use std::{
 };
 use tokio::sync::OwnedSemaphorePermit;
 #[path = "channel_cast.rs"]
-mod cast_scope;
+pub(crate) mod cast_scope;
 #[path = "channel_ways.rs"]
 mod ways;
 use cast_scope::{
@@ -59,7 +59,7 @@ const SHARES: &str = "[shares an image]";
 const IMAGE_HOSTS: [&str; 2] = ["cdn.discordapp.com", "media.discordapp.net"];
 const IMAGES_PER_MESSAGE: usize = 2;
 const IMAGES_PER_REQUEST: usize = 4;
-const REPLIES_PER_MESSAGE: usize = 2;
+const REPLIES_PER_MESSAGE: usize = 6;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 struct Resident {
@@ -1612,7 +1612,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_resident_answers_another_resident_who_named_it_and_two_replies_are_enough() {
+    async fn a_resident_answers_another_resident_who_named_it_and_six_replies_are_enough() {
         let reply = "Only the wind.";
         let mut body = json!({
             "pack": "lonely-forest",
@@ -1629,8 +1629,8 @@ mod tests {
         let heard = "Skull says, \u{201c}RATi, did you hear that?\u{201d}";
         assert_eq!(turn_of(&requests[0], "user"), heard);
         assert!(turn_of(&requests[0], "assistant").contains("Jun said: \"Is anyone awake?\""));
-        let line = json!({"resident": "vale", "text": "Only the owls."});
-        body["messages"].as_array_mut().unwrap().push(line);
+        let more = vec![json!({"resident": "vale", "text": "Only the owls."}); 5];
+        body["messages"].as_array_mut().unwrap().extend(more);
         let (_, enough, asked) = post_lines("{}", Some(reply), TOKEN, body).await;
         assert_eq!(enough, json!({"lines": [], "reason": "enough"}));
         assert!(asked.is_empty());

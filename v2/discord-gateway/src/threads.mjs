@@ -1,0 +1,97 @@
+import { guildState } from "./channel.mjs";
+import { residentIdentity } from "./identity.mjs";
+import { wait } from "./beats.mjs";
+import { createRoom, RING } from "./room.mjs";
+import { begin, hush } from "./turns.mjs";
+
+const PUBLIC_THREAD = 11;
+const WEEK_MINUTES = 10080;
+const UNKNOWN_CHANNEL = 10003;
+
+async function threadFor(room, line, threads, { open, log }) {
+  if (threads[line.place]) return threads[line.place];
+  try {
+    const name = Array.from(line.placeName || line.place).slice(0, 100).join("");
+    const thread = await open(room, { name, type: PUBLIC_THREAD, autoArchiveDuration: WEEK_MINUTES });
+    if (typeof thread?.id === "string") threads[line.place] = thread.id;
+  } catch (error) {
+    log(`thread failed code=${error?.code ?? "error"} guild=${room.guildId} channel=${room.channelId}`);
+  }
+  return threads[line.place] ?? null;
+}
+
+async function say(room, line, threads, deps) {
+  const { config, send, log } = deps;
+  const identity = residentIdentity(line, config.ORCHESTRATOR_URL);
+  for (const retry of [false, true]) {
+    const threadId = await threadFor(room, line, threads, deps);
+    if (!threadId) return false;
+    try {
+      await send(room, {
+        content: line.text,
+        threadId,
+        username: identity.username,
+        avatarURL: identity.avatarUrl ?? undefined,
+        allowedMentions: { parse: [] },
+      });
+      return true;
+    } catch (error) {
+      if (error?.code === UNKNOWN_CHANNEL) delete threads[line.place];
+      if (retry || error?.code !== UNKNOWN_CHANNEL) {
+        log(`scene line failed code=${error?.code ?? "error"} guild=${room.guildId} channel=${room.channelId}`);
+        return false;
+      }
+    }
+  }
+}
+
+function heardAt(room, line, threadId, at) {
+  room.places ??= {};
+  if (room.places[line.place]?.channelId !== threadId) room.places[line.place] = { ...createRoom(room.guildId, threadId), faces: {} };
+  const spot = room.places[line.place];
+  spot.world = room.world;
+  spot.faces[line.id] = line;
+  const text = Array.from(line.text).slice(0, 400).join("");
+  spot.messages.push({ id: `scene:${line.seq}:${line.id}`, at, text, resident: line.id, scene: true });
+  spot.messages.splice(0, spot.messages.length - RING);
+  return spot;
+}
+
+function stir(room, place, standing, deps) {
+  const { config, timers } = deps;
+  const spot = room.places[place];
+  hush(spot, timers);
+  spot.heard += 1;
+  const cast = Object.values(spot.faces).filter((face) => standing?.[face.id] === place);
+  if (!config.DISCORD_PLACE_RUN || !cast.length) return;
+  const tuned = { ...config, DISCORD_MAX_RESIDENT_RUN: config.DISCORD_PLACE_RUN, DISCORD_CONTEXT_MESSAGES: Math.min(5, config.DISCORD_CONTEXT_MESSAGES) };
+  const send = (_spot, payload) => deps.send(room, { ...payload, threadId: spot.channelId });
+  begin(spot, { ...deps, config: tuned, cast, send, typing: null, notes: null }, timers, config.DISCORD_PLACE_QUIET_MS);
+}
+
+export async function follow(room, deps) {
+  const { config, state, scenes, save, stats, sleep = wait, now = Date.now } = deps;
+  if (!config.DISCORD_SCENE_THREADS || !room.world || room.following) return;
+  room.following = true;
+  try {
+    const entry = guildState(state, room.guildId);
+    const found = await scenes(room.guildId, entry.scenes ?? null);
+    if (!found || (found.cursor === entry.scenes && !found.lines.length)) return;
+    entry.scenes = found.cursor;
+    entry.threads ??= {};
+    save();
+    const spoken = new Set();
+    for (const line of found.lines) {
+      if (Number.isFinite(line.at) && now() - line.at > config.DISCORD_SCENE_FRESH_MS) continue;
+      if (!(await say(room, line, entry.threads, deps))) continue;
+      stats.actions.scene = (stats.actions.scene ?? 0) + 1;
+      heardAt(room, line, entry.threads[line.place], now());
+      spoken.add(line.place);
+      await sleep(config.DISCORD_SCENE_GAP_MS);
+    }
+    for (const place of spoken) stir(room, place, found.standing, deps);
+    if (found.lines.length) save();
+  } finally {
+    room.following = false;
+  }
+}

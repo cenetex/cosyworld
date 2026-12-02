@@ -211,6 +211,23 @@ test("promotion and commands are never asked about", async () => {
   assert.equal(fixed.stats.skips.promo, 1);
 });
 
+test("a passing lol does not lose the answer someone was waiting for", async () => {
+  let fixed;
+  const laugh = async () => {
+    await null;
+    fixed.hear("m2", "lol");
+    return next("vale", 0.9);
+  };
+  fixed = fixture([laugh, next("vale", 0.9), next("none", 0.9)]);
+  await fixed.hear("m1", "Vale, where is the lamp?");
+  await fixed.room.turning;
+  assert.deepEqual(fixed.sent, ["Vale"]);
+  assert.deepEqual([fixed.stats.skips["low-signal"], fixed.stats.actions.silent], [1, 1]);
+  const alone = fixture([next("vale", 0.9)]);
+  assert.equal(await alone.hear("m1", "lol"), undefined);
+  assert.equal(alone.asks.length, 0);
+});
+
 test("after a resident's line, the next Jev state and voice request both hold it as that resident's", async () => {
   const said = ["I smell rain.", "The trees are restless tonight, Ash."];
   const voices = [];

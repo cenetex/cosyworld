@@ -3,7 +3,12 @@ use super::{
     actor_id, admit, bindings, blocking, db, floor, leave, now, reply, store, turn, writer, World,
 };
 use crate::AppState;
-use axum::{extract::State, http::HeaderMap, response::Response, Json};
+use axum::{
+    extract::{Query, State},
+    http::HeaderMap,
+    response::Response,
+    Json,
+};
 use rusqlite::{params, Connection, TransactionBehavior};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -138,6 +143,85 @@ pub(super) async fn route(
     )
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Scenes {
+    guild: String,
+    #[serde(default)]
+    after: Option<i64>,
+}
+
+pub(super) fn scenes(c: &Connection, guild: &str, after: Option<i64>) -> Result<Value> {
+    let owner = owner(guild)?;
+    let latest = "SELECT coalesce(max(seq),0) FROM card_full_scenes";
+    let Some(after) = after else {
+        let cursor: i64 = c.query_row(latest, [], |r| r.get(0)).map_err(sql_error)?;
+        return Ok(json!({"cursor": cursor, "lines": []}));
+    };
+    let mut q = c
+        .prepare(
+            "SELECT seq,room,content FROM card_full_scenes WHERE seq>?1 AND world=(SELECT id \
+             FROM card_tables WHERE owner=?2 AND retired_at IS NULL ORDER BY created DESC,id \
+             LIMIT 1) ORDER BY seq LIMIT 20",
+        )
+        .map_err(sql_error)?;
+    let saved = q
+        .query_map(params![after, &owner], |r| {
+            Ok((r.get(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?))
+        })
+        .map_err(sql_error)?
+        .collect::<std::result::Result<Vec<(i64, String, String)>, _>>()
+        .map_err(sql_error)?;
+    let (mut cursor, mut lines) = (after, Vec::new());
+    for (seq, room, content) in saved {
+        cursor = seq;
+        let scene: Value = serde_json::from_str(&content).unwrap_or_default();
+        for line in scene["lines"].as_array().into_iter().flatten() {
+            if let (Some(id), Some(text)) = (line["actorId"].as_str(), line["text"].as_str()) {
+                lines.push(
+                    json!({"seq": seq, "place": room, "id": id, "name": line["speaker"],
+                    "text": text, "at": scene["starts_at"]}),
+                );
+            }
+        }
+    }
+    let standing: Option<String> = c
+        .query_row(
+            "SELECT json_group_object(a.key,json_extract(a.value,'$.place')) FROM card_tables t \
+             JOIN card_full_checkpoints k ON k.world=t.id, json_each(k.state,'$.game.actors') a \
+             WHERE t.owner=? AND t.retired_at IS NULL",
+            [owner],
+            |r| r.get(0),
+        )
+        .map_err(sql_error)?;
+    let standing: Value = serde_json::from_str(&standing.unwrap_or_default()).unwrap_or_default();
+    Ok(json!({"cursor": cursor, "lines": lines, "standing": standing}))
+}
+
+pub(super) async fn scenes_route(
+    State(state): State<AppState>,
+    h: HeaderMap,
+    Query(query): Query<Scenes>,
+) -> Response {
+    let app = state.clone();
+    let read = blocking(move || {
+        if !authorized(&h) {
+            return Err("Sign in with your passkey.".into());
+        }
+        admit(&format!("discord-scenes:{}", owner(&query.guild)?))?;
+        scenes(&db(&state)?, &query.guild, query.after)
+    });
+    let mut body = match read.await {
+        Ok(body) => body,
+        Err(error) => return reply(Err(error)),
+    };
+    let lines = serde_json::from_value(body["lines"].take()).unwrap_or_default();
+    body["lines"] = json!(
+        crate::routes::card_game::narrative::channel::cast_scope::published(&app, lines).await
+    );
+    reply(Ok(body))
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::{super::store as tables, retire, run as play, Command};
@@ -269,6 +353,82 @@ mod tests {
         assert!(retire::open(&c, "old").is_err());
         assert!(store::world(&c, &id, T + 1).is_ok());
         assert_eq!(ensure(&c, GUILD, T + 2).unwrap(), id);
+    }
+
+    #[test]
+    fn a_servers_scenes_come_in_order_after_the_cursor_and_only_avatars_speak() {
+        let (_, c) = open();
+        let id = ensure(&c, GUILD, T).unwrap();
+        let other = ensure(&c, "100000000000000002", T).unwrap();
+        let save = |world: &str, play: &str, lines: Value| {
+            c.execute(
+                "INSERT INTO card_full_scenes(world,room,play,content) VALUES(?,'pond',?,?)",
+                params![
+                    world,
+                    play,
+                    json!({"lines": lines, "starts_at": 7}).to_string()
+                ],
+            )
+            .unwrap();
+        };
+        let said = |id: Value, text: &str| json!({"actorId": id, "speaker": "Pip", "text": text, "reflection": {"thought": "hidden"}});
+        save(&id, "one", json!([said(json!("moth"), "first")]));
+        assert_eq!(
+            scenes(&c, GUILD, None).unwrap(),
+            json!({"cursor": 1, "lines": []})
+        );
+        save(&other, "theirs", json!([said(json!("moth"), "elsewhere")]));
+        save(
+            &id,
+            "two",
+            json!([
+                said(Value::Null, "the pond ripples"),
+                said(json!("moth"), "second")
+            ]),
+        );
+        save(&id, "three", json!([]));
+        let line = json!({"seq": 3, "place": "pond", "id": "moth", "name": "Pip", "text": "second", "at": 7});
+        let mut found = scenes(&c, GUILD, Some(1)).unwrap();
+        let home = store::world(&c, &id, T).unwrap().game["actors"]["moth"]["place"].take();
+        assert!(
+            home.is_string() && found["standing"]["moth"] == home,
+            "{found}"
+        );
+        found["standing"].take();
+        assert_eq!(
+            found,
+            json!({"cursor": 4, "lines": [line], "standing": null})
+        );
+        assert_eq!(scenes(&c, GUILD, Some(4)).unwrap()["lines"], json!([]));
+        assert!(scenes(&c, "1 OR 1", Some(0)).is_err());
+    }
+
+    #[tokio::test]
+    async fn the_scenes_route_gives_each_line_its_place_name_and_face() {
+        let token = "discord-bot-token-for-tests-000000000000";
+        std::env::set_var("COSYWORLD_BOT_TOKEN", token);
+        let (path, c) = open();
+        let id = ensure(&c, GUILD, T).unwrap();
+        let scene = json!({"lines": [{"actorId": "moth", "speaker": "Moth", "text": "Hi."}]});
+        c.execute(
+            "INSERT INTO card_full_scenes(world,room,play,content) VALUES(?,'pond','p',?)",
+            params![id, scene.to_string()],
+        )
+        .unwrap();
+        let mut h = HeaderMap::new();
+        h.insert("authorization", format!("Bearer {token}").parse().unwrap());
+        let query = Query(Scenes {
+            guild: GUILD.into(),
+            after: Some(0),
+        });
+        let found = scenes_route(State(crate::test_app_state(Some(path))), h, query).await;
+        let body = axum::body::to_bytes(found.into_body(), 65536)
+            .await
+            .unwrap();
+        let line = serde_json::from_slice::<Value>(&body).unwrap()["lines"][0].take();
+        let text = |key: &str| line[key].as_str().unwrap_or_default().to_string();
+        assert_eq!(text("name"), "Pip");
+        assert!(text("placeName") != "pond" && text("portrait").starts_with("/card-game/"));
     }
 
     #[tokio::test]
