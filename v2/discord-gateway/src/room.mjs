@@ -165,6 +165,7 @@ export function awareness(room, now) {
     if (key && now - entry.at <= ACTIVE_MS) seen.set(key, entry.at);
   }
   const active = [...seen.entries()]
+    .filter(([key]) => Array.from(key).length <= 32)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 12)
     .map(([key]) => key);

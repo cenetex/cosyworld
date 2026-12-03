@@ -86,6 +86,15 @@ test("each request carries the channel as seen in memory", () => {
   });
 });
 
+test("a resident whose id is longer than a name is left out of the active names", () => {
+  const room = createRoom("g1", "c1");
+  const id = "greek-story-euripides-hippolytus-second";
+  room.messages.push({ id: "a", at: 1000, text: "Who is here?", author: "Mara" }, { id: "b", at: 2000, text: "I am.", resident: id });
+  const body = requestBody(room, config, id, 3000);
+  assert.deepEqual(body.channel.active, ["Mara"]);
+  assert.equal(body.channel.residents[0].id, id);
+});
+
 
 test("a resident who spoke last goes on with continuing", () => {
   const room = createRoom("g1", "c1");
