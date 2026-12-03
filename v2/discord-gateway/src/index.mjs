@@ -5,11 +5,9 @@ import { ensureChannel, guildState, loadState, saveState, sender } from "./chann
 import { castDue, castOf, createRoom, createStats, record, seed, summary, trim } from "./room.mjs";
 import { startHealth } from "./health.mjs";
 import { wait } from "./beats.mjs";
-import { channelLines, conversationNotes, coordinate, ensureWorld, fetchCast, packArt, sceneLines } from "./orchestrator.mjs";
-import { drawScene, sceneOf } from "./scene.mjs";
+import { channelLines, conversationNotes, coordinate, ensureWorld, fetchCast, placePictures, sceneLines } from "./orchestrator.mjs";
 import { heard, hush } from "./turns.mjs";
 import { follow } from "./threads.mjs";
-import { residentIdentity } from "./identity.mjs";
 
 const config = readConfig(process.env);
 
@@ -26,7 +24,7 @@ const rooms = new Map();
 const webhooks = new Map();
 const channels = new Map();
 let cast = [];
-let art = { places: {}, faces: {}, items: {} };
+let pictures = {};
 const stats = createStats();
 const startedAt = Date.now();
 let lastTickAt = null;
@@ -47,8 +45,8 @@ async function refreshCast() {
   const next = await fetchCast(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, config.DISCORD_PACK);
   if (next) cast = next;
   else log("cast unavailable");
-  const shown = await packArt(fetch, config.ORCHESTRATOR_URL);
-  if (shown) art = shown;
+  const shown = await placePictures(fetch, config.ORCHESTRATOR_URL);
+  if (shown) pictures = shown;
   else log("place pictures unavailable");
 }
 
@@ -122,12 +120,7 @@ function poll() {
   const open = (room, options) => channels.get(room.channelId)?.threads.create(options);
   for (const room of rooms.values()) {
     for (const kept of [room, ...Object.values(room.places ?? {})]) trim(kept, lastTickAt);
-    const faceOf = (id) => {
-      const resident = (castOf(room, cast) ?? []).find((one) => one.id === id);
-      return resident ? residentIdentity(resident, config.ORCHESTRATOR_URL).avatarUrl : null;
-    };
-    const draw = (place, here) => drawScene(sceneOf(art, place, here, faceOf), fetch);
-    follow(room, { ...turnDeps(room), scenes, open, draw, picture: (place) => art.places[place] ?? null }).catch(() => log(`scenes failed in guild ${room.guildId}`));
+    follow(room, { ...turnDeps(room), scenes, open, picture: (place) => pictures[place] ?? null }).catch(() => log(`scenes failed in guild ${room.guildId}`));
   }
 }
 

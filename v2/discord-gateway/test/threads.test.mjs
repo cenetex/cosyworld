@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readConfig } from "../src/config.mjs";
 import { emptyState } from "../src/channel.mjs";
 import { createRoom, createStats } from "../src/room.mjs";
-import { packArt, sceneLines } from "../src/orchestrator.mjs";
+import { placePictures, sceneLines } from "../src/orchestrator.mjs";
 import { follow } from "../src/threads.mjs";
 
 const NOW = 1000000;
@@ -92,7 +92,7 @@ test("scene lines are read with the bot token and anything unreadable is nothing
   const reply = (status, body) => async (url, options) => (calls.push([url, options.headers.authorization]), { status, json: async () => body });
   const good = { seq: 2, place: "pond", id: "moth", name: "Pip", text: "Hi." };
   const found = await sceneLines(reply(200, { cursor: 2, lines: [good, { place: "pond", name: "Pip", text: "" }, null] }), "https://x", "tok", "123", 1);
-  assert.deepEqual(found, { cursor: 2, lines: [good], standing: null, lying: null });
+  assert.deepEqual(found, { cursor: 2, lines: [good], standing: null });
   assert.deepEqual(calls[0], ["https://x/discord/scenes?guild=123&after=1", "Bearer tok"]);
   await sceneLines(reply(200, { cursor: 0, lines: [] }), "https://x", "tok", "123");
   assert.equal(calls[1][0], "https://x/discord/scenes?guild=123");
@@ -206,41 +206,10 @@ test("a place whose thread is older than its picture posts once, a refused post 
   assert.deepEqual(off.sent.map((sent) => sent.content), ["Hello."]);
 });
 
-test("place, face and item art come from the public pack catalog and anything unreadable is nothing", async () => {
+test("place pictures come from the public pack catalog and anything unreadable is nothing", async () => {
   const reply = (status, body) => async () => ({ status, json: async () => body });
-  const catalog = {
-    hub: { places: ["station"], avatars: ["vale"] },
-    packs: [
-      { places: { pond: { backdrop: "assets/pond.webp" }, bad: { backdrop: "../secret" }, odd: { backdrop: "https://elsewhere/x.png" } }, avatars: { pip: { portrait: "assets/pip.webp" } }, items: { reed: { art: "assets/reed.png" }, odd: { art: "../x" } } },
-      { places: ["x"] },
-    ],
-  };
-  assert.deepEqual(await packArt(reply(200, catalog), "https://x"), {
-    places: { pond: "https://x/card-game/assets/pond.webp" },
-    faces: { pip: "https://x/card-game/assets/pip.webp" },
-    items: { reed: "https://x/card-game/assets/reed.png" },
-  });
-  assert.equal(await packArt(reply(200, { packs: [] }), "https://x"), null);
-  assert.equal(await packArt(reply(503, {}), "https://x"), null);
-});
-
-test("a place post carries the drawn scene as its picture when one is drawn", async () => {
-  const drawn = Buffer.from("scene");
-  const asked = [];
-  const page = { cursor: 1, standing: { pip: "pond" }, lying: { reed: "pond" }, lines: [line(1, "pond", "Pip", "One.")] };
-  const fixed = fixture([page], {
-    picture: () => "https://cosyworld.example/card-game/assets/pond.webp",
-    draw: async (place, here) => (asked.push([place, here]), drawn),
-  });
-  fixed.state.guilds.g1 = { scenes: 0 };
-  await follow(fixed.room, fixed.deps);
-  assert.deepEqual(asked, [["pond", { standing: { pip: "pond" }, lying: { reed: "pond" } }]]);
-  assert.deepEqual(fixed.sent[0].files, [{ attachment: drawn, name: "scene.webp" }]);
-  assert.deepEqual(fixed.sent[0].embeds, [{ image: { url: "attachment://scene.webp" } }]);
-  assert.equal(fixed.sent[0].avatarURL, "https://cosyworld.example/card-game/assets/pond.webp");
-  const plain = fixture([page], { picture: () => "https://cosyworld.example/card-game/assets/pond.webp", draw: async () => null });
-  plain.state.guilds.g1 = { scenes: 0 };
-  await follow(plain.room, plain.deps);
-  assert.equal(plain.sent[0].files, undefined);
-  assert.deepEqual(plain.sent[0].embeds, [{ image: { url: "https://cosyworld.example/card-game/assets/pond.webp" } }]);
+  const catalog = { hub: { places: { station: { name: "Empty station" } } }, packs: [{ places: { pond: { backdrop: "assets/pond.webp" }, bad: { backdrop: "../secret" }, odd: { backdrop: "https://elsewhere/x.png" } } }, { places: ["x"] }] };
+  assert.deepEqual(await placePictures(reply(200, catalog), "https://x"), { pond: "https://x/card-game/assets/pond.webp" });
+  assert.equal(await placePictures(reply(200, { packs: [] }), "https://x"), null);
+  assert.equal(await placePictures(reply(503, {}), "https://x"), null);
 });
