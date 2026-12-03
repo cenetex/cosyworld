@@ -239,6 +239,21 @@ test("a turn cancelled before a speaker is chosen is counted, and a hush drops t
   assert.equal(gone.asks.length, 1);
 });
 
+test("a failed send is logged by code and counted, never with the line's words", async () => {
+  const fixed = fixture([next("vale", 0.9), next("vale", 0.9)], {
+    send: async () => {
+      throw Object.assign(new Error("Missing Permissions for the pond line"), { code: 50013 });
+    },
+  });
+  await fixed.hear("m1", "Vale, hello");
+  assert.deepEqual(fixed.sent, []);
+  assert.equal(fixed.asks.length, 1);
+  assert.equal(fixed.stats.failures["send-50013"], 1);
+  assert.ok(fixed.logs.includes("turn failed code=50013 guild=g1 channel=c1"));
+  assert.ok(fixed.logs.every((line) => !line.includes("pond") && !line.includes("hello")));
+  assert.match(summary(fixed.stats), /failures=send-50013:1$/);
+});
+
 test("a Jev miss falls back to the named resident once, otherwise silence", async () => {
   const fixed = fixture([{ answers: null, reason: "jev-timeout" }, { answers: null, reason: "jev-timeout" }]);
   await fixed.hear("m1", "Skull, are you there?");

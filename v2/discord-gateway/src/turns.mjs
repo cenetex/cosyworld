@@ -107,7 +107,10 @@ async function cycle(room, deps, halt) {
       stats.replies += 1;
       bump(stats.actions, "speak");
       save?.(state);
-    } catch {
+    } catch (error) {
+      const code = String(error?.code ?? "error");
+      bump(stats.failures, `send-${code}`);
+      log(`turn failed code=${code} ${where(room)}`);
       return;
     } finally {
       stop();

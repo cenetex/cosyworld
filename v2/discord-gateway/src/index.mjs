@@ -1,7 +1,7 @@
 import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
 import { readConfig } from "./config.mjs";
 import { commandDefinitions, dispatch } from "./commands.mjs";
-import { ensureChannel, guildState, loadState, saveState } from "./channel.mjs";
+import { ensureChannel, guildState, loadState, saveState, sender } from "./channel.mjs";
 import { castDue, castOf, createRoom, createStats, record, seed, summary } from "./room.mjs";
 import { startHealth } from "./health.mjs";
 import { wait } from "./beats.mjs";
@@ -93,6 +93,15 @@ async function watch(guild) {
   rooms.set(found.channel.id, room);
 }
 
+const send = sender(
+  (room) => webhooks.get(room.channelId),
+  (room) => {
+    const guild = client.guilds.cache.get(room.guildId);
+    return guild ? watch(guild) : null;
+  },
+  { log },
+);
+
 function jot(body) {
   return conversationNotes(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, body);
 }
@@ -116,7 +125,7 @@ function turnDeps(room) {
     cast: castOf(room, cast),
     state,
     lines: (body, signal) => channelLines(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, body, signal),
-    send: (room, payload) => webhooks.get(room.channelId)?.send(payload),
+    send,
     typing: (room) => channels.get(room.channelId)?.sendTyping(),
     save,
     log,
@@ -200,6 +209,13 @@ client.on(Events.InteractionCreate, async (interaction) => {
     log(`reply failed: ${error?.code ?? "error"}`);
   }
 });
+
+for (const signal of ["SIGTERM", "SIGINT"]) {
+  process.once(signal, () => {
+    log(summary(stats));
+    process.exit(0);
+  });
+}
 
 startHealth(8080, () => ({
   ready: client.isReady(),

@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readConfig } from "../src/config.mjs";
-import { TOPIC, emptyState, ensureChannel, loadState, saveState, today } from "../src/channel.mjs";
+import { REPAIR_MS, TOPIC, UNKNOWN_WEBHOOK, emptyState, ensureChannel, loadState, saveState, sender, today } from "../src/channel.mjs";
 
 const config = readConfig({});
 
@@ -134,4 +134,44 @@ test("state round-trips through a temp file", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("a send to a deleted webhook sets the guild up again, once per interval", async () => {
+  const logs = [];
+  const repaired = [];
+  let clock = 1000;
+  let gone = true;
+  const hook = {
+    send: async (payload) => {
+      if (gone) throw Object.assign(new Error("Unknown Webhook"), { code: UNKNOWN_WEBHOOK });
+      return { id: "s1", payload };
+    },
+  };
+  const send = sender(() => hook, (room) => repaired.push(room.guildId), { log: (line) => logs.push(line), now: () => clock });
+  const room = { guildId: "g1", channelId: "c1" };
+  await assert.rejects(send(room, { content: "hello" }), { code: UNKNOWN_WEBHOOK });
+  await assert.rejects(send(room, { content: "hello" }), { code: UNKNOWN_WEBHOOK });
+  await assert.rejects(send({ guildId: "g2", channelId: "c2" }, { content: "hello" }), { code: UNKNOWN_WEBHOOK });
+  assert.deepEqual(repaired, ["g1", "g2"]);
+  assert.deepEqual(logs, ["webhook gone, setting up again in guild g1", "webhook gone, setting up again in guild g2"]);
+  clock += REPAIR_MS;
+  await assert.rejects(send(room, { content: "hello" }), { code: UNKNOWN_WEBHOOK });
+  assert.deepEqual(repaired, ["g1", "g2", "g1"]);
+  gone = false;
+  assert.equal((await send(room, { content: "hello" })).id, "s1");
+  assert.equal(await sender(() => undefined, () => {}, { log: () => {} })(room, {}), undefined);
+});
+
+test("other send errors and a failed setup do not loop", async () => {
+  const logs = [];
+  let repairs = 0;
+  const denied = { send: async () => { throw Object.assign(new Error("Missing Permissions"), { code: 50013 }); } };
+  const plain = sender(() => denied, () => (repairs += 1), { log: (line) => logs.push(line) });
+  await assert.rejects(plain({ guildId: "g1" }, {}), { code: 50013 });
+  assert.equal(repairs, 0);
+  const missing = { send: async () => { throw Object.assign(new Error("Unknown Webhook"), { code: UNKNOWN_WEBHOOK }); } };
+  const broken = sender(() => missing, async () => { throw new Error("no"); }, { log: (line) => logs.push(line) });
+  await assert.rejects(broken({ guildId: "g1" }, {}), { code: UNKNOWN_WEBHOOK });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(logs, ["webhook gone, setting up again in guild g1", "webhook setup failed in guild g1"]);
 });
