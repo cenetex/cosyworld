@@ -1,5 +1,6 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
+import { resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
 import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, exits as placeExits, packOf, variantOf } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
@@ -1891,16 +1892,16 @@ let packStepAt = -Infinity,
   packPlace = null;
 function openPack() {
   if (!pack.open()) return;
-  dropQueuedPlay();
+  const next = transitionOpenPack();
+  if (next.dropQueuedPlay) dropQueuedPlay();
   lastPlayAt = -Infinity;
-  selectCards([]);
-  // A play that just rested the beat does not hold the pack's button back.
-  restedChoice = null;
-  expandedHolders.clear();
-  avatarFan = null;
-  roomFan = null;
-  questOpen = false;
-  rowCollapsed = false;
+  selectCards(next.selected);
+  restedChoice = next.restedChoice;
+  if (next.clearExpandedHolders) expandedHolders.clear();
+  avatarFan = next.avatarFan;
+  roomFan = next.roomFan;
+  questOpen = next.questOpen;
+  rowCollapsed = next.rowCollapsed;
   render();
   const frames = pack.ids
     .map((id) => handCard(id)?.closest(".card-frame"))
@@ -1931,20 +1932,6 @@ const meetingCard = (id) => people[id] && id !== currentActor(world) && cardIsCo
   !isLockedBox(world, id) && pack.ids.every((other) => other === id);
 // A tap on a pack's card: the stack opens; during the run a tap finishes it.
 // An open pack's card is chosen as any card is.
-function packTap(id) {
-  if (!pack.has(id) || meetingCard(id)) return false;
-  if (pack.state === "closed") {
-    if (pack.frameFor(id)?.top) openPack();
-    return true;
-  }
-  if (pack.running) {
-    skipPack();
-    return true;
-  }
-  return false;
-}
-// Tapping away, Escape or Done: the pack goes back into the hand, a run
-// first finishing at once. Cards still face down stay face down.
 function packDismiss() {
   if (!["open", "running", "turned"].includes(pack.state)) return;
   if (pack.dismiss({ unturned: cardIsCovered, turnNow: packTurnNow, tierOf: packTier }))
@@ -1955,105 +1942,39 @@ function choose(id) {
   if (reviewing) returnToLive();
   queueChoice();
   const room = roomStack(id);
-  if (roomFan && roomFan !== room?.kind) {
-    if (roomFan === "locks") selected = selected.filter((card) => !roomLocks.includes(card));
-    roomFan = null;
-  }
-  if (packTap(id)) return;
-  if (things[id] && selected.includes(id) &&
-    (restedChoice === choiceKey() || (rowCollapsed && cardIsClosed(id)))) {
-    restedChoice = null;
-    rowCollapsed = false;
-    render();
-    return;
-  }
-  dropQueuedPlay();
+  const actor = currentActor(world);
+  const meeting = meetingCard(id);
+  const next = transitionHandTap(
+    { selected, roomFan, avatarFan, questOpen, rowCollapsed, restedChoice, expandedHolders },
+    {
+      id, actor, placeHere: placeHere(), room, roomLocks,
+      packState: pack.state, packHas: pack.has(id), packTop: Boolean(pack.frameFor(id)?.top),
+      packRunning: pack.running, meeting, isThing: Boolean(things[id]), choiceKey: choiceKey(),
+      isClosed: cardIsClosed(id), closedOf: cardIsClosed, isPlace: (card) => Boolean(places[card]),
+      holder: tableHolder(world, id), isSharedMeal: sharedMeal(world, [...selected, id]),
+      part: expandedHolders.has(actor) ? avatarStack(id) : null, cameFrom: cameFrom(), atHere,
+      selectedHandItem: (cards) => selectedHandItem(world, cards),
+      invitationPartner: (cards, card) => invitationPartner(world, cards, card),
+      settledChoice: (cards, card) => settledChoice(world, cards, card),
+    },
+  );
+  selected = next.selected;
+  roomFan = next.roomFan;
+  avatarFan = next.avatarFan;
+  questOpen = next.questOpen;
+  rowCollapsed = next.rowCollapsed;
+  restedChoice = next.restedChoice;
+  expandedHolders.clear();
+  for (const holderId of next.expandedHolders) expandedHolders.add(holderId);
+  if (next.kind === "open_pack") return openPack();
+  if (next.kind === "skip_pack") return skipPack();
+  if (next.kind === "noop") return;
+  if (next.kind === "wake_rested") return render();
+  if (next.dropQueuedPlay) dropQueuedPlay();
   lastPlayAt = -Infinity;
   fresh.delete(id);
-  if (meetingCard(id)) uncover(id);
-  const questChosen = questOpen;
-  questOpen = false;
-  rowCollapsed = false;
-  // While the avatar's stacks show, tapping it folds them back, then lowers
-  // it; tapping a stack's top card fans it and chooses that card, so the
-  // first tap also shows its full details in the descriptor.
-  const actor = currentActor(world),
-    part = expandedHolders.has(actor) ? avatarStack(id) : null;
-  const withCard = [...selected, id];
-  // Lowering a card in a pair leaves its partner chosen.
-  if (room?.kind === "locks" && room.under) {
-    roomFan = "locks";
-    avatarFan = null;
-  } else if (cardIsClosed(id)) {
-    // A closed thing replaces its browsing place just like a known thing.
-    const holder = tableHolder(world, id);
-    const knownCards = selected.filter((card) =>
-      !cardIsClosed(card) && !(places[id] && places[card]) &&
-      !(places[holder] && card === holder));
-    const partner = selectedHandItem(world, knownCards) || (knownCards.length === 1 ? knownCards[0] : null);
-    selectCards(
-      selected.includes(id) ? selected.filter((card) => card !== id) : [partner, id].filter(Boolean),
-      { keepOpen: true },
-    );
-  } else if (selected.length > 1 && selected.includes(id))
-    selectCards(
-      selected.filter((cardId) => cardId !== id),
-      { keepOpen: true },
-    );
-  else if (sharedMeal(world, withCard)) selectCards(withCard, { keepOpen: true });
-  else if (id === actor && expandedHolders.has(actor)) {
-    const settled = !avatarFan && !questChosen && selected.join("+") === actor;
-    avatarFan = null;
-    if (settled) expandedHolders.delete(actor);
-    selectCards(settled ? [] : [actor], { keepOpen: true });
-  } else if (room?.under) {
-    // Fanning the ways on folds the avatar's fan and the place's stack.
-    const back = cameFrom();
-    roomFan = "ways";
-    avatarFan = null;
-    selectCards(
-      selected.filter((cardId) => cardId !== back && !atHere(cardId)),
-    );
-  } else if (part) {
-    if (part.under) avatarFan = part.kind;
-    // A thing chosen takes the avatar's place in the choice, so it pairs
-    // with another card as it did; tapped again, it is only lowered.
-    const others = selected.filter((cardId) => cardId !== actor);
-    selectCards(
-      part.chosen
-        ? selected.filter((cardId) => cardId !== id)
-        : others.length >= 2
-          ? [selectedHandItem(world, others), id].filter(Boolean)
-          : [...others, id],
-      { keepOpen: true },
-    );
-    expandedHolders.add(actor);
-  } else if (id === placeHere() && expandedHolders.has(id)) {
-    expandedHolders.delete(id);
-    selectCards(selected.filter((cardId) => !atHere(cardId)));
-  } else {
-    const holder = tableHolder(world, id);
-    if (places[holder])
-      selected = selected.filter((cardId) => cardId !== holder);
-    // No play takes two places, so a new place replaces the chosen one and
-    // keeps its partner: Pip + Station, then Pond, invites Pip to the Pond.
-    if (places[id] && !selected.includes(id))
-      selected = selected.filter((cardId) => !places[cardId]);
-    const lowering = selected.includes(id);
-    const partner = invitationPartner(world, selected, id) || selectedHandItem(world, selected);
-    const next = lowering
-      ? selected.filter((cardId) => cardId !== id)
-      : selected.length >= 2
-        ? selected.includes(holder)
-          ? selected.map((cardId) => (cardId === holder ? id : cardId))
-          : partner
-            ? [partner, id]
-            : [id]
-        : [...selected, id];
-    selectCards(lowering ? next : settledChoice(world, next, id), {
-      keepOpen: lowering,
-    });
-  }
+  if (meeting) uncover(id);
+  if (next.selection !== null) selectCards(next.selection, { keepOpen: next.keepOpen });
   if (world.items[id]?.holder === actor && !cardIsCovered(id)) {
     const current = heldItem(world, actor);
     const item = selected.includes(id) ? id : current === id ? null : current;
@@ -5423,24 +5344,17 @@ for (const zone of [$("stage"), document.querySelector(".dialogue")]) {
   });
 }
 document.addEventListener("keydown", (e) => {
-  if (
-    e.key === "Escape" &&
-    abandonQuest &&
-    !$("action-beat").hidden &&
-    !document.querySelector("dialog[open], .world-menu:popover-open")
-  ) {
-    cancelAbandon();
-    return;
-  }
-  if (e.key === "Escape" && thinkingArmed) {
-    disarmThinking();
-    return;
-  }
-  if (
-    e.key === "Escape" &&
-    !document.querySelector("dialog[open], .world-menu:popover-open") &&
-    (selected.length || expandedHolders.size || !rowCollapsed || questOpen)
-  ) {
+  if (e.key !== "Escape") return;
+  const action = resolveEscape({
+    hasModal: Boolean(document.querySelector("dialog[open], .world-menu:popover-open")),
+    abandonQuest: Boolean(abandonQuest),
+    actionBeatHidden: $("action-beat").hidden,
+    thinkingArmed,
+    hasOpenHand: Boolean(selected.length || expandedHolders.size || !rowCollapsed || questOpen || avatarFan || roomFan),
+  });
+  if (action === "cancel_abandon") return cancelAbandon();
+  if (action === "disarm_thinking") return disarmThinking();
+  if (action === "fold_hand") {
     dropQueuedPlay();
     foldHand();
   }
@@ -5478,11 +5392,14 @@ document.addEventListener("click", (e) => {
   foldHand();
 });
 function foldHand() {
-  packDismiss();
-  selected = shownHeld();
-  questOpen = false;
-  rowCollapsed = true;
-  expandedHolders.clear();
+  const next = transitionFoldHand(shownHeld());
+  if (next.dismissPack) packDismiss();
+  selected = next.selected;
+  questOpen = next.questOpen;
+  rowCollapsed = next.rowCollapsed;
+  avatarFan = next.avatarFan;
+  roomFan = next.roomFan;
+  if (next.clearExpandedHolders) expandedHolders.clear();
   render();
 }
 $("history-button").onclick = () => {
