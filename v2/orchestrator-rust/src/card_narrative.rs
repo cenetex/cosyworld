@@ -316,6 +316,7 @@ struct TextState {
     in_flight: Arc<InFlight>,
     capacity: Arc<Semaphore>,
     discord_capacity: Arc<Semaphore>,
+    discord_guilds: Arc<channel::GuildSlots>,
 }
 
 pub(super) fn router<S: Clone + Send + Sync + 'static>(ai: Arc<Option<AiConfig>>) -> Router<S> {
@@ -385,6 +386,7 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
             in_flight: Arc::new(InFlight::default()),
             capacity: Arc::new(Semaphore::new(TOTAL_CONCURRENCY)),
             discord_capacity: Arc::new(Semaphore::new(channel::CONCURRENCY)),
+            discord_guilds: Arc::new(channel::GuildSlots::default()),
             background: Arc::new(reflections::Queue::new(
                 settings
                     .as_ref()

@@ -19,10 +19,11 @@ use cosyworld_orchestrator::card_assets;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::{
-    sync::OnceLock,
+    collections::BTreeMap,
+    sync::{Arc, Mutex, OnceLock, PoisonError},
     time::{Duration, Instant},
 };
-use tokio::sync::OwnedSemaphorePermit;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 #[path = "channel_cast.rs"]
 pub(crate) mod cast_scope;
 #[path = "channel_ways.rs"]
@@ -45,11 +46,14 @@ const PER_DAY: RateLimit = RateLimit {
     max_hits: 2400,
     window: Duration::from_secs(86_400),
 };
-pub(super) const CONCURRENCY: usize = 1;
+pub(super) const CONCURRENCY: usize = 2;
+const GUILDS_AT_ONCE: usize = 4;
+const GUILD_SLOTS: usize = 64;
+const NO_GUILD: &str = "none";
 const DEFAULT_PACK: &str = "lonely-forest";
 const LINE_LIMIT: usize = 240;
 const SCENE_MESSAGES: usize = 12;
-const ADDRESSED_WAIT: Duration = Duration::from_secs(3);
+const ADDRESSED_WAIT: Duration = Duration::from_secs(10);
 const ADDRESSED_CALL: Duration = Duration::from_secs(6);
 const ADDRESSED_SCENE: Duration = Duration::from_secs(9);
 const CANDIDATES: usize = 8;
@@ -644,44 +648,95 @@ fn brisk(mut settings: VoiceSettings) -> VoiceSettings {
     settings
 }
 
-fn spend(limits: &mut RateLimiter, now: Instant) -> bool {
-    limits.allow("discord".into(), LIMIT, now)
-        && limits.allow("discord-hour".into(), PER_HOUR, now)
-        && limits.allow("discord-day".into(), PER_DAY, now)
+fn room(guild: Option<&str>) -> &str {
+    let server =
+        |id: &&str| (15..=20).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit());
+    guild.filter(server).unwrap_or(NO_GUILD)
 }
 
-fn admission_error(state: &TextState, headers: &HeaderMap, kind: &str) -> Option<Response> {
+fn budgets(kind: &str) -> &'static [(&'static str, RateLimit)] {
+    match kind {
+        "lines" => &[
+            ("discord", LIMIT),
+            ("discord-hour", PER_HOUR),
+            ("discord-day", PER_DAY),
+        ],
+        "coordinate" => &[
+            ("discord-coordinate", LIMIT),
+            ("discord-coordinate-hour", PER_HOUR),
+        ],
+        _ => &[("discord-cast", LIMIT)],
+    }
+}
+
+fn spend(limits: &mut RateLimiter, kind: &str, guild: Option<&str>, now: Instant) -> bool {
+    budgets(kind).iter().all(|(key, limit)| match guild {
+        Some(guild) => limits.allow(format!("{key}:{guild}"), *limit, now),
+        None => {
+            let ceiling = RateLimit {
+                max_hits: limit.max_hits * GUILDS_AT_ONCE,
+                window: limit.window,
+            };
+            limits.allow((*key).into(), ceiling, now)
+        }
+    })
+}
+
+fn spent(state: &TextState, kind: &'static str, guild: Option<&str>) -> Option<Response> {
+    let now = Instant::now();
+    let allowed = state
+        .limits
+        .lock()
+        .is_ok_and(|mut limits| spend(&mut limits, kind, guild, now));
+    if allowed {
+        return None;
+    }
+    let scope = if guild.is_some() { "guild" } else { "all" };
+    tracing::info!(feature = "discord", kind, scope, "discord budget spent");
+    Some(error(StatusCode::TOO_MANY_REQUESTS, "busy"))
+}
+
+fn admission_error(state: &TextState, headers: &HeaderMap, kind: &'static str) -> Option<Response> {
     let token = std::env::var("COSYWORLD_BOT_TOKEN").ok();
     if !authorized(headers, token.as_deref()) {
         return Some(error(StatusCode::UNAUTHORIZED, "unauthorized"));
     }
-    let now = Instant::now();
-    let allowed = state.limits.lock().is_ok_and(|mut limits| match kind {
-        "lines" => spend(&mut limits, now),
-        "coordinate" => {
-            limits.allow("discord-coordinate".into(), LIMIT, now)
-                && limits.allow("discord-coordinate-hour".into(), PER_HOUR, now)
-        }
-        _ => limits.allow("discord-cast".into(), LIMIT, now),
-    });
-    (!allowed).then(|| error(StatusCode::TOO_MANY_REQUESTS, "busy"))
+    spent(state, kind, None)
 }
 
-async fn enter(
-    state: &TextState,
-    wait: Duration,
-) -> Option<(OwnedSemaphorePermit, OwnedSemaphorePermit)> {
-    let slot = state.discord_capacity.clone();
-    let own = if wait.is_zero() {
-        slot.try_acquire_owned().ok()?
-    } else {
-        tokio::time::timeout(wait, slot.acquire_owned())
-            .await
-            .ok()?
-            .ok()?
+fn guild_budget(state: &TextState, kind: &'static str, guild: Option<&str>) -> Option<Response> {
+    spent(state, kind, Some(room(guild)))
+}
+
+#[derive(Default)]
+pub(super) struct GuildSlots(Mutex<BTreeMap<String, Arc<Semaphore>>>);
+
+impl GuildSlots {
+    fn slot(&self, guild: &str) -> Arc<Semaphore> {
+        let mut slots = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        if slots.len() >= GUILD_SLOTS {
+            slots.retain(|_, slot| Arc::strong_count(slot) > 1);
+        }
+        let slot = slots.entry(guild.to_string());
+        slot.or_insert_with(|| Arc::new(Semaphore::new(1))).clone()
+    }
+}
+
+type Permits = (
+    OwnedSemaphorePermit,
+    OwnedSemaphorePermit,
+    OwnedSemaphorePermit,
+);
+
+async fn enter(state: &TextState, guild: Option<&str>, wait: Duration) -> Option<Permits> {
+    let own = state.discord_guilds.slot(room(guild));
+    let all = async {
+        let own = own.acquire_owned().await.ok()?;
+        let discord = state.discord_capacity.clone().acquire_owned().await.ok()?;
+        let shared = state.capacity.clone().acquire_owned().await.ok()?;
+        Some((own, discord, shared))
     };
-    let shared = state.capacity.clone().try_acquire_owned().ok()?;
-    Some((own, shared))
+    tokio::time::timeout(wait, all).await.ok()?
 }
 
 fn spoken(lines: Vec<Value>) -> Response {
@@ -713,6 +768,9 @@ pub(super) async fn cast_route(
     let Ok(Query(query)) = query else {
         return error(StatusCode::BAD_REQUEST, "unreadable query");
     };
+    if let Some(refused) = guild_budget(&state, "cast", query.guild.as_deref()) {
+        return refused;
+    }
     let pack_id = query.pack.unwrap_or_else(|| DEFAULT_PACK.into());
     match room_cast(&pack_id, query.guild).await {
         Some((mut residents, _)) => {
@@ -743,6 +801,9 @@ pub(super) async fn lines(
         }
         Err(_) => return error(StatusCode::BAD_REQUEST, "unreadable request"),
     };
+    if let Some(refused) = guild_budget(&state, "lines", request.guild.as_deref()) {
+        return refused;
+    }
     let Some(residents) = cast(&request.pack) else {
         return error(StatusCode::BAD_REQUEST, "unknown pack");
     };
@@ -770,7 +831,7 @@ pub(super) async fn lines(
     let Some(config) = state.ai.as_ref().as_ref() else {
         return silent("not-configured");
     };
-    let Some(_permits) = enter(&state, ADDRESSED_WAIT).await else {
+    let Some(_permits) = enter(&state, request.guild.as_deref(), ADDRESSED_WAIT).await else {
         return silent("busy");
     };
     let Some(resident) = residents
@@ -964,6 +1025,9 @@ pub(super) async fn coordinate(
     let Ok(Json(mut request)) = request else {
         return error(StatusCode::BAD_REQUEST, "unreadable request");
     };
+    if let Some(refused) = guild_budget(&state, "coordinate", request.guild.as_deref()) {
+        return refused;
+    }
     let Some((residents, listener_known)) = room_cast(&request.pack, request.guild.clone()).await
     else {
         return error(StatusCode::BAD_REQUEST, "unknown pack");
@@ -1025,6 +1089,8 @@ pub(super) struct NotesRequest {
     messages: Vec<Message>,
     #[serde(default)]
     notes: Option<Notes>,
+    #[serde(default)]
+    guild: Option<String>,
 }
 
 fn sound(notes: &Notes) -> bool {
@@ -1050,6 +1116,9 @@ pub(super) async fn notes(
     let Ok(Json(request)) = request else {
         return error(StatusCode::BAD_REQUEST, "unreadable request");
     };
+    if let Some(refused) = guild_budget(&state, "coordinate", request.guild.as_deref()) {
+        return refused;
+    }
     let Some(residents) = cast(&request.pack) else {
         return error(StatusCode::BAD_REQUEST, "unknown pack");
     };
@@ -2106,32 +2175,44 @@ mod tests {
         assert!(requests.is_empty());
     }
 
+    const ONE: Option<&str> = Some("100000000000000001");
+    const TWO: Option<&str> = Some("100000000000000002");
+    const THREE: Option<&str> = Some("100000000000000003");
+
     #[test]
-    fn discord_spend_has_minute_hour_and_day_budgets() {
+    fn discord_spend_has_minute_hour_and_day_budgets_for_each_server() {
         let start = Instant::now();
         let mut limits = RateLimiter::default();
         for _ in 0..LIMIT.max_hits {
-            assert!(spend(&mut limits, start));
+            assert!(spend(&mut limits, "lines", ONE, start));
         }
-        assert!(!spend(&mut limits, start));
-        let mut limits = RateLimiter::default();
-        let mut admitted = 0;
-        for call in 0..PER_HOUR.max_hits as u64 + 20 {
-            if spend(&mut limits, start + Duration::from_secs(call * 3)) {
-                admitted += 1;
+        assert!(!spend(&mut limits, "lines", ONE, start));
+        assert!(spend(&mut limits, "lines", TWO, start));
+        assert!(spend(&mut limits, "coordinate", ONE, start));
+        for (limit, gap) in [(PER_HOUR, 3), (PER_DAY, 13)] {
+            let mut limits = RateLimiter::default();
+            let mut admitted = 0;
+            for call in 0..limit.max_hits as u64 + 20 {
+                let at = start + Duration::from_secs(call * gap);
+                if spend(&mut limits, "lines", ONE, at) {
+                    admitted += 1;
+                }
             }
+            assert_eq!(admitted, limit.max_hits);
         }
-        assert_eq!(admitted, PER_HOUR.max_hits);
         let mut limits = RateLimiter::default();
-        let mut admitted = 0;
-        for call in 0..PER_DAY.max_hits as u64 + 20 {
-            if spend(&mut limits, start + Duration::from_secs(call * 13)) {
-                admitted += 1;
-            }
+        for _ in 0..LIMIT.max_hits * GUILDS_AT_ONCE {
+            assert!(spend(&mut limits, "lines", None, start));
         }
-        assert_eq!(admitted, PER_DAY.max_hits);
-        const { assert!(PER_HOUR.max_hits * 4 <= super::super::PER_HOUR.max_hits) };
+        assert!(!spend(&mut limits, "lines", None, start));
+        assert!(spend(&mut limits, "coordinate", None, start));
+        assert_eq!(room(ONE), "100000000000000001");
+        for odd in [None, Some(""), Some("12345"), Some("not-a-server-id-0001")] {
+            assert_eq!(room(odd), NO_GUILD);
+        }
+        const { assert!(PER_HOUR.max_hits * GUILDS_AT_ONCE <= super::super::PER_HOUR.max_hits) };
         const { assert!(PER_DAY.max_hits < PER_HOUR.max_hits * 24) };
+        const { assert!(CONCURRENCY < super::super::TOTAL_CONCURRENCY) };
     }
 
     #[tokio::test]
@@ -2169,40 +2250,71 @@ mod tests {
             in_flight: Arc::new(super::super::InFlight::default()),
             capacity: Arc::new(tokio::sync::Semaphore::new(super::super::TOTAL_CONCURRENCY)),
             discord_capacity: Arc::new(tokio::sync::Semaphore::new(CONCURRENCY)),
+            discord_guilds: Arc::new(GuildSlots::default()),
         }
     }
 
     #[tokio::test]
-    async fn discord_holds_at_most_one_shared_slot() {
+    async fn two_servers_do_not_block_each_other_and_one_server_speaks_one_line_at_a_time() {
         let state = slots();
-        let held = enter(&state, Duration::ZERO).await.expect("a free slot");
-        assert!(enter(&state, Duration::ZERO).await.is_none());
+        let first = enter(&state, ONE, Duration::ZERO).await.expect("a slot");
+        assert!(enter(&state, ONE, Duration::ZERO).await.is_none());
+        let second = enter(&state, TWO, Duration::ZERO).await.expect("a slot");
         assert_eq!(
             state.capacity.available_permits(),
-            super::super::TOTAL_CONCURRENCY - 1
+            super::super::TOTAL_CONCURRENCY - CONCURRENCY
         );
-        drop(held);
-        let players: Vec<_> = (0..super::super::TOTAL_CONCURRENCY)
-            .map(|_| state.capacity.clone().try_acquire_owned().unwrap())
-            .collect();
-        assert!(enter(&state, Duration::ZERO).await.is_none());
+        assert!(enter(&state, THREE, Duration::ZERO).await.is_none());
+        assert!(enter(&state, None, Duration::ZERO).await.is_none());
+        drop(first);
+        let unnamed = enter(&state, None, Duration::ZERO).await.expect("a slot");
+        assert!(enter(&state, Some("odd"), Duration::ZERO).await.is_none());
+        drop((second, unnamed));
         assert_eq!(state.discord_capacity.available_permits(), CONCURRENCY);
-        drop(players);
-        assert!(enter(&state, Duration::ZERO).await.is_some());
     }
 
     #[tokio::test]
-    async fn an_addressed_request_waits_briefly_for_the_slot() {
+    async fn discord_leaves_the_game_its_slots_and_waits_when_the_game_is_full() {
         let state = slots();
-        let held = enter(&state, Duration::ZERO).await.expect("a free slot");
-        assert!(enter(&state, Duration::from_millis(20)).await.is_none());
+        let players: Vec<_> = (0..super::super::TOTAL_CONCURRENCY)
+            .map(|_| state.capacity.clone().try_acquire_owned().unwrap())
+            .collect();
+        assert!(enter(&state, ONE, Duration::ZERO).await.is_none());
+        assert_eq!(state.discord_capacity.available_permits(), CONCURRENCY);
+        drop(players);
+        assert!(enter(&state, ONE, Duration::ZERO).await.is_some());
+    }
+
+    #[tokio::test]
+    async fn a_request_waits_for_its_servers_slot_longer_than_a_line_takes() {
+        let state = slots();
+        let held = enter(&state, ONE, Duration::ZERO).await.expect("a slot");
+        assert!(enter(&state, ONE, Duration::from_millis(20))
+            .await
+            .is_none());
         let waiting = {
             let state = state.clone();
-            tokio::spawn(async move { enter(&state, ADDRESSED_WAIT).await.is_some() })
+            tokio::spawn(async move { enter(&state, ONE, ADDRESSED_WAIT).await.is_some() })
         };
         tokio::time::sleep(Duration::from_millis(30)).await;
         drop(held);
         assert!(waiting.await.unwrap());
+        const { assert!(ADDRESSED_WAIT.as_secs() > ADDRESSED_SCENE.as_secs()) };
+    }
+
+    #[tokio::test]
+    async fn idle_server_slots_are_forgotten_and_busy_ones_are_kept() {
+        let state = slots();
+        let held = enter(&state, ONE, Duration::ZERO).await.expect("a slot");
+        for n in 0..GUILD_SLOTS * 3 {
+            let guild = format!("2{n:017}");
+            let slot = enter(&state, Some(&guild), Duration::ZERO).await;
+            drop(slot.expect("a slot"));
+        }
+        assert!(state.discord_guilds.0.lock().unwrap().len() <= GUILD_SLOTS);
+        assert!(enter(&state, ONE, Duration::ZERO).await.is_none());
+        drop(held);
+        assert!(enter(&state, ONE, Duration::ZERO).await.is_some());
     }
 
     #[test]
