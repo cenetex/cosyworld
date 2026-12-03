@@ -245,7 +245,14 @@ impl Atlas {
 async fn live(guild: Option<String>, residents: Vec<String>) -> Option<Value> {
     let guild = guild?;
     let read = move || crate::card_shared::guild_view(&guild, &residents);
-    tokio::task::spawn_blocking(read).await.ok().flatten()
+    match tokio::task::spawn_blocking(read).await {
+        Ok(view) => view,
+        Err(stopped) => {
+            let panicked = stopped.is_panic();
+            tracing::warn!(feature = "discord", panicked, "discord guild view stopped");
+            None
+        }
+    }
 }
 
 fn standing<'a>(resident: &'a Resident, view: Option<&'a Value>) -> &'a str {
@@ -563,7 +570,7 @@ fn scene(resident: &Resident, cast: &[Resident], request: &LinesRequest) -> Opti
             json!({"witnesses": [&resident.id], "actorId": actor, "text": text})
         })
         .collect();
-    let mut context: Context = serde_json::from_value(json!({
+    let shaped = serde_json::from_value::<Context>(json!({
         "revision": 1,
         "turn": 1,
         "location": at,
@@ -576,8 +583,15 @@ fn scene(resident: &Resident, cast: &[Resident], request: &LinesRequest) -> Opti
         ],
         "conversation": conversation,
         "outcome": outcome
-    }))
-    .ok()?;
+    }));
+    let mut context = match shaped {
+        Ok(context) => context,
+        Err(unreadable) => {
+            let fault = unreadable.classify();
+            tracing::warn!(feature = "discord", resident = %resident.id, ?fault, "discord scene context unreadable");
+            return None;
+        }
+    };
     let mut others = context.conversation.iter().rev().map(|line| &line.actor_id);
     let answered = others.find(|actor| **actor != resident.id).cloned();
     context.acting_avatar = Some(answered.unwrap_or_else(|| "Someone".into()));
@@ -596,23 +610,17 @@ async fn speak(
     resident: &Resident,
     cast: &[Resident],
     request: &LinesRequest,
-    addressed: bool,
 ) -> Result<String, &'static str> {
-    let models = state
-        .character_models
-        .as_ref()
-        .as_ref()
-        .map_err(|_| "no-line")?;
-    let mut settings = state
-        .settings
-        .as_ref()
-        .as_ref()
-        .map_err(|_| "no-line")?
-        .clone();
+    let unset = |missing: &'static str| {
+        tracing::warn!(feature = "discord", missing, "discord voice not set up");
+        "no-line"
+    };
+    let models = state.character_models.as_ref().as_ref();
+    let models = models.map_err(|_| unset("character-models"))?;
+    let settings = state.settings.as_ref().as_ref();
+    let mut settings = settings.map_err(|_| unset("voice-settings"))?.clone();
     settings.line_limit = LINE_LIMIT;
-    if addressed {
-        settings = brisk(settings);
-    }
+    settings = brisk(settings);
     let context = scene(resident, cast, request).ok_or("no-line")?;
     let voiced = vec![resident.id.clone()];
     let started = Instant::now();
@@ -623,8 +631,12 @@ async fn speak(
         false,
         complete_selected(config, &context, models, &settings, &voiced, false, None),
     )
-    .await
-    .ok();
+    .await;
+    if let Err(refused) = &result {
+        let status = refused.status().as_u16();
+        tracing::warn!(feature = "discord", resident = %resident.id, status, "discord voice failed");
+    }
+    let result = result.ok();
     let text = result.as_ref().and_then(|result| {
         result["entries"]
             .as_array()?
@@ -739,6 +751,11 @@ async fn enter(state: &TextState, guild: Option<&str>, wait: Duration) -> Option
     tokio::time::timeout(wait, all).await.ok()?
 }
 
+fn refused(kind: &'static str, reason: &'static str) -> Response {
+    tracing::info!(feature = "discord", kind, reason, "discord request refused");
+    error(StatusCode::BAD_REQUEST, reason)
+}
+
 fn spoken(lines: Vec<Value>) -> Response {
     (
         [("cache-control", "no-store")],
@@ -822,7 +839,7 @@ pub(super) async fn lines(
     let mut residents = joined(residents, ids, listener_known);
     chosen_names(app.as_deref(), &mut residents).await;
     if let Err(message) = validate(&request, &residents) {
-        return error(StatusCode::BAD_REQUEST, message);
+        return refused("lines", message);
     }
     let replies = request.messages.iter().rev();
     if replies.take_while(|m| m.resident.is_some()).count() >= REPLIES_PER_MESSAGE {
@@ -842,7 +859,7 @@ pub(super) async fn lines(
     };
     let seen = live(request.guild.clone(), vec![resident.id.clone()]).await;
     request.view = seen.and_then(|mut all| all.get_mut(&resident.id).map(Value::take));
-    let text = match speak(&state, config, resident, &residents, &request, true).await {
+    let text = match speak(&state, config, resident, &residents, &request).await {
         Ok(text) => text,
         Err(reason) => return silent(reason),
     };
@@ -863,36 +880,52 @@ pub(super) struct CoordinateRequest {
     live: Option<Value>,
 }
 
-fn arranged(request: &CoordinateRequest, cast: &[Resident]) -> Option<Value> {
+fn arranged(request: &CoordinateRequest, cast: &[Resident]) -> Result<Value, &'static str> {
     let member = |id: &str| cast.iter().find(|r| r.id == id);
-    let fits = (1..=CANDIDATES).contains(&request.residents.len())
-        && request.residents.iter().all(|id| member(id).is_some());
-    let lines = request.state.get("history")?.as_array()?;
-    if !fits || lines.is_empty() || lines.len() > HISTORY {
-        return None;
+    if !(1..=CANDIDATES).contains(&request.residents.len()) {
+        return Err("send 1 to 8 residents");
+    }
+    if !request.residents.iter().all(|id| member(id).is_some()) {
+        return Err("each resident must be one of the cast");
+    }
+    let lines = request.state.get("history").and_then(Value::as_array);
+    let lines = lines.ok_or("state needs a history list")?;
+    if lines.is_empty() || lines.len() > HISTORY {
+        return Err("send 1 to 200 history lines");
     }
     let mut history = Vec::with_capacity(lines.len());
     let mut images = 0;
     for line in lines {
-        let mut line = line.as_object()?.clone();
+        let line = line.as_object();
+        let mut line = line.ok_or("each history line must be an object")?.clone();
         let seen: Vec<String> = match line.remove("images") {
-            Some(value) => serde_json::from_value(value).ok()?,
+            Some(value) => serde_json::from_value(value)
+                .map_err(|_| "history images must be a list of links")?,
             None => Vec::new(),
         };
         images += seen.len();
-        let text = shown(line.get("text")?.as_str()?, &seen)?;
+        let text = line.get("text").and_then(Value::as_str);
+        let text = shown(text.ok_or("each history line needs a text")?, &seen)
+            .ok_or("each history text needs 1 to 400 characters or 1 to 2 Discord images")?;
         line.insert("text".into(), json!(text));
         let (speaker, role) = match (line.remove("resident"), line.remove("person")) {
-            (Some(Value::String(id)), None) => (member(&id)?.name.clone(), "resident"),
+            (Some(Value::String(id)), None) => {
+                let known = member(&id).ok_or("each history resident must be one of the cast")?;
+                (known.name.clone(), "resident")
+            }
             (None, Some(Value::String(name))) if bounded(&name, 32) => (label(&name), "person"),
-            _ => return None,
+            _ => {
+                return Err(
+                    "each history line needs one resident or one person of 1 to 32 characters",
+                )
+            }
         };
         line.insert("speaker".into(), json!(speaker));
         line.insert("role".into(), json!(role));
         history.push(Value::Object(line));
     }
     if images > IMAGES_PER_REQUEST {
-        return None;
+        return Err("send at most 4 images in the history");
     }
     let mut state = request.state.clone();
     state.remove("previous");
@@ -928,7 +961,7 @@ fn arranged(request: &CoordinateRequest, cast: &[Resident]) -> Option<Value> {
         seen["now"] = Value::Object(now.collect());
     }
     state.insert("world".into(), seen);
-    Some(Value::Object(state))
+    Ok(Value::Object(state))
 }
 
 fn people(request: &CoordinateRequest) -> Vec<String> {
@@ -1047,11 +1080,9 @@ pub(super) async fn coordinate(
     chosen_names(app.as_deref(), &mut residents).await;
     let ids = residents.iter().map(|r| r.id.clone()).collect();
     request.live = live(request.guild.clone(), ids).await;
-    let Some(mut view) = arranged(&request, &residents) else {
-        return error(
-            StatusCode::BAD_REQUEST,
-            "send 1 to 8 residents and 1 to 200 history lines",
-        );
+    let mut view = match arranged(&request, &residents) {
+        Ok(view) => view,
+        Err(reason) => return refused("coordinate", reason),
     };
     let Some(config) = state.ai.as_ref().as_ref() else {
         return coordinated(None, "not-configured".into());
@@ -1138,10 +1169,7 @@ pub(super) async fn notes(
                 }
         });
     if !fits {
-        return error(
-            StatusCode::BAD_REQUEST,
-            "send 1 to 12 messages and bounded notes",
-        );
+        return refused("notes", "send 1 to 12 messages and bounded notes");
     }
     let Some(config) = state.ai.as_ref().as_ref() else {
         return noted(None, "not-configured");
@@ -1205,7 +1233,11 @@ pub(super) async fn notes(
             Ok(notes) if sound(&notes) => noted(Some(notes), "ok"),
             _ => noted(None, "schema"),
         },
-        Err(_) => noted(None, "model"),
+        Err(failed) => {
+            let code = failed.code();
+            tracing::warn!(feature = "discord", code, "discord notes model failed");
+            noted(None, "model")
+        }
     }
 }
 
@@ -2039,9 +2071,39 @@ mod tests {
         both["state"]["history"][0]["resident"] = json!("vale");
         let mut long = met();
         long["state"]["history"][0]["text"] = json!("s".repeat(401));
-        for body in [stranger, empty, both, long] {
-            let (status, _, requests) = post_coordinate("{}", body).await;
+        let mut crowd = met();
+        crowd["residents"] = json!(vec!["vale"; 9]);
+        let mut bare = met();
+        bare["state"]["history"] = json!("none");
+        let mut mute = met();
+        mute["state"]["history"][0] = json!({"person": "Mara"});
+        let mut nameless = met();
+        nameless["state"]["history"][0] = json!({"text": "Hello."});
+        let mut absent = met();
+        absent["state"]["history"][0] = json!({"resident": "nobody", "text": "Hello."});
+        for (body, fault) in [
+            (stranger, "each resident must be one of the cast"),
+            (crowd, "send 1 to 8 residents"),
+            (bare, "state needs a history list"),
+            (empty, "send 1 to 200 history lines"),
+            (mute, "each history line needs a text"),
+            (
+                both,
+                "each history line needs one resident or one person of 1 to 32 characters",
+            ),
+            (
+                nameless,
+                "each history line needs one resident or one person of 1 to 32 characters",
+            ),
+            (absent, "each history resident must be one of the cast"),
+            (
+                long,
+                "each history text needs 1 to 400 characters or 1 to 2 Discord images",
+            ),
+        ] {
+            let (status, answer, requests) = post_coordinate("{}", body).await;
             assert_eq!(status, StatusCode::BAD_REQUEST);
+            assert_eq!(answer["error"], fault);
             assert!(requests.is_empty());
         }
     }
