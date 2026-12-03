@@ -36,6 +36,12 @@ export function transitionOpenPack() {
   };
 }
 
+export function packTapKind({ packHas, meeting, packState, packTop, packRunning }) {
+  if (!packHas || meeting) return null;
+  if (packState === "closed") return packTop ? "open_pack" : "noop";
+  return packRunning ? "skip_pack" : null;
+}
+
 export function transitionHandTap(state, input) {
   let { selected, roomFan, avatarFan, questOpen, rowCollapsed, restedChoice } =
     state;
@@ -73,31 +79,18 @@ export function transitionHandTap(state, input) {
     roomFan = null;
   }
 
-  if (packHas && !meeting) {
-    if (packState === "closed") {
-      return {
-        kind: packTop ? "open_pack" : "noop",
-        selected,
-        roomFan,
-        avatarFan,
-        questOpen,
-        rowCollapsed,
-        restedChoice,
-        expandedHolders,
-      };
-    }
-    if (packRunning) {
-      return {
-        kind: "skip_pack",
-        selected,
-        roomFan,
-        avatarFan,
-        questOpen,
-        rowCollapsed,
-        restedChoice,
-        expandedHolders,
-      };
-    }
+  const packKind = packTapKind({ packHas, meeting, packState, packTop, packRunning });
+  if (packKind) {
+    return {
+      kind: packKind,
+      selected,
+      roomFan,
+      avatarFan,
+      questOpen,
+      rowCollapsed,
+      restedChoice,
+      expandedHolders,
+    };
   }
 
   if (
