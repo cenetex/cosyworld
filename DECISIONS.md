@@ -16,7 +16,7 @@ A card is checkable, replayable, and the same object in solo and shared play. Fr
 
 ## Released rules stay
 
-Each shared world records a rules version (`full-card-world/N`). The server still contains every bundle from 133 through the current 187, and reduces a journal on the version that wrote it. A change to those rules mints the next file. A rebuild that would overwrite a bundle already on main is refused.
+Each shared world records a rules version (`full-card-world/N`). The server keeps every pinned bundle from the current floor (187) through the latest version in [rules.json](v2/orchestrator-rust/src/card_shared/rules.json), and reduces a journal on the version that wrote it. A change to those rules mints the next file. A rebuild that would overwrite a bundle already on main is refused.
 
 Replay is the reason. A world saved under an older bundle has to reduce to the same state when its journal is applied again. The cost is a larger binary and a deliberate release step, `npm run v2:card:shared:next`, in place of editing the live bundle. Pack content can move on its own. A change to the rules mints a new version.
 
