@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readConfig } from "../src/config.mjs";
 import { emptyState } from "../src/channel.mjs";
-import { createRoom, createStats, record, summary } from "../src/room.mjs";
+import { MEMORY_MS, createRoom, createStats, record, summary } from "../src/room.mjs";
 import { begin, heard, hush } from "../src/turns.mjs";
 
 const config = readConfig({ ORCHESTRATOR_URL: "https://cosyworld.example", DISCORD_COORDINATE_INLINE_MS: "20" });
@@ -275,6 +275,19 @@ test("a failed send is logged by code and counted, never with the line's words",
   assert.ok(fixed.logs.includes("turn failed code=50013 guild=g1 channel=c1"));
   assert.ok(fixed.logs.every((line) => !line.includes("pond") && !line.includes("hello")));
   assert.match(summary(fixed.stats), /failures=send-50013:1$/);
+});
+
+test("a turn forgets messages older than an hour before it asks or writes", async () => {
+  const voices = [];
+  const fixed = fixture([next("vale", 0.9), next("none", 0.9)], {
+    lines: async (body) => (voices.push(body), { lines: [{ id: "vale", text: "The pond is still." }] }),
+  });
+  fixed.room.messages.push({ id: "old", at: Date.now() - MEMORY_MS - 1000, text: "Vale, long ago.", author: "Ash" });
+  await fixed.hear("m1", "Vale, hello");
+  assert.deepEqual(fixed.sent, ["Vale"]);
+  assert.deepEqual(voices[0].messages, [{ author: "Ash", text: "Vale, hello" }]);
+  assert.deepEqual(fixed.asks[0].state.history.map((line) => line.text), ["Vale, hello"]);
+  assert.deepEqual(fixed.room.messages.map((entry) => entry.id), ["m1", "s1"]);
 });
 
 test("a Jev miss falls back to the named resident once, otherwise silence", async () => {

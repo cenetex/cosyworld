@@ -2,7 +2,7 @@ import { addressedResident, assess } from "./attention.mjs";
 import { guildState, today } from "./channel.mjs";
 import { repeatsLine, wait } from "./beats.mjs";
 import { payload, refresh } from "./coordinator.mjs";
-import { ownLines, post, requestBody, typist } from "./room.mjs";
+import { ownLines, post, requestBody, trim, typist } from "./room.mjs";
 
 const SERVER_REPLIES_PER_MESSAGE = 6;
 
@@ -74,10 +74,12 @@ export async function next(room, { config, cast, coordinate, stats, log }, signa
 async function cycle(room, deps, halt) {
   const { config, cast, lines, typing, sleep = wait, stats, log, state, save } = deps;
   const heard = room.heard;
+  trim(room);
   refresh(room, deps).catch(() => {});
   const retried = new Set();
   for (;;) {
     if (halt.signal.aborted || room.heard !== heard) return;
+    trim(room);
     const guild = guildState(state, room.guildId);
     const day = today(Date.now());
     if (guild.day !== day) Object.assign(guild, { day, replies: 0 });
