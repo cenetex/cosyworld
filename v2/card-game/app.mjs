@@ -1966,8 +1966,7 @@ function choose(id) {
   restedChoice = next.restedChoice;
   expandedHolders.clear();
   for (const holderId of next.expandedHolders) expandedHolders.add(holderId);
-  if (next.kind === "open_pack") return openPack();
-  if (next.kind === "skip_pack") return skipPack();
+  if (next.kind === "open_pack" || next.kind === "skip_pack") return next.kind === "open_pack" ? openPack() : skipPack();
   if (next.kind === "noop") return;
   if (next.kind === "wake_rested") return render();
   if (next.dropQueuedPlay) dropQueuedPlay();
@@ -1975,6 +1974,7 @@ function choose(id) {
   fresh.delete(id);
   if (meeting) uncover(id);
   if (next.selection !== null) selectCards(next.selection, { keepOpen: next.keepOpen });
+  if (next.expandAfter) expandedHolders.add(next.expandAfter);
   if (world.items[id]?.holder === actor && !cardIsCovered(id)) {
     const current = heldItem(world, actor);
     const item = selected.includes(id) ? id : current === id ? null : current;

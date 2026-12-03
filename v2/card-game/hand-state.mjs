@@ -115,6 +115,7 @@ export function transitionHandTap(state, input) {
   rowCollapsed = false;
   let selection = null;
   let keepOpen = false;
+  let expandAfter = null;
 
   if (room?.kind === "locks" && room.under) {
     roomFan = "locks";
@@ -161,6 +162,7 @@ export function transitionHandTap(state, input) {
         : [...others, id];
     keepOpen = true;
     expandedHolders.add(actor);
+    expandAfter = actor;
   } else if (id === placeHere && expandedHolders.has(id)) {
     expandedHolders.delete(id);
     selection = selected.filter((cardId) => !atHere(cardId));
@@ -190,6 +192,7 @@ export function transitionHandTap(state, input) {
     selected,
     selection,
     keepOpen,
+    expandAfter,
     roomFan,
     avatarFan,
     questOpen,
