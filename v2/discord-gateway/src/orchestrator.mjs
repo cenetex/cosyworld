@@ -30,6 +30,23 @@ export async function fetchCast(fetch, origin, token, pack, guild = null) {
   }
 }
 
+export async function placePictures(fetch, origin) {
+  try {
+    const response = await fetch(`${origin}/card-game/packs.json`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (response.status !== 200) return null;
+    const body = await response.json();
+    const found = {};
+    for (const pack of [body?.hub, ...(Array.isArray(body?.packs) ? body.packs : [])]) {
+      for (const [id, place] of Object.entries(pack?.places ?? {})) {
+        if (typeof place?.backdrop === "string" && /^[\w./-]+$/.test(place.backdrop) && !place.backdrop.includes("..")) found[id] = `${origin}/card-game/${place.backdrop}`;
+      }
+    }
+    return Object.keys(found).length ? found : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function ensureWorld(fetch, origin, token, guild) {
   try {
     const response = await fetch(`${origin}/discord/world`, {
