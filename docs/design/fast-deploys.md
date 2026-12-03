@@ -60,7 +60,7 @@ A journal row names `full-card-world/N`. N must resolve to the bytes released as
 - Build stage: Rust only. It no longer needs `card-game/`, `v2/content`, `v2/media` or Node, and `build.rs` watches only the C kernel. `scripts/build-release-image.sh` still mounts those into its compile container; that is harmless, and removing it is a deploy-script change.
 - A new `assets` stage on the same `node:24` image the build stage borrows today copies the asset sources and runs `build-card-assets.mjs --release /out`.
 - Runtime: `COPY --link --from=assets /out/media/ /app/assets/` (950 MB, changes only with art or music), then `/out/text/` (about 45 MB with the bundles), then the binary. Each is its own layer. A JS change leaves the media layer and the binary unchanged.
-- The media layer is reused across runs only if the builder has a cache for it or the layer is reproducible. The main-push path builds on a fresh buildx builder and does not export a cache, so it also needs `SOURCE_DATE_EPOCH` and `rewrite-timestamp=true` in `scripts/build-release-image.sh`, or a registry cache for the `assets` stage. That is a workflow change; this design does not make it.
+- The media layer is reused across runs on fresh buildx builders because `scripts/build-release-image.sh` fixes `SOURCE_DATE_EPOCH` (defaulting to `0`) and passes `rewrite-timestamp=true` on the pushed image output, keeping unchanged layer digests reproducible even when no registry build cache is exported.
 
 ### Releases on the .dev volume
 

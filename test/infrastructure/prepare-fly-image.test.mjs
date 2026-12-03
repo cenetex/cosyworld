@@ -166,6 +166,8 @@ describe("Fly commit image preparation", () => {
     expect(calls.map(({ args }) => args[1])).toEqual(["create", "build", "rm"]);
     const args = calls[1].args;
     expect(args).toContain("CARGO_BUILD_JOBS=4");
+    expect(args).toContain("SOURCE_DATE_EPOCH=0");
+    expect(args).toContain("type=image,push=true,rewrite-timestamp=true");
     expect(args).toContain("linux/amd64");
     expect(args).toContain(
       "type=registry,ref=registry.fly.io/cosyworld:build-cache-v1",

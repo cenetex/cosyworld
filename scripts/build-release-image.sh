@@ -33,5 +33,8 @@ fi
 docker buildx create --name "$builder" --driver docker-container
 
 docker buildx build --builder "$builder" --platform linux/amd64 \
-  --build-arg "CARGO_BUILD_JOBS=$jobs" ${binary_args[@]+"${binary_args[@]}"} \
-  "${cache_args[@]}" --provenance=false --tag "$image" --push .
+  --build-arg "CARGO_BUILD_JOBS=$jobs" \
+  --build-arg "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-0}" \
+  ${binary_args[@]+"${binary_args[@]}"} \
+  "${cache_args[@]}" --provenance=false --tag "$image" \
+  --output "type=image,push=true,rewrite-timestamp=true" .
