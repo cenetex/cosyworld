@@ -38,6 +38,19 @@ export const CUE_TRACKS = {
   ...(packPlaces[RATIRADIO_PERFORMANCE.at]
     ? { ratiradio: RATIRADIO_PERFORMANCE }
     : {}),
+  ...(packPlaces["elysium-void-005"]
+    ? {
+        "elysium-lightning": {
+          at: "elysium-void-005",
+          file: "elysium-where-the-lightning.mp3",
+          title: "Elysium, Where the Lightning",
+          fadeIn: 1,
+          fadeOut: 2,
+          once: true,
+          remember: true,
+        },
+      }
+    : {}),
   // The loss screen's song waits for the battle song to fade under the fade
   // to black, holds three of its beats of silence, then comes in slowly.
   // Leaving the loss screen fades it out fully before the lift (app.mjs).
