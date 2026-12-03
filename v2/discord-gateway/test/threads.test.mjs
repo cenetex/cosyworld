@@ -125,3 +125,27 @@ test("in a lull, those still standing in a place go on talking in its thread unt
   assert.equal(voiced[1].messages.length, 4);
   assert.deepEqual([asks.length, fixed.deps.stats.skips["resident-run"], fixed.state.guilds.g1.replies], [2, 1, 2]);
 });
+
+test("a place thread asks for a line the way the server accepts it: no long resident id among the active names, no control characters", async () => {
+  const timers = { setTimeout: (fn) => (fn(), 1), clearTimeout: () => {} };
+  const long = "greek-story-euripides-hippolytus-second";
+  const said = (id, name, text) => ({ ...line(3, "attic", name, text), id, at: Date.now() });
+  const page = { cursor: 3, standing: { vale: "attic", [long]: "attic" }, lines: [said(long, "Second", "The house\nis quiet."), said("vale", "Vale", "It listens.")] };
+  const voiced = [];
+  const fixed = fixture([{ cursor: 2, lines: [] }, page], {
+    timers,
+    now: Date.now,
+    coordinate: async () => ({ answers: { next: voiced.length ? { choice: "none", confidence: 0.9, probabilities: { none: 0.9 } } : { choice: "vale", confidence: 0.94, probabilities: { vale: 0.94 } } } }),
+    lines: async (body) => (voiced.push(body), { lines: [{ id: "vale", text: "And it keeps what it hears." }] }),
+    send: async (_room, payload) => (fixed.sent.push(payload), { id: `s${fixed.sent.length}`, createdTimestamp: NOW }),
+  });
+  await follow(fixed.room, fixed.deps);
+  await follow(fixed.room, fixed.deps);
+  await fixed.room.places.attic.turning;
+  assert.equal(voiced.length, 1);
+  assert.deepEqual(voiced[0].channel.active, ["vale"]);
+  assert.deepEqual(voiced[0].channel.residents.map((resident) => resident.id), [long, "vale"]);
+  assert.deepEqual(voiced[0].messages, [{ resident: long, text: "The house is quiet." }, { resident: "vale", text: "It listens." }]);
+  assert.equal(voiced[0].continuing, "vale");
+  assert.equal(fixed.sent.at(-1).content, "And it keeps what it hears.");
+});
