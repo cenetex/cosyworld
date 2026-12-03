@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  packTapKind,
   resolveEscape,
   transitionFoldHand,
   transitionHandTap,
@@ -74,6 +75,15 @@ describe("hand transition state machine", () => {
       packRunning: true,
     });
     expect(skip.kind).toBe("skip_pack");
+  });
+
+  it("gives a quest card the same pack tap as any card", () => {
+    expect(packTapKind({ packHas: true, packState: "closed", packTop: true })).toBe("open_pack");
+    expect(packTapKind({ packHas: true, packState: "closed", packTop: false })).toBe("noop");
+    expect(packTapKind({ packHas: true, packState: "running", packRunning: true })).toBe("skip_pack");
+    expect(packTapKind({ packHas: true, packState: "open" })).toBe(null);
+    expect(packTapKind({ packHas: true, meeting: true, packState: "closed", packTop: true })).toBe(null);
+    expect(packTapKind({ packHas: false, packState: "closed", packTop: true })).toBe(null);
   });
 
   it("clears locked box selections when leaving a room locks fan for a way fan", () => {

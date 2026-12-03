@@ -1,6 +1,6 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
-import { resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
+import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
 import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, exits as placeExits, packOf, variantOf } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
@@ -3487,7 +3487,9 @@ function questFrame({ id, quest }) {
     ...(covered ? [] : questFace(quest, verb)),
   );
   el.addEventListener("click", () => {
-    if (finishCardReveal(id) || selectionBlocked() || packTap(id)) return;
+    if (finishCardReveal(id) || selectionBlocked()) return;
+    const packKind = packTapKind({ packHas: pack.has(id), meeting: meetingCard(id), packState: pack.state, packTop: Boolean(pack.frameFor(id)?.top), packRunning: pack.running });
+    if (packKind) return packKind === "open_pack" ? openPack() : packKind === "skip_pack" ? skipPack() : undefined;
     if (id === LISTENER_CARD) {
       const offered = visibleListenerCard();
       if (!offered) return;
