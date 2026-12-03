@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readConfig } from "../src/config.mjs";
 import { emptyState } from "../src/channel.mjs";
 import { createRoom, createStats } from "../src/room.mjs";
-import { sceneLines } from "../src/orchestrator.mjs";
+import { placePictures, sceneLines } from "../src/orchestrator.mjs";
 import { follow } from "../src/threads.mjs";
 
 const NOW = 1000000;
@@ -148,4 +148,68 @@ test("a place thread asks for a line the way the server accepts it: no long resi
   assert.deepEqual(voiced[0].messages, [{ resident: long, text: "The house is quiet." }, { resident: "vale", text: "It listens." }]);
   assert.equal(voiced[0].continuing, "vale");
   assert.equal(fixed.sent.at(-1).content, "And it keeps what it hears.");
+});
+
+test("a place posts its picture in the room when talk starts there, opens its thread on that post, and posts again only after an hour of quiet", async () => {
+  let clock = NOW;
+  const at = (seq, place, text) => ({ ...line(seq, place, "Pip", text), at: clock });
+  const pages = [{ cursor: 1, lines: [at(1, "pond", "One."), at(1, "attic", "Dust.")] }, { cursor: 2, lines: [at(2, "pond", "Two.")] }];
+  const fixed = fixture(pages, {
+    now: () => clock,
+    picture: (place) => (place === "pond" ? "https://cosyworld.example/card-game/assets/pond.webp" : null),
+    send: async (_room, payload) => (fixed.sent.push(payload), { id: `m${fixed.sent.length}` }),
+  });
+  fixed.state.guilds.g1 = { scenes: 0 };
+  await follow(fixed.room, fixed.deps);
+  await follow(fixed.room, fixed.deps);
+  clock += 3600001;
+  pages.push({ cursor: 3, lines: [at(3, "pond", "Three."), at(3, "pond", "Four.")] });
+  await follow(fixed.room, fixed.deps);
+  const picture = { username: "The pond", avatarURL: "https://cosyworld.example/card-game/assets/pond.webp", embeds: [{ image: { url: "https://cosyworld.example/card-game/assets/pond.webp" } }], allowedMentions: { parse: [] } };
+  assert.deepEqual(fixed.sent[0], picture);
+  assert.deepEqual(fixed.sent[4], { content: "<#t1>", ...picture });
+  assert.deepEqual(fixed.sent.map((sent) => [sent.threadId ?? "room", sent.content ?? "picture"]), [
+    ["room", "picture"],
+    ["t1", "One."],
+    ["t2", "Dust."],
+    ["t1", "Two."],
+    ["room", "<#t1>"],
+    ["t1", "Three."],
+    ["t1", "Four."],
+  ]);
+  assert.deepEqual(fixed.opened, [
+    { name: "The pond", startMessage: "m1", autoArchiveDuration: 10080 },
+    { name: "The attic", type: 11, autoArchiveDuration: 10080 },
+  ]);
+  assert.equal(fixed.deps.stats.actions.place, 2);
+});
+
+test("a place whose thread is older than its picture posts once, a refused post still lets the line through, and pictures can be turned off", async () => {
+  const picture = () => "https://cosyworld.example/card-game/assets/pond.webp";
+  const known = fixture([{ cursor: 5, lines: [line(5, "pond", "Pip", "Hello.")] }], { picture });
+  known.state.guilds.g1 = { scenes: 4, threads: { pond: "old" } };
+  await follow(known.room, known.deps);
+  assert.deepEqual(known.sent.map((sent) => [sent.threadId ?? "room", sent.content]), [["room", "<#old>"], ["old", "Hello."]]);
+  const refused = fixture([{ cursor: 5, lines: [line(5, "pond", "Pip", "Hello.")] }], {
+    picture,
+    send: async (_room, payload) => (payload.embeds ? Promise.reject(Object.assign(new Error("no"), { code: 50013 })) : refused.sent.push(payload)),
+  });
+  refused.state.guilds.g1 = { scenes: 4 };
+  await follow(refused.room, refused.deps);
+  assert.deepEqual(refused.sent.map((sent) => [sent.threadId, sent.content]), [["t1", "Hello."]]);
+  assert.deepEqual(refused.opened, [{ name: "The pond", type: 11, autoArchiveDuration: 10080 }]);
+  assert.deepEqual(refused.logs, ["place post failed code=50013 guild=g1 channel=c1"]);
+  const off = fixture([{ cursor: 5, lines: [line(5, "pond", "Pip", "Hello.")] }], { picture });
+  off.deps.config = { ...off.deps.config, DISCORD_PLACE_POST_MS: 0 };
+  off.state.guilds.g1 = { scenes: 4 };
+  await follow(off.room, off.deps);
+  assert.deepEqual(off.sent.map((sent) => sent.content), ["Hello."]);
+});
+
+test("place pictures come from the public pack catalog and anything unreadable is nothing", async () => {
+  const reply = (status, body) => async () => ({ status, json: async () => body });
+  const catalog = { hub: { places: { station: { name: "Empty station" } } }, packs: [{ places: { pond: { backdrop: "assets/pond.webp" }, bad: { backdrop: "../secret" }, odd: { backdrop: "https://elsewhere/x.png" } } }, { places: ["x"] }] };
+  assert.deepEqual(await placePictures(reply(200, catalog), "https://x"), { pond: "https://x/card-game/assets/pond.webp" });
+  assert.equal(await placePictures(reply(200, { packs: [] }), "https://x"), null);
+  assert.equal(await placePictures(reply(503, {}), "https://x"), null);
 });
