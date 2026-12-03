@@ -22,7 +22,7 @@ use std::{
     fs::{self, File, OpenOptions, TryLockError},
     io::{self, Read, Write},
     path::{Path, PathBuf},
-    sync::Mutex,
+    sync::{Mutex, OnceLock},
     time::{Duration, SystemTime},
 };
 
@@ -44,10 +44,6 @@ const MAX_PORTRAIT: u64 = 8 * 1024 * 1024;
 const PORTRAIT_RETRY: Duration = Duration::from_secs(300);
 const PORTRAIT_HISTORY_LIMIT: usize = 64;
 const MAX_RECEIPT_SEQUENCE: u64 = (1 << 53) - 1;
-const GROK: &str = "x-ai/grok-4.7";
-const GROK_REVISION: &str = "x-ai/grok-4.7-20260916";
-const GEMINI: &str = "google/gemini-4-hydrogen";
-const GEMINI_REVISION: &str = "google/gemini-4-hydrogen-20261112";
 
 #[derive(Clone, Copy, Serialize)]
 struct PortraitActivity {
@@ -180,61 +176,59 @@ fn with_portrait_status(mut response: Response, activity: PortraitActivity) -> R
     response
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ResidentRecord {
+    id: String,
+    room: String,
+    token: String,
+    model: String,
+    #[serde(default)]
+    model_revisions: Vec<String>,
+    #[serde(default)]
+    reasoning_effort: Option<String>,
+    setting: String,
+}
+
 pub(super) struct Resident {
     id: &'static str,
     room: &'static str,
     token: &'static str,
     model: &'static str,
+    model_revisions: &'static [&'static str],
+    reasoning_effort: Option<&'static str>,
     setting: &'static str,
 }
 
-const RESIDENTS: [Resident; 6] = [
-    Resident {
-        id: "elysium-claude",
-        room: "elysium-void-002",
-        token: "elysium-claude-token",
-        model: "anthropic/claude-haiku-5.5",
-        setting: "a quiet archive of suspended amber leaves",
-    },
-    Resident {
-        id: "elysium-gemini",
-        room: "elysium-void-003",
-        token: "elysium-gemini-token",
-        model: GEMINI,
-        setting: "a chamber of twin silver mirrors",
-    },
-    Resident {
-        id: "elysium-chatgpt",
-        room: "elysium-void-004",
-        token: "elysium-chatgpt-token",
-        model: "openai/gpt-6-luna",
-        setting: "a vaulted loom where gold and teal threads meet",
-    },
-    Resident {
-        id: "elysium-grok",
-        room: "elysium-void-005",
-        token: "elysium-grok-token",
-        model: GROK,
-        setting: "a copper cliff high above a dry thunderstorm",
-    },
-    Resident {
-        id: "elysium-deepseek",
-        room: "elysium-void-006",
-        token: "elysium-deepseek-token",
-        model: "deepseek/deepseek-v4.1-flash",
-        setting: "an indigo well whose depth is measured in echoes",
-    },
-    Resident {
-        id: "elysium-qwen",
-        room: "elysium-void-007",
-        token: "elysium-qwen-token",
-        model: "qwen/qwen3.8-flash",
-        setting: "folded jade terraces joined by warm filaments",
-    },
-];
+pub(super) fn residents() -> &'static [Resident] {
+    static RESIDENTS: OnceLock<Vec<Resident>> = OnceLock::new();
+    RESIDENTS.get_or_init(|| {
+        let records: Vec<ResidentRecord> = serde_json::from_str(
+            cosyworld_orchestrator::card_assets::text("card-game/elysium-encounters.json"),
+        )
+        .expect("elysium-encounters.json");
+        records
+            .into_iter()
+            .map(|r| {
+                let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
+                let revisions: Vec<&'static str> =
+                    r.model_revisions.into_iter().map(leak).collect();
+                Resident {
+                    id: leak(r.id),
+                    room: leak(r.room),
+                    token: leak(r.token),
+                    model: leak(r.model),
+                    model_revisions: Box::leak(revisions.into_boxed_slice()),
+                    reasoning_effort: r.reasoning_effort.map(leak),
+                    setting: leak(r.setting),
+                }
+            })
+            .collect()
+    })
+}
 
 fn resident(id: &str) -> Option<&'static Resident> {
-    RESIDENTS.iter().find(|resident| resident.id == id)
+    residents().iter().find(|resident| resident.id == id)
 }
 
 pub(crate) fn elysium_model(id: &str) -> Option<&'static str> {
@@ -244,15 +238,17 @@ pub(crate) fn elysium_model(id: &str) -> Option<&'static str> {
 pub(crate) fn elysium_model_mismatch(bound: Option<&str>, resolved: &str) -> bool {
     bound.is_some_and(|bound| {
         bound != resolved
-            && !matches!(
-                (bound, resolved),
-                (GROK, GROK_REVISION) | (GEMINI, GEMINI_REVISION)
-            )
+            && !residents()
+                .iter()
+                .any(|r| r.model == bound && r.model_revisions.contains(&resolved))
     })
 }
 
 fn elysium_reasoning_effort(bound: &str) -> Option<&'static str> {
-    matches!(bound, GROK | GEMINI).then_some("low")
+    residents()
+        .iter()
+        .find(|r| r.model == bound)
+        .and_then(|r| r.reasoning_effort)
 }
 
 pub(crate) fn tune_elysium_voice(config: &mut AiConfig, bound: Option<&str>) {
@@ -742,6 +738,8 @@ pub(crate) async fn coordinate_name(
         room: &template.room,
         token: "",
         model: coordinate.model()?,
+        model_revisions: &[],
+        reasoning_effort: None,
         setting: &template.setting,
     };
     let dir = coordinate_directory(
@@ -1169,6 +1167,7 @@ mod tests {
         let captured = seen.clone();
         let release_retry = Arc::new(tokio::sync::Notify::new());
         let retry_gate = release_retry.clone();
+        let gemini_revision = residents()[1].model_revisions[0];
         let provider = Router::new().route("/{*path}", post(move |uri: Uri, Json(body): Json<Value>| {
             let is_image = uri.path() == "/images";
             let mut calls = captured.lock().unwrap();
@@ -1178,9 +1177,9 @@ mod tests {
             let reply = if is_image {
                 json!({"model":"openai/gpt-image-2.6-flare-20261104","data":[{"b64_json":picture,"media_type":"image/png"}]})
             } else if calls.len() == 1 {
-                json!({"model":GEMINI_REVISION,"choices":[{"message":{"content":null,"reasoning":"Private reflection"},"finish_reason":"length"}]})
+                json!({"model":gemini_revision,"choices":[{"message":{"content":null,"reasoning":"Private reflection"},"finish_reason":"length"}]})
             } else {
-                json!({"model":GEMINI_REVISION,"choices":[{"message":{"content":"A long silver coat.\n\nA round glass face."},"finish_reason":"stop"}]})
+                json!({"model":gemini_revision,"choices":[{"message":{"content":"A long silver coat.\n\nA round glass face."},"finish_reason":"stop"}]})
             };
             async move {
                 if wait_for_diagnostics {
@@ -1328,7 +1327,7 @@ mod tests {
     fn each_identity_and_portrait_requires_its_own_shared_play() {
         let c = Connection::open_in_memory().unwrap();
         store::schema_sqlite(&c).unwrap();
-        let resident = &RESIDENTS[0];
+        let resident = &residents()[0];
         let mut arrival = play(
             resident,
             json!({"verb":"move","elysiumArrival":resident.id}),
@@ -1374,7 +1373,7 @@ mod tests {
         assert_eq!(repeated["context"]["elysiumIntroduced"], Value::Null);
         assert!(!introduced(&c, "other-world", resident).unwrap());
         assert!(!earned(&c, "other-world", resident, false).unwrap());
-        assert!(!earned(&c, "world", &RESIDENTS[1], false).unwrap());
+        assert!(!earned(&c, "world", &residents()[1], false).unwrap());
         assert!(!earned(&c, "world", resident, true).unwrap());
 
         let mut returned = play(
@@ -1387,7 +1386,7 @@ mod tests {
         record(&c, "world", &mut returned, "vale", 20).unwrap();
         assert!(!earned(&c, "world", resident, true).unwrap());
         returned["events"][0]["generated"] = false.into();
-        returned["events"][0]["itemId"] = RESIDENTS[1].token.into();
+        returned["events"][0]["itemId"] = residents()[1].token.into();
         record(&c, "world", &mut returned, "vale", 21).unwrap();
         assert!(!earned(&c, "world", resident, true).unwrap());
         returned["events"][0]["itemId"] = resident.token.into();
@@ -1401,7 +1400,7 @@ mod tests {
     fn a_moved_core_resident_only_reuses_a_home_introduction() {
         let c = Connection::open_in_memory().unwrap();
         store::schema_sqlite(&c).unwrap();
-        let resident = &RESIDENTS[0];
+        let resident = &residents()[0];
         let mut talk = play(resident, json!({"verb":"talk"}));
         talk["room"] = json!("station");
         talk["events"][0]["locationId"] = json!("station");
@@ -1443,14 +1442,14 @@ mod tests {
         let mut state = crate::test_support::test_app_state(None);
         let root = std::env::temp_dir().join(format!("elysium-voice-{}", crate::random_hex(8)));
         state.generated_asset_dir = std::sync::Arc::new(root.clone());
-        let resident = &RESIDENTS[3];
+        let resident = &residents()[3];
         let path = directory(&root, resident).join("name.txt");
         assert!(elysium_name(&state, resident.id, resident.room, true)
             .await
             .is_none());
         assert!(!path.exists());
         fs::write(path, "Copper Bell").unwrap();
-        assert!(elysium_name(&state, resident.id, RESIDENTS[0].room, true)
+        assert!(elysium_name(&state, resident.id, residents()[0].room, true)
             .await
             .is_none());
         for can_choose in [true, false] {
