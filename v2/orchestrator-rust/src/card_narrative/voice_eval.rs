@@ -2,11 +2,9 @@
 //! narrative-contract scenes and a scripted conversation, reports approximate
 //! tokens by section, and replays recorded replies through the validator.
 //!
-//! `false_claim` is not a validator reason yet. This eval carries its own
-//! detector so a baseline exists before the Weltgeist frame adds one.
-//!
 //! `npm run v2:voice:eval` prints the report; set COSYWORLD_VOICE_EVAL_OUT to
 //! also write it as JSON.
+use super::grounding::false_claims;
 use super::voice_metrics::{Budget, Section};
 use super::*;
 use serde_json::Map;
@@ -76,100 +74,6 @@ fn recorded() -> Vec<Recorded> {
         "../../../../test/fixtures/card-voice-replies.json"
     ))
     .expect("recorded voice replies")
-}
-
-/// Item names as a speaker would say them, by id.
-fn item_names() -> Vec<(String, String)> {
-    profiles()
-        .as_object()
-        .unwrap()
-        .iter()
-        .filter(|(_, p)| p["kind"] == "item")
-        .filter_map(|(id, p)| {
-            let name = p["name"].as_str()?.to_lowercase();
-            let name = name.strip_prefix("the ").unwrap_or(&name).to_string();
-            Some((id.clone(), name))
-        })
-        .collect()
-}
-
-/// First-person possessions and deeds the frame does not support. A claim
-/// to hold an item needs the resolved holder (or the speaker's own Holding
-/// fact); a claim to have given, taken, lit, rung or covered an item needs a
-/// committed event or memory naming the speaker with that item.
-pub(super) fn false_claims(context: &Context, speaker: &str, text: &str) -> Vec<String> {
-    const HOLD: &[&str] = &[
-        "i have ",
-        "i've got ",
-        "i hold ",
-        "i'm holding ",
-        "i am holding ",
-        "i carry ",
-        "i'm carrying ",
-    ];
-    // Each claimed deed with the present and past forms a record uses.
-    const DEED: &[(&str, &[&str])] = &[
-        ("i gave ", &["gives", "gave"]),
-        ("i took ", &["takes", "took"]),
-        ("i lit ", &["lights", "lit"]),
-        ("i rang ", &["rings", "rang"]),
-        ("i covered ", &["covers", "covered"]),
-        ("i found ", &["finds", "found"]),
-        ("i brought ", &["brings", "brought"]),
-    ];
-    let entity = entity(context, speaker);
-    let own = name(speaker).to_lowercase();
-    let holds = |item: &str, label: &str| match &context.outcome {
-        Some(outcome) => outcome
-            .avatars
-            .iter()
-            .any(|a| a.id == speaker && a.holding.iter().any(|h| h == item)),
-        None => entity.facts.iter().any(|f| {
-            let f = f.to_lowercase();
-            f.starts_with("holding") && f.contains(label)
-        }),
-    };
-    let record: Vec<String> = context
-        .action
-        .iter()
-        .chain(context.events.iter())
-        .chain(entity.memories.iter().map(|m| &m.text))
-        .chain(entity.facts.iter())
-        .map(|t| t.to_lowercase())
-        .collect();
-    let did = |label: &str, forms: &[&str]| {
-        record.iter().any(|t| {
-            t.contains(label)
-                && forms.iter().any(|form| {
-                    t.contains(&format!("{own} {form}")) || t.contains(&format!("i {form}"))
-                })
-        })
-    };
-    let mut claims = Vec::new();
-    for sentence in text.split_inclusive(['.', '!', '?', ';']) {
-        if sentence.trim_end().ends_with('?') {
-            continue;
-        }
-        let s = format!(" {}", sentence.to_lowercase().replace('\u{2019}', "'"));
-        for (id, label) in item_names() {
-            let deeds = DEED.iter().map(|(verb, forms)| (*verb, Some(*forms)));
-            for (verb, forms) in HOLD.iter().map(|verb| (*verb, None)).chain(deeds) {
-                let claimed = [
-                    "", "the ", "my ", "your ", "a ", "an ", "you the ", "him the ", "her the ",
-                ]
-                .iter()
-                .any(|det| s.contains(&format!(" {verb}{det}{label}")));
-                let supported = match forms {
-                    None => holds(&id, &label),
-                    Some(forms) => did(&label, forms),
-                };
-                if claimed && !supported {
-                    claims.push(format!("{verb}{label}"));
-                }
-            }
-        }
-    }
-    claims
 }
 
 fn percentile(sorted: &[u64], p: usize) -> u64 {
@@ -496,6 +400,17 @@ fn false_claim_detector_reads_the_resolved_frame() {
     assert!(false_claims(&c, "vale", "Do I have the black cloth?").is_empty());
     assert!(false_claims(&c, "vale", "I lit the lamp myself.").is_empty());
     assert_eq!(false_claims(&c, "moth", "I gave you the lamp.").len(), 1);
+    let vale_check = Check::new(&c, entity(&c, "vale"), Part::Line);
+    assert!(!vale_check
+        .flags("I have the lamp right here.")
+        .contains(&"false_claim"));
+    assert!(vale_check
+        .flags("I have the black cloth, so stay close.")
+        .contains(&"false_claim"));
+    let moth_check = Check::new(&c, entity(&c, "moth"), Part::Line);
+    assert!(moth_check
+        .flags("I gave you the lamp.")
+        .contains(&"false_claim"));
 }
 
 #[tokio::test]
