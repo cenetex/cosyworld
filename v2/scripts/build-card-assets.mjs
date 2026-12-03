@@ -102,6 +102,7 @@ const server = [
   "card-game/senses.json",
   "card-game/generic-nouns.json",
   "card-game/unfound-blurs.json",
+  "card-game/elysium-encounters.json",
   "card-game/assets/discord-faces.json",
   "card-game/assets/music/radio-catalog.json",
   "card_narrative/authored-text.json",
