@@ -2,7 +2,7 @@ import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
 import { readConfig } from "./config.mjs";
 import { commandDefinitions, dispatch } from "./commands.mjs";
 import { ensureChannel, guildState, loadState, saveState, sender } from "./channel.mjs";
-import { castDue, castOf, createRoom, createStats, record, seed, summary } from "./room.mjs";
+import { castDue, castOf, createRoom, createStats, record, seed, summary, trim } from "./room.mjs";
 import { startHealth } from "./health.mjs";
 import { wait } from "./beats.mjs";
 import { channelLines, conversationNotes, coordinate, ensureWorld, fetchCast, sceneLines } from "./orchestrator.mjs";
@@ -115,6 +115,7 @@ function poll() {
   const scenes = (guild, after) => sceneLines(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, guild, after);
   const open = (room, options) => channels.get(room.channelId)?.threads.create(options);
   for (const room of rooms.values()) {
+    for (const kept of [room, ...Object.values(room.places ?? {})]) trim(kept, lastTickAt);
     follow(room, { ...turnDeps(room), scenes, open }).catch(() => log(`scenes failed in guild ${room.guildId}`));
   }
 }
@@ -185,6 +186,7 @@ client.on(Events.MessageCreate, (message) => {
   if (!room) return;
   if (!room.world && Date.now() - (room.soughtAt ?? 0) > 60000) void findWorld(room);
   if (castDue(room, Date.now())) void castFor(room);
+  trim(room);
   const entry = record(room, message, room.webhookId, castOf(room, cast), stats);
   heard(room, entry, turnDeps(room));
 });
