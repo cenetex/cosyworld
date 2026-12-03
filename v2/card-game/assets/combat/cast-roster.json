@@ -59,12 +59,12 @@
       ]
     },
     {
-      "stem": "greek-guard",
+      "stem": "greek-royal-guard",
       "actorIds": [
         "greek-guard"
       ],
       "name": "The Gate Guard",
-      "reference": "assets/greek-drama/chthonic-guard.png",
+      "reference": "assets/greek-drama/guard-royal.webp",
       "nativeFacing": "left",
       "poses": [
         "attack",

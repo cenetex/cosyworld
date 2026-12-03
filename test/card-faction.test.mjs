@@ -38,7 +38,6 @@ const GUARD = "greek-guard",
   DANAID = "greek-story-aeschylus-suppliant-women-second",
   PELASGUS = "greek-story-aeschylus-suppliant-women-first",
   NURSE = "greek-story-euripides-medea-first",
-  THESEUS = "greek-colonus-theseus",
   ALTAR = "greek-argos-sanctuary",
   CROSSROADS = "greek-argolid-road",
   CORINTH = "greek-corinth",
@@ -140,19 +139,26 @@ describe("a faction's guard in the pack data", () => {
     expect(factionProblems(greek)).toEqual([]);
     expect(packProblems(greek).filter((p) => /faction|war/.test(p))).toEqual([]);
     expect(factions().map((f) => [f.id, f.guard])).toEqual([
-      ["greek-argives", DANAID],
-      ["greek-athenians", THESEUS],
+      ["greek-thebans", "greek-theban-guard"],
+      ["greek-argives", "greek-argive-guard"],
+      ["greek-athenians", "greek-attic-guard"],
+      ["greek-spartans", "greek-spartan-guard"],
       ["greek-creons-thebes", GUARD],
-      ["greek-house-of-oedipus", "greek-antigone"],
+      ["greek-house-of-oedipus", "greek-oedipus-guard"],
     ]);
     const whole = structuredClone(greek);
     for (const { id, ...f } of REQUESTED)
       whole.factions[id] = { ...whole.factions[id], ...f };
     expect(factionProblems(whole)).toEqual([]);
-    for (const { id, posts, ...rest } of REQUESTED) {
-      expect(greek.factions[id]).toMatchObject(rest);
-      expect(greek.factions[id].posts).toEqual(posts);
+    for (const { id, posts, members, want, forbids } of REQUESTED) {
+      expect(greek.factions[id]).toMatchObject({ posts, want, forbids });
+      expect(greek.factions[id].members).toEqual(expect.arrayContaining(members));
     }
+    const portraits = Object.values(greek.factions).map(({ guard }) => {
+      expect(greek.release.avatars).toContain(guard);
+      return greek.avatars[guard].portrait;
+    });
+    expect(new Set(portraits).size).toBe(portraits.length);
   });
 });
 
@@ -215,13 +221,19 @@ describe("at ease or aroused, read from where things are", () => {
     expect(
       factionTable(s).map((f) => [f.id, f.atEase, f.guardAt, f.guarding, f.post?.to ?? null]),
     ).toEqual([
-      ["greek-argives", true, ALTAR, CORINTH, CORINTH],
-      ["greek-athenians", true, "greek-colonus", null, "greek-delphi"],
+      ["greek-thebans", false, "greek-north-gate", null, null],
+      ["greek-argives", true, CROSSROADS, null, CORINTH],
+      ["greek-athenians", true, "greek-road-athens-piraeus", null, "greek-delphi"],
+      ["greek-spartans", true, "greek-road-cithaeron-eleusis", null, null],
       ["greek-creons-thebes", false, GATE, FIELD, FIELD],
-      ["greek-house-of-oedipus", false, GATE, null, null],
+      ["greek-house-of-oedipus", false, "greek-cadmea-street", null, null],
     ]);
     expect(row(s, "greek-creons-thebes").forbiddenAt).toBe(GATE);
-    expect(placeText(s, ALTAR)).toMatch(/guards the way to Medea’s House in Corinth/u);
+    const argive = "greek-argive-guard";
+    let patrol = s;
+    for (let i = 0; i < 30 && !patrol.actors[argive].guarding; i++)
+      patrol = wait(patrol);
+    expect(placeText(patrol, ALTAR)).toMatch(/Argive Guard guards the way to Medea’s House in Corinth/u);
     expect(placeText(s, GATE)).toMatch(
       /The Gate Guard guards the way to The Exposed Battlefield for Creon’s Thebes, watching Burial Shovel\.$/u,
     );

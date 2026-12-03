@@ -59,6 +59,25 @@ function expectCurrentRoutes(world) {
   ]);
 }
 
+it("relieves the old Argive guard on duty without losing her relationships", async () => {
+  const prior = await releasedRules("2d62dd05f04e92a66e1aade4c7e2304817400cad", 253);
+  const saved = prior.createWorld({ seed: 7, packScopes: { [greek]: "full" } });
+  const danaid = "greek-story-aeschylus-suppliant-women-second";
+  expect(saved.actors[danaid].guarding).toBe("greek-corinth");
+  saved.actors[danaid].trust.vale = 2;
+  prior.validateWorld(saved);
+  const loaded = decodeSave(JSON.stringify(saved));
+  expect(loaded.actors[danaid].trust.vale).toBe(2);
+  expect(loaded.actors[danaid].guarding).toBeUndefined();
+  expect(loaded.actors["greek-argive-guard"]).toMatchObject({
+    place: "greek-argos-sanctuary",
+    guarding: "greek-corinth",
+  });
+  for (const { guard } of Object.values(packDefinition(greek).factions))
+    expect(loaded.actors[guard]).toBeDefined();
+  expect(decodeSave(encodeSave(loaded))).toEqual(loaded);
+});
+
 describe("Greek routes retired after revision 34", () => {
   it("loads genuine old solo saves and imports one to a shared world", async () => {
     const prior = await releasedRules();

@@ -212,3 +212,7 @@ the game’s smaller variants.
 
 [greek-repertoire-art-provenance.json](greek-repertoire-art-provenance.json)
 records the prompts, generated files, dimensions and checksums.
+
+## Faction guards
+
+Six transparent portraits were generated together using the original Gate Guard as the style reference. Each cloak has a distinct color, and each shield carries its faction’s emblem. The individual figures are stored as WebP files. Creon’s Gate Guard also has three matching combat poses in `assets/combat/greek-royal-guard-*.webp`.

@@ -47,9 +47,17 @@
     "drop": 0.021,
     "scale": 1
   },
-  "assets/combat/greek-guard-attack.webp": {
+  "assets/combat/greek-royal-guard-attack.webp": {
+    "drop": 0.012,
+    "scale": 1.28
+  },
+  "assets/combat/greek-royal-guard-hit.webp": {
     "drop": 0.01,
-    "scale": 1
+    "scale": 1.28
+  },
+  "assets/combat/greek-royal-guard-guard.webp": {
+    "drop": 0.021,
+    "scale": 1.28
   },
   "assets/combat/greek-baker-attack.webp": {
     "drop": 0.034,

@@ -52,6 +52,9 @@ const groups = {
     ),
   ],
   left: [
+    ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(
+      (name) => `assets/greek-drama/guard-${name}.webp`,
+    ),
     ...[
       "greek-colonus-theseus.png",
       "greek-marathon-alcmene.png",

@@ -32,6 +32,7 @@ import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { settleAgreedJourneys } from "./world/greek-suppliants.mjs";
 import { settleGreekWars } from "./world/greek-wars.mjs";
 import { settlePeace } from "./world/factions.mjs";
+import { factionPosts } from "./faction.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
   laneEdges,
@@ -148,6 +149,21 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
     if (greekRevision < 56) settleGreekPaperwork(s);
     if (greekRevision < 58) settleGreekWars(s);
+    if (greekRevision < 63) {
+      for (const [oldId, guardId] of [
+        ["greek-story-aeschylus-suppliant-women-second", "greek-argive-guard"],
+        ["greek-colonus-theseus", "greek-attic-guard"],
+      ]) {
+        const former = s.actors[oldId], guard = s.actors[guardId];
+        if (!former?.guarding) continue;
+        if (guard && factionPosts(guardId).some((p) => p.from === former.place && p.to === former.guarding)) {
+          guard.place = former.place;
+          guard.guarding = former.guarding;
+          if (!guard.visited.includes(guard.place)) guard.visited.push(guard.place);
+        }
+        delete former.guarding;
+      }
+    }
     if (greekRevision < 43) {
       reconcileGreekHoney(s);
       retainGreekResponseHistory(s);
