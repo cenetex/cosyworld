@@ -366,8 +366,9 @@ fn validate(request: &LinesRequest, cast: &[Resident]) -> Result<(), &'static st
         return Err("notes must be bounded");
     }
     let channel = &request.channel;
-    if channel.active.len() > 12 || !channel.active.iter().all(|name| bounded(name, 32)) {
-        return Err("active needs at most 12 names of 1 to 32 characters");
+    let named = |name: &String| member(name) || bounded(name, 32);
+    if channel.active.len() > 12 || !channel.active.iter().all(named) {
+        return Err("active needs at most 12 residents of the cast or names of 1 to 32 characters");
     }
     if channel.residents.len() > cast.len()
         || !channel
@@ -1609,6 +1610,35 @@ mod tests {
         let stranger = with(json!([{"id": "mara"}])).unwrap();
         assert!(validate(&stranger, &residents).is_err());
         assert!(with(json!([{"id": "rati", "text": "x"}])).is_err());
+    }
+
+    #[test]
+    fn a_place_thread_with_a_long_named_resident_follows_the_contract() {
+        let long = "greek-story-euripides-hippolytus-second";
+        assert!(long.len() > 32);
+        let asked: LinesRequest = serde_json::from_value(json!({
+            "pack": "lonely-forest",
+            "guild": "100000000000000001",
+            "continuing": "vale",
+            "channel": {
+                "active": [long, "vale"],
+                "residents": [
+                    {"id": long, "lines": ["The house is quiet."], "streak": 0, "since": 0},
+                    {"id": "vale", "lines": ["It listens."], "streak": 1, "since": 0}
+                ],
+                "quiet": 0
+            },
+            "messages": [
+                {"resident": long, "text": "The house is quiet."},
+                {"resident": "vale", "text": "It listens."}
+            ]
+        }))
+        .unwrap();
+        let ids = [long, "vale"].map(String::from);
+        let residents = joined(cast("lonely-forest").unwrap(), ids, false);
+        assert_eq!(validate(&asked, &residents), Ok(()));
+        let heard = present(&residents[0], &residents, &asked);
+        assert!(heard.contains(&long.to_string()), "{heard:?}");
     }
 
     #[tokio::test]

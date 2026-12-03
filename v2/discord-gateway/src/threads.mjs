@@ -7,6 +7,7 @@ import { begin, hush } from "./turns.mjs";
 const PUBLIC_THREAD = 11;
 const WEEK_MINUTES = 10080;
 const UNKNOWN_CHANNEL = 10003;
+const NAME = 32;
 
 async function threadFor(room, line, threads, { open, log }) {
   if (threads[line.place]) return threads[line.place];
@@ -51,7 +52,7 @@ function heardAt(room, line, threadId, at) {
   const spot = room.places[line.place];
   spot.world = room.world;
   spot.faces[line.id] = line;
-  const text = Array.from(line.text).slice(0, 400).join("");
+  const text = Array.from(line.text.replace(/\p{Cc}/gu, " ").replace(/\s+/g, " ").trim()).slice(0, 400).join("") || "…";
   spot.messages.push({ id: `scene:${line.seq}:${line.id}`, at, text, resident: line.id, scene: true });
   spot.messages.splice(0, spot.messages.length - RING);
   return spot;
@@ -66,7 +67,8 @@ function stir(room, place, standing, deps) {
   if (!config.DISCORD_PLACE_RUN || !cast.length) return;
   const tuned = { ...config, DISCORD_MAX_RESIDENT_RUN: config.DISCORD_PLACE_RUN, DISCORD_CONTEXT_MESSAGES: Math.min(5, config.DISCORD_CONTEXT_MESSAGES) };
   const send = (_spot, payload) => deps.send(room, { ...payload, threadId: spot.channelId });
-  begin(spot, { ...deps, config: tuned, cast, send, typing: null, notes: null }, timers, config.DISCORD_PLACE_QUIET_MS);
+  const lines = (body, signal) => deps.lines({ ...body, channel: { ...body.channel, active: body.channel.active.filter((name) => Array.from(name).length <= NAME) } }, signal);
+  begin(spot, { ...deps, config: tuned, cast, send, lines, typing: null, notes: null }, timers, config.DISCORD_PLACE_QUIET_MS);
 }
 
 export async function follow(room, deps) {
