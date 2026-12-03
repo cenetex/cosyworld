@@ -24,7 +24,7 @@ Replay is the reason. A world saved under an older bundle has to reduce to the s
 
 Generated lines are marked `generated: true`. History ignores them. Several rules that read the recent log skip them, and the log trim gives them a separate limit so they cannot evict the events the rules use. Reflections write private memory and are not outcomes.
 
-The model is still checked. Speakers must be the ones the play named, text has a length and a form, prompt-injection shapes are refused, and inner life is kept off item nouns the scene does not know. None of that makes the sentence authoritative. The voice eval records that a false claim is not yet a reason to refuse a line. Anyone reading a scene should trust the card and the world message first.
+The model is still checked. Speakers must be the ones the play named, text has a length and a form, prompt-injection shapes are refused, inner life is kept off item nouns the scene does not know, and unsupported first-person possession or deed claims are flagged as `false_claim` alongside `custody` and `observable_state` in voice telemetry. None of that makes the sentence authoritative. Anyone reading a scene should trust the card and the world message first.
 
 ## New fiction prefers pack data
 

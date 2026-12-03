@@ -2446,9 +2446,7 @@ impl<'a> Check<'a> {
         published.map_or_else(|_| Vec::new(), |(_, flags)| flags)
     }
 
-    /// Flag by default: only system talk, leaks and an empty or oversize
-    /// reply are blocked. Every other reason, a false world claim among
-    /// them, publishes the reply and comes back beside the text for the log.
+    /// Flag by default; only system talk, leaks, and empty or oversize replies block.
     fn verdict(
         &self,
         raw: &str,
@@ -2708,6 +2706,10 @@ impl<'a> Check<'a> {
             !recital::consistent(&kept, &self.entity.id, self.entity.poem.as_ref()),
             "story_outcome",
         );
+        flag(
+            !grounding::false_claims(self.context, &self.entity.id, &kept).is_empty(),
+            "false_claim",
+        );
         let lower = kept.to_lowercase();
         if framing::assistant(&kept) {
             return Err("assistant");
@@ -2815,9 +2817,6 @@ impl<'a> Check<'a> {
             avatar && framing::narrates_scene(&kept_said),
             "self-narration",
         );
-        // Inner life is the avatar's own first person, about things the
-        // scene knows: no narrator ("Myrto is a practical sort") and no
-        // invented item ("my compass is ready") (#1850).
         let inner = self.part != Part::Line && avatar;
         flag(inner && !first_person(&kept), "third person");
         flag(inner && invents_item(&kept, &self.known), "unknown item");
