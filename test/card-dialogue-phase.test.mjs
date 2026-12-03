@@ -2,6 +2,9 @@ import { expect, it } from "vitest";
 import {
   phase,
   holdDialogueChoice,
+  isDuplicateRefusal,
+  isStaleRefusal,
+  isUncertainRefusal,
   STALE_REFUSALS,
   refusalLabel,
   refusalSentence,
@@ -89,4 +92,10 @@ it("knows the rules' answers to a stale play, which never reach the screen", () 
   const [first] = legalActions(s);
   expect(STALE_REFUSALS.has(play(s, first, s.revision + 1).error)).toBe(true);
   expect(STALE_REFUSALS.has(play(s, { ...first, key: "gone" }, s.revision).error)).toBe(true);
+  expect(isStaleRefusal({ error: "Anything.", code: "stale" })).toBe(true);
+  expect(isStaleRefusal(play(s, first, s.revision + 1))).toBe(true);
+  expect(isDuplicateRefusal({ message: "Other copy.", code: "duplicate" })).toBe(true);
+  expect(isDuplicateRefusal("Your play is already at the table.")).toBe(true);
+  expect(isUncertainRefusal({ code: "uncertain" })).toBe(true);
+  expect(isUncertainRefusal({ cause: new TypeError("offline") })).toBe(true);
 });

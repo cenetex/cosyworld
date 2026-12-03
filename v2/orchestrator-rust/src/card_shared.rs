@@ -142,14 +142,18 @@ fn reply(r: Result<Value>) -> Response {
             StatusCode::SERVICE_UNAVAILABLE,
             json!({"error":e, "code":"updating"}),
         ),
-        Err(e) => (
-            if e == "Sign in with your passkey." {
+        Err(e) => {
+            let status = if e == "Sign in with your passkey." {
                 StatusCode::UNAUTHORIZED
             } else {
                 StatusCode::CONFLICT
-            },
-            json!({"error":e}),
-        ),
+            };
+            let body = match refusal_code(&e) {
+                Some(code) => json!({"error": e, "code": code}),
+                None => json!({"error": e}),
+            };
+            (status, body)
+        }
     };
     (
         status,
@@ -242,5 +246,34 @@ fn valid_id(id: &str) -> Result<()> {
         Ok(())
     } else {
         Err("Open the complete world invitation.".into())
+    }
+}
+pub(super) fn refusal_code(error: &str) -> Option<&'static str> {
+    match error {
+        "Your play is already at the table." => Some("duplicate"),
+        "The world changed. Choose a current play."
+        | "That play has changed. Check the cards and choose again." => Some("stale"),
+        _ => None,
+    }
+}
+#[cfg(test)]
+mod refusal_tests {
+    use super::*;
+
+    #[test]
+    fn maps_duplicate_and_stale_refusals_to_structured_codes() {
+        assert_eq!(
+            refusal_code("Your play is already at the table."),
+            Some("duplicate")
+        );
+        assert_eq!(
+            refusal_code("The world changed. Choose a current play."),
+            Some("stale")
+        );
+        assert_eq!(
+            refusal_code("That play has changed. Check the cards and choose again."),
+            Some("stale")
+        );
+        assert_eq!(refusal_code("Sign in with your passkey."), None);
     }
 }

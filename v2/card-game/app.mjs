@@ -100,7 +100,7 @@ import { fadeInRevealed, revealedCover, revealedStage } from "./stage-reveal.mjs
 import {
   actionTapVerb,
   phase,
-  STALE_REFUSALS,
+  isStaleRefusal, isUncertainRefusal,
   refusalLabel,
   refusalSentence,
   revealedBeat,
@@ -2136,7 +2136,7 @@ function performAction(action, revision) {
       return;
     }
     restedChoice = null;
-    if (!STALE_REFUSALS.has(result.error)) notice(result.error);
+    if (!isStaleRefusal(result)) notice(result.error);
     render();
     return;
   }
@@ -5719,7 +5719,7 @@ function resumeScene({ otherTab = false } = {}) {
 // avatar is doing. Only a refusal or an unconfirmed send needs words. A
 // refusal is its play's button label (refusalLabel) until the selection or
 // the world changes.
-function showSharedPlay(state, reason = "") {
+function showSharedPlay(state, reason = "", code = null) {
   if (!sharedPlay) return;
   const play = sharedPlay,
     was = play.state;
@@ -5735,7 +5735,7 @@ function showSharedPlay(state, reason = "") {
   )
     rememberWait(play.action, play.choice);
   const shown = $("play-status").dataset.playStatus;
-  if (state === "rejected" && !STALE_REFUSALS.has(reason))
+  if (state === "rejected" && !isStaleRefusal({ reason, code }))
     sharedRefusal = {
       reason,
       key: play.action.key,
@@ -5918,9 +5918,9 @@ async function submitSharedPlay(action) {
       trackSharedPlay(sharedSession.state);
     }
   } catch (error) {
-    count(error.cause ? "error.network" : "error.rules_reject");
-    if (error.cause) showSharedPlay("uncertain", error.message);
-    else showSharedPlay("rejected", error.message);
+    const uncertain = isUncertainRefusal(error);
+    count(uncertain ? "error.network" : "error.rules_reject");
+    showSharedPlay(uncertain ? "uncertain" : "rejected", error.message, error.code);
   } finally {
     sharedSending = false;
     renderedHand = "";
@@ -6059,7 +6059,7 @@ function adoptShared(value, { clockOnly = false } = {}) {
   const refused = trackSharedPlay(value);
   const serverNotice = value.notice || "";
   if (sharedNoticeSeen !== undefined && serverNotice !== sharedNoticeSeen) {
-    if (serverNotice && !refused && !STALE_REFUSALS.has(serverNotice)) notice(serverNotice);
+    if (serverNotice && !refused && !isStaleRefusal({ reason: serverNotice, code: value.notice_code })) notice(serverNotice);
   }
   sharedNoticeSeen = serverNotice;
   const nudge = value.nudge
@@ -6141,7 +6141,7 @@ if (sharedSession) {
   sharedSession.subscribe(adoptShared, (message, recoveredFrom, authLost) => {
     if (authLost) elysiumPortrait.revoke();
     if (!recoveredFrom || $("play-status").textContent === recoveredFrom) {
-      notice(message === sharedRefusal?.reason || STALE_REFUSALS.has(message) ? "" : message);
+      notice(message === sharedRefusal?.reason || isStaleRefusal(message) ? "" : message);
       if (message && message === sharedRefusal?.reason) renderActions();
     }
   });

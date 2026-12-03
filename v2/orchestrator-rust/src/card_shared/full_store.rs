@@ -374,8 +374,9 @@ pub(super) fn snapshot(c: &Connection, id: &str, user: &str, now: i64) -> Result
     let notice = recent
         .and_then(|s| serde_json::from_str::<Value>(&s).ok())
         .and_then(|s| s["error"].as_str().map(str::to_owned));
+    let notice_code = notice.as_deref().and_then(super::refusal_code);
     Ok(
-        json!({"id":id,"version":w.version,"actor":actor_id(a),"music_started":music_started,"claimed":w.claimed,"bound":bound,"holders":holders,"owner":owner,"present":w.present,"world":projected["world"],"actions":projected["actions"],"exits":projected["exits"],"queue":if here{queue}else{vec![]},"history":history,"nudge":nudge.filter(|a|*a<8).map(actor_id),"now":now,"notice":notice}),
+        json!({"id":id,"version":w.version,"actor":actor_id(a),"music_started":music_started,"claimed":w.claimed,"bound":bound,"holders":holders,"owner":owner,"present":w.present,"world":projected["world"],"actions":projected["actions"],"exits":projected["exits"],"queue":if here{queue}else{vec![]},"history":history,"nudge":nudge.filter(|a|*a<8).map(actor_id),"now":now,"notice":notice,"notice_code":notice_code}),
     )
 }
 pub(super) struct PlayRequest<'a> {
