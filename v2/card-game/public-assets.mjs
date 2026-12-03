@@ -203,6 +203,7 @@ const files = [
   "sleep.css",
   "locked-box.mjs",
   "mystery-view.mjs",
+  "hand-state.mjs",
   "stage-reveal.mjs",
   "card-level-up.mjs",
   ...[
