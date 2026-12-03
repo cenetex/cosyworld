@@ -1,6 +1,5 @@
 use crate::ai_gateway::ModelCapability;
 use crate::ai_gateway::{request_voice_completion, AiConfig, ChatCompletionRequest};
-use crate::card_shared::{elysium_model_mismatch, tune_elysium_voice};
 use crate::rate_limit::{RateLimit, RateLimiter};
 use crate::routes::signed_envelope::Envelope;
 use axum::{
@@ -74,6 +73,8 @@ pub(crate) mod recital;
 mod reflection;
 #[path = "card_narrative/reflections.rs"]
 mod reflections;
+#[path = "card_narrative/route_policy.rs"]
+mod route_policy;
 pub(crate) use reflections::shared as shared_reflections;
 #[path = "card_narrative/instruction.rs"]
 mod instruction;
@@ -2110,23 +2111,12 @@ async fn speak(
     let prompt_context = prompt_context.as_ref().unwrap_or(context);
     let prompt_entity = entity(prompt_context, id);
     let entity = entity(context, id);
-    let bound = elysium::bound_model(context, id);
-    let own_model = bound.or_else(|| {
-        (part == Part::Persona)
-            .then_some(settings.reflection_model.as_deref())
-            .flatten()
-            .or_else(|| character_models.get(id).map(String::as_str))
-    });
-    let (mut own, capability) = tier_config(config, own_model);
-    tune_elysium_voice(&mut own, bound);
-    let fallbacks = bound.map_or_else(|| settings.fallbacks(), |_| &[]);
     let system = waking::system(prompt_context, prompt_entity, part);
     let mut check = Check::new(context, entity, part);
     if part == Part::Line {
         check.limit = settings.line_limit;
         if kind(id, "location") {
             check.limit = check.limit.min(180);
-            // A narrator place may notice, reason and break off.
             check.sentences = if atmosphere::narrator(id) { 3 } else { 1 };
         }
     }
@@ -2136,25 +2126,27 @@ async fn speak(
         voice_metrics::Budget::measure(&system, prompt_context, prompt_entity, part),
     )
     .labelled(context);
-    let Some(links) = fallback::chain(config, (own, capability), fallbacks) else {
+    let Some(plan) =
+        route_policy::RoutePlan::resolve(config, context, character_models, settings, id, part)
+    else {
         call.reject("unroutable", None);
         call.silent();
         return Err(());
     };
-    // Per model, for the bench: 1 an empty or blocked reply, 2 a usable line.
-    let tiers: Vec<_> = links.iter().map(|_| AtomicU8::new(0)).collect();
+    let tiers: Vec<_> = plan.links.iter().map(|_| AtomicU8::new(0)).collect();
     let spoken = fallback::run(
         settings,
         deadline,
-        links.len(),
+        plan.links.len(),
         |n: usize, attempt: u8, timeout: Duration| {
-            let link = &links[n];
+            let link = &plan.links[n];
             let prompt = messages(prompt_context, prompt_entity, part);
             let view = crate::ai_gateway::led(&prompt.lead, &prose(&prompt.assistant));
             let images = context.images.as_slice();
             let check = &check;
             let call = &call;
             let tier = &tiers[n];
+            let plan = &plan;
             call.attempt(&link.model, &link.provider, link.fallback);
             async move {
                 let request = ChatCompletionRequest {
@@ -2163,19 +2155,8 @@ async fn speak(
                     capability: link.capability,
                     system: &prompt.system,
                     user: &prompt.user,
-                    temperature: if part == Part::Dream {
-                        1.2
-                    } else {
-                        (1.0 - 0.1 * f64::from(attempt)).max(0.7)
-                    },
-                    max_tokens: match part {
-                        _ if bound.is_some() && attempt == 0 => 1024,
-                        _ if bound.is_some() => 2048,
-                        // Aion requires reasoning and counts it against the output budget.
-                        _ if link.model == AION_MINI => 768,
-                        Part::Persona => 160,
-                        _ => 96,
-                    },
+                    temperature: route_policy::RoutePlan::temperature(part, attempt),
+                    max_tokens: plan.max_tokens(link, part, attempt),
                     timeout,
                     max_attempts: 1,
                     referer: crate::ai_gateway::OPENROUTER_APP_REFERER,
@@ -2189,9 +2170,9 @@ async fn speak(
                             tier.fetch_max(1, Ordering::Relaxed);
                         }
                         call.reject_provider(&error);
-                        fallback::Miss::provider(&error, bound.is_some() && part == Part::Line)
+                        fallback::Miss::provider(&error, plan.allows_bound_retry(part))
                     })?;
-                if elysium_model_mismatch(bound, &completion.resolved_model_id) {
+                if plan.model_mismatch(&completion.resolved_model_id) {
                     tier.fetch_max(1, Ordering::Relaxed);
                     call.reject("model_mismatch", Some(&completion.finish_reason));
                     return Err(fallback::Miss::Failed);
@@ -2216,7 +2197,7 @@ async fn speak(
         |_, _| call.reject("timeout", None),
     )
     .await;
-    for (fallback::Link { model, .. }, tier) in links.iter().zip(&tiers) {
+    for (fallback::Link { model, .. }, tier) in plan.links.iter().zip(&tiers) {
         if let seen @ 1.. = tier.load(Ordering::Relaxed) {
             config.readiness.record_voice_outcome(model, seen == 2);
         }
