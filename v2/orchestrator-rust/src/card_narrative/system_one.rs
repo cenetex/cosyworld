@@ -1,10 +1,25 @@
 use crate::ai_gateway::AiConfig;
 use serde_json::{json, Map, Value};
-use std::time::{Duration, Instant};
+use std::{
+    sync::OnceLock,
+    time::{Duration, Instant},
+};
 
 const DEFAULT_MODEL: &str = "typesafe/jev-1.14";
 const CALL: Duration = Duration::from_secs(2);
 pub(super) const TOKENS_PER_QUESTION: usize = 28_000;
+
+fn client() -> Result<&'static reqwest::Client, String> {
+    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+    if let Some(client) = CLIENT.get() {
+        return Ok(client);
+    }
+    let built = reqwest::Client::builder()
+        .timeout(CALL)
+        .build()
+        .map_err(|_| "jev-client".to_string())?;
+    Ok(CLIENT.get_or_init(|| built))
+}
 
 fn model() -> String {
     std::env::var("COSYWORLD_JEV_MODEL")
@@ -63,12 +78,9 @@ async fn call(
     state: &Value,
     questions: Value,
 ) -> Result<(Map<String, Value>, f64), String> {
-    let client = reqwest::Client::builder()
-        .timeout(CALL)
-        .build()
-        .map_err(|_| "jev-client".to_string())?;
-    let response = client
+    let response = client()?
         .post(format!("{}/systemone", config.base_url))
+        .timeout(CALL)
         .bearer_auth(&config.api_key)
         .json(&json!({"model": model(), "state": state, "questions": questions}))
         .send()
