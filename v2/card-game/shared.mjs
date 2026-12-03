@@ -8,6 +8,7 @@ import { worldNameOf } from "./world-name.mjs";
 import { signedEnvelopes } from "./signed-words.mjs";
 import { INVITE_KEY, PLAYING_KEY } from "./avatar-world.mjs";
 import { profiles, isLegacyElysiumLine, nativeDisclosure } from "./rules.mjs";
+import { isDuplicateRefusal, isStaleRefusal } from "./presentation.mjs";
 
 export const humanAvatars = roster.avatars;
 const $ = (id) => document.getElementById(id);
@@ -271,7 +272,10 @@ export async function connectSharedWorld(id) {
         heartbeat = Date.now();
       } else adopt(await worldRequest());
       if (connectionError) {
-        report(playError?.message || "", connectionError);
+        report(
+          isStaleRefusal(playError) ? "" : playError?.message || "",
+          connectionError,
+        );
         connectionError = null;
       }
     } catch (error) {
@@ -320,19 +324,19 @@ export async function connectSharedWorld(id) {
           revealed: revealed?.filter((id) => Object.hasOwn(profiles, id)),
         });
       } catch (error) {
-        if (error.message === "Your play is already at the table.") {
-          // Another tab (or a newer server view) already owns this turn.
-          // Read it, never resend the rejected action or claim it succeeded.
+        if (isDuplicateRefusal(error)) {
           const current = await command();
           return { ...current, resumedPlay: true };
         }
         if (["TypeError", "TimeoutError", "AbortError"].includes(error.name)) {
           const message =
             "The connection paused. Check the table, then try again.";
-          playError = { key, message };
-          throw new Error(message, { cause: error });
+          playError = { key, message, code: "uncertain" };
+          throw Object.assign(new Error(message, { cause: error }), {
+            code: "uncertain",
+          });
         }
-        playError = { key: null, message: error.message };
+        playError = { key: null, message: error.message, code: error?.code ?? null };
         throw error;
       }
     },

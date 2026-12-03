@@ -335,6 +335,17 @@ export const STALE_REFUSALS = new Set([
   "The world changed. Choose a current play.",
   "That play has changed. Check the cards and choose again.",
 ]);
+export const DUPLICATE_REFUSAL = "Your play is already at the table.";
+const refusalText = (refusal) =>
+  typeof refusal === "string"
+    ? refusal
+    : (refusal?.error ?? refusal?.message ?? refusal?.reason ?? "");
+export const isDuplicateRefusal = (refusal) =>
+  refusal?.code === "duplicate" || refusalText(refusal) === DUPLICATE_REFUSAL;
+export const isStaleRefusal = (refusal) =>
+  refusal?.code === "stale" || STALE_REFUSALS.has(refusalText(refusal));
+export const isUncertainRefusal = (refusal) =>
+  refusal?.code === "uncertain" || Boolean(refusal?.cause);
 export const refusalSentence = (reason) => {
   const label = refusalLabel(reason);
   return /[?…]$/u.test(label) ? label : `${label}.`;
