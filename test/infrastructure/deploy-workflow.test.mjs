@@ -616,6 +616,10 @@ describe("deploy workflow", () => {
       /if \[ -z "\$prebuilt" \]; then\n\s+cache_args\+=\(--cache-to "type=registry,ref=\$cache,mode=max/,
     );
     expect(build).toContain('"${cache_args[@]}" --provenance=false');
+    expect(build).toContain('SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-0}');
+    expect(build).toContain(
+      '--output "type=image,push=true,rewrite-timestamp=true"',
+    );
   });
 
   it("runs Lonely Forest as one process like primary", () => {
