@@ -2394,7 +2394,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 62,
+        revision: 61,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2782,8 +2782,7 @@
             name: "Colonus Grove",
             exits: [
               "greek-attic-farm",
-              "greek-academy",
-              "greek-road-athens-eleusis"
+              "greek-academy"
             ],
             backdrop: "assets/greek-drama/open-door-colonus.webp",
             seed: "Before the brothers die at Thebes, the exiled Oedipus asks to stay in the sacred grove."
@@ -2973,8 +2972,7 @@
           "greek-troezen": {
             name: "The Palace Steps at Troezen",
             exits: [
-              "greek-corinth",
-              "greek-road-troezen-coast"
+              "greek-corinth"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-troezen.webp",
             seed: "The conflict of Hippolytus is unfolding here."
@@ -2992,8 +2990,7 @@
             name: "House at Trachis",
             exits: [
               "greek-oeta",
-              "greek-pherae",
-              "greek-road-oeta-pass"
+              "greek-pherae"
             ],
             backdrop: "assets/greek-drama/book-two-trachis-day.webp",
             seed: "The conflict of Women of Trachis is unfolding here."
@@ -3284,11 +3281,14 @@
           },
           "greek-road-athens-piraeus": {
             name: "The Long Walls",
-            seed: "The walls run from Piraeus Quays to the City Road Fork in Athens. A coastal track turns west before the quay.",
+            seed: "The walls run from Piraeus Quays to the City Road Fork in Athens.",
             exits: [
               "greek-piraeus",
-              "greek-city-road-fork",
-              "greek-road-troezen-coast"
+              "greek-city-road-fork"
+            ],
+            road: [
+              "greek-piraeus",
+              "greek-city-road-fork"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-road-athens-piraeus.webp"
           },
@@ -3307,11 +3307,13 @@
           },
           "greek-road-athens-eleusis": {
             name: "The Sacred Way",
-            seed: "A path through the sacred grove branches from the Sacred Way, between Athens and Eleusis.",
             exits: [
               "greek-athens",
-              "greek-eleusis",
-              "greek-colonus"
+              "greek-eleusis"
+            ],
+            road: [
+              "greek-athens",
+              "greek-eleusis"
             ],
             backdrop: "assets/greek-drama/sacred-way-dipylon.webp"
           },
@@ -3417,32 +3419,6 @@
             ],
             backdrop: "assets/greek-drama/colonists-road.svg",
             retired: true
-          },
-          "greek-road-oeta-pass": {
-            name: "The Cithaeron\u2013Oeta Pass",
-            seed: "A high track leads from the Seventh Gate of Thebes toward Trachis, away from the guarded Sacred Way.",
-            exits: [
-              "greek-seven-gates",
-              "greek-trachis"
-            ],
-            road: [
-              "greek-seven-gates",
-              "greek-trachis"
-            ],
-            backdrop: "assets/greek-drama/oeta-road.svg"
-          },
-          "greek-road-troezen-coast": {
-            name: "The Troezen Coastal Track",
-            seed: "A quiet coast road leaves the Long Walls before the quay and reaches the palace steps at Troezen by the isthmus.",
-            exits: [
-              "greek-road-athens-piraeus",
-              "greek-troezen"
-            ],
-            road: [
-              "greek-road-athens-piraeus",
-              "greek-troezen"
-            ],
-            backdrop: "assets/greek-drama/black-sea-road.svg"
           },
           "greek-road-saronic": {
             name: "The Saronic Road",
@@ -3658,8 +3634,7 @@
             name: "The Seventh Gate of Thebes",
             exits: [
               "greek-cadmea-street",
-              "greek-cithaeron-shrine",
-              "greek-road-oeta-pass"
+              "greek-cithaeron-shrine"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-seven-gates.webp",
             seed: "The Argive army is outside the walls, before the deaths of the brothers."
@@ -17575,9 +17550,7 @@
             "greek-jury-house",
             "greek-divine-heights",
             "greek-bird-wilderness",
-            "greek-underworld",
-            "greek-road-oeta-pass",
-            "greek-road-troezen-coast"
+            "greek-underworld"
           ],
           avatars: [
             "greek-academy-socrates",
@@ -18465,24 +18438,7 @@
               "greek-story-aeschylus-suppliant-women-second"
             ],
             guard: "greek-story-aeschylus-suppliant-women-second",
-            posts: [
-              {
-                from: "greek-argolid-road",
-                to: "greek-argos-sanctuary"
-              },
-              {
-                from: "greek-road-athens-eleusis",
-                to: "greek-eleusis"
-              },
-              {
-                from: "greek-road-sacred-way",
-                to: "greek-delphi"
-              },
-              {
-                from: "greek-argos-sanctuary",
-                to: "greek-corinth"
-              }
-            ],
+            posts: [],
             want: "greek-shovel",
             forbids: "greek-creon-writ"
           },
@@ -18498,24 +18454,7 @@
               "greek-colonus-keeper"
             ],
             guard: "greek-colonus-theseus",
-            posts: [
-              {
-                from: "greek-attic-farm",
-                to: "greek-colonus"
-              },
-              {
-                from: "greek-road-sacred-way",
-                to: "greek-delphi"
-              },
-              {
-                from: "greek-argos-sanctuary",
-                to: "greek-corinth"
-              },
-              {
-                from: "greek-road-athens-piraeus",
-                to: "greek-piraeus"
-              }
-            ],
+            posts: [],
             want: "greek-oil-flask",
             forbids: "greek-creon-writ"
           },
@@ -18540,18 +18479,6 @@
               {
                 from: "greek-gate",
                 to: "greek-battlefield"
-              },
-              {
-                from: "greek-attic-farm",
-                to: "greek-colonus"
-              },
-              {
-                from: "greek-road-sacred-way",
-                to: "greek-delphi"
-              },
-              {
-                from: "greek-road-athens-piraeus",
-                to: "greek-piraeus"
               }
             ],
             want: "greek-creon-writ",
