@@ -25,14 +25,14 @@ needed, and how to retire the ones no stored world needs.
 - **Exact replay** of a journal from its seed runs the seed version's bundle up
   to the first `upgrade`, then each later version in turn. That is why every
   bundle from the oldest seed onwards was kept.
-- **The floor** (`full_floor::FLOOR`, now 133) is the oldest version a world may
+- **The floor** (`full_floor::FLOOR`, now 187) is the oldest version a world may
   run on. A world whose checkpoint (or, with no checkpoint, seed) is older is
   never opened or replayed. It shows "This world has closed." and is retired
   the next time its traveler lists or claims worlds (`full_floor::sweep`). Its
   rows stay, and the traveler keeps avatar levels and upgrades. At startup the
   server refuses to boot if `rules.json` misses any version from the floor to
   the newest (`engine::pinned`). Bundles below the floor can therefore be
-  deleted safely, which is how versions below 133 went.
+  deleted safely, which is how versions below 187 went.
 
 So an old bundle `N` is still needed while a world not yet retired has its
 checkpoint at `N` (opening it needs `N` pinned) or was seeded at or below `N`
