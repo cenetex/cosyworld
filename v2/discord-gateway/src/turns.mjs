@@ -4,6 +4,8 @@ import { repeatsLine, wait } from "./beats.mjs";
 import { payload, refresh } from "./coordinator.mjs";
 import { ownLines, post, requestBody, typist } from "./room.mjs";
 
+const SERVER_REPLIES_PER_MESSAGE = 6;
+
 function bump(table, key) {
   table[key] = (table[key] ?? 0) + 1;
 }
@@ -12,6 +14,11 @@ function run(messages) {
   let count = 0;
   for (let index = messages.length - 1; index >= 0 && messages[index].resident && !messages[index].scene; index -= 1) count += 1;
   return count;
+}
+
+function enough(room, config) {
+  if (run(room.messages) >= config.DISCORD_MAX_RESIDENT_RUN) return true;
+  return run(requestBody(room, config, null).messages) >= SERVER_REPLIES_PER_MESSAGE;
 }
 
 function speakers(messages) {
@@ -75,7 +82,7 @@ async function cycle(room, deps, halt) {
     const day = today(Date.now());
     if (guild.day !== day) Object.assign(guild, { day, replies: 0 });
     if (guild.replies >= config.DISCORD_DAILY_REPLIES) return bump(stats.skips, "daily-cap");
-    if (run(room.messages) >= config.DISCORD_MAX_RESIDENT_RUN) return bump(stats.skips, "resident-run");
+    if (enough(room, config)) return bump(stats.skips, "resident-run");
     const id = await next(room, deps, halt.signal);
     const resident = cast.find((candidate) => candidate.id === id);
     if (halt.signal.aborted || room.heard !== heard) return;
@@ -89,8 +96,9 @@ async function cycle(room, deps, halt) {
       const line = (returned?.lines ?? []).find((found) => found?.id === id && typeof found.text === "string" && found.text.trim());
       if (halt.signal.aborted) return;
       if (!line) {
-        bump(stats.failures, returned?.reason ?? "empty");
-        log(`lines failed reason=${returned?.reason ?? "empty"} ${where(room)}`);
+        const reason = returned?.reason ?? "empty";
+        bump(reason === "enough" ? stats.skips : stats.failures, reason);
+        log(`lines ${reason === "enough" ? "skipped" : "failed"} reason=${reason} ${where(room)}`);
         return;
       }
       const text = line.text.trim();

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readConfig } from "../src/config.mjs";
 import { emptyState } from "../src/channel.mjs";
 import { createRoom, createStats, record, summary } from "../src/room.mjs";
-import { heard, hush } from "../src/turns.mjs";
+import { begin, heard, hush } from "../src/turns.mjs";
 
 const config = readConfig({ ORCHESTRATOR_URL: "https://cosyworld.example", DISCORD_COORDINATE_INLINE_MS: "20" });
 const cast = [
@@ -155,7 +155,30 @@ test("a reply posted in beats is one of the two replies a message sets off", asy
   assert.deepEqual(fixed.sent, ["RATi", "RATi", "Vale", "Vale"]);
   assert.deepEqual(asked[1].messages.at(-1), { resident: "rati", text: said.rati });
   assert.equal(asked[2].messages.length, 3);
-  assert.equal(fixed.stats.failures.enough, 1);
+  assert.equal(fixed.stats.skips.enough, 1);
+  assert.equal(fixed.stats.failures.enough, undefined);
+  assert.ok(fixed.logs.includes("lines skipped reason=enough guild=g1 channel=c1"));
+});
+
+test("six resident messages at the end of the request stop the turn before anyone is asked", async () => {
+  const typed = [];
+  const fixed = fixture([next("vale", 0.9)], { typing: async () => typed.push(1) });
+  for (let index = 0; index < 6; index += 1) {
+    fixed.room.messages.push({ id: `scene:${index}:vale`, at: Date.now(), text: `The lamp is lit, ${index}.`, resident: "vale", scene: true });
+  }
+  begin(fixed.room, fixed.deps, now);
+  await fixed.room.turning;
+  assert.deepEqual([fixed.asks.length, typed.length, fixed.sent.length], [0, 0, 0]);
+  assert.equal(fixed.stats.skips["resident-run"], 1);
+  assert.deepEqual(fixed.stats.failures, {});
+  const short = fixture([next("vale", 0.9), next("none", 0.9)]);
+  for (let index = 0; index < 5; index += 1) {
+    short.room.messages.push({ id: `scene:${index}:vale`, at: Date.now(), text: `The lamp is lit, ${index}.`, resident: "vale", scene: true });
+  }
+  begin(short.room, short.deps, now);
+  await short.room.turning;
+  assert.deepEqual(short.sent, ["Vale"]);
+  assert.equal(short.stats.skips["resident-run"], 1);
 });
 
 test("human messages close together lead to one decision for the latest state", async () => {
