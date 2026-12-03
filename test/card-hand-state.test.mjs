@@ -77,6 +77,18 @@ describe("hand transition state machine", () => {
     expect(skip.kind).toBe("skip_pack");
   });
 
+  it("keeps the avatar's stack fanned after choosing a thing from it", () => {
+    const next = transitionHandTap(
+      baseState({ selected: ["vale"], expandedHolders: new Set(["vale"]) }),
+      { id: "figs", actor: "vale", isThing: true, holder: "vale", part: { kind: "items", under: true, chosen: false } },
+    );
+    expect(next.selection).toEqual(["figs"]);
+    expect(next.avatarFan).toBe("items");
+    expect(next.expandAfter).toBe("vale");
+    const plain = transitionHandTap(baseState(), { id: "pond", actor: "vale" });
+    expect(plain.expandAfter).toBe(null);
+  });
+
   it("gives a quest card the same pack tap as any card", () => {
     expect(packTapKind({ packHas: true, packState: "closed", packTop: true })).toBe("open_pack");
     expect(packTapKind({ packHas: true, packState: "closed", packTop: false })).toBe("noop");
