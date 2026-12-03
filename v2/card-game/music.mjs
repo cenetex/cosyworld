@@ -32,6 +32,12 @@ export const roomTracks = {
   "greek-well": [
     { file: "greek-well.mp3", title: "Wine Dark Sea — Theban Market Well" },
   ],
+  "greek-gate": [
+    { file: "greek-gate.mp3", title: "Wine Dark Sea — Theban City Gate" },
+  ],
+  "greek-palace": [
+    { file: "greek-palace.mp3", title: "Wine Dark Sea — Theban Palace Forecourt" },
+  ],
   "greek-thinkery": [
     { file: "lofi-drift.mp3", title: "Local Proof Trebuchet — Lo-Fi Drift" },
   ],
