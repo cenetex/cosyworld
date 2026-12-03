@@ -80,13 +80,14 @@ async function cycle(room, deps, halt) {
     const resident = cast.find((candidate) => candidate.id === id);
     if (halt.signal.aborted || room.heard !== heard) return;
     if (!resident) return bump(stats.actions, "silent");
+    room.speaking = halt;
     const stop = typist(room, typing, config.DISCORD_TYPING_MS);
     try {
       await sleep(Math.max(0, (room.lastResidentAt ?? 0) + config.DISCORD_LINE_GAP_MS - Date.now()), halt.signal);
       if (halt.signal.aborted) return;
       const returned = await lines(requestBody(room, config, id), halt.signal);
       const line = (returned?.lines ?? []).find((found) => found?.id === id && typeof found.text === "string" && found.text.trim());
-      if (halt.signal.aborted || room.heard !== heard) return;
+      if (halt.signal.aborted) return;
       if (!line) {
         bump(stats.failures, returned?.reason ?? "empty");
         log(`lines failed reason=${returned?.reason ?? "empty"} ${where(room)}`);
@@ -110,6 +111,7 @@ async function cycle(room, deps, halt) {
       return;
     } finally {
       stop();
+      if (room.speaking === halt) room.speaking = null;
     }
   }
 }
@@ -118,17 +120,21 @@ export function hush(room, timers = globalThis) {
   timers.clearTimeout(room.askTimer);
   room.turn?.abort();
   room.turn = null;
+  room.again = null;
 }
 
 export function heard(room, entry, deps, timers = globalThis) {
   if (!entry || entry.resident) return null;
   const pending = Boolean(room.turn);
-  hush(room, timers);
   const risks = assess(entry.text).risks.filter((risk) => !(risk === "low-signal" && entry.images?.length));
-  if (risks.length) {
-    bump(deps.stats.skips, risks[0]);
-    if (!pending) return null;
+  if (risks.length) bump(deps.stats.skips, risks[0]);
+  if (pending && room.speaking === room.turn) {
+    room.again = () => begin(room, deps, timers);
+    return room.turn;
   }
+  if (pending && room.asking === room.turn) bump(deps.stats.skips, "cancelled");
+  hush(room, timers);
+  if (risks.length && !pending) return null;
   return begin(room, deps, timers);
 }
 
@@ -136,8 +142,13 @@ export function begin(room, deps, timers = globalThis, delay = deps.config.DISCO
   const halt = new AbortController();
   room.turn = halt;
   room.askTimer = timers.setTimeout(() => {
+    room.asking = halt;
     room.turning = cycle(room, deps, halt).finally(() => {
-      if (room.turn === halt) room.turn = null;
+      if (room.turn !== halt) return;
+      const again = room.again;
+      room.turn = null;
+      room.again = null;
+      again?.();
     });
   }, delay);
   return halt;

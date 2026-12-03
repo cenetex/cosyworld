@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readConfig } from "../src/config.mjs";
 import { emptyState } from "../src/channel.mjs";
 import { createRoom, createStats, record, summary } from "../src/room.mjs";
-import { heard } from "../src/turns.mjs";
+import { heard, hush } from "../src/turns.mjs";
 
 const config = readConfig({ ORCHESTRATOR_URL: "https://cosyworld.example", DISCORD_COORDINATE_INLINE_MS: "20" });
 const cast = [
@@ -190,6 +190,53 @@ test("a human message cancels the queued turn and starts a fresh ask", async () 
   assert.equal(fixed.asks.length, 4);
   assert.equal(fixed.logs.filter((line) => line.startsWith("next choice=vale")).length, 1);
   assert.ok(fixed.logs.every((line) => !line.startsWith("next miss")));
+});
+
+test("a message heard while a line is being written lets that line post, then gets its own turn", async () => {
+  let fixed;
+  const voices = [];
+  fixed = fixture([next("vale", 0.9), next("skull", 0.9), next("none", 0.9)], {
+    lines: async (body) => {
+      voices.push(body);
+      if (voices.length === 1) fixed.hear("m2", "wait, Skull?");
+      const id = body.addressed ?? body.continuing;
+      return { lines: [{ id, text: `I am ${id}, line ${voices.length}.` }] };
+    },
+  });
+  const first = fixed.hear("m1", "Vale, hello");
+  await first;
+  assert.deepEqual(fixed.sent, ["Vale"]);
+  await fixed.room.turning;
+  assert.deepEqual(fixed.sent, ["Vale", "Skull"]);
+  assert.equal(fixed.asks.length, 3);
+  assert.equal(fixed.asks[1].state.history.at(-2).text, "wait, Skull?");
+  assert.equal(fixed.stats.skips.cancelled, undefined);
+  assert.equal(fixed.room.turn, null);
+});
+
+test("a turn cancelled before a speaker is chosen is counted, and a hush drops the waiting turn", async () => {
+  let fixed;
+  const interrupt = () => {
+    fixed.hear("m2", "wait, Skull?");
+    return next("vale", 0.9);
+  };
+  fixed = fixture([interrupt, next("none", 0.9)]);
+  await fixed.hear("m1", "Vale, hello");
+  await fixed.room.turning;
+  assert.equal(fixed.stats.skips.cancelled, 1);
+  assert.match(summary(fixed.stats), /skips=cancelled:1 /);
+  let gone;
+  gone = fixture([next("vale", 0.9), next("skull", 0.9)], {
+    lines: async () => {
+      gone.hear("m2", "wait, Skull?");
+      hush(gone.room, now);
+      return { lines: [{ id: "vale", text: "The pond is still." }] };
+    },
+  });
+  await gone.hear("m1", "Vale, hello");
+  await gone.room.turning;
+  assert.deepEqual(gone.sent, []);
+  assert.equal(gone.asks.length, 1);
 });
 
 test("a Jev miss falls back to the named resident once, otherwise silence", async () => {
