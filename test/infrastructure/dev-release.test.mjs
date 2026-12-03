@@ -207,7 +207,7 @@ describe("a .dev release without an image", () => {
       "v2/card-game/a.webp": "a",
       "v2/card-game/b.webp": "b",
       ...Object.fromEntries(
-        ["v2/card-game/senses.json", "v2/card-game/generic-nouns.json", "v2/card-game/unfound-blurs.json", "v2/card-game/assets/discord-faces.json", "v2/card-game/assets/music/radio-catalog.json",
+        ["v2/card-game/senses.json", "v2/card-game/generic-nouns.json", "v2/card-game/unfound-blurs.json", "v2/card-game/elysium-encounters.json", "v2/card-game/assets/discord-faces.json", "v2/card-game/assets/music/radio-catalog.json",
           "v2/orchestrator-rust/src/card_narrative/authored-text.json", `${shared}/content.json`, `${shared}/narrator.js`, `${shared}/rules.json`]
           .map((file) => [file, "{}"]),
       ),
