@@ -179,7 +179,18 @@ pub(super) fn recent(fixed: Vec<Resident>, talked: &[String]) -> Vec<Resident> {
 pub(super) async fn guild_talked(guild: Option<String>) -> Option<Vec<String>> {
     let guild = guild?;
     let read = move || crate::card_shared::guild_talked(&guild);
-    tokio::task::spawn_blocking(read).await.ok().flatten()
+    match tokio::task::spawn_blocking(read).await {
+        Ok(talked) => talked,
+        Err(stopped) => {
+            let panicked = stopped.is_panic();
+            tracing::warn!(
+                feature = "discord",
+                panicked,
+                "discord guild roster stopped"
+            );
+            None
+        }
+    }
 }
 
 pub(super) fn knows_listener(talked: &[String]) -> bool {
