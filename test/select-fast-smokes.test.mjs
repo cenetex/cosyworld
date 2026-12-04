@@ -22,7 +22,7 @@ describe("fast check smoke selection", () => {
     const selected = pick("v2/content/ratiradio/card-world.json", "v2/card-game/app.mjs");
     expect(selected.slice(config.core.length)).toEqual([
       "smoke-card-ratiradio", "smoke-card-combat", "smoke-card-shade-wake", smoke,
-      "smoke-card-speech-queue", "smoke-card-read", "smoke-card-quest-offers",
+      "smoke-card-speech-queue", "smoke-card-read", "smoke-card-quest-offers", "smoke-card-pip",
     ]);
     const shards = JSON.parse(readFileSync("scripts/browser-shards.json", "utf8"));
     expect(shards.checks[smoke]).toBeGreaterThan(0);
