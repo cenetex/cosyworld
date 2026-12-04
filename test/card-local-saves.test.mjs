@@ -83,3 +83,32 @@ it("validates a saved file before replacing the browser copy", async () => {
   await expect(backups.restore()).rejects.toThrow("Invalid save");
   expect(local.getItem("table")).toBe('{"schema":7}');
 });
+
+it("recovers from corrupt backup metadata and allows manual replace after 409", async () => {
+  const local = storage();
+  local.setItem("table", '{"schema":7}');
+  local.setItem("table.local-backup", "{not-json");
+  let server = { revision: 2, save: '{"schema":7,"turn":2}' };
+  const fetcher = async (_url, init) => {
+    if (!init) return Response.json(server);
+    const body = JSON.parse(init.body);
+    if (body.revision !== server.revision)
+      return new Response("conflict", { status: 409 });
+    server = { revision: server.revision + 1, save: body.save };
+    return Response.json(server);
+  };
+  const errors = [];
+  const backups = createLocalBackups({
+    slot: "table",
+    storage: local,
+    validate: () => {},
+    fetcher,
+    onError: (msg) => errors.push(msg),
+  });
+  await backups.restore();
+  server.revision = 5;
+  expect(await backups.queue('{"schema":7,"turn":3}')).toBe(false);
+  expect(errors.length).toBe(1);
+  expect(await backups.replace('{"schema":7,"turn":6}')).toBe(true);
+  expect(server).toEqual({ revision: 6, save: '{"schema":7,"turn":6}' });
+});

@@ -145,4 +145,10 @@ describe("shared event sync", () => {
     await sync();
     expect(request.mock.calls.at(-1)[1]["x-cosyworld-sync"]).toBe("snapshot");
   });
+  it("accepts a higher world revision even if server wall clock moves backward", async () => {
+    const { request, sync } = await session();
+    const a = event(head, patches(2));
+    request.mockResolvedValueOnce(delta([a], position(a), 0));
+    expect((await sync()).world.revision).toBe(2);
+  });
 });
