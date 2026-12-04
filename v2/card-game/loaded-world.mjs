@@ -5,6 +5,8 @@ import { settleLamp } from "./lamp-state.mjs";
 import { restoreStationExits } from "./world/station.mjs";
 import { laneFactText } from "./world/lanes.mjs";
 import { SAVE_SCHEMA, upgradeSave } from "./legacy-saves.mjs";
+import { validPlaceMet } from "./world/offers.mjs";
+import { validPlaceCard } from "./quest-deck.mjs";
 
 export function upgradeLoaded(s, installPacks) {
   upgradeSave(s, { installPacks, laneText: laneFactText });
@@ -14,7 +16,28 @@ export function upgradeLoaded(s, installPacks) {
   settleHeldItems(s);
   settleLamp(s);
   restoreStationExits(s);
+  settlePlaceRecords(s);
   return s;
+}
+function keep(s, key, valid) {
+  const records = s[key];
+  if (!records || typeof records !== "object" || Array.isArray(records)) return;
+  for (const place of Object.keys(records))
+    if (!valid(place, records[place])) delete records[place];
+  if (!Object.keys(records).length) delete s[key];
+}
+function settlePlaceRecords(s) {
+  keep(s, "placeMet", (place, items) => {
+    if (!Array.isArray(items)) return false;
+    const kept = [...new Set(items)].filter((id) =>
+      validPlaceMet({ placeMet: { [place]: [id] } }),
+    );
+    items.splice(0, items.length, ...kept);
+    return kept.length > 0;
+  });
+  keep(s, "placeCard", (place, item) =>
+    validPlaceCard({ ...s, placeCard: { [place]: item } }),
+  );
 }
 
 export const checkpointed = (request) =>
