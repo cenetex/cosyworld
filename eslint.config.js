@@ -1,3 +1,5 @@
+import globals from "globals";
+
 export default [
   {
     ignores: [
@@ -34,14 +36,28 @@ export default [
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
         setInterval: 'readonly',
-        clearInterval: 'readonly'
+        clearInterval: 'readonly',
+        AbortSignal: 'readonly',
+        FormData: 'readonly',
+        Blob: 'readonly'
       }
     },
     rules: {
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-      'no-undef': 'warn',
+      'no-undef': 'error',
       'no-console': 'off',
       'no-prototype-builtins': 'off'
+    }
+  },
+  {
+    files: ['v2/card-game/**/*.mjs', 'v2/discord-gateway/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: { ...globals.browser, ...globals.node }
+    },
+    rules: {
+      'no-undef': 'error'
     }
   }
 ];
