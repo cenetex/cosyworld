@@ -446,6 +446,8 @@ struct Entity {
     recall: Option<recall::Recall>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     senses: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    seed: Option<String>,
 }
 
 /// The avatar's rule-owned hope, in their own words.
@@ -671,6 +673,7 @@ fn valid(context: &Context) -> bool {
                 && e.facts.iter().all(|s| bounded(s, 240))
                 && between::valid(context, e)
                 && senses::valid(e)
+                && senses::seed_valid(e)
                 && e.perception
                     .as_ref()
                     .is_none_or(|p| kind(&e.id, "avatar") && perception::valid(context, p))
@@ -1562,9 +1565,24 @@ fn seed_sentence(id: &str) -> String {
         .unwrap_or_else(|| format!("{}.", name(id)))
 }
 
+fn seed_of(entity: &Entity) -> String {
+    entity
+        .seed
+        .clone()
+        .unwrap_or_else(|| seed_sentence(&entity.id))
+}
+
 /// An avatar's first line: "I am" and its seed sentence.
+#[cfg(test)]
 fn i_am(id: &str) -> String {
-    let seed = seed_sentence(id);
+    i_am_seed(seed_sentence(id))
+}
+
+fn own_i_am(entity: &Entity) -> String {
+    i_am_seed(seed_of(entity))
+}
+
+fn i_am_seed(seed: String) -> String {
     // "The Swede, ..." reads as "I am the Swede, ...".
     match ["The ", "A ", "An "].iter().find(|a| seed.starts_with(**a)) {
         Some(article) => format!("I am {}{}", article.to_lowercase(), &seed[article.len()..]),
@@ -1582,7 +1600,7 @@ fn idiolect(entity: &Entity, part: Part) -> String {
     }
     let profile = &profiles()[&entity.id];
     let mut text = if kind(&entity.id, "avatar") {
-        i_am(&entity.id)
+        own_i_am(entity)
     } else {
         profile["idiolect"]
             .as_str()
@@ -1619,7 +1637,7 @@ fn own_view(entity: &Entity, part: Part) -> String {
     if !system_voice(entity, part).starts_with("You are ") {
         return own;
     }
-    own.strip_prefix(&i_am(&entity.id))
+    own.strip_prefix(&own_i_am(entity))
         .map_or(own.clone(), |rest| rest.trim_start().to_string())
 }
 
@@ -1632,7 +1650,7 @@ fn system_voice(entity: &Entity, part: Part) -> String {
         return expression::direction(mode, &name(&entity.id));
     }
     if kind(&entity.id, "avatar") {
-        i_am(&entity.id).replacen("I am ", "You are ", 1)
+        own_i_am(entity).replacen("I am ", "You are ", 1)
     } else {
         String::new()
     }
@@ -1748,7 +1766,8 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
         return vec![(Section::Now, dream::transcript(context, entity))];
     }
     if waking::applies(context, &entity.id, part) {
-        return vec![(Section::Now, waking::transcript(context, entity))];
+        let woke = waking::transcript(context, entity);
+        return vec![(Section::Now, senses::unseen_text(context, entity, &woke))];
     }
     let id = entity.id.as_str();
     let own = name(id);

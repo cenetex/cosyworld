@@ -84,3 +84,38 @@ fn only_known_senses_on_avatars_are_valid() {
     c.entities[2].senses = vec!["blind".into()];
     assert!(!senses::valid(&c.entities[2]));
 }
+
+#[test]
+fn a_form_seed_replaces_the_profile_seed() {
+    let mut c = scene(false);
+    let before = messages(&c, &c.entities[0], Part::Line).system;
+    c.entities[0].seed = Some("Vale, home from the hollow.".into());
+    let after = messages(&c, &c.entities[0], Part::Line).system;
+    assert!(
+        after.contains("You are Vale, home from the hollow."),
+        "{after}"
+    );
+    assert_ne!(before, after);
+    assert!(valid(&c));
+}
+
+#[test]
+fn a_seed_belongs_to_an_avatar_and_stays_short() {
+    let mut c = scene(false);
+    c.entities[1].seed = Some("A station.".into());
+    assert!(!valid(&c));
+    c.entities[1].seed = None;
+    c.entities[0].seed = Some("x".repeat(121));
+    assert!(!valid(&c));
+}
+
+#[test]
+fn a_blind_waking_names_no_place_and_no_sight() {
+    let mut c = scene(true);
+    c.waking = true;
+    c.speakers = vec!["vale".into()];
+    let woke = prompt(&c);
+    assert!(!woke.contains("Empty station"), "{woke}");
+    assert!(!woke.contains("a clock face ticks"), "{woke}");
+    assert!(!woke.contains("Bell"), "{woke}");
+}
