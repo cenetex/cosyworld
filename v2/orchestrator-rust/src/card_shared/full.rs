@@ -156,6 +156,7 @@ async fn list(State(state): State<AppState>, h: HeaderMap) -> Response {
             let mut value = super::store::list(&c, &u)?;
             // The avatars this passkey has found (#1936).
             value["unlocked"] = unlocks::ids(&c, &u)?;
+            value["earned"] = super::fates::earned(&c, &u)?;
             let time = now();
             for row in value["worlds"]
                 .as_array_mut()
@@ -588,6 +589,11 @@ pub(super) fn claim_command(
     }
     if !upgrades.is_empty() {
         command["progress"] = json!({ "upgrades": upgrades });
+    }
+    if super::fates::carries_doom(&w.version) {
+        if let Some(doom) = super::fates::doom(c, u, a)? {
+            command["progress"]["doom"] = json!(doom);
+        }
     }
     Ok(command)
 }
