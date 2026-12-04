@@ -478,7 +478,6 @@ impl AiReadiness {
         self.bench.snapshot(Instant::now())
     }
 
-    #[cfg(test)]
     pub(crate) fn unbench(&self, requested_model_id: &str) -> bool {
         self.bench.clear(requested_model_id)
     }

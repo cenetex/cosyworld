@@ -8,6 +8,7 @@ use std::{
 };
 
 const MISSING: &str = "This world's pack content needs recovery.";
+const MAX_LOADED_PACKS: usize = 16;
 
 pub(super) fn hash(text: &str) -> String {
     format!("{:x}", Sha256::digest(text.as_bytes()))
@@ -32,7 +33,7 @@ fn loaded() -> &'static Mutex<HashMap<String, Arc<str>>> {
 pub(super) fn text(pack: &str) -> Result<Arc<str>> {
     loaded()
         .lock()
-        .map_err(|_| MISSING.to_string())?
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
         .get(pack)
         .cloned()
         .ok_or_else(|| MISSING.into())
@@ -66,11 +67,18 @@ pub(super) fn preload(c: &Connection, pack: &str) -> Result<()> {
         tracing::error!(pack, "stored pack content failed its hash");
         return Err(MISSING.into());
     }
-    if let Ok(mut loaded) = loaded().lock() {
-        loaded
-            .entry(pack.to_string())
-            .or_insert_with(|| Arc::from(stored));
+    let mut loaded = loaded()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if loaded.len() >= MAX_LOADED_PACKS && !loaded.contains_key(pack) {
+        let keep = current();
+        if let Some(evict) = loaded.keys().find(|key| key.as_str() != keep).cloned() {
+            loaded.remove(&evict);
+        }
     }
+    loaded
+        .entry(pack.to_string())
+        .or_insert_with(|| Arc::from(stored));
     Ok(())
 }
 
