@@ -1,7 +1,44 @@
 use super::super::compact_whitespace;
 use serde_json::Value;
+use std::time::Duration;
 
 const REASONING_TRACE_MAX_CHARS: usize = 2_048;
+const CHAT_COMPLETION_MAX_RESPONSE_BYTES: usize = 2 * 1024 * 1024;
+const MAX_RETRY_AFTER_WAIT: Duration = Duration::from_secs(10);
+
+pub(super) fn retry_wait(
+    attempt: u8,
+    retry_after: Option<Duration>,
+    timeout: Duration,
+) -> Duration {
+    let base = Duration::from_millis(150 * u64::from(attempt));
+    let cap = timeout.min(MAX_RETRY_AFTER_WAIT);
+    retry_after
+        .map(|wait| wait.min(cap))
+        .unwrap_or_default()
+        .max(base)
+}
+
+pub(super) async fn read_bounded_json(mut response: reqwest::Response) -> Result<Value, Problem> {
+    if response
+        .content_length()
+        .is_some_and(|length| length > CHAT_COMPLETION_MAX_RESPONSE_BYTES as u64)
+    {
+        return Err(Problem::UnreadableBody);
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|_| Problem::UnreadableBody)?
+    {
+        if bytes.len().saturating_add(chunk.len()) > CHAT_COMPLETION_MAX_RESPONSE_BYTES {
+            return Err(Problem::UnreadableBody);
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    serde_json::from_slice(&bytes).map_err(|_| Problem::MalformedJson)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Problem {
@@ -241,5 +278,25 @@ mod tests {
             assert_eq!(problem, expected);
             assert_eq!(problem.retryable(), retryable);
         }
+    }
+
+    #[test]
+    fn retry_wait_honors_bounded_retry_after_header() {
+        assert_eq!(
+            retry_wait(1, None, Duration::from_secs(15)),
+            Duration::from_millis(150)
+        );
+        assert_eq!(
+            retry_wait(1, Some(Duration::from_secs(2)), Duration::from_secs(15)),
+            Duration::from_secs(2)
+        );
+        assert_eq!(
+            retry_wait(1, Some(Duration::from_secs(90)), Duration::from_secs(15)),
+            Duration::from_secs(10)
+        );
+        assert_eq!(
+            retry_wait(1, Some(Duration::from_secs(9)), Duration::from_secs(4)),
+            Duration::from_secs(4)
+        );
     }
 }
