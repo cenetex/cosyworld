@@ -25,8 +25,11 @@ struct Bucket {
 
 impl Bucket {
     fn prune(&mut self, now: Instant) {
-        let cutoff = now.checked_sub(self.window).unwrap_or(now);
-        while self.hits.front().is_some_and(|hit| *hit <= cutoff) {
+        while self
+            .hits
+            .front()
+            .is_some_and(|hit| now.saturating_duration_since(*hit) >= self.window)
+        {
             self.hits.pop_front();
         }
     }
@@ -288,5 +291,21 @@ mod tests {
             limit,
             now + Duration::from_secs(2)
         ));
+    }
+
+    #[test]
+    fn retains_hits_when_window_exceeds_monotonic_uptime() {
+        let mut limiter = RateLimiter::default();
+        let limit = RateLimit {
+            max_hits: 2,
+            window: Duration::MAX,
+        };
+        let now = Instant::now();
+        assert!(now.checked_sub(limit.window).is_none());
+
+        assert!(limiter.allow("hour:1".to_string(), limit, now));
+        assert!(limiter.allow("hour:1".to_string(), limit, now + Duration::from_secs(1)));
+        assert!(!limiter.allow("hour:1".to_string(), limit, now + Duration::from_secs(2)));
+        assert!(limiter.spent("hour:1", limit, now + Duration::from_secs(2)));
     }
 }

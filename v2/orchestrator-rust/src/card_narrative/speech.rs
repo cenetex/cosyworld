@@ -122,8 +122,9 @@ pub(super) fn own_words(text: &str, others: &[String], heard: Option<&str>) -> S
         .filter(|_| mine.is_empty())
         .filter(|_| subject(last_sentence(parts[parts.len() - 1]), &forms) == Some(Who::Me))
         .and_then(|o| {
-            o.rfind(['.', '!', '?', '\u{2026}'])
-                .map(|at| o[..=at].trim())
+            o.char_indices()
+                .rfind(|(_, c)| matches!(c, '.' | '!' | '?' | '\u{2026}'))
+                .map(|(at, c)| o[..at + c.len_utf8()].trim())
         })
         .filter(|o| !o.is_empty() && !echoes(o));
     mine.extend(cut);
@@ -410,6 +411,14 @@ mod tests {
             "Then stay.",
         );
         assert_eq!((cut.text.as_str(), cut.other), ("I will.", true));
+        let ellipsis = speak(
+            "Then stay,\u{201d} Pip says. I nod. \u{201c}I will\u{2026} for a",
+            "Then stay.",
+        );
+        assert_eq!(
+            (ellipsis.text.as_str(), ellipsis.other),
+            ("I will\u{2026}", true)
+        );
         let words = speak(
             "Then stay,\u{201d} Pip says. I nod. \u{201c}I will, for a",
             "Then stay.",

@@ -639,3 +639,18 @@ fn authored_import_extensions_do_not_admit_forged_ids_or_sentences() {
     save["packs"]["greek-drama"]["revision"] = json!(9999);
     assert!(World::create(Some(&trusted_save(&save.to_string(), &[]).unwrap())).is_err());
 }
+
+#[test]
+fn oversized_or_deeply_nested_encoded_arrays_are_stripped() {
+    let mut save = honest_save();
+    let huge = format!("[{}]", vec!["\"lamp\""; 500].join(","));
+    let mut nested = "[\"lamp\"]".to_string();
+    for _ in 0..8 {
+        nested = serde_json::to_string(&vec![nested]).unwrap();
+    }
+    save["actors"]["vale"]["extraHuge"] = json!(huge);
+    save["actors"]["vale"]["extraNested"] = json!(nested);
+    let kept: Value = serde_json::from_str(&trusted_save(&save.to_string(), &[]).unwrap()).unwrap();
+    assert!(kept["actors"]["vale"].get("extraHuge").is_none());
+    assert!(kept["actors"]["vale"].get("extraNested").is_none());
+}
