@@ -1036,7 +1036,6 @@
       "name": "Socrates",
       "place": "greek-academy-porch",
       "home": "greek-academy-porch",
-      "anchored": true,
       "standoffs": false,
       "seed": "Barefoot and plainly dressed, Socrates of Athens tests ordinary claims with short, direct questions.",
       "tastes": {
@@ -1049,7 +1048,6 @@
       "name": "Plato",
       "place": "greek-academy-court",
       "home": "greek-academy-court",
-      "anchored": true,
       "standoffs": false,
       "seed": "Long-bearded Plato of Athens thinks in images and dialogues, asking what lies behind familiar appearances.",
       "tastes": {
@@ -1062,7 +1060,6 @@
       "name": "Aristotle",
       "place": "greek-academy-walk",
       "home": "greek-academy-walk",
-      "anchored": true,
       "standoffs": false,
       "seed": "As Aristotle of Stagira walks the garden, he studies living things and what each one does in a particular case.",
       "tastes": {
@@ -1385,7 +1382,8 @@
       "bonds": {
         "greek-baker": 2,
         "greek-shipmaster": 2
-      }
+      },
+      "anchored": true
     },
     "greek-baker": {
       "name": "Dione the Baker",
@@ -1475,7 +1473,6 @@
       "name": "The Bard",
       "place": "greek-harbor",
       "home": "greek-harbor",
-      "previousHomes": ["greek-argolid-road"],
       "values": {
         "greek-provisions": 1
       },
@@ -1486,7 +1483,6 @@
         "sore": "three incompatible accounts flattened into one"
       },
       "standoffs": false,
-      "roamingQuest": "latest-completion",
       "want": {
         "kind": "person",
         "target": "greek-adrastus"
@@ -1692,7 +1688,6 @@
         "likes": "telling the court exactly what she heard",
         "sore": "orders to repeat something she cannot vouch for"
       },
-      "anchored": true,
       "standoffs": false,
       "requires": [
         {
@@ -1706,21 +1701,17 @@
           "value": true
         }
       ],
-      "journey": {
-        "after": "greek-cilissa-agrees-to-testify",
-        "path": [
-          "greek-argos-tomb",
-          "greek-argolid-road",
-          "greek-road-saronic",
-          "greek-piraeus",
-          "greek-road-athens-piraeus",
-          "greek-city-road-fork",
-          "greek-civic-avenue",
-          "greek-athens",
-          "greek-acropolis",
-          "greek-areopagus"
-        ]
-      }
+      "wants": [
+        {
+          "want": { "kind": "place", "target": "greek-areopagus" },
+          "when": [
+            {
+              "kind": "receipt",
+              "choiceId": "greek-cilissa-agrees-to-testify"
+            }
+          ]
+        }
+      ]
     },
     "greek-electra-sophocles": {
       "name": "Electra",
@@ -1849,7 +1840,6 @@
       "sealed": {
         "at": "greek-eleusis"
       },
-      "anchored": true,
       "want": {
         "kind": "person",
         "target": "greek-theseus"
@@ -2019,7 +2009,6 @@
         "likes": "careful listening and help that reaches its owner",
         "sore": "promises treated as finished deeds"
       },
-      "anchored": true,
       "want": {
         "kind": "person",
         "target": "greek-household-witness"
@@ -2093,8 +2082,7 @@
       "tastes": {
         "likes": "careful listening and help that reaches its owner",
         "sore": "promises treated as finished deeds"
-      },
-      "anchored": true
+      }
     },
     "greek-household-witness": {
       "name": "Myrine of Argos",
@@ -2319,9 +2307,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-persians-first.png",
       "place": "greek-susa",
       "home": "greek-susa",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-persians-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Atossa asks for help with the dispute at Palace Steps at Susa.",
       "text": "The fleet is lost at Salamis, and families wait at my door for names. The messenger carries every name in his head. He can speak them to the elders in council, or to the families on the steps while there is still light.",
       "tastes": {
@@ -2334,9 +2328,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-persians-second.png",
       "place": "greek-susa",
       "home": "greek-susa",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-persians-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Persian Messenger has a stake in the dispute at Palace Steps at Susa.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2355,9 +2355,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-seven-thebes-first.png",
       "place": "greek-seven-gates",
       "home": "greek-seven-gates",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-seven-thebes-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Theban Scout asks for help with the dispute at The Seventh Gate of Thebes.",
       "text": "I have found a defender for each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. I can call their names from the gatehouse, or tell the chorus leader so she can answer the households at the shrine.",
       "want": {
@@ -2378,9 +2384,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-seven-thebes-second.png",
       "place": "greek-seven-gates",
       "home": "greek-seven-gates",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-seven-thebes-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Theban Chorus Leader has a stake in the dispute at The Seventh Gate of Thebes.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2399,28 +2411,47 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-first.png",
       "place": "greek-argos-sanctuary",
       "home": "greek-argos-sanctuary",
-      "anchored": true,
+      "anchored": {
+        "until": [
+          {
+            "kind": "receipt",
+            "choiceId": "greek-story-aeschylus-suppliant-women-hear"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Pelasgus asks for help with the dispute at Argive Shore Altar.",
       "text": "The daughters of Danaus have taken this altar and ask me for shelter from the cousins who mean to marry them by force. I will not answer for Argos alone. Walk with me to the Jury Yard and I will put it to the citizens. Or, if their leader trusts you to stand with her, I will give my word here at the altar.",
-      "journey": {
-        "after": "greek-story-aeschylus-suppliant-women-hear",
-        "path": ["greek-argos-sanctuary", "greek-argive-jury"]
-      },
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
-      }
+      },
+      "wants": [
+        {
+          "want": { "kind": "place", "target": "greek-argive-jury" },
+          "when": [
+            {
+              "kind": "receipt",
+              "choiceId": "greek-story-aeschylus-suppliant-women-hear"
+            }
+          ]
+        }
+      ]
     },
     "greek-story-aeschylus-suppliant-women-second": {
       "name": "Danaid Chorus Leader",
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-second.png",
       "place": "greek-argos-sanctuary",
       "home": "greek-argos-sanctuary",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-suppliant-women-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "The Danaids’ leader keeps the altar hearth and shares bread with those going on to Corinth.",
       "want": {
         "kind": "place",
@@ -2440,9 +2471,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-prometheus-bound-first.png",
       "place": "greek-scythian-crag",
       "home": "greek-scythian-crag",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-prometheus-bound-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Io asks for help with the dispute at The Scythian Crag.",
       "text": "Hera’s gadfly drives me from country to country. Prometheus has told me the crossings from this crag. I can set out with his directions now, or the Oceanid can wait at the fork and tell travelers where to start.",
       "values": {
@@ -2463,9 +2500,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-prometheus-bound-second.png",
       "place": "greek-scythian-crag",
       "home": "greek-scythian-crag",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-prometheus-bound-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Oceanid has a stake in the dispute at The Scythian Crag.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2484,9 +2527,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-first.png",
       "place": "greek-argos-palace",
       "home": "greek-argos-palace",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-agamemnon-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Clytemnestra asks for help with the dispute at Argive Palace Threshold.",
       "text": "I have kept this house through ten years of war. Agamemnon is at the door, and Cassandra is asking the elders to hear her before she goes inside. Bring me the purple cloth for his welcome, or give it to Cassandra so she can make a place to sit with the elders in the open.",
       "tastes": {
@@ -2509,9 +2558,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-second.png",
       "place": "greek-argos-palace",
       "home": "greek-argos-palace",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-agamemnon-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Cassandra has a stake in the dispute at Argive Palace Threshold.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2540,9 +2595,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-eumenides-first.png",
       "place": "greek-areopagus",
       "home": "greek-areopagus",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-eumenides-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Athena asks for help with the dispute at The Court on the Areopagus.",
       "text": "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court’s ballot, or hand it to their leader so she can set a seal on the place I have offered her people.",
       "values": {
@@ -2566,9 +2627,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-eumenides-second.png",
       "place": "greek-areopagus",
       "home": "greek-areopagus",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aeschylus-eumenides-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Leader of the Furies has a stake in the dispute at The Court on the Areopagus.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2580,9 +2647,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-first.png",
       "place": "greek-trachis",
       "home": "greek-trachis",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-sophocles-women-of-trachis-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Deianeira asks for help with the dispute at House at Trachis.",
       "text": "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
       "values": {
@@ -2606,9 +2679,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-second.png",
       "place": "greek-trachis",
       "home": "greek-trachis",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-sophocles-women-of-trachis-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Lichas has a stake in the dispute at House at Trachis.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2627,9 +2706,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png",
       "place": "greek-oedipus-court",
       "home": "greek-oedipus-court",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-sophocles-oedipus-tyrannus-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Jocasta asks for help with the dispute in Oedipus’s forecourt.",
       "text": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the old shepherd from Cithaeron knows where our king comes from. The shepherd has come down and waits at the gate. Let me hear him before the herald calls him out.",
       "tastes": {
@@ -2642,9 +2727,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
       "place": "greek-oedipus-court",
       "home": "greek-oedipus-court",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-sophocles-oedipus-tyrannus-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Oedipus has a stake in the dispute in his palace forecourt.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2663,9 +2754,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-first.png",
       "place": "greek-lemnos",
       "home": "greek-lemnos",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-sophocles-philoctetes-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Philoctetes asks for help with the dispute at The Lemnian Cave.",
       "text": "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering.",
       "values": {
@@ -2681,9 +2778,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-second.png",
       "place": "greek-lemnos",
       "home": "greek-lemnos",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-sophocles-philoctetes-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Odysseus has a stake in the dispute at The Lemnian Cave.",
       "values": {
         "greek-story-euripides-cyclops-object": 5,
@@ -2710,9 +2813,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-alcestis-first.png",
       "place": "greek-pherae",
       "home": "greek-pherae",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-alcestis-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "The Servant of Alcestis asks for help with the dispute at The House of Admetus at Pherae.",
       "text": "I keep watch beside Alcestis, who died in Admetus’s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
       "values": {
@@ -2732,9 +2841,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-alcestis-second.png",
       "place": "greek-pherae",
       "home": "greek-pherae",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-alcestis-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Heracles has a stake in the dispute at The House of Admetus at Pherae.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2753,9 +2868,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-medea-first.png",
       "place": "greek-corinth",
       "home": "greek-corinth",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-medea-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Medea’s Nurse asks for help with the dispute at Medea’s House in Corinth.",
       "text": "I have one day to get the children out before Creon’s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens. The boys need linen against the sea wind.",
       "values": {
@@ -2775,9 +2896,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-medea-second.png",
       "place": "greek-corinth",
       "home": "greek-corinth",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-medea-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Medea has a stake in the dispute at Medea’s House in Corinth.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2796,9 +2923,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-hippolytus-first.png",
       "place": "greek-troezen",
       "home": "greek-troezen",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-hippolytus-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Phaedra’s Nurse asks for help with the dispute at The Palace Steps at Troezen.",
       "text": "Phaedra is dead, and she left word accusing Hippolytus. I was the one who spoke to him, and I will answer for what I said if Theseus calls me.",
       "tastes": {
@@ -2811,9 +2944,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-hippolytus-second.png",
       "place": "greek-troezen",
       "home": "greek-troezen",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-hippolytus-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Theseus has a stake in the dispute at The Palace Steps at Troezen.",
       "values": {
         "greek-delphi-wreath": 6
@@ -2832,9 +2971,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-andromache-first.png",
       "place": "greek-thetis",
       "home": "greek-thetis",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-andromache-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Andromache asks for help with the dispute at Thetis’s Altar in Phthia.",
       "text": "I hold Thetis’s altar because Hermione demands my life and Menelaus searches for my son. I will stay at the altar if someone I trust stands with me. Old Peleus has come close enough to hear me, and he could take us under his own roof.",
       "values": {
@@ -2858,9 +3003,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-andromache-second.png",
       "place": "greek-thetis",
       "home": "greek-thetis",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-andromache-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Peleus has a stake in the dispute at Thetis’s Altar in Phthia.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2879,9 +3030,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-hecuba-first.png",
       "place": "greek-thrace",
       "home": "greek-thrace",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-hecuba-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Hecuba asks for help with the dispute at Thracian Shore.",
       "text": "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The gold Priam sent with him lay beside him, and the woman who found it is afraid to speak alone.",
       "tastes": {
@@ -2894,9 +3051,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-hecuba-second.png",
       "place": "greek-thrace",
       "home": "greek-thrace",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-hecuba-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Agamemnon has a stake in the dispute at Thracian Shore.",
       "values": {
         "greek-story-euripides-iphigenia-at-aulis-object": 5,
@@ -2923,9 +3086,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-heracles-first.png",
       "place": "greek-heracles-altar",
       "home": "greek-heracles-altar",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-heracles-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Amphitryon asks for help with the dispute at Zeus’s Altar in the House of Heracles.",
       "text": "I wait at Zeus’s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper’s messenger wants an answer at the door. I would keep the children here at the altar. Megara would rather go out and answer him herself.",
       "values": {
@@ -2945,9 +3114,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-heracles-second.png",
       "place": "greek-heracles-altar",
       "home": "greek-heracles-altar",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-heracles-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Megara has a stake in the dispute at Zeus’s Altar in the House of Heracles.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -2966,9 +3141,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-trojan-women-first.png",
       "place": "greek-troy",
       "home": "greek-troy",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-trojan-women-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Andromache asks for help with the dispute at Boarding Shore Below Troy.",
       "text": "They send me to Neoptolemus, and they will not let me take my son. Astyanax is dead, and I have nothing to wrap him in.",
       "want": {
@@ -2989,9 +3170,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-trojan-women-second.png",
       "place": "greek-troy",
       "home": "greek-troy",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-trojan-women-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Talthybius has a stake in the dispute at Boarding Shore Below Troy.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3010,9 +3197,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-tauris-first.png",
       "place": "greek-tauris",
       "home": "greek-tauris",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-tauris-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Iphigenia asks for help with the dispute at Temple of Artemis in Tauris.",
       "text": "I can send one of these captives home to Argos, and the other must stay for the altar. I do not know either man’s name. As a girl in Argos I wove our family’s story into linen. If I weave it again, a man of that house will know it.",
       "tastes": {
@@ -3025,9 +3218,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-tauris-second.png",
       "place": "greek-tauris",
       "home": "greek-tauris",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-tauris-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Pylades has a stake in the dispute at Temple of Artemis in Tauris.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3046,9 +3245,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-ion-first.png",
       "place": "greek-ion-court",
       "home": "greek-ion-court",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-ion-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "The Pythia asks for help with the dispute at Apollo’s Temple at Delphi.",
       "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
       "values": {
@@ -3065,9 +3270,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-ion-second.png",
       "place": "greek-ion-court",
       "home": "greek-ion-court",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-ion-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Creusa has a stake in the dispute at Apollo’s Temple at Delphi.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3086,9 +3297,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-first.png",
       "place": "greek-jocasta-rooms",
       "home": "greek-jocasta-rooms",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-phoenician-women-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Jocasta asks for help with the dispute at Theban Palace Court.",
       "text": "Polynices has brought the Argive army to our walls, and Eteocles will not give up the throne. While Thebes and Argos are at war, my sons will not sit at one table. Will you carry an olive bough to King Adrastus for me?",
       "values": {
@@ -3109,9 +3326,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-second.png",
       "place": "greek-jocasta-rooms",
       "home": "greek-jocasta-rooms",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-phoenician-women-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Antigone has a stake in the dispute at Theban Palace Court.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3130,9 +3353,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-orestes-first.png",
       "place": "greek-argive-jury",
       "home": "greek-argive-jury",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-orestes-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Electra asks for help with the dispute at The Jury Yard of Argos.",
       "text": "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment. I can plead for my brother before the jurors, or Tyndareus can hear us as family before he speaks to the city.",
       "tastes": {
@@ -3145,9 +3374,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-orestes-second.png",
       "place": "greek-argive-jury",
       "home": "greek-argive-jury",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-orestes-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Tyndareus has a stake in the dispute at The Jury Yard of Argos.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3170,9 +3405,15 @@
         "greek-acharnae-barley": 2,
         "greek-acharnae-olives": 2
       },
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-bacchae-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Cadmus asks for help with the dispute at The Hillside Sanctuary of Cithaeron.",
       "text": "I wear the ivy because Dionysus has come to claim his mother’s city. My grandson Pentheus demands our staff before he goes looking for the women on the mountain, and our offerings stand uncovered here in the sanctuary.",
       "tastes": {
@@ -3185,9 +3426,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-second.png",
       "place": "greek-cithaeron-shrine",
       "home": "greek-cithaeron-shrine",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-bacchae-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Pentheus has a stake in the dispute at The Hillside Sanctuary of Cithaeron.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3206,9 +3453,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-first.png",
       "place": "greek-aulis",
       "home": "greek-aulis",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-iphigenia-at-aulis-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Clytemnestra asks for help with the dispute at Aulis Anchorage.",
       "text": "Agamemnon called my daughter here to marry Achilles, and she has no veil yet. Now the men at the quay say Artemis is waiting for a sacrifice.",
       "tastes": {
@@ -3221,9 +3474,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-second.png",
       "place": "greek-aulis",
       "home": "greek-aulis",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-iphigenia-at-aulis-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Achilles has a stake in the dispute at Aulis Anchorage.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3242,9 +3501,21 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-rhesus-first.png",
       "place": "greek-trojan-camp",
       "home": "greek-trojan-camp",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "flag",
+            "key": "greek-rhesus-bedside-posted",
+            "value": false
+          },
+          {
+            "kind": "flag",
+            "key": "greek-rhesus-stable-count-posted",
+            "value": false
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Rhesus’s Charioteer asks for help with the dispute at Trojan Night Camp.",
       "text": "Rhesus lies dead and his horses are gone. Come to my mat at the start of the night watch and I’ll tell you what I saw.",
       "values": {
@@ -3264,9 +3535,21 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-rhesus-second.png",
       "place": "greek-trojan-camp",
       "home": "greek-trojan-camp",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "flag",
+            "key": "greek-rhesus-bedside-posted",
+            "value": false
+          },
+          {
+            "kind": "flag",
+            "key": "greek-rhesus-stable-count-posted",
+            "value": false
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Hector can inspect the remaining horses at Trojan Night Camp in daylight.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3278,9 +3561,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-cyclops-first.png",
       "place": "greek-sicily",
       "home": "greek-sicily",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-cyclops-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Silenus asks for help with the dispute at Sicilian Cave of Polyphemus.",
       "text": "I’ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
       "tastes": {
@@ -3293,9 +3582,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-cyclops-second.png",
       "place": "greek-sicily",
       "home": "greek-sicily",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-euripides-cyclops-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Polyphemus can release the satyrs from their churns at the Sicilian cave.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3307,9 +3602,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-first.webp",
       "place": "greek-acharnae",
       "home": "greek-acharnae",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-acharnians-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Dicaeopolis asks for help with the dispute at Acharnae Market.",
       "text": "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
       "tastes": {
@@ -3322,9 +3623,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-second.webp",
       "place": "greek-acharnae",
       "home": "greek-acharnae",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-acharnians-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Megarian Trader has a stake in the dispute at Acharnae Market.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3343,9 +3650,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-knights-first.webp",
       "place": "greek-demos-house",
       "home": "greek-demos-house",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-knights-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Demos asks for help with the dispute at House of Demos.",
       "text": "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is gone from my pantry, and whoever keeps the pantry key feeds us tonight.",
       "values": {
@@ -3366,9 +3679,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-knights-second.webp",
       "place": "greek-demos-house",
       "home": "greek-demos-house",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-knights-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Sausage Seller has a stake in the dispute at House of Demos.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3387,9 +3706,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-first.webp",
       "place": "greek-thinkery",
       "home": "greek-thinkery",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-clouds-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Strepsiades asks for help with the dispute at The Thinkery.",
       "text": "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all.",
       "tastes": {
@@ -3402,9 +3727,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-second.webp",
       "place": "greek-thinkery",
       "home": "greek-thinkery",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-clouds-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Horse Creditor has a stake in the dispute at The Thinkery.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3423,9 +3754,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-first.webp",
       "place": "greek-jury-house",
       "home": "greek-jury-house",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-wasps-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Philocleon asks for help with the dispute at The Juror's House.",
       "text": "I have a court right here in the kitchen, and the dog is charged with stealing cheese. My son says the accused ought to be allowed to eat while I count the votes, which shows how little he knows about juries.",
       "values": {
@@ -3446,9 +3783,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-second.webp",
       "place": "greek-jury-house",
       "home": "greek-jury-house",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-wasps-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Bdelycleon has a stake in the dispute at The Juror's House.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3467,9 +3810,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-peace-first.webp",
       "place": "greek-divine-heights",
       "home": "greek-divine-heights",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-peace-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Trygaeus asks for help with the dispute at The Divine Heights.",
       "text": "War has buried Peace under these stones, and that beetle won't carry a goddess home. Lend me the rope for the farmers, or give it to Hermes and see what an immortal charges to look the other way.",
       "tastes": {
@@ -3482,9 +3831,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-peace-second.webp",
       "place": "greek-divine-heights",
       "home": "greek-divine-heights",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-peace-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Hermes has a stake in the dispute at The Divine Heights.",
       "values": {
         "greek-story-aristophanes-frogs-object": 5,
@@ -3511,9 +3866,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-birds-first.webp",
       "place": "greek-bird-wilderness",
       "home": "greek-bird-wilderness",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-birds-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Peisthetaerus asks for help with the dispute at The Hoopoe's Thicket.",
       "text": "Put a city between earth and heaven and Zeus will have to ask our permission before he smells his supper. Let my builders string the smoke gate now, or let the Hoopoe hear what every sparrow in Greece thinks of the plan before they start.",
       "tastes": {
@@ -3526,9 +3887,15 @@
       "portrait": "assets/greek-drama/hoopoe.webp",
       "place": "greek-bird-wilderness",
       "home": "greek-bird-wilderness",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-birds-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Hoopoe has a stake in the dispute at The Hoopoe's Thicket.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3547,9 +3914,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-lysistrata-first.webp",
       "place": "greek-acropolis",
       "home": "greek-acropolis",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-lysistrata-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Lysistrata asks for help with the dispute at Acropolis Treasury.",
       "text": "The magistrate sent a wagon for the army’s pay. With the key in my hands I can keep the chest locked. Give it to Lampito if you want her to pledge one chest to hospitality. She can share a loaf now with whoever is at the table.",
       "tastes": {
@@ -3576,9 +3949,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-lysistrata-second.webp",
       "place": "greek-acropolis",
       "home": "greek-acropolis",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-lysistrata-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Lampito keeps a table on the treasury steps and makes room for travelers.",
       "values": {
         "greek-olive-branch": 6
@@ -3597,9 +3976,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-first.webp",
       "place": "greek-festival",
       "home": "greek-festival",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-thesmophoria-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "The First Woman asks for help with the dispute at The Thesmophorion.",
       "text": "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here dressed as one of us to tell us we're the liars. Set Agathon's gown before the assembly, or hand it back and hear who told him to wear it.",
       "tastes": {
@@ -3612,9 +3997,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-second.webp",
       "place": "greek-festival",
       "home": "greek-festival",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-thesmophoria-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Mnesilochus has a stake in the dispute at The Thesmophorion.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3633,9 +4024,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-first.webp",
       "place": "greek-underworld",
       "home": "greek-underworld",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-frogs-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Aeschylus asks for help with the dispute at The Underworld Landing.",
       "text": "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
       "tastes": {
@@ -3648,9 +4045,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-second.webp",
       "place": "greek-underworld",
       "home": "greek-underworld",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-frogs-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Euripides has a stake in the dispute at The Underworld Landing.",
       "values": {
         "greek-story-aristophanes-thesmophoria-object": 5,
@@ -3677,9 +4080,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-assemblywomen-first.webp",
       "place": "greek-assembly",
       "home": "greek-assembly",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-assemblywomen-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Praxagora asks for help with the dispute at The Assembly Hill.",
       "text": "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow’s bakers.",
       "want": {
@@ -3700,9 +4109,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-assemblywomen-second.webp",
       "place": "greek-assembly",
       "home": "greek-assembly",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-assemblywomen-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Chremes has a stake in the dispute at The Assembly Hill.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3721,9 +4136,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-first.webp",
       "place": "greek-attic-farm",
       "home": "greek-attic-farm",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-wealth-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Chremylus asks for help with the dispute at The Attic Farm.",
       "text": "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck.",
       "tastes": {
@@ -3736,9 +4157,15 @@
       "portrait": "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-second.webp",
       "place": "greek-attic-farm",
       "home": "greek-attic-farm",
-      "anchored": true,
+      "anchored": {
+        "while": [
+          {
+            "kind": "choice_unset",
+            "key": "greek-story-aristophanes-wealth-outcome"
+          }
+        ]
+      },
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Informer has a stake in the dispute at The Attic Farm.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3782,17 +4209,14 @@
       "tastes": {
         "likes": "care for her grandchildren",
         "sore": "mercy offered at their expense"
-      },
-      "anchored": true
+      }
     },
     "greek-piraeus-pilot": {
       "name": "Nausicrates the Pilot",
       "place": "greek-piraeus",
       "home": "greek-piraeus",
       "portrait": "assets/greek-drama/repertoire-greek-piraeus-pilot.webp",
-      "anchored": true,
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Nausicrates knows the Charybdis passages and directs travelers for the farther shores to Pagasae by way of Pherae.",
       "values": {
         "greek-story-aristophanes-peace-object": 5,
@@ -3812,9 +4236,7 @@
       "place": "greek-pagasae",
       "home": "greek-pagasae",
       "portrait": "assets/greek-drama/repertoire-greek-pagasae-pilot.webp",
-      "anchored": true,
       "standoffs": false,
-      "personalQuests": false,
       "seed": "Philon stays by the mooring stones at Pagasae and names the Scylla's next ports for travelers arriving from Pherae.",
       "want": {
         "kind": "item",

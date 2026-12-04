@@ -2,6 +2,7 @@ import { createWorld, legalActions, play } from "../../v2/card-game/world.mjs";
 import { worldLife } from "../../v2/card-game/resident-home.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { endStandoff } from "./standoff.mjs";
+import { findPerson } from "./find-person.mjs";
 
 export function funeralJourney(world = null) {
   if (!world) {
@@ -16,6 +17,8 @@ export function funeralJourney(world = null) {
   const states = {};
   const act = (kind, fields = {}) => {
     world = endStandoff(world);
+    if (world.actors[fields.target] && kind !== "move" && kind !== "accompany")
+      world = findPerson(world, fields.target);
     const action = legalActions(world).find(
       (a) =>
         a.kind === kind &&

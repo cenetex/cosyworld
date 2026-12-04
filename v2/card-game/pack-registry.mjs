@@ -3,13 +3,6 @@ import { boardyPack, BOARDY, boardyActive } from "./boardyai.mjs";
 import { sectionAllows } from "./pack-sections.mjs";
 import { specialsAllow, validSpecials } from "./pack-specials.mjs";
 import { academyHomes } from "./world/academy-layout.mjs";
-import {
-  journeyNextPlace,
-  validJourneyProgress,
-  journeyChoiceReady,
-  agreeJourney,
-  advanceJourney,
-} from "./pack-journeys.mjs";
 import { newWant, setWant } from "./want.mjs";
 import {
   gone,
@@ -249,10 +242,6 @@ export const isPackActor = (id) =>
 export const isPackPlace = (id) => Object.hasOwn(packPlaces, id);
 export const packOf = (id) => packDefinition(entities[id]?.packId);
 export const resident = (id) => packPeople[id] || null;
-export const roamingQuestActor = (id, world = null) =>
-  packPeople[id]?.roamingQuest === "latest-completion" &&
-  (!world ||
-    conditionsMet(world, packPeople[id].packId, packPeople[id].requires));
 const anchor = (id) => (packPeople[id] ?? forest.people[id])?.anchored;
 export const released = (world, id) =>
   !!world &&
@@ -265,10 +254,6 @@ export function anchored(id, world = null) {
   return Boolean(a?.while) && !!world &&
     conditionsMet(world, packPeople[id].packId, a.while, id);
 }
-export const packJourneyDestination = (world, id) =>
-  journeyNextPlace(world, packOf(id), id);
-export const recordJourneyTravel = (world, id, from, to) =>
-  advanceJourney(world, packOf(id), id, from, to);
 export const avoidsStandoffs = (id) =>
   (packPeople[id] ?? forest.people[id])?.standoffs === false;
 export const fixturesAt = (place) =>
@@ -307,7 +292,7 @@ export const packTastes = Object.fromEntries(
       likes: a.tastes.likes,
       sore: a.tastes.sore,
       home: a.place,
-      quests: !!humanAvatar(id) || a.personalQuests === true,
+      quests: !!humanAvatar(id),
       values: Object.fromEntries(
         [...hub.items, ...Object.keys(packThings)].map((item) => [
           item,
@@ -512,10 +497,7 @@ export function entityEnabled(world, id, saved = false, lockView = false) {
     return false;
   if (!pack.release || state.scope === "full") return true;
   if (pack.recital?.actor === id)
-    return (
-      (roamingQuestActor(id) || !!recitalVisit(world, pack)) &&
-      entityEnabled(world, world.actors[id].place, saved, lockView)
-    );
+    return entityEnabled(world, world.actors[id].place, saved, lockView);
   return (
     pack.release.places.includes(id) ||
     pack.release.avatars.includes(id) ||
@@ -595,53 +577,11 @@ export function packExits(world, place, actor = null) {
             pack.id,
             r.travelerRequires,
             actor || currentActor(world),
-          ) &&
-          (humanAvatarIds.includes(actor) ||
-            roamingQuestActor(actor) ||
-            packPeople[actor]?.personalQuests ||
-            (owns(pack.places, r.from) && owns(pack.places, r.to))),
+          ),
       )
       .map((r) => r.to),
   );
-  return routes.filter(
-    (to) => entityActive(world, to) && actorCanVisit(actor, to, world),
-  );
-}
-export function actorCanVisit(actor, place, world = null) {
-  if (actor === BOARDY) return true;
-  if (academyHomes[actor] === place) return true;
-  if (world?.invitedPlaces?.[actor]?.includes(place)) return true;
-  if (
-    !actor ||
-    humanAvatarIds.includes(actor) ||
-    roamingQuestActor(actor) ||
-    forest.people[actor]?.stops
-  )
-    return true;
-  const a = packPeople[actor],
-    destination = packPlaces[place];
-  if (a ? destination?.packId === a.packId : !destination) return true;
-  const home = a?.packId ?? null,
-    target = destination?.packId ?? null;
-  if (
-    crossings.some(
-      (crossing) =>
-        crossing.travelers === "any" &&
-        (packPlaces[crossing.from]?.packId ?? null) === home &&
-        (packPlaces[crossing.to]?.packId ?? null) === target,
-    )
-  )
-    return true;
-  return Object.entries(transports).some(([id, t]) => {
-    const domains = t.docks.map((dock) => packPlaces[dock]?.packId ?? null);
-    return (
-      domains.includes(home) &&
-      domains.includes(target) &&
-      crossings
-        .filter((c) => c.transport === id)
-        .every((c) => c.travelers === "any")
-    );
-  });
+  return routes.filter((to) => entityActive(world, to));
 }
 // Place and retire effects act on input stock. Prefer the gift that triggered
 // the choice over any other portion the traveler happens to carry.
@@ -650,10 +590,26 @@ function choiceInput(world, item, offered, ready) {
   if (offered && itemTypeMatches(item, offered) && available(offered)) return offered;
   return itemCopies(item).find(available);
 }
+const PERSON_MODES = ["talk", "give", "meet", "wait"];
+export function choiceAt(world, choice) {
+  const person = packPeople[choice.subject];
+  if (!person || !PERSON_MODES.includes(choice.on) || choice.at !== person.home ||
+    person.anchored?.while || humanAvatar(choice.subject))
+    return choice.at;
+  return world.actors?.[choice.subject]?.place ?? choice.at;
+}
+function located(world, choice) {
+  const at = choiceAt(world, choice);
+  if (at === choice.at) return choice;
+  const effects = choice.effects.map((e) =>
+    e.place === choice.at ? { ...e, place: at } : e,
+  );
+  return { ...choice, at, effects };
+}
 function choiceFeasible(
   world,
   pack,
-  choice,
+  authored,
   actor,
   mode = null,
   turn = world.turn,
@@ -662,6 +618,7 @@ function choiceFeasible(
 ) {
   const atTurn = turn === world.turn ? world : { ...world, turn };
   const state = packState(world, pack.id);
+  const choice = located(world, authored);
   if (
     !state ||
     choice.archived ||
@@ -677,7 +634,6 @@ function choiceFeasible(
     (mode !== "hold" && world.actors[actor]?.place !== choice.at) ||
     !entityActive(atTurn, choice.at) ||
     !entityActive(atTurn, choice.subject) ||
-    !journeyChoiceReady(world, pack, choice) ||
     !conditionsMet(atTurn, pack.id, choice.requires, actor)
   )
     return false;
@@ -971,7 +927,8 @@ export function applyPackChoice(
   { mode = null, placeIds = [], turn = world.turn } = {},
 ) {
   const pack = packDefinition(action.packId),
-    choice = pack?.choices?.find((c) => c.id === action.choiceId);
+    authored = pack?.choices?.find((c) => c.id === action.choiceId),
+    choice = authored && located(world, authored);
   const offered = mode === "give" ? action.item : null;
   if (!choice || !choiceFeasible(world, pack, choice, action.actor, mode, turn, offered))
     throw new Error("That choice is no longer available.");
@@ -1070,7 +1027,6 @@ export function applyPackChoice(
     }
   }
   state.receipts[choice.id] = world.turn;
-  agreeJourney(world, pack, choice.id);
   recordRecital(world, pack, choice.id, action.actor);
   return choice;
 }
@@ -1198,7 +1154,6 @@ export function progressionRequirementsMet(world, packId, requires = []) {
 export function packStatesFault(world) {
   if (
     !record(world.packs) ||
-    !validJourneyProgress(world, packDefinitions) ||
     Object.keys(world.packs).sort().join() !==
       packDefinitions
         .map((p) => p.id)
@@ -1317,8 +1272,7 @@ export function packStatesFault(world) {
     if (!validPeace(pack, state)) return `pack:${pack.id}:peace`;
     for (const [id, actor] of Object.entries(pack.avatars))
       if (
-        ((world.actors[id]?.place !== actor.place &&
-          !actor.previousHomes?.includes(world.actors[id]?.place)) ||
+        (world.actors[id]?.place !== actor.place ||
           world.actors[id]?.crossed !== 0 ||
           world.actors[id]?.lastTalk !== -9 ||
           owns(state.met, id)) &&

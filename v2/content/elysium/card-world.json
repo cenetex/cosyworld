@@ -226,7 +226,6 @@
       "seed": "A silver figure at the loom combs, tracing each pair of threads before they join.",
       "place": "elysium-void-008",
       "home": "elysium-void-008",
-      "anchored": true,
       "standoffs": false,
       "portrait": "assets/elysium/resident.png",
       "tastes": { "likes": "Showing the work behind a sum", "sore": "A length cut before it is measured" }
@@ -236,7 +235,6 @@
       "seed": "A silver figure that keeps both rails in view while a star passes from mirror to mirror.",
       "place": "elysium-void-013",
       "home": "elysium-void-013",
-      "anchored": true,
       "standoffs": false,
       "portrait": "assets/elysium/resident.png",
       "tastes": { "likes": "Keeping a second record", "sore": "A mirror turned toward the wall" }
@@ -246,7 +244,6 @@
       "seed": "A silver figure beside the well, counting the spaces between its golden lamps.",
       "place": "elysium-void-019",
       "home": "elysium-void-019",
-      "anchored": true,
       "standoffs": false,
       "portrait": "assets/elysium/resident.png",
       "tastes": { "likes": "Counting from two", "sore": "A mark given to the wrong number" }
@@ -256,7 +253,6 @@
       "seed": "A silver figure on the highest stair, letting the star's shadow pass across a bronze ruler.",
       "place": "elysium-void-021",
       "home": "elysium-void-021",
-      "anchored": true,
       "standoffs": false,
       "portrait": "assets/elysium/resident.png",
       "tastes": { "likes": "Two paths meeting exactly", "sore": "A measurement made in haste" }

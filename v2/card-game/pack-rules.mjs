@@ -36,7 +36,6 @@ import {
   isPackPlace,
   validatePackStates,
   entityActive,
-  roamingQuestActor,
   packRouteOpen,
 } from "./pack-registry.mjs";
 
@@ -357,8 +356,6 @@ export const crossingBetween = (from, to, s = null) =>
 export const mayCross = (c, actor, senses) =>
   c.travelers === "any" ||
   actor === senses.player ||
-  roamingQuestActor(actor) ||
-  packPeople[actor]?.personalQuests ||
   senses.humanActors?.includes(actor) ||
   humanAvatarIds.includes(actor);
 

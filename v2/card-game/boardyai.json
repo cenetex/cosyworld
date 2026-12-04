@@ -48,8 +48,7 @@
         "sore": "A rushed introduction",
         "reason": "Bring two human players together."
       },
-      "want": { "kind": "connect", "target": "humans" },
-      "personalQuests": true
+      "want": { "kind": "connect", "target": "humans" }
     }
   },
   "items": {

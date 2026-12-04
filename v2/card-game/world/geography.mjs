@@ -2,7 +2,6 @@ import {
   entityActive,
   entityShown,
   packExits,
-  actorCanVisit,
   personalRouteOpen,
   packDefinitions,
   packIdOf,
@@ -60,7 +59,6 @@ export function exits(s, place, actor = null, previous = null) {
     if (!ways.includes(to)) ways.push(to);
   const usable = (to) =>
     entityActive(s, to) &&
-    actorCanVisit(actor, to, s) &&
     humanRoomAvailable(s, actor, to) &&
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
     !guardOf(s, place, to, actor);

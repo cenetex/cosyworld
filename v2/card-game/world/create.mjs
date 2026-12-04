@@ -1,6 +1,5 @@
 import { settleLamp } from "../lamp-state.mjs";
 import { SAVE_SCHEMA } from "../legacy-saves.mjs";
-import { installJourneyProgress } from "../pack-journeys.mjs";
 import { enableMotives } from "../motives.mjs";
 import { newMemories, rememberEvent } from "../memory.mjs";
 import { settleHeldItems } from "../held-item.mjs";
@@ -44,7 +43,6 @@ export function createWorld({ opening = false, packScopes = {}, seed } = {}) {
     world.log = start.log;
   }
   installPacks(world);
-  installJourneyProgress(world, packDefinitions);
   for (const [id, scope] of Object.entries(packScopes)) {
     if (
       !world.packs[id] ||

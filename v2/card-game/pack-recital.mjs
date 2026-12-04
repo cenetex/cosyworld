@@ -1,8 +1,8 @@
 import { controlledByHuman, humanAvatar } from "./human-cast.mjs";
 import forest from "./forest.json" with { type: "json" };
 
-// Pack-authored songs grow from durable choices. A completed deed brings the
-// singer to that player's next room; ordinary turns leave the visit pending.
+// Pack-authored songs grow from durable choices. A completed deed is sung
+// when its player next arrives where the singer is; until then it waits.
 export function recordRecital(world, pack, choice, actor) {
   if (pack.recital?.verses.some((v) => v.choice === choice))
     world.packs[pack.id].recitals[choice] = { actor, visit: null };
@@ -12,8 +12,7 @@ export function arriveRecitals(world, packs, actor) {
   if (!controlledByHuman(world, actor)) return [];
   const arrivals = [];
   for (const pack of packs) {
-    if (!pack.recital || pack.avatars[pack.recital.actor]?.roamingQuest)
-      continue;
+    if (!pack.recital) continue;
     const records = world.packs[pack.id].recitals;
     const pending = pack.recital.verses.filter(
       (v) =>
@@ -21,13 +20,11 @@ export function arriveRecitals(world, packs, actor) {
         records[v.choice]?.actor === actor &&
         records[v.choice].visit === null,
     );
-    if (!pending.length) continue;
     const singer = pack.recital.actor;
-    const from = world.actors[singer].place;
     const to = world.actors[actor].place;
+    if (!pending.length || world.actors[singer]?.place !== to) continue;
     for (const verse of pending) records[verse.choice].visit = world.turn;
-    world.actors[singer].place = to;
-    arrivals.push({ actorId: singer, fromLocationId: from, locationId: to });
+    arrivals.push({ actorId: singer, fromLocationId: to, locationId: to });
   }
   return arrivals;
 }
@@ -125,17 +122,6 @@ export function upgradeRecitals(world, packs) {
           : null,
         visit: null,
       };
-    }
-  }
-}
-
-export function arriveRoamingRecitals(world, packs, actor) {
-  for (const pack of packs.filter((p) => p.recital?.actor === actor)) {
-    const state = world.packs[pack.id];
-    for (const verse of pack.recital.verses) {
-      const record = state.recitals[verse.choice];
-      if (verse.summons && record && record.visit === null)
-        record.visit = world.turn;
     }
   }
 }

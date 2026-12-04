@@ -9,6 +9,7 @@ import { worldLife } from "../../v2/card-game/resident-home.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { needsVoyage, sailTo } from "./voyage.mjs";
 import { endStandoff } from "./standoff.mjs";
+import { findPerson } from "./find-person.mjs";
 import { funeralJourney } from "./greek-funeral.mjs";
 import {
   summonTransport,
@@ -69,6 +70,8 @@ export function traveler(world = greekStart()) {
         t.s = handOver(t.s, fields.item);
         return t;
       }
+      if (t.s.actors[fields.target] && kind !== "move" && kind !== "accompany")
+        t.s = findPerson(t.s, fields.target);
       const action = legalActions(t.s).find(
         (a) =>
           a.kind === kind &&

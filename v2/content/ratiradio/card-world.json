@@ -51,7 +51,6 @@
       "place": "ratiradio-listening-room",
       "home": "ratiradio-listening-room",
       "levelAtHome": true,
-      "roamingQuest": "latest-completion",
       "portrait": "assets/ratiradio/rati.webp",
       "tastes": {
         "likes": "A warm drink, a voice through the static, things finding their way home",
@@ -113,7 +112,6 @@
       "seed": "Raven, the living bird of RatiRadio.",
       "place": "ratiradio-listening-room",
       "home": "ratiradio-listening-room",
-      "roamingQuest": "latest-completion",
       "portrait": "assets/ratiradio/raven.webp",
       "tastes": {
         "likes": "Quiet corners, reflections, familiar voices",
