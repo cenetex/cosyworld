@@ -11,6 +11,9 @@ import {
   kindOf,
   wantWords,
 } from "../v2/card-game/world/want-words.mjs";
+import { inSentence } from "../v2/card-game/combat-beats.mjs";
+import { factions } from "../v2/card-game/faction.mjs";
+import { guardOf } from "../v2/card-game/resident-guard.mjs";
 import { boxDefs, goalsFor } from "../v2/card-game/world/boxes.mjs";
 import { lockWords } from "../v2/card-game/cards.mjs";
 import { questCaption } from "../v2/card-game/quest-card.mjs";
@@ -526,12 +529,13 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     expect(boxDefs().length).toBeGreaterThan(40);
   });
 
-  it("gives every lock a want of its own, from its data and nothing authored", () => {
+  it("gives each lock a want while its guard or conditions bar the way", () => {
     const s = world();
     const empty = [];
     for (const def of boxDefs()) {
       if (def.kind === "ship" && !entityActive(s, def.at)) continue;
       if (def.kind === "way" && academyRoom(def.id)) continue;
+      if (def.guard && !def.route && !guardOf(s, def.at, def.id, "vale")) continue;
       const goalsOfBox = goalsFor(s, def, "vale").slice(0, MOST_GOALS);
       if (!goalsOfBox.length) empty.push(`${def.kind}:${def.at}>${def.id}`);
       for (const goal of goalsOfBox) {
@@ -542,6 +546,35 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     // A lock the data cannot word shows only that it is shut; it must stay
     // the exception.
     expect(empty.length, empty.join(", ")).toBeLessThanOrEqual(2);
+  });
+
+  it("words all eleven frontier posts for the guard holding each approach", () => {
+    const posts = factions().flatMap((faction) =>
+      faction.ordered.map((post) => ({ ...post, faction })),
+    );
+    expect(posts).toHaveLength(11);
+    for (const { from, to, faction } of posts) {
+      const s = world(), { guard, want, forbids } = faction;
+      s.actors.vale.place = from;
+      expect(lockWords(s, to, all), `${from}>${to} vacant`).toBeNull();
+
+      Object.assign(s.actors[guard], { place: from, guarding: to });
+      expect(lockWords(s, to, all), `${guard} at ${from}>${to}`).toBe(
+        `Give ${inSentence(want)} to ${inSentence(guard)}`,
+      );
+      expect(lockWords(s, to, none)).toBe(`Give ${UNKNOWN.item} to ${UNKNOWN.person}`);
+
+      s.actors.vale.place = to;
+      expect(lockWords(s, from, all), `${to}>${from} leaving`).toBeNull();
+      s.actors.vale.place = from;
+      s.items[want].holder = "vale";
+      expect(lockWords(s, to, all)).toBeNull();
+
+      s.items[forbids].holder = "vale";
+      expect(lockWords(s, to, all)).toBe(`Lay ${inSentence(forbids)} in ${inSentence(from)}`);
+      s.items[forbids].holder = from;
+      expect(lockWords(s, to, all)).toBeNull();
+    }
   });
 
   it("names no card a fresh traveler has not discovered", () => {

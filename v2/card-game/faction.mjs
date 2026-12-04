@@ -1,13 +1,20 @@
-import { packDefinitions, packThings } from "./pack-registry.mjs";
+import {
+  entityActive,
+  packDefinitions,
+  packRouteOpen,
+  packThings,
+} from "./pack-registry.mjs";
 import { grievanceActive } from "./knowledge.mjs";
 import { usedUp } from "./item-use.mjs";
 import { hops } from "./resident-home.mjs";
 import { itemPlace, rootHolder } from "./world/items.mjs";
+import { warOpponents } from "./world/factions.mjs";
 
 export const factionData = { override: null };
 let source,
   table = [],
-  guards = new Map();
+  guards = new Map(),
+  guardIds = [];
 const authored = () =>
   packDefinitions.flatMap((pack) =>
     Object.entries(pack.factions || {})
@@ -23,6 +30,8 @@ export const orderedWays = () =>
         .map((r) => `${r.from}>${r.to}`),
     ),
   ));
+export const wayLifted = (s, from, to) =>
+  orderedWays().has(`${from}>${to}`) && packRouteOpen(s, from, to);
 function load() {
   const from = factionData.override ?? packDefinitions;
   if (source === from) return;
@@ -30,9 +39,11 @@ function load() {
   const orders = orderedWays();
   table = (factionData.override ?? authored()).map((f) => ({
     ...f,
+    gateOrders: f.posts.filter((p) => orders.has(`${p.from}>${p.to}`)),
     ordered: f.posts.filter((p) => !orders.has(`${p.from}>${p.to}`)),
   }));
   guards = new Map(table.map((f) => [f.guard, f]));
+  guardIds = [...guards.keys()].sort();
 }
 export const factions = () => (load(), table);
 export const factionOfGuard = (id) => (load(), guards.get(id) ?? null);
@@ -60,6 +71,31 @@ export function factionStanding(s, f, actor) {
   return best;
 }
 
+function troubleSpot(s, f) {
+  for (const member of f.members) {
+    for (const g of s.motives?.grievances?.[member] || []) {
+      const at = s.actors[g.other]?.place;
+      if (
+        at &&
+        !f.members.includes(g.other) &&
+        grievanceActive(s, g) &&
+        entityActive(s, g.other)
+      )
+        return at;
+    }
+  }
+  for (const enemy of warOpponents(s, f.id)) {
+    const at = s.actors[enemy]?.place;
+    if (
+      at &&
+      f.ordered.some((p) => p.from === at || p.to === at) &&
+      entityActive(s, enemy)
+    )
+      return at;
+  }
+  return null;
+}
+
 export function factionMood(s, f) {
   const held = holder(s, f.want),
     seen = placeOf(s, f.forbids),
@@ -75,23 +111,20 @@ export function factionMood(s, f) {
   const home = f.posts[0] ? [f.posts[0].from, f.posts[0].to] : [];
   const forbiddenAt =
     seen !== null && (spots.includes(seen) || home.includes(seen)) ? seen : null;
+  const troubleAt = troubleSpot(s, f);
   return {
-    atEase: wantHeld && !forbiddenAt,
+    atEase: wantHeld && !forbiddenAt && !troubleAt,
     wantHeld,
     wantAt: placeOf(s, f.want),
     forbiddenAt,
+    troubleAt,
   };
 }
 
-export const siteHolder = (s, site, but = null) =>
-  Object.keys(s.actors)
-    .sort()
-    .find(
-      (id) =>
-        id !== but &&
-        s.actors[id].guarding === site &&
-        Boolean(factionOfGuard(id)),
-    ) ?? null;
+export function siteHolder(s, site, but = null) {
+  load();
+  return guardIds.find((id) => id !== but && s.actors[id]?.guarding === site) ?? null;
+}
 
 function nearest(posts, rank) {
   let best = null,
@@ -106,19 +139,19 @@ function nearest(posts, rank) {
 export function factionPost(s, id) {
   const f = factionOfGuard(id);
   if (!f?.posts.length || !s?.actors?.[id]) return null;
-  const mood = factionMood(s, f),
-    [home, ...claims] = f.posts;
-  const at = mood.forbiddenAt ?? (mood.wantHeld ? null : mood.wantAt);
-  if (at)
-    return nearest(f.posts, (post) => {
+  const gate = f.gateOrders.find(({ from, to }) => !wayLifted(s, from, to));
+  if (gate) return gate;
+  if (!f.ordered.length) return null;
+  const mood = factionMood(s, f);
+  if (mood.atEase) return null;
+  const at =
+    mood.forbiddenAt ?? (mood.wantHeld ? null : mood.wantAt) ?? mood.troubleAt;
+  return nearest(
+    f.ordered.filter((post) => !siteHolder(s, post.to, id)),
+    (post) => {
       const far = hops(post.to, at);
       return [Math.min(hops(post.from, at), far), far];
-    });
-  return (
-    nearest(
-      claims.filter((post) => !siteHolder(s, post.to, id)),
-      (post) => [hops(home.from, post.from), 0],
-    ) ?? home
+    },
   );
 }
 
@@ -139,11 +172,12 @@ export function factionLets(s, guard, post, beyond, from, traveller) {
   if (!f) return false;
   return from === beyond || (Boolean(traveller) && factionPass(s, f, traveller));
 }
-export function factionLock(guard, post, beyond) {
+export function factionLock(s, guard, post, beyond, traveller) {
   const f = order(guard, post, beyond);
-  return f
-    ? { kind: "item", target: f.want, step: { verb: "give", to: guard } }
-    : null;
+  if (!f) return null;
+  if (carries(s, traveller, f.forbids))
+    return { kind: "place", target: post, step: { verb: "lay", items: [f.forbids] } };
+  return { kind: "item", target: f.want, step: { verb: "give", to: guard } };
 }
 
 export function factionTable(s) {

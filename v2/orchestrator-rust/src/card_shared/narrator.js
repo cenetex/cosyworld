@@ -2394,7 +2394,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 64,
+        revision: 65,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -18557,7 +18557,24 @@
               "greek-argive-guard"
             ],
             guard: "greek-argive-guard",
-            posts: [],
+            posts: [
+              {
+                from: "greek-argolid-road",
+                to: "greek-argos-sanctuary"
+              },
+              {
+                from: "greek-road-athens-eleusis",
+                to: "greek-eleusis"
+              },
+              {
+                from: "greek-road-sacred-way",
+                to: "greek-delphi"
+              },
+              {
+                from: "greek-argos-sanctuary",
+                to: "greek-corinth"
+              }
+            ],
             want: "greek-shovel",
             forbids: "greek-creon-writ"
           },
@@ -18574,7 +18591,24 @@
               "greek-attic-guard"
             ],
             guard: "greek-attic-guard",
-            posts: [],
+            posts: [
+              {
+                from: "greek-attic-farm",
+                to: "greek-colonus"
+              },
+              {
+                from: "greek-road-sacred-way",
+                to: "greek-delphi"
+              },
+              {
+                from: "greek-argos-sanctuary",
+                to: "greek-corinth"
+              },
+              {
+                from: "greek-road-athens-piraeus",
+                to: "greek-piraeus"
+              }
+            ],
             want: "greek-oil-flask",
             forbids: "greek-creon-writ"
           },
@@ -18604,6 +18638,18 @@
               {
                 from: "greek-gate",
                 to: "greek-battlefield"
+              },
+              {
+                from: "greek-attic-farm",
+                to: "greek-colonus"
+              },
+              {
+                from: "greek-road-sacred-way",
+                to: "greek-delphi"
+              },
+              {
+                from: "greek-road-athens-piraeus",
+                to: "greek-piraeus"
               }
             ],
             want: "greek-creon-writ",
@@ -26035,6 +26081,7 @@
     (pack) => pack.wars.map((war) => ({
       id: war.id,
       pack: pack.id,
+      factions: war.factions,
       sides: war.factions.map((id) => new Set(pack.factions[id].members))
     }))
   );
@@ -26048,6 +26095,12 @@
   var hostile = (s, a, b) => a !== b && WARS.some(
     (war) => !ended(s, war) && (war.sides[0].has(a) && war.sides[1].has(b) || war.sides[1].has(a) && war.sides[0].has(b))
   );
+  function* warOpponents(s, faction) {
+    for (const war of WARS) {
+      const side = war.factions.indexOf(faction);
+      if (side !== -1 && !ended(s, war)) yield* war.sides[1 - side];
+    }
+  }
   var peaceFrom = (pack, receipts = {}) => (pack.wars || []).filter(
     (war) => (pack.choices || []).some(
       (c) => Object.hasOwn(receipts, c.id) && c.effects.some((e) => e.kind === "make_peace" && sameWar(war, e.factions))
@@ -29700,6 +29753,7 @@
   var source;
   var table = [];
   var guards = /* @__PURE__ */ new Map();
+  var guardIds = [];
   var authored = () => packDefinitions.flatMap(
     (pack) => Object.entries(pack.factions || {}).filter(([, f]) => f.guard).map(([id, f]) => ({ id, ...f }))
   );
@@ -29709,6 +29763,7 @@
       (pack) => (pack.routes || []).filter((r) => r.requires?.length).map((r) => `${r.from}>${r.to}`)
     )
   );
+  var wayLifted = (s, from, to) => orderedWays().has(`${from}>${to}`) && packRouteOpen(s, from, to);
   function load() {
     const from = factionData.override ?? packDefinitions;
     if (source === from) return;
@@ -29716,9 +29771,11 @@
     const orders2 = orderedWays();
     table = (factionData.override ?? authored()).map((f) => ({
       ...f,
+      gateOrders: f.posts.filter((p) => orders2.has(`${p.from}>${p.to}`)),
       ordered: f.posts.filter((p) => !orders2.has(`${p.from}>${p.to}`))
     }));
     guards = new Map(table.map((f) => [f.guard, f]));
+    guardIds = [...guards.keys()].sort();
   }
   var factions = () => (load(), table);
   var factionOfGuard = (id) => (load(), guards.get(id) ?? null);
@@ -29739,21 +29796,39 @@
     }
     return best;
   }
+  function troubleSpot(s, f) {
+    for (const member of f.members) {
+      for (const g of s.motives?.grievances?.[member] || []) {
+        const at = s.actors[g.other]?.place;
+        if (at && !f.members.includes(g.other) && grievanceActive(s, g) && entityActive(s, g.other))
+          return at;
+      }
+    }
+    for (const enemy of warOpponents(s, f.id)) {
+      const at = s.actors[enemy]?.place;
+      if (at && f.ordered.some((p) => p.from === at || p.to === at) && entityActive(s, enemy))
+        return at;
+    }
+    return null;
+  }
   function factionMood(s, f) {
     const held = holder(s, f.want), seen = placeOf(s, f.forbids), spots = stands(s, f);
     const wantHeld = held === null || usedUp(s, f.want) || f.members.includes(held) || !s.actors[held] && (spots.includes(held) || rests(f.want).includes(held) || f.posts.some((post) => post.from === held || post.to === held));
     const home = f.posts[0] ? [f.posts[0].from, f.posts[0].to] : [];
     const forbiddenAt = seen !== null && (spots.includes(seen) || home.includes(seen)) ? seen : null;
+    const troubleAt = troubleSpot(s, f);
     return {
-      atEase: wantHeld && !forbiddenAt,
+      atEase: wantHeld && !forbiddenAt && !troubleAt,
       wantHeld,
       wantAt: placeOf(s, f.want),
-      forbiddenAt
+      forbiddenAt,
+      troubleAt
     };
   }
-  var siteHolder = (s, site, but = null) => Object.keys(s.actors).sort().find(
-    (id) => id !== but && s.actors[id].guarding === site && Boolean(factionOfGuard(id))
-  ) ?? null;
+  function siteHolder(s, site, but = null) {
+    load();
+    return guardIds.find((id) => id !== but && s.actors[id]?.guarding === site) ?? null;
+  }
   function nearest(posts, rank2) {
     let best = null, near = null;
     for (const post of posts) {
@@ -29766,17 +29841,19 @@
   function factionPost(s, id) {
     const f = factionOfGuard(id);
     if (!f?.posts.length || !s?.actors?.[id]) return null;
-    const mood = factionMood(s, f), [home, ...claims] = f.posts;
-    const at = mood.forbiddenAt ?? (mood.wantHeld ? null : mood.wantAt);
-    if (at)
-      return nearest(f.posts, (post) => {
+    const gate = f.gateOrders.find(({ from, to }) => !wayLifted(s, from, to));
+    if (gate) return gate;
+    if (!f.ordered.length) return null;
+    const mood = factionMood(s, f);
+    if (mood.atEase) return null;
+    const at = mood.forbiddenAt ?? (mood.wantHeld ? null : mood.wantAt) ?? mood.troubleAt;
+    return nearest(
+      f.ordered.filter((post) => !siteHolder(s, post.to, id)),
+      (post) => {
         const far = hops(post.to, at);
         return [Math.min(hops(post.from, at), far), far];
-      });
-    return nearest(
-      claims.filter((post) => !siteHolder(s, post.to, id)),
-      (post) => [hops(home.from, post.from), 0]
-    ) ?? home;
+      }
+    );
   }
   var carries = (s, actor, item) => holder(s, item) === actor;
   var factionPass = (s, f, traveller) => f.members.includes(traveller) || !carries(s, traveller, f.forbids) && (carries(s, traveller, f.want) || factionStanding(s, f, traveller) >= 1);
@@ -29904,9 +29981,13 @@
     return Boolean(guardable.get(from)?.has(to));
   };
   var ownPost = (id) => lifeField(id, "guards") && !humanAvatar(id) ? { from: homeOf2(id), to: lifeField(id, "guards") } : null;
-  var guardPost = (id, s) => (s && !humanAvatar(id) ? factionPost(s, id) : null) ?? ownPost(id) ?? (humanAvatar(id) ? null : factionPosts(id)[0] ?? null);
+  function guardPost(id, s) {
+    if (humanAvatar(id)) return null;
+    const posts = factionPosts(id);
+    if (s && posts.length) return factionPost(s, id);
+    return ownPost(id) ?? posts[0] ?? null;
+  }
   var guardPosts = (id) => factionPosts(id).length ? factionPosts(id) : [ownPost(id)].filter(Boolean);
-  var wayLifted = (s, from, to) => orderedWays().has(`${from}>${to}`) && packRouteOpen(s, from, to);
   function guardedExits(_s, place) {
     guardData();
     return [...guardable.get(place) || [], ...returns.get(place) || []];
@@ -29941,7 +30022,7 @@
     for (const id of residentGuards) {
       const a = s.actors[id], post = guardPost(id, s);
       if (!a) continue;
-      if (a.place === post.from && entityActive(s, id) && !wayLifted(s, post.from, post.to) && !inStandoff(s, id) && !a.sleeping && !rival(s, id, post))
+      if (post && a.place === post.from && entityActive(s, id) && !wayLifted(s, post.from, post.to) && !inStandoff(s, id) && !a.sleeping && !rival(s, id, post))
         a.guarding = post.to;
       else delete a.guarding;
     }

@@ -6,6 +6,7 @@ const WARS = PACKS.flatMap((pack) =>
   pack.wars.map((war) => ({
     id: war.id,
     pack: pack.id,
+    factions: war.factions,
     sides: war.factions.map((id) => new Set(pack.factions[id].members)),
   })),
 );
@@ -36,6 +37,13 @@ export const hostile = (s, a, b) =>
       ((war.sides[0].has(a) && war.sides[1].has(b)) ||
         (war.sides[1].has(a) && war.sides[0].has(b))),
   );
+
+export function* warOpponents(s, faction) {
+  for (const war of WARS) {
+    const side = war.factions.indexOf(faction);
+    if (side !== -1 && !ended(s, war)) yield* war.sides[1 - side];
+  }
+}
 
 export const peaceFrom = (pack, receipts = {}) =>
   (pack.wars || [])
