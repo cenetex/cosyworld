@@ -959,6 +959,7 @@ async fn notes_come_from_the_cheap_model_and_a_bad_shape_is_dropped() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["notes"]["topic"], "gin", "{body}");
     assert_eq!(requests[0]["model"], "test-entity-model");
+    assert_eq!(requests[0]["max_tokens"], 320);
     assert!(turn_of(&requests[0], "user").ends_with("RATi: Gin is for later."));
     for bad in [r#"{"topic":"","goal":"g","summary":"s"}"#, "not json"] {
         let (_, body, _) = post_notes(bad, chat.clone()).await;

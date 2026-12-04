@@ -99,7 +99,7 @@ async fn academy_dialogue_sends_each_philosopher_to_their_own_model() {
             assert_eq!(request["max_tokens"], 768);
         } else {
             assert!(request.get("reasoning").is_none());
-            assert_eq!(request["max_tokens"], 96);
+            assert_eq!(request["max_tokens"], 192);
         }
     }
     server.abort();

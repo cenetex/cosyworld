@@ -10,7 +10,7 @@
     "v2/orchestrator-rust/src/ai_gateway.rs": 3456,
     "v2/orchestrator-rust/src/ai_registry.rs": 2058,
     "v2/orchestrator-rust/src/card_narrative.rs": 6387,
-    "v2/orchestrator-rust/src/card_narrative/channel.rs": 1255,
+    "v2/orchestrator-rust/src/card_narrative/channel.rs": 1252,
     "v2/orchestrator-rust/src/card_shared/full_tests.rs": 1622
   }
 }
