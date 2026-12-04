@@ -10,6 +10,7 @@ import discordFaces from "./assets/discord-faces.json" with { type: "json" };
 import { daylightAssets } from "./daylight.mjs";
 import { stageAmbienceAssets } from "./stage-light.mjs";
 import { rarityPortraitAssets } from "./rarity-portraits.mjs";
+import { tiresiasPortraitAssets } from "./tiresias-art.mjs";
 import { castCombatAssets } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { BENCH, SCENE } from "./settings-cards.mjs";
@@ -168,6 +169,7 @@ const files = [
   "rarity.mjs",
   "rarity-portraits.mjs",
   ...rarityPortraitAssets,
+  "tiresias-art.mjs",
   "quest-action.mjs",
   "quest-card.mjs",
   "quest-call.mjs",
@@ -536,7 +538,7 @@ const files = [
     "water-jar",
   ].map((id) => `assets/greek-drama/${id}.svg`),
 ];
-for (const file of [...packMediaFiles, ...stageAmbienceAssets])
+for (const file of [...packMediaFiles, ...stageAmbienceAssets, ...tiresiasPortraitAssets])
   if (!files.includes(file)) files.push(file);
 for (const { art } of arcana.cards)
   if (art && !files.includes(art)) files.push(art);

@@ -3393,6 +3393,27 @@
         "prerequisites": {}
       },
       {
+        "id": "resident:greek-tiresias",
+        "kind": "resident",
+        "title": "Tiresias appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "level(actor=greek-colonus-keeper,tier=epic)"
+            }
+          ]
+        },
+        "words": "Oedipus has reached epic",
+        "ids": "greek-colonus-keeper has reached epic",
+        "latch": [],
+        "live": [
+          "level(actor=greek-colonus-keeper,tier=epic)"
+        ],
+        "prerequisites": {}
+      },
+      {
         "id": "resident:greek-household-witness",
         "kind": "resident",
         "title": "Myrine of Argos appears",
@@ -22252,6 +22273,26 @@
         "items": []
       },
       {
+        "avatar": "greek-tiresias",
+        "kind": "person",
+        "target": "greek-creon",
+        "items": []
+      },
+      {
+        "avatar": "greek-tiresias",
+        "kind": "person",
+        "target": "greek-colonus-keeper",
+        "items": []
+      },
+      {
+        "avatar": "greek-tiresias",
+        "kind": "place",
+        "target": "greek-sanctuary",
+        "items": [
+          "greek-olive-branch"
+        ]
+      },
+      {
         "avatar": "greek-household-witness",
         "kind": "place",
         "target": "greek-piraeus",
@@ -28414,6 +28455,9 @@
       "resident:greek-theseus": [
         "resident:greek-theseus"
       ],
+      "resident:greek-tiresias": [
+        "resident:greek-colonus-keeper"
+      ],
       "route:greek-academy-court>greek-academy-walk": [
         "place:greek-academy-walk"
       ],
@@ -28663,6 +28707,11 @@
       ],
       "want:greek-theseus": [
         "resident:greek-theseus"
+      ],
+      "want:greek-tiresias": [
+        "item:greek-olive-branch",
+        "place:greek-sanctuary",
+        "resident:greek-tiresias"
       ]
     }
   },
@@ -30252,6 +30301,11 @@
       "class": "latch",
       "words": "the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa"
     },
+    "level(actor=greek-colonus-keeper,tier=epic)": {
+      "kind": "level",
+      "class": "live",
+      "words": "greek-colonus-keeper has reached epic"
+    },
     "light(at=pond,item=lamp)": {
       "kind": "light",
       "class": "live",
@@ -30468,6 +30522,7 @@
     "item_present",
     "item_used_up",
     "knows",
+    "level",
     "light",
     "met",
     "pack_item_present",

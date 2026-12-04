@@ -2856,7 +2856,7 @@
           "startLevel": 11,
           "values": {},
           "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
-          "portrait": "assets/greek-drama/chthonic-elder.png",
+          "portrait": "assets/greek-drama/tiresias-common-neutral.png",
           "tastes": {
             "likes": "a guiding hand and a question asked plainly",
             "sore": "kings who pay for a hearing and then refuse it"
@@ -2875,7 +2875,7 @@
           ],
           "poses": [
             {
-              "portrait": "assets/greek-drama/chthonic-elder.png",
+              "portrait": "assets/greek-drama/tiresias-rare-neutral.png",
               "requires": [
                 {
                   "kind": "level",
