@@ -33358,6 +33358,7 @@
       "light",
       "snuff",
       "ring",
+      "bury",
       "refuel",
       "eat",
       "cover",
