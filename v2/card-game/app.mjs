@@ -1098,7 +1098,7 @@ function updateSpeechControls(complete) {
       : tapPrompt(forward && !waiting ? "Continue" : "", complete, forward ? label : "The latest beat");
   const button = $("dialogue-advance"), hint = $("speech-hint");
   button.dataset.revealing = String(dreamTap === null ? !complete && !cancel : dreamTap === "Finish");
-  const waitingLine = dreamTap === null && complete && waiting && !cancel;
+  const waitingLine = dreamTap === null && complete && waiting && !cancel && $("story-status").hidden;
   if (dreamTap === "") button.setAttribute("aria-disabled", "true");
   else button.removeAttribute("aria-disabled");
   button.setAttribute("aria-label", waitingLine ? "Thinking about the next reply" : cue.label);
@@ -2569,7 +2569,7 @@ function queueChoice() {
       (sharedSession && sharedNextLine(readerState(), shownSceneLine.locationId, shownSceneLine.seq))),
   });
 }
-function lingeringWords(inFlight) {
+function lingeringWords(inFlight, fresh) {
   // A play still queued, sending or waiting at the table can be withdrawn;
   // its Thinking card stands until the rules take it.
   const committed =
@@ -2588,7 +2588,7 @@ function lingeringWords(inFlight) {
     clearTimeout(thinkingGrace);
     thinkingGrace = setTimeout(syncPhase, THINKING_GRACE_MS);
   }
-  return performance.now() - thinkingSince >= THINKING_GRACE_MS;
+  return fresh || performance.now() - thinkingSince >= THINKING_GRACE_MS;
 }
 function presentPhase() {
   if (restedChoice !== choiceKey()) restedChoice = null;
@@ -2603,7 +2603,7 @@ function presentPhase() {
     reviewing: reviewing && stackView.frontIndex < stackView.liveIndex,
     revealing: queuedChoice || !reveal.complete || exchange.hasNext || inscribing.size > 0,
     inFlight,
-    lingering: lingeringWords(inFlight),
+    lingering: lingeringWords(inFlight, chosen && restedChoice === null),
     raised: !rowCollapsed || packAsk,
     chosen,
     rested: restedChoice !== null,
