@@ -459,6 +459,8 @@ function entityLive(world, id, lockView) {
     )
       return false;
     if (holder === BOARDY && !boardyActive(world)) return false;
+    if (resident(holder)?.appearsWhen?.length && !entityEnabled(world, holder))
+      return false;
   }
   if (humanAvatar(id) && !humanPresent(world, id) && !residentAvatar(world, id))
     return false;

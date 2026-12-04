@@ -43,8 +43,7 @@ const known = [
   "bell",
   "willows-pipe",
   "willows-rope",
-  "willows-sheet",
-  "willows-provisions",
+  "willows-map",
   "ratiradio-station-key",
   lead,
 ];

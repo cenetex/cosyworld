@@ -146,7 +146,8 @@ describe("want data", () => {
       },
       "greek-quay-host": { kind: "person", target: "greek-household-witness" },
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
-      "willows-swede": { kind: "place", target: "willows-landing" },
+      "willows-swede": { kind: "item", target: "willows-map" },
+      "willows-vodnik": { kind: "item", target: "willows-pipe", minTrust: 1 },
       "hoppycat-glim-twice": { kind: "item", target: "hoppycat-loop-token" },
       "hoppycat-hoppy-cat": {
         kind: "item",
