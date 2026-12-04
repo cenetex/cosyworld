@@ -6,8 +6,8 @@
 //! reach it, so a chat-tuned model answers a person, the view stays out of
 //! the reply, and the words are stable across attempts.
 use super::{
-    answered, custody, kind, name, names, waking, witnessed, Context, Entity, Envelope, Part,
-    Reflection, Section,
+    answered, custody, kind, name, names, profiles, senses, waking, witnessed, Context, Entity,
+    Envelope, Part, Reflection, Section,
 };
 
 use super::{elysium, knowledge, speak, AiConfig, Introduction, SceneClosed, VoiceSettings};
@@ -244,7 +244,7 @@ pub(super) fn heard<'a>(context: &'a Context, entity: &Entity) -> Option<&'a Spo
     })
 }
 
-pub(super) fn presence(context: &Context, id: &str) -> String {
+fn here(context: &Context, id: &str) -> Vec<String> {
     let mut here: Vec<String> = context
         .outcome
         .iter()
@@ -260,6 +260,29 @@ pub(super) fn presence(context: &Context, id: &str) -> String {
             here.push(other.clone());
         }
     }
+    here
+}
+
+pub(super) fn pronouns(context: &Context, entity: &Entity, skip: Option<&str>) -> Option<String> {
+    let known: Vec<String> = here(context, &entity.id)
+        .into_iter()
+        .filter(|other| Some(other.as_str()) != skip && !senses::hidden(context, entity, other))
+        .filter_map(|other| {
+            profiles()[other.as_str()]["pronouns"]
+                .as_str()
+                .map(|p| (name(&other), p.to_string()))
+        })
+        .enumerate()
+        .map(|(at, (who, p))| match at {
+            0 => format!("{who} goes by {p}"),
+            _ => format!("{who} by {p}"),
+        })
+        .collect();
+    (!known.is_empty()).then(|| format!("{}.", known.join(", ")))
+}
+
+pub(super) fn presence(context: &Context, id: &str) -> String {
+    let here = here(context, id);
     match here.len() {
         0 => "I'm alone here.".into(),
         1 => format!("{} is here with me.", names(&here)),

@@ -119,3 +119,38 @@ fn a_blind_waking_names_no_place_and_no_sight() {
     assert!(!woke.contains("a clock face ticks"), "{woke}");
     assert!(!woke.contains("Bell"), "{woke}");
 }
+
+fn crowd(blind: bool, perceived: bool) -> Context {
+    let mut c = scene(blind);
+    if let Some(outcome) = c.outcome.as_mut() {
+        outcome.avatars.push(
+            serde_json::from_value(
+                json!({"id":"badger","location":"station","holding":[],"travel":null}),
+            )
+            .unwrap(),
+        );
+    }
+    if perceived {
+        c.entities[0].perception = Some(Default::default());
+    }
+    c
+}
+
+#[test]
+fn a_speaker_knows_how_everyone_here_goes() {
+    for perceived in [false, true] {
+        let heard = prompt(&crowd(false, perceived));
+        assert!(heard.contains("by he/him"), "{heard}");
+        assert!(heard.contains("Badger"), "{heard}");
+    }
+}
+
+#[test]
+fn a_blind_speaker_hears_no_names_through_pronouns() {
+    for perceived in [false, true] {
+        let heard = prompt(&crowd(true, perceived));
+        assert!(!heard.contains("Badger"), "{heard}");
+        assert!(!heard.contains("Pip"), "{heard}");
+        assert!(!heard.contains("goes by"), "{heard}");
+    }
+}
