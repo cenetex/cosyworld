@@ -5,6 +5,27 @@ export const TOPIC =
   "Residents of Lonely Forest talk here. Messages here are sent to AI models to write their replies.";
 export const WEBHOOK_NAME = "Lonely Forest";
 const GUILD_TEXT = 0;
+export const UNKNOWN_WEBHOOK = 10015;
+export const REPAIR_MS = 300000;
+
+export function sender(webhookOf, repair, { log, now = Date.now, every = REPAIR_MS }) {
+  const last = new Map();
+  return async (room, payload) => {
+    try {
+      return await webhookOf(room)?.send(payload);
+    } catch (error) {
+      const due = now() - (last.get(room.guildId) ?? -Infinity) >= every;
+      if (error?.code === UNKNOWN_WEBHOOK && due) {
+        last.set(room.guildId, now());
+        log(`webhook gone, setting up again in guild ${room.guildId}`);
+        Promise.resolve()
+          .then(() => repair(room))
+          .catch(() => log(`webhook setup failed in guild ${room.guildId}`));
+      }
+      throw error;
+    }
+  };
+}
 
 export function emptyState() {
   return { version: 1, guilds: {} };

@@ -1,5 +1,5 @@
 {
-  "version": "248fafabe109901e3d49a5ab1a4e031a515601bb5137c5d25ae2ec858548a2ce",
+  "version": "e1c6a9a24c16e2e930d381abb0247d6064d1caf3cac61c80ecf02198de298ed0",
   "tracks": [
     {
       "file": "agora-1.mp3",
@@ -44,6 +44,12 @@
       "durationMs": 223200
     },
     {
+      "file": "elysium-where-the-lightning.mp3",
+      "title": "Elysium, Where the Lightning",
+      "sourceHash": "6e62dc7cba8168dfd2dc7ea2a34565d0ce4e69ef4beed1e2e0476afe90f54995",
+      "durationMs": 279200
+    },
+    {
       "file": "empty-seat.mp3",
       "title": "An Empty Seat on the Carriage",
       "sourceHash": "eedd8184fb42dfd84d4c4ba87a5aa0b24bc7fbdef59677bb97acc8476069f3c1",
@@ -62,6 +68,12 @@
       "durationMs": 203200
     },
     {
+      "file": "greek-gate.mp3",
+      "title": "Wine Dark Sea — Theban City Gate",
+      "sourceHash": "7a818ac12ab6ba812ad3d3059bf4c7ccd2af0c66c5129ff4f2bad286f43587e0",
+      "durationMs": 207920
+    },
+    {
       "file": "greek-harbor-2.mp3",
       "title": "Wine Dark Sea — Wine-Dark Harbor II",
       "sourceHash": "3b5ecd3be280df0771bad11d786559abb049d64f6645dab8f6b83127df5d4a53",
@@ -72,6 +84,12 @@
       "title": "Wine Dark Sea — Wine-Dark Harbor",
       "sourceHash": "f57d529d1724b22683e2cc7ed6ce3750ef0c131a617c06b3e3f88f9f1a81732e",
       "durationMs": 218360
+    },
+    {
+      "file": "greek-palace.mp3",
+      "title": "Wine Dark Sea — Theban Palace Forecourt",
+      "sourceHash": "f3869e8c54d04c8af7c1066c8789d2c642ec0361f139e1d6c5092a681665e2e3",
+      "durationMs": 232800
     },
     {
       "file": "greek-well.mp3",

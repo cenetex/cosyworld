@@ -26,7 +26,7 @@ A shared card is saved before anyone speaks. The journal records the play, the r
 
 Accepted lines return as a `speech` operation. The rules append them to the log with `generated: true`. Items, places, and wants stay as the play left them. A later `reflect` operation may store a private thought, persona, or dream. That path writes private memory. The play's outcome is already fixed.
 
-The words can still disagree with the cards. The server refuses a missing or absent speaker, control characters, the wrong expression form, prompt-injection shapes, and some invented item nouns inside inner life. The offline voice eval records that `false_claim` is not a validator reason yet, so a fluent line can still contradict who holds what. When words fail, nothing is journaled for them, the rules stay as the play left them, and each voice that was due shows "…".
+The words can still disagree with the cards. The server refuses a missing or absent speaker, control characters, the wrong expression form, prompt-injection shapes, and some invented item nouns inside inner life. Unsupported first-person possession and deed claims are flagged as `false_claim` beside `custody` and `observable_state` in voice metrics while keeping the play's state untouched. When words fail, nothing is journaled for them, the rules stay as the play left them, and each voice that was due shows "…".
 
 The reliable layer is the card text, the action the rules accepted, and the world messages that are not generated. The History view uses `witnessed`, which returns false for every generated line. The log keeps generated words in their own limit so they cannot push authoritative events out of the window the rules read. Both limits are 100. The dialogue-context bundle that prepares a scene for the model is rebuilt from current sources and is never itself a journal input. A live world upgrades onto the current rules when it loads.
 
@@ -34,7 +34,7 @@ Production dialogue goes out through the model gateway configured for [lonelyfor
 
 ## Shared worlds
 
-Each shared world is a SQLite journal. Writers for one database take a single turn, then the rules and the Rust session guard accept or refuse the command. Replaying the journal rebuilds the world. The world stores the rules version it was written with. Released bundles from `full-card-world/133` onward stay available to the server, so an old journal still reduces on the rules that wrote it. A rules change mints the next bundle (`npm run v2:card:shared:next`). Released bundle bytes stay fixed. The active deployment reports its rules version in `/meta`. [Pinned rules](v2/orchestrator-rust/src/card_shared/rules.json)
+Each shared world is a SQLite journal. Writers for one database take a single turn, then the rules and the Rust session guard accept or refuse the command. Replaying the journal rebuilds the world. The world stores the rules version it was written with. Released bundles from the current floor (`full-card-world/187`) onward stay available to the server, so an old journal still reduces on the rules that wrote it. A rules change mints the next bundle (`npm run v2:card:shared:next`). Released bundle bytes stay fixed. The active deployment reports its rules version in `/meta`. [Pinned rules](v2/orchestrator-rust/src/card_shared/rules.json)
 
 The rules are JavaScript only. The server runs them in QuickJS, and the browser runs them natively.
 

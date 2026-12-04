@@ -74,8 +74,8 @@ const NO_INVITE = {
   badger: "The Badger stays on his moss by design; his clearing has no way out.",
   skull:
     "Skull's home, the Moonlit Trail, is shut until the drain is cleared: out of it he could not walk home.",
-  "greek-attic-guard": "The Attic Guard patrols the Athenian road posts.",
-  "greek-argive-guard": "The Argive Guard patrols the Argive road posts.",
+  "greek-attic-guard": "The Attic Guard stands watch at the Long Walls.",
+  "greek-argive-guard": "The Argive Guard stands watch at the Argolid Crossroads.",
   "greek-theban-guard": "The Theban sentry keeps watch at the North Gate.",
   "greek-spartan-guard": "The Spartan sentry keeps watch at the Eleusis Pass.",
   "greek-oedipus-guard": "The house guard receives visitors on Cadmea Street.",

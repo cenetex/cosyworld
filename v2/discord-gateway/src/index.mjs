@@ -1,11 +1,11 @@
 import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
 import { readConfig } from "./config.mjs";
 import { commandDefinitions, dispatch } from "./commands.mjs";
-import { ensureChannel, guildState, loadState, saveState } from "./channel.mjs";
-import { castDue, castOf, createRoom, createStats, record, seed, summary } from "./room.mjs";
+import { ensureChannel, guildState, loadState, saveState, sender } from "./channel.mjs";
+import { castDue, castOf, createRoom, createStats, record, seed, summary, trim } from "./room.mjs";
 import { startHealth } from "./health.mjs";
 import { wait } from "./beats.mjs";
-import { channelLines, conversationNotes, coordinate, ensureWorld, fetchCast, sceneLines } from "./orchestrator.mjs";
+import { channelLines, conversationNotes, coordinate, ensureWorld, fetchCast, placePictures, sceneLines } from "./orchestrator.mjs";
 import { heard, hush } from "./turns.mjs";
 import { follow } from "./threads.mjs";
 
@@ -24,6 +24,7 @@ const rooms = new Map();
 const webhooks = new Map();
 const channels = new Map();
 let cast = [];
+let pictures = {};
 const stats = createStats();
 const startedAt = Date.now();
 let lastTickAt = null;
@@ -44,6 +45,9 @@ async function refreshCast() {
   const next = await fetchCast(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, config.DISCORD_PACK);
   if (next) cast = next;
   else log("cast unavailable");
+  const shown = await placePictures(fetch, config.ORCHESTRATOR_URL);
+  if (shown) pictures = shown;
+  else log("place pictures unavailable");
 }
 
 const WHO_WAIT_MS = 2000;
@@ -93,6 +97,15 @@ async function watch(guild) {
   rooms.set(found.channel.id, room);
 }
 
+const send = sender(
+  (room) => webhooks.get(room.channelId),
+  (room) => {
+    const guild = client.guilds.cache.get(room.guildId);
+    return guild ? watch(guild) : null;
+  },
+  { log },
+);
+
 function jot(body) {
   return conversationNotes(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, body);
 }
@@ -106,7 +119,8 @@ function poll() {
   const scenes = (guild, after) => sceneLines(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, guild, after);
   const open = (room, options) => channels.get(room.channelId)?.threads.create(options);
   for (const room of rooms.values()) {
-    follow(room, { ...turnDeps(room), scenes, open }).catch(() => log(`scenes failed in guild ${room.guildId}`));
+    for (const kept of [room, ...Object.values(room.places ?? {})]) trim(kept, lastTickAt);
+    follow(room, { ...turnDeps(room), scenes, open, picture: (place) => pictures[place] ?? null }).catch(() => log(`scenes failed in guild ${room.guildId}`));
   }
 }
 
@@ -116,7 +130,7 @@ function turnDeps(room) {
     cast: castOf(room, cast),
     state,
     lines: (body, signal) => channelLines(fetch, config.ORCHESTRATOR_URL, config.COSYWORLD_BOT_TOKEN, body, signal),
-    send: (room, payload) => webhooks.get(room.channelId)?.send(payload),
+    send,
     typing: (room) => channels.get(room.channelId)?.sendTyping(),
     save,
     log,
@@ -176,6 +190,7 @@ client.on(Events.MessageCreate, (message) => {
   if (!room) return;
   if (!room.world && Date.now() - (room.soughtAt ?? 0) > 60000) void findWorld(room);
   if (castDue(room, Date.now())) void castFor(room);
+  trim(room);
   const entry = record(room, message, room.webhookId, castOf(room, cast), stats);
   heard(room, entry, turnDeps(room));
 });
@@ -200,6 +215,13 @@ client.on(Events.InteractionCreate, async (interaction) => {
     log(`reply failed: ${error?.code ?? "error"}`);
   }
 });
+
+for (const signal of ["SIGTERM", "SIGINT"]) {
+  process.once(signal, () => {
+    log(summary(stats));
+    process.exit(0);
+  });
+}
 
 startHealth(8080, () => ({
   ready: client.isReady(),

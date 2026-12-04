@@ -5,25 +5,39 @@ use std::path::Path;
 const LINES: usize = 4;
 const MOST: usize = 8;
 
+fn failed(what: &'static str, reason: &dyn std::fmt::Display) {
+    tracing::warn!(feature = "discord", what, reason = %reason, "discord guild view failed");
+}
+
+fn noted<T>(what: &'static str, read: rusqlite::Result<T>) -> Option<T> {
+    match read {
+        Ok(found) => Some(found),
+        Err(rusqlite::Error::QueryReturnedNoRows) => None,
+        Err(reason) => {
+            failed(what, &reason);
+            None
+        }
+    }
+}
+
 pub(crate) fn guild_view(guild: &str, residents: &[String]) -> Option<Value> {
     view(&crate::event_store_path_from_env()?, guild, residents)
 }
 
 fn lines(c: &Connection, world: &str, place: &str) -> Option<Vec<Value>> {
-    let mut q = c
-        .prepare(
-            "SELECT content FROM card_full_scenes WHERE world=? AND room=? \
-             ORDER BY seq DESC LIMIT 8",
-        )
-        .ok()?;
-    let scenes = q
-        .query_map([world, place], |r| r.get::<_, String>(0))
-        .ok()?
-        .collect::<Result<Vec<_>, _>>()
-        .ok()?;
+    let saved = "SELECT content FROM card_full_scenes WHERE world=? AND room=? \
+                 ORDER BY seq DESC LIMIT 8";
+    let mut q = noted("scenes", c.prepare(saved))?;
+    let rows = noted(
+        "scenes",
+        q.query_map([world, place], |r| r.get::<_, String>(0)),
+    )?;
+    let scenes = noted("scenes", rows.collect::<Result<Vec<_>, _>>())?;
     let mut said = Vec::new();
     for scene in scenes {
-        let scene: Value = serde_json::from_str(&scene).ok()?;
+        let scene: Value = serde_json::from_str(&scene)
+            .map_err(|reason| failed("scene", &reason))
+            .ok()?;
         for line in scene["lines"].as_array().into_iter().flatten().rev() {
             let (speaker, text) = (line["speaker"].as_str(), line["text"].as_str());
             if let (Some(speaker), Some(text), true) = (speaker, text, said.len() < LINES) {
@@ -39,18 +53,18 @@ fn open(path: &Path, guild: &str, fields: &str) -> Option<(Connection, String, V
     if guild.is_empty() || !guild.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    let c = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY).ok()?;
-    let (world, state): (String, String) = c
-        .query_row(
-            &format!(
-                "SELECT t.id,json_object({fields}) \
+    let opened = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY);
+    let c = noted("open", opened)?;
+    let found: rusqlite::Result<(String, String)> = c.query_row(
+        &format!(
+            "SELECT t.id,json_object({fields}) \
                  FROM card_tables t JOIN card_full_checkpoints k ON k.world=t.id \
                  WHERE t.owner=? AND t.retired_at IS NULL ORDER BY t.created DESC,t.id LIMIT 1"
-            ),
-            [format!("discord-guild:{guild}")],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        )
-        .ok()?;
+        ),
+        [format!("discord-guild:{guild}")],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    );
+    let (world, state) = noted("world", found)?;
     Some((c, world, serde_json::from_str(&state).ok()?))
 }
 

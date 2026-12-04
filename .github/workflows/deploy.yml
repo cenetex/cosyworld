@@ -1259,3 +1259,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+
+  discord-gateway:
+    name: Start the Discord gateway deploy for this release
+    needs: [lonelyforest-fly]
+    if: >-
+      !cancelled() &&
+      needs.lonelyforest-fly.result == 'success' &&
+      needs.lonelyforest-fly.outputs.deployed == 'true'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the gateway deploy from the released ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run deploy-discord.yml --ref "$GITHUB_REF_NAME"

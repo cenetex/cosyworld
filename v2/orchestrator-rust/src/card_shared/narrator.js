@@ -2782,8 +2782,7 @@
             name: "Colonus Grove",
             exits: [
               "greek-attic-farm",
-              "greek-academy",
-              "greek-road-athens-eleusis"
+              "greek-academy"
             ],
             backdrop: "assets/greek-drama/open-door-colonus.webp",
             seed: "Before the brothers die at Thebes, the exiled Oedipus asks to stay in the sacred grove."
@@ -2973,8 +2972,7 @@
           "greek-troezen": {
             name: "The Palace Steps at Troezen",
             exits: [
-              "greek-corinth",
-              "greek-road-troezen-coast"
+              "greek-corinth"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-troezen.webp",
             seed: "The conflict of Hippolytus is unfolding here."
@@ -2992,8 +2990,7 @@
             name: "House at Trachis",
             exits: [
               "greek-oeta",
-              "greek-pherae",
-              "greek-road-oeta-pass"
+              "greek-pherae"
             ],
             backdrop: "assets/greek-drama/book-two-trachis-day.webp",
             seed: "The conflict of Women of Trachis is unfolding here."
@@ -3284,11 +3281,14 @@
           },
           "greek-road-athens-piraeus": {
             name: "The Long Walls",
-            seed: "The walls run from Piraeus Quays to the City Road Fork in Athens. A coastal track turns west before the quay.",
+            seed: "The walls run from Piraeus Quays to the City Road Fork in Athens.",
             exits: [
               "greek-piraeus",
-              "greek-city-road-fork",
-              "greek-road-troezen-coast"
+              "greek-city-road-fork"
+            ],
+            road: [
+              "greek-piraeus",
+              "greek-city-road-fork"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-road-athens-piraeus.webp"
           },
@@ -3307,11 +3307,13 @@
           },
           "greek-road-athens-eleusis": {
             name: "The Sacred Way",
-            seed: "A path through the sacred grove branches from the Sacred Way, between Athens and Eleusis.",
             exits: [
               "greek-athens",
-              "greek-eleusis",
-              "greek-colonus"
+              "greek-eleusis"
+            ],
+            road: [
+              "greek-athens",
+              "greek-eleusis"
             ],
             backdrop: "assets/greek-drama/sacred-way-dipylon.webp"
           },
@@ -3420,29 +3422,19 @@
           },
           "greek-road-oeta-pass": {
             name: "The Cithaeron\u2013Oeta Pass",
-            seed: "A high track leads from the Seventh Gate of Thebes toward Trachis, away from the guarded Sacred Way.",
             exits: [
-              "greek-seven-gates",
-              "greek-trachis"
+              "greek-seven-gates"
             ],
-            road: [
-              "greek-seven-gates",
-              "greek-trachis"
-            ],
-            backdrop: "assets/greek-drama/oeta-road.svg"
+            backdrop: "assets/greek-drama/oeta-road.svg",
+            retired: true
           },
           "greek-road-troezen-coast": {
             name: "The Troezen Coastal Track",
-            seed: "A quiet coast road leaves the Long Walls before the quay and reaches the palace steps at Troezen by the isthmus.",
             exits: [
-              "greek-road-athens-piraeus",
               "greek-troezen"
             ],
-            road: [
-              "greek-road-athens-piraeus",
-              "greek-troezen"
-            ],
-            backdrop: "assets/greek-drama/black-sea-road.svg"
+            backdrop: "assets/greek-drama/black-sea-road.svg",
+            retired: true
           },
           "greek-road-saronic": {
             name: "The Saronic Road",
@@ -3658,8 +3650,7 @@
             name: "The Seventh Gate of Thebes",
             exits: [
               "greek-cadmea-street",
-              "greek-cithaeron-shrine",
-              "greek-road-oeta-pass"
+              "greek-cithaeron-shrine"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-seven-gates.webp",
             seed: "The Argive army is outside the walls, before the deaths of the brothers."
@@ -3985,7 +3976,8 @@
             tastes: {
               likes: "news from the olive groves",
               sore: "axes among the sacred trees"
-            }
+            },
+            travels: false
           },
           "greek-argive-guard": {
             name: "Argive Guard",
@@ -3996,7 +3988,8 @@
             tastes: {
               likes: "water laid out for travelers",
               sore: "horses ridden hard past the altar"
-            }
+            },
+            travels: false
           },
           "greek-spartan-guard": {
             name: "Spartan Guard",
@@ -17633,9 +17626,7 @@
             "greek-jury-house",
             "greek-divine-heights",
             "greek-bird-wilderness",
-            "greek-underworld",
-            "greek-road-oeta-pass",
-            "greek-road-troezen-coast"
+            "greek-underworld"
           ],
           avatars: [
             "greek-academy-socrates",
@@ -18534,24 +18525,7 @@
               "greek-argive-guard"
             ],
             guard: "greek-argive-guard",
-            posts: [
-              {
-                from: "greek-argolid-road",
-                to: "greek-argos-sanctuary"
-              },
-              {
-                from: "greek-road-athens-eleusis",
-                to: "greek-eleusis"
-              },
-              {
-                from: "greek-road-sacred-way",
-                to: "greek-delphi"
-              },
-              {
-                from: "greek-argos-sanctuary",
-                to: "greek-corinth"
-              }
-            ],
+            posts: [],
             want: "greek-shovel",
             forbids: "greek-creon-writ"
           },
@@ -18568,24 +18542,7 @@
               "greek-attic-guard"
             ],
             guard: "greek-attic-guard",
-            posts: [
-              {
-                from: "greek-attic-farm",
-                to: "greek-colonus"
-              },
-              {
-                from: "greek-road-sacred-way",
-                to: "greek-delphi"
-              },
-              {
-                from: "greek-argos-sanctuary",
-                to: "greek-corinth"
-              },
-              {
-                from: "greek-road-athens-piraeus",
-                to: "greek-piraeus"
-              }
-            ],
+            posts: [],
             want: "greek-oil-flask",
             forbids: "greek-creon-writ"
           },
@@ -18615,18 +18572,6 @@
               {
                 from: "greek-gate",
                 to: "greek-battlefield"
-              },
-              {
-                from: "greek-attic-farm",
-                to: "greek-colonus"
-              },
-              {
-                from: "greek-road-sacred-way",
-                to: "greek-delphi"
-              },
-              {
-                from: "greek-road-athens-piraeus",
-                to: "greek-piraeus"
               }
             ],
             want: "greek-creon-writ",
@@ -25723,7 +25668,8 @@
           "greek-argos-tomb"
         ],
         coast: [
-          "greek-argos-sanctuary"
+          "greek-argos-sanctuary",
+          "greek-road-troezen-coast"
         ],
         court: [
           "greek-argos-palace",
@@ -25753,7 +25699,8 @@
           "greek-trachis"
         ],
         open: [
-          "greek-oeta"
+          "greek-oeta",
+          "greek-road-oeta-pass"
         ],
         court: [
           "greek-pherae"
@@ -29050,6 +28997,10 @@
     Object.entries(packPlaces).filter(([, place]) => place.retired === true && !place.road).map(([id, place]) => [id, place.exits[0]])
   );
   var retiredPlace = (id) => retiredPlaces.has(id);
+  var canonicalPlace = (id) => {
+    const end = localRoadEnds(id)?.[0] || id;
+    return retiredPlaces.get(end) || end;
+  };
   var transports = merge("transports");
   var packPeople = merge("avatars");
   var packFixtures = merge("fixtures");
@@ -32918,21 +32869,7 @@
       if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
       if (greekRevision < 56) settleGreekPaperwork(s);
       if (greekRevision < 58) settleGreekWars(s);
-      if (greekRevision < 63) {
-        for (const [oldId, guardId] of [
-          ["greek-story-aeschylus-suppliant-women-second", "greek-argive-guard"],
-          ["greek-colonus-theseus", "greek-attic-guard"]
-        ]) {
-          const former = s.actors[oldId], guard = s.actors[guardId];
-          if (!former?.guarding) continue;
-          if (guard && factionPosts(guardId).some((p) => p.from === former.place && p.to === former.guarding)) {
-            guard.place = former.place;
-            guard.guarding = former.guarding;
-            if (!guard.visited.includes(guard.place)) guard.visited.push(guard.place);
-          }
-          delete former.guarding;
-        }
-      }
+      if (greekRevision === 62) retireFactionPosts(s);
       if (greekRevision < 43) {
         reconcileGreekHoney(s);
         retainGreekResponseHistory(s);
@@ -33144,6 +33081,24 @@
     ["greek-thrace", "greek-piraeus"],
     ["greek-underworld", "greek-colonus"]
   ];
+  function retireFactionPosts(s) {
+    delete s.actors["greek-story-aeschylus-suppliant-women-second"]?.guarding;
+    delete s.actors["greek-colonus-theseus"]?.guarding;
+    const closed = /* @__PURE__ */ new Set(["greek-road-oeta-pass", "greek-road-troezen-coast"]);
+    for (const actor of Object.values(s.actors))
+      if (closed.has(actor.place)) actor.place = canonicalPlace(actor.place);
+    for (const item of Object.values(s.items))
+      if (closed.has(item.holder)) item.holder = canonicalPlace(item.holder);
+    s.standoffs = s.standoffs.filter((c) => !closed.has(c.location));
+    const former = [
+      ["greek-seven-gates", "greek-road-oeta-pass"],
+      ["greek-road-oeta-pass", "greek-trachis"],
+      ["greek-road-athens-piraeus", "greek-road-troezen-coast"],
+      ["greek-road-troezen-coast", "greek-troezen"],
+      ["greek-road-athens-eleusis", "greek-colonus"]
+    ];
+    forgetRouteEdges(s, new Set(former.flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`])));
+  }
   function reconcileGreekRoutes(s) {
     const live = new Set(authoredRouteEdges().map((edge) => edge.join(">")));
     const obsolete = formerGreekReturns.map((edge) => edge.join(">")).filter((edge) => !live.has(edge));

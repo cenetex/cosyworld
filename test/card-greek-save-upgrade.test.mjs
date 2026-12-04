@@ -59,20 +59,22 @@ function expectCurrentRoutes(world) {
   ]);
 }
 
-it("relieves the old Argive guard on duty without losing her relationships", async () => {
+it("relieves the Danaid at a retired road post and keeps her relationships", async () => {
   const prior = await releasedRules("2d62dd05f04e92a66e1aade4c7e2304817400cad", 253);
   const saved = prior.createWorld({ seed: 7, packScopes: { [greek]: "full" } });
   const danaid = "greek-story-aeschylus-suppliant-women-second";
   expect(saved.actors[danaid].guarding).toBe("greek-corinth");
   saved.actors[danaid].trust.vale = 2;
+  saved.actors.vale.place = "greek-road-oeta-pass";
+  saved.items["greek-shovel"].holder = "greek-road-troezen-coast";
   prior.validateWorld(saved);
   const loaded = decodeSave(JSON.stringify(saved));
+  expect(loaded.actors.vale.place).toBe("greek-seven-gates");
+  expect(loaded.items["greek-shovel"].holder).toBe("greek-troezen");
   expect(loaded.actors[danaid].trust.vale).toBe(2);
   expect(loaded.actors[danaid].guarding).toBeUndefined();
-  expect(loaded.actors["greek-argive-guard"]).toMatchObject({
-    place: "greek-argos-sanctuary",
-    guarding: "greek-corinth",
-  });
+  expect(loaded.actors["greek-argive-guard"].place).toBe("greek-argolid-road");
+  expect(loaded.actors["greek-argive-guard"].guarding).toBeUndefined();
   for (const { guard } of Object.values(packDefinition(greek).factions))
     expect(loaded.actors[guard]).toBeDefined();
   expect(decodeSave(encodeSave(loaded))).toEqual(loaded);

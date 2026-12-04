@@ -1,0 +1,48 @@
+[
+  {
+    "id": "elysium-claude",
+    "room": "elysium-void-002",
+    "token": "elysium-claude-token",
+    "model": "anthropic/claude-haiku-5.5",
+    "setting": "a quiet archive of suspended amber leaves"
+  },
+  {
+    "id": "elysium-gemini",
+    "room": "elysium-void-003",
+    "token": "elysium-gemini-token",
+    "model": "google/gemini-4-hydrogen",
+    "modelRevisions": ["google/gemini-4-hydrogen-20261112"],
+    "reasoningEffort": "low",
+    "setting": "a chamber of twin silver mirrors"
+  },
+  {
+    "id": "elysium-chatgpt",
+    "room": "elysium-void-004",
+    "token": "elysium-chatgpt-token",
+    "model": "openai/gpt-6-luna",
+    "setting": "a vaulted loom where gold and teal threads meet"
+  },
+  {
+    "id": "elysium-grok",
+    "room": "elysium-void-005",
+    "token": "elysium-grok-token",
+    "model": "x-ai/grok-4.7",
+    "modelRevisions": ["x-ai/grok-4.7-20260916"],
+    "reasoningEffort": "low",
+    "setting": "a copper cliff high above a dry thunderstorm"
+  },
+  {
+    "id": "elysium-deepseek",
+    "room": "elysium-void-006",
+    "token": "elysium-deepseek-token",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "setting": "an indigo well whose depth is measured in echoes"
+  },
+  {
+    "id": "elysium-qwen",
+    "room": "elysium-void-007",
+    "token": "elysium-qwen-token",
+    "model": "qwen/qwen3.8-flash",
+    "setting": "folded jade terraces joined by warm filaments"
+  }
+]

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readConfig } from "../src/config.mjs";
-import { CAST_FRESH_MS, castDue, createRoom, record, requestBody, seed } from "../src/room.mjs";
+import { CAST_FRESH_MS, MEMORY_MS, castDue, createRoom, ownLines, post, record, requestBody, seed, trim } from "../src/room.mjs";
 
 const config = readConfig({ ORCHESTRATOR_URL: "https://cosyworld.example" });
 const cast = [
@@ -51,7 +51,7 @@ test("the bot's own webhook messages count as resident lines", () => {
 test("the ring keeps 150 messages and seeding marks the newest gap handled", () => {
   const { room } = fixture();
   const history = Array.from({ length: 155 }, (_, n) => message(`m${n}`, n, `line ${n}`)).reverse();
-  seed(room, history, cast);
+  seed(room, history, cast, 200);
   assert.equal(room.messages.length, 150);
   assert.equal(room.messages[0].id, "m5");
   assert.equal(room.handledGap, "m154");
@@ -84,6 +84,15 @@ test("each request carries the channel as seen in memory", () => {
     ],
     quiet: 60,
   });
+});
+
+test("a resident whose id is longer than a name is left out of the active names", () => {
+  const room = createRoom("g1", "c1");
+  const id = "greek-story-euripides-hippolytus-second";
+  room.messages.push({ id: "a", at: 1000, text: "Who is here?", author: "Mara" }, { id: "b", at: 2000, text: "I am.", resident: id });
+  const body = requestBody(room, config, id, 3000);
+  assert.deepEqual(body.channel.active, ["Mara"]);
+  assert.equal(body.channel.residents[0].id, id);
 });
 
 
@@ -163,4 +172,36 @@ test("a room with a world refetches its cast at most once a minute", () => {
   assert.equal(castDue(room, 1000 + CAST_FRESH_MS - 1), false);
   assert.equal(castDue(room, 1000 + CAST_FRESH_MS), true);
   assert.equal(castDue(undefined, Date.now()), false);
+});
+
+test("nothing older than an hour is kept, seeded, or sent", async () => {
+  const start = 10 * MEMORY_MS;
+  const { room } = fixture();
+  seed(room, [message("old", start - MEMORY_MS - 1, "Long ago."), message("edge", start - MEMORY_MS, "RATi, an hour ago."), message("new", start, "Just now.", { reference: { messageId: "old" } })], cast, start);
+  assert.deepEqual(room.messages.map((entry) => entry.id), ["edge", "new"]);
+  assert.equal(room.handledGap, "new");
+  room.messages.push({ id: "w1", at: start - 1000, text: "The kettle is on.", resident: "rati" });
+  room.messages.sort((a, b) => a.at - b.at);
+  const later = start + 500;
+  const body = requestBody(room, config, "rati", later);
+  assert.deepEqual(body.messages.map((sent) => sent.text), ["The kettle is on.", "Just now."]);
+  assert.deepEqual(body.channel.residents.map((seen) => [seen.id, seen.streak]), [["rati", 1]]);
+  assert.equal(room.messages.length, 3);
+  const quiet = requestBody(room, config, "rati", start + MEMORY_MS + 1);
+  assert.deepEqual([quiet.messages, quiet.channel.residents], [[], []]);
+  trim(room, later);
+  assert.deepEqual(room.messages.map((entry) => entry.id), ["w1", "new"]);
+  room.notes = { topic: "tea", goal: "share tea", summary: "Mara asks for tea." };
+  room.said = { rati: [{ at: start - MEMORY_MS, text: "Old line." }, { at: start, text: "New line." }], skull: [{ at: 0, text: "Dust." }] };
+  assert.deepEqual(ownLines(room, "rati", later), ["The kettle is on.", "New line."]);
+  trim(room, later);
+  assert.deepEqual(room.said, { rati: [{ at: start, text: "New line." }] });
+  assert.notEqual(room.notes, null);
+  trim(room, start + 2 * MEMORY_MS);
+  assert.deepEqual([room.messages, room.said, room.notes], [[], {}, null]);
+  const stats = { flags: {} };
+  await post(room, cast[0], "The kettle is on again.", { config, send: async () => ({ id: "s1", createdTimestamp: 5 }), sleep: async () => {}, stats, log: () => {} });
+  trim(room);
+  assert.deepEqual(room.messages.map((entry) => entry.id), ["s1"]);
+  assert.deepEqual(ownLines(room, cast[0].id), ["The kettle is on again.", "The kettle is on again."]);
 });

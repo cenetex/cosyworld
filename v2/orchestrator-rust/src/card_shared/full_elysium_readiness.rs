@@ -1,5 +1,5 @@
 use super::super::World;
-use super::{directory, earned, read_portrait, sql_error, Result, RESIDENTS};
+use super::{directory, earned, read_portrait, residents, sql_error, Result};
 use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -27,7 +27,7 @@ pub(in super::super) fn attach_ready_portraits(
         return Ok(());
     }
     let mut portraits = Vec::new();
-    for resident in &RESIDENTS {
+    for resident in residents() {
         let encounter = &saved.game["elysiumEncounters"][resident.id];
         let Some(returned_at) = encounter["returnedAt"].as_u64() else {
             continue;
@@ -64,7 +64,7 @@ mod tests {
     fn ready_portraits_require_verified_assets_and_the_return_in_this_world() {
         let c = Connection::open_in_memory().unwrap();
         store::schema_sqlite(&c).unwrap();
-        let resident = &RESIDENTS[0];
+        let resident = &residents()[0];
         let root = std::env::temp_dir().join(format!("elysium-ready-{}", crate::random_hex(8)));
         let dir = directory(&root, resident);
         fs::create_dir_all(&dir).unwrap();
@@ -126,7 +126,7 @@ mod tests {
             params![world, now()],
         )
         .unwrap();
-        let resident = &RESIDENTS[1];
+        let resident = &residents()[1];
         let mut save = World::seeded(None, Some(17)).unwrap();
         save.game.as_object_mut().unwrap().remove("opening");
         save.game["eventSeq"] = json!(21);

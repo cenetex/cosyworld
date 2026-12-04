@@ -160,6 +160,27 @@ describe("resume the play already at the table", () => {
     expect(connection.state.world).toEqual(after.world);
     expect(connection.state.queue).toEqual([]);
   });
+  it("resumes on a structured duplicate code even when the English text changes", async () => {
+    const { connection, fetch, respond } = await session();
+    fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({
+        error: "An earlier play is still in progress.",
+        code: "duplicate",
+      }),
+    });
+    fetch.mockResolvedValueOnce(respond(snapshot(2, 1002)));
+    expect((await connection.play({}, "code-attempt")).resumedPlay).toBe(true);
+    expect(connection.state.world).toEqual(after.world);
+  });
+  it("tags network pauses with the structured uncertain code", async () => {
+    const { connection, fetch } = await session();
+    fetch.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await expect(connection.play({}, "net-attempt")).rejects.toMatchObject({
+      code: "uncertain",
+      message: "The connection paused. Check the table, then try again.",
+    });
+  });
   it("does not call a fresh accepted play a resume", async () => {
     const { connection, fetch, respond } = await session();
     fetch.mockResolvedValueOnce(respond(snapshot(2, 1002)));

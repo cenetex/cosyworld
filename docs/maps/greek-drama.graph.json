@@ -31,27 +31,30 @@
           "greek-academy-workshop",
           "greek-acharnae",
           "greek-acharnae-stall",
+          "greek-attic-farm",
+          "greek-bird-wilderness",
+          "greek-colonus",
+          "greek-divine-heights",
+          "greek-eleusis",
+          "greek-eleusis-lower-precinct",
+          "greek-underworld"
+        ]
+      },
+      {
+        "id": "d-greek-acropolis",
+        "name": "Acropolis Treasury",
+        "places": [
           "greek-acropolis",
           "greek-areopagus",
           "greek-assembly",
           "greek-athens",
-          "greek-attic-farm",
-          "greek-bird-wilderness",
           "greek-city-road-fork",
           "greek-civic-avenue",
-          "greek-colonus",
           "greek-demos-house",
-          "greek-divine-heights",
-          "greek-eleusis",
-          "greek-eleusis-lower-precinct",
           "greek-festival",
           "greek-jury-house",
           "greek-north-gate",
-          "greek-piraeus",
-          "greek-road-athens-eleusis",
-          "greek-road-athens-piraeus",
-          "greek-thinkery",
-          "greek-underworld"
+          "greek-thinkery"
         ]
       },
       {
@@ -161,6 +164,13 @@
         ]
       },
       {
+        "id": "d-greek-piraeus",
+        "name": "Piraeus Quays",
+        "places": [
+          "greek-piraeus"
+        ]
+      },
+      {
         "id": "d-greek-scythian-crag",
         "name": "The Scythian Crag",
         "places": [
@@ -257,7 +267,7 @@
         "id": "greek-acropolis",
         "name": "Acropolis Treasury",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-ajax-grave",
@@ -284,7 +294,7 @@
         "id": "greek-areopagus",
         "name": "The Court on the Areopagus",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-argive-farm",
@@ -329,13 +339,13 @@
         "id": "greek-assembly",
         "name": "The Assembly Hill",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-athens",
         "name": "Athenian Agora",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-attic-farm",
@@ -382,13 +392,13 @@
         "id": "greek-city-road-fork",
         "name": "City Road Fork",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-civic-avenue",
         "name": "Civic Avenue",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-colonus",
@@ -418,7 +428,7 @@
         "id": "greek-demos-house",
         "name": "House of Demos",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-divine-heights",
@@ -449,7 +459,7 @@
         "id": "greek-festival",
         "name": "The Thesmophorion",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-gate",
@@ -491,7 +501,7 @@
         "id": "greek-jury-house",
         "name": "The Juror's House",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-lemnos",
@@ -516,7 +526,7 @@
         "id": "greek-north-gate",
         "name": "North Gate",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-oedipus-court",
@@ -551,7 +561,7 @@
         "id": "greek-piraeus",
         "name": "Piraeus Quays",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-piraeus"
       },
       {
         "id": "greek-polynices-hollow",
@@ -562,8 +572,7 @@
       {
         "id": "greek-road-athens-eleusis",
         "name": "The Sacred Way",
-        "kind": "place",
-        "district": "d-greek-acharnae"
+        "kind": "road"
       },
       {
         "id": "greek-road-athens-marathon",
@@ -573,17 +582,11 @@
       {
         "id": "greek-road-athens-piraeus",
         "name": "The Long Walls",
-        "kind": "place",
-        "district": "d-greek-acharnae"
+        "kind": "road"
       },
       {
         "id": "greek-road-cithaeron-eleusis",
         "name": "The Eleusis Pass",
-        "kind": "road"
-      },
-      {
-        "id": "greek-road-oeta-pass",
-        "name": "The Cithaeron–Oeta Pass",
         "kind": "road"
       },
       {
@@ -609,11 +612,6 @@
       {
         "id": "greek-road-thebes",
         "name": "Theban Harbor Road",
-        "kind": "road"
-      },
-      {
-        "id": "greek-road-troezen-coast",
-        "name": "The Troezen Coastal Track",
         "kind": "road"
       },
       {
@@ -672,7 +670,7 @@
         "id": "greek-thinkery",
         "name": "The Thinkery",
         "kind": "place",
-        "district": "d-greek-acharnae"
+        "district": "d-greek-acropolis"
       },
       {
         "id": "greek-thrace",
@@ -1141,12 +1139,6 @@
         "gate": null
       },
       {
-        "from": "greek-colonus",
-        "to": "greek-road-athens-eleusis",
-        "kind": "exit",
-        "gate": null
-      },
-      {
         "from": "greek-corinth",
         "to": "greek-argos-sanctuary",
         "kind": "exit",
@@ -1538,12 +1530,6 @@
       },
       {
         "from": "greek-road-athens-eleusis",
-        "to": "greek-colonus",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-road-athens-eleusis",
         "to": "greek-eleusis",
         "kind": "exit",
         "gate": null
@@ -1573,12 +1559,6 @@
         "gate": null
       },
       {
-        "from": "greek-road-athens-piraeus",
-        "to": "greek-road-troezen-coast",
-        "kind": "exit",
-        "gate": null
-      },
-      {
         "from": "greek-road-cithaeron-eleusis",
         "to": "greek-cithaeron-shrine",
         "kind": "exit",
@@ -1587,18 +1567,6 @@
       {
         "from": "greek-road-cithaeron-eleusis",
         "to": "greek-eleusis",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-road-oeta-pass",
-        "to": "greek-seven-gates",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-road-oeta-pass",
-        "to": "greek-trachis",
         "kind": "exit",
         "gate": null
       },
@@ -1663,18 +1631,6 @@
         "gate": null
       },
       {
-        "from": "greek-road-troezen-coast",
-        "to": "greek-road-athens-piraeus",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-road-troezen-coast",
-        "to": "greek-troezen",
-        "kind": "exit",
-        "gate": null
-      },
-      {
         "from": "greek-sanctuary",
         "to": "greek-palace",
         "kind": "exit",
@@ -1695,12 +1651,6 @@
       {
         "from": "greek-seven-gates",
         "to": "greek-cithaeron-shrine",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-seven-gates",
-        "to": "greek-road-oeta-pass",
         "kind": "exit",
         "gate": null
       },
@@ -1775,20 +1725,8 @@
         "gate": null
       },
       {
-        "from": "greek-trachis",
-        "to": "greek-road-oeta-pass",
-        "kind": "exit",
-        "gate": null
-      },
-      {
         "from": "greek-troezen",
         "to": "greek-corinth",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-troezen",
-        "to": "greek-road-troezen-coast",
         "kind": "exit",
         "gate": null
       },

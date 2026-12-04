@@ -5273,6 +5273,10 @@
     Object.entries(packPlaces).filter(([, place2]) => place2.retired === true && !place2.road).map(([id, place2]) => [id, place2.exits[0]])
   );
   var retiredPlace = (id) => retiredPlaces.has(id);
+  var canonicalPlace = (id) => {
+    const end = localRoadEnds(id)?.[0] || id;
+    return retiredPlaces.get(end) || end;
+  };
   var transports = merge("transports");
   var packPeople = merge("avatars");
   var packFixtures = merge("fixtures");
@@ -13288,21 +13292,7 @@
       if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
       if (greekRevision < 56) settleGreekPaperwork(s);
       if (greekRevision < 58) settleGreekWars(s);
-      if (greekRevision < 63) {
-        for (const [oldId, guardId] of [
-          ["greek-story-aeschylus-suppliant-women-second", "greek-argive-guard"],
-          ["greek-colonus-theseus", "greek-attic-guard"]
-        ]) {
-          const former = s.actors[oldId], guard = s.actors[guardId];
-          if (!former?.guarding) continue;
-          if (guard && factionPosts(guardId).some((p) => p.from === former.place && p.to === former.guarding)) {
-            guard.place = former.place;
-            guard.guarding = former.guarding;
-            if (!guard.visited.includes(guard.place)) guard.visited.push(guard.place);
-          }
-          delete former.guarding;
-        }
-      }
+      if (greekRevision === 62) retireFactionPosts(s);
       if (greekRevision < 43) {
         reconcileGreekHoney(s);
         retainGreekResponseHistory(s);
@@ -13514,6 +13504,24 @@
     ["greek-thrace", "greek-piraeus"],
     ["greek-underworld", "greek-colonus"]
   ];
+  function retireFactionPosts(s) {
+    delete s.actors["greek-story-aeschylus-suppliant-women-second"]?.guarding;
+    delete s.actors["greek-colonus-theseus"]?.guarding;
+    const closed = /* @__PURE__ */ new Set(["greek-road-oeta-pass", "greek-road-troezen-coast"]);
+    for (const actor of Object.values(s.actors))
+      if (closed.has(actor.place)) actor.place = canonicalPlace(actor.place);
+    for (const item of Object.values(s.items))
+      if (closed.has(item.holder)) item.holder = canonicalPlace(item.holder);
+    s.standoffs = s.standoffs.filter((c) => !closed.has(c.location));
+    const former = [
+      ["greek-seven-gates", "greek-road-oeta-pass"],
+      ["greek-road-oeta-pass", "greek-trachis"],
+      ["greek-road-athens-piraeus", "greek-road-troezen-coast"],
+      ["greek-road-troezen-coast", "greek-troezen"],
+      ["greek-road-athens-eleusis", "greek-colonus"]
+    ];
+    forgetRouteEdges(s, new Set(former.flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`])));
+  }
   function reconcileGreekRoutes(s) {
     const live = new Set(authoredRouteEdges().map((edge) => edge.join(">")));
     const obsolete = formerGreekReturns.map((edge) => edge.join(">")).filter((edge) => !live.has(edge));

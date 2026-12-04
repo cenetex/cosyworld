@@ -16,7 +16,7 @@ A card is checkable, replayable, and the same object in solo and shared play. Fr
 
 ## Released rules stay
 
-Each shared world records a rules version (`full-card-world/N`). The server still contains every bundle from 133 through the current 187, and reduces a journal on the version that wrote it. A change to those rules mints the next file. A rebuild that would overwrite a bundle already on main is refused.
+Each shared world records a rules version (`full-card-world/N`). The server keeps every pinned bundle from the current floor (187) through the latest version in [rules.json](v2/orchestrator-rust/src/card_shared/rules.json), and reduces a journal on the version that wrote it. A change to those rules mints the next file. A rebuild that would overwrite a bundle already on main is refused.
 
 Replay is the reason. A world saved under an older bundle has to reduce to the same state when its journal is applied again. The cost is a larger binary and a deliberate release step, `npm run v2:card:shared:next`, in place of editing the live bundle. Pack content can move on its own. A change to the rules mints a new version.
 
@@ -24,7 +24,7 @@ Replay is the reason. A world saved under an older bundle has to reduce to the s
 
 Generated lines are marked `generated: true`. History ignores them. Several rules that read the recent log skip them, and the log trim gives them a separate limit so they cannot evict the events the rules use. Reflections write private memory and are not outcomes.
 
-The model is still checked. Speakers must be the ones the play named, text has a length and a form, prompt-injection shapes are refused, and inner life is kept off item nouns the scene does not know. None of that makes the sentence authoritative. The voice eval records that a false claim is not yet a reason to refuse a line. Anyone reading a scene should trust the card and the world message first.
+The model is still checked. Speakers must be the ones the play named, text has a length and a form, prompt-injection shapes are refused, inner life is kept off item nouns the scene does not know, and unsupported first-person possession or deed claims are flagged as `false_claim` alongside `custody` and `observable_state` in voice telemetry. None of that makes the sentence authoritative. Anyone reading a scene should trust the card and the world message first.
 
 ## New fiction prefers pack data
 

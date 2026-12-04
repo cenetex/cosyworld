@@ -21,6 +21,7 @@ const NUMBERS = {
   DISCORD_SCENE_GAP_MS: 1500,
   DISCORD_PLACE_RUN: 2,
   DISCORD_PLACE_QUIET_MS: 20000,
+  DISCORD_PLACE_POST_MS: 3600000,
 };
 
 function number(value, fallback) {

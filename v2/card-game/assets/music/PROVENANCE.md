@@ -137,3 +137,16 @@ and Suno comment were dropped; only a display title tag is kept.
 | File                   | Supplied filename                                          | Suno source                                                                          | Duration | Gain    | Source SHA-256                                                     | MP3 SHA-256                                                        |
 | ---------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------- | ------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | hillside-sanctuary.mp3 | c048fd22-Wine_Dark_Sea\_-_07\_-_The_Hillside_Sanctuary.m4a | [The Hillside Sanctuary](https://suno.com/song/1f1ae5c3-9239-43d3-a468-49a1e38b013e) | 4:23     | -0.4 dB | `94fe86c4f42518505e39da97a0523ae04e0e01413341a3f43c90c039705d0039` | `a67672f521db19bb5a3f773871388441342e889cff90aaae61f99db27116b7ca` |
+
+## Theban City Gate, Palace Forecourt, and Elysium — December 3, 2026
+
+These downloads preserve the MP3 bytes from the owner's Suno account. The
+Theban tracks share the Wine Dark Sea theme and play as room music. The math
+rock take of Elysium plays once on the first visit to Void 005 with music on.
+All three also enter the shared RATiRadio rotation.
+
+| File | Suno track | Integrated loudness | SHA-256 |
+| --- | --- | --- | --- |
+| `greek-gate.mp3` | [Theban City Gate](https://suno.com/song/869d9026-5271-4401-ad8a-e111ad321f36) | -15.8 LUFS | `7a818ac12ab6ba812ad3d3059bf4c7ccd2af0c66c5129ff4f2bad286f43587e0` |
+| `greek-palace.mp3` | [Theban Palace Forecourt](https://suno.com/song/58ce830c-483c-4c97-b908-6973908423a3) | -15.1 LUFS | `f3869e8c54d04c8af7c1066c8789d2c642ec0361f139e1d6c5092a681665e2e3` |
+| `elysium-where-the-lightning.mp3` | [Elysium, Where the Lightning](https://suno.com/song/3db760b3-0eca-4bd0-8e13-7c60bfe20dd2) | -16.3 LUFS | `6e62dc7cba8168dfd2dc7ea2a34565d0ce4e69ef4beed1e2e0476afe90f54995` |

@@ -34,6 +34,11 @@
     "offset": 13956,
     "sourceHash": "353e1e40122f4ed2f62c148169e6deba87bc546340b36c8babb090e96b90d8c2"
   },
+  "assets/music/elysium-where-the-lightning.mp3": {
+    "file": "assets/music-stream/elysium-where-the-lightning.mp3",
+    "offset": 32654,
+    "sourceHash": "6e62dc7cba8168dfd2dc7ea2a34565d0ce4e69ef4beed1e2e0476afe90f54995"
+  },
   "assets/music/empty-seat.mp3": {
     "file": "assets/music-stream/empty-seat.mp3",
     "offset": 24186,
@@ -49,6 +54,11 @@
     "offset": 30391,
     "sourceHash": "60ac8870acb7c3cc71aff040bddd623b2b07a7413bf72390063fdedac1176722"
   },
+  "assets/music/greek-gate.mp3": {
+    "file": "assets/music-stream/greek-gate.mp3",
+    "offset": 24482,
+    "sourceHash": "7a818ac12ab6ba812ad3d3059bf4c7ccd2af0c66c5129ff4f2bad286f43587e0"
+  },
   "assets/music/greek-harbor-2.mp3": {
     "file": "assets/music-stream/greek-harbor-2.mp3",
     "offset": 91,
@@ -58,6 +68,11 @@
     "file": "assets/music-stream/greek-harbor.mp3",
     "offset": 24000,
     "sourceHash": "f57d529d1724b22683e2cc7ed6ce3750ef0c131a617c06b3e3f88f9f1a81732e"
+  },
+  "assets/music/greek-palace.mp3": {
+    "file": "assets/music-stream/greek-palace.mp3",
+    "offset": 24010,
+    "sourceHash": "f3869e8c54d04c8af7c1066c8789d2c642ec0361f139e1d6c5092a681665e2e3"
   },
   "assets/music/greek-well.mp3": {
     "file": "assets/music-stream/greek-well.mp3",

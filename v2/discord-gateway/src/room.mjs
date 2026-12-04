@@ -2,6 +2,7 @@ import { residentIdentity } from "./identity.mjs";
 import { beats, pause, repeatsOpening } from "./beats.mjs";
 
 export const RING = 150;
+export const MEMORY_MS = 3600000;
 const IGNORED_MS = 300000;
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 const IMAGE_HOSTS = new Set(["cdn.discordapp.com", "media.discordapp.net"]);
@@ -25,6 +26,21 @@ export function createRoom(guildId, channelId) {
     cast: null,
     castAt: 0,
   };
+}
+
+function kept(entry, now) {
+  return now - entry.at <= MEMORY_MS;
+}
+
+export function trim(room, now = Date.now()) {
+  if (!room.messages.every((entry) => kept(entry, now))) {
+    room.messages.splice(0, room.messages.length, ...room.messages.filter((entry) => kept(entry, now)));
+  }
+  for (const [id, lines] of Object.entries(room.said ?? {})) {
+    room.said[id] = lines.filter((line) => kept(line, now));
+    if (!room.said[id].length) delete room.said[id];
+  }
+  if (!room.messages.length && room.notes) room.notes = null;
 }
 
 export function castDue(room, now) {
@@ -129,8 +145,10 @@ export function record(room, message, webhookId, cast, stats = null) {
   return entry;
 }
 
-export function seed(room, messages, cast) {
-  const ordered = [...messages].sort((a, b) => (a.createdTimestamp ?? 0) - (b.createdTimestamp ?? 0));
+export function seed(room, messages, cast, now = Date.now()) {
+  const ordered = [...messages]
+    .filter((message) => now - (message.createdTimestamp ?? 0) <= MEMORY_MS)
+    .sort((a, b) => (a.createdTimestamp ?? 0) - (b.createdTimestamp ?? 0));
   for (const message of ordered) record(room, message, room.webhookId, cast);
   room.handledGap = room.messages.at(-1)?.id ?? null;
 }
@@ -138,7 +156,7 @@ export function seed(room, messages, cast) {
 const ACTIVE_MS = 600000;
 
 export function awareness(room, now) {
-  const messages = room.messages;
+  const messages = room.messages.filter((entry) => kept(entry, now));
   const latest = messages.at(-1);
   const before = messages.at(-2);
   const seen = new Map();
@@ -147,6 +165,7 @@ export function awareness(room, now) {
     if (key && now - entry.at <= ACTIVE_MS) seen.set(key, entry.at);
   }
   const active = [...seen.entries()]
+    .filter(([key]) => Array.from(key).length <= 32)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 12)
     .map(([key]) => key);
@@ -174,7 +193,7 @@ export function awareness(room, now) {
 export function requestBody(room, config, addressed, now = Date.now()) {
   const speaker = addressed && room.messages.at(-1)?.resident === addressed ? { continuing: addressed } : { addressed: addressed ?? null };
   const replies = [];
-  for (const entry of room.messages) {
+  for (const entry of room.messages.filter((known) => kept(known, now))) {
     const last = replies.at(-1);
     if (entry.beat && last?.resident === entry.resident) replies[replies.length - 1] = { ...last, text: `${last.text} ${entry.text}` };
     else replies.push(entry);
@@ -224,9 +243,10 @@ export function summary(stats) {
   ].join(" ");
 }
 
-export function ownLines(room, id) {
-  const posted = room.messages.filter((entry) => entry.resident === id).slice(-3).map((entry) => entry.text);
-  return [...posted, ...(room.said?.[id] ?? [])];
+export function ownLines(room, id, now = Date.now()) {
+  const posted = room.messages.filter((entry) => entry.resident === id && kept(entry, now)).slice(-3).map((entry) => entry.text);
+  const said = (room.said?.[id] ?? []).filter((line) => kept(line, now)).map((line) => line.text);
+  return [...posted, ...said];
 }
 
 export async function post(room, resident, text, { config, send, sleep, stats, log }) {
@@ -247,13 +267,13 @@ export async function post(room, resident, text, { config, send, sleep, stats, l
     });
     at = sent?.createdTimestamp ?? at;
     if (typeof sent?.id === "string" && !room.messages.some((entry) => entry.id === sent.id)) {
-      room.messages.push({ id: sent.id, at: sent.createdTimestamp ?? 0, text: part, replyTo: null, resident: resident.id });
+      room.messages.push({ id: sent.id, at: Date.now(), text: part, replyTo: null, resident: resident.id });
       if (room.messages.length > RING) room.messages.splice(0, room.messages.length - RING);
     }
     const beat = index && room.messages.find((entry) => entry.id === sent?.id);
     if (beat) beat.beat = true;
   }
   room.said ??= {};
-  room.said[resident.id] = [...(room.said[resident.id] ?? []), text].slice(-3);
+  room.said[resident.id] = [...(room.said[resident.id] ?? []), { at: Date.now(), text }].slice(-3);
   room.awaiting ??= at;
 }

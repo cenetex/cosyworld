@@ -151,8 +151,9 @@ describe("a faction's guard in the pack data", () => {
       whole.factions[id] = { ...whole.factions[id], ...f };
     expect(factionProblems(whole)).toEqual([]);
     for (const { id, posts, members, want, forbids } of REQUESTED) {
-      expect(greek.factions[id]).toMatchObject({ posts, want, forbids });
+      expect(greek.factions[id]).toMatchObject({ want, forbids });
       expect(greek.factions[id].members).toEqual(expect.arrayContaining(members));
+      expect(posts).toEqual(expect.arrayContaining(greek.factions[id].posts));
     }
     const portraits = Object.values(greek.factions).map(({ guard }) => {
       expect(greek.release.avatars).toContain(guard);
@@ -190,7 +191,7 @@ describe("at ease or aroused, read from where things are", () => {
     hold(s, OIL, "greek-colonus");
     expect(factionMood(s, athens).atEase).toBe(true);
     hold(s, OIL, "greek-piraeus");
-    expect(factionMood(s, athens).atEase).toBe(true);
+    expect(factionMood(s, athens).atEase).toBe(false);
     factionData.override = REQUESTED;
     expect(factionMood(s, faction("greek-athenians")).atEase).toBe(true);
     factionData.override = null;
@@ -222,18 +223,14 @@ describe("at ease or aroused, read from where things are", () => {
       factionTable(s).map((f) => [f.id, f.atEase, f.guardAt, f.guarding, f.post?.to ?? null]),
     ).toEqual([
       ["greek-thebans", false, "greek-north-gate", null, null],
-      ["greek-argives", true, CROSSROADS, null, CORINTH],
-      ["greek-athenians", true, "greek-road-athens-piraeus", null, "greek-delphi"],
+      ["greek-argives", true, CROSSROADS, null, null],
+      ["greek-athenians", true, "greek-road-athens-piraeus", null, null],
       ["greek-spartans", true, "greek-road-cithaeron-eleusis", null, null],
       ["greek-creons-thebes", false, GATE, FIELD, FIELD],
       ["greek-house-of-oedipus", false, "greek-cadmea-street", null, null],
     ]);
     expect(row(s, "greek-creons-thebes").forbiddenAt).toBe(GATE);
-    const argive = "greek-argive-guard";
-    let patrol = s;
-    for (let i = 0; i < 30 && !patrol.actors[argive].guarding; i++)
-      patrol = wait(patrol);
-    expect(placeText(patrol, ALTAR)).toMatch(/Argive Guard guards the way to Medea’s House in Corinth/u);
+    expect(placeText(s, ALTAR)).not.toMatch(/guards the way/u);
     expect(placeText(s, GATE)).toMatch(
       /The Gate Guard guards the way to The Exposed Battlefield for Creon’s Thebes, watching Burial Shovel\.$/u,
     );
@@ -341,7 +338,6 @@ const allPosts = (map) => map.flatMap((f) => f.posts.map((post) => [f, post]));
 const posted = (s, guard, post) => {
   const next = structuredClone(s);
   next.packs["greek-drama"].flags["greek-open-door-colonus-daughters-heard"] = true;
-  for (const f of factions()) delete next.actors[f.guard].guarding;
   next.actors[guard].place = post.from;
   next.actors[guard].guarding = post.to;
   delete next.actors[guard].sleeping;
@@ -382,9 +378,22 @@ describe("nobody is trapped", () => {
     for (const f of factions()) expect(f.members).toContain(f.guard);
   });
 
-  it("keeps the entire requested map reachable", () => {
+  it("names the requested posts that would seal places off, which the pack leaves out", () => {
     factionData.override = REQUESTED;
-    expect(allPosts(factions()).filter(([, post]) => sealsOff(post))).toEqual([]);
+    expect(
+      allPosts(factions())
+        .filter(([, post]) => sealsOff(post))
+        .map(([f, post]) => `${f.id} ${post.to}: ${sealsOff(post).join(" ")}`),
+    ).toEqual([
+      expect.stringMatching(/^greek-creons-thebes greek-colonus: greek-colonus greek-academy/u),
+      expect.stringMatching(/^greek-creons-thebes greek-delphi: greek-delphi greek-oeta/u),
+      expect.stringMatching(/^greek-athenians greek-colonus: /u),
+      expect.stringMatching(/^greek-athenians greek-delphi: /u),
+      "greek-athenians greek-corinth: greek-corinth greek-troezen",
+      expect.stringMatching(/^greek-argives greek-argos-sanctuary: greek-argos-sanctuary greek-argive-jury/u),
+      expect.stringMatching(/^greek-argives greek-delphi: /u),
+      "greek-argives greek-corinth: greek-corinth greek-troezen",
+    ]);
   });
 });
 
