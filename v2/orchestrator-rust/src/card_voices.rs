@@ -254,11 +254,11 @@ async fn speech(
             json!({"error": "Open the card game on this site."}),
         );
     }
-    let Some(user) = state
-        .account_auth
-        .authenticated_user_id(&headers)
-        .ok()
-        .flatten()
+    let Some(user) =
+        crate::passkey_access::authenticated_user_id_async(&state.account_auth, &headers)
+            .await
+            .ok()
+            .flatten()
     else {
         return reply(
             StatusCode::UNAUTHORIZED,

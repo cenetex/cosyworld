@@ -1,7 +1,15 @@
 //! Sizes of the event store and generated assets, reported in `/meta`.
 use super::*;
+use std::collections::HashMap;
 
 const MAX_GENERATED_ASSET_SCAN: usize = 20_000;
+const STORAGE_REPORT_CACHE_TTL: Duration = Duration::from_secs(30);
+const STORAGE_REPORT_CACHE_MAX_ENTRIES: usize = 16;
+
+type StorageCacheKey = (Option<PathBuf>, Option<PathBuf>);
+static STORAGE_REPORT_CACHE: std::sync::OnceLock<
+    std::sync::Mutex<HashMap<StorageCacheKey, (Instant, PersistenceStorageReport)>>,
+> = std::sync::OnceLock::new();
 
 /// SQLite reports auto_vacuum as 0/1/2, and the mode can only be chosen while
 /// the database is empty. A store created before the runtime set INCREMENTAL
@@ -100,5 +108,54 @@ pub(super) fn persistence_storage_report(
         event_store_auto_vacuum: sqlite_stats.map(|stats| stats.2),
         generated_asset_bytes: generated.map(|usage| usage.0),
         generated_asset_count: generated.map(|usage| usage.1),
+    }
+}
+
+pub(super) async fn cached_persistence_storage_report(
+    event_store_path: Option<PathBuf>,
+    generated_asset_dir: Option<PathBuf>,
+) -> PersistenceStorageReport {
+    let key = (event_store_path.clone(), generated_asset_dir.clone());
+    let cache = STORAGE_REPORT_CACHE.get_or_init(Default::default);
+    if let Ok(guard) = cache.lock() {
+        if let Some((fetched_at, report)) = guard.get(&key) {
+            if fetched_at.elapsed() < STORAGE_REPORT_CACHE_TTL {
+                return *report;
+            }
+        }
+    }
+    let report = tokio::task::spawn_blocking(move || {
+        persistence_storage_report(event_store_path.as_deref(), generated_asset_dir.as_deref())
+    })
+    .await
+    .unwrap_or_default();
+    if let Ok(mut guard) = cache.lock() {
+        if guard.len() >= STORAGE_REPORT_CACHE_MAX_ENTRIES && !guard.contains_key(&key) {
+            guard.retain(|_, (at, _)| at.elapsed() < STORAGE_REPORT_CACHE_TTL);
+            if guard.len() >= STORAGE_REPORT_CACHE_MAX_ENTRIES {
+                guard.clear();
+            }
+        }
+        guard.insert(key, (Instant::now(), report));
+    }
+    report
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn cached_storage_report_reuses_recent_scan_within_ttl() {
+        let dir = std::env::temp_dir().join(format!("meta-cache-{}", crate::random_hex(12)));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("a.bin"), b"hello").unwrap();
+        let first = cached_persistence_storage_report(None, Some(dir.clone())).await;
+        assert_eq!(first.generated_asset_count, Some(1));
+        assert_eq!(first.generated_asset_bytes, Some(5));
+        fs::write(dir.join("b.bin"), b"world!").unwrap();
+        let second = cached_persistence_storage_report(None, Some(dir.clone())).await;
+        assert_eq!(second.generated_asset_count, Some(1));
+        let _ = fs::remove_dir_all(dir);
     }
 }
