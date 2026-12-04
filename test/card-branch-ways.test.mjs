@@ -6,7 +6,7 @@ import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { perception } from "../v2/card-game/perception.mjs";
 import { knowsPackChoice } from "../v2/card-game/speech-knowledge.mjs";
 import { act, committed, greek, wait, witnessed } from "./fixtures/card-branch-ways.mjs";
-import { ajaxTalk } from "./helpers/b-ajax.mjs";
+import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 
 const TOMB = "greek-egypt-tomb",
   BEACH = "greek-troy-beach";

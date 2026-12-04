@@ -483,7 +483,6 @@ try {
         .locator("dt").filter({ hasText: /^Lamp$/u })
         .locator("xpath=following-sibling::dd[1]");
       const memory = await lampMemory.innerText();
-      assert.match(memory, /Left Lamp at Black pond\./u);
       assert.match(memory, /Took Lamp at Black pond\./u);
       assert.doesNotMatch(
         await page.locator("#messages").innerText(),

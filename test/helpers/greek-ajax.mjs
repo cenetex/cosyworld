@@ -3,8 +3,9 @@ import { greekStart, playGreek as playOpenDoor } from "./open-door.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { packDefinition } from "../../v2/card-game/pack-registry.mjs";
 import { MAX_DWELL } from "../../v2/card-game/world/dwell.mjs";
-import { DAY_TURNS } from "../../v2/card-game/resident-home.mjs";
+import { DAY_TURNS, homeOf } from "../../v2/card-game/resident-home.mjs";
 import { openGreekGate } from "./greek-gate.mjs";
+import { beside, findPerson } from "./find-person.mjs";
 
 export const AJAX_RESIDENT_WAIT = 4 * (MAX_DWELL + DAY_TURNS / 2);
 
@@ -21,7 +22,6 @@ export function ajaxChoice(world, id) {
   const fields =
     on === "give" ? { item, target } : on === "talk" ? { target } : {};
   if (on === "give" || on === "talk") {
-    // A traveler can arrive during the resident's rest or a trip away from home.
     const canAct = () => legalActions(world).some((action) =>
       action.kind === on && !action.guards &&
       Object.entries(fields).every(([key, value]) => action[key] === value),
@@ -55,6 +55,11 @@ export function ajaxTalk(
   topicId,
   { actor = "vale", target = "greek-ajax-teucer" } = {},
 ) {
+  if (world.actors[target] && !beside(world, target, actor))
+    world =
+      homeOf(target, world) === world.actors[actor].place
+        ? waitBeside(world, target, actor)
+        : findPerson(world, target, actor);
   const action = legalActions(world, actor).find(
     (a) => a.kind === "talk" && a.target === target,
   );
@@ -78,6 +83,19 @@ function reachCamp() {
     target: "greek-pagasae-pilot",
   });
   return ajaxMove(world, "greek-scylla", "greek-ajax-landing", "greek-greek-camp");
+}
+
+export function waitBeside(world, id, actor = "vale", limit = AJAX_RESIDENT_WAIT) {
+  for (let n = 0; n < limit && !beside(world, id, actor); n++) {
+    const wait = legalActions(world, actor).find(
+      (a) => a.kind === "wait" && !a.sleep && !a.guards,
+    );
+    const result = play(world, wait, world.revision, actor);
+    if (!result.ok) throw new Error(result.error);
+    world = result.state;
+  }
+  if (!beside(world, id, actor)) throw new Error(`${id} never came`);
+  return world;
 }
 
 let camp;

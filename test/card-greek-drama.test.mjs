@@ -3,7 +3,7 @@ import { THEBES_ARGOS, endWar } from "./helpers/greek-wars.mjs";
 import { selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { fillLampFuel } from "../v2/card-game/lamp-state.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
-import { ajaxTalk } from "./helpers/b-ajax.mjs";
+import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import {
   knowsLane,
   summonTransport,

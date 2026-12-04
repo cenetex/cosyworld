@@ -15,7 +15,7 @@ import {
   markWaking,
   UNKNOWN_PERSON,
 } from "../v2/card-game/speech-knowledge.mjs";
-import { ajaxCamp } from "./helpers/b-ajax.mjs";
+import { ajaxCamp } from "./helpers/greek-ajax.mjs";
 import { findPerson } from "./helpers/find-person.mjs";
 
 const fresh = () => enableMotives(createWorld({ opening: true }));

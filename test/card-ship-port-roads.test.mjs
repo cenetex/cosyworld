@@ -30,7 +30,7 @@ import {
   lanesFrom,
 } from "../v2/card-game/pack-transport.mjs";
 import { conditionMet } from "../v2/card-game/pack-rules.mjs";
-import { ajaxTalk } from "./helpers/b-ajax.mjs";
+import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
 import {
   greekStart,
