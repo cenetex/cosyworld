@@ -36166,6 +36166,43 @@
     )
   ]);
 
+  // v2/card-game/stage.json
+  var stage_default = {
+    cast: {
+      one: [[50, 1, 0]],
+      two: [
+        [24, 1, 0],
+        [76, 0.9, 0]
+      ],
+      three: [
+        [22, 1, 0],
+        [59, 0.84, 4],
+        [81, 0.76, 8]
+      ],
+      crowd: { from: 14, span: 72, lead: [0.85, 0], rest: [0.7, 5] }
+    },
+    floorSpots: {
+      wide: [
+        [6, 2],
+        [15, 0],
+        [22, 4],
+        [78, 3],
+        [86, 0],
+        [94, 2]
+      ],
+      narrow: [
+        [8, 1],
+        [93, 0],
+        [24, 3]
+      ],
+      short: [
+        [6, 0],
+        [15, 2],
+        [93, 1]
+      ]
+    }
+  };
+
   // v2/card-game/scene.mjs
   var unguarded = (world, c) => c.kind === "gate_open" && isGuardable(c.from, c.to) && !guardOf(world, c.from, c.to);
   function stateBackdrop(world, id) {
@@ -36232,6 +36269,7 @@
       )
     ];
   }
+  var FLOOR_SPOTS = stage_default.floorSpots;
   function sceneLines(world) {
     const here2 = world.actors[currentActor(world)].place;
     return world.log.map((entry, index) => ({ ...entry, index })).filter(
