@@ -79,7 +79,7 @@ export function homeOf(id, world) {
   const resident = packPeople[id];
   const next = resident?.homeWhen;
   if (world && next && conditionsMet(world, resident.packId, next.requires, id))
-    return world.actors[next.withActor]?.place ?? next.place;
+    return world.actors[id].want?.step?.at ?? world.actors[next.withActor]?.place ?? next.place;
   const seeking = world && watchDestination(world, id);
   if (seeking) return seeking;
   const post = world ? factionPost(world, id) : null;

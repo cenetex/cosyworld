@@ -109,6 +109,7 @@ const RULES = [
   "world/stops.mjs",
   "world/talk-knowledge.mjs",
   "world/want-words.mjs",
+  "world/watch.mjs",
 ];
 
 it("keeps the shared rules bundle to its reviewed modules and no content", async () => {

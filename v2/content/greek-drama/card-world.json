@@ -1273,7 +1273,8 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3
+        "greek-guards-spear": 3,
+        "greek-truce-wine": 4
       },
       "bonds": {
         "greek-shipmaster": 2
@@ -1287,9 +1288,12 @@
           },
           "when": [
             {
-              "kind": "holding",
-              "item": "greek-guards-spear",
-              "actor": "greek-theban-guard"
+              "kind": "not",
+              "condition": {
+                "kind": "watch_claim",
+                "actor": "greek-theban-guard",
+                "item": "greek-guards-spear"
+              }
             },
             {
               "kind": "not",
@@ -1380,7 +1384,8 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3
+        "greek-guards-spear": 3,
+        "greek-truce-wine": 4
       },
       "bonds": {
         "greek-quay-host": 2
@@ -1394,9 +1399,12 @@
           },
           "when": [
             {
-              "kind": "holding",
-              "item": "greek-guards-spear",
-              "actor": "greek-attic-guard"
+              "kind": "not",
+              "condition": {
+                "kind": "watch_claim",
+                "actor": "greek-attic-guard",
+                "item": "greek-guards-spear"
+              }
             },
             {
               "kind": "not",
@@ -1487,7 +1495,8 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3
+        "greek-guards-spear": 3,
+        "greek-truce-wine": 4
       },
       "bonds": {
         "greek-story-aeschylus-suppliant-women-first": 2
@@ -1501,9 +1510,12 @@
           },
           "when": [
             {
-              "kind": "holding",
-              "item": "greek-guards-spear",
-              "actor": "greek-argive-guard"
+              "kind": "not",
+              "condition": {
+                "kind": "watch_claim",
+                "actor": "greek-argive-guard",
+                "item": "greek-guards-spear"
+              }
             },
             {
               "kind": "not",
@@ -1594,7 +1606,8 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3
+        "greek-guards-spear": 3,
+        "greek-truce-wine": 4
       },
       "bonds": {
         "greek-story-euripides-bacchae-first": 2
@@ -1608,9 +1621,12 @@
           },
           "when": [
             {
-              "kind": "holding",
-              "item": "greek-guards-spear",
-              "actor": "greek-spartan-guard"
+              "kind": "not",
+              "condition": {
+                "kind": "watch_claim",
+                "actor": "greek-spartan-guard",
+                "item": "greek-guards-spear"
+              }
             },
             {
               "kind": "not",
@@ -1701,7 +1717,8 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3
+        "greek-guards-spear": 3,
+        "greek-truce-wine": 4
       },
       "bonds": {
         "greek-story-sophocles-oedipus-tyrannus-first": 2
@@ -1715,9 +1732,12 @@
           },
           "when": [
             {
-              "kind": "holding",
-              "item": "greek-guards-spear",
-              "actor": "greek-oedipus-guard"
+              "kind": "not",
+              "condition": {
+                "kind": "watch_claim",
+                "actor": "greek-oedipus-guard",
+                "item": "greek-guards-spear"
+              }
             },
             {
               "kind": "not",
@@ -1792,7 +1812,8 @@
         "greek-wine-skin": 4,
         "greek-creon-writ": 7,
         "greek-olive-branch": 6,
-        "greek-guards-spear": 3
+        "greek-guards-spear": 3,
+        "greek-truce-wine": 4
       },
       "seed": "Creon’s Gate Guard wears royal gold and carries a bronze sun on his shield.",
       "portrait": "assets/greek-drama/guard-royal.webp",
@@ -1838,6 +1859,7 @@
             "target": "greek-wine-skin",
             "step": {
               "verb": "eat",
+              "at": "greek-harbor",
               "with": "greek-shipmaster"
             }
           },
@@ -4447,7 +4469,7 @@
       "holder": "greek-guard",
       "art": "assets/greek-drama/guards-spear.webp",
       "combatProfile": "spear",
-      "text": "Black linen binds the nicked bronze head. Select it to use Pierce. The hit deals one extra damage and ignores Brace."
+      "seed": "Black linen binds the nicked bronze head. Select it to use Pierce. The hit deals one extra damage and ignores Brace."
     },
     "greek-shovel": {
       "name": "Burial Shovel",

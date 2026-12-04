@@ -4022,7 +4022,8 @@
             },
             values: {
               "greek-wine-skin": 4,
-              "greek-guards-spear": 3
+              "greek-guards-spear": 3,
+              "greek-truce-wine": 4
             },
             bonds: {
               "greek-shipmaster": 2
@@ -4036,9 +4037,12 @@
                 },
                 when: [
                   {
-                    kind: "holding",
-                    item: "greek-guards-spear",
-                    actor: "greek-theban-guard"
+                    kind: "not",
+                    condition: {
+                      kind: "watch_claim",
+                      actor: "greek-theban-guard",
+                      item: "greek-guards-spear"
+                    }
                   },
                   {
                     kind: "not",
@@ -4129,7 +4133,8 @@
             },
             values: {
               "greek-wine-skin": 4,
-              "greek-guards-spear": 3
+              "greek-guards-spear": 3,
+              "greek-truce-wine": 4
             },
             bonds: {
               "greek-quay-host": 2
@@ -4143,9 +4148,12 @@
                 },
                 when: [
                   {
-                    kind: "holding",
-                    item: "greek-guards-spear",
-                    actor: "greek-attic-guard"
+                    kind: "not",
+                    condition: {
+                      kind: "watch_claim",
+                      actor: "greek-attic-guard",
+                      item: "greek-guards-spear"
+                    }
                   },
                   {
                     kind: "not",
@@ -4236,7 +4244,8 @@
             },
             values: {
               "greek-wine-skin": 4,
-              "greek-guards-spear": 3
+              "greek-guards-spear": 3,
+              "greek-truce-wine": 4
             },
             bonds: {
               "greek-story-aeschylus-suppliant-women-first": 2
@@ -4250,9 +4259,12 @@
                 },
                 when: [
                   {
-                    kind: "holding",
-                    item: "greek-guards-spear",
-                    actor: "greek-argive-guard"
+                    kind: "not",
+                    condition: {
+                      kind: "watch_claim",
+                      actor: "greek-argive-guard",
+                      item: "greek-guards-spear"
+                    }
                   },
                   {
                     kind: "not",
@@ -4343,7 +4355,8 @@
             },
             values: {
               "greek-wine-skin": 4,
-              "greek-guards-spear": 3
+              "greek-guards-spear": 3,
+              "greek-truce-wine": 4
             },
             bonds: {
               "greek-story-euripides-bacchae-first": 2
@@ -4357,9 +4370,12 @@
                 },
                 when: [
                   {
-                    kind: "holding",
-                    item: "greek-guards-spear",
-                    actor: "greek-spartan-guard"
+                    kind: "not",
+                    condition: {
+                      kind: "watch_claim",
+                      actor: "greek-spartan-guard",
+                      item: "greek-guards-spear"
+                    }
                   },
                   {
                     kind: "not",
@@ -4450,7 +4466,8 @@
             },
             values: {
               "greek-wine-skin": 4,
-              "greek-guards-spear": 3
+              "greek-guards-spear": 3,
+              "greek-truce-wine": 4
             },
             bonds: {
               "greek-story-sophocles-oedipus-tyrannus-first": 2
@@ -4464,9 +4481,12 @@
                 },
                 when: [
                   {
-                    kind: "holding",
-                    item: "greek-guards-spear",
-                    actor: "greek-oedipus-guard"
+                    kind: "not",
+                    condition: {
+                      kind: "watch_claim",
+                      actor: "greek-oedipus-guard",
+                      item: "greek-guards-spear"
+                    }
                   },
                   {
                     kind: "not",
@@ -4541,7 +4561,8 @@
               "greek-wine-skin": 4,
               "greek-creon-writ": 7,
               "greek-olive-branch": 6,
-              "greek-guards-spear": 3
+              "greek-guards-spear": 3,
+              "greek-truce-wine": 4
             },
             seed: "Creon\u2019s Gate Guard wears royal gold and carries a bronze sun on his shield.",
             portrait: "assets/greek-drama/guard-royal.webp",
@@ -4587,6 +4608,7 @@
                   target: "greek-wine-skin",
                   step: {
                     verb: "eat",
+                    at: "greek-harbor",
                     with: "greek-shipmaster"
                   }
                 },
@@ -7248,7 +7270,7 @@
             holder: "greek-guard",
             art: "assets/greek-drama/guards-spear.webp",
             combatProfile: "spear",
-            text: "Black linen binds the nicked bronze head. Select it to use Pierce. The hit deals one extra damage and ignores Brace."
+            seed: "Black linen binds the nicked bronze head. Select it to use Pierce. The hit deals one extra damage and ignores Brace."
           },
           "greek-shovel": {
             name: "Burial Shovel",
@@ -24768,7 +24790,7 @@
             name: "Station Key",
             text: "A heavy brass key. It turns the lock on the rounded door Behind the Station.",
             persona: "A heavy brass station key on a loop of red string. Its carrier can open the Staff Kitchen entrance Behind the Station. Leaving the key inside RATiRadio opens that door to everyone.",
-            holder: "clearing",
+            holder: "ratiradio-staff-kitchen",
             art: "assets/ratiradio/station-key.webp",
             reservedUntil: [
               {
@@ -24777,7 +24799,18 @@
                 value: true
               }
             ],
-            recoverTo: "clearing"
+            recoverTo: [
+              "clearing",
+              "greek-harbor",
+              "willows-landing",
+              "forest-cottage"
+            ],
+            scatterOutside: [
+              "clearing",
+              "greek-harbor",
+              "willows-landing",
+              "forest-cottage"
+            ]
           },
           "ratiradio-red-beanie": {
             name: "Red Beanie",
@@ -25516,7 +25549,7 @@
           "elysium-wayfinder": {
             name: "Void Wayfinder",
             persona: "A dark obsidian compass ringed in silver. Raise it after nightfall and the gold needle picks out a path from the waking world to Void 001.",
-            holder: "greek-harbor",
+            holder: "behind-station",
             art: "assets/elysium/wayfinder.png"
           },
           "elysium-keystone": {
@@ -29251,7 +29284,7 @@
         `item ${id} reservedUntil needs a condition`
       );
       check(
-        i.recoverTo === void 0 || anyPlace(i.recoverTo),
+        i.recoverTo === void 0 || ((r) => r.length && r.every(anyPlace) && new Set(r).size === r.length)([i.recoverTo].flat()),
         `item ${id} recoverTo needs a known place`
       );
     }
@@ -30520,9 +30553,11 @@
       if (!a) continue;
       const item = s.items[guard.watchItem];
       const stages = guard.wants ?? [];
-      const targets = stages.map((entry) => entry.want.target);
+      const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
       const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want.target;
-      if (hands?.[drink] === id && s.items[drink]?.holder !== id)
+      if (drink && itemCopies(drink).some(
+        (key2) => hands?.[key2] === id && s.items[key2]?.holder !== id
+      ))
         a.homeward = true;
       if (hands && !targets.some(
         (key2) => hands[key2] !== (s.actors[s.items[key2]?.holder] ? s.items[key2].holder : void 0)
@@ -30706,7 +30741,7 @@
     const resident2 = packPeople[id];
     const next = resident2?.homeWhen;
     if (world && next && conditionsMet(world, resident2.packId, next.requires, id))
-      return world.actors[next.withActor]?.place ?? next.place;
+      return world.actors[id].want?.step?.at ?? world.actors[next.withActor]?.place ?? next.place;
     const seeking = world && watchDestination(world, id);
     if (seeking) return seeking;
     const post = world ? factionPost(world, id) : null;

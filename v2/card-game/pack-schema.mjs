@@ -1321,7 +1321,7 @@ export function packProblems(
       `item ${id} reservedUntil needs a condition`,
     );
     check(
-      i.recoverTo === undefined || anyPlace(i.recoverTo),
+      i.recoverTo === undefined || ((r) => r.length && r.every(anyPlace) && new Set(r).size === r.length)([i.recoverTo].flat()),
       `item ${id} recoverTo needs a known place`,
     );
   }

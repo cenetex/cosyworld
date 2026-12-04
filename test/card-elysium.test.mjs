@@ -21,8 +21,7 @@ import { setLampFuel } from "../v2/scripts/card-browser-helpers.mjs";
 import { act as playAct } from "./helpers/play.mjs";
 
 const id = (name) => `elysium-${name}`;
-const shore = ["pond", "station", "behind-station", "attic"];
-const harbour = "greek-harbor";
+const home = "behind-station";
 const voidNode = id("void-001"),
   exitNode = id("void-002"),
   ledge = id("keystone-ledge"),
@@ -56,13 +55,9 @@ function enter() {
   return act(s, "move", voidNode);
 }
 
-it("keeps the Wayfinder off the shore, waiting at the harbour", () => {
-  for (const seed of [1, 2, 3, 4]) {
-    const s = createWorld({ seed });
-    expect(s.items[wayfinder].holder).toBe(harbour);
-    expect(shore).not.toContain(s.items[wayfinder].holder);
-  }
-  expect(createWorld({ opening: true }).items[wayfinder].holder).toBe(harbour);
+it("keeps the Wayfinder Behind the Station", () => {
+  for (const seed of [1, 2, 3, 4]) expect(createWorld({ seed }).items[wayfinder].holder).toBe(home);
+  expect(createWorld({ opening: true }).items[wayfinder].holder).toBe(home);
 });
 
 it("opens Void 001 only to the traveler with the Wayfinder in hand at night", () => {
@@ -180,13 +175,13 @@ it("lets the Wayfinder holder leave an underway ship without interrupting its vo
   });
 });
 
-it("sends an abandoned Wayfinder back to the harbour when the last traveler leaves", () => {
+it("sends an abandoned Wayfinder back Behind the Station when the last traveler leaves", () => {
   let s = act(enter(), "drop", wayfinder);
   expect(s.items[wayfinder].holder).toBe(voidNode);
   s = act(s, "move", exitNode);
   expect(s.items[wayfinder].holder).toBe(voidNode);
   s = act(s, "move", "station");
-  expect(s.items[wayfinder].holder).toBe(harbour);
+  expect(s.items[wayfinder].holder).toBe(home);
 
   const world = dispatchShared({
     op: "create",
@@ -211,7 +206,7 @@ it("sends an abandoned Wayfinder back to the harbour when the last traveler leav
   expect(
     dispatchShared({ ...request, op: "presence" }).world.items[wayfinder]
       .holder,
-  ).toBe(harbour);
+  ).toBe(home);
 });
 
 it("weaves the bridge only while the lamp's uncovered flame is at the Spiral", () => {

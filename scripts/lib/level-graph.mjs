@@ -31,6 +31,7 @@ export const LATCH_KINDS = [
   "portrait_ready",
 ];
 export const LIVE_KINDS = [
+  "watch_claim", "traveler_is",
   "holding",
   "item_at",
   "item_near",
@@ -86,6 +87,8 @@ const WORDS = {
   choice: (c) => `${c.key} chosen as ${c.value}`,
   choice_unset: (c) => `${c.key} not chosen yet`,
   receipt: (c) => `${c.choiceId} has happened`,
+  watch_claim: (c, L) => `${L.who(c.actor)} seeks the return of ${L.item(c.item)}`,
+  traveler_is: (c, L) => `the traveler is ${L.who(c.actor)}`,
   holding: (c, L) =>
     c.role === "actor"
       ? `the traveler holds ${L.item(c.item)}`
@@ -140,6 +143,8 @@ const NEEDS = {
   flag: (c) => (c.value ? [`flag:${c.key}`] : []),
   choice: (c) => [`choice:${c.key}=${c.value}`],
   receipt: (c) => [`act:${c.choiceId}`],
+  watch_claim: (c) => [`resident:${c.actor}`, `item:${c.item}`],
+  traveler_is: (c) => [`resident:${c.actor}`],
   holding: (c) => [
     `item:${c.item}`,
     ...(c.actor ? [`resident:${c.actor}`] : []),

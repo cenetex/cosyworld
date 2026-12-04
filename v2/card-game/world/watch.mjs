@@ -1,4 +1,9 @@
-import { packPeople, entityActive, actorCanVisit } from "../pack-registry.mjs";
+import {
+  itemCopies,
+  packPeople,
+  entityActive,
+  actorCanVisit,
+} from "../pack-registry.mjs";
 import { stagedWants } from "../want-talk.mjs";
 import { sameQuest, setWant, stagedNext } from "../want.mjs";
 import { hops } from "../resident-home.mjs";
@@ -100,10 +105,15 @@ export function settleWatchWants(s, hands) {
     if (!a) continue;
     const item = s.items[guard.watchItem];
     const stages = guard.wants ?? [];
-    const targets = stages.map((entry) => entry.want.target);
+    const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
     const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want
       .target;
-    if (hands?.[drink] === id && s.items[drink]?.holder !== id)
+    if (
+      drink &&
+      itemCopies(drink).some(
+        (key) => hands?.[key] === id && s.items[key]?.holder !== id,
+      )
+    )
       a.homeward = true;
     if (
       hands &&
@@ -132,9 +142,15 @@ export function settleWatchWants(s, hands) {
 }
 
 export function walkingWatch(s, actor) {
-  const guard = packPeople[actor], a = s.actors[actor];
+  const guard = packPeople[actor],
+    a = s.actors[actor];
   if (!guard?.watchItem) return false;
   if (s.items[guard.watchItem]?.watchClaim === actor) return true;
-  if (!guard.homeWhen || hops(guard.home, guard.homeWhen.place) <= 3) return false;
-  return a.homeward || (a.want?.step?.verb === "eat" && s.items[a.want.target]?.holder === actor);
+  if (!guard.homeWhen || hops(guard.home, guard.homeWhen.place) <= 3)
+    return false;
+  return (
+    a.homeward ||
+    (a.want?.step?.verb === "eat" &&
+      itemCopies(a.want.target).some((id) => s.items[id]?.holder === actor))
+  );
 }
