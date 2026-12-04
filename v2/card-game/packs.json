@@ -392,7 +392,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 64,
+      "revision": 65,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -16555,7 +16555,24 @@
             "greek-argive-guard"
           ],
           "guard": "greek-argive-guard",
-          "posts": [],
+          "posts": [
+            {
+              "from": "greek-argolid-road",
+              "to": "greek-argos-sanctuary"
+            },
+            {
+              "from": "greek-road-athens-eleusis",
+              "to": "greek-eleusis"
+            },
+            {
+              "from": "greek-road-sacred-way",
+              "to": "greek-delphi"
+            },
+            {
+              "from": "greek-argos-sanctuary",
+              "to": "greek-corinth"
+            }
+          ],
           "want": "greek-shovel",
           "forbids": "greek-creon-writ"
         },
@@ -16572,7 +16589,24 @@
             "greek-attic-guard"
           ],
           "guard": "greek-attic-guard",
-          "posts": [],
+          "posts": [
+            {
+              "from": "greek-attic-farm",
+              "to": "greek-colonus"
+            },
+            {
+              "from": "greek-road-sacred-way",
+              "to": "greek-delphi"
+            },
+            {
+              "from": "greek-argos-sanctuary",
+              "to": "greek-corinth"
+            },
+            {
+              "from": "greek-road-athens-piraeus",
+              "to": "greek-piraeus"
+            }
+          ],
           "want": "greek-oil-flask",
           "forbids": "greek-creon-writ"
         },
@@ -16602,6 +16636,18 @@
             {
               "from": "greek-gate",
               "to": "greek-battlefield"
+            },
+            {
+              "from": "greek-attic-farm",
+              "to": "greek-colonus"
+            },
+            {
+              "from": "greek-road-sacred-way",
+              "to": "greek-delphi"
+            },
+            {
+              "from": "greek-road-athens-piraeus",
+              "to": "greek-piraeus"
             }
           ],
           "want": "greek-creon-writ",

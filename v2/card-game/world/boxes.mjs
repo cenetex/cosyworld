@@ -419,7 +419,7 @@ export function goalsFor(s, def, actor) {
       if (guard)
         return [
           wantOf(s, def, actor) ??
-            factionLock(guard, def.guard.post, def.guard.beyond) ?? {
+            factionLock(s, guard, def.guard.post, def.guard.beyond, actor) ?? {
               kind: "person",
               target: guard,
             },
