@@ -7,7 +7,6 @@ export const OAK_QUEST_SONGS = [
   "oak-bois-2",
 ];
 
-// Loading a world establishes a baseline. Only new, committed completions sing.
 export function createQuestMusic({ storage = accountStorage } = {}) {
   let scope,
     cursor = 0,
