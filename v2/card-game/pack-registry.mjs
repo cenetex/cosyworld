@@ -614,7 +614,7 @@ function choiceFeasible(
   mode = null,
   turn = world.turn,
   offered = null,
-  { allowFullHands = false } = {},
+  { allowFullHands = false, checkReceipt = turn < world.turn } = {},
 ) {
   const atTurn = turn === world.turn ? world : { ...world, turn };
   const state = packState(world, pack.id);
@@ -625,6 +625,9 @@ function choiceFeasible(
     (choice.humanOnly && !controlledByHuman(world, actor)) ||
     // A repeating give fires again once its output is used up (rules 95).
     (owns(state.receipts, choice.id) && !choice.repeats) ||
+    (checkReceipt &&
+      choice.effects.length > 0 &&
+      Object.values(state.receipts).includes(world.turn)) ||
     (choice.on ?? null) !== mode ||
     (choice.for !== undefined && choice.for !== actor) ||
     (pack.release &&
@@ -783,7 +786,7 @@ export function packWaitChoice(world, actor) {
   if (!controlledByHuman(world, actor)) return null;
   const signs = packDefinitions.flatMap((pack) =>
     (pack.choices || [])
-      .filter((c) => choiceFeasible(world, pack, c, actor, "wait"))
+      .filter((c) => choiceFeasible(world, pack, c, actor, "wait", world.turn, null, { checkReceipt: true }))
       .map((c) => ({ packId: pack.id, choiceId: c.id, actor })),
   );
   if (!signs.length) return null;
@@ -930,7 +933,12 @@ export function applyPackChoice(
     authored = pack?.choices?.find((c) => c.id === action.choiceId),
     choice = authored && located(world, authored);
   const offered = mode === "give" ? action.item : null;
-  if (!choice || !choiceFeasible(world, pack, choice, action.actor, mode, turn, offered))
+  if (
+    !choice ||
+    !choiceFeasible(world, pack, choice, action.actor, mode, turn, offered, {
+      checkReceipt: true,
+    })
+  )
     throw new Error("That choice is no longer available.");
   if (!choice.effects.length) return choice;
   const state = packState(world, pack.id);

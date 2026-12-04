@@ -3036,7 +3036,7 @@ export function play(
       present: bodiesAt(next, dozing.place),
     };
   // Crossings open before the play decide whether a signal refreshes them.
-  const round = beginRound(s, sensesFor(s));
+  const round = beginRound(s, sensesFor(next));
   next.turn += 1;
   next.revision += 1;
   if (next.actors[actor].sleeping && !exact.sleep)
