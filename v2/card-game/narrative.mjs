@@ -13,6 +13,7 @@ import { battleEvents, battleFacts } from "./battle-context.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodFact } from "./mood.mjs";
 import { residentForm } from "./world/forms.mjs";
+import { foresight } from "./world/prophecy.mjs";
 
 const SENSES = ["blind"];
 export function sensesOf(world, id) {
@@ -473,6 +474,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       const temperament = coordinateTemperament(world, id);
       const facts = [
         ...(glimpsed ? [glimpsed] : []),
+        ...foresight(world, id, nameOf),
         ...(want ? [want] : []),
         ...(cause
           ? [rumourWords(world, cause, {

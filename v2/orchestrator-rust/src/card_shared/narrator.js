@@ -27533,6 +27533,7 @@
     if (!isForm(p)) return true;
     return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0);
   }
+  var prophesiesOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
 
   // v2/card-game/world/forms.mjs
   function residentForm(world, id) {
@@ -27675,6 +27676,313 @@
       (r) => r && Object.keys(r).filter((k) => k !== "fails").sort().join() === FIELDS && (r.fails === void 0 || Number.isInteger(r.fails) && r.fails >= 1 && r.fails <= TELL_FAILS) && KINDS.includes(r.kind) && typeof r.subject === "string" && r.subject.length <= 80 && ref(r.at) && ref(r.holder) && ref(r.teller) && [0, 1, 2, 3].includes(r.hops) && Number.isSafeInteger(r.day) && r.day >= 0 && r.day <= day
     ));
   }
+
+  // v2/card-game/world/prophecy.mjs
+  var FORESIGHT_LIMIT = 5;
+  var fated = (s, id) => !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
+  function foresight(s, id, nameOf3) {
+    if (!packPeople[id]?.prophesies) return [];
+    return Object.keys(s.actors).filter((other) => other !== id && entityActive(s, other) && (s.actors[other].doom?.by === id && !s.actors[other].fate || fated(s, other))).sort().slice(0, FORESIGHT_LIMIT).map((other) => s.actors[other].doom?.by === id ? `I know ${nameOf3(other)} will die at home after rising once more.` : `I know ${nameOf3(other)} will die at home.`);
+  }
+
+  // v2/card-game/station-exits.mjs
+  var roads = forest_default.places.station.exits;
+  var STATION_EXIT_LIMIT = 3;
+  var movedStationDoors = ["boardyai-parlour", "ratiradio-staff-kitchen"];
+  function stationExitOrder(world, eligible) {
+    const candidates2 = [...new Set(eligible)].filter((id) => !roads.includes(id));
+    const earlier = (world.stationExitOrder || []).filter(
+      (id) => candidates2.includes(id)
+    );
+    return [...earlier, ...candidates2.filter((id) => !earlier.includes(id))];
+  }
+  function stationExits(world, eligible, available2 = eligible) {
+    const fixed = roads.filter((id) => eligible.includes(id));
+    const admitted = [...fixed, ...stationExitOrder(world, eligible)].slice(
+      0,
+      STATION_EXIT_LIMIT
+    );
+    return admitted.filter((id) => available2.includes(id));
+  }
+  var validStationExitOrder = (world, targets) => world.stationExitOrder === void 0 || Array.isArray(world.stationExitOrder) && new Set(world.stationExitOrder).size === world.stationExitOrder.length && [...world.stationExitOrder].every(
+    (id) => !roads.includes(id) && targets.includes(id)
+  );
+
+  // v2/card-game/roaming-routes.mjs
+  var authoredRouteEdges = () => [
+    ...Object.entries({ ...forest_default.places, ...packPlaces }).flatMap(
+      ([from, p]) => p.exits.map((to) => [from, to])
+    ),
+    ...(forest_default.reflectionRoutes || []).map(({ from, to }) => [from, to]),
+    ...packDefinitions.flatMap(
+      (p) => (p.routes || []).map((r) => [r.from, r.to])
+    ),
+    ...crossings.flatMap(
+      (c) => c.transport ? [
+        [c.from, transports[c.transport].place],
+        [transports[c.transport].place, c.from]
+      ] : [[c.from, c.to]]
+    )
+  ];
+  var edgeKey = ([from, to]) => `${from}>${to}`;
+  function rememberRoutes(world, actor, edges) {
+    const knowledge = world.routeKnowledge ??= {};
+    const known = new Map(
+      (knowledge[actor] || []).map((edge) => [edgeKey(edge), edge])
+    );
+    for (const edge of edges) known.set(edgeKey(edge), [...edge]);
+    knowledge[actor] = [...known.values()].sort(
+      (a, b) => edgeKey(a).localeCompare(edgeKey(b))
+    );
+  }
+  function restoreStationRoutes(world, actor) {
+    const replacements = [];
+    const routes2 = world.routeKnowledge[actor].filter(([from, to]) => {
+      if (!(from === "station" && movedStationDoors.includes(to)) && !(to === "station" && movedStationDoors.includes(from))) return true;
+      replacements.push([from, "behind-station"], ["behind-station", to]);
+      return false;
+    });
+    if (!replacements.length) return;
+    world.routeKnowledge[actor] = routes2;
+    rememberRoutes(world, actor, replacements);
+  }
+  function validRouteKnowledge(world, edges) {
+    if (!world.routeKnowledge || typeof world.routeKnowledge !== "object")
+      return false;
+    const allowed = new Set(edges.map(edgeKey));
+    return Object.entries(world.routeKnowledge).every(
+      ([actor, known]) => world.actors[actor] && Array.isArray(known) && known.length <= allowed.size && new Set(known.map(edgeKey)).size === known.length && known.every(
+        (edge) => Array.isArray(edge) && edge.length === 2 && allowed.has(edgeKey(edge))
+      )
+    );
+  }
+
+  // v2/card-game/world/items.mjs
+  var SHORT_CHAIN = 32;
+  function rootHolder(s, id) {
+    let holder2 = s.items[id].holder;
+    for (let step = 0; step < SHORT_CHAIN; step++) {
+      if (!s.items[holder2]) return holder2;
+      if (holder2 === id) throw new Error("An item holds itself.");
+      holder2 = s.items[holder2].holder;
+    }
+    holder2 = s.items[id].holder;
+    const visited = /* @__PURE__ */ new Set([id]);
+    while (s.items[holder2]) {
+      if (visited.has(holder2)) throw new Error("An item holds itself.");
+      visited.add(holder2);
+      holder2 = s.items[holder2].holder;
+    }
+    return holder2;
+  }
+  function itemPlace(s, id) {
+    const holder2 = rootHolder(s, id);
+    return s.actors[holder2]?.place || holder2;
+  }
+  var carried = (s, actor, itemIds = Object.keys(s.items)) => itemIds.filter((id) => rootHolder(s, id) === actor);
+  var loadOf = (s, id) => 1 + (s.items.cloth.holder === id ? 1 : 0);
+
+  // v2/card-game/faction.mjs
+  var factionData = { override: null };
+  var source;
+  var table = [];
+  var guards = /* @__PURE__ */ new Map();
+  var guardIds = [];
+  var authored = () => packDefinitions.flatMap(
+    (pack) => Object.entries(pack.factions || {}).filter(([, f]) => f.guard).map(([id, f]) => ({ id, ...f }))
+  );
+  var orders = null;
+  var orderedWays = () => orders ??= new Set(
+    packDefinitions.flatMap(
+      (pack) => (pack.routes || []).filter((r) => r.requires?.length).map((r) => `${r.from}>${r.to}`)
+    )
+  );
+  var wayLifted = (s, from, to) => orderedWays().has(`${from}>${to}`) && packRouteOpen(s, from, to);
+  function load() {
+    const from = factionData.override ?? packDefinitions;
+    if (source === from) return;
+    source = from;
+    const orders2 = orderedWays();
+    table = (factionData.override ?? authored()).map((f) => ({
+      ...f,
+      gateOrders: f.posts.filter((p) => orders2.has(`${p.from}>${p.to}`)),
+      ordered: f.posts.filter((p) => !orders2.has(`${p.from}>${p.to}`))
+    }));
+    guards = new Map(table.map((f) => [f.guard, f]));
+    guardIds = [...guards.keys()].sort();
+  }
+  var factions = () => (load(), table);
+  var factionOfGuard = (id) => (load(), guards.get(id) ?? null);
+  var factionPosts = (id) => factionOfGuard(id)?.posts ?? [];
+  var holder = (s, item) => s.items?.[item] ? rootHolder(s, item) : null;
+  var placeOf = (s, item) => s.items?.[item] ? itemPlace(s, item) : null;
+  var stands = (s, f) => f.members.map((m) => s.actors[m]?.place).filter(Boolean);
+  var rests = (item) => [packThings[item]?.home, packThings[item]?.holder].filter(Boolean);
+  function factionStanding(s, f, actor) {
+    let best = 0;
+    for (const m of f.members) {
+      if (m === actor) continue;
+      if ((s.motives?.grievances?.[m] || []).some(
+        (g) => g.other === actor && grievanceActive(s, g)
+      ))
+        return 0;
+      best = Math.max(best, s.actors[m]?.trust?.[actor] || 0);
+    }
+    return best;
+  }
+  function troubleSpot(s, f) {
+    for (const member of f.members) {
+      for (const g of s.motives?.grievances?.[member] || []) {
+        const at = s.actors[g.other]?.place;
+        if (at && !f.members.includes(g.other) && grievanceActive(s, g) && entityActive(s, g.other))
+          return at;
+      }
+    }
+    for (const enemy of warOpponents(s, f.id)) {
+      const at = s.actors[enemy]?.place;
+      if (at && f.ordered.some((p) => p.from === at || p.to === at) && entityActive(s, enemy))
+        return at;
+    }
+    return null;
+  }
+  function factionMood(s, f) {
+    const held = holder(s, f.want), seen = placeOf(s, f.forbids), spots = stands(s, f);
+    const wantHeld = held === null || usedUp(s, f.want) || f.members.includes(held) || !s.actors[held] && (spots.includes(held) || rests(f.want).includes(held) || f.posts.some((post) => post.from === held || post.to === held));
+    const home = f.posts[0] ? [f.posts[0].from, f.posts[0].to] : [];
+    const forbiddenAt = seen !== null && (spots.includes(seen) || home.includes(seen)) ? seen : null;
+    const troubleAt = troubleSpot(s, f);
+    return {
+      atEase: wantHeld && !forbiddenAt && !troubleAt,
+      wantHeld,
+      wantAt: placeOf(s, f.want),
+      forbiddenAt,
+      troubleAt
+    };
+  }
+  function siteHolder(s, site, but = null) {
+    load();
+    return guardIds.find((id) => id !== but && s.actors[id]?.guarding === site) ?? null;
+  }
+  function nearest(posts, rank2) {
+    let best = null, near = null;
+    for (const post of posts) {
+      const d = rank2(post);
+      if (!near || d[0] < near[0] || d[0] === near[0] && d[1] < near[1])
+        [best, near] = [post, d];
+    }
+    return best;
+  }
+  function factionPost(s, id) {
+    const f = factionOfGuard(id);
+    if (!f?.posts.length || !s?.actors?.[id]) return null;
+    const gate = f.gateOrders.find(({ from, to }) => !wayLifted(s, from, to));
+    if (gate) return gate;
+    if (!f.ordered.length) return null;
+    const mood = factionMood(s, f);
+    if (mood.atEase) return null;
+    const at = mood.forbiddenAt ?? (mood.wantHeld ? null : mood.wantAt) ?? mood.troubleAt;
+    return nearest(
+      // A threat at an open gate keeps its guard nearby while traffic passes.
+      f.posts.filter((post) => !siteHolder(s, post.to, id)),
+      (post) => {
+        const far = hops(post.to, at);
+        return [Math.min(hops(post.from, at), far), far];
+      }
+    );
+  }
+  var carries = (s, actor, item) => holder(s, item) === actor;
+  var factionPass = (s, f, traveller) => f.members.includes(traveller) || !carries(s, traveller, f.forbids) && (carries(s, traveller, f.want) || factionStanding(s, f, traveller) >= 1);
+  var order = (guard, post, beyond) => factionOfGuard(guard)?.ordered.some(
+    (p) => p.from === post && p.to === beyond
+  ) ? factionOfGuard(guard) : null;
+  function factionLets(s, guard, post, beyond, from, traveller) {
+    const f = order(guard, post, beyond);
+    if (!f) return false;
+    return from === beyond || Boolean(traveller) && factionPass(s, f, traveller);
+  }
+  function factionTable(s) {
+    return factions().filter((f) => s.actors[f.guard]).map((f) => {
+      const guard = s.actors[f.guard];
+      return {
+        id: f.id,
+        name: f.name,
+        members: [...f.members],
+        guard: f.guard,
+        want: f.want,
+        forbids: f.forbids,
+        ...factionMood(s, f),
+        post: factionPost(s, f.guard),
+        guardAt: guard.place,
+        guarding: guard.guarding ?? null
+      };
+    });
+  }
+  function factionLines(s, place, nameOf3) {
+    return factionTable(s).filter((f) => f.guardAt === place && f.guarding).map(
+      (f) => `${nameOf3(f.guard)} guards the way to ${nameOf3(f.guarding)} for ${f.name}` + (f.forbiddenAt ? `, watching ${nameOf3(f.forbids)}.` : f.wantHeld ? "." : `, waiting for ${nameOf3(f.want)}.`)
+    );
+  }
+
+  // v2/card-game/resident-home.mjs
+  var DAY_TURNS = DAYLIGHT_TURNS * 2;
+  var own = (o, k) => Boolean(o) && Object.hasOwn(o, k);
+  var sleepOk = (z) => z === null || Boolean(z) && Object.keys(z).sort().join() === "from,to" && [z.from, z.to].every((n) => Number.isInteger(n) && n >= 0 && n < 48) && z.from !== z.to;
+  var recordOk = (r, keys) => Boolean(r) && typeof r === "object" && Object.keys(r).every((k) => keys.includes(k)) && (r.sleep === void 0 || sleepOk(r.sleep));
+  function lifeDataProblems(places2, people2) {
+    const problems2 = [];
+    if (!recordOk(world_life_default.defaults, ["sleep"]))
+      problems2.push("defaults need a sleep schedule");
+    for (const [id, p] of Object.entries(world_life_default.packs || {}))
+      if (!packDefinitions.some((d) => d.id === id) || !recordOk(p, ["sleep"]))
+        problems2.push(`pack ${id} needs a known pack and a sleep schedule`);
+    for (const r of world_life_default.guardable || [])
+      if (Object.keys(r).sort().join() !== "from,to" || !own(places2, r.from) || !own(places2, r.to) || !authoredRouteEdges().some(([a, b]) => a === r.from && b === r.to))
+        problems2.push(`guardable way ${r.from}>${r.to} needs an authored route`);
+    for (const [id, r] of Object.entries(world_life_default.residents || {}))
+      if (!own(people2, id) || !recordOk(r, ["sleep", "guards"]) || r.guards !== void 0 && !(world_life_default.guardable || []).some(
+        (w) => w.from === homeOf2(id) && w.to === r.guards
+      ))
+        problems2.push(`resident ${id} has an unknown or invalid field`);
+    return problems2;
+  }
+  var lifeField = (id, key2) => own(world_life_default.residents?.[id], key2) ? world_life_default.residents[id][key2] : void 0;
+  function homeOf2(id, world) {
+    const resident2 = packPeople[id], form = formHome(world, id);
+    if (form) return form;
+    const next = resident2?.homeWhen;
+    if (world && next && conditionsMet(world, resident2.packId, next.requires, id))
+      return next.place;
+    const post = world ? factionPost(world, id) : null;
+    if (post) return post.from;
+    return resident2?.home ?? forest_default.people[id]?.home ?? humanAvatar(id)?.home?.id ?? null;
+  }
+  var adjacency = null;
+  var hopTables = /* @__PURE__ */ new Map();
+  function hopsFrom(from) {
+    if (!adjacency) {
+      adjacency = /* @__PURE__ */ new Map();
+      for (const [a, b] of authoredRouteEdges()) {
+        if (!adjacency.has(a)) adjacency.set(a, /* @__PURE__ */ new Set());
+        adjacency.get(a).add(b);
+      }
+    }
+    let found2 = hopTables.get(from);
+    if (found2) return found2;
+    found2 = /* @__PURE__ */ new Map([[from, 0]]);
+    const queue = [from];
+    for (let i = 0; i < queue.length; i++)
+      for (const next of adjacency.get(queue[i]) || [])
+        if (!found2.has(next)) {
+          found2.set(next, found2.get(queue[i]) + 1);
+          queue.push(next);
+        }
+    hopTables.set(from, found2);
+    return found2;
+  }
+  var hops = (from, to) => hopsFrom(from).get(to) ?? Infinity;
+  var validHome = (s) => Object.values(s.actors).every(
+    (a) => a.homeward === void 0 || a.homeward === true
+  );
 
   // v2/card-game/want.mjs
   var WANT_KINDS = ["item", "place", "person", "connect"];
@@ -27945,31 +28253,6 @@
 
   // v2/card-game/world/history.mjs
   var legacyChoiceText = (choiceId, name) => choiceId === "greek-helen-troy" ? `${name} gives Helen\u2019s Account Tablet to The Chorus Elder at Theban Market Well.` : null;
-
-  // v2/card-game/world/items.mjs
-  var SHORT_CHAIN = 32;
-  function rootHolder(s, id) {
-    let holder2 = s.items[id].holder;
-    for (let step = 0; step < SHORT_CHAIN; step++) {
-      if (!s.items[holder2]) return holder2;
-      if (holder2 === id) throw new Error("An item holds itself.");
-      holder2 = s.items[holder2].holder;
-    }
-    holder2 = s.items[id].holder;
-    const visited = /* @__PURE__ */ new Set([id]);
-    while (s.items[holder2]) {
-      if (visited.has(holder2)) throw new Error("An item holds itself.");
-      visited.add(holder2);
-      holder2 = s.items[holder2].holder;
-    }
-    return holder2;
-  }
-  function itemPlace(s, id) {
-    const holder2 = rootHolder(s, id);
-    return s.actors[holder2]?.place || holder2;
-  }
-  var carried = (s, actor, itemIds = Object.keys(s.items)) => itemIds.filter((id) => rootHolder(s, id) === actor);
-  var loadOf = (s, id) => 1 + (s.items.cloth.holder === id ? 1 : 0);
 
   // v2/card-game/book-schema.mjs
   var BOOK_KEYS = [
@@ -28805,6 +29088,7 @@
           "variants",
           "home",
           "levelAtHome",
+          "prophesies",
           "homeWhen",
           "passWhen",
           "appearsWhen",
@@ -29161,6 +29445,7 @@
         a.levelAtHome === void 0 || a.levelAtHome === true && !humanAvatarIds.includes(id) && owns6(places2, a.home) && places2[a.home].sanctuary === true && a.homeWhen === void 0,
         `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`
       );
+      check(prophesiesOk(a.prophesies), `avatar ${id} prophesies needs 1 to 5 whole counts`);
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
       if (a.homeWhen !== void 0) {
         check(
@@ -30009,7 +30294,7 @@
   var entityActive = (world, id) => entityLive(world, id, false);
   var entityShown = (world, id) => entityLive(world, id, true);
   function entityEnabled(world, id, saved = false, lockView = false) {
-    if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) || world.actors?.[id]?.fate?.state === "grave")
+    if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) || world.actors?.[id]?.fate?.state === "grave" && !humanAvatarIds.includes(id))
       return false;
     if (!saved && !coordinateEntityActive(world, id)) return false;
     if (!saved && world.disabledPacks && !packOn(world, packIdOf(id)))
@@ -30355,280 +30640,6 @@
     );
     lamp.fuel = lamp.fuelRooms * 4;
   }
-
-  // v2/card-game/station-exits.mjs
-  var roads = forest_default.places.station.exits;
-  var STATION_EXIT_LIMIT = 3;
-  var movedStationDoors = ["boardyai-parlour", "ratiradio-staff-kitchen"];
-  function stationExitOrder(world, eligible) {
-    const candidates2 = [...new Set(eligible)].filter((id) => !roads.includes(id));
-    const earlier = (world.stationExitOrder || []).filter(
-      (id) => candidates2.includes(id)
-    );
-    return [...earlier, ...candidates2.filter((id) => !earlier.includes(id))];
-  }
-  function stationExits(world, eligible, available2 = eligible) {
-    const fixed = roads.filter((id) => eligible.includes(id));
-    const admitted = [...fixed, ...stationExitOrder(world, eligible)].slice(
-      0,
-      STATION_EXIT_LIMIT
-    );
-    return admitted.filter((id) => available2.includes(id));
-  }
-  var validStationExitOrder = (world, targets) => world.stationExitOrder === void 0 || Array.isArray(world.stationExitOrder) && new Set(world.stationExitOrder).size === world.stationExitOrder.length && [...world.stationExitOrder].every(
-    (id) => !roads.includes(id) && targets.includes(id)
-  );
-
-  // v2/card-game/roaming-routes.mjs
-  var authoredRouteEdges = () => [
-    ...Object.entries({ ...forest_default.places, ...packPlaces }).flatMap(
-      ([from, p]) => p.exits.map((to) => [from, to])
-    ),
-    ...(forest_default.reflectionRoutes || []).map(({ from, to }) => [from, to]),
-    ...packDefinitions.flatMap(
-      (p) => (p.routes || []).map((r) => [r.from, r.to])
-    ),
-    ...crossings.flatMap(
-      (c) => c.transport ? [
-        [c.from, transports[c.transport].place],
-        [transports[c.transport].place, c.from]
-      ] : [[c.from, c.to]]
-    )
-  ];
-  var edgeKey = ([from, to]) => `${from}>${to}`;
-  function rememberRoutes(world, actor, edges) {
-    const knowledge = world.routeKnowledge ??= {};
-    const known = new Map(
-      (knowledge[actor] || []).map((edge) => [edgeKey(edge), edge])
-    );
-    for (const edge of edges) known.set(edgeKey(edge), [...edge]);
-    knowledge[actor] = [...known.values()].sort(
-      (a, b) => edgeKey(a).localeCompare(edgeKey(b))
-    );
-  }
-  function restoreStationRoutes(world, actor) {
-    const replacements = [];
-    const routes2 = world.routeKnowledge[actor].filter(([from, to]) => {
-      if (!(from === "station" && movedStationDoors.includes(to)) && !(to === "station" && movedStationDoors.includes(from))) return true;
-      replacements.push([from, "behind-station"], ["behind-station", to]);
-      return false;
-    });
-    if (!replacements.length) return;
-    world.routeKnowledge[actor] = routes2;
-    rememberRoutes(world, actor, replacements);
-  }
-  function validRouteKnowledge(world, edges) {
-    if (!world.routeKnowledge || typeof world.routeKnowledge !== "object")
-      return false;
-    const allowed = new Set(edges.map(edgeKey));
-    return Object.entries(world.routeKnowledge).every(
-      ([actor, known]) => world.actors[actor] && Array.isArray(known) && known.length <= allowed.size && new Set(known.map(edgeKey)).size === known.length && known.every(
-        (edge) => Array.isArray(edge) && edge.length === 2 && allowed.has(edgeKey(edge))
-      )
-    );
-  }
-
-  // v2/card-game/faction.mjs
-  var factionData = { override: null };
-  var source;
-  var table = [];
-  var guards = /* @__PURE__ */ new Map();
-  var guardIds = [];
-  var authored = () => packDefinitions.flatMap(
-    (pack) => Object.entries(pack.factions || {}).filter(([, f]) => f.guard).map(([id, f]) => ({ id, ...f }))
-  );
-  var orders = null;
-  var orderedWays = () => orders ??= new Set(
-    packDefinitions.flatMap(
-      (pack) => (pack.routes || []).filter((r) => r.requires?.length).map((r) => `${r.from}>${r.to}`)
-    )
-  );
-  var wayLifted = (s, from, to) => orderedWays().has(`${from}>${to}`) && packRouteOpen(s, from, to);
-  function load() {
-    const from = factionData.override ?? packDefinitions;
-    if (source === from) return;
-    source = from;
-    const orders2 = orderedWays();
-    table = (factionData.override ?? authored()).map((f) => ({
-      ...f,
-      gateOrders: f.posts.filter((p) => orders2.has(`${p.from}>${p.to}`)),
-      ordered: f.posts.filter((p) => !orders2.has(`${p.from}>${p.to}`))
-    }));
-    guards = new Map(table.map((f) => [f.guard, f]));
-    guardIds = [...guards.keys()].sort();
-  }
-  var factions = () => (load(), table);
-  var factionOfGuard = (id) => (load(), guards.get(id) ?? null);
-  var factionPosts = (id) => factionOfGuard(id)?.posts ?? [];
-  var holder = (s, item) => s.items?.[item] ? rootHolder(s, item) : null;
-  var placeOf = (s, item) => s.items?.[item] ? itemPlace(s, item) : null;
-  var stands = (s, f) => f.members.map((m) => s.actors[m]?.place).filter(Boolean);
-  var rests = (item) => [packThings[item]?.home, packThings[item]?.holder].filter(Boolean);
-  function factionStanding(s, f, actor) {
-    let best = 0;
-    for (const m of f.members) {
-      if (m === actor) continue;
-      if ((s.motives?.grievances?.[m] || []).some(
-        (g) => g.other === actor && grievanceActive(s, g)
-      ))
-        return 0;
-      best = Math.max(best, s.actors[m]?.trust?.[actor] || 0);
-    }
-    return best;
-  }
-  function troubleSpot(s, f) {
-    for (const member of f.members) {
-      for (const g of s.motives?.grievances?.[member] || []) {
-        const at = s.actors[g.other]?.place;
-        if (at && !f.members.includes(g.other) && grievanceActive(s, g) && entityActive(s, g.other))
-          return at;
-      }
-    }
-    for (const enemy of warOpponents(s, f.id)) {
-      const at = s.actors[enemy]?.place;
-      if (at && f.ordered.some((p) => p.from === at || p.to === at) && entityActive(s, enemy))
-        return at;
-    }
-    return null;
-  }
-  function factionMood(s, f) {
-    const held = holder(s, f.want), seen = placeOf(s, f.forbids), spots = stands(s, f);
-    const wantHeld = held === null || usedUp(s, f.want) || f.members.includes(held) || !s.actors[held] && (spots.includes(held) || rests(f.want).includes(held) || f.posts.some((post) => post.from === held || post.to === held));
-    const home = f.posts[0] ? [f.posts[0].from, f.posts[0].to] : [];
-    const forbiddenAt = seen !== null && (spots.includes(seen) || home.includes(seen)) ? seen : null;
-    const troubleAt = troubleSpot(s, f);
-    return {
-      atEase: wantHeld && !forbiddenAt && !troubleAt,
-      wantHeld,
-      wantAt: placeOf(s, f.want),
-      forbiddenAt,
-      troubleAt
-    };
-  }
-  function siteHolder(s, site, but = null) {
-    load();
-    return guardIds.find((id) => id !== but && s.actors[id]?.guarding === site) ?? null;
-  }
-  function nearest(posts, rank2) {
-    let best = null, near = null;
-    for (const post of posts) {
-      const d = rank2(post);
-      if (!near || d[0] < near[0] || d[0] === near[0] && d[1] < near[1])
-        [best, near] = [post, d];
-    }
-    return best;
-  }
-  function factionPost(s, id) {
-    const f = factionOfGuard(id);
-    if (!f?.posts.length || !s?.actors?.[id]) return null;
-    const gate = f.gateOrders.find(({ from, to }) => !wayLifted(s, from, to));
-    if (gate) return gate;
-    if (!f.ordered.length) return null;
-    const mood = factionMood(s, f);
-    if (mood.atEase) return null;
-    const at = mood.forbiddenAt ?? (mood.wantHeld ? null : mood.wantAt) ?? mood.troubleAt;
-    return nearest(
-      // A threat at an open gate keeps its guard nearby while traffic passes.
-      f.posts.filter((post) => !siteHolder(s, post.to, id)),
-      (post) => {
-        const far = hops(post.to, at);
-        return [Math.min(hops(post.from, at), far), far];
-      }
-    );
-  }
-  var carries = (s, actor, item) => holder(s, item) === actor;
-  var factionPass = (s, f, traveller) => f.members.includes(traveller) || !carries(s, traveller, f.forbids) && (carries(s, traveller, f.want) || factionStanding(s, f, traveller) >= 1);
-  var order = (guard, post, beyond) => factionOfGuard(guard)?.ordered.some(
-    (p) => p.from === post && p.to === beyond
-  ) ? factionOfGuard(guard) : null;
-  function factionLets(s, guard, post, beyond, from, traveller) {
-    const f = order(guard, post, beyond);
-    if (!f) return false;
-    return from === beyond || Boolean(traveller) && factionPass(s, f, traveller);
-  }
-  function factionTable(s) {
-    return factions().filter((f) => s.actors[f.guard]).map((f) => {
-      const guard = s.actors[f.guard];
-      return {
-        id: f.id,
-        name: f.name,
-        members: [...f.members],
-        guard: f.guard,
-        want: f.want,
-        forbids: f.forbids,
-        ...factionMood(s, f),
-        post: factionPost(s, f.guard),
-        guardAt: guard.place,
-        guarding: guard.guarding ?? null
-      };
-    });
-  }
-  function factionLines(s, place, nameOf3) {
-    return factionTable(s).filter((f) => f.guardAt === place && f.guarding).map(
-      (f) => `${nameOf3(f.guard)} guards the way to ${nameOf3(f.guarding)} for ${f.name}` + (f.forbiddenAt ? `, watching ${nameOf3(f.forbids)}.` : f.wantHeld ? "." : `, waiting for ${nameOf3(f.want)}.`)
-    );
-  }
-
-  // v2/card-game/resident-home.mjs
-  var DAY_TURNS = DAYLIGHT_TURNS * 2;
-  var own = (o, k) => Boolean(o) && Object.hasOwn(o, k);
-  var sleepOk = (z) => z === null || Boolean(z) && Object.keys(z).sort().join() === "from,to" && [z.from, z.to].every((n) => Number.isInteger(n) && n >= 0 && n < 48) && z.from !== z.to;
-  var recordOk = (r, keys) => Boolean(r) && typeof r === "object" && Object.keys(r).every((k) => keys.includes(k)) && (r.sleep === void 0 || sleepOk(r.sleep));
-  function lifeDataProblems(places2, people2) {
-    const problems2 = [];
-    if (!recordOk(world_life_default.defaults, ["sleep"]))
-      problems2.push("defaults need a sleep schedule");
-    for (const [id, p] of Object.entries(world_life_default.packs || {}))
-      if (!packDefinitions.some((d) => d.id === id) || !recordOk(p, ["sleep"]))
-        problems2.push(`pack ${id} needs a known pack and a sleep schedule`);
-    for (const r of world_life_default.guardable || [])
-      if (Object.keys(r).sort().join() !== "from,to" || !own(places2, r.from) || !own(places2, r.to) || !authoredRouteEdges().some(([a, b]) => a === r.from && b === r.to))
-        problems2.push(`guardable way ${r.from}>${r.to} needs an authored route`);
-    for (const [id, r] of Object.entries(world_life_default.residents || {}))
-      if (!own(people2, id) || !recordOk(r, ["sleep", "guards"]) || r.guards !== void 0 && !(world_life_default.guardable || []).some(
-        (w) => w.from === homeOf2(id) && w.to === r.guards
-      ))
-        problems2.push(`resident ${id} has an unknown or invalid field`);
-    return problems2;
-  }
-  var lifeField = (id, key2) => own(world_life_default.residents?.[id], key2) ? world_life_default.residents[id][key2] : void 0;
-  function homeOf2(id, world) {
-    const resident2 = packPeople[id], form = formHome(world, id);
-    if (form) return form;
-    const next = resident2?.homeWhen;
-    if (world && next && conditionsMet(world, resident2.packId, next.requires, id))
-      return next.place;
-    const post = world ? factionPost(world, id) : null;
-    if (post) return post.from;
-    return resident2?.home ?? forest_default.people[id]?.home ?? humanAvatar(id)?.home?.id ?? null;
-  }
-  var adjacency = null;
-  var hopTables = /* @__PURE__ */ new Map();
-  function hopsFrom(from) {
-    if (!adjacency) {
-      adjacency = /* @__PURE__ */ new Map();
-      for (const [a, b] of authoredRouteEdges()) {
-        if (!adjacency.has(a)) adjacency.set(a, /* @__PURE__ */ new Set());
-        adjacency.get(a).add(b);
-      }
-    }
-    let found2 = hopTables.get(from);
-    if (found2) return found2;
-    found2 = /* @__PURE__ */ new Map([[from, 0]]);
-    const queue = [from];
-    for (let i = 0; i < queue.length; i++)
-      for (const next of adjacency.get(queue[i]) || [])
-        if (!found2.has(next)) {
-          found2.set(next, found2.get(queue[i]) + 1);
-          queue.push(next);
-        }
-    hopTables.set(from, found2);
-    return found2;
-  }
-  var hops = (from, to) => hopsFrom(from).get(to) ?? Infinity;
-  var validHome = (s) => Object.values(s.actors).every(
-    (a) => a.homeward === void 0 || a.homeward === true
-  );
 
   // v2/card-game/resident-guard.mjs
   var guardable = null;
@@ -35759,6 +35770,7 @@
         const temperament = coordinateTemperament(world, id);
         const facts = [
           ...glimpsed ? [glimpsed] : [],
+          ...foresight(world, id, nameOf2),
           ...want ? [want] : [],
           ...cause ? [rumourWords(world, cause, {
             name: nameOf2,

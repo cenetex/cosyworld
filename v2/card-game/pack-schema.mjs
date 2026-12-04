@@ -8,7 +8,7 @@ import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, vali
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
-import { FORM_KEYS, formConditionOk, poseFormOk } from "./pack-schema-forms.mjs";
+import { FORM_KEYS, formConditionOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
@@ -670,6 +670,7 @@ export function packProblems(
         "variants",
         "home",
         "levelAtHome",
+        "prophesies",
         "homeWhen",
         "passWhen",
         "appearsWhen",
@@ -1210,6 +1211,7 @@ export function packProblems(
           a.homeWhen === undefined),
       `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`,
     );
+    check(prophesiesOk(a.prophesies), `avatar ${id} prophesies needs 1 to 5 whole counts`);
     requirements(a.appearsWhen, `avatar ${id} appearance`, false);
     if (a.homeWhen !== undefined) {
       check(

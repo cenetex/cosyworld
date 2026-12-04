@@ -26,6 +26,8 @@ import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
 import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
 import { residentForm, settleForms } from "./world/forms.mjs";
+import { doomDue, settleProphecy } from "./world/prophecy.mjs";
+import { homeOf } from "./resident-home.mjs";
 import {
   arcanaLevel,
   countResidentQuest,
@@ -92,12 +94,12 @@ export const levelOf = (s, id) =>
 export const levelReturnHome = (s, id) =>
   packPeople[id]?.levelAtHome && !s.actors[id].fate && levelFor(s.actors[id].xp) > rankAt(s, id)
     ? residentForm(s, id)?.home ?? packPeople[id].home
-    : null;
+    : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf(id, s) : null;
 export function settleHomeLevels(s) {
   for (const id of Object.keys(s.actors)) {
     const home = levelReturnHome(s, id);
     if (
-      home &&
+      home && packPeople[id]?.levelAtHome &&
       s.actors[id].place === home &&
       entityActive(s, id) &&
       entityActive(s, home)
@@ -105,6 +107,7 @@ export function settleHomeLevels(s) {
       s.actors[id].level = levelFor(s.actors[id].xp);
   }
   settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
+  settleProphecy(s, { level: levelOf, rank: (key) => mixed(runHash(s, key)), home: (w, id) => homeOf(id, w) });
 }
 export const rankXp = (r) => (r * (r - 1)) / 2;
 export const startXp = (id) =>

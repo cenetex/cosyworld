@@ -511,6 +511,7 @@ import {
 import { lapseOffer } from "./offer-chance.mjs";
 import { settlePlaceCards, validPlaceCard } from "./quest-deck.mjs";
 import { canSacrifice, giveUpForGood, goneSince } from "./world/for-good.mjs";
+import { shadeOnly } from "./world/prophecy.mjs";
 import { settleStops, unmetAt } from "./world/stops.mjs";
 const keepsForGood = (id) => forest.people[id]?.keepsForGood === true;
 export { boxOffer, lockedOffer, placeOffer, questOffers, residentOffer, residentOffers };
@@ -1550,8 +1551,8 @@ export function legalActions(s, actor = currentActor(s)) {
   // a Give it keeps for waking (rules 100).
   const open = roomLocked(s, here, actor, out).filter(
     (a) =>
-      !["ask", "trade", "accompany"].includes(a.kind) ||
-      !residentAsleep(s, a.target),
+      (!["ask", "trade", "accompany"].includes(a.kind) ||
+      !residentAsleep(s, a.target)) && shadeOnly(s, actor, a),
   );
   // Every Give and Trade is offered. While planning, residents only consider
   // the offers they expect the other side to accept.

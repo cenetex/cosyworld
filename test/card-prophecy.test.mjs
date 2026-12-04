@@ -1,0 +1,125 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
+import { applyPackChoice, entityActive, hub, packDefinition, packPeople, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
+import { packProblems } from "../v2/card-game/pack-schema.mjs";
+import { levelFor, levelOf } from "../v2/card-game/want.mjs";
+import { homeOf } from "../v2/card-game/resident-home.mjs";
+import { foresight } from "../v2/card-game/world/prophecy.mjs";
+
+const prophet = "greek-rhapsode",
+  pack = packPeople[prophet].packId,
+  home = "greek-sanctuary";
+const original = structuredClone(packPeople[prophet]);
+const choices = packDefinition(pack).choices,
+  released = packDefinition(pack).release?.choices;
+const restore = () => {
+  if (released?.at(-1) === "test-bury-vale") released.pop();
+  const at = choices.findIndex((c) => c.id === "test-bury-vale");
+  if (at >= 0) choices.splice(at, 1);
+  for (const key of Object.keys(packPeople[prophet])) delete packPeople[prophet][key];
+  Object.assign(packPeople[prophet], structuredClone(original));
+};
+const xpFor = (level) => [...Array(400).keys()].find((n) => levelFor(n) === level);
+const world = (seed = 17) => {
+  Object.assign(packPeople[prophet], { home, levelAtHome: true, prophesies: [1, 3] });
+  const s = createWorld({ seed });
+  s.actors.vale.place = "pond";
+  Object.assign(s.actors[prophet], { place: home, xp: xpFor(3), level: 2 });
+  return s;
+};
+const wait = (s) => {
+  const result = play(s, legalActions(s).find((a) => a.kind === "wait"));
+  expect(result.ok, result.error).toBe(true);
+  return result.state;
+};
+const doomed = (s) => Object.keys(s.actors).filter((id) => s.actors[id].doom?.by === prophet).sort();
+const rise = (s) => {
+  s.actors[prophet].xp = xpFor(s.actors[prophet].level + 5);
+  return wait(s);
+};
+
+describe("prophecy", () => {
+  afterEach(restore);
+
+  it("dooms one, then three, fixed by the world seed, never the prophet", () => {
+    let s = wait(world());
+    expect(s.actors[prophet].level).toBe(3);
+    expect(doomed(s)).toEqual([]);
+    s = rise(s);
+    expect(doomed(s)).toHaveLength(1);
+    expect(doomed(s)).not.toContain(prophet);
+    const first = doomed(s);
+    s = rise(s);
+    expect(doomed(s)).toHaveLength(4);
+    expect(doomed(s)).toEqual(expect.arrayContaining(first));
+    s = rise(s);
+    expect(doomed(s)).toHaveLength(4);
+    let again = wait(world());
+    again = rise(again);
+    expect(doomed(again)).toEqual(first);
+    expect(doomed(decodeSave(encodeSave(s)))).toEqual(doomed(s));
+  });
+
+  it("lets only the prophet know, first person", () => {
+    let s = rise(wait(world()));
+    const [one] = doomed(s);
+    const lines = foresight(s, prophet, (id) => id);
+    expect(lines).toContain(`I know ${one} will die at home after rising once more.`);
+    expect(foresight(s, "moth", (id) => id)).toEqual([]);
+    expect(s.knowledge?.facts ? Object.values(s.knowledge.facts).some((f) => f.text.includes(one)) : false).toBe(false);
+  });
+
+  it("kills a doomed resident at home after its next tier, leaving a shade", () => {
+    let s = world();
+    const id = "moth";
+    s.actors[id].doom = { by: prophet, turn: 0, tier: 0 };
+    s.actors[id].xp = xpFor(12);
+    s.actors[id].place = homeOf(id, s);
+    expect(levelOf(s, id)).toBeGreaterThanOrEqual(6);
+    s = wait(s);
+    expect(s.actors[id].fate).toMatchObject({ state: "shade", place: homeOf(id, s) });
+    expect(s.actors[id].want).toBeNull();
+  });
+
+  it("makes a doomed player a shade that only talks or waits and cannot be fought", () => {
+    let s = world();
+    const home = homeOf("vale", s);
+    s.actors.vale.doom = { by: prophet, turn: 0, tier: 0 };
+    s.actors.vale.place = home;
+    s.actors.vale.arcana = { did: [], proved: [], ...(s.actors.vale.arcana || {}), level: 6 };
+    s = wait(s);
+    expect(s.actors.vale.fate).toMatchObject({ state: "shade", place: home });
+    const kinds = new Set(legalActions(s, "vale").map((a) => a.kind));
+    expect([...kinds].every((k) => ["talk", "wait"].includes(k))).toBe(true);
+    expect(kinds.has("wait")).toBe(true);
+    s.actors.moth.place = home;
+    expect(legalActions(s, "moth").some((a) => ["attack", "threaten"].includes(a.kind) && a.target === "vale")).toBe(false);
+    choices.push({
+      id: "test-bury-vale",
+      at: home,
+      subject: "vale",
+      on: "talk",
+      requires: [{ kind: "fate", actor: "vale", state: "shade" }],
+      effects: [{ kind: "bury", actor: "vale" }],
+    });
+    released?.push("test-bury-vale");
+    applyPackChoice(s, { packId: pack, choiceId: "test-bury-vale", actor: "moth" }, { mode: "talk" });
+    expect(s.actors.vale.fate).toMatchObject({ state: "grave", place: home });
+    expect(s.actors.vale.place).toBe(home);
+    expect(entityActive(s, "vale")).toBe(true);
+    expect(legalActions(s, "vale")).toEqual([]);
+    expect(legalActions(s, "moth").some((a) => a.target === "vale")).toBe(false);
+  });
+
+  it("validates prophesies counts", () => {
+    const definition = structuredClone(packDefinition(pack));
+    const problems = () =>
+      packProblems(definition, hub, Object.keys(packPlaces), Object.keys(packThings)).filter((p) => /rhapsode/u.test(p));
+    definition.avatars[prophet].prophesies = [1, 3, 5];
+    expect(problems()).toEqual([]);
+    for (const bad of [[], [0], [1, 2, 3, 4, 5, 6], [1.5], "1"]) {
+      definition.avatars[prophet].prophesies = bad;
+      expect(problems().length).toBeGreaterThan(0);
+    }
+  });
+});

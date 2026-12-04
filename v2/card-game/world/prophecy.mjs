@@ -1,0 +1,60 @@
+import { entityActive, packPeople } from "../pack-registry.mjs";
+import { humanAvatarIds } from "../human-cast.mjs";
+import { levelTier } from "../level-tiers.mjs";
+import { isForm } from "../pack-schema-forms.mjs";
+
+const FORESIGHT_LIMIT = 5;
+const fateOf = (s, id) => s.actors[id]?.fate?.state;
+export const shadeOnly = (s, actor, a) =>
+  fateOf(s, actor) !== "grave" && fateOf(s, a.target) !== "grave" &&
+  (fateOf(s, actor) !== "shade" || ["talk", "wait"].includes(a.kind)) &&
+  (!["attack", "threaten", "intercept"].includes(a.kind) || fateOf(s, a.target) !== "shade");
+
+const doomable = (s, id, prophet) =>
+  id !== prophet && !s.actors[id].fate && !s.actors[id].doom && entityActive(s, id);
+
+const tierRank = (level) => levelTier(level).rank;
+export const doomDue = (s, id, level) =>
+  Boolean(s.actors[id]?.doom) && !s.actors[id].fate && tierRank(level(s, id)) > s.actors[id].doom.tier;
+
+export function settleProphecy(s, { level, rank, home }) {
+  for (const [id, a] of Object.entries(s.actors)) {
+    const counts = packPeople[id]?.prophesies;
+    if (!counts || a.fate) continue;
+    const now = level(s, id);
+    const seen = (a.foretold ??= { level: now, made: 0 });
+    if (now <= seen.level) continue;
+    seen.level = now;
+    const count = counts[seen.made];
+    if (count === undefined) continue;
+    const doomed = Object.keys(s.actors)
+      .filter((other) => doomable(s, other, id))
+      .map((other) => [rank(`doom:${id}:${seen.made}:${other}`), other])
+      .sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))
+      .slice(0, count);
+    seen.made++;
+    for (const [, other] of doomed)
+      s.actors[other].doom = { by: id, turn: s.turn, tier: tierRank(level(s, other)) };
+  }
+  for (const [id, a] of Object.entries(s.actors)) {
+    if (!doomDue(s, id, level) || a.place !== home(s, id)) continue;
+    a.fate = { state: "shade", place: a.place, turn: s.turn };
+    delete a.homeward;
+    if (!humanAvatarIds.includes(id)) a.want = null;
+  }
+}
+
+const fated = (s, id) =>
+  !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
+
+export function foresight(s, id, nameOf) {
+  if (!packPeople[id]?.prophesies) return [];
+  return Object.keys(s.actors)
+    .filter((other) => other !== id && entityActive(s, other) &&
+      (s.actors[other].doom?.by === id && !s.actors[other].fate || fated(s, other)))
+    .sort()
+    .slice(0, FORESIGHT_LIMIT)
+    .map((other) => s.actors[other].doom?.by === id
+      ? `I know ${nameOf(other)} will die at home after rising once more.`
+      : `I know ${nameOf(other)} will die at home.`);
+}
