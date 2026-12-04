@@ -12,6 +12,13 @@ import { perception } from "./perception.mjs";
 import { battleEvents, battleFacts } from "./battle-context.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodFact } from "./mood.mjs";
+import { residentPose } from "./scene.mjs";
+
+const SENSES = ["blind"];
+export function sensesOf(world, id) {
+  const senses = residentPose(world, id)?.senses ?? packPeople[id]?.senses ?? [];
+  return senses.filter((sense) => SENSES.includes(sense));
+}
 
 function refusalFact(played) {
   const asked =
@@ -666,6 +673,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           ? {
               inner_life: groundedLife(world, id),
               hope: null,
+              ...(sensesOf(world, id).length ? { senses: sensesOf(world, id) } : {}),
             }
           : {}),
         ...(between.entries.length ? { between: between.entries } : {}),

@@ -75,6 +75,8 @@ mod reflection;
 mod reflections;
 #[path = "card_narrative/route_policy.rs"]
 mod route_policy;
+#[path = "card_narrative/senses.rs"]
+mod senses;
 pub(crate) use reflections::shared as shared_reflections;
 #[path = "card_narrative/instruction.rs"]
 mod instruction;
@@ -442,6 +444,8 @@ struct Entity {
     /// What this speaker remembers of the one it faces (P4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     recall: Option<recall::Recall>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    senses: Vec<String>,
 }
 
 /// The avatar's rule-owned hope, in their own words.
@@ -666,6 +670,7 @@ fn valid(context: &Context) -> bool {
                 && e.facts.len() <= 16
                 && e.facts.iter().all(|s| bounded(s, 240))
                 && between::valid(context, e)
+                && senses::valid(e)
                 && e.perception
                     .as_ref()
                     .is_none_or(|p| kind(&e.id, "avatar") && perception::valid(context, p))
@@ -1999,7 +2004,7 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
             }
         }
     }
-    view
+    senses::unseen(context, entity, view)
 }
 
 /// Whether the entity heard a table line.
@@ -2255,6 +2260,7 @@ fn messages(context: &Context, entity: &Entity, part: Part) -> Prompt {
             }
         }
     }
+    senses::blur(context, entity, &mut prompt);
     prompt
 }
 
