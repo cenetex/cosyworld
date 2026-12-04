@@ -103,9 +103,7 @@ describe("accompany card requests", () => {
       world = result.state;
     };
     act("pond");
-    const landing = world.items[wayfinder].holder;
-    if (landing === "behind-station") act("station");
-    if (landing !== "pond") act(landing);
+    world.items[wayfinder].holder = "pond";
     act(wayfinder);
     world.turn = world.revision = DAYLIGHT_TURNS;
     act(room);

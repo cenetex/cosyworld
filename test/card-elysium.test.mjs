@@ -16,13 +16,13 @@ import {
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { placeLight } from "../v2/card-game/stage-light.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
-import { dispatchShared, load } from "../v2/card-game/shared-world.mjs";
-import { elysiumScatterLandings } from "../v2/card-game/world/elysium-travel.mjs";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { setLampFuel } from "../v2/scripts/card-browser-helpers.mjs";
 import { act as playAct } from "./helpers/play.mjs";
 
 const id = (name) => `elysium-${name}`;
-const shore = ["pond", "station", "behind-station"];
+const shore = ["pond", "station", "behind-station", "attic"];
+const harbour = "greek-harbor";
 const voidNode = id("void-001"),
   exitNode = id("void-002"),
   ledge = id("keystone-ledge"),
@@ -56,37 +56,13 @@ function enter() {
   return act(s, "move", voidNode);
 }
 
-it("scatters the Wayfinder deterministically in ordinary reachable rooms", () => {
-  const seen = new Set();
+it("keeps the Wayfinder off the shore, waiting at the harbour", () => {
   for (const seed of [1, 2, 3, 4]) {
     const s = createWorld({ seed });
-    const { holder } = s.items[wayfinder];
-    expect(shore).toContain(holder);
-    expect(createWorld({ seed }).items[wayfinder].holder).toBe(holder);
-    seen.add(holder);
+    expect(s.items[wayfinder].holder).toBe(harbour);
+    expect(shore).not.toContain(s.items[wayfinder].holder);
   }
-  expect(seen.size).toBeGreaterThan(1);
-
-  const s = fixture("station");
-  s.items["ratiradio-station-key"].holder = "vale";
-  expect(elysiumScatterLandings(s, "vale")).toEqual(
-    expect.arrayContaining([...shore, "ratiradio-staff-kitchen"]),
-  );
-});
-
-it("keeps shared scatter landings accessible after a second player leaves", () => {
-  const world = dispatchShared({ op: "create" }).world;
-  const rear = "behind-station";
-  world.items["boardyai-calling-card"].holder = rear;
-  const request = { world, actor: "vale", claimed: ["vale", "mara"] };
-  const together = load({ ...request, present: ["vale", "mara"] });
-  const alone = load({ ...request, present: ["vale"] });
-
-  expect(exits(together, rear, "vale")).toContain("boardyai-parlour");
-  expect(exits(alone, rear, "vale")).not.toContain("boardyai-parlour");
-  const landings = elysiumScatterLandings(together, "vale");
-  expect(landings).toEqual(expect.arrayContaining(shore));
-  expect(landings).not.toContain("boardyai-parlour");
+  expect(createWorld({ opening: true }).items[wayfinder].holder).toBe(harbour);
 });
 
 it("opens Void 001 only to the traveler with the Wayfinder in hand at night", () => {
@@ -204,13 +180,13 @@ it("lets the Wayfinder holder leave an underway ship without interrupting its vo
   });
 });
 
-it("scatters an abandoned Wayfinder when the last traveler leaves", () => {
+it("sends an abandoned Wayfinder back to the harbour when the last traveler leaves", () => {
   let s = act(enter(), "drop", wayfinder);
   expect(s.items[wayfinder].holder).toBe(voidNode);
   s = act(s, "move", exitNode);
   expect(s.items[wayfinder].holder).toBe(voidNode);
   s = act(s, "move", "station");
-  expect(shore).toContain(s.items[wayfinder].holder);
+  expect(s.items[wayfinder].holder).toBe(harbour);
 
   const world = dispatchShared({
     op: "create",
@@ -232,10 +208,10 @@ it("scatters an abandoned Wayfinder when the last traveler leaves", () => {
     dispatchShared({ ...request, op: "validate" }).world.items[wayfinder]
       .holder,
   ).toBe("vale");
-  expect(["station", "pond"]).toContain(
+  expect(
     dispatchShared({ ...request, op: "presence" }).world.items[wayfinder]
       .holder,
-  );
+  ).toBe(harbour);
 });
 
 it("weaves the bridge only while the lamp's uncovered flame is at the Spiral", () => {

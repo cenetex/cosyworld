@@ -42,6 +42,7 @@ for (const [id, item] of Object.entries(packDefinition("ratiradio").items))
 // only when set down at the Dispatch Window; carrying the figurine to RATi
 // opens the Booth only when they Talk.
 for (const keepsake of ["thermos", "raven-figurine"]) start.items[id(keepsake)].holder = id("staff-kitchen");
+start.items[id("station-key")].holder = "pond";
 // A real local journey retains its opening ledger after leaving the forest.
 start.opening.crossed = true;
 start.opening.met.moth = 0;

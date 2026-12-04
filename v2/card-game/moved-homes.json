@@ -1,4 +1,5 @@
 {
+  "elysium-wayfinder": "station",
   "greek-household-token": "greek-sanctuary",
   "greek-story-aeschylus-agamemnon-object": "greek-argos-palace",
   "greek-story-aeschylus-eumenides-object": "greek-areopagus",
@@ -27,6 +28,7 @@
   "hoppycat-loop-token": "hoppycat-halfway-tea-garden",
   "hoppycat-meraki-brush": "hoppycat-meraki-atelier",
   "hoppycat-unfinished-prism": "hoppycat-prism-foundry",
+  "ratiradio-station-key": "pond",
   "willows-pipe": "willows-swede",
   "willows-rope": "willows-bank",
   "willows-sheet": "willows-landing"

@@ -1292,9 +1292,7 @@ export function packProblems(
                 Array.isArray(pack.choices) &&
                 pack.choices.some((c) => c?.id === choice),
             ))) &&
-        (owns(places, i.holder) ||
-          owns(avatars, i.holder) ||
-          hub?.places?.includes(i.holder)),
+        (anyPlace(i.holder) || owns(avatars, i.holder)),
       `item ${id} is invalid`,
     );
     check(

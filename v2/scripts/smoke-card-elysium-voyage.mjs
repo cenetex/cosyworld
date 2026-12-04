@@ -28,19 +28,16 @@ const generatedPortrait = await readFile(
 );
 
 function ordinaryStart() {
-  for (let seed = 1; seed <= 128; seed++) {
-    const initial = createWorld({ seed });
-    if (initial.items[wayfinder]?.holder !== "station") continue;
-    initial.actors.vale.place = "station";
-    initial.revision = initial.turn = DAYLIGHT_TURNS - 2;
-    const { world } = dispatchShared({
-      op: "create",
-      save: encodeSave(initial),
-    });
-    world.actors.mara.place = "pond";
-    return world;
-  }
-  assert.fail("a seeded run places the Wayfinder at the Empty Station");
+  const initial = createWorld({ seed: 1 });
+  initial.items[wayfinder].holder = "station";
+  initial.actors.vale.place = "station";
+  initial.revision = initial.turn = DAYLIGHT_TURNS - 2;
+  const { world } = dispatchShared({
+    op: "create",
+    save: encodeSave(initial),
+  });
+  world.actors.mara.place = "pond";
+  return world;
 }
 
 async function personalIntroduction(browser, origin) {
