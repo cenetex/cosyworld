@@ -1,6 +1,7 @@
 import { newMemories, profiles, upgradeSightings, upgradeSubjectMemories } from "./memory.mjs";
 import {
   packDefinitions,
+  canonicalPlace,
   conditionsMet,
   entityEnabled,
   packEntity,
@@ -148,6 +149,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
     if (greekRevision < 56) settleGreekPaperwork(s);
     if (greekRevision < 58) settleGreekWars(s);
+    if (greekRevision === 62) retireFactionPosts(s);
     if (greekRevision < 43) {
       reconcileGreekHoney(s);
       retainGreekResponseHistory(s);
@@ -394,6 +396,26 @@ const formerGreekReturns = [
   ["greek-thrace", "greek-piraeus"],
   ["greek-underworld", "greek-colonus"],
 ];
+
+// Only revision 62 opened these bypasses and put the two story residents on duty.
+function retireFactionPosts(s) {
+  delete s.actors["greek-story-aeschylus-suppliant-women-second"]?.guarding;
+  delete s.actors["greek-colonus-theseus"]?.guarding;
+  const closed = new Set(["greek-road-oeta-pass", "greek-road-troezen-coast"]);
+  for (const actor of Object.values(s.actors))
+    if (closed.has(actor.place)) actor.place = canonicalPlace(actor.place);
+  for (const item of Object.values(s.items))
+    if (closed.has(item.holder)) item.holder = canonicalPlace(item.holder);
+  s.standoffs = s.standoffs.filter((c) => !closed.has(c.location));
+  const former = [
+    ["greek-seven-gates", "greek-road-oeta-pass"],
+    ["greek-road-oeta-pass", "greek-trachis"],
+    ["greek-road-athens-piraeus", "greek-road-troezen-coast"],
+    ["greek-road-troezen-coast", "greek-troezen"],
+    ["greek-road-athens-eleusis", "greek-colonus"],
+  ];
+  forgetRouteEdges(s, new Set(former.flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`])));
+}
 
 function reconcileGreekRoutes(s) {
   const live = new Set(authoredRouteEdges().map((edge) => edge.join(">")));

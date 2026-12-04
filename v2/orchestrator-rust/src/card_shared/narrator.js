@@ -2394,7 +2394,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 61,
+        revision: 63,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3420,6 +3420,22 @@
             backdrop: "assets/greek-drama/colonists-road.svg",
             retired: true
           },
+          "greek-road-oeta-pass": {
+            name: "The Cithaeron\u2013Oeta Pass",
+            exits: [
+              "greek-seven-gates"
+            ],
+            backdrop: "assets/greek-drama/oeta-road.svg",
+            retired: true
+          },
+          "greek-road-troezen-coast": {
+            name: "The Troezen Coastal Track",
+            exits: [
+              "greek-troezen"
+            ],
+            backdrop: "assets/greek-drama/black-sea-road.svg",
+            retired: true
+          },
           "greek-road-saronic": {
             name: "The Saronic Road",
             seed: "The road runs west along the gulf from Piraeus Quays to the Argolid Crossroads.",
@@ -3939,6 +3955,66 @@
               sore: "private defiance presented as settled law"
             }
           },
+          "greek-theban-guard": {
+            name: "Theban Guard",
+            place: "greek-north-gate",
+            home: "greek-north-gate",
+            seed: "The Theban Guard wears Tyrian purple and carries the seven gates of Thebes on her shield.",
+            portrait: "assets/greek-drama/guard-theban.webp",
+            tastes: {
+              likes: "reports from the other six gates",
+              sore: "a gate left unbarred"
+            },
+            travels: false
+          },
+          "greek-attic-guard": {
+            name: "Attic Guard",
+            place: "greek-road-athens-piraeus",
+            home: "greek-road-athens-piraeus",
+            seed: "The Attic Guard wears a lapis-blue cloak and carries the owl of Athens on his shield.",
+            portrait: "assets/greek-drama/guard-attic.webp",
+            tastes: {
+              likes: "news from the olive groves",
+              sore: "axes among the sacred trees"
+            },
+            travels: false
+          },
+          "greek-argive-guard": {
+            name: "Argive Guard",
+            place: "greek-argolid-road",
+            home: "greek-argolid-road",
+            seed: "The Argive Guard wears a green cloak and bears a white horse on his shield.",
+            portrait: "assets/greek-drama/guard-argive.webp",
+            tastes: {
+              likes: "water laid out for travelers",
+              sore: "horses ridden hard past the altar"
+            },
+            travels: false
+          },
+          "greek-spartan-guard": {
+            name: "Spartan Guard",
+            place: "greek-road-cithaeron-eleusis",
+            home: "greek-road-cithaeron-eleusis",
+            seed: "The Spartan Guard keeps watch in a scarlet cloak, a lambda painted on his shield.",
+            portrait: "assets/greek-drama/guard-spartan.webp",
+            tastes: {
+              likes: "a watch relieved on time",
+              sore: "a signal called too soon"
+            },
+            travels: false
+          },
+          "greek-oedipus-guard": {
+            name: "House Guard of Oedipus",
+            place: "greek-cadmea-street",
+            home: "greek-cadmea-street",
+            seed: "The house guard wears ivory and carries an indigo branch on his shield on the approach to Oedipus\u2019s house.",
+            portrait: "assets/greek-drama/guard-oedipus.webp",
+            tastes: {
+              likes: "visitors who give their names",
+              sore: "a stranger claiming kinship"
+            },
+            travels: false
+          },
           "greek-guard": {
             name: "The Gate Guard",
             place: "greek-gate",
@@ -3960,8 +4036,8 @@
               "greek-creon-writ": 7,
               "greek-olive-branch": 6
             },
-            seed: "The Gate Guard of Thebes.",
-            portrait: "assets/greek-drama/chthonic-guard.png",
+            seed: "Creon\u2019s Gate Guard wears royal gold and carries a bronze sun on his shield.",
+            portrait: "assets/greek-drama/guard-royal.webp",
             tastes: {
               likes: "an unambiguous instruction, returning alive",
               sore: "being blamed for things outside his sight"
@@ -17559,6 +17635,11 @@
             "greek-antigone",
             "greek-ismene",
             "greek-creon",
+            "greek-theban-guard",
+            "greek-attic-guard",
+            "greek-argive-guard",
+            "greek-spartan-guard",
+            "greek-oedipus-guard",
             "greek-guard",
             "greek-baker",
             "greek-elder",
@@ -18424,8 +18505,13 @@
             members: [
               "greek-story-euripides-phoenician-women-first",
               "greek-story-aeschylus-seven-thebes-first",
-              "greek-story-aeschylus-seven-thebes-second"
-            ]
+              "greek-story-aeschylus-seven-thebes-second",
+              "greek-theban-guard"
+            ],
+            guard: "greek-theban-guard",
+            posts: [],
+            want: "greek-olive-branch",
+            forbids: "greek-shovel"
           },
           "greek-argives": {
             name: "the Argives",
@@ -18435,9 +18521,10 @@
               "greek-argive-mother",
               "greek-iphis",
               "greek-story-aeschylus-suppliant-women-first",
-              "greek-story-aeschylus-suppliant-women-second"
+              "greek-story-aeschylus-suppliant-women-second",
+              "greek-argive-guard"
             ],
-            guard: "greek-story-aeschylus-suppliant-women-second",
+            guard: "greek-argive-guard",
             posts: [],
             want: "greek-shovel",
             forbids: "greek-creon-writ"
@@ -18451,9 +18538,10 @@
               "greek-story-aristophanes-peace-first",
               "greek-theseus",
               "greek-colonus-theseus",
-              "greek-colonus-keeper"
+              "greek-colonus-keeper",
+              "greek-attic-guard"
             ],
-            guard: "greek-colonus-theseus",
+            guard: "greek-attic-guard",
             posts: [],
             want: "greek-oil-flask",
             forbids: "greek-creon-writ"
@@ -18463,8 +18551,13 @@
             leader: "greek-story-aristophanes-lysistrata-second",
             members: [
               "greek-story-aristophanes-lysistrata-second",
-              "greek-story-aristophanes-acharnians-second"
-            ]
+              "greek-story-aristophanes-acharnians-second",
+              "greek-spartan-guard"
+            ],
+            guard: "greek-spartan-guard",
+            posts: [],
+            want: "greek-provisions",
+            forbids: "greek-oil-flask"
           },
           "greek-creons-thebes": {
             name: "Creon\u2019s Thebes",
@@ -18489,9 +18582,10 @@
             leader: "greek-antigone",
             members: [
               "greek-antigone",
-              "greek-ismene"
+              "greek-ismene",
+              "greek-oedipus-guard"
             ],
-            guard: "greek-antigone",
+            guard: "greek-oedipus-guard",
             posts: [],
             want: "greek-household-token",
             forbids: "greek-creon-writ"
@@ -25574,7 +25668,8 @@
           "greek-argos-tomb"
         ],
         coast: [
-          "greek-argos-sanctuary"
+          "greek-argos-sanctuary",
+          "greek-road-troezen-coast"
         ],
         court: [
           "greek-argos-palace",
@@ -25604,7 +25699,8 @@
           "greek-trachis"
         ],
         open: [
-          "greek-oeta"
+          "greek-oeta",
+          "greek-road-oeta-pass"
         ],
         court: [
           "greek-pherae"
@@ -28901,6 +28997,10 @@
     Object.entries(packPlaces).filter(([, place]) => place.retired === true && !place.road).map(([id, place]) => [id, place.exits[0]])
   );
   var retiredPlace = (id) => retiredPlaces.has(id);
+  var canonicalPlace = (id) => {
+    const end = localRoadEnds(id)?.[0] || id;
+    return retiredPlaces.get(end) || end;
+  };
   var transports = merge("transports");
   var packPeople = merge("avatars");
   var packFixtures = merge("fixtures");
@@ -32769,6 +32869,7 @@
       if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
       if (greekRevision < 56) settleGreekPaperwork(s);
       if (greekRevision < 58) settleGreekWars(s);
+      if (greekRevision === 62) retireFactionPosts(s);
       if (greekRevision < 43) {
         reconcileGreekHoney(s);
         retainGreekResponseHistory(s);
@@ -32980,6 +33081,24 @@
     ["greek-thrace", "greek-piraeus"],
     ["greek-underworld", "greek-colonus"]
   ];
+  function retireFactionPosts(s) {
+    delete s.actors["greek-story-aeschylus-suppliant-women-second"]?.guarding;
+    delete s.actors["greek-colonus-theseus"]?.guarding;
+    const closed = /* @__PURE__ */ new Set(["greek-road-oeta-pass", "greek-road-troezen-coast"]);
+    for (const actor of Object.values(s.actors))
+      if (closed.has(actor.place)) actor.place = canonicalPlace(actor.place);
+    for (const item of Object.values(s.items))
+      if (closed.has(item.holder)) item.holder = canonicalPlace(item.holder);
+    s.standoffs = s.standoffs.filter((c) => !closed.has(c.location));
+    const former = [
+      ["greek-seven-gates", "greek-road-oeta-pass"],
+      ["greek-road-oeta-pass", "greek-trachis"],
+      ["greek-road-athens-piraeus", "greek-road-troezen-coast"],
+      ["greek-road-troezen-coast", "greek-troezen"],
+      ["greek-road-athens-eleusis", "greek-colonus"]
+    ];
+    forgetRouteEdges(s, new Set(former.flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`])));
+  }
   function reconcileGreekRoutes(s) {
     const live = new Set(authoredRouteEdges().map((edge) => edge.join(">")));
     const obsolete = formerGreekReturns.map((edge) => edge.join(">")).filter((edge) => !live.has(edge));
@@ -35113,12 +35232,12 @@
         ]
       },
       {
-        stem: "greek-guard",
+        stem: "greek-royal-guard",
         actorIds: [
           "greek-guard"
         ],
         name: "The Gate Guard",
-        reference: "assets/greek-drama/chthonic-guard.png",
+        reference: "assets/greek-drama/guard-royal.webp",
         nativeFacing: "left",
         poses: [
           "attack",
@@ -35829,6 +35948,9 @@
       )
     ],
     left: [
+      ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(
+        (name) => `assets/greek-drama/guard-${name}.webp`
+      ),
       ...[
         "greek-colonus-theseus.png",
         "greek-marathon-alcmene.png",

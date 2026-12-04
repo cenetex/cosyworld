@@ -1421,6 +1421,33 @@
       "phone": "assets/optimized/phone/webp/combat/greek-rhapsode-hit.webp",
       "phoneHash": "bbe050e845fb8aa555e14184407aadbb8fc8f3e8b51a90a5586cbe06d863e7e3"
     },
+    "assets/combat/greek-royal-guard-attack.webp": {
+      "sourceHash": "240cfba9e31b0d40c59412699a470f051b453566a162cb1c12abe891c1cafe91",
+      "stage": "assets/combat/greek-royal-guard-attack.webp",
+      "stageHash": "240cfba9e31b0d40c59412699a470f051b453566a162cb1c12abe891c1cafe91",
+      "card": "assets/optimized/card/webp/combat/greek-royal-guard-attack.webp",
+      "cardHash": "34bdd06f29f4b507d792e5652b00caac27de4465eb1981a65f881be6caa09a66",
+      "phone": "assets/combat/greek-royal-guard-attack.webp",
+      "phoneHash": "240cfba9e31b0d40c59412699a470f051b453566a162cb1c12abe891c1cafe91"
+    },
+    "assets/combat/greek-royal-guard-guard.webp": {
+      "sourceHash": "59c05643aa2b4f4b080aedc39de7a246abacff9fa19d07af9d64db7bb9c6f20d",
+      "stage": "assets/combat/greek-royal-guard-guard.webp",
+      "stageHash": "59c05643aa2b4f4b080aedc39de7a246abacff9fa19d07af9d64db7bb9c6f20d",
+      "card": "assets/optimized/card/webp/combat/greek-royal-guard-guard.webp",
+      "cardHash": "f8898ed18fcf84e0cc1aa6182190d7d52be19cd7f380c7d2545279587e6f2219",
+      "phone": "assets/combat/greek-royal-guard-guard.webp",
+      "phoneHash": "59c05643aa2b4f4b080aedc39de7a246abacff9fa19d07af9d64db7bb9c6f20d"
+    },
+    "assets/combat/greek-royal-guard-hit.webp": {
+      "sourceHash": "c3079da57e5217296743fdc57edebb71784011658c4f288e68c8b2bde40b2013",
+      "stage": "assets/combat/greek-royal-guard-hit.webp",
+      "stageHash": "c3079da57e5217296743fdc57edebb71784011658c4f288e68c8b2bde40b2013",
+      "card": "assets/optimized/card/webp/combat/greek-royal-guard-hit.webp",
+      "cardHash": "b2a7010aa4ebd9f96bab5cd63df57f6a28079c5cf5baeeef69dffee7f011ff74",
+      "phone": "assets/combat/greek-royal-guard-hit.webp",
+      "phoneHash": "c3079da57e5217296743fdc57edebb71784011658c4f288e68c8b2bde40b2013"
+    },
     "assets/combat/greek-shipmaster-attack.webp": {
       "sourceHash": "c342f9175da0b4eb2ec6562e5814f5c1a489a47c8599d63f16e1955d4261770a",
       "stage": "assets/combat/greek-shipmaster-attack.webp",
@@ -3203,15 +3230,6 @@
       "phone": "assets/optimized/phone/png/greek-drama/chthonic-ferryman.webp",
       "phoneHash": "4ea307f04180c74f8df10fae6d359077a8478a24c0bd9e1f7242cf02b163f94e"
     },
-    "assets/greek-drama/chthonic-guard.png": {
-      "sourceHash": "14b1fdce81b903d39726d75c5f16c4f1375ff5e5dc8f8d07496b87fbcc9a0402",
-      "stage": "assets/optimized/stage/png/greek-drama/chthonic-guard.webp",
-      "stageHash": "cdfa4ec8c5ec248605f6e799525a836ac2716a993e44f5c3950c16fc75c8f92e",
-      "card": "assets/optimized/card/png/greek-drama/chthonic-guard.webp",
-      "cardHash": "21545c3063cab544f919bf32482791ffdf7f41b17c0c7c2cb2140023585511f6",
-      "phone": "assets/optimized/phone/png/greek-drama/chthonic-guard.webp",
-      "phoneHash": "12d8eeb49d3d189ce8d2f1f58fea68f361d2667b338ddc349b204794289dab7a"
-    },
     "assets/greek-drama/chthonic-ismene.png": {
       "sourceHash": "73ea9c0504277380a52dcc04fbf4eac0df658dec278d9210f80430a0e37f16c5",
       "stage": "assets/optimized/stage/png/greek-drama/chthonic-ismene.webp",
@@ -3356,6 +3374,51 @@
       "phone": "assets/optimized/phone/png/greek-drama/grove-honey.webp",
       "phoneHash": "9918c61e8fbe61c8e31ee0d6366bde746f0f6f4f87a2edfbc0f1f9d976fa41a2"
     },
+    "assets/greek-drama/guard-argive.webp": {
+      "sourceHash": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a",
+      "stage": "assets/greek-drama/guard-argive.webp",
+      "stageHash": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a",
+      "card": "assets/greek-drama/guard-argive.webp",
+      "cardHash": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a",
+      "phone": "assets/greek-drama/guard-argive.webp",
+      "phoneHash": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a"
+    },
+    "assets/greek-drama/guard-attic.webp": {
+      "sourceHash": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e",
+      "stage": "assets/greek-drama/guard-attic.webp",
+      "stageHash": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e",
+      "card": "assets/greek-drama/guard-attic.webp",
+      "cardHash": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e",
+      "phone": "assets/greek-drama/guard-attic.webp",
+      "phoneHash": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e"
+    },
+    "assets/greek-drama/guard-oedipus.webp": {
+      "sourceHash": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444",
+      "stage": "assets/greek-drama/guard-oedipus.webp",
+      "stageHash": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444",
+      "card": "assets/greek-drama/guard-oedipus.webp",
+      "cardHash": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444",
+      "phone": "assets/greek-drama/guard-oedipus.webp",
+      "phoneHash": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444"
+    },
+    "assets/greek-drama/guard-royal.webp": {
+      "sourceHash": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8",
+      "stage": "assets/greek-drama/guard-royal.webp",
+      "stageHash": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8",
+      "card": "assets/greek-drama/guard-royal.webp",
+      "cardHash": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8",
+      "phone": "assets/greek-drama/guard-royal.webp",
+      "phoneHash": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8"
+    },
+    "assets/greek-drama/guard-spartan.webp": {
+      "sourceHash": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2",
+      "stage": "assets/greek-drama/guard-spartan.webp",
+      "stageHash": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2",
+      "card": "assets/greek-drama/guard-spartan.webp",
+      "cardHash": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2",
+      "phone": "assets/greek-drama/guard-spartan.webp",
+      "phoneHash": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2"
+    },
     "assets/greek-drama/guard-tablet.webp": {
       "sourceHash": "3d64f910dea0d6cd56be088b1c1fcd7ec9dc86331eff6eec7befcdaca9bed3d6",
       "stage": "assets/greek-drama/guard-tablet.webp",
@@ -3364,6 +3427,15 @@
       "cardHash": "cd720ad050cfc292c8015e25985db7dfa66d5ddbd19442f99d85f80dd0b0d772",
       "phone": "assets/optimized/phone/webp/greek-drama/guard-tablet.webp",
       "phoneHash": "3123dc89293c62d903c92ce0ba79b07b56e3fcfe7cea681e9488772417e52104"
+    },
+    "assets/greek-drama/guard-theban.webp": {
+      "sourceHash": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741",
+      "stage": "assets/greek-drama/guard-theban.webp",
+      "stageHash": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741",
+      "card": "assets/greek-drama/guard-theban.webp",
+      "cardHash": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741",
+      "phone": "assets/greek-drama/guard-theban.webp",
+      "phoneHash": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
     },
     "assets/greek-drama/harbor-day.webp": {
       "sourceHash": "b535244774382afc8a6440e292f1c51698375717d4473f3c70b5c16fff3e4425",

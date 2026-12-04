@@ -103,7 +103,8 @@
         "greek-argos-tomb"
       ],
       "coast": [
-        "greek-argos-sanctuary"
+        "greek-argos-sanctuary",
+        "greek-road-troezen-coast"
       ],
       "court": [
         "greek-argos-palace",
@@ -133,7 +134,8 @@
         "greek-trachis"
       ],
       "open": [
-        "greek-oeta"
+        "greek-oeta",
+        "greek-road-oeta-pass"
       ],
       "court": [
         "greek-pherae"

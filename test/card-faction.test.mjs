@@ -38,7 +38,6 @@ const GUARD = "greek-guard",
   DANAID = "greek-story-aeschylus-suppliant-women-second",
   PELASGUS = "greek-story-aeschylus-suppliant-women-first",
   NURSE = "greek-story-euripides-medea-first",
-  THESEUS = "greek-colonus-theseus",
   ALTAR = "greek-argos-sanctuary",
   CROSSROADS = "greek-argolid-road",
   CORINTH = "greek-corinth",
@@ -140,19 +139,27 @@ describe("a faction's guard in the pack data", () => {
     expect(factionProblems(greek)).toEqual([]);
     expect(packProblems(greek).filter((p) => /faction|war/.test(p))).toEqual([]);
     expect(factions().map((f) => [f.id, f.guard])).toEqual([
-      ["greek-argives", DANAID],
-      ["greek-athenians", THESEUS],
+      ["greek-thebans", "greek-theban-guard"],
+      ["greek-argives", "greek-argive-guard"],
+      ["greek-athenians", "greek-attic-guard"],
+      ["greek-spartans", "greek-spartan-guard"],
       ["greek-creons-thebes", GUARD],
-      ["greek-house-of-oedipus", "greek-antigone"],
+      ["greek-house-of-oedipus", "greek-oedipus-guard"],
     ]);
     const whole = structuredClone(greek);
     for (const { id, ...f } of REQUESTED)
       whole.factions[id] = { ...whole.factions[id], ...f };
     expect(factionProblems(whole)).toEqual([]);
-    for (const { id, posts, ...rest } of REQUESTED) {
-      expect(greek.factions[id]).toMatchObject(rest);
+    for (const { id, posts, members, want, forbids } of REQUESTED) {
+      expect(greek.factions[id]).toMatchObject({ want, forbids });
+      expect(greek.factions[id].members).toEqual(expect.arrayContaining(members));
       expect(posts).toEqual(expect.arrayContaining(greek.factions[id].posts));
     }
+    const portraits = Object.values(greek.factions).map(({ guard }) => {
+      expect(greek.release.avatars).toContain(guard);
+      return greek.avatars[guard].portrait;
+    });
+    expect(new Set(portraits).size).toBe(portraits.length);
   });
 });
 
@@ -202,7 +209,7 @@ describe("at ease or aroused, read from where things are", () => {
     hold(s, WRIT, "greek-eleusis");
     expect(factionMood(s, argos).forbiddenAt).toBe("greek-eleusis");
     hold(s, WRIT, CROSSROADS);
-    expect(factionMood(s, argos).forbiddenAt).toBe(null);
+    expect(factionMood(s, argos).forbiddenAt).toBe(CROSSROADS);
     factionData.override = REQUESTED;
     expect(factionMood(s, faction("greek-argives")).forbiddenAt).toBe(CROSSROADS);
     hold(s, WRIT, "greek-athens");
@@ -215,10 +222,12 @@ describe("at ease or aroused, read from where things are", () => {
     expect(
       factionTable(s).map((f) => [f.id, f.atEase, f.guardAt, f.guarding, f.post?.to ?? null]),
     ).toEqual([
-      ["greek-argives", true, ALTAR, null, null],
-      ["greek-athenians", true, "greek-colonus", null, null],
+      ["greek-thebans", false, "greek-north-gate", null, null],
+      ["greek-argives", true, CROSSROADS, null, null],
+      ["greek-athenians", true, "greek-road-athens-piraeus", null, null],
+      ["greek-spartans", true, "greek-road-cithaeron-eleusis", null, null],
       ["greek-creons-thebes", false, GATE, FIELD, FIELD],
-      ["greek-house-of-oedipus", false, GATE, null, null],
+      ["greek-house-of-oedipus", false, "greek-cadmea-street", null, null],
     ]);
     expect(row(s, "greek-creons-thebes").forbiddenAt).toBe(GATE);
     expect(placeText(s, ALTAR)).not.toMatch(/guards the way/u);

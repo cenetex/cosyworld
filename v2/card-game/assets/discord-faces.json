@@ -773,5 +773,35 @@
   "x": 0.292,
   "y": 0,
   "size": 0.328
+ },
+ "assets/greek-drama/guard-theban.webp": {
+  "x": 0.21,
+  "y": 0.047,
+  "size": 0.56
+ },
+ "assets/greek-drama/guard-attic.webp": {
+  "x": 0.2,
+  "y": 0.029,
+  "size": 0.56
+ },
+ "assets/greek-drama/guard-argive.webp": {
+  "x": 0.22,
+  "y": 0.029,
+  "size": 0.56
+ },
+ "assets/greek-drama/guard-spartan.webp": {
+  "x": 0.17,
+  "y": 0.029,
+  "size": 0.56
+ },
+ "assets/greek-drama/guard-oedipus.webp": {
+  "x": 0.19,
+  "y": 0.052,
+  "size": 0.56
+ },
+ "assets/greek-drama/guard-royal.webp": {
+  "x": 0.2,
+  "y": 0.049,
+  "size": 0.56
  }
 }
