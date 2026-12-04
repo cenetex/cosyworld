@@ -2394,7 +2394,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 63,
+        revision: 64,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2782,7 +2782,8 @@
             name: "Colonus Grove",
             exits: [
               "greek-attic-farm",
-              "greek-academy"
+              "greek-academy",
+              "greek-road-isthmian-grove"
             ],
             backdrop: "assets/greek-drama/open-door-colonus.webp",
             seed: "Before the brothers die at Thebes, the exiled Oedipus asks to stay in the sacred grove."
@@ -2964,7 +2965,8 @@
             name: "Medea\u2019s House in Corinth",
             exits: [
               "greek-argos-sanctuary",
-              "greek-troezen"
+              "greek-troezen",
+              "greek-road-isthmian-grove"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-corinth.webp",
             seed: "The conflict of Medea is unfolding here."
@@ -2972,7 +2974,8 @@
           "greek-troezen": {
             name: "The Palace Steps at Troezen",
             exits: [
-              "greek-corinth"
+              "greek-corinth",
+              "greek-road-troezen-coast"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-troezen.webp",
             seed: "The conflict of Hippolytus is unfolding here."
@@ -2990,7 +2993,8 @@
             name: "House at Trachis",
             exits: [
               "greek-oeta",
-              "greek-pherae"
+              "greek-pherae",
+              "greek-road-oeta-pass"
             ],
             backdrop: "assets/greek-drama/book-two-trachis-day.webp",
             seed: "The conflict of Women of Trachis is unfolding here."
@@ -3420,21 +3424,44 @@
             backdrop: "assets/greek-drama/colonists-road.svg",
             retired: true
           },
+          "greek-road-isthmian-grove": {
+            name: "The Isthmian Olive Road",
+            seed: "The ruts of olive carts lead from Corinth across the isthmus to the grove at Colonus.",
+            exits: [
+              "greek-corinth",
+              "greek-colonus"
+            ],
+            road: [
+              "greek-corinth",
+              "greek-colonus"
+            ],
+            backdrop: "assets/greek-drama/isthmian-grove-day.webp"
+          },
           "greek-road-oeta-pass": {
             name: "The Cithaeron\u2013Oeta Pass",
+            seed: "A cairn marks the mountain path from the Seventh Gate to Trachis.",
             exits: [
-              "greek-seven-gates"
+              "greek-seven-gates",
+              "greek-trachis"
             ],
-            backdrop: "assets/greek-drama/oeta-road.svg",
-            retired: true
+            road: [
+              "greek-seven-gates",
+              "greek-trachis"
+            ],
+            backdrop: "assets/greek-drama/oeta-pass-day.webp"
           },
           "greek-road-troezen-coast": {
             name: "The Troezen Coastal Track",
+            seed: "A coastal track runs from the Areopagus to Troezen above the Saronic Gulf.",
             exits: [
+              "greek-areopagus",
               "greek-troezen"
             ],
-            backdrop: "assets/greek-drama/black-sea-road.svg",
-            retired: true
+            road: [
+              "greek-areopagus",
+              "greek-troezen"
+            ],
+            backdrop: "assets/greek-drama/troezen-coast-day.webp"
           },
           "greek-road-saronic": {
             name: "The Saronic Road",
@@ -3650,7 +3677,8 @@
             name: "The Seventh Gate of Thebes",
             exits: [
               "greek-cadmea-street",
-              "greek-cithaeron-shrine"
+              "greek-cithaeron-shrine",
+              "greek-road-oeta-pass"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-seven-gates.webp",
             seed: "The Argive army is outside the walls, before the deaths of the brothers."
@@ -3710,7 +3738,8 @@
           "greek-areopagus": {
             name: "The Court on the Areopagus",
             exits: [
-              "greek-acropolis"
+              "greek-acropolis",
+              "greek-road-troezen-coast"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-areopagus.webp",
             seed: "Athena has called the city\u2019s first court to hear Orestes and the Furies."
@@ -17603,6 +17632,9 @@
             "greek-trojan-camp",
             "greek-road-royal",
             "greek-road-scythia",
+            "greek-road-isthmian-grove",
+            "greek-road-oeta-pass",
+            "greek-road-troezen-coast",
             "greek-cadmea-street",
             "greek-acharnae-stall",
             "greek-susa",
@@ -25657,6 +25689,7 @@
         grove: [
           "greek-festival",
           "greek-colonus",
+          "greek-road-isthmian-grove",
           "greek-eleusis",
           "greek-eleusis-lower-precinct",
           "greek-bird-wilderness"
@@ -33084,7 +33117,9 @@
   function retireFactionPosts(s) {
     delete s.actors["greek-story-aeschylus-suppliant-women-second"]?.guarding;
     delete s.actors["greek-colonus-theseus"]?.guarding;
-    const closed = /* @__PURE__ */ new Set(["greek-road-oeta-pass", "greek-road-troezen-coast"]);
+    const closed = new Set(
+      ["greek-road-oeta-pass", "greek-road-troezen-coast"].filter((id) => canonicalPlace(id) !== id)
+    );
     for (const actor of Object.values(s.actors))
       if (closed.has(actor.place)) actor.place = canonicalPlace(actor.place);
     for (const item of Object.values(s.items))
@@ -33097,7 +33132,9 @@
       ["greek-road-troezen-coast", "greek-troezen"],
       ["greek-road-athens-eleusis", "greek-colonus"]
     ];
-    forgetRouteEdges(s, new Set(former.flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`])));
+    const live = new Set(authoredRouteEdges().map((edge) => edge.join(">")));
+    const oldEdges = former.flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`]);
+    forgetRouteEdges(s, new Set(oldEdges.filter((edge) => !live.has(edge))));
   }
   function reconcileGreekRoutes(s) {
     const live = new Set(authoredRouteEdges().map((edge) => edge.join(">")));
@@ -33892,6 +33929,9 @@
     "greek-road-piraeus-eleusis": art("attic-road-night"),
     "greek-road-colonus-eleusis": art("attic-road-night"),
     "greek-road-colonus-marathon": art("attic-road-night"),
+    "greek-road-oeta-pass": art("oeta-pass-night"),
+    "greek-road-troezen-coast": art("troezen-coast-night"),
+    "greek-road-isthmian-grove": art("isthmian-grove-night"),
     "greek-aulis": art("aulis-anchorage-night"),
     "greek-troy": art("trojan-walls-night"),
     "greek-trojan-camp": art("trojan-night-camp-night"),
@@ -33918,6 +33958,9 @@
     "greek-colonus": "in Colonus Grove",
     "greek-eleusis": "at the Eleusinian Sanctuary",
     "greek-road-athens-eleusis": "on the Sacred Way",
+    "greek-road-oeta-pass": "on the Cithaeron\u2013Oeta Pass",
+    "greek-road-troezen-coast": "on the Troezen Coastal Track",
+    "greek-road-isthmian-grove": "on the Isthmian Olive Road",
     "greek-marathon": "at Marathon Altar",
     "greek-aulis": "at Aulis Anchorage",
     "greek-troy": "by the Trojan walls",

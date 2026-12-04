@@ -378,22 +378,9 @@ describe("nobody is trapped", () => {
     for (const f of factions()) expect(f.members).toContain(f.guard);
   });
 
-  it("names the requested posts that would seal places off, which the pack leaves out", () => {
+  it("keeps every place reachable around each requested post", () => {
     factionData.override = REQUESTED;
-    expect(
-      allPosts(factions())
-        .filter(([, post]) => sealsOff(post))
-        .map(([f, post]) => `${f.id} ${post.to}: ${sealsOff(post).join(" ")}`),
-    ).toEqual([
-      expect.stringMatching(/^greek-creons-thebes greek-colonus: greek-colonus greek-academy/u),
-      expect.stringMatching(/^greek-creons-thebes greek-delphi: greek-delphi greek-oeta/u),
-      expect.stringMatching(/^greek-athenians greek-colonus: /u),
-      expect.stringMatching(/^greek-athenians greek-delphi: /u),
-      "greek-athenians greek-corinth: greek-corinth greek-troezen",
-      expect.stringMatching(/^greek-argives greek-argos-sanctuary: greek-argos-sanctuary greek-argive-jury/u),
-      expect.stringMatching(/^greek-argives greek-delphi: /u),
-      "greek-argives greek-corinth: greek-corinth greek-troezen",
-    ]);
+    expect(allPosts(factions()).filter(([, post]) => sealsOff(post))).toEqual([]);
   });
 });
 

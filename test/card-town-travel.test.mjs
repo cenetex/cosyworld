@@ -26,6 +26,7 @@ describe("local town visits and road history", () => {
     );
     const attic = [
       "greek-athens",
+      "greek-areopagus",
       "greek-civic-avenue",
       "greek-city-road-fork",
       "greek-north-gate",
@@ -44,8 +45,10 @@ describe("local town visits and road history", () => {
       "greek-road-athens-marathon",
       "greek-road-athens-piraeus",
       "greek-road-cithaeron-eleusis",
+      "greek-road-isthmian-grove",
       "greek-road-sacred-way",
       "greek-road-saronic",
+      "greek-road-troezen-coast",
     ]);
     expect(exits(w, "greek-athens", "vale")).toEqual([
       "greek-acropolis",
@@ -59,6 +62,7 @@ describe("local town visits and road history", () => {
     expect(exits(w, "greek-colonus", "vale")).toEqual([
       "greek-attic-farm",
       "greek-academy",
+      "greek-road-isthmian-grove",
     ]);
     expect(exits(w, "greek-piraeus", "vale")).toEqual([
       "greek-road-athens-piraeus",
@@ -71,11 +75,14 @@ describe("local town visits and road history", () => {
       "greek-road-athens-marathon",
       "greek-road-athens-piraeus",
       "greek-road-cithaeron-eleusis",
+      "greek-road-isthmian-grove",
+      "greek-road-oeta-pass",
       "greek-road-royal",
       "greek-road-sacred-way",
       "greek-road-saronic",
       "greek-road-scythia",
       "greek-road-thebes",
+      "greek-road-troezen-coast",
     ]);
     expect(entityActive(w, "greek-road-north")).toBe(false);
     expect(entityActive(w, "greek-athens-harbor")).toBe(false);

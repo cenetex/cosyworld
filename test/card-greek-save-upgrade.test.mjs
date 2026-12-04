@@ -67,10 +67,16 @@ it("relieves the Danaid at a retired road post and keeps her relationships", asy
   saved.actors[danaid].trust.vale = 2;
   saved.actors.vale.place = "greek-road-oeta-pass";
   saved.items["greek-shovel"].holder = "greek-road-troezen-coast";
+  const liveEdge = ["greek-road-oeta-pass", "greek-trachis"];
+  const formerSpur = ["greek-road-athens-piraeus", "greek-road-troezen-coast"];
+  expect(saved.routeKnowledge[rhapsode]).toContainEqual(liveEdge);
+  expect(saved.routeKnowledge[rhapsode]).toContainEqual(formerSpur);
   prior.validateWorld(saved);
   const loaded = decodeSave(JSON.stringify(saved));
-  expect(loaded.actors.vale.place).toBe("greek-seven-gates");
-  expect(loaded.items["greek-shovel"].holder).toBe("greek-troezen");
+  expect(loaded.actors.vale.place).toBe("greek-road-oeta-pass");
+  expect(loaded.items["greek-shovel"].holder).toBe("greek-road-troezen-coast");
+  expect(loaded.routeKnowledge[rhapsode]).toContainEqual(liveEdge);
+  expect(loaded.routeKnowledge[rhapsode]).not.toContainEqual(formerSpur);
   expect(loaded.actors[danaid].trust.vale).toBe(2);
   expect(loaded.actors[danaid].guarding).toBeUndefined();
   expect(loaded.actors["greek-argive-guard"].place).toBe("greek-argolid-road");

@@ -3617,6 +3617,24 @@
       "phone": "assets/optimized/phone/png/greek-drama/household-token.webp",
       "phoneHash": "2239c7ae8cc3e012da86cfdd12fba9f235d2b0561f764189c4c77d0a644f201d"
     },
+    "assets/greek-drama/isthmian-grove-day.webp": {
+      "sourceHash": "bcf3307e9846a48c69fe833986c45a98646de4a9c972182fc773d3ed1d5d3d2c",
+      "stage": "assets/greek-drama/isthmian-grove-day.webp",
+      "stageHash": "bcf3307e9846a48c69fe833986c45a98646de4a9c972182fc773d3ed1d5d3d2c",
+      "card": "assets/optimized/card/webp/greek-drama/isthmian-grove-day.webp",
+      "cardHash": "712a99ffd14d40755a32a0f00510c91bd1446c14aaf228131679db7c2aa38581",
+      "phone": "assets/optimized/phone/webp/greek-drama/isthmian-grove-day.webp",
+      "phoneHash": "01a44ddb83055f1b152db8958fab28ca715ea8c7b1f155c81e714a377e6d851e"
+    },
+    "assets/greek-drama/isthmian-grove-night.webp": {
+      "sourceHash": "418c0924fb44cc0c976156c85912b0f887414c8d648e33c6ba6708c2aef3d11a",
+      "stage": "assets/greek-drama/isthmian-grove-night.webp",
+      "stageHash": "418c0924fb44cc0c976156c85912b0f887414c8d648e33c6ba6708c2aef3d11a",
+      "card": "assets/optimized/card/webp/greek-drama/isthmian-grove-night.webp",
+      "cardHash": "020983e382a7d567a3c8a6102d19b81fe90c6fd09cb6109bc6e988d7a1f13cae",
+      "phone": "assets/optimized/phone/webp/greek-drama/isthmian-grove-night.webp",
+      "phoneHash": "e4b331e5858c5c53353fb402dfdf073dada39fb1f6298b1028e28a72d5e134be"
+    },
     "assets/greek-drama/lemnian-cave-day.webp": {
       "sourceHash": "166478d015bea27d93a25177e86bb7a3d28498baf8acefaa3e98bf1f455185d1",
       "stage": "assets/greek-drama/lemnian-cave-day.webp",
@@ -3679,6 +3697,24 @@
       "cardHash": "cb769f2ddfbbf79f4909bbe3f573421714b69b5a2653d1725e4db91e5a4f0d45",
       "phone": "assets/optimized/phone/webp/greek-drama/myrine.webp",
       "phoneHash": "4467e21edabeb3c8e4f7427f51010617425d2fa25c677b186c18de14c6f90641"
+    },
+    "assets/greek-drama/oeta-pass-day.webp": {
+      "sourceHash": "e4058bfffbecf8a0b5e6e9e90035393bb54b7c065f36dc82f9ba2fbf1cdb7a95",
+      "stage": "assets/greek-drama/oeta-pass-day.webp",
+      "stageHash": "e4058bfffbecf8a0b5e6e9e90035393bb54b7c065f36dc82f9ba2fbf1cdb7a95",
+      "card": "assets/optimized/card/webp/greek-drama/oeta-pass-day.webp",
+      "cardHash": "1dacf7e5d1789926e51b2998747a6a80e455859e2fe0eb215ca2dfd803f7c4cf",
+      "phone": "assets/greek-drama/oeta-pass-day.webp",
+      "phoneHash": "e4058bfffbecf8a0b5e6e9e90035393bb54b7c065f36dc82f9ba2fbf1cdb7a95"
+    },
+    "assets/greek-drama/oeta-pass-night.webp": {
+      "sourceHash": "5a410b88d316cda63f76d1b0af1a54ef2e1e94fe72998ed54705dbf1fe409681",
+      "stage": "assets/greek-drama/oeta-pass-night.webp",
+      "stageHash": "5a410b88d316cda63f76d1b0af1a54ef2e1e94fe72998ed54705dbf1fe409681",
+      "card": "assets/optimized/card/webp/greek-drama/oeta-pass-night.webp",
+      "cardHash": "916ee0d2b1d4c66b30ec599e4557ef7dac1123d6f5d24bfa7aaca123d07856db",
+      "phone": "assets/greek-drama/oeta-pass-night.webp",
+      "phoneHash": "5a410b88d316cda63f76d1b0af1a54ef2e1e94fe72998ed54705dbf1fe409681"
     },
     "assets/greek-drama/oil-flask.png": {
       "sourceHash": "93a2cc9f0e8bfdc2b7da0077aa1f0f16f5e6768467f7a39489e9d3dc41dc6f3a",
@@ -6109,6 +6145,24 @@
       "cardHash": "329a2b6b51ca623ece6d5f6ed90a97cd8f427303f6bab691ae4455d7c19ac915",
       "phone": "assets/optimized/phone/webp/greek-drama/thracian-shore-night.webp",
       "phoneHash": "6d7f6e2d4d1899a0a016192cba7758d69a65e1c3283c38eee67c281de52b3826"
+    },
+    "assets/greek-drama/troezen-coast-day.webp": {
+      "sourceHash": "02aac2a87408fb016b57843310858fa4fed5c37e81ed7248a617b71400f24c62",
+      "stage": "assets/greek-drama/troezen-coast-day.webp",
+      "stageHash": "02aac2a87408fb016b57843310858fa4fed5c37e81ed7248a617b71400f24c62",
+      "card": "assets/optimized/card/webp/greek-drama/troezen-coast-day.webp",
+      "cardHash": "3accc66d555818e166644684b588618286da077677fa4788747bf9210aac1d66",
+      "phone": "assets/greek-drama/troezen-coast-day.webp",
+      "phoneHash": "02aac2a87408fb016b57843310858fa4fed5c37e81ed7248a617b71400f24c62"
+    },
+    "assets/greek-drama/troezen-coast-night.webp": {
+      "sourceHash": "0e1672a3361c958848c5f2e5d5a440b6bceda48ba1de6f1fd9766d1903db1ac3",
+      "stage": "assets/greek-drama/troezen-coast-night.webp",
+      "stageHash": "0e1672a3361c958848c5f2e5d5a440b6bceda48ba1de6f1fd9766d1903db1ac3",
+      "card": "assets/optimized/card/webp/greek-drama/troezen-coast-night.webp",
+      "cardHash": "9ad20657924d721cb22819f0aa9bd55c2d2e8bbfae811394a909758947cafb27",
+      "phone": "assets/greek-drama/troezen-coast-night.webp",
+      "phoneHash": "0e1672a3361c958848c5f2e5d5a440b6bceda48ba1de6f1fd9766d1903db1ac3"
     },
     "assets/greek-drama/trojan-night-camp-day.webp": {
       "sourceHash": "7669f0a43c3f6d9520b858f0e0cf4394107f7242d653e5a55ac3f08f970bea20",

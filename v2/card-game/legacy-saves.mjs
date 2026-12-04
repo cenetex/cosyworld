@@ -397,11 +397,13 @@ const formerGreekReturns = [
   ["greek-underworld", "greek-colonus"],
 ];
 
-// Only revision 62 opened these bypasses and put the two story residents on duty.
+// Revision 62 used story residents as guards and had different bypass junctions.
 function retireFactionPosts(s) {
   delete s.actors["greek-story-aeschylus-suppliant-women-second"]?.guarding;
   delete s.actors["greek-colonus-theseus"]?.guarding;
-  const closed = new Set(["greek-road-oeta-pass", "greek-road-troezen-coast"]);
+  const closed = new Set(
+    ["greek-road-oeta-pass", "greek-road-troezen-coast"].filter((id) => canonicalPlace(id) !== id),
+  );
   for (const actor of Object.values(s.actors))
     if (closed.has(actor.place)) actor.place = canonicalPlace(actor.place);
   for (const item of Object.values(s.items))
@@ -414,7 +416,9 @@ function retireFactionPosts(s) {
     ["greek-road-troezen-coast", "greek-troezen"],
     ["greek-road-athens-eleusis", "greek-colonus"],
   ];
-  forgetRouteEdges(s, new Set(former.flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`])));
+  const live = new Set(authoredRouteEdges().map((edge) => edge.join(">")));
+  const oldEdges = former.flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`]);
+  forgetRouteEdges(s, new Set(oldEdges.filter((edge) => !live.has(edge))));
 }
 
 function reconcileGreekRoutes(s) {

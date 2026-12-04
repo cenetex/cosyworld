@@ -41,6 +41,9 @@ function towns() {
 }
 
 const ROADS = [
+  ["greek-road-isthmian-grove", "greek-corinth", "greek-colonus"],
+  ["greek-road-oeta-pass", "greek-seven-gates", "greek-trachis"],
+  ["greek-road-troezen-coast", "greek-areopagus", "greek-troezen"],
   ["greek-road-sacred-way", "greek-civic-avenue", "greek-delphi"],
   ["greek-oeta", "greek-delphi", "greek-trachis"],
   ["greek-road-royal", "greek-troy", "greek-susa"],
