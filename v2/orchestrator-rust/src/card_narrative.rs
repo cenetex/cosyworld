@@ -740,6 +740,7 @@ fn valid_outcome(outcome: &TurnOutcome) -> bool {
             | "light"
             | "snuff"
             | "ring"
+            | "bury"
             | "refuel"
             | "cover"
             | "threaten"

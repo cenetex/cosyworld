@@ -512,6 +512,7 @@ import { lapseOffer } from "./offer-chance.mjs";
 import { settlePlaceCards, validPlaceCard } from "./quest-deck.mjs";
 import { canSacrifice, giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { shadeOnly } from "./world/prophecy.mjs";
+import { buryOffers, buryShade } from "./world/burial.mjs";
 import { settleStops, unmetAt } from "./world/stops.mjs";
 const keepsForGood = (id) => forest.people[id]?.keepsForGood === true;
 export { boxOffer, lockedOffer, placeOffer, questOffers, residentOffer, residentOffers };
@@ -1547,6 +1548,7 @@ export function legalActions(s, actor = currentActor(s)) {
     });
   if (actor === currentActor(s) || controlledByHuman(s, actor))
     out.push(...tarotActions(s, actor, offer));
+  out.push(...buryOffers(s, actor, offer, nameOf));
   // A sleeping resident is asked, traded with and invited only once awake;
   // a Give it keeps for waking (rules 100).
   const open = roomLocked(s, here, actor, out).filter(
@@ -2274,6 +2276,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         portraitModel = a.target;
       break;
     }
+    case "bury": buryShade(s, a.target); break;
     case "ring":
       // Any sound made here disturbs the residents resting here.
       for (const line of disturb(s, here)) text += ` ${line}`;
@@ -3624,6 +3627,7 @@ export function validateWorld(s) {
     "light",
     "snuff",
     "ring",
+    "bury",
     "refuel",
     "eat",
     "cover",

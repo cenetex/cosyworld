@@ -2,12 +2,16 @@ import { entityActive, packPeople } from "../pack-registry.mjs";
 import { humanAvatarIds } from "../human-cast.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
+import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 
 const FORESIGHT_LIMIT = 5;
 const fateOf = (s, id) => s.actors[id]?.fate?.state;
+const night = (s) => Math.floor((s.turn ?? 0) / DAYLIGHT_TURNS) % 2 === 1;
+export const shadeUnseen = (s, id) => fateOf(s, id) === "shade" && !night(s);
 export const shadeOnly = (s, actor, a) =>
   fateOf(s, actor) !== "grave" && fateOf(s, a.target) !== "grave" &&
-  (fateOf(s, actor) !== "shade" || ["talk", "wait"].includes(a.kind)) &&
+  !shadeUnseen(s, a.target) &&
+  (fateOf(s, actor) !== "shade" || (night(s) ? ["talk", "wait"] : ["wait"]).includes(a.kind)) &&
   (!["attack", "threaten", "intercept"].includes(a.kind) || fateOf(s, a.target) !== "shade");
 
 const doomable = (s, id, prophet) =>
