@@ -8,6 +8,7 @@ import { residentPortrait } from "./resident-portrait.mjs";
 import { rarityForm } from "./rarity-portraits.mjs";
 import { flipStagePortrait, nativePortraitFacing } from "./portrait-facing.mjs";
 import { preferredLocations } from "./preferred-locations.mjs";
+import staging from "./stage.json" with { type: "json" };
 export { sceneChanges };
 
 // The lamp lights a place only while it shines there: held by someone in that
@@ -313,26 +314,7 @@ function exchangeCast(world, line) {
 // Floor spots as [x %, lift] on the stage. Wide stages keep things beside the
 // dialogue; narrow stages stand fewer of them on the floor above it, and short
 // ones set them beside the hand at the front of the floor.
-const FLOOR_SPOTS = {
-  wide: [
-    [6, 2],
-    [15, 0],
-    [22, 4],
-    [78, 3],
-    [86, 0],
-    [94, 2],
-  ],
-  narrow: [
-    [8, 1],
-    [93, 0],
-    [24, 3],
-  ],
-  short: [
-    [6, 0],
-    [15, 2],
-    [93, 1],
-  ],
-};
+const FLOOR_SPOTS = staging.floorSpots;
 
 function floorHash(text) {
   let hash = 2166136261;
@@ -504,22 +486,14 @@ export function sceneStaging(
       )
     : order.length > 3
       ? order.map((_, i) => [
-          14 + (i * 72) / (order.length - 1),
-          i === 0 ? 0.85 : 0.7,
-          i === 0 ? 0 : 5,
+          staging.cast.crowd.from + (i * staging.cast.crowd.span) / (order.length - 1),
+          ...staging.cast.crowd[i === 0 ? "lead" : "rest"],
         ])
       : order.length === 3
-        ? [
-            [22, 1, 0],
-            [59, 0.84, 4],
-            [81, 0.76, 8],
-          ]
+        ? staging.cast.three
         : order.length === 2
-          ? [
-              [24, 1, 0],
-              [76, 0.9, 0],
-            ]
-          : [[50, 1, 0]];
+          ? staging.cast.two
+          : staging.cast.one;
   // A lone figure stands on the place's mark, which belongs to the painting
   // and so is not mirrored by the direction of arrival.
   const at = new Map(
