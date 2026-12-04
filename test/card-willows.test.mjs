@@ -579,45 +579,36 @@ describe("The Willows", () => {
       expect(mounted.packs[id]).toEqual(state);
   });
 
-  it("lets the Swede leave the world for good, and the canoe closes once his map is out of his hands", () => {
+  it("lets the Swede roam by canoe once it opens, map in hand, and never leave the world", () => {
+    expect(pack.choices.some((c) => c.id === "willows-swede-departs")).toBe(false);
+    expect(pack.avatars["willows-swede"].requires).toBeUndefined();
+    expect(pack.avatars["willows-swede"].home).toBe("willows-camp");
     let world = canoeReady(island());
-    let swede = world.actors["willows-swede"];
+    const swede = world.actors["willows-swede"];
     swede.place = "willows-landing";
-    swede.want = {
-      kind: "place",
-      target: "pond",
-      since: world.turn,
-      refusals: 0,
-    };
-    for (
-      let i = 0;
-      i < 8 && !world.packs.willows.flags["willows-swede-gone"];
-      i++
-    )
+    swede.want = { kind: "place", target: "pond", since: world.turn, refusals: 0 };
+    for (let i = 0; i < 8 && world.actors["willows-swede"].place !== "pond"; i++)
       world = act(world, { kind: "wait" });
-    expect(world.packs.willows.flags["willows-swede-gone"]).toBe(true);
-    expect(entityActive(world, "willows-swede")).toBe(false);
-    expect(world.items[MAP].holder).toBe("willows-landing");
-    expect(world.items[PADDLE].holder).toBe("willows-landing");
-    expect(canoe(world)).toBe(false);
-    expect(canoe(world, "pond", "willows-landing")).toBe(false);
-    const shared = dispatchShared({
-      op: "create",
-      save: encodeSave(world),
-    }).world;
+    expect(world.actors["willows-swede"].place).toBe("pond");
+    expect(entityActive(world, "willows-swede")).toBe(true);
+    expect(world.packs.willows.flags["willows-swede-gone"]).toBeUndefined();
+    expect(world.items[MAP].holder).toBe("willows-swede");
+    expect(canoe(world)).toBe(true);
+    expect(canoe(world, "pond", "willows-landing")).toBe(true);
+    const shut = structuredClone(world);
+    shut.items[PADDLE].holder = "willows-camp";
+    expect(canoe(shut, "pond", "willows-landing")).toBe(false);
     const view = dispatchShared({
       op: "view",
-      world: shared,
+      world: dispatchShared({ op: "create", save: encodeSave(world) }).world,
       actor: "vale",
       claimed: ["vale"],
       present: ["vale"],
     });
-    expect(view.actions.some((a) => a.target === "willows-swede")).toBe(false);
-    for (let i = 0; i < 6; i++) world = act(world, { kind: "wait" });
-    expect(world.actors["willows-swede"].place).toBe("pond");
+    expect(view.world.actors["willows-swede"].place).toBe("pond");
   });
 
-  it("lets the Swede leave for good when invited aboard", () => {
+  it("lets the Swede travel along when invited aboard, and stay in the world", () => {
     let world = createWorld({ seed: 7 });
     world.actors.vale.place = "pond";
     world.crossings["pond-greek-harbor"].discovered = true;
@@ -628,18 +619,19 @@ describe("The Willows", () => {
     world.actors["willows-swede"].place = "willows-landing";
     world.actors["willows-swede"].trust.vale = 2;
     world = act(world, { kind: "accompany", target: "willows-swede", destination: "greek-ship" });
-    expect(world.packs.willows.flags["willows-swede-gone"]).toBe(true);
-    expect(entityActive(world, "willows-swede")).toBe(false);
-    expect(world.actors.vale.companion).toBeUndefined();
-    const old = JSON.parse(encodeSave(world));
-    old.actors.vale.companion = "willows-swede";
-    const shared = dispatchShared({ op: "create", save: encodeSave(world) }).world;
-    shared.actors.vale.companion = "willows-swede";
-    for (const loaded of [
-      decodeSave(JSON.stringify(old)),
-      dispatchShared({ op: "upgrade", from: "full-card-world/194", world: shared }).world,
-    ])
-      expect(loaded.actors.vale.companion).toBeUndefined();
+    expect(world.actors["willows-swede"].place).toBe("greek-ship");
+    expect(entityActive(world, "willows-swede")).toBe(true);
+    expect(world.items[MAP].holder).toBe("willows-swede");
+  });
+
+  it("names a dropped item once, with no doubled article", () => {
+    let world = meetVodnik(createWorld({ seed: 7 }));
+    world = act(world, { kind: "threaten", target: VODNIK, item: MAP });
+    for (let i = 0; i < 12 && world.items[MAP].holder === VODNIK; i++)
+      world = act(world, { kind: "attack", target: VODNIK });
+    const line = world.log.find((e) => e.verb === "attack" && /drops/.test(e.text)).text;
+    expect(line).toMatch(/drops The Swede's Map\./);
+    expect(line).not.toMatch(/the The/);
   });
 
   it("paces the willows nearer by night and keeps night signs to the dark", () => {

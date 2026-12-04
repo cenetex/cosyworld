@@ -1047,7 +1047,7 @@ function defeatInStandoff(s, c, winner, loser, here) {
   for (const id of dropped)
     transfer(s, id, here, `${nameOf(loser)} yields ${theName(id)}.`);
   if (dropped.length)
-    text += ` ${nameOf(loser)} drops the ${dropped.map(nameOf).join(", the ")}.`;
+    text += ` ${nameOf(loser)} drops ${dropped.map(theName).join(", ")}.`;
   if (lossCount >= DEFEATS_TO_SEND_HOME) delete defeats[loser];
   else defeats[loser] = lossCount;
   const outcome = sentHome ? "sent-home" : "yield";

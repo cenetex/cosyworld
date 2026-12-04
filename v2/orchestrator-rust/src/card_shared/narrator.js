@@ -21531,7 +21531,7 @@
         entry: "willows-landing",
         continuity: {
           startingEra: "willows-island",
-          policy: "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodn\xEDk keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it.",
+          policy: "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodn\xEDk keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it. Then the Swede roams like any resident, with River Camp his home.",
           groups: []
         },
         places: {
@@ -21792,7 +21792,8 @@
             },
             values: {
               "willows-pipe": 8,
-              "willows-rope": 10
+              "willows-rope": 10,
+              "willows-map": 10
             },
             want: {
               kind: "item",
@@ -21808,13 +21809,6 @@
                 kind: "holding",
                 item: "willows-map",
                 actor: "willows-swede"
-              }
-            ],
-            requires: [
-              {
-                kind: "flag",
-                key: "willows-swede-gone",
-                value: false
               }
             ]
           },
@@ -22165,22 +22159,6 @@
             ],
             on: "talk",
             humanOnly: true
-          },
-          {
-            id: "willows-swede-departs",
-            subject: "willows-swede",
-            at: "willows-landing",
-            on: "depart",
-            text: "The Swede leaves the island without looking back. The willows close over the place where he went.",
-            summary: "The Swede left the island for good.",
-            requires: [],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-swede-gone",
-                value: true
-              }
-            ]
           }
         ],
         sources: [
