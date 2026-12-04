@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
-import { DAYLIGHT_TURNS } from "../card-game/pack-rules.mjs";
+import { DAYLIGHT_TURNS } from "../card-game/rules.mjs";
 import { heldItem } from "../card-game/held-item.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import { createServer } from "../card-game/serve.mjs";
