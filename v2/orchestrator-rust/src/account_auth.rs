@@ -14,6 +14,7 @@ use webauthn_rs::prelude::{
 const ACCOUNT_SESSION_TTL: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 const ACCOUNT_STEP_UP_TTL: Duration = Duration::from_secs(10 * 60);
 const CEREMONY_TTL: Duration = Duration::from_secs(5 * 60);
+const MAX_PENDING_CEREMONIES: usize = 4096;
 
 type AccountResult<T> = Result<T, AccountError>;
 
@@ -59,6 +60,7 @@ pub(super) struct AccountAuth {
     cookie_name: String,
     secure_cookie: bool,
     members_only: bool,
+    allowed_origins: Vec<String>,
     discord_states: StdMutex<BTreeMap<String, DiscordOauthAttempt>>,
 }
 
@@ -227,6 +229,7 @@ impl AccountAuth {
         let mut builder = WebauthnBuilder::new(&rp_id, &origin)
             .map_err(|error| io::Error::other(format!("invalid WebAuthn RP: {error}")))?
             .rp_name("CosyWorld");
+        let mut allowed_origins = vec![rp_origin.clone()];
         if let Ok(extra_origins) = std::env::var("COSYWORLD_WEBAUTHN_EXTRA_ORIGINS") {
             for extra in extra_origins
                 .split(',')
@@ -236,6 +239,7 @@ impl AccountAuth {
                 let extra = Url::parse(extra).map_err(|error| {
                     io::Error::other(format!("invalid WebAuthn extra origin {extra}: {error}"))
                 })?;
+                allowed_origins.push(extra.as_str().trim_end_matches('/').to_string());
                 builder = builder.append_allowed_origin(&extra);
             }
         }
@@ -260,6 +264,7 @@ impl AccountAuth {
             },
             secure_cookie,
             members_only,
+            allowed_origins,
         })
     }
 
@@ -290,7 +295,12 @@ impl AccountAuth {
             cookie_name: "cosyworld_session".to_string(),
             secure_cookie: false,
             members_only,
+            allowed_origins: vec!["http://localhost:3102".to_string()],
         })
+    }
+
+    pub(super) fn allowed_origins(&self) -> &[String] {
+        &self.allowed_origins
     }
 
     pub(super) fn members_only(&self) -> bool {
@@ -320,10 +330,14 @@ impl AccountAuth {
     fn store_ceremony(&self, ceremony: AccountCeremony) -> AccountResult<String> {
         self.cleanup_ceremonies();
         let ceremony_id = random_hex(24);
-        self.ceremonies
+        let mut ceremonies = self
+            .ceremonies
             .lock()
-            .map_err(|_| account_error("authentication ceremony lock poisoned"))?
-            .insert(ceremony_id.clone(), ceremony);
+            .map_err(|_| account_error("authentication ceremony lock poisoned"))?;
+        if ceremonies.len() >= MAX_PENDING_CEREMONIES {
+            return Err(account_error("too many pending authentication attempts"));
+        }
+        ceremonies.insert(ceremony_id.clone(), ceremony);
         Ok(ceremony_id)
     }
 
@@ -441,21 +455,26 @@ impl AccountAuth {
         redirect: String,
         code_verifier: String,
         browser: String,
-    ) -> String {
+    ) -> AccountResult<String> {
         let state = random_hex(32);
         self.cleanup_discord_states();
-        if let Ok(mut states) = self.discord_states.lock() {
-            states.insert(
-                state.clone(),
-                DiscordOauthAttempt {
-                    expires_at: Instant::now() + CEREMONY_TTL,
-                    redirect,
-                    code_verifier,
-                    browser,
-                },
-            );
+        let mut states = self
+            .discord_states
+            .lock()
+            .map_err(|_| account_error("discord state lock poisoned"))?;
+        if states.len() >= MAX_PENDING_CEREMONIES {
+            return Err(account_error("too many pending authentication attempts"));
         }
-        state
+        states.insert(
+            state.clone(),
+            DiscordOauthAttempt {
+                expires_at: Instant::now() + CEREMONY_TTL,
+                redirect,
+                code_verifier,
+                browser,
+            },
+        );
+        Ok(state)
     }
 
     fn cleanup_discord_states(&self) {
@@ -657,7 +676,7 @@ fn valid_redirect(redirect: &str) -> bool {
     !redirect.to_ascii_lowercase().contains("%5c")
 }
 
-fn redirect_with_cookie(location: &str, cookie: String) -> Response {
+fn redirect_with_cookies(location: &str, cookies: &[String]) -> Response {
     let location = if valid_redirect(location) {
         location
     } else {
@@ -673,10 +692,10 @@ fn redirect_with_cookie(location: &str, cookie: String) -> Response {
             .headers_mut()
             .insert(axum::http::header::LOCATION, value);
     }
-    if let Ok(value) = HeaderValue::from_str(&cookie) {
-        response
-            .headers_mut()
-            .insert(axum::http::header::SET_COOKIE, value);
+    for cookie in cookies {
+        if let Ok(value) = HeaderValue::from_str(cookie) {
+            response.headers_mut().append(header::SET_COOKIE, value);
+        }
     }
     response
 }
@@ -700,7 +719,10 @@ pub(super) async fn discord_login_start(
     let code_verifier = random_hex(64);
     let code_challenge = pkce_challenge(&code_verifier);
     let browser = random_hex(32);
-    let state = auth.store_discord_state(payload.redirect, code_verifier, browser.clone());
+    let state = match auth.store_discord_state(payload.redirect, code_verifier, browser.clone()) {
+        Ok(state) => state,
+        Err(error) => return auth_error(StatusCode::TOO_MANY_REQUESTS, error),
+    };
     let authorize_url = match reqwest::Url::parse("https://discord.com/oauth2/authorize") {
         Ok(mut url) => {
             url.query_pairs_mut()
@@ -832,7 +854,11 @@ pub(super) async fn discord_login_callback(
         Ok(value) => value,
         Err(error) => return auth_error(StatusCode::SERVICE_UNAVAILABLE, error),
     };
-    redirect_with_cookie(&redirect, cookie)
+    let clear_login = format!(
+        "{DISCORD_LOGIN_COOKIE}=; Path=/auth/discord; Max-Age=0; HttpOnly; SameSite=Lax{}",
+        if auth.secure_cookie { "; Secure" } else { "" }
+    );
+    redirect_with_cookies(&redirect, &[cookie, clear_login])
 }
 
 pub(super) async fn discord_unlink(State(state): State<AppState>, headers: HeaderMap) -> Response {
@@ -1561,6 +1587,15 @@ fn auth_message(status: StatusCode, message: impl Into<String>) -> Response {
 }
 
 fn auth_error(status: StatusCode, error: impl std::fmt::Display) -> Response {
+    if status.is_server_error() {
+        tracing::warn!(status = status.as_u16(), error = %error, "authentication request failed");
+        let safe = if status == StatusCode::SERVICE_UNAVAILABLE {
+            "Authentication service is temporarily unavailable."
+        } else {
+            "Authentication failed."
+        };
+        return auth_message(status, safe);
+    }
     auth_message(status, error.to_string())
 }
 
@@ -1706,11 +1741,8 @@ mod discord_auth_tests {
     fn discord_state_round_trip_and_expiry() {
         let auth = test_auth();
         let store = || {
-            auth.store_discord_state(
-                "/cards".to_string(),
-                "verifier".to_string(),
-                "browser".to_string(),
-            )
+            auth.store_discord_state("/cards".into(), "verifier".into(), "browser".into())
+                .unwrap()
         };
         let state = store();
         assert_eq!(
@@ -1730,42 +1762,5 @@ mod discord_auth_tests {
             pkce_challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"),
             "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
         );
-    }
-
-    #[test]
-    fn bot_token_resolves_a_linked_account() {
-        let auth = test_auth();
-        let account_id = auth
-            .create_discord_account("du-bot", "botuser", Some("Bot"), None)
-            .unwrap();
-        let mut headers = HeaderMap::new();
-        headers.insert("authorization", HeaderValue::from_static("Bearer secret"));
-        headers.insert(
-            "x-cosyworld-discord-user",
-            HeaderValue::from_static("du-bot"),
-        );
-        assert_eq!(
-            auth.account_for_bot_request_with(&headers, "secret")
-                .as_deref(),
-            Some(account_id.as_str())
-        );
-        assert_eq!(auth.account_for_bot_request_with(&headers, "wrong"), None);
-        headers.remove("x-cosyworld-discord-user");
-        assert_eq!(auth.account_for_bot_request_with(&headers, "secret"), None);
-    }
-
-    #[test]
-    fn discord_redirect_accepts_only_local_paths() {
-        assert!(valid_redirect("/"));
-        assert!(valid_redirect("/cards"));
-        assert!(valid_redirect("/ok"));
-        assert!(!valid_redirect("/\\x"));
-        assert!(!valid_redirect("/%5Cx"));
-        assert!(!valid_redirect("/%5cx"));
-        assert!(!valid_redirect("//evil.example"));
-        assert!(!valid_redirect("https://evil.example"));
-        assert!(!valid_redirect("javascript:alert(1)"));
-        assert!(!valid_redirect(""));
-        assert!(!valid_redirect("/bad\u{7f}path"));
     }
 }

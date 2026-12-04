@@ -70,7 +70,7 @@ pub(crate) async fn members_only_gate(
     }
     match auth.authenticated_user_id(request.headers()) {
         Ok(Some(_)) => next.run(request).await,
-        _ => (
+        Ok(None) => (
             StatusCode::UNAUTHORIZED,
             [(header::CACHE_CONTROL, "no-store")],
             Json(serde_json::json!({
@@ -80,6 +80,18 @@ pub(crate) async fn members_only_gate(
             })),
         )
             .into_response(),
+        Err(error) => {
+            tracing::warn!(error = %error, "members-only auth check failed");
+            (
+                StatusCode::SERVICE_UNAVAILABLE,
+                [(header::CACHE_CONTROL, "no-store")],
+                Json(serde_json::json!({
+                    "ok": false,
+                    "error": "Authentication service is temporarily unavailable.",
+                })),
+            )
+                .into_response()
+        }
     }
 }
 
