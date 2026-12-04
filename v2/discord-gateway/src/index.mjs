@@ -1,7 +1,7 @@
 import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
 import { readConfig } from "./config.mjs";
 import { commandDefinitions, dispatch } from "./commands.mjs";
-import { ensureChannel, guildState, loadState, saveState, sender } from "./channel.mjs";
+import { ensureChannel, ensureWebhook, guildState, loadState, saveState, sender } from "./channel.mjs";
 import { castDue, castOf, createRoom, createStats, record, seed, summary, trim } from "./room.mjs";
 import { startHealth } from "./health.mjs";
 import { wait } from "./beats.mjs";
@@ -100,12 +100,30 @@ async function watch(guild) {
   rooms.set(found.channel.id, room);
 }
 
+const repairs = new Map();
+
+function repairWebhook(room) {
+  if (repairs.has(room.guildId)) return repairs.get(room.guildId);
+  const job = (async () => {
+    const channel = channels.get(room.channelId);
+    if (channel) {
+      const hook = await ensureWebhook(channel, { botUserId: client.user.id, log, guildId: room.guildId });
+      if (hook) {
+        webhooks.set(room.channelId, hook);
+        room.webhookId = hook.id;
+        return;
+      }
+    }
+    const guild = client.guilds.cache.get(room.guildId);
+    if (guild) await watch(guild);
+  })().finally(() => repairs.delete(room.guildId));
+  repairs.set(room.guildId, job);
+  return job;
+}
+
 const send = sender(
   (room) => webhooks.get(room.channelId),
-  (room) => {
-    const guild = client.guilds.cache.get(room.guildId);
-    return guild ? watch(guild) : null;
-  },
+  repairWebhook,
   { log },
 );
 
@@ -221,9 +239,16 @@ client.on(Events.InteractionCreate, async (interaction) => {
   }
 });
 
+client.on(Events.Error, (error) => {
+  log(`discord client error: ${error?.code ?? error?.message ?? "error"}`);
+});
+
 for (const signal of ["SIGTERM", "SIGINT"]) {
   process.once(signal, () => {
     log(summary(stats));
+    for (const room of rooms.values()) hush(room);
+    save();
+    client.destroy();
     process.exit(0);
   });
 }
@@ -236,4 +261,7 @@ startHealth(8080, () => ({
   startedAt,
 }));
 
-client.login(config.DISCORD_TOKEN);
+client.login(config.DISCORD_TOKEN).catch((error) => {
+  log(`discord login failed: ${error?.code ?? error?.message ?? "error"}`);
+  process.exit(1);
+});

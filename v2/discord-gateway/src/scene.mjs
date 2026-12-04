@@ -1,9 +1,11 @@
 import sharp from "sharp";
 
+sharp.cache({ memory: 16, files: 0 });
+
 const WIDTH = 1200;
 const MOST = 6;
 const TIMEOUT_MS = 15000;
-const KEPT = 64;
+const KEPT = 32;
 const TINT = 0.16;
 const BOX = { side: 0.07, top: 0.08, floor: 0.05 };
 
@@ -98,10 +100,14 @@ async function compose(scene, fetch) {
   const placed = [];
   const prop = Math.min(104, Math.max(56, H * 0.1));
   let drawnCount = 0;
+  let missed = 0;
   const lay = async (url, x, bottom, width, height) => {
     const frame = { left: Math.round(x - width / 2), top: Math.round(H - bottom - height), width, height };
     const drawn = await cutout(fetch, url, frame, tint);
-    if (!drawn) return [];
+    if (!drawn) {
+      missed += 1;
+      return [];
+    }
     drawnCount += 1;
     const under = shadow(width * 0.8);
     return [
@@ -120,23 +126,46 @@ async function compose(scene, fetch) {
     placed.push(await lay(figure.url, left + (wide * figure.x) / 100, ground + (figure.floor / 100) * tall, (height * 2) / 3, height));
   }
   if (!drawnCount) return null;
-  return sharp(back.data).composite(placed.flat()).webp({ quality: 82 }).toBuffer();
+  const buffer = await sharp(back.data).composite(placed.flat()).webp({ quality: 82 }).toBuffer();
+  return { buffer, complete: missed === 0 };
+}
+
+function cacheKey(scene) {
+  return [
+    scene.key,
+    scene.backdrop,
+    ...scene.figures.map((f) => f.url),
+    "|",
+    ...scene.items.map((i) => i.url),
+  ].join("\n");
 }
 
 export function sceneDrawer(fetch, kept = new Map()) {
+  const inflight = new Map();
   return async (scene) => {
     if (!scene) return null;
-    if (kept.has(scene.key)) return kept.get(scene.key);
-    let drawn = null;
-    try {
-      drawn = await compose(scene, fetch);
-    } catch {
-      drawn = null;
+    const key = cacheKey(scene);
+    if (kept.has(key)) {
+      const hit = kept.get(key);
+      kept.delete(key);
+      kept.set(key, hit);
+      return hit;
     }
-    if (drawn) {
-      kept.set(scene.key, drawn);
-      if (kept.size > KEPT) kept.delete(kept.keys().next().value);
-    }
-    return drawn;
+    if (inflight.has(key)) return inflight.get(key);
+    const job = (async () => {
+      let result = null;
+      try {
+        result = await compose(scene, fetch);
+      } catch {
+        result = null;
+      }
+      if (result?.buffer && result.complete) {
+        kept.set(key, result.buffer);
+        if (kept.size > KEPT) kept.delete(kept.keys().next().value);
+      }
+      return result?.buffer ?? null;
+    })().finally(() => inflight.delete(key));
+    inflight.set(key, job);
+    return job;
   };
 }
