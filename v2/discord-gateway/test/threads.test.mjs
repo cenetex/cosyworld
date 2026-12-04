@@ -150,7 +150,7 @@ test("a place thread asks for a line the way the server accepts it: no long resi
   assert.equal(fixed.sent.at(-1).content, "And it keeps what it hears.");
 });
 
-test("a place posts its picture in the room when talk starts there, opens its thread on that post, and posts again only after an hour of quiet", async () => {
+test("a place opens its thread when talk starts there, posts its picture inside that thread, and posts again only after an hour of quiet", async () => {
   let clock = NOW;
   const at = (seq, place, text) => ({ ...line(seq, place, "Pip", text), at: clock });
   const pages = [{ cursor: 1, lines: [at(1, "pond", "One."), at(1, "attic", "Dust.")] }, { cursor: 2, lines: [at(2, "pond", "Two.")] }];
@@ -166,19 +166,19 @@ test("a place posts its picture in the room when talk starts there, opens its th
   pages.push({ cursor: 3, lines: [at(3, "pond", "Three."), at(3, "pond", "Four.")] });
   await follow(fixed.room, fixed.deps);
   const picture = { username: "The pond", avatarURL: "https://cosyworld.example/card-game/assets/pond.webp", embeds: [{ image: { url: "https://cosyworld.example/card-game/assets/pond.webp" } }], allowedMentions: { parse: [] } };
-  assert.deepEqual(fixed.sent[0], picture);
-  assert.deepEqual(fixed.sent[4], { content: "<#t1>", ...picture });
+  assert.deepEqual(fixed.sent[0], { threadId: "t1", ...picture });
+  assert.deepEqual(fixed.sent[4], { threadId: "t1", ...picture });
   assert.deepEqual(fixed.sent.map((sent) => [sent.threadId ?? "room", sent.content ?? "picture"]), [
-    ["room", "picture"],
+    ["t1", "picture"],
     ["t1", "One."],
     ["t2", "Dust."],
     ["t1", "Two."],
-    ["room", "<#t1>"],
+    ["t1", "picture"],
     ["t1", "Three."],
     ["t1", "Four."],
   ]);
   assert.deepEqual(fixed.opened, [
-    { name: "The pond", startMessage: "m1", autoArchiveDuration: 10080 },
+    { name: "The pond", type: 11, autoArchiveDuration: 10080 },
     { name: "The attic", type: 11, autoArchiveDuration: 10080 },
   ]);
   assert.equal(fixed.deps.stats.actions.place, 2);
@@ -189,7 +189,7 @@ test("a place whose thread is older than its picture posts once, a refused post 
   const known = fixture([{ cursor: 5, lines: [line(5, "pond", "Pip", "Hello.")] }], { picture });
   known.state.guilds.g1 = { scenes: 4, threads: { pond: "old" } };
   await follow(known.room, known.deps);
-  assert.deepEqual(known.sent.map((sent) => [sent.threadId ?? "room", sent.content]), [["room", "<#old>"], ["old", "Hello."]]);
+  assert.deepEqual(known.sent.map((sent) => [sent.threadId ?? "room", sent.content ?? "picture"]), [["old", "picture"], ["old", "Hello."]]);
   const refused = fixture([{ cursor: 5, lines: [line(5, "pond", "Pip", "Hello.")] }], {
     picture,
     send: async (_room, payload) => (payload.embeds ? Promise.reject(Object.assign(new Error("no"), { code: 50013 })) : refused.sent.push(payload)),
@@ -240,6 +240,7 @@ test("a place post carries the drawn scene as its picture when one is drawn", as
   fixed.state.guilds.g1 = { scenes: 0 };
   await follow(fixed.room, fixed.deps);
   assert.deepEqual(asked, [["pond", { standing: { pip: "pond" }, lying: { reed: "pond" } }]]);
+  assert.equal(fixed.sent[0].threadId, "t1");
   assert.deepEqual(fixed.sent[0].files, [{ attachment: drawn, name: "scene.webp" }]);
   assert.deepEqual(fixed.sent[0].embeds, [{ image: { url: "attachment://scene.webp" } }]);
   assert.equal(fixed.sent[0].avatarURL, "https://cosyworld.example/card-game/assets/pond.webp");
