@@ -46,28 +46,38 @@ its own voice and its own signs. The camp and the bank join only through it.
 
 The kit is three things: the Worn Paddle, the Tent Rope and the Swede's Map.
 The river took the map. The vodník, the Danube water-man, keeps it. He stands
-on the willow road every night (`appearsWhen: daylight night`) and is gone by
-day, and what he holds goes with him. He wants the Swede's Pipe, which lies on
-the same road. He will not pick it up himself (`minTrust`), so it waits there
-for the traveller. Trade him the pipe for the map, or fight him for it: beaten,
-he drops the map on the road (`defeatInStandoff`). The Swede holds the Tent
-Rope and wants his map. He trades the rope for it and gives it for nothing
-else. The paddle hangs face down in the roots below the bank (`sealed`) until
-someone waits there holding the rope and fishes it up (`willows-hook-paddle`).
+on the willow road as its guard (`world-life.json` `guards`): while he is there
+the way between the thicket and the bank is shut both ways. He wants the
+Swede's Pipe, which lies on the same road. He will not pick it up himself
+(`minTrust`), so it waits there for the traveller.
+
+Trade him the pipe and he hands over the map. Holding the pipe releases him
+(`anchored.until`): he leaves his post and roams like any resident, and the road
+stays open. Fight him instead and, beaten at his post, he drops the map on the
+road and is knocked through to the bank (`defeatInStandoff`). Without the map
+he walks only by night (`appearsWhen`), so the road is open by day and he comes
+back to shut it every night.
+
+The Swede holds the Tent Rope and wants his map. He trades the rope for it and
+gives it for nothing else. The paddle hangs face down in the roots below the
+bank (`sealed`) until someone waits there holding the rope and fishes it up
+(`willows-hook-paddle`).
 
 While the paddle lies at the landing and the Swede holds his map, the canoe is
 mended: anyone may paddle it between the landing and Black Pond, and the Swede
-leaves his camp as a travelling resident (`stayUntil`). Take either away and
-both wait again. Once it opens he roams like any resident, by canoe to Black
-Pond and beyond, with River Camp his home and the map in his hand, so the
-canoe stays open wherever he goes while the paddle lies at the landing.
+leaves his camp to roam. Take either away and both wait again. Every way off the
+island also asks that whoever carries the map carries the pipe too, so the
+Swede leaves the Willows only with his pipe, alone or invited. Without it he
+roams inside the Willows, with River Camp his home and the map in his hand.
 
 The Swede's Pipe lies somewhere on the island, cold, with sand in the bowl. He
 values it above anything else here. Given back, it stays in his hands; talk
 with him at his fire while he holds it and he smokes and says the one thing he
 will say about the willows ("still they hum"), and trusts the giver enough to
 travel with them (`willows-light-pipe`, trust 2). The pipe is one thing two
-residents want: trade it to the vodník and the Swede never smokes it.
+residents want. Trade it to the vodník for a quiet road, and the Swede never
+leaves. Give it to the Swede and he can leave, but the map must be fought for
+and the road shuts every night.
 
 The open canoe crossing selects `landing-mended.webp` by day, using the same
 conditions as travel. Taking the paddle or the map away removes that painting. The ordinary night and dark-mist ship

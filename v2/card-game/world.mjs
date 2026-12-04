@@ -184,6 +184,7 @@ import {
   newPackRecord,
   newTemperament,
   crossingBetween,
+  mayCrossAs,
   markCrossed,
   beginRound,
   holderBefore,
@@ -1156,7 +1157,10 @@ export function accompanyDecision(
     !controlledByHuman(s, companion) &&
     s.actors[actor].place === here &&
     (routeApproved || exits(s, here, actor).includes(destination));
-  if (!invited && !actorCanVisit(companion, destination, s))
+  if (
+    (!invited && !actorCanVisit(companion, destination, s)) ||
+    !mayCrossAs(s, crossingBetween(here, destination, s), companion)
+  )
     return { accepted: false, reason: "wants-something-else" };
   if (standoffFor(s, actor) || standoffFor(s, companion) || hostile(s, actor, companion))
     return { accepted: false, reason: "wants-something-else" };

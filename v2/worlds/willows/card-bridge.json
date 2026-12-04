@@ -56,6 +56,24 @@
               "dock": "@sea"
             }
           ]
+        },
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "holding",
+                "item": "willows-map",
+                "role": "actor"
+              }
+            },
+            {
+              "kind": "holding",
+              "item": "willows-pipe",
+              "role": "actor"
+            }
+          ]
         }
       ],
       "scenery": {
@@ -93,6 +111,24 @@
               "dock": "@sea"
             }
           ]
+        },
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "holding",
+                "item": "willows-map",
+                "role": "actor"
+              }
+            },
+            {
+              "kind": "holding",
+              "item": "willows-pipe",
+              "role": "actor"
+            }
+          ]
         }
       ],
       "scenery": {
@@ -115,6 +151,24 @@
           "kind": "holding",
           "item": "willows-map",
           "actor": "willows-swede"
+        },
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "holding",
+                "item": "willows-map",
+                "role": "actor"
+              }
+            },
+            {
+              "kind": "holding",
+              "item": "willows-pipe",
+              "role": "actor"
+            }
+          ]
         }
       ],
       "scenery": {
@@ -138,6 +192,24 @@
           "kind": "holding",
           "item": "willows-map",
           "actor": "willows-swede"
+        },
+        {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "holding",
+                "item": "willows-map",
+                "role": "actor"
+              }
+            },
+            {
+              "kind": "holding",
+              "item": "willows-pipe",
+              "role": "actor"
+            }
+          ]
         }
       ]
     }
