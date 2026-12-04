@@ -20,7 +20,7 @@ import {
 import { travelCard } from "../v2/card-game/scene.mjs";
 import { lanePath, lanesFrom, learnLane } from "../v2/card-game/pack-transport.mjs";
 import { openDoorStart, openSeas } from "./helpers/open-door.mjs";
-import { ajaxCamp } from "./helpers/b-ajax.mjs";
+import { ajaxCamp } from "./helpers/greek-ajax.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
 
 const docks = ["pond", "greek-harbor", "greek-piraeus"];

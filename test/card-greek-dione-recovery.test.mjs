@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { courseOptions } from "../v2/card-game/pack-transport.mjs";
 import { decodeSave, encodeSave, exits } from "../v2/card-game/world.mjs";
-import { ajaxTalk } from "./helpers/b-ajax.mjs";
+import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
 

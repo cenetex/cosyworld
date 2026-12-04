@@ -5,7 +5,7 @@ import { lanePath } from "../v2/card-game/pack-transport.mjs";
 import { decodeSave, exits } from "../v2/card-game/world.mjs";
 import { reload } from "./helpers/play.mjs";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
-import { ajaxTalk } from "./helpers/b-ajax.mjs";
+import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { hearHelenSongs } from "./helpers/greek-objects.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";

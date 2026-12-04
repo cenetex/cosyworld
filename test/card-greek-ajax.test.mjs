@@ -30,7 +30,7 @@ import {
   ajaxTalk,
   ajaxMove,
   ajaxState,
-} from "./helpers/b-ajax.mjs";
+} from "./helpers/greek-ajax.mjs";
 
 const pack = packDefinition("greek-drama");
 const campLane = "greek-trojan-camp-lane";
