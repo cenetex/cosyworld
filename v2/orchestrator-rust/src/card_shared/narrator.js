@@ -4809,6 +4809,73 @@
               }
             ]
           },
+          "greek-tiresias": {
+            name: "Tiresias",
+            place: "greek-sanctuary",
+            home: "greek-sanctuary",
+            levelAtHome: true,
+            startLevel: 11,
+            values: {},
+            seed: "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
+            portrait: "assets/greek-drama/chthonic-elder.png",
+            tastes: {
+              likes: "a guiding hand and a question asked plainly",
+              sore: "kings who pay for a hearing and then refuse it"
+            },
+            prophesies: [
+              1,
+              3,
+              5
+            ],
+            appearsWhen: [
+              {
+                kind: "level",
+                actor: "greek-colonus-keeper",
+                tier: "epic"
+              }
+            ],
+            poses: [
+              {
+                portrait: "assets/greek-drama/chthonic-elder.png",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "greek-tiresias",
+                    tier: "rare"
+                  }
+                ],
+                senses: [
+                  "blind"
+                ]
+              }
+            ],
+            wants: [
+              {
+                want: {
+                  kind: "person",
+                  target: "greek-creon"
+                }
+              },
+              {
+                want: {
+                  kind: "person",
+                  target: "greek-colonus-keeper"
+                }
+              },
+              {
+                want: {
+                  kind: "place",
+                  target: "greek-sanctuary",
+                  step: {
+                    verb: "lay",
+                    items: [
+                      "greek-olive-branch"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
           "greek-marathon-keeper": {
             name: "Demophon",
             place: "greek-marathon",

@@ -154,3 +154,18 @@ fn a_blind_speaker_hears_no_names_through_pronouns() {
         assert!(!heard.contains("goes by"), "{heard}");
     }
 }
+
+#[test]
+fn a_blind_prophet_still_names_the_doomed() {
+    let mut c = scene(true);
+    c.entities[0]
+        .facts
+        .push("I know Pip will die at home after rising once more.".into());
+    let heard = prompt(&c);
+    assert!(
+        heard.contains("I know Pip will die at home after rising once more."),
+        "{heard}"
+    );
+    assert_eq!(heard.matches("Pip").count(), 1, "{heard}");
+    assert!(!heard.contains("Bell"), "{heard}");
+}
