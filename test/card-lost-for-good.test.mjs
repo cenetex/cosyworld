@@ -1,6 +1,6 @@
 import "./helpers/no-dwell.mjs";
 import { questing } from "./helpers/first-quest.mjs";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
   createWorld as baseCreateWorld,
@@ -160,9 +160,26 @@ describe("a want on a thing that can never come back", () => {
   });
 
   describe("a made thing whose maker is gone for good", () => {
-    const leaving = packDefinitions
-      .flatMap((pack) => pack.choices || [])
-      .find((c) => c.on === "depart");
+    const willows = packDefinitions.find((pack) => pack.id === "willows");
+    const swede = willows.avatars["willows-swede"];
+    const leaving = {
+      id: "willows-test-departs",
+      subject: "willows-swede",
+      at: "willows-landing",
+      on: "depart",
+      text: "The Swede leaves the island without looking back.",
+      summary: "The Swede left the island for good.",
+      requires: [],
+      effects: [{ kind: "set_flag", key: "willows-test-gone", value: true }],
+    };
+    beforeAll(() => {
+      willows.choices.push(leaving);
+      swede.requires = [{ kind: "flag", key: "willows-test-gone", value: false }];
+    });
+    afterAll(() => {
+      willows.choices.splice(willows.choices.indexOf(leaving), 1);
+      delete swede.requires;
+    });
     const makers = Object.fromEntries(
       Object.keys(packThings)
         .filter((id) => packThings[id].locked)
