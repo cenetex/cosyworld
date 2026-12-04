@@ -12,11 +12,11 @@ import { perception } from "./perception.mjs";
 import { battleEvents, battleFacts } from "./battle-context.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodFact } from "./mood.mjs";
-import { residentPose } from "./scene.mjs";
+import { residentForm } from "./world/forms.mjs";
 
 const SENSES = ["blind"];
 export function sensesOf(world, id) {
-  const senses = residentPose(world, id)?.senses ?? packPeople[id]?.senses ?? [];
+  const senses = residentForm(world, id)?.senses ?? packPeople[id]?.senses ?? [];
   return senses.filter((sense) => SENSES.includes(sense));
 }
 
