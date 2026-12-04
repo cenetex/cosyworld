@@ -97,11 +97,8 @@ const guardedWay = (from, to) =>
     : isGuardable(to, from)
       ? [to, from]
       : null;
-// Who bars the way from `from` to `to`, in either direction, for
-// `traveller`, or null. The guard stands at his post and bars both entry and
-// return. A resident guard bars everyone; a player's guard bars residents
-// only, and only while its player is here. Nobody is barred by their own
-// guard, so a guard knocked through always walks home.
+// A gate guard bars both directions. Faction frontiers admit outbound travellers
+// and those with standing or the wanted item. A present player's guard bars residents.
 export function guardOf(s, from, to, traveller = null) {
   guardData();
   const way = guardedWay(from, to);

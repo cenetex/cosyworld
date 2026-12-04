@@ -6312,7 +6312,8 @@
     if (mood.atEase) return null;
     const at = mood.forbiddenAt ?? (mood.wantHeld ? null : mood.wantAt) ?? mood.troubleAt;
     return nearest(
-      f.ordered.filter((post) => !siteHolder(s, post.to, id)),
+      // A threat at an open gate keeps its guard nearby while traffic passes.
+      f.posts.filter((post) => !siteHolder(s, post.to, id)),
       (post) => {
         const far = hops(post.to, at);
         return [Math.min(hops(post.from, at), far), far];

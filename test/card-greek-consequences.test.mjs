@@ -429,7 +429,20 @@ describe("Acharnae orders at Piraeus", () => {
     t.move(STALL).act("wait");
     expect(packState(t.s).receipts[PUBLIC_STALL]).toBe(t.s.turn);
     t.take(BREAD).move(MARKET);
-    walkToQuay(t);
+    expect(t.s.items["greek-oil-flask"].holder).toBe("greek-battlefield");
+    t.move(
+      "attic-farm",
+      "colonus",
+      "road-isthmian-grove",
+      "corinth",
+      "argos-sanctuary",
+      "argolid-road",
+      "road-saronic",
+      PIREAUS,
+    );
+    expect(t.s.actors.vale.place).toBe(PIREAUS);
+    expect(entityActive(t.s, HOST)).toBe(true);
+    expect(t.s.actors.vale.visited).not.toContain("greek-ship");
     const shared = dispatchShared({ op: "create", save: encodeSave(t.s) });
     expect(shared.ok, shared.error).toBe(true);
     let world = shared.world;
