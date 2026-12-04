@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { homeOf } from "../v2/card-game/resident-home.mjs";
+import { legalActions, play } from "../v2/card-game/world.mjs";
+
+const joined = (progress) => {
+  const world = dispatchShared({ op: "create", seed: 11 }).world;
+  return dispatchShared({ world, op: "join", actor: "mara", claimed: ["vale"], present: ["vale"], progress }).world;
+};
+
+describe("a doom carried from the account", () => {
+  it("joins the world on the avatar, the lowest tier kept", () => {
+    const world = joined({ doom: 2 });
+    expect(world.actors.mara.doom).toMatchObject({ tier: 2 });
+    const again = dispatchShared({ world, op: "join", actor: "mara", claimed: ["vale", "mara"], present: ["vale", "mara"], progress: { doom: 4 } }).world;
+    expect(again.actors.mara.doom.tier).toBe(2);
+    const lower = dispatchShared({ world: again, op: "join", actor: "mara", claimed: ["vale", "mara"], present: ["vale", "mara"], progress: { doom: 1, upgrades: ["scarf"] } }).world;
+    expect(lower.actors.mara.doom.tier).toBe(1);
+    expect(lower.actors.mara.upgrades).toContain("scarf");
+  });
+
+  it("refuses a doom that is not a tier", () => {
+    for (const doom of [-1, 6, 1.5, "2"]) expect(() => joined({ doom })).toThrow("Choose the avatar's fate.");
+  });
+
+  it("starts the avatar at the first level and kills it at home past the carried tier", () => {
+    const world = joined({ doom: 0 });
+    expect(world.actors.mara.fate).toBeUndefined();
+    world.actors.mara.place = homeOf("mara", world);
+    world.actors.mara.arcana = { did: [], proved: [], ...(world.actors.mara.arcana || {}), level: 6 };
+    const result = play(world, legalActions(world, "mara").find((a) => a.kind === "wait" && !a.sleep), world.revision, "mara");
+    expect(result.ok, result.error).toBe(true);
+    expect(result.state.actors.mara.fate).toMatchObject({ state: "shade", place: homeOf("mara", world) });
+  });
+});
