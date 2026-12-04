@@ -17,6 +17,7 @@ struct Situation {
 struct Encounter {
     stem: Option<String>,
     at: String,
+    second: Option<String>,
 }
 
 pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result<(), String> {
@@ -46,7 +47,13 @@ pub(super) fn add_situation_choices(pack: &mut Pack, directory: &Path) -> Result
                 pack.choices.push(BTreeMap::from([
                     ("id".into(), Value::String(format!("{stem}-{suffix}"))),
                     ("at".into(), Value::String(encounter.at.clone())),
-                    ("subject".into(), Value::String(format!("{stem}-{subject}"))),
+                    (
+                        "subject".into(),
+                        Value::String(match (subject, &encounter.second) {
+                            ("second", Some(second)) => second.clone(),
+                            _ => format!("{stem}-{subject}"),
+                        }),
+                    ),
                 ]));
             }
         }
