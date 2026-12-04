@@ -17,6 +17,16 @@ export function speechPages(text, fits) {
   return pages.length ? pages : [text];
 }
 
+function pageStarts(text, pages) {
+  let at = 0;
+  return pages.map((page) => {
+    at = Math.max(at, text.indexOf(page, at));
+    const start = at;
+    at += page.length;
+    return start;
+  });
+}
+
 export function createPagedReveal({ frame, paginate, ...options }) {
   let line = null;
   const inner = createTextReveal({
@@ -56,10 +66,14 @@ export function createPagedReveal({ frame, paginate, ...options }) {
       return true;
     },
     repage() {
-      if (!line || line.instant || line.index || this.complete) return;
+      if (!line) return;
+      if (line.instant) return void paginate(line.text, { whole: true });
       const pages = paginate(line.text);
       if (pages.join("\n") === line.pages.join("\n")) return;
+      const start = pageStarts(line.text, line.pages)[line.index];
+      const index = pageStarts(line.text, pages).findLastIndex((at) => at <= start);
       line.pages = pages;
+      line.index = Math.max(0, index);
       open(inner.complete);
     },
     finish: () => inner.finish(),
