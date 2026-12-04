@@ -34291,7 +34291,30 @@
     settleHeldItems(s);
     settleLamp(s);
     restoreStationExits(s);
+    settlePlaceRecords(s);
     return s;
+  }
+  function keep(s, key2, valid) {
+    const records = s[key2];
+    if (!records || typeof records !== "object" || Array.isArray(records)) return;
+    for (const place of Object.keys(records))
+      if (!valid(place, records[place])) delete records[place];
+    if (!Object.keys(records).length) delete s[key2];
+  }
+  function settlePlaceRecords(s) {
+    keep(s, "placeMet", (place, items2) => {
+      if (!Array.isArray(items2)) return false;
+      const kept = [...new Set(items2)].filter(
+        (id) => validPlaceMet({ placeMet: { [place]: [id] } })
+      );
+      items2.splice(0, items2.length, ...kept);
+      return kept.length > 0;
+    });
+    keep(
+      s,
+      "placeCard",
+      (place, item) => validPlaceCard({ ...s, placeCard: { [place]: item } })
+    );
   }
   var checkpointed = (request) => request.trusted === true && request.op !== "upgrade" && request.world.schema === SAVE_SCHEMA;
 
@@ -35523,7 +35546,7 @@
   function pastDeedsAside(world, id, telling, retold = []) {
     const known = world.knowledge?.known?.[id];
     if (!known) return world;
-    const keep = Object.fromEntries(
+    const keep2 = Object.fromEntries(
       Object.entries(known).filter(([factId]) => {
         const source2 = world.knowledge.facts[factId]?.source;
         return telling.includes(factId) || !retold.includes(factId) && (source2?.kind !== "event" || source2.actorId !== id || source2.turn >= world.turn);
@@ -35531,7 +35554,7 @@
     );
     const knowledge = {
       ...world.knowledge,
-      known: { ...world.knowledge.known, [id]: keep }
+      known: { ...world.knowledge.known, [id]: keep2 }
     };
     return { ...world, knowledge };
   }
