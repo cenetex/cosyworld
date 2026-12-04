@@ -137,6 +137,7 @@ describe("a meeting sets trust", () => {
     expect(reload(s)).toEqual(s);
     pack.choices = [...saved.choices, meeting({ id: "test-meet-two" })];
     s.actors[R].trust.vale = 3;
+    s.turn += 1;
     meet("test-meet-two");
     expect(s.actors[R].trust.vale).toBe(3);
   });
