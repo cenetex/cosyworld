@@ -101,6 +101,8 @@ it.each(["opening", "full"])(
     if (actions().some((a) => a.kind === "accept"))
       act({ kind: "accept", target: "greek-polynices-shade" });
     act({ kind: "move", target: hollow });
+    for (let turn = 0; turn < 48 && world.actors[antigone].place !== hollow; turn++)
+      act({ kind: "wait", sleep: undefined });
     expect(world.actors[antigone].place).toBe(hollow);
     expect(actions().filter((a) => a.kind === "choose")).toEqual([]);
     expect(world.items.lamp).toMatchObject({ holder: "vale", fuel: 0 });

@@ -20,7 +20,7 @@ import {
 import { travelCard } from "../v2/card-game/scene.mjs";
 import { lanePath, lanesFrom, learnLane } from "../v2/card-game/pack-transport.mjs";
 import { openDoorStart, openSeas } from "./helpers/open-door.mjs";
-import { ajaxCamp } from "./helpers/greek-ajax.mjs";
+import { ajaxCamp } from "./helpers/b-ajax.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
 
 const docks = ["pond", "greek-harbor", "greek-piraeus"];
@@ -102,6 +102,8 @@ function play(world, actor, kind, fields) {
   return decodeSave(encodeSave(result.world));
 }
 const move = (w, actor, target) => play(w, actor, "move", { target });
+const deckExits = (w, actor) =>
+  ask(w, actor).exits.filter((d) => d !== "willows-landing");
 
 describe("Greek ports and fixed roads", () => {
   it.each(
@@ -116,10 +118,9 @@ describe("Greek ports and fixed roads", () => {
       w = move(w, "vale", "greek-ship");
       w = move(w, "mara", "greek-ship");
       // Course cards are the boarding port's lanes, never the port itself.
-      // By day the Willows mist does not rise beside the rail.
       // The cargo on deck opens every leg beyond the harbor, on to
       // Piraeus and the Signal Jetty.
-      expect(ask(w, "vale").exits).toEqual(
+      expect(deckExits(w, "vale")).toEqual(
         lanesFrom(transports["greek-ship"], from).filter((d) =>
           entityActive(w, d),
         ),
@@ -132,7 +133,7 @@ describe("Greek ports and fixed roads", () => {
         w = play(w, "vale", "course", { target: lane });
         if (stale)
           expect(ask(w, "mara", { op: "play", action: stale }).ok).toBe(false);
-        expect(ask(w, "mara").exits).toEqual([]);
+        expect(deckExits(w, "mara")).toEqual([]);
         w = play(w, "mara", "wait", {});
         expect(w.transports["greek-ship"]).toMatchObject({
           phase: "arrived",

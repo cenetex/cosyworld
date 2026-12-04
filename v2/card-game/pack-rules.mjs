@@ -9,6 +9,7 @@ import {
   roomHumanCount,
   sharedEnabled,
 } from "./human-cast.mjs";
+import { BOARDY } from "./boardyai.mjs";
 import { knowsFact, grievanceActive } from "./knowledge.mjs";
 import { locationWeather } from "./weather.mjs";
 import { usedUp } from "./item-use.mjs";
@@ -356,6 +357,7 @@ export const crossingBetween = (from, to, s = null) =>
 export const mayCross = (c, actor, senses) =>
   c.travelers === "any" ||
   actor === senses.player ||
+  actor === BOARDY ||
   senses.humanActors?.includes(actor) ||
   humanAvatarIds.includes(actor);
 

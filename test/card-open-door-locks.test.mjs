@@ -112,8 +112,26 @@ describe("each resident opens on its own present thing", () => {
       consumes: ["greek-oil-flask", "greek-olive-branch"],
     });
     expect(packThings["greek-ash-urn"].home).toBe("greek-eleusis");
-    expect(packPeople["greek-aethra"].anchored).toBe(true);
     expect(packThings["greek-olive-branch"].home).toBe("greek-courtyard");
+    const ready = (at) => {
+      const s = endWar(createWorld(), THEBES_ARGOS);
+      s.packs["greek-drama"].met["greek-aethra"] = 0;
+      put(s, "greek-oil-flask", "greek-aethra");
+      put(s, "greek-olive-branch", "vale");
+      s.actors["greek-aethra"].place = at;
+      s.actors.vale.place = at;
+      const give = legalActions(s).find(
+        (a) =>
+          a.kind === "give" &&
+          a.item === "greek-olive-branch" &&
+          a.target === "greek-aethra",
+      );
+      const done = play(s, give, s.revision);
+      if (!done.ok) throw new Error(done.error);
+      return done.state;
+    };
+    expect(ready("greek-road-athens-eleusis").usedUp).toContain(URN);
+    expect(ready("greek-eleusis").usedUp).not.toContain(URN);
   });
 
   it("Thaleia can bake with Water while the Wheat remains in Thebes", () => {

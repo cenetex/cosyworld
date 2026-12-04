@@ -33,7 +33,7 @@ const peace = (t) => {
 };
 const urnReady = (t) => {
   t.give("oil-flask", "aethra");
-  return peace(t).take(BOUGH).give(BOUGH, "aethra");
+  return peace(t).take(BOUGH).atHome("aethra").give(BOUGH, "aethra");
 };
 
 describe("5. three hands, one loaf: the first crossing", () => {
@@ -78,7 +78,7 @@ describe("1. the king and the bough", () => {
     expect(atPeace(t.s)).toBe(true);
     expect(satisfied(t.s, "adrastus")).toBe(true);
     expect(whereIs(t.s, g(BOUGH))).toBe("greek-eleusis");
-    t.take(BOUGH).give(BOUGH, "aethra");
+    t.take(BOUGH).atHome("aethra").give(BOUGH, "aethra");
     expect(urnMade(t.s)).toBe(true);
     expect(whereIs(t.s, g(BOUGH))).toBe("greek-jocasta-rooms");
     t.move("road-athens-eleusis", "athens").waitFor("theseus");
@@ -106,7 +106,8 @@ describe("2. two dead, one kit", () => {
     expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
     expect(whereIs(t.s, g(BOUGH))).toBe("greek-jocasta-rooms");
     t.move("colonus").take("oil-flask");
-    t.move("eleusis", "cithaeron", "battlefield", "gate").take("shovel");
+    t.act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
+    t.give("olive-branch", "guard").move("gate").take("shovel");
     burial(t);
     expect(t.s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);
     expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
@@ -130,7 +131,7 @@ describe("3. one bough, three hands", () => {
   });
 
   it("(b) urn first: Aethra burns Jocasta's bough, and Theseus gives his own for the gate", () => {
-    const t = withBough().give(BOUGH, "aethra");
+    const t = withBough().atHome("aethra").give(BOUGH, "aethra");
     expect(urnMade(t.s)).toBe(true);
     t.move("road-athens-eleusis", "athens").waitFor("theseus");
     t.act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
@@ -158,7 +159,6 @@ describe("4. one urn, two mourners", () => {
     t.move("athens", "road-athens-eleusis", "eleusis").waitFor("iphis").talk("iphis");
     expect(satisfied(t.s, "iphis")).toBe(true);
     expect(satisfied(t.s, "argive-mother")).toBe(false);
-    t.waitFor("household-witness").walkWith("household-witness", "piraeus").act("wait");
     expect(satisfied(t.s, "household-witness")).toBe(true);
     expect(satisfied(t.s, "quay-host")).toBe(true);
     valid(t.s);

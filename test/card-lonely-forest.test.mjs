@@ -56,6 +56,8 @@ import {
 } from "../v2/card-game/narrative.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { act, reload } from "./helpers/play.mjs";
+import { goTo, seek } from "./helpers/c-find.mjs";
+import { beside } from "./helpers/find-person.mjs";
 
 const PACK = "lonely-forest";
 const COTTAGE = "forest-cottage",
@@ -67,7 +69,17 @@ const move = (world, target) => act(world, { kind: "move", target });
 const take = (world, item) => act(world, { kind: "take", item });
 const wait = (world) => act(world, { kind: "wait", actor: "vale" });
 const CHARM = "forest-wolfprint-charm";
-const talk = (world, target) => act(world, { kind: "talk", target });
+const go = (world, place) => {
+  world = goTo(world, place);
+  expect(world.actors.vale.place).toBe(place);
+  return world;
+};
+const find = (world, id) => {
+  world = seek(world, id);
+  expect(beside(world, id)).toBe(true);
+  return world;
+};
+const talk = (world, target) => act(find(world, target), { kind: "talk", target });
 function attic() {
   const world = enableMotives(createWorld());
   world.actors.vale.place = "attic";
@@ -81,30 +93,26 @@ function attic() {
 // Talk with RATi after arriving is the welcome; the arrival itself hides
 // Vale's button.
 function welcome() {
-  const world = move(attic(), COTTAGE);
-  return act(world, { kind: "talk", target: "rati" });
+  return talk(move(attic(), COTTAGE), "rati");
 }
 function charmAtOak() {
   let world = move(welcome(), GARDEN);
   world = wait(world);
-  world = talk(move(world, TRAIL), "skull");
-  world = take(world, CHARM);
-  return talk(move(world, OAK), "oak");
+  world = talk(world, "skull");
+  world = take(go(world, TRAIL), CHARM);
+  return talk(go(world, OAK), "oak");
 }
 // Carry the charm past Oak and home to RATi's hearth.
 function homeWithCharm() {
   let world = move(welcome(), GARDEN);
   world = wait(world);
-  world = talk(move(world, TRAIL), "skull");
-  world = take(world, "forest-wolfprint-charm");
-  world = move(world, GARDEN);
-  world = talk(move(world, OAK), "oak");
-  world = reload(world);
-  world = move(world, GARDEN);
-  return move(world, COTTAGE);
+  world = talk(world, "skull");
+  world = take(go(world, TRAIL), CHARM);
+  world = talk(go(world, OAK), "oak");
+  return go(reload(world), COTTAGE);
 }
 function chapter() {
-  return act(homeWithCharm(), { kind: "give", item: "forest-wolfprint-charm",
+  return act(find(homeWithCharm(), "rati"), { kind: "give", item: CHARM,
     target: "rati",
   });
 }
@@ -129,7 +137,7 @@ describe("Tea beneath the oak", () => {
     });
     const scene = currentScene(world);
     expect(sceneCast(world)).toContain("oak");
-    expect(sceneStaging(world).actors.map((a) => a.id)).toEqual(["vale"]);
+    expect(sceneStaging(world).actors.map((a) => a.id)).not.toContain("oak");
     expect(scene.background).toBe("./assets/lonely-forest/oak.png");
     expect(portrait("oak", null, world)).toBe(
       "./assets/lonely-forest/oakheart.webp",
@@ -434,22 +442,21 @@ describe("Tea beneath the oak", () => {
     // Vale's button is somewhere else, so RATi cannot sew it yet.
     expect(world.items["forest-button-vale"].holder).not.toBe(COTTAGE);
     expect(state(world).flags["forest-welcomed"]).toBeUndefined();
-    world = act(world, { kind: "talk", target: "rati" });
+    world = talk(world, "rati");
     expect(state(world).flags["forest-welcomed"]).toBe(true);
     expect(state(world).receipts["forest-stay-for-tea"]).toBe(world.turn);
-    world = move(world, GARDEN);
+    world = go(world, GARDEN);
     expect(exits(world, GARDEN, "vale")).not.toContain(TRAIL);
     expect(isLockedBox(world, TRAIL)).toBe(true);
     expect(lockText(world, TRAIL)).not.toBe("A locked box.");
     world = wait(world);
     expect(exits(world, GARDEN, "vale")).toContain(TRAIL);
     expect(isLockedBox(world, TRAIL)).toBe(false);
-    world = move(world, TRAIL);
     expect(state(world).flags["forest-watch-shared"]).toBeUndefined();
     world = talk(world, "skull");
     expect(state(world).flags["forest-watch-shared"]).toBe(true);
     // Oak hears the account only from a traveler carrying the charm.
-    world = talk(move(move(world, GARDEN), OAK), "oak");
+    world = talk(go(world, OAK), "oak");
     expect(state(world).flags["forest-oak-heard"]).toBeUndefined();
     expect(legalActions(world).some((a) => a.kind === "choose")).toBe(false);
   });
@@ -464,7 +471,7 @@ describe("Tea beneath the oak", () => {
       "forest-homecoming-shared": true,
     });
     expect(state(world).choices).toEqual({});
-    expect(world.items["forest-wolfprint-charm"].holder).toBe(COTTAGE);
+    expect(world.items[CHARM].holder).toBe(world.actors.vale.place);
     world.log = [];
     world = reload(world);
     expect(state(world).receipts["forest-leave-charm"]).toBeGreaterThan(0);
@@ -474,23 +481,22 @@ describe("Tea beneath the oak", () => {
   it("closes Oak's way once RATi keeps the charm by the hearth", () => {
     let world = charmAtOak();
     expect(exits(world, OAK, "vale")).toContain(TRAIL);
-    world = move(move(world, GARDEN), COTTAGE);
-    world = act(world, { kind: "give", item: CHARM, target: "rati" });
+    world = act(find(world, "rati"), { kind: "give", item: CHARM, target: "rati" });
     expect(state(world).receipts["forest-leave-charm"]).toBe(world.turn);
-    expect(world.items[CHARM].holder).toBe(COTTAGE);
-    world = reload(move(move(world, GARDEN), OAK));
+    const hearth = world.actors.vale.place;
+    expect(hearth).not.toBe(OAK);
+    expect(world.items[CHARM].holder).toBe(hearth);
+    world = reload(go(world, OAK));
     expect(exits(world, OAK, "vale")).not.toContain(TRAIL);
-    // The garden route to the trail stays open.
-    world = move(move(world, GARDEN), TRAIL);
-    expect(world.actors.vale.place).toBe(TRAIL);
-    // Taking the charm back and Waiting at the hearth ends nothing more.
-    world = take(move(move(world, GARDEN), COTTAGE), CHARM);
+    world = go(world, TRAIL);
+    // Taking the charm back and Waiting beside RATi ends nothing more.
+    world = find(take(go(world, hearth), CHARM), "rati");
     world = wait(world);
     expect(state(world).receipts["forest-keep-charm"]).toBeUndefined();
   });
 
   it("lets Vale keep the charm by Waiting at the hearth with it", () => {
-    let world = homeWithCharm();
+    let world = find(homeWithCharm(), "rati");
     expect(state(world).receipts["forest-keep-charm"]).toBeUndefined();
     // Waiting at the hearth is a long rest, so the clock moves on after it.
     world = wait(world);
@@ -508,7 +514,7 @@ describe("Tea beneath the oak", () => {
     const given = act(world, { kind: "give", item: CHARM, target: "rati" });
     expect(state(given).receipts["forest-leave-charm"]).toBeUndefined();
     // The kept charm still opens Oak's way when carried there.
-    world = move(move(world, GARDEN), OAK);
+    world = go(world, OAK);
     expect(exits(world, OAK, "vale")).toContain(TRAIL);
   });
 
@@ -568,14 +574,14 @@ function hear(world, speaker, fact) {
 
 describe("Three walkers, one old root", () => {
   it.each([
-    ["rati", "forest-walkers-rati", [], [GARDEN, TRAIL]],
-    ["oak", "forest-walkers-oak", [GARDEN, OAK], [GARDEN, TRAIL]],
+    ["rati", "forest-walkers-rati"],
+    ["oak", "forest-walkers-oak"],
   ])(
     "learns the walkers from %s before the watch with Skull",
-    (speaker, fact, road, trail) => {
+    (speaker, fact) => {
       let world = chapter();
       expect(state(world).receipts["forest-sit-watch"]).toBeUndefined();
-      for (const target of road) world = move(world, target);
+      world = speaker === "oak" ? go(world, OAK) : find(world, speaker);
       world = hear(world, speaker, fact);
       expect(state(world).flags["forest-walkers-heard"]).toBe(true);
       expect(
@@ -585,18 +591,17 @@ describe("Three walkers, one old root", () => {
         [],
       );
       world = reload(world);
-      for (const target of trail) world = move(world, target);
-      world = wait(world);
+      world = wait(find(world, "skull"));
       expect(state(world).flags["forest-watch-kept"]).toBe(true);
       expect(state(world).receipts["forest-sit-watch"]).toBe(world.turn);
     },
   );
 
   it("keeps the watch closed until someone has told the walkers' story", () => {
-    const world = wait(move(move(chapter(), GARDEN), TRAIL));
+    const world = wait(find(chapter(), "skull"));
     expect(state(world).receipts["forest-sit-watch"]).toBeUndefined();
     expect(
-      cardChoices(move(world, GARDEN), "whiskerwind").some((a) =>
+      cardChoices(find(world, "whiskerwind"), "whiskerwind").some((a) =>
         a.choiceId?.startsWith("forest-hear-walkers"),
       ),
     ).toBe(false);

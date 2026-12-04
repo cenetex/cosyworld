@@ -19,7 +19,11 @@ it.each(["local opening", "local without opening", "shared"])(
     world.packs.ratiradio.receipts[wake] = 8;
     world.packs.ratiradio.flags["rati-awake"] = true;
     world.packs.ratiradio.met[rati] = 8;
-    if (world.opening) world.opening.met[rati] = 8;
+    if (world.opening) {
+      Object.assign(world.opening, { crossed: true });
+      Object.assign(world.opening.met, { moth: 8, [rati]: 8 });
+      world.locations.attic.anchored = true;
+    }
     // A progressed, valid synthetic save, not a player's private data.
     expect(validateWorld(structuredClone(world))).toBeTruthy();
     const openingBefore = structuredClone(world.opening);

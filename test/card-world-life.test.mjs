@@ -1,7 +1,7 @@
-// Rules 100, world life: residents keep a home and a range, walk home when
-// displaced, and take a step at dawn and dusk where no player is. The world
+// Rules 264, world life: residents keep a home, walk toward their wants by
+// day, walk home and sleep at night, and walk home when displaced. The world
 // stays deterministic and cheap.
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   exits,
@@ -15,80 +15,67 @@ import {
   hops,
   inRange,
   homeOf,
-  mayBoard,
   rangeOf,
-  life,
 } from "../v2/card-game/resident-home.mjs";
 import { entityActive, packPeople } from "../v2/card-game/pack-registry.mjs";
 import { lifeWorld, reload, wait, waitUntil } from "./helpers/world-life.mjs";
 
 const GUARD = "greek-guard",
   GATE = "greek-gate";
+const until = (s, done, limit = 12) => {
+  for (let i = 0; i < limit && !done(s); i++) s = wait(s);
+  return s;
+};
+const wants = (s, id, kind, target) => {
+  s.actors[id].want = { kind, target, since: s.turn, refusals: 0 };
+  delete s.actors[id].dwellUntil;
+};
 
-describe("home and range", () => {
-  it("reads home, range and sailing from pack data", () => {
+describe("home and roaming", () => {
+  it("reads home and roaming from pack data", () => {
     const s = lifeWorld();
     expect(rangeOf(s, GUARD)).toBe(0);
     expect(rangeOf(s, "oak")).toBe(0);
-    expect(rangeOf(s, "greek-adrastus")).toBe(1);
-    // Aethra keeps to her altar (travels: false), whatever her range.
-    expect(rangeOf(s, "greek-aethra")).toBe(0);
-    expect(rangeOf(s, "greek-ajax-tecmessa")).toBe(1);
-    expect(rangeOf(s, "greek-creon")).toBe(0);
-    expect(rangeOf(s, "greek-shipmaster")).toBe(2);
-    expect(mayBoard(s, "greek-shipmaster")).toBe(true);
-    expect(mayBoard(s, "greek-creon")).toBe(false);
-    expect(rangeOf(s, "greek-rhapsode")).toBe(null);
+    expect(rangeOf(s, "greek-colonus-keeper")).toBe(0);
+    expect(rangeOf(s, "greek-elder")).toBe(Infinity);
+    expect(rangeOf(s, "greek-creon")).toBe(Infinity);
+    expect(rangeOf(s, "greek-rhapsode")).toBe(Infinity);
     expect(rangeOf(s, "moth")).toBe(Infinity);
     expect(rangeOf(s, "vale")).toBe(null);
     expect(homeOf(GUARD)).toBe(GATE);
-    expect(inRange(s, "greek-elder", "greek-palace")).toBe(true);
-    expect(inRange(s, "greek-elder", "greek-harbor")).toBe(false);
+    expect(inRange(s, "greek-elder", "greek-harbor")).toBe(true);
+    expect(inRange(s, GUARD, "greek-well")).toBe(false);
   });
 
-  it("steps toward a want in range at dawn and dusk, never out of range", () => {
-    let s = lifeWorld({ turn: DAY_TURNS + 20, place: "greek-harbor" });
-    // The elder wants the courtyard, one hop from the well; Creon wants the
-    // harbor, three hops from the palace.
-    s.actors["greek-elder"].want = {
-      kind: "place",
-      target: "greek-courtyard",
-      since: s.turn,
-      refusals: 0,
-    };
-    s.actors["greek-creon"].want = {
-      kind: "place",
-      target: "greek-harbor",
-      since: s.turn,
-      refusals: 0,
-    };
-    s = reload(s);
-    s = waitUntil(s, DAY_TURNS + 23);
-    expect(s.actors["greek-elder"].place).toBe("greek-well");
-    s = wait(s); // dusk
+  it("walks on toward a far want by day, and stays where it arrives", () => {
+    let s = lifeWorld({ turn: DAY_TURNS + 6, place: "greek-harbor" });
+    wants(s, "greek-elder", "place", "greek-courtyard");
+    wants(s, "greek-creon", "place", "greek-harbor");
+    s = until(reload(s), (w) => w.actors["greek-elder"].place !== "greek-well");
     expect(s.actors["greek-elder"].place).toBe("greek-courtyard");
-    expect(s.actors["greek-creon"].place).toBe("greek-palace");
-    // Its want met, it waits there until the next light change, then walks home.
-    s = wait(s, 3);
-    expect(s.actors["greek-elder"].place).not.toBe("greek-palace");
-    expect(hops("greek-well", s.actors["greek-elder"].place)).toBeLessThan(3);
+    s = until(s, (w) => w.actors["greek-creon"].place === "greek-courtyard", 18);
+    expect(s.actors["greek-creon"].place).toBe("greek-courtyard");
+    expect(s.actors["greek-elder"].dwellUntil).toBeGreaterThan(DAY_TURNS + 24);
+    s = waitUntil(s, DAY_TURNS + 23);
+    expect(s.actors["greek-elder"].place).toBe("greek-courtyard");
+  });
+
+  it("walks home at bedtime and sleeps there", () => {
+    let s = lifeWorld({ turn: DAY_TURNS + 20, place: "greek-harbor" });
+    s.actors["greek-elder"].place = "greek-courtyard";
+    delete s.actors["greek-elder"].dwellUntil;
+    s = waitUntil(reload(s), DAY_TURNS + 32);
+    expect(s.actors["greek-elder"].place).toBe(homeOf("greek-elder"));
+    expect(s.actors["greek-elder"].sleeping).toBeTruthy();
   });
 
   it("meets a want to talk when two residents end in one place off-stage", () => {
-    // Ismene keeps home until a traveler walks her to Creon; here she walks
-    // the default range, as any resident with a want to talk.
-    const kept = life.residents["greek-ismene"];
-    delete life.residents["greek-ismene"];
-    onTestFinished(() => (life.residents["greek-ismene"] = kept));
-    let s = lifeWorld({ turn: 2 * DAY_TURNS + 23, place: "greek-harbor" });
-    s.actors["greek-ismene"].want = {
-      kind: "person",
-      target: "greek-creon",
-      since: s.turn,
-      refusals: 0,
-    };
+    let s = lifeWorld({ turn: 2 * DAY_TURNS + 6, place: "greek-harbor" });
+    s.actors["greek-ismene"].place = "greek-well";
+    s.actors["greek-creon"].dwellUntil = s.turn + 20;
+    wants(s, "greek-ismene", "person", "greek-creon");
     const xp = s.actors["greek-ismene"].xp;
-    s = wait(reload(s)); // dusk
+    s = until(reload(s), (w) => w.actors["greek-ismene"].place !== "greek-well");
     expect(s.actors["greek-ismene"].place).toBe("greek-palace");
     expect(s.actors["greek-ismene"].xp).toBe(xp + 1);
     expect(s.actors["greek-ismene"].talked).toContain("greek-creon");
@@ -126,8 +113,7 @@ describe("home and range", () => {
     const away = Object.keys(packPeople).filter(
       (id) =>
         entityActive(s, id) &&
-        rangeOf(s, id) > 0 &&
-        Number.isFinite(rangeOf(s, id)) &&
+        rangeOf(s, id) === Infinity &&
         exits(s, homeOf(id), id).length,
     );
     for (const id of away) {

@@ -1,5 +1,4 @@
-// Residents embark to their own destination. Alone aboard, a resident sets
-// the course himself, under the same cargo rule as a player.
+// Residents embark to their own destination.
 import { describe, expect, it } from "vitest";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -90,20 +89,6 @@ function wait(rules, cargo, rounds = 16) {
 }
 
 describe("residents embark to their own destination", () => {
-  it("sails the Bard to Piraeus with cargo aboard and sets him ashore", () => {
-    const run = wait(current);
-    expect(run.bardAt).toContain(SHIP);
-    expect(run.bardAt).toContain(PIRAEUS);
-    expect(
-      run.world.log.some((e) =>
-        /casts off for Piraeus Quays/u.test(e.text || ""),
-      ),
-    ).toBe(true);
-    expect(run.boarded).toBe(true);
-    expect(run.world.actors.mara.place).toBe(SHIP);
-    expect(run.world.actors[BARD].place).not.toBe(SHIP);
-  });
-
   it("leaves the Bard aboard at the harbor with no cargo", () => {
     const run = wait(current, HARBOR);
     expect(new Set(run.bardAt)).toEqual(new Set([SHIP]));

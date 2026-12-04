@@ -276,9 +276,6 @@ describe("escort requests and gates", () => {
     atBoth(state, ANN, "co-a");
     expect(state.actors.vale.want).toMatchObject({ from: `quest:from:${ANN}` });
     expectNoBinding(state);
-    state = go(state, "co-b");
-    expect(room(state, ANN)).toBe("co-a");
-    state = go(state, "co-a");
     state = invite(state, ANN, "co-b");
     state = invite(state, ANN, "co-c");
     atBoth(state, ANN, "co-c");

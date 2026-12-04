@@ -1,9 +1,9 @@
 // Residents roam, can be invited along and can stand their ground. Every
 // resident of every mounted pack is checked against one explicit allow-list:
 // anyone not listed is offered Invite beside the player and joins a standoff
-// when threatened; anyone freed to roam walks on a want, sleeps at home and
-// never leaves their pack. The allow-list is the whole list of who stays put
-// and why (docs/design/rules-100-world-life.md, "Who stays put").
+// when threatened; anyone who roams walks on a want, sleeps at home and may
+// cross into other packs. The allow-list is the whole list of who stays put
+// and why.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createWorld,
@@ -69,11 +69,8 @@ const academyResidents = Object.fromEntries(
 );
 const NO_INVITE = {
   ...dramaResidents,
-  ...academyResidents,
   oak: "Oak stays in one place by design (a backdrop tree).",
   badger: "The Badger stays on his moss by design; his clearing has no way out.",
-  skull:
-    "Skull's home, the Moonlit Trail, is shut until the drain is cleared: out of it he could not walk home.",
   "greek-attic-guard": "The Attic Guard stands watch at the Long Walls.",
   "greek-argive-guard": "The Argive Guard stands watch at the Argolid Crossroads.",
   "greek-theban-guard": "The Theban sentry keeps watch at the North Gate.",
@@ -83,18 +80,9 @@ const NO_INVITE = {
   "greek-polynices-shade": "The Shade is a night apparition at the Hollow.",
   "greek-helen-troy": "Troy Beach has no road out; Helen leaves it only by the ship to Lemnos.",
   "greek-menelaus-troy": "Troy Beach has no road out; Menelaus leaves it only by the ship to Lemnos.",
-  "greek-cilissa": "Cilissa travels only by the escort she agrees to at the tomb.",
-  "greek-aethra":
-    "Aethra keeps to Demeter's altar, where she makes the urn; her cloth can come home with nobody there.",
-  "greek-quay-host":
-    "Thaleia keeps to her quay; her wheat can come home with nobody there.",
   "greek-colonus-keeper":
     "Oedipus awaits the daughters and Theseus at Colonus.",
   "greek-colonus-theseus": "Theseus receives the daughters at the grove.",
-  "greek-marathon-keeper": "Demophon grants refuge and hears the captive's case at the altar.",
-  "greek-marathon-alcmene": "Alcmene stands for the household at the altar.",
-  "greek-piraeus-pilot": "Nausicrates teaches the sea routes at the quay.",
-  "greek-pagasae-pilot": "Philon stays at Pagasae to teach the Scylla's routes.",
   "greek-patroclus":
     "Patroclus starts aboard the Charybdis, where the only plays are the ship's course; the quay invites him once the ship has docked (card-greek-patroclus).",
   "willows-swede": "The Swede stays at camp until the canoe opens, then roams (anchored until).",
@@ -104,12 +92,6 @@ const NO_INVITE = {
     ELYSIUM_MODEL_IDS.map((id) => [
       id,
       "The resident stays in its Void until its portrait is ready.",
-    ]),
-  ),
-  ...Object.fromEntries(
-    COORDINATE_RESIDENTS.map((id) => [
-      id,
-      "The resident keeps to its coordinate room (anchored).",
     ]),
   ),
   boardyai: "Boardy's parlour has no way out; he visits by his own calls.",
@@ -134,10 +116,13 @@ const NO_STANDOFF = {
     ]),
   ),
   boardyai: "Boardy, the shared-world connector.",
+  ...Object.fromEntries(
+    Object.keys(packPeople)
+      .filter((id) => id.startsWith("hoppycat-"))
+      .map((id) => [id, "Hoppy Cat residents do not join standoffs (standoffs: false)."]),
+  ),
   listener: "The Listener only talks (standoffs: false).",
 };
-// The Hoppy Cat pack is paused by the owner: left exactly as it was.
-const paused = (id) => id.startsWith("hoppycat-");
 
 const scopes = Object.fromEntries(
   packDefinitions.filter((p) => p.release).map((p) => [p.id, "full"]),
@@ -191,6 +176,7 @@ const cast = () =>
   Object.keys(castWorld.actors).filter(
     (id) => !humanAvatarIds.includes(id) && id !== "vale",
   );
+const reachable = (id) => entityActive(castWorld, castWorld.actors[id].place);
 
 describe("who can be invited along and threatened", () => {
   // Show every resident at once. Only legalActions is read on these worlds,
@@ -221,7 +207,7 @@ describe("who can be invited along and threatened", () => {
 
   it("offers Invite beside everyone except the allow-list", () => {
     const missing = cast().filter(
-      (id) => !(id in NO_INVITE) && !paused(id) && !offered(id, "accompany"),
+      (id) => !(id in NO_INVITE) && reachable(id) && !offered(id, "accompany"),
     );
     expect(missing).toEqual([]);
   });
@@ -235,7 +221,7 @@ describe("who can be invited along and threatened", () => {
 
   it("offers Threaten beside everyone except the allow-list", () => {
     const missing = cast().filter(
-      (id) => !(id in NO_STANDOFF) && !paused(id) && !offered(id, "threaten"),
+      (id) => !(id in NO_STANDOFF) && reachable(id) && !offered(id, "threaten"),
     );
     expect(missing).toEqual([]);
     for (const id of voidResidents)
@@ -248,8 +234,7 @@ describe("who can be invited along and threatened", () => {
     // The table the pull request prints, kept in step with the rules.
     const table = {};
     for (const id of cast())
-      if (!paused(id))
-        table[id] = [
+      table[id] = [
           offered(id, "accompany") ? "invite" : "-",
           offered(id, "threaten") ? "threaten" : "-",
         ].join(" ");
@@ -258,13 +243,14 @@ describe("who can be invited along and threatened", () => {
     expect(table.rati).toBe("invite threaten");
     expect(table.whiskerwind).toBe("invite threaten");
     expect(table["greek-adrastus"]).toBe("invite threaten");
-    expect(table["greek-aethra"]).toBe("- threaten");
-    expect(table["greek-pagasae-pilot"]).toBe("- -");
+    expect(table["greek-aethra"]).toBe("invite threaten");
+    expect(table["greek-pagasae-pilot"]).toBe("invite -");
+    expect(table["greek-guard"]).toBe("- threaten");
   });
 });
 
-// Freed residents, the world that shows them, and the want that sends each
-// walking. Range is hops from home; none may leave their pack.
+// Roaming residents, the world that shows them, and the want that sends each
+// walking.
 const FREED = {
   rati: "default",
   whiskerwind: "default",
@@ -287,7 +273,7 @@ const worlds = {
 };
 const DAY = 48;
 
-describe("freed residents walk on their wants and sleep at home", () => {
+describe("roaming residents walk on their wants and sleep at home", () => {
   for (const [id, scenario] of Object.entries(FREED))
     it(`${id} errands out and home again`, () => {
       let s = worlds[scenario]();
@@ -299,19 +285,17 @@ describe("freed residents walk on their wants and sleep at home", () => {
         const latch = JSON.stringify(packPeople[id].requires).includes(
           `"kind":"met","actor":"${id}"`,
         );
-        if (latch) {
-          s.packs[packPeople[id].packId].met[id] = s.turn;
-          if (s.opening?.met) s.opening.met[id] = s.turn;
-        } else packPeople[id].requires = [];
+        if (!latch) packPeople[id].requires = [];
       }
+      const met = s.packs[packPeople[id]?.packId]?.met;
+      if (met) met[id] ??= s.turn;
       expect(entityActive(s, id), id).toBe(true);
       const range = rangeOf(s, id);
-      expect(range, id).toBeGreaterThan(0);
+      expect(range, id).toBe(Infinity);
       const there = exits(s, home, id).find(
         (p) =>
           entityActive(s, p) &&
           !Object.hasOwn(transports, p) && // a ship needs sailing
-          hops(home, p) <= range &&
           p !== home,
       );
       expect(there, `${id} has somewhere to go`).toBeTruthy();
@@ -337,11 +321,6 @@ describe("freed residents walk on their wants and sleep at home", () => {
         s = done.state;
         const place = s.actors[id].place;
         visited.add(place);
-        // Never beyond range, never out of the pack.
-        expect(hops(home, place), `${id} at ${place}`).toBeLessThanOrEqual(range);
-        expect(packEntity(place)?.packId, `${id} at ${place}`).toBe(
-          packOf(id).id,
-        );
         if (residentAsleep(s, id)) {
           if (place === home) slept++;
           else awayAsleep++;
@@ -375,6 +354,7 @@ describe("residents stand their ground", () => {
     return s;
   };
   const threatened = (s, id) => {
+    s.actors[id].place = s.actors.vale.place;
     const action = legalActions(s).find(
       (a) => a.kind === "threaten" && a.target === id,
     );

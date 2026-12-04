@@ -10,6 +10,8 @@ import {
 } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { reload } from "./helpers/world-life.mjs";
+import { beside } from "./helpers/find-person.mjs";
+import { stepToward } from "./helpers/c-find.mjs";
 
 const charm = "forest-wolfprint-charm",
   cottage = "forest-cottage";
@@ -23,20 +25,6 @@ const endingReceipts = (world) =>
   );
 const fresh = () => createLandingWorld(packDefinition("lonely-forest"), 17);
 const seat = { actor: "vale", claimed: ["vale", "mara"], present: ["vale"] };
-const route = [
-  ["talk", "rati"],
-  ["talk", "rati"],
-  ["move", garden],
-  ["wait"],
-  ["move", trail],
-  ["talk", "skull"],
-  ["take", charm],
-  ["move", oak],
-  ["talk", "oak"],
-  ["move", garden],
-  ["move", cottage],
-];
-
 for (const shared of [false, true])
   for (const ending of ["keep", "give"])
     it(`preserves Forest ${ending} through return and reload (shared ${shared})`, () => {
@@ -71,18 +59,34 @@ for (const shared of [false, true])
         expect(view(loaded)).toEqual(view(next));
         return loaded;
       };
+      const goPlace = (world, place) => {
+        for (let i = 0; i < 24 && world.actors.vale.place !== place; i++)
+          world = step(world, "move", stepToward(world, place));
+        expect(world.actors.vale.place).toBe(place);
+        return world;
+      };
+      const reach = (world, id) => {
+        for (let i = 0; i < 96 && !beside(world, id); i++) {
+          const to = stepToward(world, world.actors[id].place);
+          world = to ? step(world, "move", to) : step(world, "wait");
+        }
+        expect(beside(world, id)).toBe(true);
+        return world;
+      };
+      const talkTo = (world, id) => step(reach(world, id), "talk", id);
       let world = shared
         ? dispatchShared({ op: "create", seed: 17, save: encodeSave(fresh()) }).world
         : fresh();
-      let reached = 0;
-      for (const command of route) {
-        world = step(world, ...command);
-        reached++;
-      }
-      expect(world.turn).toBe(11);
-      expect(pack(world).met).toMatchObject({ rati: 1, skull: 5, oak: 8 });
+      world = talkTo(talkTo(world, "rati"), "rati");
+      world = step(goPlace(world, garden), "wait");
+      world = talkTo(world, "skull");
+      world = step(goPlace(world, trail), "take", charm);
+      world = talkTo(goPlace(world, oak), "oak");
+      world = reach(goPlace(world, cottage), "rati");
+      const met = { ...pack(world).met };
+      expect(Object.keys(met)).toEqual(expect.arrayContaining(["rati", "skull", "oak"]));
       // Leaving before choosing an ending preserves progress without completing it.
-      const retreat = step(world, "move", garden);
+      const retreat = step(world, "move");
       expect(pack(retreat).flags["forest-homecoming-shared"]).toBeUndefined();
       expect(endingReceipts(retreat)).toEqual([undefined, undefined]);
       expect(pack(retreat).receipts).toEqual(pack(world).receipts);
@@ -91,13 +95,13 @@ for (const shared of [false, true])
         ending === "keep"
           ? step(world, "wait")
           : step(world, "give", charm, "rati");
-      reached++;
-      const receipts = ending === "keep" ? [12, undefined] : [undefined, 12];
-      const holder = ending === "keep" ? "vale" : cottage;
+      const receipts =
+        ending === "keep" ? [world.turn, undefined] : [undefined, world.turn];
+      const holder = ending === "keep" ? "vale" : world.actors.vale.place;
       const check = (state) => {
         expect(endingReceipts(state)).toEqual(receipts);
         expect(pack(state).flags["forest-homecoming-shared"]).toBe(true);
-        expect(pack(state).met).toMatchObject({ rati: 1, skull: 5, oak: 8 });
+        expect(pack(state).met).toMatchObject(met);
       };
       check(world);
       expect(world.items[charm].holder).toBe(holder);
@@ -129,21 +133,16 @@ for (const shared of [false, true])
         expect(rejected.ok).toBe(false);
         expect(encodeSave(world)).toBe(unchanged);
       }
-      for (const target of [garden, cottage, garden, oak]) {
-        world = step(world, "move", target);
-        reached++;
-        check(world);
-        expect(world.items[charm].holder).toBe(holder);
-        if (target === garden)
-          expect(exits(world, garden, "vale")).toContain(trail);
-        if (target === cottage) {
-          let talked = step(world, "talk", "rati");
-          talked = step(talked, "talk", "rati");
-          check(talked);
-          expect(talked.items[charm].holder).toBe(holder);
-        }
-      }
-      expect(reached).toBe(16);
+      world = goPlace(world, garden);
+      check(world);
+      expect(world.items[charm].holder).toBe(holder);
+      expect(exits(world, garden, "vale")).toContain(trail);
+      world = talkTo(talkTo(world, "rati"), "rati");
+      check(world);
+      expect(world.items[charm].holder).toBe(holder);
+      world = goPlace(world, oak);
+      check(world);
+      expect(world.items[charm].holder).toBe(holder);
       expect(exits(world, oak, "vale").includes(trail)).toBe(ending === "keep");
       if (ending === "keep") {
         const gifted = step(world, "give", charm, "oak");

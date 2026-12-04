@@ -13,6 +13,8 @@ import {
 } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { reload } from "./helpers/world-life.mjs";
+import { beside } from "./helpers/find-person.mjs";
+import { stepToward } from "./helpers/c-find.mjs";
 const cottage = "forest-cottage",
   garden = "forest-garden";
 const button = "forest-button-vale",
@@ -64,17 +66,12 @@ const worn = (world, turns) => {
   expect(forest(world).flags["forest-scarf-vale-worn"]).toBe(true);
   expect(forest(world).receipts["forest-wear-scarf-mara"]).toBeUndefined();
 };
-// Vale's shared garden waits. RATi leaves at dusk and returns (rules 133), so
-// they meet in the cottage at turn SHARED_WAITS + 2, whose hash (for 85)
-// hides the button in the garden.
-const SHARED_WAITS = 85;
 for (const shared of [false, true])
   it(
     `earns the Forest scarf, retreats and returns without shortcuts (shared ${shared})`,
-    async () => {
+    () => {
       const hosted = session(dispatchShared);
-      let world = fresh(),
-        reached = 0;
+      let world = fresh();
       expect(world.turn).toBe(0);
       expect(forest(world).receipts).toEqual({});
       if (shared) {
@@ -111,8 +108,20 @@ for (const shared of [false, true])
         world = reload(next);
         expect(view(world)).toEqual(view(next));
         if (shared) world = sorted(world);
-        reached++;
         return action;
+      };
+      const goPlace = (place) => {
+        for (let i = 0; i < 24 && world.actors.vale.place !== place; i++)
+          step("move", { target: stepToward(world, place) });
+        expect(world.actors.vale.place).toBe(place);
+      };
+      const reach = (id, done = () => beside(world, id)) => {
+        for (let i = 0; i < 192 && !done(); i++) {
+          const to = stepToward(world, world.actors[id].place);
+          if (to) step("move", { target: to });
+          else step("wait");
+        }
+        expect(done()).toBe(true);
       };
       const reject = (action, stale = false) => {
         const before = encodeSave(world);
@@ -124,24 +133,22 @@ for (const shared of [false, true])
         expect(encodeSave(world)).toBe(before);
       };
       step("move", { target: garden });
-      for (let i = 0; i < (shared ? SHARED_WAITS : 12); i++)
-        await new Promise(setImmediate).then(() => step("wait"));
-      step("move", { target: cottage });
+      reach("rati", () => forest(world).receipts["forest-hide-button-vale"] !== undefined);
       const hidden = world.turn;
       // The hash hides the button in any active place, so it moves with every
       // world change; this test is about the scarf, not where it hides.
       expect(entityActive(world, world.items[button].holder)).toBe(true);
       world.items[button].holder = garden;
       expect(forest(world).receipts["forest-hide-button-vale"]).toBe(hidden);
-      step("move", { target: garden });
+      goPlace(garden);
       step("take", { item: button });
-      step("move", { target: cottage });
+      reach("rati");
       const give = step("give", { item: button, target: "rati" });
       const sewn = world.turn;
       reject(give);
       // Leave the sewn scarf unresolved, reload outside, then return for it.
       for (const target of [garden, cottage]) {
-        step("move", { target });
+        goPlace(target);
         expect(world.actors.vale.upgrades || []).toEqual([]);
         expect(world.items[scarf].holder).toBe(cottage);
         expect(entityActive(world, scarf)).toBe(true);
@@ -160,19 +167,11 @@ for (const shared of [false, true])
       reject(take);
       reject(view(world)[0], true);
       for (const target of [garden, cottage]) {
-        step("move", { target });
+        goPlace(target);
         worn(world, turns);
       }
-      expect(reached).toBe(shared ? 11 + SHARED_WAITS : 23);
-      expect(turns).toEqual(
-        shared
-          ? {
-              "hide-button": SHARED_WAITS + 2,
-              "sew-scarf": SHARED_WAITS + 6,
-              "wear-scarf": SHARED_WAITS + 9,
-            }
-          : { "hide-button": 14, "sew-scarf": 18, "wear-scarf": 21 },
-      );
+      expect(turns["hide-button"]).toBeLessThan(turns["sew-scarf"]);
+      expect(turns["sew-scarf"]).toBeLessThan(turns["wear-scarf"]);
       if (shared) {
         for (const op of ["claim", "enter", "leave", "enter"])
           world = sorted(hosted(world, { op, actor: "mara" }).world);

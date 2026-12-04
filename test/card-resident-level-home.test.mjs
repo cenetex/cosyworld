@@ -35,7 +35,7 @@ const fixture = () => {
   Object.assign(s.actors[resident], {
     place: "greek-well",
     sanctuary: "attic",
-    want: newWant("place", "greek-well", 0),
+    want: newWant("place", "greek-palace", 0),
   });
   return s;
 };
@@ -71,6 +71,7 @@ describe("resident levels earned at a fixed home", () => {
       s = apply(s, action);
     };
     act("move", "station");
+    for (let i = 0; i < 24 && s.actors[resident].place !== "greek-palace"; i++) act();
     expect(s.actors[resident]).toMatchObject({
       place: "greek-palace",
       xp: 1,
@@ -107,6 +108,8 @@ describe("resident levels earned at a fixed home", () => {
       if (item.holder === home && !s.usedUp.includes(id))
         item.holder = "greek-palace";
     s = advance(s, "move", "station");
+    for (let i = 0; i < 24 && s.actors[resident].place !== "greek-palace"; i++)
+      s = advance(s);
     expect(s.actors[resident]).toMatchObject({
       place: "greek-palace",
       xp: 1,
@@ -143,6 +146,8 @@ describe("resident levels earned at a fixed home", () => {
     s.turn = s.revision = 1;
     Object.assign(s.actors.vale, { xp: 3, level: 1 });
     s = advance(s, "move", "station");
+    for (let i = 0; i < 24 && s.actors[resident].place !== "greek-palace"; i++)
+      s = advance(s);
     expect(s.actors[resident].place).not.toBe(home);
     expect(levelOf(s, resident)).toBe(2);
     expect(levelOf(s, "vale")).toBe(0);

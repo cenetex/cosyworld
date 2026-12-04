@@ -24,6 +24,7 @@ import {
   traveler,
 } from "./helpers/open-door.mjs";
 import { handOver, objectStart, playObject } from "./helpers/greek-objects.mjs";
+import { worldLife } from "../v2/card-game/resident-home.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
@@ -50,6 +51,15 @@ const offerEpisodes = episodes.filter(
       "euripides-rhesus",
     ].includes(id),
 );
+function onStage(world, who, place) {
+  const still = worldLife.on;
+  worldLife.on = true;
+  try {
+    return traveler(world).move(place).waitFor(who, 96).s;
+  } finally {
+    worldLife.on = still;
+  }
+}
 const choices = new Map(PACK_DEF.choices.map((choice) => [choice.id, choice]));
 const supplies = PACK_DEF.choices.filter(
   ({ on, effects }) => on === "wait" && effects.some(({ kind }) => kind === "drop_item"),
@@ -417,19 +427,21 @@ describe("the world of the Greek plays", () => {
       expect(receipts(loaded)[other.id]).toBeUndefined();
       expect(recapLines(loaded, PACK_DEF, hear)).toEqual(told);
       const resident = { actor: "vale", target: first };
-      let reply = packTalkChoice(loaded, resident);
-      if (reply?.choiceId)
-        reply = packTalkChoice(
-          playGreek(loaded, "talk", { target: first }),
-          resident,
-        );
+      let near = onStage(loaded, first, place);
+      let reply = packTalkChoice(near, resident);
+      if (reply?.choiceId) {
+        near = onStage(playGreek(near, "talk", { target: first }), first, place);
+        reply = packTalkChoice(near, resident);
+      }
       expect(reply.replyText.startsWith(line)).toBe(true);
       if (response) {
         const speaker = { actor: "vale", target: response.subject };
         const next = (world) => packTalkChoice(world, speaker)?.choiceId;
-        expect(next(closed)).toBe(response.id);
-        expect(next(loaded)).toBe(response.id);
-        const replied = playGreek(loaded, "talk", { target: response.subject });
+        const meet = (world) => onStage(world, response.subject, response.at);
+        expect(next(meet(closed))).toBe(response.id);
+        const met = meet(loaded);
+        expect(next(met)).toBe(response.id);
+        const replied = playGreek(met, "talk", { target: response.subject });
         expect(receipts(replied)[response.id]).toBe(replied.turn);
         expect(next(replied)).not.toBe(response.id);
         expect(replied.actors[response.subject].trust.vale).toBeGreaterThan(0);

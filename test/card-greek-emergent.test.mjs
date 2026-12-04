@@ -7,8 +7,13 @@ import { packGiveChoice } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared, load } from "../v2/card-game/shared-world.mjs";
 import { encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { handOver } from "./helpers/greek-objects.mjs";
-import { greekStart, traveler } from "./helpers/open-door.mjs";
+import {
+  greekStart,
+  provisionsFromMyrto,
+  traveler,
+} from "./helpers/open-door.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
+import { findPerson } from "./helpers/find-person.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
@@ -84,13 +89,13 @@ describe("ordinary hospitality across Attica", () => {
     const waitFirst = acropolis.fork().act("wait").move(QUAY);
     const arriveFirst = acropolis.fork().move(QUAY).act("wait");
     expect(waitFirst.s.turn).toBe(arriveFirst.s.turn);
-    const offer = (t) => bakedWater(legalActions(t.s), t.s);
-    expect(offer(waitFirst)).toMatchObject({
-      kind: "give",
-      item: WATER,
-      target: HOST,
-    });
-    expect(offer(waitFirst)).toEqual(offer(arriveFirst));
+    const offer = (t) => {
+      t.s = findPerson(t.s, HOST);
+      const { kind, item, target } = bakedWater(legalActions(t.s), t.s) ?? {};
+      return { kind, item, target };
+    };
+    expect(offer(waitFirst)).toEqual({ kind: "give", item: WATER, target: HOST });
+    expect(offer(arriveFirst)).toEqual(offer(waitFirst));
     for (const t of [waitFirst, arriveFirst]) {
       expect(t.s.items[WATER].holder).toBe("vale");
       expect(t.s.usedUp).toContain(BREAD);
@@ -100,10 +105,11 @@ describe("ordinary hospitality across Attica", () => {
       const { action } = cardPlay(t.s, [WATER, HOST]);
       expect(playLabel(action)).toBe("Give to Thaleia the Quay Host");
       expect(packGiveChoice(t.s, action)?.choiceId).toBe(BAKE);
+      const kitchen = t.s.actors.vale.place;
       t.give(WATER, HOST);
       expect(receipts(t.s)[BAKE]).toBe(t.s.turn);
       expect(t.s.items[WATER].holder).toBe("greek-well");
-      expect(t.s.items[BREAD].holder).toBe(QUAY);
+      expect(t.s.items[BREAD].holder).toBe(kitchen);
       expectNoPoliticalDecision(t.s);
     }
   }, 30_000);
@@ -147,6 +153,16 @@ describe("ordinary hospitality across Attica", () => {
       for (const target of greekTravelTargets(world.actors[actor].place, to))
         act(actor, "move", { target });
     };
+    const seek = (actor, id) => {
+      for (let i = 0; i < 96; i++) {
+        const here = world.actors[actor].place, there = world.actors[id].place;
+        if (here === there && !world.actors[id].sleeping) return;
+        const step = greekTravelTargets(here, there, world)[0];
+        const move = actions(actor).find((a) => a.kind === "move" && a.target === step && !a.item);
+        if (move) act(actor, "move", { target: step, item: null });
+        else act(actor, "wait", { sleep: undefined, guards: undefined });
+      }
+    };
     const joined = request("mara", { op: "join" });
     expect(joined.ok, joined.error).toBe(true);
     world = joined.world;
@@ -160,7 +176,7 @@ describe("ordinary hospitality across Attica", () => {
     walk("mara", "greek-well");
     act("mara", "take", { item: WATER });
     walk("mara", "greek-athens");
-    walk("mara", QUAY);
+    walk("mara", world.items[BREAD].holder);
     expect(bakedFor("mara")).toBeUndefined();
     const valeTake = actions("vale").find(
       (a) => a.kind === "take" && a.item === BREAD,
@@ -174,6 +190,7 @@ describe("ordinary hospitality across Attica", () => {
     const withLoaf = world;
     act("mara", "eat", { item: BREAD, target: null });
     expect(world.items[WATER].holder).toBe("mara");
+    seek("mara", HOST);
     expect(bakedFor("mara")).toBeDefined();
     world = withLoaf;
 
@@ -196,11 +213,13 @@ describe("ordinary hospitality across Attica", () => {
     expect(world.gone ?? []).not.toContain(BREAD);
     expectNoPoliticalDecision(world);
 
-    walk("mara", QUAY);
+    seek("mara", HOST);
+    world.actors["greek-market-neighbor"].place = "greek-colonus";
     expect(bakedFor("mara")).toBeDefined();
     act("mara", "give", { item: WATER, target: HOST });
     expect(receipts(world)[BAKE]).toBe(world.turn);
-    expect(world.items[BREAD].holder).toBe(QUAY);
+    expect(world.items[BREAD].holder).toBe(world.actors.mara.place);
+    walk("vale", world.items[BREAD].holder);
     act("vale", "take", { item: BREAD });
     expect(world.items[BREAD].holder).toBe("vale");
     expect(world.usedUp).not.toContain(BREAD);
@@ -209,6 +228,7 @@ describe("ordinary hospitality across Attica", () => {
 
   it("makes hospitality and provisioning compete for the same loaf", () => {
     const atQuay = acropolis.fork().move(QUAY).give(WATER, HOST).take(BREAD);
+    atQuay.s.actors["greek-market-neighbor"].place = "greek-colonus";
     const getSupplies = (t) =>
       t
         .move("courtyard")
@@ -216,11 +236,12 @@ describe("ordinary hospitality across Attica", () => {
         .move("palace", "sanctuary")
         .take(FIGS)
         .move("harbor");
-    const voyage = getSupplies(atQuay.fork())
-      .give(BREAD, SHIPMASTER)
-      .give(WINE, SHIPMASTER)
-      .give(FIGS, SHIPMASTER)
-      .take(PROVISIONS);
+    const voyage = provisionsFromMyrto(
+      getSupplies(atQuay.fork())
+        .give(BREAD, SHIPMASTER)
+        .give(WINE, SHIPMASTER)
+        .give(FIGS, SHIPMASTER),
+    );
     expect(voyage.s.items[PROVISIONS].holder).toBe("vale");
     expect(
       voyage.s.log.findLast((event) => event.verb === "craft"),
@@ -251,20 +272,23 @@ describe("ordinary hospitality across Attica", () => {
     const signer = `${ACHARNAE}-first`;
     const t = acropolis.fork().move("acharnae").talk(signer);
     t.s = handOver(endWar(t.s, ATHENS_SPARTA), WINE);
-    t.give(WINE, signer).talk(signer).take(BOND).move(QUAY);
+    t.give(WINE, signer).meetAt(signer, "acharnae").talk(signer).take(BOND).move(QUAY);
     expect(t.s.packs[PACK].choices[`${ACHARNAE}-outcome`]).toBe("first");
+    t.s = findPerson(t.s, HOST);
+    const kitchen = t.s.actors.vale.place;
     expect(bakedWater(legalActions(t.s), t.s)).toBeDefined();
     t.give(WATER, HOST);
-    expect(t.s.items[BREAD].holder).toBe(QUAY);
+    expect(t.s.items[BREAD].holder).toBe(kitchen);
     expect(t.s.items[BOND].holder).toBe("vale");
     expect(t.s.packs[PACK].choices[ORDER]).toBeUndefined();
     expect(receipts(t.s)[PRIVATE]).toBeUndefined();
 
+    t.s = findPerson(t.s, HOST);
     const bond = cardPlay(t.s, [BOND, HOST]).action;
     expect(packGiveChoice(t.s, bond)?.choiceId).toBe(PRIVATE);
     t.give(BOND, HOST);
     expect(t.s.packs[PACK].choices[ORDER]).toBe("private");
     expect(receipts(t.s)[PRIVATE]).toBe(t.s.turn);
-    expect(t.s.items[BREAD].holder).toBe(QUAY);
+    expect(t.s.items[BREAD].holder).toBe(kitchen);
   }, 30_000);
 });

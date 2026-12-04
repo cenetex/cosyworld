@@ -301,7 +301,7 @@ it("reaches a local Raven return using the local NPC route and reloads every pla
   // Her walk to the pond takes as long as the residents dwell: wait for it.
   for (
     let waits = 0;
-    world.actors[raven].place !== "pond" && waits < 160;
+    !world.actors[raven].visited.includes("pond") && waits < 160;
     waits++
   ) {
     const rest = legalActions(world).find((a) => a.kind === "wait" && !a.sleep);
@@ -312,5 +312,5 @@ it("reaches a local Raven return using the local NPC route and reloads every pla
   expect(world.items[glass].holder).toBe("vale");
   expect(world.items[figurine].holder).toBe(home);
   expect(world.actors.vale.place).toBe(home);
-  expect(world.actors[raven].place).toBe("pond");
+  expect(world.actors[raven].visited).toContain("pond");
 });

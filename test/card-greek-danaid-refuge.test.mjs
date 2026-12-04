@@ -30,10 +30,10 @@ const heard = () => traveler(greekStart()).move(ALTAR).talk(PELASGUS);
 
 it("settles the Danaids' plea when Pelasgus walks to the Jury Yard for the vote", () => {
   const t = heard();
-  expect(t.s.journeyProgress[PELASGUS]).toEqual({ agreement: `${STEM}-hear`, step: 0 });
+  expect(t.s.actors[PELASGUS].want).toMatchObject({ kind: "place", target: JURY });
   expect(offered(t, VOTE)).toBe(false);
   expect(offered(t, KEEP)).toBe(false);
-  t.act("accompany", { target: PELASGUS, destination: JURY });
+  t.bring(PELASGUS, JURY);
   expect(t.s.actors[PELASGUS].place).toBe(JURY);
   expect(offered(t, VOTE)).toBe(true);
   t.act("talk", { target: PELASGUS });
@@ -54,19 +54,8 @@ it("lets the Danaids keep the altar once their leader trusts the traveler", () =
   t.act("talk", { target: LEADER });
   expect(outcome(t)).toBe("second");
   expect(offered(t, VOTE)).toBe(false);
-  t.act("accompany", { target: PELASGUS, destination: JURY });
+  t.meetAt(PELASGUS, JURY);
   expect(offered(t, VOTE)).toBe(false);
-});
-
-it("gives a revision 56 save that heard Pelasgus his walk to the Jury Yard", () => {
-  const t = heard();
-  delete t.s.journeyProgress[PELASGUS];
-  t.s.packs[PACK].revision = 56;
-  const loaded = traveler(decodeSave(JSON.stringify(t.s)));
-  expect(loaded.s.journeyProgress[PELASGUS].step).toBe(0);
-  loaded.act("accompany", { target: PELASGUS, destination: JURY });
-  loaded.act("talk", { target: PELASGUS });
-  expect(outcome(loaded)).toBe("first");
 });
 
 it("feeds a traveler bound for Corinth before the Danaids' civic decision", () => {

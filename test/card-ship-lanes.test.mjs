@@ -192,6 +192,7 @@ describe("knowing a lane is personal", () => {
         save: encodeSave(local),
       }).world;
       for (const id of players) s.actors[id].place = dock;
+      s.actors["greek-shipmaster"].want = null;
       summonTransport(s, "greek-ship", dock);
       s.crossings["pond-greek-harbor"].discovered = true;
       return reload(s);

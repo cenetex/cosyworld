@@ -1614,7 +1614,8 @@ function travelParty(s, actors, destination) {
     if (through) s.actors[actor].crossed += 1;
     s.actors[actor].place = destination;
     // A resident that arrives stays a while (rules 133).
-    if (!controlledByHuman(s, actor) && !transportPlace(destination))
+    if (!controlledByHuman(s, actor) && !transportPlace(destination) &&
+      [wantPlace(s, actor) ?? destination, homeOf(actor, s)].includes(destination))
       startDwell(s, actor);
     for (const id of carried(s, actor).filter((id) => entityActive(s, id)))
       remember(s, id, `${nameOf(actor)} carried it to ${nameOf(destination)}.`);
@@ -1927,8 +1928,7 @@ function residentRound(s, acted) {
       !seen(s.actors[id].place) &&
       !standoffFor(s, id) &&
       s.peaceUntil[id] <= s.turn &&
-      (rangeOf(s, id) !== null || s.actors[id].homeward || onDuty(s, id)) &&
-      !transportPlace(s.actors[id].place),
+      (rangeOf(s, id) !== null || s.actors[id].homeward || onDuty(s, id)),
   );
   const start = walkers.length ? s.turn % walkers.length : 0;
   const moved = [];
@@ -1937,19 +1937,19 @@ function residentRound(s, acted) {
     if (steps >= OFFSTAGE_STEPS) break;
     const a = s.actors[id],
       here = a.place,
-      home = homeOf(id, s);
-    if (!home || !entityActive(s, home)) {
-      delete a.homeward;
-      continue;
-    }
+      home = homeOf(id, s),
+      open = Boolean(home) && entityActive(s, home);
+    const ashore = transportPlace(here) && exits(s, here, id).find((p) => !transportPlace(p));
+    if (transportPlace(here) && !ashore) continue;
+    if (!open) delete a.homeward;
     const goal = wantPlace(s, id);
     const settled = dwelling(s, id);
-    const target =
-      !settled && here !== home && walksHome(s, id)
+    const target = ashore ||
+      (open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id)
         ? home
         : !settled && daytime && seeks(s, id) && goal !== here
           ? goal
-          : null;
+          : null);
     if (!target) continue;
     steps += 1;
     prepareResidentLamp(s, id, target);
@@ -2712,7 +2712,7 @@ function plannedActions(s, actor) {
 // the open routes and the plays that open them.
 function stepToward(s, actor, target) {
   const known = s.routeKnowledge?.[actor];
-  if (!known) return { action: toward(s, actor, target) || null };
+  if (!known || wanders(s, actor)) return { action: toward(s, actor, target) || null };
   const here = s.actors[actor].place;
   const open = (from, to, previous) =>
     exits(
@@ -2844,6 +2844,8 @@ function wantPlan(s, actor) {
     if ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
       return drift();
     const step = stepToward(s, actor, place);
+    if (wanders(s, actor) && step.action?.kind === "move" && transportPlace(step.action.target))
+      return drift();
     const open = exits(s, here, actor).length;
     const key =
       !step.action &&

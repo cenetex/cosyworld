@@ -79,7 +79,8 @@ it.each(migrations)(
     );
     expect(decodeSave(encodeSave(loaded)).packs[PACK].choices[`${episode}-outcome`]).toBe(answer);
     const told = traveler(loaded);
-    for (let i = 0; i < 3; i++) told.talk(`${episode}-first`);
+    for (let i = 0; i < 3; i++)
+      told.meetAt(`${episode}-first`, place).talk(`${episode}-first`);
     expect(told.s.log.filter((e) => e.verb === "talk").map((e) => e.text)).toContainEqual(line);
   },
 );

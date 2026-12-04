@@ -26946,7 +26946,7 @@
   var signalReady = (s, c, senses2) => (c.signal?.while || []).every((r) => conditionMet(s, r, senses2, c.packId));
   var windowOpen = (s, c) => !c.signal || (c.signal.opens === null ? crossingState(s, c.id)?.phase === c.signal.steps.length : s.turn < (crossingState(s, c.id)?.until ?? 0));
   var crossingOpen = (s, c, senses2, actor = senses2?.player ?? null) => (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) && entityActive(s, c.from) && entityActive(s, c.to) && (c.transport ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from : windowOpen(s, c) && signalReady(s, c, senses2)) && c.requires.every((r) => conditionMet(s, r, senses2, c.packId, actor));
-  var mayCross = (c, actor, senses2) => c.travelers === "any" || actor === senses2.player || senses2.humanActors?.includes(actor) || humanAvatarIds.includes(actor);
+  var mayCross = (c, actor, senses2) => c.travelers === "any" || actor === senses2.player || actor === BOARDY || senses2.humanActors?.includes(actor) || humanAvatarIds.includes(actor);
   var crossingExits = (s, place, actor, senses2) => crossings.filter(
     (c) => c.from === place && mayCross(c, actor, senses2) && crossingOpen(s, c, senses2, actor) && (!c.transport || knowsLaneFrom(s, c.transport, c.from, actor))
   ).map((c) => c.transport ? transports[c.transport].place : c.to);
@@ -34404,7 +34404,7 @@
   function knowsPackChoice(world, actor, pack, choice) {
     const turn = world.packs[pack.id].receipts[choice.id];
     const known = world.knowledge?.known?.[actor] || {};
-    const wordsMatch = (entry, text2) => entry.turn === turn && entry.locationId === choice.at && matchesChoiceWitness(choice, entry.actorId, text2);
+    const wordsMatch = (entry, text2) => entry.turn === turn && (entry.locationId === choice.at || [entry.targetId, entry.entityId].includes(choice.subject)) && matchesChoiceWitness(choice, entry.actorId, text2);
     if ((world.log || []).some((entry) => {
       if (entry.generated || entry.turn !== turn) return false;
       const commit = entry.packId === pack.id && entry.choiceId === choice.id || entry.kind === "action" && entry.verb === (choice.on || "choose") && wordsMatch(entry, entry.text);

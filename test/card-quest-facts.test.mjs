@@ -30,6 +30,7 @@ import { theName } from "../v2/card-game/world/catalog.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { seek } from "./helpers/c-find.mjs";
 
 const Q = "quest:moth:lamp";
 const cast = Array.from({ length: PROTECTED_FACT_LIMIT }, (_, n) => `r${n}`);
@@ -92,9 +93,8 @@ describe("quest facts", () => {
       return decodeSave(encodeSave(play(w, a).state));
     };
     let s = createLandingWorld(packDefinition("hoppycat-archive"), 7);
-    for (const to of ["halfway-tea-garden", "meraki-atelier"])
-      s = act(s, "move", `hoppycat-${to}`);
-    s = act(s, "talk", "hoppycat-mira-meraki");
+    s = act(seek(s, "hoppycat-mira-meraki"), "talk", "hoppycat-mira-meraki");
+    s = seek(s, ledger);
     s.actors[ledger].want = newWant("item", "lamp", s.turn);
     s = act(s, "talk", ledger);
     expect(s.knowledge.facts[`quest:${ledger}:lamp`].text).toBe(

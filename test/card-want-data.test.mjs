@@ -148,7 +148,6 @@ describe("want data", () => {
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
       "willows-swede": { kind: "item", target: "willows-map" },
       "willows-vodnik": { kind: "item", target: "willows-pipe", minTrust: 1 },
-      "hoppycat-glim-twice": { kind: "item", target: "hoppycat-loop-token" },
       "hoppycat-hoppy-cat": {
         kind: "item",
         target: "hoppycat-red-thread-spool",

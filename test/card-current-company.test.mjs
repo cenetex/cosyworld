@@ -18,13 +18,12 @@ const fable = "hoppycat-fable";
 function start(other = fable) {
   const s = createWorld({ seed: 7 });
   s.actors.vale.place = s.actors[other].place;
-  if (other === "moth")
-    s.actors.moth.want = {
-      kind: "place",
-      target: s.actors.moth.place,
-      since: 0,
-      refusals: 0,
-    };
+  s.actors[other].want = {
+    kind: "place",
+    target: s.actors[other].place,
+    since: 0,
+    refusals: 0,
+  };
   if (packPeople[other]) s.packs[packPeople[other].packId].met[other] = 0;
   return s;
 }
@@ -33,7 +32,7 @@ const pair = (s) =>
     (c) => c.actors.includes(fable) && c.actors.includes("vale"),
   );
 describe("current company from a real Talk", () => {
-  it("records fixed residents without a life record and keeps first-Talk evidence", () => {
+  it("records a resident who stays for its want without a life record and keeps first-Talk evidence", () => {
     let s = act(start(), { kind: "talk", target: fable });
     expect(currentCompany(s, "vale", fable)).toBe(true);
     expect(s.life.actors[fable]).toBeUndefined();

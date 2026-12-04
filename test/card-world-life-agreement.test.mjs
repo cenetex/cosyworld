@@ -8,7 +8,8 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave } from "../v2/card-game/world.mjs";
 import { holdQuest } from "../v2/card-game/want.mjs";
 import { questFor } from "../v2/card-game/talk-quest.mjs";
-import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
+import { DAY_TURNS, homeOf } from "../v2/card-game/resident-home.mjs";
+import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { currentSharedEngine } from "./fixtures/shared-engine.mjs";
 import { lifeWorld } from "./helpers/world-life.mjs";
 
@@ -68,10 +69,11 @@ describe("rules 100 world life on the server", () => {
     const life = playLife();
     // Residents slept on their schedules, at night.
     expect(life.seen.asleep.size).toBeGreaterThan(5);
-    expect(life.night.actors["greek-creon"].sleeping).toMatchObject({
-      place: "greek-palace",
-    });
-    expect(life.night.actors["greek-creon"].slept).toBeDefined();
+    const sleepers = Object.entries(life.night.actors).filter(
+      ([id, a]) => packPeople[id] && a.sleeping,
+    );
+    expect(sleepers.length).toBeGreaterThan(5);
+    for (const [id, a] of sleepers) expect(a.sleeping.place, id).toBe(homeOf(id, life.night));
     // The guard was knocked through and walked home to bar the way again.
     expect(life.knocked.actors[GUARD].place).toBe("greek-battlefield");
     expect(life.knocked.actors[GUARD].guarding).toBeUndefined();

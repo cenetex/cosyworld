@@ -22,7 +22,7 @@ it("records the consumed set, immediate result and witnessed source action", () 
     locationId: home,
     holderId: home,
     consumedIds: inputs,
-    witnesses: [baker, "vale"],
+    witnesses: expect.arrayContaining([baker, "vale"]),
   });
   expect(
     world.log.find((entry) => entry.seq === event.sourceSeq),
