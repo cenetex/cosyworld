@@ -618,7 +618,7 @@ const packTier = (id) =>
   isTarotKey(id)
     ? questTier(questEntry(id)?.quest ?? { kind: "arcanum", level: 0 }).id
     : levelTier(cardLevel(world, id)).id;
-const packHolder = (id) => (isTarotKey(id) ? null : tableHolder(world, id));
+const packHolder = (id) => (isResidentOffer(id) ? tableOwner(id, world, currentActor(world)) : isTarotKey(id) ? null : tableHolder(world, id));
 const handCard = (id) =>
   $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const CARD_BACK = "./assets/card-back.webp";
@@ -4889,7 +4889,7 @@ function render() {
           questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id)),
         ),
         tableHand(),
-        world,
+        world, pack.has,
       ),
     ),
   );
