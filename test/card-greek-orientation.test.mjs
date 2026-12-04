@@ -7,6 +7,7 @@ import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs"
 import { handOver } from "./helpers/greek-objects.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
+import { waitLiving } from "./helpers/b-thebes.mjs";
 
 const pack = "greek-drama";
 const troezen = "greek-story-euripides-hippolytus";
@@ -103,6 +104,7 @@ it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () 
   let world = saved.world;
   world.actors.mara.place = "greek-troezen";
   const lateAction = (kind, fields) => {
+    world = waitLiving(world, fields.target, "mara");
     const seats = ["vale", "mara"];
     const request = { world, actor: "mara", claimed: seats, present: seats };
     const action = dispatchShared({ ...request, op: "view" }).actions.find(
@@ -121,6 +123,7 @@ it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () 
   lateAction("talk", { target: theseus });
   expect(storyState(world).receipts[hearing]).toBe(world.turn);
 
+  oral.s = waitLiving(oral.s, theseus);
   oral.talk(theseus);
   expect(storyState(oral.s).receipts[hearing]).toBe(oral.s.turn);
   expect(recapOf(oral.s, troezen).map(([id]) => id)).toContain(hearing);
@@ -158,12 +161,15 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
   expect(ordinary.kind).toBe("give");
   expect(playLabel(ordinary)).toBe("Give to Megarian Trader");
 
-  t.give(item, first).talk(first);
+  t.give(item, first);
+  t.s = waitLiving(t.s, first);
+  t.talk(first);
   const bond = "greek-acharnae-sign-household-bond";
   expect(storyState(t.s).receipts[bond]).toBe(t.s.turn);
   expect(lastTalk(t.s, "vale").text).toContain("from his own press");
   const expected = structuredClone(storyState(t.s));
   const [[, settlement]] = recapOf(t.s, stem);
+  t.s = waitLiving(t.s, first);
   t.talk(first);
   expect(lastTalk(t.s, "vale").text).toBe(settlement);
   expect(storyState(t.s)).toEqual(expected);

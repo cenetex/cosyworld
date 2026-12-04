@@ -16,7 +16,7 @@ import {
 import { newWant } from "../v2/card-game/want.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { needsVoyage, sailTo } from "./helpers/voyage.mjs";
-import { act as playAct, reload } from "./helpers/play.mjs";
+import { act as playAct, lifeFor, reload } from "./helpers/play.mjs";
 const singer = "greek-rhapsode";
 function untilSinger(s, place, limit = 8) {
   for (let turn = 0; turn < limit && s.actors[singer].place !== place; turn++)
@@ -51,97 +51,45 @@ describe("ordinary bard travel", () => {
     expect(loaded.actors[singer].place).toBe("greek-argolid-road");
     expect(loaded.actors[singer].lastTalk).toBe(0);
   });
-  it("keeps an untouched old spawn through migration and explores its authored exit", () => {
-    const old = createWorld();
-    old.actors[singer].place = "greek-argolid-road";
-    delete old.routeKnowledge;
-    wants(old, "station");
-    let s = decodeSave(JSON.stringify(old));
-    expect(s.actors[singer].place).toBe("greek-argolid-road");
-    s = act(s);
-    expect(s.actors[singer].place).toBe("greek-road-saronic");
-    expect(s.actors[singer].want).toMatchObject({ kind: "place", target: "station" });
-  });
-  it("takes one legal offscreen step each turn and stays at the place it wants", () => {
-    let s = createWorld();
-    s.actors.vale.place = "pond";
-    s.actors[singer].place = "greek-harbor";
-    wants(s, "greek-well");
-    s.actors.keeper.place = "station";
-    const trace = [];
-    for (let i = 0; i < 5; i++) {
-      const before = s.actors[singer].place;
-      const legal = exits(s, before, singer);
-      s = act(s);
-      const after = s.actors[singer].place;
-      if (before !== after) expect(legal).toContain(after);
-      trace.push(after);
-      expect(
-        s.log.filter(
-          (e) =>
-            e.turn === s.turn && e.kind === "action" && e.actorId === singer,
-        ),
-      ).toHaveLength(before === after ? 0 : 1);
+  it("walks one legal step toward its want and never boards a ship alone", () => {
+    const was = lifeFor(true);
+    try {
+      let s = createWorld();
+      s.turn = s.revision = 54;
+      s.actors.vale.place = "pond";
+      s.actors[singer].place = "greek-harbor";
+      wants(s, "greek-well");
+      const legal = exits(s, "greek-harbor", singer);
+      s = untilSinger(s, "greek-road-thebes", 12);
+      expect(legal).toContain("greek-road-thebes");
+      expect(s.actors[singer].place).toBe("greek-road-thebes");
+      let away = createWorld();
+      away.turn = away.revision = 54;
+      away.actors.vale.place = "station";
+      away.actors[singer].place = "greek-harbor";
+      away.crossings["pond-greek-harbor"].discovered = true;
+      wants(away, "pond");
+      for (let i = 0; i < 12; i++) away = act(away);
+      expect(away.actors[singer].place).not.toBe("greek-ship");
+    } finally {
+      lifeFor(was);
     }
-    expect(trace).toEqual([
-      "greek-road-thebes",
-      "greek-courtyard",
-      "greek-well",
-      "greek-well",
-      "greek-well",
-    ]);
-    const met = s.log.find((e) => e.verb === "want_met" && e.actorId === singer);
-    expect(met).toMatchObject({ turn: 3, wantMet: { kind: "place", target: "greek-well" } });
   });
-  it("calls the actual ship, sails it, and preserves destination through reload", () => {
-    let s = createWorld();
-    // Vale waits away from the ship, so the Bard may call it.
-    s.actors.vale.place = "station";
+  it("sings a deed when its author arrives where the Bard is, and never fetches him", () => {
+    let s = funeralJourney().buried;
+    const record = s.packs["greek-drama"].recitals["greek-return-water-jar"];
+    record.actor = "vale";
+    record.visit = null;
+    const here = s.actors.vale.place;
+    const [next] = exits(s, here, "vale");
     s.actors[singer].place = "greek-harbor";
-    wants(s, "pond");
-    s.transports["greek-ship"].dock = "pond";
-    s.crossings["pond-greek-harbor"].discovered = true;
-    // Waiting at the harbor, the Bard calls the ship one lane closer.
-    s = act(s);
-    expect(s.actors[singer].place).toBe("greek-harbor");
-    expect(s.transports["greek-ship"]).toMatchObject({
-      phase: "docked",
-      dock: "greek-harbor",
-    });
-    s = act(s);
-    expect(s.actors[singer].place).toBe("greek-ship");
-    s = reload(s);
-    s = act(s);
-    expect(s.transports["greek-ship"]).toMatchObject({
-      phase: "sea",
-      destination: "pond",
-    });
-    s = untilSinger(s, "pond", 3);
-    expect(s.actors[singer].place).toBe("pond");
-    expect(s.transports["greek-ship"].dock).toBe("pond");
-  });
-  it("keeps a player-only home door subject to the real item gate", () => {
-    let s = createWorld();
-    s.sharedVersion = 1;
-    s.controlledActors = [...humanAvatarIds];
-    s.presentActors = [...humanAvatarIds];
-    s.actors.vale.place = "station";
-    s.actors[singer].place = "theatre";
-    s.items.mask.holder = "theatre";
-    s.actors.mara.place = "theatre";
-    const door = s.doors.theatre;
-    wants(s, door);
-    s = act(s);
-    expect(s.actors[singer].place).toBe("theatre");
-    expect(exits(s, "theatre", singer)).not.toContain(door);
-    // Once Mara carries her mask, the door opens for the Bard as well.
-    s = act(s, "take", { item: "mask" }, "mara");
-    expect(s.actors[singer].place).toBe(door);
-    const stale = legalActions(s, "mara").find(
-      (a) => a.kind === "move" && a.target === door,
-    );
-    s = act(s, "drop", { item: "mask" }, "mara");
-    expect(play(s, stale, s.revision, "mara").ok).toBe(false);
+    let moved = act(reload(s), "move", { target: next });
+    expect(moved.actors[singer].place).toBe("greek-harbor");
+    expect(moved.packs["greek-drama"].recitals["greek-return-water-jar"].visit).toBe(null);
+    s.actors[singer].place = next;
+    moved = act(reload(s), "move", { target: next });
+    expect(moved.packs["greek-drama"].recitals["greek-return-water-jar"].visit).toBe(moved.turn);
+    expect(moved.log.some((e) => e.actorId === singer && /song of/u.test(e.text))).toBe(true);
   });
   it("keeps a known AI verse author through save reload and uses truthful song facts", () => {
     const s = funeralJourney().buried;

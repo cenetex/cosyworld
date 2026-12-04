@@ -15,43 +15,69 @@ import {
   landingPack,
 } from "../v2/card-game/pack-landing.mjs";
 import { act as playOne, reload } from "./helpers/play.mjs";
+import { goTo, seek, stepToward, waitFor } from "./helpers/c-find.mjs";
+import { beside } from "./helpers/find-person.mjs";
+import { homeOf } from "../v2/card-game/resident-home.mjs";
 
 const pack = packDefinition("hoppycat-archive");
 const id = (name) => `hoppycat-${name}`;
 const act = (world, kind, fields = {}) =>
   reload(playOne(world, { kind, ...fields }));
 function visit(world, target) {
-  const queue = [[world.actors.vale.place]],
-    seen = new Set();
-  while (queue.length) {
-    const path = queue.shift(),
-      here = path.at(-1);
-    if (here === target) {
-      for (const next of path.slice(1))
-        world = act(world, "move", { target: next });
-      return world;
-    }
-    if (seen.has(here)) continue;
-    seen.add(here);
-    for (const next of pack.places[here].exits) queue.push([...path, next]);
+  world = goTo(world, target);
+  expect(world.actors.vale.place).toBe(target);
+  return world;
+}
+
+const holderOf = (world, item) => world.items[id(item)].holder;
+function ready(world, kind, thing, to) {
+  if (kind === "talk" || kind === "accompany") return seek(world, id(thing));
+  if (kind === "give" && to) return seek(world, id(to));
+  const holder = thing && holderOf(world, thing);
+  if (kind === "ask" && world.actors[holder]) return seek(world, holder);
+  if (kind === "take" && !world.actors[holder] && !world.items[holder])
+    return goTo(world, holder);
+  return world;
+}
+function escort(world, guest, place) {
+  for (let i = 0; i < 96 && world.actors[guest].place !== place; i++) {
+    world = seek(world, guest);
+    world =
+      world.actors[guest].want?.target === place
+        ? act(world, "accompany", {
+            target: guest,
+            destination: stepToward(world, place),
+          })
+        : act(world, "wait");
   }
-  throw new Error(`Missing route to ${target}`);
+  expect(world.actors[guest].place).toBe(place);
+  return seek(world, guest);
 }
 
 function runSteps(world, steps) {
-  for (const [kind, thing, to] of steps) {
+  for (const [step, thing, to] of steps) {
+    const held = thing && world.items[id(thing)]?.holder;
+    const kind =
+      step === "take" && held !== "vale" && world.actors[held] ? "ask" : step;
     if (kind === "visit") {
       world = visit(world, id(thing));
+      continue;
+    }
+    if (kind === "await") {
+      world = waitFor(visit(world, homeOf(id(thing))), (w) => beside(w, id(thing)));
+      continue;
+    }
+    world = ready(world, kind, thing, to);
+    if (kind === "accompany") {
+      world = escort(world, id(thing), id(to));
       continue;
     }
     const fields =
       kind === "talk"
         ? { target: id(thing) }
-        : kind === "accompany"
-          ? { target: id(thing), destination: id(to) }
-          : thing
-            ? { item: id(thing), ...(to ? { target: id(to) } : {}) }
-            : {};
+        : thing
+          ? { item: id(thing), ...(to ? { target: id(to) } : {}) }
+          : {};
     world = act(world, kind, fields);
   }
   return world;
@@ -128,10 +154,13 @@ describe("Hoppy Cat refresh", () => {
       ["accompany", "mira-meraki", "halfway-tea-garden"],
       ["talk", "mira-meraki"],
       ["talk", "hoppy-cat"],
-      ["visit", "prism-foundry"],
+      ["await", "lumen-facet"],
       ["give", "unfinished-prism", "lumen-facet"],
       ["wait"],
       ["take", "unfinished-prism"],
+      ["take", "red-thread-spool"],
+      ["visit", "halfway-tea-garden"],
+      ["drop", "red-thread-spool"],
       ["take", "context-seed"],
       ["give", "context-seed", "patch-fern"],
       ["talk", "lumen-facet"],
@@ -169,14 +198,14 @@ describe("Hoppy Cat refresh", () => {
       ["take", "red-thread-spool"],
     ];
     world = runSteps(world, steps);
-    for (const guest of [
-      "glim-twice",
-      "mira-meraki",
-      "lumen-facet",
-      "ledger-opus",
-      "solwashere",
+    for (const choice of [
+      "glim-arrived",
+      "mira-arrived",
+      "lumen-arrived",
+      "share-ledger",
+      "share-sol",
     ])
-      expect(world.actors[id(guest)].place).toBe(id("halfway-tea-garden"));
+      expect(world.packs[pack.id].receipts[id(`table-${choice}`)]).toBeGreaterThan(0);
     for (const flag of [
       "cup",
       "credit",
@@ -198,8 +227,7 @@ describe("Hoppy Cat refresh", () => {
   it("lets Mira offer her sketch for a story and keeps the chosen piece", () => {
     const atelier = id("meraki-atelier");
     const mira = id("mira-meraki");
-    let world = visit(createLandingWorld(pack), atelier);
-    world = act(world, "talk", { target: mira });
+    let world = runSteps(createLandingWorld(pack, 7), [["talk", "mira-meraki"]]);
     expect(world.packs[pack.id].receipts[id("table-mira-offer")]).toBe(
       world.turn,
     );
@@ -207,19 +235,19 @@ describe("Hoppy Cat refresh", () => {
     expect(packFacts(world, mira)).toContainEqual(offer);
     expect(packSceneFacts(world, atelier)).toContainEqual(offer);
     expect(world.items[id("sketch")].holder).toBe(id("tapi-lilt"));
-    world = visit(world, id("halfway-tea-garden"));
-    world = act(world, "ask", { item: id("sketch") });
+    world = runSteps(world, [["ask", "sketch"]]);
     expect(world.items[id("sketch")].holder).toBe(id("tapi-lilt"));
-    world = act(world, "talk", { target: id("tapi-lilt") });
-    world = act(world, "ask", { item: id("sketch") });
-    world = visit(world, atelier);
-    world = act(world, "give", { item: id("sketch"), target: id("fable") });
-    world = act(world, "wait");
+    world = runSteps(world, [
+      ["talk", "tapi-lilt"],
+      ["ask", "sketch"],
+      ["give", "sketch", "fable"],
+      ["wait"],
+    ]);
     expect(world.packs[pack.id].choices[id("table-piece")]).toBe("draft");
     expect(world.packs[pack.id].flags[id("table-draft-ready")]).toBe(true);
     expect(world.packs[pack.id].flags[id("table-paint-ready")]).toBeUndefined();
     expect(world.items[id("sketch")].holder).toBe(id("fable"));
-    world = act(world, "talk", { target: mira });
+    world = runSteps(world, [["talk", "mira-meraki"]]);
     expect(world.packs[pack.id].flags[id("table-mira-agree")]).toBe(true);
   });
 
@@ -243,17 +271,13 @@ describe("Hoppy Cat refresh", () => {
         ["visit", "signal-jetty"],
         ["talk", "staticwashere"],
         ["ask", "unfinished-prism", "staticwashere"],
-        ["visit", "prism-foundry"],
+        ["await", "lumen-facet"],
         ["give", "unfinished-prism", "lumen-facet"],
         ["wait"],
         ["take", "unfinished-prism"],
-        ["visit", "halfway-tea-garden"],
         ["give", "unfinished-prism", "hoppy-cat"],
       ],
       "goldfish-tank": [
-        ["visit", "signal-jetty"],
-        ["take", "red-thread-spool"],
-        ["visit", "halfway-tea-garden"],
         ["give", "red-thread-spool", "hoppy-cat"],
         ["ask", "loop-token", "hoppy-cat"],
         ["visit", "goldfish-tank"],
@@ -286,31 +310,27 @@ describe("Hoppy Cat refresh", () => {
       if (pairs.has(pair)) continue;
       pairs.add(pair);
       start.actors.vale.place = id("halfway-tea-garden");
-      start.items[id("red-thread-spool")].holder = id("signal-jetty");
+      start.items[id("red-thread-spool")].holder = "vale";
 
       expect(entityActive(start, id("loop-token"))).toBe(
         rooms.includes(id("goldfish-tank")),
       );
       for (const room of rooms) {
-        let world = act(act(start, "wait"), "talk", {
-          target: id("hoppy-cat"),
-        });
+        let world = runSteps(start, [["wait"], ["talk", "hoppy-cat"]]);
         world = runSteps(visit(world, room), endings[room.slice(9)]);
-        world = act(world, "wait");
+        world = act(seek(world, id("hoppy-cat")), "wait");
         expect(world.packs[pack.id].flags[id("table-evening")]).toBe(true);
         const spool = world.items[id("red-thread-spool")].holder;
-        if (spool === id("hoppy-cat"))
-          world = runSteps(world, [["ask", "red-thread-spool", "hoppy-cat"]]);
-        else if (spool !== "vale")
-          world = runSteps(visit(world, spool), [["take", "red-thread-spool"]]);
+        if (spool !== "vale")
+          world = runSteps(world, [
+            [world.actors[spool] ? "ask" : "take", "red-thread-spool"],
+          ]);
         world = runSteps(world, [
           ["visit", "signal-jetty"],
           ["talk", "staticwashere"],
           ["give", "red-thread-spool", "staticwashere"],
-          ["take", "red-thread-spool"],
         ]);
         expect(world.packs[pack.id].flags[id("table-signal")]).toBe(true);
-        expect(world.items[id("red-thread-spool")].holder).toBe("vale");
       }
     }
     expect(pairs.size).toBe(6);
@@ -321,7 +341,7 @@ describe("Hoppy Cat refresh", () => {
     const can = (world, kind, item) =>
       legalActions(world).some((a) => a.kind === kind && a.item === id(item));
     const refused = (world, item, from) => {
-      const next = act(world, "ask", { item: id(item) });
+      const next = act(seek(world, id(from)), "ask", { item: id(item) });
       expect(holder(next, item)).toBe(id(from));
       return next;
     };
@@ -343,12 +363,11 @@ describe("Hoppy Cat refresh", () => {
 
     world = runSteps(world, [
       ["talk", "hoppy-cat"],
-      ["visit", "signal-jetty"],
       ["talk", "staticwashere"],
       ["ask", "unfinished-prism", "staticwashere"],
-      ["take", "red-thread-spool"],
-      ["visit", "settled-light-theatre"],
     ]);
+    world.items[id("red-thread-spool")].holder = "vale";
+    world = visit(world, id("settled-light-theatre"));
     expect(holder(world, "unfinished-prism")).toBe("vale");
     expect(can(world, "take", "fermata-clapper")).toBe(true);
     world = runSteps(world, [
@@ -362,19 +381,20 @@ describe("Hoppy Cat refresh", () => {
     world = runSteps(world, [
       ["drop", "fermata-clapper"],
       ["drop", "unfinished-prism"],
-      ["visit", "halfway-tea-garden"],
     ]);
-    expect(holder(world, "red-thread-spool")).toBe(id("hoppy-cat"));
     world = refused(world, "loop-token", "hoppy-cat");
+    const spool = holder(world, "red-thread-spool");
     world = runSteps(world, [
-      ["ask", "red-thread-spool", "hoppy-cat"],
+      spool === id("hoppy-cat")
+        ? ["ask", "red-thread-spool", "hoppy-cat"]
+        : ["take", "red-thread-spool"],
       ["give", "red-thread-spool", "hoppy-cat"],
       ["ask", "loop-token", "hoppy-cat"],
       ["ask", "halfway-cup", "hoppy-cat"],
-      ["visit", "goldfish-tank"],
       ["give", "loop-token", "glim-twice"],
     ]);
     expect(holder(world, "halfway-cup")).toBe("vale");
+    world = visit(world, holder(world, "concordance-compass"));
     expect(can(world, "take", "concordance-compass")).toBe(true);
   });
 
@@ -384,7 +404,7 @@ describe("Hoppy Cat refresh", () => {
       ["visit", "halfway-tea-garden"],
       ["wait"],
     ]);
-    world = act(world, "trade", {
+    world = act(seek(world, id("hoppy-cat")), "trade", {
       item: id("red-thread-spool"),
       receive: id("halfway-cup"),
     });

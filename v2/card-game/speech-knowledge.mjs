@@ -8,7 +8,8 @@ export function knowsPackChoice(world, actor, pack, choice) {
   const turn = world.packs[pack.id].receipts[choice.id];
   const known = world.knowledge?.known?.[actor] || {};
   const wordsMatch = (entry, text) =>
-    entry.turn === turn && entry.locationId === choice.at &&
+    entry.turn === turn &&
+    (entry.locationId === choice.at || [entry.targetId, entry.entityId].includes(choice.subject)) &&
     matchesChoiceWitness(choice, entry.actorId, text);
 
   // A commit can be witnessed directly or retained as a personal fact after

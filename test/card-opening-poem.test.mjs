@@ -11,6 +11,7 @@ import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { hub } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { act as playOne, reload } from "./helpers/play.mjs";
+import { beside, findPerson } from "./helpers/find-person.mjs";
 
 const openingPoem = (world) =>
   recitalPoem(world, packDefinition("greek-drama"));
@@ -25,19 +26,6 @@ const act = (world, kind, target) => {
   return playOne(world, target ? { kind, target } : kind);
 };
 const bard = "greek-rhapsode";
-// The Bard follows its own want: give it this place and let it travel there.
-const untilBard = (world, place) => {
-  world = structuredClone(world);
-  world.actors[bard].want = {
-    kind: "place",
-    target: place,
-    since: world.turn,
-    refusals: 0,
-  };
-  for (let turn = 0; turn < 24 && world.actors[bard].place !== place; turn++)
-    world = act(reload(world), "wait");
-  return world;
-};
 const facts = (world) =>
   narrativeContext(world).entities.find((e) => e.id === bard)?.facts || [];
 
@@ -75,10 +63,9 @@ describe("the opening poem", () => {
     });
   });
   it("carries the whole burial poem into a later conversation", () => {
-    // Home at Dione's table after the burial; the Bard follows his own want.
     const buried = openDoorStart();
-    const next = untilBard(act(reload(buried), "wait"), "greek-courtyard");
-    expect(next.actors[bard].place).toBe("greek-courtyard");
+    const next = findPerson(act(reload(buried), "wait"), bard);
+    expect(beside(next, bard)).toBe(true);
     const talked = act(reload(next), "talk", bard);
     const context = narrativeContext(talked);
     expect(context.speakers).toContain(bard);

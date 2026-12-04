@@ -5,6 +5,8 @@ import { act, lifeIn } from "./helpers/play.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
+import { findPerson } from "./helpers/find-person.mjs";
+import { askCreonWithIsmene } from "./helpers/b-thebes.mjs";
 
 // Owner direction, 2026-11-11: Antigone's home is the burial Hollow, not the
 // gate; she cannot get there while the gate is locked. Nothing scripts her:
@@ -62,18 +64,13 @@ describe("Antigone's home is the Hollow", () => {
       target: "greek-baker",
     });
     world = act(world, { kind: "ask", item: "greek-household-token" });
-    world = walk(world, "sanctuary");
+    world = findPerson(walk(world, "sanctuary"), "greek-ismene");
     world = act(world, {
       kind: "give",
       item: "greek-household-token",
       target: "greek-ismene",
     });
-    world = act(world, {
-      kind: "accompany",
-      target: "greek-ismene",
-      destination: "greek-palace",
-    });
-    world = act(world, { kind: "talk", target: "greek-creon" });
+    world = askCreonWithIsmene(world);
     world = walk(
       world,
       world.actors["greek-guard"].place.replace("greek-", ""),

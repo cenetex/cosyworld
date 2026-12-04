@@ -2,7 +2,6 @@ import {
   itemCopies,
   packPeople,
   entityActive,
-  actorCanVisit,
 } from "../pack-registry.mjs";
 import { stagedWants } from "../want-talk.mjs";
 import { sameQuest, setWant, stagedNext } from "../want.mjs";
@@ -32,9 +31,7 @@ export function watchDestination(s, actor) {
   if (!id || s.items[id]?.watchClaim !== actor || !entityActive(s, id))
     return null;
   const place = itemPlace(s, id);
-  return entityActive(s, place) && actorCanVisit(actor, place, s)
-    ? place
-    : null;
+  return entityActive(s, place) ? place : null;
 }
 
 export function watchExchange(s, actor, actions, willing, conflict) {

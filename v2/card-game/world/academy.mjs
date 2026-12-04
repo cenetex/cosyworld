@@ -1,9 +1,9 @@
 import {
   entityActive,
-  packJourneyDestination,
   packOn,
 } from "../pack-registry.mjs";
 import { runHash } from "../pack-rules.mjs";
+import { wantOf } from "../want-talk.mjs";
 
 import {
   ACADEMY,
@@ -96,7 +96,7 @@ const quests = {
     },
     available: (world) =>
       world.actors["hoppycat-glim-twice"].place === "hoppycat-signal-jetty" &&
-      packJourneyDestination(world, "hoppycat-glim-twice") ===
+      wantOf(world, "hoppycat-glim-twice")?.target ===
         "hoppycat-halfway-tea-garden",
   },
   "raven-to-window": {

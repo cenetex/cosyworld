@@ -3,6 +3,7 @@ import "./helpers/still-cast.mjs";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
+import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { recordOf } from "../v2/card-game/world/arcana-record.mjs";
 import { openDoorStart, traveler } from "./helpers/open-door.mjs";
 
@@ -12,19 +13,22 @@ beforeAll(() => {
 });
 const met = (s) => s.log.filter((e) => e.verb === "want_met" && e.turn === s.turn);
 const byVale = (s) => met(s).filter((e) => e.actorId === "vale").map((e) => e.ownerId);
-function knowing(owner, { at, with: other, want }) {
+function knowing(owner, { at, with: other, want, pass }, to) {
   const s = structuredClone(start);
   for (const id of [owner, other].filter(Boolean)) s.packs["greek-drama"].met[id] ??= s.turn;
   if (want) s.actors[owner].want = newWant(want.kind, want.target, s.turn);
+  s.actors[owner].place = homeOf(owner, s);
   s.actors.vale.place = at;
+  if (pass) s.items[pass].holder = "vale";
   if (other) Object.assign(s.actors[other], { place: at, trust: { ...s.actors[other].trust, vale: 3 } });
+  if (other && to) s.actors[other].want = newWant("place", `greek-${to}`, s.turn);
   learnTold(s, owner, "vale");
   return traveler(decodeSave(encodeSave(s)));
 }
 
 describe("a known card that asks for someone else completes without a taken copy", () => {
   it.each([
-    ["greek-aethra", { at: "greek-road-athens-eleusis", with: "greek-theseus" }, "eleusis"],
+    ["greek-aethra", { at: "greek-road-athens-eleusis", with: "greek-theseus", pass: "greek-shovel" }, "eleusis"],
     ["greek-quay-host", { at: "greek-road-athens-piraeus", with: "greek-household-witness" }, "piraeus"],
     [
       "greek-colonus-keeper",
@@ -32,7 +36,7 @@ describe("a known card that asks for someone else completes without a taken copy
       "colonus",
     ],
   ])("%s's, when the one it asks for is brought", (owner, setup, to) => {
-    const t = knowing(owner, setup);
+    const t = knowing(owner, setup, to);
     const before = recordOf(t.s, "vale").calls ?? 0;
     t.walkWith(setup.with, to);
     expect(byVale(t.s)).toEqual([owner]);

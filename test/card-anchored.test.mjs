@@ -15,6 +15,7 @@ const id = Object.keys(packPeople).find(
   (k) =>
     packPeople[k].packId === PACK &&
     packPeople[k].anchored === undefined &&
+    !packPeople[k].requires &&
     !life.residents[k],
 );
 const before = packPeople[id].anchored;
@@ -28,7 +29,7 @@ const flag = (s, value) => {
 };
 const raised = [{ kind: "flag", key: "anchor-test", value: true }];
 
-it("keeps an anchored resident at home, and lets an unanchored one range", () => {
+it("keeps an anchored resident at home, and lets an unanchored one roam", () => {
   const s = lifeWorld();
   expect(anchored(id, s)).toBe(false);
   expect(rangeOf(s, id)).toBeGreaterThan(0);
@@ -43,7 +44,7 @@ it("releases a resident once its until conditions hold, free to roam", () => {
   expect([anchored(id, s), released(s, id)]).toEqual([true, false]);
   flag(s, true);
   expect([anchored(id, s), released(s, id)]).toEqual([false, true]);
-  expect(rangeOf(s, id)).toBe(null);
+  expect(rangeOf(s, id)).toBe(Infinity);
 });
 
 it("anchors a resident only while its while conditions hold", () => {

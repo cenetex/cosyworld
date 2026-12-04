@@ -69,31 +69,14 @@ describe("Attica is simply there", () => {
     old.packs["greek-drama"].revision = 46;
     const former = ["greek-eleusis", "greek-colonus", "greek-attic-farm"]
       .flatMap((place) => [[place, marathon], [marathon, place]]);
-    const surviving = ["greek-attic-farm", "greek-colonus"];
-    const towardMarathon = [
-      "greek-athens",
-      "greek-civic-avenue",
-      "greek-city-road-fork",
-      "greek-north-gate",
-      marathonRoad,
-      marathon,
-    ];
-    old.routeKnowledge["greek-rhapsode"] = old.routeKnowledge["greek-rhapsode"]
-      .filter(([from]) => !["greek-athens", marathon].includes(from));
-    rememberRoutes(old, "greek-rhapsode", [...former, surviving]);
     old.routeKnowledge.vale = [former[0]];
     t = traveler(decodeSave(JSON.stringify(old)));
     expect(t.s.actors.vale.place).toBe(marathon);
-    expect(t.s.actors["greek-marathon-keeper"].place).toBe(marathon);
     expect(t.s.items[blanket]).toEqual(old.items[blanket]);
     expect(t.s.routeKnowledge.vale).toEqual([]);
-    for (const edge of former) expect(t.s.routeKnowledge["greek-rhapsode"]).not.toContainEqual(edge);
-    expect(t.s.routeKnowledge["greek-rhapsode"]).toContainEqual(surviving);
-    expect(knownRoute(t.s, "greek-rhapsode", "greek-athens", marathon)).toEqual(towardMarathon);
-    expect(knownRoute(t.s, "greek-rhapsode", marathon, "greek-athens")).toEqual(towardMarathon.toReversed());
 
     const ordinaryAid = t.fork().give(blanket, "marathon-keeper");
-    expect(ordinaryAid.s.items[blanket].holder).toBe(marathon);
+    expect(ordinaryAid.s.items[blanket].holder).toBe(ordinaryAid.s.actors.vale.place);
     expect(ordinaryAid.s.actors["greek-marathon-keeper"].trust.vale).toBe(1);
     const aidState = ordinaryAid.s.packs["greek-drama"];
     expect(aidState.receipts[`${progress}-blanket`]).toBe(ordinaryAid.s.turn);
@@ -105,7 +88,7 @@ describe("Attica is simply there", () => {
     expect(pack().flags[`${progress}-entered`]).toBe(true);
     expect(pack().flags[`${progress}-daughter-heard`]).toBeUndefined();
     t.give(blanket, "marathon-keeper");
-    expect(t.s.items[blanket].holder).toBe(marathon);
+    expect(t.s.items[blanket].holder).toBe(t.s.actors.vale.place);
     t = traveler(decodeSave(encodeSave(t.s)));
     for (const step of ["daughter", "battle", "captive"]) {
       t.talk("marathon-keeper");

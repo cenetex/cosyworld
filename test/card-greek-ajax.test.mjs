@@ -351,8 +351,11 @@ describe("shared Ajax testimony", () => {
     delete world.knowledge.facts["greek-ajax-account-public"];
     for (const known of Object.values(world.knowledge.known))
       delete known["greek-ajax-account-public"];
+    const teucer = { target: "greek-ajax-teucer" };
     for (const topic of ["greek-ajax-plea", "greek-ajax-account-public"]) {
-      const { events } = act("mara", "talk", { target: "greek-ajax-teucer" });
+      for (let n = 0; n < AJAX_RESIDENT_WAIT && !available("mara", "talk", teucer); n++)
+        act("mara", "wait");
+      const { events } = act("mara", "talk", teucer);
       const line = events.find((e) => e.disclosedFactId);
       expect(line).toMatchObject({
         actorId: "greek-ajax-teucer",

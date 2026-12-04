@@ -162,13 +162,13 @@ describe("comedy aftermath cards", () => {
     const stem = stemFor("wealth");
     const choiceId = `${stem}-sow-last-furrow`;
     const grain = "greek-wheat";
-    const { subject: target, text } = choices.get(choiceId);
+    const { subject: target, text, at } = choices.get(choiceId);
     const before = comedyAt("greek-attic-farm");
     before.s = handOver(before.s, grain);
     expect(packGiveChoice(before.s, {
       kind: "give", actor: "vale", item: grain, target,
     })).toBeNull();
-    const settled = settle(stem, "first");
+    const settled = settle(stem, "first").meetAt(target, at);
     settled.s = handOver(settled.s, grain);
     const { action } = cardPlay(settled.s, [grain, target]);
     expect(action).toMatchObject({ kind: "give", item: grain, target });

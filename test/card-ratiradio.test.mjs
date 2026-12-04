@@ -4,6 +4,7 @@ import {
   decodeSave,
   encodeSave,
   legalActions,
+  nameOf,
   plan,
 } from "../v2/card-game/world.mjs";
 import { availableCards, sealedReason } from "../v2/card-game/cards.mjs";
@@ -21,7 +22,6 @@ import {
 } from "../v2/card-game/pack-registry.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import * as itemRules from "../v2/card-game/pack-items.mjs";
-import { roamingActors } from "../v2/card-game/roaming-routes.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { newWant, questsOf } from "../v2/card-game/want.mjs";
 import { act as actOn, reload } from "./helpers/play.mjs";
@@ -90,24 +90,27 @@ const route = [
 ];
 const arrive = route.findIndex(([kind, to]) => kind === "move" && to === home);
 
+const laid = (s) => s.actors[rati].want.step.items[0];
 const beanieTalk = () => {
   let s = fixture(false, 6);
   for (const [kind, target] of route.slice(0, arrive + 1)) s = act(s, kind, target);
   s = act(s, "take", returns[1]);
-  expect(s.actors[rati].want.step.items).toEqual([returns[0]]);
-  return act(s, "talk", rati);
+  expect(returns.slice(0, 2)).toContain(laid(s));
+  return act(gather(s, rati), "talk", rati);
 };
 
 it("learns RATi’s next lay only after talking about that stage", () => {
   let s = beanieTalk();
+  const asked = laid(s);
   const beanie = questFactId(rati, s.actors[rati].want);
   const first = tableQuest(s, "vale", rati).quest;
   expect(first.factId).toBe(beanie);
-  expect(s.knowledge.facts[beanie].text).toMatch(/Red Beanie/u);
+  expect(s.knowledge.facts[beanie].text).toContain(nameOf(asked));
 
-  s = reload(act(s, "drop", returns[0]));
+  s = reload(act(s, "drop", asked));
+  const next = laid(s);
   const raven = questFactId(rati, s.actors[rati].want);
-  expect(s.actors[rati].want.step.items).toEqual([returns[1]]);
+  expect(next).not.toBe(asked);
   expect(raven).not.toBe(beanie);
   expect(knowsFact(s, "vale", beanie)).toBe(true);
   expect(knowsFact(s, "vale", raven)).toBe(false);
@@ -118,14 +121,15 @@ it("learns RATi’s next lay only after talking about that stage", () => {
   const second = tableQuest(s, "vale", rati).quest;
   expect(second.factId).toBe(raven);
   expect(questFaceKey(second)).not.toBe(questFaceKey(first));
-  expect(s.knowledge.facts[raven].text).toMatch(/Raven Figurine/u);
-  expect(s.knowledge.facts[beanie].text).toMatch(/Red Beanie/u);
+  expect(s.knowledge.facts[raven].text).toContain(nameOf(next));
+  expect(s.knowledge.facts[beanie].text).toContain(nameOf(asked));
 });
 
 it("preserves old stage evidence without assigning the collided key to later readers", () => {
   const heard = beanieTalk();
   const beanie = questFactId(rati, heard.actors[rati].want);
-  const old = JSON.parse(encodeSave(act(heard, "drop", returns[0])));
+  const asked = laid(heard);
+  const old = JSON.parse(encodeSave(act(heard, "drop", asked)));
   const legacy = `quest:${rati}:${home}`;
   const k = old.knowledge, learned = k.known.vale[beanie];
   k.facts[legacy] = { ...k.facts[beanie], id: legacy };
@@ -140,7 +144,7 @@ it("preserves old stage evidence without assigning the collided key to later rea
   expect(s.knowledge.known.vale[beanie]).toEqual(learned);
   expect(knowsFact(s, "mara", beanie)).toBe(false);
   expect(knowsFact(s, "mara", legacy)).toBe(true);
-  expect(s.knowledge.facts[legacy].text).toMatch(/Red Beanie/u);
+  expect(s.knowledge.facts[legacy].text).toContain(nameOf(asked));
   for (const actor of ["vale", "mara", "rue"])
     expect(knowsFact(s, actor, raven)).toBe(false);
   expect(s.actors.rue.told).toContain(rati);
@@ -161,7 +165,6 @@ it("rejects duplicate or ambiguous authored quest stages", () => {
 
 it("walks the full return, introduces both residents at home, then keeps the unlock", () => {
   let s = fixture();
-  expect(roamingActors).toEqual(expect.arrayContaining([rati, raven]));
   expect(packPeople[rati]).toMatchObject({ home, levelAtHome: true });
   for (const [step, [kind, target]] of route.entries()) {
     s = act(s, kind, target);

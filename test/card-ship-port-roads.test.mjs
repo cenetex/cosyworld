@@ -490,7 +490,6 @@ describe("ports reachable on foot or by a free leg home", () => {
     expect(exits(t.s, PAGASAE, "vale")).toContain("greek-pherae");
 
     expect(knowsLane(t.s, "vale", PAGASAE, "greek-lemnos")).toBe(false);
-    t.waitFor("pagasae-pilot");
     t.s = ajaxTalk(t.s, `lane:${PAGASAE}>greek-lemnos`, {
       target: "greek-pagasae-pilot",
     });
@@ -510,12 +509,13 @@ describe("ports reachable on foot or by a free leg home", () => {
       t.act("move", { target });
     expect(t.s.actors.vale.place).toBe("greek-harbor");
     expect(t.s.actors.vale.visited).not.toContain("greek-ship");
-    expect(t.s.items["greek-provisions"].holder).toBe("greek-harbor");
+    expect(t.hands()).not.toContain("greek-provisions");
   });
 
   it("walks the land route home from Piraeus along the open Long Walls", () => {
     let s = openDoorStart();
     s = holding(s, "greek-creon-writ", "greek-guard");
+    s.actors["greek-adrastus"].trust.vale = 1;
     for (const a of Object.values(s.actors))
       if (a.place === "greek-ship") a.place = "greek-piraeus";
     s.actors.vale.place = "greek-piraeus";

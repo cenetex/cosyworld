@@ -17,7 +17,7 @@ const receipts = (t) => t.s.packs[PACK].receipts;
 function sailWithDirections(t, speaker, destination, returnTo) {
   const from = t.s.actors.vale.place;
   expect(knowsLane(t.s, "vale", from, destination)).toBe(false);
-  t.talk(speaker);
+  t.meetAt(speaker, from).talk(speaker);
   const fact = `lane:${from}>${destination}`;
   expect(knowsLane(t.s, "vale", from, destination)).toBe(true);
   expect(knowsFact(t.s, "vale", fact)).toBe(true);

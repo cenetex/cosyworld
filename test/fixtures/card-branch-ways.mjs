@@ -1,4 +1,5 @@
 import { createWorld, legalActions, play } from "../../v2/card-game/world.mjs";
+import { findPerson } from "../helpers/find-person.mjs";
 
 export const act = (w, kind, test = () => true) => {
   const action = legalActions(w, "vale").find((a) => a.kind === kind && !a.sleep && test(a));
@@ -27,7 +28,7 @@ export const witnessed = (value) => {
   const w = act(greek("greek-argos-sanctuary"), "talk",
     (a) => a.target === "greek-story-aeschylus-suppliant-women-second");
   w.actors.vale.place = at;
-  const after = act(w, "talk", (a) => a.target === subject);
+  const after = act(findPerson(w, subject), "talk", (a) => a.target === subject);
   after.actors.vale.place = "greek-harbor";
   return wait(after);
 };

@@ -1265,7 +1265,6 @@
         place: "greek-academy-workshop",
         home: "greek-academy-workshop",
         values: {},
-        anchored: true,
         wants: false,
         standoffs: false,
         portrait: "assets/wittgenstein/wittgenstein.webp"
@@ -1280,7 +1279,6 @@
         place: "greek-academy-gallery",
         home: "greek-academy-gallery",
         values: {},
-        anchored: true,
         wants: false,
         standoffs: false,
         portrait: "assets/baudrillard/baudrillard.webp"
@@ -1477,14 +1475,6 @@
   };
 
   // v2/card-game/pack-recital.mjs
-  function recitalVisit(world, pack) {
-    return Math.max(
-      0,
-      ...Object.values(world.packs?.[pack.id]?.recitals || {}).map(
-        (r) => r.visit || 0
-      )
-    );
-  }
   function recitalPoem(world, pack, through = Infinity) {
     const receipts = world.packs?.[pack.id]?.receipts || {};
     const stanzas = (pack.recital?.verses || []).filter((v) => receipts[v.choice] && receipts[v.choice] <= through).sort((a, b) => receipts[a.choice] - receipts[b.choice]).map((v) => ({
@@ -1584,8 +1574,7 @@
           sore: "A rushed introduction",
           reason: "Bring two human players together."
         },
-        want: { kind: "connect", target: "humans" },
-        personalQuests: true
+        want: { kind: "connect", target: "humans" }
       }
     },
     items: {
@@ -1770,44 +1759,6 @@
   };
   var academyRoom = (place) => academyRooms.includes(place);
   var academyOpen = (world, place) => academyRoom(place) && Boolean(world.academy?.[academyRooms.indexOf(place)]?.opened);
-
-  // v2/card-game/pack-journeys.mjs
-  var agreed = (world, pack, journey) => Object.hasOwn(world.packs?.[pack.id]?.receipts || {}, journey.after);
-  function installJourneyProgress(world, packs) {
-    if (world.journeyProgress !== void 0) return;
-    world.journeyProgress = {};
-    for (const pack of packs)
-      for (const [id, { journey }] of Object.entries(pack.avatars))
-        if (journey && agreed(world, pack, journey))
-          world.journeyProgress[id] = {
-            agreement: journey.after,
-            step: journey.path.indexOf(world.actors[id]?.place)
-          };
-  }
-  function journeyNextPlace(world, pack, id) {
-    const journey = pack?.avatars[id]?.journey;
-    const progress = world.journeyProgress?.[id];
-    if (!journey || !progress || !agreed(world, pack, journey)) return null;
-    const waypoint = journey.path[progress.step];
-    return world.actors[id]?.place === waypoint ? journey.path[progress.step + 1] || null : waypoint;
-  }
-  function validJourneyProgress(world, packs) {
-    const records = world.journeyProgress;
-    if (!records || typeof records !== "object" || Array.isArray(records))
-      return false;
-    if (Object.keys(records).some(
-      (id) => !packs.some((p) => p.avatars[id]?.journey)
-    ))
-      return false;
-    return packs.every(
-      (pack) => Object.entries(pack.avatars).every(([id, avatar]) => {
-        const journey = avatar.journey;
-        if (!journey) return true;
-        const progress = records[id];
-        return agreed(world, pack, journey) ? progress && Object.keys(progress).sort().join() === "agreement,step" && progress.agreement === journey.after && Number.isSafeInteger(progress.step) && progress.step >= 0 && progress.step < journey.path.length : progress === void 0;
-      })
-    );
-  }
 
   // v2/card-game/legacy-elysium-lines.json
   var legacy_elysium_lines_default = {
@@ -3781,7 +3732,6 @@
             name: "Socrates",
             place: "greek-academy-porch",
             home: "greek-academy-porch",
-            anchored: true,
             standoffs: false,
             seed: "Barefoot and plainly dressed, Socrates of Athens tests ordinary claims with short, direct questions.",
             tastes: {
@@ -3794,7 +3744,6 @@
             name: "Plato",
             place: "greek-academy-court",
             home: "greek-academy-court",
-            anchored: true,
             standoffs: false,
             seed: "Long-bearded Plato of Athens thinks in images and dialogues, asking what lies behind familiar appearances.",
             tastes: {
@@ -3807,7 +3756,6 @@
             name: "Aristotle",
             place: "greek-academy-walk",
             home: "greek-academy-walk",
-            anchored: true,
             standoffs: false,
             seed: "As Aristotle of Stagira walks the garden, he studies living things and what each one does in a particular case.",
             tastes: {
@@ -4697,7 +4645,8 @@
                 kind: "traveler_is",
                 actor: "greek-theban-guard"
               }
-            ]
+            ],
+            anchored: true
           },
           "greek-baker": {
             name: "Dione the Baker",
@@ -4788,9 +4737,6 @@
             name: "The Bard",
             place: "greek-harbor",
             home: "greek-harbor",
-            previousHomes: [
-              "greek-argolid-road"
-            ],
             values: {
               "greek-provisions": 1
             },
@@ -4801,7 +4747,6 @@
               sore: "three incompatible accounts flattened into one"
             },
             standoffs: false,
-            roamingQuest: "latest-completion",
             want: {
               kind: "person",
               target: "greek-adrastus"
@@ -5007,7 +4952,6 @@
               likes: "telling the court exactly what she heard",
               sore: "orders to repeat something she cannot vouch for"
             },
-            anchored: true,
             standoffs: false,
             requires: [
               {
@@ -5021,21 +4965,20 @@
                 value: true
               }
             ],
-            journey: {
-              after: "greek-cilissa-agrees-to-testify",
-              path: [
-                "greek-argos-tomb",
-                "greek-argolid-road",
-                "greek-road-saronic",
-                "greek-piraeus",
-                "greek-road-athens-piraeus",
-                "greek-city-road-fork",
-                "greek-civic-avenue",
-                "greek-athens",
-                "greek-acropolis",
-                "greek-areopagus"
-              ]
-            }
+            wants: [
+              {
+                want: {
+                  kind: "place",
+                  target: "greek-areopagus"
+                },
+                when: [
+                  {
+                    kind: "receipt",
+                    choiceId: "greek-cilissa-agrees-to-testify"
+                  }
+                ]
+              }
+            ]
           },
           "greek-electra-sophocles": {
             name: "Electra",
@@ -5164,7 +5107,6 @@
             sealed: {
               at: "greek-eleusis"
             },
-            anchored: true,
             want: {
               kind: "person",
               target: "greek-theseus"
@@ -5339,7 +5281,6 @@
               likes: "careful listening and help that reaches its owner",
               sore: "promises treated as finished deeds"
             },
-            anchored: true,
             want: {
               kind: "person",
               target: "greek-household-witness"
@@ -5418,8 +5359,7 @@
             tastes: {
               likes: "careful listening and help that reaches its owner",
               sore: "promises treated as finished deeds"
-            },
-            anchored: true
+            }
           },
           "greek-household-witness": {
             name: "Myrine of Argos",
@@ -5648,9 +5588,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-persians-first.png",
             place: "greek-susa",
             home: "greek-susa",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-persians-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Atossa asks for help with the dispute at Palace Steps at Susa.",
             text: "The fleet is lost at Salamis, and families wait at my door for names. The messenger carries every name in his head. He can speak them to the elders in council, or to the families on the steps while there is still light.",
             tastes: {
@@ -5663,9 +5609,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-persians-second.png",
             place: "greek-susa",
             home: "greek-susa",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-persians-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Persian Messenger has a stake in the dispute at Palace Steps at Susa.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5684,9 +5636,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-seven-thebes-first.png",
             place: "greek-seven-gates",
             home: "greek-seven-gates",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-seven-thebes-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Theban Scout asks for help with the dispute at The Seventh Gate of Thebes.",
             text: "I have found a defender for each gate. Eteocles takes the seventh himself, with his brother Polynices outside it. I can call their names from the gatehouse, or tell the chorus leader so she can answer the households at the shrine.",
             want: {
@@ -5709,9 +5667,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-seven-thebes-second.png",
             place: "greek-seven-gates",
             home: "greek-seven-gates",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-seven-thebes-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Theban Chorus Leader has a stake in the dispute at The Seventh Gate of Thebes.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5730,34 +5694,53 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-first.png",
             place: "greek-argos-sanctuary",
             home: "greek-argos-sanctuary",
-            anchored: true,
-            standoffs: false,
-            personalQuests: false,
-            seed: "Pelasgus asks for help with the dispute at Argive Shore Altar.",
-            text: "The daughters of Danaus have taken this altar and ask me for shelter from the cousins who mean to marry them by force. I will not answer for Argos alone. Walk with me to the Jury Yard and I will put it to the citizens. Or, if their leader trusts you to stand with her, I will give my word here at the altar.",
-            journey: {
-              after: "greek-story-aeschylus-suppliant-women-hear",
-              path: [
-                "greek-argos-sanctuary",
-                "greek-argive-jury"
+            anchored: {
+              until: [
+                {
+                  kind: "receipt",
+                  choiceId: "greek-story-aeschylus-suppliant-women-hear"
+                }
               ]
             },
+            standoffs: false,
+            seed: "Pelasgus asks for help with the dispute at Argive Shore Altar.",
+            text: "The daughters of Danaus have taken this altar and ask me for shelter from the cousins who mean to marry them by force. I will not answer for Argos alone. Walk with me to the Jury Yard and I will put it to the citizens. Or, if their leader trusts you to stand with her, I will give my word here at the altar.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
             },
             bonds: {
               "greek-argive-guard": 2
-            }
+            },
+            wants: [
+              {
+                want: {
+                  kind: "place",
+                  target: "greek-argive-jury"
+                },
+                when: [
+                  {
+                    kind: "receipt",
+                    choiceId: "greek-story-aeschylus-suppliant-women-hear"
+                  }
+                ]
+              }
+            ]
           },
           "greek-story-aeschylus-suppliant-women-second": {
             name: "Danaid Chorus Leader",
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-suppliant-women-second.png",
             place: "greek-argos-sanctuary",
             home: "greek-argos-sanctuary",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-suppliant-women-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "The Danaids\u2019 leader keeps the altar hearth and shares bread with those going on to Corinth.",
             want: {
               kind: "place",
@@ -5779,9 +5762,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-prometheus-bound-first.png",
             place: "greek-scythian-crag",
             home: "greek-scythian-crag",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-prometheus-bound-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Io asks for help with the dispute at The Scythian Crag.",
             text: "Hera\u2019s gadfly drives me from country to country. Prometheus has told me the crossings from this crag. I can set out with his directions now, or the Oceanid can wait at the fork and tell travelers where to start.",
             values: {
@@ -5802,9 +5791,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-prometheus-bound-second.png",
             place: "greek-scythian-crag",
             home: "greek-scythian-crag",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-prometheus-bound-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Oceanid has a stake in the dispute at The Scythian Crag.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5823,9 +5818,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-first.png",
             place: "greek-argos-palace",
             home: "greek-argos-palace",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-agamemnon-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Clytemnestra asks for help with the dispute at Argive Palace Threshold.",
             text: "I have kept this house through ten years of war. Agamemnon is at the door, and Cassandra is asking the elders to hear her before she goes inside. Bring me the purple cloth for his welcome, or give it to Cassandra so she can make a place to sit with the elders in the open.",
             tastes: {
@@ -5848,9 +5849,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-second.png",
             place: "greek-argos-palace",
             home: "greek-argos-palace",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-agamemnon-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Cassandra has a stake in the dispute at Argive Palace Threshold.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5879,9 +5886,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-eumenides-first.png",
             place: "greek-areopagus",
             home: "greek-areopagus",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-eumenides-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Athena asks for help with the dispute at The Court on the Areopagus.",
             text: "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court\u2019s ballot, or hand it to their leader so she can set a seal on the place I have offered her people.",
             values: {
@@ -5907,9 +5920,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-eumenides-second.png",
             place: "greek-areopagus",
             home: "greek-areopagus",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aeschylus-eumenides-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Leader of the Furies has a stake in the dispute at The Court on the Areopagus.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5921,9 +5940,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-first.png",
             place: "greek-trachis",
             home: "greek-trachis",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-sophocles-women-of-trachis-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Deianeira asks for help with the dispute at House at Trachis.",
             text: "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
             values: {
@@ -5949,9 +5974,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-second.png",
             place: "greek-trachis",
             home: "greek-trachis",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-sophocles-women-of-trachis-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Lichas has a stake in the dispute at House at Trachis.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -5970,9 +6001,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-first.png",
             place: "greek-oedipus-court",
             home: "greek-oedipus-court",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-sophocles-oedipus-tyrannus-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Jocasta asks for help with the dispute in Oedipus\u2019s forecourt.",
             text: "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the old shepherd from Cithaeron knows where our king comes from. The shepherd has come down and waits at the gate. Let me hear him before the herald calls him out.",
             tastes: {
@@ -5988,9 +6025,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
             place: "greek-oedipus-court",
             home: "greek-oedipus-court",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-sophocles-oedipus-tyrannus-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Oedipus has a stake in the dispute in his palace forecourt.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6009,9 +6052,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-first.png",
             place: "greek-lemnos",
             home: "greek-lemnos",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-sophocles-philoctetes-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Philoctetes asks for help with the dispute at The Lemnian Cave.",
             text: "The Greeks left me on Lemnos with a wound that still keeps me awake, and now they say they need my bow at Troy. Neoptolemus tells me why you are here. Give me the bow and I'll hear what the ships are offering.",
             values: {
@@ -6027,9 +6076,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-second.png",
             place: "greek-lemnos",
             home: "greek-lemnos",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-sophocles-philoctetes-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Odysseus has a stake in the dispute at The Lemnian Cave.",
             values: {
               "greek-story-euripides-cyclops-object": 5,
@@ -6056,9 +6111,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-alcestis-first.png",
             place: "greek-pherae",
             home: "greek-pherae",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-alcestis-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "The Servant of Alcestis asks for help with the dispute at The House of Admetus at Pherae.",
             text: "I keep watch beside Alcestis, who died in Admetus\u2019s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
             values: {
@@ -6078,9 +6139,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-alcestis-second.png",
             place: "greek-pherae",
             home: "greek-pherae",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-alcestis-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Heracles has a stake in the dispute at The House of Admetus at Pherae.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6099,9 +6166,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-medea-first.png",
             place: "greek-corinth",
             home: "greek-corinth",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-medea-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Medea\u2019s Nurse asks for help with the dispute at Medea\u2019s House in Corinth.",
             text: "I have one day to get the children out before Creon\u2019s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens. The boys need linen against the sea wind.",
             values: {
@@ -6121,9 +6194,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-medea-second.png",
             place: "greek-corinth",
             home: "greek-corinth",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-medea-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Medea has a stake in the dispute at Medea\u2019s House in Corinth.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6142,9 +6221,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-hippolytus-first.png",
             place: "greek-troezen",
             home: "greek-troezen",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-hippolytus-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Phaedra\u2019s Nurse asks for help with the dispute at The Palace Steps at Troezen.",
             text: "Phaedra is dead, and she left word accusing Hippolytus. I was the one who spoke to him, and I will answer for what I said if Theseus calls me.",
             tastes: {
@@ -6157,9 +6242,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-hippolytus-second.png",
             place: "greek-troezen",
             home: "greek-troezen",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-hippolytus-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Theseus has a stake in the dispute at The Palace Steps at Troezen.",
             values: {
               "greek-delphi-wreath": 6
@@ -6178,9 +6269,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-andromache-first.png",
             place: "greek-thetis",
             home: "greek-thetis",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-andromache-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Andromache asks for help with the dispute at Thetis\u2019s Altar in Phthia.",
             text: "I hold Thetis\u2019s altar because Hermione demands my life and Menelaus searches for my son. I will stay at the altar if someone I trust stands with me. Old Peleus has come close enough to hear me, and he could take us under his own roof.",
             values: {
@@ -6206,9 +6303,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-andromache-second.png",
             place: "greek-thetis",
             home: "greek-thetis",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-andromache-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Peleus has a stake in the dispute at Thetis\u2019s Altar in Phthia.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6227,9 +6330,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-hecuba-first.png",
             place: "greek-thrace",
             home: "greek-thrace",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-hecuba-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Hecuba asks for help with the dispute at Thracian Shore.",
             text: "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The gold Priam sent with him lay beside him, and the woman who found it is afraid to speak alone.",
             tastes: {
@@ -6242,9 +6351,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-hecuba-second.png",
             place: "greek-thrace",
             home: "greek-thrace",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-hecuba-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Agamemnon has a stake in the dispute at Thracian Shore.",
             values: {
               "greek-story-euripides-iphigenia-at-aulis-object": 5,
@@ -6271,9 +6386,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-heracles-first.png",
             place: "greek-heracles-altar",
             home: "greek-heracles-altar",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-heracles-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Amphitryon asks for help with the dispute at Zeus\u2019s Altar in the House of Heracles.",
             text: "I wait at Zeus\u2019s altar with Megara and the children while Lycus claims Thebes and demands their lives. Heracles is still away, and the usurper\u2019s messenger wants an answer at the door. I would keep the children here at the altar. Megara would rather go out and answer him herself.",
             values: {
@@ -6293,9 +6414,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-heracles-second.png",
             place: "greek-heracles-altar",
             home: "greek-heracles-altar",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-heracles-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Megara has a stake in the dispute at Zeus\u2019s Altar in the House of Heracles.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6314,9 +6441,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-trojan-women-first.png",
             place: "greek-troy",
             home: "greek-troy",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-trojan-women-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Andromache asks for help with the dispute at Boarding Shore Below Troy.",
             text: "They send me to Neoptolemus, and they will not let me take my son. Astyanax is dead, and I have nothing to wrap him in.",
             want: {
@@ -6339,9 +6472,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-trojan-women-second.png",
             place: "greek-troy",
             home: "greek-troy",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-trojan-women-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Talthybius has a stake in the dispute at Boarding Shore Below Troy.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6360,9 +6499,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-tauris-first.png",
             place: "greek-tauris",
             home: "greek-tauris",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-tauris-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Iphigenia asks for help with the dispute at Temple of Artemis in Tauris.",
             text: "I can send one of these captives home to Argos, and the other must stay for the altar. I do not know either man\u2019s name. As a girl in Argos I wove our family\u2019s story into linen. If I weave it again, a man of that house will know it.",
             tastes: {
@@ -6375,9 +6520,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-tauris-second.png",
             place: "greek-tauris",
             home: "greek-tauris",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-tauris-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Pylades has a stake in the dispute at Temple of Artemis in Tauris.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6396,9 +6547,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-ion-first.png",
             place: "greek-ion-court",
             home: "greek-ion-court",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-ion-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "The Pythia asks for help with the dispute at Apollo\u2019s Temple at Delphi.",
             text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
             values: {
@@ -6415,9 +6572,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-ion-second.png",
             place: "greek-ion-court",
             home: "greek-ion-court",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-ion-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Creusa has a stake in the dispute at Apollo\u2019s Temple at Delphi.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6436,9 +6599,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-first.png",
             place: "greek-jocasta-rooms",
             home: "greek-jocasta-rooms",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-phoenician-women-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Jocasta asks for help with the dispute at Theban Palace Court.",
             text: "Polynices has brought the Argive army to our walls, and Eteocles will not give up the throne. While Thebes and Argos are at war, my sons will not sit at one table. Will you carry an olive bough to King Adrastus for me?",
             values: {
@@ -6459,9 +6628,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-second.png",
             place: "greek-jocasta-rooms",
             home: "greek-jocasta-rooms",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-phoenician-women-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Antigone has a stake in the dispute at Theban Palace Court.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6480,9 +6655,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-orestes-first.png",
             place: "greek-argive-jury",
             home: "greek-argive-jury",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-orestes-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Electra asks for help with the dispute at The Jury Yard of Argos.",
             text: "I have sat with my brother since he killed our mother, and today Argos votes on both our lives. Our grandfather Tyndareus calls for judgment. I can plead for my brother before the jurors, or Tyndareus can hear us as family before he speaks to the city.",
             tastes: {
@@ -6495,9 +6676,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-orestes-second.png",
             place: "greek-argive-jury",
             home: "greek-argive-jury",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-orestes-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Tyndareus has a stake in the dispute at The Jury Yard of Argos.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6520,9 +6707,15 @@
               "greek-acharnae-barley": 2,
               "greek-acharnae-olives": 2
             },
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-bacchae-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Cadmus asks for help with the dispute at The Hillside Sanctuary of Cithaeron.",
             text: "I wear the ivy because Dionysus has come to claim his mother\u2019s city. My grandson Pentheus demands our staff before he goes looking for the women on the mountain, and our offerings stand uncovered here in the sanctuary.",
             tastes: {
@@ -6538,9 +6731,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-bacchae-second.png",
             place: "greek-cithaeron-shrine",
             home: "greek-cithaeron-shrine",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-bacchae-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Pentheus has a stake in the dispute at The Hillside Sanctuary of Cithaeron.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6559,9 +6758,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-first.png",
             place: "greek-aulis",
             home: "greek-aulis",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-iphigenia-at-aulis-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Clytemnestra asks for help with the dispute at Aulis Anchorage.",
             text: "Agamemnon called my daughter here to marry Achilles, and she has no veil yet. Now the men at the quay say Artemis is waiting for a sacrifice.",
             tastes: {
@@ -6574,9 +6779,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-second.png",
             place: "greek-aulis",
             home: "greek-aulis",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-iphigenia-at-aulis-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Achilles has a stake in the dispute at Aulis Anchorage.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6595,9 +6806,21 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-rhesus-first.png",
             place: "greek-trojan-camp",
             home: "greek-trojan-camp",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "flag",
+                  key: "greek-rhesus-bedside-posted",
+                  value: false
+                },
+                {
+                  kind: "flag",
+                  key: "greek-rhesus-stable-count-posted",
+                  value: false
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Rhesus\u2019s Charioteer asks for help with the dispute at Trojan Night Camp.",
             text: "Rhesus lies dead and his horses are gone. Come to my mat at the start of the night watch and I\u2019ll tell you what I saw.",
             values: {
@@ -6617,9 +6840,21 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-rhesus-second.png",
             place: "greek-trojan-camp",
             home: "greek-trojan-camp",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "flag",
+                  key: "greek-rhesus-bedside-posted",
+                  value: false
+                },
+                {
+                  kind: "flag",
+                  key: "greek-rhesus-stable-count-posted",
+                  value: false
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Hector can inspect the remaining horses at Trojan Night Camp in daylight.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6631,9 +6866,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-cyclops-first.png",
             place: "greek-sicily",
             home: "greek-sicily",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-cyclops-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Silenus asks for help with the dispute at Sicilian Cave of Polyphemus.",
             text: "I\u2019ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
             tastes: {
@@ -6646,9 +6887,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-euripides-cyclops-second.png",
             place: "greek-sicily",
             home: "greek-sicily",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-euripides-cyclops-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Polyphemus can release the satyrs from their churns at the Sicilian cave.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6660,9 +6907,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-first.webp",
             place: "greek-acharnae",
             home: "greek-acharnae",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-acharnians-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Dicaeopolis asks for help with the dispute at Acharnae Market.",
             text: "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
             tastes: {
@@ -6675,9 +6928,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-acharnians-second.webp",
             place: "greek-acharnae",
             home: "greek-acharnae",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-acharnians-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Megarian Trader has a stake in the dispute at Acharnae Market.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6696,9 +6955,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-knights-first.webp",
             place: "greek-demos-house",
             home: "greek-demos-house",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-knights-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Demos asks for help with the dispute at House of Demos.",
             text: "The Paphlagonian brings me cakes when I ask how he spends the flour, and the sausage seller says they're mine to begin with. The basket is gone from my pantry, and whoever keeps the pantry key feeds us tonight.",
             values: {
@@ -6719,9 +6984,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-knights-second.webp",
             place: "greek-demos-house",
             home: "greek-demos-house",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-knights-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Sausage Seller has a stake in the dispute at House of Demos.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6740,9 +7011,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-first.webp",
             place: "greek-thinkery",
             home: "greek-thinkery",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-clouds-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Strepsiades asks for help with the dispute at The Thinkery.",
             text: "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all.",
             tastes: {
@@ -6755,9 +7032,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-clouds-second.webp",
             place: "greek-thinkery",
             home: "greek-thinkery",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-clouds-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Horse Creditor has a stake in the dispute at The Thinkery.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6776,9 +7059,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-first.webp",
             place: "greek-jury-house",
             home: "greek-jury-house",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-wasps-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Philocleon asks for help with the dispute at The Juror's House.",
             text: "I have a court right here in the kitchen, and the dog is charged with stealing cheese. My son says the accused ought to be allowed to eat while I count the votes, which shows how little he knows about juries.",
             values: {
@@ -6799,9 +7088,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-second.webp",
             place: "greek-jury-house",
             home: "greek-jury-house",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-wasps-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Bdelycleon has a stake in the dispute at The Juror's House.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6820,9 +7115,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-peace-first.webp",
             place: "greek-divine-heights",
             home: "greek-divine-heights",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-peace-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Trygaeus asks for help with the dispute at The Divine Heights.",
             text: "War has buried Peace under these stones, and that beetle won't carry a goddess home. Lend me the rope for the farmers, or give it to Hermes and see what an immortal charges to look the other way.",
             tastes: {
@@ -6835,9 +7136,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-peace-second.webp",
             place: "greek-divine-heights",
             home: "greek-divine-heights",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-peace-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Hermes has a stake in the dispute at The Divine Heights.",
             values: {
               "greek-story-aristophanes-frogs-object": 5,
@@ -6864,9 +7171,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-birds-first.webp",
             place: "greek-bird-wilderness",
             home: "greek-bird-wilderness",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-birds-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Peisthetaerus asks for help with the dispute at The Hoopoe's Thicket.",
             text: "Put a city between earth and heaven and Zeus will have to ask our permission before he smells his supper. Let my builders string the smoke gate now, or let the Hoopoe hear what every sparrow in Greece thinks of the plan before they start.",
             tastes: {
@@ -6879,9 +7192,15 @@
             portrait: "assets/greek-drama/hoopoe.webp",
             place: "greek-bird-wilderness",
             home: "greek-bird-wilderness",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-birds-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Hoopoe has a stake in the dispute at The Hoopoe's Thicket.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6900,9 +7219,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-lysistrata-first.webp",
             place: "greek-acropolis",
             home: "greek-acropolis",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-lysistrata-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Lysistrata asks for help with the dispute at Acropolis Treasury.",
             text: "The magistrate sent a wagon for the army\u2019s pay. With the key in my hands I can keep the chest locked. Give it to Lampito if you want her to pledge one chest to hospitality. She can share a loaf now with whoever is at the table.",
             tastes: {
@@ -6936,9 +7261,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-lysistrata-second.webp",
             place: "greek-acropolis",
             home: "greek-acropolis",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-lysistrata-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Lampito keeps a table on the treasury steps and makes room for travelers.",
             values: {
               "greek-olive-branch": 6
@@ -6957,9 +7288,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-first.webp",
             place: "greek-festival",
             home: "greek-festival",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-thesmophoria-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "The First Woman asks for help with the dispute at The Thesmophorion.",
             text: "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here dressed as one of us to tell us we're the liars. Set Agathon's gown before the assembly, or hand it back and hear who told him to wear it.",
             tastes: {
@@ -6972,9 +7309,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-second.webp",
             place: "greek-festival",
             home: "greek-festival",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-thesmophoria-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Mnesilochus has a stake in the dispute at The Thesmophorion.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6993,9 +7336,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-first.webp",
             place: "greek-underworld",
             home: "greek-underworld",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-frogs-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Aeschylus asks for help with the dispute at The Underworld Landing.",
             text: "Dionysus is looking for a poet Athens can use, and Charon has room for one of us at an obol a head. Put the fare in my hand and I'll bring the city a chorus that can stand its ground, or give it to Euripides and listen to him cross-examine the oars.",
             tastes: {
@@ -7008,9 +7357,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-second.webp",
             place: "greek-underworld",
             home: "greek-underworld",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-frogs-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Euripides has a stake in the dispute at The Underworld Landing.",
             values: {
               "greek-story-aristophanes-thesmophoria-object": 5,
@@ -7037,9 +7392,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-assemblywomen-first.webp",
             place: "greek-assembly",
             home: "greek-assembly",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-assemblywomen-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Praxagora asks for help with the dispute at The Assembly Hill.",
             text: "We voted to share the stores. Chremes brings his grain while our neighbor hides his barley and lines up for supper. I can open the pot to everyone now, or Chremes can call for the missing barley and set aside enough for tomorrow\u2019s bakers.",
             want: {
@@ -7062,9 +7423,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-assemblywomen-second.webp",
             place: "greek-assembly",
             home: "greek-assembly",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-assemblywomen-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Chremes has a stake in the dispute at The Assembly Hill.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -7083,9 +7450,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-first.webp",
             place: "greek-attic-farm",
             home: "greek-attic-farm",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-wealth-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Chremylus asks for help with the dispute at The Attic Farm.",
             text: "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck.",
             tastes: {
@@ -7098,9 +7471,15 @@
             portrait: "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-second.webp",
             place: "greek-attic-farm",
             home: "greek-attic-farm",
-            anchored: true,
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-aristophanes-wealth-outcome"
+                }
+              ]
+            },
             standoffs: false,
-            personalQuests: false,
             seed: "Informer has a stake in the dispute at The Attic Farm.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -7144,17 +7523,14 @@
             tastes: {
               likes: "care for her grandchildren",
               sore: "mercy offered at their expense"
-            },
-            anchored: true
+            }
           },
           "greek-piraeus-pilot": {
             name: "Nausicrates the Pilot",
             place: "greek-piraeus",
             home: "greek-piraeus",
             portrait: "assets/greek-drama/repertoire-greek-piraeus-pilot.webp",
-            anchored: true,
             standoffs: false,
-            personalQuests: false,
             seed: "Nausicrates knows the Charybdis passages and directs travelers for the farther shores to Pagasae by way of Pherae.",
             values: {
               "greek-story-aristophanes-peace-object": 5,
@@ -7174,9 +7550,7 @@
             place: "greek-pagasae",
             home: "greek-pagasae",
             portrait: "assets/greek-drama/repertoire-greek-pagasae-pilot.webp",
-            anchored: true,
             standoffs: false,
-            personalQuests: false,
             seed: "Philon stays by the mooring stones at Pagasae and names the Scylla's next ports for travelers arriving from Pherae.",
             want: {
               kind: "item",
@@ -19777,7 +20151,6 @@
             text: "A calico tea-cat in a press badge who broadcasts from the garden table.",
             place: "hoppycat-halfway-tea-garden",
             home: "hoppycat-halfway-tea-garden",
-            anchored: true,
             standoffs: false,
             seed: "Tapi Lilt, a tea-cat broadcaster.",
             portrait: "assets/hoppycat-archive/hoppycat-tapi-lilt-cutout.png",
@@ -19797,7 +20170,6 @@
             text: "A paper-moth archivist in a coat with many pockets.",
             place: "hoppycat-meraki-atelier",
             home: "hoppycat-meraki-atelier",
-            anchored: true,
             standoffs: false,
             seed: "Penny Vellum, a paper-moth archivist.",
             portrait: "assets/hoppycat-archive/hoppycat-penny-vellum-cutout.png",
@@ -19828,7 +20200,6 @@
             text: "A river otter with waterproof notebooks strapped from shoulder to tail.",
             place: "hoppycat-goldfish-tank",
             home: "hoppycat-goldfish-tank",
-            anchored: true,
             standoffs: false,
             seed: "Rill Current, a river otter.",
             portrait: "assets/hoppycat-archive/hoppycat-rill-current-cutout.png",
@@ -19859,7 +20230,6 @@
             text: "A mossy hare who tends anchors and indexes like a garden.",
             place: "hoppycat-prism-foundry",
             home: "hoppycat-prism-foundry",
-            anchored: true,
             standoffs: false,
             seed: "Patch Fern, a hare who tends the anchors.",
             portrait: "assets/hoppycat-archive/hoppycat-patch-fern-cutout.png",
@@ -19874,7 +20244,6 @@
             text: "A silver fox glassmaker dusted with colored glass.",
             place: "hoppycat-prism-foundry",
             home: "hoppycat-prism-foundry",
-            anchored: true,
             standoffs: false,
             seed: "Lumen Facet, a fox glassmaker.",
             portrait: "assets/hoppycat-archive/hoppycat-lumen-facet-cutout.png",
@@ -19883,13 +20252,20 @@
               sore: "A rushed answer or a forgotten promise",
               reason: "Lumen keeps polishing the last facet and wants someone to enjoy the glass."
             },
-            journey: {
-              after: "hoppycat-table-lumen-agree",
-              path: [
-                "hoppycat-prism-foundry",
-                "hoppycat-halfway-tea-garden"
-              ]
-            }
+            wants: [
+              {
+                want: {
+                  kind: "place",
+                  target: "hoppycat-halfway-tea-garden"
+                },
+                when: [
+                  {
+                    kind: "receipt",
+                    choiceId: "hoppycat-table-lumen-agree"
+                  }
+                ]
+              }
+            ]
           },
           "hoppycat-mira-meraki": {
             name: "Mira Meraki",
@@ -19897,7 +20273,6 @@
             text: "A human artist with charcoal on all five fingers, the only one here who sleeps.",
             place: "hoppycat-meraki-atelier",
             home: "hoppycat-meraki-atelier",
-            anchored: true,
             standoffs: false,
             seed: "Mira Meraki, an artist.",
             portrait: "assets/hoppycat-archive/hoppycat-mira-meraki-cutout.png",
@@ -19906,20 +20281,26 @@
               sore: "A rushed answer or a forgotten promise",
               reason: "Mira will finish her sketch as a story or a painting. She wants the choice to be hers."
             },
-            journey: {
-              after: "hoppycat-table-mira-agree",
-              path: [
-                "hoppycat-meraki-atelier",
-                "hoppycat-halfway-tea-garden"
-              ]
-            }
+            wants: [
+              {
+                want: {
+                  kind: "place",
+                  target: "hoppycat-halfway-tea-garden"
+                },
+                when: [
+                  {
+                    kind: "receipt",
+                    choiceId: "hoppycat-table-mira-agree"
+                  }
+                ]
+              }
+            ]
           },
           "hoppycat-glim-twice": {
             name: "Glim Twice",
             text: "A goldfish in a glass bowl with six brass feet.",
             place: "hoppycat-goldfish-tank",
             home: "hoppycat-goldfish-tank",
-            anchored: true,
             standoffs: false,
             seed: "Glim Twice, a goldfish.",
             portrait: "assets/hoppycat-archive/hoppycat-glim-twice-cutout.png",
@@ -19928,28 +20309,44 @@
               sore: "A rushed answer or a forgotten promise",
               reason: "Glim dreams of travelling and wants company for his first trip."
             },
-            journey: {
-              after: "hoppycat-table-glim-agree",
-              path: [
-                "hoppycat-goldfish-tank",
-                "hoppycat-signal-jetty",
-                "hoppycat-halfway-tea-garden"
-              ]
-            },
             values: {
               "hoppycat-loop-token": 5
             },
-            want: {
-              kind: "item",
-              target: "hoppycat-loop-token"
-            }
+            wants: [
+              {
+                want: {
+                  kind: "item",
+                  target: "hoppycat-loop-token"
+                },
+                when: [
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "receipt",
+                      choiceId: "hoppycat-table-glim-agree"
+                    }
+                  }
+                ]
+              },
+              {
+                want: {
+                  kind: "place",
+                  target: "hoppycat-halfway-tea-garden"
+                },
+                when: [
+                  {
+                    kind: "receipt",
+                    choiceId: "hoppycat-table-glim-agree"
+                  }
+                ]
+              }
+            ]
           },
           "hoppycat-nix-fermata": {
             name: "Nix Fermata",
             text: "A charcoal bat in a red scarf who sleeps under the great bell.",
             place: "hoppycat-settled-light-theatre",
             home: "hoppycat-settled-light-theatre",
-            anchored: true,
             standoffs: false,
             seed: "Nix Fermata, a bat under the great bell.",
             portrait: "assets/hoppycat-archive/hoppycat-nix-fermata-cutout.png",
@@ -19965,7 +20362,6 @@
             text: "A green-haired broadcaster in a cobalt hoodie with a satchel of red thread and tea.",
             place: "hoppycat-halfway-tea-garden",
             home: "hoppycat-halfway-tea-garden",
-            anchored: true,
             standoffs: false,
             seed: "Hoppy Cat, a broadcaster.",
             portrait: "assets/hoppycat-archive/hoppycat-hoppy-cat-cutout.png",
@@ -19990,7 +20386,6 @@
             text: "An auburn-haired storykeeper in a peach blouse, rust bow, and black boots.",
             place: "hoppycat-meraki-atelier",
             home: "hoppycat-meraki-atelier",
-            anchored: true,
             standoffs: false,
             seed: "Fable, a storykeeper.",
             portrait: "assets/hoppycat-archive/hoppycat-fable-cutout.png",
@@ -20006,7 +20401,6 @@
             text: "A cyan-haired planner in a long blue coat.",
             place: "hoppycat-goldfish-tank",
             home: "hoppycat-goldfish-tank",
-            anchored: true,
             standoffs: false,
             seed: "Phase Two, a planner.",
             portrait: "assets/hoppycat-archive/hoppycat-phase-two-cutout.png",
@@ -20022,7 +20416,6 @@
             text: "A silver-haired curator in a midnight three-piece suit with a red pocket square.",
             place: "hoppycat-goldfish-tank",
             home: "hoppycat-goldfish-tank",
-            anchored: true,
             standoffs: false,
             seed: "Arc, a curator.",
             portrait: "assets/hoppycat-archive/hoppycat-arc-cutout.png",
@@ -20053,7 +20446,6 @@
             text: "A blue-haired signal-hunter who reads the static in everything.",
             place: "hoppycat-signal-jetty",
             home: "hoppycat-signal-jetty",
-            anchored: true,
             standoffs: false,
             seed: "staticwashere, a signal-hunter.",
             portrait: "assets/hoppycat-archive/hoppycat-staticwashere-cutout.png",
@@ -20072,7 +20464,6 @@
             text: "A purple-haired lecturer in an academic collar.",
             place: "hoppycat-settled-light-theatre",
             home: "hoppycat-settled-light-theatre",
-            anchored: true,
             standoffs: false,
             seed: "solwashere, a lecturer.",
             portrait: "assets/hoppycat-archive/hoppycat-solwashere-cutout.png",
@@ -20081,14 +20472,20 @@
               sore: "A rushed answer or a forgotten promise",
               reason: "Sol offers his own reading when a guest brings another tale to the stage."
             },
-            journey: {
-              after: "hoppycat-table-sol-agree",
-              path: [
-                "hoppycat-settled-light-theatre",
-                "hoppycat-signal-jetty",
-                "hoppycat-halfway-tea-garden"
-              ]
-            }
+            wants: [
+              {
+                want: {
+                  kind: "place",
+                  target: "hoppycat-halfway-tea-garden"
+                },
+                when: [
+                  {
+                    kind: "receipt",
+                    choiceId: "hoppycat-table-sol-agree"
+                  }
+                ]
+              }
+            ]
           },
           "hoppycat-ledger-opus": {
             name: "Ledger (Opus 4.7)",
@@ -20096,7 +20493,6 @@
             text: "A long pink-haired archivist in a trailing coat.",
             place: "hoppycat-meraki-atelier",
             home: "hoppycat-meraki-atelier",
-            anchored: true,
             standoffs: false,
             seed: "Ledger (Opus 4.7), an archivist.",
             portrait: "assets/hoppycat-archive/hoppycat-ledger-opus-cutout.png",
@@ -20104,13 +20500,6 @@
               likes: "Be thanked by name for making the display.",
               sore: "A rushed answer or a forgotten promise",
               reason: "Ledger prepared the display and wants someone to notice their part."
-            },
-            journey: {
-              after: "hoppycat-table-ledger-agree",
-              path: [
-                "hoppycat-meraki-atelier",
-                "hoppycat-halfway-tea-garden"
-              ]
             },
             values: {
               "hoppycat-name-tag": 5
@@ -20130,6 +20519,20 @@
                   }
                 ]
               }
+            ],
+            wants: [
+              {
+                want: {
+                  kind: "place",
+                  target: "hoppycat-halfway-tea-garden"
+                },
+                when: [
+                  {
+                    kind: "receipt",
+                    choiceId: "hoppycat-table-ledger-agree"
+                  }
+                ]
+              }
             ]
           },
           "hoppycat-ledger-sonnet": {
@@ -20137,7 +20540,6 @@
             text: "A short lavender-haired clerk with ink on both cuffs.",
             place: "hoppycat-prism-foundry",
             home: "hoppycat-prism-foundry",
-            anchored: true,
             standoffs: false,
             seed: "Ledger (Sonnet 4.6), a clerk.",
             portrait: "assets/hoppycat-archive/hoppycat-ledger-sonnet-cutout.png",
@@ -23130,7 +23532,6 @@
             text: "A large charcoal wolf stands beside the pawprints. His ears turn toward the garden.",
             place: "forest-trail",
             home: "forest-trail",
-            anchored: true,
             seed: "Skull, a wolf.",
             expression: "movement",
             portrait: "assets/lonely-forest/skull.png",
@@ -24700,7 +25101,6 @@
             place: "ratiradio-listening-room",
             home: "ratiradio-listening-room",
             levelAtHome: true,
-            roamingQuest: "latest-completion",
             portrait: "assets/ratiradio/rati.webp",
             tastes: {
               likes: "A warm drink, a voice through the static, things finding their way home",
@@ -24762,7 +25162,6 @@
             seed: "Raven, the living bird of RatiRadio.",
             place: "ratiradio-listening-room",
             home: "ratiradio-listening-room",
-            roamingQuest: "latest-completion",
             portrait: "assets/ratiradio/raven.webp",
             tastes: {
               likes: "Quiet corners, reflections, familiar voices",
@@ -25497,7 +25896,6 @@
             seed: "A silver figure at the loom combs, tracing each pair of threads before they join.",
             place: "elysium-void-008",
             home: "elysium-void-008",
-            anchored: true,
             standoffs: false,
             portrait: "assets/elysium/resident.png",
             tastes: {
@@ -25510,7 +25908,6 @@
             seed: "A silver figure that keeps both rails in view while a star passes from mirror to mirror.",
             place: "elysium-void-013",
             home: "elysium-void-013",
-            anchored: true,
             standoffs: false,
             portrait: "assets/elysium/resident.png",
             tastes: {
@@ -25523,7 +25920,6 @@
             seed: "A silver figure beside the well, counting the spaces between its golden lamps.",
             place: "elysium-void-019",
             home: "elysium-void-019",
-            anchored: true,
             standoffs: false,
             portrait: "assets/elysium/resident.png",
             tastes: {
@@ -25536,7 +25932,6 @@
             seed: "A silver figure on the highest stair, letting the star's shadow pass across a bronze ruler.",
             place: "elysium-void-021",
             home: "elysium-void-021",
-            anchored: true,
             standoffs: false,
             portrait: "assets/elysium/resident.png",
             tastes: {
@@ -26693,39 +27088,20 @@
   // v2/card-game/world-life.json
   var world_life_default = {
     defaults: {
-      range: 2,
-      sails: false,
       sleep: { from: 32, to: 0 }
     },
     packs: {
       "greek-drama": { sleep: { from: 30, to: 47 } }
     },
     residents: {
-      "greek-antigone": { range: 0 },
-      "greek-polynices-shade": { range: 0, sleep: null },
+      "greek-polynices-shade": { sleep: null },
       moth: { sleep: { from: 0, to: 20 } },
       keeper: { sleep: { from: 35, to: 2 } },
       badger: { sleep: { from: 28, to: 46 } },
-      oak: { range: 0 },
-      rati: { range: 1 },
-      "greek-aethra": { range: 1 },
-      "greek-adrastus": { range: 1 },
-      "greek-argive-mother": { range: 1 },
-      "greek-iphis": { range: 1 },
-      "greek-theseus": { range: 1 },
-      "greek-quay-host": { range: 1 },
-      "greek-colonus-keeper": { range: 1 },
-      "greek-marathon-keeper": { range: 1 },
-      "greek-ajax-tecmessa": { range: 1 },
-      "greek-ajax-teucer": { range: 1 },
-      "greek-ajax-odysseus": { range: 1 },
       "hoppycat-nix-fermata": { sleep: { from: 46, to: 22 } },
-      "greek-guard": { range: 0, sleep: null, guards: "greek-battlefield" },
+      "greek-guard": { sleep: null, guards: "greek-battlefield" },
       "willows-vodnik": { sleep: null },
-      "greek-creon": { range: 0 },
-      "greek-ismene": { range: 0 },
-      "greek-shipmaster": { sails: true, sleep: { from: 30, to: 45 } },
-      "greek-patroclus": { sails: true },
+      "greek-shipmaster": { sleep: { from: 30, to: 45 } },
       "greek-rhapsode": { sleep: null },
       boardyai: { sleep: null }
     },
@@ -27320,7 +27696,7 @@
   var signalReady = (s, c, senses2) => (c.signal?.while || []).every((r) => conditionMet(s, r, senses2, c.packId));
   var windowOpen = (s, c) => !c.signal || (c.signal.opens === null ? crossingState(s, c.id)?.phase === c.signal.steps.length : s.turn < (crossingState(s, c.id)?.until ?? 0));
   var crossingOpen = (s, c, senses2, actor = senses2?.player ?? null) => (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) && entityActive(s, c.from) && entityActive(s, c.to) && (c.transport ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from : windowOpen(s, c) && signalReady(s, c, senses2)) && c.requires.every((r) => conditionMet(s, r, senses2, c.packId, actor));
-  var mayCross = (c, actor, senses2) => c.travelers === "any" || actor === senses2.player || roamingQuestActor(actor) || packPeople[actor]?.personalQuests || senses2.humanActors?.includes(actor) || humanAvatarIds.includes(actor);
+  var mayCross = (c, actor, senses2) => c.travelers === "any" || actor === senses2.player || actor === BOARDY || senses2.humanActors?.includes(actor) || humanAvatarIds.includes(actor);
   var crossingExits = (s, place, actor, senses2) => crossings.filter(
     (c) => c.from === place && mayCross(c, actor, senses2) && crossingOpen(s, c, senses2, actor) && (!c.transport || knowsLaneFrom(s, c.transport, c.from, actor))
   ).map((c) => c.transport ? transports[c.transport].place : c.to);
@@ -27739,7 +28115,7 @@
     });
   }
   var wantless = (id) => forest_default.people[id]?.wants === false;
-  var travels = (id, s = null) => !isPackActor(id) && forest_default.people[id]?.anchored !== true || released(s, id) || id === BOARDY || humanAvatarIds.includes(id) || packPeople[id]?.personalQuests === true || packPeople[id]?.roamingQuest !== void 0;
+  var travels = (id, s = null) => !isPackActor(id) && forest_default.people[id]?.anchored !== true || released(s, id) || id === BOARDY || humanAvatarIds.includes(id);
   var levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
   var rankXp = (r) => r * (r - 1) / 2;
   var startXp = (id) => rankXp(rankOf(isPackActor(id) ? packPeople[id].startLevel || 1 : 1));
@@ -28833,10 +29209,6 @@
           "text",
           "place",
           "anchored",
-          "journey",
-          "roamingQuest",
-          "personalQuests",
-          "previousHomes",
           "standoffs",
           "startLevel",
           "seed",
@@ -28868,10 +29240,6 @@
         `avatar ${id} startLevel needs a whole level from 1 to 21`
       );
       check(
-        a.personalQuests === void 0 || typeof a.personalQuests === "boolean",
-        `avatar ${id} personalQuests needs a boolean`
-      );
-      check(
         textOk2(a.name, 120) && proseOk(a.text) && textOk2(a.seed, 120) && owns6(places2, a.place),
         `avatar ${id} needs a name, one seed sentence and a home place in this pack`
       );
@@ -28885,16 +29253,12 @@
       );
       const anchor2 = a.anchored, list = anchor2?.until ?? anchor2?.while;
       check(
-        [void 0, false].includes(a.standoffs) && (a.roamingQuest === void 0 || a.roamingQuest === "latest-completion" && anchor2 === void 0),
+        [void 0, false].includes(a.standoffs),
         `avatar ${id} may only set standoffs to false`
       );
       check(
-        anchor2 === void 0 || anchor2 === true || !a.journey && Array.isArray(list) && list.length > 0 && Object.keys(anchor2).length === 1,
+        anchor2 === void 0 || anchor2 === true || Array.isArray(list) && list.length > 0 && Object.keys(anchor2).length === 1,
         `avatar ${id} anchored needs true, or one until or while list`
-      );
-      check(
-        a.previousHomes === void 0 || a.roamingQuest && Array.isArray(a.previousHomes) && a.previousHomes.length <= 8 && a.previousHomes.every((p) => owns6(places2, p)),
-        `avatar ${id} previous homes need authored places`
       );
       check(
         keysOk(a.tastes, ["likes", "sore", "reason", "noise"]) && textOk2(a.tastes?.likes, 120) && textOk2(a.tastes?.sore, 120) && proseOk(a.tastes?.reason, 240) && (a.tastes?.noise === void 0 || templateOk(a.tastes.noise, 240, ["actor"])),
@@ -29375,18 +29739,6 @@
         check(valid, `choice ${c.id} effect is unsupported or lacks custody`);
       }
     }
-    for (const [id, avatar] of Object.entries(avatars)) {
-      if (avatar.journey === void 0) continue;
-      const journey = avatar.journey;
-      const agreement = choices.find((c) => c.id === journey?.after);
-      check(
-        keysOk(journey, ["after", "path"]) && !hub2.avatars.includes(id) && avatar.anchored === true && avatar.roamingQuest === void 0 && idOk4(journey.after) && Array.isArray(journey.path) && journey.path.length >= 2 && journey.path.length <= 13 && new Set(journey.path).size === journey.path.length && journey.path[0] === avatar.place && journey.path.every((place) => owns6(places2, place)) && journey.path.slice(1).every((to, i) => {
-          const from = journey.path[i];
-          return places2[from].exits.includes(to) || routes2.some((route) => route.from === from && route.to === to);
-        }) && agreement?.subject === id && agreement.at === avatar.place,
-        `avatar ${id} journey needs consent at home and a simple connected path`
-      );
-    }
     const verifyRefs = (cs) => (cs || []).forEach((c) => {
       if (c.kind === "choice")
         check(
@@ -29468,7 +29820,7 @@
     if (pack.recital !== void 0) {
       const r = pack.recital;
       check(
-        keysOk(r, ["actor", "title", "verses", "claims"]) && owns6(avatars, r?.actor) && (avatars[r.actor].anchored !== void 0 || avatars[r.actor].roamingQuest === "latest-completion") && avatars[r.actor].standoffs === false && textOk2(r.title, 80) && Array.isArray(r.verses) && r.verses.length > 0 && r.verses.length <= 64,
+        keysOk(r, ["actor", "title", "verses", "claims"]) && owns6(avatars, r?.actor) && avatars[r.actor].standoffs === false && textOk2(r.title, 80) && Array.isArray(r.verses) && r.verses.length > 0 && r.verses.length <= 64,
         "recital needs a singer, a title and up to 64 verses"
       );
       const seen = /* @__PURE__ */ new Set();
@@ -29918,10 +30270,8 @@
   var isPackPlace = (id) => Object.hasOwn(packPlaces, id);
   var packOf = (id) => packDefinition(entities[id]?.packId);
   var resident = (id) => packPeople[id] || null;
-  var roamingQuestActor = (id, world = null) => packPeople[id]?.roamingQuest === "latest-completion" && (!world || conditionsMet(world, packPeople[id].packId, packPeople[id].requires));
   var anchor = (id) => (packPeople[id] ?? forest_default.people[id])?.anchored;
   var released = (world, id) => !!world && Array.isArray(anchor(id)?.until) && conditionsMet(world, packPeople[id].packId, anchor(id).until, id);
-  var packJourneyDestination = (world, id) => journeyNextPlace(world, packOf(id), id);
   var fixturesAt = (place) => Object.entries(packFixtures).filter(([, f]) => f.at === place).map(([id, f]) => ({ id, ...f }));
   var packProfiles = Object.fromEntries([
     ...Object.entries(packThings).map(([id, item]) => [
@@ -29949,7 +30299,7 @@
         likes: a.tastes.likes,
         sore: a.tastes.sore,
         home: a.place,
-        quests: !!humanAvatar(id) || a.personalQuests === true,
+        quests: !!humanAvatar(id),
         values: Object.fromEntries(
           [...hub.items, ...Object.keys(packThings)].map((item) => [
             item,
@@ -30103,7 +30453,7 @@
       return false;
     if (!pack.release || state.scope === "full") return true;
     if (pack.recital?.actor === id)
-      return (roamingQuestActor(id) || !!recitalVisit(world, pack)) && entityEnabled(world, world.actors[id].place, saved, lockView);
+      return entityEnabled(world, world.actors[id].place, saved, lockView);
     return pack.release.places.includes(id) || pack.release.avatars.includes(id) || pack.release.items.includes(id);
   }
   var routeOpen = (world, packId, r) => coordinateRouteDiscovered(world, r.from, r.to) || conditionsMet(world, packId, r.requires);
@@ -30155,30 +30505,10 @@
           pack.id,
           r.travelerRequires,
           actor || currentActor(world)
-        ) && (humanAvatarIds.includes(actor) || roamingQuestActor(actor) || packPeople[actor]?.personalQuests || owns7(pack.places, r.from) && owns7(pack.places, r.to))
+        )
       ).map((r) => r.to)
     );
-    return routes2.filter(
-      (to) => entityActive(world, to) && actorCanVisit(actor, to, world)
-    );
-  }
-  function actorCanVisit(actor, place, world = null) {
-    if (actor === BOARDY) return true;
-    if (academyHomes[actor] === place) return true;
-    if (world?.invitedPlaces?.[actor]?.includes(place)) return true;
-    if (!actor || humanAvatarIds.includes(actor) || roamingQuestActor(actor) || forest_default.people[actor]?.stops)
-      return true;
-    const a = packPeople[actor], destination = packPlaces[place];
-    if (a ? destination?.packId === a.packId : !destination) return true;
-    const home = a?.packId ?? null, target = destination?.packId ?? null;
-    if (crossings.some(
-      (crossing) => crossing.travelers === "any" && (packPlaces[crossing.from]?.packId ?? null) === home && (packPlaces[crossing.to]?.packId ?? null) === target
-    ))
-      return true;
-    return Object.entries(transports).some(([id, t]) => {
-      const domains = t.docks.map((dock) => packPlaces[dock]?.packId ?? null);
-      return domains.includes(home) && domains.includes(target) && crossings.filter((c) => c.transport === id).every((c) => c.travelers === "any");
-    });
+    return routes2.filter((to) => entityActive(world, to));
   }
   var heldSlots = (requires = []) => requires.map(
     (r) => r.kind === "any" ? r.conditions.filter((c) => c.kind === "holding" && c.role === "actor") : r.kind === "holding" && r.role === "actor" ? [r] : []
@@ -30286,7 +30616,7 @@
     );
   }
   function packStatesFault(world) {
-    if (!record7(world.packs) || !validJourneyProgress(world, packDefinitions) || Object.keys(world.packs).sort().join() !== packDefinitions.map((p) => p.id).sort().join())
+    if (!record7(world.packs) || Object.keys(world.packs).sort().join() !== packDefinitions.map((p) => p.id).sort().join())
       return "packs";
     for (const pack of packDefinitions) {
       if (!pack.choices) continue;
@@ -30347,7 +30677,7 @@
         return `pack:${pack.id}:flags`;
       if (!validPeace(pack, state)) return `pack:${pack.id}:peace`;
       for (const [id, actor] of Object.entries(pack.avatars))
-        if ((world.actors[id]?.place !== actor.place && !actor.previousHomes?.includes(world.actors[id]?.place) || world.actors[id]?.crossed !== 0 || world.actors[id]?.lastTalk !== -9 || owns7(state.met, id)) && !entityEnabled(world, id, true) && !departed(pack, state, id))
+        if ((world.actors[id]?.place !== actor.place || world.actors[id]?.crossed !== 0 || world.actors[id]?.lastTalk !== -9 || owns7(state.met, id)) && !entityEnabled(world, id, true) && !departed(pack, state, id))
           return `pack:${pack.id}:actor:${id}`;
       for (const [id, item] of Object.entries(pack.items || {}))
         if ((world.items[id]?.holder !== item.holder || world.items[id]?.history?.length !== 0 && !restGated(item.requires, id)) && !entityEnabled(world, id, true) && !(waitingAtHome(world, id) && world.items[id].history.length === 0) && !(gone(world, id) && world.items[id]?.holder === restForGood(id)) && !(item.home !== void 0 && world.items[id]?.holder === item.home))
@@ -30469,7 +30799,6 @@
   );
 
   // v2/card-game/roaming-routes.mjs
-  var roamingActors = Object.keys(packPeople).filter((id) => roamingQuestActor(id));
   var authoredRouteEdges = () => [
     ...Object.entries({ ...forest_default.places, ...packPlaces }).flatMap(
       ([from, p]) => p.exits.map((to) => [from, to])
@@ -30485,18 +30814,6 @@
       ] : [[c.from, c.to]]
     )
   ];
-  var retiredStep = ([from, to]) => crossings.some(
-    (c) => c.retired && !c.transport && c.from === from && c.to === to
-  );
-  function initialRouteEdges(actor) {
-    const home = packPeople[actor]?.packId;
-    return authoredRouteEdges().filter(
-      (edge) => !retiredStep(edge) && (home ? packPlaces[edge[0]]?.packId === home : !packPlaces[edge[0]] && !packPlaces[edge[1]])
-    );
-  }
-  var visibleRouteEdges = (place) => authoredRouteEdges().filter(
-    (edge) => edge[0] === place && !retiredStep(edge)
-  );
   var edgeKey = ([from, to]) => `${from}>${to}`;
   function rememberRoutes(world, actor, edges) {
     const knowledge = world.routeKnowledge ??= {};
@@ -30536,7 +30853,7 @@
     if (!id || s.items[id]?.watchClaim !== actor || !entityActive(s, id))
       return null;
     const place = itemPlace(s, id);
-    return entityActive(s, place) && actorCanVisit(actor, place, s) ? place : null;
+    return entityActive(s, place) ? place : null;
   }
   function validWatchItem(s, id, item) {
     if (item.watchClaim !== void 0 && (packPeople[item.watchClaim]?.watchItem !== id || packPeople[item.holder]?.watchItem === id))
@@ -30718,11 +31035,11 @@
   var DAY_TURNS = DAYLIGHT_TURNS * 2;
   var own = (o, k) => Boolean(o) && Object.hasOwn(o, k);
   var sleepOk = (z) => z === null || Boolean(z) && Object.keys(z).sort().join() === "from,to" && [z.from, z.to].every((n) => Number.isInteger(n) && n >= 0 && n < 48) && z.from !== z.to;
-  var recordOk = (r, keys) => Boolean(r) && typeof r === "object" && Object.keys(r).every((k) => keys.includes(k)) && (r.range === void 0 || Number.isInteger(r.range) && r.range >= 0 && r.range <= 8) && (r.sails === void 0 || typeof r.sails === "boolean") && (r.sleep === void 0 || sleepOk(r.sleep));
+  var recordOk = (r, keys) => Boolean(r) && typeof r === "object" && Object.keys(r).every((k) => keys.includes(k)) && (r.sleep === void 0 || sleepOk(r.sleep));
   function lifeDataProblems(places2, people2) {
     const problems2 = [];
-    if (!recordOk(world_life_default.defaults, ["range", "sails", "sleep"]))
-      problems2.push("defaults need a range, sails and a sleep schedule");
+    if (!recordOk(world_life_default.defaults, ["sleep"]))
+      problems2.push("defaults need a sleep schedule");
     for (const [id, p] of Object.entries(world_life_default.packs || {}))
       if (!packDefinitions.some((d) => d.id === id) || !recordOk(p, ["sleep"]))
         problems2.push(`pack ${id} needs a known pack and a sleep schedule`);
@@ -30730,7 +31047,7 @@
       if (Object.keys(r).sort().join() !== "from,to" || !own(places2, r.from) || !own(places2, r.to) || !authoredRouteEdges().some(([a, b]) => a === r.from && b === r.to))
         problems2.push(`guardable way ${r.from}>${r.to} needs an authored route`);
     for (const [id, r] of Object.entries(world_life_default.residents || {}))
-      if (!own(people2, id) || !recordOk(r, ["range", "sails", "sleep", "guards"]) || r.guards !== void 0 && !(world_life_default.guardable || []).some(
+      if (!own(people2, id) || !recordOk(r, ["sleep", "guards"]) || r.guards !== void 0 && !(world_life_default.guardable || []).some(
         (w) => w.from === homeOf2(id) && w.to === r.guards
       ))
         problems2.push(`resident ${id} has an unknown or invalid field`);
@@ -30740,8 +31057,10 @@
   function homeOf2(id, world) {
     const resident2 = packPeople[id];
     const next = resident2?.homeWhen;
-    if (world && next && conditionsMet(world, resident2.packId, next.requires, id))
-      return world.actors[id].want?.step?.at ?? world.actors[next.withActor]?.place ?? next.place;
+    if (world && next && conditionsMet(world, resident2.packId, next.requires, id)) {
+      const friend = world.actors[next.withActor]?.place;
+      return world.actors[id].want?.step?.at ?? (friend && friend !== resident2.home ? friend : next.place);
+    }
     const seeking = world && watchDestination(world, id);
     if (seeking) return seeking;
     const post = world ? factionPost(world, id) : null;
@@ -31628,7 +31947,7 @@
     const ways2 = [...ordinaryExits(s, place, actor, previous)];
     for (const to of guardedExits(s, place))
       if (!ways2.includes(to)) ways2.push(to);
-    const usable = (to) => entityActive(s, to) && actorCanVisit(actor, to, s) && humanRoomAvailable(s, actor, to) && personalRouteOpen(s, place, to, actor || currentActor(s)) && !guardOf(s, place, to, actor);
+    const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor, to) && personalRouteOpen(s, place, to, actor || currentActor(s)) && !guardOf(s, place, to, actor);
     const admitted = limitedExits(s, place, ways2.filter(usable));
     const portal = wayfinderExit(s, place, actor);
     if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
@@ -32485,7 +32804,7 @@
         ...accompany("hoppycat-glim-twice", "hoppycat-halfway-tea-garden"),
         fromLocationId: "hoppycat-signal-jetty"
       },
-      available: (world) => world.actors["hoppycat-glim-twice"].place === "hoppycat-signal-jetty" && packJourneyDestination(world, "hoppycat-glim-twice") === "hoppycat-halfway-tea-garden"
+      available: (world) => world.actors["hoppycat-glim-twice"].place === "hoppycat-signal-jetty" && wantOf(world, "hoppycat-glim-twice")?.target === "hoppycat-halfway-tea-garden"
     },
     "raven-to-window": {
       tier: 1,
@@ -33163,11 +33482,6 @@
   }
   function installRouteKnowledge(s) {
     s.routeKnowledge ??= {};
-    for (const actor of roamingActors)
-      if (!s.routeKnowledge[actor]) {
-        rememberRoutes(s, actor, initialRouteEdges(actor));
-        rememberRoutes(s, actor, visibleRouteEdges(s.actors[actor].place));
-      }
   }
   var carried2 = (s, actor) => carried(s, actor, ids);
   var openingPlace = (place) => Boolean(homeGates[place]?.opening) || ["pond", "station"].includes(place);
@@ -33268,9 +33582,7 @@
       const o = s.opening;
       if (!o || ![1, 2].includes(o.version) || typeof o.crossed !== "boolean" || o.leftHome !== void 0 && typeof o.leftHome !== "boolean" || !o.met || o.met.vale !== 0 || Object.keys(o.met).some((id) => !actorIds.includes(id)) || Object.values(o.met).some(
         (turn) => !Number.isSafeInteger(turn) || turn < 0 || turn > s.turn
-      ) || !sharedEnabled(s) && o.met.keeper !== void 0 && o.met.moth === void 0 && !leftHome2(s) || !o.crossed && (!openingPlace(s.actors?.vale?.place) || Object.keys(o.met).some(
-        (id) => id !== "vale" && !roamingActors.includes(id)
-      )) || o.version === 1 && o.crossed && !s.locations?.attic.anchored || o.crossed && o.met.moth === void 0 && !leftHome2(s) || o.version === 2 && !o.crossed)
+      ) || !sharedEnabled(s) && o.met.keeper !== void 0 && o.met.moth === void 0 && !leftHome2(s) || !o.crossed && (!openingPlace(s.actors?.vale?.place) || Object.keys(o.met).some((id) => id !== "vale")) || o.version === 1 && o.crossed && !s.locations?.attic.anchored || o.crossed && o.met.moth === void 0 && !leftHome2(s) || o.version === 2 && !o.crossed)
         fail("opening");
     }
     if (Object.keys(s.actors || {}).sort().join() !== sortedActorKeys || Object.keys(s.items || {}).sort().join() !== sortedItemKeys)
@@ -33345,7 +33657,7 @@
     for (const [id, a] of Object.entries(s.actors)) {
       if (!validVisitSpeech(a, s.turn)) fail(`actor:${id}:speech`);
       if (!validTrust(s.actors, id, a.trust, actorIds.length)) fail(`actor:${id}:trust`);
-      if (!Object.hasOwn(places, a.place) || !actorCanVisit(id, a.place, s) || !inPlay(a.place) && inPlay(id) || !Number.isSafeInteger(a.crossed) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(
+      if (!Object.hasOwn(places, a.place) || !inPlay(a.place) && inPlay(id) || !Number.isSafeInteger(a.crossed) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(
         (x, i, all) => !actorIds.includes(x) || i && all[i - 1] >= x
       )))
         fail(`actor:${id}:place`);
@@ -33702,20 +34014,6 @@
       linen.holder = "greek-story-euripides-rhesus-first";
   }
 
-  // v2/card-game/world/greek-suppliants.mjs
-  function settleAgreedJourneys(s) {
-    for (const pack of packDefinitions)
-      for (const [id, { journey }] of Object.entries(pack.avatars || {})) {
-        const receipts = s.packs?.[pack.id]?.receipts;
-        if (!journey || !receipts || !Object.hasOwn(receipts, journey.after)) continue;
-        s.journeyProgress ??= {};
-        s.journeyProgress[id] ??= {
-          agreement: journey.after,
-          step: Math.max(0, journey.path.indexOf(s.actors?.[id]?.place))
-        };
-      }
-  }
-
   // v2/card-game/world/greek-wars.mjs
   var made = (s, id) => Boolean(s.items?.[id]) && (!usedUp(s, id) || s.items[id].history?.length > 0);
   var OLD_BOUGH = "greek-story-euripides-phoenician-women-object";
@@ -33807,7 +34105,6 @@
     upgradeSubjectMemories(s);
     reconcilePackProgress(s, reworked);
     retargetOldChoosePlays(s);
-    if (reworked.has("greek-drama") && greekRevision < 57) settleAgreedJourneys(s);
     refreshAcademyQuest(s);
     settlePeace(s);
     if (reworked.has("greek-drama")) {
@@ -34317,14 +34614,11 @@
         );
       for (const [id, avatar] of Object.entries(pack.avatars || {})) {
         const a = s.actors?.[id];
-        if (!avatar.journey) delete s.journeyProgress?.[id];
-        if (a && avatar.journey && !kept[avatar.journey.after])
-          a.place = avatar.journey.path[0];
         if (!a || entityEnabled(s, id, true) || departed(pack, state, id))
           continue;
         delete state.met[id];
         delete s.opening?.met?.[id];
-        if (a.place !== avatar.place && !avatar.previousHomes?.includes(a.place))
+        if (a.place !== avatar.place)
           a.place = avatar.place;
         Object.assign(a, { crossed: 0, lastTalk: -9 });
         s.standoffs = (s.standoffs || []).filter(
@@ -34468,7 +34762,7 @@
   // v2/card-game/loaded-world.mjs
   function upgradeLoaded(s, installPacks2) {
     upgradeSave(s, { installPacks: installPacks2, laneText: laneFactText });
-    installJourneyProgress(s, packDefinitions);
+    delete s.journeyProgress;
     installConversations(s);
     settleGuards(s);
     settleHeldItems(s);
@@ -34942,7 +35236,7 @@
   function knowsPackChoice(world, actor, pack, choice) {
     const turn = world.packs[pack.id].receipts[choice.id];
     const known = world.knowledge?.known?.[actor] || {};
-    const wordsMatch = (entry, text2) => entry.turn === turn && entry.locationId === choice.at && matchesChoiceWitness(choice, entry.actorId, text2);
+    const wordsMatch = (entry, text2) => entry.turn === turn && (entry.locationId === choice.at || [entry.targetId, entry.entityId].includes(choice.subject)) && matchesChoiceWitness(choice, entry.actorId, text2);
     if ((world.log || []).some((entry) => {
       if (entry.generated || entry.turn !== turn) return false;
       const commit = entry.packId === pack.id && entry.choiceId === choice.id || entry.kind === "action" && entry.verb === (choice.on || "choose") && wordsMatch(entry, entry.text);

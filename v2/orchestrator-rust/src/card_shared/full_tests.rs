@@ -1196,86 +1196,52 @@ fn stowing_the_lamp_then_playing_meets_vales_want_once_and_replays() {
 }
 
 #[test]
-fn bard_passage_help_uses_authoritative_home_and_ship_actions_and_replays() {
-    for sea in [false, true] {
-        let (_file, c, id) = fixture();
-        c.execute("DELETE FROM card_full_checkpoints", []).unwrap();
-        c.execute("DELETE FROM card_full_log", []).unwrap();
-        let mut w = World::create(None).unwrap();
-        w.game.as_object_mut().unwrap().remove("opening");
-        // Keep this passage fixture separate from unrelated shore quests.
-        w.game["actors"]["moth"]["place"] = json!("greek-battlefield");
-        w.game["actors"]["keeper"]["place"] = json!("greek-battlefield");
-        w.game["absent"] = json!(["ada", "ash", "mara", "nell", "orin", "rue", "tavi"]);
-        let start = if sea { "greek-harbor" } else { "theatre" };
-        // Vale waits away from the ship, so the Bard may call it.
-        w.game["actors"]["vale"]["place"] = json!(if sea { "station" } else { "theatre" });
-        w.game["actors"]["greek-rhapsode"]["place"] = json!(start);
-        w.game["items"]["mask"]["holder"] = json!("theatre");
-        w.game["items"]["lamp"]["holder"] = json!("vale");
-        w.game["transports"]["greek-ship"]["dock"] = json!("pond");
-        w.game["crossings"]["pond-greek-harbor"]["discovered"] = json!(true);
-        // The Bard's own want sends it to the shore, or out through the
-        // theatre's door; no quest record does.
-        let goal = if sea {
-            json!("pond")
-        } else {
-            w.game["doors"]["theatre"].clone()
-        };
-        w.game["actors"]["greek-rhapsode"]["want"] =
-            json!({"kind":"place","target":goal,"since":0,"refusals":0});
-        full_store::seed(&c, &id, &w, "blocked-bard-passage", now()).unwrap();
-        for op in ["claim", "enter"] {
-            full_store::commit(&c, &id, &mut w, json!({"op":op,"actor":"vale"}), now()).unwrap();
-        }
-        let play = |w: &mut World, kind: &str, field: &str, value: &str| {
-            let action = w.project(0).unwrap()["actions"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|a| a["kind"] == kind && (field.is_empty() || a[field] == value))
-                .unwrap_or_else(|| panic!("Missing {kind} {field} {value}"))
-                .clone();
-            full_store::commit(
-                &c,
-                &id,
-                w,
-                json!({"op":"play","actor":"vale","action":action}),
-                now(),
-            )
-            .unwrap();
-        };
-        play(&mut w, "wait", "", "");
-        assert_eq!(w.game["actors"]["greek-rhapsode"]["place"], start);
-        if sea {
-            // Waiting to board, the Bard calls the empty ship one lane to the
-            // harbor, boards, sets his own course and spends a round at sea.
-            assert_eq!(w.game["transports"]["greek-ship"]["dock"], "greek-harbor");
-            for _ in 0..6 {
-                if w.game["actors"]["greek-rhapsode"]["place"] == "pond" {
-                    break;
-                }
-                play(&mut w, "wait", "", "");
-            }
-        } else {
-            // The theatre door stays shut to the Bard until someone carries
-            // the mask; then it walks through on its own want.
-            play(&mut w, "wait", "", "");
-            assert_eq!(w.game["actors"]["greek-rhapsode"]["place"], "theatre");
-            play(&mut w, "take", "item", "mask");
-        }
-        assert_eq!(w.game["actors"]["greek-rhapsode"]["place"], goal);
-        // Reaching the shore meets the want and is recorded once.
-        assert_eq!(w.game["actors"]["greek-rhapsode"]["xp"], 1);
-        assert!(w.game["log"].as_array().unwrap().iter().any(|e| {
-            e["verb"] == "want_met"
-                && e["actorId"] == "greek-rhapsode"
-                && e["wantMet"]["target"] == goal
-        }));
-        let arrived = w.clone();
-        c.execute("DELETE FROM card_full_checkpoints", []).unwrap();
-        assert_eq!(full_store::world(&c, &id, now()).unwrap(), arrived);
+fn bard_walks_to_his_want_and_replays() {
+    let (_file, c, id) = fixture();
+    c.execute("DELETE FROM card_full_checkpoints", []).unwrap();
+    c.execute("DELETE FROM card_full_log", []).unwrap();
+    let mut w = World::create(None).unwrap();
+    w.game.as_object_mut().unwrap().remove("opening");
+    w.game["absent"] = json!(["ada", "ash", "mara", "nell", "orin", "rue", "tavi"]);
+    w.game["crossings"]["pond-greek-harbor"]["discovered"] = json!(true);
+    let goal = "greek-road-thebes";
+    w.game["actors"]["greek-rhapsode"]["place"] = json!("greek-harbor");
+    w.game["actors"]["greek-rhapsode"]["want"] =
+        json!({"kind":"place","target":goal,"since":0,"refusals":0});
+    full_store::seed(&c, &id, &w, "bard-walk", now()).unwrap();
+    for op in ["claim", "enter"] {
+        full_store::commit(&c, &id, &mut w, json!({"op":op,"actor":"vale"}), now()).unwrap();
     }
+    for _ in 0..4 {
+        if w.game["actors"]["greek-rhapsode"]["place"] == goal {
+            break;
+        }
+        let action = w.project(0).unwrap()["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["kind"] == "wait" && a["sleep"].is_null())
+            .unwrap()
+            .clone();
+        full_store::commit(
+            &c,
+            &id,
+            &mut w,
+            json!({"op":"play","actor":"vale","action":action}),
+            now(),
+        )
+        .unwrap();
+    }
+    assert_eq!(w.game["actors"]["greek-rhapsode"]["place"], goal);
+    assert_eq!(w.game["actors"]["greek-rhapsode"]["xp"], 1);
+    assert!(w.game["log"].as_array().unwrap().iter().any(|e| {
+        e["verb"] == "want_met"
+            && e["actorId"] == "greek-rhapsode"
+            && e["wantMet"]["target"] == goal
+    }));
+    let arrived = w.clone();
+    c.execute("DELETE FROM card_full_checkpoints", []).unwrap();
+    assert_eq!(full_store::world(&c, &id, now()).unwrap(), arrived);
 }
 
 #[test]

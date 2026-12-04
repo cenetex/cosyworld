@@ -3708,15 +3708,45 @@
     ],
     "wants": [
       {
+        "avatar": "hoppycat-lumen-facet",
+        "kind": "place",
+        "target": "hoppycat-halfway-tea-garden",
+        "items": []
+      },
+      {
+        "avatar": "hoppycat-mira-meraki",
+        "kind": "place",
+        "target": "hoppycat-halfway-tea-garden",
+        "items": []
+      },
+      {
         "avatar": "hoppycat-glim-twice",
         "kind": "item",
         "target": "hoppycat-loop-token",
         "items": []
       },
       {
+        "avatar": "hoppycat-glim-twice",
+        "kind": "place",
+        "target": "hoppycat-halfway-tea-garden",
+        "items": []
+      },
+      {
         "avatar": "hoppycat-hoppy-cat",
         "kind": "item",
         "target": "hoppycat-red-thread-spool",
+        "items": []
+      },
+      {
+        "avatar": "hoppycat-solwashere",
+        "kind": "place",
+        "target": "hoppycat-halfway-tea-garden",
+        "items": []
+      },
+      {
+        "avatar": "hoppycat-ledger-opus",
+        "kind": "place",
+        "target": "hoppycat-halfway-tea-garden",
         "items": []
       }
     ],
@@ -5367,10 +5397,27 @@
         "resident:hoppycat-rill-current"
       ],
       "want:hoppycat-glim-twice": [
+        "place:hoppycat-halfway-tea-garden",
         "resident:hoppycat-glim-twice"
       ],
       "want:hoppycat-hoppy-cat": [
         "resident:hoppycat-hoppy-cat"
+      ],
+      "want:hoppycat-ledger-opus": [
+        "place:hoppycat-halfway-tea-garden",
+        "resident:hoppycat-ledger-opus"
+      ],
+      "want:hoppycat-lumen-facet": [
+        "place:hoppycat-halfway-tea-garden",
+        "resident:hoppycat-lumen-facet"
+      ],
+      "want:hoppycat-mira-meraki": [
+        "place:hoppycat-halfway-tea-garden",
+        "resident:hoppycat-mira-meraki"
+      ],
+      "want:hoppycat-solwashere": [
+        "place:hoppycat-halfway-tea-garden",
+        "resident:hoppycat-solwashere"
       ]
     }
   },

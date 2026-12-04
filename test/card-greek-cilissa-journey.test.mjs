@@ -47,7 +47,6 @@ const PATH = [
 
 const receipts = ({ s }) => s.packs[PACK].receipts;
 const ballot = ({ s }) => s.packs[PACK].choices[VERDICT];
-const progress = ({ s }) => s.journeyProgress[CILISSA];
 const talkChoice = ({ s }, target) =>
   packTalkChoice(s, { actor: "vale", target })?.choiceId;
 const lastTalk = (s, targetId, actor = "vale") =>
@@ -66,22 +65,12 @@ function fileEvidence(t) {
     .act("ask", { item: "greek-household-token" })
     .move("sanctuary")
     .give("household-token", "ismene")
-    .walkWith("ismene", "palace")
-    .talk("creon")
+    .creonWrit()
     .move("gate")
     .waitFor("guard")
     .give("creon-writ", "guard")
     .move(COURT)
     .act("talk", { target: "greek-story-aeschylus-eumenides-first" });
-}
-
-function accompany(t, step) {
-  const destination = PATH[step];
-  expect(invitations(t)).toEqual([destination]);
-  t.act("accompany", { target: CILISSA, destination });
-  expect(t.s.actors[CILISSA].place).toBe(destination);
-  expect(t.s.actors.vale.place).toBe(destination);
-  expect(progress(t)).toEqual({ agreement: CONSENT, step });
 }
 
 function aeschyleanAccount() {
@@ -93,7 +82,6 @@ function aeschyleanAccount() {
 }
 
 it("hears Electra, escorts Cilissa, and lets a late arrival open the witness bench independently of the ballot", () => {
-  expect(packPeople[CILISSA].journey.path).toEqual(PATH);
   const t = aeschyleanAccount();
   for (const _ of [1, 2]) {
     t.act("talk", { target: ISMENE });
@@ -119,21 +107,11 @@ it("hears Electra, escorts Cilissa, and lets a late arrival open the witness ben
   t.move(...PATH.slice(0, -1).reverse());
 
   expect(entityActive(t.s, CILISSA)).toBe(true);
-  expect(invitations(t)).toEqual([]);
   t.act("talk", { target: CILISSA });
   expect(receipts(t)[CONSENT]).toBe(t.s.turn);
-  expect(progress(t)).toEqual({ agreement: CONSENT, step: 0 });
-
-  accompany(t, 1);
-  accompany(t, 2);
-  t.move(PATH[1]);
+  expect(t.s.actors[CILISSA].want).toMatchObject({ kind: "place", target: COURT });
+  t.bring(CILISSA, COURT).meetAt(CILISSA, COURT);
   t.s = decodeSave(encodeSave(t.s));
-  expect(t.s.actors[CILISSA].place).toBe(PATH[2]);
-  expect(progress(t)).toEqual({ agreement: CONSENT, step: 2 });
-  t.move(PATH[2]);
-  for (let step = 3; step < PATH.length; step++) accompany(t, step);
-
-  expect(invitations(t)).toEqual([]);
   expect(ballot(t)).toBeUndefined();
   t.act("talk", { target: CILISSA });
   expect(receipts(t)[TESTIFY]).toBe(t.s.turn);

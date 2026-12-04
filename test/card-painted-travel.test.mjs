@@ -2,11 +2,8 @@ import { describe, expect, it } from "vitest";
 import { backdrop, stageOf, travelCard } from "../v2/card-game/scene.mjs";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { isNight, locationDaylight } from "../v2/card-game/daylight.mjs";
-import {
-  argosPaintings,
-  argosPaintingWorld,
-  shipPaintingWorld,
-} from "./helpers/painted-travel.mjs";
+import { argosPaintings, shipPaintingWorld } from "./helpers/painted-travel.mjs";
+import { argosPaintingWorld } from "./helpers/b-painted.mjs";
 
 const art = (file) => `./assets/greek-drama/${file}.webp`;
 describe("painted sea phases", () => {

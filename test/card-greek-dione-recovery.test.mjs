@@ -28,8 +28,16 @@ const bake = (t) =>
     .waitFor(DIONE).give(WATER, DIONE)
     .take(BREAD);
 
+const WINE = "greek-wine-skin";
+function takeWine(t) {
+  t.move(COURTYARD);
+  const holder = t.s.items[WINE].holder;
+  return t.s.actors[holder]
+    ? t.act("ask", { item: WINE, target: holder })
+    : t.take(WINE);
+}
 function packCargo(t) {
-  t.move(COURTYARD).take("wine-skin").move("harbor");
+  takeWine(t).move("harbor");
   t.waitFor("shipmaster").give(BREAD, "shipmaster");
   t.waitFor("shipmaster").give("wine-skin", "shipmaster");
   t.move("well", "palace", "sanctuary").take("figs").move("harbor");

@@ -4,7 +4,7 @@ import { isNight } from "../v2/card-game/daylight.mjs";
 import { packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave, legalActions } from "../v2/card-game/world.mjs";
-import { greekStart, playGreek } from "./helpers/open-door.mjs";
+import { greekStart, playGreek, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
 
 const pack = "greek-drama";
@@ -57,6 +57,9 @@ it("records the bedside witness and the public count on separate visits without 
   expect(world.packs[pack].receipts[stable]).toBeUndefined();
   expect(world.actors[charioteer].trust.vale).toBe(2);
   while (isNight(world)) world = playGreek(world, "wait");
+  for (let i = 0; i < 96 && choiceForTalk(world, hector) !== stable; i++)
+    world = traveler(playGreek(world, "wait")).meetAt(hector, camp).s;
+  expect(choiceForTalk(world, hector)).toBe(stable);
   world = playGreek(world, "talk", { target: hector });
   expect(world.packs[pack].receipts[stable]).toBe(world.turn);
   expect(world.packs[pack].receipts[bedside]).toBe(reportedTurn);

@@ -9,7 +9,6 @@ import {
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import {
-  actorCanVisit,
   entityActive,
   isPackActor,
   neverBack,
@@ -48,16 +47,15 @@ function holdingButton(world = atRati()) {
   return world;
 }
 const sew = (world) => act(world, { kind: "give", item: BUTTON, target: "rati" });
-const keptHome = (world, at = null) =>
+const keptHome = (world) =>
   Object.keys(world.actors)
     .sort()
     .find(
       (id) =>
-        id !== "rati" &&
+        !["rati", "badger"].includes(id) &&
         isPackActor(id) &&
         !travels(id, world) &&
-        entityActive(world, id) &&
-        (!at || actorCanVisit(id, at, world)),
+        entityActive(world, id),
     );
 const unseen = (world, id, text) => {
   const context = narrativeContext(world);
@@ -97,7 +95,7 @@ describe("a want on a thing that can never come back", () => {
 
   it("ends a kept-home resident's want and remembers who lost it", () => {
     let world = holdingButton();
-    const id = keptHome(world, COTTAGE);
+    const id = keptHome(world);
     world.actors[id].place = COTTAGE;
     world.actors[id].want = newWant("item", BUTTON, world.turn);
     world.actors[id].trust.vale = 2;

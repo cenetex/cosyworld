@@ -45,7 +45,7 @@ describe("Helen’s passage records", () => {
     expect(exits(t.s, harbor, "vale")).not.toContain(egypt);
 
     stowProvisions(t.s, harbor);
-    t.take("provisions").move(pagasae);
+    t.move(harbor).take("provisions").move(pagasae);
     const voyageTurn = t.s.turn;
     sail(t, egypt);
     t.act("talk", { target: "greek-helen-egypt" });

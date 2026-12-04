@@ -157,6 +157,7 @@ describe("Greek Olive Oil", () => {
     const lampOil = structuredClone(t.s.items.oil);
     settle(arrive(t, PHERAE), ALC, "first");
     const servant = `${ALC}-first`;
+    t.meetAt(servant, PHERAE);
     expect(talkChoice(t, servant)).toBe("greek-pherae-tend-vigil-lamp");
     t.talk(servant);
     expect(t.s.actors[servant].trust.vale).toBeGreaterThanOrEqual(1);
@@ -170,10 +171,12 @@ describe("Greek Olive Oil", () => {
     const t = landRoad().move("battlefield", "cithaeron", "eleusis");
     t.give(OIL, "aethra").s = endWar(t.s, THEBES_ARGOS);
     t.take("war-thebes-argos-bough")
+      .atHome("aethra")
       .give("war-thebes-argos-bough", "aethra")
       .take(URN)
       .move("athens", QUAY);
     expect(talkChoice(t, PILOT)).not.toBe("greek-piraeus-tend-iphis-lamp");
+    t.s.actors["greek-argive-mother"].place = "greek-eleusis";
     t.drop(URN);
     expect(t.s.items[URN].holder).toBe(QUAY);
     expect(t.s.items[OIL].holder).toBe(COLONUS);

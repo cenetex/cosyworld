@@ -1,4 +1,4 @@
-// Rules 101 (#2248): a resident who walks in at dawn or dusk is met on
+// Rules 101 (#2248): a resident who walks in is met on
 // arrival, so the player can Talk with them on that same turn.
 import { describe, expect, it } from "vitest";
 import {
@@ -54,14 +54,14 @@ describe("meeting a resident who arrives (rules 101)", () => {
     ["only Waits", (s) => act(s, "wait")],
     ["Talks with another", (s) => act(s, "talk", { target: BAKER })],
   ])
-    it(`offers Talk the turn the elder arrives at dusk, after ${name}`, () => {
+    it(`offers Talk the turn the elder arrives, after ${name}`, () => {
       let s = courtyard();
       expect(knownActors(s)).not.toContain(ELDER);
       while (s.actors[ELDER].place !== COURT) {
         expect(s.turn).toBeLessThan(DAY_TURNS + 24);
         s = step(s);
       }
-      expect(s.turn).toBe(DAY_TURNS + 24); // dusk
+      const arrived = s.turn;
       expect(availableCards(s)).toContain(ELDER);
       expect(knownActors(s)).toContain(ELDER);
       expect(s.opening.met[ELDER]).toBe(s.turn);
@@ -71,7 +71,7 @@ describe("meeting a resident who arrives (rules 101)", () => {
       // The arrival is a first meeting, so the newcomer may speak.
       expect(speechOccasions(s, dialogueCast(s)).speakers).toContain(ELDER);
       s = act(s, "talk", { target: ELDER });
-      expect(s.opening.met[ELDER]).toBe(DAY_TURNS + 24);
+      expect(s.opening.met[ELDER]).toBe(arrived);
     });
 
   it("meets no one who arrives where the player is not", () => {

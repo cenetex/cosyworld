@@ -23,6 +23,7 @@ import {
   standAt,
   takeBough,
 } from "./helpers/greek-wars.mjs";
+import { waitBeside } from "./helpers/b-thebes.mjs";
 
 const PACK = "greek-drama";
 const JOCASTA = "greek-story-euripides-phoenician-women-first";
@@ -93,12 +94,12 @@ describe("Thebes and Argos", () => {
     );
     expect(s.usedUp).toContain(URN);
     s = endWar(s, THEBES_ARGOS);
-    expect(s.items[`${THEBES_ARGOS}-bough`].holder).toBe("greek-eleusis");
-    s = playWhere(
-      s,
-      (a) => a.kind === "take" && a.item === `${THEBES_ARGOS}-bough`,
-    );
-    s = give(s, `${THEBES_ARGOS}-bough`, "greek-aethra");
+    const bough = `${THEBES_ARGOS}-bough`;
+    expect(s.actors[s.items[bough].holder]).toBeUndefined();
+    s = standAt(s, s.items[bough].holder);
+    s = playWhere(s, (a) => a.kind === "take" && a.item === bough);
+    s = waitBeside(standAt(s, "greek-eleusis"), "greek-aethra");
+    s = give(s, bough, "greek-aethra");
     expect(s.usedUp).not.toContain(URN);
     expect(s.items[URN].holder).toBe("greek-eleusis");
     expect(entityActive(s, "greek-theseus")).toBe(true);

@@ -32,7 +32,6 @@ import { settleWatchWants } from "./world/watch.mjs";
 import { settleThebanWine } from "./world/theban-wine.mjs";
 import { extendPackRecords } from "./world/pack-records.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
-import { settleAgreedJourneys } from "./world/greek-suppliants.mjs";
 import { settleGreekWars } from "./world/greek-wars.mjs";
 import { settlePeace } from "./world/factions.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
@@ -166,7 +165,6 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   upgradeSubjectMemories(s);
   reconcilePackProgress(s, reworked);
   retargetOldChoosePlays(s);
-  if (reworked.has("greek-drama") && greekRevision < 57) settleAgreedJourneys(s);
   refreshAcademyQuest(s);
   settlePeace(s);
   if (reworked.has("greek-drama")) {
@@ -781,15 +779,11 @@ export function reconcilePackProgress(s, reworked) {
     // Valid saves already meet everything below; a reworked pack may not.
     for (const [id, avatar] of Object.entries(pack.avatars || {})) {
       const a = s.actors?.[id];
-      if (!avatar.journey) delete s.journeyProgress?.[id];
-      // A journey not yet agreed starts from its first step.
-      if (a && avatar.journey && !kept[avatar.journey.after])
-        a.place = avatar.journey.path[0];
       if (!a || entityEnabled(s, id, true) || departed(pack, state, id))
         continue;
       delete state.met[id];
       delete s.opening?.met?.[id];
-      if (a.place !== avatar.place && !avatar.previousHomes?.includes(a.place))
+      if (a.place !== avatar.place)
         a.place = avatar.place;
       Object.assign(a, { crossed: 0, lastTalk: -9 });
       s.standoffs = (s.standoffs || []).filter(
