@@ -27,6 +27,19 @@ export function sender(webhookOf, repair, { log, now = Date.now, every = REPAIR_
   };
 }
 
+export async function ensureWebhook(channel, { botUserId, log, guildId }) {
+  try {
+    const webhooks = [...(await channel.fetchWebhooks()).values()];
+    return (
+      webhooks.find((hook) => hook.owner?.id === botUserId) ??
+      (await channel.createWebhook({ name: WEBHOOK_NAME }))
+    );
+  } catch (error) {
+    log(`missing Manage Webhooks in guild ${guildId}: ${error?.code ?? "error"}`);
+    return null;
+  }
+}
+
 export function emptyState() {
   return { version: 1, guilds: {} };
 }

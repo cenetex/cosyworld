@@ -12,7 +12,9 @@ function bump(table, key) {
 
 function run(messages) {
   let count = 0;
-  for (let index = messages.length - 1; index >= 0 && messages[index].resident && !messages[index].scene; index -= 1) count += 1;
+  for (let index = messages.length - 1; index >= 0 && messages[index].resident && !messages[index].scene; index -= 1) {
+    if (!messages[index].beat) count += 1;
+  }
   return count;
 }
 
@@ -74,58 +76,65 @@ export async function next(room, { config, cast, coordinate, stats, log }, signa
 async function cycle(room, deps, halt) {
   const { config, cast, lines, typing, sleep = wait, stats, log, state, save } = deps;
   const heard = room.heard;
-  trim(room);
-  refresh(room, deps).catch(() => {});
-  const retried = new Set();
-  for (;;) {
-    if (halt.signal.aborted || room.heard !== heard) return;
+  try {
     trim(room);
-    const guild = guildState(state, room.guildId);
-    const day = today(Date.now());
-    if (guild.day !== day) Object.assign(guild, { day, replies: 0 });
-    if (guild.replies >= config.DISCORD_DAILY_REPLIES) return bump(stats.skips, "daily-cap");
-    if (enough(room, config)) return bump(stats.skips, "resident-run");
-    const id = await next(room, deps, halt.signal);
-    const resident = cast.find((candidate) => candidate.id === id);
-    if (halt.signal.aborted || room.heard !== heard) return;
-    if (!resident) return bump(stats.actions, "silent");
-    room.speaking = halt;
-    const stop = typist(room, typing, config.DISCORD_TYPING_MS);
-    try {
-      await sleep(Math.max(0, (room.lastResidentAt ?? 0) + config.DISCORD_LINE_GAP_MS - Date.now()), halt.signal);
-      if (halt.signal.aborted) return;
-      const returned = await lines(requestBody(room, config, id), halt.signal);
-      const line = (returned?.lines ?? []).find((found) => found?.id === id && typeof found.text === "string" && found.text.trim());
-      if (halt.signal.aborted) return;
-      if (!line) {
-        const reason = returned?.reason ?? "empty";
-        bump(reason === "enough" ? stats.skips : stats.failures, reason);
-        log(`lines ${reason === "enough" ? "skipped" : "failed"} reason=${reason} ${where(room)}`);
+    refresh(room, deps).catch(() => {});
+    const retried = new Set();
+    for (;;) {
+      if (halt.signal.aborted || room.heard !== heard) return;
+      trim(room);
+      const guild = guildState(state, room.guildId);
+      const day = today(Date.now());
+      if (guild.day !== day) Object.assign(guild, { day, replies: 0 });
+      if (guild.replies >= config.DISCORD_DAILY_REPLIES) return bump(stats.skips, "daily-cap");
+      if (enough(room, config)) return bump(stats.skips, "resident-run");
+      const id = await next(room, deps, halt.signal);
+      const resident = cast.find((candidate) => candidate.id === id);
+      if (halt.signal.aborted || room.heard !== heard) return;
+      if (!resident) return bump(stats.actions, "silent");
+      room.speaking = halt;
+      const stop = typist(room, typing, config.DISCORD_TYPING_MS);
+      try {
+        await sleep(Math.max(0, (room.lastResidentAt ?? 0) + config.DISCORD_LINE_GAP_MS - Date.now()), halt.signal);
+        if (halt.signal.aborted) return;
+        const returned = await lines(requestBody(room, config, id), halt.signal);
+        const line = (returned?.lines ?? []).find((found) => found?.id === id && typeof found.text === "string" && found.text.trim());
+        if (halt.signal.aborted) return;
+        if (!line) {
+          const reason = returned?.reason ?? "empty";
+          bump(reason === "enough" ? stats.skips : stats.failures, reason);
+          log(`lines ${reason === "enough" ? "skipped" : "failed"} reason=${reason} ${where(room)}`);
+          return;
+        }
+        const text = line.text.trim();
+        if (repeatsLine(ownLines(room, id), text)) {
+          bump(stats.skips, "repeat");
+          log(`skip repeat resident=${id} ${where(room)}`);
+          if (retried.has(id)) return;
+          retried.add(id);
+          continue;
+        }
+        await post(room, resident, text, deps, halt.signal);
+        if (halt.signal.aborted) return;
+        room.lastResidentAt = Date.now();
+        guild.replies += 1;
+        stats.replies += 1;
+        bump(stats.actions, "speak");
+        save?.(state);
+      } catch (error) {
+        const code = String(error?.code ?? "error");
+        bump(stats.failures, `send-${code}`);
+        log(`turn failed code=${code} ${where(room)}`);
         return;
+      } finally {
+        stop();
+        if (room.speaking === halt) room.speaking = null;
       }
-      const text = line.text.trim();
-      if (repeatsLine(ownLines(room, id), text)) {
-        bump(stats.skips, "repeat");
-        log(`skip repeat resident=${id} ${where(room)}`);
-        if (retried.has(id)) return;
-        retried.add(id);
-        continue;
-      }
-      await post(room, resident, text, deps);
-      room.lastResidentAt = Date.now();
-      guild.replies += 1;
-      stats.replies += 1;
-      bump(stats.actions, "speak");
-      save?.(state);
-    } catch (error) {
-      const code = String(error?.code ?? "error");
-      bump(stats.failures, `send-${code}`);
-      log(`turn failed code=${code} ${where(room)}`);
-      return;
-    } finally {
-      stop();
-      if (room.speaking === halt) room.speaking = null;
     }
+  } catch (error) {
+    const code = String(error?.code ?? "error");
+    bump(stats.failures, `cycle-${code}`);
+    log(`cycle failed code=${code} ${where(room)}`);
   }
 }
 
@@ -134,6 +143,7 @@ export function hush(room, timers = globalThis) {
   room.turn?.abort();
   room.turn = null;
   room.again = null;
+  for (const spot of Object.values(room.places ?? {})) hush(spot, timers);
 }
 
 export function heard(room, entry, deps, timers = globalThis) {
@@ -156,13 +166,15 @@ export function begin(room, deps, timers = globalThis, delay = deps.config.DISCO
   room.turn = halt;
   room.askTimer = timers.setTimeout(() => {
     room.asking = halt;
-    room.turning = cycle(room, deps, halt).finally(() => {
-      if (room.turn !== halt) return;
-      const again = room.again;
-      room.turn = null;
-      room.again = null;
-      again?.();
-    });
+    room.turning = cycle(room, deps, halt)
+      .catch(() => {})
+      .finally(() => {
+        if (room.turn !== halt) return;
+        const again = room.again;
+        room.turn = null;
+        room.again = null;
+        again?.();
+      });
   }, delay);
   return halt;
 }

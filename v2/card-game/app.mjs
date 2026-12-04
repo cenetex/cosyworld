@@ -1577,7 +1577,9 @@ async function persistHeldChoice(item) {
     if (sharedSession)
       await sharedSession.command({ op: "hold", action: choice });
     else {
-      holdChoice(world, currentActor(world), choice);
+      const next = structuredClone(world);
+      holdChoice(next, currentActor(next), choice);
+      world = next;
       save();
       // Keep published words and continue only the remaining voices.
       if (refreshWords) narrator.continuePending();
@@ -5848,6 +5850,7 @@ async function submitSharedPlay(action) {
   }
 }
 function syncSharedLine() {
+  if (document.hidden) return;
   renderPlayers();
   if (!sharedSession || reviewing || covering) return;
   if (!avatarKnown()) return;
@@ -5855,11 +5858,7 @@ function syncSharedLine() {
   // The avatar's waking scene can speak while its surroundings stay covered.
   // Other room scenes wait for that viewer's place reveal.
   const state = readerState();
-  if (
-    document.hidden ||
-    document.querySelector("dialog[open], .world-menu:popover-open")
-  )
-    return;
+  if (document.querySelector("dialog[open], .world-menu:popover-open")) return;
   if (sharedLineSeq !== null && !sharedAdvanceRequested) return;
   const after = sharedLineSeq ?? sharedLineStart;
   const live =

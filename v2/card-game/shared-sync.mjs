@@ -56,9 +56,14 @@ export function createSharedSync(request) {
   let state,
     head,
     pending = Promise.resolve();
-  const isOlder = (next) =>
-    state &&
-    (next.now < state.now || next.world?.revision < state.world?.revision);
+  const isOlder = (next) => {
+    if (!state) return false;
+    const nextRev = next.world?.revision,
+      curRev = state.world?.revision;
+    if (Number.isFinite(nextRev) && Number.isFinite(curRev) && nextRev !== curRev)
+      return nextRev < curRev;
+    return next.now < state.now;
+  };
   async function receive(value) {
     if (!value.sync) {
       if (isOlder(value)) return state;

@@ -249,7 +249,7 @@ export function ownLines(room, id, now = Date.now()) {
   return [...posted, ...said];
 }
 
-export async function post(room, resident, text, { config, send, sleep, stats, log }) {
+export async function post(room, resident, text, { config, send, sleep, stats, log }, signal) {
   if (repeatsOpening(room.messages, resident.id, text)) {
     count(stats.flags, "repeated-opening");
     log(`flag repeated-opening resident=${resident.id} guild=${room.guildId} channel=${room.channelId}`);
@@ -258,7 +258,8 @@ export async function post(room, resident, text, { config, send, sleep, stats, l
   const parts = beats(text, { min: config.DISCORD_BEAT_MIN_CHARS });
   let at = Date.now();
   for (const [index, part] of parts.entries()) {
-    if (index) await sleep(pause(part));
+    if (index) await sleep(pause(part), signal);
+    if (signal?.aborted) return;
     const sent = await send(room, {
       content: part,
       username: identity.username,

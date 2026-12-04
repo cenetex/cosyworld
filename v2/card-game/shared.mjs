@@ -242,7 +242,13 @@ export async function connectSharedWorld(id) {
     heartbeat = Date.now();
   const adopt = (next) => {
     if (next === state) return state;
-    if (next.now < state.now || next.world?.revision < state.world?.revision)
+    const nextRev = next.world?.revision,
+      curRev = state.world?.revision;
+    if (
+      Number.isFinite(nextRev) && Number.isFinite(curRev) && nextRev !== curRev
+        ? nextRev < curRev
+        : next.now < state.now
+    )
       return state;
     const fields = Object.keys(next);
     const clockOnly =
@@ -294,6 +300,7 @@ export async function connectSharedWorld(id) {
     if (!event.persisted) return;
     stopped = false;
     heartbeat = 0;
+    clearInterval(timer);
     timer = setInterval(sync, 1000);
     void sync();
   });
@@ -394,7 +401,9 @@ export function installSharedControls({
       notice("Your extra passkey is ready.");
     }),
     button("Sign out", async () => {
-      await session.command({ op: "leave" });
+      try {
+        await session.command({ op: "leave" });
+      } catch {}
       await request("/auth/logout", {});
       location.href = "/";
     }),
