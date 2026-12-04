@@ -5440,12 +5440,11 @@ $("new-game").onclick = () => {
   pauseSpeech();
 };
 $("cancel-reset").onclick = () => $("reset-dialog").close();
-const pipWatch = pipPrelude() ? setInterval(leaveWhenPipHeard, 300) : null;
+let pipWatch = null;
+const watchPip = () => { if (!pipWatch && pipPrelude()) pipWatch = setInterval(leaveWhenPipHeard, 300); };
+watchPip();
 function leaveWhenPipHeard() {
-  if (!pipPrelude()) {
-    clearInterval(pipWatch);
-    return;
-  }
+  if (!pipPrelude()) return (clearInterval(pipWatch), (pipWatch = null));
   if (pipLeaving || !pipHeard(world)) return;
   if (
     storyStatus === "pending" ||
@@ -5519,7 +5518,7 @@ function resetTable(next = freshWorld()) {
   holdMusicForTitle();
   nameTitleWaker(nameOf(currentActor(world)), currentActor(world));
   render();
-  resumeScene();
+  watchPip(); resumeScene();
 }
 window.addEventListener("storage", (event) => {
   if (sharedSession || event.key !== accountStorageKey(SAVE_KEY) || !event.newValue) return;
@@ -6084,6 +6083,7 @@ resumeScene();
 // The title's turn (or Escape past it) is this avatar's reveal.
 onTitleWake(() => {
   uncover(pipPrelude() ? "moth" : currentActor(world), { flip: false });
+  if (!titleShowing()) return render();
   const gone = new MutationObserver(() => {
     if (titleShowing()) return;
     gone.disconnect();

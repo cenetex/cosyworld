@@ -62,11 +62,14 @@ function clearImage(id, source) {
       );
 }
 
+const RETRY_COOLDOWN_MS = 60_000;
+
 function createResource(send, read, changed, {
   revoke, forget = () => {}, delays, redrawStatus, pendingStatus,
 }) {
   let value = null,
     checkedRevision = null,
+    cooldownUntil = 0,
     note = "",
     request = null;
 
@@ -85,6 +88,7 @@ function createResource(send, read, changed, {
   function clear() {
     stop();
     checkedRevision = null;
+    cooldownUntil = 0;
     setNote("", false);
     if (value === null) return;
     forget(value);
@@ -128,6 +132,7 @@ function createResource(send, read, changed, {
     }
     if (attempt === delays.length) {
       request = null;
+      cooldownUntil = Date.now() + RETRY_COOLDOWN_MS;
       setNote("Portrait unavailable.");
     } else {
       setNote(waiting ? "Portrait pending." : "Retrying portrait.");
@@ -151,8 +156,14 @@ function createResource(send, read, changed, {
       else if (!available) {
         stop();
         checkedRevision = null;
+        cooldownUntil = 0;
         setNote("", false);
-      } else if (!value && !request && checkedRevision !== revision) {
+      } else if (
+        !value &&
+        !request &&
+        checkedRevision !== revision &&
+        Date.now() >= cooldownUntil
+      ) {
         checkedRevision = revision;
         request = { controller: new AbortController(), timer: null, data };
         setNote("Portrait pending.");
@@ -315,11 +326,25 @@ export function createElysiumPortrait(worldId, redraw, saveKey, storage = accoun
     return view?.alias ? view.name?.value ?? personalName(id) ?? UNNAMED_ELYSIUM_RESIDENT : null;
   }
 
+  const aliasIds = new Map();
+  const aliasParts = [];
+  for (const [id, { alias }] of cast) {
+    if (!alias) continue;
+    const raw = packPeople[id].name;
+    aliasIds.set(raw.toLowerCase(), id);
+    aliasParts.push(raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  }
+  aliasParts.sort((a, b) => b.length - a.length);
+  const aliasPattern = aliasParts.length
+    ? new RegExp(`\\b(?:the )?(${aliasParts.join("|")})\\b`, "gi")
+    : null;
+
   function text(value) {
-    if (typeof value !== "string") return value;
-    for (const [id, { alias }] of cast)
-      if (alias) value = value.replace(alias, () => name(id));
-    return value;
+    if (typeof value !== "string" || !aliasPattern) return value;
+    return value.replace(aliasPattern, (match, raw) => {
+      const id = aliasIds.get(raw.toLowerCase());
+      return id ? name(id) : match;
+    });
   }
 
   function reader(read, covered = () => true) {
