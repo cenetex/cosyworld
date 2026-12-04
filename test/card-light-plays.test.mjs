@@ -1,11 +1,12 @@
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   createWorld,
+  exits,
   knownActors,
   willingToGive,
 } from "../v2/card-game/world.mjs";
-import { DAY_TURNS, life } from "../v2/card-game/resident-home.mjs";
-import { lifeWorld, reload, wait, waitUntil } from "./helpers/world-life.mjs";
+import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
+import { lifeWorld, reload, wait } from "./helpers/world-life.mjs";
 
 const DUSK = DAY_TURNS + DAY_TURNS / 2;
 const JAR = "greek-water-jar";
@@ -27,19 +28,21 @@ function unmetPair(seed, setup) {
 }
 
 describe("residents play at dawn and dusk where no player is", () => {
-  it("walks one step toward a want and keeps going at the next light change", () => {
-    // Creon keeps to his palace; here he walks the default range.
-    const kept = life.residents["greek-creon"];
-    delete life.residents["greek-creon"];
-    onTestFinished(() => (life.residents["greek-creon"] = kept));
+  it("walks a roaming resident to its want one step at a time", () => {
     let s = lifeWorld({ turn: 2 * DAY_TURNS - 1, place: "greek-harbor" });
     s.actors["greek-creon"].want = want(s, "place", "greek-courtyard");
-    s = wait(reload(s));
-    expect(s.actors["greek-creon"].place).toBe("greek-well");
-    s = waitUntil(s, 2 * DAY_TURNS + DAY_TURNS / 2 - 1);
-    expect(s.actors["greek-creon"].place).toBe("greek-well");
-    s = wait(s);
-    expect(s.actors["greek-creon"].place).toBe("greek-courtyard");
+    s = reload(s);
+    const path = [s.actors["greek-creon"].place];
+    for (let i = 0; i < 3 * DAY_TURNS && path.at(-1) !== "greek-courtyard"; i++) {
+      const before = s;
+      s = wait(s);
+      const here = s.actors["greek-creon"].place;
+      if (here === path.at(-1)) continue;
+      expect(exits(before, path.at(-1), "greek-creon")).toContain(here);
+      path.push(here);
+    }
+    expect(path.at(-1)).toBe("greek-courtyard");
+    expect(path.length).toBeGreaterThan(2);
   });
 
   it("asks a resident the player has not met, and the usual rules decide", () => {

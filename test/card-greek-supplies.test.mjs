@@ -20,6 +20,7 @@ import { handOver, playObject } from "./helpers/greek-objects.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
 import "./helpers/still-cast.mjs";
+import { waitLiving } from "./helpers/b-thebes.mjs";
 
 const PACK = "greek-drama";
 const BREAD = "greek-bread";
@@ -194,7 +195,9 @@ describe("Greek supplies", () => {
   });
 
   it("packs Bread into Myrto’s provisions before a second supplier can restock it", () => {
-    const t = settle(at(traveler(greekStart()), MARKET), ACHARNAE, "first");
+    const world = greekStart();
+    world.actors["greek-market-neighbor"].want = null;
+    const t = settle(at(traveler(world), MARKET), ACHARNAE, "first");
     stock(settle(at(t, HOUSE), KNIGHTS, "second"), KITCHEN_SUPPLY);
     t.move(
       "assembly",
@@ -329,8 +332,10 @@ describe("Greek supplies", () => {
     const aulis = "greek-aulis", pagasae = "greek-pagasae";
     const t = traveler(openGreekGate(greekStart())).move(pagasae);
     expect(knowsLane(t.s, "vale", pagasae, aulis)).toBe(false);
-    for (let i = 0; i < 3 && !knowsLane(t.s, "vale", pagasae, aulis); i++)
+    for (let i = 0; i < 3 && !knowsLane(t.s, "vale", pagasae, aulis); i++) {
+      t.s = waitLiving(t.s, "greek-pagasae-pilot");
       t.talk("pagasae-pilot");
+    }
     expect(knowsLane(t.s, "vale", pagasae, aulis)).toBe(true);
     t.move("scylla", aulis);
     expect(legalActions(t.s).some((a) => a.kind === "move" && a.target === GATE)).toBe(false);

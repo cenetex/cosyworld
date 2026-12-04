@@ -46,6 +46,7 @@ function setup(dock, full = false) {
   s.actors.keeper.place = "attic";
   // BoardyAI's introductions are tested on their own; here he stays home.
   s.actors.boardyai.want = null;
+  s.actors["greek-shipmaster"].want = null;
   summonTransport(s, "greek-ship", dock);
   s.crossings["pond-greek-harbor"].discovered = true;
   // A full Greek world has The Open Door: Athens Harbor and Piraeus.

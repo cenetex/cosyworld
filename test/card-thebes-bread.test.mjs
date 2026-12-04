@@ -303,6 +303,7 @@ describe("the Charybdis's provisions", () => {
   }
   it("are made at the harbour, sail, stay aboard and go home locked when eaten", () => {
     let s = walk(relock(greekErrands().water), "harbor");
+    s.actors["greek-shipmaster"].want = null;
     expect(locked(s, "greek-provisions")).toBe(true);
     expect(lockText(s, "greek-provisions")).toMatch(/Bread/);
     s = pack3(s);

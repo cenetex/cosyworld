@@ -7,7 +7,9 @@ export const agoraVisitors = ["vale", "mara", "ash", "nell", "tavi"];
 // Imported local fixture: the traveler reached Eleusis through legal roads.
 // Four other shared avatars are ready to claim their places in the Agora.
 export function crowdedAgoraWorld() {
-  const solo = openDoorWalk(openDoorStart(), "harbor", "athens", "eleusis");
+  const start = openDoorStart();
+  start.actors["greek-adrastus"].trust.vale = 1;
+  const solo = openDoorWalk(start, "harbor", "athens", "eleusis");
   const world = dispatchShared({ op: "create", save: encodeSave(solo) }).world;
   for (const id of agoraVisitors.slice(1))
     world.actors[id].place = "greek-athens";

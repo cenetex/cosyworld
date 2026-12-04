@@ -73,9 +73,7 @@ export const travels = (id, s = null) =>
   (!isPackActor(id) && forest.people[id]?.anchored !== true) ||
   released(s, id) ||
   id === BOARDY ||
-  humanAvatarIds.includes(id) ||
-  packPeople[id]?.personalQuests === true ||
-  packPeople[id]?.roamingQuest !== undefined;
+  humanAvatarIds.includes(id);
 
 // Experience reaches each level on a rising curve: 0, 1, 3, 6, 10 ... points.
 export const levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);

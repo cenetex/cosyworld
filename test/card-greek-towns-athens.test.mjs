@@ -8,6 +8,7 @@ import {
 import { packThings } from "../v2/card-game/pack-registry.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { act, reload } from "./helpers/play.mjs";
+import { findPerson } from "./helpers/find-person.mjs";
 import "./helpers/still-cast.mjs";
 
 const AGORA = "greek-athens";
@@ -53,8 +54,12 @@ describe("the Athens towns", () => {
     s = act(s, { kind: "take", item: CHEESE });
     s = act(s, { kind: "take", item: OLIVES });
     s = act(arrive(s, QUAY), { kind: "wait", sleep: undefined });
-    s = act(s, { kind: "give", item: CHEESE, target: "greek-quay-host" });
-    s = act(s, { kind: "give", item: OLIVES, target: "greek-quay-host" });
+    for (const item of [CHEESE, OLIVES])
+      s = act(findPerson(s, "greek-quay-host"), {
+        kind: "give",
+        item,
+        target: "greek-quay-host",
+      });
     expect(s.usedUp).toContain(PROVISIONS);
     expect(s.log.some((e) => e.verb === "craft")).toBe(false);
   });

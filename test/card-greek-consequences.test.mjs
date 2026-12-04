@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, onTestFinished } from "vitest";
 import { ATHENS_SPARTA, endWar } from "./helpers/greek-wars.mjs";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import {
@@ -14,8 +14,10 @@ import {
   legalActions,
   play,
 } from "../v2/card-game/world.mjs";
+import { worldLife } from "../v2/card-game/resident-home.mjs";
 import { reload } from "./helpers/play.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
+import { findPerson } from "./helpers/find-person.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -138,6 +140,11 @@ function walkToQuay(t) {
   return t;
 }
 
+function toQuay(t) {
+  if (t.s.actors.vale.place !== PIREAUS) t.move(PIREAUS);
+  return t;
+}
+
 function expectOrder(world, branch, choice, cargo) {
   const otherChoice = choice === PUBLIC ? PRIVATE : PUBLIC;
   expect(packState(world).receipts[choice]).toBeTypeOf("number");
@@ -198,6 +205,8 @@ describe("Acharnae orders at Piraeus", () => {
         "athens",
         PIREAUS,
       );
+    t.s = findPerson(t.s, HOST);
+    const baked = t.s.actors.vale.place;
     expect(playLabel(cardPlay(t.s, [WATER, HOST]).action)).toBe(
       "Give to Thaleia the Quay Host",
     );
@@ -206,7 +215,7 @@ describe("Acharnae orders at Piraeus", () => {
 
     t.s = reload(t.s);
     expect(t.s.items[WATER].holder).toBe("greek-well");
-    expect(t.s.items[BREAD].holder).toBe(PIREAUS);
+    expect(t.s.items[BREAD].holder).toBe(baked);
     expect(t.s.usedUp).not.toContain(BREAD);
     expect(
       packState(t.s).receipts["greek-story-aristophanes-acharnians-hear"],
@@ -284,6 +293,7 @@ describe("Acharnae orders at Piraeus", () => {
     t.act("eat", { item: BREAD, target: null });
     t.act("talk", { target: HOST });
     expectReply(t.s, READY_REPLY, "The Acharnae trade is agreed.”");
+    toQuay(t);
     expect(supplier(t.s, QUAY_SUPPLY)).toBeDefined();
     t.act("wait");
     expect(packState(t.s).receipts[QUAY_SUPPLY]).toBe(t.s.turn);
@@ -307,6 +317,7 @@ describe("Acharnae orders at Piraeus", () => {
     expect(bakes()).toBe(false);
     for (let i = 0; i < 2; i++) {
       refill.act("eat", { item: BREAD, target: null });
+      refill.s.actors[HOST].place = refill.s.actors.vale.place = PIREAUS;
       expect(playLabel(waterPlay())).toBe("Give to Thaleia the Quay Host");
       expect(bakes()).toBe(true);
       refill.give(WATER, HOST);
@@ -340,7 +351,7 @@ describe("Acharnae orders at Piraeus", () => {
     expect(supplier(t.s, PRIVATE_PANTRY)).toBeDefined();
     const withoutBond = walkToQuay(t.fork()).act("talk", { target: HOST });
     expect(packState(withoutBond.s).choices[ORDER]).toBeUndefined();
-    t.talk(DICAEOPOLIS).take(BOND);
+    t.meetAt(DICAEOPOLIS, MARKET).talk(DICAEOPOLIS).take(BOND);
     expect(packState(t.s).receipts["greek-acharnae-sign-household-bond"]).toBe(
       t.s.turn - 1,
     );
@@ -378,14 +389,15 @@ describe("Acharnae orders at Piraeus", () => {
     const withoutHandoff = decodeSave(JSON.stringify(old));
     expect(withoutHandoff.actors[HOST].trust.vale).toBe(oldTrust);
 
-    // The oil establishes the relationship; Thaleia's trust is the proof.
+    t.s = findPerson(t.s, HOST);
+    const quay = t.s.actors.vale.place;
     const noTrust = t.fork();
     noTrust.s.actors[HOST].trust.vale = 1;
     expect(supplier(noTrust.s, CREDIT)).toBeUndefined();
 
     const shared = dispatchShared({ op: "create", save: encodeSave(t.s) });
     expect(shared.ok, shared.error).toBe(true);
-    shared.world.actors.mara.place = PIREAUS;
+    shared.world.actors.mara.place = quay;
     const people = ["vale", "mara"];
     const guest = { actor: "mara", claimed: people, present: people };
     const arrival = dispatchShared({
@@ -414,7 +426,7 @@ describe("Acharnae orders at Piraeus", () => {
     t.act("talk", { target: HOST });
     expect(packState(t.s).receipts[CREDIT]).toBe(t.s.turn);
     const issuedAt = t.s.turn;
-    expect(t.s.items[PROVISIONS].holder).toBe(PIREAUS);
+    expect(t.s.items[PROVISIONS].holder).toBe(quay);
     expect(t.s.usedUp).not.toContain(PROVISIONS);
     expect(t.s.items[BREAD]).toEqual(ordered.items[BREAD]);
     t.take(PROVISIONS).act("eat", { item: PROVISIONS, target: null });
@@ -443,6 +455,11 @@ describe("Acharnae orders at Piraeus", () => {
     expect(t.s.actors.vale.place).toBe(PIREAUS);
     expect(entityActive(t.s, HOST)).toBe(true);
     expect(t.s.actors.vale.visited).not.toContain("greek-ship");
+    t.s.actors[HOST].place = PIREAUS;
+    worldLife.on = true;
+    onTestFinished(() => {
+      worldLife.on = false;
+    });
     const shared = dispatchShared({ op: "create", save: encodeSave(t.s) });
     expect(shared.ok, shared.error).toBe(true);
     let world = shared.world;

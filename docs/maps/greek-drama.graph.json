@@ -22176,6 +22176,12 @@
         "items": []
       },
       {
+        "avatar": "greek-cilissa",
+        "kind": "place",
+        "target": "greek-areopagus",
+        "items": []
+      },
+      {
         "avatar": "greek-aethra",
         "kind": "person",
         "target": "greek-theseus",
@@ -22257,6 +22263,12 @@
         "items": [
           "greek-ember-pot"
         ]
+      },
+      {
+        "avatar": "greek-story-aeschylus-suppliant-women-first",
+        "kind": "place",
+        "target": "greek-argive-jury",
+        "items": []
       },
       {
         "avatar": "greek-story-aeschylus-suppliant-women-second",
@@ -28454,6 +28466,10 @@
         "place:greek-courtyard",
         "resident:greek-baker"
       ],
+      "want:greek-cilissa": [
+        "place:greek-areopagus",
+        "resident:greek-cilissa"
+      ],
       "want:greek-colonus-keeper": [
         "item:greek-oil-flask",
         "place:greek-colonus",
@@ -28522,6 +28538,10 @@
         "item:greek-ember-pot",
         "place:greek-seven-gates",
         "resident:greek-story-aeschylus-seven-thebes-first"
+      ],
+      "want:greek-story-aeschylus-suppliant-women-first": [
+        "place:greek-argive-jury",
+        "resident:greek-story-aeschylus-suppliant-women-first"
       ],
       "want:greek-story-aeschylus-suppliant-women-second": [
         "item:greek-hearth-charcoal",

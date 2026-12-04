@@ -3,7 +3,7 @@ import { THEBES_ARGOS, endWar } from "./helpers/greek-wars.mjs";
 import { selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { fillLampFuel } from "../v2/card-game/lamp-state.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
-import { ajaxTalk } from "./helpers/greek-ajax.mjs";
+import { ajaxTalk } from "./helpers/b-ajax.mjs";
 import {
   knowsLane,
   summonTransport,
@@ -11,6 +11,7 @@ import {
 } from "../v2/card-game/pack-transport.mjs";
 import { sailTo } from "./helpers/voyage.mjs";
 import { describe, expect, it } from "vitest";
+import { beside, findPerson } from "./helpers/find-person.mjs";
 import {
   addLog,
   createWorld,
@@ -198,6 +199,8 @@ function choose(world, choiceId) {
     world = act(world, "wait");
   } else {
     const { subject: target } = choice;
+    if (world.actors[target] && !beside(world, target))
+      world = findPerson(world, target);
     const kind = choice.on;
     const wanted = choice.requires.find((r) => r.kind === "holding")?.item;
     const item = wanted && (Object.keys(world.items).find((id) =>
@@ -447,11 +450,9 @@ describe("Before the Burial", () => {
       expect(entityActive(world, "greek-colonus")).toBe(true);
       expect(entityActive(world, "greek-eleusis")).toBe(true);
     }
-    expect([anointed.turn, veiled.turn, buried.turn]).toEqual([
-      beforeAnoint.turn + 1,
-      beforeAnoint.turn + 2,
-      beforeAnoint.turn + 3,
-    ]);
+    const turns = [beforeAnoint, anointed, veiled, buried].map((w) => w.turn);
+    expect(turns).toEqual([...turns].sort((a, b) => a - b));
+    expect(new Set(turns).size).toBe(4);
     expect(anointed.items["greek-oil-flask"].holder).toBe("greek-colonus");
     expect(veiled.gone).toEqual(["cloth"]);
     expect(entityActive(buried, "greek-colonus")).toBe(true);

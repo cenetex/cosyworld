@@ -18,6 +18,7 @@ export const PACK_ITEM_FIELD_SINCE = { refuels: 251 };
 const GUARD_FIELDS_SINCE = 251;
 const HOLDER_ANYWHERE_SINCE = 257;
 const ANCHORED_SINCE = 263;
+const ROAMING_SINCE = 267;
 const BEATEN_SINCE = 265;
 const RECOVER_LIST_SINCE = 266;
 const unbeaten = (node) => {
@@ -53,6 +54,7 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
         item.holder = pack.entry;
     }
     if (version < ANCHORED_SINCE) unanchor(pack.avatars);
+    if (version < ROAMING_SINCE && pack.recital) pack.avatars[pack.recital.actor].roamingQuest = "latest-completion";
     if (version < GUARD_FIELDS_SINCE)
       for (const faction of Object.values(pack.factions || {}))
         for (const key of ["guard", "posts", "want", "forbids"]) delete faction[key];

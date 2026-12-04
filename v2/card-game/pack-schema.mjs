@@ -657,10 +657,6 @@ export function packProblems(
         "text",
         "place",
         "anchored",
-        "journey",
-        "roamingQuest",
-        "personalQuests",
-        "previousHomes",
         "standoffs",
         "startLevel",
         "seed",
@@ -691,10 +687,6 @@ export function packProblems(
       `avatar ${id} startLevel needs a whole level from 1 to 21`,
     );
     check(
-      a.personalQuests === undefined || typeof a.personalQuests === "boolean",
-      `avatar ${id} personalQuests needs a boolean`,
-    );
-    check(
       textOk(a.name, 120) &&
         proseOk(a.text) &&
         textOk(a.seed, 120) &&
@@ -713,22 +705,13 @@ export function packProblems(
     );
     const anchor = a.anchored, list = anchor?.until ?? anchor?.while;
     check(
-      [undefined, false].includes(a.standoffs) && (a.roamingQuest === undefined ||
-        (a.roamingQuest === "latest-completion" && anchor === undefined)),
+      [undefined, false].includes(a.standoffs),
       `avatar ${id} may only set standoffs to false`,
     );
     check(
-      anchor === undefined || anchor === true || (!a.journey && Array.isArray(list) &&
+      anchor === undefined || anchor === true || (Array.isArray(list) &&
         list.length > 0 && Object.keys(anchor).length === 1),
       `avatar ${id} anchored needs true, or one until or while list`,
-    );
-    check(
-      a.previousHomes === undefined ||
-        (a.roamingQuest &&
-          Array.isArray(a.previousHomes) &&
-          a.previousHomes.length <= 8 &&
-          a.previousHomes.every((p) => owns(places, p))),
-      `avatar ${id} previous homes need authored places`,
     );
     check(
       keysOk(a.tastes, ["likes", "sore", "reason", "noise"]) &&
@@ -1495,34 +1478,6 @@ export function packProblems(
       check(valid, `choice ${c.id} effect is unsupported or lacks custody`);
     }
   }
-  for (const [id, avatar] of Object.entries(avatars)) {
-    if (avatar.journey === undefined) continue;
-    const journey = avatar.journey;
-    const agreement = choices.find((c) => c.id === journey?.after);
-    check(
-      keysOk(journey, ["after", "path"]) &&
-        !hub.avatars.includes(id) &&
-        avatar.anchored === true &&
-        avatar.roamingQuest === undefined &&
-        idOk(journey.after) &&
-        Array.isArray(journey.path) &&
-        journey.path.length >= 2 &&
-        journey.path.length <= 13 &&
-        new Set(journey.path).size === journey.path.length &&
-        journey.path[0] === avatar.place &&
-        journey.path.every((place) => owns(places, place)) &&
-        journey.path.slice(1).every((to, i) => {
-          const from = journey.path[i];
-          return (
-            places[from].exits.includes(to) ||
-            routes.some((route) => route.from === from && route.to === to)
-          );
-        }) &&
-        agreement?.subject === id &&
-        agreement.at === avatar.place,
-      `avatar ${id} journey needs consent at home and a simple connected path`,
-    );
-  }
   const verifyRefs = (cs) =>
     (cs || []).forEach((c) => {
       if (c.kind === "choice")
@@ -1630,8 +1585,6 @@ export function packProblems(
     check(
       keysOk(r, ["actor", "title", "verses", "claims"]) &&
         owns(avatars, r?.actor) &&
-        (avatars[r.actor].anchored !== undefined ||
-          avatars[r.actor].roamingQuest === "latest-completion") &&
         avatars[r.actor].standoffs === false &&
         textOk(r.title, 80) &&
         Array.isArray(r.verses) &&

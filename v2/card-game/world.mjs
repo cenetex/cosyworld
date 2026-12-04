@@ -32,7 +32,6 @@ import { upgradeLoaded } from "./loaded-world.mjs";
 import { levelTier } from "./level-tiers.mjs";
 import { recordLearning, beginLearning, reconsiderPlan } from "./learning.mjs";
 import {
-  roamingActors,
   authoredRouteEdges,
   restoreStationRoutes,
   initialRouteEdges,
@@ -41,7 +40,7 @@ import {
   knownRoute,
   validRouteKnowledge,
 } from "./roaming-routes.mjs";
-import { arriveRecitals, arriveRoamingRecitals } from "./pack-recital.mjs";
+import { arriveRecitals } from "./pack-recital.mjs";
 import { meetHidden, validHidden } from "./hidden-avatar.mjs";
 import { placeDoors, validDoors } from "./homecoming.mjs";
 import {
@@ -148,7 +147,6 @@ import {
 import {
   crossings,
   entityActive,
-  actorCanVisit,
   packExits,
   applyPackChoice,
   applyMeetingChoices,
@@ -167,9 +165,6 @@ import {
   packDefinitions,
   isPackActor,
   anchored,
-  packJourneyDestination,
-  recordJourneyTravel,
-  roamingQuestActor,
   avoidsStandoffs,
   transports,
   consumable,
@@ -239,7 +234,6 @@ import { BOARDY, connectedHumans } from "./boardyai.mjs";
 import {
   rangeOf,
   wanders,
-  mayBoard,
   inRange,
   rangeTest,
   walksHome, onDuty,
@@ -259,12 +253,10 @@ import {
   validDwell,
 } from "./world/dwell.mjs";
 // Arrivals always record a stay (so a browser and the shared engine agree);
-// story suites hold world life off, and a journey resident is moved by its
-// journey: neither is held by one.
+// story suites hold world life off, and are not held by one.
 const dwelling = (s, id) =>
   dwellRule.on &&
   worldLife.on &&
-  !packPeople[id]?.journey &&
   (dwellingNow(s, id) ||
     (attending(s, id) &&
       Object.keys(s.actors).some(
@@ -474,11 +466,6 @@ export function movesTo(world, actor, to) {
 // Travellers who learn the roads start from their home region's routes.
 export function installRouteKnowledge(s) {
   s.routeKnowledge ??= {};
-  for (const actor of roamingActors)
-    if (!s.routeKnowledge[actor]) {
-      rememberRoutes(s, actor, initialRouteEdges(actor));
-      rememberRoutes(s, actor, visibleRouteEdges(s.actors[actor].place));
-    }
 }
 import {
   rootHolder,
@@ -565,12 +552,7 @@ function meetCast(s) {
     (s.actors.vale.place === "pond" || !openingPlace(s.actors.vale.place))
   )
     s.opening.crossed = true;
-  if (!s.opening.crossed) {
-    for (const id of roamingActors)
-      if (entityActive(s, id) && s.actors[id].place === s.actors[player].place)
-        s.opening.met[id] ??= s.turn;
-    return;
-  }
+  if (!s.opening.crossed) return;
   for (const id of actorIds)
     if (
       entityActive(s, id) &&
@@ -1026,14 +1008,12 @@ function defeatInStandoff(s, c, winner, loser, here) {
   const knocked =
     post?.from === here &&
     !wayLifted(s, post.from, post.to) &&
-    entityActive(s, post.to) &&
-    actorCanVisit(loser, post.to, s);
+    entityActive(s, post.to);
   const sentHome =
     !knocked &&
     lossCount >= DEFEATS_TO_SEND_HOME &&
     Boolean(home) &&
     entityActive(s, home) &&
-    actorCanVisit(loser, home, s) &&
     (humanHeld(s, loser) || Boolean(routeBetween(s, here, home, loser)));
   const dropped = sentHome
     ? ids.filter((id) => s.items[id].holder === loser)
@@ -1157,16 +1137,10 @@ export function accompanyDecision(
     !controlledByHuman(s, companion) &&
     s.actors[actor].place === here &&
     (routeApproved || exits(s, here, actor).includes(destination));
-  if (!invited && !actorCanVisit(companion, destination, s))
-    return { accepted: false, reason: "wants-something-else" };
   if (standoffFor(s, actor) || standoffFor(s, companion) || hostile(s, actor, companion))
     return { accepted: false, reason: "wants-something-else" };
   if (s.peaceUntil[companion] > s.turn)
     return { accepted: false, reason: "wants-something-else" };
-  if (packPeople[companion]?.journey)
-    return invited && packJourneyDestination(s, companion) === destination
-      ? { accepted: true }
-      : { accepted: false, reason: "wants-something-else" };
   if (resentment(s, companion, actor))
     return socialTravel(s, actor, companion, destination);
   // A companion goes along when the trip brings its own want closer.
@@ -1201,7 +1175,7 @@ export function accompanyDecision(
 export function legalActions(s, actor = currentActor(s)) {
   if (
     !s.actors[actor] ||
-    (!entityActive(s, actor) && !roamingQuestActor(actor, s))
+    !entityActive(s, actor)
   )
     return [];
   const here = s.actors[actor].place;
@@ -1258,7 +1232,7 @@ export function legalActions(s, actor = currentActor(s)) {
         guards: to,
       });
   }
-  for (const to of packPeople[actor]?.journey ? [] : exits(s, here, actor)) {
+  for (const to of exits(s, here, actor)) {
     if (departureWaits(s, actor, to)) continue;
     // A course card aboard a docked ship sets the voyage for everyone aboard.
     if (isCourse(s, here, to, actor)) {
@@ -1292,8 +1266,7 @@ export function legalActions(s, actor = currentActor(s)) {
           !crossing?.transport ||
           canDisembark(s, crossing.transport, id)) &&
         !controlledByHuman(s, id) &&
-        (!staysByRole(s, id) ||
-          packJourneyDestination(s, id) === to) &&
+        !staysByRole(s, id) &&
         !departureWaits(s, id, to),
     )) {
       const request = offer(
@@ -1635,6 +1608,7 @@ function travelParty(s, actors, destination) {
     s.locations[from].anchored = true;
   markCrossed(s, from, destination);
   for (const actor of actors) applyDeparture(s, actor, destination);
+  const joined = actors.some((id) => controlledByHuman(s, id));
   for (const actor of actors) {
     const own = unplayedAvatar(s, actor) && humanAvatar(actor);
     if (own && own.home.id === from && s.items[own.item.id]?.holder === actor)
@@ -1642,7 +1616,8 @@ function travelParty(s, actors, destination) {
     if (through) s.actors[actor].crossed += 1;
     s.actors[actor].place = destination;
     // A resident that arrives stays a while (rules 133).
-    if (!controlledByHuman(s, actor) && !transportPlace(destination))
+    if (!controlledByHuman(s, actor) && !transportPlace(destination) &&
+      (joined || [wantPlace(s, actor) ?? destination, homeOf(actor, s)].includes(destination)))
       startDwell(s, actor);
     for (const id of carried(s, actor).filter((id) => entityActive(s, id)))
       remember(s, id, `${nameOf(actor)} carried it to ${nameOf(destination)}.`);
@@ -1655,7 +1630,6 @@ const travel = (s, actor, destination) => travelParty(s, [actor], destination);
 // Each invitation permits its destination and advances the resident's itinerary.
 function joinTrip(s, id, here, dest) {
   (s.invitedPlaces ??= {})[id] = [dest];
-  recordJourneyTravel(s, id, here, dest);
 }
 function settleInvitedPlaces(s) {
   for (const [id, held] of Object.entries(s.invitedPlaces || {})) {
@@ -1855,7 +1829,6 @@ function lightPlays(s, round, acted) {
     if (
       acted.includes(id) ||
       controlledByHuman(s, id) ||
-      roamingActors.includes(id) ||
       !(isPackActor(id) || unplayedAvatar(s, id)) ||
       !entityActive(s, id) ||
       seen.has(s.actors[id].place) ||
@@ -1883,7 +1856,7 @@ function lightPlays(s, round, acted) {
   return played;
 }
 // After the cast has acted: who falls asleep or rises, then the walk home
-// and, at dawn and dusk, one step for each resident where no player is.
+// and, by day, one step toward a want for each resident where no player is.
 // Sorted ids, at most OFFSTAGE_STEPS steps, starting further on each turn.
 function residentRound(s, acted) {
   if (!worldLife.on) return;
@@ -1897,7 +1870,6 @@ function residentRound(s, acted) {
     .filter(
       (id) =>
         !controlledByHuman(s, id) &&
-        !roamingActors.includes(id) &&
         (!humanAvatar(id) || residentAvatar(s, id)) &&
         entityActive(s, id),
     )
@@ -1934,10 +1906,7 @@ function residentRound(s, acted) {
     const home = homeOf(id, s);
     prepareResidentLamp(s, id, home);
     if (rangeOf(s, id) !== null && home && a.place !== home) {
-      // Only a resident with a way home is marked walking: one with none
-      // keeps to its wants instead of standing idle.
       if (
-        !seeks(s, id) &&
         entityActive(s, home) &&
         stepToward(s, id, home).action?.kind === "move"
       )
@@ -1953,7 +1922,7 @@ function residentRound(s, acted) {
         locationId: a.place,
       });
   }
-  const dawnOrDusk = s.turn % DAYLIGHT_TURNS === 0;
+  const daytime = Math.floor(s.turn / DAYLIGHT_TURNS) % 2 === 0;
   const walkers = life.filter(
     (id) =>
       !acted.includes(id) &&
@@ -1961,8 +1930,7 @@ function residentRound(s, acted) {
       !seen(s.actors[id].place) &&
       !standoffFor(s, id) &&
       s.peaceUntil[id] <= s.turn &&
-      (Number.isFinite(rangeOf(s, id)) || s.actors[id].homeward || onDuty(s, id)) &&
-      !transportPlace(s.actors[id].place),
+      (rangeOf(s, id) !== null || s.actors[id].homeward || onDuty(s, id)),
   );
   const start = walkers.length ? s.turn % walkers.length : 0;
   const moved = [];
@@ -1971,31 +1939,25 @@ function residentRound(s, acted) {
     if (steps >= OFFSTAGE_STEPS) break;
     const a = s.actors[id],
       here = a.place,
-      home = homeOf(id, s);
-    if (!home || !entityActive(s, home)) {
-      delete a.homeward;
-      continue;
-    }
+      home = homeOf(id, s),
+      open = Boolean(home) && entityActive(s, home);
+    const ashore = transportPlace(here) && exits(s, here, id).find((p) => !transportPlace(p));
+    if (transportPlace(here) && !ashore) continue;
+    if (!open) delete a.homeward;
     const goal = wantPlace(s, id);
-    const ranged = Number.isFinite(rangeOf(s, id));
     const settled = dwelling(s, id);
-    const seeking = seeks(s, id);
-    const idleAway = ranged && here !== home && !(goal && inRange(s, id, goal));
-    const target =
-      !settled &&
-      here !== home &&
-      (walksHome(s, id) || (!seeking && (idleAway || (ranged && dawnOrDusk))))
+    const target = ashore ||
+      (open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id)
         ? home
-        : !settled && dawnOrDusk && seeking && goal !== here
+        : !settled && daytime && seeks(s, id) && goal !== here
           ? goal
-          : null;
+          : null);
     if (!target) continue;
     steps += 1;
     prepareResidentLamp(s, id, target);
     const step = stepToward(s, id, target).action;
     const to = step?.kind === "move" ? step.target : null;
-    if (!to || transportPlace(to) || (target !== home && !inRange(s, id, to)))
-      continue;
+    if (!to || transportPlace(to)) continue;
     travel(s, id, to);
     if (to === home) delete a.homeward;
     moved.push(id);
@@ -2752,7 +2714,7 @@ function plannedActions(s, actor) {
 // the open routes and the plays that open them.
 function stepToward(s, actor, target) {
   const known = s.routeKnowledge?.[actor];
-  if (!known) return { action: toward(s, actor, target) || null };
+  if (!known || wanders(s, actor)) return { action: toward(s, actor, target) || null };
   const here = s.actors[actor].place;
   const open = (from, to, previous) =>
     exits(
@@ -2834,12 +2796,11 @@ function wantPlan(s, actor) {
         : stepToward(s, actor, levelHome);
     return { ...step, action: step.action || idle().action };
   }
-  // Rules 100: a resident walking home goes home first, and one kept to a
-  // range drifts home when it has nothing to pursue here. With a player it
-  // acts as before; its wants take it walking only at dawn and dusk, away
-  // from players (residentRound).
+  // A resident walking home goes home first, and an anchored one drifts home
+  // when it has nothing to pursue here. Away from players its wants take it
+  // walking by day (residentRound).
   const home = homeOf(actor, s),
-    ranged = Number.isFinite(rangeOf(s, actor) ?? Infinity);
+    ranged = rangeOf(s, actor) === 0;
   const homeStep = () => {
     const step = home && here !== home ? stepToward(s, actor, home) : null;
     return step?.action ? { action: step.action } : idle();
@@ -2874,7 +2835,7 @@ function wantPlan(s, actor) {
     want.step?.verb === "eat" &&
     want.step.at &&
     want.step.at !== here &&
-    (!travels(actor, s) || anchored(actor, s) || keepsHome(s, actor))
+    ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
   )
     return drift();
   if (resting(s, actor)) return idle();
@@ -2882,15 +2843,10 @@ function wantPlan(s, actor) {
   if (want.kind === "item" && makerChoice(actor, want.target)) return idle();
   const go = (place) => {
     if (settled) return idle();
-    if (!travels(actor, s) || anchored(actor, s) || keepsHome(s, actor))
+    if ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
       return drift();
     const step = stepToward(s, actor, place);
-    const to = step.action?.kind === "move" ? step.action.target : null;
-    if (
-      ranged &&
-      to &&
-      (!inRange(s, actor, to) || (transportPlace(to) && !mayBoard(s, actor)))
-    )
+    if (wanders(s, actor) && step.action?.kind === "move" && transportPlace(step.action.target))
       return drift();
     const open = exits(s, here, actor).length;
     const key =
@@ -3100,7 +3056,6 @@ export function play(
       ...active.filter(
         (id) =>
           isPackActor(id) &&
-          !roamingQuestActor(id) &&
           entityActive(next, id) &&
           next.actors[id].place === next.actors[actor].place,
       ),
@@ -3127,7 +3082,7 @@ export function play(
   for (const id of residents) {
     if (
       id === respondent || !active.includes(id) || controlledByHuman(next, id) ||
-      (!entityActive(next, id) && !roamingQuestActor(id, next))
+      !entityActive(next, id)
     )
       continue;
     // A sleeper makes no play unless a fight wakes it (rules 100).
@@ -3147,21 +3102,6 @@ export function play(
   // A fresh ring lasts three plays. Other bells keep their own time.
   if (!rings.length)
     next.items.bell.ringing = Math.max(0, next.items.bell.ringing - 1);
-  for (const id of roamingActors) {
-    if (controlledByHuman(next, id) || id === respondent ||
-      !roamingQuestActor(id, s) || !roamingQuestActor(id, next)) continue;
-    const from = next.actors[id].place;
-    rememberRoutes(next, id, visibleRouteEdges(from));
-    prepareResidentLamp(next, id);
-    const chosen = plan(next, id);
-    if (chosen.callShip) callTransport(next, from, true);
-    if (chosen.action.kind !== "wait" || standoffFor(next, id))
-      perform(next, chosen.action, round, [id]);
-    else rest(next, id, from);
-    rememberRoutes(next, id, visibleRouteEdges(next.actors[id].place));
-    if (next.actors[id].place !== from)
-      arriveRoamingRecitals(next, packDefinitions, id);
-  }
   const cast = [actor, respondent, ...residents].filter(Boolean);
   residentRound(next, [...cast, ...lightPlays(next, round, cast)]);
   settleStops(next, {
@@ -3217,7 +3157,7 @@ export function play(
   settleItemCycle(next, nameOf, worldLine);
   reviseStalledWants(
     next,
-    wantActors(next, [...residents, ...roamingActors]).filter(
+    wantActors(next, residents).filter(
       (id) => !controlledByHuman(next, id),
     ),
     wantAPI(next),
@@ -3382,9 +3322,7 @@ export function validateWorld(s) {
         !leftHome(s)) ||
       (!o.crossed &&
         (!openingPlace(s.actors?.vale?.place) ||
-          Object.keys(o.met).some(
-            (id) => id !== "vale" && !roamingActors.includes(id),
-          ))) ||
+          Object.keys(o.met).some((id) => id !== "vale"))) ||
       (o.version === 1 && o.crossed && !s.locations?.attic.anchored) ||
       (o.crossed && o.met.moth === undefined && !leftHome(s)) ||
       (o.version === 2 && !o.crossed)
@@ -3545,7 +3483,6 @@ export function validateWorld(s) {
     if (!validTrust(s.actors, id, a.trust, actorIds.length)) fail(`actor:${id}:trust`);
     if (
       !Object.hasOwn(places, a.place) ||
-      !actorCanVisit(id, a.place, s) ||
       (!inPlay(a.place) && inPlay(id)) ||
       !Number.isSafeInteger(a.crossed) ||
       a.crossed < 0 ||

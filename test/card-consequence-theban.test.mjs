@@ -5,6 +5,7 @@ import {
   humanAvatarIds,
   legalActions,
   play,
+  seedRun,
 } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { transportPlace } from "../v2/card-game/pack-transport.mjs";
@@ -62,7 +63,7 @@ const secondRoad = [
 const upgrade = "scarf";
 const travelers = ["vale", "mara"];
 const local = () => ({
-  start: (world) => world,
+  start: (world) => seedRun(decodeSave(encodeSave(world)), 17),
   actions: (world, actor) => legalActions(world, actor),
   play(world, action, actor, revision = world.revision) {
     const result = play(world, action, revision, actor);

@@ -38,6 +38,7 @@ const provisioned = () => {
     turn++
   )
     world = act(world, "wait");
+  world.actors["greek-shipmaster"].want = null;
   return stowProvisions(world, SHIP);
 };
 

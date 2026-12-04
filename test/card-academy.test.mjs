@@ -12,6 +12,7 @@ import {
   play,
   validateWorld,
 } from "../v2/card-game/world.mjs";
+import { stagedNext } from "../v2/card-game/want.mjs";
 import { act, lifeIn, reload } from "./helpers/play.mjs";
 
 lifeIn(false);
@@ -106,7 +107,7 @@ describe("the Academy's locked quest cards", () => {
     expect(exits(reload(world), ACADEMY, "vale")).toContain(roomIds[0]);
   });
 
-  it("credits Glim's last leg when it also finishes his itinerary", () => {
+  it("credits Glim's walk to tea once he has agreed to go", () => {
     const glim = "hoppycat-glim-twice";
     const plan = "hoppycat-table-plan";
     const agreement = "hoppycat-table-glim-agree";
@@ -124,9 +125,10 @@ describe("the Academy's locked quest cards", () => {
     archive.receipts[agreement] = 2;
     archive.flags[plan] = archive.flags[agreement] = true;
     archive.met[glim] = 1;
-    world.journeyProgress[glim] = { agreement, step: 1 };
+    world.actors[glim].want = stagedNext(world, glim);
+    expect(world.actors[glim].want).toMatchObject({ target: garden });
     world = accompany(reload(world), glim, garden);
-    expect(world.journeyProgress[glim].step).toBe(2);
+    expect(world.actors[glim].place).toBe(garden);
     expect(world.academy[2]).toEqual({
       quest: "glim-to-tea",
       opened: world.turn,

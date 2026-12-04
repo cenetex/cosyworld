@@ -5,6 +5,7 @@ import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { createWorld, encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { act as playAct, reload } from "./helpers/play.mjs";
+import { goTo, seek } from "./helpers/c-find.mjs";
 import {
   coordinateNarrative,
   OBSERVATORY,
@@ -218,13 +219,14 @@ it("aligns the three stones to open permanent Fibonacci doors through ordinary t
 
 it("lets the Sumkeeper and the Mirror Reader say the next addresses", () => {
   let world = drop(move(placeOuterAndMiddle(findStones()), voidRoom(2), voidRoom(1)), inner);
-  world = act(move(atObservatory(world), voidRoom(8)), "talk", "elysium-coordinate-008");
+  world = move(atObservatory(world), voidRoom(8));
+  world = act(seek(world, "elysium-coordinate-008"), "talk", "elysium-coordinate-008");
   expect(said(world)).toContain("rest the inner here");
   world = act(world, "talk", "elysium-coordinate-008");
   expect(said(world)).toContain("thirty-two, six thousand five hundred and sixty-one, and five");
-  world = take(move(world, OBSERVATORY, spiral, voidRoom(1)), inner);
+  world = take(move(goTo(world, voidRoom(8)), OBSERVATORY, spiral, voidRoom(1)), inner);
   world = drop(move(world, spiral, OBSERVATORY, voidRoom(8)), inner);
-  world = act(move(world, voidRoom(13)), "talk", "elysium-coordinate-013");
+  world = act(seek(move(world, voidRoom(13)), "elysium-coordinate-013"), "talk", "elysium-coordinate-013");
   expect(said(world)).toContain("rest the middle here");
   expect(world.packs.elysium.flags).toEqual({
     "elysium-first-address-heard": true,

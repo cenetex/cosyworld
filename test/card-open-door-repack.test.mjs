@@ -161,7 +161,7 @@ it("keeps played Open Door receipts, knowledge and earned verses through Myrine'
       .visit,
   ).not.toBeNull();
   const loaded = t.check();
-  expect(loaded.journeyProgress["greek-household-witness"]).toBeUndefined();
+  expect(loaded.journeyProgress).toBeUndefined();
   expect(loaded.actors["greek-household-witness"].place).toBe("greek-piraeus");
   expect(loaded.items["greek-return-list"]).toBeUndefined();
   expect(loaded.items["greek-pyre-account"]).toBeUndefined();
@@ -218,12 +218,6 @@ it("keeps archived choices unavailable and rejects malformed or future revisions
     bad.packs["greek-drama"].revision = revision;
     expect(() => decodeSave(JSON.stringify(bad))).toThrow(/fresh start/);
   }
-  const badJourney = structuredClone(loaded);
-  badJourney.journeyProgress["greek-household-witness"] = {
-    agreement: "greek-homecoming-agree-journey",
-    step: 4,
-  };
-  expect(() => decodeSave(JSON.stringify(badJourney))).toThrow(/fresh start/);
   const badHeld = structuredClone(loaded);
   badHeld.actors.vale.heldItem = "greek-return-cloths";
   expect(() => decodeSave(JSON.stringify(badHeld))).toThrow(

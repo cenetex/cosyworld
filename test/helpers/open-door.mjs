@@ -5,10 +5,11 @@ import {
   play,
 } from "../../v2/card-game/world.mjs";
 import { entityActive, transports } from "../../v2/card-game/pack-registry.mjs";
-import { worldLife } from "../../v2/card-game/resident-home.mjs";
+import { homeOf, worldLife } from "../../v2/card-game/resident-home.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { needsVoyage, sailTo } from "./voyage.mjs";
 import { endStandoff } from "./standoff.mjs";
+import { findPerson } from "./find-person.mjs";
 import { funeralJourney } from "./greek-funeral.mjs";
 import {
   summonTransport,
@@ -69,6 +70,8 @@ export function traveler(world = greekStart()) {
         t.s = handOver(t.s, fields.item);
         return t;
       }
+      if (t.s.actors[fields.target] && kind !== "move" && kind !== "accompany")
+        t.s = findPerson(t.s, fields.target);
       const action = legalActions(t.s).find(
         (a) =>
           a.kind === kind &&
@@ -132,6 +135,33 @@ export function traveler(world = greekStart()) {
       if (!ready()) throw new Error(`${id} never came to ${t.s.actors.vale.place}`);
       return t;
     },
+    creonWrit: () => creonWrit(t),
+    bring(who, place) {
+      t.s = findPerson(t.s, g(who));
+      for (const destination of greekTravelTargets(
+        t.s.actors.vale.place,
+        g(place),
+        t.s,
+      )) {
+        if (t.s.actors.vale.place === g(place)) break;
+        t.act("accompany", { target: g(who), destination });
+        if (t.s.actors.vale.place !== destination) break;
+      }
+      return t;
+    },
+    atHome(who, limit = 96) {
+      return t.meetAt(who, homeOf(g(who), t.s), limit);
+    },
+    meetAt(who, place, limit = 96) {
+      const still = worldLife.on;
+      worldLife.on = true;
+      try {
+        if (t.s.actors.vale.place !== g(place)) t.move(place);
+        return t.waitFor(who, limit);
+      } finally {
+        worldLife.on = still;
+      }
+    },
     hands: () =>
       Object.keys(t.s.items)
         .filter((id) => t.s.items[id].holder === "vale")
@@ -177,9 +207,43 @@ export function seaRoad(t = traveler()) {
   t.move("road-thebes", "courtyard", "well", "palace", "sanctuary");
   t.take("figs");
   t.move("palace", "well", "courtyard", "road-thebes", "harbor");
-  t.give("figs", "shipmaster").take("provisions");
-  t.move("ship").drop("provisions");
-  return t.move("piraeus");
+  t.give("figs", "shipmaster");
+  return provisionsFromMyrto(t).move("ship").drop("provisions").move("piraeus");
+}
+
+export function provisionsFromMyrto(t) {
+  if (!holds(t.s, "shipmaster", "greek-provisions")) return t.take("provisions");
+  for (
+    let i = 0;
+    i < 72 && t.s.actors["greek-shipmaster"].want?.target === "greek-provisions";
+    i++
+  )
+    t.act("wait");
+  t.act("ask", { target: "greek-shipmaster", item: "greek-provisions" });
+  return t.move("harbor");
+}
+
+const awakeAt = (s, id, place) =>
+  s.actors[id].place === place && !s.actors[id].sleeping;
+
+export function creonWrit(t) {
+  const still = worldLife.on;
+  worldLife.on = true;
+  try {
+    for (let i = 0; i < 4 && !holds(t.s, "vale", "greek-creon-writ"); i++) {
+      t.bring("ismene", "palace");
+      if (!awakeAt(t.s, "greek-creon", "greek-palace")) t.bring("creon", "palace");
+      if (
+        awakeAt(t.s, "greek-ismene", "greek-palace") &&
+        awakeAt(t.s, "greek-creon", "greek-palace")
+      )
+        t.talk("creon");
+      else t.atHome("creon");
+    }
+  } finally {
+    worldLife.on = still;
+  }
+  return t;
 }
 
 export function burial(t) {
@@ -195,15 +259,7 @@ export function burial(t) {
     t.act("wait");
   t.talk("polynices-shade").move("polynices-hollow");
   for (const item of ["greek-oil-flask", "cloth", "greek-shovel"]) {
-    for (
-      let i = 0;
-      i < 48 &&
-      !legalActions(t.s).some(
-        (a) => a.kind === "give" && a.target === "greek-antigone" && a.item === item,
-      );
-      i++
-    )
-      t.act("wait");
+    t.waitFor("antigone", 96);
     t.act("give", { item, target: "greek-antigone" });
   }
   return t;

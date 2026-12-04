@@ -1,16 +1,13 @@
-// World life (rules 100): residents keep a home and range, return when displaced, and
-// walk offstage at dawn and dusk in ID order. Sleep and Guard have their own modules.
-// `world-life.json` has global and per-pack defaults, resident `range` (hops),
-// `sails`, `sleep` (clock turns or null), `guards` and guardable ways. The
-// file sits beside packs for v93–v99. See docs/design/rules-100-world-life.md.
+// World life: residents keep a home, roam by day, sleep at home by night, and
+// an anchored one walks back when displaced. Sleep and Guard have their own
+// modules. `world-life.json` has default and per-pack `sleep` schedules, and
+// resident `sleep`, `guards` and guardable ways.
 import forest from "./forest.json" with { type: "json" };
 import life from "./world-life.json" with { type: "json" };
 import {
   packPeople,
   conditionsMet,
   packDefinitions,
-  released,
-  roamingQuestActor,
   entityActive,
   anchored,
 } from "./pack-registry.mjs";
@@ -39,14 +36,11 @@ const recordOk = (r, keys) =>
   Boolean(r) &&
   typeof r === "object" &&
   Object.keys(r).every((k) => keys.includes(k)) &&
-  (r.range === undefined ||
-    (Number.isInteger(r.range) && r.range >= 0 && r.range <= 8)) &&
-  (r.sails === undefined || typeof r.sails === "boolean") &&
   (r.sleep === undefined || sleepOk(r.sleep));
 export function lifeDataProblems(places, people) {
   const problems = [];
-  if (!recordOk(life.defaults, ["range", "sails", "sleep"]))
-    problems.push("defaults need a range, sails and a sleep schedule");
+  if (!recordOk(life.defaults, ["sleep"]))
+    problems.push("defaults need a sleep schedule");
   for (const [id, p] of Object.entries(life.packs || {}))
     if (!packDefinitions.some((d) => d.id === id) || !recordOk(p, ["sleep"]))
       problems.push(`pack ${id} needs a known pack and a sleep schedule`);
@@ -61,7 +55,7 @@ export function lifeDataProblems(places, people) {
   for (const [id, r] of Object.entries(life.residents || {}))
     if (
       !own(people, id) ||
-      !recordOk(r, ["range", "sails", "sleep", "guards"]) ||
+      !recordOk(r, ["sleep", "guards"]) ||
       (r.guards !== undefined &&
         !(life.guardable || []).some(
           (w) => w.from === homeOf(id) && w.to === r.guards,
@@ -88,38 +82,20 @@ export function homeOf(id, world) {
     null
   );
 }
-// Home range is in hops. Zero stays home, Infinity has no limit, and null disables the home routine.
+// Zero keeps an anchored resident home, Infinity roams, and null has no home routine.
 export function rangeOf(s, id) {
   if (s && unplayedAvatar(s, id)) return Infinity;
   if (own(forest.people, id))
     return id === "vale" || forest.people[id].stops ? null : Infinity;
-  const a = packPeople[id];
-  if (
-    !a ||
-    humanAvatar(id) ||
-    id === BOARDY ||
-    roamingQuestActor(id) ||
-    a.journey ||
-    a.personalQuests ||
-    released(s, id)
-  )
-    return null;
-  return anchored(id, s) ? 0 : (lifeField(id, "range") ?? life.defaults.range);
+  if (!packPeople[id] || humanAvatar(id) || id === BOARDY) return null;
+  const p = packPeople[id], unmet = p.requires && !s?.packs?.[p.packId]?.met?.[id];
+  return unmet || anchored(id, s) ? 0 : Infinity;
 }
-// A pack resident with a range of 1 or more pursues its wants by walking.
 export const wanders = (s, id) =>
-  Boolean(packPeople[id]) && !humanAvatar(id) && (rangeOf(s, id) ?? 0) > 0;
+  Boolean(packPeople[id]) && !humanAvatar(id) && rangeOf(s, id) === Infinity;
 export const keepsHome = (s, id) => rangeOf(s, id) === 0;
-export const mayBoard = (s, id) => {
-  const range = rangeOf(s, id);
-  return (
-    range === null ||
-    range === Infinity ||
-    (lifeField(id, "sails") ?? life.defaults.sails)
-  );
-};
 
-// Hops over the authored map, open or not: range is geography, not access.
+// Hops over the authored map, open or not: geography, not access.
 let adjacency = null;
 const hopTables = new Map();
 function hopsFrom(from) {
@@ -144,20 +120,11 @@ function hopsFrom(from) {
   return found;
 }
 export const hops = (from, to) => hopsFrom(from).get(to) ?? Infinity;
-// A test of places against a resident's range, or null for no limit.
 export function rangeTest(s, id) {
-  const range = rangeOf(s, id),
-    home = homeOf(id, s);
-  if (range === null || range === Infinity || !home) return null;
-  const table = hopsFrom(home);
-  return (place) => (table.get(place) ?? Infinity) <= range;
-}
-export function inRange(s, id, place) {
-  const range = rangeOf(s, id);
-  if (range === null || range === Infinity) return true;
   const home = homeOf(id, s);
-  return !home || hops(home, place) <= range;
+  return rangeOf(s, id) === 0 && home ? (place) => place === home : null;
 }
+export const inRange = (s, id, place) => !rangeTest(s, id) || place === homeOf(id, s);
 // Away from home and beyond its range: pushed, sent, scattered or knocked.
 export function displaced(s, id) {
   const range = rangeOf(s, id),

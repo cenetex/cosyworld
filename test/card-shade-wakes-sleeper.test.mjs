@@ -72,8 +72,12 @@ describe("sleeping on the Exposed Battlefield", () => {
     );
     world.actors.vale.place = FIELD;
     world.turn = world.revision = 48 * Math.ceil(world.turn / 48) + 30;
-    const { world: after, woke } = sleepThrough(decodeSave(encodeSave(world)));
-    expect(woke).toMatchObject({ woke: "dawn" });
+    let { world: after, woke } = sleepThrough(decodeSave(encodeSave(world)));
+    for (let n = 0; n < 8 && after.turn % 48; n++) {
+      expect(woke.text).not.toContain("Shade");
+      ({ world: after, woke } = sleepThrough(after));
+    }
+    expect(woke.text).not.toContain("Shade");
     expect(after.turn % 48).toBe(0);
   });
 });

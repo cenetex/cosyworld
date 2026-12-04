@@ -13,6 +13,8 @@ import {
   validateWorld,
 } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { beside } from "./helpers/find-person.mjs";
+import { stepToward } from "./helpers/c-find.mjs";
 
 const cottage = "forest-cottage",
   garden = "forest-garden",
@@ -26,7 +28,6 @@ const toggle = (enable) => ({ kind: "pack", pack: "cottage", enable });
 
 function journey() {
   let world = createLandingWorld(packDefinition("lonely-forest"), 17);
-  let reached = 0;
   expect(forest(world).receipts).toEqual({});
   const commit = (action) => {
     const before = structuredClone(world);
@@ -42,7 +43,6 @@ function journey() {
       for (const [id, turn] of Object.entries(forest(before)[key]))
         expect(forest(next)[key][id]).toBe(turn);
     world = next;
-    reached++;
     return world;
   };
   const step = (kind, fields = {}) => {
@@ -61,15 +61,27 @@ function journey() {
     expect(play(world, action, world.revision - Number(stale)).ok).toBe(false);
     expect(world).toEqual(before);
   };
+  const goPlace = (place) => {
+    for (let i = 0; i < 24 && world.actors.vale.place !== place; i++)
+      step("move", { target: stepToward(world, place) });
+    expect(world.actors.vale.place).toBe(place);
+  };
+  const reach = (id, done = () => beside(world, id)) => {
+    for (let i = 0; i < 192 && !done(); i++) {
+      const to = stepToward(world, world.actors[id].place);
+      if (to) step("move", { target: to });
+      else step("wait");
+    }
+    expect(done()).toBe(true);
+  };
   return {
     step,
     commit,
     reject,
+    goPlace,
+    reach,
     get world() {
       return world;
-    },
-    get reached() {
-      return reached;
     },
   };
 }
@@ -77,34 +89,34 @@ function journey() {
 for (const ending of ["keep", "give"])
   it(`keeps earned Forest ${ending} evidence through two Cottage dormancies`, () => {
     const run = journey();
-    // Same legal seed-17 route as card-forest-consequences, without injected progress.
-    for (const [kind, fields] of [
-      ["talk", { target: "rati" }],
-      ["talk", { target: "rati" }],
-      ["move", { target: garden }],
-      ["wait"],
-      ["move", { target: trail }],
-      ["talk", { target: "skull" }],
-      ["take", { item: charm }],
-      ["move", { target: oak }],
-      ["talk", { target: "oak" }],
-      ["move", { target: garden }],
-      ["move", { target: cottage }],
-    ]) {
-      run.step(kind, fields);
-      if (fields?.target === oak)
-        expect(exits(run.world, oak, "vale")).toContain(trail);
-    }
+    const talk = (id) => {
+      run.reach(id);
+      run.step("talk", { target: id });
+    };
+    talk("rati");
+    talk("rati");
+    run.goPlace(garden);
+    run.step("wait");
+    talk("skull");
+    run.goPlace(trail);
+    run.step("take", { item: charm });
+    run.goPlace(oak);
+    expect(exits(run.world, oak, "vale")).toContain(trail);
+    talk("oak");
+    run.goPlace(cottage);
+    run.reach("rati");
     if (ending === "keep") run.step("wait");
     else run.step("give", { item: charm, target: "rati" });
-    expect(run.world.turn).toBe(12);
+    const { turn, revision } = run.world;
     const earned = structuredClone(forest(run.world));
-    expect(earned.met).toMatchObject({ rati: 1, skull: 5, oak: 8 });
+    expect(Object.keys(earned.met)).toEqual(
+      expect.arrayContaining(["rati", "skull", "oak"]),
+    );
     expect(earned.flags["forest-homecoming-shared"]).toBe(true);
     expect([
       earned.receipts["forest-keep-charm"],
       earned.receipts["forest-leave-charm"],
-    ]).toEqual(ending === "keep" ? [12, undefined] : [undefined, 12]);
+    ]).toEqual(ending === "keep" ? [turn, undefined] : [undefined, turn]);
     expect(packRouteOpen(run.world, garden, trail)).toBe(true);
     expect(run.world.items[charm].holder).toBe(
       ending === "keep" ? "vale" : cottage,
@@ -158,30 +170,31 @@ for (const ending of ["keep", "give"])
       legalActions(run.world);
       expect(encodeSave(run.world)).toBe(saved);
     }
-    expect(run.reached).toBe(16);
-    expect([run.world.turn, run.world.revision]).toEqual([12, 16]);
+    expect([run.world.turn, run.world.revision]).toEqual([turn, revision + 4]);
   });
 
 it("keeps an earned scarf upgrade without waking its consumed items", () => {
   const run = journey();
   run.step("move", { target: garden });
-  for (let i = 0; i < 12; i++) run.step("wait");
-  run.step("move", { target: cottage });
+  run.reach("rati", () => forest(run.world).receipts["forest-hide-button-vale"] !== undefined);
   // The hash hides the button in any active place, so it moves with every
   // world change; this test is about the scarf, not where it hides.
   expect(entityActive(run.world, run.world.items[button].holder)).toBe(true);
   run.world.items[button].holder = garden;
-  run.step("move", { target: garden });
+  const hidden = forest(run.world).receipts["forest-hide-button-vale"];
+  run.goPlace(garden);
   run.step("take", { item: button });
-  run.step("move", { target: cottage });
+  run.reach("rati");
   run.step("give", { item: button, target: "rati" });
+  const sewn = run.world.turn;
+  run.goPlace(cottage);
   run.step("take", { item: scarf });
-  expect(run.world.turn).toBe(19);
+  const { turn, revision } = run.world;
   const earned = structuredClone(forest(run.world));
   expect(earned.receipts).toMatchObject({
-    "forest-hide-button-vale": 14,
-    "forest-sew-scarf-vale": 18,
-    "forest-wear-scarf-vale": 19,
+    "forest-hide-button-vale": hidden,
+    "forest-sew-scarf-vale": sewn,
+    "forest-wear-scarf-vale": turn,
   });
   const check = () => {
     expect(forest(run.world)).toEqual(earned);
@@ -204,6 +217,5 @@ it("keeps an earned scarf upgrade without waking its consumed items", () => {
       check();
     }
   }
-  expect(run.reached).toBe(23);
-  expect([run.world.turn, run.world.revision]).toEqual([19, 23]);
+  expect([run.world.turn, run.world.revision]).toEqual([turn, revision + 4]);
 });

@@ -15,7 +15,8 @@ import {
   markWaking,
   UNKNOWN_PERSON,
 } from "../v2/card-game/speech-knowledge.mjs";
-import { ajaxCamp } from "./helpers/greek-ajax.mjs";
+import { ajaxCamp } from "./helpers/b-ajax.mjs";
+import { findPerson } from "./helpers/find-person.mjs";
 
 const fresh = () => enableMotives(createWorld({ opening: true }));
 const visible = ({ concealed, ...context }) => JSON.stringify(context);
@@ -87,8 +88,8 @@ describe("speech knows only uncovered cards (#1575)", () => {
   });
 
   it("shows a fresh area's native clue only as the named traveler's authorized reply", () => {
-    const camp = ajaxCamp();
     const speaker = "greek-ajax-teucer";
+    const camp = findPerson(ajaxCamp(), speaker);
     const hiddenPerson = "greek-ajax-tecmessa";
     const talk = legalActions(camp).find((action) => action.kind === "talk" && action.target === speaker);
     const result = play(camp, talk);

@@ -3,6 +3,7 @@ import { exits } from "../v2/card-game/world.mjs";
 import { worldLife, homeOf } from "../v2/card-game/resident-home.mjs";
 import { settleThebanWine } from "../v2/card-game/world/theban-wine.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
+import { askCreonWithIsmene } from "./helpers/b-thebes.mjs";
 
 const GUARD = "greek-guard",
   WINE = "greek-wine-skin",
@@ -80,9 +81,8 @@ describe("Creon's Writ for Ismene", () => {
   });
 
   it("gives no writ for Ismene without her token in her hand", () => {
-    const t = traveler(greekStart()).move("sanctuary");
-    t.act("accompany", { target: "greek-ismene", destination: "greek-palace" });
-    t.talk("creon");
+    const t = traveler(greekStart());
+    t.s = askCreonWithIsmene(t.s);
     expect(t.s.items[WRIT].holder).toBe("greek-creon");
   });
 

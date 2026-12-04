@@ -2,6 +2,8 @@ import { createWorld, legalActions, play } from "../../v2/card-game/world.mjs";
 import { worldLife } from "../../v2/card-game/resident-home.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { endStandoff } from "./standoff.mjs";
+import { findPerson } from "./find-person.mjs";
+import { askCreonWithIsmene } from "./b-thebes.mjs";
 
 export function funeralJourney(world = null) {
   if (!world) {
@@ -16,6 +18,8 @@ export function funeralJourney(world = null) {
   const states = {};
   const act = (kind, fields = {}) => {
     world = endStandoff(world);
+    if (world.actors[fields.target] && kind !== "move" && kind !== "accompany")
+      world = findPerson(world, fields.target);
     const action = legalActions(world).find(
       (a) =>
         a.kind === kind &&
@@ -48,8 +52,7 @@ export function funeralJourney(world = null) {
     act("talk", { target: "greek-antigone" });
     move("sanctuary");
     act("give", { item: "greek-household-token", target: "greek-ismene" });
-    act("accompany", { target: "greek-ismene", destination: "greek-palace" });
-    act("talk", { target: "greek-creon" });
+    world = askCreonWithIsmene(world);
     move(world.actors["greek-guard"].place.replace("greek-", ""));
     worldLife.on = true;
     act("give", { item: "greek-creon-writ", target: "greek-guard" });
