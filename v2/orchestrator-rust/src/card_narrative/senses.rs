@@ -13,6 +13,27 @@ pub(super) fn valid(entity: &Entity) -> bool {
                 .all(|sense| SENSES.contains(&sense.as_str())))
 }
 
+pub(super) fn seed_valid(entity: &Entity) -> bool {
+    entity.seed.as_ref().is_none_or(|seed| {
+        kind(&entity.id, "avatar")
+            && !seed.trim().is_empty()
+            && !seed.contains('\n')
+            && seed.chars().count() <= 120
+    })
+}
+
+pub(super) fn unseen_text(context: &Context, entity: &Entity, text: &str) -> String {
+    let facts = text
+        .split("\n\n")
+        .map(|fact| (Section::Now, fact.to_string()))
+        .collect();
+    unseen(context, entity, facts)
+        .into_iter()
+        .map(|(_, fact)| fact)
+        .collect::<Vec<_>>()
+        .join("\n\n")
+}
+
 fn sightless(entity: &Entity) -> bool {
     entity.senses.iter().any(|sense| sense == "blind")
 }

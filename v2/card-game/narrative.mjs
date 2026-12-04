@@ -19,6 +19,7 @@ export function sensesOf(world, id) {
   const senses = residentForm(world, id)?.senses ?? packPeople[id]?.senses ?? [];
   return senses.filter((sense) => SENSES.includes(sense));
 }
+export const seedOf = (world, id) => residentForm(world, id)?.seed ?? null;
 
 function refusalFact(played) {
   const asked =
@@ -674,6 +675,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
               inner_life: groundedLife(world, id),
               hope: null,
               ...(sensesOf(world, id).length ? { senses: sensesOf(world, id) } : {}),
+              ...(seedOf(world, id) ? { seed: seedOf(world, id) } : {}),
             }
           : {}),
         ...(between.entries.length ? { between: between.entries } : {}),

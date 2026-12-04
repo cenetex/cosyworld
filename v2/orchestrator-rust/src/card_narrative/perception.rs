@@ -80,8 +80,13 @@ pub(super) fn anchor(place: &str) -> Option<String> {
 }
 
 /// "Pip, a moth" from the seed "Pip, a moth.", articles lowered.
-fn who(id: &str) -> String {
-    let seed = seed_sentence(id);
+fn who(context: &Context, id: &str) -> String {
+    let seed = context
+        .entities
+        .iter()
+        .find(|e| e.id == id)
+        .and_then(|e| e.seed.clone())
+        .unwrap_or_else(|| seed_sentence(id));
     let seed = seed.trim_end_matches('.');
     match ["The ", "A ", "An "].iter().find(|a| seed.starts_with(**a)) {
         Some(a) => format!("{}{}", a.to_lowercase(), &seed[a.len()..]),
@@ -240,10 +245,10 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
         Some(l) => match profiles()[l.as_str()]["pronouns"].as_str() {
             Some(p) => format!(
                 "{} is right here; I'm talking with {}.",
-                sentence(who(l)),
+                sentence(who(context, l)),
                 p.split('/').nth(1).unwrap_or(p)
             ),
-            None => format!("I'm talking with {}.", who(l)),
+            None => format!("I'm talking with {}.", who(context, l)),
         },
         None if super::leaving(context, id) => "I'm saying goodbye to those staying.".into(),
         None => super::conversation::presence(context, id),

@@ -35443,6 +35443,7 @@
     const senses2 = residentForm(world, id)?.senses ?? packPeople[id]?.senses ?? [];
     return senses2.filter((sense) => SENSES.includes(sense));
   }
+  var seedOf = (world, id) => residentForm(world, id)?.seed ?? null;
   function refusalFact(played) {
     const asked = played.verb === "ask" ? `request for ${nameOf2(played.itemId)}` : played.verb === "accompany" ? `invitation to ${nameOf2(played.destinationId)}` : `offer of ${nameOf2(played.itemId)}`;
     return `${nameOf2(played.targetId)} refused ${nameOf2(played.actorId)}'s ${asked} (refusal: ${played.reason || "wants-something-else"}). ${refusalWhy(played, nameOf2)} Nothing changed.`;
@@ -35882,7 +35883,8 @@
           ...kind === "avatar" ? {
             inner_life: groundedLife(world, id),
             hope: null,
-            ...sensesOf(world, id).length ? { senses: sensesOf(world, id) } : {}
+            ...sensesOf(world, id).length ? { senses: sensesOf(world, id) } : {},
+            ...seedOf(world, id) ? { seed: seedOf(world, id) } : {}
           } : {},
           ...between.entries.length ? { between: between.entries } : {},
           ...kind === "avatar" && speakers.includes(id) ? {
