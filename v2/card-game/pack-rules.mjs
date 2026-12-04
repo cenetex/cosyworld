@@ -350,6 +350,13 @@ export const crossingOpen = (s, c, senses, actor = senses?.player ?? null) =>
     ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from
     : windowOpen(s, c) && signalReady(s, c, senses)) &&
   c.requires.every((r) => conditionMet(s, r, senses, c.packId, actor));
+const personal = (c) =>
+  c.role === "actor" ||
+  [c.condition, ...(c.conditions || [])].some((r) => r && personal(r));
+export const mayCrossAs = (s, c, actor) =>
+  !c?.requires?.some(
+    (r) => personal(r) && !conditionMet(s, r, null, c.packId, actor),
+  );
 export const crossingBetween = (from, to, s = null) =>
   (s && transportCrossing(s, from, to)) ||
   crossings.find((c) => !c.transport && c.from === from && c.to === to) ||

@@ -21542,7 +21542,7 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 5,
+        revision: 6,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
         tone: "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the paddle at the landing and the map in the Swede's hands.",
@@ -21645,7 +21645,7 @@
           "willows-thicket": {
             name: "Willow Thicket",
             text: "Low willow branches crowd a narrow track. Smooth little hollows mark the sand between their roots. The camp shows through one gap; the riverbank lies beyond another.",
-            persona: "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. By night the water-man stands on our track. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
+            persona: "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. The water-man stands on our track and lets no one by to the bank. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
             exits: [
               "willows-camp",
               "willows-bank"
@@ -21846,7 +21846,15 @@
             text: "A small old man in a green coat that never dries. Water runs from his left coat-tail, and a puddle spreads wherever he sits.",
             place: "willows-thicket",
             home: "willows-thicket",
-            anchored: true,
+            anchored: {
+              until: [
+                {
+                  kind: "holding",
+                  item: "willows-pipe",
+                  actor: "willows-vodnik"
+                }
+              ]
+            },
             portrait: "assets/willows/vodnik.webp",
             poses: [
               {
@@ -21925,7 +21933,8 @@
               reason: "I keep what the river takes, and the souls of the drowned under my lidded cups. A fair trade I pay in full."
             },
             values: {
-              "willows-map": 10
+              "willows-map": 10,
+              "willows-pipe": 10
             },
             want: {
               kind: "item",
@@ -21934,8 +21943,23 @@
             },
             appearsWhen: [
               {
-                kind: "daylight",
-                phase: "night"
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "holding",
+                    item: "willows-map",
+                    actor: "willows-vodnik"
+                  },
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-vodnik"
+                  },
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
               }
             ]
           }
@@ -22322,6 +22346,24 @@
                     dock: "@sea"
                   }
                 ]
+              },
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "willows-map",
+                      role: "actor"
+                    }
+                  },
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    role: "actor"
+                  }
+                ]
               }
             ],
             scenery: {
@@ -22359,6 +22401,24 @@
                     dock: "@sea"
                   }
                 ]
+              },
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "willows-map",
+                      role: "actor"
+                    }
+                  },
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    role: "actor"
+                  }
+                ]
               }
             ],
             scenery: {
@@ -22381,6 +22441,24 @@
                 kind: "holding",
                 item: "willows-map",
                 actor: "willows-swede"
+              },
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "willows-map",
+                      role: "actor"
+                    }
+                  },
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    role: "actor"
+                  }
+                ]
               }
             ],
             scenery: {
@@ -22404,6 +22482,24 @@
                 kind: "holding",
                 item: "willows-map",
                 actor: "willows-swede"
+              },
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "willows-map",
+                      role: "actor"
+                    }
+                  },
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    role: "actor"
+                  }
+                ]
               }
             ]
           }
@@ -26061,6 +26157,7 @@
       "greek-ajax-odysseus": { range: 1 },
       "hoppycat-nix-fermata": { sleep: { from: 46, to: 22 } },
       "greek-guard": { range: 0, sleep: null, guards: "greek-battlefield" },
+      "willows-vodnik": { sleep: null, guards: "willows-bank" },
       "greek-creon": { range: 0 },
       "greek-ismene": { range: 0 },
       "greek-shipmaster": { sails: true, sleep: { from: 30, to: 45 } },
@@ -26068,7 +26165,10 @@
       "greek-rhapsode": { sleep: null },
       boardyai: { sleep: null }
     },
-    guardable: [{ from: "greek-gate", to: "greek-battlefield" }]
+    guardable: [
+      { from: "greek-gate", to: "greek-battlefield" },
+      { from: "willows-thicket", to: "willows-bank" }
+    ]
   };
 
   // v2/card-game/faction-schema.mjs
@@ -30072,7 +30172,7 @@
   };
   var ownPost = (id) => lifeField(id, "guards") && !humanAvatar(id) ? { from: homeOf2(id), to: lifeField(id, "guards") } : null;
   function guardPost(id, s) {
-    if (humanAvatar(id)) return null;
+    if (humanAvatar(id) || s && released(s, id)) return null;
     const posts = factionPosts(id);
     if (s && posts.length) return factionPost(s, id);
     return ownPost(id) ?? posts[0] ?? null;
