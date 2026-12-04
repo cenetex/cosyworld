@@ -1895,6 +1895,11 @@
       }
       case "flag":
         return (state?.flags?.[c.key] ?? false) === c.value;
+      case "beaten": {
+        const block = Math.floor(s.turn / DAYLIGHT_TURNS);
+        const nightfall = (block % 2 ? block : block - 1) * DAYLIGHT_TURNS;
+        return Number.isSafeInteger(s.actors[c.actor]?.beatenAt) && s.actors[c.actor].beatenAt >= nightfall;
+      }
       case "talked":
         return talkedDirectly(
           s,
@@ -3869,7 +3874,8 @@
     "home_door",
     "at_war",
     "at_peace",
-    "portrait_ready"
+    "portrait_ready",
+    "beaten"
   ];
   var AT_SEA = "@sea";
   var WEATHER_CONDITIONS = ["clear", "cloud", "rain", "mist"];
@@ -4401,6 +4407,9 @@
           case "talked":
             ok = keysOk(c, ["kind", "person"]) && owns6(avatars, c.person);
             break;
+          case "beaten":
+            ok = keysOk(c, ["kind", "actor"]) && owns6(avatars, c.actor);
+            break;
           case "trusted":
             ok = keysOk(c, ["kind", "actor", "min"]) && owns6(avatars, c.actor) && intOk(c.min, 1, 3);
             break;
@@ -4499,7 +4508,8 @@
       "academy_open",
       "at_war",
       "at_peace",
-      "portrait_ready"
+      "portrait_ready",
+      "beaten"
     ].includes(c?.kind);
     const travelerKind = (cs) => {
       for (const c of Array.isArray(cs) ? cs : []) {
@@ -10663,6 +10673,7 @@
   function defeatInStandoff(s, c, winner, loser, here) {
     const defeats = s.defeats ??= {};
     delete defeats[winner];
+    s.actors[loser].beatenAt = s.turn;
     const lossCount = (defeats[loser] || 0) + 1;
     const home = homeOf2(loser, s);
     const post = guardPost(loser, s);
@@ -11115,13 +11126,14 @@
       s.locations[from].anchored = true;
     markCrossed(s, from, destination);
     for (const actor of actors2) applyDeparture(s, actor, destination);
+    const joined = actors2.some((id) => controlledByHuman(s, id));
     for (const actor of actors2) {
       const own3 = unplayedAvatar(s, actor) && humanAvatar(actor);
       if (own3 && own3.home.id === from && s.items[own3.item.id]?.holder === actor)
         s.items[own3.item.id].holder = from;
       if (through) s.actors[actor].crossed += 1;
       s.actors[actor].place = destination;
-      if (!controlledByHuman(s, actor) && !transportPlace(destination) && [wantPlace(s, actor) ?? destination, homeOf2(actor, s)].includes(destination))
+      if (!controlledByHuman(s, actor) && !transportPlace(destination) && (joined || [wantPlace(s, actor) ?? destination, homeOf2(actor, s)].includes(destination)))
         startDwell2(s, actor);
       for (const id of carried2(s, actor).filter((id2) => entityActive(s, id2)))
         remember3(s, id, `${nameOf2(actor)} carried it to ${nameOf2(destination)}.`);

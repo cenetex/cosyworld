@@ -27,7 +27,224 @@
     },
     {
       "asset": "vodnik",
-      "prompt": "Full-body character illustration of the vodnik, the Czech and Slovak water-man of Danube folklore, for an illustrated 1907 weird tale in the spirit of Algernon Blackwood's The Willows. An old, small, unsettling but dignified man standing in three-quarter view, body and face turned toward the left. Long green frock coat, soaking wet and heavy, with water steadily dripping from the left coat-tail; dark waistcoat, old-fashioned breeches and worn buckled shoes. Pale greenish skin, faintly webbed fingers, long wet grey-green hair under a battered old top hat. Calm, sly, knowing expression of a patient dealer who keeps what the river takes. In one hand he holds a small lidded white porcelain cup. A small shallow puddle of water at his feet. Richly detailed hand-painted gouache and ink illustration, restrained sage green, silver willow-leaf accents, ochre and slate tones, soft natural light. The entire figure from the top of the hat to the shoes is visible with clear empty space above and below. Isolated on a plain flat light cream background, no scenery, no ground, no frame, no text. Not a cartoon, not a monster, no gore."
+      "prompt": "Keep the river-man’s face, wet green coat, map, open hand and two small lidded cups. Catch silver moonlight in his hair and seams and curl thin mist at his boots.",
+      "file": "assets/willows/vodnik.webp",
+      "sourceName": "exec-4c5b926f-ccb1-4f99-9ec6-37a31cd523f4.png",
+      "sourceSha256": "c84c360159e0b60f2f695931044d4cdde05667a59d4e57c28bb6abd354f64136",
+      "sha256": "60066379f9a929a161cb49d082671256a26a5cf98f9c4edddf6bab144acfa73f",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-listening",
+      "prompt": "The Vodník cups a hand to his ear and listens through the willows, his map folded at his waist.",
+      "file": "assets/willows/vodnik-listening.webp",
+      "sourceName": "exec-263ab882-3ed3-44ef-a442-858264ab2dfa.png",
+      "sourceSha256": "d529297fa91f5d209dd786322d595f3fd2048123da3a493a62b4fe583a16be1c",
+      "sha256": "dfa5acb8d366c4341fb38fd5cb5d876c0d9fd09204e1d00aec26c734a4cd0a0e",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-worried",
+      "prompt": "He draws the chart to his chest and shields his lidded cups as if startled by a sound.",
+      "file": "assets/willows/vodnik-worried.webp",
+      "sourceName": "exec-596f52da-8aef-4f00-8987-2b9a5369a34d.png",
+      "sourceSha256": "88fd5efbdbf33bd8ec36c8d4c5aca6093c213e1fb8f1cacfc900b3bc2c404336",
+      "sha256": "1e4ee677c84b2d771c8e2da6eda31647c9cbd2664535a30d3cbe4bb6cd24c6ee",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-seated",
+      "prompt": "He sits with one knee raised and the river map across his lap. His dripping coat leaves a puddle.",
+      "file": "assets/willows/vodnik-seated.webp",
+      "sourceName": "exec-20ef350f-3661-4bf8-adaa-60735c0308a3.png",
+      "sourceSha256": "4f58db41a4ff3e2cd3d2499d632fcde61977ef517a27cac89e5dfe402b7a2deb",
+      "sha256": "2a6a9d22cf9e404bca27c8016857e475b384ec86b73565003c75da3d68cda274",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-uncanny",
+      "prompt": "Keep the matching pose and composition. Give his eyes a fixed, faintly silver-green stare.",
+      "file": "assets/willows/vodnik-uncanny.webp",
+      "sourceName": "exec-8cc133ed-6db3-4f20-9580-a5998b220c01.png",
+      "sourceSha256": "886d1a1008f70da2788692f801f3f2cddef46bd5573ee9639f7066083218fdf2",
+      "sha256": "e69551b2893e8eeee1eac056348441897fc89ea80b093f9c553ce34a7e734899",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-listening-uncanny",
+      "prompt": "Keep the matching pose and composition. Give his eyes a fixed, faintly silver-green stare.",
+      "file": "assets/willows/vodnik-listening-uncanny.webp",
+      "sourceName": "exec-fa72ac2b-1060-4619-8990-85b287444494.png",
+      "sourceSha256": "1df826d8970453563c788eab635fe0e8fce40f90d54b49c35617b42b31f72fb7",
+      "sha256": "e169c5671a3d0e29c32f8604c3235793dd85a1a08058d8216c9a6948a1c620be",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-worried-uncanny",
+      "prompt": "Keep the matching pose and composition. Give his eyes a fixed, faintly silver-green stare.",
+      "file": "assets/willows/vodnik-worried-uncanny.webp",
+      "sourceName": "exec-2ee7c071-ee12-4a3a-8652-c489bed67fde.png",
+      "sourceSha256": "25312d5788d7a731801d6716918a2c6c7e82d48c61f666c8a062e9c306f2d847",
+      "sha256": "8e3495c750111dc09b24294a8bacb0c12caf8e59ad4f8a6ec69bb01ccf077092",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-seated-uncanny",
+      "prompt": "Keep the matching pose and composition. Give his eyes a fixed, faintly silver-green stare.",
+      "file": "assets/willows/vodnik-seated-uncanny.webp",
+      "sourceName": "exec-734a284a-c023-4858-8d3d-40a38dc6267e.png",
+      "sourceSha256": "142e7971f569f148a26858c81b9b96a1bd13022dc3c4ff20db3019261968e0d3",
+      "sha256": "7a2cc34a40eee70be975e2f87182fa16f78891da42bbe2e9d1cdcdce89b79ee8",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "willows-vodnik-attack",
+      "prompt": "He lunges and sweeps a narrow crescent of river water from his empty hand.",
+      "file": "assets/combat/willows-vodnik-attack.webp",
+      "sourceName": "exec-97f2ee5e-3e9a-4d2d-b81a-b5ac15834e2c.png",
+      "sourceSha256": "5f1fbf60f4f892ceeba5c8ad29e41b030633f9742a6493744f257530d8de7334",
+      "sha256": "6454c5f46a98ffa8c535ad612205b7fe972c0f460eac87bc094df91a54b2706e",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "willows-vodnik-guard",
+      "prompt": "He plants his boots and raises a palm to ward off a strike.",
+      "file": "assets/combat/willows-vodnik-guard.webp",
+      "sourceName": "exec-57c483d9-7c0b-4d2a-b395-e2d0b0cbe1d5.png",
+      "sourceSha256": "73f0f4ac6033a2a4bdcad178622b2a84092cb875d01599030dd79737f443e78a",
+      "sha256": "79eabb249d7f55f6c33037139631523407a2a5fd865dc27d8927a809d4567e8a",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "willows-vodnik-hit",
+      "prompt": "A blow knocks him back. He winces and clasps his folded map.",
+      "file": "assets/combat/willows-vodnik-hit.webp",
+      "sourceName": "exec-4555672e-683d-45fe-b9cc-584cd62f5573.png",
+      "sourceSha256": "dee98ede1ad58206ad11d60d29fb88e78255c6d43c6d9b4808453283fb406636",
+      "sha256": "4d1b3a65b5dde80686f8ed4d4f9784ad73e26f63eccdd7f085f85838dfc911e5",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "willows-vodnik-sleeping",
+      "prompt": "He sleeps in a seated pose with shut eyes, his folded chart beneath an arm and his cups secure.",
+      "file": "assets/sleep/residents/willows-vodnik-sleeping.webp",
+      "sourceName": "exec-1df0dd66-c22c-4c34-bddd-dc4f53479b31.png",
+      "sourceSha256": "7ef20b79b9956e656ce8f15fc088e11e448f770cc8efb5ea4e3277467986875d",
+      "sha256": "6e82e5125af83faa493e12bf7ac4b591e889a821f47d4868899c44035ae9a558",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-empty-handed",
+      "prompt": "Remove the offered river chart after the bargain and return the empty hand to the waistcoat.",
+      "file": "assets/willows/vodnik-empty-handed.webp",
+      "sourceName": "exec-c5a1d8d2-6726-48cc-904c-fff4d9846a00.png",
+      "sourceSha256": "7f689c4eb1ef73d8046dca10f23c2abd78a810bb469999f0852c46e725c8f596",
+      "sha256": "ace2af1ae305061a09f76e94c3b3cc5eaee757359fa1f1af90f42c5477c3d27f",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "willows-vodnik-empty-handed-sleeping",
+      "prompt": "Remove the chart from under the sleeper’s arm and continue the surrounding cloth.",
+      "file": "assets/sleep/residents/willows-vodnik-empty-handed-sleeping.webp",
+      "sourceName": "exec-36d22bfb-bd9e-4dda-912f-0b3755e2ea29.png",
+      "sourceSha256": "5a6d193ea43e9158619661f208d99d8f2c1ec9a5a330992de534ec8ea57dc59c",
+      "sha256": "c468e78012c3600b3e3f4458647fe80e52eb8da2d46bf1bf3c0146205cd97ee4",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "swede-pipe",
+      "prompt": "The Swede holds his returned curved briar pipe in front of his waistcoat.",
+      "file": "assets/willows/swede-pipe.webp",
+      "sourceName": "exec-7283f363-07c5-4739-bea2-b0422c416631.png",
+      "sourceSha256": "e0b7bfa8541fd0f5a0d75432f91da72ae1e9499978092f75714132a02e48e436",
+      "sha256": "d2d5468bb3c6a09b3c59f4f1688778320a8648ba7cefc6ef9e76fbfb7ef30e8e",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-pipe",
+      "prompt": "The Vodník cradles the Swede’s pipe after handing over the chart.",
+      "file": "assets/willows/vodnik-pipe.webp",
+      "sourceName": "exec-62b34333-bfe0-4a14-b521-76c5a8496e95.png",
+      "sourceSha256": "32d29946105e7a66718e072eb2eb44848c98da13acd325ae550eea82fa84404d",
+      "sha256": "1e34412eb246fe203eef86c4ad76a94f7764140ef95c5a10bda76160cbc9ee83",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-pipe-and-map",
+      "prompt": "The Vodník holds both the river chart and the pipe when he has both.",
+      "file": "assets/willows/vodnik-pipe-and-map.webp",
+      "sourceName": "exec-f53810dd-d458-449f-9b96-cde45f04806b.png",
+      "sourceSha256": "d4e271130da47f38bc0244616bb84db4b0006155e1f67811d5d2ef1796df7fb3",
+      "sha256": "8a2c40a78ce8dfc87a548960c9c93402b03e9801b9028b69325c1036fad32329",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
     },
     {
       "asset": "paddle",

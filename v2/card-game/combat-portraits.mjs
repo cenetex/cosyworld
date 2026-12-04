@@ -11,6 +11,8 @@ import poseFit from "./assets/combat/pose-fit.json" with { type: "json" };
 const players = new Set(humanAvatarIds);
 const poses = ["guard", "attack", "hit"];
 export function combatPortrait(id, pose, source, facing) {
+  if (id === "willows-vodnik" && /vodnik-(?:empty-handed|pipe\.webp)/u.test(source ?? ""))
+    return null;
   // Art a maker-made avatar brings for strike, brace and hit comes first.
   const own = poses.includes(pose) && fightPortrait(id, pose);
   if (own) return `./${own}`;

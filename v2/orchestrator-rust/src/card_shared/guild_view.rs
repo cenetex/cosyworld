@@ -55,6 +55,7 @@ fn open(path: &Path, guild: &str, fields: &str) -> Option<(Connection, String, V
     }
     let opened = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY);
     let c = noted("open", opened)?;
+    let _ = c.busy_timeout(std::time::Duration::from_secs(2));
     let found: rusqlite::Result<(String, String)> = c.query_row(
         &format!(
             "SELECT t.id,json_object({fields}) \
@@ -75,8 +76,9 @@ pub(crate) fn guild_talked(guild: &str) -> Option<Vec<String>> {
 fn talked(path: &Path, guild: &str) -> Option<Vec<String>> {
     let (c, world, _) = open(path, guild, "")?;
     // Include the Listener's published dialogue in journal order.
-    let mut q = c
-        .prepare(
+    let mut q = noted(
+        "talked",
+        c.prepare(
             "SELECT seq,json_extract(command,'$.actor'),json_extract(command,'$.action.target') \
              FROM card_full_log WHERE world=?1 AND json_extract(command,'$.op')='play' \
              AND json_extract(command,'$.action.kind')='talk' \
@@ -89,13 +91,13 @@ fn talked(path: &Path, guild: &str) -> Option<Vec<String>> {
                 WHERE json_extract(line.value,'$.actorId')='listener' \
                 AND json_extract(line.value,'$.kind')='dialogue') \
              ORDER BY seq DESC LIMIT 400",
-        )
-        .ok()?;
-    let talks = q
-        .query_map([world], |r| Ok([r.get::<_, Option<String>>(1)?, r.get(2)?]))
-        .ok()?
-        .collect::<Result<Vec<_>, _>>()
-        .ok()?;
+        ),
+    )?;
+    let rows = noted(
+        "talked",
+        q.query_map([world], |r| Ok([r.get::<_, Option<String>>(1)?, r.get(2)?])),
+    )?;
+    let talks = noted("talked", rows.collect::<Result<Vec<_>, _>>())?;
     let mut seen: Vec<String> = Vec::new();
     for id in talks.into_iter().flatten().flatten() {
         if !seen.contains(&id) {

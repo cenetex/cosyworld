@@ -21944,14 +21944,14 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 5,
+        revision: 7,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
         tone: "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the paddle at the landing and the map in the Swede's hands.",
         entry: "willows-landing",
         continuity: {
           startingEra: "willows-island",
-          policy: "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodn\xEDk keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it. Then the Swede roams like any resident, with River Camp his home.",
+          policy: "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodn\xEDk keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it. The Swede leaves the island only while he holds his pipe, with River Camp his home.",
           groups: []
         },
         places: {
@@ -22049,8 +22049,7 @@
             text: "Low willow branches crowd a narrow track. Smooth little hollows mark the sand between their roots. The camp shows through one gap; the riverbank lies beyond another.",
             persona: "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. By night the water-man stands on our track. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
             exits: [
-              "willows-camp",
-              "willows-bank"
+              "willows-camp"
             ],
             backdrop: "assets/willows/thicket.webp",
             backdrops: [
@@ -22092,11 +22091,7 @@
                 ]
               }
             ],
-            voice: "Speak as the willows together, using we, us and our in one to three very short sentences. Use terse fragments and the rhythm of a count repeated. Draw on the number of travellers, the recorded paces, or the leaves in the current scene. Let leaning, rustling, or a change in distance carry the unease. Give no reasons.",
-            road: [
-              "willows-camp",
-              "willows-bank"
-            ]
+            voice: "Speak as the willows together, using we, us and our in one to three very short sentences. Use terse fragments and the rhythm of a count repeated. Draw on the number of travellers, the recorded paces, or the leaves in the current scene. Let leaning, rustling, or a change in distance carry the unease. Give no reasons."
           },
           "willows-bank": {
             name: "Crumbling Bank",
@@ -22179,6 +22174,11 @@
                   kind: "holding",
                   item: "willows-map",
                   actor: "willows-swede"
+                },
+                {
+                  kind: "holding",
+                  item: "willows-pipe",
+                  actor: "willows-swede"
                 }
               ]
             },
@@ -22186,6 +22186,16 @@
             home: "willows-camp",
             portrait: "assets/willows/swede.webp",
             poses: [
+              {
+                portrait: "assets/willows/swede-pipe.webp",
+                requires: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-swede"
+                  }
+                ]
+              },
               {
                 portrait: "assets/willows/swede-worried.webp",
                 requires: [
@@ -22238,8 +22248,86 @@
             text: "A small old man in a green coat that never dries. Water runs from his left coat-tail, and a puddle spreads wherever he sits.",
             place: "willows-thicket",
             home: "willows-thicket",
-            anchored: true,
+            anchored: {
+              until: [
+                {
+                  kind: "holding",
+                  item: "willows-pipe",
+                  actor: "willows-vodnik"
+                }
+              ]
+            },
             portrait: "assets/willows/vodnik.webp",
+            poses: [
+              {
+                portrait: "assets/willows/vodnik-pipe-and-map.webp",
+                requires: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-vodnik"
+                  },
+                  {
+                    kind: "holding",
+                    item: "willows-map",
+                    actor: "willows-vodnik"
+                  }
+                ]
+              },
+              {
+                portrait: "assets/willows/vodnik-pipe.webp",
+                requires: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-vodnik"
+                  }
+                ]
+              },
+              {
+                portrait: "assets/willows/vodnik-empty-handed.webp",
+                requires: [
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "willows-map",
+                      actor: "willows-vodnik"
+                    }
+                  }
+                ]
+              },
+              {
+                portrait: "assets/willows/vodnik-worried.webp",
+                requires: [
+                  {
+                    kind: "flag",
+                    key: "willows-mark-seen",
+                    value: true
+                  }
+                ]
+              },
+              {
+                portrait: "assets/willows/vodnik-listening.webp",
+                requires: [
+                  {
+                    kind: "flag",
+                    key: "willows-humming-heard",
+                    value: true
+                  }
+                ]
+              },
+              {
+                portrait: "assets/willows/vodnik-seated.webp",
+                requires: [
+                  {
+                    kind: "flag",
+                    key: "willows-hollows-seen",
+                    value: true
+                  }
+                ]
+              }
+            ],
             seed: "The vodn\xEDk, the water-man of this reach of the Danube.",
             tastes: {
               likes: "A fair trade, and tobacco for what the river took",
@@ -22247,7 +22335,8 @@
               reason: "I keep what the river takes, and the souls of the drowned under my lidded cups. A fair trade I pay in full."
             },
             values: {
-              "willows-map": 10
+              "willows-map": 10,
+              "willows-pipe": 10
             },
             want: {
               kind: "item",
@@ -22256,8 +22345,35 @@
             },
             appearsWhen: [
               {
-                kind: "daylight",
-                phase: "night"
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-vodnik"
+                  },
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              },
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-vodnik"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "beaten",
+                      actor: "willows-vodnik"
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -22317,6 +22433,35 @@
             art: "assets/willows/pipe.png"
           }
         },
+        routes: [
+          {
+            from: "willows-thicket",
+            to: "willows-bank",
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-vodnik"
+                  },
+                  {
+                    kind: "beaten",
+                    actor: "willows-vodnik"
+                  }
+                ]
+              }
+            ],
+            sealed: {
+              quest: {
+                kind: "item",
+                target: "willows-pipe",
+                to: "willows-vodnik"
+              }
+            }
+          }
+        ],
         choices: [
           {
             id: "willows-examine-hull",
@@ -26360,6 +26505,7 @@
       badger: { sleep: { from: 28, to: 46 } },
       "hoppycat-nix-fermata": { sleep: { from: 46, to: 22 } },
       "greek-guard": { sleep: null, guards: "greek-battlefield" },
+      "willows-vodnik": { sleep: null },
       "greek-shipmaster": { sleep: { from: 30, to: 45 } },
       "greek-rhapsode": { sleep: null },
       boardyai: { sleep: null }
@@ -26827,6 +26973,11 @@
       }
       case "flag":
         return (state?.flags?.[c.key] ?? false) === c.value;
+      case "beaten": {
+        const block = Math.floor(s.turn / DAYLIGHT_TURNS);
+        const nightfall = (block % 2 ? block : block - 1) * DAYLIGHT_TURNS;
+        return Number.isSafeInteger(s.actors[c.actor]?.beatenAt) && s.actors[c.actor].beatenAt >= nightfall;
+      }
       case "talked":
         return talkedDirectly(
           s,
@@ -28111,7 +28262,8 @@
     "home_door",
     "at_war",
     "at_peace",
-    "portrait_ready"
+    "portrait_ready",
+    "beaten"
   ];
   var AT_SEA = "@sea";
   var WEATHER_CONDITIONS = ["clear", "cloud", "rain", "mist"];
@@ -28643,6 +28795,9 @@
           case "talked":
             ok = keysOk(c, ["kind", "person"]) && owns6(avatars, c.person);
             break;
+          case "beaten":
+            ok = keysOk(c, ["kind", "actor"]) && owns6(avatars, c.actor);
+            break;
           case "trusted":
             ok = keysOk(c, ["kind", "actor", "min"]) && owns6(avatars, c.actor) && intOk(c.min, 1, 3);
             break;
@@ -28741,7 +28896,8 @@
       "academy_open",
       "at_war",
       "at_peace",
-      "portrait_ready"
+      "portrait_ready",
+      "beaten"
     ].includes(c?.kind);
     const travelerKind = (cs) => {
       for (const c of Array.isArray(cs) ? cs : []) {
@@ -34971,6 +35127,7 @@
     "hoppycat-ledger-opus",
     "hoppycat-ledger-sonnet",
     "willows-swede",
+    "willows-vodnik",
     "rati",
     "skull",
     "whiskerwind",
@@ -35002,6 +35159,7 @@
       )
     ),
     ...Object.values(residentSleepPortraits),
+    residentSleepPath("willows-vodnik-empty-handed"),
     ...["moth", "keeper"].map((id) => `assets/sleep/${id}-sleeping.webp`)
   ];
   function sleepingPortrait(world, id) {
@@ -35010,6 +35168,8 @@
       const scarf = avatarImage(world, id) === scarfPortrait(id);
       return `assets/shared/characters/${id}-sleeping${scarf ? "-scarf" : ""}.webp`;
     }
+    if (id === "willows-vodnik" && world.items?.["willows-map"]?.holder !== id)
+      return residentSleepPath("willows-vodnik-empty-handed");
     const resident2 = residentSleepPortraits[residentSleepAliases[id] ?? id];
     if (resident2) return resident2;
     return ["moth", "keeper"].includes(id) ? `assets/sleep/${id}-sleeping.webp` : null;
@@ -36219,6 +36379,15 @@
         ]
       },
       {
+        stem: "willows-vodnik",
+        actorIds: ["willows-vodnik"],
+        name: "The Vodn\xEDk",
+        reference: "assets/willows/vodnik.webp",
+        nativeFacing: "left",
+        poseFacings: { guard: "right" },
+        poses: ["attack", "hit", "guard"]
+      },
+      {
         stem: "rati",
         actorIds: [
           "rati"
@@ -36302,8 +36471,8 @@
   var castCombatAssets = cast_roster_default.identities.flatMap(
     (i) => i.poses.map((pose) => `assets/combat/${i.stem}-${pose}.webp`)
   );
-  var castCombatFacings = (facing) => portraits.filter((i) => i.nativeFacing === facing).flatMap(
-    (i) => i.poses.map((pose) => `assets/combat/${i.stem}-${pose}.webp`)
+  var castCombatFacings = (facing) => portraits.flatMap(
+    (i) => i.poses.filter((pose) => (i.poseFacings?.[pose] ?? i.nativeFacing) === facing).map((pose) => `assets/combat/${i.stem}-${pose}.webp`)
   );
 
   // v2/card-game/portrait-facing.mjs
@@ -36424,7 +36593,20 @@
       "assets/sleep/keeper-sleeping.webp",
       ...castCombatFacings("left"),
       ...Object.values(rarityForms).filter((form) => form.facing === "left").map((form) => form.portrait),
-      ...["swede", "swede-listening", "swede-worried", "swede-seated", "vodnik"].map(
+      ...[
+        "swede",
+        "swede-listening",
+        "swede-worried",
+        "swede-seated",
+        "swede-pipe",
+        "vodnik",
+        "vodnik-listening",
+        "vodnik-worried",
+        "vodnik-seated",
+        "vodnik-empty-handed",
+        "vodnik-pipe",
+        "vodnik-pipe-and-map"
+      ].map(
         (name) => `assets/willows/${name}.webp`
       ),
       "assets/moth.png",

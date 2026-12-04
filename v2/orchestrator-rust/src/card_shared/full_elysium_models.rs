@@ -412,6 +412,7 @@ fn with_member<T>(
         .ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
     let c = Connection::open_with_flags(database, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    let _ = c.busy_timeout(std::time::Duration::from_secs(2));
     let tx = c
         .unchecked_transaction()
         .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;

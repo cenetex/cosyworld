@@ -55,14 +55,24 @@ const OPENROUTER_KEY_PROBE_TIMEOUT: Duration = Duration::from_secs(3);
 const OPENROUTER_KEY_RESPONSE_MAX_BYTES: usize = 64 * 1024;
 const OPENROUTER_ROOM_SESSION_PREFIX: &str = "cosyworld-room-";
 const SERVER_PAID_DAILY_LIMIT_USD: f64 = 20.0;
+const SERVER_PAID_USAGE_CACHE_TTL: Duration = Duration::from_secs(15);
+const SERVER_PAID_USAGE_CACHE_HEADROOM_USD: f64 = 1.0;
 // Reservations are held in memory per server key. Estimates are deliberately
 // generous; OpenRouter's `usage_daily` stays authoritative once a call lands.
 const SERVER_PAID_CHAT_ESTIMATE_USD: f64 = 0.02;
 pub(crate) const SERVER_PAID_VOICE_ESTIMATE_USD: f64 = 0.05;
 const SERVER_PAID_IMAGE_ESTIMATE_USD: f64 = 0.25;
+pub(crate) use crate::ai_readiness::shared_http_client;
 static SERVER_PAID_LEDGERS: OnceLock<
     std::sync::Mutex<std::collections::HashMap<String, Arc<ServerSpendLedger>>>,
 > = OnceLock::new();
+
+#[derive(Clone, Copy)]
+struct CachedDailyUsage {
+    usage_daily: f64,
+    fetched_at: Instant,
+    utc_day: u64,
+}
 
 /// Per-key admission state. `admission` serializes only the usage probe and
 /// the reservation; `reserved_micro_usd` is what admitted, still-running
@@ -70,6 +80,7 @@ static SERVER_PAID_LEDGERS: OnceLock<
 #[derive(Default)]
 struct ServerSpendLedger {
     admission: tokio::sync::Mutex<()>,
+    cached_usage: std::sync::Mutex<Option<CachedDailyUsage>>,
     reserved_micro_usd: std::sync::atomic::AtomicU64,
 }
 
@@ -938,15 +949,7 @@ async fn request_image_generation_with_selection(
         }
         format!("{:x}", hasher.finalize())
     };
-    let client = reqwest::Client::builder()
-        .timeout(request.timeout)
-        .build()
-        .map_err(|error| AiGatewayError {
-            kind: AiFailureKind::Client,
-            message: format!("{} client setup failed: {error}", request.feature),
-            attempts: 0,
-            latency: started_at.elapsed(),
-        })?;
+    let client = shared_http_client();
     let url = format!("{}/images", config.base_url);
     let max_attempts = request.max_attempts.max(1);
     for attempt in 1..=max_attempts {
@@ -986,6 +989,7 @@ async fn request_image_generation_with_selection(
         }
         let response = client
             .post(&url)
+            .timeout(request.timeout)
             .bearer_auth(&config.api_key)
             .header("HTTP-Referer", request.referer)
             .header("X-OpenRouter-Title", OPENROUTER_APP_TITLE)
@@ -1451,15 +1455,7 @@ async fn request_completion(
     } else {
         enforce_server_paid_daily_limit(config, feature).await?
     };
-    let client = reqwest::Client::builder()
-        .timeout(timeout)
-        .build()
-        .map_err(|error| AiGatewayError {
-            kind: AiFailureKind::Client,
-            message: format!("{feature} client setup failed: {error}"),
-            attempts: 0,
-            latency: started_at.elapsed(),
-        })?;
+    let client = shared_http_client();
     let url = format!("{}/chat/completions", config.base_url);
     let max_attempts = max_attempts.max(1);
 
@@ -1546,6 +1542,7 @@ async fn request_completion(
         let response = loop {
             let response = client
                 .post(&url)
+                .timeout(timeout)
                 .bearer_auth(&config.api_key)
                 .header("HTTP-Referer", referer)
                 .header("X-OpenRouter-Title", OPENROUTER_APP_TITLE)
@@ -1800,46 +1797,46 @@ pub(crate) async fn enforce_server_paid_daily_limit_estimating(
     }
     let ledger = server_spend_ledger(config);
     let admission = ledger.admission.lock().await;
-    let client = reqwest::Client::builder()
-        .timeout(OPENROUTER_KEY_PROBE_TIMEOUT)
-        .build()
-        .map_err(|_| AiGatewayError::daily_spend_check_unavailable(feature))?;
-    let mut response = client
-        .get(format!(
-            "{}/{}",
-            config.base_url, OPENROUTER_CURRENT_KEY_ENDPOINT
-        ))
-        .bearer_auth(&config.api_key)
-        .header("HTTP-Referer", OPENROUTER_APP_REFERER)
-        .header("X-OpenRouter-Title", OPENROUTER_APP_TITLE)
-        .send()
-        .await
-        .map_err(|_| AiGatewayError::daily_spend_check_unavailable(feature))?;
-    if !response.status().is_success()
-        || response
-            .content_length()
-            .is_some_and(|length| length > OPENROUTER_KEY_RESPONSE_MAX_BYTES as u64)
-    {
-        return Err(AiGatewayError::daily_spend_check_unavailable(feature));
-    }
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response
-        .chunk()
-        .await
-        .map_err(|_| AiGatewayError::daily_spend_check_unavailable(feature))?
-    {
-        if bytes.len().saturating_add(chunk.len()) > OPENROUTER_KEY_RESPONSE_MAX_BYTES {
-            return Err(AiGatewayError::daily_spend_check_unavailable(feature));
+    let today = current_unix_secs() / 86_400;
+    let reserved_micro = ledger
+        .reserved_micro_usd
+        .load(std::sync::atomic::Ordering::SeqCst);
+    let reserved_usd = reserved_micro as f64 / 1_000_000.0;
+    let cached = ledger
+        .cached_usage
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .filter(|entry| {
+            entry.utc_day == today
+                && entry.fetched_at.elapsed() < SERVER_PAID_USAGE_CACHE_TTL
+                && entry.usage_daily + reserved_usd + estimate_usd.max(0.0)
+                    < SERVER_PAID_DAILY_LIMIT_USD - SERVER_PAID_USAGE_CACHE_HEADROOM_USD
+        })
+        .map(|entry| entry.usage_daily);
+    let usage_daily = match cached {
+        Some(usage_daily) => usage_daily,
+        None => {
+            let usage_daily = crate::ai_readiness::probe_openrouter_usage_daily(
+                &config.base_url,
+                &config.api_key,
+                OPENROUTER_APP_REFERER,
+                OPENROUTER_APP_TITLE,
+                OPENROUTER_KEY_PROBE_TIMEOUT,
+                OPENROUTER_KEY_RESPONSE_MAX_BYTES,
+            )
+            .await
+            .ok_or_else(|| AiGatewayError::daily_spend_check_unavailable(feature))?;
+            *ledger
+                .cached_usage
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(CachedDailyUsage {
+                usage_daily,
+                fetched_at: Instant::now(),
+                utc_day: today,
+            });
+            usage_daily
         }
-        bytes.extend_from_slice(&chunk);
-    }
-    let body: Value = serde_json::from_slice(&bytes)
-        .map_err(|_| AiGatewayError::daily_spend_check_unavailable(feature))?;
-    let usage_daily = body
-        .pointer("/data/usage_daily")
-        .and_then(Value::as_f64)
-        .filter(|usage| usage.is_finite() && *usage >= 0.0)
-        .ok_or_else(|| AiGatewayError::daily_spend_check_unavailable(feature))?;
+    };
     let reserved_micro = ledger
         .reserved_micro_usd
         .load(std::sync::atomic::Ordering::SeqCst);
@@ -1917,18 +1914,11 @@ pub(crate) async fn probe_openrouter_account(
     const FEATURE: &str = "ai_account_probe";
 
     let started_at = Instant::now();
-    let client = reqwest::Client::builder()
-        .timeout(OPENROUTER_KEY_PROBE_TIMEOUT)
-        .build()
-        .map_err(|error| AiGatewayError {
-            kind: AiFailureKind::Client,
-            message: format!("OpenRouter account probe client setup failed: {error}"),
-            attempts: 0,
-            latency: started_at.elapsed(),
-        })?;
+    let client = shared_http_client();
     let url = format!("{}/{}", config.base_url, OPENROUTER_CURRENT_KEY_ENDPOINT);
     let response = client
         .get(url)
+        .timeout(OPENROUTER_KEY_PROBE_TIMEOUT)
         .bearer_auth(&config.api_key)
         .header("HTTP-Referer", OPENROUTER_APP_REFERER)
         .header("X-OpenRouter-Title", OPENROUTER_APP_TITLE)
@@ -1974,7 +1964,7 @@ pub(crate) async fn probe_openrouter_account(
         .pointer("/data/limit_remaining")
         .and_then(Value::as_f64);
     let account_remaining = crate::ai_readiness::probe_openrouter_credits_remaining(
-        &client,
+        client,
         &config.base_url,
         &config.api_key,
         OPENROUTER_APP_REFERER,

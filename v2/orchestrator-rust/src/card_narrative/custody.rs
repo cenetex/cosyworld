@@ -157,7 +157,7 @@ fn transfers(context: &Context) -> Vec<(&str, &str, &str)> {
     let Some(outcome) = &context.outcome else {
         return vec![];
     };
-    let actor = context.acting_avatar.as_deref().unwrap_or("vale");
+    let actor = super::grounding::acting_avatar(context);
     let card = &outcome.card;
     let (Some(item), Some(target)) = (card.item.as_deref(), card.target.as_deref()) else {
         return vec![];
@@ -221,7 +221,7 @@ pub(super) fn facts(context: &Context, speaker: &str) -> Vec<String> {
 // A future custodial undertaking presupposes receipt. Explicit acquisition
 // conditions keep a hypothetical loan distinct from a completed exchange.
 fn undertaking(statement: &str, item: &str, pronoun: bool) -> bool {
-    let label = name(item).to_lowercase();
+    let label = name(item).to_lowercase().replace('\u{2019}', "'");
     let objects = ["it".into(), label.clone(), person::the(&label)];
     let conditional = ["if ", "when ", "once ", "provided "].iter().any(|marker| {
         statement.match_indices(*marker).any(|(at, marker)| {
@@ -318,7 +318,7 @@ fn transfer_claim<'a>(
         return None;
     }
     let outcome = context.outcome.as_ref()?;
-    let label = name(item).to_lowercase();
+    let label = name(item).to_lowercase().replace('\u{2019}', "'");
     let objects = [person::the(&label), label];
     let addressed = listener(context, speaker);
     for verb in ["give", "hand", "pass", "place", "put"] {
@@ -329,7 +329,7 @@ fn transfer_claim<'a>(
             continue;
         };
         for avatar in &outcome.avatars {
-            let own = name(&avatar.id).to_lowercase();
+            let own = name(&avatar.id).to_lowercase().replace('\u{2019}', "'");
             let mut destinations = vec![
                 format!(" to {own}"),
                 format!(" in {own}'s hands"),
@@ -383,7 +383,7 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             }) {
                 return false;
             }
-            let label = name(&item.id).to_lowercase();
+            let label = name(&item.id).to_lowercase().replace('\u{2019}', "'");
             let label = label.strip_prefix("the ").unwrap_or(&label);
             let item_subjects = [
                 format!("{label} is "),

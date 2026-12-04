@@ -2528,6 +2528,33 @@
       "phone": "assets/optimized/phone/webp/combat/willows-swede-hit.webp",
       "phoneHash": "4fe79d0a3e09eccdf9c8897aaae03c20b5254047e8ffbecef6014eb93a71cf1a"
     },
+    "assets/combat/willows-vodnik-attack.webp": {
+      "sourceHash": "6454c5f46a98ffa8c535ad612205b7fe972c0f460eac87bc094df91a54b2706e",
+      "stage": "assets/combat/willows-vodnik-attack.webp",
+      "stageHash": "6454c5f46a98ffa8c535ad612205b7fe972c0f460eac87bc094df91a54b2706e",
+      "card": "assets/optimized/card/webp/combat/willows-vodnik-attack.webp",
+      "cardHash": "1155d170ac8953c68e4efedeb6e75520af3ba0d51706110623955e96abfb332a",
+      "phone": "assets/optimized/phone/webp/combat/willows-vodnik-attack.webp",
+      "phoneHash": "8577aabf183767cae5b393b6258772c649513355a72f8051e3931e8e248de368"
+    },
+    "assets/combat/willows-vodnik-guard.webp": {
+      "sourceHash": "79eabb249d7f55f6c33037139631523407a2a5fd865dc27d8927a809d4567e8a",
+      "stage": "assets/combat/willows-vodnik-guard.webp",
+      "stageHash": "79eabb249d7f55f6c33037139631523407a2a5fd865dc27d8927a809d4567e8a",
+      "card": "assets/optimized/card/webp/combat/willows-vodnik-guard.webp",
+      "cardHash": "39c36737e3c05ace91e6accb8784714ccfbb1a21c8a0029a4a8b187366cafae1",
+      "phone": "assets/optimized/phone/webp/combat/willows-vodnik-guard.webp",
+      "phoneHash": "fb0ba55444d6c4099b5970605f58e5ca6848ebe0984c5ee45651e52fda23bf30"
+    },
+    "assets/combat/willows-vodnik-hit.webp": {
+      "sourceHash": "4d1b3a65b5dde80686f8ed4d4f9784ad73e26f63eccdd7f085f85838dfc911e5",
+      "stage": "assets/combat/willows-vodnik-hit.webp",
+      "stageHash": "4d1b3a65b5dde80686f8ed4d4f9784ad73e26f63eccdd7f085f85838dfc911e5",
+      "card": "assets/optimized/card/webp/combat/willows-vodnik-hit.webp",
+      "cardHash": "556ab57470ddd0961c21cbce10b96c6edc01c66e0bebebc380e5fb98f07c4eb0",
+      "phone": "assets/optimized/phone/webp/combat/willows-vodnik-hit.webp",
+      "phoneHash": "9399a68e4bf1496cbee4a024bb8b18c7171f76ea65d6691a75f52910b78a7f42"
+    },
     "assets/elysium/gold-spiral-open.png": {
       "sourceHash": "3fb727bac555921c3efc13a8a9090b15156343e9bf01d70cf449b0e1c6a434cd",
       "stage": "assets/optimized/stage/png/elysium/gold-spiral-open.webp",
@@ -8450,6 +8477,24 @@
       "phone": "assets/optimized/phone/webp/sleep/residents/willows-swede-sleeping.webp",
       "phoneHash": "461fba39297c95c89a8351346b1389daaa753cb3264b4c6fa41cbe3a90aed1fa"
     },
+    "assets/sleep/residents/willows-vodnik-empty-handed-sleeping.webp": {
+      "sourceHash": "c468e78012c3600b3e3f4458647fe80e52eb8da2d46bf1bf3c0146205cd97ee4",
+      "stage": "assets/sleep/residents/willows-vodnik-empty-handed-sleeping.webp",
+      "stageHash": "c468e78012c3600b3e3f4458647fe80e52eb8da2d46bf1bf3c0146205cd97ee4",
+      "card": "assets/optimized/card/webp/sleep/residents/willows-vodnik-empty-handed-sleeping.webp",
+      "cardHash": "e2543e8c9b1b464a9edb971925b9750b3c5fa09a8459f82166ddaef36402129b",
+      "phone": "assets/optimized/phone/webp/sleep/residents/willows-vodnik-empty-handed-sleeping.webp",
+      "phoneHash": "bcce1a88a01b1d178eca99841ebd9131369ea7287124917a8e7cdfa1ed8b9221"
+    },
+    "assets/sleep/residents/willows-vodnik-sleeping.webp": {
+      "sourceHash": "6e82e5125af83faa493e12bf7ac4b591e889a821f47d4868899c44035ae9a558",
+      "stage": "assets/sleep/residents/willows-vodnik-sleeping.webp",
+      "stageHash": "6e82e5125af83faa493e12bf7ac4b591e889a821f47d4868899c44035ae9a558",
+      "card": "assets/optimized/card/webp/sleep/residents/willows-vodnik-sleeping.webp",
+      "cardHash": "4e255885a66bb49f11965013b4057e795e4b8ef9abc77f6f0d8d5a2adcb30081",
+      "phone": "assets/optimized/phone/webp/sleep/residents/willows-vodnik-sleeping.webp",
+      "phoneHash": "112bc7187ec744c4974ae451efd9ed479030108b3eb98f812df80fed20982e04"
+    },
     "assets/station.png": {
       "sourceHash": "7dacf532b00c33735860d19273366188d6f759df6ad2f5429f15d287c08d1a33",
       "stage": "assets/optimized/stage/png/station.webp",
@@ -8882,6 +8927,15 @@
       "phone": "assets/optimized/phone/webp/willows/swede-listening.webp",
       "phoneHash": "e80afec248a78b5d0535a4c16867068261019f53fdc651c28a907cbeae6d5af2"
     },
+    "assets/willows/swede-pipe.webp": {
+      "sourceHash": "d2d5468bb3c6a09b3c59f4f1688778320a8648ba7cefc6ef9e76fbfb7ef30e8e",
+      "stage": "assets/willows/swede-pipe.webp",
+      "stageHash": "d2d5468bb3c6a09b3c59f4f1688778320a8648ba7cefc6ef9e76fbfb7ef30e8e",
+      "card": "assets/optimized/card/webp/willows/swede-pipe.webp",
+      "cardHash": "abf6faa201206e9dda050d232ee9d8ccf827422c89d69b7d2e01b2194e449783",
+      "phone": "assets/optimized/phone/webp/willows/swede-pipe.webp",
+      "phoneHash": "ac014a532ae30e12c13a2c77edbcad39c259b7abf9a405ea494eccd71eb5cb61"
+    },
     "assets/willows/swede-seated-uncanny.webp": {
       "sourceHash": "1ce241999e673dd6c8698a117bddcdc3623204cb566bb0a9ed7c8eead6ab3b0a",
       "stage": "assets/willows/swede-seated-uncanny.webp",
@@ -8981,14 +9035,104 @@
       "phone": "assets/optimized/phone/webp/willows/thicket.webp",
       "phoneHash": "1afb03661eb3af33fcde7183f480814c21051c8eaf33c7a7fdd95f91614543b0"
     },
+    "assets/willows/vodnik-empty-handed.webp": {
+      "sourceHash": "ace2af1ae305061a09f76e94c3b3cc5eaee757359fa1f1af90f42c5477c3d27f",
+      "stage": "assets/willows/vodnik-empty-handed.webp",
+      "stageHash": "ace2af1ae305061a09f76e94c3b3cc5eaee757359fa1f1af90f42c5477c3d27f",
+      "card": "assets/optimized/card/webp/willows/vodnik-empty-handed.webp",
+      "cardHash": "dcadaac7fb183bd7bde7904a868101fe56a3c06e244abba0bb5d0e0d0fe35f30",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-empty-handed.webp",
+      "phoneHash": "28577d908d3c8feb3d36c8846d3eafb8b442c15ebcb0a6c1be452706e92d2875"
+    },
+    "assets/willows/vodnik-listening-uncanny.webp": {
+      "sourceHash": "e169c5671a3d0e29c32f8604c3235793dd85a1a08058d8216c9a6948a1c620be",
+      "stage": "assets/willows/vodnik-listening-uncanny.webp",
+      "stageHash": "e169c5671a3d0e29c32f8604c3235793dd85a1a08058d8216c9a6948a1c620be",
+      "card": "assets/optimized/card/webp/willows/vodnik-listening-uncanny.webp",
+      "cardHash": "92b97251339448a0d22f2f538b7d90f113c23d3fe90ee36f79e20283aae76ceb",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-listening-uncanny.webp",
+      "phoneHash": "fdc9d435a184c778bc7ba53d5d3480b812070f33155f2ceb727a67d4a44de31d"
+    },
+    "assets/willows/vodnik-listening.webp": {
+      "sourceHash": "dfa5acb8d366c4341fb38fd5cb5d876c0d9fd09204e1d00aec26c734a4cd0a0e",
+      "stage": "assets/willows/vodnik-listening.webp",
+      "stageHash": "dfa5acb8d366c4341fb38fd5cb5d876c0d9fd09204e1d00aec26c734a4cd0a0e",
+      "card": "assets/optimized/card/webp/willows/vodnik-listening.webp",
+      "cardHash": "279a66c701b394f7ad033bc8534db554cf9875ea957e526477b035a3e0a392c7",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-listening.webp",
+      "phoneHash": "4ac534844ca3b9a285c226f98a799ca93aad503b3df54bbfdbcf96f886da8786"
+    },
+    "assets/willows/vodnik-pipe-and-map.webp": {
+      "sourceHash": "8a2c40a78ce8dfc87a548960c9c93402b03e9801b9028b69325c1036fad32329",
+      "stage": "assets/willows/vodnik-pipe-and-map.webp",
+      "stageHash": "8a2c40a78ce8dfc87a548960c9c93402b03e9801b9028b69325c1036fad32329",
+      "card": "assets/optimized/card/webp/willows/vodnik-pipe-and-map.webp",
+      "cardHash": "9960fad67cf910fa0f546e72da7a9c2b11d13328d447dcc71f0b432b2fbea10f",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-pipe-and-map.webp",
+      "phoneHash": "189bb3c1040034dfef272a4c51177f6b643a93b0a32f43e352931cffafd52572"
+    },
+    "assets/willows/vodnik-pipe.webp": {
+      "sourceHash": "1e34412eb246fe203eef86c4ad76a94f7764140ef95c5a10bda76160cbc9ee83",
+      "stage": "assets/willows/vodnik-pipe.webp",
+      "stageHash": "1e34412eb246fe203eef86c4ad76a94f7764140ef95c5a10bda76160cbc9ee83",
+      "card": "assets/optimized/card/webp/willows/vodnik-pipe.webp",
+      "cardHash": "97badbc09cafc9c6e69547ba5800768f6eb211ba5ec23a6932fb8060cb1fcb8c",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-pipe.webp",
+      "phoneHash": "979c66345a5cabd7d064d61c82f1e047234447ff528ecc1b17b5b2d79fdc168e"
+    },
+    "assets/willows/vodnik-seated-uncanny.webp": {
+      "sourceHash": "7a2cc34a40eee70be975e2f87182fa16f78891da42bbe2e9d1cdcdce89b79ee8",
+      "stage": "assets/willows/vodnik-seated-uncanny.webp",
+      "stageHash": "7a2cc34a40eee70be975e2f87182fa16f78891da42bbe2e9d1cdcdce89b79ee8",
+      "card": "assets/optimized/card/webp/willows/vodnik-seated-uncanny.webp",
+      "cardHash": "a88ae78bb0e223cac5675cb12a562cc88e887845bb6c657690281b18c2517609",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-seated-uncanny.webp",
+      "phoneHash": "02e3f886700411cfd0bde8558a40103730a2a88938f64996a361cbb9a6e6f51e"
+    },
+    "assets/willows/vodnik-seated.webp": {
+      "sourceHash": "2a6a9d22cf9e404bca27c8016857e475b384ec86b73565003c75da3d68cda274",
+      "stage": "assets/willows/vodnik-seated.webp",
+      "stageHash": "2a6a9d22cf9e404bca27c8016857e475b384ec86b73565003c75da3d68cda274",
+      "card": "assets/optimized/card/webp/willows/vodnik-seated.webp",
+      "cardHash": "58b3c8a9af14a70447c70439e45f7002a119ec074bf58935f774ef1a51b09c76",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-seated.webp",
+      "phoneHash": "3bbc1f45af17d15f73283b980ca34cdeac69355f8a4d80a5da4ca7d5299050b9"
+    },
+    "assets/willows/vodnik-uncanny.webp": {
+      "sourceHash": "e69551b2893e8eeee1eac056348441897fc89ea80b093f9c553ce34a7e734899",
+      "stage": "assets/willows/vodnik-uncanny.webp",
+      "stageHash": "e69551b2893e8eeee1eac056348441897fc89ea80b093f9c553ce34a7e734899",
+      "card": "assets/optimized/card/webp/willows/vodnik-uncanny.webp",
+      "cardHash": "c04ca8efef8c0d5b0709cd620dbd2cb8195488ec18cd654eebcd21066e326b69",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-uncanny.webp",
+      "phoneHash": "e46c1060f662668a04e18afeaadbd3b57cd940e0563dae3438351b72fb96b3b0"
+    },
+    "assets/willows/vodnik-worried-uncanny.webp": {
+      "sourceHash": "8e3495c750111dc09b24294a8bacb0c12caf8e59ad4f8a6ec69bb01ccf077092",
+      "stage": "assets/willows/vodnik-worried-uncanny.webp",
+      "stageHash": "8e3495c750111dc09b24294a8bacb0c12caf8e59ad4f8a6ec69bb01ccf077092",
+      "card": "assets/optimized/card/webp/willows/vodnik-worried-uncanny.webp",
+      "cardHash": "8b45073245bc418cea883402f2a2618ef3daa6e981ec5000699faeb24420458c",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-worried-uncanny.webp",
+      "phoneHash": "4250cf20212eacc29171ff8d06f9c09f194f2660eb4656a43593d8b928166a28"
+    },
+    "assets/willows/vodnik-worried.webp": {
+      "sourceHash": "1e4ee677c84b2d771c8e2da6eda31647c9cbd2664535a30d3cbe4bb6cd24c6ee",
+      "stage": "assets/willows/vodnik-worried.webp",
+      "stageHash": "1e4ee677c84b2d771c8e2da6eda31647c9cbd2664535a30d3cbe4bb6cd24c6ee",
+      "card": "assets/optimized/card/webp/willows/vodnik-worried.webp",
+      "cardHash": "52a009806b738c886c0bf98c0a89ba00839c5cc399118c209dce3c44494c4ba6",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-worried.webp",
+      "phoneHash": "aa259787b53b2c8fc6079d949e43c1abf770d26eb8c85869378b3521edd06233"
+    },
     "assets/willows/vodnik.webp": {
-      "sourceHash": "1db3b7c747698ebbaa7a4cc2aad4156d9c9f59d225b5d0f4f1bf8f4b92d19729",
+      "sourceHash": "60066379f9a929a161cb49d082671256a26a5cf98f9c4edddf6bab144acfa73f",
       "stage": "assets/willows/vodnik.webp",
-      "stageHash": "1db3b7c747698ebbaa7a4cc2aad4156d9c9f59d225b5d0f4f1bf8f4b92d19729",
+      "stageHash": "60066379f9a929a161cb49d082671256a26a5cf98f9c4edddf6bab144acfa73f",
       "card": "assets/optimized/card/webp/willows/vodnik.webp",
-      "cardHash": "a83ebb6db68a35789c4d717c7f9ca729aa499de08bdb4d4545cb4d616e70a2c5",
+      "cardHash": "af14e89958ebac7ca7f47b8ee723e12ba415658cfaf278fd7ae419abecabf786",
       "phone": "assets/optimized/phone/webp/willows/vodnik.webp",
-      "phoneHash": "099a13ef362e079884030450214dccfb12b2e0659193a7b5485a5d1c966b4f81"
+      "phoneHash": "2565e8f064704627db6caba6823fcac71974199f3c68232e6ddefecd220ecedf"
     },
     "assets/wittgenstein/wittgenstein-sleeping.webp": {
       "sourceHash": "fe2593fbbf9b9671145bfd0fc117b6ebd6852e7f5b1aef8335a6df4393b97419",

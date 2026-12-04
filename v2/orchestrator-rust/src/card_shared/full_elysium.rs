@@ -157,6 +157,7 @@ fn ready_bytes(state: &AppState, id: &str, headers: &HeaderMap) -> Result<Vec<u8
         .ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
     let connection = Connection::open_with_flags(database, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    let _ = connection.busy_timeout(std::time::Duration::from_secs(2));
     let snapshot = connection
         .unchecked_transaction()
         .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;

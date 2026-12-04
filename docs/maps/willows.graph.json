@@ -1,7 +1,7 @@
 {
   "pack": "willows",
   "name": "The Willows",
-  "revision": 5,
+  "revision": 7,
   "entry": "willows-landing",
   "entries": [
     {
@@ -20,18 +20,13 @@
   "space": {
     "districts": [
       {
-        "id": "d-willows-bank",
-        "name": "Crumbling Bank",
-        "places": [
-          "willows-bank"
-        ]
-      },
-      {
         "id": "d-willows-camp",
         "name": "River Camp",
         "places": [
+          "willows-bank",
           "willows-camp",
-          "willows-landing"
+          "willows-landing",
+          "willows-thicket"
         ]
       }
     ],
@@ -50,7 +45,7 @@
         "id": "willows-bank",
         "name": "Crumbling Bank",
         "kind": "place",
-        "district": "d-willows-bank"
+        "district": "d-willows-camp"
       },
       {
         "id": "willows-camp",
@@ -67,7 +62,8 @@
       {
         "id": "willows-thicket",
         "name": "Willow Thicket",
-        "kind": "road"
+        "kind": "place",
+        "district": "d-willows-camp"
       }
     ],
     "edges": [
@@ -122,8 +118,8 @@
       {
         "from": "willows-thicket",
         "to": "willows-bank",
-        "kind": "exit",
-        "gate": null
+        "kind": "route",
+        "gate": "route:willows-thicket>willows-bank"
       },
       {
         "from": "willows-thicket",
@@ -136,6 +132,50 @@
   },
   "mission": {
     "gates": [
+      {
+        "id": "route:willows-thicket>willows-bank",
+        "kind": "route",
+        "title": "Willow Thicket to Crumbling Bank",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=willows-vodnik,item=willows-pipe)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "beaten(actor=willows-vodnik)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(The Vodník holds The Swede's Pipe or The Vodník was beaten since nightfall)",
+        "ids": "(willows-vodnik holds willows-pipe or willows-vodnik was beaten since nightfall)",
+        "latch": [],
+        "live": [
+          "beaten(actor=willows-vodnik)",
+          "holding(actor=willows-vodnik,item=willows-pipe)"
+        ],
+        "follows": "live",
+        "seal": {
+          "kind": "item",
+          "target": "willows-pipe",
+          "to": "willows-vodnik"
+        },
+        "prerequisites": {
+          "item": [
+            "willows-pipe"
+          ],
+          "resident": [
+            "willows-vodnik"
+          ]
+        }
+      },
       {
         "id": "crossing:greek-ship-willows-landing",
         "kind": "crossing",
@@ -302,18 +342,51 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "daylight(phase=night)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=willows-vodnik,item=willows-pipe)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "daylight(phase=night)"
+                }
+              ]
+            },
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=willows-vodnik,item=willows-pipe)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "beaten(actor=willows-vodnik)"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
-        "words": "it is night",
-        "ids": "it is night",
+        "words": "(The Vodník holds The Swede's Pipe or it is night) and (The Vodník holds The Swede's Pipe or not (The Vodník was beaten since nightfall))",
+        "ids": "(willows-vodnik holds willows-pipe or it is night) and (willows-vodnik holds willows-pipe or not (willows-vodnik was beaten since nightfall))",
         "latch": [],
         "live": [
-          "daylight(phase=night)"
+          "beaten(actor=willows-vodnik)",
+          "daylight(phase=night)",
+          "holding(actor=willows-vodnik,item=willows-pipe)"
         ],
-        "prerequisites": {}
+        "prerequisites": {
+          "item": [
+            "willows-pipe"
+          ]
+        }
       },
       {
         "id": "item:willows-paddle",
@@ -933,7 +1006,9 @@
         "holder": "willows-thicket",
         "consumedBy": [],
         "readBy": [
-          "act:willows-light-pipe"
+          "act:willows-light-pipe",
+          "resident:willows-vodnik",
+          "route:willows-thicket>willows-bank"
         ]
       }
     ],
@@ -1037,6 +1112,14 @@
       "item:willows-paddle": [
         "flag:willows-paddle-hooked"
       ],
+      "resident:willows-vodnik": [
+        "item:willows-pipe",
+        "resident:willows-vodnik"
+      ],
+      "route:willows-thicket>willows-bank": [
+        "item:willows-pipe",
+        "resident:willows-vodnik"
+      ],
       "want:willows-swede": [
         "resident:willows-swede"
       ],
@@ -1046,6 +1129,11 @@
     }
   },
   "atoms": {
+    "beaten(actor=willows-vodnik)": {
+      "kind": "beaten",
+      "class": "live",
+      "words": "willows-vodnik was beaten since nightfall"
+    },
     "daylight(phase=day)": {
       "kind": "daylight",
       "class": "live",
@@ -1085,6 +1173,11 @@
       "kind": "holding",
       "class": "live",
       "words": "willows-swede holds willows-pipe"
+    },
+    "holding(actor=willows-vodnik,item=willows-pipe)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "willows-vodnik holds willows-pipe"
     },
     "holding(item=lamp,role=actor)": {
       "kind": "holding",
@@ -1128,6 +1221,7 @@
     }
   },
   "conditionKinds": [
+    "beaten",
     "daylight",
     "flag",
     "holding",

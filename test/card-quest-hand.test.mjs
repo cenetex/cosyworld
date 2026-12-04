@@ -54,5 +54,8 @@ describe("the quest card behind a resident", () => {
       "offer:moth",
       "keeper",
     ]);
+    expect(
+      besideOwners(["vale", "lamp", "moth", "cloth", "station"], table(), s, (id) => id === "cloth"),
+    ).toEqual(["vale", "lamp", "moth", "offer:moth", "cloth", "station"]);
   });
 });

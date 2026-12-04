@@ -18,7 +18,17 @@ export const PACK_ITEM_FIELD_SINCE = { refuels: 251 };
 const GUARD_FIELDS_SINCE = 251;
 const HOLDER_ANYWHERE_SINCE = 257;
 const ANCHORED_SINCE = 263;
-const ROAMING_SINCE = 264;
+const ROAMING_SINCE = 266;
+const BEATEN_SINCE = 265;
+const unbeaten = (node) => {
+  if (!node || typeof node !== "object") return;
+  if (node.kind === "beaten") {
+    const { actor } = node;
+    for (const key of Object.keys(node)) delete node[key];
+    Object.assign(node, { kind: "flag", key: `${actor}-beaten`, value: true });
+  }
+  for (const value of Object.values(node)) unbeaten(value);
+};
 const unanchor = (people) => {
   for (const a of Object.values(people || {})) {
     if (a.anchored === undefined) continue;
@@ -31,6 +41,7 @@ const unanchor = (people) => {
 };
 export function contentFor(version, content = JSON.parse(read("content.json"))) {
   const packs = content.files["v2/card-game/packs.json"];
+  if (version < BEATEN_SINCE) unbeaten(packs);
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
   for (const pack of packs.packs) {
     for (const item of Object.values(pack.items || {})) {

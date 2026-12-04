@@ -15,7 +15,8 @@ export const castCombatAssets = roster.identities.flatMap((i) =>
 );
 export const castCombatFacings = (facing) =>
   portraits
-    .filter((i) => i.nativeFacing === facing)
     .flatMap((i) =>
-      i.poses.map((pose) => `assets/combat/${i.stem}-${pose}.webp`),
+      i.poses
+        .filter((pose) => (i.poseFacings?.[pose] ?? i.nativeFacing) === facing)
+        .map((pose) => `assets/combat/${i.stem}-${pose}.webp`),
     );

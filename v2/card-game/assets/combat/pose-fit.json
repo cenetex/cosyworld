@@ -443,6 +443,10 @@
     "drop": 0.016,
     "scale": 1
   },
+  "assets/combat/willows-vodnik-attack.webp": {
+    "drop": 0.025,
+    "scale": 1
+  },
   "assets/combat/rati-hit.webp": {
     "drop": 0.039,
     "scale": 1

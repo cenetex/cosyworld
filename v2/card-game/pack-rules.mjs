@@ -169,6 +169,12 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
     }
     case "flag":
       return (state?.flags?.[c.key] ?? false) === c.value;
+    case "beaten": {
+      const block = Math.floor(s.turn / DAYLIGHT_TURNS);
+      const nightfall = (block % 2 ? block : block - 1) * DAYLIGHT_TURNS;
+      return Number.isSafeInteger(s.actors[c.actor]?.beatenAt) &&
+        s.actors[c.actor].beatenAt >= nightfall;
+    }
     case "talked":
       return talkedDirectly(
         s,

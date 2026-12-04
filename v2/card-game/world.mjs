@@ -999,6 +999,7 @@ export const DEFEATS_TO_SEND_HOME = 3;
 function defeatInStandoff(s, c, winner, loser, here) {
   const defeats = (s.defeats ??= {});
   delete defeats[winner];
+  s.actors[loser].beatenAt = s.turn;
   const lossCount = (defeats[loser] || 0) + 1;
   const home = homeOf(loser, s);
   // A guard beaten at its post is knocked through the way it guards, even
@@ -1607,6 +1608,7 @@ function travelParty(s, actors, destination) {
     s.locations[from].anchored = true;
   markCrossed(s, from, destination);
   for (const actor of actors) applyDeparture(s, actor, destination);
+  const joined = actors.some((id) => controlledByHuman(s, id));
   for (const actor of actors) {
     const own = unplayedAvatar(s, actor) && humanAvatar(actor);
     if (own && own.home.id === from && s.items[own.item.id]?.holder === actor)
@@ -1615,7 +1617,7 @@ function travelParty(s, actors, destination) {
     s.actors[actor].place = destination;
     // A resident that arrives stays a while (rules 133).
     if (!controlledByHuman(s, actor) && !transportPlace(destination) &&
-      [wantPlace(s, actor) ?? destination, homeOf(actor, s)].includes(destination))
+      (joined || [wantPlace(s, actor) ?? destination, homeOf(actor, s)].includes(destination)))
       startDwell(s, actor);
     for (const id of carried(s, actor).filter((id) => entityActive(s, id)))
       remember(s, id, `${nameOf(actor)} carried it to ${nameOf(destination)}.`);
