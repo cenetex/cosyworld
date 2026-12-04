@@ -20,6 +20,8 @@ const IMPORT_STEPS: usize = 40 * super::authored::REQUEST_STEPS;
 /// Strings and keys one import may hold. A 600-turn save holds about 20,000.
 const STRINGS: usize = 100_000;
 const SAVE_BYTES: usize = 2 * 1024 * 1024;
+const ENCODED_MAX_BYTES: usize = 2048;
+const ENCODED_MAX_DEPTH: usize = 4;
 /// Log speakers that are not characters (world.mjs `addLog`).
 const SPEAKERS: [&str; 2] = ["World", "You"];
 const SKEW_SECS: u64 = 300;
@@ -407,30 +409,38 @@ impl Strip<'_> {
                 return false;
             }
         }
-        self.encoded(parts[5])
+        self.encoded(parts[5], 0)
     }
 
     /// Whether every string in a JSON-encoded value is a vocabulary word
     /// (adaptive-learning.mjs keys its conditions this way).
-    fn encoded(&mut self, text: &str) -> bool {
+    fn encoded(&mut self, text: &str, depth: usize) -> bool {
+        if depth >= ENCODED_MAX_DEPTH || text.len() > ENCODED_MAX_BYTES || self.strings > STRINGS {
+            return false;
+        }
         let Ok(value) = serde_json::from_str::<Value>(text) else {
             return false;
         };
-        let mut ok = true;
         let mut stack = vec![value];
         while let Some(value) = stack.pop() {
             self.strings += 1;
+            if self.strings > STRINGS {
+                return false;
+            }
             match value {
                 Value::String(s) => {
-                    ok &= (token(&s) && self.vocabulary.known(&s))
-                        || (s.starts_with('[') && self.encoded(&s));
+                    let allowed = (token(&s) && self.vocabulary.known(&s))
+                        || (s.starts_with('[') && self.encoded(&s, depth + 1));
+                    if !allowed {
+                        return false;
+                    }
                 }
                 Value::Array(items) => stack.extend(items),
-                Value::Object(_) => ok = false,
+                Value::Object(_) => return false,
                 _ => {}
             }
         }
-        ok
+        true
     }
 
     fn matches(&mut self, text: &str, field: Field) -> bool {
@@ -461,7 +471,7 @@ impl Strip<'_> {
             if key == "wantKey" {
                 return self.quest_key(text);
             }
-            if text.starts_with('[') && self.encoded(text) {
+            if text.starts_with('[') && self.encoded(text, 0) {
                 return true;
             }
         }
