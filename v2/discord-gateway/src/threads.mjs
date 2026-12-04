@@ -69,9 +69,12 @@ async function say(room, line, entry, deps) {
   }
 }
 
-function heardAt(room, line, threadId, at) {
+function heardAt(room, line, threadId, at, timers) {
   room.places ??= {};
-  if (room.places[line.place]?.channelId !== threadId) room.places[line.place] = { ...createRoom(room.guildId, threadId), faces: {} };
+  if (room.places[line.place]?.channelId !== threadId) {
+    if (room.places[line.place]) hush(room.places[line.place], timers);
+    room.places[line.place] = { ...createRoom(room.guildId, threadId), faces: {} };
+  }
   const spot = room.places[line.place];
   spot.world = room.world;
   spot.faces[line.id] = line;
@@ -112,7 +115,7 @@ export async function follow(room, deps) {
       if (!(await say(room, line, entry, deps))) continue;
       stats.actions.scene = (stats.actions.scene ?? 0) + 1;
       if (!line.location) {
-        heardAt(room, line, entry.threads[line.place], now());
+        heardAt(room, line, entry.threads[line.place], now(), deps.timers);
         spoken.add(line.place);
       }
       await sleep(config.DISCORD_SCENE_GAP_MS);

@@ -89,3 +89,25 @@ test("a scene that cannot be drawn is nothing and is tried again next time", asy
   assert.equal(await draw(sceneOf({ ...art, places: { pond: "https://x/missing.webp" } }, "pond", { standing: { pip: "pond" } })), null);
   assert.equal(await draw(null), null);
 });
+
+test("partial cutout failures are not cached and distinct asset URLs do not collide", async () => {
+  const served = await files();
+  let calls = 0;
+  const fetch = async (url) => (calls += 1, served[url] ? { status: 200, arrayBuffer: async () => served[url] } : { status: 404 });
+  const draw = sceneDrawer(fetch);
+  const partial = sceneOf({ ...art, faces: { ...art.faces, oak: "https://x/missing-oak.png" } }, "pond", { standing: { pip: "pond", oak: "pond" } });
+  const first = await draw(partial);
+  assert.ok(first);
+  const afterFirst = calls;
+  const second = await draw(partial);
+  assert.ok(second);
+  assert.ok(calls > afterFirst);
+  const altUrl = sceneOf(art, "pond", { standing: { pip: "pond" } });
+  const alt2 = sceneOf({ ...art, places: { pond: "https://x/pond.webp?v=2" } }, "pond", { standing: { pip: "pond" } });
+  served["https://x/pond.webp?v=2"] = served["https://x/pond.webp"];
+  const img1 = await draw(altUrl);
+  const beforeAlt2 = calls;
+  const img2 = await draw(alt2);
+  assert.ok(img1 && img2);
+  assert.ok(calls > beforeAlt2);
+});
