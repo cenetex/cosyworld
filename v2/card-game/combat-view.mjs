@@ -340,6 +340,7 @@ export function createCombatView({
     }
     // Those waiting turn toward the fight: the middle of the exchange, or
     // the one it aims at when they stand right at that middle.
+    if (!front.length) return;
     const middle = front.reduce((sum, el) => sum + at(el), 0) / front.length;
     for (const el of rest) {
       const toward =
@@ -403,14 +404,17 @@ export function createCombatView({
     cut = null;
     recedeBackdrop(stage, "beats", false, { instant: fainted() });
     if (!reduced()) {
-      const back = [...(zoom ? scene : []), dim].map((el) =>
-        el.animate(
-          el === dim
-            ? [{ opacity: 1 }, { opacity: 0 }]
-            : [{ scale: depth(el) }, { scale: 1 }],
-          { duration: 220, easing: "ease-in-out" },
-        ),
-      );
+      const back = [...(zoom ? scene : []), dim]
+        .map((el) =>
+          animate(
+            el,
+            el === dim
+              ? [{ opacity: 1 }, { opacity: 0 }]
+              : [{ scale: depth(el) }, { scale: 1 }],
+            { duration: 220, easing: "ease-in-out" },
+          ),
+        )
+        .filter(Boolean);
       await Promise.allSettled(back.map((a) => a.finished));
     }
   };
@@ -656,6 +660,8 @@ export function createCombatView({
       loss = null;
     },
     async release() {
+      ghost?.remove();
+      ghost = null;
       setCaption("");
       await releaseCut();
     },
@@ -681,6 +687,8 @@ export function createCombatView({
           "combat-targeted",
           "combat-beaten",
         );
+      ghost?.remove();
+      ghost = null;
       setCaption("");
     },
   };

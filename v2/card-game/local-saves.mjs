@@ -13,10 +13,15 @@ export function createLocalBackups({
     running = null,
     stopped = false;
   function remember() {
-    storage.setItem(key, JSON.stringify({ revision, pending }));
+    try {
+      storage.setItem(key, JSON.stringify({ revision, pending }));
+    } catch {}
   }
   async function restore() {
-    const meta = JSON.parse(storage.getItem(key) || "null");
+    let meta = null;
+    try {
+      meta = JSON.parse(storage.getItem(key) || "null");
+    } catch {}
     const response = await fetcher(url);
     if (!response.ok)
       throw new Error("The local save needs another try. Restart the app.");
@@ -46,49 +51,65 @@ export function createLocalBackups({
   async function flush() {
     if (running) return running;
     if (stopped) return false;
-    running = (async () => {
-      while (pending !== null) {
-        const value = pending;
-        const response = await fetcher(url, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ revision, save: value }),
-        });
-        if (response.status === 409) {
-          stopped = true;
-          storage.setItem(`${slot}.conflict`, value);
-          pending = null;
+    const task = (async () => {
+      try {
+        while (pending !== null) {
+          const value = pending;
+          const response = await fetcher(url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ revision, save: value }),
+          });
+          if (response.status === 409) {
+            stopped = true;
+            try {
+              storage.setItem(`${slot}.conflict`, value);
+            } catch {}
+            pending = null;
+            remember();
+            throw new Error(
+              "Another window saved this table. Save a backup of this copy, then reload.",
+            );
+          }
+          if (!response.ok)
+            throw new Error(
+              "The local backup needs another try. Your browser has this save.",
+            );
+          const saved = await response.json();
+          revision = saved.revision;
+          if (pending === value) pending = null;
           remember();
-          throw new Error(
-            "Another window saved this table. Save a backup of this copy, then reload.",
-          );
         }
-        if (!response.ok)
-          throw new Error(
-            "The local backup needs another try. Your browser has this save.",
-          );
-        const saved = await response.json();
-        revision = saved.revision;
-        if (pending === value) pending = null;
-        remember();
-      }
-      return true;
-    })()
-      .catch((error) => {
+        return true;
+      } catch (error) {
         onError(error.message);
         return false;
-      })
-      .finally(() => {
-        running = null;
-      });
-    return running;
+      } finally {
+        if (running === task) running = null;
+      }
+    })();
+    running = task;
+    const ok = await task;
+    if (ok && pending !== null && !stopped) return flush();
+    return ok;
+  }
+  async function replace(value) {
+    if (stopped) {
+      const response = await fetcher(url);
+      if (response.ok) {
+        const saved = await response.json();
+        revision = saved.revision;
+        stopped = false;
+      }
+    }
+    return queue(value);
   }
   function queue(value) {
     pending = value;
     remember();
     return flush();
   }
-  return { restore, queue, flush };
+  return { restore, queue, flush, replace };
 }
 
 export function installBackupControls({
@@ -140,7 +161,8 @@ export function installBackupControls({
       const previous = storage.getItem(slot);
       if (previous) storage.setItem(`${slot}.bak`, previous);
       storage.setItem(slot, save);
-      if (await backups.queue(save)) reload();
+      if (await (backups.replace ? backups.replace(save) : backups.queue(save)))
+        reload();
       else
         status.textContent =
           "The backup needs another try. Keep this window open.";
