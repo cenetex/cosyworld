@@ -20,6 +20,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+      - name: Install gateway dependencies
+        working-directory: v2/discord-gateway
+        run: npm ci
       - name: Gateway tests
         run: node --test v2/discord-gateway/test/*.test.mjs
       - name: Setup flyctl
