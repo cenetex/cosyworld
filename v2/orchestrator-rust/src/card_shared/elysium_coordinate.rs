@@ -98,7 +98,7 @@ pub(crate) fn is_resident(id: &str) -> bool {
     template(id).is_some()
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Coordinate {
     address: [u16; 3],

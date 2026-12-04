@@ -20,8 +20,7 @@ pub(super) async fn generate(
         .filter(|m| m.kind == "event")
         .filter_map(|m| m.seq)
         .collect();
-    let mut revised: Context = serde_json::from_value(serde_json::to_value(context).ok()?).ok()?;
-    revised.acting_avatar = context.acting_avatar.clone();
+    let mut revised = context.clone();
     let (thought, thought_model) = speak(
         config,
         context,

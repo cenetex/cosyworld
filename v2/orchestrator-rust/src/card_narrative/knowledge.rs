@@ -8,7 +8,7 @@ use serde_json::json;
 use std::time::Duration;
 
 /// A fact selected by the game for one saved Talk event.
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(super) struct Disclosure {
     fact_id: String,
