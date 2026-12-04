@@ -21,6 +21,7 @@ const MIN_ROUTE_COOLDOWN: Duration = Duration::from_secs(1);
 const MAX_ROUTE_COOLDOWN: Duration = Duration::from_secs(5 * 60);
 const HEALTHY_PROBE_INTERVAL: Duration = Duration::from_secs(5 * 60);
 const DEGRADED_PROBE_INTERVAL: Duration = Duration::from_secs(60);
+const PROBING_PROBE_INTERVAL: Duration = Duration::from_secs(5);
 pub(crate) const DEFAULT_LOW_CREDIT_THRESHOLD: f64 = 5.0;
 
 pub(crate) const AI_READINESS_PROBING: &str = "ai_readiness_probing";
@@ -526,11 +527,24 @@ impl AiReadiness {
     }
 
     pub(crate) fn snapshot(&self) -> AiReadinessSnapshot {
-        let now = Instant::now();
+        self.snapshot_at(Instant::now())
+    }
+
+    fn snapshot_at(&self, now: Instant) -> AiReadinessSnapshot {
         let mut state = self.write_state();
-        state
+        let expired: Vec<(AiExactRoute, RouteFailureKind)> = state
             .routes
-            .retain(|_, failure| failure.retry_at.is_none_or(|retry_at| retry_at > now));
+            .iter()
+            .filter(|(_, failure)| failure.retry_at.is_some_and(|retry_at| retry_at <= now))
+            .map(|(route, failure)| (route.clone(), failure.kind))
+            .collect();
+        for (route, kind) in expired {
+            state.routes.remove(&route);
+            if kind == RouteFailureKind::ProviderUnavailable {
+                state.faults.entry(route).or_default().half_open_until =
+                    Some(now + PROVIDER_FAULT_WINDOW);
+            }
+        }
         let account_reason = state.account.reason_code();
         let route_failure = state.routes.values().next();
         let reason_code = account_reason
@@ -550,10 +564,10 @@ impl AiReadiness {
             checked_at_unix: state.checked_at_unix,
             retry_at_unix,
             blocked_route_count: state.routes.len(),
-            next_probe_after_secs: if status == "ready" {
-                HEALTHY_PROBE_INTERVAL.as_secs()
-            } else {
-                DEGRADED_PROBE_INTERVAL.as_secs()
+            next_probe_after_secs: match state.account {
+                AccountReadiness::Probing => PROBING_PROBE_INTERVAL.as_secs(),
+                AccountReadiness::Ready if status == "ready" => HEALTHY_PROBE_INTERVAL.as_secs(),
+                _ => DEGRADED_PROBE_INTERVAL.as_secs(),
             },
         }
     }
@@ -640,6 +654,71 @@ fn now_unix() -> u64 {
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs()
+}
+
+pub(crate) fn effective_credit_remaining(
+    key_remaining: Option<f64>,
+    account_remaining: Option<f64>,
+) -> Option<f64> {
+    match (key_remaining, account_remaining) {
+        (Some(k), Some(a)) => Some(k.min(a)),
+        (Some(k), None) => Some(k),
+        (None, Some(a)) => Some(a),
+        (None, None) => None,
+    }
+}
+
+pub(crate) async fn read_bounded_json(
+    mut response: reqwest::Response,
+    max_bytes: usize,
+    label: &str,
+) -> Result<serde_json::Value, String> {
+    if response
+        .content_length()
+        .is_some_and(|length| length > max_bytes as u64)
+    {
+        return Err(format!("{label} exceeded its byte limit"));
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|error| format!("{label} could not be read: {error}"))?
+    {
+        if bytes.len().saturating_add(chunk.len()) > max_bytes {
+            return Err(format!("{label} exceeded its byte limit"));
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    serde_json::from_slice(&bytes).map_err(|error| format!("{label} was not valid JSON: {error}"))
+}
+
+pub(crate) async fn probe_openrouter_credits_remaining(
+    client: &reqwest::Client,
+    base_url: &str,
+    api_key: &str,
+    referer: &str,
+    title: &str,
+    max_bytes: usize,
+) -> Option<f64> {
+    let response = client
+        .get(format!("{base_url}/credits"))
+        .bearer_auth(api_key)
+        .header("HTTP-Referer", referer)
+        .header("X-OpenRouter-Title", title)
+        .header("X-Title", title)
+        .send()
+        .await
+        .ok()?;
+    if !response.status().is_success() {
+        return None;
+    }
+    let body = read_bounded_json(response, max_bytes, "OpenRouter credits response")
+        .await
+        .ok()?;
+    let total = body.pointer("/data/total_credits")?.as_f64()?;
+    let usage = body.pointer("/data/total_usage")?.as_f64()?;
+    Some((total - usage).max(0.0))
 }
 
 #[cfg(test)]
@@ -968,5 +1047,48 @@ mod tests {
         assert_eq!(recovered.status, "ready");
         assert_eq!(recovered.reason_code, None);
         assert_eq!(recovered.next_probe_after_secs, 300);
+    }
+
+    #[test]
+    fn snapshot_preserves_half_open_state_and_probing_uses_short_interval() {
+        let probing = AiReadiness::probing_with_low_credit_threshold(5.0);
+        assert_eq!(probing.snapshot().next_probe_after_secs, 5);
+
+        let readiness = AiReadiness::default();
+        let start = Instant::now();
+        for secs in 0..PROVIDER_FAULT_THRESHOLD as u64 {
+            readiness.record_http_failure_at(
+                "chat",
+                "p/flaky",
+                503,
+                None,
+                start + Duration::from_secs(secs),
+                secs,
+            );
+        }
+        let after = start + PROVIDER_OPEN_COOLDOWN + Duration::from_secs(5);
+        assert_eq!(readiness.snapshot_at(after).blocked_route_count, 0);
+        readiness.record_http_failure_at(
+            "chat",
+            "p/flaky",
+            503,
+            None,
+            after + Duration::from_secs(1),
+            20,
+        );
+        assert_eq!(
+            readiness
+                .gate_at("chat", "p/flaky", after + Duration::from_secs(2), 21)
+                .reason_code(),
+            Some(AI_PROVIDER_UNAVAILABLE)
+        );
+    }
+
+    #[test]
+    fn effective_credit_remaining_catches_zero_account_balance_when_key_limit_is_null() {
+        assert_eq!(effective_credit_remaining(None, Some(0.0)), Some(0.0));
+        assert_eq!(effective_credit_remaining(Some(50.0), Some(0.0)), Some(0.0));
+        assert_eq!(effective_credit_remaining(None, Some(12.5)), Some(12.5));
+        assert_eq!(effective_credit_remaining(Some(3.0), None), Some(3.0));
     }
 }
