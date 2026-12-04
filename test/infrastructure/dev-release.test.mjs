@@ -138,6 +138,7 @@ describe("a .dev release without an image", () => {
     const archive = join(root, "release.tgz");
     const first = pack({ manifest: built, image: imageManifest, imageDir: image, serving: imageManifest, servingText: imageText, out: archive });
     expect(first).toMatchObject({ objects: 1, unchanged: false });
+    expect(first.unpacked).toBeGreaterThan(0);
     const out = mkdtempSync(join(root, "out-"));
     spawnSync("tar", ["-xzf", archive, "-C", out]);
     expect(readlinkSync(join(out, "tree/card-game/a.png"))).toBe(join(image, "card-game/a.png"));

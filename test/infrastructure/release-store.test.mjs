@@ -273,4 +273,25 @@ describe(".dev's release store", () => {
     expect(boot(release)).toBe(join(store.store, commit(2)));
     expect(boot({ COSYWORLD_SERVER_BINARY: join(bin, "id"), ...release })).toBe(store.image);
   });
+
+  it("checks unpacked payload bytes against the volume limit and sweeps failed objects", () => {
+    const store = volume({ COSYWORLD_RELEASE_STORE_LIMIT: "" });
+    const bin = mkdtempSync(join(root, "bin-"));
+    writeFileSync(join(bin, "df"), '#!/bin/sh\necho "Filesystem 1024-blocks Used Available Capacity Mounted"\necho "/dev/vdb 1000000 700000 300000 0% /data"\n');
+    chmodSync(join(bin, "df"), 0o755);
+    const body = archive(store, { "card-game/b.webp": "b" });
+    const env = { ...store.env, PATH: `${bin}${delimiter}${process.env.PATH}` };
+    const oversize = store.run(["stage", commit(2), String(body.length), imageCommit, "60000000"], { input: body, env });
+    expect(oversize.status).toBe(1);
+    expect(oversize.stderr).toContain("past 75%; extend the volume");
+
+    const orphanStore = volume();
+    const failed = stage(
+      orphanStore,
+      commit(3),
+      archive(orphanStore, { "card-game/b.webp": "orphan-bytes" }, { lie: { "card-game/a.png": sha256("wrong") } }),
+    );
+    expect(failed.status).toBe(1);
+    expect(existsSync(join(orphanStore.store, "objects", sha256("orphan-bytes")))).toBe(false);
+  });
 });

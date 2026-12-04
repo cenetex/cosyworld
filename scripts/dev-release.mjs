@@ -79,6 +79,7 @@ export function pack({ manifest, image, imageDir, serving, servingText, out, ser
   const work = mkdtempSync(join(tmpdir(), "dev-release-"));
   const links = [];
   let objects = 0;
+  let unpacked = 0;
   try {
     mkdirSync(join(work, "objects"));
     for (const [key, entry] of Object.entries(manifest.files)) {
@@ -95,14 +96,20 @@ export function pack({ manifest, image, imageDir, serving, servingText, out, ser
       const object = join(work, "objects", entry.sha256);
       if (onMachine.has(entry.sha256) || existsSync(object)) continue;
       copyFileSync(place(manifest.dirs, key), object);
+      unpacked += statSync(object).size;
       objects += 1;
     }
+    const linksText = links.join("");
     writeFileSync(join(work, "tree/manifest.json"), text);
-    writeFileSync(join(work, "links"), links.join(""));
+    writeFileSync(join(work, "links"), linksText);
+    unpacked += Buffer.byteLength(text) + Buffer.byteLength(linksText);
     if (server) {
       writeFileSync(join(work, "server"), server.sha);
+      unpacked += Buffer.byteLength(server.sha);
       if (server.path && server.sha !== servingServer) {
-        copyFileSync(server.path, join(work, "objects", server.sha));
+        const dest = join(work, "objects", server.sha);
+        copyFileSync(server.path, dest);
+        unpacked += statSync(dest).size;
         objects += 1;
       }
     }
@@ -112,7 +119,7 @@ export function pack({ manifest, image, imageDir, serving, servingText, out, ser
     rmSync(work, { recursive: true, force: true });
   }
   const sameServer = (server?.sha ?? "") === servingServer;
-  return { bytes: statSync(out).size, objects, unchanged: text === servingText && sameServer };
+  return { bytes: statSync(out).size, unpacked, objects, unchanged: text === servingText && sameServer };
 }
 
 function served(dir) {

@@ -29,6 +29,13 @@ jobs:
         uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Deploy
         working-directory: v2/discord-gateway
-        run: flyctl deploy --remote-only
+        run: bash ../../scripts/fly-rollout.sh --remote-only --env "COSYWORLD_SOURCE_COMMIT=$GITHUB_SHA"
+        env:
+          COSYWORLD_FLY_WAIT_TIMEOUT: 3m
+          FLY_API_TOKEN: ${{ secrets.FLY_DISCORD_API_TOKEN || secrets.FLY_API_TOKEN }}
+      - name: Verify Discord gateway machine and health
+        run: |
+          node scripts/fly-machines-serve-commit.mjs cosyworld-discord "$GITHUB_SHA"
+          timeout 60 flyctl ssh console --quiet --app cosyworld-discord --command "node -e 'fetch(\"http://127.0.0.1:8080/health\").then(async r => { console.log(await r.text()); if (!r.ok) process.exit(1); })'"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_DISCORD_API_TOKEN || secrets.FLY_API_TOKEN }}

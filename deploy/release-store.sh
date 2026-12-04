@@ -49,22 +49,30 @@ serving() {
 }
 
 stage() {
-  commit="${1:-}" bytes="${2:-}" built="${3:-}"
+  commit="${1:-}" bytes="${2:-}" built="${3:-}" unpacked="${4:-}"
   commit_id "$commit" && commit_id "$built" || fail "stage needs a commit and its image's commit"
   case "$bytes" in *[!0-9]* | "") fail "stage needs the archive's size in bytes" ;; esac
+  case "$unpacked" in
+    "") needed="$bytes" ;;
+    *[!0-9]*) fail "stage needs the unpacked size in bytes" ;;
+    *) needed="$unpacked"; [ "$needed" -ge "$bytes" ] || needed="$bytes" ;;
+  esac
   current="$(link current)" previous="$(link previous)"
   [ "$store/$commit" != "$current" ] || fail "$commit is the release .dev serves"
   mkdir -p "$store/objects"
   exec 9< "$store"
   flock -n 9 || fail "another stage is running on $store; try again once it ends"
   set -- $(df -Pk "$store" | tail -n 1)
-  [ $((($3 + bytes / 1024) * 100)) -lt $((limit * ($3 + $4))) ] ||
-    fail "$bytes more bytes would fill $6 past ${limit}%; extend the volume (flyctl volumes extend)"
+  [ $((($3 + needed / 1024) * 100)) -lt $((limit * ($3 + $4))) ] ||
+    fail "$needed more bytes would fill $6 past ${limit}%; extend the volume (flyctl volumes extend)"
   work="$store/incoming"
   rm -rf "$work"
   mkdir -p "$work"
-  trap 'rm -rf "$work"' EXIT
+  trap 'rm -rf "$work"; find "$store/objects" -type f -links 1 -delete' EXIT
   head -c "$bytes" | tar -xzf - -C "$work"
+  set -- $(df -Pk "$store" | tail -n 1)
+  [ $(($3 * 100)) -lt $((limit * ($3 + $4))) ] ||
+    fail "unpacked archive filled $6 past ${limit}%; extend the volume (flyctl volumes extend)"
   for object in "$work"/objects/*; do
     [ -f "$object" ] || continue
     sha="${object##*/}"
@@ -102,6 +110,6 @@ stage() {
 case "${1:-}" in
   choose) choose ;;
   serving) serving ;;
-  stage) stage "${2:-}" "${3:-}" "${4:-}" ;;
+  stage) stage "${2:-}" "${3:-}" "${4:-}" "${5:-}" ;;
   *) fail "use choose, serving or stage <commit> <bytes> <image commit>" ;;
 esac

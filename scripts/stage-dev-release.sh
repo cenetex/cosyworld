@@ -36,6 +36,7 @@ if grep -qx unchanged=true "$work/pack" && [ -n "$served" ] && git diff --quiet 
   exit 0
 fi
 bytes="$(sed -n 's/^bytes=//p' "$work/pack")"
-on_dev "sh /app/release-store.sh stage $GITHUB_SHA $bytes $IMAGE_COMMIT" < "$work/release.tgz" | tee "$work/stage" >&2
+unpacked="$(sed -n 's/^unpacked=//p' "$work/pack")"
+on_dev "sh /app/release-store.sh stage $GITHUB_SHA $bytes $IMAGE_COMMIT $unpacked" < "$work/release.tgz" | tee "$work/stage" >&2
 grep -q "^staged $GITHUB_SHA" "$work/stage"
 echo "unchanged=false"
