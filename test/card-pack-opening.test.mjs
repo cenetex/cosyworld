@@ -148,6 +148,17 @@ describe("where the pack lies in the hand", () => {
       ),
     ).toEqual(["a-me", "i-pin", "i-lamp", "w-lane", "a-fox", "p-room", "i-gem"]);
   });
+
+  it("keeps a resident offer stacked behind its owner while the pack is open", () => {
+    const withOffer = { ...holders, "offer:a-fox": "a-fox" };
+    expect(
+      packOrder(
+        ["a-me", "a-fox", "offer:a-fox", "i-gem", "w-lane"],
+        ["a-fox", "i-gem", "w-lane"],
+        (id) => withOffer[id] ?? null,
+      ),
+    ).toEqual(["a-me", "a-fox", "offer:a-fox", "i-gem", "w-lane"]);
+  });
 });
 
 describe("the pack's state machine", () => {
