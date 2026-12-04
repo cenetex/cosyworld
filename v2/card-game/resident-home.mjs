@@ -68,6 +68,11 @@ export const lifeField = (id, key) =>
   own(life.residents?.[id], key) ? life.residents[id][key] : undefined;
 
 
+export function wayHome(s, id, action, route) {
+  const home = homeOf(id, s), here = s.actors[id].place, to = action?.target;
+  if (action?.kind !== "move" || !home || to === home || !entityActive(s, home)) return action || null;
+  return !route(s, here, home, id) || route(s, to, home, id) ? action : null;
+}
 export function homeOf(id, world) {
   const resident = packPeople[id];
   const next = resident?.homeWhen;

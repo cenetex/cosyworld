@@ -241,6 +241,7 @@ import {
   lifeDataProblems,
   validHome,
   OFFSTAGE_STEPS,
+  wayHome,
   worldLife,
 } from "./resident-home.mjs";
 import { bedtime, residentAsleep, validSleep } from "./resident-sleep.mjs";
@@ -2709,12 +2710,11 @@ function plannedActions(s, actor) {
     !(["take", "steal", "ask", "threaten"].includes(a.kind) && reservedItem(s, a.item)) &&
     !(a.kind === "trade" && (reservedItem(s, a.receive) || isElysiumModelToken(a.receive))));
 }
-// One legal step toward a place. Travellers who learn the roads keep to
-// the routes they know and explore the edge of that map; the others use
-// the open routes and the plays that open them.
+// One legal step toward a place; a roamer never steps where its way home ends.
 function stepToward(s, actor, target) {
   const known = s.routeKnowledge?.[actor];
-  if (!known || wanders(s, actor)) return { action: toward(s, actor, target) || null };
+  if (wanders(s, actor)) return { action: wayHome(s, actor, toward(s, actor, target), routeBetween) };
+  if (!known) return { action: toward(s, actor, target) || null };
   const here = s.actors[actor].place;
   const open = (from, to, previous) =>
     exits(

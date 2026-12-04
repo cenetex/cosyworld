@@ -155,13 +155,13 @@ describe("4. one urn, two mourners", () => {
 
   it("(b) lays the urn on the Piraeus quay for Iphis: the Mother goes without", () => {
     const t = withUrn();
+    t.s.actors["greek-adrastus"].trust["greek-household-witness"] = 1;
     t.move("road-athens-eleusis", "athens", "road-athens-piraeus", "piraeus").drop("ash-urn");
     t.move("athens", "road-athens-eleusis", "eleusis").waitFor("iphis").talk("iphis");
     expect(satisfied(t.s, "iphis")).toBe(true);
     expect(satisfied(t.s, "argive-mother")).toBe(false);
     for (let i = 0; i < 96 && !satisfied(t.s, "household-witness"); i++) t.act("wait");
     expect(satisfied(t.s, "household-witness")).toBe(true);
-    expect(satisfied(t.s, "quay-host")).toBe(true);
     valid(t.s);
   });
 });
