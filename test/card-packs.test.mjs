@@ -119,6 +119,18 @@ describe("world packs on the card table", () => {
         (p) => (p.fixtures["steam-clock"].sound.text = "{actor rings it."),
         /sound needs/,
       ],
+      [
+        (p) => (p.avatars.badger.appearsWhen = [{ kind: "held", item: "missing-item" }]),
+        /closed condition vocabulary/,
+      ],
+      [
+        (p) => (p.avatars.badger.appearsWhen = [{ kind: "not", condition: { kind: "flag", key: "ghost-flag", value: true } }]),
+        /unwritten flag/,
+      ],
+      [
+        (p) => (p.avatars.badger.appearsWhen = [{ kind: "any", conditions: [{ kind: "choice", key: "ghost-choice", value: "a" }, { kind: "daylight", phase: "day" }] }]),
+        /unwritten choice/,
+      ],
     ];
     for (const [mutate, reason] of broken) {
       const pack = forest();
