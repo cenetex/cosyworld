@@ -2078,7 +2078,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     const learningStart = beginLearning(s, a);
     if (a.actor === currentActor(s)) calm(s, here);
     // Observing here, awake, may notice one of the place's signs.
-    const sign = !asleep && !a.sleep && packWaitChoice(s, a.actor);
+    const sign = !asleep && !a.sleep && packWaitChoice(s, a.actor, { checkReceipt: true });
     const text = sign
       ? choiceText(applyPackChoice(s, sign, { mode: "wait" }), a.actor)
       : a.text;

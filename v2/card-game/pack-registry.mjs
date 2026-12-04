@@ -783,11 +783,11 @@ export function applyHoldChoices(world) {
 // Choices marked "on": "wait" are what a human traveler notices by Waiting
 // at their place. One feasible sign commits per Wait; the
 // run seed and the signs already seen pick which, so each run has its order.
-export function packWaitChoice(world, actor) {
+export function packWaitChoice(world, actor, { checkReceipt = false } = {}) {
   if (!controlledByHuman(world, actor)) return null;
   const signs = packDefinitions.flatMap((pack) =>
     (pack.choices || [])
-      .filter((c) => choiceFeasible(world, pack, c, actor, "wait", world.turn, null, { checkReceipt: true }))
+      .filter((c) => choiceFeasible(world, pack, c, actor, "wait", world.turn, null, { checkReceipt }))
       .map((c) => ({ packId: pack.id, choiceId: c.id, actor })),
   );
   if (!signs.length) return null;
