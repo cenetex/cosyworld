@@ -1577,7 +1577,7 @@ async function persistHeldChoice(item) {
     if (sharedSession)
       await sharedSession.command({ op: "hold", action: choice });
     else {
-      const next = structuredClone(world);
+      const next = typeof structuredClone === "function" ? structuredClone(world) : JSON.parse(JSON.stringify(world));
       holdChoice(next, currentActor(next), choice);
       world = next;
       save();
