@@ -693,6 +693,46 @@ pub(crate) async fn read_bounded_json(
     serde_json::from_slice(&bytes).map_err(|error| format!("{label} was not valid JSON: {error}"))
 }
 
+static SHARED_HTTP_CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+
+pub(crate) fn shared_http_client() -> &'static reqwest::Client {
+    SHARED_HTTP_CLIENT.get_or_init(|| {
+        reqwest::Client::builder()
+            .pool_idle_timeout(Duration::from_secs(90))
+            .connect_timeout(Duration::from_secs(10))
+            .build()
+            .expect("shared HTTP client")
+    })
+}
+
+pub(crate) async fn probe_openrouter_usage_daily(
+    base_url: &str,
+    api_key: &str,
+    referer: &str,
+    title: &str,
+    timeout: Duration,
+    max_bytes: usize,
+) -> Option<f64> {
+    let response = shared_http_client()
+        .get(format!("{base_url}/key"))
+        .timeout(timeout)
+        .bearer_auth(api_key)
+        .header("HTTP-Referer", referer)
+        .header("X-OpenRouter-Title", title)
+        .send()
+        .await
+        .ok()?;
+    if !response.status().is_success() {
+        return None;
+    }
+    let body = read_bounded_json(response, max_bytes, "OpenRouter daily usage response")
+        .await
+        .ok()?;
+    body.pointer("/data/usage_daily")
+        .and_then(serde_json::Value::as_f64)
+        .filter(|usage| usage.is_finite() && *usage >= 0.0)
+}
+
 pub(crate) async fn probe_openrouter_credits_remaining(
     client: &reqwest::Client,
     base_url: &str,
@@ -703,6 +743,7 @@ pub(crate) async fn probe_openrouter_credits_remaining(
 ) -> Option<f64> {
     let response = client
         .get(format!("{base_url}/credits"))
+        .timeout(Duration::from_secs(3))
         .bearer_auth(api_key)
         .header("HTTP-Referer", referer)
         .header("X-OpenRouter-Title", title)

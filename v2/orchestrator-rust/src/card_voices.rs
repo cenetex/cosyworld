@@ -107,11 +107,9 @@ pub(crate) async fn synthesize(config: &AiConfig, body: &Value) -> Result<Vec<u8
     )
     .await
     .map_err(|_| "The server voice budget is spent for today.".to_string())?;
-    let response = reqwest::Client::builder()
-        .timeout(Duration::from_secs(25))
-        .build()
-        .map_err(|e| e.to_string())?
+    let response = crate::ai_gateway::shared_http_client()
         .post(format!("{}/audio/speech", config.base_url))
+        .timeout(Duration::from_secs(25))
         .bearer_auth(&config.api_key)
         .header("HTTP-Referer", crate::ai_gateway::OPENROUTER_APP_REFERER)
         .header(

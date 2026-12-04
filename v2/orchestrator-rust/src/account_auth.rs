@@ -770,15 +770,10 @@ pub(super) async fn discord_login_callback(
         Ok(uri) => uri,
         Err(error) => return auth_error(StatusCode::SERVICE_UNAVAILABLE, error),
     };
-    let client = match reqwest::Client::builder()
-        .timeout(Duration::from_secs(10))
-        .build()
-    {
-        Ok(client) => client,
-        Err(error) => return auth_error(StatusCode::SERVICE_UNAVAILABLE, error),
-    };
+    let client = crate::ai_gateway::shared_http_client();
     let token_body: serde_json::Value = match client
         .post("https://discord.com/api/oauth2/token")
+        .timeout(Duration::from_secs(10))
         .form(&[
             ("client_id", client_id.as_str()),
             ("client_secret", client_secret.as_str()),
@@ -814,6 +809,7 @@ pub(super) async fn discord_login_callback(
     };
     let user: DiscordUser = match client
         .get("https://discord.com/api/v10/users/@me")
+        .timeout(Duration::from_secs(10))
         .bearer_auth(access_token)
         .send()
         .await

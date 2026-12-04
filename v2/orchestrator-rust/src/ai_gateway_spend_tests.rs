@@ -269,3 +269,38 @@ async fn a_failed_provider_call_releases_its_reservation() {
     assert_eq!(calls.load(Ordering::SeqCst), 1, "the call was admitted");
     assert_eq!(reserved(&config), 0);
 }
+
+#[tokio::test]
+async fn cached_daily_usage_avoids_redundant_key_probes_when_below_headroom() {
+    let key_hits = Arc::new(AtomicUsize::new(0));
+    let hits = key_hits.clone();
+    let app = Router::new().nest(
+        "/openrouter.ai",
+        Router::new().route(
+            "/key",
+            get(move || {
+                let hits = hits.clone();
+                async move {
+                    hits.fetch_add(1, Ordering::SeqCst);
+                    Json(json!({"data": {"usage_daily": 1.0}}))
+                }
+            }),
+        ),
+    );
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let config = AiConfig {
+        api_key: unique_key("cache"),
+        base_url: format!("http://{address}/openrouter.ai"),
+        server_paid: true,
+        ..AiConfig::default()
+    };
+    for _ in 0..5 {
+        let guard = enforce_server_paid_daily_limit(&config, "cache_test")
+            .await
+            .expect("admitted");
+        drop(guard);
+    }
+    assert_eq!(key_hits.load(Ordering::SeqCst), 1);
+}
