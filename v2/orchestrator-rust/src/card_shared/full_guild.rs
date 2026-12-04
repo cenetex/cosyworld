@@ -177,11 +177,17 @@ pub(super) fn scenes(c: &Connection, guild: &str, after: Option<i64>) -> Result<
         cursor = seq;
         let scene: Value = serde_json::from_str(&content).unwrap_or_default();
         for line in scene["lines"].as_array().into_iter().flatten() {
-            if let (Some(id), Some(text)) = (line["actorId"].as_str(), line["text"].as_str()) {
-                lines.push(
-                    json!({"seq": seq, "place": room, "id": id, "name": line["speaker"],
-                    "text": text, "at": scene["starts_at"]}),
-                );
+            let location = line["actorId"].is_null() && line["entityId"] == room.as_str();
+            let id = line["actorId"]
+                .as_str()
+                .or(location.then_some(room.as_str()));
+            if let (Some(id), Some(text)) = (id, line["text"].as_str()) {
+                let mut found = json!({"seq": seq, "place": room, "id": id, "name": line["speaker"],
+                    "text": text, "at": scene["starts_at"]});
+                if location {
+                    found["location"] = json!(true);
+                }
+                lines.push(found);
             }
         }
     }
@@ -363,7 +369,7 @@ mod tests {
     }
 
     #[test]
-    fn a_servers_scenes_come_in_order_after_the_cursor_and_only_avatars_speak() {
+    fn a_servers_scenes_come_in_order_after_the_cursor_and_only_avatars_and_the_place_speak() {
         let (_, c) = open();
         let id = ensure(&c, GUILD, T).unwrap();
         let other = ensure(&c, "100000000000000002", T).unwrap();
@@ -390,10 +396,12 @@ mod tests {
             "two",
             json!([
                 said(Value::Null, "the pond ripples"),
+                json!({"actorId": null, "entityId": "pond", "speaker": "The pond", "text": "reeds bend"}),
                 said(json!("moth"), "second")
             ]),
         );
         save(&id, "three", json!([]));
+        let place = json!({"seq": 3, "place": "pond", "id": "pond", "name": "The pond", "text": "reeds bend", "at": 7, "location": true});
         let line = json!({"seq": 3, "place": "pond", "id": "moth", "name": "Pip", "text": "second", "at": 7});
         let mut found = scenes(&c, GUILD, Some(1)).unwrap();
         let home = store::world(&c, &id, T).unwrap().game["actors"]["moth"]["place"].take();
@@ -410,7 +418,7 @@ mod tests {
         found["lying"].take();
         assert_eq!(
             found,
-            json!({"cursor": 4, "lines": [line], "standing": null, "lying": null})
+            json!({"cursor": 4, "lines": [place, line], "standing": null, "lying": null})
         );
         assert_eq!(scenes(&c, GUILD, Some(4)).unwrap()["lines"], json!([]));
         assert!(scenes(&c, "1 OR 1", Some(0)).is_err());
