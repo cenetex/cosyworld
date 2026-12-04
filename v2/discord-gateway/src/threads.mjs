@@ -8,6 +8,7 @@ const PUBLIC_THREAD = 11;
 const WEEK_MINUTES = 10080;
 const UNKNOWN_CHANNEL = 10003;
 const NAME = 32;
+const SCENE = "scene.webp";
 
 function pictured(line, { config, picture }) {
   return config.DISCORD_PLACE_POST_MS ? (picture?.(line.place) ?? null) : null;
@@ -17,11 +18,13 @@ async function show(room, line, threadId, deps) {
   const image = pictured(line, deps);
   if (!image) return null;
   try {
+    const drawn = (await deps.draw?.(line.place, deps.here ?? {})) ?? null;
     const sent = await deps.send(room, {
       ...(threadId ? { content: `<#${threadId}>` } : {}),
       username: residentIdentity({ name: line.placeName || line.place }, "").username,
       avatarURL: image,
-      embeds: [{ image: { url: image } }],
+      ...(drawn ? { files: [{ attachment: drawn, name: SCENE }] } : {}),
+      embeds: [{ image: { url: drawn ? `attachment://${SCENE}` : image } }],
       allowedMentions: { parse: [] },
     });
     deps.stats.actions.place = (deps.stats.actions.place ?? 0) + 1;
@@ -122,6 +125,7 @@ export async function follow(room, deps) {
     entry.threads ??= {};
     entry.places ??= {};
     save();
+    deps = { ...deps, here: { standing: found.standing, lying: found.lying } };
     const spoken = new Set();
     for (const line of found.lines) {
       if (Number.isFinite(line.at) && now() - line.at > config.DISCORD_SCENE_FRESH_MS) continue;

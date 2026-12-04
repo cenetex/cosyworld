@@ -30,18 +30,34 @@ export async function fetchCast(fetch, origin, token, pack, guild = null) {
   }
 }
 
-export async function placePictures(fetch, origin) {
+const SAFE = (path) => typeof path === "string" && /^[\w./-]+$/.test(path) && !path.includes("..");
+
+async function stageTables(fetch, origin) {
+  try {
+    const response = await fetch(`${origin}/card-game/stage.json`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const body = response.status === 200 ? await response.json() : null;
+    return Array.isArray(body?.cast?.one) && Array.isArray(body?.floorSpots?.wide) ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function packArt(fetch, origin) {
   try {
     const response = await fetch(`${origin}/card-game/packs.json`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (response.status !== 200) return null;
     const body = await response.json();
-    const found = {};
+    const art = { places: {}, faces: {}, items: {}, stages: {}, stage: await stageTables(fetch, origin) };
+    const take = (kind, list, key) => {
+      for (const [id, thing] of Object.entries(list ?? {})) if (SAFE(thing?.[key])) art[kind][id] = `${origin}/card-game/${thing[key]}`;
+    };
     for (const pack of [body?.hub, ...(Array.isArray(body?.packs) ? body.packs : [])]) {
-      for (const [id, place] of Object.entries(pack?.places ?? {})) {
-        if (typeof place?.backdrop === "string" && /^[\w./-]+$/.test(place.backdrop) && !place.backdrop.includes("..")) found[id] = `${origin}/card-game/${place.backdrop}`;
-      }
+      take("places", pack?.places, "backdrop");
+      for (const [id, place] of Object.entries(pack?.places ?? {})) if (place?.stage && typeof place.stage === "object") art.stages[id] = place.stage;
+      take("faces", pack?.avatars, "portrait");
+      take("items", pack?.items, "art");
     }
-    return Object.keys(found).length ? found : null;
+    return Object.keys(art.places).length ? art : null;
   } catch {
     return null;
   }
@@ -74,7 +90,7 @@ export async function sceneLines(fetch, origin, token, guild, after = null) {
     if (!Number.isSafeInteger(body?.cursor)) return null;
     const text = (line, key) => typeof line?.[key] === "string" && line[key] !== "";
     const lines = (Array.isArray(body.lines) ? body.lines : []).filter((line) => ["place", "id", "name", "text"].every((key) => text(line, key)));
-    return { cursor: body.cursor, lines, standing: body.standing ?? null };
+    return { cursor: body.cursor, lines, standing: body.standing ?? null, lying: body.lying ?? null };
   } catch {
     return null;
   }
