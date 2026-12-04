@@ -124,9 +124,9 @@ const groups = {
       .filter((form) => form.facing === "left")
       .map((form) => form.portrait),
     ...[
-      "swede", "swede-listening", "swede-worried", "swede-seated",
+      "swede", "swede-listening", "swede-worried", "swede-seated", "swede-pipe",
       "vodnik", "vodnik-listening", "vodnik-worried", "vodnik-seated",
-      "vodnik-empty-handed",
+      "vodnik-empty-handed", "vodnik-pipe", "vodnik-pipe-and-map",
     ].map(
       (name) => `assets/willows/${name}.webp`,
     ),

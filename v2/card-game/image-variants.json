@@ -8927,6 +8927,15 @@
       "phone": "assets/optimized/phone/webp/willows/swede-listening.webp",
       "phoneHash": "e80afec248a78b5d0535a4c16867068261019f53fdc651c28a907cbeae6d5af2"
     },
+    "assets/willows/swede-pipe.webp": {
+      "sourceHash": "d2d5468bb3c6a09b3c59f4f1688778320a8648ba7cefc6ef9e76fbfb7ef30e8e",
+      "stage": "assets/willows/swede-pipe.webp",
+      "stageHash": "d2d5468bb3c6a09b3c59f4f1688778320a8648ba7cefc6ef9e76fbfb7ef30e8e",
+      "card": "assets/optimized/card/webp/willows/swede-pipe.webp",
+      "cardHash": "abf6faa201206e9dda050d232ee9d8ccf827422c89d69b7d2e01b2194e449783",
+      "phone": "assets/optimized/phone/webp/willows/swede-pipe.webp",
+      "phoneHash": "ac014a532ae30e12c13a2c77edbcad39c259b7abf9a405ea494eccd71eb5cb61"
+    },
     "assets/willows/swede-seated-uncanny.webp": {
       "sourceHash": "1ce241999e673dd6c8698a117bddcdc3623204cb566bb0a9ed7c8eead6ab3b0a",
       "stage": "assets/willows/swede-seated-uncanny.webp",
@@ -9052,6 +9061,24 @@
       "cardHash": "279a66c701b394f7ad033bc8534db554cf9875ea957e526477b035a3e0a392c7",
       "phone": "assets/optimized/phone/webp/willows/vodnik-listening.webp",
       "phoneHash": "4ac534844ca3b9a285c226f98a799ca93aad503b3df54bbfdbcf96f886da8786"
+    },
+    "assets/willows/vodnik-pipe-and-map.webp": {
+      "sourceHash": "8a2c40a78ce8dfc87a548960c9c93402b03e9801b9028b69325c1036fad32329",
+      "stage": "assets/willows/vodnik-pipe-and-map.webp",
+      "stageHash": "8a2c40a78ce8dfc87a548960c9c93402b03e9801b9028b69325c1036fad32329",
+      "card": "assets/optimized/card/webp/willows/vodnik-pipe-and-map.webp",
+      "cardHash": "9960fad67cf910fa0f546e72da7a9c2b11d13328d447dcc71f0b432b2fbea10f",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-pipe-and-map.webp",
+      "phoneHash": "189bb3c1040034dfef272a4c51177f6b643a93b0a32f43e352931cffafd52572"
+    },
+    "assets/willows/vodnik-pipe.webp": {
+      "sourceHash": "1e34412eb246fe203eef86c4ad76a94f7764140ef95c5a10bda76160cbc9ee83",
+      "stage": "assets/willows/vodnik-pipe.webp",
+      "stageHash": "1e34412eb246fe203eef86c4ad76a94f7764140ef95c5a10bda76160cbc9ee83",
+      "card": "assets/optimized/card/webp/willows/vodnik-pipe.webp",
+      "cardHash": "97badbc09cafc9c6e69547ba5800768f6eb211ba5ec23a6932fb8060cb1fcb8c",
+      "phone": "assets/optimized/phone/webp/willows/vodnik-pipe.webp",
+      "phoneHash": "979c66345a5cabd7d064d61c82f1e047234447ff528ecc1b17b5b2d79fdc168e"
     },
     "assets/willows/vodnik-seated-uncanny.webp": {
       "sourceHash": "7a2cc34a40eee70be975e2f87182fa16f78891da42bbe2e9d1cdcdce89b79ee8",

@@ -21785,6 +21785,16 @@
             portrait: "assets/willows/swede.webp",
             poses: [
               {
+                portrait: "assets/willows/swede-pipe.webp",
+                requires: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-swede"
+                  }
+                ]
+              },
+              {
                 portrait: "assets/willows/swede-worried.webp",
                 requires: [
                   {
@@ -21839,6 +21849,31 @@
             anchored: true,
             portrait: "assets/willows/vodnik.webp",
             poses: [
+              {
+                portrait: "assets/willows/vodnik-pipe-and-map.webp",
+                requires: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-vodnik"
+                  },
+                  {
+                    kind: "holding",
+                    item: "willows-map",
+                    actor: "willows-vodnik"
+                  }
+                ]
+              },
+              {
+                portrait: "assets/willows/vodnik-pipe.webp",
+                requires: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-vodnik"
+                  }
+                ]
+              },
               {
                 portrait: "assets/willows/vodnik-empty-handed.webp",
                 requires: [
@@ -36195,11 +36230,14 @@
         "swede-listening",
         "swede-worried",
         "swede-seated",
+        "swede-pipe",
         "vodnik",
         "vodnik-listening",
         "vodnik-worried",
         "vodnik-seated",
-        "vodnik-empty-handed"
+        "vodnik-empty-handed",
+        "vodnik-pipe",
+        "vodnik-pipe-and-map"
       ].map(
         (name) => `assets/willows/${name}.webp`
       ),

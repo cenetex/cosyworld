@@ -173,6 +173,9 @@ describe("The Willows", () => {
     expect(world.actors["willows-swede"].trust.vale ?? 0).toBeLessThan(2);
     world = act(world, { kind: "give", item: PIPE, target: "willows-swede" });
     expect(world.items[PIPE].holder).toBe("willows-swede");
+    expect(portrait("willows-swede", null, world)).toBe(
+      "./assets/willows/swede-pipe.webp",
+    );
     expect(world.packs.willows.flags["willows-pipe-lit"]).toBeFalsy();
     world = act(world, { kind: "talk", target: "willows-swede" });
     expect(world.packs.willows.flags["willows-pipe-lit"]).toBe(true);
@@ -430,7 +433,7 @@ describe("The Willows", () => {
     expect(night.items[MAP].holder).toBe(VODNIK);
   });
 
-  it("shows the vodník's map only while he holds it", () => {
+  it("shows the map and pipe with their current holders", () => {
     let world = meetVodnik(createWorld({ seed: 7 }));
     const sprite = (state = world) => portrait(VODNIK, null, state);
     const art = "./assets/willows/vodnik";
@@ -465,8 +468,18 @@ describe("The Willows", () => {
 
     world = take(world, "pipe");
     world = act(world, { kind: "trade", item: PIPE, receive: MAP });
-    expect(sprite()).toBe(art + "-empty-handed.webp");
+    expect(sprite()).toBe(art + "-pipe.webp");
     expect(combatPortrait(VODNIK, "guard", sprite(), "left")).toBeNull();
+
+    const lostPipe = structuredClone(world);
+    lostPipe.items[PIPE].holder = "willows-thicket";
+    expect(sprite(lostPipe)).toBe(art + "-empty-handed.webp");
+
+    const gift = structuredClone(discovered);
+    delete gift.actors[VODNIK].sleeping;
+    gift.items[PIPE].holder = VODNIK;
+    expect(sprite(gift)).toBe(art + "-pipe-and-map.webp");
+
     world.actors[VODNIK].sleeping = { ...sleeping, until: world.turn + 1 };
     expect(sprite()).toBe(
       "./assets/sleep/residents/willows-vodnik-empty-handed-sleeping.webp",

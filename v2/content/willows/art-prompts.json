@@ -208,6 +208,45 @@
       "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
     },
     {
+      "asset": "swede-pipe",
+      "prompt": "The Swede holds his returned curved briar pipe in front of his waistcoat.",
+      "file": "assets/willows/swede-pipe.webp",
+      "sourceName": "exec-7283f363-07c5-4739-bea2-b0422c416631.png",
+      "sourceSha256": "e0b7bfa8541fd0f5a0d75432f91da72ae1e9499978092f75714132a02e48e436",
+      "sha256": "d2d5468bb3c6a09b3c59f4f1688778320a8648ba7cefc6ef9e76fbfb7ef30e8e",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-pipe",
+      "prompt": "The Vodník cradles the Swede’s pipe after handing over the chart.",
+      "file": "assets/willows/vodnik-pipe.webp",
+      "sourceName": "exec-62b34333-bfe0-4a14-b521-76c5a8496e95.png",
+      "sourceSha256": "32d29946105e7a66718e072eb2eb44848c98da13acd325ae550eea82fa84404d",
+      "sha256": "1e34412eb246fe203eef86c4ad76a94f7764140ef95c5a10bda76160cbc9ee83",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
+      "asset": "vodnik-pipe-and-map",
+      "prompt": "The Vodník holds both the river chart and the pipe when he has both.",
+      "file": "assets/willows/vodnik-pipe-and-map.webp",
+      "sourceName": "exec-f53810dd-d458-449f-9b96-cde45f04806b.png",
+      "sourceSha256": "d4e271130da47f38bc0244616bb84db4b0006155e1f67811d5d2ef1796df7fb3",
+      "sha256": "8a2c40a78ce8dfc87a548960c9c93402b03e9801b9028b69325c1036fad32329",
+      "size": [
+        1024,
+        1536
+      ],
+      "processing": "Built-in ImageGen, WebP quality 92 with original alpha."
+    },
+    {
       "asset": "paddle",
       "supplied_by": "owner",
       "created": "2026-10-30",
