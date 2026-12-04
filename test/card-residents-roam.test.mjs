@@ -97,7 +97,8 @@ const NO_INVITE = {
   "greek-pagasae-pilot": "Philon stays at Pagasae to teach the Scylla's routes.",
   "greek-patroclus":
     "Patroclus starts aboard the Charybdis, where the only plays are the ship's course; the quay invites him once the ship has docked (card-greek-patroclus).",
-  "willows-swede": "The Swede stays at camp until the kit is back (stayUntil).",
+  "willows-swede": "The Swede stays at camp until the paddle is at the landing and his map is in his hands (stayUntil).",
+  "willows-vodnik": "The vodník keeps to the willow road (travels: false).",
   "elysium-resident": "The Silver Resident stays on Void 001 until the keystone is laid there (stayUntil).",
   ...Object.fromEntries(
     ELYSIUM_MODEL_IDS.map((id) => [

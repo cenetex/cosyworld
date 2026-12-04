@@ -1,7 +1,7 @@
 {
   "pack": "willows",
   "name": "The Willows",
-  "revision": 4,
+  "revision": 5,
   "entry": "willows-landing",
   "entries": [
     {
@@ -227,30 +227,20 @@
           "of": [
             {
               "op": "atom",
-              "atom": "item_near(item=willows-paddle,place=willows-camp)"
+              "atom": "item_near(item=willows-paddle,place=willows-landing)"
             },
             {
               "op": "atom",
-              "atom": "item_near(item=willows-sheet,place=willows-camp)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_near(item=willows-rope,place=willows-camp)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_near(item=willows-provisions,place=willows-camp)"
+              "atom": "holding(actor=willows-swede,item=willows-map)"
             }
           ]
         },
-        "words": "Worn Paddle is in River Camp and Waterproof Sheet is in River Camp and Tent Rope is in River Camp and Food Sack is in River Camp",
-        "ids": "willows-paddle is in willows-camp and willows-sheet is in willows-camp and willows-rope is in willows-camp and willows-provisions is in willows-camp",
+        "words": "Worn Paddle is in River Landing and The Swede holds The Swede's Map",
+        "ids": "willows-paddle is in willows-landing and willows-swede holds willows-map",
         "latch": [],
         "live": [
-          "item_near(item=willows-paddle,place=willows-camp)",
-          "item_near(item=willows-provisions,place=willows-camp)",
-          "item_near(item=willows-rope,place=willows-camp)",
-          "item_near(item=willows-sheet,place=willows-camp)"
+          "holding(actor=willows-swede,item=willows-map)",
+          "item_near(item=willows-paddle,place=willows-landing)"
         ],
         "prerequisites": {
           "act": [
@@ -260,10 +250,12 @@
             "willows-paddle-hooked"
           ],
           "item": [
+            "willows-map",
             "willows-paddle",
-            "willows-provisions",
-            "willows-rope",
-            "willows-sheet"
+            "willows-rope"
+          ],
+          "resident": [
+            "willows-swede"
           ]
         }
       },
@@ -276,30 +268,20 @@
           "of": [
             {
               "op": "atom",
-              "atom": "item_near(item=willows-paddle,place=willows-camp)"
+              "atom": "item_near(item=willows-paddle,place=willows-landing)"
             },
             {
               "op": "atom",
-              "atom": "item_near(item=willows-sheet,place=willows-camp)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_near(item=willows-rope,place=willows-camp)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_near(item=willows-provisions,place=willows-camp)"
+              "atom": "holding(actor=willows-swede,item=willows-map)"
             }
           ]
         },
-        "words": "Worn Paddle is in River Camp and Waterproof Sheet is in River Camp and Tent Rope is in River Camp and Food Sack is in River Camp",
-        "ids": "willows-paddle is in willows-camp and willows-sheet is in willows-camp and willows-rope is in willows-camp and willows-provisions is in willows-camp",
+        "words": "Worn Paddle is in River Landing and The Swede holds The Swede's Map",
+        "ids": "willows-paddle is in willows-landing and willows-swede holds willows-map",
         "latch": [],
         "live": [
-          "item_near(item=willows-paddle,place=willows-camp)",
-          "item_near(item=willows-provisions,place=willows-camp)",
-          "item_near(item=willows-rope,place=willows-camp)",
-          "item_near(item=willows-sheet,place=willows-camp)"
+          "holding(actor=willows-swede,item=willows-map)",
+          "item_near(item=willows-paddle,place=willows-landing)"
         ],
         "prerequisites": {
           "act": [
@@ -309,10 +291,12 @@
             "willows-paddle-hooked"
           ],
           "item": [
+            "willows-map",
             "willows-paddle",
-            "willows-provisions",
-            "willows-rope",
-            "willows-sheet"
+            "willows-rope"
+          ],
+          "resident": [
+            "willows-swede"
           ]
         }
       },
@@ -335,6 +319,27 @@
           "flag(key=willows-swede-gone,value=false)"
         ],
         "live": [],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:willows-vodnik",
+        "kind": "resident",
+        "title": "The Vodník appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "daylight(phase=night)"
+            }
+          ]
+        },
+        "words": "it is night",
+        "ids": "it is night",
+        "latch": [],
+        "live": [
+          "daylight(phase=night)"
+        ],
         "prerequisites": {}
       },
       {
@@ -403,40 +408,6 @@
         "on": "wait",
         "sets": [
           "willows-hull-seen"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:willows-count-stores",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "item_near(item=willows-provisions,place=willows-camp)"
-            }
-          ]
-        },
-        "words": "Food Sack is in River Camp",
-        "ids": "willows-provisions is in willows-camp",
-        "latch": [],
-        "live": [
-          "item_near(item=willows-provisions,place=willows-camp)"
-        ],
-        "prerequisites": {
-          "item": [
-            "willows-provisions"
-          ]
-        },
-        "at": "willows-camp",
-        "subject": "willows-camp",
-        "on": "wait",
-        "sets": [
-          "willows-stores-counted"
         ],
         "clears": [],
         "chooses": [],
@@ -703,37 +674,29 @@
             },
             {
               "op": "atom",
-              "atom": "flag(key=willows-stores-counted,value=true)"
-            },
-            {
-              "op": "atom",
               "atom": "flag(key=willows-mark-seen,value=true)"
             }
           ]
         },
-        "words": "The Swede has been met and willows-hull-seen is set and willows-stores-counted is set and willows-mark-seen is set",
-        "ids": "willows-swede has been met and willows-hull-seen is set and willows-stores-counted is set and willows-mark-seen is set",
+        "words": "The Swede has been met and willows-hull-seen is set and willows-mark-seen is set",
+        "ids": "willows-swede has been met and willows-hull-seen is set and willows-mark-seen is set",
         "latch": [
           "flag(key=willows-hull-seen,value=true)",
           "flag(key=willows-mark-seen,value=true)",
-          "flag(key=willows-stores-counted,value=true)",
           "met(actor=willows-swede)"
         ],
         "live": [],
         "prerequisites": {
           "act": [
-            "willows-count-stores",
             "willows-examine-hull",
             "willows-look-beneath-roots"
           ],
           "flag": [
             "willows-hull-seen",
-            "willows-mark-seen",
-            "willows-stores-counted"
+            "willows-mark-seen"
           ],
           "item": [
-            "lamp",
-            "willows-provisions"
+            "lamp"
           ],
           "resident": [
             "willows-swede"
@@ -852,8 +815,14 @@
     "wants": [
       {
         "avatar": "willows-swede",
-        "kind": "place",
-        "target": "willows-landing",
+        "kind": "item",
+        "target": "willows-map",
+        "items": []
+      },
+      {
+        "avatar": "willows-vodnik",
+        "kind": "item",
+        "target": "willows-pipe",
         "items": []
       }
     ],
@@ -962,20 +931,6 @@
         "gates": [],
         "acts": []
       },
-      "willows-stores-counted": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-count-stores"
-        ],
-        "clearedBy": [],
-        "readBy": [
-          "act:willows-compare-signs"
-        ],
-        "gates": [],
-        "acts": [
-          "act:willows-compare-signs"
-        ]
-      },
       "willows-swede-gone": {
         "kind": "latch",
         "setBy": [
@@ -1028,31 +983,18 @@
       {
         "id": "willows-rope",
         "name": "Tent Rope",
-        "holder": "willows-landing",
+        "holder": "willows-swede",
         "consumedBy": [],
         "readBy": [
-          "act:willows-hook-paddle",
-          "crossing:pond-willows-landing",
-          "crossing:willows-landing-pond"
+          "act:willows-hook-paddle"
         ]
       },
       {
-        "id": "willows-sheet",
-        "name": "Waterproof Sheet",
-        "holder": "willows-thicket",
+        "id": "willows-map",
+        "name": "The Swede's Map",
+        "holder": "willows-vodnik",
         "consumedBy": [],
         "readBy": [
-          "crossing:pond-willows-landing",
-          "crossing:willows-landing-pond"
-        ]
-      },
-      {
-        "id": "willows-provisions",
-        "name": "Food Sack",
-        "holder": "willows-landing",
-        "consumedBy": [],
-        "readBy": [
-          "act:willows-count-stores",
           "crossing:pond-willows-landing",
           "crossing:willows-landing-pond"
         ]
@@ -1071,14 +1013,8 @@
       "act:willows-compare-signs": [
         "flag:willows-hull-seen",
         "flag:willows-mark-seen",
-        "flag:willows-stores-counted",
         "place:willows-camp",
         "resident:willows-swede"
-      ],
-      "act:willows-count-stores": [
-        "item:willows-provisions",
-        "place:willows-camp",
-        "resident:willows-camp"
       ],
       "act:willows-examine-hollows": [
         "item:lamp",
@@ -1130,18 +1066,16 @@
         "resident:willows-swede"
       ],
       "crossing:pond-willows-landing": [
+        "item:willows-map",
         "item:willows-paddle",
-        "item:willows-provisions",
-        "item:willows-rope",
-        "item:willows-sheet",
-        "place:willows-camp"
+        "place:willows-landing",
+        "resident:willows-swede"
       ],
       "crossing:willows-landing-pond": [
+        "item:willows-map",
         "item:willows-paddle",
-        "item:willows-provisions",
-        "item:willows-rope",
-        "item:willows-sheet",
-        "place:willows-camp"
+        "place:willows-landing",
+        "resident:willows-swede"
       ],
       "flag:willows-hollows-seen": [
         "act:willows-examine-hollows"
@@ -1170,9 +1104,6 @@
       "flag:willows-signs-shared": [
         "act:willows-compare-signs"
       ],
-      "flag:willows-stores-counted": [
-        "act:willows-count-stores"
-      ],
       "flag:willows-swede-gone": [
         "act:willows-swede-departs"
       ],
@@ -1186,8 +1117,10 @@
         "flag:willows-paddle-hooked"
       ],
       "want:willows-swede": [
-        "place:willows-landing",
         "resident:willows-swede"
+      ],
+      "want:willows-vodnik": [
+        "resident:willows-vodnik"
       ]
     }
   },
@@ -1217,11 +1150,6 @@
       "class": "latch",
       "words": "willows-paddle-hooked is set"
     },
-    "flag(key=willows-stores-counted,value=true)": {
-      "kind": "flag",
-      "class": "latch",
-      "words": "willows-stores-counted is set"
-    },
     "flag(key=willows-swede-gone,value=false)": {
       "kind": "flag",
       "class": "latch",
@@ -1231,6 +1159,11 @@
       "kind": "flag",
       "class": "latch",
       "words": "willows-willows-paced is set"
+    },
+    "holding(actor=willows-swede,item=willows-map)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "willows-swede holds willows-map"
     },
     "holding(actor=willows-swede,item=willows-pipe)": {
       "kind": "holding",
@@ -1252,25 +1185,10 @@
       "class": "live",
       "words": "willows-paddle lies at willows-bank"
     },
-    "item_near(item=willows-paddle,place=willows-camp)": {
+    "item_near(item=willows-paddle,place=willows-landing)": {
       "kind": "item_near",
       "class": "live",
-      "words": "willows-paddle is in willows-camp"
-    },
-    "item_near(item=willows-provisions,place=willows-camp)": {
-      "kind": "item_near",
-      "class": "live",
-      "words": "willows-provisions is in willows-camp"
-    },
-    "item_near(item=willows-rope,place=willows-camp)": {
-      "kind": "item_near",
-      "class": "live",
-      "words": "willows-rope is in willows-camp"
-    },
-    "item_near(item=willows-sheet,place=willows-camp)": {
-      "kind": "item_near",
-      "class": "live",
-      "words": "willows-sheet is in willows-camp"
+      "words": "willows-paddle is in willows-landing"
     },
     "met(actor=willows-swede)": {
       "kind": "met",

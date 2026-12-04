@@ -9,10 +9,10 @@
   },
   "willows": {
     "premise": "A flooded river camp where the willows move at night.",
-    "residents": ["willows-swede"],
-    "things": ["willows-pipe", "willows-rope", "willows-paddle", "willows-provisions"],
+    "residents": ["willows-swede", "willows-vodnik"],
+    "things": ["willows-pipe", "willows-rope", "willows-paddle", "willows-map"],
     "places": ["willows-landing", "willows-camp", "willows-thicket", "willows-bank"],
-    "motivations": { "willows-swede": "knowledge" },
+    "motivations": { "willows-swede": "knowledge", "willows-vodnik": "wealth" },
     "crossings": ["greek-drama"]
   }
 }

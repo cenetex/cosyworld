@@ -34,9 +34,8 @@ There are no story buttons. Wait at a place to notice its
 signs, one per Wait, in an order seeded by the run. By day: pacing out the
 willows (camp). By night: pacing it again and the patterings on the tent
 (camp), and the shapes over the willow tops (thicket). At any hour: the slit
-hull (landing), the missing bread (camp, with the Food Sack there), the hollows
-(thicket), the humming and the drowned man (bank), and, with the Swede at camp
-after the hull, bread and roots, comparing the signs. The hollows and the
+hull (landing), the hollows (thicket), the humming and the drowned man (bank),
+and, with the Swede at camp after the hull and the roots, comparing the signs. The hollows and the
 drowned man need light: by day they show to anyone, by night only to someone
 carrying the Lamp from Black Pond. Each sign keeps its flag,
 so the Swede's poses follow it. A sign can be out of reach on a given visit.
@@ -45,29 +44,32 @@ The Willow Thicket is a live road (`road: [camp, bank]`), like the Greek
 roads: a place to stand between the camp and the bank, with its own painting,
 its own voice and its own signs. The camp and the bank join only through it.
 
-The Swede's kit is scattered: the Worn Paddle, Waterproof Sheet, Tent Rope and
-Food Sack. While all four are at the camp the canoe is mended: anyone may paddle
-it between the landing and Black Pond, and the Swede leaves his camp as a
-travelling resident (`stayUntil`). Carry one away and both wait again. If the
-Swede takes the canoe himself, he leaves the world for good, and the canoe stays
-with the kit, so anyone may still paddle it while the four things lie at the
-camp. The rope and the sack lie at the landing and the sheet in the thicket.
-The paddle hangs face down in the roots below the bank (`sealed`) until someone
-waits there holding the Tent Rope and fishes it up (`willows-hook-paddle`), so
-the rope is both a kit piece and the way to the paddle. With the Lamp, the rope
-and the paddle, hands are full: the sheet waits for a second trip.
+The kit is three things: the Worn Paddle, the Tent Rope and the Swede's Map.
+The river took the map. The vodník, the Danube water-man, keeps it. He stands
+on the willow road every night (`appearsWhen: daylight night`) and is gone by
+day, and what he holds goes with him. He wants the Swede's Pipe, which lies on
+the same road. He will not pick it up himself (`minTrust`), so it waits there
+for the traveller. Trade him the pipe for the map, or fight him for it: beaten,
+he drops the map on the road (`defeatInStandoff`). The Swede holds the Tent
+Rope and wants his map. He trades the rope for it and gives it for nothing
+else. The paddle hangs face down in the roots below the bank (`sealed`) until
+someone waits there holding the rope and fishes it up (`willows-hook-paddle`).
+
+While the paddle lies at the landing and the Swede holds his map, the canoe is
+mended: anyone may paddle it between the landing and Black Pond, and the Swede
+leaves his camp as a travelling resident (`stayUntil`). Take either away and
+both wait again. If the Swede takes the canoe himself, he leaves the world for
+good and sets his map down at the landing, so the canoe closes behind him.
 
 The Swede's Pipe lies somewhere on the island, cold, with sand in the bowl. He
 values it above anything else here. Given back, it stays in his hands; talk
 with him at his fire while he holds it and he smokes and says the one thing he
 will say about the willows ("still they hum"), and trusts the giver enough to
-travel with them (`willows-light-pipe`, trust 2). The River Map and the River
-Notebook (revision 3 and earlier) are gone: their sentences repeated what the
-signs already show. Saves that hold them load without them.
+travel with them (`willows-light-pipe`, trust 2). The pipe is one thing two
+residents want: trade it to the vodník and the Swede never smokes it.
 
 The open canoe crossing selects `landing-mended.webp` by day, using the same
-kit conditions as travel. Removing a kit item removes that painting; the
-Swede leaving does not. The ordinary night and dark-mist ship
+conditions as travel. Taking the paddle or the map away removes that painting. The ordinary night and dark-mist ship
 paintings still take over at night.
 
 Past the landing the island is never dry. The camp, the thicket and the bank
@@ -122,7 +124,7 @@ backdrop change. A sign seen in the other light shows that light's base
 painting, never a wrong-lit one. The camp's stage focus sits at 82% on the base
 and the alternates alike, so the crossfade does not pan. The otter and the
 boatman appear by chance at the landing (step 4 of the design note); the mended
-canoe follows the kit (step 2); the hull has no painting.
+canoe follows the paddle and the map; the hull has no painting.
 
 The otter and the man in the boat simply happen at the landing: its
 `backdrops` show `landing-otter` or `landing-boatman` by day while a seeded
@@ -145,7 +147,8 @@ accessibility rules.
 
 `test/card-hum.test.mjs` covers the drone. `test/card-willows.test.mjs` covers
 signs found by waiting, the paddle in the roots, the Lamp at night, the pipe,
-the kit's return, the revision 3 upgrade, old saves and shared
+the vodník by night, the trade and the fight for the map, the canoe gate, the
+revision 4 upgrade, old saves and shared
 play. The Rust Willows tests cover upgrades from released rules versions 16 and
 17 and journal replay. Play the changed path by hand at desktop and phone sizes
 with `npm run play:cards`.

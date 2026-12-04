@@ -1852,7 +1852,7 @@
     const match = /^elysium-void-(\d{3})$/u.exec(place);
     return match ? Number(match[1]) : null;
   };
-  var coordinateRoom = (resident) => typeof resident === "string" && resident.startsWith("elysium-coordinate-") ? resident.replace("coordinate", "void") : null;
+  var coordinateRoom = (resident2) => typeof resident2 === "string" && resident2.startsWith("elysium-coordinate-") ? resident2.replace("coordinate", "void") : null;
   var isCoordinateResident = (id) => numberOf(coordinateRoom(id)) > coreVoids;
   var coordinateEntityRoom = (id) => isCoordinateResident(id) ? coordinateRoom(id) : numberOf(id) > coreVoids ? id : null;
   var routes;
@@ -1951,7 +1951,7 @@
   var isElysiumModelToken = (id) => tokens.has(id);
   var elysiumModelToken = (id) => `${id}-token`;
   var firstTalk = (record9) => record9?.talkedAt === void 0 ? record9?.scatteredAt : record9.talkedAt;
-  var keepsElysiumToken = (resident, item) => isElysiumModel(resident) && elysiumModelToken(resident) === item;
+  var keepsElysiumToken = (resident2, item) => isElysiumModel(resident2) && elysiumModelToken(resident2) === item;
   var elysiumPortraitReady = (world, id) => world?.elysiumEncounters?.[id]?.portraitReady === true;
   function validElysiumName(name) {
     return typeof name === "string" && [...name].length <= 40 && /\p{Alphabetic}/u.test(name) && !/[^\p{Alphabetic} -]/u.test(name) && name.trim().split(/ +/u).length <= 3;
@@ -1969,8 +1969,8 @@
     if (records === void 0) return true;
     if (!records || typeof records !== "object" || Array.isArray(records)) return false;
     const seq = (n) => Number.isSafeInteger(n) && n >= 1 && n <= s.eventSeq;
-    return Object.entries(records).every(([resident, record9]) => {
-      if (!isElysiumModel(resident) || !s.actors[resident] || !s.items[elysiumModelToken(resident)] || !record9 || !seq(record9.scatteredAt))
+    return Object.entries(records).every(([resident2, record9]) => {
+      if (!isElysiumModel(resident2) || !s.actors[resident2] || !s.items[elysiumModelToken(resident2)] || !record9 || !seq(record9.scatteredAt))
         return false;
       const { talkedAt, scatteredAt, returnedAt, returnedBy, portraitReady } = record9;
       if (Object.hasOwn(record9, "portraitReady") && (portraitReady !== true || !returnedAt))
@@ -1986,17 +1986,17 @@
     if (Object.hasOwn(e, "elysiumName") && (!e.generated || e.kind !== "dialogue" || !(isElysiumModel(e.actorId) || isCoordinateResident(e.actorId) && coordinateEntityActive(s, e.actorId)) || e.entityId !== e.actorId || e.elysiumName !== null && (e.locationId !== people2[e.actorId]?.home || !validElysiumName(e.elysiumName))))
       return false;
     if (e.elysiumArrival === void 0 && e.elysiumModel === void 0 && e.portraitModel === void 0) return true;
-    const resident = e.elysiumArrival ?? e.elysiumModel ?? e.portraitModel;
-    const record9 = s.elysiumEncounters?.[resident];
-    if (!isElysiumModel(resident) || !record9 || e.targetId !== resident || e.generated)
+    const resident2 = e.elysiumArrival ?? e.elysiumModel ?? e.portraitModel;
+    const record9 = s.elysiumEncounters?.[resident2];
+    if (!isElysiumModel(resident2) || !record9 || e.targetId !== resident2 || e.generated)
       return false;
     if (e.elysiumArrival !== void 0)
-      return e.elysiumModel === void 0 && e.portraitModel === void 0 && e.kind === "narration" && e.locationId === people2[resident].home && e.itemId === elysiumModelToken(resident) && e.seq === record9.scatteredAt && record9.talkedAt !== void 0;
+      return e.elysiumModel === void 0 && e.portraitModel === void 0 && e.kind === "narration" && e.locationId === people2[resident2].home && e.itemId === elysiumModelToken(resident2) && e.seq === record9.scatteredAt && record9.talkedAt !== void 0;
     if (e.kind !== "action" || e.fromLocationId !== e.locationId)
       return false;
     if (e.elysiumModel !== void 0)
       return e.portraitModel === void 0 && e.verb === "talk" && firstTalk(record9) === e.seq;
-    return e.verb === "give" && e.accepted === true && !e.handover && e.itemId === elysiumModelToken(resident) && record9.returnedAt === e.seq && record9.returnedBy === e.actorId;
+    return e.verb === "give" && e.accepted === true && !e.handover && e.itemId === elysiumModelToken(resident2) && record9.returnedAt === e.seq && record9.returnedBy === e.actorId;
   }
 
   // v2/card-game/packs.json
@@ -21524,21 +21524,21 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 4,
+        revision: 5,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
-        tone: "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the kit back at camp.",
+        tone: "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the paddle at the landing and the map in the Swede's hands.",
         entry: "willows-landing",
         continuity: {
           startingEra: "willows-island",
-          policy: "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The Swede's kit is scattered; when the Worn Paddle, Waterproof Sheet, Tent Rope and Food Sack are all at the camp, the canoe is mended and he and the traveller can leave by it.",
+          policy: "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodn\xEDk keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it.",
           groups: []
         },
         places: {
           "willows-landing": {
             name: "River Landing",
             text: "An upturned canoe rests above the backwater, a fine slit along its hull. Beyond the low willows, the Danube carries whole pieces of bank downstream.",
-            persona: "A sand spit above the backwater where the upturned canoe lies, with the flooded Danube racing past beyond the low willows. I am the landing and speak in the first person, as the traveller who keeps noticing things and keeps finding reasons for them. The canoe is fixed scenery; it is mended only while the whole kit is back at the camp. The Greek ship is reached through river mist beside the backwater.",
+            persona: "A sand spit above the backwater where the upturned canoe lies, with the flooded Danube racing past beyond the low willows. I am the landing and speak in the first person, as the traveller who keeps noticing things and keeps finding reasons for them. The canoe is fixed scenery; it is mended only while the paddle lies here and the Swede holds his map. The Greek ship is reached through river mist beside the backwater.",
             exits: [
               "willows-camp"
             ],
@@ -21580,7 +21580,7 @@
           "willows-camp": {
             name: "River Camp",
             text: "A canvas tent stands on a sandy rise beside a low fire, an iron stew pot and a long wooden spoon by the embers. The Swede watches the willow tops. Through one gap lies the canoe; through the willows, the crumbling bank.",
-            persona: "A canvas tent beside a low fire, ringed by willows on a sandy rise. An iron stew pot and a wooden spoon sit by the embers; scratched inside the pot lid: There is no bread. I am the camp and speak in the first person, as the traveller who measures, counts and explains. The Swede is the one resident. The kit he needs to leave is whatever the current facts place here; paced distances follow recorded discoveries.",
+            persona: "A canvas tent beside a low fire, ringed by willows on a sandy rise. An iron stew pot and a wooden spoon sit by the embers; scratched inside the pot lid: There is no bread. I am the camp and speak in the first person, as the traveller who measures, counts and explains. The Swede is the one resident. Paced distances follow recorded discoveries.",
             exits: [
               "willows-landing",
               "willows-thicket"
@@ -21627,7 +21627,7 @@
           "willows-thicket": {
             name: "Willow Thicket",
             text: "Low willow branches crowd a narrow track. Smooth little hollows mark the sand between their roots. The camp shows through one gap; the riverbank lies beyond another.",
-            persona: "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
+            persona: "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. By night the water-man stands on our track. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
             exits: [
               "willows-camp",
               "willows-bank"
@@ -21787,36 +21787,27 @@
             tastes: {
               likes: "A sound canoe, a quiet mind and a companion who does not name them",
               sore: "Careless noise and spoken names among the willows",
-              reason: "The Swede wants his companion home safe, with their minds kept quiet so that nothing notices them.",
+              reason: "The Swede wants his companion home safe, and his map back in hand, so that nothing notices them on the way.",
               noise: "{actor} rang a bell beside the river camp."
             },
             values: {
-              "willows-pipe": 8
+              "willows-pipe": 8,
+              "willows-rope": 10
             },
             want: {
-              kind: "place",
-              target: "willows-landing"
+              kind: "item",
+              target: "willows-map"
             },
             stayUntil: [
               {
                 kind: "item_near",
                 item: "willows-paddle",
-                place: "willows-camp"
+                place: "willows-landing"
               },
               {
-                kind: "item_near",
-                item: "willows-sheet",
-                place: "willows-camp"
-              },
-              {
-                kind: "item_near",
-                item: "willows-rope",
-                place: "willows-camp"
-              },
-              {
-                kind: "item_near",
-                item: "willows-provisions",
-                place: "willows-camp"
+                kind: "holding",
+                item: "willows-map",
+                actor: "willows-swede"
               }
             ],
             requires: [
@@ -21826,6 +21817,34 @@
                 value: false
               }
             ]
+          },
+          "willows-vodnik": {
+            name: "The Vodn\xEDk",
+            text: "A small old man in a green coat that never dries. Water runs from his left coat-tail, and a puddle spreads wherever he sits.",
+            place: "willows-thicket",
+            home: "willows-thicket",
+            travels: false,
+            portrait: "assets/willows/vodnik.webp",
+            seed: "The vodn\xEDk, the water-man of this reach of the Danube.",
+            tastes: {
+              likes: "A fair trade, and tobacco for what the river took",
+              sore: "A broken bargain",
+              reason: "I keep what the river takes, and the souls of the drowned under my lidded cups. A fair trade I pay in full."
+            },
+            values: {
+              "willows-map": 10
+            },
+            want: {
+              kind: "item",
+              target: "willows-pipe",
+              minTrust: 1
+            },
+            appearsWhen: [
+              {
+                kind: "daylight",
+                phase: "night"
+              }
+            ]
           }
         },
         items: {
@@ -21833,7 +21852,7 @@
             name: "Worn Paddle",
             startLevel: 11,
             text: "One wooden canoe paddle. Its blade has been scraped strangely thin.",
-            persona: "A long wooden canoe paddle with a blade scraped strangely thin. Part of the Swede's kit; it belongs at the camp.",
+            persona: "A long wooden canoe paddle with a blade scraped strangely thin. The canoe needs it at the landing.",
             holder: "willows-bank",
             art: "assets/willows/paddle.png",
             sealed: {},
@@ -21862,24 +21881,17 @@
             name: "Tent Rope",
             startLevel: 6,
             text: "A spare coil of hemp rope from the Swede's tent, long enough to reach the water from a high bank.",
-            persona: "A spare coil of sound hemp rope, long enough to lower from a bank to the water. Part of the Swede's kit; it belongs at the camp.",
-            holder: "willows-landing",
+            persona: "A spare coil of sound hemp rope, long enough to lower from a bank to the water. The Swede keeps it by him.",
+            holder: "willows-swede",
             art: "assets/willows/rope.png"
           },
-          "willows-sheet": {
-            name: "Waterproof Sheet",
-            text: "A folded waterproof sheet, stiff with river damp.",
-            persona: "A folded dark waterproof camping sheet. Part of the Swede's kit; it belongs at the camp.",
-            holder: "willows-thicket",
-            art: "assets/willows/sheet.png"
-          },
-          "willows-provisions": {
-            name: "Food Sack",
-            startLevel: 6,
-            text: "A canvas sack holds oatmeal, potatoes, onions and tea. Its tied mouth smells faintly of smoke.",
-            persona: "A canvas food sack holding oatmeal, potatoes, onions and tea. Part of the Swede's kit; it belongs at the camp.",
-            holder: "willows-landing",
-            art: "assets/willows/provisions.png"
+          "willows-map": {
+            name: "The Swede's Map",
+            startLevel: 11,
+            text: "The Swede's Danube map, soft with river water, his way home traced along the folds.",
+            persona: "The Swede's map of the flooded Danube. The river took it from him, and the vodn\xEDk keeps it now. In the Swede's hands it holds his calm.",
+            holder: "willows-vodnik",
+            art: "assets/willows/map.png"
           },
           "willows-pipe": {
             name: "The Swede's Pipe",
@@ -21902,28 +21914,6 @@
               {
                 kind: "set_flag",
                 key: "willows-hull-seen",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-count-stores",
-            subject: "willows-camp",
-            at: "willows-camp",
-            text: "The food sack is lighter than it was. Oatmeal and tea for another morning. The bread is gone, and the space where it lay is strangely clean.",
-            summary: "The camp stores were counted. Oatmeal and tea remain; the bread is missing.",
-            requires: [
-              {
-                kind: "item_near",
-                item: "willows-provisions",
-                place: "willows-camp"
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-stores-counted",
                 value: true
               }
             ],
@@ -22100,8 +22090,8 @@
             id: "willows-compare-signs",
             subject: "willows-swede",
             at: "willows-camp",
-            text: "The Swede hears out the slit hull, the missing bread and the marks beneath the roots. He lays his hands flat on his knees. The fire crackles between us.",
-            summary: "The Swede and the traveller compared the canoe damage, the missing bread and the marks beneath the roots.",
+            text: "The Swede hears out the slit hull and the marks beneath the roots. He lays his hands flat on his knees. The fire crackles between us.",
+            summary: "The Swede and the traveller compared the canoe damage and the marks beneath the roots.",
             requires: [
               {
                 kind: "met",
@@ -22110,11 +22100,6 @@
               {
                 kind: "flag",
                 key: "willows-hull-seen",
-                value: true
-              },
-              {
-                kind: "flag",
-                key: "willows-stores-counted",
                 value: true
               },
               {
@@ -22219,7 +22204,7 @@
         },
         bridge: {
           id: "greek-ship-willows",
-          description: "On a misty night, while the Charybdis lies at Black Pond or sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Swede's kit is all at his camp, the mended canoe also runs between the landing and Black Pond, for anyone."
+          description: "On a misty night, while the Charybdis lies at Black Pond or sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs between the landing and Black Pond, for anyone."
         },
         values: {
           "willows-swede": {
@@ -22313,26 +22298,16 @@
               {
                 kind: "item_near",
                 item: "willows-paddle",
-                place: "willows-camp"
+                place: "willows-landing"
               },
               {
-                kind: "item_near",
-                item: "willows-sheet",
-                place: "willows-camp"
-              },
-              {
-                kind: "item_near",
-                item: "willows-rope",
-                place: "willows-camp"
-              },
-              {
-                kind: "item_near",
-                item: "willows-provisions",
-                place: "willows-camp"
+                kind: "holding",
+                item: "willows-map",
+                actor: "willows-swede"
               }
             ],
             scenery: {
-              open: "The mended canoe waits at the water's edge, with its paddle, coiled rope and folded sheet.",
+              open: "The mended canoe waits at the water's edge, its paddle laid ready across the thwarts.",
               backdrop: "assets/willows/landing-mended.webp"
             }
           },
@@ -22346,22 +22321,12 @@
               {
                 kind: "item_near",
                 item: "willows-paddle",
-                place: "willows-camp"
+                place: "willows-landing"
               },
               {
-                kind: "item_near",
-                item: "willows-sheet",
-                place: "willows-camp"
-              },
-              {
-                kind: "item_near",
-                item: "willows-rope",
-                place: "willows-camp"
-              },
-              {
-                kind: "item_near",
-                item: "willows-provisions",
-                place: "willows-camp"
+                kind: "holding",
+                item: "willows-map",
+                actor: "willows-swede"
               }
             ]
           }
@@ -27166,7 +27131,7 @@
       return w.kind === "place" && Object.keys(cards).join() === "crossing" && crossings.some((c) => c.id === cards.crossing && c.from === w.target && c.unlockWhen?.length);
     if (verb === "lay")
       return w.kind === "place" && Object.keys(cards).every((key2) => ["items", "finish"].includes(key2)) && Array.isArray(cards.items) && cards.items.length >= 1 && cards.items.length <= 3 && new Set(cards.items).size === cards.items.length && cards.items.every((item) => Object.hasOwn(s.items, item)) && (cards.finish === void 0 || packOf(w.target)?.avatars && Object.values(packOf(w.target).avatars).some(
-        (resident) => resident.want?.target === w.target && resident.want?.step?.verb === "lay" && resident.want.step.finish === cards.finish && JSON.stringify(resident.want.step.items) === JSON.stringify(cards.items)
+        (resident2) => resident2.want?.target === w.target && resident2.want?.step?.verb === "lay" && resident2.want.step.finish === cards.finish && JSON.stringify(resident2.want.step.items) === JSON.stringify(cards.items)
       ));
     const home = verb === "bring" && w.story && !cards.to;
     const gift = verb === "give" && w.story;
@@ -29137,6 +29102,7 @@
   var isPackActor = (id) => Object.hasOwn(packPeople, id) && !humanAvatar(id);
   var isPackPlace = (id) => Object.hasOwn(packPlaces, id);
   var packOf = (id) => packDefinition(entities[id]?.packId);
+  var resident = (id) => packPeople[id] || null;
   var roamingQuestActor = (id, world = null) => packPeople[id]?.roamingQuest === "latest-completion" && (!world || conditionsMet(world, packPeople[id].packId, packPeople[id].requires));
   var freed = (world, id) => !!world && Array.isArray(packPeople[id]?.stayUntil) && conditionsMet(world, packPeople[id].packId, packPeople[id].stayUntil, id);
   var packJourneyDestination = (world, id) => journeyNextPlace(world, packOf(id), id);
@@ -29286,6 +29252,8 @@
       if (humanAvatar(holder2) && !humanPresent(world, holder2) && !residentAvatar(world, holder2))
         return false;
       if (holder2 === BOARDY && !boardyActive(world)) return false;
+      if (resident(holder2)?.appearsWhen?.length && !entityEnabled(world, holder2))
+        return false;
     }
     if (humanAvatar(id) && !humanPresent(world, id) && !residentAvatar(world, id))
       return false;
@@ -29911,13 +29879,13 @@
   }
   var lifeField = (id, key2) => own(world_life_default.residents?.[id], key2) ? world_life_default.residents[id][key2] : void 0;
   function homeOf2(id, world) {
-    const resident = packPeople[id];
-    const next = resident?.homeWhen;
-    if (world && next && conditionsMet(world, resident.packId, next.requires, id))
+    const resident2 = packPeople[id];
+    const next = resident2?.homeWhen;
+    if (world && next && conditionsMet(world, resident2.packId, next.requires, id))
       return next.place;
     const post = world ? factionPost(world, id) : null;
     if (post) return post.from;
-    return resident?.home ?? forest_default.people[id]?.home ?? humanAvatar(id)?.home?.id ?? resident?.place ?? null;
+    return resident2?.home ?? forest_default.people[id]?.home ?? humanAvatar(id)?.home?.id ?? resident2?.place ?? null;
   }
   var adjacency = null;
   var hopTables = /* @__PURE__ */ new Map();
@@ -30742,14 +30710,14 @@
   function spreadVoidTokens(world) {
     if (world.voidTokensSpread) return;
     world.voidTokensSpread = true;
-    const out = ELYSIUM_MODEL_IDS.filter((resident) => {
-      const record9 = world.elysiumEncounters?.[resident];
-      const item = world.items[elysiumModelToken(resident)];
-      return record9 && !record9.returnedAt && item && item.holder !== resident;
+    const out = ELYSIUM_MODEL_IDS.filter((resident2) => {
+      const record9 = world.elysiumEncounters?.[resident2];
+      const item = world.items[elysiumModelToken(resident2)];
+      return record9 && !record9.returnedAt && item && item.holder !== resident2;
     });
-    for (const resident of out) world.items[elysiumModelToken(resident)].holder = resident;
-    for (const resident of out) {
-      const token = elysiumModelToken(resident), item = world.items[token];
+    for (const resident2 of out) world.items[elysiumModelToken(resident2)].holder = resident2;
+    for (const resident2 of out) {
+      const token = elysiumModelToken(resident2), item = world.items[token];
       const place = elysiumTokenLanding(world, token);
       if (!place) continue;
       item.holder = place;
@@ -31552,8 +31520,7 @@
     "hoppycat-unfinished-prism": "hoppycat-prism-foundry",
     "ratiradio-station-key": "pond",
     "willows-pipe": "willows-swede",
-    "willows-rope": "willows-bank",
-    "willows-sheet": "willows-landing"
+    "willows-rope": "willows-bank"
   };
 
   // v2/card-game/world/moved-homes.mjs
@@ -34708,8 +34675,8 @@
       const scarf = avatarImage(world, id) === scarfPortrait(id);
       return `assets/shared/characters/${id}-sleeping${scarf ? "-scarf" : ""}.webp`;
     }
-    const resident = residentSleepPortraits[residentSleepAliases[id] ?? id];
-    if (resident) return resident;
+    const resident2 = residentSleepPortraits[residentSleepAliases[id] ?? id];
+    if (resident2) return resident2;
     return ["moth", "keeper"].includes(id) ? `assets/sleep/${id}-sleeping.webp` : null;
   }
 

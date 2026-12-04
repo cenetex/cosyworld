@@ -8819,6 +8819,15 @@
       "phone": "assets/optimized/phone/webp/willows/landing.webp",
       "phoneHash": "8fad27a6976112a845f4e48d87f111c1cc918a02f1a5a944897684ef88841c1e"
     },
+    "assets/willows/map.png": {
+      "sourceHash": "d792e96b98f682a901f9022925bb3b42b12c916510c93690980cde4d614b3468",
+      "stage": "assets/optimized/stage/png/willows/map.webp",
+      "stageHash": "96a9367f9f2f1be338d8e9387d9783efd956957fdf468859d20b88bedab45806",
+      "card": "assets/optimized/card/png/willows/map.webp",
+      "cardHash": "6eb35bcdcf3a523adddae2a084fc4d5b131837635066390aef75a7f46c78fb18",
+      "phone": "assets/optimized/phone/png/willows/map.webp",
+      "phoneHash": "bdf44ee8ab386aa2d7700d96331283feacbceb194554b1e4bc85c551c47f5bcd"
+    },
     "assets/willows/notebook-chapter.png": {
       "sourceHash": "d7d5191892dbc4f6ab9768b39a54582dd3250edefdf7820b0d7c4b5274276a6c",
       "stage": "assets/optimized/stage/png/willows/notebook-chapter.webp",
@@ -8846,15 +8855,6 @@
       "phone": "assets/optimized/phone/png/willows/pipe.webp",
       "phoneHash": "35f54305aa281cf1476aa60e18d72e62ee2587d30920903ba913f36d59de24e8"
     },
-    "assets/willows/provisions.png": {
-      "sourceHash": "67ff40dd6d2e665d05fc81cc739d00debdd5db7c97587427324034cb5dcf220c",
-      "stage": "assets/optimized/stage/png/willows/provisions.webp",
-      "stageHash": "c5a7b4ced02dc3a83dd49c316e2bfb15ddfbef1aa74bbf3f14109222f57fee4d",
-      "card": "assets/optimized/card/png/willows/provisions.webp",
-      "cardHash": "bba78deae514c40409845446fb39dfe81d6b3f7e85a71faa47d1510da43db5a0",
-      "phone": "assets/optimized/phone/png/willows/provisions.webp",
-      "phoneHash": "be9d0d4a6f1aa71b875f6440d8c415a60b7fdda1b110cf6c07b584ea78514e8d"
-    },
     "assets/willows/rope.png": {
       "sourceHash": "00ed54fffb54e2535f44eadbe68c45c89b5ec4fd08d2f82852ccf3ade865f6ea",
       "stage": "assets/optimized/stage/png/willows/rope.webp",
@@ -8863,15 +8863,6 @@
       "cardHash": "e981361161de52b6818ce2ba3ec4f7a5f61738490337f67bc5487e66eebbeed7",
       "phone": "assets/optimized/phone/png/willows/rope.webp",
       "phoneHash": "5ec3279b3fde683f9b7b67da07a4fff64e64f259afcd91f69106e2367d1c3179"
-    },
-    "assets/willows/sheet.png": {
-      "sourceHash": "8eedda5b40290ae4ed32d2af1ad1a2a9dac9f3bf7a80701558d21b19fc60a4f0",
-      "stage": "assets/optimized/stage/png/willows/sheet.webp",
-      "stageHash": "210e29baa2f68e38eb572913cb556a753d35b034a0a9aab40b7315eab675694e",
-      "card": "assets/optimized/card/png/willows/sheet.webp",
-      "cardHash": "b84f6f237a9589fce610c2fc882c132a1eb7e654387c2bd618083b697622e540",
-      "phone": "assets/optimized/phone/png/willows/sheet.webp",
-      "phoneHash": "4b6289309542eb88194984b2a7d3ea0edbc70526aa9892f794d01c8fa6e0bbea"
     },
     "assets/willows/swede-listening-uncanny.webp": {
       "sourceHash": "1a4438993356470e6ca0d1ff9199ceeae3d0ecc9ea9091c689993ab132763cba",
@@ -8989,6 +8980,15 @@
       "cardHash": "1e86395ab9425d4083a138e3e7fe2a72fbd71370685182d309c20c2b1b4c3646",
       "phone": "assets/optimized/phone/webp/willows/thicket.webp",
       "phoneHash": "1afb03661eb3af33fcde7183f480814c21051c8eaf33c7a7fdd95f91614543b0"
+    },
+    "assets/willows/vodnik.webp": {
+      "sourceHash": "1db3b7c747698ebbaa7a4cc2aad4156d9c9f59d225b5d0f4f1bf8f4b92d19729",
+      "stage": "assets/willows/vodnik.webp",
+      "stageHash": "1db3b7c747698ebbaa7a4cc2aad4156d9c9f59d225b5d0f4f1bf8f4b92d19729",
+      "card": "assets/optimized/card/webp/willows/vodnik.webp",
+      "cardHash": "a83ebb6db68a35789c4d717c7f9ca729aa499de08bdb4d4545cb4d616e70a2c5",
+      "phone": "assets/optimized/phone/webp/willows/vodnik.webp",
+      "phoneHash": "099a13ef362e079884030450214dccfb12b2e0659193a7b5485a5d1c966b4f81"
     },
     "assets/wittgenstein/wittgenstein-sleeping.webp": {
       "sourceHash": "fe2593fbbf9b9671145bfd0fc117b6ebd6852e7f5b1aef8335a6df4393b97419",
