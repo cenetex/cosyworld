@@ -79,17 +79,39 @@ pub(super) fn invents_item(text: &str, known: &BTreeSet<String>) -> bool {
     })
 }
 
+pub(super) fn acting_avatar(context: &Context) -> &str {
+    context
+        .acting_avatar
+        .as_deref()
+        .or_else(|| {
+            context
+                .outcome
+                .as_ref()
+                .and_then(|outcome| outcome.avatars.first())
+                .map(|avatar| avatar.id.as_str())
+        })
+        .unwrap_or("vale")
+}
+
 /// A kept thought or dream the prompt may carry: it names no one and no
 /// item kind the scene does not know, so a retired or invented thing in an
 /// old save does not return.
 pub(super) fn grounded(text: &str, known: &BTreeSet<String>) -> bool {
-    !invents_item(text, known)
+    let norm = text.replace('\u{2019}', "'");
+    let lower = norm.to_lowercase();
+    !invents_item(&norm, known)
         && profiles()
             .as_object()
             .expect("profiles")
             .iter()
             .all(|(id, p)| {
-                known.contains(id) || !p["name"].as_str().is_some_and(|n| mentions(text, n))
+                known.contains(id)
+                    || !p["name"].as_str().is_some_and(|n| {
+                        let n_norm = n.replace('\u{2019}', "'");
+                        let n_lower = n_norm.to_lowercase();
+                        mentions(&norm, &n_norm)
+                            || (!generic_noun(&n_lower) && mentions(&lower, &n_lower))
+                    })
             })
 }
 
@@ -102,11 +124,27 @@ fn item_names() -> &'static [(String, String)] {
             .iter()
             .filter(|(_, p)| p["kind"] == "item")
             .filter_map(|(id, p)| {
-                let name = p["name"].as_str()?.to_lowercase();
+                let name = p["name"].as_str()?.to_lowercase().replace('\u{2019}', "'");
                 let name = name.strip_prefix("the ").unwrap_or(&name).to_string();
                 Some((id.clone(), name))
             })
             .collect()
+    })
+}
+
+fn has_claim(sentence: &str, verb: &str, label: &str) -> bool {
+    const DETS: &[&str] = &[
+        "", "the ", "my ", "your ", "a ", "an ", "you the ", "him the ", "her the ",
+    ];
+    sentence.match_indices(verb).any(|(at, _)| {
+        at > 0
+            && sentence.as_bytes()[at - 1] == b' '
+            && DETS.iter().any(|det| {
+                sentence[at + verb.len()..]
+                    .strip_prefix(det)
+                    .and_then(|after_det| after_det.strip_prefix(label))
+                    .is_some_and(|tail| tail.chars().next().is_none_or(|c| !c.is_alphanumeric()))
+            })
     })
 }
 
@@ -147,7 +185,7 @@ pub(super) fn false_claims(context: &Context, speaker: &str, text: &str) -> Vec<
         .chain(context.events.iter())
         .chain(entity.memories.iter().map(|m| &m.text))
         .chain(entity.facts.iter())
-        .map(|t| t.to_lowercase())
+        .map(|t| t.to_lowercase().replace('\u{2019}', "'"))
         .collect();
     let did = |label: &str, forms: &[&str]| {
         record.iter().any(|t| {
@@ -164,13 +202,12 @@ pub(super) fn false_claims(context: &Context, speaker: &str, text: &str) -> Vec<
         }
         let s = format!(" {}", sentence.to_lowercase().replace('\u{2019}', "'"));
         for (id, label) in item_names() {
+            if !s.contains(label.as_str()) {
+                continue;
+            }
             let deeds = DEED.iter().map(|(verb, forms)| (*verb, Some(*forms)));
             for (verb, forms) in HOLD.iter().map(|verb| (*verb, None)).chain(deeds) {
-                let claimed = [
-                    "", "the ", "my ", "your ", "a ", "an ", "you the ", "him the ", "her the ",
-                ]
-                .iter()
-                .any(|det| s.contains(&format!(" {verb}{det}{label}")));
+                let claimed = has_claim(&s, verb, label);
                 let supported = match forms {
                     None => holds(id, label),
                     Some(forms) => did(label, forms),
@@ -195,5 +232,51 @@ mod tests {
         assert!(file.contains(&"water".to_string()));
         assert!(file.iter().all(|noun| generic_noun(noun)));
         assert!(!generic_noun("map"));
+    }
+
+    #[test]
+    fn acting_avatar_resolves_local_outcome_actor_before_defaulting_to_vale() {
+        let mut c = super::super::tests::context();
+        c.acting_avatar = None;
+        c.outcome = Some(TurnOutcome {
+            card: CardOutcome {
+                kind: "talk".into(),
+                target: Some("moth".into()),
+                item: None,
+                receive: None,
+                destination: None,
+                accepted: None,
+                want_met: None,
+            },
+            avatars: vec![AvatarOutcome {
+                id: "mara".into(),
+                location: "pond".into(),
+                holding: vec![],
+                held_item: None,
+                travel: None,
+            }],
+            items: vec![],
+            observations: vec![],
+        });
+        assert_eq!(acting_avatar(&c), "mara");
+        c.acting_avatar = Some("ash".into());
+        assert_eq!(acting_avatar(&c), "ash");
+        c.acting_avatar = None;
+        c.outcome = None;
+        assert_eq!(acting_avatar(&c), "vale");
+    }
+
+    #[test]
+    fn false_claims_enforce_word_boundaries_and_normalize_apostrophes() {
+        let c = super::super::tests::context();
+        assert!(false_claims(&c, "vale", "I have honeyed tea.").is_empty());
+        assert!(!false_claims(&c, "vale", "I have the honey.").is_empty());
+        if let Some((_, label)) = item_names().iter().find(|(_, l)| l.contains('\'')) {
+            let line = format!("I have {label}.");
+            assert!(
+                !false_claims(&c, "vale", &line).is_empty(),
+                "expected claim for {label}"
+            );
+        }
     }
 }

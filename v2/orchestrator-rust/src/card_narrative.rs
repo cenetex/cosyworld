@@ -1845,7 +1845,7 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
         };
         // The play itself, once, for the two it joins: a gift as custody
         // tells it ("I gave the Bell to The keeper."), a stance here.
-        let actor = context.acting_avatar.as_deref().unwrap_or("vale");
+        let actor = grounding::acting_avatar(context);
         told = (id == actor || card.target.as_deref() == Some(id))
             && ((card.kind == "give" && card.accepted != Some(false)) || stance.is_some());
         if let (Some(stance), Some(target)) = (stance, card.target.as_deref()) {
@@ -2018,7 +2018,7 @@ fn witnessed(entity: &Entity, line: &SpokenLine) -> bool {
 /// The one past line a speaker answers: the acting avatar's latest line
 /// it heard, when this turn's Talk is aimed at it.
 fn answered<'a>(context: &'a Context, entity: &Entity) -> Option<&'a SpokenLine> {
-    let actor = context.acting_avatar.as_deref().unwrap_or("vale");
+    let actor = grounding::acting_avatar(context);
     let card = &context.outcome.as_ref()?.card;
     if card.kind != "talk" || card.target.as_deref() != Some(&entity.id) || entity.id == actor {
         return None;
@@ -2075,7 +2075,7 @@ fn listener(context: &Context, id: &str) -> Option<String> {
         return None;
     }
     let others: Vec<_> = context.speakers.iter().filter(|s| *s != id).collect();
-    let actor = context.acting_avatar.as_deref().unwrap_or("vale");
+    let actor = grounding::acting_avatar(context);
     if id != actor && others.iter().any(|s| *s == actor) {
         Some(actor.to_string())
     } else {
