@@ -19783,6 +19783,16 @@
           "portrait": "assets/willows/swede.webp",
           "poses": [
             {
+              "portrait": "assets/willows/swede-pipe.webp",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "willows-pipe",
+                  "actor": "willows-swede"
+                }
+              ]
+            },
+            {
               "portrait": "assets/willows/swede-worried.webp",
               "requires": [
                 {
@@ -19836,6 +19846,76 @@
           "home": "willows-thicket",
           "anchored": true,
           "portrait": "assets/willows/vodnik.webp",
+          "poses": [
+            {
+              "portrait": "assets/willows/vodnik-pipe-and-map.webp",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "willows-pipe",
+                  "actor": "willows-vodnik"
+                },
+                {
+                  "kind": "holding",
+                  "item": "willows-map",
+                  "actor": "willows-vodnik"
+                }
+              ]
+            },
+            {
+              "portrait": "assets/willows/vodnik-pipe.webp",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "willows-pipe",
+                  "actor": "willows-vodnik"
+                }
+              ]
+            },
+            {
+              "portrait": "assets/willows/vodnik-empty-handed.webp",
+              "requires": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "willows-map",
+                    "actor": "willows-vodnik"
+                  }
+                }
+              ]
+            },
+            {
+              "portrait": "assets/willows/vodnik-worried.webp",
+              "requires": [
+                {
+                  "kind": "flag",
+                  "key": "willows-mark-seen",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "portrait": "assets/willows/vodnik-listening.webp",
+              "requires": [
+                {
+                  "kind": "flag",
+                  "key": "willows-humming-heard",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "portrait": "assets/willows/vodnik-seated.webp",
+              "requires": [
+                {
+                  "kind": "flag",
+                  "key": "willows-hollows-seen",
+                  "value": true
+                }
+              ]
+            }
+          ],
           "seed": "The vodník, the water-man of this reach of the Danube.",
           "tastes": {
             "likes": "A fair trade, and tobacco for what the river took",

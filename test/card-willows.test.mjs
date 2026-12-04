@@ -2,6 +2,8 @@ import "./helpers/no-dwell.mjs";
 import { selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { describe, expect, it } from "vitest";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
+import { combatPortrait } from "../v2/card-game/combat-portraits.mjs";
+import { uncannyVariant } from "../v2/card-game/transitions.mjs";
 import { summonTransport } from "../v2/card-game/pack-transport.mjs";
 import {
   createWorld,
@@ -171,6 +173,9 @@ describe("The Willows", () => {
     expect(world.actors["willows-swede"].trust.vale ?? 0).toBeLessThan(2);
     world = act(world, { kind: "give", item: PIPE, target: "willows-swede" });
     expect(world.items[PIPE].holder).toBe("willows-swede");
+    expect(portrait("willows-swede", null, world)).toBe(
+      "./assets/willows/swede-pipe.webp",
+    );
     expect(world.packs.willows.flags["willows-pipe-lit"]).toBeFalsy();
     world = act(world, { kind: "talk", target: "willows-swede" });
     expect(world.packs.willows.flags["willows-pipe-lit"]).toBe(true);
@@ -426,6 +431,59 @@ describe("The Willows", () => {
       expect.arrayContaining(["talk", "threaten"]),
     );
     expect(night.items[MAP].holder).toBe(VODNIK);
+  });
+
+  it("shows the map and pipe with their current holders", () => {
+    let world = meetVodnik(createWorld({ seed: 7 }));
+    const sprite = (state = world) => portrait(VODNIK, null, state);
+    const art = "./assets/willows/vodnik";
+    expect(sprite()).toBe(art + ".webp");
+    expect(uncannyVariant(sprite())).toBe("assets/willows/vodnik-uncanny.webp");
+    const discovered = structuredClone(world);
+    for (const [flag, pose] of [
+      ["willows-hollows-seen", "seated"],
+      ["willows-humming-heard", "listening"],
+      ["willows-mark-seen", "worried"],
+    ]) {
+      discovered.packs.willows.flags[flag] = true;
+      expect(sprite(discovered)).toBe(art + `-${pose}.webp`);
+      expect(uncannyVariant(sprite(discovered))).toBe(
+        `assets/willows/vodnik-${pose}-uncanny.webp`,
+      );
+    }
+    for (const pose of ["attack", "guard", "hit"])
+      expect(combatPortrait(VODNIK, pose, sprite(), "left")).toBe(
+        `./assets/combat/willows-vodnik-${pose}.webp`,
+      );
+
+    const sleeping = {
+      place: "willows-thicket",
+      since: world.turn,
+      until: world.turn + 1,
+    };
+    discovered.actors[VODNIK].sleeping = sleeping;
+    expect(sprite(discovered)).toBe(
+      "./assets/sleep/residents/willows-vodnik-sleeping.webp",
+    );
+
+    world = take(world, "pipe");
+    world = act(world, { kind: "trade", item: PIPE, receive: MAP });
+    expect(sprite()).toBe(art + "-pipe.webp");
+    expect(combatPortrait(VODNIK, "guard", sprite(), "left")).toBeNull();
+
+    const lostPipe = structuredClone(world);
+    lostPipe.items[PIPE].holder = "willows-thicket";
+    expect(sprite(lostPipe)).toBe(art + "-empty-handed.webp");
+
+    const gift = structuredClone(discovered);
+    delete gift.actors[VODNIK].sleeping;
+    gift.items[PIPE].holder = VODNIK;
+    expect(sprite(gift)).toBe(art + "-pipe-and-map.webp");
+
+    world.actors[VODNIK].sleeping = { ...sleeping, until: world.turn + 1 };
+    expect(sprite()).toBe(
+      "./assets/sleep/residents/willows-vodnik-empty-handed-sleeping.webp",
+    );
   });
 
   it("leaves the pipe on the road where the vodník stands, night after night", () => {
