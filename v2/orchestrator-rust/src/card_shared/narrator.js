@@ -21542,14 +21542,14 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 6,
+        revision: 7,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
         tone: "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the paddle at the landing and the map in the Swede's hands.",
         entry: "willows-landing",
         continuity: {
           startingEra: "willows-island",
-          policy: "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodn\xEDk keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it. Then the Swede roams like any resident, with River Camp his home.",
+          policy: "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodn\xEDk keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it. The Swede leaves the island only while he holds his pipe, with River Camp his home.",
           groups: []
         },
         places: {
@@ -21645,10 +21645,9 @@
           "willows-thicket": {
             name: "Willow Thicket",
             text: "Low willow branches crowd a narrow track. Smooth little hollows mark the sand between their roots. The camp shows through one gap; the riverbank lies beyond another.",
-            persona: "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. The water-man stands on our track and lets no one by to the bank. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
+            persona: "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. By night the water-man stands on our track. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
             exits: [
-              "willows-camp",
-              "willows-bank"
+              "willows-camp"
             ],
             backdrop: "assets/willows/thicket.webp",
             backdrops: [
@@ -21690,11 +21689,7 @@
                 ]
               }
             ],
-            voice: "Speak as the willows together, using we, us and our in one to three very short sentences. Use terse fragments and the rhythm of a count repeated. Draw on the number of travellers, the recorded paces, or the leaves in the current scene. Let leaning, rustling, or a change in distance carry the unease. Give no reasons.",
-            road: [
-              "willows-camp",
-              "willows-bank"
-            ]
+            voice: "Speak as the willows together, using we, us and our in one to three very short sentences. Use terse fragments and the rhythm of a count repeated. Draw on the number of travellers, the recorded paces, or the leaves in the current scene. Let leaning, rustling, or a change in distance carry the unease. Give no reasons."
           },
           "willows-bank": {
             name: "Crumbling Bank",
@@ -21776,6 +21771,11 @@
                 {
                   kind: "holding",
                   item: "willows-map",
+                  actor: "willows-swede"
+                },
+                {
+                  kind: "holding",
+                  item: "willows-pipe",
                   actor: "willows-swede"
                 }
               ]
@@ -21947,17 +21947,29 @@
                 conditions: [
                   {
                     kind: "holding",
-                    item: "willows-map",
-                    actor: "willows-vodnik"
-                  },
-                  {
-                    kind: "holding",
                     item: "willows-pipe",
                     actor: "willows-vodnik"
                   },
                   {
                     kind: "daylight",
                     phase: "night"
+                  }
+                ]
+              },
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-vodnik"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "beaten",
+                      actor: "willows-vodnik"
+                    }
                   }
                 ]
               }
@@ -22019,6 +22031,35 @@
             art: "assets/willows/pipe.png"
           }
         },
+        routes: [
+          {
+            from: "willows-thicket",
+            to: "willows-bank",
+            requires: [
+              {
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "holding",
+                    item: "willows-pipe",
+                    actor: "willows-vodnik"
+                  },
+                  {
+                    kind: "beaten",
+                    actor: "willows-vodnik"
+                  }
+                ]
+              }
+            ],
+            sealed: {
+              quest: {
+                kind: "item",
+                target: "willows-pipe",
+                to: "willows-vodnik"
+              }
+            }
+          }
+        ],
         choices: [
           {
             id: "willows-examine-hull",
@@ -22346,24 +22387,6 @@
                     dock: "@sea"
                   }
                 ]
-              },
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "holding",
-                      item: "willows-map",
-                      role: "actor"
-                    }
-                  },
-                  {
-                    kind: "holding",
-                    item: "willows-pipe",
-                    role: "actor"
-                  }
-                ]
               }
             ],
             scenery: {
@@ -22401,24 +22424,6 @@
                     dock: "@sea"
                   }
                 ]
-              },
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "holding",
-                      item: "willows-map",
-                      role: "actor"
-                    }
-                  },
-                  {
-                    kind: "holding",
-                    item: "willows-pipe",
-                    role: "actor"
-                  }
-                ]
               }
             ],
             scenery: {
@@ -22441,24 +22446,6 @@
                 kind: "holding",
                 item: "willows-map",
                 actor: "willows-swede"
-              },
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "holding",
-                      item: "willows-map",
-                      role: "actor"
-                    }
-                  },
-                  {
-                    kind: "holding",
-                    item: "willows-pipe",
-                    role: "actor"
-                  }
-                ]
               }
             ],
             scenery: {
@@ -22482,24 +22469,6 @@
                 kind: "holding",
                 item: "willows-map",
                 actor: "willows-swede"
-              },
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "holding",
-                      item: "willows-map",
-                      role: "actor"
-                    }
-                  },
-                  {
-                    kind: "holding",
-                    item: "willows-pipe",
-                    role: "actor"
-                  }
-                ]
               }
             ]
           }
@@ -26157,7 +26126,7 @@
       "greek-ajax-odysseus": { range: 1 },
       "hoppycat-nix-fermata": { sleep: { from: 46, to: 22 } },
       "greek-guard": { range: 0, sleep: null, guards: "greek-battlefield" },
-      "willows-vodnik": { sleep: null, guards: "willows-bank" },
+      "willows-vodnik": { sleep: null },
       "greek-creon": { range: 0 },
       "greek-ismene": { range: 0 },
       "greek-shipmaster": { sails: true, sleep: { from: 30, to: 45 } },
@@ -26165,10 +26134,7 @@
       "greek-rhapsode": { sleep: null },
       boardyai: { sleep: null }
     },
-    guardable: [
-      { from: "greek-gate", to: "greek-battlefield" },
-      { from: "willows-thicket", to: "willows-bank" }
-    ]
+    guardable: [{ from: "greek-gate", to: "greek-battlefield" }]
   };
 
   // v2/card-game/faction-schema.mjs
@@ -26631,6 +26597,11 @@
       }
       case "flag":
         return (state?.flags?.[c.key] ?? false) === c.value;
+      case "beaten": {
+        const block = Math.floor(s.turn / DAYLIGHT_TURNS);
+        const nightfall = (block % 2 ? block : block - 1) * DAYLIGHT_TURNS;
+        return Number.isSafeInteger(s.actors[c.actor]?.beatenAt) && s.actors[c.actor].beatenAt >= nightfall;
+      }
       case "talked":
         return talkedDirectly(
           s,
@@ -27915,7 +27886,8 @@
     "home_door",
     "at_war",
     "at_peace",
-    "portrait_ready"
+    "portrait_ready",
+    "beaten"
   ];
   var AT_SEA = "@sea";
   var WEATHER_CONDITIONS = ["clear", "cloud", "rain", "mist"];
@@ -28459,6 +28431,9 @@
           case "talked":
             ok = keysOk(c, ["kind", "person"]) && owns6(avatars, c.person);
             break;
+          case "beaten":
+            ok = keysOk(c, ["kind", "actor"]) && owns6(avatars, c.actor);
+            break;
           case "trusted":
             ok = keysOk(c, ["kind", "actor", "min"]) && owns6(avatars, c.actor) && intOk(c.min, 1, 3);
             break;
@@ -28557,7 +28532,8 @@
       "academy_open",
       "at_war",
       "at_peace",
-      "portrait_ready"
+      "portrait_ready",
+      "beaten"
     ].includes(c?.kind);
     const travelerKind = (cs) => {
       for (const c of Array.isArray(cs) ? cs : []) {
@@ -30172,7 +30148,7 @@
   };
   var ownPost = (id) => lifeField(id, "guards") && !humanAvatar(id) ? { from: homeOf2(id), to: lifeField(id, "guards") } : null;
   function guardPost(id, s) {
-    if (humanAvatar(id) || s && released(s, id)) return null;
+    if (humanAvatar(id)) return null;
     const posts = factionPosts(id);
     if (s && posts.length) return factionPost(s, id);
     return ownPost(id) ?? posts[0] ?? null;

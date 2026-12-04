@@ -169,6 +169,12 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
     }
     case "flag":
       return (state?.flags?.[c.key] ?? false) === c.value;
+    case "beaten": {
+      const block = Math.floor(s.turn / DAYLIGHT_TURNS);
+      const nightfall = (block % 2 ? block : block - 1) * DAYLIGHT_TURNS;
+      return Number.isSafeInteger(s.actors[c.actor]?.beatenAt) &&
+        s.actors[c.actor].beatenAt >= nightfall;
+    }
     case "talked":
       return talkedDirectly(
         s,
@@ -350,13 +356,6 @@ export const crossingOpen = (s, c, senses, actor = senses?.player ?? null) =>
     ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from
     : windowOpen(s, c) && signalReady(s, c, senses)) &&
   c.requires.every((r) => conditionMet(s, r, senses, c.packId, actor));
-const personal = (c) =>
-  c.role === "actor" ||
-  [c.condition, ...(c.conditions || [])].some((r) => r && personal(r));
-export const mayCrossAs = (s, c, actor) =>
-  !c?.requires?.some(
-    (r) => personal(r) && !conditionMet(s, r, null, c.packId, actor),
-  );
 export const crossingBetween = (from, to, s = null) =>
   (s && transportCrossing(s, from, to)) ||
   crossings.find((c) => !c.transport && c.from === from && c.to === to) ||

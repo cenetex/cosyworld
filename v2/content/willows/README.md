@@ -40,23 +40,27 @@ drowned man need light: by day they show to anyone, by night only to someone
 carrying the Lamp from Black Pond. Each sign keeps its flag,
 so the Swede's poses follow it. A sign can be out of reach on a given visit.
 
-The Willow Thicket is a live road (`road: [camp, bank]`), like the Greek
-roads: a place to stand between the camp and the bank, with its own painting,
-its own voice and its own signs. The camp and the bank join only through it.
+The Willow Thicket is a place between the camp and the bank, with its own
+painting, its own voice and its own signs. The camp and the bank join only
+through it. It is not a `road`, because a road's exits are fixed and cannot
+carry the bank's lock.
 
 The kit is three things: the Worn Paddle, the Tent Rope and the Swede's Map.
 The river took the map. The vodník, the Danube water-man, keeps it. He stands
-on the willow road as its guard (`world-life.json` `guards`): while he is there
-the way between the thicket and the bank is shut both ways. He wants the
-Swede's Pipe, which lies on the same road. He will not pick it up himself
-(`minTrust`), so it waits there for the traveller.
+on the willow road only by night (`appearsWhen`). He wants the Swede's Pipe,
+which lies on the same road. He will not pick it up himself (`minTrust`), so it
+waits there for the traveller.
 
-Trade him the pipe and he hands over the map. Holding the pipe releases him
-(`anchored.until`): he leaves his post and roams like any resident, and the road
-stays open. Fight him instead and, beaten at his post, he drops the map on the
-road and is knocked through to the bank (`defeatInStandoff`). Without the map
-he walks only by night (`appearsWhen`), so the road is open by day and he comes
-back to shut it every night.
+The Crumbling Bank is a locked box: the way on from the thicket is a sealed
+route, shut day and night, and its card asks for the pipe given to the vodník.
+The way back from the bank is always open.
+
+Pay him the pipe and he hands over the map. While he holds the pipe, the bank is
+open and he roams like any resident (`anchored.until`). Lose it, and he keeps
+to the road by night again and the bank locks. Beat him instead and he drops
+the map. A defeat is recorded (`beatenAt`), and the `beaten` condition opens the
+bank and keeps him out of sight until the next nightfall. Then he is back on the
+road and the bank is locked.
 
 The Swede holds the Tent Rope and wants his map. He trades the rope for it and
 gives it for nothing else. The paddle hangs face down in the roots below the
@@ -64,20 +68,19 @@ bank (`sealed`) until someone waits there holding the rope and fishes it up
 (`willows-hook-paddle`).
 
 While the paddle lies at the landing and the Swede holds his map, the canoe is
-mended: anyone may paddle it between the landing and Black Pond, and the Swede
-leaves his camp to roam. Take either away and both wait again. Every way off the
-island also asks that whoever carries the map carries the pipe too, so the
-Swede leaves the Willows only with his pipe, alone or invited. Without it he
-roams inside the Willows, with River Camp his home and the map in his hand.
+mended, and anyone may paddle it between the landing and Black Pond. The Swede
+keeps to River Camp until the canoe is open and he holds his pipe as well. Then
+he roams like any resident, by canoe or the ship's mist, with River Camp his
+home. Take the pipe from him and he walks home and stays.
 
 The Swede's Pipe lies somewhere on the island, cold, with sand in the bowl. He
 values it above anything else here. Given back, it stays in his hands; talk
 with him at his fire while he holds it and he smokes and says the one thing he
 will say about the willows ("still they hum"), and trusts the giver enough to
 travel with them (`willows-light-pipe`, trust 2). The pipe is one thing two
-residents want. Trade it to the vodník for a quiet road, and the Swede never
-leaves. Give it to the Swede and he can leave, but the map must be fought for
-and the road shuts every night.
+residents want. Pay it to the vodník and the bank stays open, but the Swede
+never leaves. Give it to the Swede and he can leave, but the vodník must be
+beaten for the map, and the bank locks again every nightfall.
 
 The open canoe crossing selects `landing-mended.webp` by day, using the same
 conditions as travel. Taking the paddle or the map away removes that painting. The ordinary night and dark-mist ship

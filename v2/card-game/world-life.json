@@ -28,7 +28,7 @@
     "greek-ajax-odysseus": { "range": 1 },
     "hoppycat-nix-fermata": { "sleep": { "from": 46, "to": 22 } },
     "greek-guard": { "range": 0, "sleep": null, "guards": "greek-battlefield" },
-    "willows-vodnik": { "sleep": null, "guards": "willows-bank" },
+    "willows-vodnik": { "sleep": null },
     "greek-creon": { "range": 0 },
     "greek-ismene": { "range": 0 },
     "greek-shipmaster": { "sails": true, "sleep": { "from": 30, "to": 45 } },
@@ -36,8 +36,5 @@
     "greek-rhapsode": { "sleep": null },
     "boardyai": { "sleep": null }
   },
-  "guardable": [
-    { "from": "greek-gate", "to": "greek-battlefield" },
-    { "from": "willows-thicket", "to": "willows-bank" }
-  ]
+  "guardable": [{ "from": "greek-gate", "to": "greek-battlefield" }]
 }
