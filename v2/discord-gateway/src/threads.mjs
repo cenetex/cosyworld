@@ -7,6 +7,7 @@ import { begin, hush } from "./turns.mjs";
 const PUBLIC_THREAD = 11;
 const WEEK_MINUTES = 10080;
 const UNKNOWN_CHANNEL = 10003;
+const REFUSED = new Set([50001, 50013, 400, 403]);
 const NAME = 32;
 const SCENE = "scene.webp";
 
@@ -29,15 +30,17 @@ async function scenery(line, deps) {
 async function threadFor(room, line, entry, deps) {
   const { open, log } = deps;
   const threads = entry.threads;
-  if (threads[line.place]) return threads[line.place];
+  if (threads[line.place]) return { id: threads[line.place], refused: false };
+  let refused = false;
   try {
     const name = Array.from(line.placeName || line.place).slice(0, 100).join("");
     const thread = await open(room, { name, type: PUBLIC_THREAD, autoArchiveDuration: WEEK_MINUTES });
     if (typeof thread?.id === "string") threads[line.place] = thread.id;
   } catch (error) {
+    refused = REFUSED.has(error?.code) || REFUSED.has(error?.status);
     log(`thread failed code=${error?.code ?? "error"} guild=${room.guildId} channel=${room.channelId}`);
   }
-  return threads[line.place] ?? null;
+  return { id: threads[line.place] ?? null, refused };
 }
 
 async function voice(line, deps) {
@@ -54,19 +57,20 @@ async function say(room, line, entry, deps) {
   const { send, log } = deps;
   const who = await voice(line, deps);
   for (const retry of [false, true]) {
-    const threadId = await threadFor(room, line, entry, deps);
-    if (!threadId) return false;
+    const { id: threadId, refused } = await threadFor(room, line, entry, deps);
+    if (!threadId) return refused ? "refused" : "failed";
     try {
       await send(room, { content: line.text, threadId, ...who, allowedMentions: { parse: [] } });
-      return true;
+      return "sent";
     } catch (error) {
       if (error?.code === UNKNOWN_CHANNEL) delete threads[line.place];
       if (retry || error?.code !== UNKNOWN_CHANNEL) {
         log(`scene line failed code=${error?.code ?? "error"} guild=${room.guildId} channel=${room.channelId}`);
-        return false;
+        return REFUSED.has(error?.code) || REFUSED.has(error?.status) ? "refused" : "failed";
       }
     }
   }
+  return "failed";
 }
 
 function heardAt(room, line, threadId, at, timers) {
@@ -105,14 +109,29 @@ export async function follow(room, deps) {
     const entry = guildState(state, room.guildId);
     const found = await scenes(room.guildId, entry.scenes ?? null);
     if (!found || (found.cursor === entry.scenes && !found.lines.length)) return;
-    entry.scenes = found.cursor;
+    const prevScenes = entry.scenes;
     entry.threads ??= {};
-    save();
+    if (!found.lines.length) {
+      entry.scenes = found.cursor;
+      save();
+      return;
+    }
     deps = { ...deps, here: { standing: found.standing, lying: found.lying } };
     const spoken = new Set();
+    let failed = false;
+    let lastHandledSeq = null;
     for (const line of found.lines) {
-      if (Number.isFinite(line.at) && now() - line.at > config.DISCORD_SCENE_FRESH_MS) continue;
-      if (!(await say(room, line, entry, deps))) continue;
+      if (Number.isFinite(line.at) && now() - line.at > config.DISCORD_SCENE_FRESH_MS) {
+        if (Number.isSafeInteger(line.seq)) lastHandledSeq = line.seq;
+        continue;
+      }
+      const outcome = await say(room, line, entry, deps);
+      if (outcome === "failed") {
+        failed = true;
+        break;
+      }
+      if (Number.isSafeInteger(line.seq)) lastHandledSeq = line.seq;
+      if (outcome !== "sent") continue;
       stats.actions.scene = (stats.actions.scene ?? 0) + 1;
       if (!line.location) {
         heardAt(room, line, entry.threads[line.place], now(), deps.timers);
@@ -120,8 +139,10 @@ export async function follow(room, deps) {
       }
       await sleep(config.DISCORD_SCENE_GAP_MS);
     }
+    if (!failed) entry.scenes = found.cursor;
+    else if (lastHandledSeq !== null) entry.scenes = lastHandledSeq;
     for (const place of spoken) stir(room, place, found.standing, deps);
-    if (found.lines.length) save();
+    if (entry.scenes !== prevScenes || spoken.size) save();
   } finally {
     room.following = false;
   }
