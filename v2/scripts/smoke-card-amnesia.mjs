@@ -83,7 +83,7 @@ try {
       await uncover("attic");
       if (voiceFails)
         await page.waitForFunction(
-          () => document.querySelector("#dialogue-text")?.textContent.trim() === "Reply unavailable",
+          () => document.querySelector("#dialogue-text")?.textContent.trim() === "…",
         );
       else await page.waitForFunction(() => /Where am I/.test(document.body.innerText));
       assert(!/remember how I got here/.test(await named()), "A scripted line showed");

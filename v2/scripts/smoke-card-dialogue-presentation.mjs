@@ -221,9 +221,9 @@ async function local(width, questAfterWait = false) {
   await until(
     t.page,
     (s) => s.front === "silent" && !s.thinking && !s.typing,
-    "unavailable reply after a failure",
+    "silent reply after a failure",
   );
-  assert.equal(await t.page.locator("#dialogue-text").innerText(), "Reply unavailable");
+  assert.equal(await t.page.locator("#dialogue-text").innerText(), "…");
   await noFailureUi(t.page);
   await t.choose("pond");
   const failed = await until(t.page, (s) => s.panel, "a choice after failure");
@@ -385,7 +385,7 @@ async function reloads(width) {
   held.length = 0;
   await play();
   await held.shift()();
-  await until(t.page, (s) => s.front === "silent", "unavailable reply over the character limit");
+  await until(t.page, (s) => s.front === "silent", "silent reply over the character limit");
   await noFailureUi(t.page);
   assert.deepEqual(t.page.errors, []);
   await t.page.close();

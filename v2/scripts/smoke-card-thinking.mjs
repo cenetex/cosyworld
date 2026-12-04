@@ -95,7 +95,7 @@ try {
         .route.fulfill({ status: 503, json: { error: "fixture" } });
     // A failed reply is a status on the speaker's beat. The next play is available.
     await page.waitForFunction(
-      () => document.querySelector("#dialogue-text").textContent.trim() === "Reply unavailable",
+      () => document.querySelector("#dialogue-text").textContent.trim() === "…",
     );
     assert.equal(await page.locator("#story-retry, #story-error").count(), 0);
     const failed = await snapshot();

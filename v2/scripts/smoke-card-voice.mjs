@@ -365,7 +365,7 @@ try {
     );
     // A failed first line shows a status (#1600).
     await page.waitForFunction(
-      () => document.querySelector("#dialogue-text").textContent.trim() === "Reply unavailable",
+      () => document.querySelector("#dialogue-text").textContent.trim() === "…",
     );
     assert.ok(requests.length >= 1);
     // The status stays visible without an extra note or Retry control.
@@ -382,7 +382,7 @@ try {
     assert.equal(requests.length, asked, "a failed first line is not re-asked");
     assert.equal(
       await page.locator("#dialogue-text").textContent(),
-      "Reply unavailable",
+      "…",
       "the silent beat stays",
     );
     assert.deepEqual(errors, []);

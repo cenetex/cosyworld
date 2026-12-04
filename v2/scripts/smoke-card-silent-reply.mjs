@@ -1,4 +1,4 @@
-// An unavailable reply is shown as status and kept out of the save.
+// A silent reply shows "…" and stays out of the save.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { holdItem, readyActionButton, selectCard } from "./card-browser-helpers.mjs";
@@ -76,7 +76,7 @@ try {
       if (
         (await page.locator("#hand").getAttribute("data-cooling")) ===
           "false" &&
-        shown.has("Reply unavailable")
+        shown.has("…")
       )
         break;
       if (await page.locator("#dialogue-advance").isVisible())
@@ -84,7 +84,7 @@ try {
       await page.waitForTimeout(40);
     }
     assert.equal(quiet, "moth");
-    assert(shown.has("Reply unavailable"), `The stage never showed the reply status: ${[...shown]}`);
+    assert(shown.has("…"), `The stage never showed the reply status: ${[...shown]}`);
     assert.equal(await page.locator("#hand").getAttribute("data-cooling"), "false");
     await page.evaluate(() => document.querySelector("#history-button").click());
     const memories = await page.textContent("#messages");
@@ -101,7 +101,7 @@ try {
       false,
     );
     assert.deepEqual(errors, []);
-    console.log(`An unavailable reply showed a live status and stayed out of the save at ${width}px.`);
+    console.log(`A silent reply showed "…" and stayed out of the save at ${width}px.`);
     await page.close();
   }
 } finally {
