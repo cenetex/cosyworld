@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createRoomMusic } from "../v2/card-game/music.mjs";
+import { createQuestMusic } from "../v2/card-game/quest-music.mjs";
 import {
   BATTLE_BEAT_SECONDS,
   CUE_TRACKS,
@@ -72,8 +73,67 @@ async function table(options = {}) {
     radio: players.ratiradio,
     cues,
     level,
+    players,
   };
 }
+
+it("plays queued Oak rewards through music controls, travel and battle priority", async () => {
+  const rewards = createQuestMusic({ storage: null });
+  const world = { eventSeq: 0, log: [] };
+  rewards.watch(world, "vale", "oak-quest");
+  let sync = () => {};
+  const { music, players, room, cues } = await table({
+    completed(name) {
+      rewards.completed(name);
+      sync();
+    },
+  });
+  let battle = false;
+  sync = () => {
+    rewards.watch(world, "vale", "oak-quest");
+    music.cue(battle ? "battle" : rewards.current, "oak-quest");
+  };
+  const complete = () => {
+    world.log.push({ seq: ++world.eventSeq, verb: "want_met", ownerId: "oak", actorId: "vale" });
+    sync();
+  };
+  music.setEnabled(false);
+  complete();
+  const dreams = players["oak-dreams"], bois = players["oak-bois"];
+  await advance(3000);
+  expect(dreams.paused).toBe(true);
+  music.setEnabled(true);
+  await advance(3000);
+  expect([dreams.paused, dreams.loop, cues.current]).toEqual([false, false, "oak-dreams"]);
+  dreams.currentTime = 25;
+  music.setRoom("station");
+  sync();
+  for (const method of ["setHidden", "setQuiet"]) {
+    music[method](true);
+    await advance(2100);
+    expect(dreams.paused).toBe(true);
+    music[method](false);
+    await advance(500);
+    expect([dreams.paused, dreams.currentTime]).toEqual([false, 25]);
+  }
+  complete();
+  expect(cues.current).toBe("oak-dreams");
+  battle = true;
+  sync();
+  await advance(2500);
+  expect([cues.current, dreams.paused]).toEqual(["battle", true]);
+  battle = false;
+  sync();
+  await advance(2500);
+  dreams.pause();
+  dreams.dispatchEvent(new Event("ended"));
+  await advance(2500);
+  expect([cues.current, bois.paused]).toEqual(["oak-bois", false]);
+  bois.pause();
+  bois.dispatchEvent(new Event("ended"));
+  await advance(2500);
+  expect([cues.current, room.paused, rewards.current]).toEqual([null, false, null]);
+});
 
 it("remembers a started broadcast per world and avatar across reloads", async () => {
   const receipts = new Map();

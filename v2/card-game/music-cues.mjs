@@ -28,6 +28,34 @@ export const RATIRADIO_PERFORMANCE = {
 };
 export const CUE_TRACKS = {
   battle,
+  "oak-dreams": {
+    file: "oak-tree-of-dreams.mp3",
+    title: "Tree of Dreams — ratimics",
+    fadeIn: 2,
+    fadeOut: 2,
+    once: true,
+  },
+  "oak-bois": {
+    file: "oak-bois-lentement.mp3",
+    title: "Bois lentement — ratimics",
+    fadeIn: 2,
+    fadeOut: 2,
+    once: true,
+  },
+  "oak-dreams-2": {
+    file: "oak-tree-of-dreams-2.mp3",
+    title: "Tree of Dreams II — ratimics",
+    fadeIn: 2,
+    fadeOut: 2,
+    once: true,
+  },
+  "oak-bois-2": {
+    file: "oak-bois-lentement-2.mp3",
+    title: "Bois lentement II — ratimics",
+    fadeIn: 2,
+    fadeOut: 2,
+    once: true,
+  },
   funeral: {
     file: "hillside-sanctuary.mp3",
     title: "The Hillside Sanctuary",
@@ -94,6 +122,7 @@ export function createMusicCues({
   makeAudio = () => new Audio(),
   tracks = CUE_TRACKS,
   storage,
+  completed = () => {},
   ...options
 } = {}) {
   let current = null,
@@ -122,7 +151,10 @@ export function createMusicCues({
       canStart: () => !wasPlayed(name),
       played: () => wasPlayed(name, true),
       ended: () => {
-        if (current === name) select(null, name);
+        if (current === name) {
+          select(null, name);
+          completed(name);
+        }
       },
     }),
   ]);

@@ -3,8 +3,9 @@
 ## Oak quest rewards — December 4, 2026
 
 Downloaded through Safari from the owner's Suno account at their request.
-Completing a quest for Oak alternates these full songs, starting with Tree of
-Dreams. Each plays once through the existing music controls.
+Completing a quest for Oak cycles these four full songs, starting with Tree of
+Dreams. Each plays once through the existing music controls. Further downloads
+were blocked by the account allowance (zero remaining, refreshing December 8).
 
 Bois lentement preserves the downloaded MP3 bytes. Tree of Dreams was supplied
 as an M4A containing Opus audio; FFmpeg made a Safari-compatible MP3 with
@@ -15,6 +16,10 @@ SHA-256 is `f6a564988fa066091e56215ec344d8bedd472f2fa82d3eb21bad2e7e23b321cc`.
 | --- | --- | --- |
 | `oak-tree-of-dreams.mp3` | [Tree of Dreams](https://suno.com/song/e9b96ec0-ea64-452b-a0b0-0c98df5967ca) | `84dc6e8d835590ea4136c12b9cfd5c1d49110741657e81a80359407a59755e71` |
 | `oak-bois-lentement.mp3` | [Bois lentement](https://suno.com/song/b8860c7f-6d8b-49bf-802c-f09cd55dfd6a) | `0d0759f806d281734b66546069dd094c46614098f2ea4925b0f1865ed1afbfd0` |
+| `oak-tree-of-dreams-2.mp3` | [Tree of Dreams II](https://suno.com/song/7348be4e-1187-41ac-bcda-65266dc7a2ec) | `daa7e7fcc1b5bf48b04178ccd9d49b89a61fa5d5249e76bbf674d0a08723a4b2` |
+| `oak-bois-lentement-2.mp3` | [Bois lentement II](https://suno.com/song/9723a68e-bf42-43ae-8c0e-5a91076ae339) | `c70fea39058f5adfe5da34c839ea8de70c0dae5255c6a576592104ee700685cc` |
+
+Both second versions preserve the downloaded MP3 bytes.
 
 Supplied by the project owner on 2026-10-19 for The reflected shore.
 The six original MP3 files below preserve the supplied audio bytes. Quiet Night is the English display title for 静谧的夜.
