@@ -3,6 +3,7 @@ const LOW_SIGNAL = new Set([
 ]);
 const PROMO = [/discord\.gg\//i, /\bairdrop\b/i, /\bpresale\b/i, /\bbuy now\b/i, /\b100x\b/i, /\bfree nitro\b/i];
 const URL = /https?:\/\/\S+|www\.\S+/gi;
+const URL_ANY = /https?:\/\/\S+|www\.\S+/i;
 const QUESTION_START = /^(who|what|why|how|where|when|can|do|is|are)\b/i;
 
 export function assess(text) {
@@ -14,8 +15,7 @@ export function assess(text) {
     .split(/\s+/)
     .filter(Boolean);
   if (words.length <= 2 && words.every((word) => LOW_SIGNAL.has(word))) risks.push("low-signal");
-  if (URL.test(clean) && clean.replace(URL, "").trim() === "") risks.push("url-only");
-  URL.lastIndex = 0;
+  if (URL_ANY.test(clean) && clean.replace(URL, "").trim() === "") risks.push("url-only");
   if (/^[/!]/.test(clean)) risks.push("command");
   if (PROMO.some((pattern) => pattern.test(clean))) risks.push("promo");
   const question = /\?\s*$/.test(clean) || QUESTION_START.test(clean);

@@ -242,3 +242,28 @@ test("a place line carries the drawn scene as its picture when one is drawn, and
   assert.equal(broken.sent[0].files, undefined);
   assert.deepEqual(broken.sent[0].embeds, [{ image: { url: POND } }]);
 });
+
+test("transient delivery errors hold the scene cursor so failed lines retry next tick", async () => {
+  let failOnce = true;
+  const send = async (_room, payload) => {
+    if (payload.content === "Second." && failOnce) {
+      failOnce = false;
+      throw Object.assign(new Error("busy"), { status: 503 });
+    }
+    fixed.sent.push(payload);
+  };
+  const fixed = fixture(
+    [
+      { cursor: 12, lines: [line(11, "pond", "Pip", "First."), line(12, "pond", "Vale", "Second.")] },
+      { cursor: 12, lines: [line(12, "pond", "Vale", "Second.")] },
+    ],
+    { send },
+  );
+  fixed.state.guilds.g1 = { scenes: 10 };
+  await follow(fixed.room, fixed.deps);
+  assert.equal(fixed.state.guilds.g1.scenes, 11);
+  assert.deepEqual(fixed.sent.map((p) => p.content), ["First."]);
+  await follow(fixed.room, fixed.deps);
+  assert.equal(fixed.state.guilds.g1.scenes, 12);
+  assert.deepEqual(fixed.sent.map((p) => p.content), ["First.", "Second."]);
+});

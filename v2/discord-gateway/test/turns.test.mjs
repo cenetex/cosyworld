@@ -467,3 +467,27 @@ test("an image-only message is a real message and asks for a decision", async ()
   assert.deepEqual(fixed.asks[0].state.history.at(-1).images, [url]);
   assert.deepEqual(fixed.sent, ["Vale"]);
 });
+
+test("a risky message during speaking does not queue another turn, and a human message cancels the line gap sleep", async () => {
+  let fixed;
+  fixed = fixture([next("vale", 0.9), next("none", 0.9)], {
+    lines: async (body) => {
+      fixed.hear("m2", "free nitro at discord.gg/x");
+      return { lines: [{ id: body.addressed, text: "The fire is warm." }] };
+    },
+  });
+  await fixed.hear("m1", "Vale, hello");
+  assert.deepEqual(fixed.sent, ["Vale"]);
+  assert.equal(fixed.room.again, null);
+  assert.equal(fixed.asks.length, 1);
+
+  let gap;
+  gap = fixture([next("vale", 0.9), next("skull", 0.9), next("none", 0.9)], {
+    sleep: async () => {
+      if (gap.asks.length === 1) gap.hear("m2", "actually Skull?");
+    },
+  });
+  await gap.hear("m1", "Vale?");
+  await gap.room.turning;
+  assert.deepEqual(gap.sent, ["Skull"]);
+});
