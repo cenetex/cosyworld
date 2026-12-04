@@ -692,16 +692,12 @@ export function expects(s, a) {
 function reachable(s, actor, within = null) {
   const from = s.actors[actor].place,
     seen = new Set([from]),
-    queue = [from];
-  const sails = controlledByHuman(s, actor);
+    queue = [from],
+    sails = controlledByHuman(s, actor);
   for (let i = 0; i < queue.length; i++)
     for (const next of exits(s, queue[i], actor))
-      if (
-        !seen.has(next) &&
-        entityActive(s, next) &&
-        (sails || !transportPlace(next)) &&
-        (!within || within(next))
-      ) {
+      if (!seen.has(next) && entityActive(s, next) &&
+        (sails || !transportPlace(next)) && (!within || within(next))) {
         seen.add(next);
         queue.push(next);
       }

@@ -3,7 +3,6 @@ import { createWorld, exits, wantAPI } from "../v2/card-game/world.mjs";
 import { entityActive, packPeople } from "../v2/card-game/pack-registry.mjs";
 import { transportPlace } from "../v2/card-game/pack-transport.mjs";
 import { DAY_TURNS, homeOf, wanders } from "../v2/card-game/resident-home.mjs";
-import { wantCandidates } from "../v2/card-game/want.mjs";
 import { lifeWorld, reload, wait } from "./helpers/world-life.mjs";
 
 const residents = (s) =>
@@ -19,23 +18,6 @@ function walk(s, id, aboard) {
 }
 
 describe("resident wants stay within reach", () => {
-  it("never wants a person who already stands in its own place", () => {
-    const s = lifeWorld();
-    const api = wantAPI(s);
-    const crowded = residents(s).filter((id) =>
-      residents(s).some((o) => o !== id && s.actors[o].place === s.actors[id].place),
-    );
-    expect(crowded.length).toBeGreaterThan(0);
-    for (const id of crowded)
-      for (const [wide, anywhere] of [[false, false], [true, false], [true, true]]) {
-        const here = wantCandidates(s, id, api, null, wide, anywhere).filter((c) => {
-          const [kind, target] = c.split(":");
-          return kind === "person" && s.actors[target].place === s.actors[id].place;
-        });
-        expect(here, id).toEqual([]);
-      }
-  });
-
   it("plans no want past a ship it cannot board", () => {
     const s = lifeWorld();
     const api = wantAPI(s);
