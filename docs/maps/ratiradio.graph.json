@@ -661,7 +661,7 @@
       {
         "id": "ratiradio-station-key",
         "name": "Station Key",
-        "holder": "clearing",
+        "holder": "ratiradio-staff-kitchen",
         "consumedBy": [],
         "readBy": [
           "crossing:station-ratiradio"

@@ -274,7 +274,7 @@ it("preserves loose deposits at dawn, recovers absent custody away from home", (
   for (const item of [id("station-key"), id("raven-figurine")])
     s.items[item].holder = "mara";
   dawn();
-  expect(s.items[id("station-key")].holder).toBe("clearing");
+  expect(packDefinition("ratiradio").items[id("station-key")].recoverTo).toContain(s.items[id("station-key")].holder);
   expect(s.items[id("raven-figurine")].holder).toBe(id("staff-kitchen"));
   expect(entityActive(s, raven)).toBe(false);
 });

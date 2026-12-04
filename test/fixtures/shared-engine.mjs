@@ -18,8 +18,9 @@ export const PACK_ITEM_FIELD_SINCE = { refuels: 251 };
 const GUARD_FIELDS_SINCE = 251;
 const HOLDER_ANYWHERE_SINCE = 257;
 const ANCHORED_SINCE = 263;
-const ROAMING_SINCE = 266;
+const ROAMING_SINCE = 267;
 const BEATEN_SINCE = 265;
+const RECOVER_LIST_SINCE = 266;
 const unbeaten = (node) => {
   if (!node || typeof node !== "object") return;
   if (node.kind === "beaten") {
@@ -47,6 +48,7 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
     for (const item of Object.values(pack.items || {})) {
       for (const [field, since] of Object.entries(PACK_ITEM_FIELD_SINCE))
         if (version < since) delete item[field];
+      if (version < RECOVER_LIST_SINCE && Array.isArray(item.recoverTo)) item.recoverTo = item.recoverTo[0];
       if (version < HOLDER_ANYWHERE_SINCE && !Object.hasOwn(pack.places, item.holder) &&
           !Object.hasOwn(pack.avatars || {}, item.holder) && !packs.hub.places.includes(item.holder))
         item.holder = pack.entry;

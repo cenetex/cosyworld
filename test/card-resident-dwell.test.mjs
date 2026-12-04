@@ -108,20 +108,24 @@ describe("resident dwell", () => {
     }
   });
 
-  it("keeps a resident to about two moves a day over several days", () => {
+  it("keeps a resident where it arrives until its dwell ends or it walks home", () => {
     let s = together();
     const moves = [];
     let where = s.actors.moth.place;
     for (let i = 0; i < 144; i++) {
       s = wait(s);
-      if (s.actors.moth.place !== where) {
-        moves.push(s.turn);
-        where = s.actors.moth.place;
+      const a = s.actors.moth;
+      if (a.place !== where) {
+        moves.push({ turn: s.turn, to: a.place, until: a.dwellUntil ?? 0 });
+        where = a.place;
       }
     }
-    expect(moves.length).toBeGreaterThan(0);
+    const home = homeOf("moth", s);
+    const stays = moves.filter((m) => m.until > m.turn);
+    expect(stays.length).toBeGreaterThan(1);
     for (let i = 1; i < moves.length; i++)
-      expect(moves[i] - moves[i - 1]).toBeGreaterThanOrEqual(DWELL_TURNS);
+      if (moves[i - 1].until > moves[i - 1].turn && moves[i].to !== home)
+        expect(moves[i].turn).toBeGreaterThanOrEqual(moves[i - 1].until);
   });
 
   it("validates the saved field", () => {

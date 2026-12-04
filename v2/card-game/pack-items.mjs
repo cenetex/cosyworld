@@ -325,12 +325,13 @@ export function settleItemCycle(s, nameOf, log) {
   if (!events.length) return;
   if (events.includes("dawn")) {
     for (const [id, thing] of Object.entries(packThings)) {
-      const to = thing.recoverTo;
-      if (!to || usedUp(s, id) || !entityEnabled(s, id) || !entityActive(s, to)) continue;
+      const places = [thing.recoverTo].flat().filter((p) => p && entityActive(s, p));
+      if (!places.length || usedUp(s, id) || !entityEnabled(s, id)) continue;
       const holder = rootOf(s, id);
       const absent = absentHolder(s, holder, id);
       const present = s.actors[holder] || packPlaces[holder] || hub.places.includes(holder);
-      if (holder === to || (!absent && present && entityActive(s, holder))) continue;
+      if (places.includes(holder) || (!absent && present && entityActive(s, holder))) continue;
+      const to = places[runHash(s, `recover:${id}:${s.turn}`) % places.length];
       // Only genuinely absent custody recovers. Loose deposits stay put;
       // an intentionally locked destination is still an active place.
       s.items[id].holder = to;

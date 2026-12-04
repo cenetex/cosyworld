@@ -139,7 +139,7 @@
       "name": "Station Key",
       "text": "A heavy brass key. It turns the lock on the rounded door Behind the Station.",
       "persona": "A heavy brass station key on a loop of red string. Its carrier can open the Staff Kitchen entrance Behind the Station. Leaving the key inside RATiRadio opens that door to everyone.",
-      "holder": "clearing",
+      "holder": "ratiradio-staff-kitchen",
       "art": "assets/ratiradio/station-key.webp",
       "reservedUntil": [
         {
@@ -148,7 +148,8 @@
           "value": true
         }
       ],
-      "recoverTo": "clearing"
+      "recoverTo": ["clearing", "greek-harbor", "willows-landing", "forest-cottage"],
+      "scatterOutside": ["clearing", "greek-harbor", "willows-landing", "forest-cottage"]
     },
     "ratiradio-red-beanie": {
       "name": "Red Beanie",
