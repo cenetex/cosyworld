@@ -32899,7 +32899,7 @@
   function canBackfillPackResidents(pack, previous) {
     if (!(previous.revision < pack.revision)) return false;
     if (pack.id === ELYSIUM_PACK) return true;
-    return pack.id === "greek-drama" && Number.isSafeInteger(previous.revision) && previous.revision > 0;
+    return ["greek-drama", "willows"].includes(pack.id) && Number.isSafeInteger(previous.revision) && previous.revision > 0;
   }
   function upgradeSave(s, { installPacks: installPacks2, laneText = () => null }) {
     if (!s || s.schema !== SAVE_SCHEMA)
@@ -36089,7 +36089,7 @@
       "assets/sleep/keeper-sleeping.webp",
       ...castCombatFacings("left"),
       ...Object.values(rarityForms).filter((form) => form.facing === "left").map((form) => form.portrait),
-      ...["swede", "swede-listening", "swede-worried", "swede-seated"].map(
+      ...["swede", "swede-listening", "swede-worried", "swede-seated", "vodnik"].map(
         (name) => `assets/willows/${name}.webp`
       ),
       "assets/moth.png",
