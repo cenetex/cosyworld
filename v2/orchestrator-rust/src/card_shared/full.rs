@@ -858,22 +858,161 @@ pub(super) fn take_work(state: &AppState, id: &str) -> Result<Option<Work>> {
     tx.commit().map_err(sql_error)?;
     Ok(None)
 }
-fn kick(state: AppState, id: String) {
-    let Ok(permit) = capacity().clone().try_acquire_owned() else {
+type WorkerKey = (Option<Arc<std::path::PathBuf>>, String);
+
+fn workers() -> &'static Mutex<HashMap<WorkerKey, bool>> {
+    static WORKERS: OnceLock<Mutex<HashMap<WorkerKey, bool>>> = OnceLock::new();
+    WORKERS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+struct WorkerGuard {
+    key: WorkerKey,
+    active: bool,
+}
+
+impl Drop for WorkerGuard {
+    fn drop(&mut self) {
+        if self.active {
+            if let Ok(mut map) = workers().lock() {
+                map.remove(&self.key);
+            }
+        }
+    }
+}
+
+enum TakeOutcome {
+    Work(Work),
+    Wait(Duration),
+    Idle,
+}
+
+enum VoiceStep {
+    Done,
+    Wait(Duration),
+    Idle,
+}
+
+fn next_wakeup_delay(state: &AppState, id: &str) -> Result<Option<Duration>> {
+    let c = db(state)?;
+    store::schema(&c)?;
+    let until: Option<i64> = c
+        .query_row(
+            "SELECT min(until_at) FROM card_full_plays WHERE world=? AND status IN ('working','playing') AND EXISTS (SELECT 1 FROM card_full_plays WHERE world=? AND status IN ('waiting','retry'))",
+            params![id, id],
+            |r| r.get(0),
+        )
+        .map_err(sql_error)?;
+    Ok(until.map(|target| {
+        let wait_ms = (target - now()).clamp(50, 15_000) as u64;
+        Duration::from_millis(wait_ms)
+    }))
+}
+
+pub(super) fn pending_worlds(state: &AppState) -> Result<Vec<String>> {
+    let c = db(state)?;
+    store::schema(&c)?;
+    let mut q = c
+        .prepare(
+            "SELECT DISTINCT world FROM card_full_plays WHERE status IN ('waiting','retry','working')",
+        )
+        .map_err(sql_error)?;
+    let worlds = q
+        .query_map([], |r| r.get::<_, String>(0))
+        .map_err(sql_error)?
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .map_err(sql_error)?;
+    Ok(worlds)
+}
+
+pub(super) fn resume_pending(state: AppState) {
+    if state.event_store_path.is_none() {
         return;
-    };
+    }
     tokio::spawn(async move {
-        let _permit = permit;
-        while voice_once(&state, &id).await.unwrap_or(false) {}
+        let probe = state.clone();
+        let worlds = tokio::task::spawn_blocking(move || pending_worlds(&probe)).await;
+        match worlds {
+            Ok(Ok(worlds)) => {
+                for id in worlds {
+                    kick(state.clone(), id);
+                }
+            }
+            Ok(Err(error)) => {
+                tracing::warn!(%error, "could not scan pending shared worlds at startup");
+            }
+            Err(error) => {
+                tracing::warn!(%error, "pending shared world startup scan failed");
+            }
+        }
     });
 }
 
-async fn voice_once(state: &AppState, id: &str) -> Result<bool> {
+fn kick(state: AppState, id: String) {
+    let key = (state.event_store_path.clone(), id.clone());
+    {
+        let Ok(mut map) = workers().lock() else {
+            return;
+        };
+        if let Some(recheck) = map.get_mut(&key) {
+            *recheck = true;
+            return;
+        }
+        map.insert(key.clone(), false);
+    }
+    tokio::spawn(run_world(state, id, key));
+}
+
+async fn run_world(state: AppState, id: String, key: WorkerKey) {
+    let mut guard = WorkerGuard { key, active: true };
+    loop {
+        let Ok(permit) = capacity().clone().acquire_owned().await else {
+            return;
+        };
+        let step = voice_once(&state, &id).await;
+        drop(permit);
+        match step {
+            Ok(VoiceStep::Done) => continue,
+            Ok(VoiceStep::Wait(delay)) => {
+                tokio::time::sleep(delay).await;
+                continue;
+            }
+            Ok(VoiceStep::Idle) => {
+                let Ok(mut map) = workers().lock() else {
+                    return;
+                };
+                if let Some(recheck) = map.get_mut(&guard.key) {
+                    if *recheck {
+                        *recheck = false;
+                        continue;
+                    }
+                }
+                map.remove(&guard.key);
+                guard.active = false;
+                return;
+            }
+            Err(_) => return,
+        }
+    }
+}
+
+async fn voice_once(state: &AppState, id: &str) -> Result<VoiceStep> {
     let s = state.clone();
     let wid = id.to_string();
-    let work = tokio::task::spawn_blocking(move || take_work(&s, &wid)).await;
-    let Ok(Ok(Some(work))) = work else {
-        return Ok(false);
+    let outcome = tokio::task::spawn_blocking(move || -> Result<TakeOutcome> {
+        match take_work(&s, &wid)? {
+            Some(work) => Ok(TakeOutcome::Work(work)),
+            None => Ok(match next_wakeup_delay(&s, &wid)? {
+                Some(delay) => TakeOutcome::Wait(delay),
+                None => TakeOutcome::Idle,
+            }),
+        }
+    })
+    .await;
+    let work = match outcome {
+        Ok(Ok(TakeOutcome::Work(work))) => work,
+        Ok(Ok(TakeOutcome::Wait(delay))) => return Ok(VoiceStep::Wait(delay)),
+        Ok(Ok(TakeOutcome::Idle)) => return Ok(VoiceStep::Idle),
+        _ => return Ok(VoiceStep::Idle),
     };
     if work.portrait_eligible {
         elysium::draw(state.clone());
@@ -903,13 +1042,32 @@ async fn voice_once(state: &AppState, id: &str) -> Result<bool> {
                     reflect::spawn(state.clone(), id.to_string(), work, &lines);
                 }
             }
-            Ok(true)
+            Ok(VoiceStep::Done)
         }
         other => {
             tracing::warn!(result=?other, "shared card publication failed");
             Err("shared card publication failed".into())
         }
     }
+}
+fn is_infrastructure_error(error: &str) -> bool {
+    error == super::store::STORAGE_BUSY
+        || error == super::store::STORAGE_FAULT
+        || error == super::engine::DEADLINE_ERROR
+        || error == super::engine::UPDATING
+        || error == "Shared worlds need the saved-world service."
+}
+fn cancel_fenced_work(state: &AppState, work: &Work) -> Result<()> {
+    let c = db(state)?;
+    store::schema(&c)?;
+    let gate = writer(state);
+    let _turn = turn(&gate);
+    c.execute(
+        "UPDATE card_full_plays SET status='cancelled' WHERE id=? AND status='working' AND retries=?",
+        params![work.id, work.attempt],
+    )
+    .map_err(sql_error)?;
+    Ok(())
 }
 /// Journals the words. Words the rules refuse end like words that never
 /// came: the play's voices show "…" and its seat frees at once.
@@ -919,16 +1077,36 @@ pub(super) fn publish(
     work: Work,
     lines: Result<Value>,
 ) -> Result<bool> {
+    publish_with_lock_budget(state, id, work, lines, Duration::from_secs(8))
+}
+pub(super) fn publish_with_lock_budget(
+    state: &AppState,
+    id: &str,
+    work: Work,
+    lines: Result<Value>,
+    budget: Duration,
+) -> Result<bool> {
     let refused = lines.is_ok().then(|| work.clone());
-    match (finish_work(state, id, work, lines), refused) {
+    let fenced = work.clone();
+    match (
+        finish_work_with_lock_budget(state, id, work, lines, budget),
+        refused,
+    ) {
+        (Err(error), _) if crate::account_revision::Error::from_message(&error).is_some() => {
+            tracing::info!(play = %fenced.id, "shared card play cancelled after account reset");
+            let _ = cancel_fenced_work(state, &fenced);
+            Ok(false)
+        }
+        (Err(error), _) if is_infrastructure_error(&error) => Err(error),
         (Err(error), Some(work)) => {
             tracing::warn!(%error, "shared card words refused by the rules");
             voice_scenes::shared("refused", 0);
-            finish_work(state, id, work, Err(error))
+            finish_work_with_lock_budget(state, id, work, Err(error), budget)
         }
         (result, _) => result,
     }
 }
+#[cfg(test)]
 pub(super) fn finish_work(
     state: &AppState,
     id: &str,
@@ -1115,4 +1293,124 @@ fn finish_work_attempt(
         }
         Ok(!failed)
     })())
+}
+
+#[cfg(test)]
+mod worker_tests {
+    use super::*;
+
+    fn test_db() -> (std::path::PathBuf, rusqlite::Connection, AppState) {
+        let path = std::env::temp_dir().join(format!(
+            "shared-worker-tests-{}.sqlite",
+            crate::random_hex(12)
+        ));
+        let state = crate::test_app_state(Some(path.clone()));
+        let c = db(&state).unwrap();
+        c.pragma_update(None, "journal_mode", "WAL").unwrap();
+        store::schema(&c).unwrap();
+        (path, c, state)
+    }
+
+    fn work_item(id: &str, revision: crate::account_revision::Revision) -> Work {
+        Work {
+            id: id.into(),
+            room: "room".into(),
+            actor: 0,
+            context: json!({}),
+            portrait_eligible: false,
+            attempt: 0,
+            revision,
+        }
+    }
+
+    #[test]
+    fn publish_handles_storage_busy_and_account_reset_without_rules_refusal() {
+        let (path, c, state) = test_db();
+        let rev = crate::account_revision::Revision::capture(&c, "ann", &HeaderMap::new()).unwrap();
+        let line = json!([{"speaker":"Vale","actorId":"vale","entityId":"vale","text":"Here."}]);
+        c.execute("INSERT INTO card_full_plays(id,world,actor,user,room,command,status,created) VALUES('busy','w1',0,'ann','room','{}','working',0)", []).unwrap();
+        let mut locker = super::super::store::open(&path).unwrap();
+        let held = locker
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .unwrap();
+        let err = publish_with_lock_budget(
+            &state,
+            "w1",
+            work_item("busy", rev.clone()),
+            Ok(line.clone()),
+            Duration::from_millis(120),
+        )
+        .unwrap_err();
+        held.commit().unwrap();
+        assert_eq!(err, super::super::store::STORAGE_BUSY);
+        let busy_status: String = c
+            .query_row(
+                "SELECT status FROM card_full_plays WHERE id='busy'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(busy_status, "working");
+
+        c.execute("INSERT INTO card_full_plays(id,world,actor,user,room,command,status,created) VALUES('reset','w1',0,'ann','room','{}','working',0)", []).unwrap();
+        c.execute("INSERT INTO account_revisions VALUES('ann',1)", [])
+            .unwrap();
+        assert!(!publish(&state, "w1", work_item("reset", rev), Ok(line)).unwrap());
+        let reset_status: String = c
+            .query_row(
+                "SELECT status FROM card_full_plays WHERE id='reset'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(reset_status, "cancelled");
+        let scenes: i64 = c
+            .query_row("SELECT count(*) FROM card_full_scenes", [], |r| r.get(0))
+            .unwrap();
+        let logs: i64 = c
+            .query_row("SELECT count(*) FROM card_full_log", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!((scenes, logs), (0, 0));
+        drop((locker, c, state));
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[tokio::test]
+    async fn kick_recovers_pending_worlds_and_wakes_queued_plays_under_saturation() {
+        let (path, c, state) = test_db();
+        let world_id = found(&c, "u0", 0, None, now()).unwrap();
+        let soon = now() + 120;
+        c.execute("INSERT INTO card_full_plays(id,world,actor,user,room,command,status,created,until_at) VALUES('p1',?,0,'u0','r','{}','playing',0,?)", params![world_id, soon]).unwrap();
+        c.execute("INSERT INTO card_full_plays(id,world,actor,user,room,command,status,created) VALUES('p2',?,1,'u1','r','{}','waiting',1)", [&world_id]).unwrap();
+        c.execute("INSERT INTO card_full_plays(id,world,actor,user,room,command,status,created) VALUES('p3','w-done',0,'u0','r','{}','done',0)", []).unwrap();
+        assert_eq!(pending_worlds(&state).unwrap(), vec![world_id.clone()]);
+        assert!(next_wakeup_delay(&state, &world_id).unwrap().is_some());
+        assert_eq!(next_wakeup_delay(&state, "w-done").unwrap(), None);
+
+        let held = (
+            capacity().clone().acquire_owned().await.unwrap(),
+            capacity().clone().acquire_owned().await.unwrap(),
+        );
+        kick(state.clone(), world_id.clone());
+        tokio::time::sleep(Duration::from_millis(30)).await;
+        drop(held);
+        let deadline = Instant::now() + Duration::from_secs(3);
+        loop {
+            let status: String = c
+                .query_row(
+                    "SELECT status FROM card_full_plays WHERE id='p2'",
+                    [],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            if status != "waiting" {
+                assert_eq!(status, "failed");
+                break;
+            }
+            assert!(Instant::now() < deadline, "queued play never woke up");
+            tokio::time::sleep(Duration::from_millis(30)).await;
+        }
+        drop((c, state));
+        let _ = std::fs::remove_file(path);
+    }
 }
