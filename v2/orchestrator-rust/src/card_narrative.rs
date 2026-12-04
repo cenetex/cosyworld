@@ -973,7 +973,7 @@ async fn generate(
     };
     // Only an admitted scene replaces this client's queued reflections: a
     // refused request must not cancel work, and other clients keep theirs.
-    state.background.cancel.send_replace(Some(client));
+    state.background.cancel_client(client);
     let introduction = app.and_then(|Extension(state)| {
         let (actor, target) = elysium::personal_talk(&context, &voiced(&context))?;
         context.acting_avatar = Some(actor);

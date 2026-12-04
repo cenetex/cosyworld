@@ -1,6 +1,7 @@
 //! Private reflections and memory summaries run in the background.
 //! A client's next admitted scene cancels its unfinished reflection.
 use super::*;
+use std::collections::HashMap;
 
 #[path = "memory_summaries.rs"]
 mod memory_summaries;
@@ -14,9 +15,44 @@ pub(super) fn router() -> Router<TextState> {
         )
 }
 
+#[derive(Default)]
+struct ActiveCancels {
+    next_id: u64,
+    waiters: HashMap<IpAddr, Vec<(u64, tokio::sync::oneshot::Sender<()>)>>,
+}
+
+struct CancelWaiter {
+    client: IpAddr,
+    id: u64,
+    active: Arc<Mutex<ActiveCancels>>,
+    rx: tokio::sync::oneshot::Receiver<()>,
+}
+
+impl CancelWaiter {
+    async fn replaced(mut self) {
+        let _ = (&mut self.rx).await;
+    }
+}
+
+impl Drop for CancelWaiter {
+    fn drop(&mut self) {
+        if let Ok(mut active) = self.active.lock() {
+            let empty = if let Some(list) = active.waiters.get_mut(&self.client) {
+                list.retain(|(id, _)| *id != self.id);
+                list.is_empty()
+            } else {
+                false
+            };
+            if empty {
+                active.waiters.remove(&self.client);
+            }
+        }
+    }
+}
+
 pub(super) struct Queue {
-    /// The client whose admitted scene replaces its queued reflections.
-    pub cancel: tokio::sync::watch::Sender<Option<IpAddr>>,
+    /// Active per-client cancellation handles for queued reflections.
+    active: Arc<Mutex<ActiveCancels>>,
     capacity: Arc<Semaphore>,
     in_flight: Arc<InFlight>,
 }
@@ -24,21 +60,40 @@ pub(super) struct Queue {
 impl Queue {
     pub(super) fn new(capacity: usize) -> Self {
         Self {
-            cancel: tokio::sync::watch::channel(None).0,
+            active: Arc::new(Mutex::new(ActiveCancels::default())),
             capacity: Arc::new(Semaphore::new(capacity.max(1))),
             in_flight: Arc::new(InFlight::default()),
         }
     }
-}
 
-/// Resolves when `client` starts a newer admitted scene.
-async fn replaced(mut cancel: tokio::sync::watch::Receiver<Option<IpAddr>>, client: IpAddr) {
-    loop {
-        if cancel.changed().await.is_err() {
-            return std::future::pending().await;
+    pub(super) fn cancel_client(&self, client: IpAddr) {
+        let waiters = self
+            .active
+            .lock()
+            .ok()
+            .and_then(|mut active| active.waiters.remove(&client));
+        for (_, tx) in waiters.into_iter().flatten() {
+            let _ = tx.send(());
         }
-        if *cancel.borrow_and_update() == Some(client) {
-            return;
+    }
+
+    fn subscribe(&self, client: IpAddr) -> CancelWaiter {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        let id = self
+            .active
+            .lock()
+            .map(|mut active| {
+                active.next_id = active.next_id.wrapping_add(1);
+                let id = active.next_id;
+                active.waiters.entry(client).or_default().push((id, tx));
+                id
+            })
+            .unwrap_or(0);
+        CancelWaiter {
+            client,
+            id,
+            active: self.active.clone(),
+            rx,
         }
     }
 }
@@ -102,7 +157,7 @@ pub(super) async fn generate(
     let Ok(permit) = state.background.capacity.clone().try_acquire_owned() else {
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     };
-    let cancelled = replaced(state.background.cancel.subscribe(), client);
+    let cancelled = state.background.subscribe(client).replaced();
     let config = config.clone();
     let models = models.clone();
     let settings = settings.clone();
@@ -242,19 +297,22 @@ mod tests {
         assert!(result["reflections"]
             .as_array()
             .is_some_and(|v| !v.is_empty()));
-        // Only the same client's newer scene drops its private future.
+        // Only the same client's newer scene drops its private future, even
+        // when another client admits a scene before the task wakes up.
         let queue = Queue::new(2);
         let (mine, other): (IpAddr, IpAddr) =
             ("127.0.0.1".parse().unwrap(), "127.0.0.2".parse().unwrap());
-        let waiting = tokio::spawn(replaced(queue.cancel.subscribe(), mine));
-        queue.cancel.send_replace(Some(other));
+        let waiting = tokio::spawn(queue.subscribe(mine).replaced());
+        queue.cancel_client(other);
         tokio::task::yield_now().await;
         assert!(!waiting.is_finished());
-        queue.cancel.send_replace(Some(mine));
+        queue.cancel_client(mine);
+        queue.cancel_client(other);
         tokio::time::timeout(Duration::from_secs(1), waiting)
             .await
             .unwrap()
             .unwrap();
+        assert!(queue.active.lock().unwrap().waiters.is_empty());
         server.abort();
     }
 }
