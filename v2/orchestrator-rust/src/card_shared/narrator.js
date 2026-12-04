@@ -3852,6 +3852,7 @@
             name: "Ismene",
             place: "greek-sanctuary",
             home: "greek-sanctuary",
+            startLevel: 4,
             values: {
               "greek-household-token": 4,
               "greek-bread": 2
