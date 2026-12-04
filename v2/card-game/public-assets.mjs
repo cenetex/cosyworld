@@ -376,6 +376,7 @@ const files = [
   "world/senses.mjs",
   "world/forms.mjs",
   "world/prophecy.mjs",
+  "world/burial.mjs",
   "world/station.mjs",
   "scene-cast.mjs",
   "settings-cards.mjs",
