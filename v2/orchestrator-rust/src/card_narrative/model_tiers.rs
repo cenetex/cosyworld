@@ -7,25 +7,61 @@ pub(super) const AION_MINI: &str = "aion-labs/aion-3.5-mini";
 pub(super) fn tier_config(config: &AiConfig, model: Option<&str>) -> (AiConfig, ModelCapability) {
     let mut tier = config.clone();
     let mut capability = ModelCapability::WorldContent;
-    let Some(model) = model else {
-        return (tier, capability);
-    };
-    tier.capability_models.insert(capability, model.into());
-    let mut selection = tier.pin_model(capability);
-    if selection.is_err() {
-        let mut voice = config.clone();
-        voice
-            .capability_models
-            .insert(ModelCapability::Voice, model.into());
-        if let Ok(pinned) = voice.pin_model(ModelCapability::Voice) {
-            tier = voice;
-            capability = ModelCapability::Voice;
-            selection = Ok(pinned);
+    let selection = if let Some(model) = model {
+        tier.capability_models.insert(capability, model.into());
+        let mut selection = tier.pin_model(capability);
+        if selection.is_err() {
+            let mut voice = config.clone();
+            voice
+                .capability_models
+                .insert(ModelCapability::Voice, model.into());
+            if let Ok(pinned) = voice.pin_model(ModelCapability::Voice) {
+                tier = voice;
+                capability = ModelCapability::Voice;
+                selection = Ok(pinned);
+            }
         }
-    }
+        selection
+    } else {
+        tier.pin_model(capability)
+    };
     tier.reasoning_effort = selection
         .ok()
         .filter(|pinned| pinned.candidate().supported_parameters().reasoning)
-        .map(|_| if model == AION_MINI { "low" } else { "none" }.into());
+        .map(|pinned| {
+            if pinned.requested_model_id() == AION_MINI {
+                "low"
+            } else {
+                "none"
+            }
+            .into()
+        });
     (tier, capability)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::routes::card_game::narrative::tests::tiered_config;
+
+    #[test]
+    fn default_tier_suppresses_reasoning_when_default_model_reasons() {
+        let mut reasoning = tiered_config(
+            "127.0.0.1:9".parse().unwrap(),
+            &[("openai/gpt-6-luna", true)],
+        );
+        reasoning
+            .capability_models
+            .insert(ModelCapability::WorldContent, "openai/gpt-6-luna".into());
+        let (tier, capability) = tier_config(&reasoning, None);
+        assert_eq!(capability, ModelCapability::WorldContent);
+        assert_eq!(tier.reasoning_effort.as_deref(), Some("none"));
+
+        let plain = tiered_config(
+            "127.0.0.1:9".parse().unwrap(),
+            &[("google/gemma-4-26b-a4b-it", false)],
+        );
+        let (tier, _) = tier_config(&plain, None);
+        assert_eq!(tier.reasoning_effort, None);
+    }
 }

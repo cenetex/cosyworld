@@ -85,8 +85,8 @@ impl RoutePlan {
             _ if self.binding.bound_model().is_some() && attempt == 0 => 1024,
             _ if self.binding.bound_model().is_some() => 2048,
             _ if link.model == AION_MINI => 768,
-            Part::Persona => 160,
-            _ => 96,
+            Part::Persona => 256,
+            _ => 192,
         }
     }
 }
@@ -141,7 +141,7 @@ mod tests {
         assert_eq!(default_plan.links.len(), 2);
         assert_eq!(
             default_plan.max_tokens(&default_plan.links[0], Part::Line, 0),
-            96
+            192
         );
 
         let char_plan =
@@ -155,7 +155,7 @@ mod tests {
         assert_eq!(persona_plan.links[0].model, "anthropic/claude-haiku-5.5");
         assert_eq!(
             persona_plan.max_tokens(&persona_plan.links[0], Part::Persona, 0),
-            160
+            256
         );
     }
 

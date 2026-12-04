@@ -1,6 +1,6 @@
 use super::{
-    bounded, complete_selected, error, kind, name, profiles, system_one, voice_scenes, Context,
-    TextState, VoiceSettings,
+    bounded, complete_selected, error, kind, name, profiles, system_one, tier_config, voice_scenes,
+    Context, TextState, VoiceSettings,
 };
 use crate::ai_gateway::{
     request_chat_completion, AiConfig, ChatCompletionRequest, ModelCapability,
@@ -1174,11 +1174,8 @@ pub(super) async fn notes(
     let Some(config) = state.ai.as_ref().as_ref() else {
         return noted(None, "not-configured");
     };
-    let mut cheap = config.clone();
-    cheap
-        .capability_models
-        .insert(ModelCapability::WorldContent, notes_model());
-    if cheap.pin_model(ModelCapability::WorldContent).is_err() {
+    let (cheap, capability) = tier_config(config, Some(&notes_model()));
+    if capability != ModelCapability::WorldContent || cheap.pin_model(capability).is_err() {
         return noted(None, "no-model");
     }
     let before = request.notes.as_ref().map_or(String::new(), |n| {
@@ -1219,7 +1216,7 @@ pub(super) async fn notes(
             system: "Keep short notes on a chat: topic in a few words (at most 40 characters), what the people want (at most 120), and a summary (at most 300).",
             user: &format!("{before}{lines}"),
             temperature: 0.0,
-            max_tokens: 200,
+            max_tokens: 320,
             timeout: Duration::from_secs(8),
             max_attempts: 1,
             referer: crate::ai_gateway::OPENROUTER_APP_REFERER,
