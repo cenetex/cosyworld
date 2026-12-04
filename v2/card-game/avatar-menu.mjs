@@ -211,7 +211,7 @@ export function targetsFor(avatar, from, { slots, canCreate, locked = [] }) {
           slot !== from &&
           slot.shared &&
           joinable(slot.row) &&
-          slot.seats.find((seat) => seat.id === avatar.id).kind === "resident",
+          slot.seats?.find((seat) => seat.id === avatar.id)?.kind === "resident",
       )
       .map((slot) => slot.key),
     create: canCreate,
@@ -481,6 +481,7 @@ export function installAvatarMenu({
     const home = view.slots.find((s) => s.mine === id);
     const slot = to ? home : view.slots.find((s) => s.key === key);
     const avatar = humanAvatars.find((a) => a.id === id);
+    if (!avatar) return null;
     const seat = slot?.seats.find((s) => s.id === id) || {
       ...avatar,
       kind: "you",
@@ -592,8 +593,11 @@ export function installAvatarMenu({
       box.append(fresh);
     }
     box.append(castRow(view));
-    if (chosen) actionBeat.show((beat = chosenBeat(view, chosen)));
-    else if (beat) actionBeat.clear(beat);
+    if (chosen) {
+      const nextBeat = chosenBeat(view, chosen);
+      if (nextBeat) actionBeat.show((beat = nextBeat));
+      else if (beat) actionBeat.clear(beat);
+    } else if (beat) actionBeat.clear(beat);
   }
   // A tap anywhere but a portrait disarms.
   menu.addEventListener("click", (event) => {

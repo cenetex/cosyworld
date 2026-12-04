@@ -367,3 +367,25 @@ it.each(["legacy", "spoken", "unspoken"])("learns a signed personal introduction
   expect(anotherTable.name(resident)).toBe("???");
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it("cools down after exhausted retries so revision bumps do not storm portrait requests", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(0);
+  const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 202 }));
+  vi.stubGlobal("fetch", fetch);
+  const display = createElysiumPortrait(null, () => {}, "table-one");
+  const world = returnedWorld({ scatteredAt: 10, talkedAt: 11, returnedAt: 14, returnedBy: "vale" });
+  display.observe(world, "vale", null);
+  await vi.advanceTimersByTimeAsync(510_000);
+  expect(display.note(resident)).toBe("Portrait unavailable.");
+  const callsAfterExhaust = fetch.mock.calls.length;
+
+  world.revision++;
+  display.observe(world, "vale", null);
+  expect(fetch).toHaveBeenCalledTimes(callsAfterExhaust);
+
+  await vi.advanceTimersByTimeAsync(60_000);
+  world.revision++;
+  display.observe(world, "vale", null);
+  expect(fetch).toHaveBeenCalledTimes(callsAfterExhaust + 1);
+});
