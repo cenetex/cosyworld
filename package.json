@@ -97,15 +97,7 @@
   "author": "Jon Beckwith",
   "license": "MIT",
   "dependencies": {
-    "@solana/web3.js": "^1.98.4",
-    "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1",
-    "better-sqlite3": "^13.0.3",
-    "bs58": "^6.0.0",
-    "dotenv": "^16.4.5",
-    "replicate": "^1.0.1",
-    "sharp": "^0.35.5",
-    "tweetnacl": "^1.0.3"
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.4",
