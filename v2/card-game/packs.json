@@ -23039,12 +23039,22 @@
       "schemaVersion": 1,
       "id": "elysium",
       "packId": "cosyworld.elysium",
-      "revision": 5,
+      "revision": 6,
       "name": "Elysium",
       "description": "Gold in the void. Filaments join stone islands, where silver figures keep strange tokens. Beyond the Gold Spiral an unlit passage leads to an old observatory.",
       "entry": "elysium-void-001",
       "places": {
         "elysium-void-001": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 001",
           "persona": "A bare stone node floating in deep darkness, its surface ringed with fine gold lines. Gold filaments run from it to distant floating nodes and to a gold spiral.",
           "exits": [
@@ -23053,6 +23063,16 @@
           "backdrop": "assets/elysium/void-001.png"
         },
         "elysium-keystone-ledge": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Keystone Ledge",
           "persona": "A floating ledge of cracked black rock traced with gold lines. A low ring-shaped plinth stands near its edge. Gold filaments run out to spired islands and a distant gold spiral.",
           "exits": [
@@ -23076,6 +23096,16 @@
           ]
         },
         "elysium-gold-spiral": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Gold Spiral",
           "persona": "Gold filaments wind above a wide terrace of black rock. An unlit filament leads to an old observatory. It comes into view while the Wayfinder rests on this terrace or an uncovered lamp burns here.",
           "exits": [
@@ -23096,6 +23126,16 @@
           ]
         },
         "elysium-observatory": {
+          "music": [
+            {
+              "file": "elysium-still-observatory-1.mp3",
+              "title": "Elysium — Still Observatory"
+            },
+            {
+              "file": "elysium-still-observatory-2.mp3",
+              "title": "Elysium — Still Observatory II"
+            }
+          ],
           "name": "Still Observatory",
           "persona": "Two immense bronze rings sight along a single star. Around the rim, three dials turn for the outer, middle, and inner rings, each counting the Void where its sighting stone rests. One groove leads to the Gold Spiral and another traces a near-invisible path down to Keystone Ledge. A third groove stops at the rim, waiting for the first address.",
           "exits": [
@@ -23105,6 +23145,16 @@
           "backdrop": "assets/elysium/observatory.png"
         },
         "elysium-void-002": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 002",
           "persona": "Ledges of black stone hold bronze display frames and a broad amber folio. One brass lectern is marked with the imprint of a small leaf. Gold filaments split from the terrace, and a low one leads to Empty station.",
           "exits": [
@@ -23114,6 +23164,16 @@
           "backdrop": "assets/elysium/void-002.png"
         },
         "elysium-void-003": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 003",
           "persona": "Two ice-silver mirrors face each other across a narrow black terrace. A prism casts the same star onto each mirror rail. An empty bracket has space for a pair of lenses.",
           "exits": [
@@ -23124,6 +23184,16 @@
           "backdrop": "assets/elysium/void-003.png"
         },
         "elysium-void-004": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 004",
           "persona": "Teal and gold threads pass through a stone loom that reaches from floor to ceiling. A narrow channel runs the length of its unfinished weave. Beyond it, both gold filaments stay bright enough to follow.",
           "exits": [
@@ -23133,6 +23203,16 @@
           "backdrop": "assets/elysium/void-004.png"
         },
         "elysium-void-005": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 005",
           "persona": "Copper tethers bind an overhanging cliff to spires in the dark. Brief flashes travel the wires and light a fork-shaped notch in the rail. The two gold paths hang clear of the tethers.",
           "exits": [
@@ -23142,6 +23222,16 @@
           "backdrop": "assets/elysium/void-005-quiet.png"
         },
         "elysium-void-006": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 006",
           "persona": "An indigo well opens in the middle of a black terrace. Concentric rings around its lip mark each returning echo. A narrow handrail follows the rim between two gold filaments.",
           "exits": [
@@ -23151,6 +23241,16 @@
           "backdrop": "assets/elysium/void-006.png"
         },
         "elysium-void-007": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 007",
           "persona": "Steep jade terraces fold around a coil of pale cloud. Thin ridges run through each step like the creases of a sheet. Gold filaments leave from opposite ends of the lowest terrace.",
           "exits": [
@@ -23160,6 +23260,16 @@
           "backdrop": "assets/elysium/void-007.png"
         },
         "elysium-void-008": {
+          "music": [
+            {
+              "file": "elysium-sum-gallery-1.mp3",
+              "title": "Elysium — Sum Gallery"
+            },
+            {
+              "file": "elysium-sum-gallery-2.mp3",
+              "title": "Elysium — Sum Gallery II"
+            }
+          ],
           "name": "Void 008",
           "persona": "In the Sum Gallery, gold strands pass through a tall stone loom. Three and five are picked out on separate bronze combs. Eight threads emerge over the open terrace. On either side of the loom is a groove for a new filament. One filament leads back to the Still Observatory.",
           "exits": [
@@ -23168,6 +23278,16 @@
           "backdrop": "assets/elysium/void-004.png"
         },
         "elysium-void-013": {
+          "music": [
+            {
+              "file": "elysium-sum-gallery-1.mp3",
+              "title": "Elysium — Sum Gallery"
+            },
+            {
+              "file": "elysium-sum-gallery-2.mp3",
+              "title": "Elysium — Sum Gallery II"
+            }
+          ],
           "name": "Void 013",
           "persona": "In the Thirteenfold, two pale mirrors send a star back and forth over basalt steps. The near rail is engraved with five marks and the far one with eight. Thirteen pinpoints hang between them. One filament returns to the Sum Gallery. A narrow groove climbs away between the mirrors.",
           "exits": [
@@ -23176,6 +23296,16 @@
           "backdrop": "assets/elysium/void-003.png"
         },
         "elysium-void-019": {
+          "music": [
+            {
+              "file": "elysium-sum-gallery-1.mp3",
+              "title": "Elysium — Sum Gallery"
+            },
+            {
+              "file": "elysium-sum-gallery-2.mp3",
+              "title": "Elysium — Sum Gallery II"
+            }
+          ],
           "name": "Void 019",
           "persona": "At the Prime Well, dark indigo rings step down into a shaft. Nineteen apertures cut the upper rail, with tiny gold lamps picking out the primes. A single filament crosses the lowest ring back to the Sum Gallery.",
           "exits": [
@@ -23184,6 +23314,16 @@
           "backdrop": "assets/elysium/void-006.png"
         },
         "elysium-void-021": {
+          "music": [
+            {
+              "file": "elysium-sum-gallery-1.mp3",
+              "title": "Elysium — Sum Gallery"
+            },
+            {
+              "file": "elysium-sum-gallery-2.mp3",
+              "title": "Elysium — Sum Gallery II"
+            }
+          ],
           "name": "Void 021",
           "persona": "In the Convergence, eight jade steps rise to meet thirteen on the opposite side of a low cloud. Where the two runs join, a fixed star throws a long shadow across the stone. From the outermost terrace, a gold filament descends to the Thirteenfold.",
           "exits": [

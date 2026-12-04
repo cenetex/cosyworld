@@ -207,6 +207,7 @@ import { carryUpgrades } from "./local-carry.mjs";
 import { coveredText, coveredTextReader, markWaking } from "./speech-knowledge.mjs";
 import { createRadioPlayer } from "./radio-player.mjs";
 import { createRoomMusic } from "./music.mjs";
+import { createQuestMusic } from "./quest-music.mjs";
 import {
   CUE_TRACKS,
   HUSH,
@@ -1335,9 +1336,15 @@ try {
   if (Number.isFinite(saved?.volume))
     musicVolume = Math.max(0, Math.min(1, saved.volume));
 } catch {}
+const questMusic = createQuestMusic();
 const music = createRoomMusic({
   audio: $("room-music"),
-  cues: createMusicCues(),
+  cues: createMusicCues({
+    completed(name) {
+      questMusic.completed(name);
+      syncMusicCue();
+    },
+  }),
   radio: createRadioPlayer(),
   changed: ({ enabled, started, title, playing, failed, radio }) => {
     $("music-toggle").textContent = `Music: ${enabled ? "on" : "off"}`;
@@ -1363,14 +1370,17 @@ music.setStarted(musicHasStarted());
 let combatCue = false,
   lossCue = false;
 function syncMusicCue() {
+  const actor = currentActor(world);
+  const scope = `${musicWorldId()}:${actor}`;
+  questMusic.watch(world, actor, scope);
   if (!combatCue && !lossCue)
     music.cue(
-      battleMusicDue(world, currentActor(world))
+      battleMusicDue(world, actor)
         ? "battle"
-        : funeralMusicDue(world, currentActor(world))
+        : funeralMusicDue(world, actor)
           ? "funeral"
-          : locationMusicCue(world, currentActor(world)),
-      `${musicWorldId()}:${currentActor(world)}`,
+          : questMusic.current ?? locationMusicCue(world, actor),
+      scope,
     );
 }
 // The island's drone follows the same switch and volume as the music.

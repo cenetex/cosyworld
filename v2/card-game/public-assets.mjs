@@ -472,6 +472,7 @@ const files = [
   "packs.json",
   "music.mjs",
   "music-cues.mjs",
+  "quest-music.mjs",
   "radio-station.mjs",
   "radio-player.mjs",
   ...Object.values(CUE_TRACKS).map(({ file }) => `assets/music/${file}`),
