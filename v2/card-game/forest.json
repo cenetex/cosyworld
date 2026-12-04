@@ -113,7 +113,7 @@
       "place": "greek-academy-workshop",
       "home": "greek-academy-workshop",
       "values": {},
-      "travels": false,
+      "anchored": true,
       "wants": false,
       "standoffs": false,
       "portrait": "assets/wittgenstein/wittgenstein.webp"
@@ -128,7 +128,7 @@
       "place": "greek-academy-gallery",
       "home": "greek-academy-gallery",
       "values": {},
-      "travels": false,
+      "anchored": true,
       "wants": false,
       "standoffs": false,
       "portrait": "assets/baudrillard/baudrillard.webp"
@@ -145,7 +145,7 @@
       "values": {},
       "wants": false,
       "keepsForGood": true,
-      "travels": false,
+      "anchored": true,
       "standoffs": false,
       "stops": ["pond", "greek-harbor", "willows-landing", "hoppycat-signal-jetty"],
       "appearsWhen": [{ "kind": "arcana_called" }],

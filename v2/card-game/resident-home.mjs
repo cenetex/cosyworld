@@ -9,10 +9,10 @@ import {
   packPeople,
   conditionsMet,
   packDefinitions,
-  freed,
+  released,
   roamingQuestActor,
   entityActive,
-  staysPut,
+  anchored,
 } from "./pack-registry.mjs";
 import { humanAvatar, unplayedAvatar } from "./human-cast.mjs";
 import { authoredRouteEdges } from "./roaming-routes.mjs";
@@ -101,11 +101,10 @@ export function rangeOf(s, id) {
     roamingQuestActor(id) ||
     a.journey ||
     a.personalQuests ||
-    freed(s, id)
+    released(s, id)
   )
     return null;
-  // `travels: false` in a pack keeps a resident home, as range 0 does.
-  return staysPut(id, s) ? 0 : (lifeField(id, "range") ?? life.defaults.range);
+  return anchored(id, s) ? 0 : (lifeField(id, "range") ?? life.defaults.range);
 }
 // A pack resident with a range of 1 or more pursues its wants by walking.
 export const wanders = (s, id) =>

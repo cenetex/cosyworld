@@ -213,7 +213,12 @@
       "startLevel": 19,
       "text": "A stolid canoe traveller with wind-reddened hands. Now and then he holds a hand to his ear and looks up at the willow tops.",
       "place": "willows-camp",
-      "travels": false,
+      "anchored": {
+        "until": [
+          { "kind": "item_near", "item": "willows-paddle", "place": "willows-landing" },
+          { "kind": "holding", "item": "willows-map", "actor": "willows-swede" }
+        ]
+      },
       "standoffs": false,
       "home": "willows-camp",
       "portrait": "assets/willows/swede.webp",
@@ -263,26 +268,14 @@
       "want": {
         "kind": "item",
         "target": "willows-map"
-      },
-      "stayUntil": [
-        {
-          "kind": "item_near",
-          "item": "willows-paddle",
-          "place": "willows-landing"
-        },
-        {
-          "kind": "holding",
-          "item": "willows-map",
-          "actor": "willows-swede"
-        }
-      ]
+      }
     },
     "willows-vodnik": {
       "name": "The Vodník",
       "text": "A small old man in a green coat that never dries. Water runs from his left coat-tail, and a puddle spreads wherever he sits.",
       "place": "willows-thicket",
       "home": "willows-thicket",
-      "travels": false,
+      "anchored": true,
       "portrait": "assets/willows/vodnik.webp",
       "seed": "The vodník, the water-man of this reach of the Danube.",
       "tastes": {

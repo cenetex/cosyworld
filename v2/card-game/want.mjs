@@ -4,7 +4,7 @@ import {
   entityActive,
   crossings,
   isFood,
-  freed,
+  released,
   isPackActor,
   itemCopies,
   itemTypeMatches,
@@ -20,7 +20,7 @@ import { validGlimpse } from "./glimpse.mjs";
 import { authoredWant, stagedWants } from "./want-talk.mjs";
 import { validOffered } from "./offer-chance.mjs";
 import { MAX_DWELL } from "./world/dwell.mjs";
-import { elysiumPortraitReady, elysiumResidentAnchored } from "./elysium-models.mjs";
+import { elysiumResidentAnchored } from "./elysium-models.mjs";
 import { knowsFact, questFactId, questTerms } from "./knowledge.mjs";
 import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
@@ -70,9 +70,8 @@ export function knownActors(s, place) {
 }
 export const wantless = (id) => forest.people[id]?.wants === false;
 export const travels = (id, s = null) =>
-  (!isPackActor(id) && forest.people[id]?.travels !== false) ||
-  freed(s, id) ||
-  elysiumPortraitReady(s, id) ||
+  (!isPackActor(id) && forest.people[id]?.anchored !== true) ||
+  released(s, id) ||
   id === BOARDY ||
   humanAvatarIds.includes(id) ||
   packPeople[id]?.personalQuests === true ||

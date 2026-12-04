@@ -104,7 +104,7 @@ describe("world packs on the card table", () => {
       ],
       [(p) => (p.crossings[0].signal.steps[0].verb = "sing"), /known verb/],
       [(p) => (p.avatars.bell = p.avatars.badger), /reuse hub ids/],
-      [(p) => delete p.avatars.badger.travels, /stage needs/],
+      [(p) => delete p.avatars.badger.anchored, /stage needs/],
       [
         (p) => (p.avatars.badger.variants.awake.greet = "Hi {friend}."),
         /variant awake/,

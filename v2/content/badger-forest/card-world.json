@@ -47,7 +47,7 @@
       "text": "Comically touchy. Very attached to his warm patch of moss.",
       "place": "clearing",
       "home": "clearing",
-      "travels": false,
+      "anchored": true,
       "standoffs": false,
       "seed": "Grumpy Badger, a badger of the clearing.",
       "tastes": {

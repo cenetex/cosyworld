@@ -103,7 +103,7 @@ function custodyNeeds(pack) {
     ),
     ...Object.entries(pack.avatars || {}).map(([id, a]) => ({
       by: id,
-      items: custodyItems(a.stayUntil),
+      items: custodyItems(a.anchored?.until ?? a.anchored?.while),
     })),
   ];
 }

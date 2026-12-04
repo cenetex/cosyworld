@@ -42,7 +42,7 @@
         },
         "place": "sample-shore",
         "home": "sample-shore",
-        "travels": false,
+        "anchored": true,
         "standoffs": false,
         "portrait": "assets/lantern-shore/dino.png"
       },
@@ -57,7 +57,7 @@
         },
         "place": "sample-station",
         "home": "sample-station",
-        "travels": false,
+        "anchored": true,
         "standoffs": false,
         "portrait": "assets/lantern-shore/keeper.webp",
         "want": { "kind": "item", "target": "sample-bell" }

@@ -40,7 +40,7 @@ export const home = {
     "co-bo": person("Bo", "co-b"),
     "co-cy": person("Cy", "co-c"),
     "co-oak": person("The Post", "co-a", {
-      travels: false,
+      anchored: true,
     }),
   },
   items: {

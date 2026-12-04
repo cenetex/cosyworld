@@ -41,7 +41,6 @@ import {
 } from "./pack-schema.mjs";
 import { conditionMet as evaluateCondition } from "./pack-rules.mjs";
 import { coordinateEntityActive, coordinateRouteDiscovered } from "./world/elysium-coordinates.mjs";
-import { elysiumPortraitReady } from "./elysium-models.mjs";
 const owns = (o, key) =>
   typeof key === "string" && !!o && Object.hasOwn(o, key);
 const record = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -254,15 +253,18 @@ export const roamingQuestActor = (id, world = null) =>
   packPeople[id]?.roamingQuest === "latest-completion" &&
   (!world ||
     conditionsMet(world, packPeople[id].packId, packPeople[id].requires));
-// A resident who keeps to its scene leaves it once its pack's `stayUntil`
-// conditions hold (the Swede, once the Willows kit is back at camp).
-export const freed = (world, id) =>
+const anchor = (id) => (packPeople[id] ?? forest.people[id])?.anchored;
+export const released = (world, id) =>
   !!world &&
-  Array.isArray(packPeople[id]?.stayUntil) &&
-  conditionsMet(world, packPeople[id].packId, packPeople[id].stayUntil, id);
-export const staysPut = (id, world = null) =>
-  (packPeople[id] ?? forest.people[id])?.travels === false &&
-  !freed(world, id) && !elysiumPortraitReady(world, id);
+  Array.isArray(anchor(id)?.until) &&
+  conditionsMet(world, packPeople[id].packId, anchor(id).until, id);
+export function anchored(id, world = null) {
+  const a = anchor(id);
+  if (a === true) return true;
+  if (a?.until) return !released(world, id);
+  return Boolean(a?.while) && !!world &&
+    conditionsMet(world, packPeople[id].packId, a.while, id);
+}
 export const packJourneyDestination = (world, id) =>
   journeyNextPlace(world, packOf(id), id);
 export const recordJourneyTravel = (world, id, from, to) =>

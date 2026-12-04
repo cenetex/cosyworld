@@ -17,8 +17,20 @@ export function currentSharedEngine(transform = (source) => source) {
 export const PACK_ITEM_FIELD_SINCE = { refuels: 251 };
 const GUARD_FIELDS_SINCE = 251;
 const HOLDER_ANYWHERE_SINCE = 257;
+const ANCHORED_SINCE = 263;
+const unanchor = (people) => {
+  for (const a of Object.values(people || {})) {
+    if (a.anchored === undefined) continue;
+    const { anchored, ...rest } = a;
+    for (const key of Object.keys(a)) delete a[key];
+    Object.assign(a, rest, { travels: false });
+    if (anchored.until?.[0]?.kind !== "portrait_ready" && anchored.until)
+      a.stayUntil = anchored.until;
+  }
+};
 export function contentFor(version, content = JSON.parse(read("content.json"))) {
   const packs = content.files["v2/card-game/packs.json"];
+  if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
   for (const pack of packs.packs) {
     for (const item of Object.values(pack.items || {})) {
       for (const [field, since] of Object.entries(PACK_ITEM_FIELD_SINCE))
@@ -27,6 +39,7 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
           !Object.hasOwn(pack.avatars || {}, item.holder) && !packs.hub.places.includes(item.holder))
         item.holder = pack.entry;
     }
+    if (version < ANCHORED_SINCE) unanchor(pack.avatars);
     if (version < GUARD_FIELDS_SINCE)
       for (const faction of Object.values(pack.factions || {}))
         for (const key of ["guard", "posts", "want", "forbids"]) delete faction[key];
