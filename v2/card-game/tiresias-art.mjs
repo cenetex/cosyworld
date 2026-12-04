@@ -1,4 +1,4 @@
-import { levelTier, tiers } from "./level-tiers.mjs";
+import { levelTier, tiers } from "./rules.mjs";
 
 const actor = "greek-tiresias";
 const roles = ["neutral", "happy", "sad", "strike", "brace", "hit", "sleep"];
@@ -24,11 +24,9 @@ export const tiresiasCombatAssets = Object.values(art).flatMap((poses) =>
   Object.values(fight).map((role) => poses[role]),
 );
 
-// These paintings change presentation only; the resident's form owns his senses.
 export const tiresiasArt = (id, level = 0, role = "neutral") =>
   id === actor ? (art[levelTier(level).id]?.[role] ?? null) : null;
 
-// A queued combat beat keeps the tier already painted on the stage.
 export function tiresiasCombatArt(id, pose, source) {
   const tier = sources.get(source?.replace(/^\.\//u, ""));
   return id === actor && tier && fight[pose] ? art[tier][fight[pose]] : null;
