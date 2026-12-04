@@ -208,7 +208,7 @@ it.each(["solo", "shared"])(
     expect(arcana().foolAt).toBeNull();
     drop("bell", "pond");
     move("station");
-    expect(table.world.items[wayfinder].holder).toBe("greek-harbor");
+    expect(table.world.items[wayfinder].holder).toBe("behind-station");
     table.world.items[wayfinder].holder = "station";
     take(wayfinder);
     hold(wayfinder);

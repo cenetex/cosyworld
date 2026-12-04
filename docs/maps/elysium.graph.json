@@ -859,7 +859,7 @@
       {
         "id": "elysium-wayfinder",
         "name": "Void Wayfinder",
-        "holder": "greek-harbor",
+        "holder": "behind-station",
         "consumedBy": [],
         "readBy": [
           "route:elysium-gold-spiral>elysium-observatory",

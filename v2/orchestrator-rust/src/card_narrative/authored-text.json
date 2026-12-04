@@ -5754,6 +5754,7 @@
 [["quest:from:",""],31,"a"],
 [["radio:",":",":off"],31,"aa"],
 [["radio:",":",":on"],31,"aa"],
+[["recover:",":",""],31,"aa"],
 [["release "," has invalid references"],31,"a"],
 [["repair:",""],31,"a"],
 [["repeats the lane ",""],31,"a"],
