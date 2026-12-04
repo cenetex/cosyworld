@@ -1157,4 +1157,35 @@ describe("deploy workflow", () => {
     );
     expect(dockerfile).toContain("ENV COSYWORLD_ASSETS_DIR=/app/assets");
   });
+
+  it("pins deploy timeouts, expected commits, and discord gateway health checks", () => {
+    for (const [name, next] of [
+      ["release-owner", "production-node-gate"],
+      ["production-gate", "primary-image"],
+      ["primary-backup", "primary-fly"],
+      ["primary-fly", "restore-dev"],
+      ["lonelyforest-backup", "lonelyforest-fly"],
+      ["lonelyforest-fly", "deploy-outcome"],
+      ["deploy-outcome", "github-release"],
+      ["github-release", "discord-gateway"],
+    ]) {
+      expect(job(name, next), name).toMatch(/^ {4}timeout-minutes: \d+$/m);
+    }
+    expect(job("primary-fly", "restore-dev")).toContain(
+      "COSYWORLD_EXPECT_COMMIT: ${{ github.sha }}",
+    );
+    expect(job("lonelyforest-fly", "deploy-outcome")).toContain(
+      "COSYWORLD_EXPECT_COMMIT: ${{ github.sha }}",
+    );
+    expect(job("restore-dev", "lonelyforest-image")).toContain(
+      "COSYWORLD_EXPECT_COMMIT: ${{ steps.previous.outputs.sha }}",
+    );
+    const discordWorkflow = readFileSync(
+      new URL("../../.github/workflows/deploy-discord.yml", import.meta.url),
+      "utf8",
+    );
+    expect(discordWorkflow).toContain("scripts/fly-rollout.sh --remote-only");
+    expect(discordWorkflow).toContain("scripts/fly-machines-serve-commit.mjs cosyworld-discord");
+    expect(discordWorkflow).toContain("http://127.0.0.1:8080/health");
+  });
 });
