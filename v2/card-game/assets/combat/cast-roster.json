@@ -639,6 +639,15 @@
       ]
     },
     {
+      "stem": "willows-vodnik",
+      "actorIds": ["willows-vodnik"],
+      "name": "The Vodník",
+      "reference": "assets/willows/vodnik.webp",
+      "nativeFacing": "left",
+      "poseFacings": { "guard": "right" },
+      "poses": ["attack", "hit", "guard"]
+    },
+    {
       "stem": "rati",
       "actorIds": [
         "rati"

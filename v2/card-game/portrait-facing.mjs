@@ -123,7 +123,11 @@ const groups = {
     ...Object.values(rarityForms)
       .filter((form) => form.facing === "left")
       .map((form) => form.portrait),
-    ...["swede", "swede-listening", "swede-worried", "swede-seated", "vodnik"].map(
+    ...[
+      "swede", "swede-listening", "swede-worried", "swede-seated",
+      "vodnik", "vodnik-listening", "vodnik-worried", "vodnik-seated",
+      "vodnik-empty-handed",
+    ].map(
       (name) => `assets/willows/${name}.webp`,
     ),
     "assets/moth.png",

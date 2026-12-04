@@ -21838,6 +21838,51 @@
             home: "willows-thicket",
             anchored: true,
             portrait: "assets/willows/vodnik.webp",
+            poses: [
+              {
+                portrait: "assets/willows/vodnik-empty-handed.webp",
+                requires: [
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "willows-map",
+                      actor: "willows-vodnik"
+                    }
+                  }
+                ]
+              },
+              {
+                portrait: "assets/willows/vodnik-worried.webp",
+                requires: [
+                  {
+                    kind: "flag",
+                    key: "willows-mark-seen",
+                    value: true
+                  }
+                ]
+              },
+              {
+                portrait: "assets/willows/vodnik-listening.webp",
+                requires: [
+                  {
+                    kind: "flag",
+                    key: "willows-humming-heard",
+                    value: true
+                  }
+                ]
+              },
+              {
+                portrait: "assets/willows/vodnik-seated.webp",
+                requires: [
+                  {
+                    kind: "flag",
+                    key: "willows-hollows-seen",
+                    value: true
+                  }
+                ]
+              }
+            ],
             seed: "The vodn\xEDk, the water-man of this reach of the Danube.",
             tastes: {
               likes: "A fair trade, and tobacco for what the river took",
@@ -34679,6 +34724,7 @@
     "hoppycat-ledger-opus",
     "hoppycat-ledger-sonnet",
     "willows-swede",
+    "willows-vodnik",
     "rati",
     "skull",
     "whiskerwind",
@@ -34710,6 +34756,7 @@
       )
     ),
     ...Object.values(residentSleepPortraits),
+    residentSleepPath("willows-vodnik-empty-handed"),
     ...["moth", "keeper"].map((id) => `assets/sleep/${id}-sleeping.webp`)
   ];
   function sleepingPortrait(world, id) {
@@ -34718,6 +34765,8 @@
       const scarf = avatarImage(world, id) === scarfPortrait(id);
       return `assets/shared/characters/${id}-sleeping${scarf ? "-scarf" : ""}.webp`;
     }
+    if (id === "willows-vodnik" && world.items?.["willows-map"]?.holder !== id)
+      return residentSleepPath("willows-vodnik-empty-handed");
     const resident2 = residentSleepPortraits[residentSleepAliases[id] ?? id];
     if (resident2) return resident2;
     return ["moth", "keeper"].includes(id) ? `assets/sleep/${id}-sleeping.webp` : null;
@@ -35927,6 +35976,15 @@
         ]
       },
       {
+        stem: "willows-vodnik",
+        actorIds: ["willows-vodnik"],
+        name: "The Vodn\xEDk",
+        reference: "assets/willows/vodnik.webp",
+        nativeFacing: "left",
+        poseFacings: { guard: "right" },
+        poses: ["attack", "hit", "guard"]
+      },
+      {
         stem: "rati",
         actorIds: [
           "rati"
@@ -36010,8 +36068,8 @@
   var castCombatAssets = cast_roster_default.identities.flatMap(
     (i) => i.poses.map((pose) => `assets/combat/${i.stem}-${pose}.webp`)
   );
-  var castCombatFacings = (facing) => portraits.filter((i) => i.nativeFacing === facing).flatMap(
-    (i) => i.poses.map((pose) => `assets/combat/${i.stem}-${pose}.webp`)
+  var castCombatFacings = (facing) => portraits.flatMap(
+    (i) => i.poses.filter((pose) => (i.poseFacings?.[pose] ?? i.nativeFacing) === facing).map((pose) => `assets/combat/${i.stem}-${pose}.webp`)
   );
 
   // v2/card-game/portrait-facing.mjs
@@ -36132,7 +36190,17 @@
       "assets/sleep/keeper-sleeping.webp",
       ...castCombatFacings("left"),
       ...Object.values(rarityForms).filter((form) => form.facing === "left").map((form) => form.portrait),
-      ...["swede", "swede-listening", "swede-worried", "swede-seated", "vodnik"].map(
+      ...[
+        "swede",
+        "swede-listening",
+        "swede-worried",
+        "swede-seated",
+        "vodnik",
+        "vodnik-listening",
+        "vodnik-worried",
+        "vodnik-seated",
+        "vodnik-empty-handed"
+      ].map(
         (name) => `assets/willows/${name}.webp`
       ),
       "assets/moth.png",

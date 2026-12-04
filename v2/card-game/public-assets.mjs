@@ -217,6 +217,10 @@ const files = [
     "bank-humming",
     "bank-roots",
     "bank-drowned",
+    "vodnik-uncanny",
+    "vodnik-listening-uncanny",
+    "vodnik-worried-uncanny",
+    "vodnik-seated-uncanny",
   ].map((name) => `assets/willows/${name}.webp`),
   "assets/willows/notebook-chapter.png",
   // Argos commissioned art: start

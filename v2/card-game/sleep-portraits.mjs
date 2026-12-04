@@ -55,6 +55,7 @@ const residentSleepArt = [
   "hoppycat-ledger-opus",
   "hoppycat-ledger-sonnet",
   "willows-swede",
+  "willows-vodnik",
   "rati",
   "skull",
   "whiskerwind",
@@ -86,6 +87,7 @@ export const sleepPortraitAssets = [
     ),
   ),
   ...Object.values(residentSleepPortraits),
+  residentSleepPath("willows-vodnik-empty-handed"),
   ...["moth", "keeper"].map((id) => `assets/sleep/${id}-sleeping.webp`),
 ];
 
@@ -95,6 +97,8 @@ export function sleepingPortrait(world, id) {
     const scarf = avatarImage(world, id) === scarfPortrait(id);
     return `assets/shared/characters/${id}-sleeping${scarf ? "-scarf" : ""}.webp`;
   }
+  if (id === "willows-vodnik" && world.items?.["willows-map"]?.holder !== id)
+    return residentSleepPath("willows-vodnik-empty-handed");
   const resident = residentSleepPortraits[residentSleepAliases[id] ?? id];
   if (resident) return resident;
   return ["moth", "keeper"].includes(id)
