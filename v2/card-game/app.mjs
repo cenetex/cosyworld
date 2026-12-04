@@ -200,7 +200,7 @@ import {
 } from "./shared.mjs";
 import { PLAYING_KEY } from "./avatar-world.mjs";
 import { openTableSession } from "./table-session.mjs";
-import { createNarrator, requestNarrative, silentLines, silentSpeakers } from "./narrative.mjs";
+import { createNarrator, requestNarrative, silentLines, silentSpeakers, SILENT_TEXT } from "./narrative.mjs";
 import { signedRequest } from "./signed-words.mjs";
 import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
@@ -245,7 +245,7 @@ import {
 } from "./dialogue.mjs";
 import { nameLetters, namedText } from "./card-names.mjs";
 import { createPagedReveal } from "./speech-pages.mjs";
-import { createSpeechText, REPLY_UNAVAILABLE } from "./speech-text.mjs";
+import { createSpeechText } from "./speech-text.mjs";
 import { hiddenFor, unlockedSince } from "./unlock-view.mjs";
 import {
   currentScene,
@@ -1099,7 +1099,7 @@ function updateSpeechControls(complete) {
       : tapPrompt(forward && !waiting ? "Continue" : "", complete, forward ? label : "The latest beat");
   const button = $("dialogue-advance"), hint = $("speech-hint");
   button.dataset.revealing = String(dreamTap === null ? !complete && !cancel : dreamTap === "Finish");
-  const waitingLine = dreamTap === null && complete && waiting && !cancel;
+  const waitingLine = dreamTap === null && complete && waiting && !cancel && $("story-status").hidden;
   if (dreamTap === "") button.setAttribute("aria-disabled", "true");
   else button.removeAttribute("aria-disabled");
   button.setAttribute("aria-label", waitingLine ? "Thinking about the next reply" : cue.label);
@@ -1206,7 +1206,7 @@ const reveal = createPagedReveal({
     if (value.complete && !reviewing && announcedBeat !== value.key) {
       announcedBeat = value.key;
       $("speech-announcement").textContent = [
-        value.text === REPLY_UNAVAILABLE ? REPLY_UNAVAILABLE : expressionLabel(
+        expressionLabel(
           { ...people[value.speaker], name: voidSpeaker(value.speaker) || visibleText(nameOf(value.speaker)) }, value.text),
         ...frontCaptions,
       ].join(" ");
@@ -2579,7 +2579,7 @@ function queueChoice() {
       (sharedSession && sharedNextLine(readerState(), shownSceneLine.locationId, shownSceneLine.seq))),
   });
 }
-function lingeringWords(inFlight) {
+function lingeringWords(inFlight, fresh) {
   // A play still queued, sending or waiting at the table can be withdrawn;
   // its Thinking card stands until the rules take it.
   const committed =
@@ -2598,7 +2598,7 @@ function lingeringWords(inFlight) {
     clearTimeout(thinkingGrace);
     thinkingGrace = setTimeout(syncPhase, THINKING_GRACE_MS);
   }
-  return performance.now() - thinkingSince >= THINKING_GRACE_MS;
+  return fresh || performance.now() - thinkingSince >= THINKING_GRACE_MS;
 }
 function presentPhase() {
   if (restedChoice !== choiceKey()) restedChoice = null;
@@ -2613,7 +2613,7 @@ function presentPhase() {
     reviewing: reviewing && stackView.frontIndex < stackView.liveIndex,
     revealing: queuedChoice || !reveal.complete || exchange.hasNext || inscribing.size > 0,
     inFlight,
-    lingering: lingeringWords(inFlight),
+    lingering: lingeringWords(inFlight, chosen && restedChoice === null),
     raised: !rowCollapsed || packAsk,
     chosen,
     rested: restedChoice !== null,
@@ -4195,7 +4195,7 @@ function renderScene() {
   const line = front?.line || null;
   shownSceneLine = line;
   elysiumPortrait.observe(world, viewer, line && completedSpeech.has(lineKey(line, scene.locationId)) ? line : null);
-  const text = front?.silent && !reviewing ? REPLY_UNAVAILABLE : line?.text || "";
+  const text = front?.silent && !reviewing ? SILENT_TEXT : line?.text || "";
   $("speaker").textContent = voidSpeaker(front?.speakerId) || visibleText(
     front ? line?.speaker || front.label ||
         (front.speakerId ? nameOf(front.speakerId) : "")

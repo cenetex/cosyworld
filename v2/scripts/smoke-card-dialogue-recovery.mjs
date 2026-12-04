@@ -122,7 +122,7 @@ try {
       await page.waitForFunction(
         () =>
           document.querySelector("#speech-row")?.dataset.beat === "silent" &&
-          document.querySelector("#dialogue-text").textContent.trim() === "Reply unavailable",
+          document.querySelector("#dialogue-text").textContent.trim() === "…",
         null,
         { timeout: 6000 },
       );

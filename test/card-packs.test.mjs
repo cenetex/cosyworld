@@ -319,6 +319,64 @@ describe("the forest crossing's signal", () => {
     expect(exits(s, "pond", "vale")).toContain("clearing");
     expect(exits(s, "pond", "keeper")).not.toContain("clearing");
   });
+
+  it("keeps crossing signal progress when another human player acts elsewhere in a shared world", () => {
+    let s = pond();
+    s.sharedVersion = 1;
+    s.controlledActors = s.presentActors = ["vale", "mara"];
+    s.actors.mara.place = "attic";
+    s = act(s, { kind: "ring", target: null, item: "bell" });
+    expect(s.crossings["pond-clearing"].phase).toBe(1);
+    const maraWait = legalActions(s, "mara").find((a) => a.kind === "wait");
+    const next = play(s, maraWait, s.revision, "mara");
+    expect(next.ok).toBe(true);
+    s = next.state;
+    expect(s.crossings["pond-clearing"].phase).toBe(1);
+    const valeRing = legalActions(s, "vale").find(
+      (a) => a.kind === "ring" && a.item === "bell",
+    );
+    const done = play(s, valeRing, s.revision, "vale");
+    expect(done.ok).toBe(true);
+    s = done.state;
+    expect(s.crossings["pond-clearing"]).toMatchObject({
+      phase: 0,
+      discovered: true,
+    });
+  });
+
+  it("blocks a second pack receipt on the same turn during perform while keeping rest previews", async () => {
+    const { packGiveChoice, applyPackChoice } = await import(
+      "../v2/card-game/pack-registry.mjs"
+    );
+    const s = createWorld();
+    s.turn = 5;
+    s.actors.vale.place = "greek-courtyard";
+    s.actors["greek-baker"].place = "greek-courtyard";
+    s.items["greek-water-jar"].holder = "vale";
+    s.packs["greek-drama"].receipts["other-choice"] = 5;
+    const action = {
+      actor: "vale",
+      target: "greek-baker",
+      item: "greek-water-jar",
+    };
+    expect(packGiveChoice(s, action)).toMatchObject({
+      packId: "greek-drama",
+      choiceId: "greek-return-water-jar",
+    });
+    expect(packGiveChoice(s, action, { turn: 4 })).toBeNull();
+    expect(() =>
+      applyPackChoice(
+        s,
+        {
+          packId: "greek-drama",
+          choiceId: "greek-return-water-jar",
+          actor: "vale",
+          item: "greek-water-jar",
+        },
+        { mode: "give", turn: 4 },
+      ),
+    ).toThrow(/no longer available/);
+  });
 });
 
 describe("planning across crossings", () => {

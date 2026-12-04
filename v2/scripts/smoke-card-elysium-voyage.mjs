@@ -235,7 +235,7 @@ async function personalIntroduction(browser, origin) {
     new URL(response.url()).pathname === portraitPath && response.status() === 202);
   await readyActionButton(page, "give").tap();
   await waitingForPortrait;
-  await speech.filter({ hasText: "Reply unavailable" }).waitFor();
+  await speech.filter({ hasText: /^…$/ }).waitFor();
   await settleHand(page);
   await clearSelection(page);
   await selectCard(page, resident, { touch: true });
