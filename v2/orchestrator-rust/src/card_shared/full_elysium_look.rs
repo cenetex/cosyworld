@@ -9,10 +9,39 @@ use crate::{
 };
 use base64::Engine;
 use image::{imageops::FilterType, ImageFormat};
-use std::{collections::HashSet, path::Path, sync::Mutex, time::Duration};
+use std::{
+    collections::HashMap,
+    path::Path,
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 
 const FILE: &str = "appearance.txt";
 const LIMIT: usize = 400;
+const RETRY_COOLDOWN: Duration = Duration::from_secs(300);
+
+#[derive(Clone, Copy)]
+enum LookState {
+    InFlight,
+    RetryAfter(Instant),
+}
+
+struct LookGuard {
+    id: String,
+    succeeded: bool,
+}
+
+impl LookGuard {
+    fn mark_succeeded(&mut self) {
+        self.succeeded = true;
+    }
+}
+
+impl Drop for LookGuard {
+    fn drop(&mut self) {
+        finish_at(&self.id, self.succeeded, Instant::now());
+    }
+}
 
 pub(super) fn clean(words: &str) -> Option<String> {
     let look = words.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -41,25 +70,70 @@ pub(crate) async fn elysium_look(state: &AppState, id: &str) -> Option<String> {
     })
     .await
     .ok()?;
-    if let Some(png) = portrait.filter(|_| begin(id)) {
+    if let Some(png) = portrait.filter(|_| begin_at(id, Instant::now())) {
         let state = state.clone();
+        let resident_id = id.to_owned();
         tokio::spawn(async move {
-            if let Some(look) = describe(&state, resident, &png).await {
-                let dir = directory(&state.generated_asset_dir, resident);
-                let _ = tokio::task::spawn_blocking(move || save(&dir, &look)).await;
+            let mut guard = LookGuard {
+                id: resident_id,
+                succeeded: false,
+            };
+            match describe(&state, resident, &png).await {
+                Some(look) => {
+                    let dir = directory(&state.generated_asset_dir, resident);
+                    match tokio::task::spawn_blocking(move || save(&dir, &look)).await {
+                        Ok(Ok(())) => guard.mark_succeeded(),
+                        Ok(Err(error)) => tracing::warn!(
+                            resident = resident.id,
+                            error = %error,
+                            "elysium appearance save failed"
+                        ),
+                        Err(error) => tracing::warn!(
+                            resident = resident.id,
+                            error = %error,
+                            "elysium appearance save task failed"
+                        ),
+                    }
+                }
+                None => tracing::warn!(
+                    resident = resident.id,
+                    "elysium appearance description unavailable"
+                ),
             }
         });
     }
     look
 }
 
-fn begin(id: &str) -> bool {
-    static STARTED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
-    STARTED.lock().is_ok_and(|mut started| {
-        started
-            .get_or_insert_with(HashSet::new)
-            .insert(id.to_owned())
-    })
+fn look_states() -> &'static Mutex<HashMap<String, LookState>> {
+    static STATES: std::sync::OnceLock<Mutex<HashMap<String, LookState>>> =
+        std::sync::OnceLock::new();
+    STATES.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn begin_at(id: &str, now: Instant) -> bool {
+    let mut states = look_states()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    match states.get(id) {
+        Some(LookState::InFlight) => false,
+        Some(LookState::RetryAfter(until)) if *until > now => false,
+        _ => {
+            states.insert(id.to_owned(), LookState::InFlight);
+            true
+        }
+    }
+}
+
+fn finish_at(id: &str, succeeded: bool, now: Instant) {
+    let mut states = look_states()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if succeeded {
+        states.remove(id);
+    } else {
+        states.insert(id.to_owned(), LookState::RetryAfter(now + RETRY_COOLDOWN));
+    }
 }
 
 async fn describe(state: &AppState, resident: &'static Resident, png: &[u8]) -> Option<String> {
@@ -131,5 +205,19 @@ mod tests {
         assert_eq!(clean(&"x".repeat(LIMIT + 1)), None);
         assert_eq!(clean("  two\n words "), Some("two words".into()));
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn failed_appearance_retries_after_cooldown_and_clears_on_success() {
+        let id = format!("test-look-{}", crate::random_hex(6));
+        let now = Instant::now();
+        assert!(begin_at(&id, now));
+        assert!(!begin_at(&id, now));
+        finish_at(&id, false, now);
+        assert!(!begin_at(&id, now + Duration::from_secs(60)));
+        assert!(begin_at(&id, now + RETRY_COOLDOWN));
+        finish_at(&id, true, now + RETRY_COOLDOWN);
+        assert!(begin_at(&id, now + RETRY_COOLDOWN));
+        finish_at(&id, true, now + RETRY_COOLDOWN);
     }
 }
