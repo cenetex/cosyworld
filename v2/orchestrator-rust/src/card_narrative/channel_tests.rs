@@ -877,6 +877,7 @@ fn a_discord_message_is_a_talk_with_the_resident_in_its_world() {
     for line in [
         "I'm carrying the Lamp.",
         "The Bell is on the ground here.",
+        "I remember: Pip: The pond is still.",
         read,
         heard,
     ] {

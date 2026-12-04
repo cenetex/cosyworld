@@ -14,7 +14,7 @@ use super::{elysium, knowledge, speak, AiConfig, Introduction, SceneClosed, Voic
 use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
 
-#[derive(Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(super) struct SpokenLine {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -566,15 +566,7 @@ pub(super) fn messages(context: &Context, entity: &Entity) -> super::Prompt {
 /// generated and validated on this server this turn, after the browser's
 /// lines were verified (`untrusted::trusted`), so it needs no envelope.
 pub(super) fn copy_context(context: &Context) -> Option<Context> {
-    let mut next: Context = serde_json::from_value(serde_json::to_value(context).ok()?).ok()?;
-    next.acting_avatar = context.acting_avatar.clone();
-    next.present.clone_from(&context.present);
-    next.images.clone_from(&context.images);
-    next.channel = context.channel;
-    next.no_fresh_opener = context.no_fresh_opener;
-    next.elysium_introducer
-        .clone_from(&context.elysium_introducer);
-    Some(next)
+    Some(context.clone())
 }
 
 pub(super) fn with_line(context: &Context, actor: &str, text: &str) -> Option<Context> {
