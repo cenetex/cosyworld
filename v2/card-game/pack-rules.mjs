@@ -1,4 +1,5 @@
 import { heldItem } from "./held-item.mjs";
+import { tiers, trackLevel } from "./level-tiers.mjs";
 import { ELYSIUM_ENTRY, ELYSIUM_PACK } from "./elysium-models.mjs";
 import { talkedDirectly } from "./conversation.mjs";
 import {
@@ -122,6 +123,8 @@ export function presentStock(s, c) {
       : Boolean(s.items[id] && objectPlace(s, id) === c.place),
   );
 }
+const actorLevel = (a) =>
+  a ? trackLevel(a.level ?? Math.floor((1 + Math.sqrt(1 + 8 * (a.xp || 0))) / 2)) : -1;
 export function conditionMet(s, c, senses, packId = null, actor = null) {
   const state = s.packs?.[packId];
   switch (c.kind) {
@@ -161,6 +164,10 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
       return state?.choices?.[c.key] === c.value;
     case "choice_unset":
       return !!state && !Object.hasOwn(state.choices || {}, c.key);
+    case "level":
+      return actorLevel(s.actors[c.actor]) >= (c.min ?? tiers.find((t) => t.id === c.tier)?.minLevel ?? Infinity);
+    case "fate":
+      return (s.actors[c.actor]?.fate?.state ?? "alive") === c.state;
     case "clock": {
       const hour = s.turn % (2 * DAYLIGHT_TURNS);
       return c.from < c.to

@@ -458,7 +458,8 @@ export const entityActive = (world, id) => entityLive(world, id, false);
 // off or unmounted, but its own conditions may not hold yet.
 export const entityShown = (world, id) => entityLive(world, id, true);
 export function entityEnabled(world, id, saved = false, lockView = false) {
-  if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id))
+  if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) ||
+    world.actors?.[id]?.fate?.state === "grave")
     return false;
   if (!saved && !coordinateEntityActive(world, id)) return false;
   // A pack switched off sleeps where it stands (rules 98, pack-toggle.mjs).
@@ -1021,6 +1022,8 @@ export function applyPackChoice(
     }
     if (e.kind === "choose") state.choices[e.key] = e.value;
     if (e.kind === "set_flag") state.flags[e.key] = e.value;
+    if (e.kind === "bury" && world.actors[e.actor]?.fate?.state === "shade")
+      Object.assign(world.actors[e.actor].fate, { state: "grave", buriedAt: world.turn });
     if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);
     if (e.kind === "fetch_item") {
       world.items[e.item].holder = choice.at;

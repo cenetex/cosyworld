@@ -25,6 +25,7 @@ import { knowsFact, questFactId, questTerms } from "./knowledge.mjs";
 import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
 import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
+import { residentForm, settleForms } from "./world/forms.mjs";
 import {
   arcanaLevel,
   countResidentQuest,
@@ -89,8 +90,8 @@ export const levelOf = (s, id) =>
 // Opted-in residents bank experience while away. Their authored home stays
 // fixed even when a journey or a visit changes their latest sanctuary.
 export const levelReturnHome = (s, id) =>
-  packPeople[id]?.levelAtHome && levelFor(s.actors[id].xp) > rankAt(s, id)
-    ? packPeople[id].home
+  packPeople[id]?.levelAtHome && !s.actors[id].fate && levelFor(s.actors[id].xp) > rankAt(s, id)
+    ? residentForm(s, id)?.home ?? packPeople[id].home
     : null;
 export function settleHomeLevels(s) {
   for (const id of Object.keys(s.actors)) {
@@ -103,6 +104,7 @@ export function settleHomeLevels(s) {
     )
       s.actors[id].level = levelFor(s.actors[id].xp);
   }
+  settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
 }
 export const rankXp = (r) => (r * (r - 1)) / 2;
 export const startXp = (id) =>
@@ -302,7 +304,7 @@ const mixed = (h) => {
 };
 export const stagedOrder = (a, b) => a.rank - b.rank || a.index - b.index;
 export function stagedNext(s, id, previous = null) {
-  if (!packPeople[id]?.wants) return null;
+  if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return null;
   const day = Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
   const entries = stagedWants(s, id)
     .filter(

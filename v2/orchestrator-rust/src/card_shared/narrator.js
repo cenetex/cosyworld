@@ -719,6 +719,14 @@
     rank: rank2
   }));
   var levelTier = (level) => tiers.findLast((tier) => level >= tier.minLevel) || tiers[0];
+  var topOf = (tier) => (tiers[tier.rank + 1]?.minLevel ?? LEVEL_CAP + 1) - 1;
+  function trackLevel(rank2) {
+    const tier = tiers.findLast((t) => rank2 >= t.minRank) || tiers[0];
+    return Math.min(
+      topOf(tier),
+      tier.minLevel + Math.floor(Math.max(0, rank2 - tier.minRank) / tier.per)
+    );
+  }
   function rankOf(level) {
     const capped = Math.min(LEVEL_CAP, Math.max(0, level)), tier = levelTier(capped);
     return tier.minRank + Math.ceil((capped - tier.minLevel) * tier.per);
@@ -27084,6 +27092,7 @@
       (id) => c.kind === "item_at" ? s.items[id]?.holder === c.place : Boolean(s.items[id] && objectPlace(s, id) === c.place)
     );
   }
+  var actorLevel = (a) => a ? trackLevel(a.level ?? Math.floor((1 + Math.sqrt(1 + 8 * (a.xp || 0))) / 2)) : -1;
   function conditionMet(s, c, senses2, packId = null, actor = null) {
     const state = s.packs?.[packId];
     switch (c.kind) {
@@ -27118,6 +27127,10 @@
         return state?.choices?.[c.key] === c.value;
       case "choice_unset":
         return !!state && !Object.hasOwn(state.choices || {}, c.key);
+      case "level":
+        return actorLevel(s.actors[c.actor]) >= (c.min ?? tiers.find((t) => t.id === c.tier)?.minLevel ?? Infinity);
+      case "fate":
+        return (s.actors[c.actor]?.fate?.state ?? "alive") === c.state;
       case "clock": {
         const hour = s.turn % (2 * DAYLIGHT_TURNS);
         return c.from < c.to ? hour >= c.from && hour < c.to : hour >= c.from || hour < c.to;
@@ -27506,11 +27519,36 @@
     actor
   )[0] || want;
 
+  // v2/card-game/pack-schema-forms.mjs
+  var FORM_KEYS = ["home", "seed", "want", "senses", "fate"];
+  var FATES = ["alive", "shade", "grave"];
+  var FORM_SENSES = ["blind"];
+  var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
+  function formConditionOk(c, keysOk2, actorOk) {
+    if (c.kind === "fate")
+      return keysOk2(c, ["kind", "actor", "state"]) && actorOk(c.actor) && FATES.includes(c.state);
+    return keysOk2(c, ["kind", "actor", "min", "tier"]) && actorOk(c.actor) && c.min === void 0 !== (c.tier === void 0) && (c.min === void 0 || Number.isInteger(c.min) && c.min >= 0 && c.min <= LEVEL_CAP) && (c.tier === void 0 || tiers.some((tier) => tier.id === c.tier));
+  }
+  function poseFormOk(p, { place, seed, want }) {
+    if (!isForm(p)) return true;
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0);
+  }
+
+  // v2/card-game/world/forms.mjs
+  function residentForm(world, id) {
+    const person = packPeople[id];
+    if (!world?.packs || !person?.poses) return null;
+    return person.poses.find(
+      (pose) => isForm(pose) && conditionsMet(world, person.packId, pose.requires, id)
+    ) || null;
+  }
+  var formHome = (world, id) => world?.actors?.[id]?.fate?.place ?? residentForm(world, id)?.home ?? null;
+
   // v2/card-game/want-talk.mjs
   var authoredWant = (id) => forest_default.people[id]?.want || packPeople[id]?.want || null;
   function stagedWants(world, id) {
-    const person = packPeople[id];
-    const list = person?.wants ?? [
+    const person = packPeople[id], form = residentForm(world, id);
+    const list = form?.want ? [{ want: form.want }] : person?.wants ?? [
       ...authoredWant(id) ? [{ want: authoredWant(id) }] : []
     ];
     return list.map((entry, index) => ({
@@ -27727,7 +27765,7 @@
   };
   var stagedOrder = (a, b) => a.rank - b.rank || a.index - b.index;
   function stagedNext(s, id, previous = null) {
-    if (!packPeople[id]?.wants) return null;
+    if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return null;
     const day = Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
     const entries = stagedWants(s, id).filter(
       ({ open, want }) => open && (!want.minTrust || Object.entries(s.actors[id].trust || {}).some(
@@ -28414,7 +28452,9 @@
     "at_war",
     "at_peace",
     "portrait_ready",
-    "beaten"
+    "beaten",
+    "level",
+    "fate"
   ];
   var AT_SEA = "@sea";
   var WEATHER_CONDITIONS = ["clear", "cloud", "rain", "mist"];
@@ -28838,7 +28878,7 @@
         if (a.poses !== void 0)
           check(
             Array.isArray(a.poses) && a.poses.length > 0 && a.poses.length <= 8 && a.poses.every(
-              (p) => keysOk(p, ["portrait", "at", "requires", "scale"]) && mediaPathOk(pack.id, p.portrait) && (p.at !== void 0 || p.requires !== void 0) && (p.at === void 0 || owns6(places2, p.at)) && (p.scale === void 0 || typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1)
+              (p) => keysOk(p, ["portrait", "at", "requires", "scale", ...FORM_KEYS]) && poseFormOk(p, { place: (h) => owns6(places2, h), seed: (t2) => textOk2(t2, 120), want: (w) => wantOk(w, id) }) && mediaPathOk(pack.id, p.portrait) && (p.at !== void 0 || p.requires !== void 0) && (p.at === void 0 || owns6(places2, p.at)) && (p.scale === void 0 || typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1)
             ),
             `avatar ${id} poses need a portrait in this pack, a place or saved conditions, and a scale from 0.3 to 1`
           );
@@ -28949,6 +28989,10 @@
           case "beaten":
             ok = keysOk(c, ["kind", "actor"]) && owns6(avatars, c.actor);
             break;
+          case "level":
+          case "fate":
+            ok = formConditionOk(c, keysOk, (actor) => owns6(avatars, actor));
+            break;
           case "trusted":
             ok = keysOk(c, ["kind", "actor", "min"]) && owns6(avatars, c.actor) && intOk(c.min, 1, 3);
             break;
@@ -29048,7 +29092,9 @@
       "at_war",
       "at_peace",
       "portrait_ready",
-      "beaten"
+      "beaten",
+      "level",
+      "fate"
     ].includes(c?.kind);
     const travelerKind = (cs) => {
       for (const c of Array.isArray(cs) ? cs : []) {
@@ -29263,6 +29309,7 @@
           valid = keysOk(e, ["kind", "item"]) && owns6(items2, e.item) && c.on !== "meet";
         if (e.kind === "upgrade")
           valid = keysOk(e, ["kind", "upgrade"]) && idOk4(e.upgrade) && c.for !== void 0;
+        if (e.kind === "bury") valid = keysOk(e, ["kind", "actor"]) && owns6(avatars, e.actor);
         if (e.kind === "retire_item")
           valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns6(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns6(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
             (r) => r.item === e.item && (r.kind === "holding" && r.role === "actor" || ["item_near", "item_at"].includes(r.kind) && r.place === c.at)
@@ -29962,7 +30009,7 @@
   var entityActive = (world, id) => entityLive(world, id, false);
   var entityShown = (world, id) => entityLive(world, id, true);
   function entityEnabled(world, id, saved = false, lockView = false) {
-    if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id))
+    if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) || world.actors?.[id]?.fate?.state === "grave")
       return false;
     if (!saved && !coordinateEntityActive(world, id)) return false;
     if (!saved && world.disabledPacks && !packOn(world, packIdOf(id)))
@@ -30546,7 +30593,8 @@
   }
   var lifeField = (id, key2) => own(world_life_default.residents?.[id], key2) ? world_life_default.residents[id][key2] : void 0;
   function homeOf2(id, world) {
-    const resident2 = packPeople[id];
+    const resident2 = packPeople[id], form = formHome(world, id);
+    if (form) return form;
     const next = resident2?.homeWhen;
     if (world && next && conditionsMet(world, resident2.packId, next.requires, id))
       return next.place;
@@ -35390,6 +35438,11 @@
   };
 
   // v2/card-game/narrative.mjs
+  var SENSES = ["blind"];
+  function sensesOf(world, id) {
+    const senses2 = residentForm(world, id)?.senses ?? packPeople[id]?.senses ?? [];
+    return senses2.filter((sense) => SENSES.includes(sense));
+  }
   function refusalFact(played) {
     const asked = played.verb === "ask" ? `request for ${nameOf2(played.itemId)}` : played.verb === "accompany" ? `invitation to ${nameOf2(played.destinationId)}` : `offer of ${nameOf2(played.itemId)}`;
     return `${nameOf2(played.targetId)} refused ${nameOf2(played.actorId)}'s ${asked} (refusal: ${played.reason || "wants-something-else"}). ${refusalWhy(played, nameOf2)} Nothing changed.`;
@@ -35828,7 +35881,8 @@
           previous: beforeFirstLight || isLegacyElysiumSpeech(id, world.memories[id].text) ? null : world.memories[id].text,
           ...kind === "avatar" ? {
             inner_life: groundedLife(world, id),
-            hope: null
+            hope: null,
+            ...sensesOf(world, id).length ? { senses: sensesOf(world, id) } : {}
           } : {},
           ...between.entries.length ? { between: between.entries } : {},
           ...kind === "avatar" && speakers.includes(id) ? {

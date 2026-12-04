@@ -108,7 +108,7 @@ export function residentPose(world, id, listenerOffering = true) {
         : conditionMet(world, c, null));
   return (
     resident.poses.find(
-      (pose) => (!pose.at || pose.at === place) && holds(pose.requires),
+      (pose) => (!pose.at || pose.at === place) && (!pose.fate || world.actors[id].fate) && holds(pose.requires),
     ) || null
   );
 }

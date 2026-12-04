@@ -8,6 +8,7 @@ import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, vali
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
+import { FORM_KEYS, formConditionOk, poseFormOk } from "./pack-schema-forms.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
@@ -94,7 +95,7 @@ export const CONDITION_KINDS = [
   "held",
   "in_hand",
   "actor_at",
-  "home_door", "at_war", "at_peace", "portrait_ready", "beaten",
+  "home_door", "at_war", "at_peace", "portrait_ready", "beaten", "level", "fate",
 ];
 // The `ship_at` dock for a ship sailing between ports.
 export const AT_SEA = "@sea";
@@ -766,7 +767,8 @@ export function packProblems(
             a.poses.length <= 8 &&
             a.poses.every(
               (p) =>
-                keysOk(p, ["portrait", "at", "requires", "scale"]) &&
+                keysOk(p, ["portrait", "at", "requires", "scale", ...FORM_KEYS]) &&
+                poseFormOk(p, { place: (h) => owns(places, h), seed: (t) => textOk(t, 120), want: (w) => wantOk(w, id) }) &&
                 mediaPathOk(pack.id, p.portrait) &&
                 (p.at !== undefined || p.requires !== undefined) &&
                 (p.at === undefined || owns(places, p.at)) &&
@@ -950,6 +952,10 @@ export function packProblems(
         case "beaten":
           ok = keysOk(c, ["kind", "actor"]) && owns(avatars, c.actor);
           break;
+        case "level":
+        case "fate":
+          ok = formConditionOk(c, keysOk, (actor) => owns(avatars, actor));
+          break;
         case "trusted":
           ok =
             keysOk(c, ["kind", "actor", "min"]) &&
@@ -1116,7 +1122,7 @@ export function packProblems(
             "upgraded",
             "gate_open",
             "home_door",
-            "academy_open", "at_war", "at_peace", "portrait_ready", "beaten",
+            "academy_open", "at_war", "at_peace", "portrait_ready", "beaten", "level", "fate",
           ].includes(c?.kind);
   // The first condition kind in a list that reads one traveler's own facts
   // (trust, talks, what they know or carry), or null.
@@ -1449,6 +1455,7 @@ export function packProblems(
           c.for !== undefined;
       // A choice uses up a thing in the actor's hands, or one at its place
       // (a rite uses up what lies on the grave).
+      if (e.kind === "bury") valid = keysOk(e, ["kind", "actor"]) && owns(avatars, e.actor);
       if (e.kind === "retire_item")
         valid =
           keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) &&
