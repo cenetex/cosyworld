@@ -45,6 +45,7 @@ const fixture = (opening = false, seed = 17) => {
   // The Thermos opens the Listening Room only when set down at the Dispatch
   // Window, so a fetched one waits in the Staff Kitchen instead.
   s.items[id("thermos")].holder = id("staff-kitchen");
+  s.items[id("station-key")].holder = "pond";
   s.actors.vale.place = "pond";
   s.actors.vale.visited.push("pond");
   for (const item of Object.values(s.items))
@@ -270,8 +271,8 @@ it("preserves loose deposits at dawn, recovers absent custody away from home", (
   for (const item of [id("station-key"), id("raven-figurine")])
     s.items[item].holder = "mara";
   dawn();
-  expect(s.items[id("station-key")].holder).toBe("pond");
-  expect(s.items[id("raven-figurine")].holder).toBe("pond");
+  expect(s.items[id("station-key")].holder).toBe("clearing");
+  expect(s.items[id("raven-figurine")].holder).toBe(id("staff-kitchen"));
   expect(entityActive(s, raven)).toBe(false);
 });
 

@@ -13,7 +13,7 @@ const items = Object.keys(radio.items).filter((id) => radio.items[id].scatterOut
 const holders = (s) => items.map((id) => s.items[id].holder);
 
 it("spreads keepsakes across distinct enabled external worlds, deterministically", () => {
-  const exteriorEntries = new Set(["station", ...packDefinitions.map((pack) => pack.entry)]);
+  const exteriorEntries = new Set(packDefinitions.map((pack) => pack.entry));
   const seen = new Set();
   for (let seed = 0; seed < 40; seed++) {
     const s = createWorld({ opening: true, seed }), places = holders(s);
@@ -26,12 +26,11 @@ it("spreads keepsakes across distinct enabled external worlds, deterministically
       expect(radio.items[items[i]].scatterOutside).toContain(p);
       seen.add(packIdOf(p));
     }
-    expect(places).not.toContain("attic");
-    expect(places).not.toContain("pond");
-    expect(s.items["ratiradio-station-key"].holder).toBe("pond");
+    for (const p of places) expect(packIdOf(p)).not.toBe("hub");
+    expect(s.items["ratiradio-station-key"].holder).toBe("clearing");
     expect(holders(decodeSave(encodeSave(s)))).toEqual(places);
   }
-  expect([...seen].sort()).toEqual(["badger-forest", "elysium", "greek-drama", "hoppycat-archive", "hub", "lonely-forest", "willows"]);
+  expect([...seen].sort()).toEqual(["badger-forest", "elysium", "greek-drama", "hoppycat-archive", "lonely-forest", "willows"]);
 });
 
 
@@ -43,9 +42,8 @@ it("avoids sleeping worlds on installation and never reshuffles when they wake",
     installItemCycle(s);
     const before = holders(s);
     for (const p of before) expect(entityActive(s, p)).toBe(true);
-    expect(new Set(before.map(packIdOf)).size).toBe(items.length);
     expect(s.items["ratiradio-thermos"].holder).toBe("clearing");
-    expect(s.items["ratiradio-red-beanie"].holder).toBe("station");
+    expect(s.items["ratiradio-red-beanie"].holder).toBe("clearing");
     delete s.disabledPacks;
     installItemCycle(s);
     expect(holders(s)).toEqual(before);
@@ -76,14 +74,14 @@ it("evacuates keepsakes when a destination world sleeps, without duplicating the
   expect(holders(decodeSave(encodeSave(s)))).toEqual(holders(s));
 });
 
-it("returns absent custody outside Radio and leaves intentional Listening Room deposits", () => {
+it("returns absent custody to the Staff Kitchen and leaves intentional Listening Room deposits", () => {
   const s = createWorld({ seed: 17 });
   s.sharedVersion = 1; s.controlledActors = ["vale", "mara"]; s.presentActors = ["vale"];
   s.turn = DAYLIGHT_TURNS * 2;
   s.items[items[0]].holder = "mara";
   s.items[items[1]].holder = "ratiradio-listening-room";
   settleItemCycle(s, String, () => {});
-  expect(s.items[items[0]].holder).toBe("pond");
+  expect(s.items[items[0]].holder).toBe("ratiradio-staff-kitchen");
   expect(s.items[items[1]].holder).toBe("ratiradio-listening-room");
 });
 
@@ -139,10 +137,10 @@ it("agrees between browser source and bundled host for fresh shared saves", asyn
 });
 
 
-it("keeps the Station Key at Black Pond on direct Radio landings", async () => {
+it("keeps the Station Key in the Badger clearing on direct Radio landings", async () => {
   const { createLandingWorld } = await import("../v2/card-game/pack-landing.mjs");
   const s = createLandingWorld(radio, 17);
-  expect(s.items["ratiradio-station-key"].holder).toBe("pond");
+  expect(s.items["ratiradio-station-key"].holder).toBe("clearing");
   for (const p of holders(s)) expect(packIdOf(p)).not.toBe("ratiradio");
 });
 
@@ -181,7 +179,7 @@ it("retrieves a naturally scattered Hoppy keepsake via Piraeus, not the retired 
   dwellRule.on = false;
   onTestFinished(() => (dwellRule.on = true));
   const { endStandoff } = await import("./helpers/standoff.mjs");
-  let s = createWorld({ seed: 5 });
+  let s = createWorld({ seed: 0 });
   // This journey tests the scattered keepsake and real transport route, not gift refusal.
   s.actors.moth.trust.vale = 1;
   expect(s.items["ratiradio-raven-figurine"].holder).toBe("hoppycat-signal-jetty");

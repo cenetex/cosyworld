@@ -29,6 +29,13 @@ function travelTable(shared) {
   let world = shared
     ? dispatchShared({ op: "create", seed: 1 }).world
     : createLandingWorld(null, 1);
+  for (const [item, place] of [
+    ["elysium-wayfinder", "station"],
+    ["ratiradio-station-key", "pond"],
+    ["ratiradio-red-beanie", "station"],
+    ["ratiradio-thermos", "clearing"],
+  ])
+    world.items[item].holder = place;
   const request = (op, fields) =>
     dispatchShared({ world, op, ...context, ...fields });
   const actions = () =>
@@ -201,6 +208,8 @@ it.each(["solo", "shared"])(
     expect(arcana().foolAt).toBeNull();
     drop("bell", "pond");
     move("station");
+    expect(table.world.items[wayfinder].holder).toBe("greek-harbor");
+    table.world.items[wayfinder].holder = "station";
     take(wayfinder);
     hold(wayfinder);
     for (let i = 0; i < DAYLIGHT_TURNS * 2 && !actions().some(

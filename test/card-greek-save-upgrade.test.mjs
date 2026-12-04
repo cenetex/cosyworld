@@ -373,7 +373,7 @@ describe("retired Greek place cards", () => {
   const court = "greek-areopagus";
   const formerOffering = "greek-areopagus-first-offering";
   const currentCard = "greek-story-aristophanes-wasps-object";
-  const wayfinder = "elysium-wayfinder";
+  const provisions = "greek-provisions";
   const formerSave = (holder) => {
     const world = createWorld();
     world.packs[greek].revision = 42;
@@ -383,10 +383,10 @@ describe("retired Greek place cards", () => {
 
   it("removes a place's active card while another place retains its own", () => {
     const world = formerSave("greek-acropolis");
-    world.placeCard = { [court]: formerOffering, station: wayfinder };
+    world.placeCard = { [court]: formerOffering, "greek-harbor": provisions };
     const loaded = decodeSave(JSON.stringify(world));
     expect(loaded.items[formerOffering]).toBeUndefined();
-    expect(loaded.placeCard).toEqual({ station: wayfinder });
+    expect(loaded.placeCard).toEqual({ "greek-harbor": provisions });
     expect(decodeSave(encodeSave(loaded)).placeCard).toEqual(loaded.placeCard);
   });
 

@@ -357,6 +357,7 @@ describe("credit for opening a box", () => {
       ))
         if (entry.scatterOutside) s.items[item].holder = entry.holder;
       s.items[id("thermos")].holder = id("staff-kitchen");
+      s.items[id("station-key")].holder = "pond";
       s.actors.vale.place = "pond";
       for (const item of Object.values(s.items))
         if (item.holder === "vale") item.holder = "pond";

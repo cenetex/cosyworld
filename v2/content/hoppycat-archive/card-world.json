@@ -497,7 +497,7 @@
       "text": "A warm spool of red thread, its loose end trailing toward company. It catches only on relationships someone has chosen to carry forward.",
       "persona": "A warm spool of red thread, its loose end trailing toward company. It catches only on relationships someone has chosen to carry forward.",
       "holder": "hoppycat-signal-jetty",
-      "scatterOutside": ["station", "greek-harbor", "willows-landing", "forest-cottage"],
+      "scatterOutside": ["greek-harbor", "willows-landing", "forest-cottage"],
       "art": "assets/hoppycat-archive/hoppycat-red-thread-spool-cutout.png"
     },
     "hoppycat-name-tag": {

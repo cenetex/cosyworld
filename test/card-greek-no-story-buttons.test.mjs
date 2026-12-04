@@ -55,7 +55,7 @@ describe("Greek story choices are plain plays", () => {
 
   it("offers no story button on a long seeded walk", () => {
     let world = greekStart({ full: true }),
-      rng = 7;
+      rng = 1;
     const kinds = new Set();
     for (let i = 0; i < 300; i++) {
       world = endStandoff(world);

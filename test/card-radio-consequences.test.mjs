@@ -37,6 +37,7 @@ const needsEntranceLeg = (world, actor, action) => {
 for (const opening of [false, true])
   it(`opens the Radio entrance only while the key is carried or inside (opening ${opening})`, () => {
     let world = createWorld({ seed: 17, opening });
+    world.items[key].holder = "pond";
     if (opening)
       holdChoice(world, "vale", { item: null, revision: world.revision });
     const initial = structuredClone(world),
@@ -101,10 +102,12 @@ it("replays the reachable shared Radio entry trace", () => {
       new URL("./fixtures/radio-entry-rules-130.json", import.meta.url),
     ),
   );
+  const start = createWorld({ opening: true, seed: 17 });
+  start.items[key].holder = "pond";
   let world = dispatchShared({
     op: "create",
     seed: 17,
-    save: encodeSave(createWorld({ opening: true, seed: 17 })),
+    save: encodeSave(start),
   }).world;
   const replay = (request) => {
     const before = structuredClone(request);
@@ -196,6 +199,7 @@ const localRoutePlays = (index) =>
     59: [["take", beanie]],
   })[index] ?? [];
 const recordedPlacement = {
+  [stationKey]: "pond",
   [beanie]: "station",
   [thermos]: "clearing",
   [figurine]: "forest-cottage",

@@ -17568,7 +17568,6 @@
           "persona": "A warm spool of red thread, its loose end trailing toward company. It catches only on relationships someone has chosen to carry forward.",
           "holder": "hoppycat-signal-jetty",
           "scatterOutside": [
-            "station",
             "greek-harbor",
             "willows-landing",
             "forest-cottage"
@@ -22094,7 +22093,7 @@
           "name": "Station Key",
           "text": "A heavy brass key. It turns the lock on the rounded door Behind the Station.",
           "persona": "A heavy brass station key on a loop of red string. Its carrier can open the Staff Kitchen entrance Behind the Station. Leaving the key inside RATiRadio opens that door to everyone.",
-          "holder": "pond",
+          "holder": "clearing",
           "art": "assets/ratiradio/station-key.webp",
           "reservedUntil": [
             {
@@ -22103,7 +22102,7 @@
               "value": true
             }
           ],
-          "recoverTo": "pond"
+          "recoverTo": "clearing"
         },
         "ratiradio-red-beanie": {
           "name": "Red Beanie",
@@ -22118,9 +22117,8 @@
               "value": true
             }
           ],
-          "recoverTo": "pond",
+          "recoverTo": "ratiradio-staff-kitchen",
           "scatterOutside": [
-            "station",
             "clearing"
           ]
         },
@@ -22137,7 +22135,7 @@
               "value": true
             }
           ],
-          "recoverTo": "pond",
+          "recoverTo": "ratiradio-staff-kitchen",
           "scatterOutside": [
             "clearing",
             "forest-cottage"
@@ -22156,7 +22154,7 @@
               "value": true
             }
           ],
-          "recoverTo": "pond",
+          "recoverTo": "ratiradio-staff-kitchen",
           "scatterOutside": [
             "clearing",
             "greek-harbor",
@@ -22179,7 +22177,7 @@
               "value": true
             }
           ],
-          "recoverTo": "pond",
+          "recoverTo": "ratiradio-staff-kitchen",
           "scatterOutside": [
             "clearing",
             "greek-harbor",
@@ -22806,7 +22804,7 @@
         "elysium-wayfinder": {
           "name": "Void Wayfinder",
           "persona": "A dark obsidian compass ringed in silver. Raise it after nightfall and the gold needle picks out a path from the waking world to Void 001.",
-          "holder": "station",
+          "holder": "greek-harbor",
           "art": "assets/elysium/wayfinder.png"
         },
         "elysium-keystone": {

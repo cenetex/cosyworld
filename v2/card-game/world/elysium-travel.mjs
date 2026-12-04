@@ -2,12 +2,11 @@ import { heldItem } from "../held-item.mjs";
 import {
   ELYSIUM_ENTRY, ELYSIUM_MODEL_IDS, ELYSIUM_PACK, elysiumModelToken, isElysiumModelToken,
 } from "../elysium-models.mjs";
-import { currentActor, humanAvatarIds, humanPresent, sharedEnabled } from "../human-cast.mjs";
-import { entityActive, packIdOf, packPlaces } from "../pack-registry.mjs";
+import { humanAvatarIds, humanPresent } from "../human-cast.mjs";
+import { entityActive, packIdOf, packPlaces, packThings } from "../pack-registry.mjs";
 import { DAYLIGHT_TURNS, runHash } from "../pack-rules.mjs";
 import { transportPlace } from "../pack-transport.mjs";
 import { places } from "./catalog.mjs";
-import { exits } from "./geography.mjs";
 import { itemPlace } from "./items.mjs";
 
 const WAYFINDER = "elysium-wayfinder";
@@ -24,31 +23,6 @@ export const wayfinderExit = (world, from, actor) =>
   heldItem(world, actor) === WAYFINDER
     ? ELYSIUM_ENTRY
     : null;
-
-export function elysiumScatterLandings(world, actor = currentActor(world)) {
-  if (!entityActive(world, "station")) return [];
-  // A scatter has to stay retrievable if the other travelers leave.
-  const company = sharedEnabled(world) &&
-    world.controlledActors?.some((id) => id !== actor && humanPresent(world, id));
-  const waysFrom = (place) => {
-    const actors = { ...world.actors, [actor]: { ...world.actors[actor], place } };
-    const open = exits({ ...world, actors }, place, actor);
-    if (!company) return open;
-    const alone = exits({ ...world, actors, presentActors: [actor] }, place, actor);
-    return open.filter((neighbor) => alone.includes(neighbor));
-  };
-  const reachable = new Set(["station"]);
-  for (const place of reachable)
-    for (const neighbor of waysFrom(place))
-      if (
-        !reachable.has(neighbor) &&
-        !isElysium(neighbor) &&
-        !transportPlace(neighbor) &&
-        waysFrom(neighbor).includes(place)
-      )
-        reachable.add(neighbor);
-  return [...reachable].sort();
-}
 
 const tokenRooms = (world) =>
   Object.keys(places).filter((place) => !isElysium(place) && !transportPlace(place) &&
@@ -95,19 +69,9 @@ export function spreadVoidTokens(world) {
 }
 
 export function scatterWayfinder(world) {
-  if (!entityActive(world, WAYFINDER)) return;
-  const active = currentActor(world);
-  const traveler = humanPresent(world, active)
-    ? active
-    : humanAvatarIds.find((id) => humanPresent(world, id));
-  const destinations = traveler
-    ? elysiumScatterLandings(world, traveler)
-    : ["pond", "station"].filter((place) => entityActive(world, place));
-  if (!destinations.length) return;
-  world.items[WAYFINDER].holder =
-    destinations[
-      runHash(world, `${WAYFINDER}:${world.turn}`) % destinations.length
-    ];
+  const home = packThings[WAYFINDER]?.holder;
+  if (!entityActive(world, WAYFINDER) || !home || !entityActive(world, home)) return;
+  world.items[WAYFINDER].holder = home;
 }
 
 export function settleStrandedWayfinder(world) {

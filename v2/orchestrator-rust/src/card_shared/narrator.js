@@ -19570,7 +19570,6 @@
             persona: "A warm spool of red thread, its loose end trailing toward company. It catches only on relationships someone has chosen to carry forward.",
             holder: "hoppycat-signal-jetty",
             scatterOutside: [
-              "station",
               "greek-harbor",
               "willows-landing",
               "forest-cottage"
@@ -24096,7 +24095,7 @@
             name: "Station Key",
             text: "A heavy brass key. It turns the lock on the rounded door Behind the Station.",
             persona: "A heavy brass station key on a loop of red string. Its carrier can open the Staff Kitchen entrance Behind the Station. Leaving the key inside RATiRadio opens that door to everyone.",
-            holder: "pond",
+            holder: "clearing",
             art: "assets/ratiradio/station-key.webp",
             reservedUntil: [
               {
@@ -24105,7 +24104,7 @@
                 value: true
               }
             ],
-            recoverTo: "pond"
+            recoverTo: "clearing"
           },
           "ratiradio-red-beanie": {
             name: "Red Beanie",
@@ -24120,9 +24119,8 @@
                 value: true
               }
             ],
-            recoverTo: "pond",
+            recoverTo: "ratiradio-staff-kitchen",
             scatterOutside: [
-              "station",
               "clearing"
             ]
           },
@@ -24139,7 +24137,7 @@
                 value: true
               }
             ],
-            recoverTo: "pond",
+            recoverTo: "ratiradio-staff-kitchen",
             scatterOutside: [
               "clearing",
               "forest-cottage"
@@ -24158,7 +24156,7 @@
                 value: true
               }
             ],
-            recoverTo: "pond",
+            recoverTo: "ratiradio-staff-kitchen",
             scatterOutside: [
               "clearing",
               "greek-harbor",
@@ -24181,7 +24179,7 @@
                 value: true
               }
             ],
-            recoverTo: "pond",
+            recoverTo: "ratiradio-staff-kitchen",
             scatterOutside: [
               "clearing",
               "greek-harbor",
@@ -24808,7 +24806,7 @@
           "elysium-wayfinder": {
             name: "Void Wayfinder",
             persona: "A dark obsidian compass ringed in silver. Raise it after nightfall and the gold needle picks out a path from the waking world to Void 001.",
-            holder: "station",
+            holder: "greek-harbor",
             art: "assets/elysium/wayfinder.png"
           },
           "elysium-keystone": {
@@ -28487,7 +28485,7 @@
           "refuels"
         ]) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
-        )) && (owns6(places2, i.holder) || owns6(avatars, i.holder) || hub2?.places?.includes(i.holder)),
+        )) && (anyPlace(i.holder) || owns6(avatars, i.holder)),
         `item ${id} is invalid`
       );
       check(
@@ -30719,23 +30717,6 @@
   var WAYFINDER = "elysium-wayfinder";
   var isElysium = (place) => packIdOf(place) === ELYSIUM_PACK;
   var wayfinderExit = (world, from, actor) => !isElysium(from) && humanPresent(world, actor) && Math.floor(world.turn / DAYLIGHT_TURNS) % 2 === 1 && world.items[WAYFINDER]?.holder === actor && entityActive(world, WAYFINDER) && heldItem(world, actor) === WAYFINDER ? ELYSIUM_ENTRY : null;
-  function elysiumScatterLandings(world, actor = currentActor(world)) {
-    if (!entityActive(world, "station")) return [];
-    const company = sharedEnabled(world) && world.controlledActors?.some((id) => id !== actor && humanPresent(world, id));
-    const waysFrom = (place) => {
-      const actors2 = { ...world.actors, [actor]: { ...world.actors[actor], place } };
-      const open = exits({ ...world, actors: actors2 }, place, actor);
-      if (!company) return open;
-      const alone = exits({ ...world, actors: actors2, presentActors: [actor] }, place, actor);
-      return open.filter((neighbor) => alone.includes(neighbor));
-    };
-    const reachable = /* @__PURE__ */ new Set(["station"]);
-    for (const place of reachable)
-      for (const neighbor of waysFrom(place))
-        if (!reachable.has(neighbor) && !isElysium(neighbor) && !transportPlace(neighbor) && waysFrom(neighbor).includes(place))
-          reachable.add(neighbor);
-    return [...reachable].sort();
-  }
   var tokenRooms = (world) => Object.keys(places).filter((place) => !isElysium(place) && !transportPlace(place) && entityActive(world, place) && !packPlaces[place]?.requires?.length).sort();
   function elysiumTokenLanding(world, token) {
     const rooms = new Map(tokenRooms(world).map((place) => [place, { place, tokens: 0, loose: 0 }]));
@@ -30776,12 +30757,9 @@
     }
   }
   function scatterWayfinder(world) {
-    if (!entityActive(world, WAYFINDER)) return;
-    const active = currentActor(world);
-    const traveler = humanPresent(world, active) ? active : humanAvatarIds.find((id) => humanPresent(world, id));
-    const destinations = traveler ? elysiumScatterLandings(world, traveler) : ["pond", "station"].filter((place) => entityActive(world, place));
-    if (!destinations.length) return;
-    world.items[WAYFINDER].holder = destinations[runHash(world, `${WAYFINDER}:${world.turn}`) % destinations.length];
+    const home = packThings[WAYFINDER]?.holder;
+    if (!entityActive(world, WAYFINDER) || !home || !entityActive(world, home)) return;
+    world.items[WAYFINDER].holder = home;
   }
   function settleStrandedWayfinder(world) {
     if (world.items[WAYFINDER] && isElysium(itemPlace(world, WAYFINDER)) && !humanAvatarIds.some(
@@ -31543,6 +31521,7 @@
 
   // v2/card-game/moved-homes.json
   var moved_homes_default = {
+    "elysium-wayfinder": "station",
     "greek-household-token": "greek-sanctuary",
     "greek-story-aeschylus-agamemnon-object": "greek-argos-palace",
     "greek-story-aeschylus-eumenides-object": "greek-areopagus",
@@ -31571,6 +31550,7 @@
     "hoppycat-loop-token": "hoppycat-halfway-tea-garden",
     "hoppycat-meraki-brush": "hoppycat-meraki-atelier",
     "hoppycat-unfinished-prism": "hoppycat-prism-foundry",
+    "ratiradio-station-key": "pond",
     "willows-pipe": "willows-swede",
     "willows-rope": "willows-bank",
     "willows-sheet": "willows-landing"

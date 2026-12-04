@@ -19,6 +19,7 @@ await mkdir(output, { recursive: true });
 
 const station = createWorld({ opening: true, seed: 7 });
 station.actors.vale.place = "station";
+station.items["ratiradio-red-beanie"].holder = "station";
 const stationProps = ["bell", "ratiradio-red-beanie"];
 assert.deepEqual(
   sceneStaging(station, { currentState: true }).floorItems.map(({ id }) => id),

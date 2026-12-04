@@ -204,6 +204,7 @@ describe("the second row, played in a created world", () => {
     ))
       if (item.scatterOutside) s.items[thing].holder = item.holder;
     s.items[id("thermos")].holder = id("staff-kitchen");
+    s.items[id("station-key")].holder = "pond";
     s.actors.vale.place = "pond";
     for (const item of Object.values(s.items))
       if (item.holder === "vale") item.holder = "pond";
