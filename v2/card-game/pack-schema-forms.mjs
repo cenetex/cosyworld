@@ -33,3 +33,8 @@ export function poseFormOk(p, { place, seed, want }) {
     (p.fate === undefined || (p.fate === "shade" && p.home !== undefined))
   );
 }
+
+export const prophesiesOk = (counts) =>
+  counts === undefined ||
+  (Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 &&
+    counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5));

@@ -459,7 +459,7 @@ export const entityActive = (world, id) => entityLive(world, id, false);
 export const entityShown = (world, id) => entityLive(world, id, true);
 export function entityEnabled(world, id, saved = false, lockView = false) {
   if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) ||
-    world.actors?.[id]?.fate?.state === "grave")
+    (world.actors?.[id]?.fate?.state === "grave" && !humanAvatarIds.includes(id)))
     return false;
   if (!saved && !coordinateEntityActive(world, id)) return false;
   // A pack switched off sleeps where it stands (rules 98, pack-toggle.mjs).
