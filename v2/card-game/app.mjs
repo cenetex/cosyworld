@@ -200,7 +200,7 @@ import {
 } from "./shared.mjs";
 import { PLAYING_KEY } from "./avatar-world.mjs";
 import { openTableSession } from "./table-session.mjs";
-import { createNarrator, requestNarrative, silentLines, silentSpeakers } from "./narrative.mjs";
+import { createNarrator, requestNarrative, silentLines, silentSpeakers, SILENT_TEXT } from "./narrative.mjs";
 import { signedRequest } from "./signed-words.mjs";
 import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
@@ -244,7 +244,7 @@ import {
 } from "./dialogue.mjs";
 import { nameLetters, namedText } from "./card-names.mjs";
 import { createPagedReveal } from "./speech-pages.mjs";
-import { createSpeechText, REPLY_UNAVAILABLE } from "./speech-text.mjs";
+import { createSpeechText } from "./speech-text.mjs";
 import { hiddenFor, unlockedSince } from "./unlock-view.mjs";
 import {
   currentScene,
@@ -1205,7 +1205,7 @@ const reveal = createPagedReveal({
     if (value.complete && !reviewing && announcedBeat !== value.key) {
       announcedBeat = value.key;
       $("speech-announcement").textContent = [
-        value.text === REPLY_UNAVAILABLE ? REPLY_UNAVAILABLE : expressionLabel(
+        expressionLabel(
           { ...people[value.speaker], name: voidSpeaker(value.speaker) || visibleText(nameOf(value.speaker)) }, value.text),
         ...frontCaptions,
       ].join(" ");
@@ -4185,7 +4185,7 @@ function renderScene() {
   const line = front?.line || null;
   shownSceneLine = line;
   elysiumPortrait.observe(world, viewer, line && completedSpeech.has(lineKey(line, scene.locationId)) ? line : null);
-  const text = front?.silent && !reviewing ? REPLY_UNAVAILABLE : line?.text || "";
+  const text = front?.silent && !reviewing ? SILENT_TEXT : line?.text || "";
   $("speaker").textContent = voidSpeaker(front?.speakerId) || visibleText(
     front ? line?.speaker || front.label ||
         (front.speakerId ? nameOf(front.speakerId) : "")
