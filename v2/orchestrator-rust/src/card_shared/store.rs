@@ -1,6 +1,47 @@
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
-use std::{path::Path, time::Duration};
+use std::{
+    collections::HashSet,
+    path::{Path, PathBuf},
+    sync::{Mutex, OnceLock},
+    time::Duration,
+};
+
+type SchemaKey = (PathBuf, u64, i64);
+static STORE_SCHEMA_READY: OnceLock<Mutex<HashSet<SchemaKey>>> = OnceLock::new();
+
+pub(super) fn file_ino(path: &Path) -> u64 {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        std::fs::metadata(path).map(|m| m.ino()).unwrap_or(0)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+        0
+    }
+}
+
+pub(super) fn schema_version(c: &Connection) -> rusqlite::Result<i64> {
+    c.query_row("PRAGMA schema_version", [], |r| r.get(0))
+}
+
+pub(super) fn schema_cached(cache: &OnceLock<Mutex<HashSet<SchemaKey>>>, key: &SchemaKey) -> bool {
+    cache
+        .get_or_init(Default::default)
+        .lock()
+        .is_ok_and(|set| set.contains(key))
+}
+
+pub(super) fn remember_schema(cache: &OnceLock<Mutex<HashSet<SchemaKey>>>, key: SchemaKey) {
+    if let Ok(mut set) = cache.get_or_init(Default::default).lock() {
+        if set.len() >= 256 {
+            set.clear();
+        }
+        set.insert(key);
+    }
+}
 
 pub(super) type Result<T> = std::result::Result<T, String>;
 pub(super) fn open(path: &Path) -> Result<Connection> {
@@ -24,6 +65,12 @@ fn busy_timeout() -> Duration {
 pub(super) fn open_sqlite(path: &Path, busy_timeout: Duration) -> rusqlite::Result<Connection> {
     let c = Connection::open(path)?;
     c.busy_timeout(busy_timeout)?;
+    let _ = c.execute_batch("PRAGMA synchronous = NORMAL; PRAGMA temp_store = MEMORY;");
+    let ino = file_ino(path);
+    let version = schema_version(&c)?;
+    if schema_cached(&STORE_SCHEMA_READY, &(path.to_path_buf(), ino, version)) {
+        return Ok(c);
+    }
     // Back-fill bindings only when their table is new: a write on every open
     // would contend with the world's writers.
     let new_bindings = c
@@ -69,6 +116,11 @@ pub(super) fn open_sqlite(path: &Path, busy_timeout: Duration) -> rusqlite::Resu
         )?;
     }
     super::unlocks::schema(&c)?;
+    let final_version = schema_version(&c)?;
+    remember_schema(
+        &STORE_SCHEMA_READY,
+        (path.to_path_buf(), file_ino(path), final_version),
+    );
     Ok(c)
 }
 pub(super) const STORAGE_BUSY: &str = "The shared world is taking a moment. Try again.";
@@ -145,4 +197,33 @@ pub(super) fn list(c: &Connection, user: &str) -> Result<Value> {
 }
 pub(super) fn sql_error(e: impl std::fmt::Display) -> String {
     err(e)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn open_sets_normal_synchronous_and_caches_schema_across_reopens() {
+        let path = std::env::temp_dir().join(format!(
+            "card-store-pragma-{}.sqlite",
+            crate::random_hex(12)
+        ));
+        let c = open(&path).unwrap();
+        let sync: i64 = c.query_row("PRAGMA synchronous", [], |r| r.get(0)).unwrap();
+        assert_eq!(sync, 1);
+        super::super::full_store::schema(&c).unwrap();
+        let indexed: i64 = c
+            .query_row(
+                "SELECT count(*) FROM sqlite_master WHERE type='index' AND name='card_full_plays_created'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(indexed, 1);
+        let c2 = open(&path).unwrap();
+        super::super::full_store::schema(&c2).unwrap();
+        drop((c, c2));
+        let _ = std::fs::remove_file(path);
+    }
 }

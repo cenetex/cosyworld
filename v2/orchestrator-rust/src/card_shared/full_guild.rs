@@ -200,9 +200,10 @@ fn whereabouts(c: &Connection, owner: &str, kind: &str, key: &str) -> Result<Val
     let found: Option<String> = c
         .query_row(
             &format!(
-                "SELECT json_group_object(a.key,json_extract(a.value,'$.{key}')) FROM card_tables t \
-                 JOIN card_full_checkpoints k ON k.world=t.id, json_each(k.state,'$.game.{kind}') a \
-                 WHERE t.owner=? AND t.retired_at IS NULL"
+                "SELECT json_group_object(a.key,json_extract(a.value,'$.{key}')) \
+                 FROM card_full_checkpoints k, json_each(k.state,'$.game.{kind}') a \
+                 WHERE k.world=(SELECT id FROM card_tables WHERE owner=? AND retired_at IS NULL \
+                 ORDER BY created DESC,id LIMIT 1)"
             ),
             [owner],
             |r| r.get(0),
@@ -222,7 +223,9 @@ pub(super) async fn scenes_route(
             return Err("Sign in with your passkey.".into());
         }
         admit(&format!("discord-scenes:{}", owner(&query.guild)?))?;
-        scenes(&db(&state)?, &query.guild, query.after)
+        let c = db(&state)?;
+        store::schema(&c)?;
+        scenes(&c, &query.guild, query.after)
     });
     let mut body = match read.await {
         Ok(body) => body,
