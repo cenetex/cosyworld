@@ -8,7 +8,7 @@ use crate::{
     AppState,
 };
 use axum::{
-    extract::{Path as RoutePath, State},
+    extract::{ConnectInfo, Extension, Path as RoutePath, State},
     http::{header, HeaderMap, StatusCode},
     response::{IntoResponse, Response},
     Json,
@@ -21,6 +21,7 @@ use std::{
     collections::{BTreeMap, VecDeque},
     fs::{self, File, OpenOptions, TryLockError},
     io::{self, Read, Write},
+    net::SocketAddr,
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
     time::{Duration, SystemTime},
@@ -980,10 +981,16 @@ impl PersonalReturn {
 
 pub(super) async fn personal_portrait(
     State(state): State<AppState>,
+    peer: Option<Extension<ConnectInfo<SocketAddr>>>,
     RoutePath(id): RoutePath<String>,
     headers: HeaderMap,
     Json(receipt): Json<PersonalReturn>,
 ) -> Response {
+    if !face::admit_personal_portrait(peer.map(|Extension(ConnectInfo(addr))| addr)) {
+        return private(
+            (StatusCode::TOO_MANY_REQUESTS, [(header::RETRY_AFTER, "60")]).into_response(),
+        );
+    }
     if !crate::routes::card_game::narrative::same_origin(&headers) {
         return private(StatusCode::FORBIDDEN.into_response());
     }

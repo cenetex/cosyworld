@@ -1,14 +1,89 @@
-use super::{directory, hash, read_portrait, resident};
-use crate::AppState;
+use super::{atomic_write, directory, hash, read_portrait, resident};
+use crate::{
+    rate_limit::{client_ip_key, RateLimit, RateLimiter},
+    AppState,
+};
 use axum::{
-    extract::{Path as RoutePath, State},
+    extract::{ConnectInfo, Extension, Path as RoutePath, State},
     http::{header, StatusCode},
     response::{IntoResponse, Response},
 };
 use image::{imageops, DynamicImage, ImageFormat, RgbaImage};
+use std::{
+    fs::File,
+    io::Read,
+    net::SocketAddr,
+    path::Path,
+    sync::{Mutex, OnceLock},
+    time::{Duration, Instant},
+};
 
 pub(in super::super) const FACE_ROUTE: &str = "/card-game/elysium-face/{resident}/{file}";
 const SIDE: u32 = 256;
+const MAX_FACE_BYTES: u64 = 1024 * 1024;
+const FACE_PER_MIN: RateLimit = RateLimit {
+    max_hits: 120,
+    window: Duration::from_secs(60),
+};
+const PERSONAL_PORTRAIT_PER_MIN: RateLimit = RateLimit {
+    max_hits: 30,
+    window: Duration::from_secs(60),
+};
+const PERSONAL_PORTRAIT_PER_HOUR: RateLimit = RateLimit {
+    max_hits: 120,
+    window: Duration::from_secs(3600),
+};
+
+pub(super) fn admit_personal_portrait(peer: Option<SocketAddr>) -> bool {
+    let Some(addr) = peer else {
+        return true;
+    };
+    static LIMITS: OnceLock<Mutex<RateLimiter>> = OnceLock::new();
+    let ip = client_ip_key(addr);
+    let now = Instant::now();
+    let mut limits = LIMITS
+        .get_or_init(|| Mutex::new(RateLimiter::default()))
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let min_key = format!("elysium-personal:min:{ip}");
+    let hour_key = format!("elysium-personal:hour:{ip}");
+    if limits.spent(&min_key, PERSONAL_PORTRAIT_PER_MIN, now)
+        || limits.spent(&hour_key, PERSONAL_PORTRAIT_PER_HOUR, now)
+    {
+        return false;
+    }
+    limits.allow(min_key, PERSONAL_PORTRAIT_PER_MIN, now)
+        && limits.allow(hour_key, PERSONAL_PORTRAIT_PER_HOUR, now)
+}
+
+fn valid_face_stem(file: &str) -> Option<&str> {
+    let stem = file.strip_suffix(".png")?;
+    (stem.len() == 64 && stem.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
+        .then_some(stem)
+}
+
+fn read_cached_face(dir: &Path, stem: &str) -> Option<Vec<u8>> {
+    if !dir.join(format!("{stem}.png")).is_file() {
+        return None;
+    }
+    let mut bytes = Vec::new();
+    let file = File::open(dir.join(format!("face-{stem}.png"))).ok()?;
+    file.take(MAX_FACE_BYTES + 1).read_to_end(&mut bytes).ok()?;
+    (bytes.starts_with(b"\x89PNG\r\n\x1a\n") && bytes.len() as u64 <= MAX_FACE_BYTES)
+        .then_some(bytes)
+}
+
+fn admit_face(peer: Option<SocketAddr>) -> bool {
+    static LIMITS: OnceLock<Mutex<RateLimiter>> = OnceLock::new();
+    let key = peer
+        .map(|addr| format!("elysium-face:{}", client_ip_key(addr)))
+        .unwrap_or_else(|| "elysium-face:local".to_string());
+    let mut limits = LIMITS
+        .get_or_init(|| Mutex::new(RateLimiter::default()))
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    limits.allow(key, FACE_PER_MIN, Instant::now())
+}
 
 pub(crate) async fn elysium_face_path(state: &AppState, id: &str) -> Option<String> {
     let dir = directory(&state.generated_asset_dir, resident(id)?);
@@ -20,15 +95,30 @@ pub(crate) async fn elysium_face_path(state: &AppState, id: &str) -> Option<Stri
 
 pub(in super::super) async fn face(
     State(state): State<AppState>,
+    peer: Option<Extension<ConnectInfo<SocketAddr>>>,
     RoutePath((id, file)): RoutePath<(String, String)>,
 ) -> Response {
+    if !admit_face(peer.map(|Extension(ConnectInfo(addr))| addr)) {
+        return (StatusCode::TOO_MANY_REQUESTS, [(header::RETRY_AFTER, "60")]).into_response();
+    }
     let Some(resident) = resident(&id) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let Some(stem) = valid_face_stem(&file).map(str::to_owned) else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let dir = directory(&state.generated_asset_dir, resident);
     let made = tokio::task::spawn_blocking(move || {
+        if let Some(cached) = read_cached_face(&dir, &stem) {
+            return Some(cached);
+        }
         let bytes = read_portrait(&dir)?;
-        (file == format!("{}.png", hash(&bytes))).then(|| crop(&bytes))?
+        if hash(&bytes) != stem {
+            return None;
+        }
+        let png = crop(&bytes)?;
+        let _ = atomic_write(&dir, &dir.join(format!("face-{stem}.png")), &png);
+        Some(png)
     })
     .await
     .ok()
@@ -127,14 +217,28 @@ mod tests {
         let ask = |file: String| {
             face(
                 State(state.clone()),
+                None,
                 RoutePath(("elysium-claude".into(), file)),
             )
         };
+        assert_eq!(ask(file.clone()).await.status(), StatusCode::OK);
+        let cache = dir.join(format!("face-{file}"));
+        assert!(cache.is_file());
+        assert_eq!(read_portrait(&dir).as_deref(), Some(png.as_slice()));
         assert_eq!(ask(file).await.status(), StatusCode::OK);
         assert_eq!(
             ask("stale.png".into()).await.status(),
             StatusCode::NOT_FOUND
         );
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn personal_portrait_rate_limit_caps_per_ip_bursts() {
+        let addr: SocketAddr = "198.51.100.77:5555".parse().unwrap();
+        for _ in 0..PERSONAL_PORTRAIT_PER_MIN.max_hits {
+            assert!(admit_personal_portrait(Some(addr)));
+        }
+        assert!(!admit_personal_portrait(Some(addr)));
     }
 }
