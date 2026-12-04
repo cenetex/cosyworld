@@ -171,3 +171,76 @@ async fn identity_reports_data_revision_without_changing_sign_in() {
     drop(state);
     let _ = fs::remove_file(path);
 }
+
+#[test]
+fn bot_token_resolves_a_linked_account() {
+    let (state, path) = members_state();
+    let auth = &state.account_auth;
+    let account_id = auth
+        .create_discord_account("du-bot", "botuser", Some("Bot"), None)
+        .unwrap();
+    let mut headers = HeaderMap::new();
+    headers.insert("authorization", HeaderValue::from_static("Bearer secret"));
+    headers.insert(
+        "x-cosyworld-discord-user",
+        HeaderValue::from_static("du-bot"),
+    );
+    assert_eq!(
+        auth.account_for_bot_request_with(&headers, "secret")
+            .as_deref(),
+        Some(account_id.as_str())
+    );
+    assert_eq!(auth.account_for_bot_request_with(&headers, "wrong"), None);
+    headers.remove("x-cosyworld-discord-user");
+    assert_eq!(auth.account_for_bot_request_with(&headers, "secret"), None);
+    drop(state);
+    let _ = fs::remove_file(path);
+}
+
+#[test]
+fn discord_redirect_accepts_only_local_paths() {
+    assert!(valid_redirect("/"));
+    assert!(valid_redirect("/cards"));
+    assert!(valid_redirect("/ok"));
+    assert!(!valid_redirect("/\\x"));
+    assert!(!valid_redirect("/%5Cx"));
+    assert!(!valid_redirect("/%5cx"));
+    assert!(!valid_redirect("//evil.example"));
+    assert!(!valid_redirect("https://evil.example"));
+    assert!(!valid_redirect("javascript:alert(1)"));
+    assert!(!valid_redirect(""));
+    assert!(!valid_redirect("/bad\u{7f}path"));
+}
+
+#[tokio::test]
+async fn server_auth_errors_are_sanitized_and_discord_state_is_capped() {
+    let response = auth_error(
+        StatusCode::SERVICE_UNAVAILABLE,
+        "sqlite error: no such table: auth_users",
+    );
+    let body = to_bytes(response.into_body(), 4096).await.unwrap();
+    let payload: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert!(!payload["error"].as_str().unwrap().contains("sqlite"));
+    let (state, path) = members_state();
+    let auth = &state.account_auth;
+    {
+        let mut states = auth.discord_states.lock().unwrap();
+        let expires_at = Instant::now() + CEREMONY_TTL;
+        for i in 0..MAX_PENDING_CEREMONIES {
+            states.insert(
+                format!("s-{i}"),
+                DiscordOauthAttempt {
+                    expires_at,
+                    redirect: "/".into(),
+                    code_verifier: "v".into(),
+                    browser: "b".into(),
+                },
+            );
+        }
+    }
+    assert!(auth
+        .store_discord_state("/".into(), "v".into(), "b".into())
+        .is_err());
+    drop(state);
+    let _ = fs::remove_file(path);
+}

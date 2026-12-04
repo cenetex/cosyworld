@@ -11,7 +11,7 @@ use tower_http::{
         predicate::{DefaultPredicate, NotForContentType, Predicate},
         CompressionLayer,
     },
-    cors::CorsLayer,
+    cors::{AllowHeaders, AllowOrigin, CorsLayer},
 };
 use tracing::Instrument;
 
@@ -90,6 +90,12 @@ pub(super) fn card_app_router(state: AppState, shutdown: ShutdownSubscription) -
         .route("/health/live", get(health_live))
         .route("/meta", get(super::card_boot::card_meta))
         .route("/auth/account", get(account_identity))
+        .merge(auth_mutation_routes());
+    with_ingress_layers(routes, state, shutdown)
+}
+
+fn auth_mutation_routes() -> Router<AppState> {
+    Router::new()
         .route("/auth/logout", post(account_logout))
         .route(
             "/auth/passkey/register/start",
@@ -112,8 +118,65 @@ pub(super) fn card_app_router(state: AppState, shutdown: ShutdownSubscription) -
         .route(
             "/auth/discord/unlink",
             post(crate::account_auth::discord_unlink),
-        );
-    with_ingress_layers(routes, state, shutdown)
+        )
+        .layer(middleware::from_fn(auth_rate_limit))
+}
+
+const AUTH_MUTATION_PER_MIN: crate::rate_limit::RateLimit = crate::rate_limit::RateLimit {
+    max_hits: 30,
+    window: Duration::from_secs(60),
+};
+
+async fn auth_rate_limit(request: Request, next: Next) -> Response {
+    static LIMITS: std::sync::OnceLock<std::sync::Mutex<crate::rate_limit::RateLimiter>> =
+        std::sync::OnceLock::new();
+    let key = request
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|ConnectInfo(addr)| format!("auth:{}", crate::rate_limit::client_ip_key(*addr)))
+        .unwrap_or_else(|| "auth:local".to_string());
+    let allowed = LIMITS
+        .get_or_init(|| std::sync::Mutex::new(crate::rate_limit::RateLimiter::default()))
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .allow(key, AUTH_MUTATION_PER_MIN, Instant::now());
+    if !allowed {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            [(axum::http::header::RETRY_AFTER, "60")],
+            Json(serde_json::json!({
+                "ok": false,
+                "error": "Too many authentication attempts. Try again shortly.",
+            })),
+        )
+            .into_response();
+    }
+    next.run(request).await
+}
+
+fn cors_layer(allowed_origins: &[String], allow_local: bool) -> CorsLayer {
+    let allowed: Vec<String> = allowed_origins.to_vec();
+    CorsLayer::new()
+        .allow_origin(AllowOrigin::predicate(move |origin, _| {
+            let Ok(value) = origin.to_str() else {
+                return false;
+            };
+            allowed.iter().any(|entry| entry == value)
+                || (allow_local
+                    && (value.starts_with("http://localhost:")
+                        || value == "http://localhost"
+                        || value.starts_with("http://127.0.0.1:")
+                        || value == "http://127.0.0.1"))
+        }))
+        .allow_methods([
+            axum::http::Method::GET,
+            axum::http::Method::POST,
+            axum::http::Method::PUT,
+            axum::http::Method::DELETE,
+            axum::http::Method::HEAD,
+            axum::http::Method::OPTIONS,
+        ])
+        .allow_headers(AllowHeaders::mirror_request())
 }
 
 fn with_ingress_layers(
@@ -137,7 +200,10 @@ fn with_ingress_layers(
             crate::account_auth::passkey_access::members_only_gate,
         ))
         .layer(response_compression())
-        .layer(CorsLayer::permissive())
+        .layer(cors_layer(
+            state.account_auth.allowed_origins(),
+            !state.deployment.profile.is_production(),
+        ))
         .layer(middleware::from_fn_with_state(
             request_log_context,
             request_observability,
@@ -448,5 +514,59 @@ mod tests {
             serde_json::from_slice(&body).expect("parseable error envelope");
         assert_eq!(payload["ok"], false);
         assert_eq!(payload["error"], "response_encoding_failed");
+    }
+
+    #[tokio::test]
+    async fn cors_allows_configured_origins_and_blocks_third_party_origins() {
+        let app = card_app(ShutdownSubscription::idle());
+        let allowed = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/health/live")
+                    .header(header::ORIGIN, "http://localhost:3102")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            allowed
+                .headers()
+                .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+                .and_then(|v| v.to_str().ok()),
+            Some("http://localhost:3102")
+        );
+        let denied = app
+            .oneshot(
+                Request::builder()
+                    .uri("/health/live")
+                    .header(header::ORIGIN, "https://evil.example")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert!(denied
+            .headers()
+            .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+            .is_none());
+    }
+
+    #[tokio::test]
+    async fn auth_mutation_routes_are_rate_limited_per_ip() {
+        let app = card_app(ShutdownSubscription::idle());
+        let peer: SocketAddr = "198.51.100.88:4444".parse().unwrap();
+        let mut last = StatusCode::OK;
+        for _ in 0..=AUTH_MUTATION_PER_MIN.max_hits {
+            let mut req = Request::builder()
+                .method(axum::http::Method::POST)
+                .uri("/auth/logout")
+                .body(Body::empty())
+                .unwrap();
+            req.extensions_mut().insert(ConnectInfo(peer));
+            last = app.clone().oneshot(req).await.unwrap().status();
+        }
+        assert_eq!(last, StatusCode::TOO_MANY_REQUESTS);
     }
 }
