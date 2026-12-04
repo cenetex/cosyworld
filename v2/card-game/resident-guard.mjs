@@ -7,7 +7,6 @@ import {
   entityActive,
   conditionsMet,
   anchored,
-  released,
 } from "./pack-registry.mjs";
 import {
   humanAvatar,
@@ -77,7 +76,7 @@ const ownPost = (id) =>
     ? { from: homeOf(id), to: lifeField(id, "guards") }
     : null;
 export function guardPost(id, s) {
-  if (humanAvatar(id) || (s && released(s, id))) return null;
+  if (humanAvatar(id)) return null;
   const posts = factionPosts(id);
   if (s && posts.length) return factionPost(s, id);
   return ownPost(id) ?? posts[0] ?? null;
@@ -191,4 +190,4 @@ export function validGuard(s, places) {
 // not for how far they wander: an anchored resident, or one who holds a post
 // (a resident guard). Roaming `range` plays no part in an invitation.
 export const staysByRole = (s, id) =>
-  anchored(id, s) || (!released(s, id) && Boolean(guardPost(id)));
+  anchored(id, s) || Boolean(guardPost(id));

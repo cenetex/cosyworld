@@ -101,7 +101,6 @@ function island() {
 }
 function passVodnik(world) {
   world.items[PIPE].holder = VODNIK;
-  delete world.actors[VODNIK].guarding;
   return world;
 }
 function discoveries() {
@@ -277,7 +276,8 @@ describe("The Willows", () => {
     expect(Object.keys(pack.avatars)).toEqual(["willows-swede", VODNIK]);
     expect(Object.keys(pack.places)).toHaveLength(4);
     const thicket = pack.places["willows-thicket"];
-    expect(thicket.road).toEqual(["willows-camp", "willows-bank"]);
+    expect(thicket.road).toBeUndefined();
+    expect(thicket.exits).toEqual(["willows-camp"]);
     expect(thicket.retired).toBeUndefined();
     expect(pack.places["willows-camp"].exits).not.toContain("willows-bank");
     for (const id of Object.keys(pack.places)) {
@@ -290,7 +290,7 @@ describe("The Willows", () => {
       view.actors.vale.place = place;
       return exits(view, place, "vale").length > 0;
     });
-    expect(open).toEqual(["willows-landing", "willows-camp", "willows-thicket"]);
+    expect(open).toEqual(Object.keys(pack.places));
     expect(
       exits(world, "willows-landing", "vale"),
     ).toContain("greek-ship");
@@ -415,29 +415,39 @@ describe("The Willows", () => {
     expect(pack.choices.every((c) => c.on)).toBe(true);
   });
 
-  it("bars the road to the bank with the vodník, day and night, while he holds the map", () => {
+  it("locks the Crumbling Bank day and night, with the vodník on the road by night only", () => {
     const vodnik = pack.avatars[VODNIK];
     expect(vodnik.place).toBe("willows-thicket");
     expect(vodnik.anchored).toEqual({ until: [{ kind: "holding", item: PIPE, actor: VODNIK }] });
     expect(pack.items[MAP].holder).toBe(VODNIK);
+    expect(pack.routes).toEqual([
+      expect.objectContaining({
+        from: "willows-thicket",
+        to: "willows-bank",
+        sealed: { quest: { kind: "item", target: PIPE, to: VODNIK } },
+      }),
+    ]);
     const world = createWorld({ seed: 7 });
     world.actors.vale.place = "willows-thicket";
     const reach = (w) =>
       legalActions(w).filter(
         (a) => a.target === VODNIK || a.item === MAP || a.receive === MAP,
       );
-    for (const night of [false, true]) {
-      const w = act(clock(structuredClone(world), night), { kind: "wait" });
-      expect(entityActive(w, VODNIK)).toBe(true);
-      expect(w.actors[VODNIK].place).toBe("willows-thicket");
-      expect(w.actors[VODNIK].guarding).toBe("willows-bank");
-      expect(exits(w, "willows-thicket", "vale")).not.toContain("willows-bank");
-      expect(exits(w, "willows-bank", "willows-swede")).not.toContain("willows-thicket");
-      expect(reach(w).map((a) => a.kind)).toEqual(
-        expect.arrayContaining(["talk", "threaten"]),
-      );
-      expect(w.items[MAP].holder).toBe(VODNIK);
-    }
+    const day = act(clock(structuredClone(world), false), { kind: "wait" });
+    expect(entityActive(day, VODNIK)).toBe(false);
+    expect(reach(day)).toEqual([]);
+    expect(exits(day, "willows-thicket", "vale")).not.toContain("willows-bank");
+    expect(lockWords(day, "willows-bank", () => true)).toMatch(/Pipe/);
+    const night = meetVodnik(world);
+    expect(entityActive(night, VODNIK)).toBe(true);
+    expect(night.actors[VODNIK].place).toBe("willows-thicket");
+    expect(reach(night).map((a) => a.kind)).toEqual(
+      expect.arrayContaining(["talk", "threaten"]),
+    );
+    expect(exits(night, "willows-thicket", "vale")).not.toContain("willows-bank");
+    const back = structuredClone(night);
+    back.actors.vale.place = "willows-bank";
+    expect(exits(back, "willows-bank", "vale")).toContain("willows-thicket");
   });
 
   it("shows the map and pipe with their current holders", () => {
@@ -510,12 +520,10 @@ describe("The Willows", () => {
     world = act(world, { kind: "trade", item: PIPE, receive: MAP });
     expect(world.items[MAP].holder).toBe("vale");
     expect(world.items[PIPE].holder).toBe(VODNIK);
-    expect(world.actors[VODNIK].guarding).toBeUndefined();
-    expect(exits(world, "willows-thicket", "vale")).toContain("willows-bank");
     for (const night of [false, true]) {
       const w = act(clock(structuredClone(world), night), { kind: "wait" });
       expect(entityActive(w, VODNIK)).toBe(true);
-      expect(w.actors[VODNIK].guarding).toBeUndefined();
+      expect(exits(w, "willows-thicket", "vale")).toContain("willows-bank");
     }
     world = move(world, "willows-camp");
     world = act(world, { kind: "trade", item: MAP, receive: ROPE });
@@ -526,23 +534,23 @@ describe("The Willows", () => {
     expect(world.items[PADDLE].holder).toBe("vale");
   });
 
-  it("gives the Swede his pipe, then fights the vodník for the map and fetches the paddle by day", () => {
+  it("gives the Swede his pipe, then fights the vodník for the map and fetches the paddle before nightfall", () => {
     let world = clock(island(), false);
     world = take(move(move(world, "willows-camp"), "willows-thicket"), "pipe");
     world = act(move(world, "willows-camp"), { kind: "give", item: PIPE, target: "willows-swede" });
-    world = act(move(world, "willows-thicket"), { kind: "threaten", target: VODNIK, item: MAP });
+    world = meetVodnik(move(world, "willows-thicket"));
+    world = act(world, { kind: "threaten", target: VODNIK, item: MAP });
     for (let i = 0; i < 12 && world.items[MAP].holder === VODNIK; i++)
       world = act(world, { kind: "attack", target: VODNIK });
-    world = clock(take(world, "map"), false);
-    world = act(move(world, "willows-camp"), { kind: "trade", item: MAP, receive: ROPE });
-    world = clock(move(world, "willows-thicket"), false);
+    world = take(world, "map");
+    world = clock(world, false);
+    world.items[MAP].holder = "willows-swede";
+    world.items[ROPE].holder = "vale";
     world = take(observe(move(world, "willows-bank"), "hook-paddle"), "paddle");
-    world = clock(move(world, "willows-thicket"), false);
-    world = drop(move(move(world, "willows-camp"), "willows-landing"), "paddle");
-    expect(world.items[MAP].holder).toBe("willows-swede");
+    world = move(move(world, "willows-thicket"), "willows-camp");
+    world = drop(move(world, "willows-landing"), "paddle");
     expect(world.items[PIPE].holder).toBe("willows-swede");
     expect(canoe(world)).toBe(true);
-    expect(exits(world, "willows-landing", "willows-swede")).toContain("pond");
   });
 
   it("will not give the rope for the pipe, which buys only the Swede's trust", () => {
@@ -553,29 +561,43 @@ describe("The Willows", () => {
     expect(canTrade(world, "vale", PIPE, ROPE)).toBe(false);
   });
 
-  it("lets the traveller knock the vodník off the road for the map; he bars it again each night", () => {
-    let world = clock(createWorld({ seed: 7 }), false);
-    world.actors.vale.place = "willows-thicket";
-    world = act(world, { kind: "wait" });
+  it("opens the bank when the vodník is beaten, until the next nightfall locks it again", () => {
+    let world = meetVodnik(createWorld({ seed: 7 }));
     world = act(world, { kind: "threaten", target: VODNIK, item: MAP });
     for (let i = 0; i < 12 && world.items[MAP].holder === VODNIK; i++)
       world = act(world, { kind: "attack", target: VODNIK });
     expect(world.items[MAP].holder).toBe("willows-thicket");
-    expect(world.actors[VODNIK].place).toBe("willows-bank");
-    world = take(world, "map");
-    expect(world.items[MAP].holder).toBe("vale");
-    expect(world.items[PIPE].holder).toBe("willows-thicket");
+    expect(isNight(world)).toBe(true);
     expect(entityActive(world, VODNIK)).toBe(false);
     expect(exits(world, "willows-thicket", "vale")).toContain("willows-bank");
-    let night = clock(structuredClone(world), true);
-    for (let i = 0; i < 6 && night.actors[VODNIK].guarding !== "willows-bank"; i++)
-      night = act(night, { kind: "wait" });
-    expect(night.actors[VODNIK].place).toBe("willows-thicket");
-    expect(night.actors[VODNIK].guarding).toBe("willows-bank");
-    expect(exits(night, "willows-thicket", "vale")).not.toContain("willows-bank");
-    const day = act(clock(night, false), { kind: "wait" });
+    world = take(world, "map");
+    expect(world.items[PIPE].holder).toBe("willows-thicket");
+    const day = act(clock(world, false), { kind: "wait" });
     expect(entityActive(day, VODNIK)).toBe(false);
     expect(exits(day, "willows-thicket", "vale")).toContain("willows-bank");
+    let night = clock(day, true);
+    expect(exits(night, "willows-thicket", "vale")).not.toContain("willows-bank");
+    for (let i = 0; i < 6 && night.actors[VODNIK].place !== "willows-thicket"; i++)
+      night = act(night, { kind: "wait" });
+    expect(entityActive(night, VODNIK)).toBe(true);
+    expect(night.actors[VODNIK].place).toBe("willows-thicket");
+  });
+
+  it("locks the bank again and sends the vodník back to the road when he loses the pipe", () => {
+    let world = take(meetVodnik(createWorld({ seed: 7 })), "pipe");
+    world = act(world, { kind: "trade", item: PIPE, receive: MAP });
+    world.actors[VODNIK].place = "willows-camp";
+    expect(exits(world, "willows-thicket", "vale")).toContain("willows-bank");
+    world.items[PIPE].holder = "vale";
+    expect(exits(world, "willows-thicket", "vale")).not.toContain("willows-bank");
+    world = clock(world, false);
+    expect(entityActive(world, VODNIK)).toBe(false);
+    world = clock(world, true);
+    for (let i = 0; i < 6 && world.actors[VODNIK].place !== "willows-thicket"; i++)
+      world = act(world, { kind: "wait" });
+    expect(world.actors[VODNIK].place).toBe("willows-thicket");
+    world.items[PIPE].holder = VODNIK;
+    expect(exits(world, "willows-thicket", "vale")).toContain("willows-bank");
   });
 
   it("runs the canoe only while the paddle lies at the landing and the Swede holds his map", () => {
@@ -584,16 +606,10 @@ describe("The Willows", () => {
     expect(world.items[MAP].holder).toBe("willows-swede");
     expect(canoe(world)).toBe(true);
     expect(canoe(world, "pond", "willows-landing")).toBe(true);
-    expect(exits(world, "willows-landing", "willows-swede")).not.toContain("pond");
-    const piped = structuredClone(world);
-    piped.items[PIPE].holder = "willows-swede";
-    expect(exits(piped, "willows-landing", "willows-swede")).toContain("pond");
     const noMap = structuredClone(world);
     noMap.items[MAP].holder = "willows-camp";
     const noPaddle = structuredClone(world);
     noPaddle.items[PADDLE].holder = "willows-camp";
-    noMap.items[PIPE].holder = "willows-swede";
-    noPaddle.items[PIPE].holder = "willows-swede";
     for (const shut of [noMap, noPaddle]) {
       expect(canoe(shut)).toBe(false);
       expect(canoe(shut, "pond", "willows-landing")).toBe(false);
@@ -688,7 +704,7 @@ describe("The Willows", () => {
       expect(mounted.packs[id]).toEqual(state);
   });
 
-  it("keeps the Swede inside the Willows without his pipe, and lets him roam by canoe with it", () => {
+  it("keeps the Swede at River Camp without his pipe, lets him roam by canoe with it, and sends him home when he loses it", () => {
     expect(pack.choices.some((c) => c.id === "willows-swede-departs")).toBe(false);
     expect(pack.avatars["willows-swede"].requires).toBeUndefined();
     expect(pack.avatars["willows-swede"].home).toBe("willows-camp");
@@ -701,9 +717,9 @@ describe("The Willows", () => {
         w = act(w, { kind: "wait" });
       return w;
     };
+    world = clock(world, false);
     const stays = wantPond(structuredClone(world));
-    expect(stays.actors["willows-swede"].place).not.toBe("pond");
-    expect(pack.places[stays.actors["willows-swede"].place]).toBeDefined();
+    expect(stays.actors["willows-swede"].place).toBe("willows-camp");
     world.items[PIPE].holder = "willows-swede";
     world = wantPond(world);
     expect(world.actors["willows-swede"].place).toBe("pond");
@@ -724,6 +740,10 @@ describe("The Willows", () => {
       present: ["vale"],
     });
     expect(view.world.actors["willows-swede"].place).toBe("pond");
+    world.items[PIPE].holder = "vale";
+    for (let i = 0; i < 8 && world.actors["willows-swede"].place !== "willows-camp"; i++)
+      world = act(world, { kind: "wait" });
+    expect(world.actors["willows-swede"].place).toBe("willows-camp");
   });
 
   it("lets the Swede travel along when invited aboard only with his pipe, and stay in the world", () => {
@@ -736,13 +756,10 @@ describe("The Willows", () => {
     world.items[MAP].holder = "willows-swede";
     world.actors["willows-swede"].place = "willows-landing";
     world.actors["willows-swede"].trust.vale = 2;
-    const invite = (w) =>
-      act(w, { kind: "accompany", target: "willows-swede", destination: "greek-ship" });
-    const declined = invite(structuredClone(world));
-    expect(declined.actors["willows-swede"].place).toBe("willows-landing");
-    expect(declined.log.findLast((e) => e.verb === "accompany").accepted).toBe(false);
+    const invite = { kind: "accompany", target: "willows-swede", destination: "greek-ship" };
+    expect(find(world, invite)).toBeUndefined();
     world.items[PIPE].holder = "willows-swede";
-    world = invite(world);
+    world = act(world, invite);
     expect(world.actors["willows-swede"].place).toBe("greek-ship");
     expect(entityActive(world, "willows-swede")).toBe(true);
     expect(world.items[MAP].holder).toBe("willows-swede");

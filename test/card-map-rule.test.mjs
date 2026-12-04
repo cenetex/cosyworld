@@ -108,8 +108,7 @@ const TOWNS = {
     "hoppycat-goldfish-tank",
     "hoppycat-settled-light-theatre",
   ],
-  willows: ["willows-landing", "willows-camp"],
-  "willows-bank": ["willows-bank"],
+  willows: ["willows-landing", "willows-camp", "willows-thicket", "willows-bank"],
   "lonely-forest": [
     "forest-cottage",
     "forest-garden",

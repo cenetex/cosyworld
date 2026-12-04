@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "id": "willows",
   "packId": "cosyworld.willows",
-  "revision": 6,
+  "revision": 7,
   "name": "The Willows",
   "description": "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
   "tone": "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the paddle at the landing and the map in the Swede's hands.",
   "entry": "willows-landing",
   "continuity": {
     "startingEra": "willows-island",
-    "policy": "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodník keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it. Then the Swede roams like any resident, with River Camp his home.",
+    "policy": "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodník keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it. The Swede leaves the island only while he holds his pipe, with River Camp his home.",
     "groups": []
   },
   "places": {
@@ -100,8 +100,8 @@
     "willows-thicket": {
       "name": "Willow Thicket",
       "text": "Low willow branches crowd a narrow track. Smooth little hollows mark the sand between their roots. The camp shows through one gap; the riverbank lies beyond another.",
-      "persona": "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. The water-man stands on our track and lets no one by to the bank. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
-      "exits": ["willows-camp", "willows-bank"],
+      "persona": "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. By night the water-man stands on our track. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
+      "exits": ["willows-camp"],
       "backdrop": "assets/willows/thicket.webp",
       "backdrops": [
         {
@@ -142,8 +142,7 @@
           ]
         }
       ],
-      "voice": "Speak as the willows together, using we, us and our in one to three very short sentences. Use terse fragments and the rhythm of a count repeated. Draw on the number of travellers, the recorded paces, or the leaves in the current scene. Let leaning, rustling, or a change in distance carry the unease. Give no reasons.",
-      "road": ["willows-camp", "willows-bank"]
+      "voice": "Speak as the willows together, using we, us and our in one to three very short sentences. Use terse fragments and the rhythm of a count repeated. Draw on the number of travellers, the recorded paces, or the leaves in the current scene. Let leaning, rustling, or a change in distance carry the unease. Give no reasons."
     },
     "willows-bank": {
       "name": "Crumbling Bank",
@@ -216,7 +215,8 @@
       "anchored": {
         "until": [
           { "kind": "item_near", "item": "willows-paddle", "place": "willows-landing" },
-          { "kind": "holding", "item": "willows-map", "actor": "willows-swede" }
+          { "kind": "holding", "item": "willows-map", "actor": "willows-swede" },
+          { "kind": "holding", "item": "willows-pipe", "actor": "willows-swede" }
         ]
       },
       "standoffs": false,
@@ -380,20 +380,15 @@
         {
           "kind": "any",
           "conditions": [
-            {
-              "kind": "holding",
-              "item": "willows-map",
-              "actor": "willows-vodnik"
-            },
-            {
-              "kind": "holding",
-              "item": "willows-pipe",
-              "actor": "willows-vodnik"
-            },
-            {
-              "kind": "daylight",
-              "phase": "night"
-            }
+            { "kind": "holding", "item": "willows-pipe", "actor": "willows-vodnik" },
+            { "kind": "daylight", "phase": "night" }
+          ]
+        },
+        {
+          "kind": "any",
+          "conditions": [
+            { "kind": "holding", "item": "willows-pipe", "actor": "willows-vodnik" },
+            { "kind": "not", "condition": { "kind": "beaten", "actor": "willows-vodnik" } }
           ]
         }
       ]
@@ -454,6 +449,24 @@
       "art": "assets/willows/pipe.png"
     }
   },
+  "routes": [
+    {
+      "from": "willows-thicket",
+      "to": "willows-bank",
+      "requires": [
+        {
+          "kind": "any",
+          "conditions": [
+            { "kind": "holding", "item": "willows-pipe", "actor": "willows-vodnik" },
+            { "kind": "beaten", "actor": "willows-vodnik" }
+          ]
+        }
+      ],
+      "sealed": {
+        "quest": { "kind": "item", "target": "willows-pipe", "to": "willows-vodnik" }
+      }
+    }
+  ],
   "choices": [
     {
       "id": "willows-examine-hull",

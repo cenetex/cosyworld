@@ -184,7 +184,6 @@ import {
   newPackRecord,
   newTemperament,
   crossingBetween,
-  mayCrossAs,
   markCrossed,
   beginRound,
   holderBefore,
@@ -1018,6 +1017,7 @@ export const DEFEATS_TO_SEND_HOME = 3;
 function defeatInStandoff(s, c, winner, loser, here) {
   const defeats = (s.defeats ??= {});
   delete defeats[winner];
+  s.actors[loser].beatenAt = s.turn;
   const lossCount = (defeats[loser] || 0) + 1;
   const home = homeOf(loser, s);
   // A guard beaten at its post is knocked through the way it guards, even
@@ -1157,10 +1157,7 @@ export function accompanyDecision(
     !controlledByHuman(s, companion) &&
     s.actors[actor].place === here &&
     (routeApproved || exits(s, here, actor).includes(destination));
-  if (
-    (!invited && !actorCanVisit(companion, destination, s)) ||
-    !mayCrossAs(s, crossingBetween(here, destination, s), companion)
-  )
+  if (!invited && !actorCanVisit(companion, destination, s))
     return { accepted: false, reason: "wants-something-else" };
   if (standoffFor(s, actor) || standoffFor(s, companion) || hostile(s, actor, companion))
     return { accepted: false, reason: "wants-something-else" };

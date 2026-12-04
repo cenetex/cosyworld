@@ -1,7 +1,7 @@
 {
   "pack": "willows",
   "name": "The Willows",
-  "revision": 6,
+  "revision": 7,
   "entry": "willows-landing",
   "entries": [
     {
@@ -20,18 +20,13 @@
   "space": {
     "districts": [
       {
-        "id": "d-willows-bank",
-        "name": "Crumbling Bank",
-        "places": [
-          "willows-bank"
-        ]
-      },
-      {
         "id": "d-willows-camp",
         "name": "River Camp",
         "places": [
+          "willows-bank",
           "willows-camp",
-          "willows-landing"
+          "willows-landing",
+          "willows-thicket"
         ]
       }
     ],
@@ -50,7 +45,7 @@
         "id": "willows-bank",
         "name": "Crumbling Bank",
         "kind": "place",
-        "district": "d-willows-bank"
+        "district": "d-willows-camp"
       },
       {
         "id": "willows-camp",
@@ -67,7 +62,8 @@
       {
         "id": "willows-thicket",
         "name": "Willow Thicket",
-        "kind": "road"
+        "kind": "place",
+        "district": "d-willows-camp"
       }
     ],
     "edges": [
@@ -122,8 +118,8 @@
       {
         "from": "willows-thicket",
         "to": "willows-bank",
-        "kind": "exit",
-        "gate": null
+        "kind": "route",
+        "gate": "route:willows-thicket>willows-bank"
       },
       {
         "from": "willows-thicket",
@@ -136,6 +132,50 @@
   },
   "mission": {
     "gates": [
+      {
+        "id": "route:willows-thicket>willows-bank",
+        "kind": "route",
+        "title": "Willow Thicket to Crumbling Bank",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=willows-vodnik,item=willows-pipe)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "beaten(actor=willows-vodnik)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(The Vodník holds The Swede's Pipe or The Vodník was beaten since nightfall)",
+        "ids": "(willows-vodnik holds willows-pipe or willows-vodnik was beaten since nightfall)",
+        "latch": [],
+        "live": [
+          "beaten(actor=willows-vodnik)",
+          "holding(actor=willows-vodnik,item=willows-pipe)"
+        ],
+        "follows": "live",
+        "seal": {
+          "kind": "item",
+          "target": "willows-pipe",
+          "to": "willows-vodnik"
+        },
+        "prerequisites": {
+          "item": [
+            "willows-pipe"
+          ],
+          "resident": [
+            "willows-vodnik"
+          ]
+        }
+      },
       {
         "id": "crossing:greek-ship-willows-landing",
         "kind": "crossing",
@@ -163,43 +203,19 @@
                   "atom": "ship_at(dock=@sea,transport=greek-ship)"
                 }
               ]
-            },
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "not",
-                  "of": [
-                    {
-                      "op": "atom",
-                      "atom": "holding(item=willows-map,role=actor)"
-                    }
-                  ]
-                },
-                {
-                  "op": "atom",
-                  "atom": "holding(item=willows-pipe,role=actor)"
-                }
-              ]
             }
           ]
         },
-        "words": "it is night and The Charybdis has mist weather and (greek-ship is docked at Black pond or greek-ship is at sea) and (not (the traveler holds The Swede's Map) or the traveler holds The Swede's Pipe)",
-        "ids": "it is night and greek-ship has mist weather and (greek-ship is docked at pond or greek-ship is at sea) and (not (the traveler holds willows-map) or the traveler holds willows-pipe)",
+        "words": "it is night and The Charybdis has mist weather and (greek-ship is docked at Black pond or greek-ship is at sea)",
+        "ids": "it is night and greek-ship has mist weather and (greek-ship is docked at pond or greek-ship is at sea)",
         "latch": [],
         "live": [
           "daylight(phase=night)",
-          "holding(item=willows-map,role=actor)",
-          "holding(item=willows-pipe,role=actor)",
           "ship_at(dock=@sea,transport=greek-ship)",
           "ship_at(dock=pond,transport=greek-ship)",
           "weather(condition=mist,place=greek-ship)"
         ],
-        "prerequisites": {
-          "item": [
-            "willows-pipe"
-          ]
-        }
+        "prerequisites": {}
       },
       {
         "id": "crossing:willows-landing-greek-ship",
@@ -228,43 +244,19 @@
                   "atom": "ship_at(dock=@sea,transport=greek-ship)"
                 }
               ]
-            },
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "not",
-                  "of": [
-                    {
-                      "op": "atom",
-                      "atom": "holding(item=willows-map,role=actor)"
-                    }
-                  ]
-                },
-                {
-                  "op": "atom",
-                  "atom": "holding(item=willows-pipe,role=actor)"
-                }
-              ]
             }
           ]
         },
-        "words": "it is night and The Charybdis has mist weather and (greek-ship is docked at Black pond or greek-ship is at sea) and (not (the traveler holds The Swede's Map) or the traveler holds The Swede's Pipe)",
-        "ids": "it is night and greek-ship has mist weather and (greek-ship is docked at pond or greek-ship is at sea) and (not (the traveler holds willows-map) or the traveler holds willows-pipe)",
+        "words": "it is night and The Charybdis has mist weather and (greek-ship is docked at Black pond or greek-ship is at sea)",
+        "ids": "it is night and greek-ship has mist weather and (greek-ship is docked at pond or greek-ship is at sea)",
         "latch": [],
         "live": [
           "daylight(phase=night)",
-          "holding(item=willows-map,role=actor)",
-          "holding(item=willows-pipe,role=actor)",
           "ship_at(dock=@sea,transport=greek-ship)",
           "ship_at(dock=pond,transport=greek-ship)",
           "weather(condition=mist,place=greek-ship)"
         ],
-        "prerequisites": {
-          "item": [
-            "willows-pipe"
-          ]
-        }
+        "prerequisites": {}
       },
       {
         "id": "crossing:willows-landing-pond",
@@ -280,34 +272,14 @@
             {
               "op": "atom",
               "atom": "holding(actor=willows-swede,item=willows-map)"
-            },
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "not",
-                  "of": [
-                    {
-                      "op": "atom",
-                      "atom": "holding(item=willows-map,role=actor)"
-                    }
-                  ]
-                },
-                {
-                  "op": "atom",
-                  "atom": "holding(item=willows-pipe,role=actor)"
-                }
-              ]
             }
           ]
         },
-        "words": "Worn Paddle is in River Landing and The Swede holds The Swede's Map and (not (the traveler holds The Swede's Map) or the traveler holds The Swede's Pipe)",
-        "ids": "willows-paddle is in willows-landing and willows-swede holds willows-map and (not (the traveler holds willows-map) or the traveler holds willows-pipe)",
+        "words": "Worn Paddle is in River Landing and The Swede holds The Swede's Map",
+        "ids": "willows-paddle is in willows-landing and willows-swede holds willows-map",
         "latch": [],
         "live": [
           "holding(actor=willows-swede,item=willows-map)",
-          "holding(item=willows-map,role=actor)",
-          "holding(item=willows-pipe,role=actor)",
           "item_near(item=willows-paddle,place=willows-landing)"
         ],
         "prerequisites": {
@@ -320,7 +292,6 @@
           "item": [
             "willows-map",
             "willows-paddle",
-            "willows-pipe",
             "willows-rope"
           ]
         }
@@ -339,34 +310,14 @@
             {
               "op": "atom",
               "atom": "holding(actor=willows-swede,item=willows-map)"
-            },
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "not",
-                  "of": [
-                    {
-                      "op": "atom",
-                      "atom": "holding(item=willows-map,role=actor)"
-                    }
-                  ]
-                },
-                {
-                  "op": "atom",
-                  "atom": "holding(item=willows-pipe,role=actor)"
-                }
-              ]
             }
           ]
         },
-        "words": "Worn Paddle is in River Landing and The Swede holds The Swede's Map and (not (the traveler holds The Swede's Map) or the traveler holds The Swede's Pipe)",
-        "ids": "willows-paddle is in willows-landing and willows-swede holds willows-map and (not (the traveler holds willows-map) or the traveler holds willows-pipe)",
+        "words": "Worn Paddle is in River Landing and The Swede holds The Swede's Map",
+        "ids": "willows-paddle is in willows-landing and willows-swede holds willows-map",
         "latch": [],
         "live": [
           "holding(actor=willows-swede,item=willows-map)",
-          "holding(item=willows-map,role=actor)",
-          "holding(item=willows-pipe,role=actor)",
           "item_near(item=willows-paddle,place=willows-landing)"
         ],
         "prerequisites": {
@@ -379,7 +330,6 @@
           "item": [
             "willows-map",
             "willows-paddle",
-            "willows-pipe",
             "willows-rope"
           ]
         }
@@ -396,10 +346,6 @@
               "of": [
                 {
                   "op": "atom",
-                  "atom": "holding(actor=willows-vodnik,item=willows-map)"
-                },
-                {
-                  "op": "atom",
                   "atom": "holding(actor=willows-vodnik,item=willows-pipe)"
                 },
                 {
@@ -407,20 +353,37 @@
                   "atom": "daylight(phase=night)"
                 }
               ]
+            },
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=willows-vodnik,item=willows-pipe)"
+                },
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "beaten(actor=willows-vodnik)"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
-        "words": "(The Vodník holds The Swede's Map or The Vodník holds The Swede's Pipe or it is night)",
-        "ids": "(willows-vodnik holds willows-map or willows-vodnik holds willows-pipe or it is night)",
+        "words": "(The Vodník holds The Swede's Pipe or it is night) and (The Vodník holds The Swede's Pipe or not (The Vodník was beaten since nightfall))",
+        "ids": "(willows-vodnik holds willows-pipe or it is night) and (willows-vodnik holds willows-pipe or not (willows-vodnik was beaten since nightfall))",
         "latch": [],
         "live": [
+          "beaten(actor=willows-vodnik)",
           "daylight(phase=night)",
-          "holding(actor=willows-vodnik,item=willows-map)",
           "holding(actor=willows-vodnik,item=willows-pipe)"
         ],
         "prerequisites": {
           "item": [
-            "willows-map",
             "willows-pipe"
           ]
         }
@@ -1033,11 +996,8 @@
         "holder": "willows-vodnik",
         "consumedBy": [],
         "readBy": [
-          "crossing:greek-ship-willows-landing",
           "crossing:pond-willows-landing",
-          "crossing:willows-landing-greek-ship",
-          "crossing:willows-landing-pond",
-          "resident:willows-vodnik"
+          "crossing:willows-landing-pond"
         ]
       },
       {
@@ -1047,11 +1007,8 @@
         "consumedBy": [],
         "readBy": [
           "act:willows-light-pipe",
-          "crossing:greek-ship-willows-landing",
-          "crossing:pond-willows-landing",
-          "crossing:willows-landing-greek-ship",
-          "crossing:willows-landing-pond",
-          "resident:willows-vodnik"
+          "resident:willows-vodnik",
+          "route:willows-thicket>willows-bank"
         ]
       }
     ],
@@ -1107,23 +1064,15 @@
         "place:willows-camp",
         "resident:willows-camp"
       ],
-      "crossing:greek-ship-willows-landing": [
-        "item:willows-pipe"
-      ],
       "crossing:pond-willows-landing": [
         "item:willows-map",
         "item:willows-paddle",
-        "item:willows-pipe",
         "place:willows-landing",
         "resident:willows-swede"
-      ],
-      "crossing:willows-landing-greek-ship": [
-        "item:willows-pipe"
       ],
       "crossing:willows-landing-pond": [
         "item:willows-map",
         "item:willows-paddle",
-        "item:willows-pipe",
         "place:willows-landing",
         "resident:willows-swede"
       ],
@@ -1164,7 +1113,10 @@
         "flag:willows-paddle-hooked"
       ],
       "resident:willows-vodnik": [
-        "item:willows-map",
+        "item:willows-pipe",
+        "resident:willows-vodnik"
+      ],
+      "route:willows-thicket>willows-bank": [
         "item:willows-pipe",
         "resident:willows-vodnik"
       ],
@@ -1177,6 +1129,11 @@
     }
   },
   "atoms": {
+    "beaten(actor=willows-vodnik)": {
+      "kind": "beaten",
+      "class": "live",
+      "words": "willows-vodnik was beaten since nightfall"
+    },
     "daylight(phase=day)": {
       "kind": "daylight",
       "class": "live",
@@ -1217,11 +1174,6 @@
       "class": "live",
       "words": "willows-swede holds willows-pipe"
     },
-    "holding(actor=willows-vodnik,item=willows-map)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "willows-vodnik holds willows-map"
-    },
     "holding(actor=willows-vodnik,item=willows-pipe)": {
       "kind": "holding",
       "class": "live",
@@ -1231,16 +1183,6 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds lamp"
-    },
-    "holding(item=willows-map,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds willows-map"
-    },
-    "holding(item=willows-pipe,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds willows-pipe"
     },
     "holding(item=willows-rope,role=actor)": {
       "kind": "holding",
@@ -1279,6 +1221,7 @@
     }
   },
   "conditionKinds": [
+    "beaten",
     "daylight",
     "flag",
     "holding",
