@@ -27,7 +27,6 @@ export const OPEN_DOOR_LOCKS = {
   "greek-argive-mother": { item: "greek-ash-urn", at: "greek-eleusis" },
   "greek-iphis": { item: "greek-ash-urn", at: "greek-eleusis" },
   "greek-household-witness": { item: "greek-ash-urn", at: "greek-eleusis" },
-  "greek-colonus-keeper": { item: "greek-oil-flask", at: "greek-colonus" },
 };
 export const OPEN_DOOR_KEYS = [
   "greek-olive-branch",

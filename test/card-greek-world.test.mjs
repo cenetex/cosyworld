@@ -299,6 +299,7 @@ describe("the world of the Greek plays", () => {
             : fixtureAt(place);
     expect(start.packs[PACK].scope).toBe("opening");
     expect(entityActive(start, place)).toBe(true);
+    if (PACK_DEF.avatars[second].home !== place) start.actors[second].place = place;
     expect(start.actors[first].place).toBe(place);
     expect(start.actors[second].place).toBe(place);
     if (item) expect(objectStart(item)).not.toBe(place);

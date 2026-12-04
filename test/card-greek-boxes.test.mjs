@@ -112,7 +112,6 @@ describe("the Greek pack's locked boxes", () => {
     const ids = [
       "greek-aethra",
       "greek-adrastus",
-      "greek-colonus-keeper",
     ];
     for (const id of ids) {
       const read = JSON.stringify(pack.avatars[id].requires);

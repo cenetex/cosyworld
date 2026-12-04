@@ -49,10 +49,12 @@ it.each(scenes)(
     const prop = `${stem}-object`;
     const hear = packDefinition(PACK).choices.find((c) => c.id === `${stem}-hear`);
     const recap = (world) => recapLines(world, packDefinition(PACK), hear);
+    const subjectOf = (branch) =>
+      packDefinition(PACK).choices.find((c) => c.id === `${stem}-${branch}-answer`).subject;
     const answers = (world) =>
       ["first", "second"]
         .map((branch) =>
-          packTalkChoice(world, { actor: "vale", target: `${stem}-${branch}` }),
+          packTalkChoice(world, { actor: "vale", target: subjectOf(branch) }),
         )
         .map((choice) => choice?.choiceId)
         .filter((id) => id?.endsWith("-answer"));
@@ -74,7 +76,7 @@ it.each(scenes)(
 
     for (const [index, branch] of ["first", "second"].entries()) {
       const choiceId = `${stem}-${branch}-answer`;
-      const subject = `${stem}-${branch}`;
+      const subject = subjectOf(branch);
       const { action } = cardPlay(heard.s, [subject]);
       expect(action).toMatchObject({ kind: "talk", target: subject });
       expect(action.label).toBeUndefined();

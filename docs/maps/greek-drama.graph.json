@@ -3393,42 +3393,6 @@
         "prerequisites": {}
       },
       {
-        "id": "resident:greek-colonus-keeper",
-        "kind": "resident",
-        "title": "Oedipus appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "item_near(item=greek-oil-flask,place=greek-colonus)"
-                },
-                {
-                  "op": "atom",
-                  "atom": "met(actor=greek-colonus-keeper)"
-                }
-              ]
-            }
-          ]
-        },
-        "words": "(Olive Oil is in Colonus Grove or Oedipus has been met)",
-        "ids": "(greek-oil-flask is in greek-colonus or greek-colonus-keeper has been met)",
-        "latch": [
-          "met(actor=greek-colonus-keeper)"
-        ],
-        "live": [
-          "item_near(item=greek-oil-flask,place=greek-colonus)"
-        ],
-        "prerequisites": {
-          "item": [
-            "greek-oil-flask"
-          ]
-        }
-      },
-      {
         "id": "resident:greek-household-witness",
         "kind": "resident",
         "title": "Myrine of Argos appears",
@@ -3855,34 +3819,6 @@
         }
       },
       {
-        "id": "resident:greek-story-sophocles-oedipus-tyrannus-second",
-        "kind": "resident",
-        "title": "Oedipus appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-sophocles-oedipus-tyrannus-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-story-sophocles-oedipus-tyrannus-heard is set",
-        "ids": "greek-story-sophocles-oedipus-tyrannus-heard is set",
-        "latch": [
-          "flag(key=greek-story-sophocles-oedipus-tyrannus-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-sophocles-oedipus-tyrannus-hear"
-          ],
-          "flag": [
-            "greek-story-sophocles-oedipus-tyrannus-heard"
-          ]
-        }
-      },
-      {
         "id": "resident:greek-story-sophocles-philoctetes-second",
         "kind": "resident",
         "title": "Odysseus appears",
@@ -4131,34 +4067,6 @@
           ],
           "flag": [
             "greek-story-euripides-ion-heard"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-story-euripides-phoenician-women-second",
-        "kind": "resident",
-        "title": "Antigone appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-phoenician-women-heard is set",
-        "ids": "greek-story-euripides-phoenician-women-heard is set",
-        "latch": [
-          "flag(key=greek-story-euripides-phoenician-women-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-phoenician-women-hear"
-          ],
-          "flag": [
-            "greek-story-euripides-phoenician-women-heard"
           ]
         }
       },
@@ -4605,9 +4513,6 @@
           ],
           "item": [
             "greek-oil-flask"
-          ],
-          "resident": [
-            "greek-colonus-keeper"
           ]
         }
       },
@@ -6563,9 +6468,6 @@
           ],
           "flag": [
             "greek-story-sophocles-oedipus-tyrannus-heard"
-          ],
-          "resident": [
-            "greek-story-sophocles-oedipus-tyrannus-second"
           ]
         }
       },
@@ -10427,6 +10329,165 @@
         "retires": []
       },
       {
+        "id": "act:greek-anoint-jocasta",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "fate(actor=greek-story-euripides-phoenician-women-first,state=shade)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-oil-flask,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-jocasta-anointed,value=false)"
+            }
+          ]
+        },
+        "words": "Jocasta is a shade and the traveler holds Olive Oil and greek-jocasta-anointed is not set",
+        "ids": "greek-story-euripides-phoenician-women-first is a shade and the traveler holds greek-oil-flask and greek-jocasta-anointed is not set",
+        "latch": [
+          "flag(key=greek-jocasta-anointed,value=false)"
+        ],
+        "live": [
+          "fate(actor=greek-story-euripides-phoenician-women-first,state=shade)",
+          "holding(item=greek-oil-flask,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-oil-flask"
+          ]
+        },
+        "at": "greek-jocasta-rooms",
+        "subject": "greek-story-euripides-phoenician-women-first",
+        "on": "give",
+        "sets": [
+          "greek-jocasta-anointed"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "greek-oil-flask"
+        ]
+      },
+      {
+        "id": "act:greek-shroud-jocasta",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "fate(actor=greek-story-euripides-phoenician-women-first,state=shade)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-jocasta-anointed,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=cloth,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-jocasta-veiled,value=false)"
+            }
+          ]
+        },
+        "words": "Jocasta is a shade and greek-jocasta-anointed is set and the traveler holds Black cloth and greek-jocasta-veiled is not set",
+        "ids": "greek-story-euripides-phoenician-women-first is a shade and greek-jocasta-anointed is set and the traveler holds cloth and greek-jocasta-veiled is not set",
+        "latch": [
+          "flag(key=greek-jocasta-anointed,value=true)",
+          "flag(key=greek-jocasta-veiled,value=false)"
+        ],
+        "live": [
+          "fate(actor=greek-story-euripides-phoenician-women-first,state=shade)",
+          "holding(item=cloth,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-jocasta"
+          ],
+          "flag": [
+            "greek-jocasta-anointed"
+          ],
+          "item": [
+            "cloth",
+            "greek-oil-flask"
+          ]
+        },
+        "at": "greek-jocasta-rooms",
+        "subject": "greek-story-euripides-phoenician-women-first",
+        "on": "give",
+        "sets": [
+          "greek-jocasta-veiled"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": [
+          "cloth"
+        ]
+      },
+      {
+        "id": "act:greek-bury-jocasta",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "fate(actor=greek-story-euripides-phoenician-women-first,state=shade)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-jocasta-veiled,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-shovel,role=actor)"
+            }
+          ]
+        },
+        "words": "Jocasta is a shade and greek-jocasta-veiled is set and the traveler holds Burial Shovel",
+        "ids": "greek-story-euripides-phoenician-women-first is a shade and greek-jocasta-veiled is set and the traveler holds greek-shovel",
+        "latch": [
+          "flag(key=greek-jocasta-veiled,value=true)"
+        ],
+        "live": [
+          "fate(actor=greek-story-euripides-phoenician-women-first,state=shade)",
+          "holding(item=greek-shovel,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-jocasta",
+            "greek-shroud-jocasta"
+          ],
+          "flag": [
+            "greek-jocasta-anointed",
+            "greek-jocasta-veiled"
+          ],
+          "item": [
+            "cloth",
+            "greek-oil-flask",
+            "greek-shovel"
+          ]
+        },
+        "at": "greek-jocasta-rooms",
+        "subject": "greek-story-euripides-phoenician-women-first",
+        "on": "give",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-meet-patroclus",
         "kind": "act",
         "cond": {
@@ -10977,14 +11038,7 @@
         "ids": "",
         "latch": [],
         "live": [],
-        "prerequisites": {
-          "item": [
-            "greek-oil-flask"
-          ],
-          "resident": [
-            "greek-colonus-keeper"
-          ]
-        },
+        "prerequisites": {},
         "at": "greek-colonus",
         "subject": "greek-colonus-keeper",
         "on": "talk",
@@ -11029,9 +11083,6 @@
           ],
           "item": [
             "greek-oil-flask"
-          ],
-          "resident": [
-            "greek-colonus-keeper"
           ]
         },
         "at": "greek-colonus",
@@ -11074,9 +11125,6 @@
           ],
           "item": [
             "greek-oil-flask"
-          ],
-          "resident": [
-            "greek-colonus-keeper"
           ]
         },
         "at": "greek-colonus",
@@ -11123,7 +11171,6 @@
             "greek-oil-flask"
           ],
           "resident": [
-            "greek-colonus-keeper",
             "greek-colonus-theseus"
           ]
         },
@@ -11178,7 +11225,6 @@
             "greek-oil-flask"
           ],
           "resident": [
-            "greek-colonus-keeper",
             "greek-colonus-theseus"
           ]
         },
@@ -11461,7 +11507,6 @@
             "greek-adrastus",
             "greek-aethra",
             "greek-argive-mother",
-            "greek-colonus-keeper",
             "greek-colonus-theseus",
             "greek-theseus"
           ]
@@ -11724,7 +11769,6 @@
             "greek-oil-flask"
           ],
           "resident": [
-            "greek-colonus-keeper",
             "greek-colonus-theseus"
           ]
         },
@@ -15202,7 +15246,6 @@
             "greek-oil-flask"
           ],
           "resident": [
-            "greek-colonus-keeper",
             "greek-colonus-theseus"
           ]
         },
@@ -18202,13 +18245,10 @@
           ],
           "flag": [
             "greek-story-euripides-phoenician-women-heard"
-          ],
-          "resident": [
-            "greek-story-euripides-phoenician-women-second"
           ]
         },
         "at": "greek-jocasta-rooms",
-        "subject": "greek-story-euripides-phoenician-women-second",
+        "subject": "greek-antigone",
         "on": "talk",
         "sets": [],
         "clears": [],
@@ -18551,7 +18591,6 @@
             "greek-oil-flask"
           ],
           "resident": [
-            "greek-colonus-keeper",
             "greek-colonus-theseus"
           ]
         },
@@ -18608,7 +18647,6 @@
             "greek-oil-flask"
           ],
           "resident": [
-            "greek-colonus-keeper",
             "greek-colonus-theseus"
           ]
         },
@@ -20625,13 +20663,10 @@
           ],
           "flag": [
             "greek-story-sophocles-oedipus-tyrannus-heard"
-          ],
-          "resident": [
-            "greek-story-sophocles-oedipus-tyrannus-second"
           ]
         },
         "at": "greek-oedipus-court",
-        "subject": "greek-story-sophocles-oedipus-tyrannus-second",
+        "subject": "greek-colonus-keeper",
         "on": "talk",
         "sets": [],
         "clears": [],
@@ -20809,13 +20844,10 @@
           ],
           "flag": [
             "greek-story-euripides-phoenician-women-heard"
-          ],
-          "resident": [
-            "greek-story-euripides-phoenician-women-second"
           ]
         },
         "at": "greek-jocasta-rooms",
-        "subject": "greek-story-euripides-phoenician-women-second",
+        "subject": "greek-antigone",
         "on": "talk",
         "sets": [],
         "clears": [],
@@ -22220,20 +22252,6 @@
         "items": []
       },
       {
-        "avatar": "greek-colonus-keeper",
-        "kind": "place",
-        "target": "greek-colonus",
-        "items": [
-          "greek-oil-flask"
-        ]
-      },
-      {
-        "avatar": "greek-colonus-keeper",
-        "kind": "person",
-        "target": "greek-ismene",
-        "items": []
-      },
-      {
         "avatar": "greek-household-witness",
         "kind": "place",
         "target": "greek-piraeus",
@@ -23321,6 +23339,37 @@
         "readBy": [],
         "gates": [],
         "acts": []
+      },
+      "greek-jocasta-anointed": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-anoint-jocasta"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-anoint-jocasta",
+          "act:greek-shroud-jocasta"
+        ],
+        "gates": [],
+        "acts": [
+          "act:greek-shroud-jocasta",
+          "act:greek-bury-jocasta"
+        ]
+      },
+      "greek-jocasta-veiled": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-shroud-jocasta"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-bury-jocasta",
+          "act:greek-shroud-jocasta"
+        ],
+        "gates": [],
+        "acts": [
+          "act:greek-bury-jocasta"
+        ]
       },
       "greek-marathon-captive-escorted": {
         "kind": "latch",
@@ -24568,11 +24617,9 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-story-euripides-phoenician-women-first-answer",
-          "act:greek-story-euripides-phoenician-women-second-answer",
-          "resident:greek-story-euripides-phoenician-women-second"
+          "act:greek-story-euripides-phoenician-women-second-answer"
         ],
         "gates": [
-          "resident:greek-story-euripides-phoenician-women-second",
           "item:greek-jocasta-rooms-wine"
         ],
         "acts": [
@@ -24646,11 +24693,9 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-story-sophocles-oedipus-tyrannus-first-answer",
-          "act:greek-story-sophocles-oedipus-tyrannus-second-answer",
-          "resident:greek-story-sophocles-oedipus-tyrannus-second"
+          "act:greek-story-sophocles-oedipus-tyrannus-second-answer"
         ],
         "gates": [
-          "resident:greek-story-sophocles-oedipus-tyrannus-second",
           "item:greek-oedipus-court-cheese"
         ],
         "acts": [
@@ -24816,15 +24861,16 @@
         "home": "greek-colonus",
         "consumedBy": [
           "greek-acharnae-accept-private-order",
+          "greek-anoint-jocasta",
           "greek-anoint-polynices"
         ],
         "readBy": [
           "act:greek-acharnae-accept-private-order",
+          "act:greek-anoint-jocasta",
           "act:greek-anoint-polynices",
           "act:greek-colonus-household-shelter",
           "act:greek-open-door-colonus-water",
-          "resident:greek-aethra",
-          "resident:greek-colonus-keeper"
+          "resident:greek-aethra"
         ]
       },
       {
@@ -24835,6 +24881,7 @@
         "consumedBy": [],
         "readBy": [
           "act:greek-anoint-polynices",
+          "act:greek-bury-jocasta",
           "act:greek-bury-polynices",
           "act:greek-shroud-polynices",
           "act:greek-shroud-polynices-woven"
@@ -26000,6 +26047,11 @@
         "resident:greek-ajax-teucer",
         "topic:greek-ajax-plea"
       ],
+      "act:greek-anoint-jocasta": [
+        "item:greek-oil-flask",
+        "place:greek-jocasta-rooms",
+        "resident:greek-story-euripides-phoenician-women-first"
+      ],
       "act:greek-anoint-polynices": [
         "item:cloth",
         "item:greek-oil-flask",
@@ -26157,6 +26209,12 @@
         "item:greek-ash-urn",
         "place:greek-mycenae-palace",
         "resident:greek-electra-sophocles"
+      ],
+      "act:greek-bury-jocasta": [
+        "flag:greek-jocasta-veiled",
+        "item:greek-shovel",
+        "place:greek-jocasta-rooms",
+        "resident:greek-story-euripides-phoenician-women-first"
       ],
       "act:greek-bury-polynices": [
         "flag:greek-polynices-veiled",
@@ -26414,8 +26472,8 @@
       "act:greek-jocasta-lodge-refugees": [
         "choice:greek-story-euripides-phoenician-women-outcome=second",
         "place:greek-jocasta-rooms",
-        "resident:greek-story-euripides-phoenician-women-first",
-        "resident:greek-story-euripides-phoenician-women-second"
+        "resident:greek-antigone",
+        "resident:greek-story-euripides-phoenician-women-first"
       ],
       "act:greek-loom-bread-upkeep": [
         "item:greek-bread",
@@ -26635,6 +26693,12 @@
         "choice:greek-story-aeschylus-seven-thebes-outcome=first",
         "place:greek-seven-gates",
         "resident:greek-story-aeschylus-seven-thebes-first"
+      ],
+      "act:greek-shroud-jocasta": [
+        "flag:greek-jocasta-anointed",
+        "item:cloth",
+        "place:greek-jocasta-rooms",
+        "resident:greek-story-euripides-phoenician-women-first"
       ],
       "act:greek-shroud-polynices": [
         "flag:greek-polynices-anointed",
@@ -27130,7 +27194,7 @@
       "act:greek-story-euripides-phoenician-women-second-answer": [
         "flag:greek-story-euripides-phoenician-women-heard",
         "place:greek-jocasta-rooms",
-        "resident:greek-story-euripides-phoenician-women-second"
+        "resident:greek-antigone"
       ],
       "act:greek-story-euripides-rhesus-first-answer": [
         "act:greek-story-euripides-rhesus-hear",
@@ -27189,7 +27253,7 @@
       "act:greek-story-sophocles-oedipus-tyrannus-second-answer": [
         "flag:greek-story-sophocles-oedipus-tyrannus-heard",
         "place:greek-oedipus-court",
-        "resident:greek-story-sophocles-oedipus-tyrannus-second"
+        "resident:greek-colonus-keeper"
       ],
       "act:greek-story-sophocles-philoctetes-first-answer": [
         "flag:greek-story-sophocles-philoctetes-heard",
@@ -27720,6 +27784,12 @@
       "flag:greek-homecoming-witness-heard": [
         "act:greek-homecoming-report-piraeus-family"
       ],
+      "flag:greek-jocasta-anointed": [
+        "act:greek-anoint-jocasta"
+      ],
+      "flag:greek-jocasta-veiled": [
+        "act:greek-shroud-jocasta"
+      ],
       "flag:greek-marathon-captive-escorted": [
         "act:greek-marathon-escort-captive"
       ],
@@ -28202,11 +28272,6 @@
         "choice:greek-atreid-account=aeschylus",
         "flag:greek-areopagus-household-evidence-filed"
       ],
-      "resident:greek-colonus-keeper": [
-        "item:greek-oil-flask",
-        "place:greek-colonus",
-        "resident:greek-colonus-keeper"
-      ],
       "resident:greek-colonus-theseus": [
         "flag:greek-open-door-colonus-daughters-heard"
       ],
@@ -28334,17 +28399,11 @@
       "resident:greek-story-euripides-orestes-second": [
         "flag:greek-story-euripides-orestes-heard"
       ],
-      "resident:greek-story-euripides-phoenician-women-second": [
-        "flag:greek-story-euripides-phoenician-women-heard"
-      ],
       "resident:greek-story-euripides-tauris-second": [
         "flag:greek-story-euripides-tauris-heard"
       ],
       "resident:greek-story-euripides-trojan-women-second": [
         "flag:greek-story-euripides-trojan-women-heard"
-      ],
-      "resident:greek-story-sophocles-oedipus-tyrannus-second": [
-        "flag:greek-story-sophocles-oedipus-tyrannus-heard"
       ],
       "resident:greek-story-sophocles-philoctetes-second": [
         "flag:greek-story-sophocles-philoctetes-heard"
@@ -28469,11 +28528,6 @@
       "want:greek-cilissa": [
         "place:greek-areopagus",
         "resident:greek-cilissa"
-      ],
-      "want:greek-colonus-keeper": [
-        "item:greek-oil-flask",
-        "place:greek-colonus",
-        "resident:greek-colonus-keeper"
       ],
       "want:greek-creon": [
         "resident:greek-creon"
@@ -29308,6 +29362,11 @@
       "class": "live",
       "words": "it is night"
     },
+    "fate(actor=greek-story-euripides-phoenician-women-first,state=shade)": {
+      "kind": "fate",
+      "class": "live",
+      "words": "greek-story-euripides-phoenician-women-first is a shade"
+    },
     "flag(key=greek-acharnae-household-bond-signed,value=true)": {
       "kind": "flag",
       "class": "latch",
@@ -29497,6 +29556,26 @@
       "kind": "flag",
       "class": "latch",
       "words": "greek-homecoming-piraeus-reported is not set"
+    },
+    "flag(key=greek-jocasta-anointed,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-jocasta-anointed is not set"
+    },
+    "flag(key=greek-jocasta-anointed,value=true)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-jocasta-anointed is set"
+    },
+    "flag(key=greek-jocasta-veiled,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-jocasta-veiled is not set"
+    },
+    "flag(key=greek-jocasta-veiled,value=true)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-jocasta-veiled is set"
     },
     "flag(key=greek-marathon-captive-escorted,value=false)": {
       "kind": "flag",
@@ -30113,11 +30192,6 @@
       "class": "live",
       "words": "greek-household-token is in greek-palace"
     },
-    "item_near(item=greek-oil-flask,place=greek-colonus)": {
-      "kind": "item_near",
-      "class": "live",
-      "words": "greek-oil-flask is in greek-colonus"
-    },
     "item_near(item=greek-oil-flask,place=greek-eleusis)": {
       "kind": "item_near",
       "class": "live",
@@ -30202,11 +30276,6 @@
       "kind": "met",
       "class": "latch",
       "words": "greek-argive-mother has been met"
-    },
-    "met(actor=greek-colonus-keeper)": {
-      "kind": "met",
-      "class": "latch",
-      "words": "greek-colonus-keeper has been met"
     },
     "met(actor=greek-household-witness)": {
       "kind": "met",
@@ -30388,6 +30457,7 @@
     "choice_unset",
     "clock",
     "daylight",
+    "fate",
     "flag",
     "gate_open",
     "grounded",

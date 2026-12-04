@@ -102,6 +102,7 @@ const RULES = [
   "world/offers.mjs",
   "world/rumours.mjs",
   "world/for-good.mjs",
+  "world/gone-residents.mjs",
   "world/senses.mjs",
   "world/station.mjs",
   "world/stops.mjs",
