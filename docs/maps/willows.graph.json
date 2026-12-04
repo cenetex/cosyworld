@@ -253,9 +253,6 @@
             "willows-map",
             "willows-paddle",
             "willows-rope"
-          ],
-          "resident": [
-            "willows-swede"
           ]
         }
       },
@@ -294,32 +291,8 @@
             "willows-map",
             "willows-paddle",
             "willows-rope"
-          ],
-          "resident": [
-            "willows-swede"
           ]
         }
-      },
-      {
-        "id": "resident:willows-swede",
-        "kind": "resident",
-        "title": "The Swede appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=willows-swede-gone,value=false)"
-            }
-          ]
-        },
-        "words": "willows-swede-gone is not set",
-        "ids": "willows-swede-gone is not set",
-        "latch": [
-          "flag(key=willows-swede-gone,value=false)"
-        ],
-        "live": [],
-        "prerequisites": {}
       },
       {
         "id": "resident:willows-vodnik",
@@ -697,9 +670,6 @@
           ],
           "item": [
             "lamp"
-          ],
-          "resident": [
-            "willows-swede"
           ]
         },
         "at": "willows-camp",
@@ -768,9 +738,6 @@
         "prerequisites": {
           "item": [
             "willows-pipe"
-          ],
-          "resident": [
-            "willows-swede"
           ]
         },
         "at": "willows-camp",
@@ -778,33 +745,6 @@
         "on": "talk",
         "sets": [
           "willows-pipe-lit"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:willows-swede-departs",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "prerequisites": {
-          "resident": [
-            "willows-swede"
-          ]
-        },
-        "at": "willows-landing",
-        "subject": "willows-swede",
-        "on": "depart",
-        "sets": [
-          "willows-swede-gone"
         ],
         "clears": [],
         "chooses": [],
@@ -931,18 +871,6 @@
         "gates": [],
         "acts": []
       },
-      "willows-swede-gone": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-swede-departs"
-        ],
-        "clearedBy": [],
-        "readBy": [
-          "resident:willows-swede"
-        ],
-        "gates": [],
-        "acts": []
-      },
       "willows-willows-nearer": {
         "kind": "latch",
         "setBy": [
@@ -1061,10 +989,6 @@
         "place:willows-camp",
         "resident:willows-camp"
       ],
-      "act:willows-swede-departs": [
-        "place:willows-landing",
-        "resident:willows-swede"
-      ],
       "crossing:pond-willows-landing": [
         "item:willows-map",
         "item:willows-paddle",
@@ -1103,9 +1027,6 @@
       ],
       "flag:willows-signs-shared": [
         "act:willows-compare-signs"
-      ],
-      "flag:willows-swede-gone": [
-        "act:willows-swede-departs"
       ],
       "flag:willows-willows-nearer": [
         "act:willows-pace-again"
@@ -1149,11 +1070,6 @@
       "kind": "flag",
       "class": "latch",
       "words": "willows-paddle-hooked is set"
-    },
-    "flag(key=willows-swede-gone,value=false)": {
-      "kind": "flag",
-      "class": "latch",
-      "words": "willows-swede-gone is not set"
     },
     "flag(key=willows-willows-paced,value=true)": {
       "kind": "flag",

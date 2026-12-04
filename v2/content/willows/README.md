@@ -58,8 +58,9 @@ someone waits there holding the rope and fishes it up (`willows-hook-paddle`).
 While the paddle lies at the landing and the Swede holds his map, the canoe is
 mended: anyone may paddle it between the landing and Black Pond, and the Swede
 leaves his camp as a travelling resident (`stayUntil`). Take either away and
-both wait again. If the Swede takes the canoe himself, he leaves the world for
-good and sets his map down at the landing, so the canoe closes behind him.
+both wait again. Once it opens he roams like any resident, by canoe to Black
+Pond and beyond, with River Camp his home and the map in his hand, so the
+canoe stays open wherever he goes while the paddle lies at the landing.
 
 The Swede's Pipe lies somewhere on the island, cold, with sand in the bowl. He
 values it above anything else here. Given back, it stays in his hands; talk

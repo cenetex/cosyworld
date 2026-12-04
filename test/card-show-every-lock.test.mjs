@@ -47,8 +47,6 @@ const LEFT_HIDDEN = {
     "hoppycat-ledger-opus": "pack paused by the owner",
     "hoppycat-ledger-sonnet": "pack paused by the owner",
   },
-  // Present until a flag turns, then gone: a departure, not a locked box.
-  willows: { "willows-swede": "present until the flag turns, then leaves" },
   // Left as #2615 built it: RATi wakes on arrival at his own station.
   ratiradio: { "ratiradio-rati": "left as the RatiRadio room was built" },
 };
