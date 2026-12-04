@@ -1007,7 +1007,7 @@ async fn request_image_generation_with_selection(
                 };
                 let retryable = error.is_timeout() || error.is_connect();
                 if retryable && attempt < max_attempts {
-                    sleep(retry_delay(attempt)).await;
+                    sleep(chat_response::retry_wait(attempt, None, request.timeout)).await;
                     continue;
                 }
                 config.readiness.record_transport_failure(
@@ -1024,12 +1024,17 @@ async fn request_image_generation_with_selection(
         };
         let status = response.status();
         if !status.is_success() {
+            let retry_after = retry_after_from_headers(response.headers());
             let retryable = status.as_u16() == 429 || status.is_server_error();
             if retryable && attempt < max_attempts {
-                sleep(retry_delay(attempt)).await;
+                sleep(chat_response::retry_wait(
+                    attempt,
+                    retry_after,
+                    request.timeout,
+                ))
+                .await;
                 continue;
             }
-            let retry_after = retry_after_from_headers(response.headers());
             let detail = provider_error_detail(response).await;
             config.readiness.record_http_failure(
                 IMAGE_GENERATION_ENDPOINT,
@@ -1459,86 +1464,87 @@ async fn request_completion(
     let url = format!("{}/chat/completions", config.base_url);
     let max_attempts = max_attempts.max(1);
 
-    'attempts: for attempt in 1..=max_attempts {
-        let candidate_output_cap = selection
-            .map(|selection| {
-                let candidate = selection.candidate();
-                candidate
-                    .output_limit()
-                    .unwrap_or(u32::MAX)
-                    .min(candidate.sampling().hard_output_cap)
-            })
-            .unwrap_or(u32::MAX);
-        let max_tokens = max_tokens.min(candidate_output_cap);
-        let mut provider_managed_reasoning =
-            raw_mode && reasoning_effort == Some(RAW_DIALOGUE_REASONING_MODE);
-        let mut payload = json!({
-            "model": model,
-            "messages": chat_messages(system, assistant, user_content.clone(), quote)
-        });
-        if on_delta.is_some() {
-            payload["stream"] = json!(true);
-            payload["stream_options"] = json!({ "include_usage": true });
-        }
-        if !provider_managed_reasoning {
-            payload["max_tokens"] = json!(max_tokens);
-        }
-        let temperature = selection
-            .and_then(|selection| selection.candidate().sampling().temperature)
-            .or(temperature)
-            .filter(|_| {
-                selection.is_none_or(|selection| {
-                    selection
-                        .candidate()
-                        .supported_parameters()
-                        .accepts_temperature()
-                })
-            });
-        if let Some(temperature) = temperature {
-            payload["temperature"] = json!(temperature);
-        }
-        if let Some(response_format) = response_format {
-            payload["response_format"] = response_format.clone();
-            if response_format.get("type").and_then(Value::as_str) == Some("json_schema")
-                && config.base_url.contains("openrouter.ai")
-            {
-                payload["provider"] = json!({ "require_parameters": true });
-            }
-        }
-        add_openrouter_room_session(config, &mut payload, room_id);
-        if let Some(reasoning_effort) = reasoning_effort {
-            payload["reasoning"] = if raw_mode && reasoning_effort == RAW_DIALOGUE_REASONING_MODE {
-                json!({ "enabled": true })
-            } else {
-                json!({ "effort": reasoning_effort })
-            };
-        }
-        if enforce_zero_data_retention {
-            let mut provider = payload
-                .get("provider")
-                .and_then(Value::as_object)
-                .cloned()
-                .unwrap_or_default();
-            provider.insert("data_collection".to_string(), json!("deny"));
-            provider.insert("zdr".to_string(), json!(true));
-            payload["provider"] = Value::Object(provider);
-        }
-        if let Some(selection) = selection {
+    let candidate_output_cap = selection
+        .map(|selection| {
             let candidate = selection.candidate();
-            let defaults = candidate.sampling();
-            if let Some(top_p) = defaults.top_p {
-                payload["top_p"] = json!(top_p);
-            }
-            if candidate.supported_parameters().seed {
-                if let Some(seed) = defaults.seed {
-                    payload["seed"] = json!(seed);
-                }
-            }
-            if candidate.supported_parameters().stop && !defaults.stop.is_empty() {
-                payload["stop"] = json!(defaults.stop);
+            candidate
+                .output_limit()
+                .unwrap_or(u32::MAX)
+                .min(candidate.sampling().hard_output_cap)
+        })
+        .unwrap_or(u32::MAX);
+    let max_tokens = max_tokens.min(candidate_output_cap);
+    let mut provider_managed_reasoning =
+        raw_mode && reasoning_effort == Some(RAW_DIALOGUE_REASONING_MODE);
+    let mut payload = json!({
+        "model": model,
+        "messages": chat_messages(system, assistant, user_content, quote)
+    });
+    if on_delta.is_some() {
+        payload["stream"] = json!(true);
+        payload["stream_options"] = json!({ "include_usage": true });
+    }
+    if !provider_managed_reasoning {
+        payload["max_tokens"] = json!(max_tokens);
+    }
+    let temperature = selection
+        .and_then(|selection| selection.candidate().sampling().temperature)
+        .or(temperature)
+        .filter(|_| {
+            selection.is_none_or(|selection| {
+                selection
+                    .candidate()
+                    .supported_parameters()
+                    .accepts_temperature()
+            })
+        });
+    if let Some(temperature) = temperature {
+        payload["temperature"] = json!(temperature);
+    }
+    if let Some(response_format) = response_format {
+        payload["response_format"] = response_format.clone();
+        if response_format.get("type").and_then(Value::as_str) == Some("json_schema")
+            && config.base_url.contains("openrouter.ai")
+        {
+            payload["provider"] = json!({ "require_parameters": true });
+        }
+    }
+    add_openrouter_room_session(config, &mut payload, room_id);
+    if let Some(reasoning_effort) = reasoning_effort {
+        payload["reasoning"] = if raw_mode && reasoning_effort == RAW_DIALOGUE_REASONING_MODE {
+            json!({ "enabled": true })
+        } else {
+            json!({ "effort": reasoning_effort })
+        };
+    }
+    if enforce_zero_data_retention {
+        let mut provider = payload
+            .get("provider")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        provider.insert("data_collection".to_string(), json!("deny"));
+        provider.insert("zdr".to_string(), json!(true));
+        payload["provider"] = Value::Object(provider);
+    }
+    if let Some(selection) = selection {
+        let candidate = selection.candidate();
+        let defaults = candidate.sampling();
+        if let Some(top_p) = defaults.top_p {
+            payload["top_p"] = json!(top_p);
+        }
+        if candidate.supported_parameters().seed {
+            if let Some(seed) = defaults.seed {
+                payload["seed"] = json!(seed);
             }
         }
-        let mut reasoning_compatibility_retried = false;
+        if candidate.supported_parameters().stop && !defaults.stop.is_empty() {
+            payload["stop"] = json!(defaults.stop);
+        }
+    }
+    let mut reasoning_compatibility_retried = false;
+
+    'attempts: for attempt in 1..=max_attempts {
         let response = loop {
             let response = client
                 .post(&url)
@@ -1561,7 +1567,7 @@ async fn request_completion(
                     };
                     let retryable = error.is_timeout() || error.is_connect();
                     if retryable && attempt < max_attempts {
-                        sleep(retry_delay(attempt)).await;
+                        sleep(chat_response::retry_wait(attempt, None, timeout)).await;
                         continue 'attempts;
                     }
                     config
@@ -1580,12 +1586,12 @@ async fn request_completion(
             if status.is_success() {
                 break response;
             }
+            let retry_after = retry_after_from_headers(response.headers());
             let retryable = status.as_u16() == 429 || status.is_server_error();
             if retryable && attempt < max_attempts {
-                sleep(retry_delay(attempt)).await;
+                sleep(chat_response::retry_wait(attempt, retry_after, timeout)).await;
                 continue 'attempts;
             }
-            let retry_after = retry_after_from_headers(response.headers());
             let detail = provider_error_detail(response).await;
             if raw_mode && !reasoning_compatibility_retried {
                 if let Some(fallback) = reasoning_compatibility_fallback(
@@ -1647,13 +1653,9 @@ async fn request_completion(
                     latency: started_at.elapsed(),
                 })?
         } else {
-            response.json().await.map_err(|error| {
-                invalid_chat(if error.is_decode() {
-                    chat_response::Problem::MalformedJson
-                } else {
-                    chat_response::Problem::UnreadableBody
-                })
-            })?
+            chat_response::read_bounded_json(response)
+                .await
+                .map_err(invalid_chat)?
         };
         let chat_response::VisibleReply {
             text,
@@ -2034,10 +2036,6 @@ pub(crate) fn start_ai_readiness_scheduler(
             sleep(config.recommended_readiness_probe_delay()).await;
         }
     }))
-}
-
-fn retry_delay(attempt: u8) -> Duration {
-    Duration::from_millis(150 * u64::from(attempt))
 }
 
 pub(crate) fn local_ai_base_url(base_url: &str) -> bool {
