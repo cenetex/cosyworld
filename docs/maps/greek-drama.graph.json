@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 63,
+  "revision": 64,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -590,6 +590,16 @@
         "kind": "road"
       },
       {
+        "id": "greek-road-isthmian-grove",
+        "name": "The Isthmian Olive Road",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-oeta-pass",
+        "name": "The Cithaeron–Oeta Pass",
+        "kind": "road"
+      },
+      {
         "id": "greek-road-royal",
         "name": "The Royal Road",
         "kind": "road"
@@ -612,6 +622,11 @@
       {
         "id": "greek-road-thebes",
         "name": "Theban Harbor Road",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-troezen-coast",
+        "name": "The Troezen Coastal Track",
         "kind": "road"
       },
       {
@@ -880,6 +895,12 @@
         "gate": null
       },
       {
+        "from": "greek-areopagus",
+        "to": "greek-road-troezen-coast",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-argive-farm",
         "to": "greek-argive-jury",
         "kind": "route",
@@ -1139,8 +1160,20 @@
         "gate": null
       },
       {
+        "from": "greek-colonus",
+        "to": "greek-road-isthmian-grove",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-corinth",
         "to": "greek-argos-sanctuary",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-corinth",
+        "to": "greek-road-isthmian-grove",
         "kind": "exit",
         "gate": null
       },
@@ -1571,6 +1604,30 @@
         "gate": null
       },
       {
+        "from": "greek-road-isthmian-grove",
+        "to": "greek-colonus",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-isthmian-grove",
+        "to": "greek-corinth",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-oeta-pass",
+        "to": "greek-seven-gates",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-oeta-pass",
+        "to": "greek-trachis",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-road-royal",
         "to": "greek-susa",
         "kind": "exit",
@@ -1631,6 +1688,18 @@
         "gate": null
       },
       {
+        "from": "greek-road-troezen-coast",
+        "to": "greek-areopagus",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-troezen-coast",
+        "to": "greek-troezen",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-sanctuary",
         "to": "greek-palace",
         "kind": "exit",
@@ -1651,6 +1720,12 @@
       {
         "from": "greek-seven-gates",
         "to": "greek-cithaeron-shrine",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-seven-gates",
+        "to": "greek-road-oeta-pass",
         "kind": "exit",
         "gate": null
       },
@@ -1725,8 +1800,20 @@
         "gate": null
       },
       {
+        "from": "greek-trachis",
+        "to": "greek-road-oeta-pass",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-troezen",
         "to": "greek-corinth",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-troezen",
+        "to": "greek-road-troezen-coast",
         "kind": "exit",
         "gate": null
       },
