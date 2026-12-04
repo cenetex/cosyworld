@@ -381,9 +381,9 @@ export function wantCandidates(
       ? [Math.min(...carried.map((id) => api.valueOf(actor, id)))]
       : []),
   );
-  // Only what can be reached from here by the open routes. An item is never
-  // wanted from the asker's own room: a resident who keeps to its scene wants
-  // one held elsewhere in its world, for someone to bring.
+  // Only what can be reached from here by the open routes. An item or a
+  // person is never wanted from the asker's own room: a resident who keeps to
+  // its scene wants one elsewhere in its world, for someone to bring.
   const roams = travels(actor, s) || Boolean(api.wanders?.(actor));
   const reach = roams ? api.reachable(actor) : [];
   const near = new Set([a.place, ...reach]);
@@ -426,6 +426,7 @@ export function wantCandidates(
   ].filter(
     (id) =>
       id !== actor &&
+      s.actors[id].place !== a.place &&
       (wide || !a.talked.includes(id)) &&
       within(s.actors[id].place),
   );

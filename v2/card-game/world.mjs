@@ -693,11 +693,13 @@ function reachable(s, actor, within = null) {
   const from = s.actors[actor].place,
     seen = new Set([from]),
     queue = [from];
+  const sails = controlledByHuman(s, actor);
   for (let i = 0; i < queue.length; i++)
     for (const next of exits(s, queue[i], actor))
       if (
         !seen.has(next) &&
         entityActive(s, next) &&
+        (sails || !transportPlace(next)) &&
         (!within || within(next))
       ) {
         seen.add(next);
@@ -1808,6 +1810,7 @@ function wantPlace(s, id) {
   const want = wantOf(s, id);
   if (!want || resting(s, id)) return null;
   if (want.kind === "place") return want.target;
+  if (!entityActive(s, want.target)) return null;
   if (want.kind === "person") return s.actors[want.target]?.place ?? null;
   if (want.kind === "item" && rootHolder(s, want.target) !== id)
     return itemPlace(s, want.target);
