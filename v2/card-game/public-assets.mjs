@@ -380,6 +380,7 @@ const files = [
   "authoring-edits.mjs",
   "authoring-quests.mjs",
   "scene.mjs",
+  "stage.json",
   "resident-portrait.mjs",
   "preferred-locations.mjs",
   "preferred-locations-view.mjs",
