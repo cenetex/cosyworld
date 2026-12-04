@@ -136,7 +136,9 @@ impl AiConfig {
             .or_else(|| std::env::var("OPENAI_API_KEY").ok())
             .filter(|key| !key.trim().is_empty());
 
-        let using_openrouter = std::env::var("OPENROUTER_API_KEY").is_ok()
+        let using_openrouter = std::env::var("OPENROUTER_API_KEY")
+            .ok()
+            .is_some_and(|key| !key.trim().is_empty())
             || std::env::var("COSYWORLD_AI_PROVIDER")
                 .map(|provider| provider.eq_ignore_ascii_case("openrouter"))
                 .unwrap_or(false);
@@ -578,17 +580,6 @@ impl AiGatewayError {
         matches!(self.kind, AiFailureKind::InvalidChatResponse(problem) if problem.retryable())
     }
 
-    pub(crate) fn affects_provider_health(&self) -> bool {
-        matches!(
-            self.kind,
-            AiFailureKind::Timeout
-                | AiFailureKind::Transport
-                | AiFailureKind::ProviderHttp { .. }
-                | AiFailureKind::InvalidResponse
-                | AiFailureKind::InvalidChatResponse(_)
-        )
-    }
-
     pub(crate) fn provider_http_status(&self) -> Option<u16> {
         match self.kind {
             AiFailureKind::ProviderHttp { status, .. } => Some(status),
@@ -853,7 +844,10 @@ pub(crate) async fn request_image_generation_for_key(
         request_image_generation_with_selection(config, &selection, request, accepts_reference)
             .await;
     if result.as_ref().is_err_and(|error| {
-        error.affects_provider_health() && error.provider_http_status().is_none()
+        matches!(
+            error.kind,
+            AiFailureKind::InvalidResponse | AiFailureKind::InvalidChatResponse(_)
+        )
     }) {
         config
             .readiness
@@ -1933,7 +1927,7 @@ pub(crate) async fn probe_openrouter_account(
             latency: started_at.elapsed(),
         })?;
     let url = format!("{}/{}", config.base_url, OPENROUTER_CURRENT_KEY_ENDPOINT);
-    let mut response = client
+    let response = client
         .get(url)
         .bearer_auth(&config.api_key)
         .header("HTTP-Referer", OPENROUTER_APP_REFERER)
@@ -1964,44 +1958,32 @@ pub(crate) async fn probe_openrouter_account(
             started_at.elapsed(),
         ));
     }
-    if response
-        .content_length()
-        .is_some_and(|length| length > OPENROUTER_KEY_RESPONSE_MAX_BYTES as u64)
-    {
-        return Err(AiGatewayError {
-            kind: AiFailureKind::InvalidResponse,
-            message: "OpenRouter account probe response exceeded its byte limit".to_string(),
-            attempts: 1,
-            latency: started_at.elapsed(),
-        });
-    }
-    let mut response_bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|error| AiGatewayError {
+    let body = crate::ai_readiness::read_bounded_json(
+        response,
+        OPENROUTER_KEY_RESPONSE_MAX_BYTES,
+        "OpenRouter account probe response",
+    )
+    .await
+    .map_err(|message| AiGatewayError {
         kind: AiFailureKind::InvalidResponse,
-        message: format!("OpenRouter account probe response could not be read: {error}"),
+        message,
         attempts: 1,
         latency: started_at.elapsed(),
-    })? {
-        if response_bytes.len().saturating_add(chunk.len()) > OPENROUTER_KEY_RESPONSE_MAX_BYTES {
-            return Err(AiGatewayError {
-                kind: AiFailureKind::InvalidResponse,
-                message: "OpenRouter account probe response exceeded its byte limit".to_string(),
-                attempts: 1,
-                latency: started_at.elapsed(),
-            });
-        }
-        response_bytes.extend_from_slice(&chunk);
-    }
-    let body =
-        serde_json::from_slice::<Value>(&response_bytes).map_err(|error| AiGatewayError {
-            kind: AiFailureKind::InvalidResponse,
-            message: format!("OpenRouter account probe response was not valid JSON: {error}"),
-            attempts: 1,
-            latency: started_at.elapsed(),
-        })?;
-    let limit_remaining = body
+    })?;
+    let key_remaining = body
         .pointer("/data/limit_remaining")
         .and_then(Value::as_f64);
+    let account_remaining = crate::ai_readiness::probe_openrouter_credits_remaining(
+        &client,
+        &config.base_url,
+        &config.api_key,
+        OPENROUTER_APP_REFERER,
+        OPENROUTER_APP_TITLE,
+        OPENROUTER_KEY_RESPONSE_MAX_BYTES,
+    )
+    .await;
+    let limit_remaining =
+        crate::ai_readiness::effective_credit_remaining(key_remaining, account_remaining);
     if limit_remaining.is_some_and(|remaining| remaining <= 0.0) {
         config.readiness.record_probe_credits_exhausted();
         let gate = config.exact_route_gate(CHAT_COMPLETIONS_ENDPOINT, &config.model);
