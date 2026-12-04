@@ -6,10 +6,28 @@ use super::{
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 
+static FULL_SCHEMA_READY: std::sync::OnceLock<
+    std::sync::Mutex<std::collections::HashSet<(std::path::PathBuf, u64, i64)>>,
+> = std::sync::OnceLock::new();
+
 pub(super) fn schema(c: &Connection) -> Result<()> {
     schema_sqlite(c).map_err(sql_error)
 }
 pub(super) fn schema_sqlite(c: &Connection) -> rusqlite::Result<()> {
+    let file_path = c
+        .path()
+        .filter(|path| !path.is_empty())
+        .map(std::path::PathBuf::from);
+    if let Some(path) = file_path.as_deref() {
+        let key = (
+            path.to_path_buf(),
+            store::file_ino(path),
+            store::schema_version(c)?,
+        );
+        if store::schema_cached(&FULL_SCHEMA_READY, &key) {
+            return Ok(());
+        }
+    }
     c.execute_batch("
       CREATE TABLE IF NOT EXISTS card_full_log(seq INTEGER PRIMARY KEY AUTOINCREMENT,world TEXT NOT NULL,command TEXT NOT NULL,at INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS card_full_log_world ON card_full_log(world,seq);
@@ -18,11 +36,21 @@ pub(super) fn schema_sqlite(c: &Connection) -> rusqlite::Result<()> {
       CREATE TABLE IF NOT EXISTS card_full_plays(id TEXT PRIMARY KEY,world TEXT NOT NULL,actor INTEGER NOT NULL,user TEXT NOT NULL,room TEXT NOT NULL,command TEXT NOT NULL,status TEXT NOT NULL,created INTEGER NOT NULL,until_at INTEGER NOT NULL DEFAULT 0,result TEXT NOT NULL DEFAULT '{}',narrative TEXT NOT NULL DEFAULT '{}',retries INTEGER NOT NULL DEFAULT 0);
       CREATE INDEX IF NOT EXISTS card_full_plays_room ON card_full_plays(world,room,status,created);
       CREATE INDEX IF NOT EXISTS card_full_plays_user ON card_full_plays(user,created);
+      CREATE INDEX IF NOT EXISTS card_full_plays_created ON card_full_plays(created);
       CREATE TABLE IF NOT EXISTS card_full_scenes(seq INTEGER PRIMARY KEY AUTOINCREMENT,world TEXT NOT NULL,room TEXT NOT NULL,play TEXT NOT NULL UNIQUE,content TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS card_full_scenes_room ON card_full_scenes(world,room,seq);
       CREATE TABLE IF NOT EXISTS card_full_packs(hash TEXT PRIMARY KEY,revision TEXT NOT NULL,content TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS card_full_elysium_receipts(world TEXT NOT NULL,resident TEXT NOT NULL,scattered INTEGER NOT NULL,returned INTEGER,PRIMARY KEY(world,resident));
-    ")
+    ")?;
+    if let Some(path) = file_path {
+        let key = (
+            path.clone(),
+            store::file_ino(&path),
+            store::schema_version(c)?,
+        );
+        store::remember_schema(&FULL_SCHEMA_READY, key);
+    }
+    Ok(())
 }
 fn checkpoint(c: &Connection, id: &str, w: &World, seq: i64) -> Result<()> {
     c.execute("INSERT INTO card_full_checkpoints(world,seq,state) VALUES(?,?,?) ON CONFLICT(world) DO UPDATE SET seq=excluded.seq,state=excluded.state",params![id,seq,serde_json::to_string(w).map_err(sql_error)?]).map_err(sql_error)?;
