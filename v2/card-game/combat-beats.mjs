@@ -82,7 +82,7 @@ export function telegraphText(beat) {
   // Alignment is read from the latest plays only; the rules keep no sides.
   if (beat.kind === "intercept") return `${who} sides with ${other}`;
   const aimed = inSentence(beat.coveredId || beat.targetId);
-  return `${who} ${beat.turnsOn ? "turns on" : "strikes"} ${aimed}`;
+  return `${who} ${beat.weapon === "spear" ? "pierces" : beat.turnsOn ? "turns on" : "strikes"} ${aimed}`;
 }
 
 // The beats of every standoff line after `sinceSeq` that the viewer saw from
@@ -153,6 +153,7 @@ export function combatBeats(before, after, { viewer, place, sinceSeq } = {}) {
     const beat = {
       ...base,
       turnsOn,
+      ...(entry.weapon ? { weapon: entry.weapon } : {}),
       damage,
       resolveBefore,
       resolveAfter,

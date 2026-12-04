@@ -195,6 +195,10 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
           (g) => g.other === actor && grievanceActive(s, g),
         )
       );
+    case "traveler_is":
+      return actor === c.actor;
+    case "watch_claim":
+      return s.items[c.item]?.watchClaim === c.actor;
     case "holding":
       return Boolean(
         matchingStock(s, c.item, (id) =>

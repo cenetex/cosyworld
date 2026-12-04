@@ -2,6 +2,7 @@ import history from "../world-history.json" with { type: "json" };
 
 // Before revision 47 the Elder's Give used the default action sentence.
 export const legacyChoiceText = (choiceId, name) =>
+  choiceId === "greek-guard-asks-for-wine" ? "The guard leans on his spear. “Nobody goes out to the dead. Creon’s order.” He wets his dry lips. “A man gets thirsty on this wall. Bring me Wine and I’ll take it down to Myrto at the harbor. She never lets a man drink alone.”" :
   choiceId === "greek-helen-troy" ? `${name} gives Helen’s Account Tablet to The Chorus Elder at Theban Market Well.` : null;
 
 export function beginHistory(world, changes = history.changes) {

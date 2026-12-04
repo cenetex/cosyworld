@@ -2,7 +2,7 @@
 // gaze; the browser combines that gaze with this art metadata for its transform.
 // Keep this module in the presentation layer so saved rule bundles stay stable.
 import { rarityForms, rarityPortraitAssets } from "./rarity-portraits.mjs";
-import { castCombatFacings } from "./cast-combat-art.mjs";
+import { castCombatFacings, spearGuards } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 const groups = {
   right: [
@@ -52,6 +52,7 @@ const groups = {
     ),
   ],
   left: [
+    ...spearGuards.map((g) => g.reference),
     ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(
       (name) => `assets/greek-drama/guard-${name}.webp`,
     ),

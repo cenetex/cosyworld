@@ -454,7 +454,7 @@ function shownPlay(world, action) {
 export function playText(action) {
   const who = nameOf(action?.actor),
     other = inSentence(action?.target);
-  if (action?.kind === "attack") return `${who} strikes ${other}.`;
+  if (action?.kind === "attack") return action.label === "Pierce" ? action.text : `${who} strikes ${other}.`;
   if (action?.kind === "guard") return `${who} braces.`;
   if (action?.kind === "intercept") return `${who} covers ${other}.`;
   return [action?.item, action?.target, action?.receive].reduce(

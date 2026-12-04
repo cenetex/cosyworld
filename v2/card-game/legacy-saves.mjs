@@ -14,6 +14,7 @@ import { sectionAllows } from "./pack-sections.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import forest from "./forest.json" with { type: "json" };
 import { installItemCycle, returnRawHome } from "./pack-items.mjs";
+import { carried } from "./world/items.mjs";
 import { mergeItems } from "./world/merged-items.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "./item-use.mjs";
 import { savedClaim } from "./claims.mjs";
@@ -27,6 +28,7 @@ import {
   relocateAcademyResidents,
 } from "./world/academy.mjs";
 import { forgetUntaughtQuests } from "./world/read-quests.mjs";
+import { settleWatchWants } from "./world/watch.mjs";
 import { settleThebanWine } from "./world/theban-wine.mjs";
 import { extendPackRecords } from "./world/pack-records.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
@@ -193,6 +195,16 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     }
     if (greekRevision < 51) reconcileThebanRoads(s);
     if (greekRevision < 59) settleThebanWine(s);
+    if (greekRevision < 66) {
+      for (const [id, a] of Object.entries(packDefinitions.find((p) => p.id === "greek-drama").avatars)) {
+        const friend = a.homeWhen?.withActor;
+        if (a.watchItem && friend) {
+          s.actors[id].trust[friend] ??= a.bonds[friend];
+          s.actors[friend].trust[id] ??= packEntity(friend).bonds[id];
+        }
+      }
+      settleWatchWants(s);
+    }
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -645,6 +657,8 @@ export function reconcileContent(s) {
   const added = [];
   for (const [id, item] of Object.entries(authored))
     if (!Object.hasOwn(s.items, id)) {
+      if (packEntity(item.holder)?.watchItem === id && carried(s, item.holder).length >= 3)
+        item.holder = s.actors[item.holder].place;
       s.items[id] = item;
       if (s.memories) s.memories[id] ??= fresh[id];
       added.push(id);

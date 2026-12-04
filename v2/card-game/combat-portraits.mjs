@@ -17,7 +17,7 @@ export function combatPortrait(id, pose, source, facing) {
   const own = poses.includes(pose) && fightPortrait(id, pose);
   if (own) return `./${own}`;
   const form = portraitFormForSource(id, source),
-    stem = castCombatStem(id);
+    stem = castCombatStem(id, source);
   if (
     !poses.includes(pose) ||
     (!form && !stem && !players.has(id) && !["moth", "keeper"].includes(id))

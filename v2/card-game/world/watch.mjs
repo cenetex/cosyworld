@@ -1,0 +1,140 @@
+import { packPeople, entityActive, actorCanVisit } from "../pack-registry.mjs";
+import { stagedWants } from "../want-talk.mjs";
+import { sameQuest, setWant, stagedNext } from "../want.mjs";
+import { hops } from "../resident-home.mjs";
+import { itemPlace } from "./items.mjs";
+
+export function changeWatchHolder(s, id, holder, yielded) {
+  const item = s.items[id];
+  if (yielded && packPeople[item.holder]?.watchItem === id) {
+    item.yieldedBy = item.holder;
+    delete item.watchClaim;
+    return;
+  }
+  delete item.yieldedBy;
+  if (packPeople[holder]?.watchItem === id) delete item.watchClaim;
+  else if (packPeople[item.holder]?.watchItem === id)
+    item.watchClaim = item.holder;
+}
+
+export function finishWatchDefeat(s, actor) {
+  const item = s.items[packPeople[actor]?.watchItem];
+  if (item?.watchClaim === actor) delete item.watchClaim;
+}
+
+export function watchDestination(s, actor) {
+  const id = packPeople[actor]?.watchItem;
+  if (!id || s.items[id]?.watchClaim !== actor || !entityActive(s, id))
+    return null;
+  const place = itemPlace(s, id);
+  return entityActive(s, place) && actorCanVisit(actor, place, s)
+    ? place
+    : null;
+}
+
+export function watchExchange(s, actor, actions, willing, conflict) {
+  const id = packPeople[actor]?.watchItem;
+  if (!id) return null;
+  const item = s.items[id];
+  if (s.actors[actor].want?.step?.verb === "eat") {
+    if (item?.holder !== actor) return null;
+    return actions.find(
+      (a) =>
+        a.kind === "give" &&
+        a.item === id &&
+        packPeople[a.target]?.watchItem === id &&
+        !s.actors[a.target].sleeping &&
+        s.peaceUntil[a.target] <= s.turn &&
+        !conflict(s, a.target) &&
+        willing(s, a),
+    );
+  }
+  if (item?.holder !== s.actors[actor].place || item.yieldedBy === actor)
+    return null;
+  return actions.find((a) => a.kind === "take" && a.item === id);
+}
+
+export function validWatchItem(s, id, item) {
+  if (
+    item.watchClaim !== undefined &&
+    (packPeople[item.watchClaim]?.watchItem !== id ||
+      packPeople[item.holder]?.watchItem === id)
+  )
+    return false;
+  return (
+    item.yieldedBy === undefined ||
+    (packPeople[item.yieldedBy]?.watchItem === id &&
+      !s.actors[item.holder] &&
+      item.watchClaim === undefined)
+  );
+}
+
+let guards;
+function watchRoster() {
+  return (guards ??= Object.entries(packPeople).filter(([, a]) => a.watchItem));
+}
+
+export function localWatchExchanges(s) {
+  const roster = watchRoster();
+  return roster
+    .filter(([id, guard]) => {
+      const a = s.actors[id],
+        item = s.items[guard.watchItem];
+      return (
+        a &&
+        item &&
+        ((item.holder === a.place && item.yieldedBy !== id) ||
+          (item.holder === id &&
+            a.want?.step?.verb === "eat" &&
+            roster.some(
+              ([other]) => other !== id && s.actors[other]?.place === a.place,
+            )))
+      );
+    })
+    .map(([id]) => id)
+    .sort();
+}
+export function settleWatchWants(s, hands) {
+  for (const [id, guard] of watchRoster()) {
+    const a = s.actors[id];
+    if (!a) continue;
+    const item = s.items[guard.watchItem];
+    const stages = guard.wants ?? [];
+    const targets = stages.map((entry) => entry.want.target);
+    const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want
+      .target;
+    if (hands?.[drink] === id && s.items[drink]?.holder !== id)
+      a.homeward = true;
+    if (
+      hands &&
+      !targets.some(
+        (key) =>
+          hands[key] !==
+          (s.actors[s.items[key]?.holder] ? s.items[key].holder : undefined),
+      ) &&
+      !(a.want?.target === guard.watchItem && item?.watchClaim !== id)
+    )
+      continue;
+    if (!entityActive(s, id)) continue;
+    const eligible = stagedWants(s, id);
+    if (
+      a.want &&
+      eligible.some((entry) => entry.open && sameQuest(a.want, entry.want))
+    )
+      continue;
+    const next = stagedNext(s, id);
+    if (
+      next ||
+      eligible.some((entry) => a.want && sameQuest(a.want, entry.want))
+    )
+      setWant(a, next);
+  }
+}
+
+export function walkingWatch(s, actor) {
+  const guard = packPeople[actor], a = s.actors[actor];
+  if (!guard?.watchItem) return false;
+  if (s.items[guard.watchItem]?.watchClaim === actor) return true;
+  if (!guard.homeWhen || hops(guard.home, guard.homeWhen.place) <= 3) return false;
+  return a.homeward || (a.want?.step?.verb === "eat" && s.items[a.want.target]?.holder === actor);
+}

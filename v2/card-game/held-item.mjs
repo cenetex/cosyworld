@@ -1,4 +1,4 @@
-import { entityEnabled } from "./pack-registry.mjs";
+import { entityEnabled, packThings } from "./pack-registry.mjs";
 
 export function handSnapshot(world) {
   return Object.fromEntries(
@@ -20,6 +20,7 @@ export function heldItem(world, actor) {
     ? world.actors[actor].heldItem
     : (choices[0] ?? null);
 }
+export const activeWeapon = (world, actor) => packThings[heldItem(world, actor)]?.combatProfile;
 export const validHeldItems = (world) =>
   Object.values(world.actors || {}).every(
     (actor) =>

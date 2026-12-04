@@ -48,14 +48,7 @@ export function packCompositionProblems(packs) {
 export const topicCompositionProblems = packCompositionProblems;
 // Resolved plays a signal step can match. Each is a verb the engine logs.
 export const SIGNAL_VERBS = [
-  "ring",
-  "take",
-  "drop",
-  "give",
-  "light",
-  "snuff",
-  "talk",
-  "move",
+  "ring", "take", "drop", "give", "light", "snuff", "talk", "move",
 ];
 export const CONDITION_KINDS = [
   "academy_open",
@@ -67,7 +60,7 @@ export const CONDITION_KINDS = [
   "choice_unset",
   "flag",
   "receipt",
-  "holding",
+  "holding", "watch_claim", "traveler_is",
   "trusted",
   "item_at",
   "item_used_up",
@@ -82,9 +75,7 @@ export const CONDITION_KINDS = [
   "talked",
   "pack_item_present",
   "home_item_present",
-  "clock",
-  "daylight",
-  "weather",
+  "clock", "daylight", "weather",
   "ship_at",
   "drawn",
   "chance",
@@ -673,7 +664,7 @@ export function packProblems(
         "variants",
         "home",
         "levelAtHome",
-        "homeWhen",
+        "homeWhen", "watchItem",
         "passWhen",
         "appearsWhen",
         "values",
@@ -687,7 +678,8 @@ export function packProblems(
       `avatar ${id} has an unknown field`,
     );
     check(
-      a.startLevel === undefined || intOk(a.startLevel, 1, 21),
+      (a.startLevel === undefined || intOk(a.startLevel, 1, 21)) &&
+        (a.watchItem === undefined || owns(items, a.watchItem)),
       `avatar ${id} startLevel needs a whole level from 1 to 21`,
     );
     check(
@@ -749,8 +741,8 @@ export function packProblems(
     );
     if (a.wants !== undefined) {
       check(
-        Array.isArray(a.wants) && a.wants.length >= 1 && a.wants.length <= 3,
-        `avatar ${id} wants needs one to three staged wants`,
+        Array.isArray(a.wants) && a.wants.length >= 1 && a.wants.length <= (a.watchItem ? 4 : 3),
+        `avatar ${id} wants needs one to three staged wants, or four for a watch`,
       );
       const stages = Array.isArray(a.wants) ? a.wants : [];
       check(distinctQuestStages(stages), `avatar ${id} wants need distinct ids and terms for stages sharing a target`);
@@ -973,6 +965,12 @@ export function packProblems(
             owns(avatars, c.actor) &&
             intOk(c.min, 1, 3);
           break;
+        case "traveler_is":
+          ok = keysOk(c, ["kind", "actor"]) && owns(avatars, c.actor);
+          break;
+        case "watch_claim":
+          ok = keysOk(c, ["kind", "actor", "item"]) && owns(avatars, c.actor) && owns(items, c.item) && avatars[c.actor].watchItem === c.item;
+          break;
         case "holding":
           ok =
             keysOk(c, ["kind", "item", "actor", "role"]) &&
@@ -1116,7 +1114,7 @@ export function packProblems(
             "choice_unset",
             "flag",
             "receipt",
-            "holding",
+            "holding", "watch_claim",
             "item_at",
             "item_used_up",
             "item_near",
@@ -1141,7 +1139,7 @@ export function packProblems(
     for (const c of Array.isArray(cs) ? cs : []) {
       if (
         [
-          "trusted",
+          "trusted", "traveler_is",
           "talked",
           "knows",
           "upgraded",
@@ -1224,7 +1222,8 @@ export function packProblems(
     requirements(a.appearsWhen, `avatar ${id} appearance`, false);
     if (a.homeWhen !== undefined) {
       check(
-        keysOk(a.homeWhen, ["place", "requires"]) &&
+        keysOk(a.homeWhen, ["place", "requires", "withActor"]) &&
+          (a.homeWhen.withActor === undefined || (a.homeWhen.withActor !== id && owns(avatars, a.homeWhen.withActor))) &&
           owns(places, a.homeWhen?.place) &&
           Array.isArray(a.homeWhen?.requires) &&
           a.homeWhen.requires.length >= 1 &&
@@ -1272,8 +1271,9 @@ export function packProblems(
         "reservedUntil",
         "recoverTo",
         "scatterOutside",
-        "legend", "refuels",
+        "legend", "refuels", "combatProfile",
       ]) &&
+        (i.combatProfile === undefined || i.combatProfile === "spear") &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
         (i.tags === undefined ||
           (Array.isArray(i.tags) &&

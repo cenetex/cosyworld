@@ -486,5 +486,77 @@
   "assets/combat/boardyai-guard.webp": {
     "drop": 0.018,
     "scale": 1.128
+  },
+  "assets/combat/greek-guard-royal-spear-attack.webp": {
+    "drop": -0.007,
+    "scale": 1.204
+  },
+  "assets/combat/greek-guard-royal-spear-guard.webp": {
+    "drop": -0.005,
+    "scale": 1.204
+  },
+  "assets/combat/greek-guard-royal-spear-hit.webp": {
+    "drop": -0.005,
+    "scale": 1.204
+  },
+  "assets/combat/greek-guard-theban-spear-attack.webp": {
+    "drop": -0.003,
+    "scale": 1.313
+  },
+  "assets/combat/greek-guard-theban-spear-guard.webp": {
+    "drop": -0.001,
+    "scale": 1.313
+  },
+  "assets/combat/greek-guard-theban-spear-hit.webp": {
+    "drop": -0.001,
+    "scale": 1.313
+  },
+  "assets/combat/greek-guard-argive-spear-attack.webp": {
+    "drop": -0.005,
+    "scale": 1.321
+  },
+  "assets/combat/greek-guard-argive-spear-guard.webp": {
+    "drop": -0.005,
+    "scale": 1.321
+  },
+  "assets/combat/greek-guard-argive-spear-hit.webp": {
+    "drop": -0.003,
+    "scale": 1.321
+  },
+  "assets/combat/greek-guard-attic-spear-attack.webp": {
+    "drop": -0.005,
+    "scale": 1.393
+  },
+  "assets/combat/greek-guard-attic-spear-guard.webp": {
+    "drop": -0.004,
+    "scale": 1.393
+  },
+  "assets/combat/greek-guard-attic-spear-hit.webp": {
+    "drop": -0.004,
+    "scale": 1.393
+  },
+  "assets/combat/greek-guard-spartan-spear-attack.webp": {
+    "drop": -0.005,
+    "scale": 1.272
+  },
+  "assets/combat/greek-guard-spartan-spear-guard.webp": {
+    "drop": -0.005,
+    "scale": 1.272
+  },
+  "assets/combat/greek-guard-spartan-spear-hit.webp": {
+    "drop": -0.005,
+    "scale": 1.272
+  },
+  "assets/combat/greek-guard-oedipus-spear-attack.webp": {
+    "drop": -0.01,
+    "scale": 1.208
+  },
+  "assets/combat/greek-guard-oedipus-spear-guard.webp": {
+    "drop": -0.011,
+    "scale": 1.208
+  },
+  "assets/combat/greek-guard-oedipus-spear-hit.webp": {
+    "drop": -0.01,
+    "scale": 1.208
   }
 }

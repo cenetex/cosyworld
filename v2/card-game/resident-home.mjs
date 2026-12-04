@@ -18,6 +18,7 @@ import { humanAvatar, unplayedAvatar } from "./human-cast.mjs";
 import { authoredRouteEdges } from "./roaming-routes.mjs";
 import { DAYLIGHT_TURNS } from "./pack-rules.mjs";
 import { BOARDY } from "./boardyai.mjs";
+import { watchDestination } from "./world/watch.mjs";
 import { factionPost } from "./faction.mjs";
 
 export { life };
@@ -78,7 +79,9 @@ export function homeOf(id, world) {
   const resident = packPeople[id];
   const next = resident?.homeWhen;
   if (world && next && conditionsMet(world, resident.packId, next.requires, id))
-    return next.place;
+    return world.actors[next.withActor]?.place ?? next.place;
+  const seeking = world && watchDestination(world, id);
+  if (seeking) return seeking;
   const post = world ? factionPost(world, id) : null;
   if (post) return post.from;
   return (

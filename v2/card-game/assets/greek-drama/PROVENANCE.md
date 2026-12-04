@@ -220,3 +220,7 @@ Six transparent portraits were generated together using the original Gate Guard 
 ## Mainland bypass roads
 
 ImageGen painted matching day and night views of three mainland roads. A cairn marks the Cithaeron–Oeta Pass, the Troezen Coastal Track follows the Saronic shore, and the Isthmian Olive Road runs through olive groves beneath Acrocorinth. Each view was cropped from its source sheet and encoded as a landscape WebP.
+
+## Guard’s Spear
+
+The single item and six carrying portraits share a nicked bronze point and a black linen tie. Each guard’s carrying portrait was the reference for a three-pose combat sheet generated with ImageGen on 2026-12-04. The cutouts in `assets/combat/greek-guard-*-spear-*.webp` preserve the faction shields in the attack, brace and hit poses.
