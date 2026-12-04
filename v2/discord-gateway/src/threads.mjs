@@ -20,7 +20,7 @@ async function show(room, line, threadId, deps) {
   try {
     const drawn = (await deps.draw?.(line.place, deps.here ?? {})) ?? null;
     const sent = await deps.send(room, {
-      ...(threadId ? { content: `<#${threadId}>` } : {}),
+      threadId,
       username: residentIdentity({ name: line.placeName || line.place }, "").username,
       avatarURL: image,
       ...(drawn ? { files: [{ attachment: drawn, name: SCENE }] } : {}),
@@ -41,12 +41,10 @@ async function threadFor(room, line, entry, deps) {
   if (threads[line.place]) return threads[line.place];
   try {
     const name = Array.from(line.placeName || line.place).slice(0, 100).join("");
-    const post = await show(room, line, null, deps);
-    const starter = typeof post?.id === "string" ? { startMessage: post.id } : { type: PUBLIC_THREAD };
-    const thread = await open(room, { name, ...starter, autoArchiveDuration: WEEK_MINUTES });
+    const thread = await open(room, { name, type: PUBLIC_THREAD, autoArchiveDuration: WEEK_MINUTES });
     if (typeof thread?.id === "string") {
       threads[line.place] = thread.id;
-      if (starter.startMessage) entry.places[line.place] = now();
+      if (await show(room, line, thread.id, deps)) entry.places[line.place] = now();
     }
   } catch (error) {
     log(`thread failed code=${error?.code ?? "error"} guild=${room.guildId} channel=${room.channelId}`);
