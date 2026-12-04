@@ -24,7 +24,7 @@ export {
 } from "./world/elysium-coordinates.mjs";
 export { homeOf } from "./world/home.mjs";
 export { residentForm } from "./world/forms.mjs";
-export { foresight } from "./world/prophecy.mjs";
+export { foresight, shadeUnseen } from "./world/prophecy.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
 export { placeWant } from "./world/offers.mjs";
 export { rumourWords } from "./world/rumours.mjs";
