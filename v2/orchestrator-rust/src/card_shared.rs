@@ -41,6 +41,9 @@ pub(crate) fn log_rules_in_use(path: &std::path::Path) {
         Err(error) => tracing::warn!(%error, "could not read the stored worlds' rules versions"),
     }
 }
+pub(crate) fn resume_pending_worlds(state: AppState) {
+    full::resume_pending(state);
+}
 mod full;
 pub(crate) use full::elysium_models::{
     coordinate_name, elysium_face_path, elysium_look, elysium_model, elysium_model_mismatch,

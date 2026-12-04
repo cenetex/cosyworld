@@ -243,7 +243,7 @@ pub(super) fn call_rules(
         })
     })
 }
-const DEADLINE_ERROR: &str = "The shared world is taking a moment. Try again.";
+pub(super) const DEADLINE_ERROR: &str = "The shared world is taking a moment. Try again.";
 const RULES_FAULT: &str = "The shared-world rules hit an error. Nothing changed.";
 fn deadline_error(version: &str) -> String {
     tracing::warn!(version, "shared rules reached the interpreter deadline");
