@@ -150,60 +150,55 @@ test("a place thread asks for a line the way the server accepts it: no long resi
   assert.equal(fixed.sent.at(-1).content, "And it keeps what it hears.");
 });
 
-test("a place opens its thread when talk starts there, posts its picture inside that thread, and posts again only after an hour of quiet", async () => {
-  let clock = NOW;
-  const at = (seq, place, text) => ({ ...line(seq, place, "Pip", text), at: clock });
-  const pages = [{ cursor: 1, lines: [at(1, "pond", "One."), at(1, "attic", "Dust.")] }, { cursor: 2, lines: [at(2, "pond", "Two.")] }];
-  const fixed = fixture(pages, {
-    now: () => clock,
-    picture: (place) => (place === "pond" ? "https://cosyworld.example/card-game/assets/pond.webp" : null),
-    send: async (_room, payload) => (fixed.sent.push(payload), { id: `m${fixed.sent.length}` }),
-  });
+const POND = "https://cosyworld.example/card-game/assets/pond.webp";
+const spoken = (seq, place, text) => ({ seq, place, placeName: `The ${place}`, id: place, name: `The ${place}`, text, at: NOW, location: true });
+
+test("a place's picture posts only with the place's own line, in one post inside its thread under the place's name", async () => {
+  const pages = [
+    { cursor: 1, lines: [line(1, "pond", "Pip", "One."), line(1, "pond", "Vale", "Two.")] },
+    { cursor: 2, lines: [spoken(2, "pond", "Reeds bend."), line(2, "pond", "Pip", "Three.")] },
+    { cursor: 3, lines: [] },
+    { cursor: 4, lines: [line(4, "attic", "Pip", "Dust.")] },
+  ];
+  const fixed = fixture(pages, { picture: (place) => (place === "pond" ? POND : null) });
   fixed.state.guilds.g1 = { scenes: 0 };
-  await follow(fixed.room, fixed.deps);
-  await follow(fixed.room, fixed.deps);
-  clock += 3600001;
-  pages.push({ cursor: 3, lines: [at(3, "pond", "Three."), at(3, "pond", "Four.")] });
-  await follow(fixed.room, fixed.deps);
-  const picture = { username: "The pond", avatarURL: "https://cosyworld.example/card-game/assets/pond.webp", embeds: [{ image: { url: "https://cosyworld.example/card-game/assets/pond.webp" } }], allowedMentions: { parse: [] } };
-  assert.deepEqual(fixed.sent[0], { threadId: "t1", ...picture });
-  assert.deepEqual(fixed.sent[4], { threadId: "t1", ...picture });
-  assert.deepEqual(fixed.sent.map((sent) => [sent.threadId ?? "room", sent.content ?? "picture"]), [
-    ["t1", "picture"],
-    ["t1", "One."],
-    ["t2", "Dust."],
-    ["t1", "Two."],
-    ["t1", "picture"],
-    ["t1", "Three."],
-    ["t1", "Four."],
-  ]);
+  for (let tick = 0; tick < 4; tick += 1) await follow(fixed.room, fixed.deps);
   assert.deepEqual(fixed.opened, [
     { name: "The pond", type: 11, autoArchiveDuration: 10080 },
     { name: "The attic", type: 11, autoArchiveDuration: 10080 },
   ]);
-  assert.equal(fixed.deps.stats.actions.place, 2);
+  assert.ok(fixed.sent.every((sent) => sent.threadId), "nothing posts in the room");
+  assert.deepEqual(fixed.sent.map((sent) => [sent.threadId, sent.username, sent.content, sent.embeds ? "picture" : "text"]), [
+    ["t1", "Pip", "One.", "text"],
+    ["t1", "Vale", "Two.", "text"],
+    ["t1", "The pond", "Reeds bend.", "picture"],
+    ["t1", "Pip", "Three.", "text"],
+    ["t2", "Pip", "Dust.", "text"],
+  ]);
+  assert.deepEqual(fixed.sent[2], { content: "Reeds bend.", threadId: "t1", username: "The pond", avatarURL: POND, embeds: [{ image: { url: POND } }], allowedMentions: { parse: [] } });
+  assert.equal(fixed.deps.stats.actions.place, 1);
+  assert.equal(fixed.room.places.pond.messages.some((message) => message.resident === "pond"), false);
 });
 
-test("a place whose thread is older than its picture posts once, a refused post still lets the line through, and pictures can be turned off", async () => {
-  const picture = () => "https://cosyworld.example/card-game/assets/pond.webp";
-  const known = fixture([{ cursor: 5, lines: [line(5, "pond", "Pip", "Hello.")] }], { picture });
+test("a place line still posts when the picture is refused or turned off, and only that line is lost when the post is refused", async () => {
+  const known = fixture([{ cursor: 5, lines: [spoken(5, "pond", "Still water.")] }], { picture: () => POND });
   known.state.guilds.g1 = { scenes: 4, threads: { pond: "old" } };
   await follow(known.room, known.deps);
-  assert.deepEqual(known.sent.map((sent) => [sent.threadId ?? "room", sent.content ?? "picture"]), [["old", "picture"], ["old", "Hello."]]);
-  const refused = fixture([{ cursor: 5, lines: [line(5, "pond", "Pip", "Hello.")] }], {
-    picture,
+  assert.deepEqual(known.sent.map((sent) => [sent.threadId, sent.username, sent.content]), [["old", "The pond", "Still water."]]);
+  assert.deepEqual(known.opened, []);
+  const refused = fixture([{ cursor: 5, lines: [spoken(5, "pond", "Still water."), line(5, "pond", "Pip", "Hello.")] }], {
+    picture: () => POND,
     send: async (_room, payload) => (payload.embeds ? Promise.reject(Object.assign(new Error("no"), { code: 50013 })) : refused.sent.push(payload)),
   });
   refused.state.guilds.g1 = { scenes: 4 };
   await follow(refused.room, refused.deps);
   assert.deepEqual(refused.sent.map((sent) => [sent.threadId, sent.content]), [["t1", "Hello."]]);
-  assert.deepEqual(refused.opened, [{ name: "The pond", type: 11, autoArchiveDuration: 10080 }]);
-  assert.deepEqual(refused.logs, ["place post failed code=50013 guild=g1 channel=c1"]);
-  const off = fixture([{ cursor: 5, lines: [line(5, "pond", "Pip", "Hello.")] }], { picture });
+  assert.deepEqual(refused.logs, ["scene line failed code=50013 guild=g1 channel=c1"]);
+  const off = fixture([{ cursor: 5, lines: [spoken(5, "pond", "Still water.")] }], { picture: () => POND });
   off.deps.config = { ...off.deps.config, DISCORD_PLACE_POST_MS: 0 };
   off.state.guilds.g1 = { scenes: 4 };
   await follow(off.room, off.deps);
-  assert.deepEqual(off.sent.map((sent) => sent.content), ["Hello."]);
+  assert.deepEqual(off.sent, [{ content: "Still water.", threadId: "t1", username: "The pond", allowedMentions: { parse: [] } }]);
 });
 
 test("place, face, item and stage art come from the public catalog and anything unreadable is nothing", async () => {
@@ -229,24 +224,21 @@ test("place, face, item and stage art come from the public catalog and anything 
   assert.equal(await packArt(reply(503, {}), "https://x"), null);
 });
 
-test("a place post carries the drawn scene as its picture when one is drawn", async () => {
+test("a place line carries the drawn scene as its picture when one is drawn, and the plain backdrop when drawing fails", async () => {
   const drawn = Buffer.from("scene");
   const asked = [];
-  const page = { cursor: 1, standing: { pip: "pond" }, lying: { reed: "pond" }, lines: [line(1, "pond", "Pip", "One.")] };
-  const fixed = fixture([page], {
-    picture: () => "https://cosyworld.example/card-game/assets/pond.webp",
-    draw: async (place, here) => (asked.push([place, here]), drawn),
-  });
+  const page = { cursor: 1, standing: { pip: "pond" }, lying: { reed: "pond" }, lines: [spoken(1, "pond", "Reeds bend.")] };
+  const fixed = fixture([page], { picture: () => POND, draw: async (place, here) => (asked.push([place, here]), drawn) });
   fixed.state.guilds.g1 = { scenes: 0 };
   await follow(fixed.room, fixed.deps);
   assert.deepEqual(asked, [["pond", { standing: { pip: "pond" }, lying: { reed: "pond" } }]]);
-  assert.equal(fixed.sent[0].threadId, "t1");
+  assert.equal(fixed.sent.length, 1);
+  assert.deepEqual([fixed.sent[0].threadId, fixed.sent[0].username, fixed.sent[0].content, fixed.sent[0].avatarURL], ["t1", "The pond", "Reeds bend.", POND]);
   assert.deepEqual(fixed.sent[0].files, [{ attachment: drawn, name: "scene.webp" }]);
   assert.deepEqual(fixed.sent[0].embeds, [{ image: { url: "attachment://scene.webp" } }]);
-  assert.equal(fixed.sent[0].avatarURL, "https://cosyworld.example/card-game/assets/pond.webp");
-  const plain = fixture([page], { picture: () => "https://cosyworld.example/card-game/assets/pond.webp", draw: async () => null });
-  plain.state.guilds.g1 = { scenes: 0 };
-  await follow(plain.room, plain.deps);
-  assert.equal(plain.sent[0].files, undefined);
-  assert.deepEqual(plain.sent[0].embeds, [{ image: { url: "https://cosyworld.example/card-game/assets/pond.webp" } }]);
+  const broken = fixture([page], { picture: () => POND, draw: async () => Promise.reject(new Error("bad")) });
+  broken.state.guilds.g1 = { scenes: 0 };
+  await follow(broken.room, broken.deps);
+  assert.equal(broken.sent[0].files, undefined);
+  assert.deepEqual(broken.sent[0].embeds, [{ image: { url: POND } }]);
 });
