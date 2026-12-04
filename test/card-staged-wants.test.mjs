@@ -247,7 +247,7 @@ describe("selection", () => {
   it("saves nothing new: only the want, and a reload agrees", () => {
     stage(item("greek-figs"), item("greek-shovel"), item("greek-wine-skin"));
     const s = world();
-    const legacy = world().actors["greek-guard"];
+    const legacy = { ...world().actors["greek-guard"], level: packPeople[R].levelAtHome };
     const extra = Object.keys(s.actors[R]).filter(
       (key) => !Object.hasOwn(legacy, key),
     );
@@ -287,11 +287,11 @@ describe("a bond through staged gifts", () => {
       item("greek-figs", { minTrust: 2 }),
     );
     let s = world();
-    s.actors.vale.place = gate;
-    s.actors[R].place = gate;
+    s.actors.vale.place = packPeople[R].home;
+    s.actors[R].place = packPeople[R].home;
     s.packs["greek-drama"].met[R] = 0;
     for (const kept of Object.values(s.items))
-      if (kept.holder === R) kept.holder = gate;
+      if (kept.holder === R) kept.holder = packPeople[R].home;
     const trusts = [];
     for (let stageNo = 0; stageNo < 3; stageNo++) {
       const want = s.actors[R].want;

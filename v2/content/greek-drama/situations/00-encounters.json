@@ -90,6 +90,7 @@
     },
     "sophocles-oedipus-tyrannus": {
       "at": "greek-oedipus-court",
+      "second": "greek-colonus-keeper",
       "on": "talk",
       "opening": "Oedipus is looking for the man who killed Laius, and the Corinthian messenger says the old shepherd from Cithaeron knows where our king comes from. The shepherd has come down and waits at the gate. Let me hear him before the herald calls him out.",
       "recap": {
@@ -236,6 +237,7 @@
     },
     "euripides-phoenician-women": {
       "at": "greek-jocasta-rooms",
+      "second": "greek-antigone",
       "on": "talk",
       "requires": [
         { "kind": "at_peace", "factions": ["greek-thebans", "greek-argives"] }

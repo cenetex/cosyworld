@@ -145,7 +145,6 @@ describe("Greek residents are locked boxes on their own present things", () => {
   // Each opens while its thing is at its post, nothing else (open-door-rework).
   const rows = [
     ["greek-aethra", "greek-eleusis", "greek-oil-flask", /^Bring Olive Oil to Eleusinian Sanctuary$/u],
-    ["greek-colonus-keeper", "greek-colonus", "greek-oil-flask", /^Bring Olive Oil to Colonus Grove$/u],
     ["greek-argive-mother", "greek-eleusis", "greek-ash-urn", /^Bring the Funeral Urn to Eleusinian Sanctuary$/u],
     ["greek-iphis", "greek-eleusis", "greek-ash-urn", /^Bring the Funeral Urn to Eleusinian Sanctuary$/u],
     ["greek-household-witness", "greek-eleusis", "greek-ash-urn", /^Bring the Funeral Urn to Eleusinian Sanctuary$/u],

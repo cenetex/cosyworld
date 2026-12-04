@@ -29,6 +29,7 @@ import {
 import { forgetUntaughtQuests } from "./world/read-quests.mjs";
 import { settleThebanWine } from "./world/theban-wine.mjs";
 import { extendPackRecords } from "./world/pack-records.mjs";
+import { forgetGoneResidents } from "./world/gone-residents.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { settleGreekWars } from "./world/greek-wars.mjs";
 import { settlePeace } from "./world/factions.mjs";
@@ -135,6 +136,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     delete a?.actedAt;
   }
   installPacks(s);
+  forgetGoneResidents(s);
   extendPackRecords(s);
   if (savedGreekRevision < 53 || savedGreekRevision === undefined)
     relocateAcademyResidents(s);

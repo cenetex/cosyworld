@@ -75,7 +75,9 @@ describe("Thebes and Argos", () => {
       s.log.some((e) => e.text?.includes("Thebes gives up the Argive dead")),
     ).toBe(true);
     expect(offered(s, `${PHOENICIAN}-first-answer`)).toBe(true);
-    s = talk(s, `${PHOENICIAN}-second`);
+    Object.assign(s.actors["greek-antigone"], { level: 30, place: "greek-jocasta-rooms" });
+    s = wait(s);
+    s = talk(s, "greek-antigone");
     expect(s.packs[PACK].choices[`${PHOENICIAN}-outcome`]).toBe("second");
     expect(decodeSave(encodeSave(s))).toEqual(s);
   });

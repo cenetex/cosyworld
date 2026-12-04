@@ -3828,7 +3828,25 @@
             },
             bonds: {
               "greek-ismene": 3
-            }
+            },
+            poses: [
+              {
+                portrait: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-second.png",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "greek-antigone",
+                    tier: "epic"
+                  }
+                ],
+                home: "greek-jocasta-rooms",
+                seed: "Antigone, home from the hollow; the earth will not wash from her hands.",
+                want: {
+                  kind: "person",
+                  target: "greek-ismene"
+                }
+              }
+            ]
           },
           "greek-ismene": {
             name: "Ismene",
@@ -3891,7 +3909,21 @@
             },
             bonds: {
               "greek-antigone": 3
-            }
+            },
+            levelAtHome: true,
+            poses: [
+              {
+                portrait: "assets/greek-drama/chthonic-ismene.png",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "greek-ismene",
+                    tier: "uncommon"
+                  }
+                ],
+                seed: "Ismene, who stayed when her sister went; she keeps the house and the names of the dead."
+              }
+            ]
           },
           "greek-creon": {
             name: "Creon",
@@ -4732,37 +4764,38 @@
           },
           "greek-colonus-keeper": {
             name: "Oedipus",
-            place: "greek-colonus",
-            home: "greek-colonus",
+            place: "greek-oedipus-court",
+            home: "greek-oedipus-court",
             values: {},
-            seed: "Blind and exiled from Thebes, Oedipus asks to stay at the sacred grove where Antigone has brought him.",
-            portrait: "assets/greek-drama/open-door-grove-keeper.webp",
+            seed: "Oedipus, King of Thebes, seeks the man who killed Laius.",
+            portrait: "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
             tastes: {
               likes: "careful listening and help that reaches its owner",
               sore: "promises treated as finished deeds"
             },
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "item_near",
-                    item: "greek-oil-flask",
-                    place: "greek-colonus"
-                  },
-                  {
-                    kind: "met",
-                    actor: "greek-colonus-keeper"
-                  }
-                ]
-              }
-            ],
-            sealed: {
-              at: "greek-colonus"
+            anchored: {
+              while: [
+                {
+                  kind: "choice_unset",
+                  key: "greek-story-sophocles-oedipus-tyrannus-outcome"
+                }
+              ]
             },
-            anchored: true,
-            wants: [
+            poses: [
               {
+                portrait: "assets/greek-drama/open-door-grove-keeper.webp",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "greek-colonus-keeper",
+                    tier: "epic"
+                  }
+                ],
+                home: "greek-colonus",
+                seed: "Oedipus, once king of Thebes, exiled from the city; Antigone's father.",
+                senses: [
+                  "blind"
+                ],
                 want: {
                   kind: "place",
                   target: "greek-colonus",
@@ -4773,20 +4806,6 @@
                     ]
                   }
                 }
-              },
-              {
-                want: {
-                  kind: "person",
-                  target: "greek-ismene",
-                  minTrust: 1
-                },
-                when: [
-                  {
-                    kind: "item_at",
-                    item: "greek-oil-flask",
-                    place: "greek-colonus"
-                  }
-                ]
               }
             ]
           },
@@ -5455,33 +5474,6 @@
               sore: "a promise without a deed"
             }
           },
-          "greek-story-sophocles-oedipus-tyrannus-second": {
-            name: "Oedipus",
-            portrait: "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
-            place: "greek-oedipus-court",
-            home: "greek-oedipus-court",
-            anchored: {
-              while: [
-                {
-                  kind: "choice_unset",
-                  key: "greek-story-sophocles-oedipus-tyrannus-outcome"
-                }
-              ]
-            },
-            standoffs: false,
-            seed: "Oedipus has a stake in the dispute in his palace forecourt.",
-            tastes: {
-              likes: "a traveler who hears both sides",
-              sore: "a promise without a deed"
-            },
-            appearsWhen: [
-              {
-                kind: "flag",
-                key: "greek-story-sophocles-oedipus-tyrannus-heard",
-                value: true
-              }
-            ]
-          },
           "greek-story-sophocles-philoctetes-first": {
             name: "Philoctetes",
             portrait: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-first.png",
@@ -6056,32 +6048,19 @@
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
-            }
-          },
-          "greek-story-euripides-phoenician-women-second": {
-            name: "Antigone",
-            portrait: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-second.png",
-            place: "greek-jocasta-rooms",
-            home: "greek-jocasta-rooms",
-            anchored: {
-              while: [
-                {
-                  kind: "choice_unset",
-                  key: "greek-story-euripides-phoenician-women-outcome"
-                }
-              ]
             },
-            standoffs: false,
-            seed: "Antigone has a stake in the dispute at Theban Palace Court.",
-            tastes: {
-              likes: "a traveler who hears both sides",
-              sore: "a promise without a deed"
-            },
-            appearsWhen: [
+            poses: [
               {
-                kind: "flag",
-                key: "greek-story-euripides-phoenician-women-heard",
-                value: true
+                portrait: "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-first.png",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "greek-story-euripides-phoenician-women-first",
+                    tier: "epic"
+                  }
+                ],
+                home: "greek-jocasta-rooms",
+                fate: "shade"
               }
             ]
           },
@@ -10431,6 +10410,114 @@
               }
             ],
             on: "talk"
+          },
+          {
+            id: "greek-anoint-jocasta",
+            at: "greek-jocasta-rooms",
+            subject: "greek-story-euripides-phoenician-women-first",
+            requires: [
+              {
+                kind: "fate",
+                actor: "greek-story-euripides-phoenician-women-first",
+                state: "shade"
+              },
+              {
+                kind: "holding",
+                item: "greek-oil-flask",
+                role: "actor"
+              },
+              {
+                kind: "flag",
+                key: "greek-jocasta-anointed",
+                value: false
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "greek-oil-flask",
+                waitAtHome: true
+              },
+              {
+                kind: "set_flag",
+                key: "greek-jocasta-anointed",
+                value: true
+              }
+            ],
+            on: "give"
+          },
+          {
+            id: "greek-shroud-jocasta",
+            at: "greek-jocasta-rooms",
+            subject: "greek-story-euripides-phoenician-women-first",
+            requires: [
+              {
+                kind: "fate",
+                actor: "greek-story-euripides-phoenician-women-first",
+                state: "shade"
+              },
+              {
+                kind: "flag",
+                key: "greek-jocasta-anointed",
+                value: true
+              },
+              {
+                kind: "holding",
+                item: "cloth",
+                role: "actor"
+              },
+              {
+                kind: "flag",
+                key: "greek-jocasta-veiled",
+                value: false
+              }
+            ],
+            effects: [
+              {
+                kind: "retire_item",
+                item: "cloth"
+              },
+              {
+                kind: "set_flag",
+                key: "greek-jocasta-veiled",
+                value: true
+              }
+            ],
+            on: "give"
+          },
+          {
+            id: "greek-bury-jocasta",
+            at: "greek-jocasta-rooms",
+            subject: "greek-story-euripides-phoenician-women-first",
+            requires: [
+              {
+                kind: "fate",
+                actor: "greek-story-euripides-phoenician-women-first",
+                state: "shade"
+              },
+              {
+                kind: "flag",
+                key: "greek-jocasta-veiled",
+                value: true
+              },
+              {
+                kind: "holding",
+                item: "greek-shovel",
+                role: "actor"
+              }
+            ],
+            effects: [
+              {
+                kind: "place_item",
+                item: "greek-shovel",
+                place: "greek-jocasta-rooms"
+              },
+              {
+                kind: "bury",
+                actor: "greek-story-euripides-phoenician-women-first"
+              }
+            ],
+            on: "give"
           },
           {
             id: "greek-meet-patroclus",
@@ -14917,7 +15004,7 @@
           {
             id: "greek-jocasta-lodge-refugees",
             workId: "euripides-phoenician-women",
-            subject: "greek-story-euripides-phoenician-women-second",
+            subject: "greek-antigone",
             at: "greek-jocasta-rooms",
             on: "talk",
             humanOnly: true,
@@ -16186,7 +16273,7 @@
           },
           {
             id: "greek-story-sophocles-oedipus-tyrannus-second-answer",
-            subject: "greek-story-sophocles-oedipus-tyrannus-second",
+            subject: "greek-colonus-keeper",
             at: "greek-oedipus-court",
             workId: "sophocles-oedipus-tyrannus",
             on: "talk",
@@ -16301,7 +16388,7 @@
           },
           {
             id: "greek-story-euripides-phoenician-women-second-answer",
-            subject: "greek-story-euripides-phoenician-women-second",
+            subject: "greek-antigone",
             at: "greek-jocasta-rooms",
             workId: "euripides-phoenician-women",
             on: "talk",
@@ -18102,7 +18189,6 @@
             "greek-story-sophocles-women-of-trachis-first",
             "greek-story-sophocles-women-of-trachis-second",
             "greek-story-sophocles-oedipus-tyrannus-first",
-            "greek-story-sophocles-oedipus-tyrannus-second",
             "greek-story-sophocles-philoctetes-first",
             "greek-story-sophocles-philoctetes-second",
             "greek-story-euripides-alcestis-first",
@@ -18124,7 +18210,6 @@
             "greek-story-euripides-ion-first",
             "greek-story-euripides-ion-second",
             "greek-story-euripides-phoenician-women-first",
-            "greek-story-euripides-phoenician-women-second",
             "greek-story-euripides-orestes-first",
             "greek-story-euripides-orestes-second",
             "greek-story-euripides-bacchae-first",
@@ -18276,6 +18361,9 @@
             "greek-shroud-polynices",
             "greek-bury-polynices",
             "greek-hear-polynices",
+            "greek-anoint-jocasta",
+            "greek-shroud-jocasta",
+            "greek-bury-jocasta",
             "greek-meet-patroclus",
             "greek-open-door-hear-mothers",
             "greek-open-door-hear-adrastus",
@@ -33521,6 +33609,28 @@
     }
   }
 
+  // v2/card-game/world/gone-residents.mjs
+  var gone2 = [
+    "greek-story-euripides-phoenician-women-second",
+    "greek-story-sophocles-oedipus-tyrannus-second"
+  ];
+  function forgetGoneResidents(s) {
+    for (const id of gone2) {
+      if (!s.actors?.[id]) continue;
+      const place = s.actors[id].place;
+      for (const item of Object.values(s.items || {}))
+        if (item?.holder === id) item.holder = place;
+      delete s.actors[id];
+      delete s.memories?.[id];
+      delete s.peaceUntil?.[id];
+      delete s.motives?.grievances?.[id];
+      delete s.life?.actors?.[id];
+      delete s.routeKnowledge?.[id];
+      for (const pack of Object.values(s.packs || {})) delete pack?.met?.[id];
+      for (const a of Object.values(s.actors)) delete a?.trust?.[id];
+    }
+  }
+
   // v2/card-game/world/greek-paperwork.mjs
   var LINEN = "greek-story-euripides-trojan-women-object";
   var HEARD = [
@@ -33623,6 +33733,7 @@
       delete a?.actedAt;
     }
     installPacks2(s);
+    forgetGoneResidents(s);
     extendPackRecords(s);
     if (savedGreekRevision < 53 || savedGreekRevision === void 0)
       relocateAcademyResidents(s);
@@ -34074,17 +34185,17 @@
       }
       return holder2;
     };
-    const gone2 = Object.keys(s.items).filter(
+    const gone3 = Object.keys(s.items).filter(
       (id) => !Object.hasOwn(authored2, id)
     );
-    for (const id of gone2) {
+    for (const id of gone3) {
       const keeper = root(id);
       for (const item of Object.values(s.items))
         if (item?.holder === id) item.holder = keeper;
       delete s.items[id];
       if (s.memories) delete s.memories[id];
     }
-    forgetRetiredThings(s, new Set(gone2));
+    forgetRetiredThings(s, new Set(gone3));
     delete s.openedRoutes;
     delete s.astray;
     if (s.opened && typeof s.opened === "object" && !Array.isArray(s.opened)) {
@@ -35133,11 +35244,11 @@
       )
     ];
     const others = (ids3) => ids3.filter((other) => other !== id);
-    const gone2 = others(then).find(
+    const gone3 = others(then).find(
       (other) => !now.includes(other) && (world.actors[other] || world.items[other])
     );
     const came = others(now).find((other) => !then.includes(other));
-    return gone2 ? { gone: gone2 } : came ? { came } : {};
+    return gone3 ? { gone: gone3 } : came ? { came } : {};
   }
   function perception(world, id, cast) {
     const { speakers, entries, actor, present, desire, location } = cast;
