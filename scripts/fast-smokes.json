@@ -314,8 +314,12 @@
       "smokes": ["smoke-card-dialogue-presentation"]
     },
     {
-      "paths": "^v2/card-game/pack-landing(\\.mjs|s\\.json)$",
+      "paths": "^v2/card-game/(pack-landing(\\.mjs|s\\.json)|app\\.mjs|hand-state\\.mjs|quest-card\\.mjs|pip-landing\\.mjs)$",
       "smokes": ["smoke-card-pip"]
+    },
+    {
+      "paths": "^v2/card-game/hand-state\\.mjs$",
+      "smokes": ["smoke-card-quest-offers"]
     },
     {
       "paths": "^v2/card-game/(index\\.html|style\\.css)$",
