@@ -9,7 +9,7 @@ import {
   play,
 } from "../v2/card-game/world.mjs";
 import {
-  freed,
+  released,
   packDefinition,
   packRouteOpen,
 } from "../v2/card-game/pack-registry.mjs";
@@ -122,7 +122,7 @@ it("opens each filament with what it asks for, and keeps it only while that hold
   s = act(s, "take", keystone);
   s = act(s, "move", voidNode);
   expect(moves(s)).not.toContain(spiral);
-  expect(freed(s, resident)).toBe(false);
+  expect(released(s, resident)).toBe(false);
 
   s = act(s, "drop", keystone);
   expect(s.items[keystone].holder).toBe(voidNode);
@@ -135,7 +135,7 @@ it("opens each filament with what it asks for, and keeps it only while that hold
         e.wantMet?.target === voidNode,
     ),
   ).toBe(true);
-  expect(freed(s, resident)).toBe(true);
+  expect(released(s, resident)).toBe(true);
 
   s = act(s, "move", spiral);
   expect(s.actors.vale.place).toBe(spiral);

@@ -112,7 +112,7 @@ describe("each resident opens on its own present thing", () => {
       consumes: ["greek-oil-flask", "greek-olive-branch"],
     });
     expect(packThings["greek-ash-urn"].home).toBe("greek-eleusis");
-    expect(packPeople["greek-aethra"].travels).toBe(false);
+    expect(packPeople["greek-aethra"].anchored).toBe(true);
     expect(packThings["greek-olive-branch"].home).toBe("greek-courtyard");
   });
 

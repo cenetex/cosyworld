@@ -52,8 +52,8 @@ const accompany = (world) =>
 describe("agreed resident journeys", () => {
   beforeEach(() => {
     const journey = { after: agreement, path: [...path] };
-    Object.assign(pack.avatars[resident], { travels: false, journey });
-    Object.assign(packPeople[resident], { travels: false, journey });
+    Object.assign(pack.avatars[resident], { anchored: true, journey });
+    Object.assign(packPeople[resident], { anchored: true, journey });
     for (const [id, at, requires, flag] of [
       [agreement, path[0], [], "test-journey-agreed"],
       [
@@ -223,7 +223,7 @@ describe("agreed resident journeys", () => {
         p.avatars[resident].journey.path.push(path[0]);
       },
       (p) => {
-        delete p.avatars[resident].travels;
+        delete p.avatars[resident].anchored;
       },
       (p) => {
         p.choices.find((c) => c.id === agreement).subject = "greek-elder";

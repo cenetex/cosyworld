@@ -97,9 +97,9 @@ const NO_INVITE = {
   "greek-pagasae-pilot": "Philon stays at Pagasae to teach the Scylla's routes.",
   "greek-patroclus":
     "Patroclus starts aboard the Charybdis, where the only plays are the ship's course; the quay invites him once the ship has docked (card-greek-patroclus).",
-  "willows-swede": "The Swede stays at camp until the canoe opens, then roams (stayUntil).",
-  "willows-vodnik": "The vodník keeps to the willow road (travels: false).",
-  "elysium-resident": "The Silver Resident stays on Void 001 until the keystone is laid there (stayUntil).",
+  "willows-swede": "The Swede stays at camp until the canoe opens, then roams (anchored until).",
+  "willows-vodnik": "The vodník keeps to the willow road (anchored).",
+  "elysium-resident": "The Silver Resident stays on Void 001 until the keystone is laid there (anchored until).",
   ...Object.fromEntries(
     ELYSIUM_MODEL_IDS.map((id) => [
       id,
@@ -109,7 +109,7 @@ const NO_INVITE = {
   ...Object.fromEntries(
     COORDINATE_RESIDENTS.map((id) => [
       id,
-      "The resident keeps to its coordinate room (travels: false).",
+      "The resident keeps to its coordinate room (anchored).",
     ]),
   ),
   boardyai: "Boardy's parlour has no way out; he visits by his own calls.",
@@ -126,7 +126,7 @@ const NO_STANDOFF = {
     "The Badger is asleep until greeted and card-packs pins that a sleeper cannot be threatened (standoffs: false).",
   "greek-rhapsode": "The rhapsode is the pack's recital actor, which the pack schema pins to standoffs: false.",
   "greek-polynices-shade": "The Shade (night apparition).",
-  "willows-swede": "The Swede (stayUntil).",
+  "willows-swede": "The Swede (anchored until).",
   ...Object.fromEntries(
     voidResidents.map((id) => [
       id,

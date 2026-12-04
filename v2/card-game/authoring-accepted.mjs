@@ -288,7 +288,7 @@ export async function prepareAcceptedAvatar(record, request) {
     ...(previous || {
       place,
       home: place,
-      travels: false,
+      anchored: true,
       standoffs: false,
       seed: accepted.specialAbility.trim(),
       tastes: {

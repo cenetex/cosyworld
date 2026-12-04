@@ -50,7 +50,7 @@ describe("a play's object is kept somewhere else", () => {
         ? expect(item.requires?.length).toBeGreaterThan(0)
         : expect(item).toMatchObject({ sealed: {} });
     const want = authoredWant(keeper);
-    expect(keeper.travels).not.toBe(true);
+    expect(keeper.anchored).not.toBe(undefined);
     expect(item.requires).toEqual(keeper.appearsWhen);
     expect(keeper.values[scene.item]).toBeGreaterThan(3);
     expect(keeper.values[scene.item]).toBeLessThanOrEqual(6);

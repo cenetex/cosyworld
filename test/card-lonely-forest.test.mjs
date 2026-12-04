@@ -143,7 +143,7 @@ describe("Tea beneath the oak", () => {
     pack.avatars.oak.presentation = "unknown";
     expect(packProblems(pack, hub).join(" ")).toMatch(/presentation/);
     pack.avatars.oak.presentation = "backdrop";
-    delete pack.avatars.oak.travels;
+    delete pack.avatars.oak.anchored;
     expect(packProblems(pack, hub).join(" ")).toMatch(/fixed backdrop/);
   });
 

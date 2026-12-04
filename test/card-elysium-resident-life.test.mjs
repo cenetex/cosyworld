@@ -154,7 +154,7 @@ it.each([false, true])(
       returned.actors[resident].trust[player],
     );
     expect(homeOf(resident, saved)).toBe(study);
-    expect(rangeOf(saved, resident)).toBe(life.defaults.range);
+    expect(rangeOf(saved, resident)).toBe(null);
     expect(exits(game.view(saved), study, resident)).toContain(mirrors);
     expect(exits(game.view(saved), study, resident)).not.toContain(station);
     expect(hasInvite(game, saved)).toBe(true);

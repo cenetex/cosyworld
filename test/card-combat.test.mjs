@@ -25,7 +25,7 @@ import { humanAvatar, humanAvatarIds, humanAvatars } from "../v2/card-game/human
 import {
   entityActive,
   packDefinitions,
-  staysPut,
+  anchored,
 } from "../v2/card-game/pack-registry.mjs";
 
 const act = (s, kind, target, item) => {
@@ -786,7 +786,7 @@ describe("repeated defeats", () => {
       }
       const stranded = [];
       for (const id of Object.keys(base.actors)) {
-        if (!entityActive(base, id) || !travels(id) || staysPut(id)) continue;
+        if (!entityActive(base, id) || !travels(id) || anchored(id)) continue;
         const s = structuredClone(base);
         const home = homeOf(id, s);
         s.actors[id].place = home;

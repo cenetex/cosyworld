@@ -94,7 +94,7 @@ export const CONDITION_KINDS = [
   "held",
   "in_hand",
   "actor_at",
-  "home_door", "at_war", "at_peace",
+  "home_door", "at_war", "at_peace", "portrait_ready",
 ];
 // The `ship_at` dock for a ship sailing between ports.
 export const AT_SEA = "@sea";
@@ -590,7 +590,7 @@ export function packProblems(
             : textOk(p.stage.alt, 240) &&
               owns(avatars, p.stage.resident) &&
               avatars[p.stage.resident].place === id &&
-              avatars[p.stage.resident].travels === false &&
+              avatars[p.stage.resident].anchored !== undefined &&
               keysOk(p.stage.sprite, ["left", "top", "width"]) &&
               ["left", "top", "width"].every((k) =>
                 intOk(p.stage.sprite?.[k], 0, 100),
@@ -656,8 +656,7 @@ export function packProblems(
         "name",
         "text",
         "place",
-        "travels",
-        "stayUntil",
+        "anchored",
         "journey",
         "roamingQuest",
         "personalQuests",
@@ -709,19 +708,19 @@ export function packProblems(
     check(
       a.presentation === undefined ||
         a.presentation === "figure" ||
-        (a.presentation === "backdrop" && a.travels === false),
+        (a.presentation === "backdrop" && a.anchored !== undefined),
       `avatar ${id} presentation needs figure or a fixed backdrop resident`,
     );
+    const anchor = a.anchored, list = anchor?.until ?? anchor?.while;
     check(
-      [a.travels, a.standoffs].every((v) => v === undefined || v === false) &&
-        (a.roamingQuest === undefined ||
-          (a.roamingQuest === "latest-completion" && a.travels !== false)),
-      `avatar ${id} may only set travels or standoffs to false`,
+      [undefined, false].includes(a.standoffs) && (a.roamingQuest === undefined ||
+        (a.roamingQuest === "latest-completion" && anchor === undefined)),
+      `avatar ${id} may only set standoffs to false`,
     );
-    // A resident who keeps to its scene may leave once these conditions hold.
     check(
-      a.stayUntil === undefined || (a.travels === false && !a.journey),
-      `avatar ${id} stayUntil needs a resident that keeps to its scene`,
+      anchor === undefined || anchor === true || (!a.journey && Array.isArray(list) &&
+        list.length > 0 && Object.keys(anchor).length === 1),
+      `avatar ${id} anchored needs true, or one until or while list`,
     );
     check(
       a.previousHomes === undefined ||
@@ -986,6 +985,7 @@ export function packProblems(
             c.role === "actor";
           break;
         case "shared_world":
+        case "portrait_ready":
           ok = keysOk(c, ["kind"]);
           break;
         case "gate_open":
@@ -1130,7 +1130,7 @@ export function packProblems(
             "upgraded",
             "gate_open",
             "home_door",
-            "academy_open", "at_war", "at_peace",
+            "academy_open", "at_war", "at_peace", "portrait_ready",
           ].includes(c?.kind);
   // The first condition kind in a list that reads one traveler's own facts
   // (trust, talks, what they know or carry), or null.
@@ -1247,7 +1247,7 @@ export function packProblems(
       `avatar ${id} bonds are invalid`,
     );
     requirements(a.passWhen, `avatar ${id} passage requires`, false);
-    requirements(a.stayUntil, `avatar ${id} stayUntil`);
+    requirements(a.anchored?.until ?? a.anchored?.while, `avatar ${id} anchored`);
   }
   for (const [id, i] of Object.entries(items)) {
     check(
@@ -1499,7 +1499,7 @@ export function packProblems(
     check(
       keysOk(journey, ["after", "path"]) &&
         !hub.avatars.includes(id) &&
-        avatar.travels === false &&
+        avatar.anchored === true &&
         avatar.roamingQuest === undefined &&
         idOk(journey.after) &&
         Array.isArray(journey.path) &&
@@ -1627,7 +1627,7 @@ export function packProblems(
     check(
       keysOk(r, ["actor", "title", "verses", "claims"]) &&
         owns(avatars, r?.actor) &&
-        (avatars[r.actor].travels === false ||
+        (avatars[r.actor].anchored !== undefined ||
           avatars[r.actor].roamingQuest === "latest-completion") &&
         avatars[r.actor].standoffs === false &&
         textOk(r.title, 80) &&

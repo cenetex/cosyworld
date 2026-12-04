@@ -166,7 +166,7 @@ import {
   packActorIds,
   packDefinitions,
   isPackActor,
-  staysPut,
+  anchored,
   packJourneyDestination,
   recordJourneyTravel,
   roamingQuestActor,
@@ -1643,7 +1643,7 @@ function travelParty(s, actors, destination) {
     // A resident that arrives stays a while (rules 133).
     if (!controlledByHuman(s, actor) && !transportPlace(destination))
       startDwell(s, actor);
-    for (const id of carried(s, actor))
+    for (const id of carried(s, actor).filter((id) => entityActive(s, id)))
       remember(s, id, `${nameOf(actor)} carried it to ${nameOf(destination)}.`);
   }
   moveTransport(s, from, destination);
@@ -2873,7 +2873,7 @@ function wantPlan(s, actor) {
     want.step?.verb === "eat" &&
     want.step.at &&
     want.step.at !== here &&
-    (!travels(actor, s) || staysPut(actor, s) || keepsHome(s, actor))
+    (!travels(actor, s) || anchored(actor, s) || keepsHome(s, actor))
   )
     return drift();
   if (resting(s, actor)) return idle();
@@ -2881,7 +2881,7 @@ function wantPlan(s, actor) {
   if (want.kind === "item" && makerChoice(actor, want.target)) return idle();
   const go = (place) => {
     if (settled) return idle();
-    if (!travels(actor, s) || staysPut(actor, s) || keepsHome(s, actor))
+    if (!travels(actor, s) || anchored(actor, s) || keepsHome(s, actor))
       return drift();
     const step = stepToward(s, actor, place);
     const to = step.action?.kind === "move" ? step.action.target : null;

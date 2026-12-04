@@ -6,7 +6,7 @@ import {
   packPeople,
   entityActive,
   conditionsMet,
-  staysPut,
+  anchored,
 } from "./pack-registry.mjs";
 import {
   humanAvatar,
@@ -187,8 +187,7 @@ export function validGuard(s, places) {
 }
 
 // Who will decline a trip due to their role, for what they are and
-// not for how far they wander: a resident whose pack says it does not travel
-// (`travels: false`, until its `stayUntil` holds) or who holds a post (a
-// resident guard). Roaming `range` plays no part in an invitation.
+// not for how far they wander: an anchored resident, or one who holds a post
+// (a resident guard). Roaming `range` plays no part in an invitation.
 export const staysByRole = (s, id) =>
-  staysPut(id, s) || Boolean(guardPost(id));
+  anchored(id, s) || Boolean(guardPost(id));
