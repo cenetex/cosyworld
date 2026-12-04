@@ -133,10 +133,11 @@ pub(super) async fn card_meta(State(state): State<AppState>) -> Json<CardMeta> {
         .lock()
         .map(|health| health.clone())
         .unwrap_or_default();
-    let storage = storage_report::persistence_storage_report(
-        state.event_store_path.as_deref().map(PathBuf::as_path),
-        Some(state.generated_asset_dir.as_path()),
-    );
+    let storage = storage_report::cached_persistence_storage_report(
+        state.event_store_path.as_deref().map(PathBuf::from),
+        Some(state.generated_asset_dir.as_ref().clone()),
+    )
+    .await;
     Json(CardMeta {
         ok: true,
         service: "cosyworld-orchestrator",

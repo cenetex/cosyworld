@@ -60,6 +60,71 @@ fn public_path(method: &Method, path: &str) -> bool {
             && !path.starts_with("/card-game/local/"))
 }
 
+pub(crate) fn lookup_session(
+    conn: &rusqlite::Connection,
+    token_hash: &str,
+    now: i64,
+) -> rusqlite::Result<Option<crate::account_auth::AccountSessionRecord>> {
+    use rusqlite::{params, OptionalExtension};
+    let session = conn
+        .query_row(
+            "SELECT users.id, users.username, users.display_name, auth_sessions.verified_at_unix, auth_sessions.last_seen_at_unix
+             FROM auth_sessions
+             JOIN auth_users AS users ON users.id = auth_sessions.user_id
+             WHERE auth_sessions.token_hash = ?1
+               AND auth_sessions.expires_at_unix > ?2
+               AND auth_sessions.revoked_at_unix IS NULL
+               AND users.status = 'active'",
+            params![token_hash, now],
+            |row| {
+                Ok((
+                    crate::account_auth::AccountSessionRecord {
+                        user_id: row.get(0)?,
+                        username: row.get(1)?,
+                        display_name: row.get(2)?,
+                        verified_at_unix: row.get::<_, i64>(3)?.max(0) as u64,
+                    },
+                    row.get::<_, i64>(4)?,
+                ))
+            },
+        )
+        .optional()?;
+    if let Some((_, last_seen)) = &session {
+        if now.saturating_sub(*last_seen) >= 60 {
+            conn.execute(
+                "UPDATE auth_sessions SET last_seen_at_unix = ?2 WHERE token_hash = ?1",
+                params![token_hash, now],
+            )?;
+        }
+    }
+    Ok(session.map(|(record, _)| record))
+}
+
+pub(crate) async fn session_from_headers_async(
+    auth: &Arc<AccountAuth>,
+    headers: &axum::http::HeaderMap,
+) -> std::io::Result<Option<crate::account_auth::AccountSessionRecord>> {
+    let Some(token) = auth.session_cookie_token(headers) else {
+        return Ok(None);
+    };
+    let auth = Arc::clone(auth);
+    tokio::task::spawn_blocking(move || {
+        auth.session_from_token(&token)
+            .map_err(|error| std::io::Error::other(error.to_string()))
+    })
+    .await
+    .map_err(|error| std::io::Error::other(error.to_string()))?
+}
+
+pub(crate) async fn authenticated_user_id_async(
+    auth: &Arc<AccountAuth>,
+    headers: &axum::http::HeaderMap,
+) -> std::io::Result<Option<String>> {
+    Ok(session_from_headers_async(auth, headers)
+        .await?
+        .map(|record| record.user_id))
+}
+
 pub(crate) async fn members_only_gate(
     State(auth): State<Arc<AccountAuth>>,
     request: Request,
@@ -68,7 +133,7 @@ pub(crate) async fn members_only_gate(
     if !auth.members_only() || public_path(request.method(), request.uri().path()) {
         return next.run(request).await;
     }
-    match auth.authenticated_user_id(request.headers()) {
+    match authenticated_user_id_async(&auth, request.headers()).await {
         Ok(Some(_)) => next.run(request).await,
         Ok(None) => (
             StatusCode::UNAUTHORIZED,
@@ -135,5 +200,37 @@ mod tests {
         ] {
             assert!(!public_path(&method, path), "{method} {path}");
         }
+    }
+
+    #[test]
+    fn lookup_session_throttles_last_seen_writes_to_once_per_minute() {
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE auth_users(id TEXT PRIMARY KEY, username TEXT NOT NULL, display_name TEXT NOT NULL, status TEXT NOT NULL);
+             CREATE TABLE auth_sessions(token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at_unix INTEGER NOT NULL, verified_at_unix INTEGER NOT NULL, last_seen_at_unix INTEGER NOT NULL, expires_at_unix INTEGER NOT NULL, revoked_at_unix INTEGER);
+             INSERT INTO auth_users VALUES('u1','ann','Ann','active');
+             INSERT INTO auth_sessions VALUES('tok','u1',100,100,100,500,NULL);",
+        )
+        .unwrap();
+        let found = lookup_session(&conn, "tok", 130).unwrap().unwrap();
+        assert_eq!(found.user_id, "u1");
+        let last_seen: i64 = conn
+            .query_row(
+                "SELECT last_seen_at_unix FROM auth_sessions WHERE token_hash='tok'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(last_seen, 100);
+        let found = lookup_session(&conn, "tok", 160).unwrap().unwrap();
+        assert_eq!(found.user_id, "u1");
+        let last_seen: i64 = conn
+            .query_row(
+                "SELECT last_seen_at_unix FROM auth_sessions WHERE token_hash='tok'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(last_seen, 160);
     }
 }

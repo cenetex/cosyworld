@@ -19,7 +19,7 @@ const MAX_PENDING_CEREMONIES: usize = 4096;
 type AccountResult<T> = Result<T, AccountError>;
 
 #[derive(Debug)]
-enum AccountError {
+pub(super) enum AccountError {
     Io(io::Error),
     Sqlite(rusqlite::Error),
     Message(String),
@@ -103,11 +103,11 @@ impl AccountCeremony {
 }
 
 #[derive(Clone, Debug)]
-struct AccountSessionRecord {
-    user_id: String,
-    username: String,
-    display_name: String,
-    verified_at_unix: u64,
+pub(super) struct AccountSessionRecord {
+    pub(super) user_id: String,
+    pub(super) username: String,
+    pub(super) display_name: String,
+    pub(super) verified_at_unix: u64,
 }
 
 #[derive(Debug)]
@@ -315,7 +315,8 @@ impl AccountAuth {
     }
 
     pub(super) fn authenticated_user_id(&self, headers: &HeaderMap) -> io::Result<Option<String>> {
-        self.session_from_headers(headers)
+        self.session_cookie_token(headers)
+            .map_or(Ok(None), |token| self.session_from_token(&token))
             .map(|session| session.map(|session| session.user_id))
             .map_err(|error| io::Error::other(error.to_string()))
     }
@@ -352,47 +353,18 @@ impl AccountAuth {
             .ok_or_else(|| account_error("authentication ceremony expired"))
     }
 
-    fn session_from_headers(
+    pub(super) fn session_cookie_token(&self, headers: &HeaderMap) -> Option<String> {
+        cookie_value(headers, &self.cookie_name)
+    }
+
+    pub(super) fn session_from_token(
         &self,
-        headers: &HeaderMap,
+        token: &str,
     ) -> AccountResult<Option<AccountSessionRecord>> {
-        let Some(token) = cookie_value(headers, &self.cookie_name) else {
-            return Ok(None);
-        };
-        let token_hash = hash_session_token(&token);
+        let token_hash = hash_session_token(token);
         let conn = open_event_store(self.path()?)?;
-        let now = now_unix_secs() as i64;
-        conn.execute(
-            "DELETE FROM auth_sessions WHERE expires_at_unix <= ?1 OR revoked_at_unix IS NOT NULL",
-            params![now],
-        )?;
-        let session = conn
-            .query_row(
-                "SELECT users.id, users.username, users.display_name, auth_sessions.verified_at_unix
-                 FROM auth_sessions
-                 JOIN auth_users AS users ON users.id = auth_sessions.user_id
-                 WHERE auth_sessions.token_hash = ?1
-                   AND auth_sessions.expires_at_unix > ?2
-                   AND auth_sessions.revoked_at_unix IS NULL
-                   AND users.status = 'active'",
-                params![token_hash, now],
-                |row| {
-                    Ok(AccountSessionRecord {
-                        user_id: row.get(0)?,
-                        username: row.get(1)?,
-                        display_name: row.get(2)?,
-                        verified_at_unix: row.get::<_, i64>(3)?.max(0) as u64,
-                    })
-                },
-            )
-            .optional()?;
-        if session.is_some() {
-            conn.execute(
-                "UPDATE auth_sessions SET last_seen_at_unix = ?2 WHERE token_hash = ?1",
-                params![token_hash, now],
-            )?;
-        }
-        Ok(session)
+        passkey_access::lookup_session(&conn, &token_hash, now_unix_secs() as i64)
+            .map_err(AccountError::from)
     }
 
     #[cfg(test)]
@@ -405,6 +377,10 @@ impl AccountAuth {
         let token_hash = hash_session_token(&token);
         let now = now_unix_secs();
         let conn = open_event_store(self.path()?)?;
+        conn.execute(
+            "DELETE FROM auth_sessions WHERE expires_at_unix <= ?1 OR revoked_at_unix IS NOT NULL",
+            params![now as i64],
+        )?;
         conn.execute(
             "INSERT INTO auth_sessions
              (token_hash, user_id, created_at_unix, verified_at_unix, last_seen_at_unix,
@@ -859,7 +835,11 @@ pub(super) async fn discord_login_callback(
 
 pub(super) async fn discord_unlink(State(state): State<AppState>, headers: HeaderMap) -> Response {
     let auth = &state.account_auth;
-    let Some(user_id) = auth.authenticated_user_id(&headers).ok().flatten() else {
+    let Some(user_id) = passkey_access::authenticated_user_id_async(auth, &headers)
+        .await
+        .ok()
+        .flatten()
+    else {
         return auth_message(StatusCode::UNAUTHORIZED, "sign in to unlink Discord");
     };
     match auth.unlink_discord(&user_id) {
@@ -878,7 +858,7 @@ pub(super) async fn passkey_registration_start(
     Json(payload): Json<PasskeyRegistrationStartRequest>,
 ) -> Response {
     let auth = &state.account_auth;
-    let current = match auth.session_from_headers(&headers) {
+    let current = match passkey_access::session_from_headers_async(auth, &headers).await {
         Ok(current) => current,
         Err(error) => return auth_error(StatusCode::SERVICE_UNAVAILABLE, error),
     };
@@ -1214,10 +1194,11 @@ pub(super) async fn account_identity(
     State(state): State<AppState>,
     headers: HeaderMap,
 ) -> Response {
-    let current = match state.account_auth.session_from_headers(&headers) {
-        Ok(current) => current,
-        Err(error) => return auth_error(StatusCode::SERVICE_UNAVAILABLE, error),
-    };
+    let current =
+        match passkey_access::session_from_headers_async(&state.account_auth, &headers).await {
+            Ok(current) => current,
+            Err(error) => return auth_error(StatusCode::SERVICE_UNAVAILABLE, error),
+        };
     match current {
         Some(current) => identity_response(&state, &current.user_id, None),
         None if state.account_auth.members_only => {
