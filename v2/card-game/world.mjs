@@ -599,7 +599,7 @@ function nearbyWantedItem(s, actor, want) {
 const humanHeld = (s, id) =>
   controlledByHuman(s, id) || (residentAvatar(s, id) && heldByHuman(s, id));
 const safeAtHome = (s, id) =>
-  sharedEnabled(s) && humanHeld(s, id) && s.actors[id].place === homeOf(id, s);
+  sharedEnabled(s) && Boolean(humanAvatar(id)) && s.actors[id].place === homeOf(id, s);
 export function willingToGive(s, owner, item, recipient = null) {
   return (
     !humanHeld(s, owner) &&

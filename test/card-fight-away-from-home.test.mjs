@@ -64,6 +64,28 @@ describe("a player's avatar can be fought anywhere but its home", () => {
     expect(world.items.cloth.holder).not.toBe("mara");
     expect(world.actors.mara.place).not.toBe("station");
   });
+  it("offers no standoff with an unclaimed avatar at its own home", () => {
+    const world = fresh();
+    delete world.opening;
+    world.actors.vale.place = "theatre";
+    world.actors.mara.place = "theatre";
+    world.items.cloth.holder = "mara";
+    const view = dispatchShared({ world, op: "view", actor: "vale", claimed: ["vale"], present: ["vale"] });
+    const at = view.actions.filter((a) => a.target === "mara");
+    expect(at.map((a) => a.kind)).toContain("talk");
+    expect(at.some((a) => ["threaten", "attack"].includes(a.kind))).toBe(false);
+  });
+  it("offers a standoff with an unclaimed avatar away from home", () => {
+    const world = fresh();
+    world.actors.vale.place = "station";
+    world.actors.mara.place = "station";
+    world.items.cloth.holder = "mara";
+    const view = dispatchShared({ world, op: "view", actor: "vale", claimed: ["vale"], present: ["vale"] });
+    const threat = view.actions.find((a) => a.kind === "threaten" && a.target === "mara");
+    expect(threat).toBeTruthy();
+    const after = dispatchShared({ world, op: "play", actor: "vale", claimed: ["vale"], present: ["vale"], action: threat }).world;
+    expect(after.standoffs.map((c) => [c.challenger, c.defender])).toEqual([["vale", "mara"]]);
+  });
   it("leaves an avatar at its home alone", () => {
     let world = fresh();
     world.actors.keeper.place = "attic";
