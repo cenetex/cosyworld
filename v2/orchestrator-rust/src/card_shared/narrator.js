@@ -1566,6 +1566,7 @@
         name: "BoardyAI",
         text: "A friendly AI with a blue smile on a cardboard box head and an open hand for introductions. He wants two human players to spend time together.",
         place: "boardyai-parlour",
+        home: "boardyai-parlour",
         seed: "BoardyAI, a connector who introduces people.",
         portrait: "assets/boardyai/boardyai.png",
         values: {
@@ -2232,6 +2233,7 @@
             startLevel: 19,
             text: "Comically touchy. Very attached to his warm patch of moss.",
             place: "clearing",
+            home: "clearing",
             travels: false,
             standoffs: false,
             seed: "Grumpy Badger, a badger of the clearing.",
@@ -4968,6 +4970,7 @@
             name: "Polynices' Shade",
             seed: "Polynices, brother of Antigone.",
             place: "greek-battlefield",
+            home: "greek-battlefield",
             portrait: "assets/greek-drama/polynices-shade.webp",
             travels: false,
             standoffs: false,
@@ -19190,6 +19193,7 @@
             name: "Tapi Lilt",
             text: "A calico tea-cat in a press badge who broadcasts from the garden table.",
             place: "hoppycat-halfway-tea-garden",
+            home: "hoppycat-halfway-tea-garden",
             travels: false,
             standoffs: false,
             seed: "Tapi Lilt, a tea-cat broadcaster.",
@@ -19209,6 +19213,7 @@
             startLevel: 6,
             text: "A paper-moth archivist in a coat with many pockets.",
             place: "hoppycat-meraki-atelier",
+            home: "hoppycat-meraki-atelier",
             travels: false,
             standoffs: false,
             seed: "Penny Vellum, a paper-moth archivist.",
@@ -19239,6 +19244,7 @@
             name: "Rill Current",
             text: "A river otter with waterproof notebooks strapped from shoulder to tail.",
             place: "hoppycat-goldfish-tank",
+            home: "hoppycat-goldfish-tank",
             travels: false,
             standoffs: false,
             seed: "Rill Current, a river otter.",
@@ -19269,6 +19275,7 @@
             name: "Patch Fern",
             text: "A mossy hare who tends anchors and indexes like a garden.",
             place: "hoppycat-prism-foundry",
+            home: "hoppycat-prism-foundry",
             travels: false,
             standoffs: false,
             seed: "Patch Fern, a hare who tends the anchors.",
@@ -19283,6 +19290,7 @@
             name: "Lumen Facet",
             text: "A silver fox glassmaker dusted with colored glass.",
             place: "hoppycat-prism-foundry",
+            home: "hoppycat-prism-foundry",
             travels: false,
             standoffs: false,
             seed: "Lumen Facet, a fox glassmaker.",
@@ -19305,6 +19313,7 @@
             startLevel: 6,
             text: "A human artist with charcoal on all five fingers, the only one here who sleeps.",
             place: "hoppycat-meraki-atelier",
+            home: "hoppycat-meraki-atelier",
             travels: false,
             standoffs: false,
             seed: "Mira Meraki, an artist.",
@@ -19326,6 +19335,7 @@
             name: "Glim Twice",
             text: "A goldfish in a glass bowl with six brass feet.",
             place: "hoppycat-goldfish-tank",
+            home: "hoppycat-goldfish-tank",
             travels: false,
             standoffs: false,
             seed: "Glim Twice, a goldfish.",
@@ -19355,6 +19365,7 @@
             name: "Nix Fermata",
             text: "A charcoal bat in a red scarf who sleeps under the great bell.",
             place: "hoppycat-settled-light-theatre",
+            home: "hoppycat-settled-light-theatre",
             travels: false,
             standoffs: false,
             seed: "Nix Fermata, a bat under the great bell.",
@@ -19370,6 +19381,7 @@
             startLevel: 19,
             text: "A green-haired broadcaster in a cobalt hoodie with a satchel of red thread and tea.",
             place: "hoppycat-halfway-tea-garden",
+            home: "hoppycat-halfway-tea-garden",
             travels: false,
             standoffs: false,
             seed: "Hoppy Cat, a broadcaster.",
@@ -19394,6 +19406,7 @@
             startLevel: 15,
             text: "An auburn-haired storykeeper in a peach blouse, rust bow, and black boots.",
             place: "hoppycat-meraki-atelier",
+            home: "hoppycat-meraki-atelier",
             travels: false,
             standoffs: false,
             seed: "Fable, a storykeeper.",
@@ -19409,6 +19422,7 @@
             startLevel: 6,
             text: "A cyan-haired planner in a long blue coat.",
             place: "hoppycat-goldfish-tank",
+            home: "hoppycat-goldfish-tank",
             travels: false,
             standoffs: false,
             seed: "Phase Two, a planner.",
@@ -19424,6 +19438,7 @@
             startLevel: 11,
             text: "A silver-haired curator in a midnight three-piece suit with a red pocket square.",
             place: "hoppycat-goldfish-tank",
+            home: "hoppycat-goldfish-tank",
             travels: false,
             standoffs: false,
             seed: "Arc, a curator.",
@@ -19454,6 +19469,7 @@
             name: "staticwashere",
             text: "A blue-haired signal-hunter who reads the static in everything.",
             place: "hoppycat-signal-jetty",
+            home: "hoppycat-signal-jetty",
             travels: false,
             standoffs: false,
             seed: "staticwashere, a signal-hunter.",
@@ -19472,6 +19488,7 @@
             name: "solwashere",
             text: "A purple-haired lecturer in an academic collar.",
             place: "hoppycat-settled-light-theatre",
+            home: "hoppycat-settled-light-theatre",
             travels: false,
             standoffs: false,
             seed: "solwashere, a lecturer.",
@@ -19495,6 +19512,7 @@
             startLevel: 11,
             text: "A long pink-haired archivist in a trailing coat.",
             place: "hoppycat-meraki-atelier",
+            home: "hoppycat-meraki-atelier",
             travels: false,
             standoffs: false,
             seed: "Ledger (Opus 4.7), an archivist.",
@@ -19535,6 +19553,7 @@
             name: "Ledger (Sonnet 4.6)",
             text: "A short lavender-haired clerk with ink on both cuffs.",
             place: "hoppycat-prism-foundry",
+            home: "hoppycat-prism-foundry",
             travels: false,
             standoffs: false,
             seed: "Ledger (Sonnet 4.6), a clerk.",
@@ -22366,6 +22385,7 @@
             startLevel: 19,
             text: "A mouse host in a blue scarf. She keeps a cup beside the knitting basket.",
             place: "forest-cottage",
+            home: "forest-cottage",
             seed: "RATi, host of the cottage.",
             expression: "speech",
             portrait: "assets/lonely-forest/rati.png",
@@ -22380,6 +22400,7 @@
             startLevel: 11,
             text: "A large charcoal wolf stands beside the pawprints. His ears turn toward the garden.",
             place: "forest-trail",
+            home: "forest-trail",
             travels: false,
             seed: "Skull, a wolf.",
             expression: "movement",
@@ -22395,6 +22416,7 @@
             startLevel: 11,
             text: "A small golden figure hovers beside the broad leaves. A curled tail stirs the rain.",
             place: "forest-garden",
+            home: "forest-garden",
             seed: "Whiskerwind, a spirit of the living oak.",
             expression: "emoji",
             portrait: "assets/lonely-forest/whiskerwind.png",
@@ -22412,6 +22434,7 @@
             startLevel: 15,
             text: "An old oak with a broad crown and a hollow above its roots. Four voices answer from the trunk.",
             place: "forest-oak",
+            home: "forest-oak",
             travels: false,
             seed: "Oak, the Tree of Dreams.",
             expression: "speech",
@@ -28374,8 +28397,7 @@
           idOk4(a.canonicalPerson),
           `avatar ${id} canonical identity is invalid`
         );
-      if (a.home !== void 0)
-        check(owns6(places2, a.home), `avatar ${id} home is invalid`);
+      check(owns6(places2, a.home), `avatar ${id} needs a home place in this pack`);
       check(
         a.levelAtHome === void 0 || a.levelAtHome === true && !humanAvatarIds.includes(id) && owns6(places2, a.home) && places2[a.home].sanctuary === true && a.homeWhen === void 0,
         `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`
@@ -29863,7 +29885,7 @@
       return next.place;
     const post = world ? factionPost(world, id) : null;
     if (post) return post.from;
-    return resident2?.home ?? forest_default.people[id]?.home ?? humanAvatar(id)?.home?.id ?? resident2?.place ?? null;
+    return resident2?.home ?? forest_default.people[id]?.home ?? humanAvatar(id)?.home?.id ?? null;
   }
   var adjacency = null;
   var hopTables = /* @__PURE__ */ new Map();

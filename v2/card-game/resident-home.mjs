@@ -85,7 +85,6 @@ export function homeOf(id, world) {
     resident?.home ??
     forest.people[id]?.home ??
     humanAvatar(id)?.home?.id ??
-    resident?.place ??
     null
   );
 }

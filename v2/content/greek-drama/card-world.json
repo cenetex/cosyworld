@@ -2211,6 +2211,7 @@
       "name": "Polynices' Shade",
       "seed": "Polynices, brother of Antigone.",
       "place": "greek-battlefield",
+      "home": "greek-battlefield",
       "portrait": "assets/greek-drama/polynices-shade.webp",
       "travels": false,
       "standoffs": false,
