@@ -16,6 +16,8 @@ const LONG =
 const SIZES = [[2000, 1084], [1440, 900], [1024, 768], [390, 844], [320, 568]];
 const typing = (on) =>
   document.querySelector("#dialogue-advance").dataset.revealing === String(on);
+const WIDENED =
+  "Look upon the cracks in the limestone, Lamplighter! Time has stolen the pride of our fathers and the fullness of our granaries, leaving us to gnaw on the memory of plenty. It has taken the strength of the young and the certainties of the old, carving hollows into the heart of the city where once there was song. The wells run low and the olive presses stand idle. Will you sit with us a while?";
 const RUN_ON = `And the water ran on ${"and on and on ".repeat(26)}until dawn.`;
 
 const layout = (page) =>
@@ -122,7 +124,48 @@ async function run([width, height], text, name, fold) {
   await page.close();
 }
 
+async function widen() {
+  const world = W.createWorld();
+  world.actors.vale.place = world.actors.moth.place = world.actors.keeper.place = "pond";
+  world.actors.moth.want = null;
+  world.items.bell.holder = "pond";
+  const key = "cosyworld.reflected-shore.v1.present";
+  const page = await browser.newPage({ viewport: { width: 900, height: 720 } });
+  await page.addInitScript(
+    ([key, save, seen]) => {
+      localStorage.setItem(key, save);
+      localStorage.setItem(`${key}.seen`, seen);
+      localStorage.setItem("cosyworld.dialogue.sound", "off");
+    },
+    [key, W.encodeSave(world), JSON.stringify(availableCards(world))],
+  );
+  await page.route("**/card-game/text", (route) => {
+    const { revision, entities } = route.request().postDataJSON();
+    route.fulfill({ json: { revision, model: "smoke", entries: entities.map(({ id }) => ({ id, text: WIDENED })) } });
+  });
+  await page.goto(`${origin}/?table=present`);
+  await page.waitForFunction(() => document.querySelector("#hand").dataset.cooling === "false");
+  await selectCard(page, "moth");
+  await readyActionButton(page, "talk").click();
+  await page.waitForFunction(typing, true);
+  await page.locator("#speaker-portrait").click();
+  await page.waitForFunction(typing, false);
+  await page.setViewportSize({ width: 1100, height: 720 });
+  await page.waitForTimeout(600);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.body.dataset.handExpanded === "false");
+  await page.waitForTimeout(900);
+  const shown = await page.evaluate(() => {
+    const text = document.querySelector("#dialogue-text");
+    return { words: text.textContent, hidden: text.scrollHeight - text.clientHeight };
+  });
+  assert.equal(shown.words, WIDENED, "widened: the whole line stays on its page");
+  assert(shown.hidden <= 1, `widened: ${shown.hidden}px of the line is cut off`);
+  await page.close();
+}
+
 try {
+  await widen();
   for (const size of SIZES) {
     await run(size, SHORT, "short", true);
     await run(size, LONG, "long", false);
