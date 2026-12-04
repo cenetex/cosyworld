@@ -58,7 +58,7 @@ describe("authoring collections", () => {
     const id = authoringCardId(["pack", "avatars", "badger"], "entity");
     expect(
       view.world.filter((c) => c.holder === id).map((c) => c.name),
-    ).toEqual(["Contents", "Quests", "name", "Description", "Details"]);
+    ).toEqual(["Contents", "Quests", "name", "Description", "Forest Clearing", "Details"]);
     expect(
       view.world.find((c) => c.source?.at(-1) === "temperament").holder,
     ).toBe(`${id}-details`);
