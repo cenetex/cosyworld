@@ -1838,6 +1838,10 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
         }
     }
     lines.push((Section::Now, conversation::presence(context, id)));
+    lines.extend(tagged(
+        Section::Now,
+        conversation::pronouns(context, entity, None),
+    ));
     lines.extend(tagged(Section::Now, custody::carrying(context, entity)));
     lines.extend(tagged(Section::Now, custody::hand(context, id)));
     if let Some(outcome) = outcome {

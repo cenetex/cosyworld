@@ -253,6 +253,10 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
         None if super::leaving(context, id) => "I'm saying goodbye to those staying.".into(),
         None => super::conversation::presence(context, id),
     };
+    let last = match super::conversation::pronouns(context, entity, listener.as_deref()) {
+        Some(known) => format!("{last} {known}"),
+        None => last,
+    };
     let size = |extra: &[(u8, String)]| {
         let all = pinned
             .iter()

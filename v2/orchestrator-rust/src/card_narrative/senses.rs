@@ -70,17 +70,22 @@ pub(super) fn unseen(
         .collect()
 }
 
+fn known(context: &Context, entity: &Entity, id: &str) -> bool {
+    id == entity.id
+        || in_hand(context, &entity.id).contains(id)
+        || (context.conversation.iter().any(|line| line.actor_id == id)
+            && entity.between.iter().any(|shared| shared.with == id))
+}
+
+pub(super) fn hidden(context: &Context, entity: &Entity, id: &str) -> bool {
+    sightless(entity) && !known(context, entity, id)
+}
+
 pub(super) fn blur(context: &Context, entity: &Entity, prompt: &mut Prompt) {
     if !sightless(entity) {
         return;
     }
-    let held = in_hand(context, &entity.id);
-    let known = |id: &str| {
-        id == entity.id
-            || held.contains(id)
-            || (context.conversation.iter().any(|line| line.actor_id == id)
-                && entity.between.iter().any(|shared| shared.with == id))
-    };
+    let known = |id: &str| known(context, entity, id);
     let anchor = perception::anchor(&context.location);
     for text in [&mut prompt.lead, &mut prompt.assistant, &mut prompt.user] {
         if let Some(sight) = anchor.as_deref() {
