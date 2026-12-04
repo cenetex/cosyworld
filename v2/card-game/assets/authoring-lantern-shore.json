@@ -41,6 +41,7 @@
           "reason": "Dino shares courage with anyone who needs it."
         },
         "place": "sample-shore",
+        "home": "sample-shore",
         "travels": false,
         "standoffs": false,
         "portrait": "assets/lantern-shore/dino.png"
@@ -55,6 +56,7 @@
           "reason": "The keeper keeps the garden ready for visitors."
         },
         "place": "sample-station",
+        "home": "sample-station",
         "travels": false,
         "standoffs": false,
         "portrait": "assets/lantern-shore/keeper.webp",

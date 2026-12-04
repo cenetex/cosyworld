@@ -287,6 +287,7 @@ export async function prepareAcceptedAvatar(record, request) {
   const entity = {
     ...(previous || {
       place,
+      home: place,
       travels: false,
       standoffs: false,
       seed: accepted.specialAbility.trim(),

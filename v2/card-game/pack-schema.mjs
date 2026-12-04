@@ -1208,8 +1208,7 @@ export function packProblems(
         idOk(a.canonicalPerson),
         `avatar ${id} canonical identity is invalid`,
       );
-    if (a.home !== undefined)
-      check(owns(places, a.home), `avatar ${id} home is invalid`);
+    check(owns(places, a.home), `avatar ${id} needs a home place in this pack`);
     check(
       a.levelAtHome === undefined ||
         (a.levelAtHome === true &&

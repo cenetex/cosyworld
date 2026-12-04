@@ -30,6 +30,7 @@
       "name": "BoardyAI",
       "text": "A friendly AI with a blue smile on a cardboard box head and an open hand for introductions. He wants two human players to spend time together.",
       "place": "boardyai-parlour",
+      "home": "boardyai-parlour",
       "seed": "BoardyAI, a connector who introduces people.",
       "portrait": "assets/boardyai/boardyai.png",
       "values": {
