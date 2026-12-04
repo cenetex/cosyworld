@@ -47,6 +47,7 @@ test("the payload keeps the hour of history and labels replies", () => {
 
 test("notes refresh off the reply path every few messages and feed the Jev state", async () => {
   const fixed = fixture();
+  fixed.room.world = "https://cosyworld.example/?world=abc";
   const sent = [];
   const answers = [{ notes: { topic: "", goal: "g", summary: "s" } }, { notes: { topic: "tea", goal: "share tea", summary: "Ash asks RATi for tea." } }];
   const deps = { config, notes: async (body) => (sent.push(body), answers.shift()), log: (line) => fixed.logs.push(line) };
@@ -59,6 +60,7 @@ test("notes refresh off the reply path every few messages and feed the Jev state
   for (let n = 5; n <= 8; n += 1) hear(fixed, `m${n}`, n * 1000, `more tea ${n}`, A);
   await refresh(fixed.room, deps);
   assert.equal(sent.length, 2);
+  assert.equal(sent[1].guild, "g1");
   assert.deepEqual(sent[1].messages.at(-1), { author: "Ash", text: "more tea 8" });
   assert.equal(payload(fixed.room, config, cast, 9000).state.notes.topic, "tea");
   assert.deepEqual(fixed.logs, ["notes miss guild=g1 channel=c1", "notes update topic=3 goal=9 summary=22 guild=g1 channel=c1"]);
