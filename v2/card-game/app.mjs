@@ -838,6 +838,7 @@ function ownSharedEntry() {
     (entry) => entry.actor === currentActor(world),
   );
 }
+const ownSharedQueued = () => ["waiting", "retry"].includes(ownSharedEntry()?.status);
 const localWordsPending = () => !sharedSession && storyStatus === "pending";
 const onlyWordsPending = () => onlyWordsOwed(exchange, localWordsPending());
 const playQueue = createPlayQueue({
@@ -847,10 +848,7 @@ const playQueue = createPlayQueue({
     ((!exchange.current && !queuedChoice) || onlyWordsPending()) &&
     reveal.complete &&
     (!sharedSession ||
-      (!sharedSending &&
-        !sharedSession.state.queue?.some(
-          (entry) => entry.actor === currentActor(world),
-        ))) &&
+      (!sharedSending && !ownSharedQueued())) &&
     !selectionBlocked() &&
     !document.hidden &&
     !document.querySelector("dialog[open], .world-menu:popover-open"),
@@ -5482,7 +5480,7 @@ function resumeCurrentSharedPlay() {
   syncSharedLine();
 }
 async function submitSharedPlay(action) {
-  if (sharedSending || ownSharedEntry()) {
+  if (sharedSending || ownSharedQueued()) {
     const who = nameOf(currentActor(world));
     return notice(`${who}'s last play is still waiting its turn.`, "queued");
   }

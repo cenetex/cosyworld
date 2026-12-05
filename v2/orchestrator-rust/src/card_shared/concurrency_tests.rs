@@ -247,7 +247,7 @@ fn concurrent_writes_to_one_world_never_hit_the_lock_and_keep_each_play_once() {
         "one journal play per accepted play, in queue order"
     );
     let voiced: Vec<_> = c
-        .prepare("SELECT actor FROM card_full_plays WHERE world=? AND status!='failed' AND json_extract(narrative,'$.actor') IN (SELECT value FROM json_each(narrative,'$.context.speakers')) ORDER BY created,id")
+        .prepare("SELECT actor FROM card_full_plays WHERE world=? AND status!='failed' AND json_extract(result,'$.failed') IS NOT 1 AND json_extract(narrative,'$.actor') IN (SELECT value FROM json_each(narrative,'$.context.speakers')) ORDER BY created,id")
         .unwrap().query_map([&id], |r| r.get::<_, usize>(0)).unwrap()
         .map(|a| actor_id(a.unwrap())).collect();
     assert_eq!(spoken, voiced, "one speech per voiced play, in queue order");
