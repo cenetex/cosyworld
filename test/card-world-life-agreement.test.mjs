@@ -67,13 +67,13 @@ function playLife() {
 describe("rules 100 world life on the server", () => {
   it("commits the same worlds as the browser rules", () => {
     const life = playLife();
-    // Residents slept on their schedules, at night.
+    // Residents slept on their schedules, at night, where they were.
     expect(life.seen.asleep.size).toBeGreaterThan(5);
     const sleepers = Object.entries(life.night.actors).filter(
       ([id, a]) => packPeople[id] && a.sleeping,
     );
     expect(sleepers.length).toBeGreaterThan(5);
-    for (const [id, a] of sleepers) expect(a.sleeping.place, id).toBe(homeOf(id, life.night));
+    for (const [id, a] of sleepers) expect(a.sleeping.place, id).toBe(a.place);
     // The guard was knocked through and walked home to bar the way again.
     expect(life.knocked.actors[GUARD].place).toBe("greek-battlefield");
     expect(life.knocked.actors[GUARD].guarding).toBeUndefined();

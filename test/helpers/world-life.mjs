@@ -6,7 +6,7 @@ import {
   legalActions,
   play,
 } from "../../v2/card-game/world.mjs";
-import { DAY_TURNS } from "../../v2/card-game/resident-home.mjs";
+import { DAY_TURNS, homeOf } from "../../v2/card-game/resident-home.mjs";
 import { settleGuards } from "../../v2/card-game/resident-guard.mjs";
 import { entityActive, packPeople } from "../../v2/card-game/pack-registry.mjs";
 
@@ -42,3 +42,9 @@ export const settleGate = (world) => {
   settleGuards(world);
   return world;
 };
+export function freeToRoam(s, id) {
+  const a = s.actors[id];
+  if (a.place === homeOf(id, s)) a.stay = { at: a.place, until: Math.max(1, s.turn) };
+  else delete a.stay;
+  return s;
+}

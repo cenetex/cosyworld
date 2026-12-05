@@ -1,8 +1,8 @@
 // Residents roam, can be invited along and can stand their ground. Every
 // resident of every mounted pack is checked against one explicit allow-list:
 // anyone not listed is offered Invite beside the player and joins a standoff
-// when threatened; anyone who roams walks on a want, sleeps at home and may
-// cross into other packs. The allow-list is the whole list of who stays put
+// when threatened; anyone who roams walks on a want, sleeps where it stays and
+// may cross into other packs. The allow-list is the whole list of who stays put
 // and why.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -273,9 +273,9 @@ const worlds = {
 };
 const DAY = 48;
 
-describe("roaming residents walk on their wants and sleep at home", () => {
+describe("roaming residents walk on their wants and sleep where they stay", () => {
   for (const [id, scenario] of Object.entries(FREED))
-    it(`${id} errands out and home again`, () => {
+    it(`${id} walks out on a want and sleeps where it stays`, () => {
       let s = worlds[scenario]();
       const home = homeOf(id, s);
       s.actors.vale.place = "station";
@@ -308,10 +308,11 @@ describe("roaming residents walk on their wants and sleep at home", () => {
       s = decodeSave(encodeSave(s));
       worldLife.on = true;
       s.turn = s.revision = Math.max(s.turn, DAY);
+      s.actors[id].stay = { at: s.actors[id].place, until: s.turn };
       s = decodeSave(encodeSave(s));
       const visited = new Set([s.actors[id].place]);
       let slept = 0,
-        awayAsleep = 0;
+        strayAsleep = 0;
       for (let i = 0; i < 3 * DAY; i++) {
         const wait = legalActions(s).find(
           (a) => a.kind === "wait" && !a.sleep && !a.guards,
@@ -322,13 +323,13 @@ describe("roaming residents walk on their wants and sleep at home", () => {
         const place = s.actors[id].place;
         visited.add(place);
         if (residentAsleep(s, id)) {
-          if (place === home) slept++;
-          else awayAsleep++;
+          slept++;
+          if (place !== home && s.actors[id].stay?.at !== place) strayAsleep++;
         }
       }
       expect(visited.size, `${id} visited ${[...visited]}`).toBeGreaterThanOrEqual(2);
-      expect(slept, `${id} slept at home`).toBeGreaterThan(0);
-      expect(awayAsleep, `${id} slept away from home`).toBe(0);
+      expect(slept, `${id} slept`).toBeGreaterThan(0);
+      expect(strayAsleep, `${id} slept outside a stay`).toBe(0);
       expect(decodeSave(encodeSave(s))).toEqual(s);
     });
 });

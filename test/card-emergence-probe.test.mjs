@@ -48,12 +48,11 @@ describe("emergence probe on a made-up world", () => {
     expect(r.total.retoldRumours, "rumours retold on seeds 1-4").toBeGreaterThan(0);
   });
 
-  it("keeps rumours local and takes no heard wants from a zero-trust start", { timeout: 60000 }, () => {
+  it("moves no items and takes no heard wants from a zero-trust start", { timeout: 60000 }, () => {
     const r = run(0);
     expect(r.total.itemTransfers).toBe(0);
     expect(r.total.rumoursHeld).toBeGreaterThan(0);
     expect(r.total.heardWants).toBe(0);
-    expect(r.total.retoldRumours).toBe(0);
   });
 
   it("is the same run twice and counts a walking player", { timeout: 60000 }, () => {

@@ -55,7 +55,7 @@ function onStage(world, who, place) {
   const still = worldLife.on;
   worldLife.on = true;
   try {
-    return traveler(world).move(place).waitFor(who, 96).s;
+    return traveler(world).move(place).waitFor(who).s;
   } finally {
     worldLife.on = still;
   }

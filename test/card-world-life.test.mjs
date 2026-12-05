@@ -1,6 +1,5 @@
 // Rules 264, world life: residents keep a home, walk toward their wants by
-// day, walk home and sleep at night, and walk home when displaced. The world
-// stays deterministic and cheap.
+// day, and walk home when displaced. The world stays deterministic and cheap.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
@@ -18,7 +17,7 @@ import {
   rangeOf,
 } from "../v2/card-game/resident-home.mjs";
 import { entityActive, packPeople } from "../v2/card-game/pack-registry.mjs";
-import { lifeWorld, reload, wait, waitUntil } from "./helpers/world-life.mjs";
+import { freeToRoam, lifeWorld, reload, wait, waitUntil } from "./helpers/world-life.mjs";
 
 const GUARD = "greek-guard",
   GATE = "greek-gate";
@@ -29,6 +28,7 @@ const until = (s, done, limit = 12) => {
 const wants = (s, id, kind, target) => {
   s.actors[id].want = { kind, target, since: s.turn, refusals: 0 };
   delete s.actors[id].dwellUntil;
+  freeToRoam(s, id);
 };
 
 describe("home and roaming", () => {
@@ -58,15 +58,6 @@ describe("home and roaming", () => {
     expect(s.actors["greek-elder"].dwellUntil).toBeGreaterThan(DAY_TURNS + 24);
     s = waitUntil(s, DAY_TURNS + 23);
     expect(s.actors["greek-elder"].place).toBe("greek-courtyard");
-  });
-
-  it("walks home at bedtime and sleeps there", () => {
-    let s = lifeWorld({ turn: DAY_TURNS + 20, place: "greek-harbor" });
-    s.actors["greek-elder"].place = "greek-courtyard";
-    delete s.actors["greek-elder"].dwellUntil;
-    s = waitUntil(reload(s), DAY_TURNS + 32);
-    expect(s.actors["greek-elder"].place).toBe(homeOf("greek-elder"));
-    expect(s.actors["greek-elder"].sleeping).toBeTruthy();
   });
 
   it("meets a want to talk when two residents end in one place off-stage", () => {
