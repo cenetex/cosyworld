@@ -1,7 +1,7 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
 import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, exits as placeExits, packOf, variantOf } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, packOf, variantOf } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
 import { pondSignalBeat, pondSignalNote } from "./pond-signal-view.mjs";
@@ -17,7 +17,6 @@ import {
   onTitleWake,
   playNewWorldIntro,
   playTitleIntro,
-  titleMusicHold,
   voiceTitle,
 } from "./title-intro.mjs";
 import { count, lineCounter, metWants, playCounter, startMetrics } from "./metrics.mjs";
@@ -143,7 +142,7 @@ import { besideOwners, notBehindOwners, syncTableFold, tableBack, tableOwner, ta
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
-import { DAYLIGHT_TURNS, isNight, locationDaylight } from "./daylight.mjs";
+import { isNight, locationDaylight } from "./daylight.mjs";
 import { renderWeather } from "./weather-view.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
@@ -171,7 +170,7 @@ import { settle } from "./figure-settle.mjs";
 import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
-import { createMemorySummaries, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
+import { memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, characterSheetSection } from "./character-sheet.mjs";
 import { combatBeats, lastSeq, theName } from "./combat-beats.mjs";
 import {
@@ -200,23 +199,13 @@ import {
 } from "./shared.mjs";
 import { PLAYING_KEY } from "./avatar-world.mjs";
 import { openTableSession } from "./table-session.mjs";
-import { createNarrator, requestNarrative, silentLines, silentSpeakers } from "./narrative.mjs";
+import { createNarrator, requestNarrative, silentLines, silentSpeakers, SILENT_TEXT } from "./narrative.mjs";
 import { signedRequest } from "./signed-words.mjs";
 import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
 import { coveredText, coveredTextReader, markWaking } from "./speech-knowledge.mjs";
-import { createRadioPlayer } from "./radio-player.mjs";
-import { createRoomMusic } from "./music.mjs";
-import {
-  CUE_TRACKS,
-  HUSH,
-  battleMusicDue,
-  funeralMusicDue,
-  locationMusicCue,
-  createMusicCues,
-} from "./music-cues.mjs";
-import { createHum } from "./hum.mjs";
-import { createSfx } from "./sfx.mjs";
+import { CUE_TRACKS, HUSH, battleMusicDue } from "./music-cues.mjs";
+import { createTableAudio } from "./table-audio.mjs";
 import { recedeBackdrop } from "./combat-backdrop.mjs";
 import { createCharacterSpeech, createVoiceHistory, voicedLine as voicedSceneLine, voiceLineIdentity } from "./character-speech.mjs";
 import { localRuntime } from "./local-service.mjs";
@@ -244,7 +233,7 @@ import {
 } from "./dialogue.mjs";
 import { nameLetters, namedText } from "./card-names.mjs";
 import { createPagedReveal } from "./speech-pages.mjs";
-import { createSpeechText, REPLY_UNAVAILABLE } from "./speech-text.mjs";
+import { createSpeechText } from "./speech-text.mjs";
 import { hiddenFor, unlockedSince } from "./unlock-view.mjs";
 import {
   currentScene,
@@ -1098,7 +1087,7 @@ function updateSpeechControls(complete) {
       : tapPrompt(forward && !waiting ? "Continue" : "", complete, forward ? label : "The latest beat");
   const button = $("dialogue-advance"), hint = $("speech-hint");
   button.dataset.revealing = String(dreamTap === null ? !complete && !cancel : dreamTap === "Finish");
-  const waitingLine = dreamTap === null && complete && waiting && !cancel;
+  const waitingLine = dreamTap === null && complete && waiting && !cancel && $("story-status").hidden;
   if (dreamTap === "") button.setAttribute("aria-disabled", "true");
   else button.removeAttribute("aria-disabled");
   button.setAttribute("aria-label", waitingLine ? "Thinking about the next reply" : cue.label);
@@ -1171,7 +1160,7 @@ const reveal = createPagedReveal({
     if (
       !document.hidden &&
       !shownSceneLine?.silent &&
-      expressionOf(people[args[0]]) === "speech" &&
+      expressionOf(voiced(shownWorld(), args[0], people[args[0]])) === "speech" &&
       !(voicedLine && characterSpeech.speaks(args[0]))
     )
       speechSounds.syllable(...args);
@@ -1205,8 +1194,8 @@ const reveal = createPagedReveal({
     if (value.complete && !reviewing && announcedBeat !== value.key) {
       announcedBeat = value.key;
       $("speech-announcement").textContent = [
-        value.text === REPLY_UNAVAILABLE ? REPLY_UNAVAILABLE : expressionLabel(
-          { ...people[value.speaker], name: voidSpeaker(value.speaker) || visibleText(nameOf(value.speaker)) }, value.text),
+        expressionLabel(
+          { ...voiced(shownWorld(), value.speaker, people[value.speaker]), name: voidSpeaker(value.speaker) || visibleText(nameOf(value.speaker)) }, value.text),
         ...frontCaptions,
       ].join(" ");
     }
@@ -1301,152 +1290,16 @@ $("speech-sound").onclick = () => {
 };
 updateSoundButton();
 $("voice-retry").onclick = () => characterSpeech.retry();
-let musicEnabled = true,
-  musicVolume = 0.3;
-function musicPlayed() {
-  return sharedSession ? sharedSession.state.music_started === true : world.turn > 0;
-}
-const musicWorldId = () =>
-  sharedSession
-    ? `shared:${sharedWorldId}:${sharedSession.state.actor}`
-    : `local:${SAVE_KEY}:${world.run?.seed ?? ""}`;
-// No room music under the new-world title or while its song fades: the
-// title's own gesture would otherwise start it beneath the song. Then the
-// rules above apply.
-let titleHolding = false;
-function holdMusicForTitle() {
-  const hold = titleMusicHold();
-  if (!hold) return;
-  titleHolding = true;
-  hold.then(() => {
-    if (titleMusicHold()) return;
-    titleHolding = false;
-    music.setStarted(musicHasStarted());
-    hum.setStarted(musicHasStarted());
-  });
-}
-holdMusicForTitle();
-function musicHasStarted() {
-  return !titleHolding && musicPlayed();
-}
-try {
-  const saved = JSON.parse(localStorage.getItem("cosyworld.room-music"));
-  if (typeof saved?.enabled === "boolean") musicEnabled = saved.enabled;
-  if (Number.isFinite(saved?.volume))
-    musicVolume = Math.max(0, Math.min(1, saved.volume));
-} catch {}
-const music = createRoomMusic({
-  audio: $("room-music"),
-  cues: createMusicCues(),
-  radio: createRadioPlayer(),
-  changed: ({ enabled, started, title, playing, failed, radio }) => {
-    $("music-toggle").textContent = `Music: ${enabled ? "on" : "off"}`;
-    $("music-toggle").setAttribute("aria-pressed", String(enabled));
-    $("music-status").textContent = !enabled
-      ? "Music paused"
-      : !started
-        ? "Play your first card to start music."
-        : failed
-          ? radio ? "RatiRadio is off the air." : "Music is taking a moment. Switch it off and on to retry."
-          : playing
-            ? title
-            : "Tap or press a key to start music.";
-  },
-});
-music.setEnabled(musicEnabled);
-music.setVolume(musicVolume);
-music.setHidden(document.hidden);
-music.setStarted(musicHasStarted());
-// The battle song plays while the player's room holds an open battle. While a
-// fight's beats play, and from a loss screen until the player's next move,
-// presentCombat sets the cue instead.
-let combatCue = false,
-  lossCue = false;
-function syncMusicCue() {
-  if (!combatCue && !lossCue)
-    music.cue(
-      battleMusicDue(world, currentActor(world))
-        ? "battle"
-        : funeralMusicDue(world, currentActor(world))
-          ? "funeral"
-          : locationMusicCue(world, currentActor(world)),
-      `${musicWorldId()}:${currentActor(world)}`,
-    );
-}
-// The island's drone follows the same switch and volume as the music.
-const hum = createHum();
-hum.setEnabled(musicEnabled);
-hum.setVolume(musicVolume);
-hum.setHidden(document.hidden);
-hum.setStarted(musicHasStarted());
-// The bell and later world effects use the same switch and volume.
-const sfx = createSfx();
-sfx.setEnabled(musicEnabled);
-sfx.setVoices(soundEnabled);
-sfx.setVolume(musicVolume);
-sfx.setHidden(document.hidden);
-function ringHeard() {
-  const place = world.actors[currentActor(world)].place;
-  sfx.watch(world.log, place, placeExits(world, place));
-}
-function humRoom() {
-  const place = world.actors[currentActor(world)].place;
-  // The saved world clock, so unlit places such as the thicket darken too.
-  hum.setRoom(place, {
-    night: Math.floor((world.turn || 0) / DAYLIGHT_TURNS) % 2 === 1,
-  });
-}
-$("music-volume").value = String(Math.round(musicVolume * 100));
-function saveMusicSettings() {
-  try {
-    localStorage.setItem(
-      "cosyworld.room-music",
-      JSON.stringify({ enabled: musicEnabled, volume: musicVolume }),
-    );
-  } catch {}
-}
-$("music-toggle").onclick = () => {
-  musicEnabled = !musicEnabled;
-  music.setEnabled(musicEnabled);
-  hum.setEnabled(musicEnabled);
-  sfx.setEnabled(musicEnabled);
-  if (musicEnabled) music.unlock();
-  saveMusicSettings();
-};
-$("music-volume").oninput = (event) => {
-  musicVolume = Number(event.target.value) / 100;
-  music.setVolume(musicVolume);
-  hum.setVolume(musicVolume);
-  sfx.setVolume(musicVolume);
-  saveMusicSettings();
-};
-const unlockAudio = () => {
-  music.unlock();
-  hum.unlock();
-  sfx.unlock();
-};
-for (const type of ["pointerdown", "pointerup"])
-  document.addEventListener(type, unlockAudio, { capture: true });
-document.addEventListener("keydown", unlockAudio, { capture: true });
-// Settings fades the scene's sound out and holds the song's place
-// (settings-screen.mjs); a hidden tab silences it too.
-function hideAudio() {
-  const quiet = $("settings-screen").open;
-  music.setHidden(document.hidden);
-  music.setQuiet(quiet);
-  hum.setHidden(document.hidden || quiet);
-  sfx.setHidden(document.hidden || quiet);
-}
-document.addEventListener("visibilitychange", hideAudio);
-document.addEventListener("shared-dialog-change", hideAudio);
-window.addEventListener("pagehide", () => {
-  music.setHidden(true);
-  hum.setHidden(true);
-  sfx.setHidden(true);
+const {
+  music, hum, sfx, holdMusicForTitle, musicHasStarted, syncMusicCue,
+  ringHeard, humRoom, setCombatCue, setLossCue, clearCombatCues,
+} = createTableAudio({
+  audio: $("room-music"), toggle: $("music-toggle"), status: $("music-status"),
+  volume: $("music-volume"), settings: $("settings-screen"),
+  getWorld: () => world, sharedSession, sharedWorldId, saveKey: SAVE_KEY, voicesEnabled: soundEnabled,
 });
 let leavingReading = false;
 const leaveReading = () => { leavingReading = true; };
-window.addEventListener("pageshow", hideAudio);
 const narrator = createNarrator({
   getWorld: () => world,
   // Speech is handed no name the table shows as a closed box: the same
@@ -2196,11 +2049,7 @@ function combatStage() {
 function endCombat() {
   combatRun++;
   delete document.body.dataset.handAway;
-  combatCue = false;
-  if (lossCue) {
-    lossCue = false;
-    syncMusicCue();
-  }
+  clearCombatCues();
   combatView?.cleanup();
   $("travel").classList.remove("fainting");
   combatHeld.clear();
@@ -2214,7 +2063,7 @@ async function presentCombat(beats, land) {
   const mine = ++combatRun;
   const view = combatStage();
   for (const beat of beats) combatHeld.add(beat.seq);
-  combatCue = true;
+  setCombatCue(true);
   music.cue("battle");
   covering = true;
   travelShown = new Promise((resolve) => {
@@ -2232,7 +2081,7 @@ async function presentCombat(beats, land) {
     // The loss screen's song comes in on the black after three beats of
     // silence (music-cues.mjs). Leaving the loss screen fades it out fully
     // before the lift onto the next scene and its room song.
-    lossCue = true;
+    setLossCue(true);
     music.cue("battle-loss");
     await view.defeat(defeat);
     if (mine !== combatRun) return;
@@ -2241,7 +2090,7 @@ async function presentCombat(beats, land) {
       await new Promise((done) =>
         setTimeout(done, CUE_TRACKS["battle-loss"].fadeOut * 1000),
       );
-    lossCue = false;
+    setLossCue(false);
   }
   if (mine !== combatRun) return;
   await view.release();
@@ -2251,7 +2100,7 @@ async function presentCombat(beats, land) {
   combatView.cleanup();
   combatHeld.clear();
   covering = false;
-  combatCue = false;
+  setCombatCue(false);
   renderLog();
   // The black lifts slowly onto wherever the rules put the player; the
   // travel veil (already down) takes over from it.
@@ -2569,7 +2418,7 @@ function queueChoice() {
       (sharedSession && sharedNextLine(readerState(), shownSceneLine.locationId, shownSceneLine.seq))),
   });
 }
-function lingeringWords(inFlight) {
+function lingeringWords(inFlight, fresh) {
   // A play still queued, sending or waiting at the table can be withdrawn;
   // its Thinking card stands until the rules take it.
   const committed =
@@ -2588,7 +2437,7 @@ function lingeringWords(inFlight) {
     clearTimeout(thinkingGrace);
     thinkingGrace = setTimeout(syncPhase, THINKING_GRACE_MS);
   }
-  return performance.now() - thinkingSince >= THINKING_GRACE_MS;
+  return fresh || performance.now() - thinkingSince >= THINKING_GRACE_MS;
 }
 function presentPhase() {
   if (restedChoice !== choiceKey()) restedChoice = null;
@@ -2603,7 +2452,7 @@ function presentPhase() {
     reviewing: reviewing && stackView.frontIndex < stackView.liveIndex,
     revealing: queuedChoice || !reveal.complete || exchange.hasNext || inscribing.size > 0,
     inFlight,
-    lingering: lingeringWords(inFlight),
+    lingering: lingeringWords(inFlight, chosen && restedChoice === null),
     raised: !rowCollapsed || packAsk,
     chosen,
     rested: restedChoice !== null,
@@ -4185,7 +4034,7 @@ function renderScene() {
   const line = front?.line || null;
   shownSceneLine = line;
   elysiumPortrait.observe(world, viewer, line && completedSpeech.has(lineKey(line, scene.locationId)) ? line : null);
-  const text = front?.silent && !reviewing ? REPLY_UNAVAILABLE : line?.text || "";
+  const text = front?.silent && !reviewing ? SILENT_TEXT : line?.text || "";
   $("speaker").textContent = voidSpeaker(front?.speakerId) || visibleText(
     front ? line?.speaker || front.label ||
         (front.speakerId ? nameOf(front.speakerId) : "")
@@ -4728,11 +4577,9 @@ document.addEventListener("keydown", (event) => {
   });
 }
 let renderedMemory = "";
-const memorySummaries = createMemorySummaries({ storage: localStorage, key: `${SAVE_KEY}.memory-summaries`, update: renderLog });
 function renderLog(open = $("history-dialog").open) {
   const box = $("messages"), actor = currentActor(world);
   if (!open) {
-    memorySummaries.close();
     releaseImages(box);
     box.replaceChildren();
     renderedMemory = "";
@@ -4741,7 +4588,6 @@ function renderLog(open = $("history-dialog").open) {
   const visibleText = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered));
   const sheet = characterSheet(world, { known: (id) => !cardIsCovered(id), withheldTarot: withheldTarot(), caption: elysiumPortrait.text });
   const inner = innerLifeChain(world, actor, visibleText, (id) => !cardIsCovered(id));
-  inner.memories = memorySummaries.show(world.run?.seed, actor, inner.memories, visibleText);
   const key = JSON.stringify([sheet, inner]);
   if (key === renderedMemory) return;
   renderedMemory = key;
@@ -5430,12 +5276,11 @@ $("new-game").onclick = () => {
   pauseSpeech();
 };
 $("cancel-reset").onclick = () => $("reset-dialog").close();
-const pipWatch = pipPrelude() ? setInterval(leaveWhenPipHeard, 300) : null;
+let pipWatch = null;
+const watchPip = () => { if (!pipWatch && pipPrelude()) pipWatch = setInterval(leaveWhenPipHeard, 300); };
+watchPip();
 function leaveWhenPipHeard() {
-  if (!pipPrelude()) {
-    clearInterval(pipWatch);
-    return;
-  }
+  if (!pipPrelude()) return (clearInterval(pipWatch), (pipWatch = null));
   if (pipLeaving || !pipHeard(world)) return;
   if (
     storyStatus === "pending" ||
@@ -5509,7 +5354,7 @@ function resetTable(next = freshWorld()) {
   holdMusicForTitle();
   nameTitleWaker(nameOf(currentActor(world)), currentActor(world));
   render();
-  resumeScene();
+  watchPip(); resumeScene();
 }
 window.addEventListener("storage", (event) => {
   if (sharedSession || event.key !== accountStorageKey(SAVE_KEY) || !event.newValue) return;
@@ -6074,6 +5919,7 @@ resumeScene();
 // The title's turn (or Escape past it) is this avatar's reveal.
 onTitleWake(() => {
   uncover(pipPrelude() ? "moth" : currentActor(world), { flip: false });
+  if (!titleShowing()) return render();
   const gone = new MutationObserver(() => {
     if (titleShowing()) return;
     gone.disconnect();

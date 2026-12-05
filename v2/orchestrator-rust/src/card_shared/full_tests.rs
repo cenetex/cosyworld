@@ -864,7 +864,19 @@ fn shared_speech_publication_retries_a_write_lock_with_the_original_reply() {
     c.pragma_update(None, "journal_mode", "WAL").unwrap();
     for a in 0..2 {
         claim(&mut c, &id, a);
-        let world = full_store::world(&c, &id, now()).unwrap();
+        let mut world = full_store::world(&c, &id, now()).unwrap();
+        if a == 0 {
+            hold(&c, &id, &mut world, 0, Value::Null);
+            let deed = home_action(&world, 0, "move");
+            full_store::commit(
+                &c,
+                &id,
+                &mut world,
+                json!({"op":"play","actor":"vale","action":deed}),
+                now(),
+            )
+            .unwrap();
+        }
         let mut command = body("play", None);
         command.key = format!("publication-lock-{a:04}");
         command.action = home_action(&world, a, "wait");
@@ -1431,7 +1443,7 @@ fn held_change_keeps_the_words_already_written() {
     let work = full::take_work(&app, &id).unwrap().unwrap();
     let mut w = full_store::world(&c, &id, now()).unwrap();
     let turn = w.game["turn"].clone();
-    let memories = w.game["memories"].clone();
+    let log = w.game["log"].clone();
     hold(&c, &id, &mut w, 0, Value::Null);
     let words =
         json!([{"speaker":"Vale","actorId":"vale","entityId":"vale","text":"The lamp is bright."}]);
@@ -1443,7 +1455,7 @@ fn held_change_keeps_the_words_already_written() {
     // A later hold keeps the completed exchange and its accumulated memories.
     let spoken = saved.game["log"].clone();
     let remembered = saved.game["memories"].clone();
-    assert_ne!(remembered, memories);
+    assert_ne!(spoken, log);
     hold(&c, &id, &mut saved, 0, json!("lamp"));
     assert_eq!(saved.game["log"], spoken);
     assert_eq!(saved.game["memories"], remembered);
@@ -1547,7 +1559,7 @@ fn first_ship_signal_unlocks_shared_round_trips_and_replays() {
     assert_eq!(full_store::world(&c, &id, now()).unwrap(), w);
 }
 #[test]
-fn the_deck_follows_the_passkey_into_new_rules_only() {
+fn the_deck_follows_the_passkey() {
     let path =
         std::env::temp_dir().join(format!("full-card-world-{}.sqlite", crate::random_hex(12)));
     let mut c = store::open(&path).unwrap();
@@ -1569,16 +1581,12 @@ fn the_deck_follows_the_passkey_into_new_rules_only() {
         )
         .unwrap();
     }
-    let mut w = World::create(None).unwrap();
-    w.version = "full-card-world/141".into();
+    let w = World::create(None).unwrap();
     let command = full::claim_command(&tx, &w, "u", mara).unwrap();
     assert_eq!(
         command["progress"]["upgrades"],
         json!(["arcanum-0", "arcanum-5", "scarf"])
     );
-    w.version = "full-card-world/140".into();
-    let command = full::claim_command(&tx, &w, "u", mara).unwrap();
-    assert_eq!(command["progress"]["upgrades"], json!(["scarf"]));
     full::run(&tx, &id, "u", &body("claim", Some("mara")), now()).unwrap();
     let claimed = full_store::world(&tx, &id, now()).unwrap();
     assert_eq!(

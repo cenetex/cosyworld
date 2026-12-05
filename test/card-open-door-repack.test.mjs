@@ -190,7 +190,6 @@ it("reconciles new locks after unmet residents have wandered", () => {
     "greek-theseus",
     "greek-adrastus",
     "greek-quay-host",
-    "greek-colonus-keeper",
   ].filter((id) => t.world.actors[id].place !== pack.avatars[id].place);
   expect(moved.length).toBeGreaterThan(0);
   const loaded = t.check();

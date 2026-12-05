@@ -266,6 +266,8 @@ export function actionCaption(
       return caption("✦", `${a} lit ${the(entry.itemId)}.`);
     case "snuff":
       return caption("◌", `${a} snuffed ${the(entry.itemId)}.`);
+    case "bury":
+      return caption("✦", `${a} buried ${t}.`);
     case "ring":
       return caption(
         "♪",

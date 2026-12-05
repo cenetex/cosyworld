@@ -1,4 +1,4 @@
-import { newMemories, profiles, upgradeSightings, upgradeSubjectMemories } from "./memory.mjs";
+import { newMemories, profiles, upgradePlaceMemory } from "./memory.mjs";
 import {
   packDefinitions,
   canonicalPlace,
@@ -31,6 +31,7 @@ import { forgetUntaughtQuests } from "./world/read-quests.mjs";
 import { settleWatchWants } from "./world/watch.mjs";
 import { settleThebanWine } from "./world/theban-wine.mjs";
 import { extendPackRecords } from "./world/pack-records.mjs";
+import { forgetGoneResidents } from "./world/gone-residents.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { settleGreekWars } from "./world/greek-wars.mjs";
 import { settlePeace } from "./world/factions.mjs";
@@ -129,7 +130,6 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       })
       .map((p) => p.id),
   );
-  upgradeSightings(s);
   for (const a of Object.values(s.actors || {})) {
     if (a?.offered && !Object.hasOwn(a.offered, "from")) delete a.offered;
     // Old agreements preserve the trip already taken, not permission for future legs.
@@ -137,6 +137,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     delete a?.actedAt;
   }
   installPacks(s);
+  forgetGoneResidents(s);
   extendPackRecords(s);
   if (savedGreekRevision < 53 || savedGreekRevision === undefined)
     relocateAcademyResidents(s);
@@ -150,7 +151,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
     if (greekRevision < 56) settleGreekPaperwork(s);
     if (greekRevision < 58) settleGreekWars(s);
-    if (greekRevision === 62) retireFactionPosts(s);
+    if (greekRevision <= 62) retireFactionPosts(s);
     if (greekRevision < 43) {
       reconcileGreekHoney(s);
       retainGreekResponseHistory(s);
@@ -162,7 +163,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   }
   reconcileContent(s);
   if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
-  upgradeSubjectMemories(s);
+  upgradePlaceMemory(s);
   reconcilePackProgress(s, reworked);
   retargetOldChoosePlays(s);
   refreshAcademyQuest(s);
@@ -791,7 +792,7 @@ export function reconcilePackProgress(s, reworked) {
       );
     }
     for (const [id, item] of Object.entries(pack.items || {}))
-      if (s.items?.[id] && !entityEnabled(s, id, true)) {
+      if (s.items?.[id] && !entityEnabled(s, id, true) && !usedUp(s, id)) {
         for (const other of Object.values(s.items))
           if (other?.holder === id) other.holder = s.items[id].holder;
         Object.assign(s.items[id], { holder: item.holder, history: [] });

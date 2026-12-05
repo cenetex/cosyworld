@@ -90,9 +90,6 @@ try {
         }),
       });
     });
-    await page.route("**/card-game/memory-summaries", (route) =>
-      route.fulfill({ status: 503 }),
-    );
     const key = `cosyworld.reflected-shore.v1.image-first-${width}`;
     await page.addInitScript(
       ({ key, save }) => {

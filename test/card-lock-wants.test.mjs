@@ -669,7 +669,6 @@ describe("a lock's want is the play of the choice it traces to", () => {
   it("traces locks and quests to choices of each trigger they wait on", () => {
     expect([...traced.keys()]).toEqual(
       expect.arrayContaining([
-        "willows-hook-paddle",
         "forest-clear-drain",
         "ratiradio-return-things",
       ]),

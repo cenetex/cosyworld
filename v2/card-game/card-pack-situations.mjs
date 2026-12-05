@@ -24,7 +24,8 @@ function encounterChoices(catalog, file) {
     const talk = scene?.on === "talk";
     if (
       !isId(workId) ||
-      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "on", "recap", "item", "requires"]) ||
+      !hasOnly(scene, ["stem", "at", "opening", "outcomes", "on", "recap", "item", "requires", "second"]) ||
+      (scene.second !== undefined && !isId(scene.second)) ||
       (scene.requires !== undefined && (!Array.isArray(scene.requires) || !scene.requires.length)) ||
       (scene.item !== undefined && (talk || !isId(scene.item))) ||
       (scene.recap !== undefined &&
@@ -75,7 +76,7 @@ function encounterChoices(catalog, file) {
         : { kind: "place_item", item, place: at };
       return {
         id: `${stem}-${answer}-answer`,
-        subject: `${stem}-${answer}`,
+        subject: answer === "second" && scene.second ? scene.second : `${stem}-${answer}`,
         at,
         workId,
         on: talk ? "talk" : "give",

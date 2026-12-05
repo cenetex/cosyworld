@@ -3,8 +3,6 @@ import { nameLetters } from "./card-names.mjs";
 import { createRevealPainter, letterSpans } from "./dialogue.mjs";
 import { speechPages } from "./speech-pages.mjs";
 
-export const REPLY_UNAVAILABLE = "Reply unavailable";
-
 export function createSpeechText({
   row,
   text,
@@ -86,13 +84,15 @@ export function createSpeechText({
         kept = [...text.childNodes],
         top = text.scrollTop;
       if (whole || space === Infinity) return [words];
-      const pages = speechPages(
-        words,
-        (part) => ((text.textContent = part), text.scrollHeight <= space + 1),
-      );
-      text.replaceChildren(...kept);
-      text.scrollTop = top;
-      return pages;
+      try {
+        return speechPages(
+          words,
+          (part) => ((text.textContent = part), text.scrollHeight <= space + 1),
+        );
+      } finally {
+        text.replaceChildren(...kept);
+        text.scrollTop = top;
+      }
     },
     paint(value) {
       if (pageKey !== value.pageKey) {

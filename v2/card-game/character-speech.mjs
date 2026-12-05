@@ -1,5 +1,5 @@
 import cast from "./voices.json" with { type: "json" };
-import { packEntity, expressionOf } from "./rules.mjs";
+import { packEntity, expressionOf, voiced } from "./rules.mjs";
 import { localVoiceClient } from "./local-service.mjs";
 import { hostedVoices } from "./hosted-voices.mjs";
 import { voiceTone } from "./voice-tone.mjs";
@@ -163,7 +163,8 @@ export const questLine = (world, line) =>
 
 export const voicedLine = (world, line) =>
   questLine(world, line) ||
-  (Boolean(line?.actorId) && !line.silent && chanceLine(line.actorId, line.text));
+  (Boolean(line?.actorId) && !line.silent && chanceLine(line.actorId, line.text) &&
+    expressionOf(voiced(world, line.actorId, packEntity(line.actorId))) === "speech");
 
 // Reveal keys include words; listening history only needs the saved occurrence.
 export const voiceLineIdentity = (line) =>

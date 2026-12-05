@@ -92,11 +92,11 @@ async function cycle(room, deps, halt) {
       const resident = cast.find((candidate) => candidate.id === id);
       if (halt.signal.aborted || room.heard !== heard) return;
       if (!resident) return bump(stats.actions, "silent");
+      await sleep(Math.max(0, (room.lastResidentAt ?? 0) + config.DISCORD_LINE_GAP_MS - Date.now()), halt.signal);
+      if (halt.signal.aborted || room.heard !== heard) return;
       room.speaking = halt;
       const stop = typist(room, typing, config.DISCORD_TYPING_MS);
       try {
-        await sleep(Math.max(0, (room.lastResidentAt ?? 0) + config.DISCORD_LINE_GAP_MS - Date.now()), halt.signal);
-        if (halt.signal.aborted) return;
         const returned = await lines(requestBody(room, config, id), halt.signal);
         const line = (returned?.lines ?? []).find((found) => found?.id === id && typeof found.text === "string" && found.text.trim());
         if (halt.signal.aborted) return;
@@ -152,7 +152,7 @@ export function heard(room, entry, deps, timers = globalThis) {
   const risks = assess(entry.text).risks.filter((risk) => !(risk === "low-signal" && entry.images?.length));
   if (risks.length) bump(deps.stats.skips, risks[0]);
   if (pending && room.speaking === room.turn) {
-    room.again = () => begin(room, deps, timers);
+    if (!risks.length) room.again = () => begin(room, deps, timers);
     return room.turn;
   }
   if (pending && room.asking === room.turn) bump(deps.stats.skips, "cancelled");

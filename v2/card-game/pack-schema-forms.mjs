@@ -1,0 +1,46 @@
+import { LEVEL_CAP, tiers } from "./level-tiers.mjs";
+export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad"];
+export const FATES = ["alive", "shade", "grave"];
+export const FORM_SENSES = ["blind"];
+export const isForm = (pose) => FORM_KEYS.some((key) => pose?.[key] !== undefined);
+
+export function formConditionOk(c, keysOk, actorOk) {
+  if (c.kind === "fate")
+    return keysOk(c, ["kind", "actor", "state"]) && actorOk(c.actor) && FATES.includes(c.state);
+  return (
+    keysOk(c, ["kind", "actor", "min", "tier"]) &&
+    actorOk(c.actor) &&
+    (c.min === undefined) !== (c.tier === undefined) &&
+    (c.min === undefined || (Number.isInteger(c.min) && c.min >= 0 && c.min <= LEVEL_CAP)) &&
+    (c.tier === undefined || tiers.some((tier) => tier.id === c.tier))
+  );
+}
+
+export function poseFormOk(p, { place, seed, want }) {
+  if (!isForm(p)) return true;
+  return (
+    p.at === undefined &&
+    Array.isArray(p.requires) &&
+    p.requires.length > 0 &&
+    (p.home === undefined || place(p.home)) &&
+    (p.seed === undefined || seed(p.seed)) &&
+    (p.want === undefined || want(p.want)) &&
+    (p.senses === undefined ||
+      (Array.isArray(p.senses) &&
+        p.senses.length > 0 &&
+        new Set(p.senses).size === p.senses.length &&
+        p.senses.every((sense) => FORM_SENSES.includes(sense)))) &&
+    (p.fate === undefined || (p.fate === "shade" && p.home !== undefined)) &&
+    (p.expression === undefined || p.expression === "emoji") &&
+    ["exile", "unbelieved", "mad"].every((key) => p[key] === undefined || p[key] === true) &&
+    !(p.exile && (p.home !== undefined || p.fate !== undefined))
+  );
+}
+
+const countsOk = (counts) =>
+  counts === undefined ||
+  (Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 &&
+    counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5));
+export const prophesiesOk = (a, id, items) =>
+  countsOk(a.prophesies) &&
+  (a.doomCard === undefined || (a.prophesies !== undefined && items[a.doomCard]?.holder === id));

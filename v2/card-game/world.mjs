@@ -207,7 +207,6 @@ import {
   isCourse,
   setCourse,
   sailTransports,
-  courseToward,
   berthOpen,
   canDisembark,
   transportPlace,
@@ -249,10 +248,9 @@ import { bedtime, residentAsleep, validSleep } from "./resident-sleep.mjs";
 import {
   attending,
   dwellRule,
-  startAttend,
+  startAttend, held, startStay, settleStay,
   dwelling as dwellingNow,
-  startDwell as startDwellNow,
-  validDwell,
+  startDwell as startDwellNow, validDwell,
 } from "./world/dwell.mjs";
 // Arrivals always record a stay (so a browser and the shared engine agree);
 // story suites hold world life off, and are not held by one.
@@ -293,27 +291,6 @@ const homeGates = forest.homeGates;
 const lifeProblems = lifeDataProblems(places, people);
 if (lifeProblems.length)
   throw new Error(`Invalid world life data: ${lifeProblems.join("; ")}`);
-// Geography identifies resources beyond the attic; each real trip keeps its gates.
-export const atticInterior = (() => {
-  const found = new Set(["attic"]),
-    queue = ["attic"];
-  const routes = packDefinitions.flatMap((pack) => pack.routes || []);
-  for (let i = 0; i < queue.length && i < Object.keys(places).length; i++) {
-    const from = queue[i];
-    for (const to of [
-      ...places[from].exits,
-      ...crossings
-        .filter((c) => c.from === from && !c.transport)
-        .map((c) => c.to),
-      ...routes.filter((r) => r.from === from).map((r) => r.to),
-    ]) {
-      if (to === "pond" || found.has(to)) continue;
-      found.add(to);
-      queue.push(to);
-    }
-  }
-  return found;
-})();
 export const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
 // Fixed at load, so validation compares against these instead of rebuilding.
@@ -441,30 +418,6 @@ export function installPacks(s) {
   installRouteKnowledge(s);
   installWants(s);
 }
-export function movesTo(world, actor, to) {
-  const from = world.actors[actor].place;
-  const steps = new Map([[from, 0]]),
-    came = new Map(),
-    queue = [from];
-  for (let i = 0; i < queue.length; i++) {
-    const here = queue[i];
-    if (here === to) return steps.get(here);
-    const projected = {
-      ...world,
-      actors: {
-        ...world.actors,
-        [actor]: { ...world.actors[actor], place: here },
-      },
-    };
-    for (const next of exits(projected, here, actor, came.get(here) ?? null))
-      if (!steps.has(next)) {
-        steps.set(next, steps.get(here) + 1);
-        came.set(next, here);
-        queue.push(next);
-      }
-  }
-  return null;
-}
 // Travellers who learn the roads start from their home region's routes.
 export function installRouteKnowledge(s) {
   s.routeKnowledge ??= {};
@@ -487,6 +440,15 @@ import {
   sealedWays,
 } from "./world/geography.mjs";
 export { placeText, exits, sealedWays };
+import {
+  atticInterior,
+  movesTo,
+  reachable,
+  routeBetween as routeBetweenIn,
+  voyageAction,
+  toward as towardIn,
+} from "./world/routing.mjs";
+export { atticInterior, movesTo };
 import { boxIdOpen, creditOpened, validOpened } from "./world/boxes.mjs";
 import {
   acceptTarot,
@@ -512,6 +474,8 @@ import {
 import { lapseOffer } from "./offer-chance.mjs";
 import { settlePlaceCards, validPlaceCard } from "./quest-deck.mjs";
 import { canSacrifice, giveUpForGood, goneSince } from "./world/for-good.mjs";
+import { shadeOnly } from "./world/prophecy.mjs";
+import { buryOffers, buryShade } from "./world/burial.mjs";
 import { settleStops, unmetAt } from "./world/stops.mjs";
 const keepsForGood = (id) => forest.people[id]?.keepsForGood === true;
 export { boxOffer, lockedOffer, placeOffer, questOffers, residentOffer, residentOffers };
@@ -687,24 +651,6 @@ export function expects(s, a) {
     return !hostile(s, a.actor, a.target) && (residentAsleep(s, a.target) || giftWilling(s, a.item, a.target));
   if (a.kind === "trade") return tradeWilling(s, a.actor, a.item, a.receive);
   return true;
-}
-// Places an actor can route to now, for drawing a next want.
-// A resident kept to a range searches only within it (rules 100).
-function reachable(s, actor, within = null) {
-  const from = s.actors[actor].place,
-    seen = new Set([from]),
-    queue = [from];
-  for (let i = 0; i < queue.length; i++)
-    for (const next of exits(s, queue[i], actor))
-      if (
-        !seen.has(next) &&
-        entityActive(s, next) &&
-        (!within || within(next))
-      ) {
-        seen.add(next);
-        queue.push(next);
-      }
-  return [...seen].filter((id) => id !== from && !transportPlace(id)).sort();
 }
 export { homeOf };
 // Avatars that became residents of a shared world (#1846) take a want at once.
@@ -1538,12 +1484,13 @@ export function legalActions(s, actor = currentActor(s)) {
     });
   if (actor === currentActor(s) || controlledByHuman(s, actor))
     out.push(...tarotActions(s, actor, offer));
+  out.push(...buryOffers(s, actor, offer, nameOf));
   // A sleeping resident is asked, traded with and invited only once awake;
   // a Give it keeps for waking (rules 100).
   const open = roomLocked(s, here, actor, out).filter(
     (a) =>
-      !["ask", "trade", "accompany"].includes(a.kind) ||
-      !residentAsleep(s, a.target),
+      (!["ask", "trade", "accompany"].includes(a.kind) ||
+      !residentAsleep(s, a.target)) && shadeOnly(s, actor, a),
   );
   // Every Give and Trade is offered. While planning, residents only consider
   // the offers they expect the other side to accept.
@@ -1798,6 +1745,7 @@ function wantPlace(s, id) {
   const want = wantOf(s, id);
   if (!want || resting(s, id)) return null;
   if (want.kind === "place") return want.target;
+  if (!entityActive(s, want.target)) return null;
   if (want.kind === "person") return s.actors[want.target]?.place ?? null;
   if (want.kind === "item" && rootHolder(s, want.target) !== id)
     return itemPlace(s, want.target);
@@ -1893,13 +1841,13 @@ function residentRound(s, acted) {
       transportPlace(a.place)
     )
       continue;
-    // A resident with a home sleeps there only (rules 133): away, it stays
-    // up and walks home at its own pace (dwell holds each step), then sleeps
+    // A resident with a home sleeps there only (rules 133), and a roamer where
+    // it stays: away, it walks home at its own pace (dwell holds each step), then sleeps
     // if the window is still open. An avatar with no range sleeps where it
     // stands, as before.
     const home = homeOf(id, s);
     prepareResidentLamp(s, id, home);
-    if (rangeOf(s, id) !== null && home && a.place !== home) {
+    if (rangeOf(s, id) !== null && !wanders(s, id) && home && a.place !== home) {
       if (
         entityActive(s, home) &&
         stepToward(s, id, home).action?.kind === "move"
@@ -1938,12 +1886,12 @@ function residentRound(s, acted) {
     const ashore = transportPlace(here) && exits(s, here, id).find((p) => !transportPlace(p));
     if (transportPlace(here) && !ashore) continue;
     if (!open) delete a.homeward;
-    const goal = wantPlace(s, id);
-    const settled = dwelling(s, id);
+    const goal = wantPlace(s, id), settled = dwelling(s, id), roams = wanders(s, id);
+    if (roams && open) settleStay(s, id, home, goal);
     const target = ashore ||
       (open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id)
         ? home
-        : !settled && daytime && seeks(s, id) && goal !== here
+        : !settled && !held(s, id) && daytime && seeks(s, id) && goal !== here
           ? goal
           : null);
     if (!target) continue;
@@ -1951,9 +1899,10 @@ function residentRound(s, acted) {
     prepareResidentLamp(s, id, target);
     const step = stepToward(s, id, target).action;
     const to = step?.kind === "move" ? step.target : null;
-    if (!to || transportPlace(to)) continue;
+    if (!to || transportPlace(to)) { if (!to && roams) delete a.homeward; continue; }
     travel(s, id, to);
     if (to === home) delete a.homeward;
+    if (roams && (to === goal || to === home)) startStay(s, id, to === home);
     moved.push(id);
     if (seen(to) || seen(here))
       addLog(
@@ -2070,7 +2019,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     const learningStart = beginLearning(s, a);
     if (a.actor === currentActor(s)) calm(s, here);
     // Observing here, awake, may notice one of the place's signs.
-    const sign = !asleep && !a.sleep && packWaitChoice(s, a.actor);
+    const sign = !asleep && !a.sleep && packWaitChoice(s, a.actor, { checkReceipt: true });
     const text = sign
       ? choiceText(applyPackChoice(s, sign, { mode: "wait" }), a.actor)
       : a.text;
@@ -2271,6 +2220,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         portraitModel = a.target;
       break;
     }
+    case "bury": buryShade(s, a.target); break;
     case "ring":
       // Any sound made here disturbs the residents resting here.
       for (const line of disturb(s, here)) text += ` ${line}`;
@@ -2485,107 +2435,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   return invitation ? a.target : null;
 }
 
-// Routes use the exits available to the actor who is planning the trip.
-function routeBetween(s, from, target, actor = null) {
-  const reads = planningReadsFor(s);
-  if (!reads) return readRouteBetween(s, from, target, actor);
-  const routes = (reads.routes ??= new Map());
-  if (!routes.has(actor)) routes.set(actor, new Map());
-  const origins = routes.get(actor);
-  if (!origins.has(from)) origins.set(from, new Map());
-  const destinations = origins.get(from);
-  if (!destinations.has(target))
-    destinations.set(target, readRouteBetween(s, from, target, actor));
-  return destinations.get(target)?.slice();
-}
-function readRouteBetween(s, from, target, actor = null) {
-  const queue = [[from]],
-    visited = new Set([from]);
-  while (queue.length) {
-    const route = queue.shift();
-    if (route.at(-1) === target) return route;
-    const here = route.at(-1);
-    const projected =
-      s.actors[actor] && s.actors[actor].place !== here
-        ? {
-            ...s,
-            actors: {
-              ...s.actors,
-              [actor]: { ...s.actors[actor], place: here },
-            },
-          }
-        : s;
-    const previous = route.at(-2) ?? (transportPlace(here) ? VOYAGE : null);
-    for (const next of exits(projected, here, actor, previous))
-      if (!visited.has(next)) {
-        visited.add(next);
-        queue.push([...route, next]);
-      }
-  }
-}
-// Aboard a ship, reaching a dock means setting a course toward it, waiting
-// out the voyage, or stepping ashore once the ship has arrived.
-function voyageAction(s, actor, dock, actions = legalActions(s, actor)) {
-  const here = s.actors[actor].place;
-  if (!transportPlace(here)) return undefined;
-  const ashore = actions.find((a) => a.kind === "move" && a.target === dock);
-  if (ashore) return ashore;
-  const lane = courseToward(s, here, dock, actor);
-  return (
-    actions.find((a) => a.kind === "course" && a.target === lane) ||
-    actions.find((a) => a.kind === "wait")
-  );
-}
-function toward(s, actor, target) {
-  const here = s.actors[actor].place;
-  const route = routeBetween(s, here, target, actor);
-  let actions;
-  const getActions = () => (actions ??= legalActions(s, actor));
-  if (route)
-    return (
-      getActions().find((a) => a.kind === "move" && a.target === route[1]) ||
-      voyageAction(s, actor, route[1], getActions())
-    );
-  if (target === "attic" && !["attic", "pond", "station"].includes(here)) {
-    const approach = routeBetween(s, here, "pond", actor);
-    if (approach?.length > 1)
-      return getActions().find(
-        (a) => a.kind === "move" && a.target === approach[1],
-      );
-  }
-  if (
-    target !== "attic" &&
-    atticInterior.has(target) &&
-    !atticInterior.has(here)
-  )
-    return toward(s, actor, "attic");
-  if (
-    here !== "attic" &&
-    atticInterior.has(here) &&
-    routeBetween(s, "pond", target, actor)
-  ) {
-    const approach = routeBetween(s, here, "attic", actor);
-    if (approach?.length > 1)
-      return getActions().find(
-        (a) => a.kind === "move" && a.target === approach[1],
-      );
-  }
-  // Sound can reopen an outward crossing while the traveler stays on its shore.
-  if (
-    crossings.some(
-      (c) =>
-        c.from === here &&
-        !c.transport &&
-        c.requires.some((r) => r.kind === "sound" && r.at.includes(here)) &&
-        routeBetween(s, c.to, target, actor),
-    )
-  ) {
-    const sound = getActions().find(
-      (a) => a.kind === "ring" && a.item === "bell",
-    );
-    if (sound) return sound;
-  }
-}
+const routeBetween = (s, from, target, actor = null) =>
+  routeBetweenIn(s, from, target, actor, planningReadsFor(s));
+const toward = (s, actor, target) =>
+  towardIn(s, actor, target, legalActions, planningReadsFor(s));
 // A resident may quietly choose its own prop before deciding its next play.
 function prepareResidentLamp(s, actor, target = null) {
   if (controlledByHuman(s, actor) || s.items.lamp.holder !== actor) return;
@@ -2767,7 +2620,7 @@ function wantPlan(s, actor) {
   if (conflict) {
     const answer = (action) => (action ? { action } : idle());
     const others = fightersOf(conflict).filter((id) => id !== actor);
-    const striker = others.find((id) => conflict.hitBy?.[actor] === id);
+    const striker = others.find((id) => conflict.hitBy?.[actor] === id || (want?.step?.verb === "attack" && want.target === id));
     const foe =
       striker ||
       others.find(
@@ -2841,7 +2694,7 @@ function wantPlan(s, actor) {
   // A maker leaves what it makes for others to carry.
   if (want.kind === "item" && makerChoice(actor, want.target)) return idle();
   const go = (place) => {
-    if (settled) return idle();
+    if (settled || held(s, actor)) return idle();
     if ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
       return drift();
     const step = stepToward(s, actor, place);
@@ -2884,7 +2737,7 @@ function wantPlan(s, actor) {
   if (want.kind === "person") {
     const there = s.actors[want.target]?.place;
     if (there !== here) return go(there);
-    const talk = find("talk", (a) => a.target === want.target);
+    const talk = find(want.step?.verb === "attack" ? "threaten" : "talk", (a) => a.target === want.target);
     return talk && s.turn - s.actors[actor].lastTalk >= 1
       ? { action: talk }
       : idle();
@@ -3032,7 +2885,7 @@ export function play(
       present: bodiesAt(next, dozing.place),
     };
   // Crossings open before the play decide whether a signal refreshes them.
-  const round = beginRound(s, sensesFor(s));
+  const round = beginRound(s, sensesFor(next));
   next.turn += 1;
   next.revision += 1;
   if (next.actors[actor].sleeping && !exact.sleep)
@@ -3624,6 +3477,7 @@ export function validateWorld(s) {
     "light",
     "snuff",
     "ring",
+    "bury",
     "refuel",
     "eat",
     "cover",

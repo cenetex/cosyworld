@@ -84,7 +84,12 @@ export async function refresh(room, { config, notes, log }) {
   const messages = recent.map((entry, index) =>
     entry.resident ? { resident: entry.resident, ...parts[index] } : { author: entry.author, ...parts[index] },
   );
-  const body = { pack: config.DISCORD_PACK, messages, ...(room.notes ? { notes: room.notes } : {}) };
+  const body = {
+    pack: config.DISCORD_PACK,
+    ...(room.world ? { guild: room.guildId } : {}),
+    messages,
+    ...(room.notes ? { notes: room.notes } : {}),
+  };
   const found = (await notes(body).catch(() => null))?.notes;
   const fits = (key) => typeof found?.[key] === "string" && found[key].trim() && Array.from(found[key]).length <= LIMITS[key];
   if (!Object.keys(LIMITS).every(fits)) {

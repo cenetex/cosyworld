@@ -18,6 +18,7 @@ import { act as playOne, reload } from "./helpers/play.mjs";
 import { goTo, seek, stepToward, waitFor } from "./helpers/c-find.mjs";
 import { beside } from "./helpers/find-person.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
+import { HOME_STAY_SPREAD, HOME_STAY_TURNS } from "../v2/card-game/world/dwell.mjs";
 
 const pack = packDefinition("hoppycat-archive");
 const id = (name) => `hoppycat-${name}`;
@@ -29,6 +30,12 @@ function visit(world, target) {
   return world;
 }
 
+function stayHome(world) {
+  for (const [who, a] of Object.entries(world.actors))
+    if (who.startsWith("hoppycat-") && a.place === homeOf(who, world))
+      a.stay = { at: a.place, until: world.turn + HOME_STAY_TURNS + HOME_STAY_SPREAD - 1 };
+  return world;
+}
 const holderOf = (world, item) => world.items[id(item)].holder;
 function ready(world, kind, thing, to) {
   if (kind === "talk" || kind === "accompany") return seek(world, id(thing));
@@ -114,7 +121,7 @@ describe("Hoppy Cat refresh", () => {
   });
 
   it("walks the guests to tea and keeps every deed through a save", () => {
-    let world = createLandingWorld(pack, 7);
+    let world = stayHome(createLandingWorld(pack, 7));
     const steps = [
       ["take", "red-thread-spool"],
       ["visit", "halfway-tea-garden"],
@@ -311,6 +318,7 @@ describe("Hoppy Cat refresh", () => {
       pairs.add(pair);
       start.actors.vale.place = id("halfway-tea-garden");
       start.items[id("red-thread-spool")].holder = "vale";
+      stayHome(start);
 
       expect(entityActive(start, id("loop-token"))).toBe(
         rooms.includes(id("goldfish-tank")),

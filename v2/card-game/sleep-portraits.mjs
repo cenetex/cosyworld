@@ -1,5 +1,7 @@
 // Sleeping is committed state, never inferred from a Wait or the clock.
 import { avatarImage, scarfPortrait } from "./scarves.mjs";
+import { levelOf } from "./rules.mjs";
+import { tiresiasArt, tiresiasSleepAssets } from "./tiresias-art.mjs";
 
 const travelers = new Set([
   "vale",
@@ -81,6 +83,7 @@ const residentSleepPortraits = {
   baudrillard: "assets/baudrillard/baudrillard-sleeping.webp",
 };
 export const sleepPortraitAssets = [
+  ...tiresiasSleepAssets,
   ...[...travelers].flatMap((id) =>
     ["", "-scarf"].map(
       (wardrobe) => `assets/shared/characters/${id}-sleeping${wardrobe}.webp`,
@@ -93,6 +96,7 @@ export const sleepPortraitAssets = [
 
 export function sleepingPortrait(world, id) {
   if (!world?.actors?.[id]?.sleeping) return null;
+  if (id === "greek-tiresias") return tiresiasArt(id, levelOf(world, id), "sleep");
   if (travelers.has(id)) {
     const scarf = avatarImage(world, id) === scarfPortrait(id);
     return `assets/shared/characters/${id}-sleeping${scarf ? "-scarf" : ""}.webp`;

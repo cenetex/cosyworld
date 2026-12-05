@@ -103,8 +103,9 @@ const act = (s, kind, fields = {}) => {
   return actOn(s, { kind, ...fields });
 };
 // These walks begin with explicit custody that opens the City Gate.
-const reachable = (world) => {
+const reachable = (world, doomCard = true) => {
   const s = structuredClone(world);
+  if (doomCard) s.items["greek-doom-card"].holder = "vale";
   openGreekGate(s);
   settleGate(s);
   const seen = new Set([pack.entry]);
@@ -148,6 +149,7 @@ describe("the Theban release and its ship", () => {
         "greek-underworld",
       ]),
     );
+    expect(reachable(s, false)).not.toContain("greek-underworld");
     expect(entityActive(s, "greek-athens")).toBe(true);
     expect(entityActive(s, "greek-eleusis")).toBe(true);
     expect(entityActive(s, "greek-rhapsode")).toBe(true);

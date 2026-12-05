@@ -10,6 +10,7 @@ import discordFaces from "./assets/discord-faces.json" with { type: "json" };
 import { daylightAssets } from "./daylight.mjs";
 import { stageAmbienceAssets } from "./stage-light.mjs";
 import { rarityPortraitAssets } from "./rarity-portraits.mjs";
+import { tiresiasPortraitAssets } from "./tiresias-art.mjs";
 import { castCombatAssets } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { BENCH, SCENE } from "./settings-cards.mjs";
@@ -168,6 +169,7 @@ const files = [
   "rarity.mjs",
   "rarity-portraits.mjs",
   ...rarityPortraitAssets,
+  "tiresias-art.mjs",
   "quest-action.mjs",
   "quest-card.mjs",
   "quest-call.mjs",
@@ -363,10 +365,12 @@ const files = [
   "world/company.mjs",
   "world/dwell.mjs",
   "world/geography.mjs",
+  "world/routing.mjs",
   "world/home.mjs",
   "world/offers.mjs",
   "world/rumours.mjs",
   "world/for-good.mjs",
+  "world/gone-residents.mjs",
   "world/found.mjs",
   "world/history.mjs",
   "world/items.mjs",
@@ -374,6 +378,10 @@ const files = [
   "world/lanes.mjs",
   "world/talk-knowledge.mjs",
   "world/senses.mjs",
+  "world/fates.mjs",
+  "world/forms.mjs",
+  "world/prophecy.mjs",
+  "world/burial.mjs",
   "world/station.mjs",
   "scene-cast.mjs",
   "settings-cards.mjs",
@@ -449,6 +457,7 @@ const files = [
   "voices.json",
   ...Object.values(voiceCast.voices).map(({ file }) => file),
   "pack-schema.mjs",
+  "pack-schema-forms.mjs",
   "pack-choice-schema.mjs",
   "pack-transport-schema.mjs",
   "pack-registry.mjs",
@@ -473,11 +482,13 @@ const files = [
   "packs.json",
   "music.mjs",
   "music-cues.mjs",
+  "quest-music.mjs",
   "radio-station.mjs",
   "radio-player.mjs",
   ...Object.values(CUE_TRACKS).map(({ file }) => `assets/music/${file}`),
   "hum.mjs",
   "sfx.mjs",
+  "table-audio.mjs",
   "combat-sfx.mjs",
   "entity-profiles.json",
   "generic-nouns.json",
@@ -531,7 +542,7 @@ const files = [
     "water-jar",
   ].map((id) => `assets/greek-drama/${id}.svg`),
 ];
-for (const file of [...packMediaFiles, ...stageAmbienceAssets])
+for (const file of [...packMediaFiles, ...stageAmbienceAssets, ...tiresiasPortraitAssets])
   if (!files.includes(file)) files.push(file);
 for (const { art } of arcana.cards)
   if (art && !files.includes(art)) files.push(art);

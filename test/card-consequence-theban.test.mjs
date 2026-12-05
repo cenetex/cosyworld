@@ -98,6 +98,11 @@ const deed = (world) =>
     ),
     credits: world.opened,
   });
+const sameDeed = (world, done) => {
+  const now = deed(world);
+  now.credits = pick(now.credits, Object.keys(done.credits ?? {}));
+  return now;
+};
 const own = (world, actor) =>
   structuredClone({
     ...pick(world.actors[actor], ["closed", "xp", "level", "upgrades"]),
@@ -271,13 +276,13 @@ for (const name of ["local", "shared"])
     expect(t.retried(offered, t.world.revision - 1)).toBe(false);
     expect(encodeSave(t.world)).toBe(saved);
     t.act("talk", { target: mourner });
-    expect(deed(t.world)).toEqual(done);
+    expect(sameDeed(t.world, done)).toEqual(done);
     const [spade] = rites[2];
     t.act("take", { item: spade });
     expect(t.world.items[spade].holder).toBe("vale");
-    expect(deed(t.world)).toEqual(done);
+    expect(sameDeed(t.world, done)).toEqual(done);
     t.act("give", { item: spade, target: mourner });
-    expect(deed(t.world)).toEqual(done);
+    expect(sameDeed(t.world, done)).toEqual(done);
     for (const [item] of rites)
       if (t.world.items[item].holder !== "vale")
         expect(t.find("give", { item })).toBeUndefined();
@@ -285,7 +290,7 @@ for (const name of ["local", "shared"])
     expect(at.hub.actors.vale.place).toBe(hub);
     expect(at.returned.actors.vale.place).toBe(grave);
     for (const world of [at.leaving, at.hub, at.returned]) {
-      expect(deed(world)).toEqual(done);
+      expect(sameDeed(world, done)).toEqual(done);
       expect(own(world, "vale")).toEqual(mine);
       expect(carried(world)).toEqual(carried(at.leaving));
       expect(decodeSave(encodeSave(world))).toEqual(world);

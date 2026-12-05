@@ -32,7 +32,7 @@ assert.deepEqual(
   sceneStaging(willows, { currentState: true }).floorItems.map(({ id }) => id),
   [],
 );
-willows.packs.willows.flags["willows-paddle-hooked"] = true;
+willows.items["willows-rope"].holder = "vale";
 assert.deepEqual(
   sceneStaging(willows, { currentState: true }).floorItems.map(({ id }) => id),
   ["willows-paddle"],

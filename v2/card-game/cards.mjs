@@ -4,6 +4,7 @@ import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText } from "./rules.mjs";
+import { shadeUnseen } from "./rules.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
 // 133, world/boxes.mjs). The hand draws each face down and the context
@@ -30,6 +31,7 @@ export function availableCards(world) {
     (id) =>
       entityActive(world, id) &&
       world.actors[id].place === here &&
+      (id === player || !shadeUnseen(world, id)) &&
       (!world.controlledActors?.includes(id) ||
         world.presentActors?.includes(id)),
   );
@@ -272,7 +274,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     if (id === currentActor(world)) return result(find("guard") || wait);
     if (people[id])
       return result(
-        find("talk", null, id) || find("attack", null, id),
+        find("bury", null, id) || find("talk", null, id) || find("attack", null, id),
         sealedReason(world, id) || `Meet ${nameOf(id)} here.`,
       );
     if (sealedReason(world, id)) return result(null, sealedReason(world, id));
@@ -495,6 +497,7 @@ export function playLabel(action, world = null) {
     light: "Light",
     snuff: "Put out",
     ring: "Ring",
+    bury: "Bury",
     cover: "Cover",
     move: "Travel",
     talk: "Talk",

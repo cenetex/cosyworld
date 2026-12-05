@@ -93,7 +93,7 @@ describe("fast check Rust test selection", () => {
       "routes::card_game::radio::",
     ]);
     for (const file of ["shared-cast", "entity-profiles", "boardyai"])
-      expect(pick(`v2/card-game/${file}.json`), file).toContain(N);
+      expect(pick(`v2/card-game/${file}.json`), file).toContain(`${N}entity_profiles::`);
   });
 
   it("runs the narrative and voice tests when their inputs change", () => {

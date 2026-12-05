@@ -1,4 +1,4 @@
-import { learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, signalEcho, reflectionDue, playedEntry, speechOccasions, heldItem } from "./rules.mjs";
+import { learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, signalEcho, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, voiced, foresight } from "./rules.mjs";
 import { locationDaylight } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -12,6 +12,13 @@ import { perception } from "./perception.mjs";
 import { battleEvents, battleFacts } from "./battle-context.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodFact } from "./mood.mjs";
+
+const SENSES = ["blind"];
+export function sensesOf(world, id) {
+  const senses = residentForm(world, id)?.senses ?? packPeople[id]?.senses ?? [];
+  return senses.filter((sense) => SENSES.includes(sense));
+}
+export const seedOf = (world, id) => residentForm(world, id)?.seed ?? null;
 
 function refusalFact(played) {
   const asked =
@@ -465,6 +472,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       const temperament = coordinateTemperament(world, id);
       const facts = [
         ...(glimpsed ? [glimpsed] : []),
+        ...foresight(world, id, nameOf),
         ...(want ? [want] : []),
         ...(cause
           ? [rumourWords(world, cause, {
@@ -657,7 +665,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         poem: recitalContext(world, packDefinitions, id),
         facts: facts.slice(0, 16).map((text) => text.slice(0, 240)),
         desire,
-        memories: speechMemories(world.memories[id], {
+        memories: speechMemories(world, id, {
           expressions: !beforeFirstLight,
         }),
         previous: beforeFirstLight || isLegacyElysiumSpeech(id, world.memories[id].text)
@@ -666,6 +674,9 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           ? {
               inner_life: groundedLife(world, id),
               hope: null,
+              ...(sensesOf(world, id).length ? { senses: sensesOf(world, id) } : {}),
+              ...(seedOf(world, id) ? { seed: seedOf(world, id) } : {}),
+              ...(residentForm(world, id)?.expression ? { expression: residentForm(world, id).expression } : {}),
             }
           : {}),
         ...(between.entries.length ? { between: between.entries } : {}),
@@ -787,7 +798,7 @@ export function applyGeneratedText(
       entry.text.trim() &&
       entry.text.length <= 400 &&
       !/[\u0000-\u001f\u007f]/u.test(entry.text) &&
-      validExpression(profiles[entry.id], entry.text) &&
+      validExpression(voiced(world, entry.id, profiles[entry.id]), entry.text) &&
       (entry.model === undefined ||
         (typeof entry.model === "string" &&
           entry.model.trim() &&

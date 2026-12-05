@@ -1,4 +1,5 @@
 import { createWorld, fillSeatWants } from "./world.mjs";
+import { forgetWitness } from "./memory.mjs";
 import { enableMotives } from "./motives.mjs";
 import { settleHeldItems } from "./held-item.mjs";
 import { humanAvatars } from "./human-cast.mjs";
@@ -36,6 +37,7 @@ export function resetAvatar(world, id) {
   for (const other of Object.values(world.actors))
     if (other.trust && Object.hasOwn(other.trust, id)) other.trust[id] = 0;
   world.memories[id] = structuredClone(fresh.memories[id]);
+  forgetWitness(world, id);
   if (world.life?.actors) {
     if (fresh.life?.actors?.[id])
       world.life.actors[id] = structuredClone(fresh.life.actors[id]);

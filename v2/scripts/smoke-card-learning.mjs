@@ -13,6 +13,7 @@ import { enableMotives } from "../card-game/motives.mjs";
 import { guardPost, settleGuards } from "../card-game/resident-guard.mjs";
 import { packPeople } from "../card-game/pack-registry.mjs";
 import { selectCard } from "./card-browser-helpers.mjs";
+import { placeMemories } from "../card-game/inner-life.mjs";
 import { rest } from "../../test/fixtures/card-rest.mjs";
 import {
   narrativeContext,
@@ -113,20 +114,8 @@ try {
       },
       encodeSave(world),
     );
-    let homeSummaries = 0;
-    const home = world.actors.vale.place;
-    const recollection = "I remember coming back here to rest.";
-    await page.route("**/card-game/memory-summaries", (route) => {
-      const { actor, subjects } = route.request().postDataJSON();
-      assert.equal(actor, "vale");
-      assert(!JSON.stringify(subjects).includes("private sentinel"));
-      const memory = subjects.find(({ id }) => id === home);
-      if (memory) {
-        assert(memory.evidence);
-        homeSummaries++;
-      }
-      return route.fulfill({ json: { summaries: memory ? { [home]: recollection } : {} } });
-    });
+    const [latest] = placeMemories(world, "vale");
+    assert(latest, "Vale remembers a place");
     await page.route("**/card-game/text", async (route) => {
       const scene = route.request().postDataJSON();
       await route.fulfill({
@@ -193,9 +182,10 @@ try {
       await dreams.getByRole("heading", { name: "Dreams", exact: true }).waitFor();
       const memories = dialog.getByRole("region", { name: "Vale's memories" });
       await memories.getByRole("heading", { name: "Memories", exact: true }).waitFor();
-      await memories.getByRole("heading", { name: "Places", exact: true }).waitFor();
-      await memories.getByText(recollection, { exact: true }).waitFor();
-      assert.equal(homeSummaries, 1, "the same character and evidence reuse the summary on reload");
+      await memories.getByRole("heading", { name: latest.name, exact: true }).first().waitFor();
+      await memories.getByText(latest.lines[0].text).first().waitFor();
+      if (latest.lines.some((line) => line.mentions.length))
+        assert((await memories.locator("p strong").count()) > 0, "names in a memory are marked");
       assert.doesNotMatch(await memories.innerText(), /The shore feels quiet|private sentinel/u);
       assert.match(await persona.innerText(), /A traveller/u);
       assert.match(await persona.innerText(), /learning to listen/u);

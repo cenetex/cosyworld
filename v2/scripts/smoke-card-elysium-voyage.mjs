@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
-import { DAYLIGHT_TURNS } from "../card-game/pack-rules.mjs";
+import { DAYLIGHT_TURNS } from "../card-game/rules.mjs";
 import { heldItem } from "../card-game/held-item.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import { createServer } from "../card-game/serve.mjs";
@@ -235,7 +235,7 @@ async function personalIntroduction(browser, origin) {
     new URL(response.url()).pathname === portraitPath && response.status() === 202);
   await readyActionButton(page, "give").tap();
   await waitingForPortrait;
-  await speech.filter({ hasText: "Reply unavailable" }).waitFor();
+  await speech.filter({ hasText: /^…$/ }).waitFor();
   await settleHand(page);
   await clearSelection(page);
   await selectCard(page, resident, { touch: true });

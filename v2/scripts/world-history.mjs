@@ -1,4 +1,4 @@
-import { createWorld, legalActions, play, seedRun } from "../card-game/world.mjs";
+import { createWorld, legalActions, play, seedRun, validateWorld } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
 import { humanAvatarIds } from "../card-game/human-cast.mjs";
 import { levelOf } from "../card-game/want.mjs";
@@ -6,7 +6,8 @@ import { rootHolder } from "../card-game/world/items.mjs";
 import { boxDefs, boxOpen } from "../card-game/world/boxes.mjs";
 import { DAY_TURNS } from "../card-game/resident-home.mjs";
 import { beginHistory } from "../card-game/world/history.mjs";
-import { packDefinition } from "../card-game/pack-registry.mjs";
+import { entityActive, packDefinition } from "../card-game/pack-registry.mjs";
+import { trimPlace } from "../card-game/memory.mjs";
 import forest from "../card-game/forest.json" with { type: "json" };
 
 export const HISTORY_TURNS = 10 * DAY_TURNS;
@@ -17,8 +18,10 @@ const openingItems = new Set([...Object.keys(forest.initialState.items), ...Obje
 const thebes = packDefinition("greek-drama");
 const protectedIds = new Set([...openingCast, ...openingItems,
   ...[thebes.avatars, thebes.items || {}, thebes.places].flatMap(Object.keys)]);
-const KEPT = new Set(["actors", "items", "memories", "conversations", "knowledge", "placeCard", "turn", "revision", "eventSeq", "log"]);
+const KEPT = new Set(["actors", "items", "memories", "placeMemory", "conversations", "knowledge", "placeCard", "turn", "revision", "eventSeq", "log"]);
 const RESTING = new Set(["sanctuary", "waitSpeech", "slept", "sleeping"]);
+let plain;
+const plainWorld = () => (plain ??= createWorld());
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const playerOf = (s) => s.playerActorId || "vale";
 
@@ -99,17 +102,24 @@ const diff = (a, b, path, out) => {
 export function changes(start, end, scene) {
   const out = [];
   const guarded = new Set([...protectedIds, start.actors[playerOf(start)].place]);
-  for (const id of residentsOf(end))
-    diff(without(start.actors[id], RESTING), without(end.actors[id], RESTING), ["actors", id], out);
+  for (const id of residentsOf(end)) {
+    const a = end.actors[id], was = start.actors[id];
+    const kept = [start, plainWorld()].every((s) => entityActive(s, a.place)) ? a : { ...a, place: was.place, stay: was.stay };
+    diff(without(was, RESTING), without(kept, RESTING), ["actors", id], out);
+  }
   for (const id of Object.keys(end.items).sort())
     if (!guarded.has(id) && !protectedRoot(start, id))
       diff(start.items[id], end.items[id], ["items", id], out);
-  for (const id of Object.keys(end.memories).sort()) {
-    if (guarded.has(id)) continue;
-    const had = new Set((start.memories[id]?.events || []).map((e) => e.seq));
-    const events = (end.memories[id].events || []).filter((e) => had.has(e.seq) || !scene.has(e.seq));
-    if (events.some((e) => !had.has(e.seq)))
-      diff(start.memories[id], { ...end.memories[id], events }, ["memories", id], out);
+  for (const place of Object.keys(end.placeMemory || {}).sort()) {
+    if (guarded.has(place)) continue;
+    const before = start.placeMemory?.[place] || [];
+    const had = new Set(before.map((r) => r.seq));
+    const added = end.placeMemory[place]
+      .filter((r) => !had.has(r.seq) && !scene.has(r.seq))
+      .map((r) => ({ ...r, witnesses: r.witnesses.filter((id) => !guarded.has(id)) }))
+      .filter((r) => r.witnesses.length);
+    if (added.length)
+      out.push([["placeMemory", place], trimPlace([...before, ...added].sort((a, b) => a.seq - b.seq))]);
   }
   diff(start.knowledge, keptKnowledge(start, end), ["knowledge"], out);
   diff(start.placeCard, end.placeCard, ["placeCard"], out);
@@ -142,6 +152,12 @@ export function refusal(start, end, scene) {
       near(rootHolder(end, id)) || protectedRoot(start, id) !== protectedRoot(end, id)))
       return `history moved ${id}`;
   const after = beginHistory(structuredClone(start), changes(start, end, scene));
+  try {
+    validateWorld(after);
+    validateWorld(beginHistory(structuredClone(plainWorld()), changes(start, end, scene)));
+  } catch (error) {
+    return `history left ${error.check}`;
+  }
   if (!same(openBoxes(start, player), openBoxes(after, player))) return "history opened or shut a box";
   const keys = (s) => legalActions(s, player).map((a) => a.key).sort();
   if (!same(keys(start), keys(after))) return "history changed the first plays";

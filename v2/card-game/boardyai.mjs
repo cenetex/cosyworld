@@ -1,6 +1,15 @@
 import definition from "./boardyai.json" with { type: "json" };
 import { humanAvatarIds, humanPresent, sharedEnabled } from "./human-cast.mjs";
 
+const lastSeen = (world, id) => {
+  let seen = null;
+  for (const [place, records] of Object.entries(world.placeMemory || {}))
+    for (const r of records)
+      if (r.witnesses.includes(BOARDY) && r.witnesses.includes(id) && r.seq > (seen?.seq ?? 0))
+        seen = { seq: r.seq, place };
+  return seen?.place;
+};
+
 export const boardyPack = definition;
 export const BOARDY = "boardyai";
 export const connectedHumans = (world) =>
@@ -17,8 +26,8 @@ export function boardyFacts(world, nameOf) {
     ...connectedHumans(world).map((id) =>
       world.actors[id].place === here
         ? `${nameOf(id)} is here with me.`
-        : world.memories[BOARDY].seen?.[id]
-          ? `I last saw ${nameOf(id)} at ${nameOf(world.memories[BOARDY].seen[id].place)}. They may have moved since then.`
+        : lastSeen(world, id)
+          ? `I last saw ${nameOf(id)} at ${nameOf(lastSeen(world, id))}. They may have moved since then.`
           : `I have yet to find ${nameOf(id)}.`,
     ),
   ];

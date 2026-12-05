@@ -221,7 +221,17 @@ client.on(Events.MessageCreate, (message) => {
 client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
   const room = [...rooms.values()].find((known) => known.guildId === interaction.guildId);
-  if (interaction.commandName === "who" && room?.world) await Promise.race([castFor(room), wait(WHO_WAIT_MS)]);
+  let deferred = false;
+  if (interaction.commandName === "who" && room?.world && castDue(room, Date.now())) {
+    try {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      deferred = true;
+    } catch (error) {
+      log(`defer failed: ${error?.code ?? "error"}`);
+      return;
+    }
+    await Promise.race([castFor(room), wait(WHO_WAIT_MS)]);
+  }
   const result = dispatch(interaction.commandName, {
     cast: () => castOf(room, cast),
     pack: config.DISCORD_PACK,
@@ -229,11 +239,18 @@ client.on(Events.InteractionCreate, async (interaction) => {
     world: room?.world,
   });
   try {
-    await interaction.reply({
-      content: result.content,
-      flags: result.ephemeral ? MessageFlags.Ephemeral : undefined,
-      allowedMentions: { parse: [] },
-    });
+    if (deferred) {
+      await interaction.editReply({
+        content: result.content,
+        allowedMentions: { parse: [] },
+      });
+    } else {
+      await interaction.reply({
+        content: result.content,
+        flags: result.ephemeral ? MessageFlags.Ephemeral : undefined,
+        allowedMentions: { parse: [] },
+      });
+    }
   } catch (error) {
     log(`reply failed: ${error?.code ?? "error"}`);
   }

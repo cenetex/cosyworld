@@ -46,6 +46,11 @@ const place = (target, when) => ({
   ...(when ? { when } : {}),
 });
 const flag = (key) => [{ kind: "flag", key, value: true }];
+const WRITTEN = [
+  "greek-burial-performed",
+  "greek-polynices-veiled",
+  "greek-polynices-anointed",
+];
 const stage = (...wants) => {
   delete packPeople[R].want;
   packPeople[R].wants = wants;
@@ -73,7 +78,7 @@ describe("schema", () => {
         attempt((a) => {
           delete a.want;
           a.wants = Array.from({ length: n }, (_, i) =>
-            place(i ? "greek-courtyard" : "greek-sanctuary", flag(`f${i}`)),
+            place(i ? "greek-courtyard" : "greek-sanctuary", flag(WRITTEN[i])),
           );
         }),
       ).not.toThrow();
@@ -124,7 +129,7 @@ describe("schema", () => {
         delete a.want;
         a.wants = [place("greek-sanctuary", conditions)];
       });
-    expect(() => when(flag("opened"))).not.toThrow();
+    expect(() => when(flag(WRITTEN[0]))).not.toThrow();
     expect(() =>
       when([{ kind: "holding", item: "greek-figs", actor: "greek-baker" }]),
     ).not.toThrow();
@@ -247,7 +252,7 @@ describe("selection", () => {
   it("saves nothing new: only the want, and a reload agrees", () => {
     stage(item("greek-figs"), item("greek-shovel"), item("greek-wine-skin"));
     const s = world();
-    const legacy = world().actors["greek-guard"];
+    const legacy = { ...world().actors["greek-guard"], level: packPeople[R].levelAtHome };
     const extra = Object.keys(s.actors[R]).filter(
       (key) => !Object.hasOwn(legacy, key),
     );
@@ -287,11 +292,11 @@ describe("a bond through staged gifts", () => {
       item("greek-figs", { minTrust: 2 }),
     );
     let s = world();
-    s.actors.vale.place = gate;
-    s.actors[R].place = gate;
+    s.actors.vale.place = packPeople[R].home;
+    s.actors[R].place = packPeople[R].home;
     s.packs["greek-drama"].met[R] = 0;
     for (const kept of Object.values(s.items))
-      if (kept.holder === R) kept.holder = gate;
+      if (kept.holder === R) kept.holder = packPeople[R].home;
     const trusts = [];
     for (let stageNo = 0; stageNo < 3; stageNo++) {
       const want = s.actors[R].want;

@@ -1395,31 +1395,31 @@
       "phoneHash": "6a1a772dd84a68a741af725a3eb92584331fc89fe4ad4b98f27d922dee0f9413"
     },
     "assets/combat/greek-ismene-attack.webp": {
-      "sourceHash": "6413384de63674358352055924b0d59badcf7a3501ad541feeeb40ab87a1a6f5",
+      "sourceHash": "c2c75fbb14a9ed05d6df9ee5fb9da8dfb11397a694ed50323f59069cbdeff269",
       "stage": "assets/combat/greek-ismene-attack.webp",
-      "stageHash": "6413384de63674358352055924b0d59badcf7a3501ad541feeeb40ab87a1a6f5",
+      "stageHash": "c2c75fbb14a9ed05d6df9ee5fb9da8dfb11397a694ed50323f59069cbdeff269",
       "card": "assets/optimized/card/webp/combat/greek-ismene-attack.webp",
-      "cardHash": "93035359586787049a289058ee19c1c5bca78debbc3cb13ad1bbe4978388beb9",
+      "cardHash": "c05d320bbc06f73c18c2cb34f6b5cad0c135dd1150c909c29194d07c6f969d86",
       "phone": "assets/optimized/phone/webp/combat/greek-ismene-attack.webp",
-      "phoneHash": "3a6c2f1301ce298879a9b8b2343ff8e6811780fc9334f080391b52428d91f8f9"
+      "phoneHash": "bdf68c5e4d9ec5b57d29d93a0018a079669a86606e28d78d49ec1c4ab9310882"
     },
     "assets/combat/greek-ismene-guard.webp": {
-      "sourceHash": "15c3622e790465d0ff008426dd8ecaea66fc586c55ba48d4913df2f667c0f2dc",
+      "sourceHash": "a58f29a5e9af9287f0e72ee514897aa69790af33e1954983fe1ce6399b796e6e",
       "stage": "assets/combat/greek-ismene-guard.webp",
-      "stageHash": "15c3622e790465d0ff008426dd8ecaea66fc586c55ba48d4913df2f667c0f2dc",
+      "stageHash": "a58f29a5e9af9287f0e72ee514897aa69790af33e1954983fe1ce6399b796e6e",
       "card": "assets/optimized/card/webp/combat/greek-ismene-guard.webp",
-      "cardHash": "adf250a0cedc42d944ff1384d255f0fa51c71b3e05a459d0d07260bc8ea51de6",
+      "cardHash": "cd3927fb07e7ae8857287bef81fd1fe5117a073e1b0faf52774924c14742caf5",
       "phone": "assets/optimized/phone/webp/combat/greek-ismene-guard.webp",
-      "phoneHash": "fdb580d99dbe8b1c2f2c8015062c6b4705e511ee16c14ac0026d04c6714c4b5f"
+      "phoneHash": "137c8778f6dd31c538147f9633716946241692fdaf80aebc6befd75a31ef4361"
     },
     "assets/combat/greek-ismene-hit.webp": {
-      "sourceHash": "9bad4afb2c233e6b86840dd15d5196c511fd9409eca5573da98a0a61dfb87e29",
+      "sourceHash": "82b65e15c1e1ed604df74ebf0a5c657dc4ee525657ca6a3d84a5a28ccdd1ab37",
       "stage": "assets/combat/greek-ismene-hit.webp",
-      "stageHash": "9bad4afb2c233e6b86840dd15d5196c511fd9409eca5573da98a0a61dfb87e29",
+      "stageHash": "82b65e15c1e1ed604df74ebf0a5c657dc4ee525657ca6a3d84a5a28ccdd1ab37",
       "card": "assets/optimized/card/webp/combat/greek-ismene-hit.webp",
-      "cardHash": "ef8622bef248e0c70f56158b29beaf5ef61d556646f2d1a65f2313e95a4b9f5f",
+      "cardHash": "dbe28bb46f12106fd81a5edb1a60d25e8c9c3a81d2a48557daf99241e3c4f0a3",
       "phone": "assets/optimized/phone/webp/combat/greek-ismene-hit.webp",
-      "phoneHash": "d65af3e1da936406de7cf92713f3691ee1adc75ba29d0d04608cc7282d57bead"
+      "phoneHash": "bdc73e508df2ce5b021c62dda3fb8c6a1618467afccf9cb0d989744413810712"
     },
     "assets/combat/greek-marathon-keeper-attack.webp": {
       "sourceHash": "6077bff0a4257b66d95c1a1049d1bbcb09fbbc8fb7db9667febe81fc8d01a32e",
@@ -3420,13 +3420,13 @@
       "phoneHash": "4ea307f04180c74f8df10fae6d359077a8478a24c0bd9e1f7242cf02b163f94e"
     },
     "assets/greek-drama/chthonic-ismene.png": {
-      "sourceHash": "73ea9c0504277380a52dcc04fbf4eac0df658dec278d9210f80430a0e37f16c5",
+      "sourceHash": "109a2a40ccce65001991af5302d22c92575d9ad3b48fe724954d2df5baf70c23",
       "stage": "assets/optimized/stage/png/greek-drama/chthonic-ismene.webp",
-      "stageHash": "4517c88c9ee379744a1ecb98a17c52815a97ed5424df768243774f14ea83f168",
+      "stageHash": "2ec665c2358d2803758bcbb79cae668cce52a822e70e3e222d88e78a8f312c47",
       "card": "assets/optimized/card/png/greek-drama/chthonic-ismene.webp",
-      "cardHash": "95e355ca2bd8424dfb1b19250eb28ea42c782300a003fbff30ae76f26200392d",
+      "cardHash": "d28f1b87e79abf6b725bdbdabfb1de75311605d5fd3e880e22717ba9c125b063",
       "phone": "assets/optimized/phone/png/greek-drama/chthonic-ismene.webp",
-      "phoneHash": "5443406204d51a0b7afec0b707ee9369e15369100def46b32b9f2aecedfef8a5"
+      "phoneHash": "b79ac792ac312bc57d73885088ff11d3be9a7a17aecfe44805e3bede1ecc1903"
     },
     "assets/greek-drama/chthonic-neighbor.png": {
       "sourceHash": "8d37d52aa924f1432fe751eb2c99daee8c6136c4507a36550f914b6948e34401",
@@ -6398,6 +6398,384 @@
       "phone": "assets/optimized/phone/webp/greek-drama/thracian-shore-night.webp",
       "phoneHash": "6d7f6e2d4d1899a0a016192cba7758d69a65e1c3283c38eee67c281de52b3826"
     },
+    "assets/greek-drama/tiresias-common-brace.png": {
+      "sourceHash": "c86c4ff7ba38ff2dbbd614071c4e480c7294942b77aae83932a8a7121701d9db",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-common-brace.webp",
+      "stageHash": "e54efb9afe0e1a8312728da7c33ab71ee6a1041eb05a780c3a9b21680ae49bce",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-common-brace.webp",
+      "cardHash": "cc61a9af24e695be16a652fdf911f7c8521c34d7dbfe3521c3b22292b271a943",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-common-brace.webp",
+      "phoneHash": "2f0634773738559f9252484b967ea1e5263daf80275cb582a99eeeb78256c291"
+    },
+    "assets/greek-drama/tiresias-common-happy.png": {
+      "sourceHash": "469292481e66993857ff3643937bcca3271022d29b33ff1d07fe57f67e02baad",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-common-happy.webp",
+      "stageHash": "db84126d6dc891c5dccf297c60969e88ffd29b2172fdb6f09518877516e41935",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-common-happy.webp",
+      "cardHash": "fc5f1a579d897cedb221d9d386230e9b9c8442d86c004cba384468b6ddc2e60a",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-common-happy.webp",
+      "phoneHash": "3951443c88d037a9e149d331a1f28301c043d863be36f05f2b96abf98d5581af"
+    },
+    "assets/greek-drama/tiresias-common-hit.png": {
+      "sourceHash": "438bc10e483c6488ad1ca2edcdeffc6dac4c8a160f4b04f6d1e89207d2d9714e",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-common-hit.webp",
+      "stageHash": "3593d8bef443c6007982721dd448060bb5e78958cf1d28ddea556ea8fcb0ea27",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-common-hit.webp",
+      "cardHash": "757000b660fcfa23c6ddd2313d234d9a000b1264a00c1cae97b05f3a6461e8de",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-common-hit.webp",
+      "phoneHash": "098666b0b6efe87733b0b1eae98a6ebc12c032cf617e9c3436eff0a4a4f3b13f"
+    },
+    "assets/greek-drama/tiresias-common-neutral.png": {
+      "sourceHash": "eb7b972d035f098d53ace78595048f4a95f1d16666494ce81f6e0e039781af14",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-common-neutral.webp",
+      "stageHash": "6819ba61f5ccc81a77eabbec50d57b8b1c1f99271a92f240988e71dd77cfb9f0",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-common-neutral.webp",
+      "cardHash": "5fd69e5a952a55e8ddc802b5480b7e395f46e55184a717618908ed46a2717cae",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-common-neutral.webp",
+      "phoneHash": "18db6d615fe7302a9309b243db16a9fb0b5c1167d40985211786c170c48e7eba"
+    },
+    "assets/greek-drama/tiresias-common-sad.png": {
+      "sourceHash": "333eeb1a861279888ce11f9b98692de6bf6df63e9c6e4d1a4140b59d9bc9f266",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-common-sad.webp",
+      "stageHash": "35db2a6bb3dc046f46c1a6ae8108eb3db9c201f2e7d494900597161b1175bde5",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-common-sad.webp",
+      "cardHash": "bedf292522c1f37cd0f5791315ee15bfd9859850b798a8fe3d011315560cdacb",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-common-sad.webp",
+      "phoneHash": "3878136e6df7418602f64ae48c9b04efa09e2fee326b8e6a402c175445496d4e"
+    },
+    "assets/greek-drama/tiresias-common-sleep.png": {
+      "sourceHash": "72f29ee15e2a10913957117dc2977b4f08957848491fff3e7d8cd11bf7bddffa",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-common-sleep.webp",
+      "stageHash": "0d2d2f84b32b774aa9e7a9873ca09245ca496409f7c84c3e5f1c4008b997a3e7",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-common-sleep.webp",
+      "cardHash": "43724ae13d68dea69b2f4d39749aa39f7b28287662cb922f90d84fb2dd840831",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-common-sleep.webp",
+      "phoneHash": "c189eda9d9ec3aeea9584e6e5e2cf67c63bf19aad8988de34db80e829f2692af"
+    },
+    "assets/greek-drama/tiresias-common-strike.png": {
+      "sourceHash": "598c83916f8b4dc17953cce8bedf018bd268c4bee597132f26388588c12930cc",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-common-strike.webp",
+      "stageHash": "a9b665dac86da77370873529768d7cc20f764fd3a3bfd16afcde6c451b1f436f",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-common-strike.webp",
+      "cardHash": "fa3e9da5e7524e7f997000cb64bac65df4bb5025264ac69107f38763be28db1c",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-common-strike.webp",
+      "phoneHash": "7651d6bc5aea03c0ab59a184fc5cee3ceec1abb36c6fb57995add1df95ab6fc1"
+    },
+    "assets/greek-drama/tiresias-epic-brace.png": {
+      "sourceHash": "afab49738d7488911255c1e3cd34620f068cd364da8e8d2e81c4767ff040c267",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-epic-brace.webp",
+      "stageHash": "dfa4b072fe71287af0f30aaa4cdea4fb0d61b57b56edf564f977476744677ffe",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-epic-brace.webp",
+      "cardHash": "cfb97d12aebc674e08d468f2fe9659713a3c32154dc91a18484943fce951a854",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-epic-brace.webp",
+      "phoneHash": "5663982075a99ca45c370d8803b39a85a6119b53cadc0f6d71a55b92f8a55919"
+    },
+    "assets/greek-drama/tiresias-epic-happy.png": {
+      "sourceHash": "2377af7ed1d2050b92687169f22b87c92b87b0702a034dfa5f086cf69d2982cc",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-epic-happy.webp",
+      "stageHash": "b335bcc0b0e49c694e3a5c5925e6569ae2f87816950db884a98ffa7a3a05e964",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-epic-happy.webp",
+      "cardHash": "4d33b95c27b2671452ab7598848875ad24c2faac4afcf14585b60086c6220ffa",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-epic-happy.webp",
+      "phoneHash": "ca25daad77a0d5bb9532758edaade0a431add25babd59b38a0dcf1d19d4df1ea"
+    },
+    "assets/greek-drama/tiresias-epic-hit.png": {
+      "sourceHash": "1e9077f53908788c5553821618a20d86517bca748c8a6eff8d9c9d56b0f3e108",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-epic-hit.webp",
+      "stageHash": "f953591528887e1bdbd3e1485c3fecda79d0d86c9bf0690d6072cad4e6b2975f",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-epic-hit.webp",
+      "cardHash": "f69f285b9d94de8f071127ac8d58fb9f934d7841b984076ccf413f6cb5e65a7f",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-epic-hit.webp",
+      "phoneHash": "60c13bca8a75453d3e7118cece4d345e93ad9459aa6204f6bd90e2879e35c344"
+    },
+    "assets/greek-drama/tiresias-epic-neutral.png": {
+      "sourceHash": "f0bfcbbd80942f94c53d64379a66a8158b6bee8573cb81608a61a78b4d5cf400",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-epic-neutral.webp",
+      "stageHash": "15d25c20982a0a00770690995dac0763403788c19f09fde9115ce68018d431d0",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-epic-neutral.webp",
+      "cardHash": "d716925818d6d72318600b591fec39d8d31732395ec1b337fdcd8d6b45aba1b4",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-epic-neutral.webp",
+      "phoneHash": "f875355144214f3a45ae25fecbbbb90e6c09436f97cdd42ce0c3398aaad4bbcb"
+    },
+    "assets/greek-drama/tiresias-epic-sad.png": {
+      "sourceHash": "e0b78f65fc05455ece01789635ccdd1cc291d2195ad5f1b9b3197f5c6029854b",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-epic-sad.webp",
+      "stageHash": "15d59cea8e156788b86c32c44cd331a3f3c1983a8f11c8ea8a75c5b42f935164",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-epic-sad.webp",
+      "cardHash": "01a39a77db8c2cda79a8e75237e8e9b23e09cd0e3727159b769495cc721943a0",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-epic-sad.webp",
+      "phoneHash": "0dacd1204410e071790c0656edde6b25ef3994262cf5e2b2d0dc0ce505160130"
+    },
+    "assets/greek-drama/tiresias-epic-sleep.png": {
+      "sourceHash": "eb0d499c3956876a66114961670d6a9d36b95693bacd729ad2ee1e2cef19a002",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-epic-sleep.webp",
+      "stageHash": "29f4c2e09a522331e9bf4e905da53faa2730f3dcbcbf5b48acd1c831163bbc16",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-epic-sleep.webp",
+      "cardHash": "62ebd97ee078c5eaf87018dcb0a9aa0732023da9cd762b09c4c0fb3ae9c905b7",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-epic-sleep.webp",
+      "phoneHash": "128c59b47985e143cbe59a137a3a882c4f2a292c4a141d0410825b17b675fae5"
+    },
+    "assets/greek-drama/tiresias-epic-strike.png": {
+      "sourceHash": "ab0877f97273d09f03d51d8df4771f88789ad24d6dcbe5908ad27a513dc74e13",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-epic-strike.webp",
+      "stageHash": "dcd333bb935d1f677335566e95a8c110bab41d2a170e17e27d361861d8bc8197",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-epic-strike.webp",
+      "cardHash": "4f756f5f803cca661bf8cc8693d7aa2c9c7144f2b197f8c7ccf4245f4b09fe92",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-epic-strike.webp",
+      "phoneHash": "fb139f8b1e206f4d437ecf0e03bf9b4d23d7014a7464db0add817f7d4e729c4c"
+    },
+    "assets/greek-drama/tiresias-legendary-brace.png": {
+      "sourceHash": "5345c3dd2235ec5001e6fde217a5cb073e0f5475b4b5ee5b0f3d423d4a871f68",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-legendary-brace.webp",
+      "stageHash": "02fe0a8eb2ede804d8de1f5cd32ed48ee615faa8c36ccff7bbb418676d525659",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-legendary-brace.webp",
+      "cardHash": "fd0d53b729f626efdfc612c33eb33fefec2cca8653af2c368af7e8c594aa139f",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-legendary-brace.webp",
+      "phoneHash": "b9c1709755700557180b449ac6e98945f933f4d1741b756e88ce79fdb3c058db"
+    },
+    "assets/greek-drama/tiresias-legendary-happy.png": {
+      "sourceHash": "26f854819ee6c6761a87cfda502e486fd23efaa86d7638238604f36d58662aff",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-legendary-happy.webp",
+      "stageHash": "b5a0664357c57c03659c29b5622aedc99ab304899565df6097db52d0717be8c1",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-legendary-happy.webp",
+      "cardHash": "6f99290fca1826299c68ae736cf408f38d9844753e4f0764476a11e198f0227d",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-legendary-happy.webp",
+      "phoneHash": "26297fb78296746434aa90b88e401ca0515bc577cd8075bd6aabfa6faf43e371"
+    },
+    "assets/greek-drama/tiresias-legendary-hit.png": {
+      "sourceHash": "6596c00b711b736854fd88a1307c54d8c103c0ffbc7af778921f80c7aba47a1a",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-legendary-hit.webp",
+      "stageHash": "6f31390cf37fd6cb3dcbaf0a95406f34fe1d2f60526c45f6c1d0df3e0abf54a5",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-legendary-hit.webp",
+      "cardHash": "622d29e65f93223792e5d66b2dc24bc713d768d30f714a70aa527cd0d2266cbf",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-legendary-hit.webp",
+      "phoneHash": "cad01072c6477eef8b62d2a6fa23d442881e906d82e1482e48cfe69a205908d8"
+    },
+    "assets/greek-drama/tiresias-legendary-neutral.png": {
+      "sourceHash": "2dad5cc42ad0e718d5e1c8a6be949a20a24e52684cce733e21fed3f2efc22697",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-legendary-neutral.webp",
+      "stageHash": "5c8c706af53a5d1464f44b9160814cc15af096951d1c6c5dae9c907d6dd3347c",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-legendary-neutral.webp",
+      "cardHash": "b9af3648dca0118be3b19e31f019bc4773a3c66acffbe28631bc219744663fb3",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-legendary-neutral.webp",
+      "phoneHash": "e9b40db90d2675508e43f9052bf38d95e3ce82f633d58b2c005eced2fbbf70b4"
+    },
+    "assets/greek-drama/tiresias-legendary-sad.png": {
+      "sourceHash": "412cbd8b64810193a8ce3cc83725affc443bfe71185f606aea7d073f7a172fc5",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-legendary-sad.webp",
+      "stageHash": "82b5f49456b50d576504a75b067c98eda1373ba66852c146c8a11a1977877dd8",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-legendary-sad.webp",
+      "cardHash": "7f7a69a1c1797d1221669a99a1e0e1edfe75e91bf10674365d5d72f59e3722fe",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-legendary-sad.webp",
+      "phoneHash": "d9221609a7abd6706952b42cf56b9e77dc2028450f199da065e813611abdebb3"
+    },
+    "assets/greek-drama/tiresias-legendary-sleep.png": {
+      "sourceHash": "a8f134f1e36f53026453bde937f16e6021be9fb7ff8cb599573b9fcab976a67b",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-legendary-sleep.webp",
+      "stageHash": "dcb030c22617209a84c3e849deeec1c8927f170531d0333ae28b8255579b5ce6",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-legendary-sleep.webp",
+      "cardHash": "3e8f35266349ed4e152519737c46d7bd0a2394e24c88dde9473f987c40d122e7",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-legendary-sleep.webp",
+      "phoneHash": "89575863df0a263124d5a5cf1f4368a6cc153672612203af259c76ef2b0b424e"
+    },
+    "assets/greek-drama/tiresias-legendary-strike.png": {
+      "sourceHash": "4befb8540530a986512125c76515ded964785ac6913bf20d160c19cf5ce4668d",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-legendary-strike.webp",
+      "stageHash": "2a2ad3634a6fed8845857818a5a39c3750561cf041619e2ae86e50dd34ffa778",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-legendary-strike.webp",
+      "cardHash": "d1faa5887e9ae6c7de22790df5cdc79bda35e19c96a75efd6ffde6dcc3e7a51d",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-legendary-strike.webp",
+      "phoneHash": "91f38b6ac59aa508a02b5dbe1af12546c3949f15dfa0471a0328c3b0867aafcc"
+    },
+    "assets/greek-drama/tiresias-mythic-brace.png": {
+      "sourceHash": "2edeb651bd3595473cc08ef4d5f232e4669369ad04cba76b79016dd5d778d0b0",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-mythic-brace.webp",
+      "stageHash": "831ef66df994a516e00a64e6091aa43c31314a3887747d2f7568bcf0e5ff92a3",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-mythic-brace.webp",
+      "cardHash": "2e35eea5f5eaa19cfa745339c1eb33703a38f48926a29212fa8d2af11d28720d",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-mythic-brace.webp",
+      "phoneHash": "9b00562022a8ccecb8c61c3b9f17e77b919f296d2fa2db813c0ae4834f2f2de2"
+    },
+    "assets/greek-drama/tiresias-mythic-happy.png": {
+      "sourceHash": "be10850e39ab405e27cdc1ec303b31fd2933dda63823d5c054cca4edd1771aa9",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-mythic-happy.webp",
+      "stageHash": "d31ccc2c030a241c66446489fd9ada60ca4d4ad22cd54ecc59ac906b747a8732",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-mythic-happy.webp",
+      "cardHash": "7c2281acb4550a8d45c3ca279d925f904358d3b08d104b28521a1ffa716dff42",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-mythic-happy.webp",
+      "phoneHash": "e2f196f4708d8ad0c66837ca71e392f5c1dcd73205ab3f109f40c55e617c9536"
+    },
+    "assets/greek-drama/tiresias-mythic-hit.png": {
+      "sourceHash": "0e87ccbe4973a5a358aa587edc414d41fd814041354aa733f263986d8c046cc1",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-mythic-hit.webp",
+      "stageHash": "c0fddf1736859a777667040aa5deeafd6aa8672afa5ee7af951c1395285bc14d",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-mythic-hit.webp",
+      "cardHash": "7ea65c15360784944a91439d323e221fae6bf4e091e0f329a2c24d3b73a71704",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-mythic-hit.webp",
+      "phoneHash": "97169276a7f0c466989592a0ed4def41fc523f6e675080fafd4d54a41cfda0b4"
+    },
+    "assets/greek-drama/tiresias-mythic-neutral.png": {
+      "sourceHash": "14ba734bb45add95185558254125c65f99ee361120cbe82814a4a08f67d9d492",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-mythic-neutral.webp",
+      "stageHash": "2a3c02150b02fa15717194ac7385a1bca84517cd575c2f3cc18132e058e6a943",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-mythic-neutral.webp",
+      "cardHash": "8b5903cf5dd8f343776fd658fae3ba7eb9bfc24515761cdef410034423aaace7",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-mythic-neutral.webp",
+      "phoneHash": "45e6337a2de2dde448c69bd42ba65b62cbdce5d94964af20cf58f078d4e2601c"
+    },
+    "assets/greek-drama/tiresias-mythic-sad.png": {
+      "sourceHash": "3ff7cd3ab2440f0b5e3174db63967fa53020945771b08986077efe707b640ca0",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-mythic-sad.webp",
+      "stageHash": "94ac4ab1e6082566b502276e41e9f9534e14625373f79b1a69972a6bf42d26b7",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-mythic-sad.webp",
+      "cardHash": "17455ff404351a76b152dd9a96cbfc78185db72c08f88d1e45a8faeb7575111c",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-mythic-sad.webp",
+      "phoneHash": "6f5c169b955f5341fe93250215d398202577f9d5dba3d84cc7db85689cde92b0"
+    },
+    "assets/greek-drama/tiresias-mythic-sleep.png": {
+      "sourceHash": "f1c31ba56619e5aeb08ac21ef1c7dd31ed10f84a66d0def811949da7287d62cf",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-mythic-sleep.webp",
+      "stageHash": "296eba327b7a4be4ffe0badfff1e59cca71c0d842e5cc4f9331ed9a23a36e7bf",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-mythic-sleep.webp",
+      "cardHash": "080df0b22613517863acb912191160914a610d74735175b2b7393ed74303a5dd",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-mythic-sleep.webp",
+      "phoneHash": "91c61845ed3fc949f7957993869e86c1d5ba1cc94d47aeb6578794781638ec3b"
+    },
+    "assets/greek-drama/tiresias-mythic-strike.png": {
+      "sourceHash": "6ab6bcfd6fd7a426c17766021cd67873a764645a0a6aef3bb214618053b1b964",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-mythic-strike.webp",
+      "stageHash": "3aa16ad21ea4423bde9445532a9e8508877c92bf48f6c7beee2b33ee1102ff27",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-mythic-strike.webp",
+      "cardHash": "fe116a54cf014b99cfb62f7fc380431a20711e645f5e5a419ae1740ab6b7710d",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-mythic-strike.webp",
+      "phoneHash": "aecfd4710f6af332f73f0c9959b8eb7414af87021d9fd207a224c321aa550032"
+    },
+    "assets/greek-drama/tiresias-rare-brace.png": {
+      "sourceHash": "e34b48a58e074eebfc66b9a2d69b5e25dba559d3b5ae4e469e08e4fa562232ce",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-rare-brace.webp",
+      "stageHash": "5c56114fc23fce0be998905bc1e86141e7e631332f65f1de3c44d10221c7fc0c",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-rare-brace.webp",
+      "cardHash": "9c428ef48d1e375eabe3013354b64ef09cfb61431818c95b7d4a4413bb0e2547",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-rare-brace.webp",
+      "phoneHash": "6ed0104473e3641305130b63c6146325539d6309835d29dc9cce433138ede783"
+    },
+    "assets/greek-drama/tiresias-rare-happy.png": {
+      "sourceHash": "be2a9b3cd5223e3252b2d8c56710171c1dccf42383d506eea8f17e517545e4f0",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-rare-happy.webp",
+      "stageHash": "1c01573d14e45934f1a691a436186f81d9aced4c183a8272254cc7f5f32e072f",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-rare-happy.webp",
+      "cardHash": "ddf6b6771b3ccd9bc5b2c36a3c0b34c155a22fa8daf52d045cd6182f70efaeff",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-rare-happy.webp",
+      "phoneHash": "63aac8862b0e0346f10ed5751393059cfe1e033976bb35ac9c1f5bfacb1443bc"
+    },
+    "assets/greek-drama/tiresias-rare-hit.png": {
+      "sourceHash": "b676b591ff21a220bf21f44b5ebb1dc6e9b9df9141b8c66bed85aa65e3adb7e4",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-rare-hit.webp",
+      "stageHash": "195dd434ea2336aea8cf80aea9b26b1a84a2ef77cd319279abe605416d5fbac5",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-rare-hit.webp",
+      "cardHash": "d4cdd24b370c662b50d3fb662efbb1f7313fe62af9d065907f7685637b758b8e",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-rare-hit.webp",
+      "phoneHash": "472d29170d51dfe39f66ac96326179924eaf540c6546e2b42632e601589242ee"
+    },
+    "assets/greek-drama/tiresias-rare-neutral.png": {
+      "sourceHash": "7fe077dffef230e6c5138584d660be7df102c7520c715dbf131d0eedcac93dd8",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-rare-neutral.webp",
+      "stageHash": "8cc251dd061d867a2f2e39fca2471217cde7ed31556c75be5a6c8193d621ffe0",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-rare-neutral.webp",
+      "cardHash": "1771723b473d7b1a3b7f87e4e792b44df33db3d6afbcc730ceb46b14d2177901",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-rare-neutral.webp",
+      "phoneHash": "0e30554d82abed1517f4cf1708c9d5155ce71c12fa9b16ccac4c37bd447a9b0a"
+    },
+    "assets/greek-drama/tiresias-rare-sad.png": {
+      "sourceHash": "4554d393321e298ba9450f425fd0958e7c9727fcf567e9d86ce28c011e37dbba",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-rare-sad.webp",
+      "stageHash": "4caea5bbb5f1fc46d84113b04be08088ef789fb5b30e444394b9c8588d6ed5f3",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-rare-sad.webp",
+      "cardHash": "4ef2e2376f243b8a99c14822c37f57b8c13c4a8ea0c08dd47d5224d704942772",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-rare-sad.webp",
+      "phoneHash": "c0b2e2db58d90ae52ecb4a90b139620ff4d792eb57451d6544deaf0034f90917"
+    },
+    "assets/greek-drama/tiresias-rare-sleep.png": {
+      "sourceHash": "fd8a6d0120c283818288002489874eff560cd59ddc0ab6ecf08abeaf67a5e037",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-rare-sleep.webp",
+      "stageHash": "fd7c8bd260fe574e09b128c302b9567f82ff515432ede572c0b54ac347ee884d",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-rare-sleep.webp",
+      "cardHash": "6537e1f1b726d7df9ceb94f6524031f1d81d7312f9603d6cad526aea9ab3f9b2",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-rare-sleep.webp",
+      "phoneHash": "0d7ac4535be87aae2248b3a28f94cd71ffb1c5025eb709d8308a1b975b149cb9"
+    },
+    "assets/greek-drama/tiresias-rare-strike.png": {
+      "sourceHash": "f2468806161889b8813771d7be21ffe31e7da0c31220de49e99ae321a0b0af1b",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-rare-strike.webp",
+      "stageHash": "218e15a05981b3c42342d1e39dcfec126dde866a76f358e24588515ac6ee3282",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-rare-strike.webp",
+      "cardHash": "670f49736fae660e95aa331f10fa222b384b70b45cc17416d5d530d4515bade3",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-rare-strike.webp",
+      "phoneHash": "1775eb0ad8bb7906b0e85da845f62b3abf55adf2fe0070ff40f94ba3e21f4ede"
+    },
+    "assets/greek-drama/tiresias-uncommon-brace.png": {
+      "sourceHash": "d8cc353c973c702601adcc2bcb5b06a2baf7657aed1f66e2eda93156eebd200b",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-uncommon-brace.webp",
+      "stageHash": "f9b944bb4f093a32f9a0dda4f17bd3f64e79c85508f4deb2a651e030e1788d9d",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-uncommon-brace.webp",
+      "cardHash": "8aef62a49ee333260fea3fd1dc04456666cda4ad403d233b6705cb22a0ad9f2c",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-uncommon-brace.webp",
+      "phoneHash": "fe3387e71908c487334fea3cd835d8056003f126f3be90493d4228ca3634e5e8"
+    },
+    "assets/greek-drama/tiresias-uncommon-happy.png": {
+      "sourceHash": "682424dd1223c68eb5e53a97d4151dd4bb589924b94df8786a07d39c365ffb82",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-uncommon-happy.webp",
+      "stageHash": "1d0b85083816b4810149b91fc4dc96576232948017a8666cd8a4675e7ab1ad51",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-uncommon-happy.webp",
+      "cardHash": "889940c6574683af4ade37728e1dc11987ba73cd63a434d2d9f8e17393e987ba",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-uncommon-happy.webp",
+      "phoneHash": "b589cf04e7a5235448deebc0f679e16a79a29b7fd72695174fa82a1abedfcb4e"
+    },
+    "assets/greek-drama/tiresias-uncommon-hit.png": {
+      "sourceHash": "6e5278a153f1b1b2d099c5e22aecce125f4d9e224050e01b7e7f7b27cf1841b0",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-uncommon-hit.webp",
+      "stageHash": "477885bc3abe64613f48bcd2250fab8389a8757074264824161a2462e6ec6e14",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-uncommon-hit.webp",
+      "cardHash": "0945f1305cf6f16e49fa94edd030207d777400f765fd54ce612008ccde7f2a69",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-uncommon-hit.webp",
+      "phoneHash": "53b14914be2282ca6ec5c4a15ddd26cff947271ad9bd8208509d3ebf42c2ba1d"
+    },
+    "assets/greek-drama/tiresias-uncommon-neutral.png": {
+      "sourceHash": "14bce0efba71a8f27b47960a717efe742054b41313c016a23de68c78a7b0dcdf",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-uncommon-neutral.webp",
+      "stageHash": "8e1ce275128bd18734017f09c467893b8dd318154e97da277b3f0fcefada9519",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-uncommon-neutral.webp",
+      "cardHash": "03093110690156ec0bed6b255a92092184a9b52fb378bf2095e5f30fe256b272",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-uncommon-neutral.webp",
+      "phoneHash": "a363052d5d190bcb693ca97d687c397ccf2c374c2c22cacbcb666969a5b42e24"
+    },
+    "assets/greek-drama/tiresias-uncommon-sad.png": {
+      "sourceHash": "6cc33f6ed870fa71fd2462a7547a69d79fef14fcf4f988b4f5df53f99696d689",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-uncommon-sad.webp",
+      "stageHash": "55bfd1b386c1a5ed5b1e8de453956848badbe955e7c17282f29e8056d152d803",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-uncommon-sad.webp",
+      "cardHash": "9eeb436f5bf613ce97ca951f7d0763e2fafa48d37508c62739adaf0ead00a93b",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-uncommon-sad.webp",
+      "phoneHash": "8cc43fff41bbc2ec7fba8af168d91ae1694a6501f07304976f826a4abe805e89"
+    },
+    "assets/greek-drama/tiresias-uncommon-sleep.png": {
+      "sourceHash": "66b7245271465b5bf3231b7c891f24024bb8bb0c6e53d6d5a4600cec3739cff6",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-uncommon-sleep.webp",
+      "stageHash": "c3b2006c2b9b331a5ff883bad15daa2a31ef6ebf04b8ed95d8fd01ffec3ca74e",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-uncommon-sleep.webp",
+      "cardHash": "c216b6a38b6ded49d1489216ac7dbd4852392d882d2a5312f7a4774285e2785a",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-uncommon-sleep.webp",
+      "phoneHash": "4cd29eca8a3e88cb7080fe8d69e02d9475af97218e2e70758be07556b3e44b14"
+    },
+    "assets/greek-drama/tiresias-uncommon-strike.png": {
+      "sourceHash": "4d5b4aa4499556e6b16508fe65f9f0659dbb4473e2404ce99bc66fcb8b32cab9",
+      "stage": "assets/optimized/stage/png/greek-drama/tiresias-uncommon-strike.webp",
+      "stageHash": "2943fa2beed5c54c1d08f735ad50f93fb76b9cd23003dc86a26d03243d58ed4c",
+      "card": "assets/optimized/card/png/greek-drama/tiresias-uncommon-strike.webp",
+      "cardHash": "450789b8ff56311f3dbf5ef60c241f2371fbb6069964538c47b991f00106cc95",
+      "phone": "assets/optimized/phone/png/greek-drama/tiresias-uncommon-strike.webp",
+      "phoneHash": "8ecd9978d1b725c1eedc115f3a825222345f3e57196de01c8872d0916b770d19"
+    },
     "assets/greek-drama/troezen-coast-day.webp": {
       "sourceHash": "02aac2a87408fb016b57843310858fa4fed5c37e81ed7248a617b71400f24c62",
       "stage": "assets/greek-drama/troezen-coast-day.webp",
@@ -8424,13 +8802,13 @@
       "phoneHash": "ab1142af523aa7426fc83eb9c98a353321d49b4ee068d0553eeae106c03163b7"
     },
     "assets/sleep/residents/greek-ismene-sleeping.webp": {
-      "sourceHash": "3774e1cf06924b31cfd894a3b7183189a85abd194319f34d8e1d4abf69d5c0b4",
+      "sourceHash": "cfa707208f2c42e360273c1ba78e6d92be05f592da882fed45bac52fb4969f21",
       "stage": "assets/sleep/residents/greek-ismene-sleeping.webp",
-      "stageHash": "3774e1cf06924b31cfd894a3b7183189a85abd194319f34d8e1d4abf69d5c0b4",
+      "stageHash": "cfa707208f2c42e360273c1ba78e6d92be05f592da882fed45bac52fb4969f21",
       "card": "assets/optimized/card/webp/sleep/residents/greek-ismene-sleeping.webp",
-      "cardHash": "02329c381e4d69061d412ce3f82e2838525fd219d4564929a3ed2cd73bbd8e98",
+      "cardHash": "3afbdaeb465562be268cdaf7d30f5b8743742c8cd2753d7449fc305c4ba86b63",
       "phone": "assets/optimized/phone/webp/sleep/residents/greek-ismene-sleeping.webp",
-      "phoneHash": "943b03ed34771cfdd7fb14565792b402afccf0225123b1c5f5e3f934635b11ef"
+      "phoneHash": "3c971ed67830b1d5b4b197863507524d14d27f95e4c8fef408e48107660a74ef"
     },
     "assets/sleep/residents/greek-marathon-keeper-sleeping.webp": {
       "sourceHash": "ee356fdbaad6aec965bf301255c718196c3228aa559cabc08757ceae32135d81",

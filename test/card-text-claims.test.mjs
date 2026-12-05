@@ -58,7 +58,7 @@ const knows = (w, actor, book) =>
   claimsIn(book).every((c) => w.knowledge.known[actor]?.[c.id]?.kind === "read");
 const meeting = (place) => {
   const w = createWorld();
-  for (const id of ["pond-greek-harbor", "pond-willows-landing"]) w.crossings[id].discovered = true;
+  w.crossings["pond-greek-harbor"].discovered = true;
   w.actors.vale.place = place;
   return w;
 };

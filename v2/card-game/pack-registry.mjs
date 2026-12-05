@@ -458,7 +458,8 @@ export const entityActive = (world, id) => entityLive(world, id, false);
 // off or unmounted, but its own conditions may not hold yet.
 export const entityShown = (world, id) => entityLive(world, id, true);
 export function entityEnabled(world, id, saved = false, lockView = false) {
-  if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id))
+  if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) ||
+    (world.actors?.[id]?.fate?.state === "grave" && !humanAvatarIds.includes(id)))
     return false;
   if (!saved && !coordinateEntityActive(world, id)) return false;
   // A pack switched off sleeps where it stands (rules 98, pack-toggle.mjs).
@@ -488,6 +489,7 @@ export function entityEnabled(world, id, saved = false, lockView = false) {
               (c) => !["connected_humans", "humans_at"].includes(c.kind),
             )
           : requires,
+        currentActor(world),
       ) ||
         (!saved && !conditionsMet(world, e.packId, e.appearsWhen)) ||
         !sectionAllows(world, pack, id, conditionsMet))) ||
@@ -614,7 +616,7 @@ function choiceFeasible(
   mode = null,
   turn = world.turn,
   offered = null,
-  { allowFullHands = false } = {},
+  { allowFullHands = false, checkReceipt = turn < world.turn } = {},
 ) {
   const atTurn = turn === world.turn ? world : { ...world, turn };
   const state = packState(world, pack.id);
@@ -625,6 +627,9 @@ function choiceFeasible(
     (choice.humanOnly && !controlledByHuman(world, actor)) ||
     // A repeating give fires again once its output is used up (rules 95).
     (owns(state.receipts, choice.id) && !choice.repeats) ||
+    (checkReceipt &&
+      choice.effects.length > 0 &&
+      Object.values(state.receipts).includes(world.turn)) ||
     (choice.on ?? null) !== mode ||
     (choice.for !== undefined && choice.for !== actor) ||
     (pack.release &&
@@ -779,11 +784,11 @@ export function applyHoldChoices(world) {
 // Choices marked "on": "wait" are what a human traveler notices by Waiting
 // at their place. One feasible sign commits per Wait; the
 // run seed and the signs already seen pick which, so each run has its order.
-export function packWaitChoice(world, actor) {
+export function packWaitChoice(world, actor, { checkReceipt = false } = {}) {
   if (!controlledByHuman(world, actor)) return null;
   const signs = packDefinitions.flatMap((pack) =>
     (pack.choices || [])
-      .filter((c) => choiceFeasible(world, pack, c, actor, "wait"))
+      .filter((c) => choiceFeasible(world, pack, c, actor, "wait", world.turn, null, { checkReceipt }))
       .map((c) => ({ packId: pack.id, choiceId: c.id, actor })),
   );
   if (!signs.length) return null;
@@ -930,7 +935,12 @@ export function applyPackChoice(
     authored = pack?.choices?.find((c) => c.id === action.choiceId),
     choice = authored && located(world, authored);
   const offered = mode === "give" ? action.item : null;
-  if (!choice || !choiceFeasible(world, pack, choice, action.actor, mode, turn, offered))
+  if (
+    !choice ||
+    !choiceFeasible(world, pack, choice, action.actor, mode, turn, offered, {
+      checkReceipt: true,
+    })
+  )
     throw new Error("That choice is no longer available.");
   if (!choice.effects.length) return choice;
   const state = packState(world, pack.id);
@@ -1013,6 +1023,8 @@ export function applyPackChoice(
     }
     if (e.kind === "choose") state.choices[e.key] = e.value;
     if (e.kind === "set_flag") state.flags[e.key] = e.value;
+    if (e.kind === "bury" && world.actors[e.actor]?.fate?.state === "shade")
+      Object.assign(world.actors[e.actor].fate, { state: "grave", buriedAt: world.turn });
     if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);
     if (e.kind === "fetch_item") {
       world.items[e.item].holder = choice.at;

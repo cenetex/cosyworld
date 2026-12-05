@@ -18,7 +18,8 @@ RUN cargo chef prepare --recipe-path /app/recipe.json
 FROM chef AS dependencies
 
 COPY --from=planner /app/recipe.json /app/recipe.json
-COPY v2/ai-model-rust /app/v2/ai-model-rust
+COPY v2/ai-model-rust/Cargo.toml v2/ai-model-rust/Cargo.lock /app/v2/ai-model-rust/
+RUN mkdir -p /app/v2/ai-model-rust/src && printf '' > /app/v2/ai-model-rust/src/lib.rs
 
 # Cache third-party Rust dependencies in a separate layer.
 RUN cargo chef cook --release --recipe-path /app/recipe.json

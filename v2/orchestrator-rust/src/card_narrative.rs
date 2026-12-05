@@ -41,6 +41,12 @@ mod custody;
 mod dream;
 #[path = "card_narrative/elysium.rs"]
 mod elysium;
+#[path = "card_narrative/entity_profiles.rs"]
+mod entity_profiles;
+#[cfg(test)]
+use entity_profiles::i_am;
+pub(crate) use entity_profiles::known_card;
+use entity_profiles::{base_profiles, kind, name, names, own_i_am, profiles, seed_sentence};
 #[path = "card_narrative/expression.rs"]
 mod expression;
 #[path = "card_narrative/fallback.rs"]
@@ -75,6 +81,8 @@ mod reflection;
 mod reflections;
 #[path = "card_narrative/route_policy.rs"]
 mod route_policy;
+#[path = "card_narrative/senses.rs"]
+mod senses;
 pub(crate) use reflections::shared as shared_reflections;
 #[path = "card_narrative/instruction.rs"]
 mod instruction;
@@ -191,118 +199,6 @@ fn admit(limits: &mut RateLimiter, client: IpAddr, now: Instant) -> bool {
         && limits.allow("card-text-hour".into(), PER_HOUR, now)
 }
 
-fn base_profiles() -> &'static Value {
-    static PROFILES: OnceLock<Value> = OnceLock::new();
-    PROFILES.get_or_init(|| {
-        let mut profiles: Value =
-            serde_json::from_str(card_assets::text("card-game/entity-profiles.json"))
-                .expect("embedded entity profiles");
-        // World packs mounted on the table add their places and residents. The
-        // browser reads the same compiled file, so ids and personas agree.
-        let packs: Value = serde_json::from_str(card_assets::text("card-game/packs.json"))
-            .expect("embedded card world packs");
-        let map = profiles.as_object_mut().expect("profiles");
-        let boardy: Value = serde_json::from_str(card_assets::text("card-game/boardyai.json"))
-            .expect("BoardyAI guest");
-        for pack in packs["packs"]
-            .as_array()
-            .expect("pack list")
-            .iter()
-            .chain(std::iter::once(&boardy))
-        {
-            for (collection, kind) in [
-                ("places", "location"),
-                ("avatars", "avatar"),
-                ("items", "item"),
-            ] {
-                let Some(entities) = pack[collection].as_object() else {
-                    continue;
-                };
-                for (id, entity) in entities {
-                    let mut profile =
-                        json!({"kind": kind, "name": entity["name"], "pack": pack["id"]});
-                    // An avatar is only its seed sentence; card text is for the table.
-                    if kind != "avatar" {
-                        profile["persona"] = entity
-                            .get("persona")
-                            .or_else(|| entity.get("seed"))
-                            .unwrap_or(&entity["text"])
-                            .clone();
-                    }
-                    if kind == "item" {
-                        profile["text"] = entity["text"].clone();
-                    }
-                    for field in PROFILE_FIELDS {
-                        if let Some(value) = entity.get(field) {
-                            profile[field] = value.clone();
-                        }
-                    }
-                    assert!(
-                        map.insert(id.clone(), profile).is_none(),
-                        "duplicate card profile {id}"
-                    );
-                }
-            }
-        }
-        let cast: Value = serde_json::from_str(card_assets::text("card-game/shared-cast.json"))
-            .expect("shared cast");
-        for human in cast["avatars"].as_array().expect("human avatars") {
-            if human["id"] == "vale" {
-                continue;
-            }
-            for (entry, kind) in [
-                (human, "avatar"),
-                (&human["home"], "location"),
-                (&human["item"], "item"),
-            ] {
-                if let Some(id) = entry["id"].as_str() {
-                    let mut profile =
-                        json!({"kind":kind,"name":entry["name"],"pack":"shared-homes"});
-                    if kind == "avatar" {
-                        profile["seed"] = entry["seed"].clone();
-                    } else {
-                        profile["persona"] =
-                            json!(entry.get("text").or_else(|| entry.get("effect")));
-                    }
-                    map.insert(id.into(), profile);
-                }
-            }
-        }
-        // Sense lines and pronouns for the speaker's own view (P3); rules never read them.
-        let senses: Value = serde_json::from_str(card_assets::text("card-game/senses.json"))
-            .expect("embedded senses");
-        for (key, field) in [("places", "sense"), ("pronouns", "pronouns")] {
-            for (id, value) in senses[key].as_object().expect("sense entries") {
-                let profile = map
-                    .get_mut(id)
-                    .unwrap_or_else(|| panic!("senses.json names unknown {id}"));
-                profile[field] = value.clone();
-            }
-        }
-        profiles
-    })
-}
-/// Pack fields the voices read; `sense` and `pronouns` are perception's.
-const PROFILE_FIELDS: [&str; 6] = [
-    "seed",
-    "voice",
-    "idiolect",
-    "expression",
-    "sense",
-    "pronouns",
-];
-
-fn profiles() -> &'static Value {
-    base_profiles()
-}
-
-pub(crate) fn known_card(id: &str) -> bool {
-    profiles().get(id).is_some()
-}
-
-fn kind(id: &str, expected: &str) -> bool {
-    profiles()[id]["kind"].as_str() == Some(expected)
-}
 fn bounded(text: &str, limit: usize) -> bool {
     !text.trim().is_empty() && text.chars().count() <= limit && !text.chars().any(char::is_control)
 }
@@ -397,14 +293,14 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
         })
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Desire {
     items: Vec<String>,
     location: Option<String>,
     avatars: Vec<String>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Memory {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -415,7 +311,7 @@ struct Memory {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     signed: Option<Envelope>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Entity {
     id: String,
@@ -433,15 +329,19 @@ struct Entity {
     inner_life: Option<InnerLife>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     hope: Option<Hope>,
-    /// What this speaker shares with each other voice here (between.rs).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     between: Vec<between::Between>,
-    /// What this speaker notices now, chosen by the narrator (P3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     perception: Option<perception::Perception>,
     /// What this speaker remembers of the one it faces (P4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     recall: Option<recall::Recall>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    senses: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    seed: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    expression: Option<String>,
 }
 
 /// The avatar's rule-owned hope, in their own words.
@@ -486,7 +386,7 @@ struct Reflection {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     evidence: Vec<u64>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct CardOutcome {
     kind: String,
@@ -499,20 +399,20 @@ struct CardOutcome {
     #[serde(default, rename = "wantMet", skip_serializing_if = "Option::is_none")]
     want_met: Option<WantMet>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct WantMet {
     kind: String,
     target: String,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Travel {
     from: String,
     to: String,
     companions: Vec<String>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct AvatarOutcome {
     id: String,
@@ -522,14 +422,14 @@ struct AvatarOutcome {
     held_item: Option<String>,
     travel: Option<Travel>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct ItemOutcome {
     id: String,
     holder: String,
     location: String,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct TurnOutcome {
     card: CardOutcome,
@@ -538,7 +438,7 @@ struct TurnOutcome {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     observations: Vec<observations::Observation>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Context {
     #[serde(skip)]
@@ -666,6 +566,8 @@ fn valid(context: &Context) -> bool {
                 && e.facts.len() <= 16
                 && e.facts.iter().all(|s| bounded(s, 240))
                 && between::valid(context, e)
+                && senses::valid(e)
+                && senses::seed_valid(e)
                 && e.perception
                     .as_ref()
                     .is_none_or(|p| kind(&e.id, "avatar") && perception::valid(context, p))
@@ -732,6 +634,7 @@ fn valid_outcome(outcome: &TurnOutcome) -> bool {
             | "light"
             | "snuff"
             | "ring"
+            | "bury"
             | "refuel"
             | "cover"
             | "threaten"
@@ -1538,35 +1441,6 @@ fn entity<'a>(context: &'a Context, id: &str) -> &'a Entity {
         .expect("voiced entities come from the scene")
 }
 
-fn name(id: &str) -> String {
-    profiles()[id]["name"].as_str().unwrap_or(id).to_string()
-}
-
-fn names(ids: &[String]) -> String {
-    ids.iter()
-        .map(|id| name(id))
-        .collect::<Vec<_>>()
-        .join(" and ")
-}
-
-/// An avatar's one seed sentence ("Vale, the Lamplighter."); the rest is events (#1673).
-fn seed_sentence(id: &str) -> String {
-    profiles()[id]["seed"]
-        .as_str()
-        .map(str::to_owned)
-        .unwrap_or_else(|| format!("{}.", name(id)))
-}
-
-/// An avatar's first line: "I am" and its seed sentence.
-fn i_am(id: &str) -> String {
-    let seed = seed_sentence(id);
-    // "The Swede, ..." reads as "I am the Swede, ...".
-    match ["The ", "A ", "An "].iter().find(|a| seed.starts_with(**a)) {
-        Some(article) => format!("I am {}{}", article.to_lowercase(), &seed[article.len()..]),
-        None => format!("I am {seed}"),
-    }
-}
-
 /// The entity's own first-person words, with the persona its reflections grew.
 fn idiolect(entity: &Entity, part: Part) -> String {
     if kind(&entity.id, "location") {
@@ -1577,7 +1451,7 @@ fn idiolect(entity: &Entity, part: Part) -> String {
     }
     let profile = &profiles()[&entity.id];
     let mut text = if kind(&entity.id, "avatar") {
-        i_am(&entity.id)
+        own_i_am(entity)
     } else {
         profile["idiolect"]
             .as_str()
@@ -1614,7 +1488,7 @@ fn own_view(entity: &Entity, part: Part) -> String {
     if !system_voice(entity, part).starts_with("You are ") {
         return own;
     }
-    own.strip_prefix(&i_am(&entity.id))
+    own.strip_prefix(&own_i_am(entity))
         .map_or(own.clone(), |rest| rest.trim_start().to_string())
 }
 
@@ -1622,12 +1496,12 @@ fn own_view(entity: &Entity, part: Part) -> String {
 /// identity rather than direction (owner, 2026-11-03). A body-language or
 /// emoji voice keeps the shape its own check reads instead.
 fn system_voice(entity: &Entity, part: Part) -> String {
-    let mode = expression::mode(&profiles()[&entity.id]);
+    let mode = expression::of(entity);
     if part == Part::Line && mode != expression::Mode::Speech {
         return expression::direction(mode, &name(&entity.id));
     }
     if kind(&entity.id, "avatar") {
-        i_am(&entity.id).replacen("I am ", "You are ", 1)
+        own_i_am(entity).replacen("I am ", "You are ", 1)
     } else {
         String::new()
     }
@@ -1743,7 +1617,8 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
         return vec![(Section::Now, dream::transcript(context, entity))];
     }
     if waking::applies(context, &entity.id, part) {
-        return vec![(Section::Now, waking::transcript(context, entity))];
+        let woke = waking::transcript(context, entity);
+        return vec![(Section::Now, senses::unseen_text(context, entity, &woke))];
     }
     let id = entity.id.as_str();
     let own = name(id);
@@ -1813,6 +1688,10 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
         }
     }
     lines.push((Section::Now, conversation::presence(context, id)));
+    lines.extend(tagged(
+        Section::Now,
+        conversation::pronouns(context, entity, None),
+    ));
     lines.extend(tagged(Section::Now, custody::carrying(context, entity)));
     lines.extend(tagged(Section::Now, custody::hand(context, id)));
     if let Some(outcome) = outcome {
@@ -1921,7 +1800,7 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
         lines.push(match memory.kind.as_str() {
             // Now, not a log (#1537): a line sees this beat, not past deeds
             // in the present tense ("Vale gives the Lamp to Pip").
-            _ if part == Part::Line => continue,
+            _ if part == Part::Line && !(context.channel && memory.kind == "event") => continue,
             "expression" => (Section::Earlier, conversation::said(text, &own)),
             _ if lines.iter().any(|(_, line)| *line == event) => continue,
             _ => (Section::Memories, format!("I remember: {event}")),
@@ -1980,26 +1859,9 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
     // and the world, never from example utterances.
     let mut view = conversation::frame(context, entity, part, lines, mentions);
     if let Some(p) = perceived {
-        let custody = custody::carrying(context, entity)
-            .into_iter()
-            .chain(custody::hand(context, id))
-            .chain(custody::facts(context, id));
-        view.extend(tagged(Section::Directions, custody));
-        // What I remember of the one I face, then what I perceive now.
-        let memory = entity.recall.as_ref().map_or_else(Vec::new, |r| {
-            recall::lines(context, entity, r)
-                .into_iter()
-                .map(|l| (Section::Memories, l))
-                .collect()
-        });
-        for block in [memory, perception::lines(context, entity, p)] {
-            if !block.is_empty() {
-                view.push((Section::Now, String::new()));
-                view.extend(block);
-            }
-        }
+        perception::append_blocks(&mut view, context, entity, p);
     }
-    view
+    senses::unseen(context, entity, view)
 }
 
 /// Whether the entity heard a table line.
@@ -2134,14 +1996,15 @@ async fn speak(
         return Err(());
     };
     let tiers: Vec<_> = plan.links.iter().map(|_| AtomicU8::new(0)).collect();
+    let prompt = messages(prompt_context, prompt_entity, part);
+    let view = crate::ai_gateway::led(&prompt.lead, &prose(&prompt.assistant));
     let spoken = fallback::run(
         settings,
         deadline,
         plan.links.len(),
         |n: usize, attempt: u8, timeout: Duration| {
             let link = &plan.links[n];
-            let prompt = messages(prompt_context, prompt_entity, part);
-            let view = crate::ai_gateway::led(&prompt.lead, &prose(&prompt.assistant));
+            let (prompt, view) = (&prompt, view.as_str());
             let images = context.images.as_slice();
             let check = &check;
             let call = &call;
@@ -2163,7 +2026,7 @@ async fn speak(
                     response_format: None,
                     room_id: None,
                 };
-                let completion = request_voice_completion(&link.config, request, &view, images)
+                let completion = request_voice_completion(&link.config, request, view, images)
                     .await
                     .map_err(|error| {
                         if error.code() == "inference_invalid_response" {
@@ -2255,6 +2118,7 @@ fn messages(context: &Context, entity: &Entity, part: Part) -> Prompt {
             }
         }
     }
+    senses::blur(context, entity, &mut prompt);
     prompt
 }
 
@@ -2350,7 +2214,7 @@ impl<'a> Check<'a> {
             .collect();
         Self {
             expression: if part == Part::Line {
-                expression::mode(&profiles()[&entity.id])
+                expression::of(entity)
             } else {
                 expression::Mode::Speech
             },

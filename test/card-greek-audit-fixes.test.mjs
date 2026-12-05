@@ -19,6 +19,13 @@ import {
 import { knownRoute, rememberRoutes } from "../v2/card-game/roaming-routes.mjs";
 import { seaRoad, traveler } from "./helpers/open-door.mjs";
 
+const blindOedipus = (t) => {
+  Object.assign(t.s.actors["greek-colonus-keeper"], { level: 30, place: "greek-colonus" });
+  Object.assign(t.s.actors["greek-ismene"], { level: 30 });
+  t.s.items["greek-household-token"].holder = "greek-ismene";
+  return t;
+};
+
 const marathon = "greek-marathon";
 const marathonRoad = "greek-road-athens-marathon";
 const blanket = "greek-shelter-blanket";
@@ -32,13 +39,8 @@ describe("Attica is simply there", () => {
     const flags = world.packs["greek-drama"].flags;
     expect(flags["greek-burial-performed"]).toBeFalsy();
     expect(flags["greek-open-door-open"]).toBeUndefined();
-    // These four hosts offer their formal services when their item is present.
-    for (const id of [
-      "greek-aethra",
-      "greek-adrastus",
-      "greek-theseus",
-      "greek-colonus-keeper",
-    ]) {
+    // These three hosts offer their formal services when their item is present.
+    for (const id of ["greek-aethra", "greek-adrastus", "greek-theseus"]) {
       expect(entityShown(world, id), id).toBe(true);
       expect(entityActive(world, id), id).toBe(false);
     }
@@ -114,7 +116,7 @@ describe("Attica is simply there", () => {
   });
 
   it("helps Oedipus’s family find refuge at Colonus", () => {
-    let t = seaRoad();
+    let t = blindOedipus(seaRoad());
     const story = "greek-open-door-colonus";
     const receipts = () => t.s.packs["greek-drama"].receipts;
     t.move("athens", "eleusis", "colonus");
@@ -141,7 +143,7 @@ describe("Attica is simply there", () => {
   });
 
   it("lets Theseus take the traveler into his own house after a private welcome", () => {
-    const t = seaRoad();
+    const t = blindOedipus(seaRoad());
     const receipts = () => t.s.packs["greek-drama"].receipts;
     t.move("athens", "eleusis", "colonus");
     t.talk("colonus-keeper").drop("oil-flask");

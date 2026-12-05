@@ -2,14 +2,8 @@
   "schemaVersion": 1,
   "id": "greek-ship-willows",
   "pack": "willows",
-  "description": "On a misty night, while the Charybdis lies at Black Pond or sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs between the landing and Black Pond, for anyone.",
+  "description": "On a misty night, while the Charybdis sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs downriver from the landing to Black Pond, for anyone. There is no way back upriver.",
   "entries": [
-    {
-      "joins": "hub",
-      "at": "pond",
-      "arrive": "willows-landing",
-      "via": "pond-willows-landing"
-    },
     {
       "joins": "greek-drama",
       "at": "greek-ship",
@@ -43,19 +37,9 @@
           "condition": "mist"
         },
         {
-          "kind": "any",
-          "conditions": [
-            {
-              "kind": "ship_at",
-              "transport": "greek-ship",
-              "dock": "pond"
-            },
-            {
-              "kind": "ship_at",
-              "transport": "greek-ship",
-              "dock": "@sea"
-            }
-          ]
+          "kind": "ship_at",
+          "transport": "greek-ship",
+          "dock": "@sea"
         }
       ],
       "scenery": {
@@ -80,19 +64,9 @@
           "condition": "mist"
         },
         {
-          "kind": "any",
-          "conditions": [
-            {
-              "kind": "ship_at",
-              "transport": "greek-ship",
-              "dock": "pond"
-            },
-            {
-              "kind": "ship_at",
-              "transport": "greek-ship",
-              "dock": "@sea"
-            }
-          ]
+          "kind": "ship_at",
+          "transport": "greek-ship",
+          "dock": "@sea"
         }
       ],
       "scenery": {
@@ -121,25 +95,6 @@
         "open": "The mended canoe waits at the water's edge, its paddle laid ready across the thwarts.",
         "backdrop": "assets/willows/landing-mended.webp"
       }
-    },
-    {
-      "id": "pond-willows-landing",
-      "from": "pond",
-      "to": "willows-landing",
-      "travelers": "any",
-      "travel": "upriver in the mended canoe",
-      "requires": [
-        {
-          "kind": "item_near",
-          "item": "willows-paddle",
-          "place": "willows-landing"
-        },
-        {
-          "kind": "holding",
-          "item": "willows-map",
-          "actor": "willows-swede"
-        }
-      ]
     }
   ]
 }

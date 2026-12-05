@@ -4,6 +4,7 @@ import { checkpointed, upgradeLoaded } from "./loaded-world.mjs";
 import { privateView } from "./learning.mjs";
 import { settleHeldItems } from "./held-item.mjs";
 import { expressionKind, validExpression } from "./expression.mjs";
+import { voiced } from "./world/forms.mjs";
 // This shared adapter receives authenticated claims and presence from the host.
 import {
   createWorld,
@@ -111,7 +112,14 @@ function response(world, extra = {}) {
 // upgrades travel too, and never go (#1873); they may come without a level.
 function carryProgress(actor, progress) {
   if (progress == null) return;
-  const { level, xp, upgrades } = progress;
+  const { level, xp, upgrades, doom } = progress;
+  if (doom !== undefined) {
+    if (!Number.isInteger(doom) || doom < 0 || doom > 5)
+      throw new Error("Choose the avatar's fate.");
+    if (!actor.doom || doom < actor.doom.tier)
+      actor.doom = { by: "fates", turn: actor.doom?.turn ?? 0, tier: doom };
+    if (xp === undefined && level === undefined && upgrades === undefined) return;
+  }
   if (upgrades !== undefined) {
     if (
       !Array.isArray(upgrades) ||
@@ -350,7 +358,7 @@ export function dispatchShared(request) {
         !line.text.trim() ||
         line.text.length > 600 ||
         /[\u0000-\u001f\u007f]/u.test(line.text) ||
-        !validExpression(profiles[speaker], line.text)
+        !validExpression(voiced(world, speaker, profiles[speaker]), line.text)
       )
         throw new Error(
           "Each line needs a present speaker or the room, and clear text.",

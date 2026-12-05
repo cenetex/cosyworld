@@ -180,6 +180,7 @@ describe("Greek Olive Oil", () => {
     t.drop(URN);
     expect(t.s.items[URN].holder).toBe(QUAY);
     expect(t.s.items[OIL].holder).toBe(COLONUS);
+    t.meetAt(PILOT, QUAY);
     expect(talkChoice(t, PILOT)).toBe("greek-piraeus-tend-iphis-lamp");
     t.talk(PILOT);
     expect(t.s.actors[PILOT].trust.vale).toBeGreaterThanOrEqual(1);

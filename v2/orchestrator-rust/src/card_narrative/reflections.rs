@@ -1,18 +1,10 @@
-//! Private reflections and memory summaries run in the background.
+//! Private reflections run in the background.
 //! A client's next admitted scene cancels its unfinished reflection.
 use super::*;
 use std::collections::HashMap;
 
-#[path = "memory_summaries.rs"]
-mod memory_summaries;
-
 pub(super) fn router() -> Router<TextState> {
-    Router::new()
-        .route("/card-game/reflections", post(generate))
-        .route(
-            "/card-game/memory-summaries",
-            post(memory_summaries::generate),
-        )
+    Router::new().route("/card-game/reflections", post(generate))
 }
 
 #[derive(Default)]

@@ -143,12 +143,6 @@
       ],
       "willows": [
         {
-          "joins": "hub",
-          "at": "pond",
-          "arrive": "willows-landing",
-          "via": "pond-willows-landing"
-        },
-        {
           "joins": "greek-drama",
           "at": "greek-ship",
           "arrive": "willows-landing",
@@ -1867,12 +1861,31 @@
           },
           "bonds": {
             "greek-ismene": 3
-          }
+          },
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-second.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-antigone",
+                  "tier": "epic"
+                }
+              ],
+              "home": "greek-jocasta-rooms",
+              "seed": "Antigone, home from the hollow; the earth will not wash from her hands.",
+              "want": {
+                "kind": "person",
+                "target": "greek-ismene"
+              }
+            }
+          ]
         },
         "greek-ismene": {
           "name": "Ismene",
           "place": "greek-sanctuary",
           "home": "greek-sanctuary",
+          "startLevel": 4,
           "values": {
             "greek-household-token": 4,
             "greek-bread": 2
@@ -1930,7 +1943,21 @@
           },
           "bonds": {
             "greek-antigone": 3
-          }
+          },
+          "levelAtHome": true,
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/chthonic-ismene.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-ismene",
+                  "tier": "uncommon"
+                }
+              ],
+              "seed": "Ismene, who stayed when her sister went; she keeps the house and the names of the dead."
+            }
+          ]
         },
         "greek-creon": {
           "name": "Creon",
@@ -3338,37 +3365,48 @@
         },
         "greek-colonus-keeper": {
           "name": "Oedipus",
-          "place": "greek-colonus",
-          "home": "greek-colonus",
+          "place": "greek-oedipus-court",
+          "home": "greek-oedipus-court",
           "values": {},
-          "seed": "Blind and exiled from Thebes, Oedipus asks to stay at the sacred grove where Antigone has brought him.",
-          "portrait": "assets/greek-drama/open-door-grove-keeper.webp",
+          "seed": "Oedipus, King of Thebes, seeks the man who killed Laius.",
+          "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
           "tastes": {
             "likes": "careful listening and help that reaches its owner",
             "sore": "promises treated as finished deeds"
           },
-          "requires": [
+          "anchored": {
+            "while": [
+              {
+                "kind": "choice_unset",
+                "key": "greek-story-sophocles-oedipus-tyrannus-outcome"
+              }
+            ]
+          },
+          "poses": [
             {
-              "kind": "any",
-              "conditions": [
+              "portrait": "assets/greek-drama/open-door-grove-keeper.webp",
+              "requires": [
                 {
-                  "kind": "item_near",
-                  "item": "greek-oil-flask",
-                  "place": "greek-colonus"
+                  "kind": "holding",
+                  "item": "greek-household-token",
+                  "actor": "greek-ismene"
                 },
                 {
-                  "kind": "met",
-                  "actor": "greek-colonus-keeper"
+                  "kind": "level",
+                  "actor": "greek-ismene",
+                  "tier": "uncommon"
+                },
+                {
+                  "kind": "level",
+                  "actor": "greek-colonus-keeper",
+                  "tier": "uncommon"
                 }
-              ]
-            }
-          ],
-          "sealed": {
-            "at": "greek-colonus"
-          },
-          "anchored": true,
-          "wants": [
-            {
+              ],
+              "home": "greek-colonus",
+              "seed": "Oedipus, once king of Thebes, exiled from the city; Antigone's father.",
+              "senses": [
+                "blind"
+              ],
               "want": {
                 "kind": "place",
                 "target": "greek-colonus",
@@ -3379,20 +3417,79 @@
                   ]
                 }
               }
+            }
+          ]
+        },
+        "greek-tiresias": {
+          "name": "Tiresias",
+          "place": "greek-sanctuary",
+          "home": "greek-sanctuary",
+          "levelAtHome": true,
+          "startLevel": 6,
+          "values": {},
+          "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
+          "portrait": "assets/greek-drama/tiresias-common-neutral.png",
+          "tastes": {
+            "likes": "a guiding hand and a question asked plainly",
+            "sore": "kings who pay for a hearing and then refuse it"
+          },
+          "prophesies": [
+            1,
+            2,
+            4
+          ],
+          "doomCard": "greek-doom-card",
+          "appearsWhen": [
+            {
+              "kind": "holding",
+              "item": "greek-household-token",
+              "actor": "greek-ismene"
+            },
+            {
+              "kind": "level",
+              "actor": "greek-ismene",
+              "tier": "uncommon"
+            }
+          ],
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/tiresias-uncommon-neutral.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-tiresias",
+                  "tier": "uncommon"
+                }
+              ],
+              "senses": [
+                "blind"
+              ]
+            }
+          ],
+          "wants": [
+            {
+              "want": {
+                "kind": "person",
+                "target": "greek-creon"
+              }
             },
             {
               "want": {
                 "kind": "person",
-                "target": "greek-ismene",
-                "minTrust": 1
-              },
-              "when": [
-                {
-                  "kind": "item_at",
-                  "item": "greek-oil-flask",
-                  "place": "greek-colonus"
+                "target": "greek-colonus-keeper"
+              }
+            },
+            {
+              "want": {
+                "kind": "place",
+                "target": "greek-sanctuary",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-olive-branch"
+                  ]
                 }
-              ]
+              }
             }
           ]
         },
@@ -4067,33 +4164,6 @@
             "greek-oedipus-guard": 2
           }
         },
-        "greek-story-sophocles-oedipus-tyrannus-second": {
-          "name": "Oedipus",
-          "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
-          "place": "greek-oedipus-court",
-          "home": "greek-oedipus-court",
-          "anchored": {
-            "while": [
-              {
-                "kind": "choice_unset",
-                "key": "greek-story-sophocles-oedipus-tyrannus-outcome"
-              }
-            ]
-          },
-          "standoffs": false,
-          "seed": "Oedipus has a stake in the dispute in his palace forecourt.",
-          "tastes": {
-            "likes": "a traveler who hears both sides",
-            "sore": "a promise without a deed"
-          },
-          "appearsWhen": [
-            {
-              "kind": "flag",
-              "key": "greek-story-sophocles-oedipus-tyrannus-heard",
-              "value": true
-            }
-          ]
-        },
         "greek-story-sophocles-philoctetes-first": {
           "name": "Philoctetes",
           "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-first.png",
@@ -4668,32 +4738,19 @@
           "tastes": {
             "likes": "a traveler who hears both sides",
             "sore": "a promise without a deed"
-          }
-        },
-        "greek-story-euripides-phoenician-women-second": {
-          "name": "Antigone",
-          "portrait": "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-second.png",
-          "place": "greek-jocasta-rooms",
-          "home": "greek-jocasta-rooms",
-          "anchored": {
-            "while": [
-              {
-                "kind": "choice_unset",
-                "key": "greek-story-euripides-phoenician-women-outcome"
-              }
-            ]
           },
-          "standoffs": false,
-          "seed": "Antigone has a stake in the dispute at Theban Palace Court.",
-          "tastes": {
-            "likes": "a traveler who hears both sides",
-            "sore": "a promise without a deed"
-          },
-          "appearsWhen": [
+          "poses": [
             {
-              "kind": "flag",
-              "key": "greek-story-euripides-phoenician-women-heard",
-              "value": true
+              "portrait": "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-first.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-story-euripides-phoenician-women-first",
+                  "tier": "epic"
+                }
+              ],
+              "home": "greek-jocasta-rooms",
+              "fate": "shade"
             }
           ]
         },
@@ -5719,6 +5776,12 @@
             ]
           },
           "absentReturn": true
+        },
+        "greek-doom-card": {
+          "name": "Doom Card",
+          "holder": "greek-tiresias",
+          "seed": "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
+          "art": "assets/greek-drama/household-token.png"
         },
         "greek-household-token": {
           "name": "Household Token",
@@ -7304,6 +7367,23 @@
               "kind": "item",
               "target": "greek-olive-branch",
               "to": "greek-story-aristophanes-lysistrata-second"
+            }
+          }
+        },
+        {
+          "from": "greek-eleusis-lower-precinct",
+          "to": "greek-underworld",
+          "travelerRequires": [
+            {
+              "kind": "holding",
+              "item": "greek-doom-card",
+              "role": "actor"
+            }
+          ],
+          "sealed": {
+            "quest": {
+              "kind": "item",
+              "target": "greek-doom-card"
             }
           }
         }
@@ -9053,6 +9133,114 @@
             }
           ],
           "on": "talk"
+        },
+        {
+          "id": "greek-anoint-jocasta",
+          "at": "greek-jocasta-rooms",
+          "subject": "greek-story-euripides-phoenician-women-first",
+          "requires": [
+            {
+              "kind": "fate",
+              "actor": "greek-story-euripides-phoenician-women-first",
+              "state": "shade"
+            },
+            {
+              "kind": "holding",
+              "item": "greek-oil-flask",
+              "role": "actor"
+            },
+            {
+              "kind": "flag",
+              "key": "greek-jocasta-anointed",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "kind": "retire_item",
+              "item": "greek-oil-flask",
+              "waitAtHome": true
+            },
+            {
+              "kind": "set_flag",
+              "key": "greek-jocasta-anointed",
+              "value": true
+            }
+          ],
+          "on": "give"
+        },
+        {
+          "id": "greek-shroud-jocasta",
+          "at": "greek-jocasta-rooms",
+          "subject": "greek-story-euripides-phoenician-women-first",
+          "requires": [
+            {
+              "kind": "fate",
+              "actor": "greek-story-euripides-phoenician-women-first",
+              "state": "shade"
+            },
+            {
+              "kind": "flag",
+              "key": "greek-jocasta-anointed",
+              "value": true
+            },
+            {
+              "kind": "holding",
+              "item": "cloth",
+              "role": "actor"
+            },
+            {
+              "kind": "flag",
+              "key": "greek-jocasta-veiled",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "kind": "retire_item",
+              "item": "cloth"
+            },
+            {
+              "kind": "set_flag",
+              "key": "greek-jocasta-veiled",
+              "value": true
+            }
+          ],
+          "on": "give"
+        },
+        {
+          "id": "greek-bury-jocasta",
+          "at": "greek-jocasta-rooms",
+          "subject": "greek-story-euripides-phoenician-women-first",
+          "requires": [
+            {
+              "kind": "fate",
+              "actor": "greek-story-euripides-phoenician-women-first",
+              "state": "shade"
+            },
+            {
+              "kind": "flag",
+              "key": "greek-jocasta-veiled",
+              "value": true
+            },
+            {
+              "kind": "holding",
+              "item": "greek-shovel",
+              "role": "actor"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "place_item",
+              "item": "greek-shovel",
+              "place": "greek-jocasta-rooms"
+            },
+            {
+              "kind": "bury",
+              "actor": "greek-story-euripides-phoenician-women-first"
+            }
+          ],
+          "on": "give"
         },
         {
           "id": "greek-meet-patroclus",
@@ -13539,7 +13727,7 @@
         {
           "id": "greek-jocasta-lodge-refugees",
           "workId": "euripides-phoenician-women",
-          "subject": "greek-story-euripides-phoenician-women-second",
+          "subject": "greek-antigone",
           "at": "greek-jocasta-rooms",
           "on": "talk",
           "humanOnly": true,
@@ -14808,7 +14996,7 @@
         },
         {
           "id": "greek-story-sophocles-oedipus-tyrannus-second-answer",
-          "subject": "greek-story-sophocles-oedipus-tyrannus-second",
+          "subject": "greek-colonus-keeper",
           "at": "greek-oedipus-court",
           "workId": "sophocles-oedipus-tyrannus",
           "on": "talk",
@@ -14923,7 +15111,7 @@
         },
         {
           "id": "greek-story-euripides-phoenician-women-second-answer",
-          "subject": "greek-story-euripides-phoenician-women-second",
+          "subject": "greek-antigone",
           "at": "greek-jocasta-rooms",
           "workId": "euripides-phoenician-women",
           "on": "talk",
@@ -16672,6 +16860,7 @@
           "greek-academy-aristotle",
           "greek-antigone",
           "greek-ismene",
+          "greek-tiresias",
           "greek-creon",
           "greek-theban-guard",
           "greek-attic-guard",
@@ -16724,7 +16913,6 @@
           "greek-story-sophocles-women-of-trachis-first",
           "greek-story-sophocles-women-of-trachis-second",
           "greek-story-sophocles-oedipus-tyrannus-first",
-          "greek-story-sophocles-oedipus-tyrannus-second",
           "greek-story-sophocles-philoctetes-first",
           "greek-story-sophocles-philoctetes-second",
           "greek-story-euripides-alcestis-first",
@@ -16746,7 +16934,6 @@
           "greek-story-euripides-ion-first",
           "greek-story-euripides-ion-second",
           "greek-story-euripides-phoenician-women-first",
-          "greek-story-euripides-phoenician-women-second",
           "greek-story-euripides-orestes-first",
           "greek-story-euripides-orestes-second",
           "greek-story-euripides-bacchae-first",
@@ -16795,6 +16982,7 @@
           "greek-olive-branch",
           "greek-creon-writ",
           "greek-household-token",
+          "greek-doom-card",
           "greek-figs",
           "greek-wine-skin",
           "greek-wheat",
@@ -16899,6 +17087,9 @@
           "greek-shroud-polynices",
           "greek-bury-polynices",
           "greek-hear-polynices",
+          "greek-anoint-jocasta",
+          "greek-shroud-jocasta",
+          "greek-bury-jocasta",
           "greek-meet-patroclus",
           "greek-open-door-hear-mothers",
           "greek-open-door-hear-adrastus",
@@ -21023,9 +21214,9 @@
               "kind": "any",
               "conditions": [
                 {
-                  "kind": "flag",
-                  "key": "willows-paddle-hooked",
-                  "value": true
+                  "kind": "holding",
+                  "item": "willows-rope",
+                  "role": "actor"
                 },
                 {
                   "kind": "not",
@@ -21309,28 +21500,6 @@
           "on": "wait"
         },
         {
-          "id": "willows-hook-paddle",
-          "subject": "willows-bank",
-          "at": "willows-bank",
-          "text": "A paddle hangs in my roots, a hand above the current. The rope goes down and brings it up, dripping. Driftwood snags here. That is all.",
-          "summary": "The Worn Paddle was fished up from the roots below the bank on the Tent Rope.",
-          "requires": [
-            {
-              "kind": "holding",
-              "item": "willows-rope",
-              "role": "actor"
-            }
-          ],
-          "effects": [
-            {
-              "kind": "set_flag",
-              "key": "willows-paddle-hooked",
-              "value": true
-            }
-          ],
-          "on": "wait"
-        },
-        {
           "id": "willows-light-pipe",
           "subject": "willows-swede",
           "at": "willows-camp",
@@ -21379,7 +21548,7 @@
       },
       "bridge": {
         "id": "greek-ship-willows",
-        "description": "On a misty night, while the Charybdis lies at Black Pond or sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs between the landing and Black Pond, for anyone."
+        "description": "On a misty night, while the Charybdis sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs downriver from the landing to Black Pond, for anyone. There is no way back upriver."
       },
       "values": {
         "willows-swede": {
@@ -21407,19 +21576,9 @@
               "condition": "mist"
             },
             {
-              "kind": "any",
-              "conditions": [
-                {
-                  "kind": "ship_at",
-                  "transport": "greek-ship",
-                  "dock": "pond"
-                },
-                {
-                  "kind": "ship_at",
-                  "transport": "greek-ship",
-                  "dock": "@sea"
-                }
-              ]
+              "kind": "ship_at",
+              "transport": "greek-ship",
+              "dock": "@sea"
             }
           ],
           "scenery": {
@@ -21444,19 +21603,9 @@
               "condition": "mist"
             },
             {
-              "kind": "any",
-              "conditions": [
-                {
-                  "kind": "ship_at",
-                  "transport": "greek-ship",
-                  "dock": "pond"
-                },
-                {
-                  "kind": "ship_at",
-                  "transport": "greek-ship",
-                  "dock": "@sea"
-                }
-              ]
+              "kind": "ship_at",
+              "transport": "greek-ship",
+              "dock": "@sea"
             }
           ],
           "scenery": {
@@ -21485,25 +21634,6 @@
             "open": "The mended canoe waits at the water's edge, its paddle laid ready across the thwarts.",
             "backdrop": "assets/willows/landing-mended.webp"
           }
-        },
-        {
-          "id": "pond-willows-landing",
-          "from": "pond",
-          "to": "willows-landing",
-          "travelers": "any",
-          "travel": "upriver in the mended canoe",
-          "requires": [
-            {
-              "kind": "item_near",
-              "item": "willows-paddle",
-              "place": "willows-landing"
-            },
-            {
-              "kind": "holding",
-              "item": "willows-map",
-              "actor": "willows-swede"
-            }
-          ]
         }
       ]
     },
@@ -23623,12 +23753,22 @@
       "schemaVersion": 1,
       "id": "elysium",
       "packId": "cosyworld.elysium",
-      "revision": 5,
+      "revision": 6,
       "name": "Elysium",
       "description": "Gold in the void. Filaments join stone islands, where silver figures keep strange tokens. Beyond the Gold Spiral an unlit passage leads to an old observatory.",
       "entry": "elysium-void-001",
       "places": {
         "elysium-void-001": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 001",
           "persona": "A bare stone node floating in deep darkness, its surface ringed with fine gold lines. Gold filaments run from it to distant floating nodes and to a gold spiral.",
           "exits": [
@@ -23637,6 +23777,16 @@
           "backdrop": "assets/elysium/void-001.png"
         },
         "elysium-keystone-ledge": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Keystone Ledge",
           "persona": "A floating ledge of cracked black rock traced with gold lines. A low ring-shaped plinth stands near its edge. Gold filaments run out to spired islands and a distant gold spiral.",
           "exits": [
@@ -23660,6 +23810,16 @@
           ]
         },
         "elysium-gold-spiral": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Gold Spiral",
           "persona": "Gold filaments wind above a wide terrace of black rock. An unlit filament leads to an old observatory. It comes into view while the Wayfinder rests on this terrace or an uncovered lamp burns here.",
           "exits": [
@@ -23680,6 +23840,16 @@
           ]
         },
         "elysium-observatory": {
+          "music": [
+            {
+              "file": "elysium-still-observatory-1.mp3",
+              "title": "Elysium — Still Observatory"
+            },
+            {
+              "file": "elysium-still-observatory-2.mp3",
+              "title": "Elysium — Still Observatory II"
+            }
+          ],
           "name": "Still Observatory",
           "persona": "Two immense bronze rings sight along a single star. Around the rim, three dials turn for the outer, middle, and inner rings, each counting the Void where its sighting stone rests. One groove leads to the Gold Spiral and another traces a near-invisible path down to Keystone Ledge. A third groove stops at the rim, waiting for the first address.",
           "exits": [
@@ -23689,6 +23859,16 @@
           "backdrop": "assets/elysium/observatory.png"
         },
         "elysium-void-002": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 002",
           "persona": "Ledges of black stone hold bronze display frames and a broad amber folio. One brass lectern is marked with the imprint of a small leaf. Gold filaments split from the terrace, and a low one leads to Empty station.",
           "exits": [
@@ -23698,6 +23878,16 @@
           "backdrop": "assets/elysium/void-002.png"
         },
         "elysium-void-003": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 003",
           "persona": "Two ice-silver mirrors face each other across a narrow black terrace. A prism casts the same star onto each mirror rail. An empty bracket has space for a pair of lenses.",
           "exits": [
@@ -23708,6 +23898,16 @@
           "backdrop": "assets/elysium/void-003.png"
         },
         "elysium-void-004": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 004",
           "persona": "Teal and gold threads pass through a stone loom that reaches from floor to ceiling. A narrow channel runs the length of its unfinished weave. Beyond it, both gold filaments stay bright enough to follow.",
           "exits": [
@@ -23717,6 +23917,16 @@
           "backdrop": "assets/elysium/void-004.png"
         },
         "elysium-void-005": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 005",
           "persona": "Copper tethers bind an overhanging cliff to spires in the dark. Brief flashes travel the wires and light a fork-shaped notch in the rail. The two gold paths hang clear of the tethers.",
           "exits": [
@@ -23726,6 +23936,16 @@
           "backdrop": "assets/elysium/void-005-quiet.png"
         },
         "elysium-void-006": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 006",
           "persona": "An indigo well opens in the middle of a black terrace. Concentric rings around its lip mark each returning echo. A narrow handrail follows the rim between two gold filaments.",
           "exits": [
@@ -23735,6 +23955,16 @@
           "backdrop": "assets/elysium/void-006.png"
         },
         "elysium-void-007": {
+          "music": [
+            {
+              "file": "elysium-gold-in-the-void-1.mp3",
+              "title": "Elysium — Gold in the Void"
+            },
+            {
+              "file": "elysium-gold-in-the-void-2.mp3",
+              "title": "Elysium — Gold in the Void II"
+            }
+          ],
           "name": "Void 007",
           "persona": "Steep jade terraces fold around a coil of pale cloud. Thin ridges run through each step like the creases of a sheet. Gold filaments leave from opposite ends of the lowest terrace.",
           "exits": [
@@ -23744,6 +23974,16 @@
           "backdrop": "assets/elysium/void-007.png"
         },
         "elysium-void-008": {
+          "music": [
+            {
+              "file": "elysium-sum-gallery-1.mp3",
+              "title": "Elysium — Sum Gallery"
+            },
+            {
+              "file": "elysium-sum-gallery-2.mp3",
+              "title": "Elysium — Sum Gallery II"
+            }
+          ],
           "name": "Void 008",
           "persona": "In the Sum Gallery, gold strands pass through a tall stone loom. Three and five are picked out on separate bronze combs. Eight threads emerge over the open terrace. On either side of the loom is a groove for a new filament. One filament leads back to the Still Observatory.",
           "exits": [
@@ -23752,6 +23992,16 @@
           "backdrop": "assets/elysium/void-004.png"
         },
         "elysium-void-013": {
+          "music": [
+            {
+              "file": "elysium-sum-gallery-1.mp3",
+              "title": "Elysium — Sum Gallery"
+            },
+            {
+              "file": "elysium-sum-gallery-2.mp3",
+              "title": "Elysium — Sum Gallery II"
+            }
+          ],
           "name": "Void 013",
           "persona": "In the Thirteenfold, two pale mirrors send a star back and forth over basalt steps. The near rail is engraved with five marks and the far one with eight. Thirteen pinpoints hang between them. One filament returns to the Sum Gallery. A narrow groove climbs away between the mirrors.",
           "exits": [
@@ -23760,6 +24010,16 @@
           "backdrop": "assets/elysium/void-003.png"
         },
         "elysium-void-019": {
+          "music": [
+            {
+              "file": "elysium-sum-gallery-1.mp3",
+              "title": "Elysium — Sum Gallery"
+            },
+            {
+              "file": "elysium-sum-gallery-2.mp3",
+              "title": "Elysium — Sum Gallery II"
+            }
+          ],
           "name": "Void 019",
           "persona": "At the Prime Well, dark indigo rings step down into a shaft. Nineteen apertures cut the upper rail, with tiny gold lamps picking out the primes. A single filament crosses the lowest ring back to the Sum Gallery.",
           "exits": [
@@ -23768,6 +24028,16 @@
           "backdrop": "assets/elysium/void-006.png"
         },
         "elysium-void-021": {
+          "music": [
+            {
+              "file": "elysium-sum-gallery-1.mp3",
+              "title": "Elysium — Sum Gallery"
+            },
+            {
+              "file": "elysium-sum-gallery-2.mp3",
+              "title": "Elysium — Sum Gallery II"
+            }
+          ],
           "name": "Void 021",
           "persona": "In the Convergence, eight jade steps rise to meet thirteen on the opposite side of a low cloud. Where the two runs join, a fixed star throws a long shadow across the stone. From the outermost terrace, a gold filament descends to the Thirteenfold.",
           "exits": [

@@ -8,6 +8,7 @@ import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, vali
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
+import { FORM_KEYS, formConditionOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
@@ -85,7 +86,7 @@ export const CONDITION_KINDS = [
   "held",
   "in_hand",
   "actor_at",
-  "home_door", "at_war", "at_peace", "portrait_ready", "beaten",
+  "home_door", "at_war", "at_peace", "portrait_ready", "beaten", "level", "fate",
 ];
 // The `ship_at` dock for a ship sailing between ports.
 export const AT_SEA = "@sea";
@@ -660,6 +661,7 @@ export function packProblems(
         "variants",
         "home",
         "levelAtHome",
+        "prophesies", "doomCard",
         "homeWhen", "watchItem",
         "passWhen",
         "appearsWhen",
@@ -758,7 +760,8 @@ export function packProblems(
             a.poses.length <= 8 &&
             a.poses.every(
               (p) =>
-                keysOk(p, ["portrait", "at", "requires", "scale"]) &&
+                keysOk(p, ["portrait", "at", "requires", "scale", ...FORM_KEYS]) &&
+                poseFormOk(p, { place: (h) => owns(places, h), seed: (t) => textOk(t, 120), want: (w) => wantOk(w, id) }) &&
                 mediaPathOk(pack.id, p.portrait) &&
                 (p.at !== undefined || p.requires !== undefined) &&
                 (p.at === undefined || owns(places, p.at)) &&
@@ -864,6 +867,12 @@ export function packProblems(
           ok = keysOk(c, ["kind", "place"]) && owns(places, c.place) && academyRoom(c.place);
           break;
         case "at_war": case "at_peace": ok = warConditionOk(pack, c); break;
+        case "held":
+          ok =
+            keysOk(c, ["kind", "item", "actor"]) &&
+            (hub.items.includes(c.item) || owns(items, c.item)) &&
+            (c.actor === undefined || c.actor === hub.player || owns(avatars, c.actor));
+          break;
         case "in_hand":
         case "grounded":
         case "item_used_up":
@@ -941,6 +950,10 @@ export function packProblems(
           break;
         case "beaten":
           ok = keysOk(c, ["kind", "actor"]) && owns(avatars, c.actor);
+          break;
+        case "level":
+        case "fate":
+          ok = formConditionOk(c, keysOk, (actor) => owns(avatars, actor));
           break;
         case "trusted":
           ok =
@@ -1076,6 +1089,7 @@ export function packProblems(
             authors.every(Boolean);
           break;
         }
+        default: ok = false;
       }
     return check(
       ok,
@@ -1114,7 +1128,7 @@ export function packProblems(
             "upgraded",
             "gate_open",
             "home_door",
-            "academy_open", "at_war", "at_peace", "portrait_ready", "beaten",
+            "academy_open", "at_war", "at_peace", "portrait_ready", "beaten", "level", "fate",
           ].includes(c?.kind);
   // The first condition kind in a list that reads one traveler's own facts
   // (trust, talks, what they know or carry), or null.
@@ -1140,13 +1154,15 @@ export function packProblems(
     }
     return null;
   };
+  const checkedConditions = [];
   const requirements = (cs, what, persistent = true, scope) => {
     if (cs === undefined) return;
     check(
       Array.isArray(cs) && cs.length <= 12,
       `${what} must be a bounded list`,
     );
-    if (Array.isArray(cs))
+    if (Array.isArray(cs)) {
+      checkedConditions.push(cs);
       cs.forEach((c) => {
         condition(c, what);
         check(
@@ -1156,6 +1172,7 @@ export function packProblems(
           `${what} must use saved state or human presence conditions`,
         );
       });
+    }
   };
   for (const [id, p] of Object.entries(places)) {
     requirements(p.requires, `place ${id} requires`);
@@ -1202,6 +1219,7 @@ export function packProblems(
           a.homeWhen === undefined),
       `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`,
     );
+    check(prophesiesOk(a, id, items), `avatar ${id} prophesies needs 1 to 5 whole counts, and its doomCard an item it holds`);
     requirements(a.appearsWhen, `avatar ${id} appearance`, false);
     if (a.homeWhen !== undefined) {
       check(
@@ -1449,6 +1467,7 @@ export function packProblems(
           c.for !== undefined;
       // A choice uses up a thing in the actor's hands, or one at its place
       // (a rite uses up what lies on the grave).
+      if (e.kind === "bury") valid = keysOk(e, ["kind", "actor"]) && owns(avatars, e.actor);
       if (e.kind === "retire_item")
         valid =
           keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) &&
@@ -1480,15 +1499,12 @@ export function packProblems(
   }
   const verifyRefs = (cs) =>
     (cs || []).forEach((c) => {
-      if (c.kind === "choice")
-        check(
-          writes.get(c.key)?.has(c.value),
-          "a condition names an unwritten choice",
-        );
-      if (c.kind === "choice_unset")
-        check(writes.has(c.key), "a condition names an unwritten choice");
-      if (c.kind === "flag")
-        check(flags.has(c.key), "a condition names an unwritten flag");
+      if (!record(c)) return;
+      if (c.kind === "not" && c.condition) verifyRefs([c.condition]);
+      if (c.kind === "any" && Array.isArray(c.conditions)) verifyRefs(c.conditions);
+      if (c.kind === "choice") check(writes.get(c.key)?.has(c.value), "a condition names an unwritten choice");
+      if (c.kind === "choice_unset") check(writes.has(c.key), "a condition names an unwritten choice");
+      if (c.kind === "flag") check(flags.has(c.key), "a condition names an unwritten flag");
     });
   const topicIds = new Set();
   for (const topic of pack.topics || []) {
@@ -1504,7 +1520,6 @@ export function packProblems(
     );
     topicIds.add(topic.id);
     requirements(topic.requires, `topic ${topic.id} requires`);
-    verifyRefs(topic.requires);
     if (topic.choiceId !== undefined) {
       const choice = choices.find((entry) => entry.id === topic.choiceId);
       check(
@@ -1513,13 +1528,6 @@ export function packProblems(
       );
     }
   }
-  [
-    ...Object.values(places),
-    ...Object.values(avatars),
-    ...Object.values(items),
-    ...routes,
-    ...choices,
-  ].forEach((e) => verifyRefs(e.requires));
   if (pack.sections !== undefined) {
     check(
       Array.isArray(pack.sections) && pack.sections.length <= 32,
@@ -1549,7 +1557,6 @@ export function packProblems(
         sectionPlaces.add(id);
       requirements(section.requires, `section ${section.id} requires`);
       if (!Array.isArray(section.requires)) continue;
-      verifyRefs(section.requires);
       for (const condition of section.requires) {
         check(
           condition?.kind === "choice" ||
@@ -2000,6 +2007,7 @@ export function packProblems(
   );
   for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
     requirements(kit?.requires, `kit ${kit?.id} requires`);
+  checkedConditions.forEach(verifyRefs);
   problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || []), ...bookProblems(pack));
   return problems;
 }

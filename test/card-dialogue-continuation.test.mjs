@@ -75,6 +75,7 @@ it("continues only unspoken voices through repeated changes and fences stale str
   t.requests[0].progress([{ id: "vale", text: line }]);
   const spoken = structuredClone(t.world.log.filter((e) => e.generated));
   const memory = structuredClone(t.world.memories.vale);
+  const placeMemory = structuredClone(t.world.placeMemory);
   const turn = t.world.turn;
   t.hold("lamp");
   t.hold(null);
@@ -109,9 +110,7 @@ it("continues only unspoken voices through repeated changes and fences stale str
     model: memory.model,
     turn: memory.turn,
   });
-  expect(t.world.memories.vale.events.slice(0, memory.events.length)).toEqual(
-    memory.events,
-  );
+  expect(t.world.placeMemory).toEqual(placeMemory);
   expect(t.world.turn).toBe(turn);
   expect(t.world.actors.vale.heldItem).toBeNull();
   expect(t.status).toHaveBeenLastCalledWith("ready");
@@ -150,9 +149,7 @@ it("restores a partial exchange from its save without repeating or changing its 
     model: world.memories.vale.model,
     turn: world.memories.vale.turn,
   });
-  expect(
-    t.world.memories.vale.events.slice(0, world.memories.vale.events.length),
-  ).toEqual(world.memories.vale.events);
+  expect(t.world.placeMemory).toEqual(world.placeMemory);
 });
 
 it("saves streamed signatures before completion so the continuation can quote original words", async () => {

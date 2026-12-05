@@ -194,4 +194,14 @@ describe("rumours", () => {
     expect(rumours(run())).toBe(rumours(s));
     expect(validateWorld(decodeSave(encodeSave(s)))).toBeTruthy();
   });
+
+  it("handles cyclic item holders without recursing infinitely", () => {
+    const was = world(
+      { a: resident(), b: resident() },
+      { cup: { holder: "box" }, box: { holder: "cup" } },
+    );
+    const s = structuredClone(was);
+    s.items.cup.holder = "box";
+    expect(() => noteRumours(was, s, api(), api())).not.toThrow();
+  });
 });

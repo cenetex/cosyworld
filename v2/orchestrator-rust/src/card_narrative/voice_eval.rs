@@ -488,7 +488,9 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
          Vale keeps it for now."
     ), "{view}");
     assert!(
-        view.ends_with("Vale, the Lamplighter is right here; I'm talking with them."),
+        view.ends_with(
+            "Vale, the Lamplighter is right here; I'm talking with them. Creon goes by he/him."
+        ),
         "{view}"
     );
     assert!(view.contains("I'm carrying the Grain."));
@@ -576,14 +578,15 @@ fn a_line_ends_on_what_the_speaker_perceives() {
     assert!(myrto.ends_with(
         "Worn stone steps rise under my sandals; water slaps the landing. Vale's Lamp is burning. \
          Pip asks Vale for the Lamp. Vale keeps it for now. \
-         Vale, the Lamplighter is right here; I'm talking with them."
+         Vale, the Lamplighter is right here; I'm talking with them. \
+         Pip goes by they/them, The Bard by he/him."
     ), "{myrto}");
     // L4: Antigone at the gate, no "Vale and Antigone are both at…".
     let antigone = view("Antigone at the gate", "greek-antigone");
     assert!(
         antigone.ends_with(
             "Fresh mortar smells damp on the gate; dust blows in from the road. \
-         Vale, the Lamplighter is right here; I'm talking with them."
+         Vale, the Lamplighter is right here; I'm talking with them. The Gate Guard goes by he/him."
         ),
         "{antigone}"
     );

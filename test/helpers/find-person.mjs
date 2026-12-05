@@ -3,6 +3,9 @@ import { entityActive } from "../../v2/card-game/pack-registry.mjs";
 import { transportPlace } from "../../v2/card-game/pack-transport.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { endStandoff } from "./standoff.mjs";
+import { MAX_STAY } from "../../v2/card-game/world/dwell.mjs";
+
+export const RETURN_TURNS = MAX_STAY + 96;
 
 const waiting = (a) => a.kind === "wait" && !a.sleep && !a.guards;
 

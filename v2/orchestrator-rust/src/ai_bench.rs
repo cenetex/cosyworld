@@ -161,7 +161,6 @@ impl AiBench {
     }
 
     /// End a bench now. Returns whether the model was benched.
-    #[cfg(test)]
     pub(crate) fn clear(&self, model: &str) -> bool {
         let model = model.trim();
         self.lock().remove(model).is_some_and(|s| s.bench.is_some())
@@ -171,6 +170,9 @@ impl AiBench {
         let mut models = self.lock();
         models.retain(|_, strikes| {
             strikes.expire(now);
+            for recent in &mut strikes.recent {
+                recent.retain(|at| now.saturating_duration_since(*at) < self.config.window);
+            }
             strikes.bench.is_some() || strikes.recent.iter().any(|recent| !recent.is_empty())
         });
         models
@@ -184,5 +186,26 @@ impl AiBench {
         self.models
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_prunes_expired_strike_entries() {
+        let bench = AiBench::new(BenchConfig {
+            thresholds: [3, 6],
+            window: Duration::from_secs(60),
+            duration: Duration::from_secs(300),
+        });
+        let start = Instant::now();
+        bench.strike("provider/flaky", 0, start, 1_000);
+        assert_eq!(bench.lock().len(), 1);
+        assert!(bench.snapshot(start + Duration::from_secs(30)).is_empty());
+        assert_eq!(bench.lock().len(), 1);
+        assert!(bench.snapshot(start + Duration::from_secs(61)).is_empty());
+        assert!(bench.lock().is_empty());
     }
 }

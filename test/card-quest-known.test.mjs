@@ -32,8 +32,8 @@ describe("a known card that asks for someone else completes without a taken copy
     ["greek-quay-host", { at: "greek-road-athens-piraeus", with: "greek-household-witness" }, "piraeus"],
     [
       "greek-colonus-keeper",
-      { at: "greek-eleusis", with: "greek-ismene", want: { kind: "person", target: "greek-ismene" } },
-      "colonus",
+      { at: "greek-cadmea-street", with: "greek-ismene", want: { kind: "person", target: "greek-ismene" } },
+      "oedipus-court",
     ],
   ])("%s's, when the one it asks for is brought", (owner, setup, to) => {
     const t = knowing(owner, setup, to);

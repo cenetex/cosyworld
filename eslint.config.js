@@ -1,19 +1,36 @@
 import globals from "globals";
 
+const browserAndNodeGlobals = Object.fromEntries(
+  Object.entries({
+    ...globals.browser,
+    ...globals.node,
+    structuredClone: 'readonly',
+  }).map(([k, v]) => [k.trim(), v]),
+);
+
 export default [
   {
     ignores: [
-      'v2/orchestrator-rust/src/card_shared/engine-v*.js',
-      'v2/orchestrator-rust/src/card_shared/narrator.js',
+      '**/node_modules/**',
+      'node_modules_backup/**',
+      '**/target/**',
+      '.worktrees/**',
+      '.runtime/**',
       'dist/**',
-      'node_modules/**',
       'images/**',
       'docs/**',
       'reference-library/**',
       'coverage/**',
-      '.runtime/**',
+      'output/**',
+      'tmp/**',
+      'v2/card-game/assets/**',
+      'v2/media/**',
+      'v2/content/**',
+      'v2/orchestrator-rust/**',
+      'v2/ai-model-rust/**',
+      'v2/world-check-rust/**',
+      'v2/client-rust/**',
       'v2/desktop/bundle/**',
-      'v2/desktop/src-tauri/target/**',
       'v2/desktop/src-tauri/gen/**',
       '**/*.min.js'
     ]
@@ -39,7 +56,8 @@ export default [
         clearInterval: 'readonly',
         AbortSignal: 'readonly',
         FormData: 'readonly',
-        Blob: 'readonly'
+        Blob: 'readonly',
+        structuredClone: 'readonly'
       }
     },
     rules: {
@@ -54,7 +72,7 @@ export default [
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
-      globals: { ...globals.browser, ...globals.node }
+      globals: browserAndNodeGlobals
     },
     rules: {
       'no-undef': 'error'

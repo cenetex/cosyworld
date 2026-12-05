@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import sharp from "sharp";
 import { createServer } from "../card-game/serve.mjs";
 import { profiles } from "../card-game/memory.mjs";
-import { DAYLIGHT_TURNS } from "../card-game/pack-rules.mjs";
+import { DAYLIGHT_TURNS } from "../card-game/rules.mjs";
 import { createWorld, legalActions, play } from "../card-game/world.mjs";
 
 const room = "elysium-void-001";

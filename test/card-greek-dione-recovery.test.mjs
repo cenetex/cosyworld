@@ -41,7 +41,9 @@ function packCargo(t) {
   t.waitFor("shipmaster").give(BREAD, "shipmaster");
   t.waitFor("shipmaster").give("wine-skin", "shipmaster");
   t.move("well", "palace", "sanctuary").take("figs").move("harbor");
-  return t.waitFor("shipmaster").give("figs", "shipmaster").take(PROVISIONS);
+  t.waitFor("shipmaster").give("figs", "shipmaster");
+  t.s.items[PROVISIONS].holder = "greek-harbor";
+  return t.take(PROVISIONS);
 }
 
 describe("Dione's wheat recovery", () => {

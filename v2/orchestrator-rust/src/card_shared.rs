@@ -12,6 +12,9 @@ mod concurrency_tests;
 mod content;
 pub(crate) mod elysium_coordinate;
 mod engine;
+mod fates;
+#[cfg(test)]
+mod fates_tests;
 #[cfg(test)]
 mod js_bridge_tests;
 #[cfg(test)]

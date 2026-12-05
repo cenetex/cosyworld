@@ -14,6 +14,7 @@ import {
 } from "../pack-registry.mjs";
 import { learnLane } from "../pack-transport.mjs";
 import { people } from "./catalog.mjs";
+import { unbelieved, voiced } from "./forms.mjs";
 import { atPort, laneToTell, scyllaDirections, scyllaGuide } from "./lanes.mjs";
 
 export const authoredKnowledgeTopics = () =>
@@ -50,7 +51,7 @@ export function talkKnowledge(world, action, event, choice, addLog) {
   const traveler = controlledByHuman(world, action.actor);
   if (traveler) pairs.reverse();
   for (const [speaker, listener] of pairs) {
-    if (expressionOf(people[speaker]) !== "speech") continue;
+    if (expressionOf(voiced(world, speaker, people[speaker])) !== "speech" || unbelieved(world, speaker)) continue;
     const topics = authoredKnowledgeTopics().flatMap((topic) => {
       const selected =
         topic.id === choice?.topicId &&

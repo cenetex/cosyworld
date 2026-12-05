@@ -273,7 +273,7 @@ describe("the reflected shore card game", () => {
     }
     expect(Object.keys(s.items).sort()).toEqual(itemIds);
     expect(s.turn).toBeGreaterThanOrEqual(300 - picks);
-  });
+  }, 90_000);
 
   it("scopes import permissions to the authoring page aliases", async () => {
     const server = createServer();

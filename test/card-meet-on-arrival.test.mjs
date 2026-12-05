@@ -12,7 +12,7 @@ import { knownActors } from "../v2/card-game/want.mjs";
 import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
 import { speechOccasions } from "../v2/card-game/narrative.mjs";
 import { dialogueCast } from "../v2/card-game/scene-cast.mjs";
-import { act, reload, wait } from "./helpers/world-life.mjs";
+import { act, freeToRoam, reload, wait } from "./helpers/world-life.mjs";
 
 const ELDER = "greek-elder",
   BAKER = "greek-baker",
@@ -44,7 +44,7 @@ function toCourtyard(s) {
     since: s.turn,
     refusals: 0,
   };
-  return s;
+  return freeToRoam(s, ELDER);
 }
 const talkTo = (s, id) =>
   legalActions(s).some((a) => a.kind === "talk" && a.target === id);

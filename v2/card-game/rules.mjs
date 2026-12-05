@@ -23,6 +23,8 @@ export {
   observatoryCoordinates,
 } from "./world/elysium-coordinates.mjs";
 export { homeOf } from "./world/home.mjs";
+export { residentForm, voiced } from "./world/forms.mjs";
+export { foresight, shadeUnseen } from "./world/prophecy.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
 export { placeWant } from "./world/offers.mjs";
 export { rumourWords } from "./world/rumours.mjs";
@@ -82,7 +84,7 @@ export {
 } from "./legacy-saves.mjs";
 export { levelTier, tiers, trackLevel } from "./level-tiers.mjs";
 export { lifeFacts, nameIn } from "./life.mjs";
-export { newMemories, profiles } from "./memory.mjs";
+export { newMemories, profiles, witnessedBy } from "./memory.mjs";
 export {
   enableMotives,
   hasMotives,

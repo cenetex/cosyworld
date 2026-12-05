@@ -113,7 +113,7 @@ export function resetImportedElysiumEncounters(s, people) {
     const actor = s.actors[resident];
     actor.place = people[resident].home;
     actor.want = null;
-    for (const key of ["sleeping", "homeward", "dwellUntil", "attend"])
+    for (const key of ["sleeping", "homeward", "dwellUntil", "stay", "attend"])
       delete actor[key];
     if (s.invitedPlaces) delete s.invitedPlaces[resident];
   }

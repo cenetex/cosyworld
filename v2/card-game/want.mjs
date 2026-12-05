@@ -25,6 +25,9 @@ import { knowsFact, questFactId, questTerms } from "./knowledge.mjs";
 import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
 import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
+import { formHome, residentForm, settleForms } from "./world/forms.mjs";
+import { doomDue, settleProphecy } from "./world/prophecy.mjs";
+import { homeOf } from "./resident-home.mjs";
 import {
   arcanaLevel,
   countResidentQuest,
@@ -89,20 +92,22 @@ export const levelOf = (s, id) =>
 // Opted-in residents bank experience while away. Their authored home stays
 // fixed even when a journey or a visit changes their latest sanctuary.
 export const levelReturnHome = (s, id) =>
-  packPeople[id]?.levelAtHome && levelFor(s.actors[id].xp) > rankAt(s, id)
-    ? packPeople[id].home
-    : null;
+  packPeople[id]?.levelAtHome && !s.actors[id].fate && levelFor(s.actors[id].xp) > rankAt(s, id)
+    ? formHome(s, id) ?? packPeople[id].home
+    : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf(id, s) : null;
 export function settleHomeLevels(s) {
   for (const id of Object.keys(s.actors)) {
     const home = levelReturnHome(s, id);
     if (
-      home &&
+      home && packPeople[id]?.levelAtHome &&
       s.actors[id].place === home &&
       entityActive(s, id) &&
       entityActive(s, home)
     )
       s.actors[id].level = levelFor(s.actors[id].xp);
   }
+  settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
+  settleProphecy(s, { level: levelOf, rank: (key) => mixed(runHash(s, key)), home: (w, id) => homeOf(id, w) });
 }
 export const rankXp = (r) => (r * (r - 1)) / 2;
 export const startXp = (id) =>
@@ -302,7 +307,7 @@ const mixed = (h) => {
 };
 export const stagedOrder = (a, b) => a.rank - b.rank || a.index - b.index;
 export function stagedNext(s, id, previous = null) {
-  if (!packPeople[id]?.wants) return null;
+  if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return null;
   const day = Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
   const entries = stagedWants(s, id)
     .filter(
@@ -949,6 +954,7 @@ function validStep(s, w, id) {
   const gift = verb === "give" && w.story;
   // The quest to sleep at a sanctuary stands alone (rules 99).
   const slept = verb === "rest" && !w.story;
+  const mad = verb === "attack" && w.kind === "person" && !w.story;
   // An eat quest, authored or drawn, names a food (rules 102).
   const eaten = verb === "eat" && w.kind === "item" && isFood(w.target);
   // Talk's quests (rules 99): give an item, or bring a person to a place or
@@ -965,7 +971,7 @@ function validStep(s, w, id) {
         ? [cards.at === undefined ? "to" : "at"]
         : STEP_CARDS[verb] || (verb === "meet" && cards.at ? ["at"] : []);
   return (
-    (home || gift || slept || asked || eaten) &&
+    (home || gift || slept || asked || eaten || mad) &&
     [
       ...(STEP_VERBS[w.kind] || []),
       ...(eaten ? ["eat"] : []),

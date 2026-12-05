@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { exits, validateWorld } from "../v2/card-game/world.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { THEBES_ARGOS, endWar } from "./helpers/greek-wars.mjs";
+import { openGreekGate } from "./helpers/greek-gate.mjs";
 import {
   burial,
   g,
@@ -107,7 +108,8 @@ describe("2. two dead, one kit", () => {
     expect(whereIs(t.s, g(BOUGH))).toBe("greek-jocasta-rooms");
     t.move("colonus").take("oil-flask");
     t.act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
-    t.give("olive-branch", "guard").move("gate").take("shovel");
+    openGreekGate(t.s);
+    t.move("gate").give("olive-branch", "guard").take("shovel");
     burial(t);
     expect(t.s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);
     expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
@@ -157,7 +159,7 @@ describe("4. one urn, two mourners", () => {
     const t = withUrn();
     t.s.actors["greek-adrastus"].trust["greek-household-witness"] = 1;
     t.move("road-athens-eleusis", "athens", "road-athens-piraeus", "piraeus").drop("ash-urn");
-    t.move("athens", "road-athens-eleusis", "eleusis").waitFor("iphis").talk("iphis");
+    t.waitFor("iphis").talk("iphis");
     expect(satisfied(t.s, "iphis")).toBe(true);
     expect(satisfied(t.s, "argive-mother")).toBe(false);
     for (let i = 0; i < 96 && !satisfied(t.s, "household-witness"); i++) t.act("wait");

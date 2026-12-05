@@ -5,6 +5,7 @@ import { holdsAsWanted, layMet, lostOf, questTerms, wantedItems } from "./want.m
 import { offerFrom } from "./offer-chance.mjs";
 import { stepGoal } from "./world/lock-goals.mjs";
 import forest from "./forest.json" with { type: "json" };
+import { residentForm } from "./world/forms.mjs";
 import {
   consumable,
   packThings,
@@ -28,8 +29,8 @@ export const authoredWant = (id) =>
 // the world alone). A resident with only a single `want` is a list of one.
 // Entry order is the authored order; the rules draw among the open ones.
 export function stagedWants(world, id) {
-  const person = packPeople[id];
-  const list = person?.wants ?? [
+  const person = packPeople[id], form = residentForm(world, id);
+  const list = form?.want ? [{ want: form.want }] : person?.wants ?? [
     ...(authoredWant(id) ? [{ want: authoredWant(id) }] : []),
   ];
   return list.map((entry, index) => ({

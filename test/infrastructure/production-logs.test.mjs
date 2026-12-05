@@ -86,5 +86,7 @@ describe("durable production logs", () => {
     expect(smoke).toContain("https://lonelyforest.com/meta");
     expect(smoke).toContain('.app == "cosyworld"');
     expect(smoke).toContain('.app == "cosyworld-lonelyforest"');
+    expect(smoke).toContain("COSYWORLD_LOG_QUERY_ATTEMPTS");
+    expect(smoke).toMatch(/while \[ "\$query_round" -le "\$query_attempts" \]; do[\s\S]*end_time="\$\(date \+%s\)"/);
   });
 });

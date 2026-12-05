@@ -1,4 +1,5 @@
 import { heldItem } from "./held-item.mjs";
+import { tiers, trackLevel } from "./level-tiers.mjs";
 import { ELYSIUM_ENTRY, ELYSIUM_PACK } from "./elysium-models.mjs";
 import { talkedDirectly } from "./conversation.mjs";
 import {
@@ -122,6 +123,8 @@ export function presentStock(s, c) {
       : Boolean(s.items[id] && objectPlace(s, id) === c.place),
   );
 }
+const actorLevel = (a) =>
+  a ? trackLevel(a.level ?? Math.floor((1 + Math.sqrt(1 + 8 * (a.xp || 0))) / 2)) : -1;
 export function conditionMet(s, c, senses, packId = null, actor = null) {
   const state = s.packs?.[packId];
   switch (c.kind) {
@@ -161,6 +164,10 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
       return state?.choices?.[c.key] === c.value;
     case "choice_unset":
       return !!state && !Object.hasOwn(state.choices || {}, c.key);
+    case "level":
+      return actorLevel(s.actors[c.actor]) >= (c.min ?? tiers.find((t) => t.id === c.tier)?.minLevel ?? Infinity);
+    case "fate":
+      return (s.actors[c.actor]?.fate?.state ?? "alive") === c.state;
     case "clock": {
       const hour = s.turn % (2 * DAYLIGHT_TURNS);
       return c.from < c.to
@@ -443,6 +450,11 @@ export const beginRound = (s, senses) => ({
 export const holderBefore = (s, a) =>
   a.item ? (s.items[a.item]?.holder ?? null) : null;
 
+const signalPlayers = (senses) =>
+  senses.humanActors?.length ? senses.humanActors : [senses.player];
+const signalPlayerAt = (s, place, senses) =>
+  signalPlayers(senses).some((id) => s.actors[id]?.place === place);
+
 /**
  * Record one resolved play. `log(text, place)` writes a world line.
  * Returns nothing; signal progress lives in s.crossings.
@@ -455,14 +467,14 @@ export function noteAct(s, a, place, holder, round, senses, log) {
     if (
       !round.ready[c.id] ||
       !signalReady(s, c, senses) ||
-      s.actors[senses.player].place !== c.from
+      !signalPlayerAt(s, c.from, senses)
     ) {
       state.phase = 0;
       if (signal.opens === null) state.until = 0;
       continue;
     }
     if (place !== c.from) continue;
-    if (a.actor !== senses.player) {
+    if (!signalPlayers(senses).includes(a.actor)) {
       if (signal.steps.some((p) => matches(p, a, holder))) state.phase = 0;
       continue;
     }
@@ -519,9 +531,9 @@ export function endRound(s, round, senses, log) {
     if (
       c.signal &&
       state.phase > 0 &&
-      (here !== c.from ||
+      (!signalPlayerAt(s, c.from, senses) ||
         !signalReady(s, c, senses) ||
-        (c.signal.consecutive && !round.advanced.has(c.id)))
+        (c.signal.consecutive && here === c.from && !round.advanced.has(c.id)))
     )
       state.phase = 0;
     const open = crossingOpen(s, c, senses);

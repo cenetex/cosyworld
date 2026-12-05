@@ -42,3 +42,31 @@ it("turns pages under one line and completes on the last", () => {
   expect(frames.at(-1)).toMatchObject({ page: "…", complete: true });
   paged.cancel();
 });
+
+it("repages a read line to the room it has after a layout change", () => {
+  const frames = [];
+  let limit = 80;
+  const paged = createPagedReveal({
+    frame: (value) => frames.push(value),
+    paginate: (text, { whole } = {}) => (whole ? [text] : speechPages(text, upTo(limit))),
+    requestFrame: null,
+  });
+  const text = "The night is long. The bread is patient. So am I, for now.";
+  paged.show("line", text, "vale");
+  paged.finish();
+  expect(paged.complete).toBe(true);
+  limit = 20;
+  paged.repage();
+  expect(frames.at(-1)).toMatchObject({ page: "The night is long.", pageComplete: true, complete: false });
+  expect(paged.morePages).toBe(true);
+  expect(paged.nextPage()).toBe(true);
+  paged.finish();
+  expect(paged.nextPage()).toBe(true);
+  paged.finish();
+  limit = 42;
+  paged.repage();
+  expect(frames.at(-1)).toMatchObject({ page: "So am I, for now.", complete: true });
+  limit = 80;
+  paged.repage();
+  expect(frames.at(-1)).toMatchObject({ page: text, complete: true });
+});

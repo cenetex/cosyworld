@@ -17,6 +17,7 @@ import { DAYLIGHT_TURNS } from "./pack-rules.mjs";
 import { BOARDY } from "./boardyai.mjs";
 import { watchDestination } from "./world/watch.mjs";
 import { factionPost } from "./faction.mjs";
+import { formHome, homeless } from "./world/forms.mjs";
 
 export { life };
 // The rules day: day then night, turn 0 is 06:00 and each turn half an hour.
@@ -75,7 +76,8 @@ export function wayHome(s, id, action, route) {
   return !route(s, here, home, id) || route(s, to, home, id) ? action : null;
 }
 export function homeOf(id, world) {
-  const resident = packPeople[id];
+  const resident = packPeople[id], form = formHome(world, id);
+  if (form || homeless(world, id)) return form;
   const next = resident?.homeWhen;
   if (world && next && conditionsMet(world, resident.packId, next.requires, id)) {
     const friend = world.actors[next.withActor]?.place;
@@ -98,6 +100,7 @@ export function rangeOf(s, id) {
   if (own(forest.people, id))
     return id === "vale" || forest.people[id].stops ? null : Infinity;
   if (!packPeople[id] || humanAvatar(id) || id === BOARDY) return null;
+  if (s?.actors?.[id]?.fate) return 0;
   const p = packPeople[id], unmet = p.requires && !s?.packs?.[p.packId]?.met?.[id];
   return unmet || anchored(id, s) ? 0 : Infinity;
 }

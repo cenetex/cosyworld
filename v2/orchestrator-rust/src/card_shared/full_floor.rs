@@ -56,7 +56,8 @@ pub(super) fn below(c: &Connection, id: &str) -> Result<bool> {
 // already recorded stays: bindings::save_progress), and its upgrades.
 fn keep(c: &Connection, user: &str, a: usize, game: &Value) -> Result<()> {
     bindings::save_progress(c, user, a, &bindings::progress_of(game, actor_id(a)))?;
-    bindings::record_upgrades(c, user, a, game)
+    bindings::record_upgrades(c, user, a, game)?;
+    super::fates::record(c, user, a, game)
 }
 /// Retire the world when its rules are older than the floor: keep each
 /// holder's avatar progress and upgrades, then mark it. True when it did.

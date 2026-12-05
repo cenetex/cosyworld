@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 /// The narrator's choice for one speaker. Every field is optional, because
 /// a tab from an older release sends none of it.
-#[derive(Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Perception {
     /// Indices into the scene's events, the most involving first.
@@ -25,7 +25,7 @@ pub(super) struct Perception {
 }
 
 /// My latest arrival compared with the visit before it.
-#[derive(Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Arrival {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -38,6 +38,33 @@ pub(super) struct Arrival {
 
 /// About this many tokens (chars / 4) at most.
 pub(super) const TOKENS: usize = 70;
+
+pub(super) fn append_blocks(
+    view: &mut Vec<(Section, String)>,
+    context: &Context,
+    entity: &Entity,
+    p: &Perception,
+) {
+    let id = entity.id.as_str();
+    let custody = custody::carrying(context, entity)
+        .into_iter()
+        .chain(custody::hand(context, id))
+        .chain(custody::facts(context, id))
+        .map(|l| (Section::Directions, l));
+    view.extend(custody);
+    let memory = entity.recall.as_ref().map_or_else(Vec::new, |r| {
+        super::recall::lines(context, entity, r)
+            .into_iter()
+            .map(|l| (Section::Memories, l))
+            .collect()
+    });
+    for block in [memory, lines(context, entity, p)] {
+        if !block.is_empty() {
+            view.push((Section::Now, String::new()));
+            view.extend(block);
+        }
+    }
+}
 
 pub(super) fn valid(context: &Context, p: &Perception) -> bool {
     let entity = |id: &String| ["avatar", "item"].iter().any(|k| kind(id, k));
@@ -80,8 +107,13 @@ pub(super) fn anchor(place: &str) -> Option<String> {
 }
 
 /// "Pip, a moth" from the seed "Pip, a moth.", articles lowered.
-fn who(id: &str) -> String {
-    let seed = seed_sentence(id);
+fn who(context: &Context, id: &str) -> String {
+    let seed = context
+        .entities
+        .iter()
+        .find(|e| e.id == id)
+        .and_then(|e| e.seed.clone())
+        .unwrap_or_else(|| seed_sentence(id));
     let seed = seed.trim_end_matches('.');
     match ["The ", "A ", "An "].iter().find(|a| seed.starts_with(**a)) {
         Some(a) => format!("{}{}", a.to_lowercase(), &seed[a.len()..]),
@@ -240,13 +272,17 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
         Some(l) => match profiles()[l.as_str()]["pronouns"].as_str() {
             Some(p) => format!(
                 "{} is right here; I'm talking with {}.",
-                sentence(who(l)),
+                sentence(who(context, l)),
                 p.split('/').nth(1).unwrap_or(p)
             ),
-            None => format!("I'm talking with {}.", who(l)),
+            None => format!("I'm talking with {}.", who(context, l)),
         },
         None if super::leaving(context, id) => "I'm saying goodbye to those staying.".into(),
         None => super::conversation::presence(context, id),
+    };
+    let last = match super::conversation::pronouns(context, entity, listener.as_deref()) {
+        Some(known) => format!("{last} {known}"),
+        None => last,
     };
     let size = |extra: &[(u8, String)]| {
         let all = pinned

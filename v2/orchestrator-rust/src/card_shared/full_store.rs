@@ -229,7 +229,8 @@ pub(super) fn commit_with_reveal(
         // Passkeys retain all upgrades from a play, including gifts or trades to other travelers (#1873).
         for seat in 0..8 {
             let kept = super::bindings::holder(c, id, seat).and_then(|holder| match holder {
-                Some(user) => super::bindings::record_upgrades(c, &user, seat, &w.game),
+                Some(user) => super::bindings::record_upgrades(c, &user, seat, &w.game)
+                    .and_then(|()| super::fates::record(c, &user, seat, &w.game)),
                 None => Ok(()),
             });
             if let Err(error) = kept {

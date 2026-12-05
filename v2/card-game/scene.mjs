@@ -4,6 +4,8 @@ import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodPortrait } from "./mood-art.mjs";
+import { moodOf } from "./mood.mjs";
+import { hasTierArt, tiresiasArt } from "./tiresias-art.mjs";
 import { residentPortrait } from "./resident-portrait.mjs";
 import { rarityForm } from "./rarity-portraits.mjs";
 import { flipStagePortrait, nativePortraitFacing } from "./portrait-facing.mjs";
@@ -70,6 +72,10 @@ export function placeBackdrop(world, id) {
 export function portrait(id, facing = null, world = null, listenerOffering = true) {
   const sleeping = sleepingPortrait(world, id);
   if (sleeping) return `./${sleeping}`;
+  const tierArt = hasTierArt(id) && tiresiasArt(
+    id, world ? levelOf(world, id) : 0, moodOf(world, id) || "neutral",
+  );
+  if (tierArt) return `./${tierArt}`;
   const pose = residentPose(world, id, listenerOffering);
   // A face made for the mood (mood.mjs) sits below sleep, a fight and an
   // authored pose, and above the ordinary portrait. No art, no change.
@@ -109,7 +115,7 @@ export function residentPose(world, id, listenerOffering = true) {
         : conditionMet(world, c, null));
   return (
     resident.poses.find(
-      (pose) => (!pose.at || pose.at === place) && holds(pose.requires),
+      (pose) => (!pose.at || pose.at === place) && (!pose.fate || world.actors[id].fate) && holds(pose.requires),
     ) || null
   );
 }

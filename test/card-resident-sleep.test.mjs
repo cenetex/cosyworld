@@ -52,7 +52,7 @@ describe("resident sleep", () => {
     expect(pip.end).toBeGreaterThan(2 * DAY_TURNS + 16);
   });
 
-  it("sleeps no one on the first day, then each at home on its schedule", () => {
+  it("sleeps no one on the first day, then each where it stays on its schedule", () => {
     let s = lifeWorld({ turn: 0, place: "greek-harbor" });
     for (const id of ["greek-creon", "greek-ismene", "greek-baker"])
       holdQuest(s, "vale", questFor(s, id, s.actors[id].want), `quest:from:${id}`);
@@ -61,7 +61,7 @@ describe("resident sleep", () => {
     // Day two, 04:00: the diurnal cast sleeps, nocturnal Pip is awake.
     s = waitUntil(s, DAY_TURNS + 44);
     for (const id of ["greek-creon", "greek-ismene", "greek-baker"]) {
-      expect(s.actors[id].sleeping, id).toMatchObject({ place: homeOf(id) });
+      expect(s.actors[id].sleeping, id).toMatchObject({ place: s.actors[id].place });
       expect(s.actors[id].sleeping.until).toBe(sleepWindow(s, id, 1).end);
     }
     expect(s.actors.moth.sleeping).toBeUndefined();

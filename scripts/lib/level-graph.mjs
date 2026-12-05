@@ -55,6 +55,8 @@ export const LIVE_KINDS = [
   "shared_world",
   "trusted",
   "beaten",
+  "level",
+  "fate",
   "chance",
 ];
 const COMPOUND = ["any", "not"];
@@ -119,6 +121,8 @@ const WORDS = {
   portrait_ready: () => "its portrait is ready",
   trusted: (c, L) => `${L.who(c.actor)} trusts the traveler (level ${c.min})`,
   beaten: (c, L) => `${L.who(c.actor)} was beaten since nightfall`,
+  level: (c, L) => `${L.who(c.actor)} has reached ${c.tier ?? `level ${c.min}`}`,
+  fate: (c, L) => `${L.who(c.actor)} is ${c.state === "alive" ? "alive" : `a ${c.state}`}`,
   met: (c, L) => `${L.who(c.actor)} has been met`,
   knows: (c, L) =>
     `the traveler knows ${factIds(c)
@@ -163,6 +167,8 @@ const NEEDS = {
   met: (c) => [`resident:${c.actor}`],
   trusted: (c) => [`resident:${c.actor}`],
   beaten: (c) => [`resident:${c.actor}`],
+  level: (c) => [`resident:${c.actor}`],
+  fate: (c) => [`resident:${c.actor}`],
   talked: (c) => [`resident:${c.person}`],
   knows: (c) => factIds(c).map((t) => `topic:${t}`),
   gate_open: (c) => [`route:${c.from}>${c.to}`],
