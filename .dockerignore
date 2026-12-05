@@ -1,9 +1,6 @@
 *
 
 !Dockerfile
-!models/
-!models/card-policy/
-!models/card-policy/**
 !deploy/
 deploy/*
 !deploy/entrypoint.sh

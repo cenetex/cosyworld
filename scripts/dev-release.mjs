@@ -26,7 +26,6 @@ const IMAGE = [
   "Dockerfile",
   ".dockerignore",
   "deploy/",
-  "models/card-policy/",
   "v2/ai-model-rust/",
   "v2/orchestrator-rust/",
   "scripts/build-release-image.sh",

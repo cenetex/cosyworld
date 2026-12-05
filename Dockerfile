@@ -80,7 +80,6 @@ COPY --link --from=assets /out/media/ /app/assets/
 COPY --link --from=assets /out/text/ /app/assets/
 COPY --from=orchestrator-binary /app/bin/cosyworld-orchestrator /app/cosyworld-orchestrator
 COPY v2/content /app/v2/content
-COPY models/card-policy /app/models/card-policy
 COPY deploy/entrypoint.sh /app/entrypoint.sh
 COPY deploy/release-store.sh /app/release-store.sh
 
