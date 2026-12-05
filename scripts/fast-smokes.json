@@ -44,6 +44,7 @@
       "smoke-card-lock-quests": 254,
       "smoke-card-locked-box": 127,
       "smoke-card-movement": 42,
+      "smoke-card-writ-handover": 124,
       "smoke-card-music": 227,
       "smoke-card-opening-poem": 20,
       "smoke-card-pack-opening": 112,
@@ -327,7 +328,7 @@
     },
     {
       "paths": "^v2/card-game/card-travel\\.mjs$",
-      "smokes": ["smoke-card-movement"]
+      "smokes": ["smoke-card-movement", "smoke-card-writ-handover"]
     }
   ],
   "rust": {

@@ -373,6 +373,10 @@ export function createExchange({
     },
     load(value, { pending = false } = {}) {
       if (!active) return;
+      if (!value.length) {
+        if (!pending) finish();
+        return;
+      }
       if (streaming) {
         lines = value;
         streaming = pending;
@@ -387,8 +391,7 @@ export function createExchange({
       const start = () => {
         if (!active || version !== generation) return;
         index = 0;
-        if (lines.length) show(lines[0]);
-        else finish();
+        show(lines[0]);
       };
       if (prepare) void Promise.resolve().then(prepare).then(start, start);
       else start();

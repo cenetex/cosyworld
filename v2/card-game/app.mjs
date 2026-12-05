@@ -31,7 +31,7 @@ import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { blankLevel, cardLevel, levelTier, romanLevel, shownLevel } from "./rarity.mjs";
-import { finishCardReveal, revealCard } from "./card-reveal.mjs";
+import { finishCardReveal, revealCard, tellCard } from "./card-reveal.mjs";
 import {
   PACK_REVEAL_ONE,
   PACK_TEXT,
@@ -70,6 +70,7 @@ import {
   closeTiming,
   createHandMotions,
   handedOver,
+  receivedGift,
   heldFrom,
   travelFrames,
   tuckFrames,
@@ -529,10 +530,10 @@ const tarotLocks = createLockedBoxes({ retainAbsent: false });
 const coveredCards = new Set();
 let openingHeld = false;
 // The held quest on show (none or one) and whether its card is chosen. A
-// first quest glows (questFresh); questSeq is the last event seen, to count
-// the wants the rules met.
+// first quest glows (questFresh); seenEventSeq is the last event seen, to count
+// the wants the rules met and show gifts once.
 let shownQuests = [],
-  questSeq = null,
+  seenEventSeq = null,
   questOpen = false,
   questFresh = false,
   avatarFan = null,
@@ -675,7 +676,7 @@ function loadSeen(reset = false) {
   shownStageLevels.clear();
   tarotLocks.clear();
   shownQuests = [];
-  questSeq = null;
+  seenEventSeq = null;
   questFresh = false;
   selected = selected.filter((id) => !cardIsCovered(id));
   rememberCards();
@@ -1639,7 +1640,7 @@ function turnCard(button, { lid, tier = button.dataset.tier } = {}) {
 let packPlace = null;
 const {
   pack, packTucked, packSync, packHand, applyPackFrame, packPrompt, packTell,
-  syncPackTells, packSteppedAt, openPack, revealAllPack, skipPack,
+  packSteppedAt, openPack, revealAllPack, skipPack,
   meetingCard, packDismiss,
 } = createPackTable({
   hand: $("hand"), announcement: $("discovery-announcement"), reducedMotion, sfx,
@@ -2916,7 +2917,7 @@ function card(id) {
   el.dataset.level = String(level);
   el.dataset.tier = tier.id;
   const tell = packTell(id);
-  if (tell) el.dataset.tell = tell;
+  if (tell) tellCard(el, tell);
   el.dataset.selected = String(selected.includes(id));
   el.style.setProperty("--tier-color", tier.color);
   el.type = "button";
@@ -3193,7 +3194,7 @@ function questFrame({ id, quest }) {
     covered || quest.face === "down" || questsInView.down(questFaceKey(quest)),
   );
   const tell = packTell(id);
-  if (tell) el.dataset.tell = tell;
+  if (tell) tellCard(el, tell);
   el.dataset.picked = String(picked);
   if (id === LISTENER_CARD) el.dataset.ready = String(quest.ready);
   if (!quest.ready) el.setAttribute("aria-pressed", String(picked));
@@ -4380,9 +4381,10 @@ function render() {
     avatarFan = null;
     questOpen = false;
   }
-  for (let i = metWants(world.log, questSeq, currentActor(world)); i > 0; i--)
+  const gift = receivedGift(world, seenEventSeq, currentActor(world));
+  for (let i = metWants(world.log, seenEventSeq, currentActor(world)); i > 0; i--)
     count("quest.met");
-  questSeq = world.eventSeq;
+  seenEventSeq = world.eventSeq;
   const previousOffer = handCard(LISTENER_CARD);
   const awaitingReading = listenerCardHeld;
   listenerCardHeld = listenerCardPending();
@@ -4500,6 +4502,7 @@ function render() {
       stayed = renderedHandPlace === world.actors[currentActor(world)].place,
       samePlace = stayed,
       arriving = renderedHandPlace !== null && !stayed,
+      resetArrival = opening || quietExits || !stayed,
       here = world.actors[currentActor(world)].place,
       scene = `${here}:${lampLitHere(world, here)}`,
       sceneChanged = !opening && !quietExits && renderedScene !== scene,
@@ -4587,6 +4590,8 @@ function render() {
     // it was to its fanned place.
     fanHand();
     handMotions.reconcile();
+    const recipient = gift && handCard(gift.targetId)?.parentElement;
+    handMotions.showRecipient(world, gift, recipient, { reduced: reducedMotion.matches, reset: resetArrival });
     $("hand").scrollLeft = stayed ? scroll : 0;
     // A thing taken or received by the player's own play is in their hand
     // at once: the row keeps its scroll, so the card would land out of view
@@ -4694,7 +4699,6 @@ function render() {
           settling.get(id) ?? closing.delay,
         );
     }
-    syncPackTells();
   }
   // After a loss the new hand is dealt in as the black lifts; the old one
   // never shows again.

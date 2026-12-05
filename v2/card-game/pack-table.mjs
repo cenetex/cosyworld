@@ -1,5 +1,5 @@
 import { entryDelays, riseIn } from "./card-entry.mjs";
-import { clearTell, finishCardReveal, tellCard } from "./card-reveal.mjs";
+import { cuePackOpening, finishCardReveal } from "./card-reveal.mjs";
 import { cardPlay } from "./cards.mjs";
 import { transitionOpenPack } from "./hand-state.mjs";
 import { isLockedBox } from "./locked-box.mjs";
@@ -95,14 +95,6 @@ export function createPackTable({
     pack.has(id) && (pack.state === "open" || pack.running)
       ? pack.tellFor(id, packTier(id), cardIsCovered(id))
       : null;
-  // Rims follow the redraw: a card gets its glow when it has a tell and loses
-  // it the moment it turns (card-reveal.mjs).
-  function syncPackTells() {
-    for (const button of hand.querySelectorAll(".card[data-card], .card[data-quest-id]")) {
-      if (button.dataset.tell) tellCard(button, button.dataset.tell, reducedMotion.matches);
-      else clearTell(button);
-    }
-  }
   const packTopTier = () =>
     pack.ids
       .map(packTier)
@@ -136,7 +128,7 @@ export function createPackTable({
       if (i) riseIn(frames[i], { delay, reduced: reducedMotion.matches });
     });
     if (!reducedMotion.matches) sfx.card("slide", pack.ids.length);
-    revealHandCard(pack.ids[0]);
+    revealHandCard(cuePackOpening(hand, reducedMotion.matches) ?? pack.ids[0]);
   }
   function revealAllPack() {
     packStepAt = performance.now();
@@ -166,7 +158,7 @@ export function createPackTable({
   }
   return {
     pack, packTucked, packSync, packHand, applyPackFrame, packPrompt, packTell,
-    syncPackTells, packSteppedAt: () => packStepAt, openPack, revealAllPack,
+    packSteppedAt: () => packStepAt, openPack, revealAllPack,
     skipPack, meetingCard, packDismiss,
   };
 }

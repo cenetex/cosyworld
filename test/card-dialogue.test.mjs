@@ -462,6 +462,28 @@ describe("one exchange per card play", () => {
       expect(show).toHaveBeenCalledTimes(2);
     },
   );
+  it("releases a completed empty exchange without waiting for stage art", () => {
+    const prepare = vi.fn(() => new Promise(() => {}));
+    const busy = vi.fn();
+    const exchange = createExchange({ show: vi.fn(), prepare, busy });
+    exchange.begin();
+    exchange.load([]);
+    expect(exchange.active).toBe(false);
+    expect(busy).toHaveBeenLastCalledWith(false);
+    expect(prepare).not.toHaveBeenCalled();
+  });
+  it("keeps an empty partial exchange ready for the first visible reply", () => {
+    const show = vi.fn();
+    const exchange = createExchange({ show });
+    exchange.begin();
+    exchange.load([], { pending: true });
+    expect(exchange.preparing).toBe(true);
+    expect(show).not.toHaveBeenCalled();
+    const reply = { seq: 1, text: "The way is open." };
+    exchange.load([reply]);
+    expect(show).toHaveBeenCalledExactlyOnceWith(reply);
+    expect(exchange.current).toBe(reply);
+  });
   it("waits for the portrait load and entrance before the first arrival line", async () => {
     vi.useFakeTimers();
     let loaded, arrived;

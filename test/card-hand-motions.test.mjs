@@ -1,6 +1,6 @@
 import { it } from "vitest";
 import assert from "node:assert/strict";
-import { createHandMotions, TRAVEL_EASE, TRAVEL_MS, travelFrames } from "../v2/card-game/card-travel.mjs";
+import { createHandMotions, receivedGift, TRAVEL_EASE, TRAVEL_MS, travelFrames } from "../v2/card-game/card-travel.mjs";
 
 const frames = travelFrames({ left: 200, top: 30 }, { left: 50, top: 50 });
 function card(holder = "vale") {
@@ -82,5 +82,34 @@ it("cancels ordinary layout on redraw and flights when the scene no longer keeps
   const flight = fly(motions, element);
   motions.redraw(false);
   assert.equal(flight.cancelled, 1);
+  assert.deepEqual(motions.values(), []);
+});
+
+it("marks a newly accepted gift only while the recipient still owns it", () => {
+  const gift = { seq: 12, kind: "action", verb: "give", accepted: true, actorId: "vale", itemId: "lamp", targetId: "keeper" };
+  const world = { eventSeq: 12, log: [gift], items: { lamp: { holder: "keeper" } } };
+  assert.equal(receivedGift(world, 11, "vale"), gift);
+  assert.equal(receivedGift(world, 11, "keeper"), gift);
+  assert.equal(receivedGift(world, 11, "moth"), null);
+  assert.equal(receivedGift(world, null, "vale"), null);
+  assert.equal(receivedGift(world, 12, "vale"), null);
+  assert.equal(receivedGift({ ...world, log: [{ ...gift, accepted: false }] }, 11, "vale"), null);
+  assert.equal(receivedGift({ ...world, items: { lamp: { holder: "vale" } } }, 11, "vale"), null);
+});
+
+it("holds a static reduced-motion rim across redraws until the item moves again", async () => {
+  const motions = createHandMotions(), recipient = card();
+  const reduced = { reduced: true, reset: false };
+  const gift = { itemId: "lamp", targetId: "keeper" };
+  const world = { items: { lamp: { holder: "keeper" } } };
+  motions.showRecipient(world, gift, recipient, reduced);
+  const [rim] = recipient.animations;
+  assert.deepEqual(rim.keyframes[0], rim.keyframes[1]);
+  motions.showRecipient(world, null, null, reduced);
+  assert.equal(rim.cancelled, 0);
+  world.items.lamp.holder = "vale";
+  motions.showRecipient(world, null, null, reduced);
+  await Promise.resolve();
+  assert.equal(rim.cancelled, 1);
   assert.deepEqual(motions.values(), []);
 });
