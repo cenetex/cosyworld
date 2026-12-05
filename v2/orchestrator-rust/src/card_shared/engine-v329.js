@@ -2811,10 +2811,11 @@
     });
   }
   var swapped = (x, from, to) => x === from ? to : x === to ? from : x;
-  function swapIds(v, from, to) {
-    if (!v || typeof v !== "object") return;
+  function swapIds(v, from, to, seen = /* @__PURE__ */ new WeakSet()) {
+    if (!v || typeof v !== "object" || seen.has(v)) return;
+    seen.add(v);
     for (const key2 of Object.keys(v)) {
-      swapIds(v[key2], from, to);
+      swapIds(v[key2], from, to, seen);
       v[key2] = swapped(v[key2], from, to);
     }
     if (Array.isArray(v)) return;

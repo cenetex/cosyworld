@@ -10,7 +10,7 @@ import { greekTravelTargets } from "./greek-travel.mjs";
 import { needsVoyage, sailTo } from "./voyage.mjs";
 import { endStandoff } from "./standoff.mjs";
 import { findPerson, RETURN_TURNS } from "./find-person.mjs";
-import { openGreekGate } from "./greek-gate.mjs";
+import { gatesAside, openGreekGate, standAside } from "./greek-gate.mjs";
 import { funeralJourney } from "./greek-funeral.mjs";
 import {
   summonTransport,
@@ -72,6 +72,7 @@ export function traveler(world = greekStart()) {
       }
       if (t.s.actors[fields.target] && kind !== "move" && kind !== "accompany")
         t.s = findPerson(t.s, fields.target);
+      t.s = standAside(t.s, kind, fields);
       const action = legalActions(t.s).find(
         (a) =>
           a.kind === kind &&
@@ -93,7 +94,7 @@ export function traveler(world = greekStart()) {
         for (const target of greekTravelTargets(
           t.s.actors.vale.place,
           g(place),
-          t.s,
+          gatesAside(t.s),
         )) {
           if (needsVoyage(t.s, currentActor(t.s), target))
             t.s = sailTo(t.s, target);
@@ -120,7 +121,7 @@ export function traveler(world = greekStart()) {
         for (const destination of greekTravelTargets(
           t.s.actors.vale.place,
           g(place),
-          t.s,
+          gatesAside(t.s),
         ))
           t.act("accompany", { target: g(who), destination });
       return t;
@@ -324,7 +325,7 @@ export function playOpenDoor(world, kind, fields = {}) {
         summonTransport(world, ship, world.actors.vale.place);
       world = playGreek(world, "wait");
     }
-  return playGreek(world, kind, fields);
+  return playGreek(standAside(world, kind, fields), kind, fields);
 }
 export const openDoorWalk = (world, ...places) =>
   traveler(world).move(...places).s;

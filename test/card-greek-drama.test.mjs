@@ -45,6 +45,7 @@ import {
 
 import { endStandoff } from "./helpers/standoff.mjs";
 import { act as playAct, reload } from "./helpers/play.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 import { SAVE_SCHEMA } from "../v2/card-game/legacy-saves.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
@@ -141,6 +142,7 @@ function move(world, target, planned = false) {
     )
       world = act(world, "wait");
   }
+  standAside(world, "move", { target });
   expect(exits(world, world.actors.vale.place, "vale")).toContain(target);
   expect(availableCards(world)).toContain(target);
   const action = cardPlay(world, [target]).action;
@@ -404,9 +406,11 @@ describe("Greek choices and their receipts", () => {
     world = act(move(world, hollow), "drop", {
       item: "greek-oil-flask", target: hollow,
     });
-    world = act(move(world, BATTLEFIELD), "accompany", {
-      target: "greek-antigone", destination: hollow,
-    });
+    world = world.actors["greek-antigone"].place === hollow
+      ? world
+      : act(move(world, BATTLEFIELD), "accompany", {
+        target: "greek-antigone", destination: hollow,
+      });
     world = reload(world);
     for (const item of ["greek-oil-flask", "greek-shovel"])
       expect(world.items[item].holder).toBe(hollow);

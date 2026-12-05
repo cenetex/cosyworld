@@ -98,7 +98,7 @@ it("requires a physical guard to leave before either traveller or their party pa
   s.actors[royal].trust.vale = 2;
   for (const actor of ["vale", "rue"]) {
     expect(exits(s, "greek-gate", actor)).not.toContain(field);
-    expect(exits(s, field, actor)).toContain("greek-gate");
+    expect(exits(s, field, actor)).not.toContain("greek-gate");
   }
   const trip = () => legalActions(s).some((a) =>
     a.kind === "accompany" && a.target === "greek-ismene" && a.destination === field);

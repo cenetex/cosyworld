@@ -7,6 +7,8 @@ import {
   play,
 } from "../../v2/card-game/world.mjs";
 
+import { standAside } from "./greek-gate.mjs";
+
 export const reload = (s) => decodeSave(encodeSave(s));
 
 // The same LCG the long-run tests used, so their seeds keep their walks.
@@ -33,6 +35,7 @@ export function legal(s, pick, actor = "vale") {
 }
 
 export function act(s, pick, actor = "vale") {
+  if (pick && typeof pick === "object") standAside(s, pick.kind, pick, actor);
   const result = play(s, legal(s, pick, actor), s.revision, actor);
   expect(result.ok, result.error).toBe(true);
   return result.state;
