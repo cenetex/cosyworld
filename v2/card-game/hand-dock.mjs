@@ -1,0 +1,167 @@
+// A style set only when it changes, so an unchanged hand needs no new layout.
+export function setStyle(style, name, value) {
+  if (value === null) {
+    if (style.getPropertyValue(name)) style.removeProperty(name);
+  } else if (style.getPropertyValue(name) !== value)
+    style.setProperty(name, value);
+}
+
+export function createHandDock({
+  hand,
+  dock,
+  actions,
+  wideLayout,
+  reducedMotion,
+  hasSelection,
+  restoreHandFocus,
+  root = document.documentElement,
+}) {
+  function revealHandCard(id, { instant = false, nextFrame = null } = {}) {
+    const frame = hand
+      .querySelector(`[data-card="${id}"], [data-quest-id="${id}"]`)
+      ?.closest(".card-frame");
+    if (!frame || frame.hidden) return;
+    const last = nextFrame ?? frame,
+      left = frame.offsetLeft - hand.offsetLeft,
+      right = last.offsetLeft - hand.offsetLeft + last.offsetWidth,
+      // Keep the revealed card clear of the faded edges.
+      margin = Math.max(
+        16,
+        parseFloat(getComputedStyle(hand).getPropertyValue("--hand-fade")) || 0,
+      ),
+      visibleLeft = hand.scrollLeft + margin,
+      visibleRight = hand.scrollLeft + hand.clientWidth - margin;
+    const target =
+      left < visibleLeft
+        ? left - margin
+        : right > visibleRight
+          ? right - hand.clientWidth + margin
+          : hand.scrollLeft;
+    hand.scrollTo({
+      // Keep the first card in view if the rest cannot fully fit beside it.
+      left: nextFrame ? Math.min(target, left - margin) : target,
+      behavior: instant || reducedMotion.matches ? "instant" : "smooth",
+    });
+  }
+  // The fan: each shown card leans by its distance from the row's middle.
+  function fanHand() {
+    const shown = [...hand.children].filter((frame) => !frame.hidden);
+    shown.forEach((frame, i) =>
+      setStyle(frame.style, "--fan-at", String(i - (shown.length - 1) / 2)),
+    );
+  }
+  // A resting hand on a wide screen is as wide as its fanned cards, so none
+  // is cut at the screen edge (#2017). Past the dialogue's room the cards
+  // overlap more instead of spilling off it.
+  function fitRestingHand() {
+    const rootStyle = root.style;
+    const shown = [...hand.children].filter((frame) => !frame.hidden);
+    if (!wideLayout.matches || !shown.length) {
+      setStyle(rootStyle, "--resting-hand-fit", null);
+      setStyle(rootStyle, "--resting-fan-overlap", null);
+      return;
+    }
+    const handStyle = getComputedStyle(hand),
+      padding =
+        parseFloat(handStyle.paddingLeft) + parseFloat(handStyle.paddingRight),
+      cards = shown.reduce((sum, frame) => sum + frame.offsetWidth, 0),
+      gaps = shown.length - 1,
+      overlap = shown[0].offsetHeight * 0.14,
+      room = Math.max(innerWidth - 540, shown[0].offsetWidth * 2),
+      natural = cards - gaps * overlap + padding + 14,
+      width = Math.min(natural, room);
+    setStyle(rootStyle, "--resting-hand-fit", `${Math.ceil(width)}px`);
+    setStyle(
+      rootStyle,
+      "--resting-fan-overlap",
+      natural > room && gaps ? `${overlap + (natural - room) / gaps}px` : null,
+    );
+  }
+  // Fade only the hand's edges that hide more cards.
+  function updateHandEdges() {
+    fanHand();
+    fitRestingHand();
+    const overflow = hand.scrollWidth > hand.clientWidth + 2,
+      first = hand.querySelector(".card-frame:not([hidden])");
+    // Scroll snapping rests the first card at its padded start, not at zero.
+    const start = first
+      ? first.offsetLeft -
+        hand.offsetLeft -
+        (parseFloat(getComputedStyle(hand).scrollPaddingLeft) || 0)
+      : 0;
+    const fade = [
+      overflow && hand.scrollLeft > Math.max(0, start) + 1 && "start",
+      overflow &&
+        hand.scrollLeft + hand.clientWidth < hand.scrollWidth - 2 &&
+        "end",
+    ].filter(Boolean);
+    if (!fade.length) delete hand.dataset.fade;
+    else if (hand.dataset.fade !== fade.join(" "))
+      hand.dataset.fade = fade.join(" ");
+  }
+  hand.addEventListener("scroll", updateHandEdges, { passive: true });
+  let handResizeFrame = 0;
+  new ResizeObserver(() => {
+    if (handResizeFrame) return;
+    // Fitting the fan changes this hand's width; let its measurement finish.
+    handResizeFrame = requestAnimationFrame(() => {
+      handResizeFrame = 0;
+      updateHandEdges();
+    });
+  }).observe(hand);
+  new ResizeObserver(([entry]) => {
+    root.style.setProperty(
+      "--dock-height",
+      `${entry.target.getBoundingClientRect().height}px`,
+    );
+  }).observe(dock);
+  hand.addEventListener(
+    "wheel",
+    (e) => {
+      // Pinch zoom passes through; line and page wheels scroll by their unit.
+      if (hand.scrollWidth <= hand.clientWidth + 1 || e.ctrlKey) return;
+      e.preventDefault();
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      hand.scrollLeft +=
+        delta *
+        (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? hand.clientWidth : 1);
+    },
+    { passive: false },
+  );
+  hand.addEventListener("keydown", (e) => {
+    if (
+      e.key === "Tab" &&
+      !e.shiftKey &&
+      e.target.dataset.card &&
+      hasSelection()
+    ) {
+      const action = actions.querySelector("button:not(:disabled)");
+      if (action) {
+        e.preventDefault();
+        action.focus();
+        return;
+      }
+    }
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const cards = [
+        ...hand.querySelectorAll(".card-frame:not([hidden]) .card"),
+      ],
+      at = cards.indexOf(document.activeElement),
+      next = cards[at + (e.key === "ArrowRight" ? 1 : -1)];
+    if (at < 0 || !next) return;
+    e.preventDefault();
+    next.focus({ preventScroll: true });
+    revealHandCard(next.dataset.card ?? next.dataset.questId);
+  });
+  actions.addEventListener("keydown", (e) => {
+    if (
+      e.key === "Tab" &&
+      e.shiftKey &&
+      e.target === actions.firstElementChild
+    ) {
+      e.preventDefault();
+      restoreHandFocus();
+    }
+  });
+  return { revealHandCard, fanHand, updateHandEdges };
+}
