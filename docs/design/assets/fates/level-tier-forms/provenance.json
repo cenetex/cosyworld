@@ -4,6 +4,63 @@
   "referenceCommit": "2aceb7f98ec1e46b1a6662d39420b58c856f7602",
   "assets": [
     {
+      "file": "tiresias-exile.png",
+      "prompt": "[Identity-preserving edit, original CosyWorld game art.] Use Image 1 as the exact Tiresias identity and rendering reference. Make a new full-body isolated Exile form as he walks out of Thebes: same elderly Greek face, distinct long swept white waves and pointed white beard, cloudy pale eyes uncovered, same proportions and muted slate-indigo with restrained gold trim over unbleached linen. Back shoulder twists slightly as he walks, his face turns left three-quarter as in the reference, searching with his ear, tired and resolute. Dust his irregular indigo cloak hems and strapped sandals with road ochre. Let his plain worn walking staff meet the bottom plane ahead of his foot, and add one small tied linen travel bundle held close, like someone traveling light. Preserve restrained painted Greek storybook realism, worn textiles, warm soft upper-left light, natural material detail, no illustration borders. 1024x1536 portrait, centered full body, complete hands, feet and staff clearly inside the image with at least 60px breathing room. Fully transparent alpha immediately outside the human and staff, including between legs and staff. No floor, shadows, glow, scenery, mood haze, graphics or text.",
+      "transparent": true,
+      "references": [
+        "v2/card-game/assets/greek-drama/tiresias-common-neutral.png"
+      ],
+      "generation": "exec-b314f537-1395-4221-bc6b-eda8f1e5365b.png",
+      "sha256": "e5f2aacbf7aefb8fea347fcfa50020fde6affe0273e23714841d4857de653334",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "file": "oedipus-blind.png",
+      "prompt": "Full-body 2:3 portrait for the CosyWorld Greek Drama card game, on genuinely transparent alpha. One completely isolated figure with entire head, both feet, staff and cloak inside the frame, generous clear margin. Default three-quarter screen-left facing like the references. Match their painterly archaeological realism, restrained warm earth pigments and cloth texture. No floor, scenery, shadows outside the silhouette, decorations, lettering, blood, or other people. Paint the newly blinded Oedipus. Draw his identity from reference 1, his current Theban king portrait. Preserve his dark curly hair, grey-streaked beard, Mediterranean facial structure, indigo mantle and off-white tunic. Reference 2 is the game’s later form and establishes the arc, age ranges and canvas framing. Replace the gold band with a wide, plain unbleached linen band that clearly covers both eyes, fitted around the head and tied behind it. Nose and beard exposed. Hold a single simple straight wooden staff upright in one hand, planted near his foot. Slightly averted head, upright dignity, tense free hand, no crown.",
+      "transparent": true,
+      "references": [
+        "v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
+        "v2/card-game/assets/greek-drama/open-door-grove-keeper.webp"
+      ],
+      "sha256": "fc87bdccd3f07f63f3fab9d1c8d919800a4e0c8bfe499fa3741a24f1e47c78d8",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "file": "oedipus-exile.png",
+      "prompt": "Full-body 2:3 portrait for the CosyWorld Greek Drama card game, on genuinely transparent alpha. One completely isolated figure with entire head, both feet, staff and cloak inside the frame, generous clear margin. Default three-quarter screen-left facing like the references. Match their painterly archaeological realism, restrained warm earth pigments and cloth texture. No floor, scenery, shadows outside the silhouette, decorations, lettering, blood, or other people. Paint Oedipus at Colonus after walking out of Thebes, in a discernibly different road pose, taking a careful step left with his forward sandal and leaning into a knobbly wooden walking stick angled forward. Reference 1 is the existing older pose: closely preserve his thick silver curls and beard, prominent nose, tan skin, olive cloak and worn cream tunic. Reference 2 is his younger royal incarnation and style lineage. Add a dusty, frayed olive-brown travel cloak heavier than his city mantle and a narrow weathered off-white band covering both eyes, because his blindness persists in exile. Keep the silhouette clean and simple.",
+      "transparent": true,
+      "references": [
+        "v2/card-game/assets/greek-drama/open-door-grove-keeper.webp",
+        "v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png"
+      ],
+      "sha256": "ff27a8c238cfdbcb75e90ee44b9173bd547f4b6c18be4e526d59d1e7609b1380",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "file": "ajax-mad.png",
+      "prompt": "[New character art for original CosyWorld Greek drama card game.] Image 1 is Teucer, Ajax's brother: use only his family's dark curls and sun-worn olive complexion, period costume cues and painterly rendering as references. Give Ajax a distinct broader older Greek face, stronger jaw, ragged full beard, tall heavy build and a wide, lost, wild-eyed stare as he misrecognizes a friend. Image 2 is Ajax's own shield; use it only as a period reference for weathered bronze and muted earth colors. Show one lone Greek hero, tense three-quarter stance, knees bent unevenly, one strap displaced and an off-center shoulder plate on battered bronze armor over worn undyed linen with an oxblood brown cloak half fallen at the shoulder, sandals. He grips a plain ancient bronze short sword too tightly in one hand, held low beside his thigh, unbloodied. Other hand open with visible tension. Render dignified tragedy, no attacker or physical harm, in the reference's grounded painted storybook realism, textured linen, soft upper-left light and warm cool contrast, detailed natural anatomy. Use a 1024x1536 portrait canvas, centered entire figure, sword, hands and feet all visible with generous margin, readable silhouette at card scale. True transparent alpha everywhere outside the figure and sword, including gaps; no scenery, ground, cast shadow, glow, haze, border, lettering or text.",
+      "transparent": true,
+      "references": [
+        "v2/card-game/assets/greek-drama/ajax-teucer.png",
+        "v2/card-game/assets/greek-drama/ajax-shield.png"
+      ],
+      "generation": "exec-253f24a7-aa93-4a25-be87-e83cc21e3885.png",
+      "sha256": "d076e8c24cd17d14e5f47c3dbd8891ff388e839823368f88d5d0f71c33d059a1",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
       "file": "doom-card.png",
       "prompt": "Use case: illustration-story. Create one original CosyWorld chthonic Greek item cutout: a single Doom Card from the small packet at the waist of Tiresias in the reference. Reference image is for the design of the card only. A thin rigid charcoal-black card, warm ivory edge with small worn chips, and a simple faded ivory engraving of a CLOSED funeral doorway, lightly arched, with a fine visible vertical seam down the center. The closed door is the dominant graphic and reads at thumbnail size. Preserve the old oil-painted Greek material texture and muted bronze/ivory light, sparse design. One card only, untied, no stack, viewed mostly face-on with a subtle turn so its edge has depth. Center it at around 75 percent of a square canvas with clean padding on all sides. Cool dark face and restrained warm edge highlights. Genuinely transparent background with clean alpha, no floor, shadow beyond the object, glow, letters, numbers, card suits, skull, frame, people, or watermark.",
       "transparent": true,
