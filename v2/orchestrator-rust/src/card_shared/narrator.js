@@ -2112,12 +2112,6 @@
         ],
         willows: [
           {
-            joins: "hub",
-            at: "pond",
-            arrive: "willows-landing",
-            via: "pond-willows-landing"
-          },
-          {
             joins: "greek-drama",
             at: "greek-ship",
             arrive: "willows-landing",
@@ -22605,9 +22599,9 @@
                 kind: "any",
                 conditions: [
                   {
-                    kind: "flag",
-                    key: "willows-paddle-hooked",
-                    value: true
+                    kind: "holding",
+                    item: "willows-rope",
+                    role: "actor"
                   },
                   {
                     kind: "not",
@@ -22891,28 +22885,6 @@
             on: "wait"
           },
           {
-            id: "willows-hook-paddle",
-            subject: "willows-bank",
-            at: "willows-bank",
-            text: "A paddle hangs in my roots, a hand above the current. The rope goes down and brings it up, dripping. Driftwood snags here. That is all.",
-            summary: "The Worn Paddle was fished up from the roots below the bank on the Tent Rope.",
-            requires: [
-              {
-                kind: "holding",
-                item: "willows-rope",
-                role: "actor"
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-paddle-hooked",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
             id: "willows-light-pipe",
             subject: "willows-swede",
             at: "willows-camp",
@@ -22961,7 +22933,7 @@
         },
         bridge: {
           id: "greek-ship-willows",
-          description: "On a misty night, while the Charybdis lies at Black Pond or sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs between the landing and Black Pond, for anyone."
+          description: "On a misty night, while the Charybdis sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs downriver from the landing to Black Pond, for anyone. There is no way back upriver."
         },
         values: {
           "willows-swede": {
@@ -22989,19 +22961,9 @@
                 condition: "mist"
               },
               {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "ship_at",
-                    transport: "greek-ship",
-                    dock: "pond"
-                  },
-                  {
-                    kind: "ship_at",
-                    transport: "greek-ship",
-                    dock: "@sea"
-                  }
-                ]
+                kind: "ship_at",
+                transport: "greek-ship",
+                dock: "@sea"
               }
             ],
             scenery: {
@@ -23026,19 +22988,9 @@
                 condition: "mist"
               },
               {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "ship_at",
-                    transport: "greek-ship",
-                    dock: "pond"
-                  },
-                  {
-                    kind: "ship_at",
-                    transport: "greek-ship",
-                    dock: "@sea"
-                  }
-                ]
+                kind: "ship_at",
+                transport: "greek-ship",
+                dock: "@sea"
               }
             ],
             scenery: {
@@ -23067,25 +23019,6 @@
               open: "The mended canoe waits at the water's edge, its paddle laid ready across the thwarts.",
               backdrop: "assets/willows/landing-mended.webp"
             }
-          },
-          {
-            id: "pond-willows-landing",
-            from: "pond",
-            to: "willows-landing",
-            travelers: "any",
-            travel: "upriver in the mended canoe",
-            requires: [
-              {
-                kind: "item_near",
-                item: "willows-paddle",
-                place: "willows-landing"
-              },
-              {
-                kind: "holding",
-                item: "willows-map",
-                actor: "willows-swede"
-              }
-            ]
           }
         ]
       },
@@ -30531,7 +30464,8 @@
       e.packId,
       saved ? (requires || []).filter(
         (c) => !["connected_humans", "humans_at"].includes(c.kind)
-      ) : requires
+      ) : requires,
+      currentActor(world)
     ) || !saved && !conditionsMet(world, e.packId, e.appearsWhen) || !sectionAllows(world, pack, id, conditionsMet)) || // Saved custody of an undrawn special stays as it was.
     !saved && !specialsAllow(state, pack, id))
       return false;

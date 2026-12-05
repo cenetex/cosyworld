@@ -408,9 +408,9 @@
           "kind": "any",
           "conditions": [
             {
-              "kind": "flag",
-              "key": "willows-paddle-hooked",
-              "value": true
+              "kind": "holding",
+              "item": "willows-rope",
+              "role": "actor"
             },
             {
               "kind": "not",
@@ -677,28 +677,6 @@
         {
           "kind": "set_flag",
           "key": "willows-signs-shared",
-          "value": true
-        }
-      ],
-      "on": "wait"
-    },
-    {
-      "id": "willows-hook-paddle",
-      "subject": "willows-bank",
-      "at": "willows-bank",
-      "text": "A paddle hangs in my roots, a hand above the current. The rope goes down and brings it up, dripping. Driftwood snags here. That is all.",
-      "summary": "The Worn Paddle was fished up from the roots below the bank on the Tent Rope.",
-      "requires": [
-        {
-          "kind": "holding",
-          "item": "willows-rope",
-          "role": "actor"
-        }
-      ],
-      "effects": [
-        {
-          "kind": "set_flag",
-          "key": "willows-paddle-hooked",
           "value": true
         }
       ],
