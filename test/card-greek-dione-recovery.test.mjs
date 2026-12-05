@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { packTalkChoice } from "../v2/card-game/pack-registry.mjs";
+import { packPeople, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { courseOptions } from "../v2/card-game/pack-transport.mjs";
 import { decodeSave, encodeSave, exits } from "../v2/card-game/world.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
@@ -20,6 +20,7 @@ const SCYLLA = "greek-scylla";
 const LEMNOS = "greek-lemnos";
 const BEACH = "greek-troy-beach";
 const RECOVER = "greek-dione-recover-wheat";
+const inland = ["road-athens-piraeus", "city-road-fork", "civic-avenue", "road-sacred-way", "delphi", "oeta", "trachis", "pherae", PAGASAE];
 
 const recovery = (s) =>
   packTalkChoice(s, { actor: "vale", target: DIONE })?.choiceId === RECOVER;
@@ -31,6 +32,7 @@ const bake = (t) =>
 const WINE = "greek-wine-skin";
 function takeWine(t) {
   t.move(COURTYARD);
+  for (let n = 0; n < 192 && packPeople[t.s.items[WINE].holder]?.watchItem; n++) t.act("wait");
   const holder = t.s.items[WINE].holder;
   return t.s.actors[holder]
     ? t.act("ask", { item: WINE, target: holder })
@@ -97,9 +99,10 @@ describe("Dione's wheat recovery", () => {
     t.s.actors.vale.place = COURTYARD;
     t.move("harbor").act("wait").move("well").waitFor("elder").act("talk", { target: "greek-elder" });
     packCargo(bake(t)).move(COURTYARD);
+    takeWine(t);
     expect(recovery(t.s)).toBe(false);
     t.move("harbor", SHIP).drop(PROVISIONS).act("course", { target: PIRAEUS }).act("wait");
-    t.take(PROVISIONS).act("move", { target: PIRAEUS }).move(PAGASAE);
+    t.take(PROVISIONS).act("move", { target: PIRAEUS }).move(...inland);
     t.s = ajaxTalk(t.s, `lane:${PAGASAE}>${LEMNOS}`, { target: "greek-pagasae-pilot" });
     t.move(SCYLLA, BEACH).waitFor("helen-troy").talk("helen-troy");
     t.waitFor("menelaus-troy");
@@ -110,7 +113,11 @@ describe("Dione's wheat recovery", () => {
     expect(t.s.usedUp).toContain(PROVISIONS);
     expect(t.s.items[WHEAT].holder).toBe(PIRAEUS);
     expect(exits(t.s, "greek-gate", "vale")).not.toContain("greek-battlefield");
-    t.move(SCYLLA, PAGASAE, PIRAEUS, SHIP, "harbor", COURTYARD).waitFor(DIONE);
+    t.move(SCYLLA, PAGASAE, ...inland.slice(0, -1).reverse());
+    if (!exits(t.s, t.s.actors.vale.place, "vale").includes(PIRAEUS))
+      t.give(WINE, "attic-guard").waitForDeparture("attic-guard", "road-athens-piraeus");
+    t.move(PIRAEUS, SHIP, "harbor", COURTYARD).waitFor(DIONE);
+    expect(t.s.usedUp).toContain(PROVISIONS);
     expect(recovery(t.s)).toBe(true);
     t.act("talk", { target: DIONE });
     packCargo(bake(t));
