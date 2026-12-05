@@ -38,11 +38,6 @@
       "art": "assets/greek-drama/honey-cake.webp",
       "seed": "A honey cake, still warm."
     },
-    "greek-truce-wine": {
-      "type": "greek-wine-skin",
-      "holder": "greek-attic-farm",
-      "home": "greek-attic-farm"
-    },
     "greek-pitch-jar": {
       "name": "Jar of Pitch",
       "holder": "greek-marathon",
@@ -74,11 +69,6 @@
       "type": "greek-water-jar",
       "holder": "greek-delphi",
       "home": "greek-delphi"
-    },
-    "greek-unmixed-wine": {
-      "type": "greek-wine-skin",
-      "holder": "greek-trachis",
-      "home": "greek-trachis"
     },
     "greek-healing-earth": {
       "name": "Healing Earth",

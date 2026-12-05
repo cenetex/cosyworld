@@ -5,12 +5,6 @@
       "holder": "greek-argolid-road",
       "home": "greek-argolid-road",
       "absentReturn": true
-    },
-    "greek-corinth-amphora": {
-      "type": "greek-wine-skin",
-      "holder": "greek-corinth",
-      "home": "greek-corinth",
-      "absentReturn": true
     }
   },
   "choices": [

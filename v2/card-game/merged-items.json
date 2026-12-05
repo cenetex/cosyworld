@@ -1,9 +1,14 @@
 {
+  "greek-acharnae-wine": "greek-wine-skin",
+  "greek-argos-palace-wine": "greek-wine-skin",
+  "greek-bacchae-libation-cup": "greek-wine-skin",
   "greek-barley-sack": "greek-wheat",
   "greek-cithaeron-basket": "greek-provisions",
+  "greek-corinth-amphora": "greek-wine-skin",
   "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese",
   "greek-farm-testimony": "greek-argive-jury-cheese",
   "greek-helen-egypt-shelter-bedroll": "greek-shelter-blanket",
+  "greek-jocasta-rooms-wine": "greek-wine-skin",
   "greek-little-oil-flask": "greek-acharnae-oil",
   "greek-oracle-wreath": "greek-delphi-wreath",
   "greek-quay-stores": "greek-provisions",
@@ -11,8 +16,11 @@
   "greek-story-aristophanes-acharnians-object": "greek-wine-skin",
   "greek-story-aristophanes-clouds-object": "greek-jurors-pay",
   "greek-story-aristophanes-wealth-sowing-seed": "greek-wheat",
+  "greek-story-euripides-cyclops-object": "greek-wine-skin",
   "greek-tomb-testimony": "greek-argos-palace-honey",
   "greek-travel-cloaks": "greek-trachis-linen",
+  "greek-truce-wine": "greek-wine-skin",
+  "greek-unmixed-wine": "greek-wine-skin",
   "hoppycat-draft-page": "hoppycat-sketch",
   "hoppycat-provenance-card": "hoppycat-name-tag"
 }

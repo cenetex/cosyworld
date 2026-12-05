@@ -42,23 +42,6 @@
     }
   },
   "items": {
-    "greek-argos-palace-wine": {
-      "type": "greek-wine-skin",
-      "holder": "greek-argos-palace",
-      "home": "greek-argos-palace",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "aeschylus"
-        },
-        {
-          "kind": "choice",
-          "key": "greek-story-aeschylus-agamemnon-outcome",
-          "value": "first"
-        }
-      ]
-    },
     "greek-argos-sanctuary-grain": {
       "type": "greek-wheat",
       "holder": "greek-argos-sanctuary",

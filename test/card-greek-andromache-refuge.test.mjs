@@ -11,7 +11,7 @@ const ANDROMACHE = `${STEM}-first`;
 const PELEUS = `${STEM}-second`;
 const ALTAR = `${STEM}-first-answer`;
 const ROOF = `${STEM}-second-answer`;
-const WINE = "greek-unmixed-wine";
+const WINE = "greek-wine-skin";
 
 const speaker = { [ALTAR]: ANDROMACHE, [ROOF]: PELEUS };
 const offered = (t, id) =>
