@@ -1,7 +1,7 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
 import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, exits as placeExits, packOf, variantOf } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, packOf, variantOf } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
 import { pondSignalBeat, pondSignalNote } from "./pond-signal-view.mjs";
@@ -17,7 +17,6 @@ import {
   onTitleWake,
   playNewWorldIntro,
   playTitleIntro,
-  titleMusicHold,
   voiceTitle,
 } from "./title-intro.mjs";
 import { count, lineCounter, metWants, playCounter, startMetrics } from "./metrics.mjs";
@@ -143,7 +142,7 @@ import { besideOwners, notBehindOwners, syncTableFold, tableBack, tableOwner, ta
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
-import { DAYLIGHT_TURNS, isNight, locationDaylight } from "./daylight.mjs";
+import { isNight, locationDaylight } from "./daylight.mjs";
 import { renderWeather } from "./weather-view.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
@@ -205,19 +204,8 @@ import { signedRequest } from "./signed-words.mjs";
 import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
 import { coveredText, coveredTextReader, markWaking } from "./speech-knowledge.mjs";
-import { createRadioPlayer } from "./radio-player.mjs";
-import { createRoomMusic } from "./music.mjs";
-import { createQuestMusic } from "./quest-music.mjs";
-import {
-  CUE_TRACKS,
-  HUSH,
-  battleMusicDue,
-  funeralMusicDue,
-  locationMusicCue,
-  createMusicCues,
-} from "./music-cues.mjs";
-import { createHum } from "./hum.mjs";
-import { createSfx } from "./sfx.mjs";
+import { CUE_TRACKS, HUSH, battleMusicDue } from "./music-cues.mjs";
+import { createTableAudio } from "./table-audio.mjs";
 import { recedeBackdrop } from "./combat-backdrop.mjs";
 import { createCharacterSpeech, createVoiceHistory, voicedLine as voicedSceneLine, voiceLineIdentity } from "./character-speech.mjs";
 import { localRuntime } from "./local-service.mjs";
@@ -1302,161 +1290,16 @@ $("speech-sound").onclick = () => {
 };
 updateSoundButton();
 $("voice-retry").onclick = () => characterSpeech.retry();
-let musicEnabled = true,
-  musicVolume = 0.3;
-function musicPlayed() {
-  return sharedSession ? sharedSession.state.music_started === true : world.turn > 0;
-}
-const musicWorldId = () =>
-  sharedSession
-    ? `shared:${sharedWorldId}:${sharedSession.state.actor}`
-    : `local:${SAVE_KEY}:${world.run?.seed ?? ""}`;
-// No room music under the new-world title or while its song fades: the
-// title's own gesture would otherwise start it beneath the song. Then the
-// rules above apply.
-let titleHolding = false;
-function holdMusicForTitle() {
-  const hold = titleMusicHold();
-  if (!hold) return;
-  titleHolding = true;
-  hold.then(() => {
-    if (titleMusicHold()) return;
-    titleHolding = false;
-    music.setStarted(musicHasStarted());
-    hum.setStarted(musicHasStarted());
-  });
-}
-holdMusicForTitle();
-function musicHasStarted() {
-  return !titleHolding && musicPlayed();
-}
-try {
-  const saved = JSON.parse(localStorage.getItem("cosyworld.room-music"));
-  if (typeof saved?.enabled === "boolean") musicEnabled = saved.enabled;
-  if (Number.isFinite(saved?.volume))
-    musicVolume = Math.max(0, Math.min(1, saved.volume));
-} catch {}
-const questMusic = createQuestMusic();
-const music = createRoomMusic({
-  audio: $("room-music"),
-  cues: createMusicCues({
-    completed(name) {
-      questMusic.completed(name);
-      syncMusicCue();
-    },
-  }),
-  radio: createRadioPlayer(),
-  changed: ({ enabled, started, title, playing, failed, radio }) => {
-    $("music-toggle").textContent = `Music: ${enabled ? "on" : "off"}`;
-    $("music-toggle").setAttribute("aria-pressed", String(enabled));
-    $("music-status").textContent = !enabled
-      ? "Music paused"
-      : !started
-        ? "Play your first card to start music."
-        : failed
-          ? radio ? "RatiRadio is off the air." : "Music is taking a moment. Switch it off and on to retry."
-          : playing
-            ? title
-            : "Tap or press a key to start music.";
-  },
-});
-music.setEnabled(musicEnabled);
-music.setVolume(musicVolume);
-music.setHidden(document.hidden);
-music.setStarted(musicHasStarted());
-// The battle song plays while the player's room holds an open battle. While a
-// fight's beats play, and from a loss screen until the player's next move,
-// presentCombat sets the cue instead.
-let combatCue = false,
-  lossCue = false;
-function syncMusicCue() {
-  const actor = currentActor(world);
-  const scope = `${musicWorldId()}:${actor}`;
-  questMusic.watch(world, actor, scope);
-  if (!combatCue && !lossCue)
-    music.cue(
-      battleMusicDue(world, actor)
-        ? "battle"
-        : funeralMusicDue(world, actor)
-          ? "funeral"
-          : questMusic.current ?? locationMusicCue(world, actor),
-      scope,
-    );
-}
-// The island's drone follows the same switch and volume as the music.
-const hum = createHum();
-hum.setEnabled(musicEnabled);
-hum.setVolume(musicVolume);
-hum.setHidden(document.hidden);
-hum.setStarted(musicHasStarted());
-// The bell and later world effects use the same switch and volume.
-const sfx = createSfx();
-sfx.setEnabled(musicEnabled);
-sfx.setVoices(soundEnabled);
-sfx.setVolume(musicVolume);
-sfx.setHidden(document.hidden);
-function ringHeard() {
-  const place = world.actors[currentActor(world)].place;
-  sfx.watch(world.log, place, placeExits(world, place));
-}
-function humRoom() {
-  const place = world.actors[currentActor(world)].place;
-  // The saved world clock, so unlit places such as the thicket darken too.
-  hum.setRoom(place, {
-    night: Math.floor((world.turn || 0) / DAYLIGHT_TURNS) % 2 === 1,
-  });
-}
-$("music-volume").value = String(Math.round(musicVolume * 100));
-function saveMusicSettings() {
-  try {
-    localStorage.setItem(
-      "cosyworld.room-music",
-      JSON.stringify({ enabled: musicEnabled, volume: musicVolume }),
-    );
-  } catch {}
-}
-$("music-toggle").onclick = () => {
-  musicEnabled = !musicEnabled;
-  music.setEnabled(musicEnabled);
-  hum.setEnabled(musicEnabled);
-  sfx.setEnabled(musicEnabled);
-  if (musicEnabled) music.unlock();
-  saveMusicSettings();
-};
-$("music-volume").oninput = (event) => {
-  musicVolume = Number(event.target.value) / 100;
-  music.setVolume(musicVolume);
-  hum.setVolume(musicVolume);
-  sfx.setVolume(musicVolume);
-  saveMusicSettings();
-};
-const unlockAudio = () => {
-  music.unlock();
-  hum.unlock();
-  sfx.unlock();
-};
-for (const type of ["pointerdown", "pointerup"])
-  document.addEventListener(type, unlockAudio, { capture: true });
-document.addEventListener("keydown", unlockAudio, { capture: true });
-// Settings fades the scene's sound out and holds the song's place
-// (settings-screen.mjs); a hidden tab silences it too.
-function hideAudio() {
-  const quiet = $("settings-screen").open;
-  music.setHidden(document.hidden);
-  music.setQuiet(quiet);
-  hum.setHidden(document.hidden || quiet);
-  sfx.setHidden(document.hidden || quiet);
-}
-document.addEventListener("visibilitychange", hideAudio);
-document.addEventListener("shared-dialog-change", hideAudio);
-window.addEventListener("pagehide", () => {
-  music.setHidden(true);
-  hum.setHidden(true);
-  sfx.setHidden(true);
+const {
+  music, hum, sfx, holdMusicForTitle, musicHasStarted, syncMusicCue,
+  ringHeard, humRoom, setCombatCue, setLossCue, clearCombatCues,
+} = createTableAudio({
+  audio: $("room-music"), toggle: $("music-toggle"), status: $("music-status"),
+  volume: $("music-volume"), settings: $("settings-screen"),
+  getWorld: () => world, sharedSession, sharedWorldId, saveKey: SAVE_KEY, voicesEnabled: soundEnabled,
 });
 let leavingReading = false;
 const leaveReading = () => { leavingReading = true; };
-window.addEventListener("pageshow", hideAudio);
 const narrator = createNarrator({
   getWorld: () => world,
   // Speech is handed no name the table shows as a closed box: the same
@@ -2206,11 +2049,7 @@ function combatStage() {
 function endCombat() {
   combatRun++;
   delete document.body.dataset.handAway;
-  combatCue = false;
-  if (lossCue) {
-    lossCue = false;
-    syncMusicCue();
-  }
+  clearCombatCues();
   combatView?.cleanup();
   $("travel").classList.remove("fainting");
   combatHeld.clear();
@@ -2224,7 +2063,7 @@ async function presentCombat(beats, land) {
   const mine = ++combatRun;
   const view = combatStage();
   for (const beat of beats) combatHeld.add(beat.seq);
-  combatCue = true;
+  setCombatCue(true);
   music.cue("battle");
   covering = true;
   travelShown = new Promise((resolve) => {
@@ -2242,7 +2081,7 @@ async function presentCombat(beats, land) {
     // The loss screen's song comes in on the black after three beats of
     // silence (music-cues.mjs). Leaving the loss screen fades it out fully
     // before the lift onto the next scene and its room song.
-    lossCue = true;
+    setLossCue(true);
     music.cue("battle-loss");
     await view.defeat(defeat);
     if (mine !== combatRun) return;
@@ -2251,7 +2090,7 @@ async function presentCombat(beats, land) {
       await new Promise((done) =>
         setTimeout(done, CUE_TRACKS["battle-loss"].fadeOut * 1000),
       );
-    lossCue = false;
+    setLossCue(false);
   }
   if (mine !== combatRun) return;
   await view.release();
@@ -2261,7 +2100,7 @@ async function presentCombat(beats, land) {
   combatView.cleanup();
   combatHeld.clear();
   covering = false;
-  combatCue = false;
+  setCombatCue(false);
   renderLog();
   // The black lifts slowly onto wherever the rules put the player; the
   // travel veil (already down) takes over from it.

@@ -485,6 +485,7 @@ const files = [
   ...Object.values(CUE_TRACKS).map(({ file }) => `assets/music/${file}`),
   "hum.mjs",
   "sfx.mjs",
+  "table-audio.mjs",
   "combat-sfx.mjs",
   "entity-profiles.json",
   "generic-nouns.json",
