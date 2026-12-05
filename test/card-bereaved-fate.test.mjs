@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
+import { createWorld, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { people } from "../v2/card-game/world/catalog.mjs";
 import { voiced } from "../v2/card-game/world/forms.mjs";
 import { CURSES } from "../v2/card-game/world/fates.mjs";
+import { packPlaces } from "../v2/card-game/pack-registry.mjs";
 
 const dead = "greek-rhapsode",
   friend = "greek-market-neighbor",
@@ -78,8 +79,37 @@ describe("bereaved fate", () => {
     expect(s.actors[dead].fate.mourner).toBeNull();
   });
 
-  it("never exiles, maddens or mutes a player avatar", () => {
-    const fates = [...Array(24).keys()].map((seed) => dying(seed, { vale: 3 }).actors.vale.curse.fate);
-    expect(fates.some((fate) => ["exile", "mad", "mute"].includes(fate))).toBe(false);
+  it("can give a player avatar any fate, mute speaking only in emoji", () => {
+    const fates = new Set([...Array(40).keys()].map((seed) => dying(seed, { vale: 3 }).actors.vale.curse.fate));
+    expect([...fates].sort()).toEqual([...CURSES].sort());
+    const s = dying(17, { vale: 3 });
+    Object.assign(s.actors.vale.curse, { fate: "mute", landed: s.turn });
+    expect(voiced(s, "vale", people.vale).expression).toBe("emoji");
+  });
+
+  const landOnVale = (fate, trust) => {
+    let s = dying(17, { vale: 3 });
+    Object.assign(s.actors.vale, { place: "greek-harbor", visited: ["greek-harbor"] });
+    Object.assign(s.actors.vale.trust, trust);
+    s.actors.vale.curse.fate = fate;
+    s = wait(s);
+    s.actors.vale.metTurn = s.turn;
+    s = wait(s);
+    expect(s.actors.vale.curse.landed).toBe(s.turn);
+    expect(() => validateWorld(s)).not.toThrow();
+    return s;
+  };
+
+  it("exiles a player avatar to a strange place in the pack where it stands", () => {
+    const s = landOnVale("exile", {});
+    const exile = s.actors.vale.exile;
+    expect(packPlaces[exile]?.packId).toBe(packPlaces["greek-harbor"].packId);
+    expect(exile).not.toBe("greek-harbor");
+    expect(homeOf("vale", s)).toBe(exile);
+  });
+
+  it("turns a mad player avatar's want on the friend it trusts most", () => {
+    const s = landOnVale("mad", { [friend]: 3, [other]: 1 });
+    expect(s.actors.vale.want).toMatchObject({ kind: "person", target: friend, step: { verb: "attack" } });
   });
 });
