@@ -36,9 +36,17 @@ fn both_deployments_pin_every_card_character_to_an_eligible_model() {
     .chain(ACADEMY_CAST)
     .map(|(id, model)| (id.into(), model.into()))
     .collect();
-    for file in DEPLOYMENTS {
+    for (index, file) in DEPLOYMENTS.into_iter().enumerate() {
         let (config, models) = deployment_config(file, "127.0.0.1:9".parse().unwrap());
-        assert_eq!(models, cast);
+        if index == 0 {
+            assert!(models.values().all(|model| model == "openrouter/free"));
+            assert_eq!(
+                models.keys().collect::<Vec<_>>(),
+                cast.keys().collect::<Vec<_>>()
+            );
+        } else {
+            assert_eq!(models, cast);
+        }
         for model in models.values() {
             let (tier, capability) = tier_config(&config, Some(model));
             let pinned = tier.pin_model(capability).unwrap();
@@ -70,7 +78,7 @@ async fn academy_dialogue_sends_each_philosopher_to_their_own_model() {
         "What makes you so sure?".into()
     }))
     .await;
-    let (config, cast) = deployment_config(DEPLOYMENTS[0], address);
+    let (config, cast) = deployment_config(DEPLOYMENTS[1], address);
     let settings = VoiceSettings::hosted();
     for (id, _) in ACADEMY_CAST {
         let mut context = tests::context();
