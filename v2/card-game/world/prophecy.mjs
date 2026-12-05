@@ -56,7 +56,8 @@ export function settleProphecy(s, { level, rank, home }) {
     for (const [, other] of doomed) layFate(s, other, id, "death");
   }
   for (const [id, a] of Object.entries(s.actors)) {
-    if (!doomDue(s, id, level) || a.place !== home(s, id)) continue;
+    const at = home(s, id);
+    if (!doomDue(s, id, level) || (at && a.place !== at)) continue;
     a.fate = { state: "shade", place: a.place, turn: s.turn };
     delete a.homeward;
     if (!humanAvatarIds.includes(id)) a.want = null;

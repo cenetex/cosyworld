@@ -165,7 +165,7 @@ it("rejects duplicate or ambiguous authored quest stages", () => {
 
 it("walks the full return, introduces both residents at home, then keeps the unlock", () => {
   let s = fixture();
-  expect(packPeople[rati]).toMatchObject({ home, levelAtHome: true });
+  expect(packPeople[rati]).toMatchObject({ home });
   for (const [step, [kind, target]] of route.entries()) {
     s = act(s, kind, target);
     if (step < arrive) {

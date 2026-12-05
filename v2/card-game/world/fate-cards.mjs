@@ -4,7 +4,6 @@ import { levelTier } from "../level-tiers.mjs";
 import { canonicalFate, CURSE_FORMS, CURSES, seeded, turnForm } from "./fates.mjs";
 import { residentForm } from "./forms.mjs";
 import forest from "../forest.json" with { type: "json" };
-import { transportPlace } from "../pack-transport.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 
 const DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
@@ -13,18 +12,25 @@ const SCATTERED = [...humanAvatars, ...fateAvatars].filter((a) => a.scatters).ma
 const dayOf = (s) => Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
 
 export const scatterPlaces = (s) =>
-  [...Object.keys(forest.places), ...Object.keys(packPlaces)].filter((place) => !transportPlace(place) && entityActive(s, place)).sort();
+  [...Object.keys(forest.places), ...Object.keys(packPlaces)].filter((place) => entityActive(s, place)).sort();
+
+const carried = (s, b) => b.fateStack?.find((card) => {
+  const a = s.actors[card.for];
+  return a && !a.fate && !heldFate(s, card.for, card.fate) && !dormant(s, card.for) && entityActive(s, card.for);
+});
 
 export function scatterFates(s) {
   const day = dayOf(s);
   let spots;
   for (const id of SCATTERED) {
     const a = s.actors[id];
-    if (!a || a.scattered === day || a.fate || a.sleeping || dormant(s, id) || !entityActive(s, id) ||
+    if (!a || a.fate || a.sleeping || dormant(s, id) || !entityActive(s, id) ||
       s.standoffs?.some((c) => c.challenger === id || c.defender === id))
       continue;
-    a.scattered = day;
-    const place = seeded(s, `scatter:${id}:${day}`, (spots ??= scatterPlaces(s)));
+    const out = Boolean(carried(s, a)) && a.delivered !== day, home = packPeople[id]?.home;
+    if (out && a.scattered === day) continue;
+    if (out) a.scattered = day;
+    const place = out ? seeded(s, `scatter:${id}:${day}`, (spots ??= scatterPlaces(s))) : entityActive(s, home) && home;
     if (!place || place === a.place) continue;
     a.place = place;
     if (!a.visited.includes(place)) a.visited.push(place);
@@ -45,9 +51,11 @@ function formFates(form) {
   return fates;
 }
 
+export const walked = (actor) => Boolean(actor?.lastWalk) && Object.hasOwn(actor, "exile");
+
 function activeFates(world, id) {
   const actor = world.actors[id];
-  const fates = formFates(residentForm(world, id));
+  const fates = formFates(residentForm(world, id)).filter((fate) => fate !== "death" || !walked(actor));
   fates.push(...Object.keys(actor.curses ?? {}));
   if (actor.doom || actor.fate) fates.push("death");
   return fates;
@@ -115,13 +123,16 @@ export function passFateCards(s, level) {
   for (const bearer of bearers(s)) {
     const b = s.actors[bearer];
     if (!dormant(s, bearer) && entityActive(s, bearer)) {
+      const one = SCATTERED.includes(bearer), day = dayOf(s), carry = one && b.delivered !== day && carried(s, b);
       let passed = 0;
       b.fateStack = b.fateStack.filter((card) => {
         const a = s.actors[card.for];
         if (!a || a.fate || heldFate(s, card.for, card.fate)) return false;
+        if (one && card !== carry) return true;
         if (a.place !== b.place || dormant(s, card.for) || !entityActive(s, card.for)) return true;
         handOver(s, card, level);
         passed++;
+        if (one) b.delivered = day;
         return false;
       });
       if (DRAWERS.includes(bearer)) for (let i = 0; i < passed; i++) drawFate(s, bearer);
@@ -172,7 +183,7 @@ const plain = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 export function validFateCards(world, id) {
   const actor = world.actors[id];
   if (actor.curse !== undefined) return false;
-  if (actor.scattered !== undefined && !(Number.isSafeInteger(actor.scattered) && actor.scattered >= 0)) return false;
+  if (["scattered", "delivered"].some((key) => actor[key] !== undefined && !(Number.isSafeInteger(actor[key]) && actor[key] >= 0))) return false;
   if (actor.curses !== undefined && (!plain(actor.curses) || Object.entries(actor.curses).some(([fate, c]) =>
     !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
     return false;

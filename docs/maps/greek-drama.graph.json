@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 76,
+  "revision": 77,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -85,6 +85,7 @@
         "places": [
           "greek-battlefield",
           "greek-courtyard",
+          "greek-fates-terrace",
           "greek-gate",
           "greek-palace",
           "greek-polynices-hollow",
@@ -454,6 +455,12 @@
         "name": "Lower Precinct",
         "kind": "place",
         "district": "d-greek-acharnae"
+      },
+      {
+        "id": "greek-fates-terrace",
+        "name": "The Fates' Terrace",
+        "kind": "place",
+        "district": "d-greek-battlefield"
       },
       {
         "id": "greek-festival",
@@ -1281,6 +1288,12 @@
         "gate": null
       },
       {
+        "from": "greek-fates-terrace",
+        "to": "greek-sanctuary",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-festival",
         "to": "greek-acropolis",
         "kind": "exit",
@@ -1704,6 +1717,18 @@
         "to": "greek-troezen",
         "kind": "exit",
         "gate": null
+      },
+      {
+        "from": "greek-sanctuary",
+        "to": "greek-fates-terrace",
+        "kind": "route",
+        "gate": "route:greek-sanctuary>greek-fates-terrace"
+      },
+      {
+        "from": "greek-sanctuary",
+        "to": "greek-fates-terrace",
+        "kind": "route",
+        "gate": "route:greek-sanctuary>greek-fates-terrace"
       },
       {
         "from": "greek-sanctuary",
@@ -2648,6 +2673,59 @@
             "greek-doom-card"
           ]
         }
+      },
+      {
+        "id": "route:greek-sanctuary>greek-fates-terrace",
+        "kind": "route",
+        "title": "The Hillside Sanctuary to The Fates' Terrace",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "clock(from=0,to=8)"
+            },
+            {
+              "op": "atom",
+              "atom": "actor_at(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad,place=greek-fates-terrace)"
+            }
+          ]
+        },
+        "words": "the clock is between 0 and 8 and the traveler is at The Fates' Terrace",
+        "ids": "the clock is between 0 and 8 and the traveler is at greek-fates-terrace",
+        "latch": [],
+        "live": [
+          "actor_at(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad,place=greek-fates-terrace)",
+          "clock(from=0,to=8)"
+        ],
+        "follows": "live",
+        "seal": {
+          "kind": "place",
+          "target": "greek-fates-terrace"
+        },
+        "prerequisites": {}
+      },
+      {
+        "id": "route:greek-sanctuary>greek-fates-terrace",
+        "kind": "route",
+        "title": "The Hillside Sanctuary to The Fates' Terrace",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "traveler_is(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad|greek-tiresias)"
+            }
+          ]
+        },
+        "words": "the traveler is undefined",
+        "ids": "the traveler is undefined",
+        "latch": [],
+        "live": [
+          "traveler_is(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad|greek-tiresias)"
+        ],
+        "follows": "live",
+        "prerequisites": {}
       },
       {
         "id": "crossing:pond-greek-harbor",
@@ -28616,6 +28694,10 @@
         "item:greek-doom-card",
         "resident:undefined"
       ],
+      "route:greek-sanctuary>greek-fates-terrace": [
+        "place:greek-fates-terrace",
+        "resident:undefined"
+      ],
       "topic:greek-ajax-account-appeal": [
         "act:greek-ajax-record-appeal",
         "choice:greek-ajax-ending=appeal",
@@ -28869,6 +28951,11 @@
       "kind": "academy_open",
       "class": "latch",
       "words": "the drawn quest for greek-academy-workshop is complete"
+    },
+    "actor_at(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad,place=greek-fates-terrace)": {
+      "kind": "actor_at",
+      "class": "live",
+      "words": "the traveler is at greek-fates-terrace"
     },
     "actor_at(place=pond)": {
       "kind": "actor_at",
@@ -29524,6 +29611,11 @@
       "kind": "choice",
       "class": "latch",
       "words": "greek-story-sophocles-women-of-trachis-outcome chosen as second"
+    },
+    "clock(from=0,to=8)": {
+      "kind": "clock",
+      "class": "live",
+      "words": "the clock is between 0 and 8"
     },
     "clock(from=36,to=0)": {
       "kind": "clock",
@@ -30610,6 +30702,11 @@
       "class": "latch",
       "words": "the traveler has talked to greek-story-sophocles-oedipus-tyrannus-first"
     },
+    "traveler_is(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad|greek-tiresias)": {
+      "kind": "traveler_is",
+      "class": "live",
+      "words": "the traveler is undefined"
+    },
     "trusted(actor=greek-quay-host,min=2)": {
       "kind": "trusted",
       "class": "live",
@@ -30653,6 +30750,7 @@
     "receipt",
     "ship_at",
     "talked",
+    "traveler_is",
     "trusted"
   ]
 }

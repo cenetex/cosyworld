@@ -731,6 +731,8 @@
     const capped = Math.min(LEVEL_CAP, Math.max(0, level)), tier = levelTier(capped);
     return tier.minRank + Math.ceil((capped - tier.minLevel) * tier.per);
   }
+  var levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
+  var levelReady = (a) => Boolean(a) && !a.fate && levelFor(a.xp || 0) > (a.level ?? levelFor(a.xp || 0));
 
   // v2/card-game/shared-cast.json
   var shared_cast_default = {
@@ -981,6 +983,7 @@
         id: "fate-blind",
         fate: "blind",
         scatters: true,
+        home: "greek-fates-terrace",
         name: "Blind",
         seed: "I close eyes. I do not choose whose.",
         pleasure: "Find a quiet room where nobody looks at me.",
@@ -990,6 +993,7 @@
         id: "fate-death",
         fate: "death",
         scatters: true,
+        home: "greek-fates-terrace",
         name: "Death",
         seed: "I keep the end of every road. I am in no hurry.",
         pleasure: "Sit where a story ends and hear it end.",
@@ -999,6 +1003,7 @@
         id: "fate-mute",
         fate: "mute",
         scatters: true,
+        home: "greek-fates-terrace",
         name: "Mute",
         seed: "I seal mouths with red wax. I say nothing.",
         pleasure: "Hear a word worth keeping.",
@@ -1008,6 +1013,7 @@
         id: "fate-exile",
         fate: "exile",
         scatters: true,
+        home: "greek-fates-terrace",
         name: "Exile",
         seed: "I row people away from home. I never row back.",
         pleasure: "See a shore I have never landed on.",
@@ -1017,6 +1023,7 @@
         id: "fate-raving",
         fate: "raving",
         scatters: true,
+        home: "greek-fates-terrace",
         name: "Raving",
         seed: "I give true words that nobody believes.",
         pleasure: "Be believed, once.",
@@ -1026,6 +1033,7 @@
         id: "fate-mad",
         fate: "mad",
         scatters: true,
+        home: "greek-fates-terrace",
         name: "Mad",
         seed: "I turn the mind in a spiral. I dance in it.",
         pleasure: "Find something that stays still.",
@@ -1039,7 +1047,6 @@
   var lamplessPlaces = shared_cast_default.lampless;
   var humanAvatarIds = humanAvatars.map((a) => a.id);
   var fateAvatars = shared_cast_default.fates;
-  var fateHome = humanAvatars.find((a) => a.carriesFates).home.id;
   var avatarById = /* @__PURE__ */ new Map();
   for (const a of humanAvatars)
     if (!avatarById.has(a.id)) avatarById.set(a.id, a);
@@ -1114,8 +1121,8 @@
         {
           name: a.name,
           text: a.seed,
-          place: fateHome,
-          home: fateHome,
+          place: a.home,
+          home: a.home,
           seed: a.seed,
           requires: [{ kind: "shared_world" }],
           portrait: a.image,
@@ -2429,7 +2436,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 76,
+        revision: 77,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2681,6 +2688,15 @@
             name: "The Hillside Sanctuary",
             exits: [
               "greek-palace"
+            ],
+            backdrop: "assets/greek-drama/sanctuary-dawn.webp"
+          },
+          "greek-fates-terrace": {
+            sanctuary: true,
+            name: "The Fates' Terrace",
+            seed: "Steps climb under an old olive tree. The six Fates rest here between curses.",
+            exits: [
+              "greek-sanctuary"
             ],
             backdrop: "assets/greek-drama/sanctuary-dawn.webp"
           },
@@ -4326,7 +4342,6 @@
             bonds: {
               "greek-antigone": 3
             },
-            levelAtHome: true,
             poses: [
               {
                 portrait: "assets/greek-drama/tiresias-common-neutral.png",
@@ -5839,9 +5854,8 @@
           },
           "greek-tiresias": {
             name: "Tiresias",
-            place: "greek-sanctuary",
-            home: "greek-sanctuary",
-            levelAtHome: true,
+            place: "greek-fates-terrace",
+            home: "greek-fates-terrace",
             values: {},
             seed: "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
             portrait: "assets/greek-drama/tiresias-common-neutral.png",
@@ -9875,6 +9889,53 @@
                 target: "greek-doom-card"
               }
             }
+          },
+          {
+            from: "greek-sanctuary",
+            to: "greek-fates-terrace",
+            requires: [
+              {
+                kind: "clock",
+                from: 0,
+                to: 8
+              },
+              {
+                kind: "actor_at",
+                place: "greek-fates-terrace",
+                actors: [
+                  "fate-blind",
+                  "fate-death",
+                  "fate-mute",
+                  "fate-exile",
+                  "fate-raving",
+                  "fate-mad"
+                ]
+              }
+            ],
+            sealed: {
+              quest: {
+                kind: "place",
+                target: "greek-fates-terrace"
+              }
+            }
+          },
+          {
+            from: "greek-sanctuary",
+            to: "greek-fates-terrace",
+            travelerRequires: [
+              {
+                kind: "traveler_is",
+                actors: [
+                  "fate-blind",
+                  "fate-death",
+                  "fate-mute",
+                  "fate-exile",
+                  "fate-raving",
+                  "fate-mad",
+                  "greek-tiresias"
+                ]
+              }
+            ]
           }
         ],
         choices: [
@@ -19266,6 +19327,7 @@
             "greek-battlefield",
             "greek-palace",
             "greek-sanctuary",
+            "greek-fates-terrace",
             "greek-ship",
             "greek-scylla",
             "greek-athens",
@@ -25789,7 +25851,6 @@
             seed: "RATi, a late-night listener at RatiRadio.",
             place: "ratiradio-listening-room",
             home: "ratiradio-listening-room",
-            levelAtHome: true,
             portrait: "assets/ratiradio/rati.webp",
             tastes: {
               likes: "A warm drink, a voice through the static, things finding their way home",
@@ -28478,7 +28539,7 @@
           (g) => g.other === actor2 && grievanceActive(s, g)
         );
       case "traveler_is":
-        return actor2 === c.actor;
+        return c.actors ? c.actors.some((id) => actor2 === (s.became?.[id] ?? id)) : actor2 === c.actor;
       case "watch_claim":
         return s.items[c.item]?.watchClaim === c.actor;
       case "holding":
@@ -28504,7 +28565,7 @@
       case "in_hand":
         return heldItem(s, actor2 ?? currentActor(s)) === c.item && !usedUp(s, c.item);
       case "actor_at":
-        return s.actors[actor2 ?? currentActor(s)]?.place === c.place;
+        return c.actors ? c.actors.every((id) => s.actors[s.became?.[id] ?? id]?.place === c.place) : s.actors[actor2 ?? currentActor(s)]?.place === c.place;
       case "held":
         return s.items[c.item]?.holder === (c.actor ?? currentActor(s)) && !usedUp(s, c.item);
       // The thing rests on a place, not in a hand or inside another thing.
@@ -28847,6 +28908,8 @@
   )[0] || want;
 
   // v2/card-game/pack-schema-forms.mjs
+  var castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
+  var castListOk = (ids5, known) => Array.isArray(ids5) && ids5.length >= 2 && ids5.length <= 8 && new Set(ids5).size === ids5.length && ids5.every((id) => known(id) || castIds.includes(id));
   var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
@@ -29292,6 +29355,8 @@
   }
   var lifeField = (id, key2) => own(world_life_default.residents?.[id], key2) ? world_life_default.residents[id][key2] : void 0;
   function homeOf2(id, world) {
+    const walk = world?.actors[id]?.lastWalk;
+    if (walk && !world.actors[id].fate && !Object.hasOwn(world.actors[id], "exile") && !levelReady(world.actors[id])) return walk.to;
     const resident2 = packPeople[id], form = formHome(world, id);
     if (form || homeless(world, id)) return form;
     const delivery = world && watchDelivery(world, id);
@@ -29414,9 +29479,10 @@
     if (form.mad) fates.push("mad");
     return fates;
   }
+  var walked = (actor2) => Boolean(actor2?.lastWalk) && Object.hasOwn(actor2, "exile");
   function activeFates(world, id) {
     const actor2 = world.actors[id];
-    const fates = formFates(residentForm(world, id));
+    const fates = formFates(residentForm(world, id)).filter((fate) => fate !== "death" || !walked(actor2));
     fates.push(...Object.keys(actor2.curses ?? {}));
     if (actor2.doom || actor2.fate) fates.push("death");
     return fates;
@@ -29451,7 +29517,7 @@
   function validFateCards(world, id) {
     const actor2 = world.actors[id];
     if (actor2.curse !== void 0) return false;
-    if (actor2.scattered !== void 0 && !(Number.isSafeInteger(actor2.scattered) && actor2.scattered >= 0)) return false;
+    if (["scattered", "delivered"].some((key2) => actor2[key2] !== void 0 && !(Number.isSafeInteger(actor2[key2]) && actor2[key2] >= 0))) return false;
     if (actor2.curses !== void 0 && (!plain(actor2.curses) || Object.entries(actor2.curses).some(([fate, c]) => !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
       return false;
     if (actor2.fateStack !== void 0 && (!Array.isArray(actor2.fateStack) || actor2.fateStack.some((card) => !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) || typeof card.by !== "string" || !turnOk(world, card.turn))))
@@ -29510,7 +29576,6 @@
   }
   var wantless = (id) => forest_default.people[id]?.wants === false;
   var travels = (id, s = null) => !isPackActor(id) && forest_default.people[id]?.anchored !== true || released(s, id) || id === BOARDY || humanAvatarIds.includes(id);
-  var levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
   var rankXp = (r) => r * (r - 1) / 2;
   var startXp = (id) => rankXp(rankOf(isPackActor(id) ? packPeople[id].startLevel || 1 : 1));
   var wantOf2 = (s, id) => s.actors[id]?.want ?? null;
@@ -29608,7 +29673,6 @@
       }
       while (heldOf(a).length && slotsUsed(a) > MAX_HELD)
         releaseQuest(a, heldOf(a).at(-1));
-      if (packPeople[id]?.levelAtHome) a.level ??= levelFor(a.xp);
       a.visited ??= [a.place];
       a.talked ??= [];
     }
@@ -30595,7 +30659,6 @@
           "temperament",
           "variants",
           "home",
-          "levelAtHome",
           "prophesies",
           "doomCard",
           "homeWhen",
@@ -30617,7 +30680,7 @@
         `avatar ${id} startLevel needs a whole level from 1 to 21`
       );
       check(
-        textOk2(a.name, 120) && proseOk(a.text) && textOk2(a.seed, 120) && owns6(places2, a.place),
+        textOk2(a.name, 120) && proseOk(a.text) && textOk2(a.seed, 120) && (owns6(places2, a.place) || mountedPlaces.includes(a.place)),
         `avatar ${id} needs a name, one seed sentence and a home place in this pack`
       );
       check(
@@ -30750,7 +30813,7 @@
             ok = validChoiceReceipt(c, pack.choices || [], keysOk, idOk4, intOk);
             break;
           case "actor_at":
-            ok = keysOk(c, ["kind", "place"]) && anyPlace(c.place);
+            ok = keysOk(c, ["kind", "place", "actors"]) && anyPlace(c.place) && (c.actors === void 0 || castListOk(c.actors, (id) => owns6(avatars, id) || hub2.avatars.includes(id)));
             break;
           case "sound":
             ok = keysOk(c, ["kind", "at"]) && Array.isArray(c.at) && c.at.length > 0 && c.at.length <= 4 && new Set(c.at).size === c.at.length && c.at.every((p) => anyPlace(p) || mountedPlaces.includes(p));
@@ -30794,7 +30857,7 @@
             ok = keysOk(c, ["kind", "actor", "min"]) && owns6(avatars, c.actor) && intOk(c.min, 1, 3);
             break;
           case "traveler_is":
-            ok = keysOk(c, ["kind", "actor"]) && owns6(avatars, c.actor);
+            ok = keysOk(c, ["kind", "actor", "actors"]) && (c.actors === void 0 ? owns6(avatars, c.actor) : c.actor === void 0 && castListOk(c.actors, (id) => owns6(avatars, id) || hub2.avatars.includes(id)));
             break;
           case "watch_claim":
             ok = keysOk(c, ["kind", "actor", "item"]) && owns6(avatars, c.actor) && owns6(items2, c.item) && avatars[c.actor].watchItem === c.item;
@@ -30872,6 +30935,9 @@
       );
     };
     const savedCondition = (c, scope) => c?.kind === "any" ? Array.isArray(c.conditions) && c.conditions.every((r) => savedCondition(r, scope)) : c?.kind === "not" ? savedCondition(c.condition, scope) : scope === "route" && c?.kind === "light" && hub2.items.includes(c.item) || [
+      "clock",
+      "actor_at",
+      "traveler_is",
       "choice",
       "choice_unset",
       "flag",
@@ -30966,11 +31032,7 @@
           idOk4(a.canonicalPerson),
           `avatar ${id} canonical identity is invalid`
         );
-      check(owns6(places2, a.home), `avatar ${id} needs a home place in this pack`);
-      check(
-        a.levelAtHome === void 0 || a.levelAtHome === true && !humanAvatarIds.includes(id) && owns6(places2, a.home) && places2[a.home].sanctuary === true && a.homeWhen === void 0,
-        `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`
-      );
+      check(owns6(places2, a.home) || mountedPlaces.includes(a.home), `avatar ${id} needs a home place in this pack`);
       check(prophesiesOk(a, id, items2), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
       if (a.homeWhen !== void 0) {
@@ -34450,8 +34512,8 @@
   var placeIds = Object.keys(places);
   var sortedActorKeys = actorIds3.slice().sort().join();
   var sortedItemKeys = ids3.slice().sort().join();
-  var castIds = /* @__PURE__ */ new Set([...actorIds3, ...ids3]);
-  var entityIds = /* @__PURE__ */ new Set([...castIds, ...placeIds]);
+  var castIds2 = /* @__PURE__ */ new Set([...actorIds3, ...ids3]);
+  var entityIds = /* @__PURE__ */ new Set([...castIds2, ...placeIds]);
   var holderIds = /* @__PURE__ */ new Set([...actorIds3, ...placeIds]);
   var LOG_KINDS = ["action", "dialogue", "narration", "input", "hint"];
   var OUTCOMES = ["hit", "guarded", "yield", "sent-home"];
@@ -34789,7 +34851,7 @@
       "use",
       "read"
     ];
-    const cast = castIds, entities2 = entityIds;
+    const cast = castIds2, entities2 = entityIds;
     for (const e of s.log) {
       if (!validHandover(s, e)) fail(`log:${e.seq}:handover`);
       if (!validElysiumEncounterEvent(s, e, packPeople)) fail(`log:${e.seq}:elysium`);

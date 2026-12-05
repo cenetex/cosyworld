@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 76,
+  "revision": 77,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -202,6 +202,13 @@
       "sanctuary": true,
       "name": "The Hillside Sanctuary",
       "exits": ["greek-palace"],
+      "backdrop": "assets/greek-drama/sanctuary-dawn.webp"
+    },
+    "greek-fates-terrace": {
+      "sanctuary": true,
+      "name": "The Fates' Terrace",
+      "seed": "Steps climb under an old olive tree. The six Fates rest here between curses.",
+      "exits": ["greek-sanctuary"],
       "backdrop": "assets/greek-drama/sanctuary-dawn.webp"
     },
     "greek-cithaeron": {
@@ -1581,7 +1588,6 @@
       "bonds": {
         "greek-antigone": 3
       },
-      "levelAtHome": true,
       "poses": [
         {"portrait": "assets/greek-drama/tiresias-common-neutral.png", "requires": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}], "next": true, "becomes": "greek-tiresias"},
         {
@@ -3063,9 +3069,8 @@
     },
     "greek-tiresias": {
       "name": "Tiresias",
-      "place": "greek-sanctuary",
-      "home": "greek-sanctuary",
-      "levelAtHome": true,
+      "place": "greek-fates-terrace",
+      "home": "greek-fates-terrace",
       "values": {},
       "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
       "portrait": "assets/greek-drama/tiresias-common-neutral.png",
@@ -5932,6 +5937,20 @@
       "to": "greek-underworld",
       "travelerRequires": [{"kind": "holding", "item": "greek-doom-card", "role": "actor"}],
       "sealed": {"quest": {"kind": "item", "target": "greek-doom-card"}}
+    },
+    {
+      "from": "greek-sanctuary",
+      "to": "greek-fates-terrace",
+      "requires": [
+        {"kind": "clock", "from": 0, "to": 8},
+        {"kind": "actor_at", "place": "greek-fates-terrace", "actors": ["fate-blind", "fate-death", "fate-mute", "fate-exile", "fate-raving", "fate-mad"]}
+      ],
+      "sealed": {"quest": {"kind": "place", "target": "greek-fates-terrace"}}
+    },
+    {
+      "from": "greek-sanctuary",
+      "to": "greek-fates-terrace",
+      "travelerRequires": [{"kind": "traveler_is", "actors": ["fate-blind", "fate-death", "fate-mute", "fate-exile", "fate-raving", "fate-mad", "greek-tiresias"]}]
     }
   ],
   "choices": [
@@ -9664,6 +9683,7 @@
       "greek-battlefield",
       "greek-palace",
       "greek-sanctuary",
+      "greek-fates-terrace",
       "greek-ship",
       "greek-scylla",
       "greek-athens",

@@ -41,7 +41,7 @@ const restore = () => {
 const portrait = packPeople[resident].portrait;
 const atLevel = (min) => [{ kind: "level", actor: resident, min }];
 const author = (poses) =>
-  Object.assign(packPeople[resident], { home, levelAtHome: true, poses });
+  Object.assign(packPeople[resident], { home, poses });
 const banked = () => {
   const s = createWorld({ seed: 17 });
   s.actors.vale.place = "pond";

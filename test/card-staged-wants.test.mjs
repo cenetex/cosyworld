@@ -323,7 +323,7 @@ describe("selection", () => {
   it("saves nothing new: only the want, and a reload agrees", () => {
     stage(item(FIGS), item(SHOVEL), item(SKIN));
     const s = world();
-    const legacy = { ...world().actors[GUARD], level: packPeople[R].levelAtHome };
+    const legacy = world().actors[GUARD];
     const extra = Object.keys(s.actors[R]).filter(
       (key) => !Object.hasOwn(legacy, key),
     );

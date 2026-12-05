@@ -36,3 +36,5 @@ export function rankOf(level) {
     tier = levelTier(capped);
   return tier.minRank + Math.ceil((capped - tier.minLevel) * tier.per);
 }
+export const levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
+export const levelReady = (a) => Boolean(a) && !a.fate && levelFor(a.xp || 0) > (a.level ?? levelFor(a.xp || 0));

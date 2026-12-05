@@ -205,7 +205,7 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
         )
       );
     case "traveler_is":
-      return actor === c.actor;
+      return c.actors ? c.actors.some((id) => actor === (s.became?.[id] ?? id)) : actor === c.actor;
     case "watch_claim":
       return s.items[c.item]?.watchClaim === c.actor;
     case "holding":
@@ -231,7 +231,9 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
         heldItem(s, actor ?? currentActor(s)) === c.item && !usedUp(s, c.item)
       );
     case "actor_at":
-      return s.actors[actor ?? currentActor(s)]?.place === c.place;
+      return c.actors
+        ? c.actors.every((id) => s.actors[s.became?.[id] ?? id]?.place === c.place)
+        : s.actors[actor ?? currentActor(s)]?.place === c.place;
     case "held":
       return (
         s.items[c.item]?.holder === (c.actor ?? currentActor(s)) &&

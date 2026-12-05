@@ -4,7 +4,6 @@ export const humanAvatars = cast.avatars;
 export const lamplessPlaces = cast.lampless;
 export const humanAvatarIds = humanAvatars.map((a) => a.id);
 export const fateAvatars = cast.fates;
-const fateHome = humanAvatars.find((a) => a.carriesFates).home.id;
 const avatarById = new Map();
 for (const a of humanAvatars)
   if (!avatarById.has(a.id)) avatarById.set(a.id, a);
@@ -108,8 +107,8 @@ export const humanHomePack = {
       {
         name: a.name,
         text: a.seed,
-        place: fateHome,
-        home: fateHome,
+        place: a.home,
+        home: a.home,
         seed: a.seed,
         requires: [{ kind: "shared_world" }],
         portrait: a.image,

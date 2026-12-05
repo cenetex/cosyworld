@@ -8,7 +8,7 @@ import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, vali
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
-import { FORM_KEYS, formConditionOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
+import { FORM_KEYS, castListOk, formConditionOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
@@ -663,7 +663,6 @@ export function packProblems(
         "temperament",
         "variants",
         "home",
-        "levelAtHome",
         "prophesies", "doomCard",
         "homeWhen", "watchItem",
         "passWhen",
@@ -687,7 +686,7 @@ export function packProblems(
       textOk(a.name, 120) &&
         proseOk(a.text) &&
         textOk(a.seed, 120) &&
-        owns(places, a.place),
+        (owns(places, a.place) || mountedPlaces.includes(a.place)),
       `avatar ${id} needs a name, one seed sentence and a home place in this pack`,
     );
     check(
@@ -887,7 +886,7 @@ export function packProblems(
           ok = validChoiceReceipt(c, pack.choices || [], keysOk, idOk, intOk);
           break;
         case "actor_at":
-          ok = keysOk(c, ["kind", "place"]) && anyPlace(c.place);
+          ok = keysOk(c, ["kind", "place", "actors"]) && anyPlace(c.place) && (c.actors === undefined || castListOk(c.actors, (id) => owns(avatars, id) || hub.avatars.includes(id)));
           break;
         case "sound":
           ok =
@@ -965,7 +964,7 @@ export function packProblems(
             intOk(c.min, 1, 3);
           break;
         case "traveler_is":
-          ok = keysOk(c, ["kind", "actor"]) && owns(avatars, c.actor);
+          ok = keysOk(c, ["kind", "actor", "actors"]) && (c.actors === undefined ? owns(avatars, c.actor) : c.actor === undefined && castListOk(c.actors, (id) => owns(avatars, id) || hub.avatars.includes(id)));
           break;
         case "watch_claim":
           ok = keysOk(c, ["kind", "actor", "item"]) && owns(avatars, c.actor) && owns(items, c.item) && avatars[c.actor].watchItem === c.item;
@@ -1110,7 +1109,7 @@ export function packProblems(
             c?.kind === "light" &&
             hub.items.includes(c.item)) ||
           [
-            "choice",
+            "clock", "actor_at", "traveler_is", "choice",
             "choice_unset",
             "flag",
             "receipt",
@@ -1212,16 +1211,7 @@ export function packProblems(
         idOk(a.canonicalPerson),
         `avatar ${id} canonical identity is invalid`,
       );
-    check(owns(places, a.home), `avatar ${id} needs a home place in this pack`);
-    check(
-      a.levelAtHome === undefined ||
-        (a.levelAtHome === true &&
-          !humanAvatarIds.includes(id) &&
-          owns(places, a.home) &&
-          places[a.home].sanctuary === true &&
-          a.homeWhen === undefined),
-      `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`,
-    );
+    check(owns(places, a.home) || mountedPlaces.includes(a.home), `avatar ${id} needs a home place in this pack`);
     check(prophesiesOk(a, id, items), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
     requirements(a.appearsWhen, `avatar ${id} appearance`, false);
     if (a.homeWhen !== undefined) {
