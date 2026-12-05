@@ -3,6 +3,7 @@ import { actorLevel } from "../pack-rules.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { curseForm, turnForm } from "./fates.mjs";
+import { layFate } from "./fate-cards.mjs";
 
 const tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
 const holds = (world, id, person, pose, index) =>
@@ -94,7 +95,7 @@ export function settleForms(s, nextWant) {
     prime(s, id, a);
     const form = residentForm(s, id);
     if (form?.becomes) {
-      if (dormant(s, form.becomes)) changes.push([id, form.becomes]);
+      if (dormant(s, form.becomes)) changes.push([id, form.becomes, form.lays]);
       continue;
     }
     const index = form ? packPeople[id].poses.indexOf(form) : -1;
@@ -103,6 +104,7 @@ export function settleForms(s, nextWant) {
       else a.form = index;
       if (form?.want) nextWant(a, id);
       if (form) turnForm(s, id, a, form);
+      if (form?.lays && a.gift) layFate(s, a.gift, id, form.lays);
     }
     if (form?.fate === "shade" && a.place === form.home) {
       a.fate = { state: "shade", place: a.place, turn: s.turn };
@@ -110,5 +112,8 @@ export function settleForms(s, nextWant) {
       delete a.homeward;
     }
   }
-  for (const [from, to] of changes) become(s, from, to);
+  for (const [from, to, lays] of changes) {
+    become(s, from, to);
+    if (lays && s.actors[to].gift) layFate(s, s.actors[to].gift, to, lays);
+  }
 }
