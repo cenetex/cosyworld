@@ -25,11 +25,10 @@ import {
 } from "../v2/card-game/faction-schema.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { packDefinition, packPlaces } from "../v2/card-game/pack-registry.mjs";
-import { guardOf, guardPost, settleGuards, wayLifted } from "../v2/card-game/resident-guard.mjs";
+import { guardOf, guardPost, isGate, settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { homeOf, onDuty, worldLife } from "../v2/card-game/resident-home.mjs";
 import { makePeace } from "../v2/card-game/world/factions.mjs";
 import { authoredRouteEdges } from "../v2/card-game/roaming-routes.mjs";
-import { greekErrands } from "./helpers/greek-opening.mjs";
 import { lockText } from "./helpers/lock-text.mjs";
 import { act, lifeWorld, reload, wait } from "./helpers/world-life.mjs";
 
@@ -45,6 +44,8 @@ const GUARD = "greek-guard",
   ALTAR = "greek-argos-sanctuary",
   CROSSROADS = "greek-argolid-road",
   CORINTH = "greek-corinth",
+  ROAD = "greek-road-sacred-way",
+  DELPHI = "greek-delphi",
   TROEZEN = "greek-troezen",
   SHOVEL = "greek-shovel",
   OIL = "greek-oil-flask",
@@ -68,12 +69,14 @@ beforeEach(() => {
 afterEach(() => {
   factionData.override = null;
 });
-function guardingCorinth() {
-  const s = lifeWorld({ place: ALTAR });
+function guardingDelphi() {
+  const s = lifeWorld({ place: ROAD });
+  s.actors[NURSE].place = DELPHI;
   hold(s, SHOVEL, NURSE);
-  s.actors[ARGIVE].place = ALTAR;
+  s.actors[ARGIVE].place = ROAD;
   settleGuards(s);
-  expect(s.actors[ARGIVE].guarding).toBe(CORINTH);
+  expect(isGate(ROAD, DELPHI)).toBe(false);
+  expect(s.actors[ARGIVE].guarding).toBe(DELPHI);
   return s;
 }
 
@@ -228,9 +231,9 @@ describe("at ease or aroused, read from where things are", () => {
     expect(
       factionTable(s).map((f) => [f.id, f.atEase, f.guardAt, f.guarding, f.post?.to ?? null]),
     ).toEqual([
-      ["greek-thebans", false, "greek-north-gate", null, null],
+      ["greek-thebans", false, "greek-north-gate", "greek-city-road-fork", null],
       ["greek-argives", true, CROSSROADS, null, null],
-      ["greek-athenians", true, "greek-road-athens-piraeus", null, null],
+      ["greek-athenians", true, "greek-road-athens-piraeus", "greek-piraeus", null],
       ["greek-spartans", true, "greek-road-cithaeron-eleusis", null, null],
       ["greek-creons-thebes", false, GATE, FIELD, FIELD],
       ["greek-house-of-oedipus", false, "greek-cadmea-street", null, null],
@@ -251,7 +254,7 @@ describe("at ease or aroused, read from where things are", () => {
       for (const id of [ARGIVE, ATTIC, DANAID, THESEUS]) {
         expect(guardPost(id, s)).toBeNull();
         expect(onDuty(s, id)).toBe(false);
-        expect(s.actors[id].guarding).toBeUndefined();
+        expect(s.actors[id].guarding).toBe(id === ATTIC ? "greek-piraeus" : undefined);
       }
       expect(exits(s, ALTAR, "vale")).toContain(CORINTH);
       expect(exits(s, "greek-attic-farm", "vale")).toContain("greek-colonus");
@@ -264,10 +267,11 @@ describe("at ease or aroused, read from where things are", () => {
     const s = lifeWorld({ place: TROEZEN });
     const enemy = "greek-story-aristophanes-lysistrata-second";
     expect(factionPost(s, ATTIC)).toBeNull();
-    s.actors[enemy].place = "greek-piraeus";
-    expect(factionPost(s, ATTIC)).toEqual({ from: "greek-road-athens-piraeus", to: "greek-piraeus" });
+    s.actors[enemy].place = DELPHI;
+    s.actors[ATTIC].place = ROAD;
+    expect(factionPost(s, ATTIC)).toEqual({ from: ROAD, to: DELPHI });
     settleGuards(s);
-    expect(s.actors[ATTIC].guarding).toBe("greek-piraeus");
+    expect(s.actors[ATTIC].guarding).toBe(DELPHI);
     makePeace(s, "greek-drama", ["greek-athenians", "greek-spartans"]);
     settleGuards(s);
     expect(guardPost(ATTIC, s)).toBeNull();
@@ -285,25 +289,25 @@ describe("at ease or aroused, read from where things are", () => {
 });
 
 describe("the guard's order at a faction post", () => {
-  const mayEnter = (s, who = "vale") => exits(s, ALTAR, who).includes(CORINTH);
+  const mayEnter = (s, who = "vale") => exits(s, ROAD, who).includes(DELPHI);
 
   it("meets a stranger with the sealed card, whose lock is the guard and the want", () => {
-    const s = guardingCorinth();
+    const s = guardingDelphi();
     expect(mayEnter(s)).toBe(false);
-    expect(sealedWays(s, "vale")).toContainEqual({ from: ALTAR, to: CORINTH, sealed: {}, guardedBy: ARGIVE });
-    expect(lockText(s, CORINTH)).toBe("Give Burial Shovel to Argive Guard");
-    expect(exits(s, TROEZEN, "vale")).toContain(CORINTH);
+    expect(sealedWays(s, "vale")).toContainEqual({ from: ROAD, to: DELPHI, sealed: {}, guardedBy: ARGIVE });
+    expect(lockText(s, DELPHI)).toBe("Give Burial Shovel to Argive Guard");
+    expect(exits(s, "greek-oeta", "vale")).toContain(DELPHI);
   });
 
   it("lets a member by, whatever the member carries", () => {
-    const s = guardingCorinth();
-    s.actors[PELASGUS].place = ALTAR;
+    const s = guardingDelphi();
+    s.actors[PELASGUS].place = ROAD;
     hold(s, WRIT, PELASGUS);
     expect(mayEnter(s, PELASGUS)).toBe(true);
   });
 
   it("lets the want by, but not beside the forbidden thing", () => {
-    const s = guardingCorinth();
+    const s = guardingDelphi();
     hold(s, SHOVEL, "vale");
     expect(mayEnter(s)).toBe(true);
     hold(s, WRIT, "vale");
@@ -311,10 +315,10 @@ describe("the guard's order at a faction post", () => {
   });
 
   it("lets standing by, but not with the forbidden thing or under a grievance", () => {
-    const s = guardingCorinth();
+    const s = guardingDelphi();
     s.actors[PELASGUS].trust.vale = 1;
     expect(mayEnter(s)).toBe(true);
-    expect(lockText(s, CORINTH)).toBe(null);
+    expect(lockText(s, DELPHI)).toBe(null);
     hold(s, WRIT, "vale");
     expect(mayEnter(s)).toBe(false);
     hold(s, WRIT, "greek-creon");
@@ -323,21 +327,21 @@ describe("the guard's order at a faction post", () => {
   });
 
   it("says so when the guard lets a traveller through", () => {
-    let s = guardingCorinth();
+    let s = guardingDelphi();
     s.actors[ARGIVE].trust.vale = 1;
-    s = act(reload(s), "move", { target: CORINTH });
-    expect(s.actors.vale.place).toBe(CORINTH);
+    s = act(reload(s), "move", { target: DELPHI });
+    expect(s.actors.vale.place).toBe(DELPHI);
     expect(s.log.some((e) => /Argive Guard lets .* through\./u.test(e.text))).toBe(true);
   });
 
   it("is one pure rule the table and the tools read", () => {
-    const s = guardingCorinth();
+    const s = guardingDelphi();
     const argos = faction("greek-argives");
     expect(factionPass(s, argos, "vale")).toBe(false);
     expect(factionPass(s, argos, "greek-iphis")).toBe(true);
-    expect(factionLets(s, ARGIVE, ALTAR, CORINTH, ALTAR, "vale")).toBe(false);
-    expect(factionLets(s, ARGIVE, ALTAR, CORINTH, CORINTH, "vale")).toBe(true);
-    expect(factionLets(s, GUARD, GATE, FIELD, GATE, GUARD)).toBe(false);
+    expect(factionLets(s, ARGIVE, ROAD, DELPHI, ROAD, "vale")).toBe(false);
+    expect(factionLets(s, ARGIVE, ROAD, DELPHI, DELPHI, "vale")).toBe(true);
+    expect(factionLets(s, GUARD, GATE, FIELD, GATE, GUARD)).toBe(true);
   });
 });
 
@@ -372,12 +376,12 @@ const posted = (s, guard, post) => {
 };
 
 describe("nobody is trapped", () => {
-  it("never bars the way back out of a site past a faction guard", () => {
+  it("never bars the way back out of an ordinary frontier past a faction guard", () => {
     const s = lifeWorld({ place: "greek-harbor" });
     for (const map of [null, REQUESTED]) {
       factionData.override = map;
       for (const f of factions())
-        for (const post of f.ordered) {
+        for (const post of f.ordered.filter((p) => !isGate(p.from, p.to))) {
           const w = posted(s, f.guard, post);
           expect(guardOf(w, post.from, post.to, "vale"), `${f.id} into ${post.to}`).toBe(f.guard);
           expect(guardOf(w, post.to, post.from, "vale"), `${f.id} out of ${post.to}`).toBe(null);
@@ -388,16 +392,16 @@ describe("nobody is trapped", () => {
   });
 
   it("lets a traveller who walked in past a posted guard walk back out", () => {
-    let s = guardingCorinth();
+    let s = guardingDelphi();
     s.actors[ARGIVE].trust.vale = 1;
-    s = act(reload(s), "move", { target: CORINTH });
+    s = act(reload(s), "move", { target: DELPHI });
     s.actors[ARGIVE].trust.vale = 0;
     s = reload(s);
     for (let i = 0; i < 5 && !s.actors[ARGIVE].guarding; i++) s = wait(s);
-    expect(s.actors[ARGIVE].guarding).toBe(CORINTH);
-    s = act(s, "move", { target: ALTAR });
-    expect(s.actors.vale.place).toBe(ALTAR);
-    expect(exits(s, ALTAR, "vale")).not.toContain(CORINTH);
+    expect(s.actors[ARGIVE].guarding).toBe(DELPHI);
+    s = act(s, "move", { target: ROAD });
+    expect(s.actors.vale.place).toBe(ROAD);
+    expect(exits(s, ROAD, "vale")).not.toContain(DELPHI);
   });
 
   it("gives no authored faction's one guard a way that seals any place off the map", () => {
@@ -417,15 +421,16 @@ describe("dispatch is the guard's own motive", () => {
     return s;
   };
   function patrol() {
-    let s = lifeWorld({ place: ALTAR });
+    let s = lifeWorld({ place: ROAD });
     expect(factionPost(s, ARGIVE)).toBeNull();
+    s.actors[NURSE].place = DELPHI;
     s = reload(hold(s, SHOVEL, NURSE));
     expect(row(s, "greek-argives")).toMatchObject({
       atEase: false,
-      wantAt: CORINTH,
-      post: { from: ALTAR, to: CORINTH },
+      wantAt: DELPHI,
+      post: { from: ROAD, to: DELPHI },
     });
-    const away = until(s, (w) => w.actors[ARGIVE].guarding === CORINTH);
+    const away = until(s, (w) => w.actors[ARGIVE].guarding === DELPHI);
     const released = reload(hold(structuredClone(away), SHOVEL, GATE));
     expect(row(released, "greek-argives")).toMatchObject({
       atEase: true, post: null, guarding: null,
@@ -436,15 +441,15 @@ describe("dispatch is the guard's own motive", () => {
 
   it("marches to the missing shovel, releases the claim and returns home when it is restored", () => {
     const { away, home } = patrol();
-    expect(away.actors[ARGIVE]).toMatchObject({ place: ALTAR, guarding: CORINTH });
-    expect(exits(away, ALTAR, "greek-iphis")).toContain(CORINTH);
-    expect(exits(away, ALTAR, "vale")).not.toContain(CORINTH);
-    expect(placeText(away, ALTAR)).toMatch(
-      /Argive Guard guards the way to Medea’s House in Corinth for the Argives, waiting for Burial Shovel\.$/u,
+    expect(away.actors[ARGIVE]).toMatchObject({ place: ROAD, guarding: DELPHI });
+    expect(exits(away, ROAD, "greek-iphis")).toContain(DELPHI);
+    expect(exits(away, ROAD, "vale")).not.toContain(DELPHI);
+    expect(placeText(away, ROAD)).toMatch(
+      /Argive Guard guards the way to Delphic Temple for the Argives, waiting for Burial Shovel\.$/u,
     );
     expect(home.actors[ARGIVE].place).toBe(CROSSROADS);
     expect(home.actors[ARGIVE].guarding).toBeUndefined();
-    expect(exits(home, ALTAR, "vale")).toContain(CORINTH);
+    expect(exits(home, ROAD, "vale")).toContain(DELPHI);
   });
 
   it("replays the same patrol and return", () => {
@@ -455,24 +460,24 @@ describe("dispatch is the guard's own motive", () => {
   });
 
   it("leaves the post open while the guard is away or asleep", () => {
-    let s = guardingCorinth();
-    s.actors[ARGIVE].place = "greek-argive-jury";
+    let s = guardingDelphi();
+    s.actors[ARGIVE].place = DELPHI;
     settleGuards(s);
     expect(s.actors[ARGIVE].guarding).toBeUndefined();
-    expect(exits(s, ALTAR, "vale")).toContain(CORINTH);
+    expect(exits(s, ROAD, "vale")).toContain(DELPHI);
     expect(onDuty(s, ARGIVE)).toBe(true);
-    s = until(s, (w) => w.actors[ARGIVE].guarding === CORINTH);
-    expect(s.actors[ARGIVE]).toMatchObject({ place: ALTAR, guarding: CORINTH });
+    s = until(s, (w) => w.actors[ARGIVE].guarding === DELPHI);
+    expect(s.actors[ARGIVE]).toMatchObject({ place: ROAD, guarding: DELPHI });
     s = until(s, (w) => Boolean(w.actors[ARGIVE].sleeping), 60);
     expect(s.actors[ARGIVE].guarding).toBeUndefined();
-    expect(exits(s, ALTAR, "vale")).toContain(CORINTH);
+    expect(exits(s, ROAD, "vale")).toContain(DELPHI);
   });
 
   it("follows the Theban guard's own lure before his post", () => {
     factionData.override = null;
     const s = lifeWorld({ place: "greek-harbor" });
     hold(s, WINE, GUARD);
-    expect(factionPost(s, GUARD)).toEqual({ from: GATE, to: FIELD });
+    expect(guardPost(GUARD, s)).toEqual({ from: GATE, to: FIELD });
     expect(homeOf(GUARD, s)).toBe("greek-harbor");
     expect(onDuty(s, GUARD)).toBe(false);
   });
@@ -480,65 +485,86 @@ describe("dispatch is the guard's own motive", () => {
 
 describe("contested sites", () => {
   it("respects an incumbent, then lets the rival occupy the claim after it is released", () => {
-    const s = guardingCorinth();
+    const s = guardingDelphi();
     hold(s, OIL, NURSE);
-    s.actors[ATTIC].place = ALTAR;
+    s.actors[ATTIC].place = ROAD;
     settleGuards(s);
-    expect(siteHolder(s, CORINTH)).toBe(ARGIVE);
-    expect(factionPost(s, ATTIC)?.to).not.toBe(CORINTH);
+    expect(siteHolder(s, DELPHI)).toBe(ARGIVE);
+    expect(factionPost(s, ATTIC)?.to).not.toBe(DELPHI);
     expect(s.actors[ATTIC].guarding).toBeUndefined();
 
     hold(s, SHOVEL, GATE);
     settleGuards(s);
     expect(guardPost(ARGIVE, s)).toBeNull();
     expect(s.actors[ARGIVE].guarding).toBeUndefined();
-    expect(factionPost(s, ATTIC)).toEqual({ from: ALTAR, to: CORINTH });
+    expect(factionPost(s, ATTIC)).toEqual({ from: ROAD, to: DELPHI });
     settleGuards(s);
-    expect(siteHolder(s, CORINTH)).toBe(ATTIC);
-    expect(exits(s, ALTAR, "vale")).not.toContain(CORINTH);
-    expect(exits(s, CORINTH, "vale")).toContain(ALTAR);
+    expect(siteHolder(s, DELPHI)).toBe(ATTIC);
+    expect(exits(s, ROAD, "vale")).not.toContain(DELPHI);
+    expect(exits(s, DELPHI, "vale")).toContain(ROAD);
   });
 });
 
 describe("agreement with the Theban gate", () => {
-  it("keeps the authored order at the gate: the papers alone open it", () => {
-    worldLife.on = false;
-    try {
-      const thebes = faction("greek-creons-thebes");
-      expect(thebes.posts[0]).toEqual({ from: GATE, to: FIELD });
-      expect(thebes.ordered).toEqual(thebes.posts.slice(1));
-      const { writ, opened } = greekErrands();
-      expect(writ.items[WRIT].holder).toBe("vale");
-      expect(factionPass(writ, thebes, "vale")).toBe(true);
-      expect(exits(writ, GATE, "vale")).not.toContain(FIELD);
-      expect(exits(writ, GATE, "greek-creon")).not.toContain(FIELD);
-      expect(exits(opened, GATE, "vale")).toContain(FIELD);
-      hold(opened, SHOVEL, "greek-antigone");
-      expect(factionPass(opened, thebes, "greek-antigone")).toBe(false);
-      expect(exits(opened, GATE, "greek-antigone")).toContain(FIELD);
-      expect(exits(opened, FIELD, "greek-antigone")).toContain(GATE);
-    } finally {
-      worldLife.on = true;
-    }
+  it("locks for faction members and pass holders until the guard physically leaves", () => {
+    const s = lifeWorld({ place: GATE });
+    const thebes = faction("greek-creons-thebes");
+    expect(thebes.posts[0]).toEqual({ from: GATE, to: FIELD });
+    hold(s, WRIT, "vale");
+    expect(factionPass(s, thebes, "vale")).toBe(true);
+    expect(exits(s, GATE, "vale")).not.toContain(FIELD);
+    expect(exits(s, GATE, "greek-creon")).not.toContain(FIELD);
+
+    hold(s, WRIT, GUARD);
+    settleGuards(s);
+    expect(s.actors[GUARD].guarding).toBe(FIELD);
+    expect(exits(s, GATE, "vale")).not.toContain(FIELD);
+    expect(exits(s, FIELD, "vale")).not.toContain(GATE);
+
+    s.actors[GUARD].place = "greek-palace";
+    settleGuards(s);
+    hold(s, SHOVEL, "greek-antigone");
+    expect(factionPass(s, thebes, "greek-antigone")).toBe(false);
+    expect(exits(s, GATE, "greek-antigone")).toContain(FIELD);
+    expect(exits(s, FIELD, "greek-antigone")).toContain(GATE);
+
+    s.actors[GUARD].place = GATE;
+    settleGuards(s);
+    expect(exits(s, GATE, "vale")).not.toContain(FIELD);
+    expect(exits(s, FIELD, "vale")).not.toContain(GATE);
   });
 
-  it("pins the gate despite a missing writ and nearby shovel until its order is lifted", () => {
+  it("keeps the declared post despite faction trouble and returns there after the writ delivery", () => {
     const s = lifeWorld({ place: "greek-piraeus" });
     hold(s, WRIT, "vale");
     hold(s, SHOVEL, "greek-elder");
     s.actors["greek-elder"].place = "greek-colonus";
-    expect(wayLifted(s, GATE, FIELD)).toBe(false);
-    expect(factionPost(s, GUARD)).toEqual({ from: GATE, to: FIELD });
+    s.actors["greek-creon"].place = "greek-attic-farm";
+    expect(factionPost(s, GUARD)).toEqual({ from: "greek-attic-farm", to: "greek-colonus" });
+    expect(guardPost(GUARD, s)).toEqual({ from: GATE, to: FIELD });
     settleGuards(s);
     expect(s.actors[GUARD].guarding).toBe(FIELD);
     expect(homeOf(GUARD, s)).toBe(GATE);
 
     hold(s, WRIT, GUARD);
-    expect(wayLifted(s, GATE, FIELD)).toBe(true);
-    expect(factionPost(s, GUARD)).toEqual({ from: "greek-attic-farm", to: "greek-colonus" });
+    expect(homeOf(GUARD, s)).toBe("greek-attic-farm");
+    expect(guardPost(GUARD, s)).toEqual({ from: GATE, to: FIELD });
     settleGuards(s);
-    expect(s.actors[GUARD].guarding).toBeUndefined();
+    expect(exits(s, GATE, "vale")).not.toContain(FIELD);
+
+    s.actors[GUARD].place = "greek-attic-farm";
+    hold(s, WRIT, "greek-creon");
+    s.actors[GUARD].homeward = true;
+    settleGuards(s);
+    expect(s.actors[GUARD].guarding).toBe("greek-colonus");
+    expect(exits(s, "greek-attic-farm", "vale")).not.toContain("greek-colonus");
+    expect(homeOf(GUARD, s)).toBe(GATE);
     expect(exits(s, GATE, "vale")).toContain(FIELD);
+
+    s.actors[GUARD].place = GATE;
+    settleGuards(s);
+    expect(s.actors[GUARD].guarding).toBe(FIELD);
+    expect(exits(s, GATE, "vale")).not.toContain(FIELD);
   });
 
   it("stands the guard where the world's life gives him his post", () => {
@@ -547,7 +573,7 @@ describe("agreement with the Theban gate", () => {
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
     expect(exits(s, GATE, "greek-creon")).not.toContain(FIELD);
     expect(exits(s, GATE, GUARD)).toContain(FIELD);
-    expect(lockText(s, FIELD)).toBe("Give Creon's Writ to the Gate Guard");
+    expect(lockText(s, FIELD)).toBe("Talk with the Gate Guard");
   });
 });
 
@@ -563,8 +589,8 @@ describe("a save written before the guard moves", () => {
     expect(exits(s, ALTAR, "vale")).toContain(CORINTH);
     expect(decodeSave(encodeSave(s)).actors[ARGIVE].guarding).toBeUndefined();
 
-    const alert = decodeSave(encodeSave(guardingCorinth()));
-    expect(alert.actors[ARGIVE].guarding).toBe(CORINTH);
-    expect(exits(alert, ALTAR, "vale")).not.toContain(CORINTH);
+    const alert = decodeSave(encodeSave(guardingDelphi()));
+    expect(alert.actors[ARGIVE].guarding).toBe(DELPHI);
+    expect(exits(alert, ROAD, "vale")).not.toContain(DELPHI);
   });
 });
