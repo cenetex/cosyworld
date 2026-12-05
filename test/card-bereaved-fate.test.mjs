@@ -78,8 +78,8 @@ describe("bereaved fate", () => {
     expect(s.actors[dead].fate.mourner).toBeNull();
   });
 
-  it("never exiles or maddens a player avatar", () => {
+  it("never exiles, maddens or mutes a player avatar", () => {
     const fates = [...Array(24).keys()].map((seed) => dying(seed, { vale: 3 }).actors.vale.curse.fate);
-    expect(fates.some((fate) => ["exile", "mad"].includes(fate))).toBe(false);
+    expect(fates.some((fate) => ["exile", "mad", "mute"].includes(fate))).toBe(false);
   });
 });
