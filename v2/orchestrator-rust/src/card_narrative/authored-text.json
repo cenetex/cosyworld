@@ -132,6 +132,7 @@
 "v2/card-game/world/routing.mjs",
 "v2/card-game/world/rumours.mjs",
 "v2/card-game/world/senses.mjs",
+"v2/card-game/world/social.mjs",
 "v2/card-game/world/station.mjs",
 "v2/card-game/world/stops.mjs",
 "v2/card-game/world/talk-knowledge.mjs",
