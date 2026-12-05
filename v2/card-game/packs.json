@@ -2284,7 +2284,6 @@
           "bonds": {
             "greek-antigone": 3
           },
-          "levelAtHome": true,
           "poses": [
             {
               "portrait": "assets/greek-drama/tiresias-common-neutral.png",
@@ -3799,7 +3798,6 @@
           "name": "Tiresias",
           "place": "greek-sanctuary",
           "home": "greek-sanctuary",
-          "levelAtHome": true,
           "values": {},
           "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
           "portrait": "assets/greek-drama/tiresias-common-neutral.png",
@@ -23747,7 +23745,6 @@
           "seed": "RATi, a late-night listener at RatiRadio.",
           "place": "ratiradio-listening-room",
           "home": "ratiradio-listening-room",
-          "levelAtHome": true,
           "portrait": "assets/ratiradio/rati.webp",
           "tastes": {
             "likes": "A warm drink, a voice through the static, things finding their way home",

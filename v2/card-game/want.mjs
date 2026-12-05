@@ -26,7 +26,7 @@ import { elysiumResidentAnchored } from "./elysium-models.mjs";
 import { knowsFact, questFactId, questTerms } from "./knowledge.mjs";
 import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
-import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
+import { LEVEL_CAP, levelFor, levelReady, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fate-cards.mjs";
@@ -84,7 +84,7 @@ export const travels = (id, s = null) =>
   humanAvatarIds.includes(id);
 
 // Experience reaches each level on a rising curve: 0, 1, 3, 6, 10 ... points.
-export const levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
+export { levelFor };
 const rankAt = (s, id) =>
   s.actors[id]?.level ?? levelFor(s.actors[id]?.xp || 0);
 export const PLACE_FROM = "quest:place:";
@@ -94,17 +94,22 @@ export const levelOf = (s, id) =>
   humanAvatarIds.includes(id)
     ? arcanaLevel(s, id)
     : trackLevel(placeRank(s, id) ?? rankAt(s, id));
-// Opted-in residents bank experience while away. Their authored home stays
+// Residents bank experience while away. Their authored home stays
 // fixed even when a journey or a visit changes their latest sanctuary.
+export const levelHome = (s, id) =>
+  humanAvatarIds.includes(id) || Object.hasOwn(s.actors[id] ?? {}, "exile")
+    ? null
+    : formHome(s, id) ?? packPeople[id]?.home ?? forest.people[id]?.home ?? null;
+const banked = (s, id) => levelReady(s.actors[id]);
 export const levelReturnHome = (s, id) =>
-  packPeople[id]?.levelAtHome && !s.actors[id].fate && levelFor(s.actors[id].xp) > rankAt(s, id)
-    ? formHome(s, id) ?? packPeople[id].home
+  banked(s, id) && levelHome(s, id)
+    ? levelHome(s, id)
     : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf(id, s) : null;
 export function settleHomeLevels(s, exits) {
   for (const id of Object.keys(s.actors)) {
-    const home = levelReturnHome(s, id);
+    const home = levelHome(s, id);
     if (
-      home && packPeople[id]?.levelAtHome &&
+      home && banked(s, id) &&
       s.actors[id].place === home &&
       entityActive(s, id) &&
       entityActive(s, home)
@@ -365,8 +370,6 @@ export function installWants(s) {
     }
     while (heldOf(a).length && slotsUsed(a) > MAX_HELD)
       releaseQuest(a, heldOf(a).at(-1));
-    // Old saves without an explicit level retain their already earned level.
-    if (packPeople[id]?.levelAtHome) a.level ??= levelFor(a.xp);
     a.visited ??= [a.place];
     a.talked ??= [];
   }
@@ -750,9 +753,8 @@ function helped(s, owner, api, action, met, card) {
   const o = s.actors[owner];
   if (!own && api.player(helper) && humanAvatarIds.includes(helper) && !humanAvatarIds.includes(owner) && !o.fate) {
     const rank = levelFor(Math.max(0, o.xp - 1));
+    o.level ??= levelFor(o.xp);
     if (rank < rankOf(LEVEL_CAP)) o.xp = Math.max(o.xp, rankXp(rank + 1));
-    if (!packPeople[owner]?.levelAtHome)
-      o.level = Math.max(o.level ?? 1, levelFor(o.xp));
   }
   if (action.kind !== "give" || action.chosen) gainTrust(s, owner, helper);
 }
@@ -789,8 +791,6 @@ function commitMet(s, id, api, met, held = null) {
       laid = want.step.items.filter((item) => !done.includes(item));
     if (laid.length) s.placeMet = { ...s.placeMet, [owner]: [...done, ...laid] };
   }
-  if (!traveler && !api.player(id) && !packPeople[id]?.levelAtHome)
-    a.level = Math.max(a.level, levelFor(a.xp));
   if (api.player(id)) closeQuest(a, want, s.turn);
   if (api.player(id) || a.under) releaseQuest(a, want);
   else a.want = null;

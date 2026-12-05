@@ -8,15 +8,7 @@ import {
   play,
   wantAPI,
 } from "../v2/card-game/world.mjs";
-import {
-  dormant,
-  hub,
-  packDefinition,
-  packPeople,
-  packPlaces,
-  packThings,
-} from "../v2/card-game/pack-registry.mjs";
-import { packProblems } from "../v2/card-game/pack-schema.mjs";
+import { dormant, packPeople, packPlaces } from "../v2/card-game/pack-registry.mjs";
 import { levelOf, levelReturnHome, newWant } from "../v2/card-game/want.mjs";
 
 const resident = "greek-rhapsode",
@@ -56,7 +48,7 @@ const advance = (s, kind = "wait", target) =>
 
 describe("resident levels earned at a fixed home", () => {
   beforeEach(() =>
-    Object.assign(packPeople[resident], { home, levelAtHome: true }),
+    Object.assign(packPeople[resident], { home }),
   );
   afterEach(restore);
 
@@ -137,43 +129,23 @@ describe("resident levels earned at a fixed home", () => {
     s.actors[resident].xp = 3;
     delete s.actors[resident].level;
     const restored = decodeSave(encodeSave(s));
-    expect(restored.actors[resident]).toMatchObject({ xp: 3, level: 3 });
+    expect(levelOf(restored, resident)).toBe(3);
     expect(levelReturnHome(restored, resident)).toBeNull();
   });
 
-  it("keeps ordinary resident gains immediate and a traveler's level on cards", () => {
-    delete packPeople[resident].levelAtHome;
+  it.each([null, "greek-harbor"])("never levels an exile (%s), who still earns XP, and keeps a traveler's level on cards", (exile) => {
     let s = fixture();
     s.turn = s.revision = 1;
+    s.actors[resident].exile = exile;
     Object.assign(s.actors.vale, { xp: 3, level: 1 });
     s = advance(s, "move", "station");
-    for (let i = 0; i < 24 && s.actors[resident].place !== "greek-palace"; i++)
+    for (let i = 0; i < 24 && s.actors[resident].xp < 1; i++)
       s = advance(s);
-    expect(s.actors[resident].place).not.toBe(home);
-    expect(levelOf(s, resident)).toBe(2);
+    expect(s.actors[resident].xp).toBe(1);
+    expect(levelOf(s, resident)).toBe(1);
+    expect(levelReturnHome(s, resident)).toBeNull();
+    for (let i = 0; i < 48; i++) s = advance(s);
+    expect(levelOf(s, resident)).toBe(1);
     expect(levelOf(s, "vale")).toBe(0);
-  });
-
-  it("accepts only an explicit fixed sanctuary home for the option", () => {
-    const pack = structuredClone(packDefinition("greek-drama"));
-    const avatar = pack.avatars[resident];
-    Object.assign(avatar, { home, levelAtHome: true });
-    const problems = () =>
-      packProblems(pack, hub, Object.keys(packPlaces), Object.keys(packThings));
-    expect(problems()).toEqual([]);
-    for (const invalid of ["greek-harbor", "attic", undefined]) {
-      avatar.home = invalid;
-      expect(problems().join("\n")).toMatch(
-        /levelAtHome needs a fixed sanctuary/,
-      );
-    }
-    avatar.home = home;
-    avatar.homeWhen = {
-      place: home,
-      requires: [{ kind: "flag", key: "changed", value: true }],
-    };
-    expect(problems().join("\n")).toMatch(
-      /levelAtHome needs a fixed sanctuary/,
-    );
   });
 });

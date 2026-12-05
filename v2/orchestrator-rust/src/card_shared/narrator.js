@@ -731,6 +731,8 @@
     const capped = Math.min(LEVEL_CAP, Math.max(0, level)), tier = levelTier(capped);
     return tier.minRank + Math.ceil((capped - tier.minLevel) * tier.per);
   }
+  var levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
+  var levelReady = (a) => Boolean(a) && !a.fate && levelFor(a.xp || 0) > (a.level ?? levelFor(a.xp || 0));
 
   // v2/card-game/shared-cast.json
   var shared_cast_default = {
@@ -4326,7 +4328,6 @@
             bonds: {
               "greek-antigone": 3
             },
-            levelAtHome: true,
             poses: [
               {
                 portrait: "assets/greek-drama/tiresias-common-neutral.png",
@@ -5841,7 +5842,6 @@
             name: "Tiresias",
             place: "greek-sanctuary",
             home: "greek-sanctuary",
-            levelAtHome: true,
             values: {},
             seed: "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
             portrait: "assets/greek-drama/tiresias-common-neutral.png",
@@ -25789,7 +25789,6 @@
             seed: "RATi, a late-night listener at RatiRadio.",
             place: "ratiradio-listening-room",
             home: "ratiradio-listening-room",
-            levelAtHome: true,
             portrait: "assets/ratiradio/rati.webp",
             tastes: {
               likes: "A warm drink, a voice through the static, things finding their way home",
@@ -29292,6 +29291,8 @@
   }
   var lifeField = (id, key2) => own(world_life_default.residents?.[id], key2) ? world_life_default.residents[id][key2] : void 0;
   function homeOf2(id, world) {
+    const walk = world?.actors[id]?.lastWalk;
+    if (walk && !world.actors[id].fate && !Object.hasOwn(world.actors[id], "exile") && !levelReady(world.actors[id])) return walk.to;
     const resident2 = packPeople[id], form = formHome(world, id);
     if (form || homeless(world, id)) return form;
     const delivery = world && watchDelivery(world, id);
@@ -29414,9 +29415,10 @@
     if (form.mad) fates.push("mad");
     return fates;
   }
+  var walked = (actor2) => Boolean(actor2?.lastWalk) && Object.hasOwn(actor2, "exile");
   function activeFates(world, id) {
     const actor2 = world.actors[id];
-    const fates = formFates(residentForm(world, id));
+    const fates = formFates(residentForm(world, id)).filter((fate) => fate !== "death" || !walked(actor2));
     fates.push(...Object.keys(actor2.curses ?? {}));
     if (actor2.doom || actor2.fate) fates.push("death");
     return fates;
@@ -29510,7 +29512,6 @@
   }
   var wantless = (id) => forest_default.people[id]?.wants === false;
   var travels = (id, s = null) => !isPackActor(id) && forest_default.people[id]?.anchored !== true || released(s, id) || id === BOARDY || humanAvatarIds.includes(id);
-  var levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
   var rankAt = (s, id) => s.actors[id]?.level ?? levelFor(s.actors[id]?.xp || 0);
   var placeRank = (s, id) => s.placeMet && Object.hasOwn(s.placeMet, id) ? 1 + s.placeMet[id].length : null;
   var levelOf = (s, id) => humanAvatarIds.includes(id) ? arcanaLevel(s, id) : trackLevel(placeRank(s, id) ?? rankAt(s, id));
@@ -29611,7 +29612,6 @@
       }
       while (heldOf(a).length && slotsUsed(a) > MAX_HELD)
         releaseQuest(a, heldOf(a).at(-1));
-      if (packPeople[id]?.levelAtHome) a.level ??= levelFor(a.xp);
       a.visited ??= [a.place];
       a.talked ??= [];
     }
@@ -30598,7 +30598,6 @@
           "temperament",
           "variants",
           "home",
-          "levelAtHome",
           "prophesies",
           "doomCard",
           "homeWhen",
@@ -30970,10 +30969,6 @@
           `avatar ${id} canonical identity is invalid`
         );
       check(owns6(places2, a.home), `avatar ${id} needs a home place in this pack`);
-      check(
-        a.levelAtHome === void 0 || a.levelAtHome === true && !humanAvatarIds.includes(id) && owns6(places2, a.home) && places2[a.home].sanctuary === true && a.homeWhen === void 0,
-        `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`
-      );
       check(prophesiesOk(a, id, items2), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
       if (a.homeWhen !== void 0) {

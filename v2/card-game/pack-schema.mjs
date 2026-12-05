@@ -663,7 +663,6 @@ export function packProblems(
         "temperament",
         "variants",
         "home",
-        "levelAtHome",
         "prophesies", "doomCard",
         "homeWhen", "watchItem",
         "passWhen",
@@ -1213,15 +1212,6 @@ export function packProblems(
         `avatar ${id} canonical identity is invalid`,
       );
     check(owns(places, a.home), `avatar ${id} needs a home place in this pack`);
-    check(
-      a.levelAtHome === undefined ||
-        (a.levelAtHome === true &&
-          !humanAvatarIds.includes(id) &&
-          owns(places, a.home) &&
-          places[a.home].sanctuary === true &&
-          a.homeWhen === undefined),
-      `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`,
-    );
     check(prophesiesOk(a, id, items), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
     requirements(a.appearsWhen, `avatar ${id} appearance`, false);
     if (a.homeWhen !== undefined) {

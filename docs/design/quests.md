@@ -109,7 +109,7 @@ proof stays open. See `nextSpread`, `collectTarot` and `settleSlots` in
 - There are no timers. Stalled wants are no longer revised (`reviseStalledWants`, `want.mjs:724-772`), so a card stays until it completes or is lost.
 - A resident's cards are its staged `wants` in authored order, or its single authored `want`, each gated by its `when` (`stagedWants`, `want-talk.mjs:25-43`).
 - `fillWants` (`want.mjs:811-822`), the draw from `wantCandidates` and `heardWant` (`card-game/world/rumours.mjs:143-201`) are removed. Rumours no longer make wants.
-- `levelAtHome` stays: a completion's level is banked until the resident reaches its home (`want.mjs:93-110`).
+- Every avatar but a traveler or an exile banks a completion's level and walks home once a level is ready; it lands there (`want.mjs:93-120`).
 
 ## Proposals
 
