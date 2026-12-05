@@ -777,6 +777,13 @@ export function reconcilePackProgress(s, reworked) {
         if (record && !Object.hasOwn(now, e.key)) delete record[e.key];
       }
     }
+    const written = new Set(
+      pack.choices.flatMap((c) =>
+        c.effects.filter((e) => e.kind === "set_flag").map((e) => e.key),
+      ),
+    );
+    for (const key of Object.keys(state.flags))
+      if (!written.has(key)) delete state.flags[key];
     if (dropped.length)
       s.log = (s.log || []).filter(
         (e) => !(e?.packId === pack.id && dropped.includes(e.choiceId)),
