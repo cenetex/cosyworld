@@ -5,7 +5,7 @@ export function setStyle(style, name, value) {
   } else if (style.getPropertyValue(name) !== value)
     style.setProperty(name, value);
 }
-const fateFrame = (frame) => Boolean(frame?.querySelector(":scope > .card[data-fate]"));
+const fateFrame = (frame) => Boolean(frame?.querySelector(":scope > .card.fate-card"));
 
 export function createHandDock({
   hand,
@@ -49,8 +49,7 @@ export function createHandDock({
     const shown = [...hand.children].filter((frame) => !frame.hidden);
     shown.forEach((frame, i) => {
       setStyle(frame.style, "--fan-at", String(i - (shown.length - 1) / 2));
-      // Skinny Fate faces stay clear of both neighbours, even in a phone fan.
-      setStyle(frame.style, "--fan-overlap", fateFrame(frame) || fateFrame(shown[i - 1]) ? "0px" : null);
+      setStyle(frame.style, "--frame-overlap", fateFrame(frame) || fateFrame(shown[i - 1]) ? "0px" : null);
     });
   }
   // A resting hand on a wide screen is as wide as its fanned cards, so none
