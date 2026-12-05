@@ -5320,7 +5320,7 @@
       "absentReturn": true
     },
     "greek-doom-card": {
-      "name": "Doom Card",
+      "name": "Death Curse",
       "holder": "greek-tiresias",
       "seed": "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
       "art": "assets/greek-drama/doom-card.webp"
@@ -5935,7 +5935,10 @@
     {
       "from": "greek-eleusis-lower-precinct",
       "to": "greek-underworld",
-      "travelerRequires": [{"kind": "holding", "item": "greek-doom-card", "role": "actor"}],
+      "travelerRequires": [{"kind": "any", "conditions": [
+        {"kind": "holding", "item": "greek-doom-card", "role": "actor"},
+        {"kind": "box_opened", "box": "greek-underworld"}
+      ]}],
       "sealed": {"quest": {"kind": "item", "target": "greek-doom-card"}}
     },
     {
