@@ -76,20 +76,19 @@ describe("prophecy", () => {
     expect(doomed(decodeSave(encodeSave(s)))).toEqual(doomed(s));
   });
 
-  it("dooms only the human avatars, 1, 2 and 4, leaving one seeded survivor", () => {
-    const survivors = new Set();
+  it("dooms any avatar, 1, 2 and 4, fixed by the seed", () => {
+    const all = [];
     for (const seed of [3, 17, 29, 41, 57]) {
-      let s = wait(world(seed));
+      let s = wait(world(seed)), again = wait(world(seed));
       for (const total of [1, 3, 7]) {
         s = rise(s);
+        again = rise(again);
         expect(doomed(s)).toHaveLength(total);
-        expect(doomed(s).every((id) => humanAvatarIds.includes(id))).toBe(true);
+        expect(doomed(again)).toEqual(doomed(s));
       }
-      const left = humanAvatarIds.filter((id) => !s.actors[id].doom);
-      expect(left).toHaveLength(1);
-      survivors.add(left[0]);
+      all.push(...doomed(s));
     }
-    expect(survivors.size).toBeGreaterThan(1);
+    expect(all.some((id) => !humanAvatarIds.includes(id))).toBe(true);
   });
 
   it("lets only the prophet know, first person", () => {
