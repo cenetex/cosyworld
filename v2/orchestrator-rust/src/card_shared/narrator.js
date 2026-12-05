@@ -26360,7 +26360,7 @@
             exits: [
               "elysium-observatory"
             ],
-            backdrop: "assets/elysium/void-004.png"
+            backdrop: "assets/elysium/void-008.png"
           },
           "elysium-void-013": {
             music: [
@@ -26378,7 +26378,7 @@
             exits: [
               "elysium-void-008"
             ],
-            backdrop: "assets/elysium/void-003.png"
+            backdrop: "assets/elysium/void-013.png"
           },
           "elysium-void-019": {
             music: [
@@ -26396,7 +26396,7 @@
             exits: [
               "elysium-void-008"
             ],
-            backdrop: "assets/elysium/void-006.png"
+            backdrop: "assets/elysium/void-019.png"
           },
           "elysium-void-021": {
             music: [
@@ -26414,7 +26414,7 @@
             exits: [
               "elysium-void-013"
             ],
-            backdrop: "assets/elysium/void-007.png"
+            backdrop: "assets/elysium/void-021.png"
           }
         },
         avatars: {
@@ -26585,7 +26585,7 @@
             place: "elysium-void-008",
             home: "elysium-void-008",
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/coordinate-008.webp",
             tastes: {
               likes: "Showing the work behind a sum",
               sore: "A length cut before it is measured"
@@ -26597,7 +26597,7 @@
             place: "elysium-void-013",
             home: "elysium-void-013",
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/coordinate-013.webp",
             tastes: {
               likes: "Keeping a second record",
               sore: "A mirror turned toward the wall"
@@ -26609,7 +26609,7 @@
             place: "elysium-void-019",
             home: "elysium-void-019",
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/coordinate-019.webp",
             tastes: {
               likes: "Counting from two",
               sore: "A mark given to the wrong number"
@@ -26621,7 +26621,7 @@
             place: "elysium-void-021",
             home: "elysium-void-021",
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/coordinate-021.webp",
             tastes: {
               likes: "Two paths meeting exactly",
               sore: "A measurement made in haste"
@@ -38096,6 +38096,8 @@
   // v2/card-game/portrait-facing.mjs
   var groups = {
     right: [
+      "assets/elysium/coordinate-021.webp",
+      "assets/elysium/coordinate-008.webp",
       ...[
         "greek-story-aeschylus-prometheus-bound-first.png",
         "greek-story-aeschylus-prometheus-bound-second.png",
@@ -38142,6 +38144,7 @@
       )
     ],
     left: [
+      "assets/elysium/coordinate-013.webp",
       ...tiresiasPortraitAssets,
       ...spearGuards.map((g) => g.reference),
       ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(
@@ -38284,6 +38287,7 @@
       ].map((name) => `assets/greek-drama/open-door-${name}.webp`)
     ],
     front: [
+      "assets/elysium/coordinate-019.webp",
       "assets/ratiradio/rati.webp",
       "assets/ratiradio/raven.webp",
       "assets/elysium/resident.png",

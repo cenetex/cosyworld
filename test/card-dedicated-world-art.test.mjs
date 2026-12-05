@@ -1,0 +1,31 @@
+import { expect, it } from "vitest";
+import { imageUrl } from "../v2/card-game/images.mjs";
+import { publicAssets } from "../v2/card-game/public-assets.mjs";
+import { backdrop, placeCardArt, portrait, sceneStaging } from "../v2/card-game/scene.mjs";
+import { createWorld } from "../v2/card-game/world.mjs";
+
+const published = new Set(publicAssets.map(({ file }) => file));
+function expectPublished(source) {
+  expect(published.has(source.slice(2))).toBe(true);
+  for (const size of ["stage", "card", "phone"]) {
+    const url = new URL(imageUrl(source, size));
+    const file = url.pathname.split("/card-game/").at(-1);
+    expect(published.has(file), `${size}: ${file}`).toBe(true);
+    if (size !== "stage") expect(file).toContain(`/optimized/${size}/`);
+  }
+}
+
+it.each(["008", "013", "019", "021"])("publishes dedicated room and stage cast art in Void %s", (number) => {
+  const room = `elysium-void-${number}`, resident = `elysium-coordinate-${number}`;
+  const backdropArt = `./assets/elysium/void-${number}.png`;
+  const residentArt = `./assets/elysium/coordinate-${number}.webp`;
+  const world = createWorld();
+  world.actors.vale.place = room;
+  expect(backdrop(room, world)).toBe(backdropArt);
+  expect(placeCardArt(world, room)).toBe(backdropArt);
+  expect(portrait(resident, null, world)).toBe(residentArt);
+  const staged = sceneStaging(world, { cast: ["vale", resident] });
+  expect(staged.actors.find(({ id }) => id === resident)?.cutout).toBe(residentArt);
+  expectPublished(backdropArt);
+  expectPublished(residentArt);
+});

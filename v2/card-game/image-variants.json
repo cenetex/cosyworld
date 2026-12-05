@@ -2717,6 +2717,42 @@
       "phone": "assets/optimized/phone/webp/combat/willows-vodnik-hit.webp",
       "phoneHash": "9399a68e4bf1496cbee4a024bb8b18c7171f76ea65d6691a75f52910b78a7f42"
     },
+    "assets/elysium/coordinate-008.webp": {
+      "sourceHash": "1eeb3853fd251ec3370f40d6cf318ae1f2674a91f8874347bac2ca256d868167",
+      "stage": "assets/elysium/coordinate-008.webp",
+      "stageHash": "1eeb3853fd251ec3370f40d6cf318ae1f2674a91f8874347bac2ca256d868167",
+      "card": "assets/optimized/card/webp/elysium/coordinate-008.webp",
+      "cardHash": "0a2e0a5a82b9540e61853da1123bf38b5c185dfde09fd7ee8cf30dbbd928efbb",
+      "phone": "assets/optimized/phone/webp/elysium/coordinate-008.webp",
+      "phoneHash": "30a2d1b8b86fcefad4078792d46bf99e6758eb6e059ea6247ed7f746328e6fdc"
+    },
+    "assets/elysium/coordinate-013.webp": {
+      "sourceHash": "2081d8d0b3d783c66d76067dd2b9eb6b0f3a7e543ef4dcc3da431534bf6984a6",
+      "stage": "assets/elysium/coordinate-013.webp",
+      "stageHash": "2081d8d0b3d783c66d76067dd2b9eb6b0f3a7e543ef4dcc3da431534bf6984a6",
+      "card": "assets/optimized/card/webp/elysium/coordinate-013.webp",
+      "cardHash": "3266bd94683a1c35ebb3b1e50c8fb506898cd8536e0a28b2eb67cce58b90e9cc",
+      "phone": "assets/optimized/phone/webp/elysium/coordinate-013.webp",
+      "phoneHash": "b18c5f8c02cbea366a0be79530076eb827c5a89adf7383fe1ab64451e4be63de"
+    },
+    "assets/elysium/coordinate-019.webp": {
+      "sourceHash": "da2300539ed6534c717ea8a4301a285408057cd8d70fcf15fde71b616bc25925",
+      "stage": "assets/elysium/coordinate-019.webp",
+      "stageHash": "da2300539ed6534c717ea8a4301a285408057cd8d70fcf15fde71b616bc25925",
+      "card": "assets/optimized/card/webp/elysium/coordinate-019.webp",
+      "cardHash": "1132c7d927e5661e66a78a1b159f21349d4ced9886e755a0a481432e0238126a",
+      "phone": "assets/optimized/phone/webp/elysium/coordinate-019.webp",
+      "phoneHash": "b473988d47f3c3a397f2a13e657ec1355094c356fef79faf81506c322f3e98d4"
+    },
+    "assets/elysium/coordinate-021.webp": {
+      "sourceHash": "fde2f66c0265ea37381e0f610fcc2e026ef81948bbbf640c54897c8749e12c89",
+      "stage": "assets/elysium/coordinate-021.webp",
+      "stageHash": "fde2f66c0265ea37381e0f610fcc2e026ef81948bbbf640c54897c8749e12c89",
+      "card": "assets/optimized/card/webp/elysium/coordinate-021.webp",
+      "cardHash": "4fc7e9888fc38c5f412224704ae6103d4caf072f7362721601010beabf7e64a7",
+      "phone": "assets/optimized/phone/webp/elysium/coordinate-021.webp",
+      "phoneHash": "ecae894ed3c95a5a1b50a93350c5edc183823fd7c665a5bcb2710e46a4fea472"
+    },
     "assets/elysium/gold-spiral-open.png": {
       "sourceHash": "3fb727bac555921c3efc13a8a9090b15156343e9bf01d70cf449b0e1c6a434cd",
       "stage": "assets/optimized/stage/png/elysium/gold-spiral-open.webp",
@@ -2941,6 +2977,42 @@
       "cardHash": "2ef7f2e010bdc319359087c2874cab6d7eff7edb31025451d52cc416d0e6baa7",
       "phone": "assets/optimized/phone/png/elysium/void-007.webp",
       "phoneHash": "51e6f1d872f289fed9b75344cb365728fa7f45e38b74aba069f62aa52a4584ca"
+    },
+    "assets/elysium/void-008.png": {
+      "sourceHash": "4cef196e42197104a6c55ca39e253aa2448a7f3a302b3f7e1fbbec85e6a0da91",
+      "stage": "assets/optimized/stage/png/elysium/void-008.webp",
+      "stageHash": "c8f10bcfb5f000cffe376e38ebb8b56a39df0fc457c5ac9be02dfcedc0a45285",
+      "card": "assets/optimized/card/png/elysium/void-008.webp",
+      "cardHash": "34294cac69065329652043d93dc967061acd6e36e392f7f1b1f1c392865b90ab",
+      "phone": "assets/optimized/phone/png/elysium/void-008.webp",
+      "phoneHash": "511429e89ed3e9702c45f890b933da487b0c7b437fb887e7c9a07c8571e4d2ee"
+    },
+    "assets/elysium/void-013.png": {
+      "sourceHash": "5c7be9dae8be2503ae93f9859fe98fa8b213d0717f197ad432e21d525d6a0b82",
+      "stage": "assets/optimized/stage/png/elysium/void-013.webp",
+      "stageHash": "86e1de3888c2771296476a576a20314fe2e44548be0e1d5b4c22b4cddf619f18",
+      "card": "assets/optimized/card/png/elysium/void-013.webp",
+      "cardHash": "1344981e53ba8b8d0dd58bec0366eaa4d8590eaebddc5513f1ee20abf9c6c014",
+      "phone": "assets/optimized/phone/png/elysium/void-013.webp",
+      "phoneHash": "4fa50bb2d9b8ca163f87be73fb65e426df1c71988a73b7419a54d657905440f5"
+    },
+    "assets/elysium/void-019.png": {
+      "sourceHash": "b2a9e4f66292160f75319183008f01adf9e59995d07fe6024a4edb34dd8e3c39",
+      "stage": "assets/optimized/stage/png/elysium/void-019.webp",
+      "stageHash": "3e2966f33d4451d5b61577e9b3efeeeaee1843ddd4efac83ad2990cbc9a158d9",
+      "card": "assets/optimized/card/png/elysium/void-019.webp",
+      "cardHash": "ccc4b4568b34850be52ae8d6142ceb53862d9a813197c87281c296ab13a152a6",
+      "phone": "assets/optimized/phone/png/elysium/void-019.webp",
+      "phoneHash": "9b90233f3335546a718902f5cea339737d319a82e8cb37b5591ed1f55b1f1347"
+    },
+    "assets/elysium/void-021.png": {
+      "sourceHash": "421ca882bf0410eb14ad1527c8fbc8f30209995db897c513e61c6f79f8807662",
+      "stage": "assets/optimized/stage/png/elysium/void-021.webp",
+      "stageHash": "130dd2ff8e7cab4132497dd81d8219055753c562978271f46e7d55e6ee1d696e",
+      "card": "assets/optimized/card/png/elysium/void-021.webp",
+      "cardHash": "e985ff05c42aa25117f40bae04fb533fe7d796258b7e37d27437780436322192",
+      "phone": "assets/optimized/phone/png/elysium/void-021.webp",
+      "phoneHash": "cfe21a9acbadc0d005498c37bf579ee47874d287df67557462e8ca3eec91298c"
     },
     "assets/elysium/wayfinder.png": {
       "sourceHash": "d5e7a3d45c7e4e4c50db2a9e5f5abb29e9b157dc262b7dfc4e8c17232aa6200b",

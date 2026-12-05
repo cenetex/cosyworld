@@ -7,6 +7,8 @@ import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { tiresiasPortraitAssets, tiresiasCombatAssets } from "./tiresias-art.mjs";
 const groups = {
   right: [
+    "assets/elysium/coordinate-021.webp",
+    "assets/elysium/coordinate-008.webp",
     ...[
       "greek-story-aeschylus-prometheus-bound-first.png",
       "greek-story-aeschylus-prometheus-bound-second.png",
@@ -53,6 +55,7 @@ const groups = {
     ),
   ],
   left: [
+    "assets/elysium/coordinate-013.webp",
     ...tiresiasPortraitAssets,
     ...spearGuards.map((g) => g.reference),
     ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(
@@ -188,6 +191,7 @@ const groups = {
     ].map((name) => `assets/greek-drama/open-door-${name}.webp`),
   ],
   front: [
+    "assets/elysium/coordinate-019.webp",
     "assets/ratiradio/rati.webp",
     "assets/ratiradio/raven.webp",
     "assets/elysium/resident.png",
