@@ -88,6 +88,9 @@ const localResponses = {
     "greek-story-aristophanes-thesmophoria-dispatch-summons",
 };
 const recordedAftermath = {
+  "greek-story-aeschylus-agamemnon-first-answer": { former: "greek-argos-palace-wine" },
+  "greek-story-euripides-phoenician-women-first-answer": { former: "greek-jocasta-rooms-wine" },
+  "greek-story-euripides-bacchae-first-answer": { former: "greek-bacchae-libation-cup" },
   "greek-story-euripides-heracles-second-answer": {
     former: "greek-theban-messenger-pledge",
     text: "The messenger accepts Megara’s pledge and grants the children time to remain inside.",

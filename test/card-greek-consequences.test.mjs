@@ -36,7 +36,12 @@ const STALL = "greek-acharnae-stall";
 const PIREAUS = "greek-piraeus";
 const DICAEOPOLIS = "greek-story-aristophanes-acharnians-first";
 const MEGARIAN = "greek-story-aristophanes-acharnians-second";
-const TRUCE_WINE = "greek-truce-wine";
+const TRUCE_WINE = "greek-wine-skin";
+const carryWine = (t) => {
+  t.s.items[TRUCE_WINE].holder = "vale";
+  t.s.usedUp = t.s.usedUp.filter((id) => id !== TRUCE_WINE);
+  return t;
+};
 const HOST = "greek-quay-host";
 const ORDER = "greek-acharnae-quay-order";
 const PUBLIC = "greek-acharnae-accept-public-order";
@@ -118,7 +123,7 @@ function reachAcharnaeAfterWheatRecovery() {
     "eleusis",
     "attic-farm",
   );
-  t.take(TRUCE_WINE).move(MARKET);
+  carryWine(t).move(MARKET);
   expect(t.s.items[WHEAT].holder).toBe(COURTYARD);
   return t.s;
 }
@@ -160,19 +165,19 @@ describe("Acharnae orders at Piraeus", () => {
   let marketAfterRecovery;
   beforeAll(() => {
     marketAfterRecovery = reachAcharnaeAfterWheatRecovery();
-    market = landRoad(traveler(greekStart()))
-      .move("battlefield")
-      .drop("shovel")
-      .drop("oil-flask")
-      .move(
-        "cithaeron",
-        "cithaeron-shrine",
-        "road-cithaeron-eleusis",
-        "eleusis",
-        "attic-farm",
-      )
-      .take(TRUCE_WINE)
-      .move(MARKET).s;
+    market = carryWine(
+      landRoad(traveler(greekStart()))
+        .move("battlefield")
+        .drop("shovel")
+        .drop("oil-flask")
+        .move(
+          "cithaeron",
+          "cithaeron-shrine",
+          "road-cithaeron-eleusis",
+          "eleusis",
+          "attic-farm",
+        ),
+    ).move(MARKET).s;
   });
 
   it("bakes the one Bread from Water before the market dispute is heard", () => {
@@ -239,7 +244,7 @@ describe("Acharnae orders at Piraeus", () => {
     expect(
       t.s.log.findLast((e) => e.verb === "give" && e.itemId === TRUCE_WINE).text,
     ).toContain("what the market agreed");
-    expect(t.s.items[TRUCE_WINE].holder).toBe("greek-attic-farm");
+    expect(t.s.items[TRUCE_WINE].holder).toBe("greek-courtyard");
     expect(
       packState(t.s).receipts["greek-acharnae-hear-quay-invitation"],
     ).toBeUndefined();

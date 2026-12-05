@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 82,
+  "revision": 83,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1688,8 +1688,7 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "bonds": {
         "greek-shipmaster": 2
@@ -1799,8 +1798,7 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "bonds": {
         "greek-quay-host": 2
@@ -1910,8 +1908,7 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "bonds": {
         "greek-story-aeschylus-suppliant-women-first": 2
@@ -2021,8 +2018,7 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "bonds": {
         "greek-story-euripides-bacchae-first": 2
@@ -2132,8 +2128,7 @@
       },
       "values": {
         "greek-wine-skin": 4,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "bonds": {
         "greek-story-sophocles-oedipus-tyrannus-first": 2
@@ -2227,8 +2222,7 @@
         "greek-wine-skin": 4,
         "greek-creon-writ": 7,
         "greek-olive-branch": 6,
-        "greek-guards-spear": 3,
-        "greek-truce-wine": 4
+        "greek-guards-spear": 3
       },
       "seed": "Creon’s Gate Guard wears royal gold and carries a bronze sun on his shield.",
       "portrait": "assets/greek-drama/guard-royal.webp",
@@ -3782,7 +3776,7 @@
       "standoffs": false,
       "seed": "Odysseus has a stake in the dispute at The Lemnian Cave.",
       "values": {
-        "greek-story-euripides-cyclops-object": 5,
+        "greek-wine-skin": 5,
         "greek-spare-oar": 6
       },
       "want": {
@@ -3983,7 +3977,7 @@
         "target": "greek-thetis",
         "step": {
           "verb": "lay",
-          "items": ["greek-unmixed-wine"]
+          "items": ["greek-wine-skin"]
         }
       },
       "tastes": {
@@ -4556,7 +4550,7 @@
       },
       "standoffs": false,
       "seed": "Silenus asks for help with the dispute at Sicilian Cave of Polyphemus.",
-      "text": "I’ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
+      "text": "I’ll trade a cheese for Wine from the press. My master will give the satyrs a rest if you bring him some.",
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -5607,19 +5601,6 @@
           "value": true
         }
       ]
-    },
-    "greek-story-euripides-cyclops-object": {
-      "name": "Wine Skin from the Ship",
-      "holder": "greek-story-sophocles-philoctetes-second",
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-story-sophocles-philoctetes-heard",
-          "value": true
-        }
-      ],
-      "art": "assets/greek-drama/wine-skin.png",
-      "seed": "The object Silenus asks you to bring to the dispute."
     },
     "greek-story-aristophanes-knights-object": {
       "name": "Covered Pantry Basket",
@@ -9930,7 +9911,6 @@
       "greek-story-euripides-ion-object",
       "greek-story-euripides-bacchae-object",
       "greek-story-euripides-iphigenia-at-aulis-object",
-      "greek-story-euripides-cyclops-object",
       "greek-story-aristophanes-knights-object",
       "greek-story-aristophanes-wasps-object",
       "greek-story-aristophanes-peace-object",

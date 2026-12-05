@@ -7,6 +7,7 @@ import "./helpers/still-cast.mjs";
 
 const CAKES = "greek-argive-barley-cakes";
 const AMPHORA = "greek-corinth-amphora";
+const WINE = "greek-wine-skin";
 const WOOL = "greek-wool-bale";
 const SPRIG = "greek-olive-sprig";
 const LINEN = "greek-trachis-linen";
@@ -31,15 +32,12 @@ const carry = (s, ...items) => {
 };
 const lastWords = (t) => t.s.log.filter((e) => e.verb === "talk").at(-1)?.text;
 describe("the Argolid, the makers' town", () => {
-  it("keeps Grain at the crossroads and Wine at Corinth, back home once used", () => {
+  it("keeps Grain at the crossroads, and no Wine of Corinth's own", () => {
     const fresh = greekStart();
     expect(fresh.items[CAKES].holder).toBe(CROSSROADS);
-    expect(fresh.items[AMPHORA].holder).toBe(CORINTH);
-    expect(fresh.usedUp).not.toContain(AMPHORA);
-    const t = standAt(fresh, CORINTH).take(AMPHORA);
-    t.act("eat", { item: AMPHORA, target: null });
-    expect(t.s.usedUp).not.toContain(AMPHORA);
-    expect(t.s.items[AMPHORA].holder).toBe(CORINTH);
+    expect(packThings[AMPHORA]).toBeUndefined();
+    expect(fresh.items[AMPHORA]).toBeUndefined();
+    expect(Object.values(fresh.items).some((item) => item.holder === CORINTH && packThings[item]?.type === WINE)).toBe(false);
   });
 
   it("has Medea's Nurse wait on the Linen woven at Trachis", () => {
@@ -51,9 +49,9 @@ describe("Pagasae, the Scylla's port", () => {
   it("has Philon pack nothing: Travel Provisions are Myrto's alone", () => {
     expect(packThings["greek-sea-stores"]).toBeUndefined();
     const fresh = greekStart();
-    const t = standAt(carry(fresh, CAKES, AMPHORA), PAGASAE)
+    const t = standAt(carry(fresh, CAKES, WINE), PAGASAE)
       .drop("argive-barley-cakes")
-      .drop("corinth-amphora");
+      .drop("wine-skin");
     expect(t.s.log.some((e) => e.verb === "craft")).toBe(false);
     expect(t.s.usedUp).toContain("greek-provisions");
   });
