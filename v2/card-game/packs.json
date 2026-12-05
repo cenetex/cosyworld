@@ -393,7 +393,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 65,
+      "revision": 66,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2843,6 +2843,73 @@
                   "verb": "lay",
                   "items": [
                     "greek-oil-flask"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "greek-tiresias": {
+          "name": "Tiresias",
+          "place": "greek-sanctuary",
+          "home": "greek-sanctuary",
+          "levelAtHome": true,
+          "startLevel": 11,
+          "values": {},
+          "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
+          "portrait": "assets/greek-drama/tiresias-common-neutral.png",
+          "tastes": {
+            "likes": "a guiding hand and a question asked plainly",
+            "sore": "kings who pay for a hearing and then refuse it"
+          },
+          "prophesies": [
+            1,
+            3,
+            5
+          ],
+          "appearsWhen": [
+            {
+              "kind": "level",
+              "actor": "greek-colonus-keeper",
+              "tier": "epic"
+            }
+          ],
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/tiresias-rare-neutral.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-tiresias",
+                  "tier": "rare"
+                }
+              ],
+              "senses": [
+                "blind"
+              ]
+            }
+          ],
+          "wants": [
+            {
+              "want": {
+                "kind": "person",
+                "target": "greek-creon"
+              }
+            },
+            {
+              "want": {
+                "kind": "person",
+                "target": "greek-colonus-keeper"
+              }
+            },
+            {
+              "want": {
+                "kind": "place",
+                "target": "greek-sanctuary",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "greek-olive-branch"
                   ]
                 }
               }

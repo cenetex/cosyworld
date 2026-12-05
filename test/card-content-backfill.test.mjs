@@ -60,6 +60,31 @@ const filled = (world) => {
 };
 
 describe("content added after a world was saved", () => {
+  it("adds Tiresias to a revision-65 save without changing its history or bonds", () => {
+    const priorContent = structuredClone(content);
+    const greek = priorContent.files["v2/card-game/packs.json"].packs.find(
+      (p) => p.id === "greek-drama",
+    );
+    greek.revision = 65;
+    delete greek.avatars["greek-tiresias"];
+    const { world } = engine(version, priorContent)({ op: "create", seed: 7 });
+    expect(world.actors["greek-tiresias"]).toBeUndefined();
+    world.actors.vale.trust["greek-ismene"] = 2;
+    world.actors["greek-ismene"].trust.vale = 3;
+    const history = structuredClone(world.log);
+    const rules = `full-card-world/${version}`;
+    const current = engine(version, content);
+    const loaded = current({ op: "upgrade", from: rules, to: rules, world });
+    expect(loaded.error).toBeUndefined();
+    expect(loaded.world.actors["greek-tiresias"]).toBeDefined();
+    expect(loaded.world.packs["greek-drama"].revision).toBeGreaterThan(65);
+    expect(loaded.world.log).toEqual(history);
+    expect(loaded.world.turn).toBe(world.turn);
+    expect(loaded.world.actors.vale.trust["greek-ismene"]).toBe(2);
+    expect(loaded.world.actors["greek-ismene"].trust.vale).toBe(3);
+    expect(current({ op: "validate", world: loaded.world }).error).toBeUndefined();
+  });
+
   it("joins a current shared world as it repacks", () => {
     const { world } = engine(version, content)({ op: "create", seed: 7 });
     expect(world.memories["greek-test-quay"]).toBeUndefined();

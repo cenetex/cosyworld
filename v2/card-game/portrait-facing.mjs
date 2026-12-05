@@ -4,6 +4,7 @@
 import { rarityForms, rarityPortraitAssets } from "./rarity-portraits.mjs";
 import { castCombatFacings } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
+import { tiresiasPortraitAssets, tiresiasCombatAssets } from "./tiresias-art.mjs";
 const groups = {
   right: [
     ...[
@@ -52,6 +53,7 @@ const groups = {
     ),
   ],
   left: [
+    ...tiresiasPortraitAssets,
     ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(
       (name) => `assets/greek-drama/guard-${name}.webp`,
     ),
@@ -236,6 +238,7 @@ export function flipStagePortrait(cutout, facing) {
 
 // Broad silhouettes keep their whole face and arms inside a narrow scene.
 const widePortraits = new Set([
+  ...tiresiasCombatAssets,
   ...sleepPortraitAssets,
   "assets/lonely-forest/skull.png",
   "assets/lonely-forest/whiskerwind.png",
