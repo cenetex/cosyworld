@@ -27,7 +27,7 @@ export function doomDue(s, id, level) {
   return tierRank(level(s, id)) > doom.tier;
 }
 
-function takeDoomCard(s, id, level) {
+export function takeDoomCard(s, id, level) {
   const card = s.items[packPeople[id]?.doomCard], taker = card && s.actors[card.holder];
   if (taker && card.holder !== id && !taker.fate && !taker.doom)
     taker.doom = { by: id, turn: s.turn, tier: tierRank(level(s, card.holder)), level: level(s, card.holder), card: packPeople[id].doomCard };

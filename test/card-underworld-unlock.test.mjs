@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, encodeSave, decodeSave, legalActions, validateWorld } from "../v2/card-game/world.mjs";
+import { createWorld, encodeSave, decodeSave, legalActions, questOffers, validateWorld } from "../v2/card-game/world.mjs";
+import { cardPlay, playLabel, TOO_MANY_ITEMS } from "../v2/card-game/cards.mjs";
 import { conditionMet } from "../v2/card-game/pack-rules.mjs";
 import { hub, packDefinition, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
@@ -59,6 +60,28 @@ describe("the Underworld door opens once for the whole world", () => {
     expect(conditionMet(s, opened, null)).toBe(true);
     expect(s.actors.mara.doom).toBeUndefined();
     for (const id of ["vale", "mara"]) expect(canEnter(s, id)).toBe(true);
+  });
+
+  it("offers the Death Curse on the door itself, with Tiresias far away", () => {
+    const s = world();
+    s.actors[prophet].place = "greek-fates-terrace";
+    expect(questOffers(s)).toEqual([]);
+    const door = cardPlay(s, [beyond]);
+    expect(playLabel(door.action)).toBe("Accept the Death Curse");
+    const next = reload(act(s, { key: door.action.key }));
+    expect(next.items[curse].holder).toBe("vale");
+    expect(next.actors.vale.doom).toMatchObject({ by: prophet, card: curse });
+    expect(next.actors.vale.fateCards.death).toBe(next.turn);
+    expect(next.opened[beyond]).toEqual(["vale"]);
+    for (const id of ["vale", "mara"]) expect(canEnter(next, id)).toBe(true);
+    expect(cardPlay(next, [beyond]).action).toMatchObject({ kind: "move", target: beyond });
+  });
+
+  it("names full hands on the door instead of the curse", () => {
+    const s = world();
+    for (const id of Object.keys(s.items).filter((id) => id !== curse && s.items[id].holder !== "vale").slice(0, 3))
+      s.items[id].holder = "vale";
+    expect(cardPlay(s, [beyond])).toMatchObject({ action: undefined, hint: TOO_MANY_ITEMS });
   });
 
   it("stays open after dropping, another traveler taking, returning, and reloading", () => {
