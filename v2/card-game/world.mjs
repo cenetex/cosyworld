@@ -267,7 +267,6 @@ const dwelling = (s, id) =>
       )));
 const startDwell = (s, id) => dwellRule.on && startDwellNow(s, id);
 import {
-  guardableWays,
   guardPost,
   guardOf,
   wayLifted,
@@ -1151,28 +1150,6 @@ export function legalActions(s, actor = currentActor(s)) {
     )?.verb === "wait"
   )
     out.push(sleep);
-  // A player may stand guard at a guardable way it could take: a standing
-  // Wait that lasts until its next other play (rules 100).
-  if (
-    !conflict &&
-    !transportPlace(here) &&
-    (actor === currentActor(s) || controlledByHuman(s, actor))
-  ) {
-    const open = exits(s, here, actor);
-    for (const to of guardableWays(here).filter((to) => open.includes(to)))
-      out.push({
-        ...offer(
-          "wait",
-          actor,
-          null,
-          to,
-          `${nameOf(actor)} guards the way to ${nameOf(to)}.`,
-          [actor, to],
-        ),
-        key: `guard-way:${actor}::${to}`,
-        guards: to,
-      });
-  }
   for (const to of exits(s, here, actor)) {
     if (departureWaits(s, actor, to)) continue;
     // A course card aboard a docked ship sets the voyage for everyone aboard.
@@ -2016,7 +1993,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     const asleep = Boolean(s.actors[a.actor].sleeping);
     rest(s, a.actor, here, a.sleep);
     settleCompany(s, entityActive);
-    if (a.guards) s.actors[a.actor].guarding = a.guards;
     const learningStart = beginLearning(s, a);
     if (a.actor === currentActor(s)) calm(s, here);
     // Observing here, awake, may notice one of the place's signs.
@@ -2032,7 +2008,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         verb: "wait",
         witnesses,
         ...(a.sleep ? { sleep: true } : {}),
-        ...(a.guards ? { guards: a.guards } : {}),
       });
       if (learningStart) recordLearning(s, a, learningStart, s.log.at(-1));
     }

@@ -62,7 +62,7 @@ describe("a play's object is kept somewhere else", () => {
   it("never says in a name or a seed who keeps a thing or where it lies", () => {
     const sought = new Set(scenes.map((scene) => scene.item));
     for (const keeper of Object.values(pack.avatars))
-      if (keeper.values && authoredWant(keeper))
+      if (keeper.values && !keeper.watchItem && authoredWant(keeper))
         for (const id of wantedThings(authoredWant(keeper)))
           if (pack.items[id]) sought.add(id);
     expect(sought.size).toBeGreaterThan(40);

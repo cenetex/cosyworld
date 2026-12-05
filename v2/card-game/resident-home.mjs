@@ -15,7 +15,7 @@ import { humanAvatar, unplayedAvatar } from "./human-cast.mjs";
 import { authoredRouteEdges } from "./roaming-routes.mjs";
 import { DAYLIGHT_TURNS } from "./pack-rules.mjs";
 import { BOARDY } from "./boardyai.mjs";
-import { watchDestination } from "./world/watch.mjs";
+import { watchDestination, watchDelivery } from "./world/watch.mjs";
 import { factionPost } from "./faction.mjs";
 import { formHome, homeless } from "./world/forms.mjs";
 
@@ -78,6 +78,9 @@ export function wayHome(s, id, action, route) {
 export function homeOf(id, world) {
   const resident = packPeople[id], form = formHome(world, id);
   if (form || homeless(world, id)) return form;
+  const delivery = world && watchDelivery(world, id);
+  if (delivery) return world.actors[delivery.step.to].place;
+  if (world?.actors[id]?.homeward && lifeField(id, "guards")) return resident.home;
   const next = resident?.homeWhen;
   if (world && next && conditionsMet(world, resident.packId, next.requires, id)) {
     const friend = world.actors[next.withActor]?.place;
@@ -85,6 +88,7 @@ export function homeOf(id, world) {
   }
   const seeking = world && watchDestination(world, id);
   if (seeking) return seeking;
+  if (lifeField(id, "guards")) return resident.home;
   const post = world ? factionPost(world, id) : null;
   if (post) return post.from;
   return (

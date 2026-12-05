@@ -10,14 +10,14 @@ import {
 import { greekErrands } from "./helpers/greek-opening.mjs";
 
 // The Theban City Gate shows its closed painting while the Gate Guard guards
-// it, and its open painting when both paper fixtures allow the road.
+// it, and its open painting when the guard leaves.
 // Night keeps the matching closed or open night painting.
 const art = (file) => `./assets/greek-drama/${file}.webp`;
 const gate = (s) => backdrop("greek-gate", s);
 const night = (s) => ({ ...s, turn: DAYLIGHT_TURNS });
 
 describe("the Theban City Gate backdrop", () => {
-  it("follows the live road as Creon's Writ changes hands", () => {
+  it("follows the guard leaving and returning with the writ", () => {
     const s = greekErrands().decree;
     expect(s.items["greek-creon-writ"].holder).toBe("greek-creon");
     s.turn = 0;
@@ -27,13 +27,15 @@ describe("the Theban City Gate backdrop", () => {
     s.items["greek-creon-writ"].holder = "vale";
     s.actors.vale.place = "greek-gate";
     expect(gate(s)).toBe(art("city-gate-closed-day"));
-    // The guard has the Writ: the road is open.
+    // Holding the Writ leaves the gate closed until he walks away.
     s.items["greek-creon-writ"].holder = "greek-guard";
     expect(s.actors["greek-guard"].place).toBe("greek-gate");
+    expect(gate(s)).toBe(art("city-gate-closed-day"));
+    s.actors["greek-guard"].place = "greek-courtyard";
     expect(gate(s)).toBe(art("city-gate-day"));
     expect(gate(night(s))).toBe(art("city-gate-night"));
-    // The Writ leaves the guard: the road closes again.
-    s.items["greek-creon-writ"].holder = "greek-gate";
+    // His return closes the road.
+    s.actors["greek-guard"].place = "greek-gate";
     expect(gate(s)).toBe(art("city-gate-closed-day"));
     expect(gate(night(s))).toBe(art("city-gate-closed-night"));
   });

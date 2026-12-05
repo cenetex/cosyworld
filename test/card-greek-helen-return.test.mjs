@@ -4,7 +4,6 @@ import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { lanePath } from "../v2/card-game/pack-transport.mjs";
 import { decodeSave, exits } from "../v2/card-game/world.mjs";
 import { reload } from "./helpers/play.mjs";
-import { openGreekGate } from "./helpers/greek-gate.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { hearHelenSongs } from "./helpers/greek-objects.mjs";
@@ -23,6 +22,13 @@ const troyHelen = "greek-helen-troy";
 const wine = "greek-wine-skin";
 const oldShelterWine = "greek-helen-troy-shelter-wine";
 
+const passageStart = () =>
+  traveler(greekStart())
+    .take(wine)
+    .move("gate")
+    .give(wine, "guard")
+    .waitForDeparture("guard", "gate");
+
 const sail = (t, ...docks) => {
   t.act("move", { target: scylla });
   for (const target of docks) t.act("course", { target }).act("wait");
@@ -38,7 +44,7 @@ function reachBeach(t) {
 
 describe("Helen’s passage records", () => {
   it("tells Philon of the Egyptian passage when the traveler sails back to Pagasae", () => {
-    const t = hearHelenSongs(traveler(openGreekGate(greekStart()))).move(harbor);
+    const t = hearHelenSongs(passageStart()).move(harbor);
     t.act("talk", { target: "greek-shipmaster" });
     expect(t.s.packs[pack].receipts["greek-helen-egypt"]).toBe(t.s.turn);
     expect(t.s.packs[pack].choices["greek-helen-account"]).toBe("egypt");
@@ -66,7 +72,7 @@ describe("Helen’s passage records", () => {
   });
 
   it("keeps the Trojan beach and its shelter apart from the Egyptian voyage", () => {
-    const t = hearHelenSongs(traveler(openGreekGate(greekStart())));
+    const t = hearHelenSongs(passageStart());
     t.move("well").act("talk", { target: "greek-elder" }).move(harbor);
     expect(t.s.packs[pack].choices["greek-helen-account"]).toBe("troy");
     expect(lanePath(t.s, scylla, pagasae, egypt)).toBeNull();
@@ -101,7 +107,7 @@ describe("Helen’s passage records", () => {
   });
 
   it("spends the provisions on the Trojan passage", () => {
-    const t = hearHelenSongs(traveler(openGreekGate(greekStart())));
+    const t = hearHelenSongs(passageStart());
     t.move("well").act("talk", { target: "greek-elder" }).move(harbor);
     stowProvisions(t.s, harbor);
     reachBeach(t.take("provisions")).talk("helen-troy");

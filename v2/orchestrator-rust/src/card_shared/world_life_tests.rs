@@ -61,7 +61,9 @@ fn resident_passage_checks_each_traveller_in_the_c_host() {
         .iter_mut()
         .find(|pack| pack["id"] == "greek-drama")
         .unwrap();
-    greek["avatars"][GUARD]["passWhen"] = json!([{"kind":"trusted","actor":GUARD,"min":1}]);
+    for guard in [GUARD, "greek-argive-guard"] {
+        greek["avatars"][guard]["passWhen"] = json!([{"kind":"trusted","actor":GUARD,"min":1}]);
+    }
     let text = inputs.to_string();
     let hash = content::hash(&text);
     let c = rusqlite::Connection::open_in_memory().unwrap();
@@ -96,41 +98,54 @@ fn resident_passage_checks_each_traveller_in_the_c_host() {
     }
     world.game["packs"]["greek-drama"]["met"]["greek-ismene"] = json!(0);
     world.game["actors"][GUARD]["trust"]["vale"] = json!(1);
+    let has_exit =
+        |view: &Value, destination: &Value| view["exits"].as_array().unwrap().contains(destination);
+    let company_trip = |view: &Value, destination: &Value| {
+        view["actions"].as_array().unwrap().iter().any(|action| {
+            action["kind"] == "accompany"
+                && action["target"] == "greek-ismene"
+                && action["destination"] == *destination
+        })
+    };
+    for seat in [0, 1] {
+        let view = world.project(seat).unwrap();
+        assert!(!has_exit(&view, &beyond));
+        assert!(!company_trip(&view, &beyond));
+    }
+    // Trust cannot open a physical gate; the guard must leave first.
+    world.game["actors"][GUARD]["place"] = json!("greek-courtyard");
+    for seat in [0, 1] {
+        assert!(has_exit(&world.project(seat).unwrap(), &beyond));
+    }
+    assert!(company_trip(&world.project(0).unwrap(), &beyond));
+
+    // An ordinary frontier still reads passWhen for each traveller.
+    let guard = "greek-argive-guard";
+    let beyond = json!("greek-delphi");
+    for actor in ["vale", "mara", "greek-ismene", guard] {
+        world.game["actors"][actor]["place"] = json!("greek-road-sacred-way");
+    }
+    world.game["actors"][guard]["guarding"] = beyond.clone();
+    world.game["actors"][guard]["trust"]["vale"] = json!(0);
+    world.game["actors"]["greek-story-euripides-medea-first"]["place"] = beyond.clone();
+    world.game["items"]["greek-shovel"]["holder"] = json!("greek-story-euripides-medea-first");
     let permitted = world.project(0).unwrap();
     let blocked = world.project(1).unwrap();
-    assert!(permitted["exits"].as_array().unwrap().contains(&beyond));
-    assert!(!blocked["exits"].as_array().unwrap().contains(&beyond));
-    // A way is the party's (rules 133): open for the traveller, open for the
-    // resident asked along.
-    assert!(permitted["actions"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|action| {
-            action["kind"] == "accompany"
-                && action["target"] == "greek-ismene"
-                && action["destination"] == beyond
-        }));
+    assert!(has_exit(&permitted, &beyond));
+    assert!(!has_exit(&blocked, &beyond));
+    // A way is the party's: an admitted traveller may ask a resident along.
+    assert!(company_trip(&permitted, &beyond));
     world.game["actors"][GUARD]["trust"]["greek-ismene"] = json!(1);
     let accompanied = world.project(0).unwrap();
-    assert!(accompanied["actions"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|action| {
-            action["kind"] == "accompany"
-                && action["target"] == "greek-ismene"
-                && action["destination"] == beyond
-        }));
-    assert_eq!(world.game["actors"][GUARD]["guarding"], beyond);
+    assert!(company_trip(&accompanied, &beyond));
+    assert_eq!(world.game["actors"][guard]["guarding"], beyond);
 }
 
 // Rules 100 in the C QuickJS host: residents fall asleep on their scattered
 // schedules (`sleeping.until`, `slept`), the Gate Guard bars the battlefield
 // (`guarding`), is knocked through by a lost fight (`homeward`), walks home
-// off-stage and bars it again, and a player stands guard (`guarding` on a
-// seat, `guards` on its Wait). The journal alone rebuilds every new record
-// exactly, here and reopened.
+// off-stage and bars it again. Players have no gate-guard action or marker.
+// The journal alone rebuilds every new record exactly, here and reopened.
 #[test]
 fn rules_100_world_life_commits_and_replays_in_the_c_host() {
     let mut world = created(engine::version());
@@ -186,16 +201,22 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
         let next = wait(&world);
         commit(&mut world, next);
     }
-    // While he is away the way is open, and Vale stands guard over it.
-    let guard = pick(&world, |a| a["guards"] == "greek-battlefield").expect("Guard");
-    // A guard is a plain Wait: no button word of its own (rules 252).
-    assert!(guard.get("label").is_none());
-    commit(&mut world, play(guard));
-    assert_eq!(
-        world.game["actors"]["vale"]["guarding"],
-        "greek-battlefield"
-    );
-    let stood = world.game["log"]
+    // While he is away the way is open, with no player guard action.
+    let open = world.project(0).unwrap();
+    assert!(open["exits"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("greek-battlefield")));
+    assert!(open["actions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|a| a.get("guards").is_none()));
+    assert!(world.game["actors"]["vale"].get("guarding").is_none());
+    let next = wait(&world);
+    commit(&mut world, next);
+    assert!(world.game["actors"]["vale"].get("guarding").is_none());
+    let waited = world.game["log"]
         .as_array()
         .unwrap()
         .iter()
@@ -203,7 +224,7 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
         .find(|e| e["actorId"] == "vale" && e["verb"] == "wait")
         .unwrap()
         .clone();
-    assert_eq!(stood["guards"], "greek-battlefield");
+    assert!(waited.get("guards").is_none());
     // He walks home after the peace and bars the way again.
     for _ in 0..8 {
         if world.game["actors"][GUARD]["place"] == "greek-gate" {

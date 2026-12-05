@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 66,
+  "revision": 67,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -142,8 +142,10 @@
     },
     "greek-gate": {
       "name": "Theban City Gate",
-      "seed": "The gate opens onto the Exposed Battlefield. The guard accepts Creon’s Writ or an Olive Bough.",
-      "exits": ["greek-courtyard"],
+      "seed": "Guards lock the battlefield gate. Wine draws them away; the Writ sends the Gate Guard back to Creon.",
+      "exits": [
+        "greek-courtyard"
+      ],
       "backdrop": "assets/greek-drama/city-gate-closed-day.webp",
       "backdrops": [
         {
@@ -173,8 +175,23 @@
               "to": "greek-battlefield"
             }
           ]
+        },
+        {
+          "backdrop": "assets/greek-drama/city-gate-closed-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
         }
-      ]
+      ],
+      "stage": {
+        "focus": {
+          "x": 70,
+          "y": 50
+        }
+      }
     },
     "greek-battlefield": {
       "name": "The Exposed Battlefield",
@@ -223,8 +240,51 @@
     },
     "greek-north-gate": {
       "name": "North Gate",
-      "exits": ["greek-city-road-fork", "greek-road-athens-marathon", "greek-assembly"],
-      "backdrop": "assets/greek-drama/repertoire-greek-north-gate.webp"
+      "exits": [
+        "greek-city-road-fork",
+        "greek-road-athens-marathon",
+        "greek-assembly"
+      ],
+      "backdrop": "assets/greek-drama/repertoire-greek-north-gate-closed-day.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-north-gate-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-north-gate",
+              "to": "greek-city-road-fork"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-north-gate.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "day"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-north-gate",
+              "to": "greek-city-road-fork"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-north-gate-closed-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-piraeus": {
       "name": "Piraeus Quays",
@@ -270,9 +330,58 @@
     },
     "greek-attic-farm": {
       "name": "The Attic Farm",
-      "exits": ["greek-eleusis-lower-precinct", "greek-colonus", "greek-acharnae"],
+      "exits": [
+        "greek-eleusis-lower-precinct",
+        "greek-colonus",
+        "greek-acharnae"
+      ],
       "backdrop": "assets/greek-drama/repertoire-greek-attic-farm.webp",
-      "seed": "The conflict of Wealth is unfolding here."
+      "seed": "The conflict of Wealth is unfolding here.",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-attic-farm",
+              "to": "greek-colonus"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "day"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-attic-farm",
+              "to": "greek-colonus"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-attic-farm-closed-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ],
+      "stage": {
+        "focus": {
+          "x": 30,
+          "y": 50
+        }
+      }
     },
     "greek-acharnae": {
       "name": "Acharnae Market",
@@ -320,9 +429,58 @@
     },
     "greek-argos-sanctuary": {
       "name": "Argive Shore Altar",
-      "exits": ["greek-argolid-road", "greek-argive-jury", "greek-corinth"],
-      "backdrop": "assets/greek-drama/suppliants-argive-shore-day.webp",
-      "seed": "The conflict of Suppliant Women is unfolding here."
+      "exits": [
+        "greek-argolid-road",
+        "greek-argive-jury",
+        "greek-corinth"
+      ],
+      "backdrop": "assets/greek-drama/suppliants-argive-shore-closed-day.webp",
+      "seed": "The conflict of Suppliant Women is unfolding here.",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/suppliants-argive-shore-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-argos-sanctuary",
+              "to": "greek-corinth"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/suppliants-argive-shore-day.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "day"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-argos-sanctuary",
+              "to": "greek-corinth"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/suppliants-argive-shore-closed-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ],
+      "stage": {
+        "focus": {
+          "x": 65,
+          "y": 50
+        }
+      }
     },
     "greek-argos-palace": {
       "name": "Argive Palace Threshold",
@@ -386,7 +544,7 @@
     "greek-mycenae-palace": {
       "name": "Mycenaean Palace",
       "exits": [],
-      "backdrop": "assets/greek-drama/house-atreus-mycenae.webp",
+      "backdrop": "assets/greek-drama/house-atreus-mycenae-closed-day.webp",
       "requires": [
         {
           "kind": "choice",
@@ -397,6 +555,34 @@
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/house-atreus-mycenae-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-mycenae-palace",
+              "to": "greek-argive-jury"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/house-atreus-mycenae.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "day"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-mycenae-palace",
+              "to": "greek-argive-jury"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/house-atreus-mycenae-closed-night.webp",
           "requires": [
             {
               "kind": "daylight",
@@ -491,9 +677,58 @@
     },
     "greek-troy": {
       "name": "Boarding Shore Below Troy",
-      "exits": ["greek-greek-camp", "greek-trojan-camp", "greek-road-royal"],
-      "backdrop": "assets/greek-drama/trojan-walls-day.webp",
-      "seed": "The conflict of Trojan Women is unfolding here."
+      "exits": [
+        "greek-greek-camp",
+        "greek-trojan-camp",
+        "greek-road-royal"
+      ],
+      "backdrop": "assets/greek-drama/trojan-walls-closed-day.webp",
+      "seed": "The conflict of Trojan Women is unfolding here.",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/trojan-walls-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-troy",
+              "to": "greek-trojan-camp"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/trojan-walls-day.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "day"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-troy",
+              "to": "greek-trojan-camp"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/trojan-walls-closed-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ],
+      "stage": {
+        "focus": {
+          "x": 68,
+          "y": 50
+        }
+      }
     },
     "greek-greek-camp": {
       "name": "The Greek Camp at Troy",
@@ -685,9 +920,54 @@
     "greek-road-athens-piraeus": {
       "name": "The Long Walls",
       "seed": "The walls run from Piraeus Quays to the City Road Fork in Athens.",
-      "exits": ["greek-piraeus", "greek-city-road-fork"],
-      "road": ["greek-piraeus", "greek-city-road-fork"],
-      "backdrop": "assets/greek-drama/repertoire-greek-road-athens-piraeus.webp"
+      "exits": [
+        "greek-piraeus",
+        "greek-city-road-fork"
+      ],
+      "road": [
+        "greek-piraeus",
+        "greek-city-road-fork"
+      ],
+      "backdrop": "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-athens-piraeus-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-road-athens-piraeus",
+              "to": "greek-piraeus"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-athens-piraeus.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "day"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-road-athens-piraeus",
+              "to": "greek-piraeus"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-road-athens-colonus": {
       "name": "Colonus Road",
@@ -698,9 +978,60 @@
     },
     "greek-road-athens-eleusis": {
       "name": "The Sacred Way",
-      "exits": ["greek-athens", "greek-eleusis"],
-      "road": ["greek-athens", "greek-eleusis"],
-      "backdrop": "assets/greek-drama/sacred-way-dipylon.webp"
+      "exits": [
+        "greek-athens",
+        "greek-eleusis"
+      ],
+      "road": [
+        "greek-athens",
+        "greek-eleusis"
+      ],
+      "backdrop": "assets/greek-drama/sacred-way-dipylon-closed-day.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/sacred-way-dipylon-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-road-athens-eleusis",
+              "to": "greek-eleusis"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/sacred-way-dipylon.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "day"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-road-athens-eleusis",
+              "to": "greek-eleusis"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/sacred-way-dipylon-closed-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ],
+      "stage": {
+        "focus": {
+          "x": 67,
+          "y": 50
+        }
+      }
     },
     "greek-road-athens-marathon": {
       "name": "Marathon Road",
@@ -961,9 +1292,52 @@
     },
     "greek-seven-gates": {
       "name": "The Seventh Gate of Thebes",
-      "exits": ["greek-cadmea-street", "greek-cithaeron-shrine", "greek-road-oeta-pass"],
-      "backdrop": "assets/greek-drama/repertoire-greek-seven-gates.webp",
-      "seed": "The Argive army is outside the walls, before the deaths of the brothers."
+      "exits": [
+        "greek-cadmea-street",
+        "greek-cithaeron-shrine",
+        "greek-road-oeta-pass"
+      ],
+      "backdrop": "assets/greek-drama/repertoire-greek-seven-gates-closed-day.webp",
+      "seed": "The Argive army is outside the walls, before the deaths of the brothers.",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-seven-gates-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-seven-gates",
+              "to": "greek-cadmea-street"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-seven-gates.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "day"
+            },
+            {
+              "kind": "gate_open",
+              "from": "greek-seven-gates",
+              "to": "greek-cadmea-street"
+            }
+          ]
+        },
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-seven-gates-closed-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-oedipus-court": {
       "name": "Oedipus’s Palace Forecourt",
@@ -1857,6 +2231,24 @@
       },
       "wants": [
         {
+          "id": "return-writ",
+          "want": {
+            "kind": "item",
+            "target": "greek-creon-writ",
+            "step": {
+              "verb": "give",
+              "to": "greek-creon"
+            }
+          },
+          "when": [
+            {
+              "kind": "holding",
+              "item": "greek-creon-writ",
+              "actor": "greek-guard"
+            }
+          ]
+        },
+        {
           "id": "wine",
           "want": {
             "kind": "item",
@@ -1934,8 +2326,17 @@
                 "actor": "greek-guard",
                 "item": "greek-guards-spear"
               }
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "holding",
+                "item": "greek-creon-writ",
+                "actor": "greek-guard"
+              }
             }
-          ]
+          ],
+          "id": "writ"
         },
         {
           "id": "recover",
@@ -1975,12 +2376,6 @@
               "actor": "greek-guard"
             }
           ]
-        }
-      ],
-      "passWhen": [
-        {
-          "kind": "traveler_is",
-          "actor": "greek-theban-guard"
         }
       ],
       "anchored": true
@@ -5378,24 +5773,7 @@
     },
     {
       "from": "greek-gate",
-      "to": "greek-battlefield",
-      "requires": [
-        {
-          "kind": "any",
-          "conditions": [
-            {
-              "kind": "holding",
-              "item": "greek-creon-writ",
-              "actor": "greek-guard"
-            },
-            {
-              "kind": "holding",
-              "item": "greek-olive-branch",
-              "actor": "greek-guard"
-            }
-          ]
-        }
-      ]
+      "to": "greek-battlefield"
     },
     {
       "from": "greek-battlefield",

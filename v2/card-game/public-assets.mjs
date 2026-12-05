@@ -428,6 +428,7 @@ const files = [
   "resident-home.mjs",
   "resident-sleep.mjs",
   "resident-guard.mjs",
+  "gate-presence.mjs",
   "want-talk.mjs",
   "want.mjs",
   "glimpse.mjs",

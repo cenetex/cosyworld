@@ -624,6 +624,9 @@ export function packProblems(
           (item) => owns(items, item) || hub.items.includes(item),
         ) &&
         (w.step.finish === undefined || idOk(w.step.finish))) ||
+      (w.kind === "item" && avatars[id]?.watchItem &&
+        keysOk(w.step, ["verb", "to"]) && w.step.verb === "give" &&
+        w.step.to !== id && owns(avatars, w.step.to)) ||
       (w.kind === "item" &&
         keysOk(w.step, ["verb", "at", "with"]) &&
         w.step.verb === "eat" &&
@@ -726,8 +729,8 @@ export function packProblems(
     );
     if (a.wants !== undefined) {
       check(
-        Array.isArray(a.wants) && a.wants.length >= 1 && a.wants.length <= (a.watchItem ? 4 : 3),
-        `avatar ${id} wants needs one to three staged wants, or four for a watch`,
+        Array.isArray(a.wants) && a.wants.length >= 1 && a.wants.length <= (a.watchItem ? 5 : 3),
+        `avatar ${id} wants needs one to three staged wants, or five for a watch`,
       );
       const stages = Array.isArray(a.wants) ? a.wants : [];
       check(distinctQuestStages(stages), `avatar ${id} wants need distinct ids and terms for stages sharing a target`);

@@ -2357,7 +2357,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 66,
+        revision: 67,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2546,7 +2546,7 @@
           },
           "greek-gate": {
             name: "Theban City Gate",
-            seed: "The gate opens onto the Exposed Battlefield. The guard accepts Creon\u2019s Writ or an Olive Bough.",
+            seed: "Guards lock the battlefield gate. Wine draws them away; the Writ sends the Gate Guard back to Creon.",
             exits: [
               "greek-courtyard"
             ],
@@ -2579,8 +2579,23 @@
                     to: "greek-battlefield"
                   }
                 ]
+              },
+              {
+                backdrop: "assets/greek-drama/city-gate-closed-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
               }
-            ]
+            ],
+            stage: {
+              focus: {
+                x: 70,
+                y: 50
+              }
+            }
           },
           "greek-battlefield": {
             name: "The Exposed Battlefield",
@@ -2661,7 +2676,46 @@
               "greek-road-athens-marathon",
               "greek-assembly"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-north-gate.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-north-gate-closed-day.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-north-gate-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-north-gate",
+                    to: "greek-city-road-fork"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-north-gate.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-north-gate",
+                    to: "greek-city-road-fork"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-north-gate-closed-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-piraeus": {
             name: "Piraeus Quays",
@@ -2730,7 +2784,52 @@
               "greek-acharnae"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-attic-farm.webp",
-            seed: "The conflict of Wealth is unfolding here."
+            seed: "The conflict of Wealth is unfolding here.",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-attic-farm",
+                    to: "greek-colonus"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-attic-farm",
+                    to: "greek-colonus"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-attic-farm-closed-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ],
+            stage: {
+              focus: {
+                x: 30,
+                y: 50
+              }
+            }
           },
           "greek-acharnae": {
             name: "Acharnae Market",
@@ -2804,8 +2903,53 @@
               "greek-argive-jury",
               "greek-corinth"
             ],
-            backdrop: "assets/greek-drama/suppliants-argive-shore-day.webp",
-            seed: "The conflict of Suppliant Women is unfolding here."
+            backdrop: "assets/greek-drama/suppliants-argive-shore-closed-day.webp",
+            seed: "The conflict of Suppliant Women is unfolding here.",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/suppliants-argive-shore-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-argos-sanctuary",
+                    to: "greek-corinth"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/suppliants-argive-shore-day.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-argos-sanctuary",
+                    to: "greek-corinth"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/suppliants-argive-shore-closed-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ],
+            stage: {
+              focus: {
+                x: 65,
+                y: 50
+              }
+            }
           },
           "greek-argos-palace": {
             name: "Argive Palace Threshold",
@@ -2869,7 +3013,7 @@
           "greek-mycenae-palace": {
             name: "Mycenaean Palace",
             exits: [],
-            backdrop: "assets/greek-drama/house-atreus-mycenae.webp",
+            backdrop: "assets/greek-drama/house-atreus-mycenae-closed-day.webp",
             requires: [
               {
                 kind: "choice",
@@ -2880,6 +3024,34 @@
             backdrops: [
               {
                 backdrop: "assets/greek-drama/house-atreus-mycenae-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-mycenae-palace",
+                    to: "greek-argive-jury"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/house-atreus-mycenae.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-mycenae-palace",
+                    to: "greek-argive-jury"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/house-atreus-mycenae-closed-night.webp",
                 requires: [
                   {
                     kind: "daylight",
@@ -3008,8 +3180,53 @@
               "greek-trojan-camp",
               "greek-road-royal"
             ],
-            backdrop: "assets/greek-drama/trojan-walls-day.webp",
-            seed: "The conflict of Trojan Women is unfolding here."
+            backdrop: "assets/greek-drama/trojan-walls-closed-day.webp",
+            seed: "The conflict of Trojan Women is unfolding here.",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/trojan-walls-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-troy",
+                    to: "greek-trojan-camp"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/trojan-walls-day.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-troy",
+                    to: "greek-trojan-camp"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/trojan-walls-closed-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ],
+            stage: {
+              focus: {
+                x: 68,
+                y: 50
+              }
+            }
           },
           "greek-greek-camp": {
             name: "The Greek Camp at Troy",
@@ -3257,7 +3474,46 @@
               "greek-piraeus",
               "greek-city-road-fork"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-road-athens-piraeus.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-athens-piraeus-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-road-athens-piraeus",
+                    to: "greek-piraeus"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-athens-piraeus.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-road-athens-piraeus",
+                    to: "greek-piraeus"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-road-athens-colonus": {
             name: "Colonus Road",
@@ -3282,7 +3538,52 @@
               "greek-athens",
               "greek-eleusis"
             ],
-            backdrop: "assets/greek-drama/sacred-way-dipylon.webp"
+            backdrop: "assets/greek-drama/sacred-way-dipylon-closed-day.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/sacred-way-dipylon-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-road-athens-eleusis",
+                    to: "greek-eleusis"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/sacred-way-dipylon.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-road-athens-eleusis",
+                    to: "greek-eleusis"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/sacred-way-dipylon-closed-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ],
+            stage: {
+              focus: {
+                x: 67,
+                y: 50
+              }
+            }
           },
           "greek-road-athens-marathon": {
             name: "Marathon Road",
@@ -3643,8 +3944,47 @@
               "greek-cithaeron-shrine",
               "greek-road-oeta-pass"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-seven-gates.webp",
-            seed: "The Argive army is outside the walls, before the deaths of the brothers."
+            backdrop: "assets/greek-drama/repertoire-greek-seven-gates-closed-day.webp",
+            seed: "The Argive army is outside the walls, before the deaths of the brothers.",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-seven-gates-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-seven-gates",
+                    to: "greek-cadmea-street"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-seven-gates.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "gate_open",
+                    from: "greek-seven-gates",
+                    to: "greek-cadmea-street"
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-seven-gates-closed-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-oedipus-court": {
             name: "Oedipus\u2019s Palace Forecourt",
@@ -4564,6 +4904,24 @@
             },
             wants: [
               {
+                id: "return-writ",
+                want: {
+                  kind: "item",
+                  target: "greek-creon-writ",
+                  step: {
+                    verb: "give",
+                    to: "greek-creon"
+                  }
+                },
+                when: [
+                  {
+                    kind: "holding",
+                    item: "greek-creon-writ",
+                    actor: "greek-guard"
+                  }
+                ]
+              },
+              {
                 id: "wine",
                 want: {
                   kind: "item",
@@ -4641,8 +4999,17 @@
                       actor: "greek-guard",
                       item: "greek-guards-spear"
                     }
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "holding",
+                      item: "greek-creon-writ",
+                      actor: "greek-guard"
+                    }
                   }
-                ]
+                ],
+                id: "writ"
               },
               {
                 id: "recover",
@@ -4682,12 +5049,6 @@
                     actor: "greek-guard"
                   }
                 ]
-              }
-            ],
-            passWhen: [
-              {
-                kind: "traveler_is",
-                actor: "greek-theban-guard"
               }
             ],
             anchored: true
@@ -9184,24 +9545,7 @@
           },
           {
             from: "greek-gate",
-            to: "greek-battlefield",
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "holding",
-                    item: "greek-creon-writ",
-                    actor: "greek-guard"
-                  },
-                  {
-                    kind: "holding",
-                    item: "greek-olive-branch",
-                    actor: "greek-guard"
-                  }
-                ]
-              }
-            ]
+            to: "greek-battlefield"
           },
           {
             from: "greek-battlefield",
@@ -27392,8 +27736,62 @@
       "greek-rhapsode": { sleep: null },
       boardyai: { sleep: null }
     },
-    guardable: [{ from: "greek-gate", to: "greek-battlefield" }]
+    guardable: [
+      {
+        from: "greek-gate",
+        to: "greek-battlefield"
+      },
+      {
+        from: "greek-road-athens-eleusis",
+        to: "greek-eleusis"
+      },
+      {
+        from: "greek-argos-sanctuary",
+        to: "greek-corinth"
+      },
+      {
+        from: "greek-attic-farm",
+        to: "greek-colonus"
+      },
+      {
+        from: "greek-road-athens-piraeus",
+        to: "greek-piraeus"
+      },
+      {
+        from: "greek-north-gate",
+        to: "greek-city-road-fork"
+      },
+      {
+        from: "greek-seven-gates",
+        to: "greek-cadmea-street"
+      },
+      {
+        from: "greek-mycenae-palace",
+        to: "greek-argive-jury"
+      },
+      {
+        from: "greek-troy",
+        to: "greek-trojan-camp"
+      }
+    ]
   };
+
+  // v2/card-game/gate-presence.mjs
+  var gateGuardIds = () => [.../* @__PURE__ */ new Set([
+    ...Object.entries(world_life_default.residents || {}).filter(([, r]) => r.guards).map(([id]) => id),
+    ...packDefinitions.flatMap((p) => Object.values(p.factions || {}).map((f) => f.guard).filter(Boolean))
+  ])].sort();
+  var isGate = (from, to) => (world_life_default.guardable || []).some((g) => g.from === from && g.to === to || g.from === to && g.to === from);
+  function gateGuard(s, from, to, traveller = null) {
+    const gate = (world_life_default.guardable || []).find((g) => g.from === from && g.to === to || g.from === to && g.to === from);
+    if (!gate) return null;
+    const guards3 = gateGuardIds();
+    if (guards3.includes(traveller)) return null;
+    return guards3.find((id) => {
+      const a = s.actors[id];
+      return a?.place === gate.from && entityActive(s, id) && !["shade", "grave"].includes(a.fate?.state);
+    }) ?? null;
+  }
 
   // v2/card-game/faction-schema.mjs
   var record2 = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
@@ -27900,7 +28298,7 @@
       case "token_returned":
         return Boolean(s.elysiumEncounters?.[actor2]?.returnedAt);
       case "gate_open":
-        return packRouteOpen(s, c.from, c.to);
+        return isGate(c.from, c.to) ? !gateGuard(s, c.from, c.to) : packRouteOpen(s, c.from, c.to);
       case "home_door":
         return s.doors?.[c.home] === c.place;
       // The current player carries the thing, unless another carrier is named.
@@ -28461,6 +28859,11 @@
     const place = itemPlace(s, id);
     return entityActive(s, place) ? place : null;
   }
+  function watchDelivery(s, actor2) {
+    return packPeople[actor2]?.watchItem && stagedWants(s, actor2).find(
+      ({ open, want }) => open && want.step?.verb === "give" && itemCopies(want.target).some((id) => s.items[id]?.holder === actor2) && entityActive(s, want.step.to)
+    )?.want;
+  }
   function validWatchItem(s, id, item) {
     if (item.watchClaim !== void 0 && (packPeople[item.watchClaim]?.watchItem !== id || packPeople[item.holder]?.watchItem === id))
       return false;
@@ -28478,6 +28881,8 @@
       const stages = guard.wants ?? [];
       const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
       const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want.target;
+      if (stages.some(({ want }) => want.step?.verb === "give" && itemCopies(want.target).some((key2) => hands?.[key2] === id && s.items[key2]?.holder !== id)))
+        a.homeward = true;
       if (drink && itemCopies(drink).some(
         (key2) => hands?.[key2] === id && s.items[key2]?.holder !== id
       ))
@@ -28663,6 +29068,9 @@
   function homeOf2(id, world) {
     const resident2 = packPeople[id], form = formHome(world, id);
     if (form || homeless(world, id)) return form;
+    const delivery = world && watchDelivery(world, id);
+    if (delivery) return world.actors[delivery.step.to].place;
+    if (world?.actors[id]?.homeward && lifeField(id, "guards")) return resident2.home;
     const next = resident2?.homeWhen;
     if (world && next && conditionsMet(world, resident2.packId, next.requires, id)) {
       const friend = world.actors[next.withActor]?.place;
@@ -28670,6 +29078,7 @@
     }
     const seeking = world && watchDestination(world, id);
     if (seeking) return seeking;
+    if (lifeField(id, "guards")) return resident2.home;
     const post = world ? factionPost(world, id) : null;
     if (post) return post.from;
     return resident2?.home ?? forest_default.people[id]?.home ?? humanAvatar(id)?.home?.id ?? null;
@@ -29868,7 +30277,7 @@
     const wantOk = (w, id) => keysOk(w, ["kind", "target", "step", "minTrust"]) && (w.minTrust === void 0 || intOk(w.minTrust, 1, 3)) && // An eat quest (rules 102): eat or drink one, somewhere, with someone.
     (w.step === void 0 || w.kind === "place" && w.step.verb === "lay" && keysOk(w.step, ["verb", "items", "finish"]) && Array.isArray(w.step.items) && intOk(w.step.items.length, 1, 3) && new Set(w.step.items).size === w.step.items.length && w.step.items.every(
       (item) => owns6(items2, item) || hub2.items.includes(item)
-    ) && (w.step.finish === void 0 || idOk4(w.step.finish)) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns6(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns6(places2, w.step.at))) && (w.kind === "item" ? owns6(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns6(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns6(avatars, w.target) || hub2.avatars.includes(w.target)));
+    ) && (w.step.finish === void 0 || idOk4(w.step.finish)) || w.kind === "item" && avatars[id]?.watchItem && keysOk(w.step, ["verb", "to"]) && w.step.verb === "give" && w.step.to !== id && owns6(avatars, w.step.to) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns6(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns6(places2, w.step.at))) && (w.kind === "item" ? owns6(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns6(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns6(avatars, w.target) || hub2.avatars.includes(w.target)));
     for (const [id, a] of Object.entries(avatars)) {
       check(
         keysOk(a, [
@@ -29943,8 +30352,8 @@
       );
       if (a.wants !== void 0) {
         check(
-          Array.isArray(a.wants) && a.wants.length >= 1 && a.wants.length <= (a.watchItem ? 4 : 3),
-          `avatar ${id} wants needs one to three staged wants, or four for a watch`
+          Array.isArray(a.wants) && a.wants.length >= 1 && a.wants.length <= (a.watchItem ? 5 : 3),
+          `avatar ${id} wants needs one to three staged wants, or five for a watch`
         );
         const stages = Array.isArray(a.wants) ? a.wants : [];
         check(distinctQuestStages(stages), `avatar ${id} wants need distinct ids and terms for stages sharing a target`);
@@ -31473,10 +31882,10 @@
       if (!returns.has(to)) returns.set(to, /* @__PURE__ */ new Set());
       returns.get(to).add(from);
     }
-    residentGuards = Object.keys(packPeople).filter(
-      (id) => (lifeField(id, "guards") || factionPosts(id).length) && !humanAvatar(id)
-    ).sort();
-    guardians = [...residentGuards, ...humanAvatarIds];
+    residentGuards = [.../* @__PURE__ */ new Set([...gateGuardIds(), ...Object.keys(packPeople).filter(
+      (id) => (lifeField(id, "guards") || factionOfGuard(id)) && !humanAvatar(id)
+    )])].sort();
+    guardians = residentGuards;
   }
   var isGuardable = (from, to) => {
     guardData();
@@ -31485,6 +31894,7 @@
   var ownPost = (id) => lifeField(id, "guards") && !humanAvatar(id) ? { from: homeOf2(id), to: lifeField(id, "guards") } : null;
   function guardPost(id, s) {
     if (humanAvatar(id)) return null;
+    if (ownPost(id)) return ownPost(id);
     const posts = factionPosts(id);
     if (s && posts.length) return factionPost(s, id);
     return ownPost(id) ?? posts[0] ?? null;
@@ -31500,19 +31910,18 @@
     const way = guardedWay(from, to);
     if (!way) return null;
     const [post, beyond] = way;
+    if (isGate(post, beyond)) return from === post ? gateGuard(s, from, to, traveller) : null;
     for (const id of guardians) {
       const a = s.actors[id];
       if (id === traveller || a?.guarding !== beyond || a.place !== post || !entityActive(s, id))
         continue;
-      if (!humanAvatar(id)) {
+      {
         const person = packPeople[id];
         if (traveller && person?.passWhen && conditionsMet(s, person.packId, person.passWhen, traveller))
           continue;
         if (factionLets(s, id, post, beyond, from, traveller)) continue;
         return id;
       }
-      if (humanPresent(s, id) && !(traveller && controlledByHuman(s, traveller)))
-        return id;
     }
     return null;
   }
@@ -31522,17 +31931,13 @@
   function settleGuards(s) {
     guardData();
     for (const id of residentGuards) {
-      const a = s.actors[id], post = guardPost(id, s);
+      const a = s.actors[id], gate = (world_life_default.guardable || []).find((p) => p.from === s.actors[id]?.place), post = gate || guardPost(id, s);
       if (!a) continue;
-      if (post && a.place === post.from && entityActive(s, id) && !wayLifted(s, post.from, post.to) && !inStandoff(s, id) && !a.sleeping && !rival(s, id, post))
+      if (post && a.place === post.from && entityActive(s, id) && !["shade", "grave"].includes(a.fate?.state) && (gate || !wayLifted(s, post.from, post.to) && !inStandoff(s, id) && !a.sleeping && !rival(s, id, post)))
         a.guarding = post.to;
       else delete a.guarding;
     }
-    for (const id of humanAvatarIds) {
-      const a = s.actors[id];
-      if (a?.guarding !== void 0 && (!humanPresent(s, id) || !isGuardable(a.place, a.guarding) || inStandoff(s, id)))
-        delete a.guarding;
-    }
+    for (const id of humanAvatarIds) delete s.actors[id]?.guarding;
     return s;
   }
   function validGuard(s, places2) {
@@ -31540,7 +31945,8 @@
     for (const [id, a] of Object.entries(s.actors)) {
       if (a.guarding === void 0) continue;
       const posts = humanAvatar(id) ? [] : guardPosts(id);
-      if (!Object.hasOwn(places2, a.guarding) || (posts.length ? !posts.some((post) => post.to === a.guarding) : !humanAvatar(id)))
+      const gate = residentGuards.includes(id) && (world_life_default.guardable || []).some((p) => p.from === a.place && p.to === a.guarding);
+      if (!Object.hasOwn(places2, a.guarding) || !gate && (posts.length ? !posts.some((post) => post.to === a.guarding) : true))
         return false;
     }
     return true;
@@ -34471,7 +34877,7 @@
       }
       if (greekRevision < 51) reconcileThebanRoads(s);
       if (greekRevision < 59) settleThebanWine(s);
-      if (greekRevision < 66) {
+      if (greekRevision < 67) {
         for (const [id, a] of Object.entries(packDefinitions.find((p) => p.id === "greek-drama").avatars)) {
           const friend = a.homeWhen?.withActor;
           if (a.watchItem && friend) {
@@ -37850,7 +38256,6 @@
   };
 
   // v2/card-game/scene.mjs
-  var unguarded = (world, c) => c.kind === "gate_open" && isGuardable(c.from, c.to) && !guardOf(world, c.from, c.to);
   function stateBackdrop(world, id) {
     const pack = packPlaces[id];
     const place = pack || places[id];
@@ -37859,7 +38264,7 @@
       (b) => pack ? conditionsMet(
         world,
         pack.packId,
-        b.requires.filter((c) => !unguarded(world, c))
+        b.requires
       ) : b.requires.every((c) => conditionMet(world, c, null))
     );
     return match?.backdrop || null;

@@ -330,9 +330,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
         ? location === here
           ? (world.actors[player].sleeping && actions.find((a) => a.sleep)) ||
             wait
-          : // Yourself and a guardable way stands guard (rules 100).
-            actions.find((a) => a.guards === location) ||
-            find("move", null, location)
+          : find("move", null, location)
         : actions.find(
             (a) =>
               a.kind === "accompany" &&

@@ -57,7 +57,7 @@ describe("roads around a full Agora", () => {
       let from = world.actors.vale.place;
       for (const next of path.slice(1)) {
         const to = `greek-${next}`;
-        expanded.push(...greekTravelTargets(from, to));
+        expanded.push(...greekTravelTargets(from, to, world));
         from = to;
       }
       for (const next of expanded) {

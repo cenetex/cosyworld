@@ -7,11 +7,11 @@ import {
   packPeople,
   validatePackDefinition,
 } from "../v2/card-game/pack-registry.mjs";
-import { guardPost } from "../v2/card-game/resident-guard.mjs";
+import { settleGuards } from "../v2/card-game/resident-guard.mjs";
 
-const guard = "greek-guard",
-  gate = "greek-gate",
-  beyond = guardPost(guard).to,
+const guard = "greek-argive-guard",
+  gate = "greek-road-sacred-way",
+  beyond = "greek-delphi",
   previous = packPeople[guard].passWhen;
 const passage = [{ kind: "trusted", actor: guard, min: 1 }];
 beforeEach(() => {
@@ -21,12 +21,22 @@ afterEach(() => {
   if (previous === undefined) delete packPeople[guard].passWhen;
   else packPeople[guard].passWhen = previous;
 });
+const frontier = () => {
+  const s = lifeWorld({ place: gate });
+  const owner = "greek-story-euripides-medea-first";
+  s.actors[owner].place = beyond;
+  s.items["greek-shovel"].holder = owner;
+  s.actors[guard].place = gate;
+  // The forbidden Writ keeps faction standing from masking passWhen.
+  s.items["greek-creon-writ"].holder = "vale";
+  return settleGuards(s);
+};
 
 it("lets a party through when the traveller passes, and keeps the guard posted", () => {
   const authored = structuredClone(packDefinition("greek-drama"));
   authored.avatars[guard].passWhen = passage;
   expect(() => validatePackDefinition(authored)).not.toThrow();
-  let s = lifeWorld({ place: gate });
+  let s = frontier();
   s.sharedVersion = 1;
   s.controlledActors = s.presentActors = ["vale", "rue"];
   s.actors.rue.place = s.actors["greek-ismene"].place = gate;
@@ -63,8 +73,10 @@ it("lets a party through when the traveller passes, and keeps the guard posted",
 });
 
 it("gives a real grievance priority over positive trust", () => {
-  let s = lifeWorld({ place: gate });
+  let s = frontier();
   s.actors[guard].trust.vale = 2;
+  s.actors[guard].place = gate;
+  settleGuards(s);
   s = endStandoff(act(s, "threaten", { target: guard }));
   // A threat takes the guard's trust (rules 133); even trust given back
   // later loses to the standing grievance.
@@ -77,10 +89,32 @@ it("gives a real grievance priority over positive trust", () => {
   expect(reload(s)).toEqual(s);
 });
 
+it("requires a physical guard to leave before either traveller or their party passes", () => {
+  const s = lifeWorld({ place: "greek-gate" });
+  const royal = "greek-guard", field = "greek-battlefield";
+  s.sharedVersion = 1;
+  s.controlledActors = s.presentActors = ["vale", "rue"];
+  s.actors.rue.place = s.actors["greek-ismene"].place = "greek-gate";
+  s.actors[royal].trust.vale = 2;
+  for (const actor of ["vale", "rue"]) {
+    expect(exits(s, "greek-gate", actor)).not.toContain(field);
+    expect(exits(s, field, actor)).toContain("greek-gate");
+  }
+  const trip = () => legalActions(s).some((a) =>
+    a.kind === "accompany" && a.target === "greek-ismene" && a.destination === field);
+  expect(trip()).toBe(false);
+  s.actors[royal].place = "greek-courtyard";
+  settleGuards(s);
+  for (const actor of ["vale", "rue"])
+    expect(exits(s, "greek-gate", actor)).toContain(field);
+  expect(trip()).toBe(true);
+});
+
 it("walks a carried meal to its quest place through ordinary resident plays", () => {
   let s = lifeWorld({ place: "greek-courtyard" });
   const resident = "mara",
-    wine = "greek-wine-skin";
+    wine = "greek-wine-skin",
+    mealPlace = "greek-gate";
   s.sharedVersion = 1;
   s.controlledActors = s.presentActors = ["vale"];
   s.actors[resident].place = "greek-courtyard";
@@ -90,18 +124,18 @@ it("walks a carried meal to its quest place through ordinary resident plays", ()
     target: wine,
     since: s.turn,
     refusals: 0,
-    step: { verb: "eat", at: gate },
+    step: { verb: "eat", at: mealPlace },
   };
   s = act(s, "wait");
-  expect(s.actors[resident].place).toBe(gate);
-  s = act(s, "move", { target: gate });
+  expect(s.actors[resident].place).toBe(mealPlace);
+  s = act(s, "move", { target: mealPlace });
   s = act(s, "wait");
   expect(s.log).toContainEqual(
     expect.objectContaining({
       actorId: resident,
       verb: "eat",
       itemId: wine,
-      fromLocationId: gate,
+      fromLocationId: mealPlace,
     }),
   );
   expect(reload(s)).toEqual(s);

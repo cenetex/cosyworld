@@ -98,9 +98,19 @@ describe("two of each rite good are made from a fresh world", () => {
     t.move("sanctuary").take(FIGS).give("household-token", "ismene");
     t.walkWith("ismene", "palace").talk("creon");
     t.move(t.s.actors["greek-guard"].place);
+    // Escort her across while the guard is actually away. The production
+    // journey must not strand her behind a guard who returns during making.
+    t.s.actors["greek-antigone"].trust.vale = 2;
     worldLife.on = true;
     try {
-      t.give("creon-writ", "guard");
+      t.give("creon-writ", "guard").waitForDeparture("guard", "gate");
+      if (t.s.actors["greek-antigone"].place === "greek-gate")
+        t.act("accompany", {
+          target: "greek-antigone",
+          destination: "greek-battlefield",
+        });
+      else t.move("battlefield");
+      expect(t.s.actors["greek-antigone"].place).toBe("greek-battlefield");
     } finally {
       worldLife.on = false;
     }

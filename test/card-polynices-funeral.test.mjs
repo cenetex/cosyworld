@@ -80,8 +80,9 @@ it.each([false, true])("shows each rite with its remaining kit in the Hollow (sh
 it.each(["opening", "full"])(
   "plays one burial quest through the three ordered rites in %s",
   (scope) => {
-    // The gate opened by the errands (the writ with the guard), at the gate.
+    // Escort Antigone through the gate while the guard carries the writ away.
     let world = structuredClone(gateOpen[scope].opened);
+    world.actors[antigone].trust.vale = 2;
     const actions = () => legalActions(world);
     const act = (match) => {
       const action = actions().find((a) =>
@@ -95,7 +96,7 @@ it.each(["opening", "full"])(
     act({ kind: "talk", target: antigone });
     if (actions().some((a) => a.kind === "accept")) act({ kind: "accept", target: antigone });
     expect(burialCard(world)?.art).toContain("polynices-fallen");
-    act({ kind: "move", target: "greek-battlefield" });
+    act({ kind: "accompany", target: antigone, destination: "greek-battlefield" });
     world.turn = world.revision = 36;
     act({ kind: "talk", target: "greek-polynices-shade" });
     if (actions().some((a) => a.kind === "accept"))

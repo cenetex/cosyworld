@@ -11,6 +11,7 @@ import {
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
 import { sailTo } from "./helpers/voyage.mjs";
+import { settleGuards } from "../v2/card-game/resident-guard.mjs";
 
 const WALLS = "greek-road-athens-piraeus";
 const step = (world, kind, fields) => {
@@ -28,6 +29,11 @@ describe("Piraeus to Athens needs no burial", () => {
   it("walks from the quay to the Agora by sea, with the burial undone", () => {
     const pack = packDefinition("greek-drama");
     const world = createWorld();
+    // This road-order fixture leaves the physical guard away from the post;
+    // burial and invitation flags still stay unset throughout the journey.
+    world.actors["greek-attic-guard"].place = "greek-courtyard";
+    world.packs["greek-drama"].met["greek-attic-guard"] = 0;
+    settleGuards(world);
     world.crossings["pond-greek-harbor"].discovered = true;
     const flags = world.packs["greek-drama"].flags;
     expect(flags["greek-burial-performed"]).toBeFalsy();

@@ -34,9 +34,20 @@ export function watchDestination(s, actor) {
   return entityActive(s, place) ? place : null;
 }
 
+export function watchDelivery(s, actor) {
+  return packPeople[actor]?.watchItem && stagedWants(s, actor).find(({ open, want }) =>
+    open && want.step?.verb === "give" &&
+    itemCopies(want.target).some((id) => s.items[id]?.holder === actor) &&
+    entityActive(s, want.step.to),
+  )?.want;
+}
+
 export function watchExchange(s, actor, actions, willing, conflict) {
   const id = packPeople[actor]?.watchItem;
   if (!id) return null;
+  const delivery = watchDelivery(s, actor);
+  if (delivery) return actions.find((a) => a.kind === "give" &&
+    a.target === delivery.step.to && itemCopies(delivery.target).includes(a.item) && willing(s, a));
   const item = s.items[id];
   if (s.actors[actor].want?.step?.verb === "eat") {
     if (item?.holder !== actor) return null;
@@ -85,7 +96,9 @@ export function localWatchExchanges(s) {
       return (
         a &&
         item &&
-        ((item.holder === a.place && item.yieldedBy !== id) ||
+        ((watchDelivery(s, id)?.step.to &&
+            s.actors[watchDelivery(s, id).step.to]?.place === a.place) ||
+          (item.holder === a.place && item.yieldedBy !== id) ||
           (item.holder === id &&
             a.want?.step?.verb === "eat" &&
             roster.some(
@@ -105,6 +118,9 @@ export function settleWatchWants(s, hands) {
     const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
     const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want
       .target;
+    if (stages.some(({ want }) => want.step?.verb === "give" &&
+      itemCopies(want.target).some((key) => hands?.[key] === id && s.items[key]?.holder !== id)))
+      a.homeward = true;
     if (
       drink &&
       itemCopies(drink).some(
@@ -142,6 +158,8 @@ export function walkingWatch(s, actor) {
   const guard = packPeople[actor],
     a = s.actors[actor];
   if (!guard?.watchItem) return false;
+  if (a.homeward) return true;
+  if (watchDelivery(s, actor)) return true;
   if (s.items[guard.watchItem]?.watchClaim === actor) return true;
   if (!guard.homeWhen || hops(guard.home, guard.homeWhen.place) <= 3)
     return false;

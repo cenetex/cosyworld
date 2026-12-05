@@ -119,8 +119,9 @@ describe("home and roaming", () => {
     );
     expect(moved.length).toBeLessThanOrEqual(OFFSTAGE_STEPS);
     expect(moved.length).toBeGreaterThan(0);
-    // One step each: everyone is home again, and nobody walks on.
-    expect(moved.every((id) => s.actors[id].place === homeOf(id))).toBe(true);
+    // Each resident moves one legal step, including guards returning to a live post.
+    for (const id of moved)
+      expect(exits(before, before.actors[id].place, id), id).toContain(s.actors[id].place);
   });
 });
 

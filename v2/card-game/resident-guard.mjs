@@ -1,7 +1,3 @@
-// The Guard (rules 100): a standing Wait that bars a guardable way. The Gate
-// Guard guards by default from world-life.json; a player guards with a Wait
-// aimed at the way. The far card shows as the locked box, and the button
-// names the guard (sealedWays in world.mjs).
 import {
   packPeople,
   entityActive,
@@ -11,14 +7,15 @@ import {
 import {
   humanAvatar,
   humanAvatarIds,
-  humanPresent,
-  controlledByHuman,
 } from "./human-cast.mjs";
 import { life, lifeField, homeOf } from "./resident-home.mjs";
+import { gateGuard, gateGuardIds, isGate } from "./gate-presence.mjs";
+export { isGate };
 import {
   factionLets,
   factionPost,
   factionPosts,
+  factionOfGuard,
   factions,
   wayLifted,
   siteHolder,
@@ -54,14 +51,13 @@ function guardData() {
     returns.get(to).add(from);
   }
   // Residents who guard by default, from data, at their home.
-  residentGuards = Object.keys(packPeople)
+  residentGuards = [...new Set([...gateGuardIds(), ...Object.keys(packPeople)
     .filter(
       (id) =>
-        (lifeField(id, "guards") || factionPosts(id).length) &&
+        (lifeField(id, "guards") || factionOfGuard(id)) &&
         !humanAvatar(id),
-    )
-    .sort();
-  guardians = [...residentGuards, ...humanAvatarIds];
+    )])].sort();
+  guardians = residentGuards;
 }
 export const guardableWays = (place) => {
   guardData();
@@ -77,6 +73,7 @@ const ownPost = (id) =>
     : null;
 export function guardPost(id, s) {
   if (humanAvatar(id)) return null;
+  if (ownPost(id)) return ownPost(id);
   const posts = factionPosts(id);
   if (s && posts.length) return factionPost(s, id);
   return ownPost(id) ?? posts[0] ?? null;
@@ -97,13 +94,14 @@ const guardedWay = (from, to) =>
     : isGuardable(to, from)
       ? [to, from]
       : null;
-// A gate guard bars both directions. Faction frontiers admit outbound travellers
-// and those with standing or the wanted item. A present player's guard bars residents.
+// A gate guard bars onward passage; travellers can approach the guard. Frontiers admit outbound travellers
+// and those with standing or the wanted item.
 export function guardOf(s, from, to, traveller = null) {
   guardData();
   const way = guardedWay(from, to);
   if (!way) return null;
   const [post, beyond] = way;
+  if (isGate(post, beyond)) return from === post ? gateGuard(s, from, to, traveller) : null;
   for (const id of guardians) {
     const a = s.actors[id];
     if (
@@ -113,7 +111,7 @@ export function guardOf(s, from, to, traveller = null) {
       !entityActive(s, id)
     )
       continue;
-    if (!humanAvatar(id)) {
+    {
       const person = packPeople[id];
       if (
         traveller &&
@@ -124,8 +122,6 @@ export function guardOf(s, from, to, traveller = null) {
       if (factionLets(s, id, post, beyond, from, traveller)) continue;
       return id;
     }
-    if (humanPresent(s, id) && !(traveller && controlledByHuman(s, traveller)))
-      return id;
   }
   return null;
 }
@@ -135,51 +131,42 @@ const rival = (s, id, post) =>
   s.actors[id].guarding !== post.to && Boolean(siteHolder(s, post.to, id));
 const inStandoff = (s, id) =>
   (s.standoffs || []).some((c) => Object.hasOwn(c.resolve || {}, id));
-// Residents at their posts guard unless the way is lifted or they are fighting.
-// A player's guard lapses when the player leaves or stands elsewhere.
+// Physical gates follow presence; ordinary frontier posts follow faction orders.
 export function settleGuards(s) {
   guardData();
   for (const id of residentGuards) {
     const a = s.actors[id],
-      post = guardPost(id, s);
+      gate = (life.guardable || []).find((p) => p.from === s.actors[id]?.place),
+      post = gate || guardPost(id, s);
     if (!a) continue;
     if (
       post &&
       a.place === post.from &&
       entityActive(s, id) &&
-      !wayLifted(s, post.from, post.to) &&
-      !inStandoff(s, id) &&
-      !a.sleeping &&
-      !rival(s, id, post)
+      !["shade", "grave"].includes(a.fate?.state) &&
+      (gate || (!wayLifted(s, post.from, post.to) &&
+        !inStandoff(s, id) && !a.sleeping && !rival(s, id, post)))
     )
       a.guarding = post.to;
     else delete a.guarding;
   }
-  for (const id of humanAvatarIds) {
-    const a = s.actors[id];
-    if (
-      a?.guarding !== undefined &&
-      (!humanPresent(s, id) ||
-        !isGuardable(a.place, a.guarding) ||
-        inStandoff(s, id))
-    )
-      delete a.guarding;
-  }
+  for (const id of humanAvatarIds) delete s.actors[id]?.guarding;
   return s;
 }
 
-// A guard names the place beyond the way: its own post for a resident, any
-// guardable way for a player.
+// A guard marker names the place beyond its actual gate or faction post.
 export function validGuard(s, places) {
   guardData();
   for (const [id, a] of Object.entries(s.actors)) {
     if (a.guarding === undefined) continue;
     const posts = humanAvatar(id) ? [] : guardPosts(id);
+    const gate = residentGuards.includes(id) &&
+      (life.guardable || []).some((p) => p.from === a.place && p.to === a.guarding);
     if (
       !Object.hasOwn(places, a.guarding) ||
-      (posts.length
+      (!gate && (posts.length
         ? !posts.some((post) => post.to === a.guarding)
-        : !humanAvatar(id))
+        : true))
     )
       return false;
   }

@@ -195,7 +195,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     }
     if (greekRevision < 51) reconcileThebanRoads(s);
     if (greekRevision < 59) settleThebanWine(s);
-    if (greekRevision < 66) {
+    if (greekRevision < 67) {
       for (const [id, a] of Object.entries(packDefinitions.find((p) => p.id === "greek-drama").avatars)) {
         const friend = a.homeWhen?.withActor;
         if (a.watchItem && friend) {

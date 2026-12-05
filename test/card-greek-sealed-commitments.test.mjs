@@ -35,7 +35,7 @@ describe("sealed Greek ways after a commitment", () => {
       .act("ask", { item: "greek-household-token" })
       .move("sanctuary").give("household-token", "ismene")
       .creonWrit()
-      .move("gate").waitFor("guard").give("creon-writ", "guard")
+      .move("gate").waitFor("guard").give("creon-writ", "guard").waitForDeparture("guard", "gate")
       .move("battlefield", "cithaeron", "eleusis", "attic-farm")
       .take(WINE)
       .move("acharnae");

@@ -3806,6 +3806,24 @@
       "phone": "assets/optimized/phone/webp/greek-drama/house-atreus-farmhouse.webp",
       "phoneHash": "9a141ccf6979e6d2b071ff9f4e842e69d5e76c5f305f33ff1124d6d4ee332306"
     },
+    "assets/greek-drama/house-atreus-mycenae-closed-day.webp": {
+      "sourceHash": "5c9c91c2e3aa4aaa00a11788398f4f8b485c4dd7d5b780774f925452f00ab216",
+      "stage": "assets/greek-drama/house-atreus-mycenae-closed-day.webp",
+      "stageHash": "5c9c91c2e3aa4aaa00a11788398f4f8b485c4dd7d5b780774f925452f00ab216",
+      "card": "assets/optimized/card/webp/greek-drama/house-atreus-mycenae-closed-day.webp",
+      "cardHash": "fb9203868ef5879e75cd569026ed3c776c581604811e6ba6ab0d7c976d5458bb",
+      "phone": "assets/optimized/phone/webp/greek-drama/house-atreus-mycenae-closed-day.webp",
+      "phoneHash": "fc27fef07ea215f89e7d81e101a80820a7a434898457c5f3c2de379d68f84f2a"
+    },
+    "assets/greek-drama/house-atreus-mycenae-closed-night.webp": {
+      "sourceHash": "81f76ca246e998320717e1aa6d26d69b8508dbd2693e0207521839a1c84b8ab8",
+      "stage": "assets/greek-drama/house-atreus-mycenae-closed-night.webp",
+      "stageHash": "81f76ca246e998320717e1aa6d26d69b8508dbd2693e0207521839a1c84b8ab8",
+      "card": "assets/optimized/card/webp/greek-drama/house-atreus-mycenae-closed-night.webp",
+      "cardHash": "d8dbb22a32ecf34b7025f7d58a69b3a7f4979e56938f5f8e9c65266016be0c3f",
+      "phone": "assets/optimized/phone/webp/greek-drama/house-atreus-mycenae-closed-night.webp",
+      "phoneHash": "e6e8592030e10ff8747e32a247307f70a8b2d3f13cb0105b9d3ff63d155cf6df"
+    },
     "assets/greek-drama/house-atreus-mycenae-night.webp": {
       "sourceHash": "2bfc5eaae09d6640e42727a62b010f7d7db0348cbaf6f20f89227db2027a5779",
       "stage": "assets/greek-drama/house-atreus-mycenae-night.webp",
@@ -4499,6 +4517,33 @@
       "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-assembly.webp",
       "phoneHash": "7c184315a90fb1f1cda6a39b5c569b6d5376a46301fec69bc64aa277a6630cc0"
     },
+    "assets/greek-drama/repertoire-greek-attic-farm-closed-night.webp": {
+      "sourceHash": "a8a8fe561ee8a84238c7b231aefb0d69e27e995be28fddf4a749d8ac8440053e",
+      "stage": "assets/greek-drama/repertoire-greek-attic-farm-closed-night.webp",
+      "stageHash": "a8a8fe561ee8a84238c7b231aefb0d69e27e995be28fddf4a749d8ac8440053e",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-attic-farm-closed-night.webp",
+      "cardHash": "910fc5ca853764ee6e3f3abc19084791ef801060937f8553b8c86e6133bf7300",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-attic-farm-closed-night.webp",
+      "phoneHash": "e6e8bf50e68dab313a3c3651b464dbebb12672084aea8cb7a5bf582d8fb5f990"
+    },
+    "assets/greek-drama/repertoire-greek-attic-farm-open-day.webp": {
+      "sourceHash": "7dc2347e047a2ab547176a78329e792718fb39d4b27fed1abe85ba310779f80d",
+      "stage": "assets/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+      "stageHash": "7dc2347e047a2ab547176a78329e792718fb39d4b27fed1abe85ba310779f80d",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+      "cardHash": "71e5e1a5e81bbc9dc387ac89bf47691373c4182543f3aa4eeead59e8bfecfd5b",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+      "phoneHash": "a25e591f5e67469999caeba474d2e089e5b14a2d3fba1ba4ff29f33af903fef6"
+    },
+    "assets/greek-drama/repertoire-greek-attic-farm-open-night.webp": {
+      "sourceHash": "2c6138e185f48a9cbb08fff9e61ff0c04bafe71b7ab1a0d6ee0c046ad7c473be",
+      "stage": "assets/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+      "stageHash": "2c6138e185f48a9cbb08fff9e61ff0c04bafe71b7ab1a0d6ee0c046ad7c473be",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+      "cardHash": "122a7d55e8fbf36956d1e69060019a09beef7233c9f8c3bb85e1df51244ef477",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+      "phoneHash": "c9a641fde1493326f1b4fa155211bcbcad0721995b73a4a97e4e70880f9b7be7"
+    },
     "assets/greek-drama/repertoire-greek-attic-farm.webp": {
       "sourceHash": "ed69cba84238dc284c09b8734d7464f172f004f0e11319e1fdb2e850cf5e87a7",
       "stage": "assets/greek-drama/repertoire-greek-attic-farm.webp",
@@ -4733,6 +4778,33 @@
       "phone": "assets/optimized/phone/png/greek-drama/repertoire-greek-menelaus-troy.webp",
       "phoneHash": "702588b455148144607d1beb387f98bebb9d66e6fb5ee010e5a8dd58590c58f9"
     },
+    "assets/greek-drama/repertoire-greek-north-gate-closed-day.webp": {
+      "sourceHash": "09a4af3f1e243a3bd113f89c82b8f67a827575b4be5dff49241027d6709ea7cb",
+      "stage": "assets/greek-drama/repertoire-greek-north-gate-closed-day.webp",
+      "stageHash": "09a4af3f1e243a3bd113f89c82b8f67a827575b4be5dff49241027d6709ea7cb",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-north-gate-closed-day.webp",
+      "cardHash": "5bae270504da8156eaabe03bddb7445005b899e3f8e01326a6b85031b8a4aa01",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-north-gate-closed-day.webp",
+      "phoneHash": "bcac54b033046ff7f0a2a4ef9cbbb725405104a0ca94f124dfbe0ed414af803c"
+    },
+    "assets/greek-drama/repertoire-greek-north-gate-closed-night.webp": {
+      "sourceHash": "e0f9ddd68400b0d48d6e12a393c7eaa990e9d8fe6467d6a5ff8e7a01fac520ed",
+      "stage": "assets/greek-drama/repertoire-greek-north-gate-closed-night.webp",
+      "stageHash": "e0f9ddd68400b0d48d6e12a393c7eaa990e9d8fe6467d6a5ff8e7a01fac520ed",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-north-gate-closed-night.webp",
+      "cardHash": "2fc06259ecd3742d0734a00b5bced4a89b4fe85fca52855c0127b5834302c596",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-north-gate-closed-night.webp",
+      "phoneHash": "d2f3f486351dd6dce9a5ec3eb66109b4f0556123f98c144b2de17f0b397ece7c"
+    },
+    "assets/greek-drama/repertoire-greek-north-gate-night.webp": {
+      "sourceHash": "a2a0435a5a41111d3fad3e7c9eb864e52c0279086392b8233cc22632b9d59365",
+      "stage": "assets/greek-drama/repertoire-greek-north-gate-night.webp",
+      "stageHash": "a2a0435a5a41111d3fad3e7c9eb864e52c0279086392b8233cc22632b9d59365",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-north-gate-night.webp",
+      "cardHash": "6d8a73cbdddbd1d0f4c19d114a0e1f8bd149cc0f5767cd94f024b56a17af0721",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-north-gate-night.webp",
+      "phoneHash": "b1aefd1db64746740e00e848c5d224a5fc74d44860b9bb22a3511e49c85ed517"
+    },
     "assets/greek-drama/repertoire-greek-north-gate.webp": {
       "sourceHash": "43a87652dfcb9da938442a111ee33a65c174f0af896cc2617e4a64cc633ea0bd",
       "stage": "assets/greek-drama/repertoire-greek-north-gate.webp",
@@ -4841,6 +4913,24 @@
       "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-road-athens-marathon.webp",
       "phoneHash": "f0ce14ec6596ea57907eebf6674a25ea719f0731306b406e87e9285439f167a2"
     },
+    "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp": {
+      "sourceHash": "d82718c9f4211dbf057a513547edbab937fec27e1146292f0fb4f75e05e3c605",
+      "stage": "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp",
+      "stageHash": "d82718c9f4211dbf057a513547edbab937fec27e1146292f0fb4f75e05e3c605",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp",
+      "cardHash": "3aa16182ad0711af3a3790d5b3ce8e1fd52c38235e8fb43df842f8c9f726cd4c",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp",
+      "phoneHash": "037068ede3212d6467e7995c162eb00deca8dea296856274eed27e8082848ac4"
+    },
+    "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp": {
+      "sourceHash": "40ea92bbdb58423ce67e116a294dea4fe40d09da1dbd0c2e2a99889757ed20c2",
+      "stage": "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp",
+      "stageHash": "40ea92bbdb58423ce67e116a294dea4fe40d09da1dbd0c2e2a99889757ed20c2",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp",
+      "cardHash": "fdb640504f544d5c2068ac246a9cdb27ebde0f0551019b637112a6c9b74e095e",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp",
+      "phoneHash": "b87b6e35aac34aa79b85005736f70189842e2b6e86d3fa6800e43a131247373d"
+    },
     "assets/greek-drama/repertoire-greek-road-athens-piraeus-night.webp": {
       "sourceHash": "d817c511ce6746d6486740b887b60c6b18da30de2c6553a067fdda8f6151d96c",
       "stage": "assets/greek-drama/repertoire-greek-road-athens-piraeus-night.webp",
@@ -4885,6 +4975,33 @@
       "cardHash": "c967114f27ad298ac469f53931f99ea6e1aa1145a90516f5f66d5462013f9e17",
       "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-road-scythia.webp",
       "phoneHash": "0b04c4ae005a516fe57cc4802613775d4e0b15df68d8cdc991e9962a5582756e"
+    },
+    "assets/greek-drama/repertoire-greek-seven-gates-closed-day.webp": {
+      "sourceHash": "9c5ee6c0477ac9cb455e4a233060e202889b25b62f621134729a98bcf2b38eba",
+      "stage": "assets/greek-drama/repertoire-greek-seven-gates-closed-day.webp",
+      "stageHash": "9c5ee6c0477ac9cb455e4a233060e202889b25b62f621134729a98bcf2b38eba",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-seven-gates-closed-day.webp",
+      "cardHash": "6c1d6dfa4c237f422e342317209f36ee286816e7466caecaf2b1204b53fe4531",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-seven-gates-closed-day.webp",
+      "phoneHash": "f9e44b5ace80381d8b29ee9654c4f4285def1558a51a58892b53f318c0c49178"
+    },
+    "assets/greek-drama/repertoire-greek-seven-gates-closed-night.webp": {
+      "sourceHash": "eedcf6527ff60de54e68421e60d799d7ee2ee4d21274d21cdd4ac94fd091ab27",
+      "stage": "assets/greek-drama/repertoire-greek-seven-gates-closed-night.webp",
+      "stageHash": "eedcf6527ff60de54e68421e60d799d7ee2ee4d21274d21cdd4ac94fd091ab27",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-seven-gates-closed-night.webp",
+      "cardHash": "f13e6661a9f1202b93b9403efd5d8fd17c302e8a1341c1a1ed6c0607eafeddb0",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-seven-gates-closed-night.webp",
+      "phoneHash": "647f6d60339f62b1045fe0ad428aaff23d00e3b37610c06e6603fb743c311eb7"
+    },
+    "assets/greek-drama/repertoire-greek-seven-gates-night.webp": {
+      "sourceHash": "7bbf884514fec3c1ba1d1e357bdbc4baae2786fe96d1dc9451e38f08ad53ab00",
+      "stage": "assets/greek-drama/repertoire-greek-seven-gates-night.webp",
+      "stageHash": "7bbf884514fec3c1ba1d1e357bdbc4baae2786fe96d1dc9451e38f08ad53ab00",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-seven-gates-night.webp",
+      "cardHash": "67d47b4f824b7f634485b888b3be2fc32f9272cff9f5f492c2bdbcd8bd0412a2",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-seven-gates-night.webp",
+      "phoneHash": "ad344030a57b939649ba33beb2f82ee03d02eecdd90ea78d9f83b418762b71e1"
     },
     "assets/greek-drama/repertoire-greek-seven-gates.webp": {
       "sourceHash": "f60660ce2421ef0f267042e2b576f122cfec0ba3a6e9bee0a1d2e3486d04b1a1",
@@ -6173,6 +6290,24 @@
       "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-underworld.webp",
       "phoneHash": "b1c204ae5cdd45efdd14909d68922cf9e63b096806ebfc4dd09727927e22e71f"
     },
+    "assets/greek-drama/sacred-way-dipylon-closed-day.webp": {
+      "sourceHash": "57e3fdd5b66a4d5fdb230bde3f392cceec79e86d337c5a548b1acbf5bdfa2fcb",
+      "stage": "assets/greek-drama/sacred-way-dipylon-closed-day.webp",
+      "stageHash": "57e3fdd5b66a4d5fdb230bde3f392cceec79e86d337c5a548b1acbf5bdfa2fcb",
+      "card": "assets/optimized/card/webp/greek-drama/sacred-way-dipylon-closed-day.webp",
+      "cardHash": "c697df8d5f136ba9dee96191bbac24179b9cf11eff4747b82f6bcbf46e4613f3",
+      "phone": "assets/optimized/phone/webp/greek-drama/sacred-way-dipylon-closed-day.webp",
+      "phoneHash": "9b0d4b9675dbbd5724a5002947f2aea13f5c57a517ce330f5423c67869635e06"
+    },
+    "assets/greek-drama/sacred-way-dipylon-closed-night.webp": {
+      "sourceHash": "7924684c7176e3b9b1dcccd2a27b43317a309b29d7cacb0411dabdd18dfbfe4a",
+      "stage": "assets/greek-drama/sacred-way-dipylon-closed-night.webp",
+      "stageHash": "7924684c7176e3b9b1dcccd2a27b43317a309b29d7cacb0411dabdd18dfbfe4a",
+      "card": "assets/optimized/card/webp/greek-drama/sacred-way-dipylon-closed-night.webp",
+      "cardHash": "f42822fb267e3fa8a2d7a53467dc975c357238c37a5712d57bc4ddbb658f93e1",
+      "phone": "assets/optimized/phone/webp/greek-drama/sacred-way-dipylon-closed-night.webp",
+      "phoneHash": "3678f16a5ceef70119955b3ab068cb42b335dc25b5f5564dd68c0d02921ce23f"
+    },
     "assets/greek-drama/sacred-way-dipylon-night.webp": {
       "sourceHash": "42976e661c604600f008ab1bd67ddd2781c93a0f19aa156f565f8c483284a76a",
       "stage": "assets/greek-drama/sacred-way-dipylon-night.webp",
@@ -6344,6 +6479,24 @@
       "phone": "assets/optimized/phone/png/greek-drama/shovel.webp",
       "phoneHash": "b99db0102a5cbc54d49d6d8095c3f538dc4ad730abfed6af563f3249652ec8d6"
     },
+    "assets/greek-drama/suppliants-argive-shore-closed-day.webp": {
+      "sourceHash": "11603605714a3ee9ae4e04e6a9d9cd2ec0ed468f56d0315980856929f92d1326",
+      "stage": "assets/greek-drama/suppliants-argive-shore-closed-day.webp",
+      "stageHash": "11603605714a3ee9ae4e04e6a9d9cd2ec0ed468f56d0315980856929f92d1326",
+      "card": "assets/optimized/card/webp/greek-drama/suppliants-argive-shore-closed-day.webp",
+      "cardHash": "be6fde3a274c0ad0ee6cc64399e11023809e2efddbefa05f8dbc61c00790a206",
+      "phone": "assets/optimized/phone/webp/greek-drama/suppliants-argive-shore-closed-day.webp",
+      "phoneHash": "56c86709c4dabe6b45396b3d6759b5abf6394fa11b0d996273481975b5ddda14"
+    },
+    "assets/greek-drama/suppliants-argive-shore-closed-night.webp": {
+      "sourceHash": "a6c16bcce221de019ce30bb6f70f410ec29d65f3d4d4df1c6ec76bec04da79ae",
+      "stage": "assets/greek-drama/suppliants-argive-shore-closed-night.webp",
+      "stageHash": "a6c16bcce221de019ce30bb6f70f410ec29d65f3d4d4df1c6ec76bec04da79ae",
+      "card": "assets/optimized/card/webp/greek-drama/suppliants-argive-shore-closed-night.webp",
+      "cardHash": "ff8cbb639173237338e0b04473233ff4c8b3ed1ed71d406cbfd2ff8a3e4be051",
+      "phone": "assets/optimized/phone/webp/greek-drama/suppliants-argive-shore-closed-night.webp",
+      "phoneHash": "cab0d18ef52c1aaa03f44164056c00f75e579a0f392c4c8ada555c1ef3199702"
+    },
     "assets/greek-drama/suppliants-argive-shore-day.webp": {
       "sourceHash": "eeefe8a71013f2f9fab65cf71b4b153aa4a83ef454e1c87de2487eb42fa1bc60",
       "stage": "assets/greek-drama/suppliants-argive-shore-day.webp",
@@ -6352,6 +6505,15 @@
       "cardHash": "d938a0d1e5a81b8a161fa3b2e9f322de9a12af33f1643cbe861c726e6de17a8a",
       "phone": "assets/optimized/phone/webp/greek-drama/suppliants-argive-shore-day.webp",
       "phoneHash": "cec11376d00f88f15018de30d1178392d1a7f7b87d005deec5a841620a93a965"
+    },
+    "assets/greek-drama/suppliants-argive-shore-night.webp": {
+      "sourceHash": "3a63c3cae0095e1a07de4306ecb3c54c9a58ac240aba6afd681b17d7ce5e7297",
+      "stage": "assets/greek-drama/suppliants-argive-shore-night.webp",
+      "stageHash": "3a63c3cae0095e1a07de4306ecb3c54c9a58ac240aba6afd681b17d7ce5e7297",
+      "card": "assets/optimized/card/webp/greek-drama/suppliants-argive-shore-night.webp",
+      "cardHash": "4e4d4e290025c11874508f71da67df80ee3cd64a655f77f7fd0e56a04c4cde9e",
+      "phone": "assets/optimized/phone/webp/greek-drama/suppliants-argive-shore-night.webp",
+      "phoneHash": "96b525ad7fbe0527b8402735a3643b9afcfb67fc46954132c6c070d9d3484598"
     },
     "assets/greek-drama/tauris-shore-scene.webp": {
       "sourceHash": "57321e6ae138797ca775beac84916d6d6bbe3a8867789f19bd00638b15c16fdc",
@@ -6811,6 +6973,24 @@
       "cardHash": "81911ed2fb632b4c55837fb09fc1464aedd0b854c0c1f7c02f470a741b29dbc8",
       "phone": "assets/optimized/phone/webp/greek-drama/trojan-night-camp-night.webp",
       "phoneHash": "0524ed9dd07768911272365a542100080fb48ce4bd0e84fcab567a7f923ea2eb"
+    },
+    "assets/greek-drama/trojan-walls-closed-day.webp": {
+      "sourceHash": "5b4ed4e06e7d429a82c1d19b8e6c3631827fca3b3a4a391241a0f67febae274d",
+      "stage": "assets/greek-drama/trojan-walls-closed-day.webp",
+      "stageHash": "5b4ed4e06e7d429a82c1d19b8e6c3631827fca3b3a4a391241a0f67febae274d",
+      "card": "assets/optimized/card/webp/greek-drama/trojan-walls-closed-day.webp",
+      "cardHash": "d045da24d21c9ef52d8dde011aaaed9bf300e60377c51a588db3706d21209f77",
+      "phone": "assets/optimized/phone/webp/greek-drama/trojan-walls-closed-day.webp",
+      "phoneHash": "8195885094ac8bee936e1ce54eb79f6c0c5f2016807670e19bf3f20ad9c70791"
+    },
+    "assets/greek-drama/trojan-walls-closed-night.webp": {
+      "sourceHash": "c475b0229b00ea2c979ed42496d6f3e7dc132708d035f18362f57b4ea43d6329",
+      "stage": "assets/greek-drama/trojan-walls-closed-night.webp",
+      "stageHash": "c475b0229b00ea2c979ed42496d6f3e7dc132708d035f18362f57b4ea43d6329",
+      "card": "assets/optimized/card/webp/greek-drama/trojan-walls-closed-night.webp",
+      "cardHash": "66e7bfbaca0f3e1758127e9b81b7626531bfe97684aa3db156059dccf1dcb87d",
+      "phone": "assets/optimized/phone/webp/greek-drama/trojan-walls-closed-night.webp",
+      "phoneHash": "e52b558f8e961d4f808e204699a183cd90ec52e1ab3e25b60e52a89840c4230c"
     },
     "assets/greek-drama/trojan-walls-day.webp": {
       "sourceHash": "63bb4654d9a347f115d52d178686911c19cc71146d59ae6585d8d1ecd9d8304e",

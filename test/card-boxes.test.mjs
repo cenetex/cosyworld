@@ -208,17 +208,13 @@ describe("ways, guards and made things", () => {
       goals: [
         {
           kind: "item",
-          target: "greek-creon-writ",
+          target: "greek-wine-skin",
           step: { verb: "give", to: "greek-guard" },
         },
       ],
     });
     expect(boxOpen(world, box, "vale")).toBe(false);
-    expect(boxWant(world, box, "vale")).toEqual({
-      kind: "item",
-      target: "greek-creon-writ",
-      step: { verb: "give", to: "greek-guard" },
-    });
+    expect(boxWant(world, box, "vale")).toBeNull();
   });
   it("lists a made thing locked at its home, with the item in the world", () => {
     const world = createWorld();
@@ -292,7 +288,7 @@ describe("credit for opening a box", () => {
     ]);
     expect(again.opened["greek-bread"]).toEqual(["mara", "vale"]);
   });
-  it("credits a guard given the Writ, and not a guard who leaves", () => {
+  it("gives no opening credit for papers or an absent guard", () => {
     const writ = walk(greekErrands().writ, "gate");
     const xp = writ.actors.vale.xp;
     const opened = act(writ, {
@@ -300,7 +296,8 @@ describe("credit for opening a box", () => {
       item: "greek-creon-writ",
       target: "greek-guard",
     });
-    expect(opened.opened["greek-battlefield"]).toEqual(["vale"]);
+    expect(opened.opened?.["greek-battlefield"]).toBeUndefined();
+    expect(exits(opened, "greek-gate", "vale")).not.toContain("greek-battlefield");
     expect(opened.actors.vale.xp).toBe(xp);
     // The guard walking off his post is nothing the traveller did.
     const gone = structuredClone(writ);
@@ -308,6 +305,7 @@ describe("credit for opening a box", () => {
     delete gone.actors["greek-guard"].guarding;
     expect(creditOpened(writ, gone, "vale")).toEqual([]);
     expect(gone.opened["greek-battlefield"]).toBeUndefined();
+    expect(exits(gone, "greek-gate", "vale")).toContain("greek-battlefield");
     // Nor one knocked through in a fight: he is no longer at his post.
     const beaten = structuredClone(writ);
     beaten.actors["greek-guard"].place = "greek-courtyard";

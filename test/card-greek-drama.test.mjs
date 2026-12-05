@@ -64,13 +64,13 @@ const stateOf = (world) => world.packs[PACK];
 const act = (world, kind, field = {}) =>
   playAct(endStandoff(world), { kind, ...field });
 
-function move(world, target) {
+function move(world, target, planned = false) {
   const here = world.actors.vale.place;
   const pondCrossing = [here, target].sort().join() === [HARBOR, "pond"].join();
-  const roadSteps = pondCrossing
+  const roadSteps = pondCrossing || planned === true
     ? [target]
     : greekTravelTargets(here, target, world);
-  if (roadSteps.length > 1) return roadSteps.reduce(move, world);
+  if (roadSteps.length > 1) return roadSteps.reduce((s, next) => move(s, next, true), world);
   if (transportPlace(here) && !pondCrossing) return sailTo(world, target);
   if (transportPlace(target))
     for (
@@ -159,7 +159,7 @@ function move(world, target) {
   return world;
 }
 
-const walk = (world, ...route) => route.reduce(move, world);
+const walk = (world, ...route) => route.reduce((s, next) => move(s, next), world);
 const take = (world, item) => act(world, "take", { item });
 
 function reachHelen(world, destination, evidence) {

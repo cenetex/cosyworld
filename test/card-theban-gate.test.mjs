@@ -37,7 +37,7 @@ describe("the Theban City Gate", () => {
         (r) => r.from === "greek-battlefield" && r.to === "greek-gate",
       ),
     ).toBeUndefined();
-    for (const b of pack.places["greek-gate"].backdrops)
+    for (const b of pack.places["greek-gate"].backdrops.filter((b) => !b.backdrop.includes("closed")))
       expect(b.requires.filter((r) => r.kind !== "daylight")).toEqual([
         { kind: "gate_open", from: route.from, to: route.to },
       ]);
@@ -70,12 +70,11 @@ describe("the Theban City Gate", () => {
 
   it("keeps a live route a toggle", () => {
     const s = structuredClone(greekErrands().opened);
-    s.items["greek-creon-writ"].holder = "greek-elder";
-    // The next round's settle puts him back on guard.
-    const shut = act(reload(s), "wait");
+    s.actors["greek-guard"].place = "greek-gate";
+    const shut = reload(s);
     expect(out(shut)).toBe(false);
     expect(painted(shut)).toBe(false);
-    s.items["greek-creon-writ"].holder = "greek-guard";
+    s.actors["greek-guard"].place = "greek-courtyard";
     const open = reload(s);
     expect(out(open)).toBe(true);
   });

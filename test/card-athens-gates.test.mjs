@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { exits } from "../v2/card-game/world.mjs";
+import { settleGuards } from "../v2/card-game/resident-guard.mjs";
+import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
+import { createWorld, exits } from "../v2/card-game/world.mjs";
 import { reload } from "./helpers/play.mjs";
-import { openDoorStart, theseusBough, traveler } from "./helpers/open-door.mjs";
 
 // The Sacred Way joins Eleusis and the Agora. The Long Walls join the
 // City Road Fork and Piraeus. Both roads are open from either end
@@ -18,16 +19,17 @@ const ends = [
 
 describe("the Athenian roads", () => {
   it("are open from every end, whatever is carried where", () => {
-    const t = traveler(openDoorStart());
-    for (const [from, road] of ends) expect(opens(t.s, from, road)).toBe(true);
-    // Ask Theseus for his Olive Bough in the Agora and take it to Piraeus.
-    theseusBough(t).move("piraeus");
-    expect(t.s.items["greek-olive-branch"].holder).toBe("vale");
-    for (const [from, road] of ends)
-      expect(opens(reload(t.s), from, road)).toBe(true);
-    // The bough far from both ends changes nothing.
-    t.s.items["greek-olive-branch"].holder = "greek-colonus";
-    for (const [from, road] of ends)
-      expect(opens(reload(t.s), from, road)).toBe(true);
+    const s = createWorld();
+    for (const id of gateGuardIds()) {
+      s.actors[id].place = "greek-courtyard";
+      s.packs["greek-drama"].met[id] = 0;
+    }
+    settleGuards(s);
+    s.packs["greek-drama"].met["greek-theseus"] = 0;
+    for (const holder of ["vale", "greek-piraeus", "greek-colonus"]) {
+      s.items["greek-olive-branch"].holder = holder;
+      for (const [from, road] of ends)
+        expect(opens(reload(s), from, road)).toBe(true);
+    }
   });
 });

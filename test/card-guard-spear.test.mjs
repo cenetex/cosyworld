@@ -118,7 +118,7 @@ describe("the guard's watch", () => {
     const other = "greek-theban-guard";
     s.actors[other].place = "greek-gate";
     expect(plan(s, other).action).toMatchObject({ kind: "take", item: spear });
-    expect(exits(s, "greek-gate", "vale")).toContain("greek-battlefield");
+    expect(exits(s, "greek-gate", "vale")).not.toContain("greek-battlefield");
   });
 
   it("uses the active hand and the covering fighter's brace for both sides", () => {

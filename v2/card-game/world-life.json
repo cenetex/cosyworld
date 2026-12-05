@@ -17,5 +17,42 @@
     "greek-rhapsode": { "sleep": null },
     "boardyai": { "sleep": null }
   },
-  "guardable": [{ "from": "greek-gate", "to": "greek-battlefield" }]
+  "guardable": [
+    {
+      "from": "greek-gate",
+      "to": "greek-battlefield"
+    },
+    {
+      "from": "greek-road-athens-eleusis",
+      "to": "greek-eleusis"
+    },
+    {
+      "from": "greek-argos-sanctuary",
+      "to": "greek-corinth"
+    },
+    {
+      "from": "greek-attic-farm",
+      "to": "greek-colonus"
+    },
+    {
+      "from": "greek-road-athens-piraeus",
+      "to": "greek-piraeus"
+    },
+    {
+      "from": "greek-north-gate",
+      "to": "greek-city-road-fork"
+    },
+    {
+      "from": "greek-seven-gates",
+      "to": "greek-cadmea-street"
+    },
+    {
+      "from": "greek-mycenae-palace",
+      "to": "greek-argive-jury"
+    },
+    {
+      "from": "greek-troy",
+      "to": "greek-trojan-camp"
+    }
+  ]
 }

@@ -1,6 +1,5 @@
 import { expect, it } from "vitest";
 import {
-  boxWant,
   boxesAt,
   createWorld,
   holdChoice,
@@ -101,9 +100,9 @@ it("the Gate Guard asks for what his gate's lock asks", () => {
   const gate = boxesAt(s, "greek-gate", me).find(
     (box) => box.id === "greek-battlefield",
   );
-  const lock = boxWant(s, gate, me);
-  const asks = stagedWants(s, guard).map(({ want }) =>
-    questTerms(questFor(s, guard, want)),
-  );
+  const [lock] = gate.goals;
+  const asks = stagedWants(s, guard).map(({ want }) => questFor(s, guard, want))
+    .filter(Boolean).map(questTerms);
+  expect(lock).toEqual({ kind: "item", target: "greek-wine-skin", step: { verb: "give", to: guard } });
   expect(asks).toContain(questTerms(lock));
 });

@@ -14,6 +14,7 @@ import {
 } from "./helpers/open-door.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { findPerson } from "./helpers/find-person.mjs";
+import { clearGreekGates } from "./helpers/greek-gate.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
@@ -73,7 +74,7 @@ function reachAcropolis() {
     .move("well")
     .take(WATER)
     .move("courtyard", "gate")
-    .give("creon-writ", "guard")
+    .give("creon-writ", "guard").waitForDeparture("guard", "gate")
     .move("battlefield", "cithaeron", "eleusis", "athens", ACROPOLIS);
 }
 
@@ -118,7 +119,9 @@ describe("ordinary hospitality across Attica", () => {
     const vale = acropolis.fork().move(QUAY).give(WATER, HOST);
     const created = dispatchShared({ op: "create", save: encodeSave(vale.s) });
     expect(created.ok, created.error).toBe(true);
-    let world = homecoming(created.world, "mara");
+    // This shared-loaf fixture tests hospitality and competing claims, with
+    // the physical gate guards away from the ordinary travel roads.
+    let world = clearGreekGates(homecoming(created.world, "mara"));
     const seats = ["vale", "mara"];
     const request = (actor, input = { op: "view" }) =>
       dispatchShared({

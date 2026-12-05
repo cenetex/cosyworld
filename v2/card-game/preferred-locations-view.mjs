@@ -4,13 +4,14 @@ export function createPreferredLocationsView(stage, art, cast) {
   let spots = new Map();
   let frame = 0;
   let originalFocus = "0.5";
+  let authoredFocus = false;
   const dialogue = document.querySelector(".dialogue");
   function draw() {
     frame = 0;
     const stageBox = stage.getBoundingClientRect();
     const closeUp = stageBox.width < 701 && spots.size <= 3;
     let artBox = art.getBoundingClientRect();
-    if (spots.size && stageBox.width < 701 && artBox.width > stageBox.width) {
+    if (!authoredFocus && spots.size && stageBox.width < 701 && artBox.width > stageBox.width) {
       const middle =
         [...spots.values()].reduce((sum, spot) => sum + spot[0], 0) /
         spots.size /
@@ -111,7 +112,7 @@ export function createPreferredLocationsView(stage, art, cast) {
   observer.observe(cast);
   observer.observe(document.querySelector(".play-dock"));
   if (dialogue) observer.observe(dialogue);
-  return (actors) => {
+  return (actors, focus = null) => {
     // Re-clamp portraits as their animated height changes.
     for (const figure of watched) {
       if (figure.parentElement === cast) continue;
@@ -123,7 +124,8 @@ export function createPreferredLocationsView(stage, art, cast) {
       watched.add(figure);
       observer.observe(figure);
     }
-    originalFocus = stage.style.getPropertyValue("--focus-x") || "0.5";
+    authoredFocus = Boolean(focus);
+    originalFocus = focus ? String((focus.x ?? 50) / 100) : stage.style.getPropertyValue("--focus-x") || "0.5";
     spots = new Map(
       actors
         .filter((actor) => actor.paintedSpot)

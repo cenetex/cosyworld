@@ -1,6 +1,6 @@
 import { needsVoyage, sailTo } from "./helpers/voyage.mjs";
 import { describe, expect, it } from "vitest";
-import { openGreekGate } from "./helpers/greek-gate.mjs";
+import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import {
@@ -102,12 +102,18 @@ const act = (s, kind, fields = {}) => {
     return sailTo(s, fields.target);
   return actOn(s, { kind, ...fields });
 };
-// These walks begin with explicit custody that opens the City Gate.
+// Source-graph reachability is separate from the guard-occupancy contract.
+const unwatched = (world) => {
+  for (const id of gateGuardIds()) {
+    world.actors[id].place = "greek-courtyard";
+    world.packs["greek-drama"].met[id] = 0;
+  }
+  settleGate(world);
+  return world;
+};
 const reachable = (world, doomCard = true) => {
-  const s = structuredClone(world);
+  const s = unwatched(structuredClone(world));
   if (doomCard) s.items["greek-doom-card"].holder = "vale";
-  openGreekGate(s);
-  settleGate(s);
   const seen = new Set([pack.entry]);
   for (const id of seen)
     for (const to of exits(s, id, "vale"))
@@ -157,7 +163,7 @@ describe("the Theban release and its ship", () => {
   });
   it("opens the next countryside after Bury and keeps it through reload", () => {
     const journey = funeralJourney();
-    let s = journey.buried;
+    let s = unwatched(structuredClone(journey.buried));
     expect(
       reachable(journey.veiled).filter((id) => id !== "greek-ship"),
     ).toEqual(
@@ -233,9 +239,9 @@ describe("the Theban release and its ship", () => {
     );
   });
   it("keeps a route from the opening mainland back to the pond after the signal", () => {
-    // The City Gate is open for the return journey: the errands opened it.
-    const s = structuredClone(errandsDone);
-    settleGate(s);
+    // This BFS checks source roads with guards away, not a permanent latch
+    // gained by completing the errands.
+    const s = unwatched(structuredClone(errandsDone));
     for (const start of [...openingPlaces, ...openRoads].filter(
       (id) => id !== "greek-ship",
     )) {

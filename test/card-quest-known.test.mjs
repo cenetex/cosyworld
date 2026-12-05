@@ -3,6 +3,8 @@ import "./helpers/still-cast.mjs";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
+import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
+import { settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { recordOf } from "../v2/card-game/world/arcana-record.mjs";
 import { openDoorStart, traveler } from "./helpers/open-door.mjs";
@@ -22,6 +24,11 @@ function knowing(owner, { at, with: other, want, pass }, to) {
   if (pass) s.items[pass].holder = "vale";
   if (other) Object.assign(s.actors[other], { place: at, trust: { ...s.actors[other].trust, vale: 3 } });
   if (other && to) s.actors[other].want = newWant("place", `greek-${to}`, s.turn);
+  for (const id of gateGuardIds()) {
+    s.actors[id].place = "greek-courtyard";
+    s.packs["greek-drama"].met[id] = 0;
+  }
+  settleGuards(s);
   learnTold(s, owner, "vale");
   return traveler(decodeSave(encodeSave(s)));
 }
