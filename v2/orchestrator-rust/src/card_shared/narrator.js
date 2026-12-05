@@ -2357,7 +2357,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 70,
+        revision: 71,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6341,6 +6341,32 @@
               ]
             },
             standoffs: false,
+            poses: [
+              {
+                portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-second.png",
+                requires: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-aeschylus-agamemnon-outcome",
+                    value: "first"
+                  }
+                ],
+                home: "greek-argos-palace",
+                fate: "shade",
+                unbelieved: true
+              },
+              {
+                portrait: "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-second.png",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "greek-story-aeschylus-agamemnon-second",
+                    tier: "common"
+                  }
+                ],
+                unbelieved: true
+              }
+            ],
             seed: "Cassandra has a stake in the dispute at Argive Palace Threshold.",
             tastes: {
               likes: "a traveler who hears both sides",
@@ -7159,6 +7185,19 @@
               ]
             },
             standoffs: false,
+            poses: [
+              {
+                portrait: "assets/greek-drama/repertoire-greek-story-euripides-bacchae-first.png",
+                requires: [
+                  {
+                    kind: "fate",
+                    actor: "greek-story-euripides-bacchae-second",
+                    state: "shade"
+                  }
+                ],
+                exile: true
+              }
+            ],
             seed: "Cadmus asks for help with the dispute at The Hillside Sanctuary of Cithaeron.",
             text: "I wear the ivy because Dionysus has come to claim his mother\u2019s city. My grandson Pentheus demands our staff before he goes looking for the women on the mountain, and our offerings stand uncovered here in the sanctuary.",
             tastes: {
@@ -7183,6 +7222,20 @@
               ]
             },
             standoffs: false,
+            poses: [
+              {
+                portrait: "assets/greek-drama/repertoire-greek-story-euripides-bacchae-second.png",
+                requires: [
+                  {
+                    kind: "choice",
+                    key: "greek-story-euripides-bacchae-outcome",
+                    value: "second"
+                  }
+                ],
+                home: "greek-cithaeron-shrine",
+                fate: "shade"
+              }
+            ],
             seed: "Pentheus has a stake in the dispute at The Hillside Sanctuary of Cithaeron.",
             tastes: {
               likes: "a traveler who hears both sides",
