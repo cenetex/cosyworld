@@ -114,12 +114,12 @@ const own = (world, actor) =>
     ),
   });
 const consequences = (world) => ({
-  ...pick(world, ["turn", "crossings"]),
+  turn: world.turn,
   ...deed(world),
   greek: world.packs[pack],
   vale: own(world, "vale"),
   visited: world.actors.vale.visited,
-  ship: world.transports[ship],
+  ship: pick(world.transports[ship], ["phase", "dock", "destination", "riders"]),
   custody: Object.keys(world.items)
     .filter((id) => id.startsWith("greek-"))
     .map((id) => [id, world.items[id].holder]),

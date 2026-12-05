@@ -14,7 +14,7 @@ const read = (path) =>
 export function currentSharedEngine(transform = (source) => source) {
   return sharedEngine(newest(read("rules.json")), transform);
 }
-export const PACK_ITEM_FIELD_SINCE = { refuels: 251, combatProfile: 286 };
+export const PACK_ITEM_FIELD_SINCE = { refuels: 251, combatProfile: 286, office: 310 };
 const GUARD_FIELDS_SINCE = 251;
 const HOLDER_ANYWHERE_SINCE = 257;
 const ANCHORED_SINCE = 263;
@@ -53,6 +53,11 @@ const unform = (pack) => {
   pack.choices = pack.choices.filter((c) => !gone.has(c.id));
   if (pack.release?.choices)
     pack.release.choices = pack.release.choices.filter((id) => !gone.has(id));
+};
+const unformItems = (pack) => {
+  const gone = Object.keys(pack.items || {}).filter((id) => formed(pack.items[id].requires));
+  for (const id of gone) delete pack.items[id];
+  if (pack.release?.items) pack.release.items = pack.release.items.filter((id) => !gone.includes(id));
 };
 const unbeaten = (node) => {
   if (!node || typeof node !== "object") return;
@@ -104,6 +109,7 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
     if (version < LAST_WALK_SINCE)
       for (const a of Object.values(pack.avatars || {})) for (const pose of a.poses || []) delete pose.lastWalk;
     if (version < FORMS_SINCE) unform(pack);
+    if (version < FORMS_SINCE) unformItems(pack);
     for (const a of Object.values(pack.avatars || {})) {
       if (version < TOKEN_RETURNED_SINCE && a.anchored?.until?.[0]?.kind === "token_returned")
         a.anchored.until = [{ kind: "portrait_ready" }];

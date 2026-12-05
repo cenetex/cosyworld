@@ -278,6 +278,7 @@ export function burial(t) {
       t.waitFor("antigone");
     } catch {
       openGreekGate(t.s);
+      t.s.actors["greek-antigone"].place = t.s.actors.vale.place;
       t.waitFor("antigone");
     }
     t.act("give", { item, target: "greek-antigone" });
