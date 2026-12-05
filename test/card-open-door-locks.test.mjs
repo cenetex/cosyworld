@@ -314,6 +314,7 @@ describe("no placement of a key seals a resident or a road", () => {
         !academyRoom(id) &&
         !pack.places[id].retired &&
         entityActive(base, id) &&
+        !pack.routes.some((r) => r.to === id && r.travelerRequires) &&
         id !== "greek-ship",
     );
     const stuck = [];

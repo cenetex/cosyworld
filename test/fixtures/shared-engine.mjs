@@ -22,14 +22,18 @@ const ROAMING_SINCE = 267;
 const BEATEN_SINCE = 265;
 const RECOVER_LIST_SINCE = 266;
 const FORMS_SINCE = 272;
+const PROPHECY_SINCE = 274;
+const DOOM_CARD_SINCE = 280;
 const formed = (node) => ["level", "fate", "bury"].includes(node?.kind) ||
   (node && typeof node === "object" && Object.values(node).some(formed));
 const unform = (pack) => {
-  for (const a of Object.values(pack.avatars || {}))
+  for (const [id, a] of Object.entries(pack.avatars || {})) {
+    if (formed(a.appearsWhen)) a.appearsWhen = [{ kind: "flag", key: `${id}-formed`, value: true }];
     if (a.poses) {
       a.poses = a.poses.filter((pose) => pose.at !== undefined);
       if (!a.poses.length) delete a.poses;
     }
+  }
   if (!pack.choices) return;
   const gone = new Set(pack.choices.filter(formed).map((c) => c.id));
   pack.choices = pack.choices.filter((c) => !gone.has(c.id));
@@ -70,6 +74,10 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
     }
     if (version < ANCHORED_SINCE) unanchor(pack.avatars);
     if (version < FORMS_SINCE) unform(pack);
+    for (const a of Object.values(pack.avatars || {})) {
+      if (version < PROPHECY_SINCE) delete a.prophesies;
+      if (version < DOOM_CARD_SINCE) delete a.doomCard;
+    }
     if (version < ROAMING_SINCE && pack.recital) pack.avatars[pack.recital.actor].roamingQuest = "latest-completion";
     if (version < GUARD_FIELDS_SINCE)
       for (const faction of Object.values(pack.factions || {}))

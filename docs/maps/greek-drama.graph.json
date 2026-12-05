@@ -1257,6 +1257,12 @@
         "gate": null
       },
       {
+        "from": "greek-eleusis-lower-precinct",
+        "to": "greek-underworld",
+        "kind": "route",
+        "gate": "route:greek-eleusis-lower-precinct>greek-underworld"
+      },
+      {
         "from": "greek-eleusis",
         "to": "greek-eleusis-lower-precinct",
         "kind": "exit",
@@ -2658,6 +2664,36 @@
         }
       },
       {
+        "id": "route:greek-eleusis-lower-precinct>greek-underworld",
+        "kind": "route",
+        "title": "Lower Precinct to The Underworld Landing",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-doom-card,role=actor)"
+            }
+          ]
+        },
+        "words": "the traveler holds Doom Card",
+        "ids": "the traveler holds greek-doom-card",
+        "latch": [],
+        "live": [
+          "holding(item=greek-doom-card,role=actor)"
+        ],
+        "follows": "live",
+        "seal": {
+          "kind": "item",
+          "target": "greek-doom-card"
+        },
+        "prerequisites": {
+          "item": [
+            "greek-doom-card"
+          ]
+        }
+      },
+      {
         "id": "crossing:pond-greek-harbor",
         "kind": "crossing",
         "title": "Black pond to The Wine-Dark Harbor",
@@ -3401,17 +3437,26 @@
           "of": [
             {
               "op": "atom",
-              "atom": "level(actor=greek-colonus-keeper,tier=epic)"
+              "atom": "holding(actor=greek-ismene,item=greek-household-token)"
+            },
+            {
+              "op": "atom",
+              "atom": "level(actor=greek-ismene,tier=uncommon)"
             }
           ]
         },
-        "words": "Oedipus has reached epic",
-        "ids": "greek-colonus-keeper has reached epic",
+        "words": "Ismene holds Household Token and Ismene has reached uncommon",
+        "ids": "greek-ismene holds greek-household-token and greek-ismene has reached uncommon",
         "latch": [],
         "live": [
-          "level(actor=greek-colonus-keeper,tier=epic)"
+          "holding(actor=greek-ismene,item=greek-household-token)",
+          "level(actor=greek-ismene,tier=uncommon)"
         ],
-        "prerequisites": {}
+        "prerequisites": {
+          "item": [
+            "greek-household-token"
+          ]
+        }
       },
       {
         "id": "resident:greek-household-witness",
@@ -24947,12 +24992,22 @@
         ]
       },
       {
+        "id": "greek-doom-card",
+        "name": "Doom Card",
+        "holder": "greek-tiresias",
+        "consumedBy": [],
+        "readBy": [
+          "route:greek-eleusis-lower-precinct>greek-underworld"
+        ]
+      },
+      {
         "id": "greek-household-token",
         "name": "Household Token",
         "holder": "greek-baker",
         "consumedBy": [],
         "readBy": [
-          "act:greek-creon-grants-writ"
+          "act:greek-creon-grants-writ",
+          "resident:greek-tiresias"
         ]
       },
       {
@@ -28456,7 +28511,8 @@
         "resident:greek-theseus"
       ],
       "resident:greek-tiresias": [
-        "resident:greek-colonus-keeper"
+        "item:greek-household-token",
+        "resident:greek-ismene"
       ],
       "route:greek-academy-court>greek-academy-walk": [
         "place:greek-academy-walk"
@@ -28496,6 +28552,10 @@
       "route:greek-battlefield>greek-polynices-hollow": [
         "flag:greek-polynices-heard",
         "resident:greek-polynices-shade"
+      ],
+      "route:greek-eleusis-lower-precinct>greek-underworld": [
+        "item:greek-doom-card",
+        "resident:undefined"
       ],
       "route:greek-gate>greek-battlefield": [
         "item:greek-creon-writ",
@@ -30031,6 +30091,11 @@
       "class": "live",
       "words": "the traveler holds greek-bread"
     },
+    "holding(item=greek-doom-card,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-doom-card"
+    },
     "holding(item=greek-figs,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -30301,10 +30366,10 @@
       "class": "latch",
       "words": "the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa"
     },
-    "level(actor=greek-colonus-keeper,tier=epic)": {
+    "level(actor=greek-ismene,tier=uncommon)": {
       "kind": "level",
       "class": "live",
-      "words": "greek-colonus-keeper has reached epic"
+      "words": "greek-ismene has reached uncommon"
     },
     "light(at=pond,item=lamp)": {
       "kind": "light",

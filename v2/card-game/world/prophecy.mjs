@@ -18,17 +18,30 @@ const doomable = (s, id, prophet) =>
   id !== prophet && !s.actors[id].fate && !s.actors[id].doom && entityActive(s, id);
 
 const tierRank = (level) => levelTier(level).rank;
-export const doomDue = (s, id, level) =>
-  Boolean(s.actors[id]?.doom) && !s.actors[id].fate && tierRank(level(s, id)) > s.actors[id].doom.tier;
+export function doomDue(s, id, level) {
+  const a = s.actors[id], doom = a?.doom;
+  if (!doom || a.fate) return false;
+  if (doom.card) return level(s, id) > doom.level;
+  if (doom.want) return (a.metTurn ?? -1) > doom.turn;
+  return tierRank(level(s, id)) > doom.tier;
+}
+
+function takeDoomCard(s, id, level) {
+  const card = s.items[packPeople[id]?.doomCard], taker = card && s.actors[card.holder];
+  if (taker && card.holder !== id && !taker.fate && !taker.doom)
+    taker.doom = { by: id, turn: s.turn, tier: tierRank(level(s, card.holder)), level: level(s, card.holder), card: packPeople[id].doomCard };
+}
 
 export function settleProphecy(s, { level, rank, home }) {
   for (const [id, a] of Object.entries(s.actors)) {
     const counts = packPeople[id]?.prophesies;
     if (!counts || a.fate) continue;
+    takeDoomCard(s, id, level);
     const now = level(s, id);
     const seen = (a.foretold ??= { level: now, made: 0 });
     if (now <= seen.level) continue;
     seen.level = now;
+    if (s.items[packPeople[id].doomCard]) s.items[packPeople[id].doomCard].holder = id;
     const count = counts[seen.made];
     if (count === undefined) continue;
     const doomed = Object.keys(s.actors)
@@ -38,7 +51,7 @@ export function settleProphecy(s, { level, rank, home }) {
       .slice(0, count);
     seen.made++;
     for (const [, other] of doomed)
-      s.actors[other].doom = { by: id, turn: s.turn, tier: tierRank(level(s, other)) };
+      s.actors[other].doom = { by: id, turn: s.turn, tier: tierRank(level(s, other)), want: true };
   }
   for (const [id, a] of Object.entries(s.actors)) {
     if (!doomDue(s, id, level) || a.place !== home(s, id)) continue;
@@ -58,7 +71,9 @@ export function foresight(s, id, nameOf) {
       (s.actors[other].doom?.by === id && !s.actors[other].fate || fated(s, other)))
     .sort()
     .slice(0, FORESIGHT_LIMIT)
-    .map((other) => s.actors[other].doom?.by === id
-      ? `I know ${nameOf(other)} will die at home after rising once more.`
-      : `I know ${nameOf(other)} will die at home.`);
+    .map((other) => s.actors[other].doom?.by !== id
+      ? `I know ${nameOf(other)} will die at home.`
+      : s.actors[other].doom.card
+        ? `I know ${nameOf(other)} will die at home after rising once more.`
+        : `I know ${nameOf(other)} will die at home once they have what they want.`);
 }
