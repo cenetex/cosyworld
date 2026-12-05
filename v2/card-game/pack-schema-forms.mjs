@@ -43,7 +43,7 @@ export function poseFormOk(p, { place, seed, want, avatar }) {
 const countsOk = (counts) =>
   counts === undefined ||
   (Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 &&
-    counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5));
+    counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100));
 export const prophesiesOk = (a, id, items) =>
   countsOk(a.prophesies) &&
   (a.doomCard === undefined || (a.prophesies !== undefined && items[a.doomCard]?.holder === id));

@@ -1222,7 +1222,7 @@ export function packProblems(
           a.homeWhen === undefined),
       `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`,
     );
-    check(prophesiesOk(a, id, items), `avatar ${id} prophesies needs 1 to 5 whole counts, and its doomCard an item it holds`);
+    check(prophesiesOk(a, id, items), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
     requirements(a.appearsWhen, `avatar ${id} appearance`, false);
     if (a.homeWhen !== undefined) {
       check(
