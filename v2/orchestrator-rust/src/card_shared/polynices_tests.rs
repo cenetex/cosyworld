@@ -91,7 +91,7 @@ fn polynices_rites_match_the_source_model_and_replay_from_the_journal() {
     assert!(flags["greek-open-door-open"].is_null());
     assert_eq!(
         world.game["items"]["greek-oil-flask"]["holder"],
-        "greek-colonus"
+        "greek-courtyard"
     );
     assert_eq!(world.game["gone"], json!(["cloth"]));
     assert_eq!(
