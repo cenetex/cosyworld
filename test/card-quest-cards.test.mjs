@@ -31,17 +31,21 @@ const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep);
 const sources = (s) => heldOf(s.actors.vale).map((w) => w.from);
 const GUARD = "greek-guard";
 
-const FIELD = "greek-battlefield";
+const TOMB = "greek-argos-tomb";
+const shutTomb = () => {
+  const s = createWorld({ packScopes: { "greek-drama": "full" }, seed: 17 });
+  s.actors.vale.place = "greek-argolid-road";
+  return wait(s);
+};
 describe("quest offers are held on Accept", () => {
   it("holds a shut box's quest on Accept where the box lies", () => {
-    expect(sources(wait(greekErrands().decree))).toEqual([]);
-    const s = acceptBox(greekErrands().decree, FIELD);
-    const box = heldOf(s.actors.vale).find((w) => w.from === "quest:box:greek-battlefield");
+    expect(sources(wait(shutTomb()))).toEqual([]);
+    const s = acceptBox(shutTomb(), TOMB);
+    const box = heldOf(s.actors.vale).find((w) => w.from === `quest:box:${TOMB}`);
     expect(box).toMatchObject({
-      kind: "item",
-      target: "greek-creon-writ",
+      kind: "person",
+      target: "greek-ismene",
       story: true,
-      step: { verb: "give", to: GUARD },
     });
     expect(questOffers(s).some((o) => o.kind === "box")).toBe(false);
     expect(legalActions(s).some((a) => a.kind === "take" && a.offer)).toBe(false);
@@ -51,9 +55,9 @@ describe("quest offers are held on Accept", () => {
     delete fresh.actors.vale.closed;
     const standing = questOffers(fresh).find((o) => o.kind === "box");
     expect(standing).toMatchObject({
-      id: "quest:box:greek-battlefield",
-      source: "greek-battlefield",
-      want: { target: "greek-creon-writ", story: true },
+      id: `quest:box:${TOMB}`,
+      source: TOMB,
+      want: { target: "greek-ismene", story: true },
     });
     expect(standing).not.toHaveProperty("label");
     expect(standing).not.toHaveProperty("blocked");
@@ -78,7 +82,10 @@ describe("quest offers are held on Accept", () => {
   });
 
   it("stacks quests, discards any one, and keeps a discarded one closed", () => {
-    let s = accept(talk(acceptBox(greekErrands().decree, FIELD), GUARD), GUARD);
+    let s = acceptBox(shutTomb(), TOMB);
+    s.actors.vale.place = "greek-gate";
+    s = wait(s);
+    s = accept(talk(s, GUARD), GUARD);
     const before = sources(s);
     expect(before.length).toBeGreaterThan(1);
     const drops = legalActions(s).filter((a) => a.kind === "drop" && !a.item);
@@ -112,9 +119,11 @@ describe("the offer on Talk", () => {
   });
 
   it("drops a held box quest when its box opens", () => {
-    const s = acceptBox(greekErrands().decree, FIELD);
-    s.items["greek-creon-writ"].holder = GUARD;
-    expect(sources(wait(s))).toEqual([]);
+    let s = acceptBox(shutTomb(), TOMB);
+    s.actors.vale.place = "greek-sanctuary";
+    s = talk(wait(s), "greek-ismene");
+    expect(s.packs["greek-drama"].choices["greek-atreid-account"]).toBe("aeschylus");
+    expect(sources(s)).toEqual([]);
   });
 
   it("says so in the Talk context", () => {

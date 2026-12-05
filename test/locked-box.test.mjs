@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorld } from "../v2/card-game/world.mjs";
+import { createWorld, legalActions } from "../v2/card-game/world.mjs";
 import { availableCards } from "../v2/card-game/cards.mjs";
 import {
   TAROT_BACK,
@@ -12,7 +12,6 @@ import { existsSync } from "node:fs";
 import { seatActors } from "../v2/card-game/human-cast.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { greekErrands } from "./helpers/greek-opening.mjs";
-import { acceptBox } from "./helpers/accept-quest.mjs";
 import { settleGate } from "./helpers/world-life.mjs";
 
 import { questsOf } from "../v2/card-game/want.mjs";
@@ -78,7 +77,7 @@ describe("locked boxes", () => {
     expect(isLockedBox(s, "greek-cithaeron")).toBe(false);
     expect(lockedQuest(s, "greek-cithaeron")).toBeNull();
   });
-  it("lock the sealed card alone until its quest opens the way", () => {
+  it("locks the guarded card until the guard leaves", () => {
     let s = greekErrands().decree;
     expect(
       availableCards(s).filter((id) => isLockedBox(s, id) && !isArcanum(id)),
@@ -88,7 +87,7 @@ describe("locked boxes", () => {
       cards: [],
     });
     expect(lockedQuest(s, "greek-battlefield", () => true)).toEqual({
-      text: "Give Creon's Writ to the Gate Guard",
+      text: "Give Wine to the Gate Guard",
       cards: [],
     });
     const hidden = lockedQuest(s, "greek-battlefield", () => false);
@@ -96,25 +95,19 @@ describe("locked boxes", () => {
       text: `Give ${UNKNOWN.item} to ${UNKNOWN.person}`,
       cards: [],
     });
-    expect(hidden.text).not.toMatch(/Creon|Writ|Gate Guard/u);
+    expect(hidden.text).not.toMatch(/Wine|Gate Guard/u);
     const far = structuredClone(s);
     far.actors.vale.place = "greek-battlefield";
-    expect(lockedQuest(far, "greek-gate", () => true)).toEqual({
-      text: "Give Creon's Writ to the Gate Guard",
-      cards: [],
-    });
-    s = acceptBox(s, "greek-battlefield");
+    expect(lockedQuest(far, "greek-gate", () => true)).toBeNull();
+    expect(legalActions(s).some((a) => a.kind === "accept" && a.box === "greek-battlefield")).toBe(false);
     s = act(act(s, { kind: "talk", target: "greek-guard" }), { kind: "accept", target: "greek-guard" });
     expect(questsOf(s, "vale")[0].from).toBe("quest:from:greek-guard");
-    expect(questsOf(s, "vale").map((w) => w.from)).toContain(
-      "quest:box:greek-battlefield",
-    );
+    expect(questsOf(s, "vale").map((w) => w.from)).not.toContain("quest:box:greek-battlefield");
     expect(questsOf(s, "vale")).toContainEqual(
       expect.objectContaining({ kind: "item", target: "greek-wine-skin" }),
     );
     expect(isLockedBox(s, "greek-battlefield")).toBe(true);
-    // Ismene brings her Household Token to Creon, Creon gives his writ, and
-    // the writ in the guard's hands opens the way.
+    // Papers in the guard's hands leave the gate locked until he walks away.
     s = act(walk(s, "courtyard"), { kind: "ask", item: "greek-household-token" });
     s = act(walk(s, "sanctuary"), {
       kind: "give",
@@ -128,7 +121,9 @@ describe("locked boxes", () => {
       item: "greek-creon-writ",
       target: "greek-guard",
     });
-    expect(isLockedBox(s, "greek-battlefield")).toBe(false);
+    expect(isLockedBox(s, "greek-battlefield")).toBe(true);
+    s.actors["greek-guard"].place = "greek-courtyard";
+    expect(isLockedBox(settleGate(s), "greek-battlefield")).toBe(false);
   });
 
   it("lock the same card for a shared seat, from the same world state", () => {
@@ -144,6 +139,8 @@ describe("locked boxes", () => {
     expect(isLockedBox(shared, "greek-battlefield")).toBe(true);
     expect(availableCards(shared)).toContain("greek-battlefield");
     shared.items["greek-creon-writ"].holder = "greek-guard";
+    expect(isLockedBox(settleGate(shared), "greek-battlefield")).toBe(true);
+    shared.actors["greek-guard"].place = "greek-courtyard";
     expect(isLockedBox(settleGate(shared), "greek-battlefield")).toBe(false);
   });
 

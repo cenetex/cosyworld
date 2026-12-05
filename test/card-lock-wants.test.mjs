@@ -13,7 +13,7 @@ import {
 } from "../v2/card-game/world/want-words.mjs";
 import { inSentence } from "../v2/card-game/combat-beats.mjs";
 import { factions } from "../v2/card-game/faction.mjs";
-import { guardOf } from "../v2/card-game/resident-guard.mjs";
+import { guardOf, isGate } from "../v2/card-game/resident-guard.mjs";
 import { boxDefs, goalsFor } from "../v2/card-game/world/boxes.mjs";
 import { lockWords } from "../v2/card-game/cards.mjs";
 import { questCaption } from "../v2/card-game/quest-card.mjs";
@@ -548,11 +548,12 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     expect(empty.length, empty.join(", ")).toBeLessThanOrEqual(2);
   });
 
-  it("words all eleven frontier posts for the guard holding each approach", () => {
+  it("words the four ordinary frontier posts for the guard holding each approach", () => {
     const posts = factions().flatMap((faction) =>
-      faction.ordered.map((post) => ({ ...post, faction })),
+      faction.ordered.filter((post) => !isGate(post.from, post.to))
+        .map((post) => ({ ...post, faction })),
     );
-    expect(posts).toHaveLength(11);
+    expect(posts).toHaveLength(4);
     for (const { from, to, faction } of posts) {
       const s = world(), { guard, want, forbids } = faction;
       s.actors.vale.place = from;
@@ -574,6 +575,23 @@ describe("a lock in a real world shows only what the traveler knows", () => {
       expect(lockWords(s, to, all)).toBe(`Lay ${inSentence(forbids)} in ${inSentence(from)}`);
       s.items[forbids].holder = from;
       expect(lockWords(s, to, all)).toBeNull();
+    }
+  });
+
+  it("words each physical guard's authored Wine lure, with the approach kept open", () => {
+    const guards = factions().map((f) => f.guard);
+    for (const guard of guards) {
+      const s = world();
+      for (const id of guards) s.actors[id].place = "greek-courtyard";
+      s.actors.vale.place = s.actors[guard].place = "greek-gate";
+      const wine = packPeople[guard].homeWhen.requires.find((c) => c.kind === "holding").item;
+      const hint = `Give ${inSentence(wine)} to ${inSentence(guard)}`;
+      expect(lockWords(s, "greek-battlefield", all)).toBe(hint);
+      expect(lockWords(s, "greek-battlefield", none)).toBe(`Give ${UNKNOWN.item} to ${UNKNOWN.person}`);
+      s.items["greek-creon-writ"].holder = guard;
+      expect(lockWords(s, "greek-battlefield", all)).toBe(hint);
+      s.actors.vale.place = "greek-battlefield";
+      expect(lockWords(s, "greek-gate", all)).toBeNull();
     }
   });
 

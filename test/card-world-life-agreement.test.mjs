@@ -2,7 +2,7 @@
 // it with its content, and the browser's own modules must commit the same
 // worlds through world life: residents falling asleep and rising across
 // dusk and dawn, walking home off-stage, the Gate Guard knocked through and
-// barring the way again, and a player's own guard.
+// barring the way again, with no player gate-guard action.
 import { describe, expect, it } from "vitest";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave } from "../v2/card-game/world.mjs";
@@ -55,13 +55,15 @@ function playLife() {
   }
   for (let i = 0; i < 6 && world.standoffs.length; i++) wait();
   const knocked = structuredClone(world);
-  // While he is away the way is open: Vale stands guard over it.
-  run((a) => a.guards === "greek-battlefield");
-  const guarded = structuredClone(world);
-  // He walks home, and Vale's next play ends her guard.
+  const view = both({ op: "view", world, actor: "vale", ...seats });
+  expect(view.exits).toContain("greek-battlefield");
+  expect(view.actions.some((a) => a.guards)).toBe(false);
+  const open = structuredClone(world);
+  wait();
+  // He walks home and locks the way again.
   for (let i = 0; i < 8 && world.actors[GUARD].place !== "greek-gate"; i++)
     wait();
-  return { night, knocked, guarded, world, seen };
+  return { night, knocked, open, world, seen };
 }
 
 describe("rules 100 world life on the server", () => {
@@ -78,7 +80,7 @@ describe("rules 100 world life on the server", () => {
     expect(life.knocked.actors[GUARD].place).toBe("greek-battlefield");
     expect(life.knocked.actors[GUARD].guarding).toBeUndefined();
     expect(life.seen.homeward.has(GUARD)).toBe(true);
-    expect(life.guarded.actors.vale.guarding).toBe("greek-battlefield");
+    expect(life.open.actors.vale.guarding).toBeUndefined();
     expect(life.world.actors[GUARD]).toMatchObject({
       place: "greek-gate",
       guarding: "greek-battlefield",
