@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 75,
+  "revision": 76,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -4563,6 +4563,27 @@
             "greek-wine-skin"
           ]
         }
+      },
+      {
+        "id": "item:greek-painting-tiresias",
+        "kind": "item",
+        "title": "Tiresias at the Sanctuary appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "level(actor=greek-tiresias,tier=uncommon)"
+            }
+          ]
+        },
+        "words": "Tiresias has reached uncommon",
+        "ids": "greek-tiresias has reached uncommon",
+        "latch": [],
+        "live": [
+          "level(actor=greek-tiresias,tier=uncommon)"
+        ],
+        "prerequisites": {}
       },
       {
         "id": "item:greek-olive-branch",
@@ -25036,6 +25057,13 @@
         ]
       },
       {
+        "id": "greek-painting-tiresias",
+        "name": "Tiresias at the Sanctuary",
+        "holder": "greek-rhapsode",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
         "id": "greek-household-token",
         "name": "Household Token",
         "holder": "greek-baker",
@@ -28240,6 +28268,9 @@
         "place:greek-athens",
         "resident:greek-theseus"
       ],
+      "item:greek-painting-tiresias": [
+        "resident:greek-tiresias"
+      ],
       "item:greek-press": [
         "item:greek-bread",
         "resident:greek-story-aristophanes-acharnians-first"
@@ -30394,6 +30425,11 @@
       "class": "latch",
       "words": "the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa"
     },
+    "level(actor=greek-tiresias,tier=uncommon)": {
+      "kind": "level",
+      "class": "live",
+      "words": "greek-tiresias has reached uncommon"
+    },
     "light(at=pond,item=lamp)": {
       "kind": "light",
       "class": "live",
@@ -30610,6 +30646,7 @@
     "item_present",
     "item_used_up",
     "knows",
+    "level",
     "light",
     "met",
     "pack_item_present",

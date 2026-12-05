@@ -70,9 +70,10 @@ describe("content added after a world was saved", () => {
     greek.avatars["greek-ismene"].poses = greek.avatars["greek-ismene"].poses.filter((p) => !p.becomes);
     delete greek.avatars["greek-colonus-keeper"].poses;
     delete greek.items["greek-doom-card"];
+    delete greek.items["greek-painting-tiresias"];
     greek.routes = greek.routes.filter((r) => !JSON.stringify(r).includes("greek-doom-card"));
     for (const list of ["avatars", "items"])
-      greek.release[list] = greek.release[list].filter((id) => !["greek-tiresias", "greek-doom-card"].includes(id));
+      greek.release[list] = greek.release[list].filter((id) => !["greek-tiresias", "greek-doom-card", "greek-painting-tiresias"].includes(id));
     const { world } = engine(version, priorContent)({ op: "create", seed: 7 });
     expect(world.actors["greek-tiresias"]).toBeUndefined();
     world.actors.vale.trust["greek-ismene"] = 2;

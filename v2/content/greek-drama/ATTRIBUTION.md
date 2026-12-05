@@ -43,6 +43,7 @@ separate code, assets, apparatus, and alignments have not been licensed by
 this attribution.
 
 Card art has its own [provenance](../../card-game/assets/greek-drama/PROVENANCE.md).
+The painting _Tiresias at the Sanctuary_ is art supplied by the owner.
 
 ## The towns and shores
 

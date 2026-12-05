@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 75,
+  "revision": 76,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -5320,6 +5320,13 @@
       "seed": "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
       "art": "assets/greek-drama/doom-card.webp"
     },
+    "greek-painting-tiresias": {
+      "name": "Tiresias at the Sanctuary",
+      "holder": "greek-rhapsode",
+      "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}],
+      "seed": "A painting of Tiresias on the sanctuary steps at dusk, the six Fates gathered close.",
+      "art": "assets/greek-drama/tiresias-sanctuary-painting.webp"
+    },
     "greek-household-token": {
       "name": "Household Token",
       "holder": "greek-baker",
@@ -9863,6 +9870,7 @@
       "greek-creon-writ",
       "greek-household-token",
       "greek-doom-card",
+      "greek-painting-tiresias",
       "greek-figs",
       "greek-wine-skin",
       "greek-wheat",

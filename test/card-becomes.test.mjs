@@ -83,6 +83,21 @@ describe("a form that becomes another person", () => {
     expect(residentForm(s, oedipus).senses).toEqual(["blind"]);
   });
 
+  it("puts the painting of Tiresias in the Bard's hands once Ismene has changed", () => {
+    const s = world(),
+      painting = "greek-painting-tiresias";
+    s.items[token].holder = ismene;
+    at(s, ismene, 4);
+    expect(s.items[painting].holder).toBe("greek-rhapsode");
+    expect(entityActive(s, painting)).toBe(false);
+    at(s, ismene, 6);
+    expect(figures(s)).toEqual([tiresias]);
+    expect(s.items[painting].holder).toBe("greek-rhapsode");
+    expect(entityActive(s, painting)).toBe(true);
+    delete s.items[painting];
+    expect(entityActive(decodeSave(JSON.stringify(s)), painting)).toBe(true);
+  });
+
   it("turns wants for Ismene into wants for Tiresias once she has changed", () => {
     const s = world();
     s.items[token].holder = ismene;
