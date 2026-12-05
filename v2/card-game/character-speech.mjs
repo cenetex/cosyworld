@@ -1,5 +1,5 @@
 import cast from "./voices.json" with { type: "json" };
-import { packEntity, expressionOf, voiced } from "./rules.mjs";
+import { people, expressionOf, voiced } from "./rules.mjs";
 import { localVoiceClient } from "./local-service.mjs";
 import { hostedVoices } from "./hosted-voices.mjs";
 import { voiceTone } from "./voice-tone.mjs";
@@ -15,7 +15,7 @@ const CACHE = "cosyworld.card-voices.v1";
 export const characterVoices = Object.freeze(
   Object.fromEntries(
     Object.entries(cast.voices).filter(
-      ([id]) => expressionOf(packEntity(id)) === "speech",
+      ([id]) => expressionOf(people[id]) === "speech",
     ),
   ),
 );
@@ -162,9 +162,9 @@ export const questLine = (world, line) =>
   );
 
 export const voicedLine = (world, line) =>
-  questLine(world, line) ||
-  (Boolean(line?.actorId) && !line.silent && chanceLine(line.actorId, line.text) &&
-    expressionOf(voiced(world, line.actorId, packEntity(line.actorId))) === "speech");
+  Boolean(line?.actorId) && !line.silent &&
+  expressionOf(voiced(world, line.actorId, people[line.actorId])) === "speech" &&
+  (questLine(world, line) || chanceLine(line.actorId, line.text));
 
 // Reveal keys include words; listening history only needs the saved occurrence.
 export const voiceLineIdentity = (line) =>

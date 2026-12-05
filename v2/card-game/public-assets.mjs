@@ -174,6 +174,9 @@ const files = [
   "player-fate-art.mjs",
   tiresiasRoadPortrait,
   ...playerFateArtAssets,
+  ...["blind", "death", "mute", "exile", "raving", "mad"].map(
+    (fate) => `assets/fates/${fate}.webp`,
+  ),
   "assets/greek-drama/ajax-mad.webp",
   "quest-action.mjs",
   "quest-card.mjs",
@@ -386,6 +389,7 @@ const files = [
   "world/lanes.mjs",
   "world/talk-knowledge.mjs",
   "world/senses.mjs",
+  "world/fate-cards.mjs",
   "world/fates.mjs",
   "world/forms.mjs",
   "world/last-walk.mjs",

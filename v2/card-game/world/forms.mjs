@@ -72,7 +72,6 @@ export const formHome = (world, id) => {
 export const homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
 export function fateTraits(world, id) {
   const traits = { ...curseForm(world, id), ...residentForm(world, id) };
-  // Earlier Greek packs represent Cassandra's Raving form with this trait alone.
   if (traits.unbelieved) traits.expression ??= "emoji";
   return traits;
 }
