@@ -1405,6 +1405,28 @@ body .card.item .art img {
   object-fit: contain;
   filter: drop-shadow(0 8px 10px #0009);
 }
+/* Fate paintings are complete skinny cards, including their border and name. */
+body .card-frame:has(> .card[data-fate]) {
+  --frame-width: calc(var(--card-height) * 208 / 952);
+}
+body .card[data-fate] {
+  border: 0;
+  border-radius: calc(var(--card-height) * 0.025);
+  background: transparent;
+}
+body .card[data-fate] .art {
+  background: none;
+}
+body .card.item[data-fate] .art img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  filter: none;
+}
+body .card[data-fate] :is(.name, .card-level) {
+  display: none;
+}
 :is(body, :where(.title-intro)) .card.avatar .art img {
   --shown: calc(var(--figure-height, 1) * 0.78);
   inset: auto;

@@ -2935,6 +2935,7 @@ function card(id) {
   el.type = "button";
   el.classList.toggle("new", !hidden && fresh.has(id));
   el.dataset.card = id;
+  if (fateCardOf(world, id)) el.dataset.fate = "true";
   if (type === "avatar")
     el.dataset.sleeping = String(Boolean(world.actors[id]?.sleeping));
   el.disabled = selectionBlocked();
