@@ -234,6 +234,7 @@ function appBoundary(sleepView, world) {
     "render",
     "blockSave",
     "unblockSave",
+    "watchPip",
   ])
     context[key] = noop;
   context.availableCards = () => [];
