@@ -1,5 +1,5 @@
 #!/bin/sh
-# .dev's releases on the data volume: docs/design/fast-deploys.md#releases-on-the-dev-volume
+# .dev's releases on the data volume
 set -eu
 
 store="${COSYWORLD_RELEASE_STORE:-/data/releases}"
