@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 91,
+  "revision": 92,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3756,7 +3756,7 @@
       "seed": "Athena asks for help with the dispute at The Court on the Areopagus.",
       "text": "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court’s ballot, or hand it to their leader so she can set a seal on the place I have offered her people.",
       "values": {
-        "greek-story-euripides-ion-object": 5
+        "greek-ion-gorgon": 5
       },
       "want": {
         "kind": "place",
@@ -4381,11 +4381,21 @@
       },
       "standoffs": false,
       "seed": "The Pythia asks for help with the dispute at Apollo’s Temple at Delphi.",
-      "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
+      "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what was in the basket before Xuthus takes the boy away. Athena keeps the Gorgon of gold, the treasury on the rock keeps the necklace of serpents, and the temple below keeps a girl’s unfinished weaving.",
       "values": {
         "greek-olive-sprig": 2,
         "greek-wool-fillets": 2
       },
+      "wants": [
+        {
+          "want": {
+            "kind": "place",
+            "target": "greek-ion-court",
+            "step": { "verb": "lay", "items": ["greek-ion-weaving", "greek-ion-gorgon", "greek-ion-serpents"] }
+          },
+          "when": [{ "kind": "choice_unset", "key": "greek-story-euripides-ion-outcome" }]
+        }
+      ],
       "tastes": {
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
@@ -5681,7 +5691,14 @@
     },
     "greek-story-euripides-ion-object": {
       "name": "Delphic cradle basket",
-      "holder": "greek-story-aeschylus-eumenides-first",
+      "holder": "greek-ion-court",
+      "home": "greek-ion-court",
+      "startsUsed": true,
+      "locked": {
+        "by": "greek-story-euripides-ion-first",
+        "consumes": ["greek-ion-weaving", "greek-ion-gorgon", "greek-ion-serpents"]
+      },
+      "absentReturn": true,
       "art": "assets/greek-drama/repertoire-greek-story-euripides-ion-object.webp",
       "seed": "The object The Pythia asks you to bring to the dispute."
     },

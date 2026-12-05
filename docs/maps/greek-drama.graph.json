@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 91,
+  "revision": 92,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -5141,6 +5141,40 @@
         }
       },
       {
+        "id": "item:greek-story-euripides-ion-object",
+        "kind": "recipe",
+        "title": "Delphic cradle basket is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-euripides-ion-first",
+          "consumes": [
+            "greek-ion-weaving",
+            "greek-ion-gorgon",
+            "greek-ion-serpents"
+          ]
+        },
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-ion-hear"
+          ],
+          "flag": [
+            "greek-story-euripides-ion-heard"
+          ],
+          "item": [
+            "greek-ion-gorgon",
+            "greek-ion-serpents",
+            "greek-ion-weaving"
+          ]
+        }
+      },
+      {
         "id": "item:greek-story-aristophanes-knights-object",
         "kind": "item",
         "title": "Covered Pantry Basket appears",
@@ -5505,6 +5539,81 @@
           ],
           "item": [
             "greek-jurors-pay"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-ion-weaving",
+        "kind": "item",
+        "title": "Unfinished Weaving appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-ion-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-ion-outcome not chosen yet",
+        "ids": "greek-story-euripides-ion-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-euripides-ion-outcome)"
+        ],
+        "live": [],
+        "prerequisites": {}
+      },
+      {
+        "id": "item:greek-ion-gorgon",
+        "kind": "item",
+        "title": "Gold Gorgon appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-ion-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-ion-outcome not chosen yet",
+        "ids": "greek-story-euripides-ion-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-euripides-ion-outcome)"
+        ],
+        "live": [],
+        "prerequisites": {}
+      },
+      {
+        "id": "item:greek-ion-serpents",
+        "kind": "item",
+        "title": "Serpent Necklace appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-story-euripides-ion-heard,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "choice_unset(key=greek-story-euripides-ion-outcome)"
+            }
+          ]
+        },
+        "words": "greek-story-euripides-ion-heard is set and greek-story-euripides-ion-outcome not chosen yet",
+        "ids": "greek-story-euripides-ion-heard is set and greek-story-euripides-ion-outcome not chosen yet",
+        "latch": [
+          "choice_unset(key=greek-story-euripides-ion-outcome)",
+          "flag(key=greek-story-euripides-ion-heard,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-story-euripides-ion-hear"
+          ],
+          "flag": [
+            "greek-story-euripides-ion-heard"
           ]
         }
       },
@@ -12469,6 +12578,9 @@
             "greek-story-euripides-ion-heard"
           ],
           "item": [
+            "greek-ion-gorgon",
+            "greek-ion-serpents",
+            "greek-ion-weaving",
             "greek-story-euripides-ion-object"
           ]
         },
@@ -12520,6 +12632,9 @@
             "greek-story-euripides-ion-heard"
           ],
           "item": [
+            "greek-ion-gorgon",
+            "greek-ion-serpents",
+            "greek-ion-weaving",
             "greek-story-euripides-ion-object"
           ],
           "resident": [
@@ -18666,6 +18781,9 @@
             "greek-story-euripides-ion-heard"
           ],
           "item": [
+            "greek-ion-gorgon",
+            "greek-ion-serpents",
+            "greek-ion-weaving",
             "greek-story-euripides-ion-object"
           ]
         },
@@ -21165,6 +21283,16 @@
         ]
       },
       {
+        "avatar": "greek-story-euripides-ion-first",
+        "kind": "place",
+        "target": "greek-ion-court",
+        "items": [
+          "greek-ion-weaving",
+          "greek-ion-gorgon",
+          "greek-ion-serpents"
+        ]
+      },
+      {
         "avatar": "greek-story-euripides-phoenician-women-first",
         "kind": "item",
         "target": "greek-heralds-wand",
@@ -23283,10 +23411,13 @@
         "readBy": [
           "act:greek-story-euripides-ion-first-answer",
           "act:greek-story-euripides-ion-second-answer",
+          "item:greek-ion-serpents",
           "resident:greek-story-euripides-ion-second"
         ],
         "gates": [
-          "resident:greek-story-euripides-ion-second"
+          "resident:greek-story-euripides-ion-second",
+          "item:greek-story-euripides-ion-object",
+          "item:greek-ion-serpents"
         ],
         "acts": [
           "act:greek-story-euripides-ion-first-answer",
@@ -23823,7 +23954,8 @@
       {
         "id": "greek-story-euripides-ion-object",
         "name": "Delphic cradle basket",
-        "holder": "greek-story-aeschylus-eumenides-first",
+        "holder": "greek-ion-court",
+        "home": "greek-ion-court",
         "consumedBy": [
           "greek-story-euripides-ion-second-answer"
         ],
@@ -24075,6 +24207,30 @@
         "id": "greek-muster-seal",
         "name": "Fleet Muster Seal",
         "holder": "greek-pagasae",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-ion-weaving",
+        "name": "Unfinished Weaving",
+        "holder": "greek-delphi",
+        "home": "greek-delphi",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-ion-gorgon",
+        "name": "Gold Gorgon",
+        "holder": "greek-story-aeschylus-eumenides-first",
+        "home": "greek-areopagus",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-ion-serpents",
+        "name": "Serpent Necklace",
+        "holder": "greek-acropolis",
+        "home": "greek-acropolis",
         "consumedBy": [],
         "readBy": []
       },
@@ -26339,6 +26495,9 @@
         "item:greek-wool-fillets",
         "resident:greek-story-euripides-ion-first"
       ],
+      "item:greek-ion-serpents": [
+        "flag:greek-story-euripides-ion-heard"
+      ],
       "item:greek-oil-flask": [
         "item:greek-agora-olives",
         "resident:greek-olive-press"
@@ -26399,6 +26558,12 @@
       "item:greek-story-euripides-hecuba-object": [
         "choice:greek-story-euripides-tauris-outcome=first",
         "choice:greek-story-euripides-tauris-outcome=second"
+      ],
+      "item:greek-story-euripides-ion-object": [
+        "item:greek-ion-gorgon",
+        "item:greek-ion-serpents",
+        "item:greek-ion-weaving",
+        "resident:greek-story-euripides-ion-first"
       ],
       "item:greek-story-sophocles-women-of-trachis-object": [
         "choice:greek-story-euripides-andromache-outcome=first",
@@ -26863,6 +27028,13 @@
       ],
       "want:greek-story-euripides-hippolytus-second": [
         "resident:greek-story-euripides-hippolytus-second"
+      ],
+      "want:greek-story-euripides-ion-first": [
+        "item:greek-ion-gorgon",
+        "item:greek-ion-serpents",
+        "item:greek-ion-weaving",
+        "place:greek-ion-court",
+        "resident:greek-story-euripides-ion-first"
       ],
       "want:greek-story-euripides-medea-first": [
         "resident:greek-story-euripides-medea-first"

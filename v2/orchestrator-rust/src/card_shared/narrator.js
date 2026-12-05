@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 91,
+        revision: 92,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6706,7 +6706,7 @@
             seed: "Athena asks for help with the dispute at The Court on the Areopagus.",
             text: "I have called citizens to hear the charge against Orestes. The Furies have followed him here from Delphi and want to know what place Athens will offer them. Give me the stone for the court\u2019s ballot, or hand it to their leader so she can set a seal on the place I have offered her people.",
             values: {
-              "greek-story-euripides-ion-object": 5
+              "greek-ion-gorgon": 5
             },
             want: {
               kind: "place",
@@ -7352,11 +7352,33 @@
             },
             standoffs: false,
             seed: "The Pythia asks for help with the dispute at Apollo\u2019s Temple at Delphi.",
-            text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
+            text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what was in the basket before Xuthus takes the boy away. Athena keeps the Gorgon of gold, the treasury on the rock keeps the necklace of serpents, and the temple below keeps a girl\u2019s unfinished weaving.",
             values: {
               "greek-olive-sprig": 2,
               "greek-wool-fillets": 2
             },
+            wants: [
+              {
+                want: {
+                  kind: "place",
+                  target: "greek-ion-court",
+                  step: {
+                    verb: "lay",
+                    items: [
+                      "greek-ion-weaving",
+                      "greek-ion-gorgon",
+                      "greek-ion-serpents"
+                    ]
+                  }
+                },
+                when: [
+                  {
+                    kind: "choice_unset",
+                    key: "greek-story-euripides-ion-outcome"
+                  }
+                ]
+              }
+            ],
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -8727,7 +8749,18 @@
           },
           "greek-story-euripides-ion-object": {
             name: "Delphic cradle basket",
-            holder: "greek-story-aeschylus-eumenides-first",
+            holder: "greek-ion-court",
+            home: "greek-ion-court",
+            startsUsed: true,
+            locked: {
+              by: "greek-story-euripides-ion-first",
+              consumes: [
+                "greek-ion-weaving",
+                "greek-ion-gorgon",
+                "greek-ion-serpents"
+              ]
+            },
+            absentReturn: true,
             art: "assets/greek-drama/repertoire-greek-story-euripides-ion-object.webp",
             seed: "The object The Pythia asks you to bring to the dispute."
           },
@@ -9013,6 +9046,53 @@
             office: "greek-pagasae",
             art: "assets/greek-drama/muster-seal.webp",
             seed: "A seal used to stamp the fleet\u2019s muster orders."
+          },
+          "greek-ion-weaving": {
+            name: "Unfinished Weaving",
+            holder: "greek-delphi",
+            home: "greek-delphi",
+            art: "assets/greek-drama/ajax-cloth.png",
+            seed: "A girl\u2019s weaving, never finished, with a Gorgon at its centre and serpents at its edge.",
+            requires: [
+              {
+                kind: "choice_unset",
+                key: "greek-story-euripides-ion-outcome"
+              }
+            ],
+            absentReturn: true
+          },
+          "greek-ion-gorgon": {
+            name: "Gold Gorgon",
+            holder: "greek-story-aeschylus-eumenides-first",
+            home: "greek-areopagus",
+            art: "assets/greek-drama/ajax-shield.png",
+            seed: "A small Gorgon\u2019s head in gold, made to hang at an infant\u2019s throat.",
+            requires: [
+              {
+                kind: "choice_unset",
+                key: "greek-story-euripides-ion-outcome"
+              }
+            ],
+            absentReturn: true
+          },
+          "greek-ion-serpents": {
+            name: "Serpent Necklace",
+            holder: "greek-acropolis",
+            home: "greek-acropolis",
+            art: "assets/greek-drama/household-token.png",
+            seed: "Two golden serpents on a chain, the heirloom of the house of Erechtheus.",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-story-euripides-ion-heard",
+                value: true
+              },
+              {
+                kind: "choice_unset",
+                key: "greek-story-euripides-ion-outcome"
+              }
+            ],
+            absentReturn: true
           },
           "greek-grapes": {
             name: "Grapes",
@@ -13058,7 +13138,7 @@
             subject: "greek-story-euripides-ion-first",
             at: "greek-ion-court",
             workId: "euripides-ion",
-            text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
+            text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what was in the basket before Xuthus takes the boy away. Athena keeps the Gorgon of gold, the treasury on the rock keeps the necklace of serpents, and the temple below keeps a girl\u2019s unfinished weaving. Return the basket to the Pythia for a witnessed opening. Give Creusa the basket to examine in private.",
             on: "talk",
             requires: [],
             effects: [
@@ -18907,6 +18987,9 @@
             "greek-healing-earth",
             "greek-spare-oar",
             "greek-muster-seal",
+            "greek-ion-weaving",
+            "greek-ion-gorgon",
+            "greek-ion-serpents",
             "greek-grapes",
             "greek-loom",
             "greek-delphi-wreath",
@@ -34059,7 +34142,6 @@
     "greek-story-euripides-bacchae-object": "greek-cithaeron-shrine",
     "greek-story-euripides-cyclops-object": "greek-sicily",
     "greek-story-euripides-hecuba-object": "greek-thrace",
-    "greek-story-euripides-ion-object": "greek-ion-court",
     "greek-story-sophocles-philoctetes-object": "greek-lemnos",
     "greek-story-sophocles-women-of-trachis-object": "greek-trachis",
     "greek-wine-skin": "greek-gate",

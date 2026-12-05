@@ -63,12 +63,13 @@ import { exits } from "../v2/card-game/world.mjs";
 import { summonTransport } from "../v2/card-game/pack-transport.mjs";
 
 const LOOP = ["greek-bread", "greek-test-figs", "greek-test-wine"];
-// The urn, the wreath, and the press's and loom's goods wait, made by nobody yet: outside this loop.
+// The urn, the wreath, the cradle basket, and the press's and loom's goods wait, made by nobody yet: outside this loop.
 const unmade = (id) =>
   !LOOP.includes(id) && !packDefinition("greek-drama").items[id]?.locked;
 const outside = [
   "greek-ash-urn",
   "greek-delphi-wreath",
+  "greek-story-euripides-ion-object",
   "greek-wine-skin",
   "greek-shelter-blanket",
 ];
