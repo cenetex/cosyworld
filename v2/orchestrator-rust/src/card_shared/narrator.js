@@ -980,6 +980,7 @@
       {
         id: "fate-blind",
         fate: "blind",
+        scatters: true,
         name: "Blind",
         seed: "I close eyes. I do not choose whose.",
         pleasure: "Find a quiet room where nobody looks at me.",
@@ -988,6 +989,7 @@
       {
         id: "fate-death",
         fate: "death",
+        scatters: true,
         name: "Death",
         seed: "I keep the end of every road. I am in no hurry.",
         pleasure: "Sit where a story ends and hear it end.",
@@ -996,6 +998,7 @@
       {
         id: "fate-mute",
         fate: "mute",
+        scatters: true,
         name: "Mute",
         seed: "I seal mouths with red wax. I say nothing.",
         pleasure: "Hear a word worth keeping.",
@@ -1004,6 +1007,7 @@
       {
         id: "fate-exile",
         fate: "exile",
+        scatters: true,
         name: "Exile",
         seed: "I row people away from home. I never row back.",
         pleasure: "See a shore I have never landed on.",
@@ -1012,6 +1016,7 @@
       {
         id: "fate-raving",
         fate: "raving",
+        scatters: true,
         name: "Raving",
         seed: "I give true words that nobody believes.",
         pleasure: "Be believed, once.",
@@ -1020,6 +1025,7 @@
       {
         id: "fate-mad",
         fate: "mad",
+        scatters: true,
         name: "Mad",
         seed: "I turn the mind in a spiral. I dance in it.",
         pleasure: "Find something that stays still.",
@@ -29382,6 +29388,7 @@
   // v2/card-game/world/fate-cards.mjs
   var DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
   var FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
+  var SCATTERED = [...humanAvatars, ...fateAvatars].filter((a) => a.scatters).map((a) => a.id);
   function formFates(form) {
     if (!form) return [];
     const fates = [];
@@ -29430,6 +29437,7 @@
   function validFateCards(world, id) {
     const actor2 = world.actors[id];
     if (actor2.curse !== void 0) return false;
+    if (actor2.scattered !== void 0 && !(Number.isSafeInteger(actor2.scattered) && actor2.scattered >= 0)) return false;
     if (actor2.curses !== void 0 && (!plain(actor2.curses) || Object.entries(actor2.curses).some(([fate, c]) => !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
       return false;
     if (actor2.fateStack !== void 0 && (!Array.isArray(actor2.fateStack) || actor2.fateStack.some((card) => !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) || typeof card.by !== "string" || !turnOk(world, card.turn))))
