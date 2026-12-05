@@ -958,7 +958,9 @@ export function packProblems(
             typeof c.value === "boolean";
           break;
         case "talked":
-          ok = keysOk(c, ["kind", "person"]) && owns(avatars, c.person);
+          ok = keysOk(c, ["kind", "person", "actor"]) &&
+            (owns(avatars, c.person) || (c.actor !== undefined && hub.avatars.includes(c.person))) &&
+            (c.actor === undefined || (owns(avatars, c.actor) && c.actor !== c.person));
           break;
         case "beaten":
           ok = keysOk(c, ["kind", "actor"]) && owns(avatars, c.actor);
@@ -1149,13 +1151,13 @@ export function packProblems(
       if (
         [
           "trusted", "traveler_is",
-          "talked",
           "knows",
           "upgraded",
           "in_hand",
           "held",
           "actor_at",
         ].includes(c?.kind) ||
+        (c?.kind === "talked" && !c.actor) ||
         (c?.kind === "holding" && c.role === "actor")
       )
         return c.kind;

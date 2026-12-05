@@ -187,7 +187,7 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
     case "talked":
       return talkedDirectly(
         s,
-        actor || senses?.player || currentActor(s),
+        c.actor ?? (actor || senses?.player || currentActor(s)),
         c.person,
       );
     case "knows": {

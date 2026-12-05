@@ -487,6 +487,54 @@
     "drop": 0.018,
     "scale": 1.128
   },
+  "assets/combat/solar-samael-attack.webp": {
+    "drop": 0.005,
+    "scale": 1.126
+  },
+  "assets/combat/solar-samael-hit.webp": {
+    "drop": 0.005,
+    "scale": 1.126
+  },
+  "assets/combat/solar-samael-guard.webp": {
+    "drop": 0.005,
+    "scale": 1.126
+  },
+  "assets/combat/solar-chamuel-attack.webp": {
+    "drop": 0.004,
+    "scale": 1.126
+  },
+  "assets/combat/solar-chamuel-hit.webp": {
+    "drop": 0.005,
+    "scale": 1.126
+  },
+  "assets/combat/solar-chamuel-guard.webp": {
+    "drop": 0.005,
+    "scale": 1.126
+  },
+  "assets/combat/solar-jophiel-attack.webp": {
+    "drop": 0.004,
+    "scale": 1.136
+  },
+  "assets/combat/solar-jophiel-hit.webp": {
+    "drop": 0.004,
+    "scale": 1.136
+  },
+  "assets/combat/solar-jophiel-guard.webp": {
+    "drop": 0.004,
+    "scale": 1.136
+  },
+  "assets/combat/solar-flit-attack.webp": {
+    "drop": 0.004,
+    "scale": 1.124
+  },
+  "assets/combat/solar-flit-hit.webp": {
+    "drop": 0.004,
+    "scale": 1.124
+  },
+  "assets/combat/solar-flit-guard.webp": {
+    "drop": 0.005,
+    "scale": 1.124
+  },
   "assets/combat/greek-guard-royal-spear-attack.webp": {
     "drop": -0.007,
     "scale": 1.204
