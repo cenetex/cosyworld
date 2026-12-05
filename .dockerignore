@@ -5,8 +5,10 @@
 !models/card-policy/
 !models/card-policy/**
 !deploy/
+deploy/*
+!deploy/entrypoint.sh
+!deploy/release-store.sh
 !v2/
-!v2/content-engine-version.txt
 !v2/scripts/
 !v2/scripts/build-card-assets.mjs
 !v2/card-game/
@@ -18,8 +20,6 @@
 !v2/ai-model-rust/src/**
 !v2/content/
 !v2/content/**
-!v2/media/
-!v2/media/**
 !v2/orchestrator-rust/
 !v2/orchestrator-rust/Cargo.toml
 !v2/orchestrator-rust/Cargo.lock
