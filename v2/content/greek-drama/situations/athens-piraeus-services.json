@@ -6,7 +6,7 @@
       "home": "greek-athens",
       "tags": ["food", "staple"],
       "absentReturn": true,
-      "art": "assets/greek-drama/grove-cup.png",
+      "art": "assets/greek-drama/agora-cheese.webp",
       "seed": "A round of hard goat cheese."
     },
     "greek-agora-olives": {

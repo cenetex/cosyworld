@@ -8566,7 +8566,7 @@
               "staple"
             ],
             absentReturn: true,
-            art: "assets/greek-drama/grove-cup.png",
+            art: "assets/greek-drama/agora-cheese.webp",
             seed: "A round of hard goat cheese."
           },
           "greek-agora-olives": {
@@ -8662,7 +8662,7 @@
           "greek-ember-pot": {
             name: "Pot of Embers",
             holder: "greek-heracles-altar",
-            art: "assets/greek-drama/libation-cup.png",
+            art: "assets/greek-drama/ember-pot.webp",
             seed: "Embers from a sacred fire, banked in a clay pot."
           },
           "greek-hearth-charcoal": {
@@ -8784,7 +8784,7 @@
               }
             ],
             name: "Cheese",
-            art: "assets/greek-drama/grove-cup.png",
+            art: "assets/greek-drama/agora-cheese.webp",
             tags: [
               "food",
               "staple"
@@ -8899,7 +8899,7 @@
               }
             ],
             name: "Cheese",
-            art: "assets/greek-drama/grove-cup.png",
+            art: "assets/greek-drama/agora-cheese.webp",
             tags: [
               "food",
               "staple"
@@ -9017,7 +9017,7 @@
               }
             ],
             name: "Cheese",
-            art: "assets/greek-drama/grove-cup.png",
+            art: "assets/greek-drama/agora-cheese.webp",
             tags: [
               "food",
               "staple"
@@ -9053,7 +9053,7 @@
             name: "Loom",
             holder: "greek-trachis",
             home: "greek-trachis",
-            art: "assets/greek-drama/ajax-tools.png",
+            art: "assets/greek-drama/loom.webp",
             tags: [
               "staple"
             ],
@@ -9252,7 +9252,7 @@
               }
             ],
             name: "Cheese",
-            art: "assets/greek-drama/grove-cup.png",
+            art: "assets/greek-drama/agora-cheese.webp",
             tags: [
               "food",
               "staple"
@@ -9364,7 +9364,7 @@
               }
             ],
             name: "Cheese",
-            art: "assets/greek-drama/grove-cup.png",
+            art: "assets/greek-drama/agora-cheese.webp",
             tags: [
               "food",
               "staple"
