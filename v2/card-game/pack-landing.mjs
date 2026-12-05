@@ -1,5 +1,5 @@
 import landings from "./pack-landings.json" with { type: "json" };
-import { crossings, packDefinition, transports, validSeed, addLog, createWorld } from "./rules.mjs";
+import { crossings, packDefinition, transports, nameOf, validSeed, addLog, createWorld } from "./rules.mjs";
 
 export function landingPack(url) {
   const address = new URL(url);
@@ -25,6 +25,13 @@ export const newRunSeed = () =>
 export function createLandingWorld(pack = null, seed = newRunSeed()) {
   const world = createWorld({ opening: !pack, seed });
   if (!pack) return world;
+  // A guided entrance starts the traveler on the public side of the crossing.
+  const approach = pack.crossings.find((c) => c.guides?.length && c.to === pack.entry);
+  if (approach) {
+    world.actors.vale.place = approach.from;
+    addLog(world, "World", `Vale arrives at ${nameOf(approach.from)}. ${approach.scenery.closed}`);
+    return world;
+  }
   // A world's own landing opens its whole pool, with everyone at home.
   if (pack.specials) {
     const pool = pack.specials.pool.map((e) => e.id);

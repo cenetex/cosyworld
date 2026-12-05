@@ -5,11 +5,11 @@
   "revision": 1,
   "name": "Solar Temple",
   "description": "Four angels share five sunlit terraces above the clouds. A smaller bronze bell is missing from the Bell Court.",
-  "entry": "solar-sun-gate",
+  "entry": "solar-cloud-landing",
   "places": {
     "solar-sun-gate": {
       "name": "Sun Gate",
-      "text": "The sundial catches the first light. Below the arch, broad steps descend to the lane behind Empty station.",
+      "text": "The sundial catches the first light. Beyond the arch, broad steps lead into the training court.",
       "persona": "Three pale steps lead past a bronze sundial. From the gate the desk lies under the left arcade. The sunlit training court opens on the right.",
       "exits": [
         "solar-ledger-arcade",
@@ -29,6 +29,9 @@
       "homeScene": {
         "actor": "solar-chamuel",
         "backdrop": "assets/solar-temple/ledger-arcade-home.webp"
+      },
+      "stage": {
+        "mark": 77
       }
     },
     "solar-practice-court": {
@@ -44,12 +47,15 @@
       "homeScene": {
         "actor": "solar-jophiel",
         "backdrop": "assets/solar-temple/practice-court-home.webp"
+      },
+      "stage": {
+        "mark": 76
       }
     },
     "solar-cloud-landing": {
       "name": "Cloud Landing",
       "text": "A purple streamer snaps above the rail. Far below, a gap in the clouds opens on the sea.",
-      "persona": "A narrow platform projects beyond the temple wall. A low parapet catches the wind. One flight of steps leads down to the practice rings.",
+      "persona": "A narrow platform projects beyond the temple wall. A low parapet catches the wind. The practice rings lie inland. A stair below the rail descends to the Divine Heights.",
       "exits": [
         "solar-practice-court"
       ],
@@ -57,6 +63,9 @@
       "homeScene": {
         "actor": "solar-flit",
         "backdrop": "assets/solar-temple/cloud-landing-home.webp"
+      },
+      "stage": {
+        "mark": 78
       }
     },
     "solar-bell-court": {
@@ -84,7 +93,10 @@
           "backdrop": "assets/solar-temple/bell-court-returned.webp",
           "homeBackdrop": "assets/solar-temple/bell-court-returned-home.webp"
         }
-      ]
+      ],
+      "stage": {
+        "mark": 22
+      }
     }
   },
   "avatars": {

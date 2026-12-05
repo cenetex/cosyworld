@@ -71,6 +71,7 @@ describe("world packs on the card table", () => {
       "lonely-forest",
       "ratiradio",
       "elysium",
+      "solar-temple",
       "shared-homes",
       "boardyai",
     ]);
