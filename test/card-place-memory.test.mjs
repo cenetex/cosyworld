@@ -36,6 +36,15 @@ describe("place memory", () => {
     expect(JSON.stringify(world.placeMemory)).toBe(before);
   });
 
+  it("keeps what only its witness learned out of the place's and the thing's memory", () => {
+    const world = createWorld();
+    deed(world, { kind: "narration", consequence: true, text: "The keeper learns the bell is gone.",
+      actorId: "keeper", entityId: "bell", locationId: "station", witnesses: ["keeper"], cast: ["keeper", "vale"] });
+    expect(witnessedBy(world, "keeper").some((r) => r.text.includes("bell is gone"))).toBe(true);
+    expect(witnessedBy(world, "vale")).toEqual([]);
+    for (const id of ["station", "bell"]) expect(memoryOf(world, id)).toEqual([]);
+  });
+
   it("is recalled only by those who saw it", () => {
     const world = createWorld();
     deed(world, { verb: "give", text: "Pip gives Vale the cloth.", actorId: "moth", targetId: "vale",
@@ -111,7 +120,7 @@ describe("loading a save from before place memory", () => {
   it("drops records it cannot trust and never refuses the world", () => {
     const { world } = legacy();
     const bad = structuredClone(world);
-    bad.placeMemory.pond.push({ seq: 999999, turn: 0, verb: null, text: "x", mentions: [], witnesses: ["vale"], landmark: false });
+    bad.placeMemory.pond.push({ seq: 999999, turn: 0, verb: null, text: "x", mentions: [], witnesses: ["vale"], landmark: false, private: false });
     bad.placeMemory["not a place!"] = [{ nonsense: true }];
     bad.placeMemory.station[0].text = 7;
     bad.placeMemory.attic = "broken";

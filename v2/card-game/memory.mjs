@@ -12,7 +12,7 @@ const MENTION_LIMIT = 24;
 const WITNESS_LIMIT = 128;
 const TEXT_LIMIT = 650;
 const LANDMARK_VERBS = ["give", "trade", "threaten", "attack", "accompany", "choose", "want_met"];
-const PLACE_MEMORY_KEYS = ["seq", "turn", "verb", "text", "mentions", "witnesses", "landmark"];
+const PLACE_MEMORY_KEYS = ["seq", "turn", "verb", "text", "mentions", "witnesses", "landmark", "private"];
 const savedId = (id) => typeof id === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/.test(id);
 
 const isDeed = (entry) =>
@@ -31,7 +31,8 @@ function witnessesOf(world, entry) {
 
 function mentionsOf(entry) {
   const ids = [entry.actorId, entry.targetId, entry.itemId, entry.receiveId, entry.ownerId, entry.entityId,
-    entry.fromLocationId, entry.destinationId, ...(entry.cast || []), ...(entry.items || []).map((item) => item.id)];
+    entry.fromLocationId, entry.destinationId,
+    ...(entry.consequence ? [] : [...(entry.cast || []), ...(entry.items || []).map((item) => item.id)])];
   return [...new Set(ids)].filter((id) => profiles[id] && id !== entry.locationId).slice(0, MENTION_LIMIT);
 }
 
@@ -52,6 +53,7 @@ export function rememberEvent(world, entry) {
     mentions: mentionsOf(entry),
     witnesses,
     landmark: !!entry.consequence || LANDMARK_VERBS.includes(entry.verb),
+    private: !!entry.consequence,
   });
   trimPlace(records);
 }
@@ -73,9 +75,9 @@ export const witnessedBy = (world, id) =>
 export function memoryOf(world, id) {
   const kind = profiles[id]?.kind;
   if (kind === "avatar") return witnessedBy(world, id);
-  if (kind === "location")
-    return placeRecords(world).filter((r) => r.place === id || r.mentions.includes(id));
-  return placeRecords(world).filter((r) => r.mentions.includes(id));
+  const open = placeRecords(world).filter((r) => !r.private);
+  if (kind === "location") return open.filter((r) => r.place === id || r.mentions.includes(id));
+  return open.filter((r) => r.mentions.includes(id));
 }
 
 export function forgetWitness(world, id) {
@@ -99,7 +101,7 @@ const validRecord = (world, r) =>
   Array.isArray(r.witnesses) && r.witnesses.length > 0 && r.witnesses.length <= WITNESS_LIMIT &&
   r.witnesses.every(savedId) && new Set(r.witnesses).size === r.witnesses.length &&
   (r.verb === null || savedId(r.verb)) &&
-  typeof r.landmark === "boolean";
+  typeof r.landmark === "boolean" && typeof r.private === "boolean";
 
 export function validPlaceMemory(world) {
   const memory = world.placeMemory;

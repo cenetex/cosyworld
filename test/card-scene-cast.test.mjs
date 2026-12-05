@@ -96,7 +96,7 @@ it("selects the same cast, speakers and remembered events as the narrative", () 
     expect(sceneChanges(world)).toEqual(stagedChanges(world));
     expect(
       cast.ids.map((id) =>
-        speechMemories(world.memories[id], {
+        speechMemories(world, id, {
           expressions: !cast.beforeFirstLight,
         }),
       ),

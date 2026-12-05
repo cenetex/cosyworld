@@ -16,7 +16,7 @@ const lived = (start, edit) => {
   return end;
 };
 const deed = (seq, text, witnesses = [RESIDENT]) =>
-  ({ seq, turn: 1, verb: "ring", text, mentions: [], witnesses, landmark: false });
+  ({ seq, turn: 1, verb: "ring", text, mentions: [], witnesses, landmark: false, private: false });
 
 describe("a new world begins with history", () => {
   it("applies the kept changes, starts its clock there and keeps only the opening's lines", () => {

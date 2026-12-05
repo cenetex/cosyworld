@@ -54,8 +54,8 @@ function grow(base, port) {
 }
 const grown = grow(content, "greek-sicily");
 const filled = (world) => {
-  expect(world.memories["greek-test-quay"]).toMatchObject({ events: [] });
-  expect(world.memories["greek-test-dock"]).toMatchObject({ events: [] });
+  expect(world.memories["greek-test-quay"]).toEqual({ text: null, turn: null });
+  expect(world.memories["greek-test-dock"]).toEqual({ text: null, turn: null });
   expect(world.crossings["greek-test-dock-ship"]).toBeTruthy();
 };
 

@@ -88,7 +88,7 @@ fn imported_save_text_reaches_the_journal_only_when_vouched_for() {
         *records = json!([]);
     }
     records.as_array_mut().unwrap().push(json!({"seq":heard,"turn":turn,"verb":null,
-        "text":format!("Pip: {INJECTION}"),"mentions":[],"witnesses":["vale"],"landmark":false}));
+        "text":format!("Pip: {INJECTION}"),"mentions":[],"witnesses":["vale"],"landmark":false,"private":false}));
     let vale = &mut save["memories"]["vale"];
     vale["innerLife"] = json!({"persona":INJECTION,"thoughts":[{"turn":0,"text":INJECTION},{"turn":1,"text":thought}],"dreams":[{"turn":0,"text":INJECTION}]});
     vale["text"] = json!(INJECTION);
