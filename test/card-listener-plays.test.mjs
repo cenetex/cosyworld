@@ -49,9 +49,11 @@ function states(seed) {
       a.kind === "accept" && a.tarot !== undefined && a.label === "Collect",
   );
   out.crossed = world = act(world, (a) => a.kind === "move" && a.target === "station");
-  out.chosen = world = act(world, (a) => a.tarot === "arcanum-1");
-  world = act(world, (a) => a.kind === "drop" && a.tarot === 0);
-  out.selling = world = act(world, (a) => a.kind === "move" && a.target === "pond");
+  expect(world.actors.listener.place).toBe("pond");
+  out.met = world = act(world, (a) => a.kind === "move" && a.target === "pond");
+  out.spread = world = talk(world);
+  out.chosen = world = act(world, (a) => a.take && a.label === "Take The Magician");
+  out.selling = world = act(world, (a) => a.kind === "drop" && a.tarot === 0);
   out.sellingReloaded = reload(world);
   world = structuredClone(world);
   world.items["willows-pipe"].holder = "vale";

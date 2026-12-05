@@ -11,7 +11,7 @@ import {
   listenerOffer,
   recordOf,
 } from "../v2/card-game/world/arcana.mjs";
-import { firstFoolProgress } from "../v2/card-game/world/arcana-record.mjs";
+import { called, firstFoolProgress, pathOwed } from "../v2/card-game/world/arcana-record.mjs";
 import {
   decodeSave,
   encodeSave,
@@ -226,14 +226,9 @@ it.each(["solo", "shared"])(
     reload();
     expect(arcana().proved).toContain(FOOL);
     expect(characterSheet(table.world).cards[0].inscription).toBe("Vale entered Void 003 empty-handed.");
-    const branches = () => cardActions(table.world, [VALE]).actions.filter((a) =>
-      ["arcanum-1", "arcanum-2"].includes(a.tarot));
-    expect(branches().map((a) => a.tarot)).toEqual(["arcanum-1", "arcanum-2"]);
-    const path = mode === "solo" ? "arcanum-1" : "arcanum-2";
-    act("accept", { tarot: path });
-    reload();
-    expect(arcana()).toMatchObject({ foolAt: "elysium-void-003", foolPath: path, need: [path] });
-    expect(arcana().spread).toMatchObject([{ card: path, face: "up" }]);
-    expect(branches()).toEqual([]);
+    expect(cardActions(table.world, [VALE]).actions.map((a) => a.kind)).toEqual(["wait"]);
+    expect(actions().filter((a) => a.tarot !== undefined)).toEqual([]);
+    expect(pathOwed(table.world, VALE)).toBe(true);
+    expect(called(table.world, VALE)).toBe(true);
   },
 );
