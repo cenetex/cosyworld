@@ -1,5 +1,6 @@
 import { conditionsMet, packPeople } from "../pack-registry.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
+import { turnForm } from "./fates.mjs";
 
 export function residentForm(world, id) {
   const person = packPeople[id];
@@ -13,8 +14,17 @@ export function residentForm(world, id) {
   );
 }
 export const fateOf = (world, id) => world?.actors?.[id]?.fate?.state ?? "alive";
-export const formHome = (world, id) =>
-  world?.actors?.[id]?.fate?.place ?? residentForm(world, id)?.home ?? null;
+export const formHome = (world, id) => {
+  const a = world?.actors?.[id];
+  if (a?.fate?.place) return a.fate.place;
+  return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
+};
+export const homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
+export const voiced = (world, id, profile) => {
+  const expression = residentForm(world, id)?.expression;
+  return expression && profile ? { ...profile, expression } : profile;
+};
+export const unbelieved = (world, id) => residentForm(world, id)?.unbelieved === true;
 export const formSenses = (world, id) => residentForm(world, id)?.senses ?? [];
 
 export function settleForms(s, nextWant) {
@@ -26,6 +36,7 @@ export function settleForms(s, nextWant) {
       if (index < 0) delete a.form;
       else a.form = index;
       if (form?.want) nextWant(a, id);
+      if (form) turnForm(s, id, a, form);
     }
     if (form?.fate === "shade" && a.place === form.home) {
       a.fate = { state: "shade", place: a.place, turn: s.turn };

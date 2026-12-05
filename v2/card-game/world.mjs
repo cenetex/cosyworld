@@ -2623,7 +2623,7 @@ function wantPlan(s, actor) {
   if (conflict) {
     const answer = (action) => (action ? { action } : idle());
     const others = fightersOf(conflict).filter((id) => id !== actor);
-    const striker = others.find((id) => conflict.hitBy?.[actor] === id);
+    const striker = others.find((id) => conflict.hitBy?.[actor] === id || (want?.step?.verb === "attack" && want.target === id));
     const foe =
       striker ||
       others.find(
@@ -2738,7 +2738,7 @@ function wantPlan(s, actor) {
   if (want.kind === "person") {
     const there = s.actors[want.target]?.place;
     if (there !== here) return go(there);
-    const talk = find("talk", (a) => a.target === want.target);
+    const talk = find(want.step?.verb === "attack" ? "threaten" : "talk", (a) => a.target === want.target);
     return talk && s.turn - s.actors[actor].lastTalk >= 1
       ? { action: talk }
       : idle();

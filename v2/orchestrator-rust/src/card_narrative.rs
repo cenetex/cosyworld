@@ -329,10 +329,8 @@ struct Entity {
     inner_life: Option<InnerLife>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     hope: Option<Hope>,
-    /// What this speaker shares with each other voice here (between.rs).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     between: Vec<between::Between>,
-    /// What this speaker notices now, chosen by the narrator (P3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     perception: Option<perception::Perception>,
     /// What this speaker remembers of the one it faces (P4).
@@ -342,6 +340,8 @@ struct Entity {
     senses: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     seed: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    expression: Option<String>,
 }
 
 /// The avatar's rule-owned hope, in their own words.
@@ -1496,7 +1496,7 @@ fn own_view(entity: &Entity, part: Part) -> String {
 /// identity rather than direction (owner, 2026-11-03). A body-language or
 /// emoji voice keeps the shape its own check reads instead.
 fn system_voice(entity: &Entity, part: Part) -> String {
-    let mode = expression::mode(&profiles()[&entity.id]);
+    let mode = expression::of(entity);
     if part == Part::Line && mode != expression::Mode::Speech {
         return expression::direction(mode, &name(&entity.id));
     }
@@ -2214,7 +2214,7 @@ impl<'a> Check<'a> {
             .collect();
         Self {
             expression: if part == Part::Line {
-                expression::mode(&profiles()[&entity.id])
+                expression::of(entity)
             } else {
                 expression::Mode::Speech
             },

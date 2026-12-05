@@ -4,6 +4,7 @@ import { checkpointed, upgradeLoaded } from "./loaded-world.mjs";
 import { privateView } from "./learning.mjs";
 import { settleHeldItems } from "./held-item.mjs";
 import { expressionKind, validExpression } from "./expression.mjs";
+import { voiced } from "./world/forms.mjs";
 // This shared adapter receives authenticated claims and presence from the host.
 import {
   createWorld,
@@ -357,7 +358,7 @@ export function dispatchShared(request) {
         !line.text.trim() ||
         line.text.length > 600 ||
         /[\u0000-\u001f\u007f]/u.test(line.text) ||
-        !validExpression(profiles[speaker], line.text)
+        !validExpression(voiced(world, speaker, profiles[speaker]), line.text)
       )
         throw new Error(
           "Each line needs a present speaker or the room, and clear text.",
