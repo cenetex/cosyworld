@@ -1,24 +1,80 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  createWorld,
-  decodeSave,
-  encodeSave,
-  legalActions,
-  nameOf,
-  play,
-} from "../v2/card-game/world.mjs";
-import { packDefinition } from "../v2/card-game/pack-registry.mjs";
-import { bookProblems } from "../v2/card-game/book-schema.mjs";
-import { knowledgeFacts } from "../v2/card-game/knowledge.mjs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const items = packDefinition("greek-drama").items;
-const WRIT = "greek-creon-writ",
-  OTHER = "greek-shovel";
-const claim = (book) => `claim:greek-drama:${book}:c0`;
+vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
+  const real = await importOriginal();
+  const item = (name, holder) => ({
+    name,
+    text: `${name}.`,
+    holder,
+    persona: `${name}.`,
+    art: "assets/book-pack/i.png",
+  });
+  const person = (name, place) => ({
+    name,
+    text: `${name}.`,
+    place,
+    home: place,
+    seed: `${name}.`,
+    portrait: "assets/book-pack/a.png",
+    tastes: { likes: "quiet", sore: "noise", reason: "Quiet." },
+  });
+  const bookPack = {
+    schemaVersion: 1,
+    id: "book-pack",
+    packId: "cosyworld.book-pack",
+    revision: 2,
+    name: "Book Test Pack",
+    description: "Invented pack for book rules.",
+    entry: "book-hall",
+    places: {
+      "book-hall": {
+        name: "Book Hall",
+        text: "Book Hall.",
+        persona: "Book Hall.",
+        exits: [],
+        backdrop: "assets/book-pack/p.png",
+      },
+    },
+    avatars: {
+      "book-scribe": person("Scribe", "book-hall"),
+      "book-guard": person("Guard", "book-hall"),
+    },
+    items: {
+      "book-writ": item("Scribe's Writ", "book-hall"),
+      "book-ledger": item("Hall Ledger", "book-hall"),
+    },
+    crossings: [
+      { id: "station-book-hall", from: "station", to: "book-hall", travelers: "any", travel: "into the hall", requires: [] },
+      { id: "book-hall-station", from: "book-hall", to: "station", travelers: "any", travel: "back to station", requires: [] },
+    ],
+    choices: [],
+    bridge: { id: "shore-book-pack", description: "Invented." },
+  };
+  return {
+    default: {
+      ...real.default,
+      packs: [...real.default.packs, bookPack],
+    },
+  };
+});
+
+const { createWorld, decodeSave, encodeSave, legalActions, nameOf, play } =
+  await import("../v2/card-game/world.mjs");
+const { packDefinition } = await import("../v2/card-game/pack-registry.mjs");
+const { bookProblems } = await import("../v2/card-game/book-schema.mjs");
+const { knowledgeFacts } = await import("../v2/card-game/knowledge.mjs");
+
+const PACK = "book-pack",
+  WRIT = "book-writ",
+  OTHER = "book-ledger",
+  AUTHOR = "book-scribe",
+  GUARD = "book-guard";
+const items = packDefinition(PACK).items;
+const claim = (book) => `claim:${PACK}:${book}:c0`;
 const said = (book) => `${items[book].name} says the gate stays shut.`;
 beforeEach(() => {
   for (const book of [WRIT, OTHER]) {
-    items[book].author = "greek-creon";
+    items[book].author = AUTHOR;
     items[book].claims = [{ id: "c0", text: said(book) }];
   }
 });
@@ -57,13 +113,13 @@ describe("the read play", () => {
     expect(legalActions(w).find((a) => a.kind === "read")).toMatchObject({
       item: WRIT,
       label: "Read",
-      text: "Vale reads Creon's Writ.",
+      text: "Vale reads Scribe's Writ.",
     });
     w = decodeSave(encodeSave(read(w)));
     expect(knows(w, "vale", claim(WRIT))).toBe("read");
     expect(knows(w, "moth", claim(WRIT))).toBeUndefined();
     const news = Object.values(w.knowledge.facts).find(
-      (f) => f.text === "Vale reads Creon's Writ.",
+      (f) => f.text === "Vale reads Scribe's Writ.",
     );
     expect(knows(w, "moth", news.id)).toBe("witnessed");
     expect(w.items[WRIT].holder).toBe("vale");
@@ -122,7 +178,7 @@ describe("a told claim", () => {
     };
     const name = (id) => (id === "vale" ? "V".repeat(60) : nameOf(id));
     expect(knowledgeFacts(w, "moth", name)).toEqual([
-      `I heard what Creon wrote: ${text}`,
+      `I heard what Scribe wrote: ${text}`,
     ]);
     expect(knowledgeFacts(w, "moth", nameOf)[0]).toMatch(/^Vale told me this/);
   });
@@ -174,7 +230,7 @@ describe("book schema", () => {
 describe("a save from before a claim changed", () => {
   const older = (w) => {
     const s = JSON.parse(encodeSave(w));
-    s.packs["greek-drama"].revision -= 1;
+    s.packs[PACK].revision -= 1;
     return JSON.stringify(s);
   };
   it.each([
@@ -183,10 +239,10 @@ describe("a save from before a claim changed", () => {
   ])("follows a reworded claim and a new author, and forgets a retired one, at %s pack revision", (_, save) => {
     const saved = save(read(at({ [WRIT]: "vale" })));
     items[WRIT].claims[0].text = "The gate opens only for the king.";
-    items[WRIT].author = "greek-guard";
+    items[WRIT].author = GUARD;
     const fact = decodeSave(saved).knowledge.facts[claim(WRIT)];
     expect(fact.text).toBe("The gate opens only for the king.");
-    expect(fact.source.author).toBe("greek-guard");
+    expect(fact.source.author).toBe(GUARD);
     delete items[WRIT].claims;
     const w = decodeSave(saved);
     expect(w.knowledge.facts[claim(WRIT)]).toBeUndefined();
