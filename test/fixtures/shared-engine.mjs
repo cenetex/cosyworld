@@ -28,6 +28,7 @@ const TOKEN_RETURNED_SINCE = 289;
 const BECOMES_SINCE = 298;
 const LAST_WALK_SINCE = 300;
 const MUTE_MOVEMENT_SINCE = 308;
+const PROPHECY_PERCENT_SINCE = 309;
 const unbecome = (pack) => {
   const avatars = Object.values(pack.avatars || {});
   for (const id of avatars.flatMap((a) => (a.poses || []).map((pose) => pose.becomes)).filter(Boolean))
@@ -108,6 +109,8 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
         a.anchored.until = [{ kind: "portrait_ready" }];
       if (version < MUTE_MOVEMENT_SINCE)
         for (const pose of a.poses || []) if (pose.expression === "movement") delete pose.expression;
+      if (version < PROPHECY_PERCENT_SINCE && a.prophesies)
+        a.prophesies = a.prophesies.map((p) => Math.min(5, Math.max(1, Math.round(p / 10))));
       if (version < PROPHECY_SINCE) delete a.prophesies;
       if (version < DOOM_CARD_SINCE) delete a.doomCard;
     }

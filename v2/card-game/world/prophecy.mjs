@@ -32,18 +32,21 @@ function takeDoomCard(s, id, level) {
     taker.doom = { by: id, turn: s.turn, tier: tierRank(level(s, card.holder)), level: level(s, card.holder), card: packPeople[id].doomCard };
 }
 
+export const doomCount = (s, percent) =>
+  Math.max(1, Math.round((Object.keys(s.actors).filter((id) => !dormant(s, id)).length * percent) / 100));
+
 export function settleProphecy(s, { level, rank, home }) {
   for (const [id, a] of Object.entries(s.actors)) {
-    const counts = packPeople[id]?.prophesies;
-    if (!counts || a.fate || dormant(s, id)) continue;
+    const shares = packPeople[id]?.prophesies;
+    if (!shares || a.fate || dormant(s, id)) continue;
     takeDoomCard(s, id, level);
     const now = level(s, id);
     const seen = (a.foretold ??= { level: now, made: 0 });
     if (now <= seen.level) continue;
     seen.level = now;
     if (s.items[packPeople[id].doomCard]) s.items[packPeople[id].doomCard].holder = id;
-    const count = counts[seen.made];
-    if (count === undefined) continue;
+    if (shares[seen.made] === undefined) continue;
+    const count = doomCount(s, shares[seen.made]);
     const doomed = Object.keys(s.actors)
       .filter((other) => doomable(s, other, id))
       .map((other) => [rank(`doom:${id}:${seen.made}:${other}`), other])

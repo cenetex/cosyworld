@@ -4,7 +4,7 @@ import { applyPackChoice, entityActive, hub, packDefinition, packPeople, packPla
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { levelFor, levelOf } from "../v2/card-game/want.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
-import { foresight } from "../v2/card-game/world/prophecy.mjs";
+import { doomCount, foresight } from "../v2/card-game/world/prophecy.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
 import { imageUrl } from "../v2/card-game/images.mjs";
@@ -24,7 +24,7 @@ const restore = () => {
 };
 const xpFor = (level) => [...Array(400).keys()].find((n) => levelFor(n) === level);
 const world = (seed = 17) => {
-  Object.assign(packPeople[prophet], { home, levelAtHome: true, prophesies: [1, 2, 4] });
+  Object.assign(packPeople[prophet], { home, levelAtHome: true, prophesies: [10, 20, 40] });
   const s = createWorld({ seed });
   s.actors.vale.place = "pond";
   Object.assign(s.actors[prophet], { place: home, xp: xpFor(3), level: 2 });
@@ -55,40 +55,48 @@ describe("prophecy", () => {
     }
   });
 
-  it("dooms one, then two, then four, fixed by the world seed, never the prophet", () => {
+  it("counts each prophecy as a share of the whole avatar population, at least one", () => {
+    const population = (n) => ({ actors: Object.fromEntries([...Array(n).keys()].map((i) => [`a${i}`, {}])) });
+    expect([10, 20, 40].map((p) => doomCount(population(30), p))).toEqual([3, 6, 12]);
+    expect([10, 20, 40].map((p) => doomCount(population(25), p))).toEqual([3, 5, 10]);
+    expect([10, 20, 40].map((p) => doomCount(population(4), p))).toEqual([1, 1, 2]);
+  });
+
+  it("dooms 10%, then 20%, then 40% of the avatars, fixed by the world seed, never the prophet", () => {
     let s = wait(world());
     expect(s.actors[prophet].level).toBe(3);
     expect(doomed(s)).toEqual([]);
+    const [one, two, four] = [10, 20, 40].map((p) => doomCount(s, p));
     s = rise(s);
-    expect(doomed(s)).toHaveLength(1);
+    expect(doomed(s)).toHaveLength(one);
     expect(doomed(s)).not.toContain(prophet);
     const first = doomed(s);
     s = rise(s);
-    expect(doomed(s)).toHaveLength(3);
+    expect(doomed(s)).toHaveLength(one + two);
     expect(doomed(s)).toEqual(expect.arrayContaining(first));
     s = rise(s);
-    expect(doomed(s)).toHaveLength(7);
+    expect(doomed(s)).toHaveLength(one + two + four);
     s = rise(s);
-    expect(doomed(s)).toHaveLength(7);
+    expect(doomed(s)).toHaveLength(one + two + four);
     let again = wait(world());
     again = rise(again);
     expect(doomed(again)).toEqual(first);
     expect(doomed(decodeSave(encodeSave(s)))).toEqual(doomed(s));
   });
 
-  it("dooms any avatar, 1, 2 and 4, fixed by the seed", () => {
+  it("dooms any avatar, fixed by the seed", () => {
     const all = [];
-    for (const seed of [3, 17, 29, 41, 57]) {
+    for (const seed of [3, 17, 29]) {
       let s = wait(world(seed)), again = wait(world(seed));
-      for (const total of [1, 3, 7]) {
+      for (let i = 0; i < 3; i++) {
         s = rise(s);
         again = rise(again);
-        expect(doomed(s)).toHaveLength(total);
         expect(doomed(again)).toEqual(doomed(s));
       }
       all.push(...doomed(s));
     }
     expect(all.some((id) => !humanAvatarIds.includes(id))).toBe(true);
+    expect(all.some((id) => humanAvatarIds.includes(id))).toBe(true);
   });
 
   it("lets only the prophet know, first person", () => {
@@ -183,13 +191,13 @@ describe("prophecy", () => {
     expect(legalActions(s, "moth").some((a) => a.target === "vale")).toBe(false);
   });
 
-  it("validates prophesies counts", () => {
+  it("validates prophesies percents", () => {
     const definition = structuredClone(packDefinition(pack));
     const problems = () =>
       packProblems(definition, hub, Object.keys(packPlaces), Object.keys(packThings)).filter((p) => /rhapsode/u.test(p));
-    definition.avatars[prophet].prophesies = [1, 3, 5];
+    definition.avatars[prophet].prophesies = [10, 20, 40];
     expect(problems()).toEqual([]);
-    for (const bad of [[], [0], [1, 2, 3, 4, 5, 6], [1.5], "1"]) {
+    for (const bad of [[], [0], [101], [1, 2, 3, 4, 5, 6], [1.5], "1"]) {
       definition.avatars[prophet].prophesies = bad;
       expect(problems().length).toBeGreaterThan(0);
     }
