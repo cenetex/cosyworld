@@ -513,7 +513,7 @@
       {
         "id": "solar-return-bell",
         "name": "Temple Bell",
-        "holder": "pond",
+        "holder": "clearing",
         "consumedBy": [],
         "readBy": []
       }

@@ -119,7 +119,8 @@ it("lands in a world without a token, then in its emptiest room", () => {
   const room = (world) => Object.keys(places).find((p) => packIdOf(p) === world && ordinary(p));
   others.forEach((id, i) => (s.items[id].holder = room(worlds[i])));
   const landing = elysiumTokenLanding(s, token);
-  expect(["badger-forest", "greek-drama"]).toContain(packIdOf(landing));
+  expect(ordinary(landing)).toBe(true);
+  expect(worlds).not.toContain(packIdOf(landing));
   const loose = (p) => Object.entries(s.items).filter(([id, i]) => i.holder === p && entityActive(s, id)).length;
   const rooms = Object.keys(places).filter((p) => packIdOf(p) === packIdOf(landing) && ordinary(p) && entityActive(s, p));
   expect(loose(landing)).toBe(Math.min(...rooms.map(loose)));

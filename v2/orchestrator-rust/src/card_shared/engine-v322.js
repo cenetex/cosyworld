@@ -3270,7 +3270,7 @@
   // v2/card-game/resident-home.mjs
   var DAY_TURNS = DAYLIGHT_TURNS * 2;
   var OFFSTAGE_STEPS = 24;
-  var worldLife = { on: true };
+  var worldLife = { on: true, visits: true };
   var own2 = (o, k) => Boolean(o) && Object.hasOwn(o, k);
   var sleepOk = (z) => z === null || Boolean(z) && Object.keys(z).sort().join() === "from,to" && [z.from, z.to].every((n) => Number.isInteger(n) && n >= 0 && n < 48) && z.from !== z.to;
   var recordOk = (r, keys) => Boolean(r) && typeof r === "object" && Object.keys(r).every((k) => keys.includes(k)) && (r.sleep === void 0 || sleepOk(r.sleep));
@@ -3296,6 +3296,15 @@
     const home = homeOf2(id, s), here = s.actors[id].place, to = action?.target;
     if (action?.kind !== "move" || !home || to === home || !entityActive(s, home)) return action || null;
     return !route(s, here, home, id) || route(s, to, home, id) ? action : null;
+  }
+  function scheduledVisit(s, id) {
+    const visit2 = packPeople[id]?.visits;
+    if (!visit2 || !worldLife.visits) return null;
+    const resident2 = s.actors[id];
+    if (!worldLife.on || resident2.fate || Object.hasOwn(resident2, "exile") || resident2.lastWalk || !wanders(s, id)) return null;
+    const hour = s.turn % DAY_TURNS;
+    const open = visit2.from < visit2.to ? hour >= visit2.from && hour < visit2.to : hour >= visit2.from || hour < visit2.to;
+    return open && entityActive(s, visit2.at) ? visit2.at : null;
   }
   function homeOf2(id, world) {
     const walk = world?.actors[id]?.lastWalk;
@@ -5290,6 +5299,7 @@
           "prophesies",
           "doomCard",
           "homeWhen",
+          "visits",
           "watchItem",
           "passWhen",
           "appearsWhen",
@@ -5662,6 +5672,13 @@
       check(owns6(places2, a.home) || mountedPlaces.includes(a.home), `avatar ${id} needs a home place in this pack`);
       check(prophesiesOk(a, id, items2), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
+      if (a.visits !== void 0) {
+        const visit2 = a.visits;
+        check(
+          keysOk(visit2, ["at", "from", "to"]) && (owns6(places2, visit2.at) || mountedPlaces.includes(visit2.at) || hub2.places.includes(visit2.at)) && intOk(visit2.from, 0, 47) && intOk(visit2.to, 0, 47) && visit2.from !== visit2.to,
+          `avatar ${id} needs a visit with a known place and clock window`
+        );
+      }
       if (a.homeWhen !== void 0) {
         check(
           keysOk(a.homeWhen, ["place", "requires", "withActor"]) && (a.homeWhen.withActor === void 0 || a.homeWhen.withActor !== id && owns6(avatars, a.homeWhen.withActor)) && owns6(places2, a.homeWhen?.place) && Array.isArray(a.homeWhen?.requires) && a.homeWhen.requires.length >= 1 && a.homeWhen.requires.length <= 4,
@@ -12237,8 +12254,14 @@
       if (!open) delete a.homeward;
       const goal = wantPlace(s, id), settled = dwelling2(s, id), roams = wanders(s, id);
       if (roams && open) settleStay(s, id, home, goal);
-      const target = ashore || (open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id) ? home : !settled && !held2(s, id) && daytime && seeks(s, id) && goal !== here ? goal : null);
-      if (!target) continue;
+      const visit2 = !a.homeward && scheduledVisit(s, id);
+      const stop = visit2 && (levelReturnHome(s, id) || visit2);
+      let target = ashore || stop;
+      if (!target && open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id))
+        target = home;
+      if (!target && !settled && !held2(s, id) && daytime && seeks(s, id))
+        target = goal;
+      if (!target || target === here) continue;
       steps += 1;
       prepareResidentLamp(s, id, target);
       const step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
@@ -12888,9 +12911,10 @@
       );
       return answer(friend && find("intercept", (a) => a.target === friend));
     }
+    const visit2 = scheduledVisit(s, actor);
     const levelHome2 = levelReturnHome(s, actor);
     if (levelHome2) {
-      const step = here === levelHome2 || dwelling2(s, actor) ? {} : stepToward(s, actor, levelHome2);
+      const step = here === levelHome2 || dwelling2(s, actor) && (!visit2 || attending(s, actor)) ? {} : stepToward(s, actor, levelHome2);
       return { ...step, action: step.action || idle().action };
     }
     const home = homeOf2(actor, s), ranged = rangeOf(s, actor) === 0;
@@ -12913,6 +12937,11 @@
       })()
     );
     if (meal) return { action: meal };
+    if (visit2 && !met2) {
+      if (here === visit2 || attending(s, actor)) return idle();
+      const step = stepToward(s, actor, visit2);
+      if (step.action?.kind === "move" && !transportPlace(step.action.target)) return step;
+    }
     if (!want) return drift();
     if (want.step?.verb === "call") return homeStep();
     if (want.step?.verb === "eat" && want.step.at && want.step.at !== here && (!travels(actor, s) && !wanders(s, actor) || keepsHome(s, actor)))

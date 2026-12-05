@@ -76,7 +76,6 @@ export function wayHome(s, id, action, route) {
   if (action?.kind !== "move" || !home || to === home || !entityActive(s, home)) return action || null;
   return !route(s, here, home, id) || route(s, to, home, id) ? action : null;
 }
-// A public visit uses ordinary walking time and never changes the resident's home.
 export function scheduledVisit(s, id) {
   const visit = packPeople[id]?.visits;
   if (!visit || !worldLife.visits) return null;

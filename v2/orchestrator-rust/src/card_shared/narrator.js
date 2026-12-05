@@ -27378,6 +27378,11 @@
             name: "Jophiel",
             place: "solar-practice-court",
             home: "solar-practice-court",
+            visits: {
+              at: "greek-divine-heights",
+              from: 4,
+              to: 19
+            },
             seed: "Jophiel, a golden-winged athlete who counts prayers in sets.",
             text: "Jophiel wants to see Chamuel. The page promised to try a lap with him and Jophiel has been saving the inside ring.",
             portrait: "assets/solar-temple/jophiel.webp",
@@ -27453,6 +27458,11 @@
             name: "Flit",
             place: "solar-cloud-landing",
             home: "solar-cloud-landing",
+            visits: {
+              at: "greek-divine-heights",
+              from: 1,
+              to: 17
+            },
             seed: "Flit, a bright-winged lookout who lands feet first and rarely quietly.",
             text: "Flit wants to tell Jophiel which current lifts a flyer clear of the landing wall. She has tried it twice today.",
             portrait: "assets/solar-temple/flit.webp",
@@ -27529,16 +27539,15 @@
           "solar-return-bell": {
             name: "Temple Bell",
             seed: "An indigo cord is knotted through its bronze crown. The loop fits the eastern bracket in the Solar Temple\u2019s Bell Court.",
-            holder: "pond",
+            holder: "clearing",
             art: "assets/solar-temple/return-bell.webp",
             scatterOutside: [
-              "pond",
               "clearing",
               "forest-cottage",
               "greek-harbor",
               "willows-landing"
             ],
-            recoverTo: "pond"
+            recoverTo: "clearing"
           }
         },
         routes: [],
@@ -27550,7 +27559,7 @@
             on: "talk",
             humanOnly: true,
             repeats: true,
-            text: "\u201CHave you seen Jophiel? I heard the bell from above the clouds. Speak with him, then come find me. I want to know who else heard it.\u201D",
+            text: "\u201CHave you seen Jophiel? There\u2019s a current just below his practice court that could lift him clear over the wall. If you speak with him, come tell me.\u201D",
             requires: [
               {
                 kind: "not",
@@ -27634,7 +27643,7 @@
             on: "talk",
             humanOnly: true,
             repeats: true,
-            text: "\u201CSo you\u2019ve spoken with Chamuel.\u201D Jophiel hands you the loose end of the rope. \u201CWalk with me from Divine Heights. We\u2019ll take the steps at your pace.\u201D",
+            text: "\u201CSo you\u2019ve spoken with Chamuel.\u201D Jophiel hands you the loose end of the rope. \u201CAt the Divine Heights, hold on to this. I\u2019ll take you up nice and slow.\u201D",
             requires: [
               {
                 kind: "trusted",
@@ -27693,7 +27702,7 @@
             on: "talk",
             humanOnly: true,
             repeats: true,
-            text: "Chamuel draws a fine line between your name and Samael\u2019s. \u201CThere. Come find me at Divine Heights. We can walk up together.\u201D",
+            text: "Chamuel draws a fine line between your name and Samael\u2019s. \u201CThere. If you\u2019re beside me at the Divine Heights, there\u2019s room under my wing.\u201D",
             requires: [
               {
                 kind: "trusted",
@@ -27800,7 +27809,7 @@
             requires: [],
             scenery: {
               open: "The angel spreads their wings. Pair them with Cloud Landing to fly up together.",
-              closed: "A high landing shows above the clouds. A temple angel who trusts you can take you there from these heights."
+              closed: "Look for Flit and Jophiel at the Divine Heights before noon. A temple angel who trusts you can carry you to Cloud Landing."
             }
           },
           {
@@ -31342,6 +31351,7 @@
           "prophesies",
           "doomCard",
           "homeWhen",
+          "visits",
           "watchItem",
           "passWhen",
           "appearsWhen",
@@ -31714,6 +31724,13 @@
       check(owns6(places2, a.home) || mountedPlaces.includes(a.home), `avatar ${id} needs a home place in this pack`);
       check(prophesiesOk(a, id, items2), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
+      if (a.visits !== void 0) {
+        const visit = a.visits;
+        check(
+          keysOk(visit, ["at", "from", "to"]) && (owns6(places2, visit.at) || mountedPlaces.includes(visit.at) || hub2.places.includes(visit.at)) && intOk(visit.from, 0, 47) && intOk(visit.to, 0, 47) && visit.from !== visit.to,
+          `avatar ${id} needs a visit with a known place and clock window`
+        );
+      }
       if (a.homeWhen !== void 0) {
         check(
           keysOk(a.homeWhen, ["place", "requires", "withActor"]) && (a.homeWhen.withActor === void 0 || a.homeWhen.withActor !== id && owns6(avatars, a.homeWhen.withActor)) && owns6(places2, a.homeWhen?.place) && Array.isArray(a.homeWhen?.requires) && a.homeWhen.requires.length >= 1 && a.homeWhen.requires.length <= 4,

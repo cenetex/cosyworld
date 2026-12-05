@@ -230,8 +230,7 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
     const effects = Array.isArray(c.effects) ? c.effects : [];
     if (c.repeats === true && c.on === "talk" && effects.length === 1 && effects[0].kind === "fetch_item")
       continue;
-    // A personal introduction can be repeated for another traveler. Its own
-    // trust threshold stops the same traveler from claiming it twice.
+    // Each traveler can earn the introduction once at each trust threshold.
     const [bond] = effects;
     if (c.repeats === true && c.on === "talk" && c.humanOnly && effects.length === 1 &&
         bond.kind === "trust" && c.requires?.some((r) => r.kind === "not" &&
