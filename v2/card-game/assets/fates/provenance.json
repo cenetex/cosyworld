@@ -1,0 +1,38 @@
+{
+  "assets": [
+    "assets/fates/blind.webp",
+    "assets/fates/death.webp",
+    "assets/fates/mute.webp",
+    "assets/fates/exile.webp",
+    "assets/fates/raving.webp",
+    "assets/fates/mad.webp"
+  ],
+  "created": "2026-12-05",
+  "status": "final",
+  "supplied_by": "owner",
+  "published_in": "https://github.com/cenetex/cosyworld/pull/3888",
+  "issue": "https://github.com/cenetex/cosyworld/issues/3883",
+  "source": {
+    "file": "fate-cards-sheet.webp",
+    "note": "Owner-supplied sheet of six fate cards side by side. Each card has its gold rule, emblem and name drawn in. The sheet itself isn't kept in the repo. Each face was cut from it at 208 by 952.",
+    "sha256": "d6af683f53422a71aa349f1dbe61f982c528f7e093afe092aef3582acde8082e",
+    "width": 1536,
+    "height": 1024
+  },
+  "cards": {
+    "blind": "Ash grey, closed eye",
+    "death": "Black, amphora",
+    "mute": "Indigo, red wax seal with lips",
+    "exile": "Ochre, oar",
+    "raving": "Violet, laurel branch with theatre masks. It is the card for the unbelieved fate, which the owner named Raving on 2026-12-05.",
+    "mad": "Crimson, gold spiral"
+  },
+  "runtime": {
+    "blind": "7cc87789629f68c527b16f6f99a658b0d3b61c509ae0d8921715c23863a10bc6",
+    "death": "93904927998d4b9ec237db885d7a464f2d7a62a7863cba32679611ef07c2f4b6",
+    "mute": "b8868f1911bd054ec7a0b22eafcb34863530c009bf96c5449a2cb153c4848336",
+    "exile": "ff5f4063e02c2a558d0654c1e63c64c98445759edb416f6159554a66b6734909",
+    "raving": "cd0502b8f407e448cb38744529abac3a728e53b2102472514bc3ad8b4016bdb8",
+    "mad": "c873715ad0437b1f130eb3ba6377398e0f57c7a53d4065272d004f2414317ebc"
+  }
+}
