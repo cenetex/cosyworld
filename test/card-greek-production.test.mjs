@@ -9,6 +9,7 @@ import {
   legalActions,
 } from "../v2/card-game/world.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
+import { ajaxChoice, ajaxTalk } from "./helpers/greek-ajax.mjs";
 import { reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
 
@@ -198,7 +199,22 @@ describe("two of each rite good are made from a fresh world", () => {
 
   it("presses the second Wine after the first is consumed, without spending Figs", () => {
     t.move("battlefield", "gate", "well").take(WATER).move("sanctuary").take(FIGS);
-    t.move("gate", "battlefield", "eleusis", at(t, GRAPES)).take(GRAPES);
+    t.move("gate", "battlefield", "eleusis");
+    const acrossSea = at(t, GRAPES) === "greek-road-royal";
+    if (acrossSea) {
+      t.move("harbor");
+      t.s = ajaxChoice(t.s, "invitation");
+      t.move("pagasae");
+      worldLife.on = true;
+      try {
+        t.s = ajaxTalk(t.s, "lane:greek-pagasae>greek-lemnos", { target: "greek-pagasae-pilot" });
+      } finally {
+        worldLife.on = false;
+      }
+      t.move("scylla", "ajax-landing");
+    }
+    t.move(at(t, GRAPES)).take(GRAPES);
+    if (acrossSea) t.move("ajax-landing", "scylla", "pagasae");
     t.move(WINE_PRESS);
     expect([OIL, WINE].every((id) => used(t, id))).toBe(true);
     expect(press(GRAPES, WINE)).toBe(true);
