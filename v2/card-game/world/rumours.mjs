@@ -24,7 +24,10 @@ function root(s, id) {
   }
   return holder;
 }
-const placeOf = (s, id) => s.actors[id]?.place ?? (s.items[id] ? placeOf(s, root(s, id)) : id);
+const placeOf = (s, id) => {
+  const holder = s.items[id] ? root(s, id) : id;
+  return s.actors[holder]?.place ?? (s.items[holder] ? null : holder);
+};
 
 function importance(s, id, r) {
   const want = s.actors[id]?.want;
