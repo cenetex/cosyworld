@@ -157,6 +157,7 @@ export function handOver(world, item, actor = "vale") {
   let next = world;
   for (const condition of pack().items[item].requires || [])
     next = meet(next, condition, actor);
+  next.usedUp = next.usedUp.filter((id) => id !== item);
   next.items[item].holder = actor;
   return next;
 }

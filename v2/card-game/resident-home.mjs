@@ -108,7 +108,7 @@ export function rangeOf(s, id) {
     return id === "vale" || forest.people[id].stops ? null : Infinity;
   if (!packPeople[id] || humanAvatar(id) || id === BOARDY) return null;
   if (s?.actors?.[id]?.fate) return 0;
-  const p = packPeople[id], unmet = p.requires && !s?.packs?.[p.packId]?.met?.[id];
+  const p = packPeople[id], unmet = p.requires?.some((c) => c.kind !== "shared_world") && !s?.packs?.[p.packId]?.met?.[id];
   return unmet || anchored(id, s) ? 0 : Infinity;
 }
 export const wanders = (s, id) =>

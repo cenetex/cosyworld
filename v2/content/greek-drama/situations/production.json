@@ -6,6 +6,21 @@
       "home": "greek-attic-farm",
       "art": "assets/greek-drama/grapes.webp",
       "tags": ["staple"],
+      "returnsTo": [
+        "greek-cithaeron",
+        "greek-oeta",
+        "greek-road-athens-eleusis",
+        "greek-road-athens-marathon",
+        "greek-road-athens-piraeus",
+        "greek-road-cithaeron-eleusis",
+        "greek-road-isthmian-grove",
+        "greek-road-oeta-pass",
+        "greek-road-royal",
+        "greek-road-sacred-way",
+        "greek-road-saronic",
+        "greek-road-thebes",
+        "greek-road-troezen-coast"
+      ],
       "absentReturn": true
     },
     "greek-press": {
