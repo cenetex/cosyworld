@@ -73,6 +73,9 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
           !Object.hasOwn(pack.avatars || {}, item.holder) && !packs.hub.places.includes(item.holder))
         item.holder = pack.entry;
     }
+    if (version < 290)
+      for (const a of Object.values(pack.avatars || {}))
+        if (a.watchItem) a.wants = a.wants.filter((stage) => stage.want.step?.verb !== "give");
     if (version < PACK_ITEM_FIELD_SINCE.combatProfile)
       for (const a of Object.values(pack.avatars || {})) {
         if (!a.watchItem) continue;

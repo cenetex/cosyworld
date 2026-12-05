@@ -573,7 +573,7 @@ describe("agreement with the Theban gate", () => {
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
     expect(exits(s, GATE, "greek-creon")).not.toContain(FIELD);
     expect(exits(s, GATE, GUARD)).toContain(FIELD);
-    expect(lockText(s, FIELD)).toBe("Talk with the Gate Guard");
+    expect(lockText(s, FIELD)).toBe("Give Wine to the Gate Guard");
   });
 });
 

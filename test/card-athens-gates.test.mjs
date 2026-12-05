@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { createWorld, exits } from "../v2/card-game/world.mjs";
 import { reload } from "./helpers/play.mjs";
@@ -23,6 +24,7 @@ describe("the Athenian roads", () => {
       s.actors[id].place = "greek-courtyard";
       s.packs["greek-drama"].met[id] = 0;
     }
+    settleGuards(s);
     s.packs["greek-drama"].met["greek-theseus"] = 0;
     for (const holder of ["vale", "greek-piraeus", "greek-colonus"]) {
       s.items["greek-olive-branch"].holder = holder;

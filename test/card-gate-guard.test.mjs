@@ -38,7 +38,7 @@ describe("the Gate Guard", () => {
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
     expect(exits(s, GATE, "greek-antigone")).not.toContain(FIELD);
     expect(exits(s, GATE, GUARD)).toContain(FIELD);
-    expect(lockText(s, FIELD)).toBe("Talk with the Gate Guard");
+    expect(lockText(s, FIELD)).toBe("Give Wine to the Gate Guard");
     expect(
       legalActions(s).find((a) => a.kind === "talk" && a.target === GUARD),
     ).toBeTruthy();
@@ -68,7 +68,7 @@ describe("the Gate Guard", () => {
     let s = lifeWorld({ place: GATE });
     s = act(s, "talk", { target: GUARD });
     expect(s.actors[GUARD].guarding).toBe(FIELD);
-    expect(lockText(s, FIELD)).toBe("Talk with the Gate Guard");
+    expect(lockText(s, FIELD)).toBe("Give Wine to the Gate Guard");
   });
 
   it("is knocked through on defeat, holds a grudge, walks back and bars again", () => {
@@ -89,7 +89,7 @@ describe("the Gate Guard", () => {
     expect(s.actors[GUARD].guarding).toBe(FIELD);
     s = act(s, "move", { target: GATE });
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
-    expect(lockText(s, FIELD)).toBe("Talk with the Gate Guard");
+    expect(lockText(s, FIELD)).toBe("Give Wine to the Gate Guard");
   });
 
   it("keeps the gate locked while he holds the writ at his post", () => {

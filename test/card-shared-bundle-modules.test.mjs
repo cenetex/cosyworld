@@ -56,6 +56,7 @@ const RULES = [
   "quest-learn.mjs",
   "radio-item.mjs",
   "reflections.mjs",
+  "gate-presence.mjs", // rules 290: physical gate presence shared by art and passage
   "resident-guard.mjs",
   "resident-home.mjs",
   "resident-sleep.mjs",

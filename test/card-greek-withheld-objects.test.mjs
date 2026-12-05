@@ -22,7 +22,7 @@ const scenes = pack.choices.flatMap((c) =>
     .map(({ item }) => ({ answer: c, at: c.at, item: ownProp(c, item) }))
     .filter(({ item }) => playObject(item)),
 );
-const authoredWant = (keeper) => keeper.want ?? keeper.wants?.[0]?.want;
+const authoredWant = (keeper) => keeper.want ?? keeper.wants?.find((stage) => !stage.when)?.want ?? keeper.wants?.[0]?.want;
 const wantedThings = (want) => want.step?.items ?? [want.target];
 
 function at(place) {

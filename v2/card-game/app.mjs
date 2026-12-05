@@ -3077,6 +3077,8 @@ function card(id) {
   if (type === "avatar") frameFigure(img);
   graphic.append(img);
   if (type === "location") {
+    const focus = stageOf(world, id).focus;
+    if (!locked && focus) img.style.objectPosition = `${focus.x ?? 50}% ${focus.y ?? 50}%`;
     graphic.dataset.timeOfDay = locationDaylight(world, id)?.phase || "day";
     renderWeather(graphic, locationWeather(world, id));
     el.dataset.locationVariant = locationVariant(world, id);

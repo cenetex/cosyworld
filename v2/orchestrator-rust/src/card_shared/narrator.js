@@ -2589,7 +2589,13 @@
                   }
                 ]
               }
-            ]
+            ],
+            stage: {
+              focus: {
+                x: 70,
+                y: 50
+              }
+            }
           },
           "greek-battlefield": {
             name: "The Exposed Battlefield",
@@ -3214,7 +3220,13 @@
                   }
                 ]
               }
-            ]
+            ],
+            stage: {
+              focus: {
+                x: 68,
+                y: 50
+              }
+            }
           },
           "greek-greek-camp": {
             name: "The Greek Camp at Troy",

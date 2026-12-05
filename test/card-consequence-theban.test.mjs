@@ -60,10 +60,7 @@ const secondRoad = [
   ["move", { target: hub }],
   ["move", { target: ship }],
   ["sail", harbor],
-  ["walk", g("courtyard")],
-  ["take", { item: g("wine-skin") }],
-  ["walk", gate],
-  ["give", { item: g("wine-skin"), target: guard }],
+  ["passGate", {}],
   ["walk", grave],
 ];
 const upgrade = "scarf";
@@ -184,6 +181,7 @@ function traveler(engine, world, actor = "vale") {
       return t;
     },
     act(kind, fields = {}, limit = 96) {
+      if (kind === "passGate") return t.passGate();
       if (kind === "walk" || kind === "sail") return t[kind](fields);
       for (let i = 0; i < limit && !t.find(kind, fields); i++)
         t.commit(t.find("wait"));
@@ -206,6 +204,14 @@ function traveler(engine, world, actor = "vale") {
           t.sail(target);
         else t.act("move", { target });
       return t;
+    },
+    passGate() {
+      t.walk(gate);
+      if (!t.find("move", { target: field })) {
+        t.walk(g("courtyard")).act("take", { item: g("wine-skin") });
+        t.walk(gate).act("give", { item: g("wine-skin"), target: guard });
+      }
+      return t.walk(field);
     },
     follow: (steps) => steps.reduce((_, step) => t.act(...step), t),
     retried(action, revision) {
@@ -260,9 +266,7 @@ function journey(name) {
   mark("hub");
   t.act("move", { target: inland }).act("move", { target: hub });
   t.act("move", { target: ship }).sail(harbor);
-  t.walk(g("courtyard")).act("take", { item: g("wine-skin") });
-  t.walk(gate).act("give", { item: g("wine-skin"), target: guard });
-  t.walk(grave);
+  t.passGate().walk(grave);
   mark("returned");
   return (journeys[name] = { engine, at, riteAction, plays: t.plays });
 }
@@ -307,8 +311,8 @@ for (const name of ["local", "shared"])
         expect(traveler(engine, world).retried(action)).toBe(false);
     }
     const away = traveler(engine, structuredClone(at.leaving)).walk(gate);
-    expect(away.world.items[writ].holder).toBe(guard);
-    expect(away.find("move", { target: field })).toBeTruthy();
+    expect(away.world.items[writ].holder).toBe(g("creon"));
+    expect(away.find("move", { target: field })).toBeFalsy();
     away.world.items[writ].holder = harbor;
     away.world = reload(away.world);
     expect(away.find("move", { target: field })).toBeUndefined();

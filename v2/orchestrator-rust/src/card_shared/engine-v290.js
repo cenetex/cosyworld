@@ -8000,9 +8000,10 @@
     switch (def.kind) {
       case "way": {
         const guard = def.guard && guardOf(s, def.at, def.id, actor);
+        const lure = isGate(def.at, def.id) && packPeople[guard]?.homeWhen?.requires?.find((c) => c.kind === "holding" && c.actor === guard)?.item;
         if (guard)
           return [
-            wantOf3(s, def, actor) ?? (isGate(def.at, def.id) ? null : factionLock(s, guard, def.guard.post, def.guard.beyond, actor)) ?? {
+            wantOf3(s, def, actor) ?? (lure ? { kind: "item", target: lure, step: { verb: "give", to: guard } } : factionLock(s, guard, def.guard.post, def.guard.beyond, actor)) ?? {
               kind: "person",
               target: guard
             }
