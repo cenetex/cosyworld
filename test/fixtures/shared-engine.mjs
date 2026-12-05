@@ -75,7 +75,6 @@ const unbeaten = (node) => {
 };
 const unopened = (node) => {
   if (!node || typeof node !== "object") return;
-  // Old engines retain the live alternative, without a permanent opening record.
   if (node.kind === "any") {
     const conditions = node.conditions.filter((c) => c.kind !== "box_opened");
     if (conditions.length === 1) {
