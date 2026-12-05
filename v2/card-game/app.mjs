@@ -2,6 +2,7 @@ import { accountStorage as localStorage, accountStorageKey } from "./account-res
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
+import { createFateHand, showResidentFates } from "./fate-hand.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { createStageScenery } from "./stage-scenery.mjs";
 import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
@@ -1295,6 +1296,7 @@ const {
   volume: $("music-volume"), settings: $("settings-screen"),
   getWorld: () => world, sharedSession, sharedWorldId, saveKey: SAVE_KEY, voicesEnabled: soundEnabled,
 });
+const showFates = createFateHand($("fate-hand"), $("fate-announcement"), (turn) => sfx.card("settle", turn), reducedMotion);
 let leavingReading = false;
 const leaveReading = () => { leavingReading = true; };
 const narrator = createNarrator({
@@ -2891,7 +2893,7 @@ function updateCardSelection(frame) {
     frame.hidden = places[frame.dataset.holder]
       ? !expandedHolders.has(frame.dataset.holder)
       : !raised && !expandedHolders.has(frame.dataset.holder);
-  if (held.length) {
+  if (held.length || frame.querySelector(".held-fates")) {
     frame.dataset.expanded = String(expandedHolders.has(id));
     button.setAttribute("aria-expanded", String(expandedHolders.has(id)));
   }
@@ -3198,17 +3200,16 @@ function card(id) {
     );
   }
   if (!locked && (people[id] || places[id])) {
-    const held = availableCards(world).filter(
-      (item) => tableHolder(world, item) === id,
-    );
-    if (held.length && !hidden) {
+    if (!hidden && id !== currentActor(world)) showResidentFates(frame, world.actors[id]?.fateCards, name);
+    const held = availableCards(world).filter((item) => tableHolder(world, item) === id);
+    if (!hidden && (held.length || frame.querySelector(".held-fates"))) {
       frame.dataset.inventory = String(held.length);
       frame.dataset.expanded = String(expandedHolders.has(id));
       el.setAttribute("aria-expanded", String(expandedHolders.has(id)));
       const named = held.filter((item) => !cardIsClosed(item)).map(nameOf);
       if (named.length < held.length)
         named.push(`${held.length - named.length} covered`);
-      if (!hidden)
+      if (held.length)
         observation.textContent += ` ${places[id] ? "Contains" : "Carries"} ${named.join(", ")}. Select to show these cards.`;
       const item = id === placeHere() ? featuredRoomItem ?? held.find((id) => !isStackedLock(id) && !packTucked(id)) : held[0];
       if (item) {
@@ -4486,6 +4487,7 @@ function render() {
   ringHeard();
   music.setRadio(radioAudible(world, currentActor(world)));
   if (covering) return;
+  showFates(world, currentActor(world), renderedHandPlace === null);
   sleepView.observe(world, currentActor(world));
   readView.observe(world, currentActor(world));
   music.setRoom(
@@ -4497,9 +4499,7 @@ function render() {
   const focused = document.activeElement?.dataset.card,
     scroll = $("hand").scrollLeft;
   $("hand").dataset.presentedRevision = String(world.revision);
-  $("place-title").textContent = knownName(
-    world.actors[currentActor(world)].place,
-  );
+  $("place-title").textContent = knownName(placeHere());
   if (rowCollapsed) expandedHolders.clear();
   else
     for (const id of selected) {
