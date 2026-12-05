@@ -1,4 +1,5 @@
 import { controlledByHuman } from "../human-cast.mjs";
+import { wanders } from "../resident-home.mjs";
 import { crossings, entityActive, packDefinitions } from "../pack-registry.mjs";
 import { courseToward, transportPlace, VOYAGE } from "../pack-transport.mjs";
 import { places } from "./catalog.mjs";
@@ -57,7 +58,7 @@ export function reachable(s, actor, within = null) {
   const from = s.actors[actor].place,
     seen = new Set([from]),
     queue = [from],
-    sails = controlledByHuman(s, actor);
+    sails = controlledByHuman(s, actor) || !wanders(s, actor);
   for (let i = 0; i < queue.length; i++)
     for (const next of exits(s, queue[i], actor))
       if (!seen.has(next) && entityActive(s, next) &&

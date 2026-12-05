@@ -2811,11 +2811,10 @@
     });
   }
   var swapped = (x, from, to) => x === from ? to : x === to ? from : x;
-  function swapIds(v, from, to, seen = /* @__PURE__ */ new WeakSet()) {
-    if (!v || typeof v !== "object" || seen.has(v)) return;
-    seen.add(v);
+  function swapIds(v, from, to) {
+    if (!v || typeof v !== "object") return;
     for (const key2 of Object.keys(v)) {
-      swapIds(v[key2], from, to, seen);
+      swapIds(v[key2], from, to);
       v[key2] = swapped(v[key2], from, to);
     }
     if (Array.isArray(v)) return;
@@ -7244,7 +7243,7 @@
     const way = guardedWay(from, to);
     if (!way) return null;
     const [post, beyond] = way;
-    if (isGate(post, beyond)) return gateGuard(s, from, to, traveller);
+    if (isGate(post, beyond)) return from === post ? gateGuard(s, from, to, traveller) : null;
     for (const id of guardians) {
       const a = s.actors[id];
       if (id === traveller || a?.guarding !== beyond || a.place !== post || !entityActive(s, id))
@@ -10093,7 +10092,7 @@
     return null;
   }
   function reachable(s, actor, within = null) {
-    const from = s.actors[actor].place, seen = /* @__PURE__ */ new Set([from]), queue = [from], sails = controlledByHuman(s, actor);
+    const from = s.actors[actor].place, seen = /* @__PURE__ */ new Set([from]), queue = [from], sails = controlledByHuman(s, actor) || !wanders(s, actor);
     for (let i = 0; i < queue.length; i++)
       for (const next of exits(s, queue[i], actor))
         if (!seen.has(next) && entityActive(s, next) && (sails || !transportPlace(next)) && (!within || within(next))) {
