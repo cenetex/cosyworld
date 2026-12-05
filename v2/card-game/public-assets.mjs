@@ -367,6 +367,7 @@ const files = [
   "world/dwell.mjs",
   "world/geography.mjs",
   "world/routing.mjs",
+  "world/social.mjs",
   "world/home.mjs",
   "world/offers.mjs",
   "world/rumours.mjs",
