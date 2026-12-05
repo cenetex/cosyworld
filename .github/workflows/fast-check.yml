@@ -40,7 +40,7 @@ jobs:
           BASE: ${{ inputs.base }}
         run: |
           base="$BASE"
-          git cat-file -e "$base^{commit}" 2>/dev/null || base="$GITHUB_SHA~1"
+          [ "$base" != "$GITHUB_SHA" ] && git cat-file -e "$base^{commit}" 2>/dev/null || base="$GITHUB_SHA~1"
           git diff --name-only "$base" "$GITHUB_SHA" > "$RUNNER_TEMP/changed.txt"
           cat "$RUNNER_TEMP/changed.txt"
       # The budget, ratchet and ceilings measure the newest merge alone.
@@ -127,7 +127,7 @@ jobs:
           SHARD: ${{ matrix.shard }}/8
         run: |
           base="$BASE"
-          git cat-file -e "$base^{commit}" 2>/dev/null || base="$GITHUB_SHA~1"
+          [ "$base" != "$GITHUB_SHA" ] && git cat-file -e "$base^{commit}" 2>/dev/null || base="$GITHUB_SHA~1"
           git diff --name-only "$base" "$GITHUB_SHA" > "$RUNNER_TEMP/changed.txt"
           mapfile -t files < <(node scripts/select-unit-tests.mjs "$RUNNER_TEMP/changed.txt")
           echo "Unit tests: ${files[*]}"
