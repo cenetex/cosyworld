@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { createWorld, legalActions } from "../v2/card-game/world.mjs";
 import { packDefinition, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
+import { scheduledVisit } from "../v2/card-game/resident-home.mjs";
 import { talkedDirectly } from "../v2/card-game/conversation.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
@@ -61,4 +62,13 @@ it.each([0, 48])("crosses from a fresh outdoor landing, starting introductions a
   world = act(world, fly);
   expect(world.actors.vale.place).toBe(pack.entry);
   expect(world.actors[flit].place).toBe(pack.entry);
+});
+
+it("leaves an exiled angel's days to the ordinary Fates", () => {
+  const world = createWorld({ seed: 7 });
+  world.turn = 8;
+  const angel = world.actors["solar-flit"];
+  expect(scheduledVisit(world, "solar-flit")).toBe("greek-divine-heights");
+  angel.exile = null;
+  expect(scheduledVisit(world, "solar-flit")).toBeNull();
 });
