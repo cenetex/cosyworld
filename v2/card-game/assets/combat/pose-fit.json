@@ -527,15 +527,15 @@
     "drop": -0.005,
     "scale": 1.204
   },
-  "assets/combat/greek-guard-theban-spear-attack.webp": {
+  "assets/combat/greek-guard-theban-spear-v2-attack.webp": {
     "drop": -0.003,
     "scale": 1.313
   },
-  "assets/combat/greek-guard-theban-spear-guard.webp": {
-    "drop": -0.001,
+  "assets/combat/greek-guard-theban-spear-v2-guard.webp": {
+    "drop": 0.023,
     "scale": 1.313
   },
-  "assets/combat/greek-guard-theban-spear-hit.webp": {
+  "assets/combat/greek-guard-theban-spear-v2-hit.webp": {
     "drop": -0.001,
     "scale": 1.313
   },

@@ -671,8 +671,7 @@ export function sceneStaging(
           ? "sleep"
           : movement
             ? "walk"
-            : // A standing guard holds the Brace pose (rules 100).
-              world.actors[id]?.guarding
+            : world.actors[id]?.guarding
               ? "guard"
               : ["threaten", "guard", "attack"].includes(act?.verb)
                 ? act.verb

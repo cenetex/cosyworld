@@ -1367,6 +1367,33 @@
       "phone": "assets/combat/greek-guard-theban-spear-hit.webp",
       "phoneHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8"
     },
+    "assets/combat/greek-guard-theban-spear-v2-attack.webp": {
+      "sourceHash": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12",
+      "stage": "assets/combat/greek-guard-theban-spear-v2-attack.webp",
+      "stageHash": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12",
+      "card": "assets/optimized/card/webp/combat/greek-guard-theban-spear-v2-attack.webp",
+      "cardHash": "446d6e0d602cffb4158c8be52e3dde00865ec4dd7651101d3bb4086f0e37b7bf",
+      "phone": "assets/combat/greek-guard-theban-spear-v2-attack.webp",
+      "phoneHash": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12"
+    },
+    "assets/combat/greek-guard-theban-spear-v2-guard.webp": {
+      "sourceHash": "53b0f8351784cc5ad4d0ea6d9459f11bd97c2b9d5d40e96b1ecd637fb2a0bb87",
+      "stage": "assets/combat/greek-guard-theban-spear-v2-guard.webp",
+      "stageHash": "53b0f8351784cc5ad4d0ea6d9459f11bd97c2b9d5d40e96b1ecd637fb2a0bb87",
+      "card": "assets/optimized/card/webp/combat/greek-guard-theban-spear-v2-guard.webp",
+      "cardHash": "65dbd41a9300b29aae9276a8daffaf49ec5345d38658ae7ef38ad9fcdefa0629",
+      "phone": "assets/optimized/phone/webp/combat/greek-guard-theban-spear-v2-guard.webp",
+      "phoneHash": "259708b568620bd1ec7f9f7d62ec522d81c7f5b621e3b63cfb49ee3febc45207"
+    },
+    "assets/combat/greek-guard-theban-spear-v2-hit.webp": {
+      "sourceHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8",
+      "stage": "assets/combat/greek-guard-theban-spear-v2-hit.webp",
+      "stageHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8",
+      "card": "assets/optimized/card/webp/combat/greek-guard-theban-spear-v2-hit.webp",
+      "cardHash": "554bdedf8ccfa9ca2e16ee1718e462ddfe9cd23a42703b3fbd9c490254dd9742",
+      "phone": "assets/combat/greek-guard-theban-spear-v2-hit.webp",
+      "phoneHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8"
+    },
     "assets/combat/greek-helen-egypt-attack.webp": {
       "sourceHash": "4c53bd21557d13664c2bbfaade3e4ce908ad8e67c5a10ab67d4fb914d95e54d5",
       "stage": "assets/combat/greek-helen-egypt-attack.webp",
