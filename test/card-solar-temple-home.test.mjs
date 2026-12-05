@@ -41,3 +41,19 @@ it.each(homes)("%s has one revealed home figure and an ordinary roaming portrait
   world.actors.vale.place = "solar-sun-gate";
   expect(actors()).toContain(angel);
 });
+
+it("keeps the returned bell in the painting when Samael leaves or sleeps", () => {
+  const world = createWorld();
+  const room = "solar-bell-court", angel = "solar-samael";
+  world.actors.vale.place = room;
+  world.items["solar-return-bell"].holder = room;
+  const empty = "./assets/solar-temple/bell-court-returned.webp";
+  expect(currentScene(world).background).toBe("./assets/solar-temple/bell-court-returned-home.webp");
+  expect(sceneStaging(world, { cast: ["vale", angel] }).actors.map(({ id }) => id)).not.toContain(angel);
+  expect(currentScene(world, null, { covered: (id) => id === angel }).background).toBe(empty);
+  world.actors[angel].sleeping = { since: 0, until: 1, place: room };
+  expect(currentScene(world).background).toBe(empty);
+  delete world.actors[angel].sleeping;
+  world.actors[angel].place = "solar-sun-gate";
+  expect(currentScene(world).background).toBe(empty);
+});

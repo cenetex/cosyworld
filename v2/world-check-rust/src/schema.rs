@@ -105,10 +105,18 @@ pub(crate) struct Place {
     #[serde(default)]
     pub requires: Vec<Record>,
     #[serde(default)]
-    pub backdrops: Vec<Record>,
+    pub backdrops: Vec<StateBackdrop>,
     #[serde(default)]
     pub music: Vec<Record>,
     pub music_mode: Option<MusicMode>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct StateBackdrop {
+    pub backdrop: String,
+    pub requires: Vec<Record>,
+    pub home_backdrop: Option<String>,
 }
 
 #[derive(Deserialize, JsonSchema)]
