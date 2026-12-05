@@ -606,5 +606,21 @@
   "assets/combat/greek-guard-oedipus-spear-hit.webp": {
     "drop": -0.01,
     "scale": 1.208
+  },
+  "assets/combat/greek-heracles-bow-attack.webp": {
+    "drop": -0.053,
+    "scale": 1
+  },
+  "assets/combat/greek-heracles-bow-guard.webp": {
+    "drop": -0.042,
+    "scale": 1
+  },
+  "assets/combat/greek-heracles-bow-hit.webp": {
+    "drop": -0.048,
+    "scale": 1
+  },
+  "assets/combat/greek-odysseus-bow-guard.webp": {
+    "drop": -0.011,
+    "scale": 1
   }
 }

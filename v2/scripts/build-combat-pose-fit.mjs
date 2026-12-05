@@ -6,6 +6,7 @@
 import { writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import { spearGuards } from "../card-game/cast-combat-art.mjs";
+import { bowCombatIdentities } from "../card-game/bow-art.mjs";
 import roster from "../card-game/assets/combat/cast-roster.json" with { type: "json" };
 
 const root = new URL("../card-game/", import.meta.url);
@@ -32,7 +33,7 @@ async function figure(path) {
 
 const round = (n) => Math.round(n * 1000) / 1000;
 const fits = {};
-for (const identity of [...roster.identities, ...spearGuards]) {
+for (const identity of [...roster.identities, ...spearGuards, ...bowCombatIdentities]) {
   if (identity.presentation === "backdrop") continue;
   const plain = await figure(identity.reference);
   const poses = await Promise.all(

@@ -17,6 +17,7 @@ import { residentMoodAssets } from "./mood-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { BENCH, SCENE } from "./settings-cards.mjs";
 import { playerFateArtAssets } from "./player-fate-art.mjs";
+import { bowPortraitAssets } from "./bow-art.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
@@ -176,6 +177,8 @@ const files = [
   "rarity-portraits.mjs",
   ...rarityPortraitAssets,
   "tiresias-art.mjs",
+  "bow-art.mjs",
+  ...bowPortraitAssets,
   "player-fate-art.mjs",
   tiresiasRoadPortrait,
   ...playerFateArtAssets,

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { chooseHeldItem } from "../v2/card-game/held-item.mjs";
+import { existsSync } from "node:fs";
+import { portrait } from "../v2/card-game/scene.mjs";
+import { combatPortrait } from "../v2/card-game/combat-portraits.mjs";
+import { sleepingPortrait } from "../v2/card-game/sleep-portraits.mjs";
+import { publicAssets } from "../v2/card-game/public-assets.mjs";
+import { imageUrl } from "../v2/card-game/images.mjs";
+import { nativePortraitFacing, flipStagePortrait, portraitFraming } from "../v2/card-game/portrait-facing.mjs";
 import {
   bowIdentities, bowPortrait, bowCombatArt, bowEmbeddedProp,
   bowPortraitAssets, heroBowItem,
@@ -68,5 +75,33 @@ describe("held hero bow art", () => {
     expect(new Set(bowPortraitAssets).size).toBe(8);
     expect(bowEmbeddedProp(fixture("greek-ajax-odysseus"), "greek-ajax-odysseus", "cloth")).toBe(false);
     expect(bowPortrait(null, "greek-ajax-odysseus")).toBeNull();
+  });
+
+  it.each(bowIdentities)("stages $id's bow only until the item is released, preserving sleep", (identity) => {
+    const id = identity.actorIds[0], world = fixture(id);
+    expect(portrait(id, null, world)).toBe(`./${identity.reference}`);
+    for (const pose of identity.poses)
+      expect(combatPortrait(id, pose, portrait(id, null, world), "left")).toBe(`./${identity.files[pose]}`);
+    world.actors[id].sleeping = { since: 0, place: world.actors[id].place, until: 10 };
+    const asleep = sleepingPortrait(world, id);
+    expect(portrait(id, null, world)).toBe(`./${asleep || identity.identityReference}`);
+    delete world.actors[id].sleeping;
+    world.items[heroBowItem].holder = world.actors[id].place;
+    expect(portrait(id, null, world)).toBe(`./${identity.identityReference}`);
+  });
+
+  it.each(bowPortraitAssets)("publishes %s at all sizes with complete phone framing", (file) => {
+    const published = new Set(publicAssets.map((asset) => asset.file));
+    expect(published.has(file)).toBe(true);
+    expect(nativePortraitFacing(file)).toBe("left");
+    expect(flipStagePortrait(file, "right")).toBe(true);
+    expect(portraitFraming(file)).toBe("wide");
+    for (const size of ["stage", "card", "phone"]) {
+      const url = new URL(imageUrl(`./${file}`, size));
+      const path = url.pathname.split("/card-game/").at(-1);
+      expect(published.has(path), `${size}: ${path}`).toBe(true);
+      expect(existsSync(url)).toBe(true);
+      if (size !== "stage") expect(path).toContain(`/optimized/${size}/`);
+    }
   });
 });

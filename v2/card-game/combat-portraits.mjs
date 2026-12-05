@@ -7,6 +7,7 @@ import { portraitFormForSource } from "./rarity-portraits.mjs";
 import { castCombatStem } from "./cast-combat-art.mjs";
 import { fightPortrait } from "./mood-art.mjs";
 import { tiresiasCombatArt } from "./tiresias-art.mjs";
+import { bowCombatArt } from "./bow-art.mjs";
 import poseFit from "./assets/combat/pose-fit.json" with { type: "json" };
 
 const players = new Set(humanAvatarIds);
@@ -17,6 +18,8 @@ export function combatPortrait(id, pose, source, facing) {
   // Art a maker-made avatar brings for strike, brace and hit comes first.
   const own = poses.includes(pose) && fightPortrait(id, pose);
   if (own) return `./${own}`;
+  const bow = bowCombatArt(id, pose, source);
+  if (bow) return `./${bow}`;
   const tierArt = tiresiasCombatArt(id, pose, source);
   if (tierArt) return `./${tierArt}`;
   const form = portraitFormForSource(id, source),

@@ -6,6 +6,7 @@ import { castCombatFacings, spearGuards } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { tiresiasPortraitAssets, tiresiasCombatAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
 import { playerShadeAssets } from "./player-fate-art.mjs";
+import { bowPortraitAssets } from "./bow-art.mjs";
 const groups = {
   right: [
     ...playerShadeAssets,
@@ -55,6 +56,7 @@ const groups = {
     ),
   ],
   left: [
+    ...bowPortraitAssets,
     ...["samael", "chamuel", "jophiel", "flit"].flatMap((name) =>
       ["", "-happy", "-sad"].map((pose) => `assets/solar-temple/${name}${pose}.webp`),
     ),
@@ -253,6 +255,7 @@ export function flipStagePortrait(cutout, facing) {
 
 // Broad silhouettes keep their whole face and arms inside a narrow scene.
 const widePortraits = new Set([
+  ...bowPortraitAssets,
   ...tiresiasCombatAssets,
   ...sleepPortraitAssets,
   "assets/lonely-forest/skull.png",

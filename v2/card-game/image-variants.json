@@ -1340,6 +1340,33 @@
       "phone": "assets/optimized/phone/webp/combat/greek-helen-egypt-hit.webp",
       "phoneHash": "5d8b40009514a4304d715e300d537a783819d58735a509cf1230d5846ddba28a"
     },
+    "assets/combat/greek-heracles-bow-attack.webp": {
+      "sourceHash": "5a7e8fb3a7d338ee73b5fbe55fb930a35f288d98f530fd1f530cc74d45590cf9",
+      "stage": "assets/combat/greek-heracles-bow-attack.webp",
+      "stageHash": "5a7e8fb3a7d338ee73b5fbe55fb930a35f288d98f530fd1f530cc74d45590cf9",
+      "card": "assets/optimized/card/webp/combat/greek-heracles-bow-attack.webp",
+      "cardHash": "1aee0407ddca35b592ee50edbc0881bb66107df92e634d46cce32fc1ba5d28c6",
+      "phone": "assets/optimized/phone/webp/combat/greek-heracles-bow-attack.webp",
+      "phoneHash": "fbc9f5925f569a151f0f3669f9dffa388d52cc94984ad2c214ba6ea97b3f051f"
+    },
+    "assets/combat/greek-heracles-bow-guard.webp": {
+      "sourceHash": "6186b2c24d98f0416d2e4df248be03a12ff40d93dc3e130620ff19a8299e758c",
+      "stage": "assets/combat/greek-heracles-bow-guard.webp",
+      "stageHash": "6186b2c24d98f0416d2e4df248be03a12ff40d93dc3e130620ff19a8299e758c",
+      "card": "assets/optimized/card/webp/combat/greek-heracles-bow-guard.webp",
+      "cardHash": "3f1c7b5a17738c5eaacb78f29c01087de06f81a8c9b79a5143c7ad6e5de41ce6",
+      "phone": "assets/optimized/phone/webp/combat/greek-heracles-bow-guard.webp",
+      "phoneHash": "bdf3faa7454de22674ef8d3a853f4ed8bcae25395f396ae911e53d3e83eaa692"
+    },
+    "assets/combat/greek-heracles-bow-hit.webp": {
+      "sourceHash": "d58c7444ad732cb93c9b9ebd82ce15595dc54e8daeffe25b456dd5225f2b7088",
+      "stage": "assets/combat/greek-heracles-bow-hit.webp",
+      "stageHash": "d58c7444ad732cb93c9b9ebd82ce15595dc54e8daeffe25b456dd5225f2b7088",
+      "card": "assets/optimized/card/webp/combat/greek-heracles-bow-hit.webp",
+      "cardHash": "1b559a2be477693579a81b27d2546f80c0088d0b408cba9a24a2f8fbe604eed9",
+      "phone": "assets/optimized/phone/webp/combat/greek-heracles-bow-hit.webp",
+      "phoneHash": "834dee5c45f24bf05bb9be3e8d05e1e25db5cb456f63b96a15cbf69889f537f0"
+    },
     "assets/combat/greek-household-witness-attack.webp": {
       "sourceHash": "0015abb468548f7afbb01197f238aa3591bf693e331a75b2c53ab003bfdd6ec4",
       "stage": "assets/combat/greek-household-witness-attack.webp",
@@ -1501,6 +1528,33 @@
       "cardHash": "dd809e2de5e24411f9f6d860338c8c9f290fb9fa519fcab048dd7fcfb1369780",
       "phone": "assets/optimized/phone/webp/combat/greek-menelaus-egypt-hit.webp",
       "phoneHash": "ffc4a133219736c8b5a69029c3f621b198d26e48a9dab7729297288ab2e649f9"
+    },
+    "assets/combat/greek-odysseus-bow-attack.webp": {
+      "sourceHash": "e745ead9b287468fa9b17a2a7b62b0b571fd90cddf7df912a74fd7183ffa2c3d",
+      "stage": "assets/combat/greek-odysseus-bow-attack.webp",
+      "stageHash": "e745ead9b287468fa9b17a2a7b62b0b571fd90cddf7df912a74fd7183ffa2c3d",
+      "card": "assets/optimized/card/webp/combat/greek-odysseus-bow-attack.webp",
+      "cardHash": "13775e9973447b49a1ed422a37188758637843dd4d83e6fb43441c993dc1ad16",
+      "phone": "assets/optimized/phone/webp/combat/greek-odysseus-bow-attack.webp",
+      "phoneHash": "bc9b1c68cde94a80cc7dd5d238cdbaacc6d00873f05ac8c8420c9e59e615cd73"
+    },
+    "assets/combat/greek-odysseus-bow-guard.webp": {
+      "sourceHash": "cb5bbf29e10f8e62a975f17583048321e49f4bca2628590f579f5115d580a939",
+      "stage": "assets/combat/greek-odysseus-bow-guard.webp",
+      "stageHash": "cb5bbf29e10f8e62a975f17583048321e49f4bca2628590f579f5115d580a939",
+      "card": "assets/optimized/card/webp/combat/greek-odysseus-bow-guard.webp",
+      "cardHash": "24206796409b3e1c6474dd56a9bccb19a9d9fba988bb3e93036053636ef98cbf",
+      "phone": "assets/optimized/phone/webp/combat/greek-odysseus-bow-guard.webp",
+      "phoneHash": "c5848e6c5fb9d7d0bf0e72acfcd2bbba428c437ef3125d020b0a0cdc036afbe0"
+    },
+    "assets/combat/greek-odysseus-bow-hit.webp": {
+      "sourceHash": "fe3cdb500ec2bef4f47c3933b3d97ccb3e4e1a6a6a394746e13e3cf05dfb2d43",
+      "stage": "assets/combat/greek-odysseus-bow-hit.webp",
+      "stageHash": "fe3cdb500ec2bef4f47c3933b3d97ccb3e4e1a6a6a394746e13e3cf05dfb2d43",
+      "card": "assets/optimized/card/webp/combat/greek-odysseus-bow-hit.webp",
+      "cardHash": "deff9e5ddf27bd9573403985c05b75f8b031c52b267c49a8e84a2da4b5e57206",
+      "phone": "assets/optimized/phone/webp/combat/greek-odysseus-bow-hit.webp",
+      "phoneHash": "6db96d6799bc2d68be636d4e83c274174aa3f53d9257d9bf5ecd800b7046b78b"
     },
     "assets/combat/greek-orestes-aeschylus-attack.webp": {
       "sourceHash": "67fae691176a2c2ee924b8c2750c5bf3e7eb2db189d7c3949090d48861a25197",
@@ -4112,6 +4166,15 @@
       "phone": "assets/optimized/phone/webp/greek-drama/helen-egypt-tomb-day.webp",
       "phoneHash": "aa2088af9d0c823ffb59f39506293da222a563f5f17d612799429ef9cabf015f"
     },
+    "assets/greek-drama/heracles-bow.webp": {
+      "sourceHash": "b2d5055f9cd77d4b1dc25a2bf3d314966e9c67554f4c6ae1ddf8d11685e09b39",
+      "stage": "assets/greek-drama/heracles-bow.webp",
+      "stageHash": "b2d5055f9cd77d4b1dc25a2bf3d314966e9c67554f4c6ae1ddf8d11685e09b39",
+      "card": "assets/optimized/card/webp/greek-drama/heracles-bow.webp",
+      "cardHash": "b4331b11564c3bbc8ef604acc1b235f9fdc1853cf52fd5105af709a70b951bcf",
+      "phone": "assets/optimized/phone/webp/greek-drama/heracles-bow.webp",
+      "phoneHash": "94550af517fdaa1e38cf32de8e4976df4971c000b260f2c12c865bab26f45131"
+    },
     "assets/greek-drama/heralds-wand.webp": {
       "sourceHash": "c748bc6ded4c1ab82cacd1764ff30ca8e192a575cb575cb668b0c38fccf32e73",
       "stage": "assets/greek-drama/heralds-wand.webp",
@@ -4372,6 +4435,15 @@
       "cardHash": "cb769f2ddfbbf79f4909bbe3f573421714b69b5a2653d1725e4db91e5a4f0d45",
       "phone": "assets/optimized/phone/webp/greek-drama/myrine.webp",
       "phoneHash": "4467e21edabeb3c8e4f7427f51010617425d2fa25c677b186c18de14c6f90641"
+    },
+    "assets/greek-drama/odysseus-bow.webp": {
+      "sourceHash": "170bf943a4ff51e9b0fbde0299b595b02cc0a00dadcdb8c4df977d29b93ecfd7",
+      "stage": "assets/greek-drama/odysseus-bow.webp",
+      "stageHash": "170bf943a4ff51e9b0fbde0299b595b02cc0a00dadcdb8c4df977d29b93ecfd7",
+      "card": "assets/optimized/card/webp/greek-drama/odysseus-bow.webp",
+      "cardHash": "de623bbcdc6a8e3c67f6c3d90a39c9452350071d71cfe67df5592332885cda11",
+      "phone": "assets/optimized/phone/webp/greek-drama/odysseus-bow.webp",
+      "phoneHash": "285af97cd3b43c64d68fdf2c9afd10ae88c07edc0cb60f293a8885192b2140bb"
     },
     "assets/greek-drama/oedipus-blind.webp": {
       "sourceHash": "8e9adcfe2d1d35c170be244886c11cb3e35c6acea70dd0e3a3b55364f8dae3e2",
