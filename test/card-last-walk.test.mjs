@@ -84,7 +84,7 @@ describe("last walk", () => {
     const s = wait(world());
     expect(fateTraits(s, walker)).toMatchObject(lastForm);
     const tiresias = packPeople["greek-tiresias"].poses.find((pose) => pose.lastWalk);
-    expect(tiresias).toMatchObject({ ...lastForm, requires: [{ kind: "level", tier: "mythic" }] });
+    expect(tiresias).toMatchObject({ ...lastForm, requires: [{ kind: "level", actor: "greek-tiresias", min: 9 }] });
   });
 
   it("turns mad on the friend it trusts most and plays on", () => {
