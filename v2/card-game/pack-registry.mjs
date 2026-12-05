@@ -617,7 +617,7 @@ const PERSON_MODES = ["talk", "give", "meet", "wait"];
 export function choiceAt(world, choice) {
   const person = packPeople[choice.subject];
   if (!person || !PERSON_MODES.includes(choice.on) || choice.at !== person.home ||
-    person.anchored?.while || humanAvatar(choice.subject))
+    (person.anchored?.while && anchored(choice.subject, world)) || humanAvatar(choice.subject))
     return choice.at;
   return world.actors?.[choice.subject]?.place ?? choice.at;
 }

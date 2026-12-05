@@ -63,6 +63,22 @@ describe("a choice about a person plays where that person is", () => {
     s.actors[staged.subject].place = "greek-harbor";
     expect(choiceAt(s, staged)).toBe(staged.at);
   });
+
+  it("lets an aftermath invitation follow its speaker once the stage anchor releases", () => {
+    const s = lifeWorld();
+    const { c } = choices.find(
+      ({ c }) => c.id === "greek-acharnae-hear-quay-invitation",
+    );
+    const away = exits(s, c.at, "vale").find((p) => entityActive(s, p));
+    expect(away).toBeTruthy();
+    s.actors[c.subject].place = away;
+    s.actors.vale.place = away;
+    expect(choiceAt(s, c)).toBe(c.at);
+    s.packs["greek-drama"].flags["greek-story-aristophanes-acharnians-heard"] = true;
+    s.packs["greek-drama"].choices["greek-story-aristophanes-acharnians-outcome"] = "second";
+    expect(choiceAt(s, c)).toBe(away);
+    expect(talkTo(s, c.subject)?.choiceId).toBe(c.id);
+  });
 });
 
 describe("roamers cross pack borders", () => {
