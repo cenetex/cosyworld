@@ -16,7 +16,11 @@ import {
 } from "../resident-guard.mjs";
 import { factionLines } from "../faction.mjs";
 import { crossingScenery, crossingExits } from "../pack-rules.mjs";
-import { transportScenery, transportExits } from "../pack-transport.mjs";
+import {
+  transportExits,
+  transportPlace,
+  transportScenery,
+} from "../pack-transport.mjs";
 import { stationExits } from "../station-exits.mjs";
 import { reflectionOpen, sensesFor, reflectionsFrom } from "./senses.mjs";
 import { nameOf, places } from "./catalog.mjs";
@@ -38,12 +42,28 @@ export const placeText = (s, place) =>
   ]
     .filter(Boolean)
     .join(" ");
+let homeVoyage = false;
+export function sailingHome(plan) {
+  const before = homeVoyage;
+  homeVoyage = true;
+  try {
+    return plan();
+  } finally {
+    homeVoyage = before;
+  }
+}
 function rawOrdinaryExits(s, place, actor, previous) {
   return [
     ...new Set([
       ...baseExits(s, place),
       ...reflectionsFrom(s, place),
-      ...crossingExits(s, place, actor, sensesFor(s)),
+      ...crossingExits(
+        s,
+        place,
+        actor,
+        sensesFor(s),
+        homeVoyage && previous != null && transportPlace(place),
+      ),
       ...transportExits(s, place, previous, actor),
       ...packExits(s, place, actor),
     ]),

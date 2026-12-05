@@ -23517,7 +23517,7 @@
         },
         bridge: {
           id: "greek-ship-willows",
-          description: "On a misty night, while the Charybdis sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs downriver from the landing to Black Pond, for anyone. There is no way back upriver."
+          description: "On a misty night, while the Charybdis sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs downriver from the landing to Black Pond, for anyone. There is no way back upriver: players and residents return through the mist."
         },
         values: {
           "willows-swede": {
@@ -23532,7 +23532,7 @@
             id: "greek-ship-willows-landing",
             from: "greek-ship",
             to: "willows-landing",
-            travelers: "player",
+            travelers: "any",
             travel: "through the river mist beside the rail",
             requires: [
               {
@@ -23559,7 +23559,7 @@
             id: "willows-landing-greek-ship",
             from: "willows-landing",
             to: "greek-ship",
-            travelers: "player",
+            travelers: "any",
             travel: "through the river mist to the ship",
             requires: [
               {
@@ -27986,10 +27986,13 @@
   }
   var signalReady = (s, c, senses2) => (c.signal?.while || []).every((r) => conditionMet(s, r, senses2, c.packId));
   var windowOpen = (s, c) => !c.signal || (c.signal.opens === null ? crossingState(s, c.id)?.phase === c.signal.steps.length : s.turn < (crossingState(s, c.id)?.until ?? 0));
-  var crossingOpen = (s, c, senses2, actor2 = senses2?.player ?? null) => (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) && entityActive(s, c.from) && entityActive(s, c.to) && (c.transport ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from : windowOpen(s, c) && signalReady(s, c, senses2)) && c.requires.every((r) => conditionMet(s, r, senses2, c.packId, actor2));
+  var VOYAGE_WAITS = /* @__PURE__ */ new Set(["daylight", "clock", "weather", "ship_at"]);
+  var crossingOpen = (s, c, senses2, actor2 = senses2?.player ?? null, voyage = false) => (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) && entityActive(s, c.from) && entityActive(s, c.to) && (c.transport ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from : windowOpen(s, c) && signalReady(s, c, senses2)) && c.requires.every(
+    (r) => voyage && VOYAGE_WAITS.has(r.kind) || conditionMet(s, r, senses2, c.packId, actor2)
+  );
   var mayCross = (c, actor2, senses2) => c.travelers === "any" || actor2 === senses2.player || actor2 === BOARDY || senses2.humanActors?.includes(actor2) || humanAvatarIds.includes(actor2);
-  var crossingExits = (s, place, actor2, senses2) => crossings.filter(
-    (c) => c.from === place && mayCross(c, actor2, senses2) && crossingOpen(s, c, senses2, actor2) && (!c.transport || knowsLaneFrom(s, c.transport, c.from, actor2))
+  var crossingExits = (s, place, actor2, senses2, voyage = false) => crossings.filter(
+    (c) => c.from === place && mayCross(c, actor2, senses2) && crossingOpen(s, c, senses2, actor2, voyage) && (!c.transport || knowsLaneFrom(s, c.transport, c.from, actor2))
   ).map((c) => c.transport ? transports[c.transport].place : c.to);
   var packDiscovered = (s, packId) => packId === ELYSIUM_PACK && humanAvatarIds.some((id) => s.actors[id]?.visited?.includes(ELYSIUM_ENTRY)) || crossings.some(
     (c) => c.packId === packId && isPackPlace(c.to) && crossingState(s, c.id)?.discovered
@@ -32231,12 +32234,19 @@
     ...transportScenery(s, place, nameOf2),
     ...factionLines(s, place, nameOf2)
   ].filter(Boolean).join(" ");
+  var homeVoyage = false;
   function rawOrdinaryExits(s, place, actor2, previous) {
     return [
       .../* @__PURE__ */ new Set([
         ...baseExits(s, place),
         ...reflectionsFrom(s, place),
-        ...crossingExits(s, place, actor2, sensesFor(s)),
+        ...crossingExits(
+          s,
+          place,
+          actor2,
+          sensesFor(s),
+          homeVoyage && previous != null && transportPlace(place)
+        ),
         ...transportExits(s, place, previous, actor2),
         ...packExits(s, place, actor2)
       ])
