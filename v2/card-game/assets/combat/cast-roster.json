@@ -1016,7 +1016,7 @@
         "greek-patroclus"
       ],
       "name": "greek-patroclus",
-      "reference": "assets/greek-drama/patroclus.webp",
+      "reference": "assets/greek-drama/patroclus.png",
       "nativeFacing": "left",
       "poses": [
         "attack",

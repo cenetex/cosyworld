@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "solar-temple",
   "packId": "cosyworld.solar-temple",
-  "revision": 1,
+  "revision": 2,
   "name": "Solar Temple",
   "description": "Four angels share five sunlit terraces above the clouds. A smaller bronze bell is missing from the Bell Court.",
   "entry": "solar-cloud-landing",
