@@ -9,7 +9,7 @@
   "places": {
     "solar-sun-gate": {
       "name": "Sun Gate",
-      "text": "The sundial catches the first light. Below the arch, broad steps descend to Empty station.",
+      "text": "The sundial catches the first light. Below the arch, broad steps descend to the lane behind Empty station.",
       "persona": "Three pale steps lead past a bronze sundial. From the gate the desk lies under the left arcade. The sunlit training court opens on the right.",
       "exits": [
         "solar-ledger-arcade",
