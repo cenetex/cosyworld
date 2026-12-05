@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { fateAvatarFor } from "./fixtures/fate-stacks.mjs";
+import { laid } from "./fixtures/fate-stacks.mjs";
 import { createWorld, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
 import { hub, packDefinition, packPeople, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
@@ -46,7 +46,7 @@ const walk = (s) => {
   }
   return { s, stops, away };
 };
-const doomedBy = (s) => s.actors[fateAvatarFor("death")].fateStack.filter((card) => card.by === walker).map((card) => card.for).sort();
+const doomedBy = (s) => laid(s, "death").filter((card) => card.by === walker).map((card) => card.for).sort();
 
 describe("last walk", () => {
   afterEach(restore);
@@ -83,7 +83,7 @@ describe("last walk", () => {
     expect(away.length).toBeGreaterThan(0);
     expect(homeOf(walker, s)).toBeNull();
     expect(layFate(s, walker, "vale", "death")).toBe(true);
-    const card = s.actors[fateAvatarFor("death")].fateStack.find((c) => c.for === walker);
+    const card = laid(s, "death").find((c) => c.for === walker);
     handOver(s, card, levelOf);
     const cursed = wait(s);
     expect(cursed.actors[walker].curses.death).toMatchObject({ by: "vale" });

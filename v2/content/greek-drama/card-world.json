@@ -206,7 +206,7 @@
     },
     "greek-fates-terrace": {
       "name": "The Fates' Terrace",
-      "seed": "Steps climb under an old olive tree. The six Fates rest here between curses.",
+      "seed": "Steps climb under an old olive tree. Tiresias keeps the curses the Fates carry here.",
       "exits": ["greek-sanctuary"],
       "backdrop": "assets/greek-drama/sanctuary-dawn.webp"
     },
@@ -4625,6 +4625,19 @@
         ]
       },
       "standoffs": false,
+      "values": {
+        "greek-grapes": 3
+      },
+      "want": {
+        "kind": "place",
+        "target": "greek-wine-press",
+        "step": {
+          "verb": "lay",
+          "items": [
+            "greek-grapes"
+          ]
+        }
+      },
       "seed": "Dicaeopolis asks for help with the dispute at Acharnae Market.",
       "text": "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
       "tastes": {
@@ -5305,11 +5318,17 @@
       "name": "Wine",
       "holder": "greek-courtyard",
       "art": "assets/greek-drama/wine-skin.png",
-      "home": "greek-courtyard",
+      "home": "greek-wine-press",
       "tags": [
         "drink",
         "staple"
       ],
+      "locked": {
+        "by": "greek-wine-press",
+        "consumes": [
+          "greek-grapes"
+        ]
+      },
       "absentReturn": true
     },
     "greek-oil-flask": {
@@ -5975,7 +5994,7 @@
       "to": "greek-fates-terrace",
       "requires": [
         {"kind": "clock", "from": 0, "to": 8},
-        {"kind": "actor_at", "place": "greek-fates-terrace", "actors": ["fate-blind", "fate-death", "fate-mute", "fate-exile", "fate-raving", "fate-mad"]}
+        {"kind": "actor_at", "place": "greek-fates-terrace", "actors": ["greek-tiresias"]}
       ],
       "sealed": {"quest": {"kind": "place", "target": "greek-fates-terrace"}}
     },

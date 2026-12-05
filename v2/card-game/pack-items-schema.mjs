@@ -163,6 +163,14 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
           scatter.every((place) => known.has(place) && !owns(places, place))),
       `item ${id} scatterOutside must be true or list distinct places outside its pack`,
     );
+    check(
+      i.returnsTo === undefined ||
+        (Array.isArray(i.returnsTo) && i.returnsTo.length > 0 &&
+          i.returnsTo.every((p) => owns(places, p)) &&
+          new Set(i.returnsTo).size === i.returnsTo.length &&
+          i.home !== undefined && i.locked === undefined),
+      `item ${id} returnsTo needs distinct places of the pack and a raw thing with a home`,
+    );
     // Rules 102: a food goes home once eaten; a crafted thing waits there
     // locked until its maker, a resident of the pack, consumes its set.
     check(

@@ -49,7 +49,9 @@ const declined = (t) =>
 const saves = (t) => expect(decodeSave(encodeSave(t.s))).toEqual(t.s);
 const back = (t, id, source) => {
   expect(used(t, id), id).toBe(false);
-  expect(at(t, id), id).toBe(source);
+  if (pack.items[id].returnsTo)
+    expect(pack.items[id].returnsTo, id).toContain(at(t, id));
+  else expect(at(t, id), id).toBe(source);
   expect(entityActive(t.s, id), id).toBe(true);
 };
 const standAt = (place, ...carried) => {
@@ -199,7 +201,7 @@ describe("two of each rite good are made from a fresh world", () => {
 
   it("presses the second Wine after the first is consumed, without spending Figs", () => {
     t.move("battlefield", "gate", "well").take(WATER).move("sanctuary").take(FIGS);
-    t.move("gate", "battlefield", "eleusis", "attic-farm").take(GRAPES);
+    t.move("gate", "battlefield", "eleusis", at(t, GRAPES)).take(GRAPES);
     t.move(WINE_PRESS);
     expect([OIL, WINE].every((id) => used(t, id))).toBe(true);
     expect(press(GRAPES, WINE)).toBe(true);
@@ -311,11 +313,10 @@ describe("a raw good goes back to its source the moment it is used", () => {
 });
 
 describe("the guard's Wine", () => {
-  it("is any Wine, the pressed skin included, while the courtyard's Wine stays raw", () => {
+  it("is any Wine, the pressed skin included", () => {
     const want = greekStart().actors["greek-guard"].want;
     expect(want).toMatchObject({ kind: "item", target: "greek-wine-skin" });
     expect(matchesWantedItem(want, WINE)).toBe(true);
-    expect(pack.items["greek-wine-skin"].locked).toBeUndefined();
     const t = standAt("greek-gate", WINE);
     expect(cardPlay(t.s, [WINE, "greek-guard"]).action).toMatchObject({ kind: "give" });
     t.give(WINE, "guard");

@@ -141,7 +141,7 @@ describe("Greek Dried Figs", () => {
     },
   );
 
-  it("uses the Sanctuary Figs to pack Myrto’s provisions and sends them straight home", () => {
+  it("uses the Sanctuary Figs to pack Myrto’s provisions and sends the figs straight home", () => {
     const t = seaRoad(traveler(greekStart()));
     const craft = t.s.log.findLast(({ verb }) => verb === "craft");
     expect(craft).toMatchObject({
@@ -151,7 +151,6 @@ describe("Greek Dried Figs", () => {
     expect(t.s.actors.vale.place).toBe("greek-piraeus");
     expect(t.s.usedUp).not.toContain(FIGS);
     expect(t.s.items[FIGS].holder).toBe(SANCTUARY);
-    expect(t.s.usedUp).not.toContain("greek-wine-skin");
     expect(entityActive(decodeSave(encodeSave(t.s)), FIGS)).toBe(true);
     const atCrag = t.fork();
     arrive(atCrag.s, "vale", CRAG);

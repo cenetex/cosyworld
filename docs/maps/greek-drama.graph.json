@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 81,
+  "revision": 83,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -2701,7 +2701,7 @@
             },
             {
               "op": "atom",
-              "atom": "actor_at(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad,place=greek-fates-terrace)"
+              "atom": "actor_at(actors=greek-tiresias,place=greek-fates-terrace)"
             }
           ]
         },
@@ -2709,7 +2709,7 @@
         "ids": "the clock is between 0 and 8 and the traveler is at greek-fates-terrace",
         "latch": [],
         "live": [
-          "actor_at(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad,place=greek-fates-terrace)",
+          "actor_at(actors=greek-tiresias,place=greek-fates-terrace)",
           "clock(from=0,to=8)"
         ],
         "follows": "live",
@@ -2812,6 +2812,7 @@
           "item": [
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
             "greek-provisions",
             "greek-water-jar",
             "greek-wheat",
@@ -3700,6 +3701,7 @@
             "cloth",
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
             "greek-oil-flask",
             "greek-provisions",
             "greek-shelter-blanket",
@@ -4631,6 +4633,30 @@
         }
       },
       {
+        "id": "item:greek-wine-skin",
+        "kind": "recipe",
+        "title": "Wine is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-aristophanes-acharnians-first",
+          "consumes": [
+            "greek-grapes"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-grapes"
+          ]
+        }
+      },
+      {
         "id": "item:greek-provisions",
         "kind": "recipe",
         "title": "Travel Provisions is made",
@@ -4654,6 +4680,7 @@
           "item": [
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
             "greek-water-jar",
             "greek-wheat",
             "greek-wine-skin"
@@ -5181,6 +5208,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ],
           "resident": [
@@ -5374,6 +5402,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ]
         }
@@ -6207,6 +6236,7 @@
             "greek-story-sophocles-philoctetes-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-story-euripides-cyclops-object",
             "greek-wine-skin"
           ]
@@ -7208,6 +7238,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ]
         },
@@ -7401,6 +7432,7 @@
           "item": [
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
             "greek-provisions",
             "greek-water-jar",
             "greek-wheat",
@@ -7596,6 +7628,7 @@
           "item": [
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
             "greek-provisions",
             "greek-water-jar",
             "greek-wheat",
@@ -10631,6 +10664,7 @@
             "cloth",
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
             "greek-oil-flask",
             "greek-provisions",
             "greek-shelter-blanket",
@@ -14200,6 +14234,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ]
         },
@@ -14258,6 +14293,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ],
           "resident": [
@@ -14345,6 +14381,7 @@
             "greek-story-aristophanes-knights-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-story-aristophanes-knights-object",
             "greek-wine-skin"
           ],
@@ -14410,6 +14447,7 @@
             "greek-story-aristophanes-knights-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-story-aristophanes-knights-object",
             "greek-wine-skin"
           ],
@@ -15578,6 +15616,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ],
           "resident": [
@@ -15623,6 +15662,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ]
         },
@@ -15677,6 +15717,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ],
           "resident": [
@@ -15735,6 +15776,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-oil-flask",
             "greek-wine-skin"
           ]
@@ -15790,6 +15832,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-oil-flask",
             "greek-wine-skin"
           ]
@@ -15861,6 +15904,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-oil-flask",
             "greek-wine-skin"
           ]
@@ -15919,6 +15963,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ],
           "resident": [
@@ -15987,6 +16032,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ],
           "resident": [
@@ -16051,6 +16097,7 @@
           ],
           "item": [
             "greek-bread",
+            "greek-grapes",
             "greek-water-jar",
             "greek-wheat",
             "greek-wine-skin"
@@ -17170,6 +17217,7 @@
           "item": [
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
             "greek-provisions",
             "greek-water-jar",
             "greek-wheat",
@@ -17779,6 +17827,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ]
         },
@@ -17936,6 +17985,7 @@
           "item": [
             "greek-bread",
             "greek-figs",
+            "greek-grapes",
             "greek-provisions",
             "greek-water-jar",
             "greek-wheat",
@@ -21257,6 +21307,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ],
           "place": [
@@ -21305,6 +21356,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ]
         },
@@ -21349,6 +21401,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-wine-skin"
           ],
           "resident": [
@@ -21400,6 +21453,7 @@
             "greek-story-aristophanes-knights-heard"
           ],
           "item": [
+            "greek-grapes",
             "greek-story-aristophanes-knights-object",
             "greek-wine-skin"
           ],
@@ -22612,6 +22666,14 @@
         "kind": "item",
         "target": "greek-water-jar",
         "items": []
+      },
+      {
+        "avatar": "greek-story-aristophanes-acharnians-first",
+        "kind": "place",
+        "target": "greek-acharnae",
+        "items": [
+          "greek-grapes"
+        ]
       },
       {
         "avatar": "greek-story-aristophanes-knights-first",
@@ -25071,7 +25133,7 @@
         "id": "greek-wine-skin",
         "name": "Wine",
         "holder": "greek-courtyard",
-        "home": "greek-courtyard",
+        "home": "greek-acharnae",
         "consumedBy": [
           "greek-story-aristophanes-acharnians-first-answer",
           "greek-story-aristophanes-acharnians-second-answer",
@@ -28465,6 +28527,10 @@
       "item:greek-war-thebes-argos-bough": [
         "act:greek-war-thebes-argos-offer"
       ],
+      "item:greek-wine-skin": [
+        "item:greek-grapes",
+        "resident:greek-story-aristophanes-acharnians-first"
+      ],
       "lane:greek-ship:greek-harbor>greek-piraeus": [
         "item:greek-provisions",
         "place:greek-ship"
@@ -28873,6 +28939,11 @@
         "place:greek-argos-sanctuary",
         "resident:greek-story-aeschylus-suppliant-women-second"
       ],
+      "want:greek-story-aristophanes-acharnians-first": [
+        "item:greek-grapes",
+        "place:greek-acharnae",
+        "resident:greek-story-aristophanes-acharnians-first"
+      ],
       "want:greek-story-aristophanes-assemblywomen-first": [
         "item:greek-wheat",
         "place:greek-assembly",
@@ -28971,7 +29042,7 @@
       "class": "latch",
       "words": "the drawn quest for greek-academy-workshop is complete"
     },
-    "actor_at(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad,place=greek-fates-terrace)": {
+    "actor_at(actors=greek-tiresias,place=greek-fates-terrace)": {
       "kind": "actor_at",
       "class": "live",
       "words": "the traveler is at greek-fates-terrace"

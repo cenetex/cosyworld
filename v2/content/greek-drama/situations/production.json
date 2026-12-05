@@ -8,7 +8,22 @@
       "tags": [
         "staple"
       ],
-      "absentReturn": true
+      "absentReturn": true,
+      "returnsTo": [
+        "greek-cithaeron",
+        "greek-oeta",
+        "greek-road-athens-eleusis",
+        "greek-road-athens-marathon",
+        "greek-road-athens-piraeus",
+        "greek-road-cithaeron-eleusis",
+        "greek-road-isthmian-grove",
+        "greek-road-oeta-pass",
+        "greek-road-royal",
+        "greek-road-sacred-way",
+        "greek-road-saronic",
+        "greek-road-thebes",
+        "greek-road-troezen-coast"
+      ]
     },
     "greek-loom": {
       "name": "Loom",
