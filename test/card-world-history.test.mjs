@@ -142,18 +142,16 @@ describe("a new world begins with history", () => {
     for (const id of cast) expect(authored(world, id)).toEqual(authored(fresh, id));
   });
 
-  it("lays dooms and curses in history but lands none until players enter", () => {
+  it("lays dooms in history but lands none until players enter", () => {
     const start = startWorld(5);
     const end = lived(start, (s) => {
       Object.assign(s.actors[RESIDENT], {
         metTurn: s.turn - 1,
         doom: { by: CREON, turn: 10, tier: 0, want: true },
-        curse: { fate: "death", by: CREON, turn: 10 },
       });
     });
     const world = beginHistory(structuredClone(start), changes(start, end, new Set()));
     expect(doomDue(world, RESIDENT, levelOf)).toBe(false);
-    expect(world.actors[RESIDENT].curse.turn).toBe(world.turn);
     const died = lived(start, (s) => (s.actors[RESIDENT].fate = { state: "shade", place: s.actors[RESIDENT].place, turn: 9 }));
     expect(refusal(start, died, new Set())).toBe(`history landed a death for ${RESIDENT}`);
   });

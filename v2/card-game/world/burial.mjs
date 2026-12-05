@@ -3,7 +3,7 @@ import { usedUp, useUpForGood } from "../item-use.mjs";
 import { consume } from "../pack-items.mjs";
 import { restForGood } from "./for-good.mjs";
 import { carried, itemPlace } from "./items.mjs";
-import { layCurse } from "./fates.mjs";
+import { layCurse } from "./fate-cards.mjs";
 import { king, officePlace, officesOf } from "./office.mjs";
 
 const RITE = {

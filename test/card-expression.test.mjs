@@ -95,7 +95,7 @@ describe("authored character expression", () => {
 
   it("keeps a muted avatar's physical reply as narration through generation and reload", () => {
     const world = createWorld();
-    world.actors.moth.curse = { fate: "mute", by: "vale", turn: 0, landed: 0 };
+    world.actors.moth.curses = { mute: { by: "vale", turn: 0 } };
     world.actors.moth.place = world.actors.vale.place = "station";
     const context = narrativeContext(world);
     context.speakers = ["vale", "moth"];

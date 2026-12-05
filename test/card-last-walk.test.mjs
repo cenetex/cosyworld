@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { fateAvatarFor } from "./fixtures/fate-stacks.mjs";
 import { createWorld, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
 import { hub, packDefinition, packPeople, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
@@ -45,7 +46,7 @@ const walk = (s) => {
   }
   return { s, stops, away };
 };
-const doomedBy = (s) => Object.keys(s.actors).filter((id) => s.actors[id].doom?.by === walker).sort();
+const doomedBy = (s) => s.actors[fateAvatarFor("death")].fateStack.filter((card) => card.by === walker).map((card) => card.for).sort();
 
 describe("last walk", () => {
   afterEach(restore);
@@ -75,7 +76,7 @@ describe("last walk", () => {
     const ways = new Set(stops.slice(0, -1).filter((place) => place !== home));
     expect(ways.size).toBeGreaterThan(0);
     expect(doomedBy(s)).toHaveLength(ways.size);
-    for (const id of doomedBy(s)) expect(s.actors[id].doom).toMatchObject({ want: true });
+    for (const id of doomedBy(s)) expect(s.actors[id].doom).toBeUndefined();
     expect(away.length).toBeGreaterThan(0);
     expect(homeOf(walker, s)).toBe(goal);
   });

@@ -23,7 +23,7 @@ const thebes = packDefinition("greek-drama");
 const protectedIds = new Set([...openingCast, ...openingItems,
   ...[thebes.avatars, thebes.items || {}, thebes.places].flatMap(Object.keys)]);
 const thebesCast = Object.keys(thebes.avatars).filter((id) => !openingCast.has(id)).sort();
-const FATED = ["xp", "level", "form", "primed", "doom", "curse", "foretold", "exile"];
+const FATED = ["xp", "level", "form", "primed", "doom", "curses", "fateCards", "foretold", "exile"];
 const KEPT = new Set(["actors", "items", "memories", "placeMemory", "conversations", "knowledge", "placeCard", "turn", "revision", "eventSeq", "log"]);
 const RESTING = new Set(["sanctuary", "waitSpeech", "slept", "sleeping"]);
 let plain;
@@ -109,7 +109,6 @@ const diff = (a, b, path, out) => {
 const rearmed = (end, id, a) => {
   const out = { ...a }, level = levelOf(end, id);
   if (a.doom) out.doom = { ...a.doom, turn: end.turn, tier: levelTier(level).rank, ...(a.doom.card ? { level } : {}) };
-  if (a.curse && !Object.hasOwn(a.curse, "landed")) out.curse = { ...a.curse, turn: end.turn };
   return out;
 };
 

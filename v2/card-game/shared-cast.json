@@ -212,6 +212,7 @@
     },
     {
       "id": "ada",
+      "carriesFates": true,
       "color": "violet",
       "scarfColor": "yellow",
       "name": "Sage",
@@ -238,6 +239,56 @@
         "doors": ["greek-ship", "forest-cottage", "clearing"]
       },
       "image": "assets/shared/characters/ada.png"
+    }
+  ],
+  "fates": [
+    {
+      "id": "fate-blind",
+      "fate": "blind",
+      "name": "Blind",
+      "seed": "I close eyes. I do not choose whose.",
+      "pleasure": "Find a quiet room where nobody looks at me.",
+      "image": "assets/fates/avatars/blind.webp"
+    },
+    {
+      "id": "fate-death",
+      "fate": "death",
+      "name": "Death",
+      "seed": "I keep the end of every road. I am in no hurry.",
+      "pleasure": "Sit where a story ends and hear it end.",
+      "image": "assets/fates/avatars/death.webp"
+    },
+    {
+      "id": "fate-mute",
+      "fate": "mute",
+      "name": "Mute",
+      "seed": "I seal mouths with red wax. I say nothing.",
+      "pleasure": "Hear a word worth keeping.",
+      "image": "assets/fates/avatars/mute.webp"
+    },
+    {
+      "id": "fate-exile",
+      "fate": "exile",
+      "name": "Exile",
+      "seed": "I row people away from home. I never row back.",
+      "pleasure": "See a shore I have never landed on.",
+      "image": "assets/fates/avatars/exile.webp"
+    },
+    {
+      "id": "fate-raving",
+      "fate": "raving",
+      "name": "Raving",
+      "seed": "I give true words that nobody believes.",
+      "pleasure": "Be believed, once.",
+      "image": "assets/fates/avatars/raving.webp"
+    },
+    {
+      "id": "fate-mad",
+      "fate": "mad",
+      "name": "Mad",
+      "seed": "I turn the mind in a spiral. I dance in it.",
+      "pleasure": "Find something that stays still.",
+      "image": "assets/fates/avatars/mad.webp"
     }
   ]
 }

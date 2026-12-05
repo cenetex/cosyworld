@@ -1,6 +1,5 @@
-import { dormant, entityActive, packPeople, packPlaces } from "../pack-registry.mjs";
+import { entityActive, packPeople, packPlaces } from "../pack-registry.mjs";
 import { runHash } from "../pack-rules.mjs";
-import { levelTier } from "../level-tiers.mjs";
 
 export const WELL_TRAVELLED = 6;
 export const seeded = (s, key, ids) =>
@@ -48,7 +47,7 @@ export function turnForm(s, id, a, form) {
 
 export const CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
 export const canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
-const CURSE_FORMS = {
+export const CURSE_FORMS = {
   blind: { senses: ["blind"] },
   death: {},
   mute: { expression: "movement" },
@@ -57,38 +56,6 @@ const CURSE_FORMS = {
   mad: { mad: true },
 };
 export const curseForm = (world, id) => {
-  const curse = world?.actors?.[id]?.curse;
-  return curse && Object.hasOwn(curse, "landed") ? CURSE_FORMS[canonicalFate(curse.fate)] : null;
+  const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
+  return curses.length ? Object.assign({}, ...curses.map((fate) => CURSE_FORMS[canonicalFate(fate)])) : null;
 };
-
-function bereave(s, dead) {
-  const mourners = Object.keys(s.actors).filter(
-    (id) =>
-      id !== dead && !s.actors[id].fate && !s.actors[id].curse &&
-      (s.actors[id].trust?.[dead] ?? 0) > 0 && entityActive(s, id),
-  );
-  const most = Math.max(0, ...mourners.map((id) => s.actors[id].trust[dead]));
-  const id = seeded(s, `bereaved:${dead}`, mourners.filter((other) => s.actors[other].trust[dead] === most));
-  if (id) layCurse(s, id, dead);
-  return id;
-}
-
-export function layCurse(s, id, by) {
-  const a = s.actors[id];
-  if (!a || id === by || a.fate || a.curse || dormant(s, id)) return false;
-  a.curse = { fate: seeded(s, `curse:${by}:${id}`, CURSES), by, turn: s.turn };
-  return true;
-}
-
-export function settleCurses(s, level) {
-  for (const [id, a] of Object.entries(s.actors)) {
-    const curse = a.curse;
-    if (!curse || Object.hasOwn(curse, "landed") || a.fate || !((a.metTurn ?? -1) > curse.turn)) continue;
-    curse.landed = s.turn;
-    if (curse.fate === "death")
-      a.doom ??= { by: curse.by, turn: curse.turn, tier: levelTier(level(s, id)).rank, want: true };
-    else turnForm(s, id, a, CURSE_FORMS[canonicalFate(curse.fate)]);
-  }
-  for (const [id, a] of Object.entries(s.actors))
-    if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
-}

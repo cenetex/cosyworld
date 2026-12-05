@@ -60,7 +60,7 @@ export function canBackfillPackResidents(pack, previous) {
   if (!(previous.revision < pack.revision)) return false;
   if (pack.id === ELYSIUM_PACK) return true;
   return (
-    ["greek-drama", "willows"].includes(pack.id) &&
+    ["greek-drama", "willows", "shared-homes"].includes(pack.id) &&
     Number.isSafeInteger(previous.revision) &&
     previous.revision > 0
   );

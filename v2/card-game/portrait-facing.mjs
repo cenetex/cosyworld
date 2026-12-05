@@ -193,6 +193,12 @@ const groups = {
     ].map((name) => `assets/greek-drama/open-door-${name}.webp`),
   ],
   front: [
+    "assets/fates/avatars/blind.webp",
+    "assets/fates/avatars/death.webp",
+    "assets/fates/avatars/mute.webp",
+    "assets/fates/avatars/exile.webp",
+    "assets/fates/avatars/raving.webp",
+    "assets/fates/avatars/mad.webp",
     "assets/ratiradio/rati.webp",
     "assets/ratiradio/raven.webp",
     "assets/elysium/resident.png",

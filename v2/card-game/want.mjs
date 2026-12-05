@@ -29,7 +29,7 @@ import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
 import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
-import { settleCurses } from "./world/fates.mjs";
+import { settleCurses } from "./world/fate-cards.mjs";
 import { rivalCurse } from "./world/office.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf } from "./resident-home.mjs";

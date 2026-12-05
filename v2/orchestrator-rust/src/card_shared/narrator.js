@@ -947,6 +947,7 @@
       },
       {
         id: "ada",
+        carriesFates: true,
         color: "violet",
         scarfColor: "yellow",
         name: "Sage",
@@ -974,6 +975,56 @@
         },
         image: "assets/shared/characters/ada.png"
       }
+    ],
+    fates: [
+      {
+        id: "fate-blind",
+        fate: "blind",
+        name: "Blind",
+        seed: "I close eyes. I do not choose whose.",
+        pleasure: "Find a quiet room where nobody looks at me.",
+        image: "assets/fates/avatars/blind.webp"
+      },
+      {
+        id: "fate-death",
+        fate: "death",
+        name: "Death",
+        seed: "I keep the end of every road. I am in no hurry.",
+        pleasure: "Sit where a story ends and hear it end.",
+        image: "assets/fates/avatars/death.webp"
+      },
+      {
+        id: "fate-mute",
+        fate: "mute",
+        name: "Mute",
+        seed: "I seal mouths with red wax. I say nothing.",
+        pleasure: "Hear a word worth keeping.",
+        image: "assets/fates/avatars/mute.webp"
+      },
+      {
+        id: "fate-exile",
+        fate: "exile",
+        name: "Exile",
+        seed: "I row people away from home. I never row back.",
+        pleasure: "See a shore I have never landed on.",
+        image: "assets/fates/avatars/exile.webp"
+      },
+      {
+        id: "fate-raving",
+        fate: "raving",
+        name: "Raving",
+        seed: "I give true words that nobody believes.",
+        pleasure: "Be believed, once.",
+        image: "assets/fates/avatars/raving.webp"
+      },
+      {
+        id: "fate-mad",
+        fate: "mad",
+        name: "Mad",
+        seed: "I turn the mind in a spiral. I dance in it.",
+        pleasure: "Find something that stays still.",
+        image: "assets/fates/avatars/mad.webp"
+      }
     ]
   };
 
@@ -981,6 +1032,8 @@
   var humanAvatars = shared_cast_default.avatars;
   var lamplessPlaces = shared_cast_default.lampless;
   var humanAvatarIds = humanAvatars.map((a) => a.id);
+  var fateAvatars = shared_cast_default.fates;
+  var fateHome = humanAvatars.find((a) => a.carriesFates).home.id;
   var avatarById = /* @__PURE__ */ new Map();
   for (const a of humanAvatars)
     if (!avatarById.has(a.id)) avatarById.set(a.id, a);
@@ -1009,7 +1062,7 @@
     schemaVersion: 1,
     id: "shared-homes",
     packId: "cosyworld.shared-homes",
-    revision: 1,
+    revision: 2,
     name: "Homes beside the shore",
     description: "Seven visitors bring their belongings and homes to the existing shore.",
     entry: visitors[0].home.id,
@@ -1031,8 +1084,8 @@
         }
       ])
     ),
-    avatars: Object.fromEntries(
-      visitors.map((a) => [
+    avatars: Object.fromEntries([
+      ...visitors.map((a) => [
         a.id,
         {
           name: a.name,
@@ -1049,8 +1102,21 @@
           },
           values: { [a.item.id]: 8 }
         }
+      ]),
+      ...fateAvatars.map((a) => [
+        a.id,
+        {
+          name: a.name,
+          text: a.seed,
+          place: fateHome,
+          home: fateHome,
+          seed: a.seed,
+          requires: [{ kind: "shared_world" }],
+          portrait: a.image,
+          tastes: { likes: a.pleasure, sore: "Someone deciding for them", reason: a.pleasure }
+        }
       ])
-    ),
+    ]),
     items: Object.fromEntries(
       visitors.map((a) => [
         a.item.id,
@@ -28778,6 +28844,7 @@
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
 
   // v2/card-game/world/fates.mjs
+  var seeded = (s, key2, ids5) => ids5.map((id) => [runHash(s, `${key2}:${id}`), id]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
   var CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
   var canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
   var CURSE_FORMS = {
@@ -28789,8 +28856,8 @@
     mad: { mad: true }
   };
   var curseForm = (world, id) => {
-    const curse = world?.actors?.[id]?.curse;
-    return curse && Object.hasOwn(curse, "landed") ? CURSE_FORMS[canonicalFate(curse.fate)] : null;
+    const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
+    return curses.length ? Object.assign({}, ...curses.map((fate) => CURSE_FORMS[canonicalFate(fate)])) : null;
   };
 
   // v2/card-game/world/forms.mjs
@@ -29312,13 +29379,79 @@
     ));
   }
 
+  // v2/card-game/world/fate-cards.mjs
+  var DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
+  var FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
+  function formFates(form) {
+    if (!form) return [];
+    const fates = [];
+    if (form.senses?.includes("blind")) fates.push("blind");
+    if (form.fate === "shade" || form.lastWalk) fates.push("death");
+    if (form.expression === "movement") fates.push("mute");
+    if (form.exile) fates.push("exile");
+    if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
+    if (form.mad) fates.push("mad");
+    return fates;
+  }
+  function activeFates(world, id) {
+    const actor2 = world.actors[id];
+    const fates = formFates(residentForm(world, id));
+    fates.push(...Object.keys(actor2.curses ?? {}));
+    if (actor2.doom || actor2.fate) fates.push("death");
+    return fates;
+  }
+  var bearers = (s) => Object.keys(s.actors).filter((id) => Array.isArray(s.actors[id].fateStack)).sort();
+  var heldFate = (s, id, fate) => activeFates(s, id).includes(fate) || Object.hasOwn(s.actors[id].fateCards ?? {}, fate);
+  var fateComing = (s, id, fate) => bearers(s).some((bearer) => s.actors[bearer].fateStack.some((card) => card.for === id && card.fate === fate));
+  var holdsFate = (s, id, fate) => heldFate(s, id, fate) || fateComing(s, id, fate);
+  var fateAvatarOf = (s, fate) => Array.isArray(s.actors[FATE_AVATAR[fate]]?.fateStack) ? FATE_AVATAR[fate] : null;
+  function drawFate(s, bearer) {
+    const open = Object.keys(s.actors).filter((id2) => id2 !== bearer && !s.actors[id2].fate && !dormant(s, id2)).flatMap((id2) => CURSES.filter((fate2) => id2 !== FATE_AVATAR[fate2] && !holdsFate(s, id2, fate2)).map((fate2) => `${fate2}:${id2}`));
+    const drawn = seeded(s, `fated:${bearer}:${s.turn}:${s.actors[bearer].fateStack.length}`, open);
+    if (!drawn) return;
+    const [fate, id] = drawn.split(":");
+    s.actors[bearer].fateStack.push({ fate, for: id, by: bearer, turn: s.turn });
+  }
+  function installFates(s) {
+    for (const id of [...DRAWERS, ...Object.values(FATE_AVATAR)]) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
+    for (const [id, a] of Object.entries(s.actors ?? {})) {
+      const curse = a.curse;
+      if (!curse) continue;
+      delete a.curse;
+      const fate = canonicalFate(curse.fate);
+      if (Object.hasOwn(curse, "landed")) (a.curses ??= {})[fate] ??= { by: curse.by, turn: curse.landed };
+      else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate))
+        s.actors[fateAvatarOf(s, fate)].fateStack.push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
+    }
+    for (const id of DRAWERS) if (s.actors?.[id]?.fateStack?.length === 0) drawFate(s, id);
+  }
+  var turnOk = (world, turn) => Number.isSafeInteger(turn) && turn >= 0 && turn <= world.turn;
+  var plain = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+  function validFateCards(world, id) {
+    const actor2 = world.actors[id];
+    if (actor2.curse !== void 0) return false;
+    if (actor2.curses !== void 0 && (!plain(actor2.curses) || Object.entries(actor2.curses).some(([fate, c]) => !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
+      return false;
+    if (actor2.fateStack !== void 0 && (!Array.isArray(actor2.fateStack) || actor2.fateStack.some((card) => !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) || typeof card.by !== "string" || !turnOk(world, card.turn))))
+      return false;
+    const cards = actor2.fateCards;
+    if (cards === void 0) return true;
+    if (!plain(cards)) return false;
+    const active = activeFates(world, id);
+    return Object.entries(cards).every(
+      ([fate, turn]) => CURSES.includes(fate) && turnOk(world, turn) && (active.includes(fate) || wasOf(world, id).some(
+        (source2) => packPeople[source2]?.poses?.some((pose) => formFates(pose).includes(fate))
+      ))
+    );
+  }
+
   // v2/card-game/world/prophecy.mjs
   var FORESIGHT_LIMIT = 5;
   var fateOf = (s, id) => s.actors[id]?.fate?.state;
   var night = (s) => Math.floor((s.turn ?? 0) / DAYLIGHT_TURNS) % 2 === 1;
   var shadeUnseen = (s, id) => fateOf(s, id) === "shade" && !night(s);
   var fated = (s, id) => !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
-  var bereaved = (s, id) => s.actors[id].curse?.fate === "death" && !s.actors[id].fate;
+  var bereaved = (s, id) => fateComing(s, id, "death") && !s.actors[id].fate;
   var wanting = (s, id, prophet) => !s.actors[id].fate && s.actors[id].doom?.by === prophet || bereaved(s, id);
   function foresight(s, id, nameOf3) {
     if (!packPeople[id]?.prophesies) return [];
@@ -30147,7 +30280,7 @@
       return valid ? [] : [`invalid observation ${d?.id || "definition"}`];
     });
   }
-  var mediaPathOk = (pack, path) => typeof path === "string" && (new RegExp(`^assets/${pack}/[a-z0-9-]+\\.(?:png|svg|webp)$`).test(path) || /^assets\/shared\/(characters|places|items)\/[a-z0-9-]+\.(png|webp)$/.test(
+  var mediaPathOk = (pack, path) => typeof path === "string" && (new RegExp(`^assets/${pack}/[a-z0-9-]+\\.(?:png|svg|webp)$`).test(path) || /^assets\/(?:shared\/(?:characters|places|items)|fates\/avatars)\/[a-z0-9-]+\.(png|webp)$/.test(
     path
   ));
   function packProblems(pack, hub2, mountedPlaces = [], mountedItems = [], warnings = []) {
@@ -33549,37 +33682,6 @@
     return true;
   }
 
-  // v2/card-game/world/fate-cards.mjs
-  function formFates(form) {
-    if (!form) return [];
-    const fates = [];
-    if (form.senses?.includes("blind")) fates.push("blind");
-    if (form.fate === "shade" || form.lastWalk) fates.push("death");
-    if (form.expression === "movement") fates.push("mute");
-    if (form.exile) fates.push("exile");
-    if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
-    if (form.mad) fates.push("mad");
-    return fates;
-  }
-  function activeFates(world, id) {
-    const actor2 = world.actors[id];
-    const fates = formFates(residentForm(world, id));
-    if (actor2.curse?.landed !== void 0) fates.push(canonicalFate(actor2.curse.fate));
-    if (actor2.doom || actor2.fate) fates.push("death");
-    return fates;
-  }
-  function validFateCards(world, id) {
-    const cards = world.actors[id].fateCards;
-    if (cards === void 0) return true;
-    if (!cards || typeof cards !== "object" || Array.isArray(cards)) return false;
-    const active = activeFates(world, id);
-    return Object.entries(cards).every(
-      ([fate, turn]) => CURSES.includes(fate) && Number.isSafeInteger(turn) && turn >= 0 && turn <= world.turn && (active.includes(fate) || wasOf(world, id).some(
-        (source2) => packPeople[source2]?.poses?.some((pose) => formFates(pose).includes(fate))
-      ))
-    );
-  }
-
   // v2/card-game/moved-homes.json
   var moved_homes_default = {
     "elysium-wayfinder": "station",
@@ -33917,7 +34019,7 @@
       ).map((def) => def.id)
     ).size
   };
-  function plain(s, id) {
+  function plain2(s, id) {
     const e = packEntity(id);
     if (!e) return packOn(s, packIdOf(id));
     const pack = packDefinition(e.packId);
@@ -33943,7 +34045,7 @@
       (who) => s.actors[who].want?.kind === "item" && s.actors[who].want.target === id
     )
   };
-  var candidates = (s, kind, is) => KINDS2[kind](s).filter((id) => plain(s, id) && (!is || TRAITS[is](id, s))).sort();
+  var candidates = (s, kind, is) => KINDS2[kind](s).filter((id) => plain2(s, id) && (!is || TRAITS[is](id, s))).sort();
   function bindingOf(s, card, traveler, pool = candidates) {
     const binding = { traveler };
     const home = homeOf2(traveler, s);
@@ -35023,7 +35125,7 @@
   function canBackfillPackResidents(pack, previous) {
     if (!(previous.revision < pack.revision)) return false;
     if (pack.id === ELYSIUM_PACK) return true;
-    return ["greek-drama", "willows"].includes(pack.id) && Number.isSafeInteger(previous.revision) && previous.revision > 0;
+    return ["greek-drama", "willows", "shared-homes"].includes(pack.id) && Number.isSafeInteger(previous.revision) && previous.revision > 0;
   }
   function upgradeSave(s, { installPacks: installPacks2, laneText = () => null }) {
     if (!s || s.schema !== SAVE_SCHEMA)
@@ -35744,6 +35846,7 @@
     settleLamp(s);
     restoreStationExits(s);
     settlePlaceRecords(s);
+    installFates(s);
     installLife(s, (id) => ELYSIUM_MODEL_IDS.includes(id) && elysiumTokenReturned(s, id));
     return s;
   }
@@ -38410,6 +38513,12 @@
       ].map((name) => `assets/greek-drama/open-door-${name}.webp`)
     ],
     front: [
+      "assets/fates/avatars/blind.webp",
+      "assets/fates/avatars/death.webp",
+      "assets/fates/avatars/mute.webp",
+      "assets/fates/avatars/exile.webp",
+      "assets/fates/avatars/raving.webp",
+      "assets/fates/avatars/mad.webp",
       "assets/ratiradio/rati.webp",
       "assets/ratiradio/raven.webp",
       "assets/elysium/resident.png",
