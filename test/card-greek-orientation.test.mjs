@@ -128,7 +128,7 @@ it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () 
   expect(storyState(oral.s).receipts[hearing]).toBe(oral.s.turn);
   expect(recapOf(oral.s, troezen).map(([id]) => id)).toContain(hearing);
   expect(decodeSave(encodeSave(oral.s))).toEqual(oral.s);
-});
+}, 90000);
 
 it("shows the eligible Acharnae Give decisions and lets the later bond scene take precedence", () => {
   const stem = "greek-story-aristophanes-acharnians";

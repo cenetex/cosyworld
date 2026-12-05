@@ -7,6 +7,7 @@ import {
   entityEnabled,
   packEntity,
   departed,
+  dormant,
   transports,
   progressionRequirementsMet,
 } from "./pack-registry.mjs";
@@ -809,7 +810,7 @@ export function reconcilePackProgress(s, reworked) {
         Object.assign(s.items[id], { holder: item.holder, history: [] });
       }
     const closed = (id) =>
-      packEntity(id)?.packId === pack.id && !entityEnabled(s, id, true);
+      packEntity(id)?.packId === pack.id && !dormant(s, id) && !entityEnabled(s, id, true);
     for (const [id, item] of Object.entries(s.items || {}))
       if (closed(item?.holder) && entityEnabled(s, id, true))
         item.holder = pack.entry;

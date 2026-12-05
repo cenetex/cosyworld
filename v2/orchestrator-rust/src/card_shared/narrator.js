@@ -35493,7 +35493,7 @@
             if (other?.holder === id) other.holder = s.items[id].holder;
           Object.assign(s.items[id], { holder: item.holder, history: [] });
         }
-      const closed = (id) => packEntity(id)?.packId === pack.id && !entityEnabled(s, id, true);
+      const closed = (id) => packEntity(id)?.packId === pack.id && !dormant(s, id) && !entityEnabled(s, id, true);
       for (const [id, item] of Object.entries(s.items || {}))
         if (closed(item?.holder) && entityEnabled(s, id, true))
           item.holder = pack.entry;

@@ -9,6 +9,7 @@ import {
   wantAPI,
 } from "../v2/card-game/world.mjs";
 import {
+  dormant,
   hub,
   packDefinition,
   packPeople,
@@ -102,8 +103,8 @@ describe("resident levels earned at a fixed home", () => {
       { kind: "flag", key: "test-home-open", value: true },
     ];
     let s = fixture();
-    for (const actor of Object.values(s.actors))
-      if (actor.place === home) actor.place = "greek-palace";
+    for (const [id, actor] of Object.entries(s.actors))
+      if (actor.place === home && !dormant(s, id)) actor.place = "greek-palace";
     for (const [id, item] of Object.entries(s.items))
       if (item.holder === home && !s.usedUp.includes(id))
         item.holder = "greek-palace";

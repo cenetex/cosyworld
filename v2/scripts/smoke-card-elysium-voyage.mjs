@@ -239,11 +239,11 @@ async function personalIntroduction(browser, origin) {
   await settleHand(page);
   await clearSelection(page);
   await selectCard(page, resident, { touch: true });
-  const retryingArt = page.locator(".action-beat-note").filter({ hasText: "Retrying portrait." });
-  await retryingArt.waitFor();
+  for (let i = 0; i < 100 && portraitRequests.length < 2; i++) await page.waitForTimeout(100);
+  assert(portraitRequests.length >= 2, "the portrait is asked for again");
+  assert.equal(await page.locator(".action-beat-note").filter({ hasText: /portrait/i }).count(), 0);
   artReady = true;
   await awaitPortrait();
-  await retryingArt.waitFor({ state: "hidden" });
   assert(giveDialogueRequests > 0, "the portrait arrives even when Give dialogue fails");
   const returned = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
   assert.equal(returned.items[lens].holder, resident);
