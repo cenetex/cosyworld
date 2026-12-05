@@ -211,6 +211,8 @@ const files = [
   "mystery-view.mjs",
   "hand-state.mjs",
   "hand-dock.mjs",
+  "fate-hand.mjs",
+  "fate-hand.css",
   "stage-reveal.mjs",
   "card-level-up.mjs",
   ...[

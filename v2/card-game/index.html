@@ -46,6 +46,7 @@
     <link rel="stylesheet" href="./toolbar.css" />
     <link rel="stylesheet" href="./combat.css" />
     <link rel="stylesheet" href="./card-tiers.css" />
+    <link rel="stylesheet" href="./fate-hand.css" />
     <link rel="stylesheet" href="./sleep.css" />
     <link rel="stylesheet" href="./character-sheet.css" />
     <link rel="stylesheet" href="./coordinate-view.css" />
@@ -203,6 +204,8 @@
       </section>
       <section class="play-dock" aria-label="Card hand">
         <div class="hand-wrap">
+          <div id="fate-hand" role="group" aria-label="Permanent Fate cards" hidden></div>
+          <span id="fate-announcement" class="sr-only" role="status"></span>
           <div id="hand" class="hand" aria-label="Playable cards"></div>
           <!-- Settings: a hand of cards that stands in for this one. -->
           <dialog id="settings-screen" aria-label="Settings">

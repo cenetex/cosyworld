@@ -2,6 +2,7 @@ import { accountStorage as localStorage, accountStorageKey } from "./account-res
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
+import { createFateHand } from "./fate-hand.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { createStageScenery } from "./stage-scenery.mjs";
 import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
@@ -1295,6 +1296,7 @@ const {
   volume: $("music-volume"), settings: $("settings-screen"),
   getWorld: () => world, sharedSession, sharedWorldId, saveKey: SAVE_KEY, voicesEnabled: soundEnabled,
 });
+const showFates = createFateHand($("fate-hand"), $("fate-announcement"), (turn) => sfx.card("settle", turn), reducedMotion);
 let leavingReading = false;
 const leaveReading = () => { leavingReading = true; };
 const narrator = createNarrator({
@@ -4486,6 +4488,7 @@ function render() {
   ringHeard();
   music.setRadio(radioAudible(world, currentActor(world)));
   if (covering) return;
+  showFates(world, currentActor(world), renderedHandPlace === null);
   sleepView.observe(world, currentActor(world));
   readView.observe(world, currentActor(world));
   music.setRoom(
@@ -4494,12 +4497,9 @@ function render() {
       "day",
   );
   humRoom();
-  const focused = document.activeElement?.dataset.card,
-    scroll = $("hand").scrollLeft;
+  const focused = document.activeElement?.dataset.card, scroll = $("hand").scrollLeft;
   $("hand").dataset.presentedRevision = String(world.revision);
-  $("place-title").textContent = knownName(
-    world.actors[currentActor(world)].place,
-  );
+  $("place-title").textContent = knownName(placeHere());
   if (rowCollapsed) expandedHolders.clear();
   else
     for (const id of selected) {
@@ -4616,7 +4616,7 @@ function render() {
     roomFan,
   ]);
   if (handKey !== renderedHand) {
-    // The hand a page or a new game opens on is already dealt.
+    // The opening hand is already dealt.
     // A hand away after a loss lets the old cards go unseen.
     if (document.body.dataset.handAway) quietExits = true;
     const opening = renderedHandPlace === null;

@@ -64,11 +64,12 @@ export function createHandDock({
     const handStyle = getComputedStyle(hand),
       padding =
         parseFloat(handStyle.paddingLeft) + parseFloat(handStyle.paddingRight),
+      fateWidth = parseFloat(handStyle.marginInlineStart) || 0,
       cards = shown.reduce((sum, frame) => sum + frame.offsetWidth, 0),
       gaps = shown.length - 1,
       overlap = shown[0].offsetHeight * 0.14,
       room = Math.max(innerWidth - 540, shown[0].offsetWidth * 2),
-      natural = cards - gaps * overlap + padding + 14,
+      natural = fateWidth + cards - gaps * overlap + padding + 14,
       width = Math.min(natural, room);
     setStyle(rootStyle, "--resting-hand-fit", `${Math.ceil(width)}px`);
     setStyle(
