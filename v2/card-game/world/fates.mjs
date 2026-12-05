@@ -1,4 +1,4 @@
-import { entityActive, packPeople, packPlaces } from "../pack-registry.mjs";
+import { dormant, entityActive, packPeople, packPlaces } from "../pack-registry.mjs";
 import { runHash } from "../pack-rules.mjs";
 import { levelTier } from "../level-tiers.mjs";
 
@@ -69,8 +69,15 @@ function bereave(s, dead) {
   );
   const most = Math.max(0, ...mourners.map((id) => s.actors[id].trust[dead]));
   const id = seeded(s, `bereaved:${dead}`, mourners.filter((other) => s.actors[other].trust[dead] === most));
-  if (id) s.actors[id].curse = { fate: seeded(s, `curse:${dead}:${id}`, CURSES), by: dead, turn: s.turn };
+  if (id) layCurse(s, id, dead);
   return id;
+}
+
+export function layCurse(s, id, by) {
+  const a = s.actors[id];
+  if (!a || id === by || a.fate || a.curse || dormant(s, id)) return false;
+  a.curse = { fate: seeded(s, `curse:${by}:${id}`, CURSES), by, turn: s.turn };
+  return true;
 }
 
 export function settleCurses(s, level) {

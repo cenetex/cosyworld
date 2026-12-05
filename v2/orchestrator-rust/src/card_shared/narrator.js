@@ -2357,7 +2357,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 72,
+        revision: 73,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -8306,6 +8306,7 @@
             name: "Creon's Writ",
             seed: "Creon\u2019s written leave for the household to bury the brother.",
             holder: "greek-creon",
+            office: "greek-palace",
             art: "assets/greek-drama/creon-writ.webp",
             author: "greek-creon",
             claims: [
@@ -8849,6 +8850,7 @@
           "greek-muster-seal": {
             name: "Fleet Muster Seal",
             holder: "greek-pagasae",
+            office: "greek-pagasae",
             art: "assets/greek-drama/muster-seal.webp",
             seed: "A seal used to stamp the fleet\u2019s muster orders."
           },
@@ -9210,6 +9212,7 @@
             name: "Oracle Wreath",
             holder: "greek-ion-court",
             home: "greek-ion-court",
+            office: "greek-ion-court",
             art: "assets/greek-drama/oracle-wreath.webp",
             seed: "A wreath a traveler wears home from an oracle.",
             startsUsed: true,
@@ -30849,7 +30852,8 @@
           "scatterOutside",
           "legend",
           "refuels",
-          "combatProfile"
+          "combatProfile",
+          "office"
         ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
         )) && (anyPlace(i.holder) || owns6(avatars, i.holder)),
@@ -30870,6 +30874,7 @@
         i.reservedUntil === void 0 || Array.isArray(i.reservedUntil) && i.reservedUntil.length > 0,
         `item ${id} reservedUntil needs a condition`
       );
+      check(i.office === void 0 || owns6(places2, i.office), `item ${id} office needs a place of the pack`);
       check(
         i.recoverTo === void 0 || ((r) => r.length && r.every(anyPlace) && new Set(r).size === r.length)([i.recoverTo].flat()),
         `item ${id} recoverTo needs a known place`
@@ -34256,6 +34261,13 @@
       )
     );
   }
+
+  // v2/card-game/world/burial.mjs
+  var RITE = {
+    spent: [["greek-oil-flask"], ["cloth", "greek-shelter-blanket"]],
+    kept: [["greek-shovel"]]
+  };
+  var RITE_ITEMS = new Set([...RITE.spent, ...RITE.kept].flat().flatMap(itemCopies));
 
   // v2/card-game/world/social.mjs
   var ids = Object.keys(things);

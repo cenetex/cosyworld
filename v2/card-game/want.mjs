@@ -30,6 +30,7 @@ import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fates.mjs";
+import { rivalCurse } from "./world/office.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf } from "./resident-home.mjs";
 import {
@@ -774,6 +775,7 @@ function commitMet(s, id, api, met, held = null) {
   if (!traveler) a.level ??= levelFor(a.xp);
   a.xp += xp;
   a.metTurn = s.turn;
+  rivalCurse(s, id, want);
   met.push({ actorId: id, want });
   api.log(id, want, owner);
   if (traveler && owner !== id && api.kindOf(owner) === "person")

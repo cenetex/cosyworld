@@ -466,7 +466,8 @@ import { lapseOffer } from "./offer-chance.mjs";
 import { settlePlaceCards, validPlaceCard } from "./quest-deck.mjs";
 import { canSacrifice, giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { shadeOnly } from "./world/prophecy.mjs";
-import { buryOffers, buryShade } from "./world/burial.mjs";
+import { buryOffers, buryShade, burialWithheld } from "./world/burial.mjs";
+import { guestHarmed, officesFall } from "./world/office.mjs";
 import { settleStops, unmetAt } from "./world/stops.mjs";
 const keepsForGood = (id) => forest.people[id]?.keepsForGood === true;
 export { boxOffer, lockedOffer, placeOffer, questOffers, residentOffer, residentOffers };
@@ -1726,6 +1727,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     }
     case "threaten":
+      guestHarmed(s, a.actor, a.target, here);
       if (wakeResident(s, a.target)) text += ` ${nameOf(a.target)} wakes.`;
       if (here === "pond") s.locations.pond.answer = null;
       s.standoffs.push({
@@ -1755,6 +1757,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         (id) => id !== a.actor && conflict.covering?.[id] === a.target,
       );
       const hit = guard || a.target;
+      guestHarmed(s, a.actor, hit, here);
       const pierce = activeWeapon(s, a.actor) === "spear";
       const guarded = conflict.guarding[hit] && !pierce;
       const damage = Math.max(
@@ -2671,6 +2674,8 @@ export function play(
   )
     talkQuest(next, actor, exact.target, wantAPI(next));
   settleHomeLevels(next, exits);
+  officesFall(next);
+  burialWithheld(next);
   // A round of waits still ends a standoff nobody would carry on.
   settleStandoffs(next);
   settleArcana(next, actor, s.eventSeq ?? s.log.length, (text, detail) => addLog(next, "World", text, detail), s);
