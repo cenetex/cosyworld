@@ -98,11 +98,11 @@ describe("each resident opens on its own present thing", () => {
         const s = createWorld();
         s.actors.vale.place = from;
         put(s, key, "greek-guard");
-        expect(exits(s, from, "vale"), `${key} ${from}`).not.toContain(to);
+        expect(exits(s, from, "vale").includes(to), `${key} ${from}`).toBe(from !== "greek-gate");
         s.actors["greek-guard"].place = far;
         expect(exits(s, from, "vale"), `${key} ${from}`).toContain(to);
         s.actors["greek-guard"].place = "greek-gate";
-        expect(exits(s, from, "vale"), `${key} ${from}`).not.toContain(to);
+        expect(exits(s, from, "vale").includes(to), `${key} ${from}`).toBe(from !== "greek-gate");
       }
   });
 

@@ -406,11 +406,9 @@ describe("Greek choices and their receipts", () => {
     world = act(move(world, hollow), "drop", {
       item: "greek-oil-flask", target: hollow,
     });
-    world = world.actors["greek-antigone"].place === hollow
-      ? world
-      : act(move(world, BATTLEFIELD), "accompany", {
-        target: "greek-antigone", destination: hollow,
-      });
+    world = act(move(world, BATTLEFIELD), "accompany", {
+      target: "greek-antigone", destination: hollow,
+    });
     world = reload(world);
     for (const item of ["greek-oil-flask", "greek-shovel"])
       expect(world.items[item].holder).toBe(hollow);

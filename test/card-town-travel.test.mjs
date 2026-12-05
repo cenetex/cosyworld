@@ -64,8 +64,6 @@ describe("local town visits and road history", () => {
       "greek-academy",
       "greek-road-isthmian-grove",
     ]);
-    expect(exits(w, "greek-piraeus", "vale")).toEqual(["greek-road-saronic"]);
-    w.actors["greek-attic-guard"].place = "greek-athens";
     expect(exits(w, "greek-piraeus", "vale")).toEqual([
       "greek-road-athens-piraeus",
       "greek-road-saronic",

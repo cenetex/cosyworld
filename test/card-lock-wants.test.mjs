@@ -579,7 +579,7 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     }
   });
 
-  it("words each physical guard's authored Wine lure from both sides", () => {
+  it("words each physical guard's authored Wine lure, with the approach kept open", () => {
     const guards = factions().map((f) => f.guard);
     for (const guard of guards) {
       const s = world();
@@ -592,7 +592,7 @@ describe("a lock in a real world shows only what the traveler knows", () => {
       s.items["greek-creon-writ"].holder = guard;
       expect(lockWords(s, "greek-battlefield", all)).toBe(hint);
       s.actors.vale.place = "greek-battlefield";
-      expect(lockWords(s, "greek-gate", all)).toBe(hint);
+      expect(lockWords(s, "greek-gate", all)).toBeNull();
     }
   });
 

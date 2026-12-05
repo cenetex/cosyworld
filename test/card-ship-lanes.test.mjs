@@ -228,8 +228,8 @@ describe("knowing a lane is personal", () => {
     s = act(s, "vale", "move", "greek-piraeus");
     expect(s.actors.vale.place).toBe("greek-piraeus");
     expect(knowsLane(s, "vale", "greek-harbor", "greek-piraeus")).toBe(true);
-    // The Attic guard on the Long Walls bars the quay both ways.
-    expect(ask(s, "vale").exits).not.toContain("greek-road-athens-piraeus");
+    // The Long Walls inland are open: no burial or truce is needed.
+    expect(ask(s, "vale").exits).toContain("greek-road-athens-piraeus");
     // The voyage leaves the provisions whole on deck (rules 102); they do not
     // open the jetty, which waits for a thing of its own.
     expect(s.items["greek-provisions"].holder).toBe("greek-ship");

@@ -3,7 +3,6 @@ import { exits, validateWorld } from "../v2/card-game/world.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { THEBES_ARGOS, endWar } from "./helpers/greek-wars.mjs";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
-import { findPerson } from "./helpers/find-person.mjs";
 import { handOver } from "./helpers/greek-objects.mjs";
 import {
   burial,
@@ -116,8 +115,8 @@ describe("2. two dead, one kit", () => {
     t.take("oil-flask");
     t.act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
     openGreekGate(t.s);
-    t.move("gate").give("olive-branch", "guard").move("gate").take("shovel");
-    t.s = handOver(findPerson(t.s, "greek-guard"), "greek-wine-skin");
+    t.move("gate").give("olive-branch", "guard").take("shovel");
+    t.s = handOver(t.s, "greek-wine-skin");
     t.give("wine-skin", "guard");
     burial(t);
     expect(t.s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);

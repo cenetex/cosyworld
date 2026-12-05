@@ -98,10 +98,7 @@ describe("locked boxes", () => {
     expect(hidden.text).not.toMatch(/Wine|Gate Guard/u);
     const far = structuredClone(s);
     far.actors.vale.place = "greek-battlefield";
-    expect(lockedQuest(far, "greek-gate", () => true)).toEqual({
-      text: "Give Wine to the Gate Guard",
-      cards: [],
-    });
+    expect(lockedQuest(far, "greek-gate", () => true)).toBeNull();
     expect(legalActions(s).some((a) => a.kind === "accept" && a.box === "greek-battlefield")).toBe(false);
     s = act(act(s, { kind: "talk", target: "greek-guard" }), { kind: "accept", target: "greek-guard" });
     expect(questsOf(s, "vale")[0].from).toBe("quest:from:greek-guard");

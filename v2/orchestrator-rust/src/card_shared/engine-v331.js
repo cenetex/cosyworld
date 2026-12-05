@@ -1333,6 +1333,12 @@
     ...packDefinitions.flatMap((p) => Object.values(p.factions || {}).map((f) => f.guard).filter(Boolean))
   ])].sort();
   var isGate = (from, to) => (world_life_default.guardable || []).some((g) => g.from === from && g.to === to || g.from === to && g.to === from);
+  var gatePost = (place2) => (world_life_default.guardable || []).find((g) => g.from === place2) ?? null;
+  function gateHeld(s, place2, to, traveller = null) {
+    const gate = gatePost(place2), back = s.actors[traveller]?.cameFrom;
+    if (!gate || (back === void 0 ? to !== gate.to : to === back)) return null;
+    return gateGuard(s, gate.from, gate.to, traveller);
+  }
   function gateGuard(s, from, to, traveller = null) {
     const gate = (world_life_default.guardable || []).find((g) => g.from === from && g.to === to || g.from === to && g.to === from);
     if (!gate) return null;
@@ -7244,7 +7250,7 @@
     const way = guardedWay(from, to);
     if (!way) return null;
     const [post, beyond] = way;
-    if (isGate(post, beyond)) return gateGuard(s, from, to, traveller);
+    if (isGate(post, beyond)) return from === post ? gateHeld(s, from, to, traveller) : null;
     for (const id of guardians) {
       const a = s.actors[id];
       if (id === traveller || a?.guarding !== beyond || a.place !== post || !entityActive(s, id))
@@ -8289,7 +8295,7 @@
     const ways2 = [...ordinaryExits(s, place2, actor, previous, withGuide)];
     for (const to of guardedExits(s, place2))
       if (!ways2.includes(to)) ways2.push(to);
-    const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor, to) && personalRouteOpen(s, place2, to, actor || currentActor(s)) && (carriesCurse(s, actor) || !guardOf(s, place2, to, actor));
+    const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor, to) && personalRouteOpen(s, place2, to, actor || currentActor(s)) && (carriesCurse(s, actor) || !guardOf(s, place2, to, actor) && !gateHeld(s, place2, to, actor));
     const admitted = limitedExits(s, place2, ways2.filter(usable));
     const portal = wayfinderExit(s, place2, actor);
     if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
@@ -11334,8 +11340,10 @@
     const watchItem = packPeople[loser]?.watchItem;
     finishWatchDefeat(s, loser);
     const home = homeOf2(loser, s);
-    const post = guardPost(loser, s);
-    const knocked = post?.from === here && !wayLifted(s, post.from, post.to) && entityActive(s, post.to);
+    const gate = gatePost(here) && gateGuardIds().includes(loser) ? gatePost(here) : null;
+    const onward = gate && exits(s, here, loser).filter((next) => next !== s.actors[winner].cameFrom && !isCourse(s, here, next, loser));
+    const post = gate ? { from: here, to: onward.includes(gate.to) ? gate.to : onward[0] } : guardPost(loser, s);
+    const knocked = Boolean(post?.to) && post.from === here && (gate || !wayLifted(s, post.from, post.to)) && entityActive(s, post.to);
     const sentHome = !knocked && lossCount >= DEFEATS_TO_SEND_HOME && Boolean(home) && entityActive(s, home) && (humanHeld(s, loser) || Boolean(routeBetween3(s, here, home, loser)));
     const dropped = sentHome ? ids2.filter((id) => s.items[id].holder === loser) : [c.item && rootHolder(s, c.item) === loser ? c.item : ids2.find((id) => s.items[id].holder === loser && needed(s, winner, id))].filter(Boolean);
     if (watchItem && s.items[watchItem]?.holder === loser && !dropped.includes(watchItem))
@@ -12088,6 +12096,8 @@
         s.items[own3.item.id].holder = from;
       if (through) s.actors[actor].crossed += 1;
       s.actors[actor].place = destination;
+      if (gatePost(destination)) s.actors[actor].cameFrom = from;
+      else delete s.actors[actor].cameFrom;
       if (!controlledByHuman(s, actor) && !transportPlace(destination) && (joined || [wantPlace(s, actor) ?? destination, homeOf2(actor, s)].includes(destination)))
         startDwell2(s, actor);
       for (const id of carried3(s, actor).filter((id2) => entityActive(s, id2)))
@@ -13441,7 +13451,7 @@
       if (!validFateCards(s, id)) fail(`actor:${id}:fate-cards`);
       if (!validVisitSpeech(a, s.turn)) fail(`actor:${id}:speech`);
       if (!validTrust(s.actors, id, a.trust, actorIds3.length)) fail(`actor:${id}:trust`);
-      if (!Object.hasOwn(places, a.place) || !inPlay2(a.place) && inPlay2(id) || !Number.isSafeInteger(a.crossed) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(
+      if (!Object.hasOwn(places, a.place) || !inPlay2(a.place) && inPlay2(id) || !Number.isSafeInteger(a.crossed) || a.cameFrom !== void 0 && !Object.hasOwn(places, a.cameFrom) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(
         (x, i, all) => !actorIds3.includes(x) || i && all[i - 1] >= x
       )))
         fail(`actor:${id}:place`);

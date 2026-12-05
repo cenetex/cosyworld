@@ -142,7 +142,7 @@ describe("the guard and Creon's writ", () => {
     expect(out(s)).toBe(false);
     const field = structuredClone(s);
     field.actors.vale.place = FIELD;
-    expect(exits(reload(field), FIELD, "vale")).not.toContain(GATE);
+    expect(exits(reload(field), FIELD, "vale")).toContain(GATE);
   });
 
   it("yields the gate to a fight when the bread is gone", () => {

@@ -125,7 +125,7 @@ describe("Greek ways between the districts are plain roads", () => {
   const road = "greek-road-athens-eleusis",
     walls = "greek-road-athens-piraeus";
 
-  it("draws the Sacred Way and the Long Walls open from every end with nothing carried once the guards step away", () => {
+  it("draws the Sacred Way and the Long Walls open from every end with nothing carried", () => {
     for (const [way, end] of [
       [road, "greek-eleusis"],
       [road, "greek-athens"],
@@ -134,10 +134,6 @@ describe("Greek ways between the districts are plain roads", () => {
     ]) {
       const s = at(world(), end);
       expect(Object.keys(greek(s)), end).toEqual([]);
-      if (end === "greek-piraeus") {
-        expect(drawn(s, way)).toMatchObject({ shown: true, locked: true });
-        s.actors["greek-attic-guard"].place = "greek-athens";
-      }
       openBox(s, way);
     }
   });

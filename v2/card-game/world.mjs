@@ -1,4 +1,5 @@
 import { RADIO_ITEM, validRadioItem } from "./radio-item.mjs";
+import { gatePost } from "./gate-presence.mjs";
 import {
   ELYSIUM_MODEL_IDS,
   elysiumModelToken,
@@ -1200,6 +1201,8 @@ function travelParty(s, actors, destination) {
       s.items[own.item.id].holder = from;
     if (through) s.actors[actor].crossed += 1;
     s.actors[actor].place = destination;
+    if (gatePost(destination)) s.actors[actor].cameFrom = from;
+    else delete s.actors[actor].cameFrom;
     // A resident that arrives stays a while (rules 133).
     if (!controlledByHuman(s, actor) && !transportPlace(destination) &&
       (joined || [wantPlace(s, actor) ?? destination, homeOf(actor, s)].includes(destination)))
@@ -2993,6 +2996,7 @@ export function validateWorld(s) {
       !Object.hasOwn(places, a.place) ||
       (!inPlay(a.place) && inPlay(id)) ||
       !Number.isSafeInteger(a.crossed) ||
+      (a.cameFrom !== undefined && !Object.hasOwn(places, a.cameFrom)) ||
       a.crossed < 0 ||
       !Number.isSafeInteger(a.lastTalk) ||
       a.lastTalk > s.turn ||

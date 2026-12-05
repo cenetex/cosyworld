@@ -13,6 +13,7 @@ import { g, greekStart } from "./helpers/open-door.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { nextVoyagePlay } from "./helpers/voyage.mjs";
 import { reload } from "./helpers/world-life.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 
 vi.setConfig({ testTimeout: 120000 });
 const pack = "greek-drama",
@@ -202,7 +203,7 @@ function traveler(engine, world, actor = "vale") {
       for (const target of greekTravelTargets(here(), place))
         if (transportPlace(here()) && !t.find("move", { target }))
           t.sail(target);
-        else t.act("move", { target });
+        else standAside(t.world, "move", { target }, actor) && t.act("move", { target });
       return t;
     },
     passGate() {
@@ -260,7 +261,6 @@ function journey(name) {
   rite(rites[1], 1);
   rite(rites[2], 2);
   mark("buried");
-  t.world.actors[guard].place = g("athens");
   t.walk(harbor);
   mark("leaving");
   t.act("move", { target: ship }).sail(hub);

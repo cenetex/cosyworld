@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, exits, legalActions } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, exits, legalActions, play } from "../v2/card-game/world.mjs";
 import { life, homeOf } from "../v2/card-game/resident-home.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { guardOf, settleGuards } from "../v2/card-game/resident-guard.mjs";
@@ -36,9 +36,9 @@ describe("physical gate presence", () => {
         const open = backdrop(from, s);
         s.actors[id].place = from;
         expect(guardOf(s, from, to)).toBe(id);
-        expect(guardOf(s, to, from)).toBe(id);
+        expect(guardOf(s, to, from)).toBeNull();
         expect(exits(s, from, "vale")).not.toContain(to);
-        expect(exits(s, to, "vale")).not.toContain(from);
+        expect(exits(s, to, "vale")).toContain(from);
         expect(exits(s, from, id)).toContain(to);
         expect(backdrop(from, s)).not.toBe(open);
         if (!turn) expect(backdrop(from, s)).toBe(`./${packPlaces[from].backdrop}`);
@@ -49,16 +49,58 @@ describe("physical gate presence", () => {
     }
   });
 
-  it.each([[GATE, FIELD], ["greek-north-gate", "greek-city-road-fork"], ["greek-seven-gates", "greek-cadmea-street"]])(
-    "bars a stranger walking into Thebes at %s and back out", (post, beyond) => {
-      for (const [at, to] of [[beyond, post], [post, beyond]]) {
-        const s = fixture(at);
-        s.actors["greek-theban-guard"].place = post;
-        expect(legalActions(s).some((a) => a.kind === "move" && a.target === to)).toBe(false);
-        s.actors["greek-theban-guard"].place = "greek-courtyard";
-        expect(legalActions(s).some((a) => a.kind === "move" && a.target === to)).toBe(true);
-      }
-    });
+  const step = (s, pick) => {
+    const action = legalActions(s).find((a) => Object.entries(pick).every(([k, v]) => a[k] === v));
+    expect(action, JSON.stringify(pick)).toBeTruthy();
+    const done = play(s, action, s.revision);
+    expect(done.ok, done.error).toBe(true);
+    return done.state;
+  };
+  it.each(life.guardable)("lets a traveller reach $from from every side, then only back the way they came", ({ from }) => {
+    lifeFor(false);
+    const sides = exits(fixture(from), from, "vale");
+    expect(sides.length).toBeGreaterThan(0);
+    for (const side of sides) {
+      let s = fixture(side);
+      if (!exits(s, side, "vale").includes(from)) continue;
+      s.actors["greek-theban-guard"].place = from;
+      s = step(s, { kind: "move", target: from });
+      expect(s.actors.vale.cameFrom).toBe(side);
+      expect(exits(s, from, "vale").filter((to) => sides.includes(to))).toEqual([side]);
+      expect(exits(s, from, "greek-theban-guard")).toEqual(expect.arrayContaining(sides));
+    }
+  });
+
+  it("opens every way at the gate when Wine sends the guard off", () => {
+    lifeFor(true);
+    let s = fixture(FIELD);
+    for (const id of gateGuardIds()) s.actors[id].place = homeOf(id, s);
+    s.actors[ROYAL].place = GATE;
+    s.items[WINE].holder = "vale";
+    s = step(s, { kind: "move", target: GATE });
+    expect(exits(s, GATE, "vale")).not.toContain("greek-courtyard");
+    s = step(s, { kind: "give", item: WINE, target: ROYAL });
+    for (let i = 0; i < 12 && s.actors[ROYAL].place === GATE; i++) s = wait(s);
+    expect(s.actors[ROYAL].place).not.toBe(GATE);
+    expect(exits(s, GATE, "vale")).toEqual(expect.arrayContaining(["greek-courtyard", FIELD]));
+  });
+
+  it("knocks a beaten guard onward into the way the winner wanted, with a grudge", () => {
+    lifeFor(false);
+    let s = fixture(FIELD);
+    s.actors[ROYAL].place = GATE;
+    s = step(s, { kind: "move", target: GATE });
+    s = step(s, { kind: "threaten", target: ROYAL });
+    for (let i = 0; i < 24 && s.actors[ROYAL].place === GATE; i++) {
+      const strike = legalActions(s).find((a) => a.kind === "attack" && a.target === ROYAL);
+      const done = play(s, strike || legalActions(s)[0], s.revision);
+      expect(done.ok, done.error).toBe(true);
+      s = done.state;
+    }
+    expect(s.actors[ROYAL].place).toBe("greek-courtyard");
+    expect(s.motives.grievances[ROYAL].some((g) => g.other === "vale")).toBe(true);
+    expect(exits(s, GATE, "vale")).toContain("greek-courtyard");
+  });
 
   it("stays shut until the last guard leaves, including a sleeping guard", () => {
     const s = fixture(), other = "greek-theban-guard";
