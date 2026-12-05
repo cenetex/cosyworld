@@ -208,13 +208,6 @@ pub(super) fn take_progress(c: &Connection, user: &str, a: usize) -> Result<Opti
     .map_err(sql_error)?;
     Ok(saved.and_then(|s| serde_json::from_str(&s).ok()))
 }
-pub(super) fn carries_arcana(version: &str) -> bool {
-    version
-        .rsplit('/')
-        .next()
-        .and_then(|n| n.parse::<u32>().ok())
-        .is_some_and(|n| n >= 141)
-}
 pub(super) fn deck(c: &Connection, user: &str) -> Result<Vec<String>> {
     let sql = "SELECT DISTINCT upgrade FROM card_avatar_upgrades WHERE user=? AND upgrade LIKE 'arcanum-%' ORDER BY upgrade";
     let mut q = c.prepare(sql).map_err(sql_error)?;

@@ -582,11 +582,9 @@ pub(super) fn claim_command(
         .into_iter()
         .filter(|u| !u.starts_with("arcanum-"))
         .collect();
-    if bindings::carries_arcana(&w.version) {
-        upgrades.extend(bindings::deck(c, u)?);
-        upgrades.sort();
-        upgrades.dedup();
-    }
+    upgrades.extend(bindings::deck(c, u)?);
+    upgrades.sort();
+    upgrades.dedup();
     if !upgrades.is_empty() {
         command["progress"] = json!({ "upgrades": upgrades });
     }

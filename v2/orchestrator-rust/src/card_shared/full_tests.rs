@@ -1559,7 +1559,7 @@ fn first_ship_signal_unlocks_shared_round_trips_and_replays() {
     assert_eq!(full_store::world(&c, &id, now()).unwrap(), w);
 }
 #[test]
-fn the_deck_follows_the_passkey_into_new_rules_only() {
+fn the_deck_follows_the_passkey() {
     let path =
         std::env::temp_dir().join(format!("full-card-world-{}.sqlite", crate::random_hex(12)));
     let mut c = store::open(&path).unwrap();
@@ -1581,16 +1581,12 @@ fn the_deck_follows_the_passkey_into_new_rules_only() {
         )
         .unwrap();
     }
-    let mut w = World::create(None).unwrap();
-    w.version = "full-card-world/141".into();
+    let w = World::create(None).unwrap();
     let command = full::claim_command(&tx, &w, "u", mara).unwrap();
     assert_eq!(
         command["progress"]["upgrades"],
         json!(["arcanum-0", "arcanum-5", "scarf"])
     );
-    w.version = "full-card-world/140".into();
-    let command = full::claim_command(&tx, &w, "u", mara).unwrap();
-    assert_eq!(command["progress"]["upgrades"], json!(["scarf"]));
     full::run(&tx, &id, "u", &body("claim", Some("mara")), now()).unwrap();
     let claimed = full_store::world(&tx, &id, now()).unwrap();
     assert_eq!(
