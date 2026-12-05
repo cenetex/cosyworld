@@ -1052,8 +1052,9 @@ export function applyPackChoice(
     }
     if (e.kind === "choose") state.choices[e.key] = e.value;
     if (e.kind === "set_flag") state.flags[e.key] = e.value;
-    if (e.kind === "bury" && world.actors[e.actor]?.fate?.state === "shade")
-      Object.assign(world.actors[e.actor].fate, { state: "grave", buriedAt: world.turn });
+    if (e.kind === "bury" && world.actors[e.actor] && world.actors[e.actor].fate?.state !== "grave")
+      world.actors[e.actor].fate = { place: world.actors[e.actor].place, turn: world.turn,
+        ...world.actors[e.actor].fate, state: "grave", buriedAt: world.turn };
     if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);
     if (e.kind === "fetch_item") {
       world.items[e.item].holder = choice.at;
@@ -1318,7 +1319,8 @@ export function packStatesFault(world) {
           world.actors[id]?.lastTalk !== -9 ||
           owns(state.met, id)) &&
         !entityEnabled(world, id, true) &&
-        !departed(pack, state, id)
+        !departed(pack, state, id) &&
+        world.actors[id]?.fate?.state !== "grave"
       )
         return `pack:${pack.id}:actor:${id}`;
     for (const [id, item] of Object.entries(pack.items || {}))
