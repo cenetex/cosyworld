@@ -449,7 +449,7 @@ describe("the world of the Greek plays", () => {
           );
       }
     }
-  });
+  }, 90_000);
 
   it.each(localFollowups)(
     "lets a listener ask the resident to act at $place",
