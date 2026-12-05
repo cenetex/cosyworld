@@ -36,7 +36,7 @@ function stateBackdrop(world, id) {
         )
       : b.requires.every((c) => conditionMet(world, c, null)),
   );
-  return match?.backdrop || null;
+  return match || null;
 }
 // A hub place's own backdrop applies only to a live world.
 const baseBackdrop = (world, id) =>
@@ -51,11 +51,14 @@ function occupiedHomeScene(world, place, covered) {
       world.standoffs?.some((fight) => fight.location === place)) return null;
   return entityActive(world, scene.actor) ? scene : null;
 }
+function stagePainting(world, id, covered) {
+  const crossing = world?.actors && visibleCrossing(world, id)?.scenery.backdrop;
+  return crossing
+    ? { file: daylightBackdrop(world, id, crossing), resident: null }
+    : roomPainting(world, id, covered);
+}
 export function backdrop(id, world = null, covered) {
-  const variant = world?.actors && visibleCrossing(world, id)?.scenery.backdrop;
-  const file = variant
-    ? daylightBackdrop(world, id, variant)
-    : placeBackdrop(world, id, covered);
+  const { file } = stagePainting(world, id, covered);
   return file ? `./${file}` : `./assets/${id}.png`;
 }
 // Preview arrival with carried light, including the lit attic through the Pond mirror.
@@ -70,11 +73,16 @@ export function placeCardArt(world, id, covered) {
 }
 // A matching state painting is final, including its authored lighting.
 // Only the ordinary base painting falls through to the legacy night table.
+function roomPainting(world, id, covered) {
+  const state = stateBackdrop(world, id);
+  const home = occupiedHomeScene(world, id, covered);
+  const occupied = home && (state ? state.homeBackdrop : home.backdrop);
+  const source = occupied || state?.backdrop || baseBackdrop(world, id);
+  const file = state ? source : daylightBackdrop(world, id, source);
+  return { file, resident: occupied && file === occupied ? home.actor : null };
+}
 export function placeBackdrop(world, id, covered) {
-  return (
-    stateBackdrop(world, id) ||
-    daylightBackdrop(world, id, occupiedHomeScene(world, id, covered)?.backdrop ?? baseBackdrop(world, id))
-  );
+  return roomPainting(world, id, covered).file;
 }
 export function portrait(id, facing = null, world = null, listenerOffering = true) {
   const shade = playerShadeArt(world, id);
@@ -155,7 +163,7 @@ export function locationVariant(world, id) {
   // A hub place with state backdrops names its variant after the painting.
   const hub =
     !packPlaces[id] && places[id]?.backdrops
-      ? stateBackdrop(world, id) || baseBackdrop(world, id)
+      ? stateBackdrop(world, id)?.backdrop || baseBackdrop(world, id)
       : null;
   const crossing =
     visibleCrossing(world, id)?.id ||
@@ -386,8 +394,8 @@ export function sceneStaging(
   // Residents painted into the backdrop, and a player the place leaves off
   // stage, are not floor figures.
   const stage = stageOf(world, locationId);
-  const home = packPlaces[locationId]?.homeScene;
-  const painted = home && backdrop(locationId, world, floorCovered) === `./${home.backdrop}` ? home.actor : null;
+  const painted = packPlaces[locationId]?.homeScene &&
+    stagePainting(world, locationId, floorCovered).resident;
   const selected = [...new Set([currentActor(world), activeSpeaker, ...cast])]
     .filter(
       (id) =>

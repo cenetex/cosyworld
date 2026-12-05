@@ -506,7 +506,8 @@ export function packProblems(
           p.backdrops.length <= 8 &&
           p.backdrops.every(
             (b) =>
-              keysOk(b, ["backdrop", "requires"]) &&
+              keysOk(b, ["backdrop", "requires", "homeBackdrop"]) &&
+              (b.homeBackdrop === undefined || (p.homeScene && mediaPathOk(pack.id, b.homeBackdrop))) &&
               mediaPathOk(pack.id, b.backdrop) &&
               Array.isArray(b.requires) &&
               b.requires.length > 0,
