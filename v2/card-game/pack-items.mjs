@@ -1,9 +1,8 @@
 // Things that are used up and come back (rules 95). Each physical thing has
 // its own saved record, even when several portions share one recipe type.
 //
-//   home            A raw thing (homed, not made) goes straight back home,
-//                   in play, whenever it is eaten, spent or made into
-//                   something; a made thing waits there for its maker.
+//   home            Consumed things return home. Made goods and Wine wait
+//                   used up until replaced; other raw goods return at once.
 //   absent hands    At dawn a thing marked `absentReturn` goes home from an
 //                   absent traveler's hands (held for the owner's decision
 //                   on absence penalties). A thing left lying stays there.
@@ -45,10 +44,8 @@ export const packKits = packDefinitions.flatMap((pack) =>
 // unsolicited resident pickup before their authored return is complete.
 export const reservedItem = (s, id) => {
   const thing = packThings[id];
-  return Boolean(
-    thing?.reservedUntil?.length &&
-      !conditionsMet(s, thing.packId, thing.reservedUntil),
-  );
+  return Boolean(thing?.reservedUntil?.length &&
+    !conditionsMet(s, thing.packId, thing.reservedUntil));
 };
 
 function rootOf(s, id) {
@@ -79,9 +76,8 @@ function tryBack(s, id, holder) {
   return false;
 }
 
-// A thing consumed (rules 102), eaten or made into something: it leaves
-// whoever held it and goes back to its home, as the one thing it always was.
-// A crafted thing waits for its maker; a raw thing comes back at once.
+// Consumption clears custody and history, then returns renewable raw stock.
+// Wine and crafted goods remain used up until production.
 export const restOf = (id) => packThings[id].home ?? packThings[id].holder;
 export const rawThing = (id) =>
   Boolean(packThings[id]?.home && !packThings[id].locked && !isWineStock(id));
@@ -136,11 +132,12 @@ export function craftSupplies(s, id, offered) {
 export function settleCrafting(s, a, nameOf, log) {
   for (const id of lockedThings) {
     const { home, locked } = packThings[id],
+      placeMaker = Boolean(packPlaces[locked.by] && locked.by === home),
       maker = s.actors[locked.by];
-    if (!usedUp(s, id) || !maker || maker.place !== home) continue;
+    if (!usedUp(s, id) || (!placeMaker && (!maker || maker.place !== home))) continue;
     if (isWineStock(id) && !wineProductionReady(s)) continue;
     const handed =
-      ((["give", "trade"].includes(a.kind) && a.target === locked.by) ||
+      ((!placeMaker && ["give", "trade"].includes(a.kind) && a.target === locked.by) ||
         (a.kind === "drop" && a.target === home)) &&
       locked.consumes.some((expected) => itemTypeMatches(expected, a.item));
     if (!handed || !entityActive(s, locked.by)) continue;
@@ -155,11 +152,12 @@ export function settleCrafting(s, a, nameOf, log) {
       continue;
     for (const copy of consumedIds) consume(s, copy);
     const used = consumedIds.map((copy) => the(nameOf(copy)));
+    const performer = placeMaker ? a.actor : locked.by;
     log(
-      `${nameOf(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the(nameOf(id)))} is ready.`,
+      `${nameOf(performer)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf(home)}` : ""}. ${capital(the(nameOf(id)))} is ready.`,
       home,
       {
-        actorId: locked.by,
+        actorId: performer,
         itemId: id,
         consumedIds,
         holderId: s.items[id].holder,
@@ -200,20 +198,13 @@ export function validCraftEvent(s, event) {
     !Object.hasOwn(s.items, event.itemId) ||
     !Number.isSafeInteger(event.seq) ||
     !Number.isSafeInteger(event.turn) ||
-    event.turn < 0 ||
-    event.turn > s.turn ||
+    event.turn < 0 || event.turn > s.turn ||
     !Number.isSafeInteger(sourceSeq) ||
-    sourceSeq < 1 ||
-    sourceSeq >= event.seq ||
+    sourceSeq < 1 || sourceSeq >= event.seq ||
     !Array.isArray(consumedIds) ||
-    consumedIds.length < 1 ||
-    consumedIds.length > 3 ||
-    consumedIds.some(
-      (id, i) =>
-        !Object.hasOwn(s.items, id) ||
-        id === event.itemId ||
-        consumedIds.indexOf(id) !== i,
-    ) ||
+    consumedIds.length < 1 || consumedIds.length > 3 ||
+    consumedIds.some((id, i) =>
+      !Object.hasOwn(s.items, id) || id === event.itemId || consumedIds.indexOf(id) !== i) ||
     !Array.isArray(event.witnesses) ||
     !event.witnesses.includes(event.actorId)
   )
@@ -221,13 +212,10 @@ export function validCraftEvent(s, event) {
   const source = s.log.find((entry) => entry.seq === sourceSeq);
   return (
     !source ||
-    (source.kind === "action" &&
-      source.turn === event.turn &&
+    (source.kind === "action" && source.turn === event.turn &&
       ["give", "trade", "drop"].includes(source.verb) &&
-      (source.verb === "drop" || source.accepted === true) &&
-      consumedIds.includes(source.itemId) &&
-      source.targetId ===
-        (source.verb === "drop" ? event.locationId : event.actorId))
+      (source.verb === "drop" || source.accepted === true) && consumedIds.includes(source.itemId) &&
+      source.targetId === (source.verb === "drop" ? event.locationId : event.actorId))
   );
 }
 
@@ -257,13 +245,8 @@ function cargo(s, t, conditions) {
       const id = Object.keys(packThings)
         .sort()
         .find((id) => {
-          if (
-            !(c.pack
-              ? packThings[id].packId === c.pack
-              : restForGood(id) === c.home) ||
-            !entityActive(s, id)
-          )
-            return false;
+          if (!(c.pack ? packThings[id].packId === c.pack : restForGood(id) === c.home) ||
+              !entityActive(s, id)) return false;
           const root = rootOf(s, id);
           return (s.actors[root]?.place ?? root) === c.place;
         });
@@ -320,24 +303,15 @@ const heldByAbsent = (s, id) =>
 
 const appeared = (s, id) =>
   !packThings[id].startsUsed ||
-  packDefinitions.some((pack) =>
-    (pack.choices || []).some(
-      (c) =>
-        s.packs?.[pack.id]?.receipts?.[c.id] !== undefined &&
-        c.effects.some((e) => e.kind === "drop_item" && e.item === id),
-    ),
-  );
+  packDefinitions.some((pack) => (pack.choices || []).some((c) =>
+    s.packs?.[pack.id]?.receipts?.[c.id] !== undefined &&
+    c.effects.some((e) => e.kind === "drop_item" && e.item === id)));
 export function returnRawHome(s) {
   const back = [];
   for (const id of homed) {
     const { home } = packThings[id];
-    if (
-      !rawThing(id) ||
-      !usedUp(s, id) ||
-      gone(s, id) ||
-      !entityActive(s, home) ||
-      !appeared(s, id)
-    )
+    if (!rawThing(id) || !usedUp(s, id) || gone(s, id) ||
+        !entityActive(s, home) || !appeared(s, id))
       continue;
     if (tryBack(s, id, home)) back.push(id);
   }
@@ -353,19 +327,12 @@ export function settleItemCycle(s, nameOf, log) {
   if (!events.length) return;
   if (events.includes("dawn")) {
     for (const [id, thing] of Object.entries(packThings)) {
-      const places = [thing.recoverTo]
-        .flat()
-        .filter((p) => p && entityActive(s, p));
+      const places = [thing.recoverTo].flat().filter((p) => p && entityActive(s, p));
       if (!places.length || usedUp(s, id) || !entityEnabled(s, id)) continue;
       const holder = rootOf(s, id);
       const absent = absentHolder(s, holder, id);
-      const present =
-        s.actors[holder] || packPlaces[holder] || hub.places.includes(holder);
-      if (
-        places.includes(holder) ||
-        (!absent && present && entityActive(s, holder))
-      )
-        continue;
+      const present = s.actors[holder] || packPlaces[holder] || hub.places.includes(holder);
+      if (places.includes(holder) || (!absent && present && entityActive(s, holder))) continue;
       const to = places[runHash(s, `recover:${id}:${s.turn}`) % places.length];
       // Only genuinely absent custody recovers. Loose deposits stay put;
       // an intentionally locked destination is still an active place.
@@ -430,15 +397,13 @@ function scatterOutside(s) {
   if (!s.run) return;
   const groups = [
     { id: "hub", places: hub.places },
-    ...packDefinitions
-      .filter((p) => hub.packEntries[p.id])
-      .map((p) => ({ id: p.id, places: [p.entry] })),
+    ...packDefinitions.filter((p) => hub.packEntries[p.id]).map((p) =>
+      ({ id: p.id, places: [p.entry] })),
   ];
   const used = new Map();
   const pending = [];
   for (const id of scatteredItems) {
-    const thing = packThings[id],
-      item = s.items[id];
+    const thing = packThings[id], item = s.items[id];
     if (!item) continue;
     const taken = used.get(thing.packId) || new Set();
     used.set(thing.packId, taken);
@@ -448,34 +413,20 @@ function scatterOutside(s) {
       taken.add(packIdOf(rootOf(s, id)));
       continue;
     }
-    const authored = Array.isArray(thing.scatterOutside)
-      ? thing.scatterOutside
-      : null;
-    const candidates = groups
-      .filter((g) => g.id !== thing.packId)
-      .map((g) => ({
-        ...g,
-        places: (authored || g.places).filter(
-          (p) =>
-            packIdOf(p) === g.id &&
-            entityActive(s, p) &&
-            !packPlaces[p]?.requires?.length,
-        ),
-      }))
-      .filter((g) => g.places.length);
+    const authored = Array.isArray(thing.scatterOutside) ? thing.scatterOutside : null;
+    const candidates = groups.filter((g) => g.id !== thing.packId).map((g) => ({
+      ...g, places: (authored || g.places).filter((p) =>
+        packIdOf(p) === g.id && entityActive(s, p) && !packPlaces[p]?.requires?.length,
+      ),
+    })).filter((g) => g.places.length);
     if (candidates.length) pending.push({ id, item, candidates, taken });
   }
   pending.sort((a, b) => a.candidates.length - b.candidates.length);
   for (const { id, item, candidates, taken } of pending) {
     const fresh = candidates.filter((g) => !taken.has(g.id));
     const choices = fresh.length ? fresh : candidates;
-    const group =
-      choices[
-        runHash(s, `scatter-world:${packThings[id].packId}:${id}`) %
-          choices.length
-      ];
-    item.holder =
-      group.places[runHash(s, `scatter-place:${id}`) % group.places.length];
+    const group = choices[runHash(s, `scatter-world:${packThings[id].packId}:${id}`) % choices.length];
+    item.holder = group.places[runHash(s, `scatter-place:${id}`) % group.places.length];
     taken.add(group.id);
     note(s, id, "Waiting beyond its home world.");
   }
