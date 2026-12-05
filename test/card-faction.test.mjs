@@ -216,7 +216,7 @@ describe("at ease or aroused, read from where things are", () => {
     expect(factionMood(s, argos)).toMatchObject({ atEase: true, forbiddenAt: null });
     hold(s, WRIT, "greek-eleusis");
     expect(factionMood(s, argos).forbiddenAt).toBe("greek-eleusis");
-    expect(factionPost(s, ARGIVE)).toEqual({ from: "greek-road-athens-eleusis", to: "greek-eleusis" });
+    expect(factionPost(s, ARGIVE)).toEqual({ from: "greek-road-sacred-way", to: "greek-delphi" });
     hold(s, WRIT, CROSSROADS);
     expect(factionMood(s, argos).forbiddenAt).toBe(CROSSROADS);
     factionData.override = REQUESTED;

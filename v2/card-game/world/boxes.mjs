@@ -416,7 +416,10 @@ export function goalsFor(s, def, actor) {
   switch (def.kind) {
     case "way": {
       const guard = def.guard && guardOf(s, def.at, def.id, actor);
-      const lure = isGate(def.at, def.id) && packPeople[guard]?.homeWhen?.requires?.find((c) => c.kind === "holding" && c.actor === guard)?.item;
+      const sends = [...(packPeople[guard]?.homeWhen?.requires || []), ...(packPeople[guard]?.wants || [])
+        .filter((w) => w.want?.step).flatMap((w) => w.when || [])]
+        .filter((c) => c.kind === "holding" && c.actor === guard).map((c) => c.item);
+      const lure = isGate(def.at, def.id) && (sends.find((item) => rootHolder(s, item) === actor) ?? sends[0]);
       if (guard)
         return [
           wantOf(s, def, actor) ??
