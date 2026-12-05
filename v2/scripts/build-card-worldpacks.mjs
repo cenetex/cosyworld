@@ -103,6 +103,7 @@ for (const pack of packs) {
   const media = [
     ...Object.values(pack.places || {}).flatMap((p) => [
       p.backdrop,
+      p.homeScene?.backdrop,
       p.art,
       ...(Array.isArray(p.backdrops)
         ? p.backdrops.map((b) => b?.backdrop)

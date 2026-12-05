@@ -53,7 +53,7 @@ export const callWords = (want, name) =>
 // The want already met is not a current want, so it stays unsaid.
 function met(world, id, want) {
   // An introduction is met only by a Talk, so it is always still to come.
-  if (want.kind === "connect") return false;
+  if (want.kind === "connect" || want.step?.verb === "talk") return false;
   if (want.step?.verb === "call") return false;
   const here = world.actors[id].place;
   // Holding a food it wants to eat is not eating it (rules 102).
@@ -126,6 +126,7 @@ export function wantFact(world, id, nameOf, listener) {
     listener && offerFrom(world, listener) === id
       ? " I would be glad of your help."
       : "";
+  if (said.step?.verb === "talk") return `I want to talk with ${name}.${help}`;
   if (said.step?.verb === "lay")
     return `I want ${said.step.items.map((item) => article(nameOf(item))).join(", ")} laid in ${name}.${help}`;
   if (said.step?.verb === "call") return `I want you to ${callWords(said, nameOf)}.${help}`;

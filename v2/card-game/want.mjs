@@ -631,7 +631,9 @@ export const staleWants = (s, ids, actor, api) => [
 ];
 function questMet(s, actor, want, talk, action) {
   if (!want) return false;
-  if (want.step) return stepMet(s, actor, want, action);
+  // Explicit Talk uses the person goal below, without the escort shortcut.
+  const conversation = want.step?.verb === "talk";
+  if (want.step && !conversation) return stepMet(s, actor, want, action);
   if (want.kind === "connect") return introduced(s, actor, talk);
   if (want.kind === "item")
     return (
@@ -648,7 +650,7 @@ function questMet(s, actor, want, talk, action) {
       (talk
         ? (talk.actor === actor && talk.target === want.target) ||
           (talk.actor === want.target && talk.target === actor)
-        : action?.led?.includes(actor) && entityActive(s, want.target)),
+        : !conversation && action?.led?.includes(actor) && entityActive(s, want.target)),
   );
 }
 export const meetsItemWant = (s, actor, item, action = null) => {
@@ -959,6 +961,7 @@ export function renewWant(s, id, api) {
 const STEP_CARDS = { give: ["to"], bring: ["to", "at"] };
 function validStep(s, w, id) {
   const { verb, ...cards } = w.step;
+  if (verb === "talk") return w.kind === "person" && !Object.keys(cards).length;
   if (verb === "call")
     return w.kind === "place" && Object.keys(cards).join() === "crossing" &&
       crossings.some((c) => c.id === cards.crossing && c.from === w.target && c.unlockWhen?.length);

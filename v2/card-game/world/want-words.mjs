@@ -86,6 +86,7 @@ export function wantWords(
     return approach && !cold
       ? `${approach} ${what} and rest there`
       : `rest ${near("at", want.target)}`;
+  if (step?.verb === "talk") return `talk with ${what}`;
   if (step?.verb === "depart") return `see ${what} depart`;
   if (step) return act;
   if (cold) return SEEK[want.kind] ?? SEEK.person;

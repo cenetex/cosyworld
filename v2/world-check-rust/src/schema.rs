@@ -98,6 +98,7 @@ pub(crate) struct Place {
     pub voice: Option<String>,
     pub art: Option<String>,
     pub stage: Option<Record>,
+    pub home_scene: Option<HomeScene>,
     pub road: Option<[String; 2]>,
     pub retired: Option<bool>,
     pub sanctuary: Option<bool>,
@@ -108,6 +109,13 @@ pub(crate) struct Place {
     #[serde(default)]
     pub music: Vec<Record>,
     pub music_mode: Option<MusicMode>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct HomeScene {
+    pub actor: String,
+    pub backdrop: String,
 }
 
 #[derive(Deserialize, JsonSchema)]
