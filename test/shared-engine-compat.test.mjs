@@ -6,17 +6,36 @@ const door = (pack) => pack.routes.find((r) => r.to === "greek-underworld");
 const hasOpened = (node) => node?.kind === "box_opened" || Boolean(node && typeof node === "object" && Object.values(node).some(hasOpened));
 
 describe("current content in historical shared engines", () => {
-  it("keeps the live card condition and downgrades the new permanent record before rules 322", () => {
-    const old = greek(contentFor(321)), current = greek(contentFor(322));
+  it("retains the live door condition before rules323 and preserves the new permanent record from323", () => {
+    const source = contentFor(323), pack = greek(source);
+    const holding = { kind: "holding", item: "greek-doom-card", role: "actor" };
+    const opened = { kind: "box_opened", box: "greek-underworld" };
+    door(pack).travelerRequires = [{ kind: "any", conditions: [holding, opened] }];
+    pack.places["greek-eleusis-lower-precinct"].backdrops.push({
+      backdrop: pack.places["greek-eleusis-lower-precinct"].backdrop,
+      requires: [{ kind: "any", conditions: [holding, opened] }],
+    });
+    const old = greek(contentFor(322, structuredClone(source)));
+    const current = greek(contentFor(323, structuredClone(source)));
     expect(hasOpened(old)).toBe(false);
-    expect(door(old).travelerRequires[0])
-      .toEqual({ kind: "holding", item: "greek-doom-card", role: "actor" });
+    expect(door(old).travelerRequires).toEqual([holding]);
+    expect(old.places["greek-eleusis-lower-precinct"].backdrops.at(-1).requires).toEqual([holding]);
+    expect(door(current).travelerRequires[0].conditions[1]).toEqual(opened);
     expect(hasOpened(current)).toBe(true);
-    expect(door(current).travelerRequires[0].conditions[1])
-      .toEqual({ kind: "box_opened", box: "greek-underworld" });
   });
 
-  it("loads the fuel-item engine with current route and backdrop conditions", () => {
+  it("preserves main's named war boughs from rules322", () => {
+    const old = greek(contentFor(321)), current = greek(contentFor(322));
+    const named = current.wars.filter((war) => war.bough !== undefined);
+    expect(named.length).toBeGreaterThan(0);
+    for (const war of named) {
+      expect(old.wars.find((w) => w.id === war.id)).not.toHaveProperty("bough");
+      expect(old.items[`${war.id}-bough`].name).toBe(old.items[war.item].name);
+      expect(current.items[`${war.id}-bough`].name).toBe(war.bough);
+    }
+  });
+
+  it("loads the fuel-item engine with current content", () => {
     expect(typeof sharedEngine(251).cardShared).toBe("function");
   });
 

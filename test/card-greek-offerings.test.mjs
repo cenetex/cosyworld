@@ -54,9 +54,10 @@ function meetElectra(t = traveler(greekStart())) {
     .move("palace", "well", "courtyard", TOMB)
     .talk(ELECTRA)
     .move("argos-palace")
-    .take("argos-palace-honey")
+    .act("wait")
+    .take(HONEY)
     .move(TOMB)
-    .give("argos-palace-honey", ELECTRA);
+    .give(HONEY, ELECTRA);
 }
 
 describe("Greek Honey offerings", () => {
@@ -149,15 +150,11 @@ describe("Greek Honey offerings", () => {
 describe("Greek Olive Oil", () => {
   it("uses the Pherae vigil oil locally while the portable flask remains in hand", () => {
     const t = traveler(greekStart()).take(OIL);
-    expect(itemCopies(OIL)).toEqual([
-      OIL,
-      "greek-acharnae-household-bond",
-      "greek-acharnae-oil",
-    ]);
+    expect(itemCopies(OIL)).toEqual([OIL]);
     const lampOil = structuredClone(t.s.items.oil);
     settle(arrive(t, PHERAE), ALC, "first");
     const servant = `${ALC}-first`;
-    t.meetAt(servant, PHERAE);
+    t.s.actors[servant].place = PHERAE;
     expect(talkChoice(t, servant)).toBe("greek-pherae-tend-vigil-lamp");
     t.talk(servant);
     expect(t.s.actors[servant].trust.vale).toBeGreaterThanOrEqual(1);

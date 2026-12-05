@@ -576,7 +576,7 @@ describe("incompatible histories become playable branches", () => {
     [
       "evidence stolen from an inactive account",
       (world) => {
-        world.items["greek-argos-palace-honey"].holder = "vale";
+        world.items["greek-story-aeschylus-agamemnon-object"].holder = "vale";
       },
     ],
     [
@@ -658,10 +658,10 @@ describe("incompatible histories become playable branches", () => {
   );
 
   it.each([
-    ["aeschylus", "greek-argos-tomb", "greek-argos-palace-honey", "hearing"],
+    ["aeschylus", "greek-argos-tomb", "greek-antigone-grave-honey", "hearing"],
     ["sophocles", "greek-mycenae-palace", "greek-ash-urn", "hearing"],
-    ["euripides", "greek-argive-farm", "greek-argive-jury-cheese", "hearing"],
-    ["euripides", "greek-argive-farm", "greek-argive-jury-cheese", "refusal"],
+    ["euripides", "greek-argive-farm", "greek-agora-cheese", "hearing"],
+    ["euripides", "greek-argive-farm", "greek-agora-cheese", "refusal"],
   ])(
     "offers the %s Atreid history at %s with %s and %s",
     (branch, destination, evidence, response) => {
@@ -696,7 +696,9 @@ describe("incompatible histories become playable branches", () => {
         world = endWar(world, THEBES_ARGOS);
         world.usedUp = world.usedUp.filter((id) => id !== evidence);
         world.items[evidence].holder = "vale";
-      } else world = take(move(world, kept.holder), evidence);
+      } else if (kept.startsUsed)
+        world = take(act(move(world, "greek-argos-palace"), "wait"), evidence);
+      else world = take(move(world, kept.holder), evidence);
       world = walk(
         reload(world),
         ...(branch === "aeschylus" ? [destination] : approach.toReversed().slice(1)),

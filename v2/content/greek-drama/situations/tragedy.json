@@ -18,6 +18,14 @@
         { "kind": "receipt", "choiceId": "greek-atreid-aeschylus-refusal" }
       ]
     },
+    "greek-argos-palace-honey-supply": {
+      "item": "greek-antigone-grave-honey",
+      "at": "greek-argos-palace",
+      "requires": [
+        { "kind": "choice", "key": "greek-atreid-account", "value": "aeschylus" },
+        { "kind": "flag", "key": "greek-atreid-heard-aeschylus", "value": true }
+      ]
+    },
     "greek-areopagus-first-offering-supply": {
       "item": "greek-antigone-grave-honey",
       "at": "greek-areopagus",
@@ -42,54 +50,6 @@
     }
   },
   "items": {
-    "greek-argos-sanctuary-grain": {
-      "type": "greek-wheat",
-      "holder": "greek-argos-sanctuary",
-      "home": "greek-argos-sanctuary",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-aeschylus-suppliant-women-outcome",
-          "value": "first"
-        }
-      ]
-    },
-    "greek-scythian-crag-water": {
-      "type": "greek-water-jar",
-      "holder": "greek-scythian-crag",
-      "home": "greek-scythian-crag",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-aeschylus-prometheus-bound-outcome",
-          "value": "second"
-        }
-      ]
-    },
-    "greek-oedipus-court-cheese": {
-      "type": "greek-agora-cheese",
-      "holder": "greek-oedipus-court",
-      "home": "greek-oedipus-court",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-sophocles-oedipus-tyrannus-outcome",
-          "value": "second"
-        }
-      ]
-    },
-    "greek-susa-council-barley": {
-      "type": "greek-wheat",
-      "holder": "greek-susa",
-      "home": "greek-susa",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-aeschylus-persians-outcome",
-          "value": "first"
-        }
-      ]
-    },
     "greek-antigone-grave-honey": {
       "name": "Honey",
       "holder": "greek-sanctuary",
@@ -108,6 +68,11 @@
               "choiceId": "greek-atreid-aeschylus-refusal"
             },
             {
+              "kind": "flag",
+              "key": "greek-atreid-heard-aeschylus",
+              "value": true
+            },
+            {
               "kind": "choice",
               "key": "greek-story-aeschylus-eumenides-outcome",
               "value": "second"
@@ -119,93 +84,6 @@
       "home": "greek-sanctuary",
       "startsUsed": true,
       "absentReturn": true
-    },
-    "greek-trachis-guard-ration": {
-      "type": "greek-provisions",
-      "holder": "greek-trachis",
-      "home": "greek-trachis",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-sophocles-women-of-trachis-outcome",
-          "value": "second"
-        }
-      ]
-    },
-    "greek-argos-palace-honey": {
-      "type": "greek-antigone-grave-honey",
-      "holder": "greek-argos-palace",
-      "home": "greek-argos-palace",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "aeschylus"
-        },
-        {
-          "kind": "flag",
-          "key": "greek-atreid-heard-aeschylus",
-          "value": true
-        }
-      ]
-    },
-    "greek-argive-jury-cheese": {
-      "type": "greek-agora-cheese",
-      "holder": "greek-argive-jury",
-      "home": "greek-argive-jury",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "euripides"
-        },
-        {
-          "kind": "flag",
-          "key": "greek-atreid-heard-euripides",
-          "value": true
-        }
-      ]
-    },
-    "greek-mycenae-hearing-cup": {
-      "type": "greek-gold-cup",
-      "holder": "greek-mycenae-palace",
-      "home": "greek-mycenae-palace",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-atreid-account",
-          "value": "sophocles"
-        },
-        {
-          "kind": "choice",
-          "key": "greek-atreid-response",
-          "value": "hearing"
-        }
-      ]
-    },
-    "greek-lemnos-crew-food": {
-      "type": "greek-provisions",
-      "holder": "greek-lemnos",
-      "home": "greek-lemnos",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-sophocles-philoctetes-outcome",
-          "value": "first"
-        }
-      ]
-    },
-    "greek-lemnos-neoptolemus-water": {
-      "type": "greek-water-jar",
-      "holder": "greek-lemnos",
-      "home": "greek-lemnos",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-sophocles-philoctetes-outcome",
-          "value": "second"
-        }
-      ]
     }
   },
   "choices": [

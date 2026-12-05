@@ -1,26 +1,5 @@
 {
-  "items": {
-    "greek-acharnae-household-bond": {
-      "type": "greek-oil-flask",
-      "holder": "greek-acharnae",
-      "home": "greek-acharnae",
-      "absentReturn": true,
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-acharnae-household-bond-signed",
-          "value": true
-        }
-      ],
-      "reservedUntil": [
-        {
-          "kind": "choice",
-          "key": "greek-acharnae-quay-order",
-          "value": "private"
-        }
-      ]
-    }
-  },
+  "items": {},
   "choices": [
     {
       "id": "greek-acharnae-hear-quay-invitation",
@@ -46,7 +25,7 @@
       "on": "talk",
       "humanOnly": true,
       "workId": "aristophanes-acharnians",
-      "text": "Dicaeopolis fills a flask from his own press and sets it out for the bearer to take to Thaleia at Piraeus.",
+      "text": "Dicaeopolis asks the bearer to take a flask of Olive Oil to Thaleia at Piraeus, on his account.",
       "requires": [
         {
           "kind": "choice",

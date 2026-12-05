@@ -125,7 +125,7 @@ describe("Athens and Sparta", () => {
     s = hold(s, "greek-wine-skin");
     expect(offered(s, `${ACHARNIANS}-second-answer`)).toBe(false);
     s = takeBough(s, ATHENS_SPARTA);
-    expect(said(s)).toContain("Dicaeopolis puts an Olive Bough in your hands.");
+    expect(said(s)).toContain("Dicaeopolis puts an Athenian Olive Bough in your hands.");
     s = standAt(givePeace(s, ATHENS_SPARTA), "greek-acharnae");
     expect(s.items[`${ATHENS_SPARTA}-bough`].holder).toBe("greek-acropolis");
     expect(packRouteOpen(s, "greek-acharnae", "greek-acharnae-stall")).toBe(

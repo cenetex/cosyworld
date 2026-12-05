@@ -139,7 +139,6 @@ it("gives travelers saved at Aulis a way home on the Scylla", () => {
   expect(shared.ok, shared.error).toBe(true);
   for (const loaded of [world, shared.world]) {
     expect(loaded.actors.vale.place).toBe(aulis);
-    expect(loaded.items["greek-aulis-waiting-tent-water"].holder).toBe(aulis);
     expect(loaded.routeKnowledge[rhapsode]).not.toContainEqual([aulis, gate]);
     expect(loaded.routeKnowledge[rhapsode]).not.toContainEqual([gate, aulis]);
     expect(knowsLane(loaded, "vale", aulis, pagasae)).toBe(true);

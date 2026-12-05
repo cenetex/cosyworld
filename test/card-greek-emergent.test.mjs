@@ -34,7 +34,7 @@ const LAMPITO = `${LYSISTRATA}-second`;
 const KEY = `${LYSISTRATA}-object`;
 const MEAL = "greek-acropolis-lampito-shares-bread";
 const ACHARNAE = "greek-story-aristophanes-acharnians";
-const BOND = "greek-acharnae-household-bond";
+const OIL = "greek-oil-flask";
 const ORDER = "greek-acharnae-quay-order";
 const PRIVATE = "greek-acharnae-accept-private-order";
 
@@ -278,21 +278,24 @@ describe("ordinary hospitality across Attica", () => {
     const signer = `${ACHARNAE}-first`;
     const t = acropolis.fork().move("acharnae").talk(signer);
     t.s = handOver(endWar(t.s, ATHENS_SPARTA), WINE);
-    t.give(WINE, signer).meetAt(signer, "acharnae").talk(signer).take(BOND).move(QUAY);
+    t.give(WINE, signer).meetAt(signer, "acharnae").talk(signer);
+    t.s.usedUp = t.s.usedUp.filter((id) => id !== OIL);
+    t.s.items[OIL].holder = "vale";
+    t.move(QUAY);
     expect(t.s.packs[PACK].choices[`${ACHARNAE}-outcome`]).toBe("first");
     t.s = findPerson(t.s, HOST);
     const kitchen = t.s.actors.vale.place;
     expect(bakedWater(legalActions(t.s), t.s)).toBeDefined();
     t.give(WATER, HOST);
     expect(t.s.items[BREAD].holder).toBe(kitchen);
-    expect(t.s.items[BOND].holder).toBe("vale");
+    expect(t.s.items[OIL].holder).toBe("vale");
     expect(t.s.packs[PACK].choices[ORDER]).toBeUndefined();
     expect(receipts(t.s)[PRIVATE]).toBeUndefined();
 
     t.s = findPerson(t.s, HOST);
-    const bond = cardPlay(t.s, [BOND, HOST]).action;
-    expect(packGiveChoice(t.s, bond)?.choiceId).toBe(PRIVATE);
-    t.give(BOND, HOST);
+    const oil = cardPlay(t.s, [OIL, HOST]).action;
+    expect(packGiveChoice(t.s, oil)?.choiceId).toBe(PRIVATE);
+    t.give(OIL, HOST);
     expect(t.s.packs[PACK].choices[ORDER]).toBe("private");
     expect(receipts(t.s)[PRIVATE]).toBe(t.s.turn);
     expect(t.s.items[BREAD].holder).toBe(kitchen);

@@ -33,7 +33,6 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { fuelItems } from "../v2/card-game/lamp-refuel.mjs";
 import { lampDry } from "../v2/card-game/lamp-state.mjs";
-import { lockedAt } from "../v2/card-game/pack-items.mjs";
 import {
   hub,
   neverBack,
@@ -63,8 +62,6 @@ describe("lamp oil pours by itself and is spent", () => {
   it("names every fuel from data", () => {
     expect(fuelItems).toEqual([
       "oil",
-      "greek-acharnae-household-bond",
-      "greek-acharnae-oil",
       "greek-oil-flask",
       "greek-test-oil",
     ]);
@@ -257,20 +254,6 @@ describe("a pack item that refuels the lamp", () => {
     expect(s.items["greek-oil-flask"].holder).toBe("greek-colonus");
     expect(usedUp(s, "greek-oil-flask")).toBe(false);
     expect(usedUp(s, "oil")).toBe(false);
-    expect(reload(s)).toEqual(s);
-  });
-
-  it("leaves the pressed Oil waiting with its maker", () => {
-    const market = "greek-acharnae";
-    let s = atGreece(market, "greek-acharnae-oil");
-    expect(lockedAt(s, market)).not.toContain("greek-acharnae-oil");
-    s = act(s, { kind: "take", item: "greek-acharnae-oil" });
-    expect(s.items.lamp.fuelRooms).toBe(3);
-    expect(refuels(s)).toMatchObject([{ itemId: "greek-acharnae-oil", actorId: "vale" }]);
-    expect(usedUp(s, "greek-acharnae-oil")).toBe(true);
-    expect(neverBack(s, "greek-acharnae-oil")).toBe(false);
-    expect(s.items["greek-acharnae-oil"].holder).toBe(market);
-    expect(lockedAt(s, market)).toContain("greek-acharnae-oil");
     expect(reload(s)).toEqual(s);
   });
 

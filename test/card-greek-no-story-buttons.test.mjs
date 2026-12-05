@@ -21,7 +21,7 @@ describe("Greek story choices are plain plays", () => {
     expect(live.filter((c) => c.on === undefined).map((c) => c.id)).toEqual([]);
     expect(pack.choices.filter((c) => c.archived && c.on === undefined)).toHaveLength(18);
     const supplies = pack.choices.filter((c) => c.id.endsWith("-supply"));
-    expect(supplies).toHaveLength(18);
+    expect(supplies).toHaveLength(19);
     for (const c of supplies)
       expect(c).toMatchObject({ on: "wait", subject: c.at, effects: [{ kind: "drop_item" }] });
   });
