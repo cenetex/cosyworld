@@ -2,17 +2,20 @@ import { createWorld, legalActions, play, seedRun, validateWorld } from "../card
 import { enableMotives } from "../card-game/motives.mjs";
 import { humanAvatarIds } from "../card-game/human-cast.mjs";
 import { levelOf } from "../card-game/want.mjs";
+import { levelTier } from "../card-game/level-tiers.mjs";
+import { residentForm } from "../card-game/world/forms.mjs";
 import { rootHolder } from "../card-game/world/items.mjs";
 import { boxDefs, boxOpen } from "../card-game/world/boxes.mjs";
 import { DAY_TURNS } from "../card-game/resident-home.mjs";
 import { beginHistory } from "../card-game/world/history.mjs";
+import { unbecome } from "../card-game/world/forms.mjs";
 import { entityActive, packDefinition } from "../card-game/pack-registry.mjs";
 import { trimPlace } from "../card-game/memory.mjs";
 import forest from "../card-game/forest.json" with { type: "json" };
 
 export const HISTORY_TURNS = 10 * DAY_TURNS;
 export const HISTORY_SEEDS = [11, 23];
-export const HISTORY_DAYS = [10, 30, 60];
+export const HISTORY_DAYS = [10, 60];
 const humans = new Set(humanAvatarIds);
 const openingCast = new Set([...humans, ...Object.keys(forest.initialState.actors)]);
 const openingItems = new Set([...Object.keys(forest.initialState.items), ...Object.keys(forest.opening.items)]);
@@ -20,7 +23,7 @@ const thebes = packDefinition("greek-drama");
 const protectedIds = new Set([...openingCast, ...openingItems,
   ...[thebes.avatars, thebes.items || {}, thebes.places].flatMap(Object.keys)]);
 const thebesCast = Object.keys(thebes.avatars).filter((id) => !openingCast.has(id)).sort();
-const FATED = ["xp", "level", "form", "doom", "foretold", "fate", "exile"];
+const FATED = ["xp", "level", "form", "primed", "doom", "curse", "foretold", "exile"];
 const KEPT = new Set(["actors", "items", "memories", "placeMemory", "conversations", "knowledge", "placeCard", "turn", "revision", "eventSeq", "log"]);
 const RESTING = new Set(["sanctuary", "waitSpeech", "slept", "sleeping"]);
 let plain;
@@ -103,13 +106,20 @@ const diff = (a, b, path, out) => {
   return out;
 };
 
+const rearmed = (end, id, a) => {
+  const out = { ...a }, level = levelOf(end, id);
+  if (a.doom) out.doom = { ...a.doom, turn: end.turn, tier: levelTier(level).rank, ...(a.doom.card ? { level } : {}) };
+  if (a.curse && !Object.hasOwn(a.curse, "landed")) out.curse = { ...a.curse, turn: end.turn };
+  return out;
+};
+
 export function changes(start, end, scene) {
   const out = [];
   const guarded = new Set([...protectedIds, start.actors[playerOf(start)].place]);
   for (const id of residentsOf(end)) {
     const a = end.actors[id], was = start.actors[id];
     const kept = [start, plainWorld()].every((s) => entityActive(s, a.place)) ? a : { ...a, place: was.place, stay: was.stay };
-    diff(without(was, RESTING), without(kept, RESTING), ["actors", id], out);
+    diff(without(was, RESTING), without(rearmed(end, id, kept), RESTING), ["actors", id], out);
   }
   for (const id of thebesCast) {
     const was = start.actors[id], now = end.actors[id];
@@ -118,7 +128,7 @@ export function changes(start, end, scene) {
     for (const key of FATED)
       if (Object.hasOwn(now, key)) fated[key] = now[key];
       else delete fated[key];
-    diff(was, fated, ["actors", id], out);
+    diff(was, rearmed(end, id, fated), ["actors", id], out);
   }
   for (const id of Object.keys(end.items).sort())
     if (!guarded.has(id) && !protectedRoot(start, id))
@@ -164,7 +174,11 @@ export function refusal(start, end, scene) {
     if (!same(start.items[id], end.items[id]) && (openingItems.has(id) || near(rootHolder(start, id)) ||
       near(rootHolder(end, id)) || protectedRoot(start, id) !== protectedRoot(end, id)))
       return `history moved ${id}`;
+  for (const id of Object.keys(end.actors))
+    if (!same(start.actors[id]?.fate, end.actors[id].fate)) return `history landed a death for ${id}`;
   const after = beginHistory(structuredClone(start), changes(start, end, scene));
+  for (const id of Object.keys(after.actors))
+    if (residentForm(after, id)?.fate && !residentForm(start, id)?.fate) return `history readied a death for ${id}`;
   try {
     validateWorld(after);
     validateWorld(beginHistory(structuredClone(plainWorld()), changes(start, end, scene)));
@@ -184,10 +198,11 @@ export function makeHistory({ seeds = HISTORY_SEEDS, days = HISTORY_DAYS, report
     let end = structuredClone(start);
     for (const day of days) {
       end = runHistory(structuredClone(end), day * DAY_TURNS, scene).end;
-      const refused = refusal(start, end, scene);
-      const scored = score(start, end);
+      const seen = unbecome(end);
+      const refused = refusal(start, seen, scene);
+      const scored = score(start, seen);
       report({ seed, day, refused, ...scored });
-      if (!refused) worlds.push({ seed, turns: end.turn, score: scored.total, changes: changes(start, end, scene) });
+      if (!refused) worlds.push({ seed, turns: end.turn, score: scored.total, changes: changes(start, seen, scene) });
     }
   }
   return { worlds };

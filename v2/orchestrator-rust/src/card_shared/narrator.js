@@ -2357,7 +2357,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 67,
+        revision: 68,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4257,6 +4257,18 @@
             levelAtHome: true,
             poses: [
               {
+                portrait: "assets/greek-drama/tiresias-common-neutral.png",
+                requires: [
+                  {
+                    kind: "holding",
+                    item: "greek-household-token",
+                    actor: "greek-ismene"
+                  }
+                ],
+                next: true,
+                becomes: "greek-tiresias"
+              },
+              {
                 portrait: "assets/greek-drama/chthonic-ismene.png",
                 requires: [
                   {
@@ -5718,21 +5730,12 @@
                 portrait: "assets/greek-drama/open-door-grove-keeper.webp",
                 requires: [
                   {
-                    kind: "holding",
-                    item: "greek-household-token",
-                    actor: "greek-ismene"
-                  },
-                  {
                     kind: "level",
-                    actor: "greek-ismene",
-                    tier: "uncommon"
-                  },
-                  {
-                    kind: "level",
-                    actor: "greek-colonus-keeper",
+                    actor: "greek-tiresias",
                     tier: "uncommon"
                   }
                 ],
+                next: true,
                 home: "greek-colonus",
                 seed: "Oedipus, once king of Thebes, exiled from the city; Antigone's father.",
                 senses: [
@@ -5756,7 +5759,6 @@
             place: "greek-sanctuary",
             home: "greek-sanctuary",
             levelAtHome: true,
-            startLevel: 6,
             values: {},
             seed: "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
             portrait: "assets/greek-drama/tiresias-common-neutral.png",
@@ -5770,18 +5772,6 @@
               4
             ],
             doomCard: "greek-doom-card",
-            appearsWhen: [
-              {
-                kind: "holding",
-                item: "greek-household-token",
-                actor: "greek-ismene"
-              },
-              {
-                kind: "level",
-                actor: "greek-ismene",
-                tier: "uncommon"
-              }
-            ],
             poses: [
               {
                 portrait: "assets/greek-drama/tiresias-uncommon-neutral.png",
@@ -28212,6 +28202,7 @@
   var actorLevel = (a) => a ? trackLevel(a.level ?? Math.floor((1 + Math.sqrt(1 + 8 * (a.xp || 0))) / 2)) : -1;
   function conditionMet(s, c, senses2, packId = null, actor2 = null) {
     const state = s.packs?.[packId];
+    if (s.became?.[c.actor]) c = { ...c, actor: s.became[c.actor] };
     switch (c.kind) {
       case "academy_open":
         return academyOpen(s, c.place);
@@ -28644,7 +28635,7 @@
   )[0] || want;
 
   // v2/card-game/pack-schema-forms.mjs
-  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad"];
+  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
   var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
@@ -28653,9 +28644,9 @@
       return keysOk2(c, ["kind", "actor", "state"]) && actorOk(c.actor) && FATES.includes(c.state);
     return keysOk2(c, ["kind", "actor", "min", "tier"]) && actorOk(c.actor) && c.min === void 0 !== (c.tier === void 0) && (c.min === void 0 || Number.isInteger(c.min) && c.min >= 0 && c.min <= LEVEL_CAP) && (c.tier === void 0 || tiers.some((tier) => tier.id === c.tier));
   }
-  function poseFormOk(p, { place, seed, want }) {
+  function poseFormOk(p, { place, seed, want, avatar }) {
     if (!isForm(p)) return true;
-    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || p.expression === "emoji") && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || p.expression === "emoji") && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
   }
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
@@ -28675,12 +28666,12 @@
   };
 
   // v2/card-game/world/forms.mjs
+  var tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
+  var holds = (world, id, person, pose, index) => pose.next ? world.actors?.[id]?.primed?.[index] < tierOf(world, id) : conditionsMet(world, person.packId, pose.requires, id);
   function residentForm(world, id) {
     const person = packPeople[id];
-    if (!world?.packs || !person?.poses) return null;
-    return person.poses.find(
-      (pose) => isForm(pose) && conditionsMet(world, person.packId, pose.requires, id)
-    ) || null;
+    if (!world?.packs?.[person?.packId] || !person.poses) return null;
+    return person.poses.find((pose, index) => isForm(pose) && holds(world, id, person, pose, index)) || null;
   }
   var formHome = (world, id) => {
     const a = world?.actors?.[id];
@@ -30384,7 +30375,7 @@
         if (a.poses !== void 0)
           check(
             Array.isArray(a.poses) && a.poses.length > 0 && a.poses.length <= 8 && a.poses.every(
-              (p) => keysOk(p, ["portrait", "at", "requires", "scale", ...FORM_KEYS]) && poseFormOk(p, { place: (h) => owns6(places2, h), seed: (t2) => textOk2(t2, 120), want: (w) => wantOk(w, id) }) && mediaPathOk(pack.id, p.portrait) && (p.at !== void 0 || p.requires !== void 0) && (p.at === void 0 || owns6(places2, p.at)) && (p.scale === void 0 || typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1)
+              (p) => keysOk(p, ["portrait", "at", "requires", "scale", ...FORM_KEYS]) && poseFormOk(p, { place: (h) => owns6(places2, h), seed: (t2) => textOk2(t2, 120), want: (w) => wantOk(w, id), avatar: (x) => x !== id && owns6(avatars, x) }) && mediaPathOk(pack.id, p.portrait) && (p.at !== void 0 || p.requires !== void 0) && (p.at === void 0 || owns6(places2, p.at)) && (p.scale === void 0 || typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1)
             ),
             `avatar ${id} poses need a portrait in this pack, a place or saved conditions, and a scale from 0.3 to 1`
           );
@@ -31357,6 +31348,8 @@
             throw new Error("A pack entity collides with the host catalog.");
   }
   var packActorIds = Object.keys(packPeople);
+  var becomeTargets = new Set(Object.values(packPeople).flatMap((a) => (a.poses || []).map((p) => p.becomes)));
+  var dormant = (world, id) => Object.hasOwn(world.became ?? {}, id) || becomeTargets.has(id) && !Object.values(world.became ?? {}).includes(id);
   var crossings = packDefinitions.flatMap(
     (pack) => pack.crossings.map((c) => ({ ...c, packId: pack.id }))
   );
@@ -31514,6 +31507,7 @@
       if (holder2 === BOARDY && !boardyActive(world)) return false;
       if (resident(holder2)?.appearsWhen?.length && !entityEnabled(world, holder2))
         return false;
+      if (dormant(world, holder2)) return false;
     }
     if (humanAvatar(id) && !humanPresent(world, id) && !residentAvatar(world, id))
       return false;
@@ -31522,7 +31516,7 @@
   var entityActive = (world, id) => entityLive(world, id, false);
   var entityShown = (world, id) => entityLive(world, id, true);
   function entityEnabled(world, id, saved = false, lockView = false) {
-    if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) || world.actors?.[id]?.fate?.state === "grave" && !humanAvatarIds.includes(id))
+    if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) || dormant(world, id) || world.actors?.[id]?.fate?.state === "grave" && !humanAvatarIds.includes(id))
       return false;
     if (!saved && !coordinateEntityActive(world, id)) return false;
     if (!saved && world.disabledPacks && !packOn(world, packIdOf(id)))
@@ -34733,6 +34727,16 @@
       for (const pack of Object.values(s.packs || {})) delete pack?.met?.[id];
       for (const a of Object.values(s.actors)) delete a?.trust?.[id];
     }
+    for (const [id, person] of Object.entries(packPeople)) {
+      if (!s.actors?.[id] || !dormant(s, id)) continue;
+      Object.assign(s.actors[id], { place: person.place, crossed: 0, lastTalk: -9 });
+      for (const pack of Object.values(s.packs || {})) delete pack?.met?.[id];
+      for (const [item, held2] of Object.entries(s.items || {})) {
+        if (held2?.holder !== id) continue;
+        if (packThings[item]?.holder === id) held2.history = [];
+        else held2.holder = packThings[item]?.holder ?? person.place;
+      }
+    }
   }
 
   // v2/card-game/world/greek-paperwork.mjs
@@ -35345,13 +35349,13 @@
           [pack.id]: { ...state, choices, flags, receipts: kept }
         }
       };
-      const holds = (requires) => progressionRequirementsMet(projection, pack.id, requires);
+      const holds2 = (requires) => progressionRequirementsMet(projection, pack.id, requires);
       const receipts = Object.entries(state.receipts).sort((a, b) => a[1] - b[1]);
       for (const [id, turn] of receipts) {
         const c = pack.choices.find((choice) => choice.id === id);
         if (!c?.effects.length || // A step the release no longer holds (a rumoured place's story) is
         // forgotten, and so is whatever followed from it.
-        pack.release && state.scope !== "full" && !pack.release.choices.includes(id) || !holds(c.requires) || !holds(pack.places[c.at]?.requires) || !holds(packEntity(c.subject)?.requires) || !sectionAllows(projection, pack, c.at, conditionsMet) || !sectionAllows(projection, pack, c.subject, conditionsMet) || c.effects.some(
+        pack.release && state.scope !== "full" && !pack.release.choices.includes(id) || !holds2(c.requires) || !holds2(pack.places[c.at]?.requires) || !holds2(packEntity(c.subject)?.requires) || !sectionAllows(projection, pack, c.at, conditionsMet) || !sectionAllows(projection, pack, c.subject, conditionsMet) || c.effects.some(
           (e) => e.kind === "choose" && Object.hasOwn(choices, e.key)
         ))
           continue;

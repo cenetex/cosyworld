@@ -1,5 +1,5 @@
 import { LEVEL_CAP, tiers } from "./level-tiers.mjs";
-export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad"];
+export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes"];
 export const FATES = ["alive", "shade", "grave"];
 export const FORM_SENSES = ["blind"];
 export const isForm = (pose) => FORM_KEYS.some((key) => pose?.[key] !== undefined);
@@ -16,7 +16,7 @@ export function formConditionOk(c, keysOk, actorOk) {
   );
 }
 
-export function poseFormOk(p, { place, seed, want }) {
+export function poseFormOk(p, { place, seed, want, avatar }) {
   if (!isForm(p)) return true;
   return (
     p.at === undefined &&
@@ -32,6 +32,8 @@ export function poseFormOk(p, { place, seed, want }) {
         p.senses.every((sense) => FORM_SENSES.includes(sense)))) &&
     (p.fate === undefined || (p.fate === "shade" && p.home !== undefined)) &&
     (p.expression === undefined || p.expression === "emoji") &&
+    (p.next === undefined || p.next === true) &&
+    (p.becomes === undefined || avatar(p.becomes)) &&
     ["exile", "unbelieved", "mad"].every((key) => p[key] === undefined || p[key] === true) &&
     !(p.exile && (p.home !== undefined || p.fate !== undefined))
   );

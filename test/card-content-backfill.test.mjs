@@ -67,6 +67,8 @@ describe("content added after a world was saved", () => {
     );
     greek.revision = 65;
     delete greek.avatars["greek-tiresias"];
+    greek.avatars["greek-ismene"].poses = greek.avatars["greek-ismene"].poses.filter((p) => !p.becomes);
+    delete greek.avatars["greek-colonus-keeper"].poses;
     delete greek.items["greek-doom-card"];
     greek.routes = greek.routes.filter((r) => !JSON.stringify(r).includes("greek-doom-card"));
     for (const list of ["avatars", "items"])

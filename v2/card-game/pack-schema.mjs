@@ -764,7 +764,7 @@ export function packProblems(
             a.poses.every(
               (p) =>
                 keysOk(p, ["portrait", "at", "requires", "scale", ...FORM_KEYS]) &&
-                poseFormOk(p, { place: (h) => owns(places, h), seed: (t) => textOk(t, 120), want: (w) => wantOk(w, id) }) &&
+                poseFormOk(p, { place: (h) => owns(places, h), seed: (t) => textOk(t, 120), want: (w) => wantOk(w, id), avatar: (x) => x !== id && owns(avatars, x) }) &&
                 mediaPathOk(pack.id, p.portrait) &&
                 (p.at !== undefined || p.requires !== undefined) &&
                 (p.at === undefined || owns(places, p.at)) &&
