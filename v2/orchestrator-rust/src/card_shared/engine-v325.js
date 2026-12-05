@@ -2042,8 +2042,6 @@
         return Boolean(s.elysiumEncounters?.[actor]?.returnedAt);
       case "gate_open":
         return isGate(c.from, c.to) ? !gateGuard(s, c.from, c.to) : packRouteOpen(s, c.from, c.to);
-      case "box_opened":
-        return Boolean(s.opened?.[c.box]?.length);
       case "home_door":
         return s.doors?.[c.home] === c.place;
       // The current player carries the thing, unless another carrier is named.
@@ -4934,7 +4932,6 @@
     "chance",
     "upgraded",
     "gate_open",
-    "box_opened",
     "grounded",
     "held",
     "in_hand",
@@ -5520,9 +5517,6 @@
           case "gate_open":
             ok = keysOk(c, ["kind", "from", "to"]) && anyPlace(c.from) && anyPlace(c.to);
             break;
-          case "box_opened":
-            ok = keysOk(c, ["kind", "box"]) && entity(c.box);
-            break;
           // Where this world's seed put a home's door (homecoming.mjs).
           case "home_door":
             ok = keysOk(c, ["kind", "home", "place"]) && owns6(places2, c.home) && anyPlace(c.place);
@@ -5607,7 +5601,6 @@
       "chance",
       "upgraded",
       "gate_open",
-      "box_opened",
       "home_door",
       "academy_open",
       "at_war",
@@ -14090,6 +14083,7 @@
         }
         settleWatchWants(s);
       }
+      if (greekRevision < 85) reconcileScyllaLanes(s);
     }
     forgetPlaceCards(s, leftHome);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -14289,6 +14283,34 @@
     forgetRouteEdges(s, /* @__PURE__ */ new Set(["greek-aulis>greek-gate", "greek-gate>greek-aulis"]));
     for (const [id, actor] of Object.entries(s.actors))
       if (actor.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-pagasae");
+  }
+  var movedScyllaLanes = [
+    [["greek-pagasae", "greek-aulis"], ["greek-tauris", "greek-aulis"]],
+    [["greek-lemnos", "greek-troy-beach"], ["greek-thrace", "greek-troy-beach"]]
+  ];
+  function reconcileScyllaLanes(s) {
+    const scylla = transports["greek-scylla"];
+    for (const [[a, b], [c, d]] of movedScyllaLanes) {
+      const old = new Set([seaEdge(a, b), seaEdge(b, a)].map((e) => e.join(">")));
+      const knew = Object.entries(s.routeKnowledge || {}).filter(([, edges]) => Array.isArray(edges) && edges.some((e) => Array.isArray(e) && old.has(e.join(">")))).map(([actor]) => actor);
+      forgetRouteEdges(s, old);
+      for (const actor of knew) learnLane(s, actor, c, d);
+    }
+    for (const [id, actor] of Object.entries(s.actors))
+      if (actor.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-tauris");
+    const ship = s.transports?.["greek-scylla"];
+    if (!scylla || ship?.version !== TRANSPORT_VERSION || ship.destination === null || lanesFrom(scylla, ship.dock).includes(ship.destination))
+      return;
+    const riders = Object.keys(s.actors).filter((id) => s.actors[id].place === scylla.place && entityEnabled(s, id, true)).sort();
+    s.transports["greek-scylla"] = {
+      version: TRANSPORT_VERSION,
+      phase: riders.length ? "arrived" : "docked",
+      dock: ship.dock,
+      destination: null,
+      riders,
+      since: s.turn,
+      recall: null
+    };
   }
   function reconcileMarathonRoad(s) {
     const marathon = "greek-marathon";

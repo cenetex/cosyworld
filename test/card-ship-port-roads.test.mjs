@@ -90,8 +90,8 @@ const FAR_SHORE_LANES = [
   ["greek-lemnos", AJAX_LANDING],
   [PAGASAE, "greek-sicily"],
   [PAGASAE, EGYPT_TOMB],
-  [PAGASAE, "greek-aulis"],
-  ["greek-lemnos", HOMECOMING_BEACH],
+  ["greek-tauris", "greek-aulis"],
+  ["greek-thrace", HOMECOMING_BEACH],
 ];
 
 const keysIn = (conditions = []) =>
@@ -474,10 +474,10 @@ describe("ports reachable on foot or by a free leg home", () => {
     expect(lanePath(s, SCYLLA, PAGASAE, EGYPT_TOMB)).toBeNull();
     expect(lanePath(s, SCYLLA, PAGASAE, AJAX_LANDING)).toBeNull();
     expect(lanePath(s, SCYLLA, PAGASAE, HOMECOMING_BEACH)).toEqual([
-      PAGASAE, "greek-lemnos", HOMECOMING_BEACH,
+      PAGASAE, "greek-lemnos", "greek-thrace", HOMECOMING_BEACH,
     ]);
     expect(lanePath(s, SCYLLA, HOMECOMING_BEACH, PAGASAE)).toEqual([
-      HOMECOMING_BEACH, "greek-lemnos", PAGASAE,
+      HOMECOMING_BEACH, "greek-thrace", "greek-lemnos", PAGASAE,
     ]);
     expect(exits(s, "greek-harbor", "vale")).not.toContain(HOMECOMING_BEACH);
     expect(exits(s, HOMECOMING_BEACH, "vale")).not.toContain("greek-harbor");

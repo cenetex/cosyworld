@@ -3,6 +3,7 @@ import { decodeSave, exits, legalActions, nameOf } from "../v2/card-game/world.m
 import { sawBranch } from "../v2/card-game/claims.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { learnLane } from "../v2/card-game/pack-transport.mjs";
 import { perception } from "../v2/card-game/perception.mjs";
 import { knowsPackChoice } from "../v2/card-game/speech-knowledge.mjs";
 import { act, committed, greek, wait, witnessed } from "./fixtures/card-branch-ways.mjs";
@@ -76,17 +77,20 @@ describe("a way on one branch of the story is said only to who has settled it", 
     expect(said(loaded, "vale")).toMatch(/Scylla at Pagasae.*Lemnos.*Homecoming Beach/);
   });
 
-  it("offers the Homecoming Beach course at Lemnos only after the Trojan account", () => {
+  it("offers the Homecoming Beach course at Thrace only after the Trojan account", () => {
     for (const [w, canSetCourse] of [[greek(), false], [witnessed("egypt"), false], [witnessed("troy"), true]]) {
       w.actors.vale.place = PAGASAE;
       const informed = ajaxTalk(w, `lane:${PAGASAE}>${LEMNOS}`, { target: PILOT });
+      learnLane(informed, "vale", LEMNOS, "greek-thrace");
       const aboard = act(informed, "move", (a) => a.target === SCYLLA);
       const courses = (world) => legalActions(world, "vale")
         .filter((a) => a.kind === "course").map((a) => a.target);
       expect(courses(aboard)).not.toContain(BEACH);
       const atLemnos = wait(act(aboard, "course", (a) => a.target === LEMNOS));
-      expect(courses(atLemnos).includes(BEACH)).toBe(canSetCourse);
+      expect(courses(atLemnos)).not.toContain(BEACH);
       expect(courses(atLemnos)).not.toContain(AJAX);
+      const atThrace = wait(act(atLemnos, "course", (a) => a.target === "greek-thrace"));
+      expect(courses(atThrace).includes(BEACH)).toBe(canSetCourse);
     }
   });
 

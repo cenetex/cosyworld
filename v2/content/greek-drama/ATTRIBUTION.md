@@ -60,12 +60,13 @@ Thebes, Cithaeron, Eleusis, Athens, Delphi, and Trachis. Follow the shore
 path from Pherae to Pagasae. The walk uses the ordinary City Gate passage
 and joins the ships’ separate harbors. [Second-ship route study](https://github.com/cenetex/cosyworld/issues/1405#issuecomment-6525332229)
 
-From Pagasae, the Scylla sails to Aulis, Sicily, Lemnos, and, once Helen’s Egyptian
-account opens, Proteus’s Tomb. From Lemnos the ship can continue to Thrace
-and Tauris, to the Trojan landing once Myrto’s invitation opens Ajax’s camp,
-or to Homecoming Beach when Helen’s Trojan account opens. The Scythian
-Coast Road and Royal Road continue inland from Tauris
-and Troy. The two ships follow the earlier distinction between the Charybdis
+From Pagasae, the Scylla sails to Sicily, Lemnos, and, once Helen’s Egyptian
+account opens, Proteus’s Tomb. From Lemnos the ship can continue to Thrace,
+or to the Trojan landing once Myrto’s invitation opens Ajax’s camp. From
+Thrace it sails on to Tauris, and to Homecoming Beach when Helen’s Trojan
+account opens. From Tauris it follows Iphigenia back to Aulis. No port has
+more than three lanes. The Scythian Coast Road and Royal Road continue inland
+from Tauris and Troy. The two ships follow the earlier distinction between the Charybdis
 and the proposed Scylla. [Rules 94 route design](https://github.com/cenetex/cosyworld/pull/2110)
 
 New encounters use original dialogue and practical choices. The traveler

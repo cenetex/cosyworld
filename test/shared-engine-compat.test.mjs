@@ -6,8 +6,8 @@ const door = (pack) => pack.routes.find((r) => r.to === "greek-underworld");
 const hasOpened = (node) => node?.kind === "box_opened" || Boolean(node && typeof node === "object" && Object.values(node).some(hasOpened));
 
 describe("current content in historical shared engines", () => {
-  it("retains the live door condition before rules325 and preserves the new permanent record from325", () => {
-    const source = contentFor(325), pack = greek(source);
+  it("retains the live door condition before rules326 and preserves the new permanent record from326", () => {
+    const source = contentFor(326), pack = greek(source);
     const holding = { kind: "holding", item: "greek-doom-card", role: "actor" };
     const opened = { kind: "box_opened", box: "greek-underworld" };
     door(pack).travelerRequires = [{ kind: "any", conditions: [holding, opened] }];
@@ -15,8 +15,8 @@ describe("current content in historical shared engines", () => {
       backdrop: pack.places["greek-eleusis-lower-precinct"].backdrop,
       requires: [{ kind: "any", conditions: [holding, opened] }],
     });
-    const old = greek(contentFor(324, structuredClone(source)));
-    const current = greek(contentFor(325, structuredClone(source)));
+    const old = greek(contentFor(325, structuredClone(source)));
+    const current = greek(contentFor(326, structuredClone(source)));
     expect(hasOpened(old)).toBe(false);
     expect(door(old).travelerRequires).toEqual([holding]);
     expect(old.places["greek-eleusis-lower-precinct"].backdrops.at(-1).requires).toEqual([holding]);
@@ -39,7 +39,7 @@ describe("current content in historical shared engines", () => {
     expect(typeof sharedEngine(251).cardShared).toBe("function");
   });
 
-  it.each([323, 324, 325])("loads and creates a world in released engine %s", (version) => {
+  it.each([324, 325, 326])("loads and creates a world in released engine %s", (version) => {
     const engine = sharedEngine(version);
     const result = JSON.parse(engine.cardShared(JSON.stringify({ op: "create", seed: 17 })));
     expect(result.ok, result.error).toBe(true);
