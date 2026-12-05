@@ -8,6 +8,7 @@ import { doomCount, foresight } from "../v2/card-game/world/prophecy.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
 import { imageUrl } from "../v2/card-game/images.mjs";
+import { fateAvatarFor } from "./fixtures/fate-stacks.mjs";
 
 const prophet = "greek-rhapsode",
   pack = packPeople[prophet].packId,
@@ -35,7 +36,8 @@ const wait = (s) => {
   expect(result.ok, result.error).toBe(true);
   return result.state;
 };
-const doomed = (s) => Object.keys(s.actors).filter((id) => s.actors[id].doom?.by === prophet).sort();
+const doomed = (s) => Object.keys(s.actors).filter((id) => s.actors[id].doom?.by === prophet ||
+  s.actors[fateAvatarFor("death")].fateStack.some((card) => card.for === id && card.by === prophet)).sort();
 const rise = (s) => {
   s.actors[prophet].xp = xpFor(s.actors[prophet].level + 5);
   return wait(s);
@@ -113,7 +115,7 @@ describe("prophecy", () => {
     const [unfound, other] = humanAvatarIds.filter((id) => s.actors[id] && !entityActive(s, id) && !s.actors[id].doom);
     expect(other).toBeDefined();
     s.actors[unfound].doom = { by: prophet, turn: s.turn, tier: 0, want: true };
-    s.actors[other].curse = { fate: "death", by: "moth", turn: s.turn };
+    s.actors[fateAvatarFor("death")].fateStack.push({ fate: "death", for: other, by: "moth", turn: s.turn });
     const lines = foresight(s, prophet, (id) => id);
     expect(lines).toContain(`I know ${unfound} will die at home once they have what they want.`);
     expect(lines).toContain(`I know ${other} will die at home once they have what they want.`);

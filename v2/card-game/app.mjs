@@ -2,11 +2,10 @@ import { accountStorage as localStorage, accountStorageKey } from "./account-res
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
-import { createFateHand, showResidentFates } from "./fate-hand.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
 import { createStageScenery } from "./stage-scenery.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
 import { pondSignalBeat, pondSignalNote } from "./pond-signal-view.mjs";
@@ -567,7 +566,7 @@ const pickedQuest = () => (questOpen && questEntry(questOpen)?.quest) || null;
 const tarotKeys = () => questEntries().map((entry) => entry.id).filter(isTarotKey);
 const withheldTarot = (cards = levelCards(world)) =>
   listenerCardHeld ? (cards.find((card) => card.turnable) ?? cards.findLast((card) => card.face === "down"))?.index : undefined;
-const cardArt = (id) => playerGraveArt(world, id) || packMedia(id, "art") ||
+const cardArt = (id) => (fateCardOf(world, id) ? `./assets/fates/${fateCardOf(world, id).fate}.webp` : null) || playerGraveArt(world, id) || packMedia(id, "art") ||
   (things[id]?.art ? `./${things[id].art}` : `./assets/${id}-card.png`);
 // A place card shows that place as you would find it there: the same
 // painting the action beat shows, so a destination card shows where you are
@@ -578,6 +577,7 @@ const pipPrelude = () => startingPip && !world.opening;
 // Pip and the Lamp, so both are known cards from the first look.
 const PIP_KNOWN = ["moth", "lamp"];
 const cardIsCovered = (id) => {
+  if (fateCardOf(world, id)) return false;
   const artSeen = isTarotKey(id) ? tarotArtSeen(world, id, encountered) : null;
   if (artSeen !== null) return !artSeen;
   return unmet(world, id) || (pipPrelude()
@@ -592,7 +592,7 @@ const handCard = (id) =>
 const CARD_BACK = "./assets/card-back.webp";
 const cardBack = (id) => isLockedBox(world, id) ? LOCKED_BACK : CARD_BACK;
 const visibleText = (text, line) => elysiumPortrait.text(coveredText(world, text, cardIsClosed, line));
-const displayName = (id) => elysiumPortrait.name(id) ?? nameOf(id);
+const displayName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? nameOf(id);
 const voidSpeaker = (id) => id && !cardIsCovered(id) && elysiumPortrait.name(id);
 const cardColours = (ids) =>
   ids.map((id) => ({
@@ -1271,7 +1271,6 @@ const {
   volume: $("music-volume"), settings: $("settings-screen"),
   getWorld: () => world, sharedSession, sharedWorldId, saveKey: SAVE_KEY, voicesEnabled: soundEnabled,
 });
-const showFates = createFateHand($("fate-hand"), $("fate-announcement"), (turn) => sfx.card("settle", turn), reducedMotion);
 let leavingReading = false;
 const leaveReading = () => { leavingReading = true; };
 const narrator = createNarrator({
@@ -1666,6 +1665,19 @@ function choose(id) {
   if (finishCardReveal(id) || selectionBlocked()) return;
   if (reviewing) returnToLive();
   queueChoice();
+  const fated = fateCardOf(world, id);
+  if (fated) {
+    dropQueuedPlay();
+    questOpen = false;
+    rowCollapsed = false;
+    selectCards(selected.includes(id) ? [] : [id]);
+    expandedHolders.add(fated.holder);
+    lastPlayAt = -Infinity;
+    selectionRevision = world.revision;
+    render();
+    handCard(id)?.focus({ preventScroll: true });
+    return;
+  }
   const room = roomStack(id);
   const actor = currentActor(world);
   const meeting = meetingCard(id);
@@ -2764,7 +2776,7 @@ function updateCardSelection(frame) {
     frame.hidden = places[frame.dataset.holder]
       ? !expandedHolders.has(frame.dataset.holder)
       : !raised && !expandedHolders.has(frame.dataset.holder);
-  if (held.length || frame.querySelector(".held-fates")) {
+  if (held.length) {
     frame.dataset.expanded = String(expandedHolders.has(id));
     button.setAttribute("aria-expanded", String(expandedHolders.has(id)));
   }
@@ -2964,7 +2976,7 @@ function card(id) {
       graphic.append(overlay);
     }
   }
-  if (type === "item" && !locked) {
+  if (type === "item" && !locked && world.items[id]) {
     const item = world.items[id];
     // Observable physical states, never fuel arithmetic or puzzle progress.
     if (typeof item.lit === "boolean") el.dataset.lit = String(item.lit);
@@ -3071,13 +3083,12 @@ function card(id) {
     );
   }
   if (!locked && (people[id] || places[id])) {
-    if (!hidden && id !== currentActor(world)) showResidentFates(frame, world.actors[id]?.fateCards, name);
     const held = availableCards(world).filter((item) => tableHolder(world, item) === id);
-    if (!hidden && (held.length || frame.querySelector(".held-fates"))) {
+    if (held.length && !hidden) {
       frame.dataset.inventory = String(held.length);
       frame.dataset.expanded = String(expandedHolders.has(id));
       el.setAttribute("aria-expanded", String(expandedHolders.has(id)));
-      const named = held.filter((item) => !cardIsClosed(item)).map(nameOf);
+      const named = held.filter((item) => !cardIsClosed(item)).map(displayName);
       if (named.length < held.length)
         named.push(`${held.length - named.length} covered`);
       if (held.length)
@@ -4358,7 +4369,6 @@ function render() {
   ringHeard();
   music.setRadio(radioAudible(world, currentActor(world)));
   if (covering) return;
-  showFates(world, currentActor(world), renderedHandPlace === null);
   sleepView.observe(world, currentActor(world));
   readView.observe(world, currentActor(world));
   music.setRoom(

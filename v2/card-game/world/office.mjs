@@ -1,7 +1,8 @@
 import { dormant, entityActive, packThings } from "../pack-registry.mjs";
 import { sendHome, usedUp } from "../item-use.mjs";
 import { homeOf } from "../resident-home.mjs";
-import { layCurse, seeded } from "./fates.mjs";
+import { seeded } from "./fates.mjs";
+import { layCurse } from "./fate-cards.mjs";
 import { rootHolder } from "./items.mjs";
 
 let offices;
@@ -33,7 +34,7 @@ export function officesFall(s) {
   for (const item of OFFICES()) {
     if (!inPlay(s, item)) continue;
     const id = rootHolder(s, item), a = s.actors[id];
-    if (!a || !(a.fate?.turn === s.turn || a.curse?.landed === s.turn)) continue;
+    if (!a || !(a.fate?.turn === s.turn || Object.values(a.curses ?? {}).some((c) => c.turn === s.turn))) continue;
     const rest = packThings[item].home ?? packThings[item].holder;
     sendHome(s, item, rest === id || s.actors[rest]?.fate ? officePlace(item) : rest);
   }

@@ -224,7 +224,7 @@ export function observationProblems(definitions, catalog) {
 export const mediaPathOk = (pack, path) =>
   typeof path === "string" &&
   (new RegExp(`^assets/${pack}/[a-z0-9-]+\\.(?:png|svg|webp)$`).test(path) ||
-    /^assets\/shared\/(characters|places|items)\/[a-z0-9-]+\.(png|webp)$/.test(
+    /^assets\/(?:shared\/(?:characters|places|items)|fates\/avatars)\/[a-z0-9-]+\.(png|webp)$/.test(
       path,
     ));
 

@@ -3,6 +3,7 @@ import { humanAvatarIds } from "../human-cast.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
+import { fateComing, fateFits, layFate } from "./fate-cards.mjs";
 
 const FORESIGHT_LIMIT = 5;
 const fateOf = (s, id) => s.actors[id]?.fate?.state;
@@ -14,8 +15,7 @@ export const shadeOnly = (s, actor, a) =>
   (fateOf(s, actor) !== "shade" || (night(s) ? ["talk", "wait"] : ["wait"]).includes(a.kind)) &&
   (!["attack", "threaten", "intercept"].includes(a.kind) || fateOf(s, a.target) !== "shade");
 
-export const doomable = (s, id, prophet) =>
-  id !== prophet && !s.actors[id].fate && !s.actors[id].doom && !dormant(s, id);
+export const doomable = (s, id, prophet) => fateFits(s, id, prophet, "death");
 
 const tierRank = (level) => levelTier(level).rank;
 export function doomDue(s, id, level) {
@@ -53,8 +53,7 @@ export function settleProphecy(s, { level, rank, home }) {
       .sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))
       .slice(0, count);
     seen.made++;
-    for (const [, other] of doomed)
-      s.actors[other].doom = { by: id, turn: s.turn, tier: tierRank(level(s, other)), want: true };
+    for (const [, other] of doomed) layFate(s, other, id, "death");
   }
   for (const [id, a] of Object.entries(s.actors)) {
     if (!doomDue(s, id, level) || a.place !== home(s, id)) continue;
@@ -67,7 +66,7 @@ export function settleProphecy(s, { level, rank, home }) {
 const fated = (s, id) =>
   !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
 
-const bereaved = (s, id) => s.actors[id].curse?.fate === "death" && !s.actors[id].fate;
+const bereaved = (s, id) => fateComing(s, id, "death") && !s.actors[id].fate;
 const wanting = (s, id, prophet) => !s.actors[id].fate && s.actors[id].doom?.by === prophet || bereaved(s, id);
 
 export function foresight(s, id, nameOf) {

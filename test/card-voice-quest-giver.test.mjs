@@ -58,7 +58,7 @@ describe("a quest's giver speaks when its quest is completed", () => {
 
   it.each(["mute", "raving"])("keeps a %s giver's quest reply unvoiced", (fate) => {
     const s = completed({ verb: "move" });
-    s.actors.moth.curse = { fate, by: "vale", turn: 0, landed: s.turn };
+    s.actors.moth.curses = { [fate]: { by: "vale", turn: s.turn } };
     expect(questLine(s, said(s, "moth"))).toBe(true);
     expect(voicedLine(s, said(s, "moth"))).toBe(false);
   });

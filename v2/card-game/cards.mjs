@@ -4,7 +4,7 @@ import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText } from "./rules.mjs";
-import { shadeUnseen } from "./rules.mjs";
+import { fateCardIds, fateCardOf, shadeUnseen } from "./rules.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
 // 133, world/boxes.mjs). The hand draws each face down and the context
@@ -62,7 +62,7 @@ export function availableCards(world) {
     .map((box) => box.id)
     .filter((id) => !destinations.includes(id));
   return [
-    ...cast.flatMap((id) => [id, ...after(id)]),
+    ...cast.flatMap((id) => [id, ...after(id), ...fateCardIds(world, id)]),
     ...(road && destinations.includes(road[0]) ? [road[0]] : []),
     here,
     ...after(here),
@@ -83,7 +83,7 @@ export const metSince = (world, turn) =>
     world.opening?.met, world.packs?.[packPeople[id]?.packId]?.met,
   ].some((met) => met?.[id] > turn));
 export function cardType(id) {
-  return things[id] ? "item" : people[id] ? "avatar" : "location";
+  return things[id] || id?.startsWith?.("fate:") ? "item" : people[id] ? "avatar" : "location";
 }
 
 const PLAY_ORDER = ["talk", "wait", "threaten", "guard", "intercept", "attack"];
@@ -198,7 +198,13 @@ function invitationReason(world, selected) {
 export function cardPlay(world, selected) {
   return playFromHand(world, [...new Set(selected)], availableCards(world));
 }
+export const fateReason = (world, id) => {
+  const card = fateCardOf(world, id);
+  return card && `${nameOf(card.holder)} ${card.carried ? "carries" : "keeps"} this fate.`;
+};
 function playFromHand(world, cards, available) {
+  const fated = cards.find((id) => fateCardOf(world, id));
+  if (fated) return { action: null, hint: fateReason(world, fated) };
   const own = selectionPlay(world, cards, available);
   if (
     own.action ||
@@ -521,6 +527,7 @@ export function restPlays(world, actions, again, cards = []) {
 }
 
 export function cardObservation(world, id) {
+  if (fateCardOf(world, id)) return fateReason(world, id);
   const item = world.items[id];
   if (item) {
     const observations = [];

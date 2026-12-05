@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
-import { settleFateCards } from "../v2/card-game/world/fate-cards.mjs";
+import { handOver, settleFateCards } from "../v2/card-game/world/fate-cards.mjs";
+import { levelOf } from "../v2/card-game/want.mjs";
 import { carried } from "../v2/card-game/world/items.mjs";
 
 const cassandra = "greek-story-aeschylus-agamemnon-second";
@@ -20,13 +21,11 @@ it("deals the starting Fates to Cassandra, Skull and Whiskerwind", () => {
   expect(s.actors.whiskerwind.fateCards).toEqual({ raving: 0 });
 });
 
-it("delivers a landed curse without using an item slot", () => {
-  const s = fresh();
-  s.actors.vale.curse = { fate: "mute", by: cassandra, turn: 0 };
-  const before = take(s, "wait");
+it("keeps a handed-over curse card without using an item slot", () => {
+  const before = take(fresh(), "wait");
   expect(before.actors.vale.fateCards).toBeUndefined();
-  before.actors.vale.metTurn = before.turn;
-  const landed = take(before, "wait");
+  const landed = structuredClone(before);
+  handOver(landed, { fate: "mute", for: "vale", by: cassandra, turn: 0 }, levelOf);
   expect(landed.actors.vale.fateCards).toEqual({ mute: landed.turn });
   expect(carried(landed, "vale")).toEqual(carried(before, "vale"));
   const { fateCards } = landed.actors.vale;
@@ -34,20 +33,17 @@ it("delivers a landed curse without using an item slot", () => {
   expect(decodeSave(encodeSave(landed)).actors.vale.fateCards).toEqual(fateCards);
 });
 
-it("misses a departing avatar, then delivers only on a fresh, stationary met want", () => {
-  const start = fresh();
-  start.actors.vale.curse = { fate: "blind", by: cassandra, turn: 0 };
-  const before = take(start, "wait");
-  before.actors.vale.metTurn = before.turn;
+it("misses a departing avatar's doom card, then delivers only on a fresh, stationary met want", () => {
+  const before = take(fresh(), "wait");
+  before.actors.vale.doom = { by: cassandra, turn: before.turn, tier: 5, want: true };
   const escaped = take(before, "move");
-  expect(escaped.actors.vale.curse.landed).toBe(escaped.turn);
   expect(escaped.actors.vale.fateCards).toBeUndefined();
   const waiting = take(escaped, "wait");
   expect(waiting.actors.vale.fateCards).toBeUndefined();
   const met = structuredClone(waiting);
   met.actors.vale.metTurn = ++met.turn;
   settleFateCards(met, waiting);
-  expect(met.actors.vale.fateCards).toEqual({ blind: met.turn });
+  expect(met.actors.vale.fateCards).toEqual({ death: met.turn });
 });
 
 it("keeps an old save's missing cards pending, then deals multiple eligible cards once", () => {
