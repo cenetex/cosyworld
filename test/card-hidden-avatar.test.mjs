@@ -110,7 +110,8 @@ describe("one hidden avatar per world (#1936)", () => {
 
   it("checks each pack's hiding places", () => {
     const forest = compiled.packs.find((p) => p.id === "lonely-forest");
-    expect(packProblems(forest, hub)).toEqual([]);
+    const items = compiled.packs.flatMap((p) => Object.keys(p.items || {}));
+    expect(packProblems(forest, hub, [], items)).toEqual([]);
     for (const pool of [
       [{ id: "attic", depth: "plain" }],
       [{ id: "forest-oak", depth: "deep" }],
