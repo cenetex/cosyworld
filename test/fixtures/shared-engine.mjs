@@ -27,7 +27,7 @@ const DOOM_CARD_SINCE = 280;
 const TOKEN_RETURNED_SINCE = 289;
 const BECOMES_SINCE = 298;
 const LAST_WALK_SINCE = 300;
-const MUTE_MOVEMENT_SINCE = 307;
+const MUTE_MOVEMENT_SINCE = 308;
 const unbecome = (pack) => {
   const avatars = Object.values(pack.avatars || {});
   for (const id of avatars.flatMap((a) => (a.poses || []).map((pose) => pose.becomes)).filter(Boolean))
