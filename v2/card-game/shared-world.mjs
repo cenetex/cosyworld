@@ -4,6 +4,7 @@ import { checkpointed, upgradeLoaded } from "./loaded-world.mjs";
 import { privateView } from "./learning.mjs";
 import { settleHeldItems } from "./held-item.mjs";
 import { expressionKind, validExpression } from "./expression.mjs";
+import { settleFateCards } from "./world/fate-cards.mjs";
 import { voiced } from "./world/forms.mjs";
 // This shared adapter receives authenticated claims and presence from the host.
 import {
@@ -193,7 +194,10 @@ export function dispatchShared(request) {
         : importClientSave(request.save);
     // The host derives one seed from the world ID; an imported run keeps its own.
     seedRun(world, request.seed);
-    if (request.save == null && request.history === true) beginHistory(world);
+    if (request.save == null && request.history === true) {
+      beginHistory(world);
+      settleFateCards(world);
+    }
     if (!world.sharedVersion) settleHomeItems(world);
     enableShared(world);
     // The host's pick from its passkey's locked avatars (#1936).
@@ -245,7 +249,11 @@ export function dispatchShared(request) {
       world.controlledActors.push(actor);
     if (!world.heldActors.includes(actor)) world.heldActors.push(actor);
     arrive(world, actor);
-    carryProgress(world.actors[actor], request.progress);
+    if (request.progress != null) {
+      const before = structuredClone(world);
+      carryProgress(world.actors[actor], request.progress);
+      settleFateCards(world, before);
+    }
     enableShared(world);
     validateTransition(world);
     return response(world, view(world, actor));
