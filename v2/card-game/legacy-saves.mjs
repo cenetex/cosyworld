@@ -34,6 +34,7 @@ import { settleWatchWants } from "./world/watch.mjs";
 import { settleThebanWine } from "./world/theban-wine.mjs";
 import { extendPackRecords } from "./world/pack-records.mjs";
 import { forgetGoneResidents } from "./world/gone-residents.mjs";
+import { mergeAvatars } from "./world/merged-avatars.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { settleGreekWars } from "./world/greek-wars.mjs";
 import { migratePressGoals } from "./world/press-goals.mjs";
@@ -139,6 +140,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     delete a?.companion;
     delete a?.actedAt;
   }
+  mergeAvatars(s);
   installPacks(s);
   forgetGoneResidents(s);
   extendPackRecords(s);

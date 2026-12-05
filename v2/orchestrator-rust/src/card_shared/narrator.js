@@ -35479,6 +35479,43 @@
     }
   }
 
+  // v2/card-game/merged-avatars.json
+  var merged_avatars_default = {
+    "greek-ajax-odysseus": "greek-odysseus",
+    "greek-story-sophocles-philoctetes-second": "greek-odysseus"
+  };
+
+  // v2/card-game/world/merged-avatars.mjs
+  function rename(value, map, targets) {
+    if (typeof value === "string") return map.get(value) ?? value;
+    if (Array.isArray(value)) {
+      const out2 = value.map((v) => rename(v, map, targets));
+      return out2.filter((v, i) => !targets.has(v) || out2.indexOf(v) === i);
+    }
+    if (!value || typeof value !== "object") return value;
+    const out = {};
+    for (const [key2, v] of Object.entries(value)) {
+      const to = map.get(key2) ?? key2;
+      if (!Object.hasOwn(out, to)) out[to] = rename(v, map, targets);
+    }
+    return out;
+  }
+  function mergeAvatars(s, merges = merged_avatars_default, people2 = packPeople) {
+    const pairs = Object.entries(merges ?? {}).filter(
+      ([old, to]) => old !== to && !people2[old] && people2[to] && s.actors?.[old] && !s.actors[to]
+    );
+    if (!pairs.length) return [];
+    const map = new Map(pairs.sort(([a], [b]) => a < b ? -1 : 1));
+    const targets = new Set(map.values());
+    Object.assign(s, rename({ ...s }, map, targets));
+    for (const to of targets) {
+      const a = s.actors[to];
+      delete a.trust?.[to];
+      if (people2[to].exile && !Object.hasOwn(a, "exile")) a.exile = null;
+    }
+    return [...targets].sort();
+  }
+
   // v2/card-game/world/greek-paperwork.mjs
   var LINEN = "greek-story-euripides-trojan-women-object";
   var HEARD = [
@@ -35605,6 +35642,7 @@
       delete a?.companion;
       delete a?.actedAt;
     }
+    mergeAvatars(s);
     installPacks2(s);
     forgetGoneResidents(s);
     extendPackRecords(s);
