@@ -205,6 +205,7 @@ const files = [
   "locked-box.mjs",
   "mystery-view.mjs",
   "hand-state.mjs",
+  "hand-dock.mjs",
   "stage-reveal.mjs",
   "card-level-up.mjs",
   ...[

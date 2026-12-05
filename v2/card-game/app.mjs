@@ -1,6 +1,7 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
 import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
+import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, packOf, variantOf } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
@@ -5014,161 +5015,14 @@ function playLevelUps() {
   for (const id of tarotLocks.draw(...spreadLocks(world)))
     void transformPortrait(handCard(id)?.querySelector(".card-back"), imageUrl(TAROT_LOCKED_BACK, "card"), { reduced: reducedMotion.matches });
 }
-function revealHandCard(id, { instant = false, nextFrame = null } = {}) {
-  const hand = $("hand"),
-    frame = hand
-      .querySelector(`[data-card="${id}"], [data-quest-id="${id}"]`)
-      ?.closest(".card-frame");
-  if (!frame || frame.hidden) return;
-  const last = nextFrame ?? frame,
-    left = frame.offsetLeft - hand.offsetLeft,
-    right = last.offsetLeft - hand.offsetLeft + last.offsetWidth,
-    // Keep the revealed card clear of the faded edges.
-    margin = Math.max(
-      16,
-      parseFloat(getComputedStyle(hand).getPropertyValue("--hand-fade")) || 0,
-    ),
-    visibleLeft = hand.scrollLeft + margin,
-    visibleRight = hand.scrollLeft + hand.clientWidth - margin;
-  const target =
-    left < visibleLeft
-      ? left - margin
-      : right > visibleRight
-        ? right - hand.clientWidth + margin
-        : hand.scrollLeft;
-  hand.scrollTo({
-    // Keep the first card in view if the rest cannot fully fit beside it.
-    left: nextFrame ? Math.min(target, left - margin) : target,
-    behavior: instant || reducedMotion.matches ? "instant" : "smooth",
-  });
-}
-// The fan: each shown card leans by its distance from the row's middle.
-function fanHand() {
-  const shown = [...$("hand").children].filter((frame) => !frame.hidden);
-  shown.forEach((frame, i) =>
-    setStyle(frame.style, "--fan-at", String(i - (shown.length - 1) / 2)),
-  );
-}
-// A style set only when it changes, so an unchanged hand needs no new layout.
-function setStyle(style, name, value) {
-  if (value === null) {
-    if (style.getPropertyValue(name)) style.removeProperty(name);
-  } else if (style.getPropertyValue(name) !== value)
-    style.setProperty(name, value);
-}
-// A resting hand on a wide screen is as wide as its fanned cards, so none
-// is cut at the screen edge (#2017). Past the dialogue's room the cards
-// overlap more instead of spilling off it.
-function fitRestingHand() {
-  const root = document.documentElement.style;
-  const shown = [...$("hand").children].filter((frame) => !frame.hidden);
-  if (!wideLayout.matches || !shown.length) {
-    setStyle(root, "--resting-hand-fit", null);
-    setStyle(root, "--resting-fan-overlap", null);
-    return;
-  }
-  const hand = getComputedStyle($("hand")),
-    padding = parseFloat(hand.paddingLeft) + parseFloat(hand.paddingRight),
-    cards = shown.reduce((sum, frame) => sum + frame.offsetWidth, 0),
-    gaps = shown.length - 1,
-    overlap = shown[0].offsetHeight * 0.14,
-    room = Math.max(innerWidth - 540, shown[0].offsetWidth * 2),
-    natural = cards - gaps * overlap + padding + 14,
-    width = Math.min(natural, room);
-  setStyle(root, "--resting-hand-fit", `${Math.ceil(width)}px`);
-  setStyle(
-    root,
-    "--resting-fan-overlap",
-    natural > room && gaps ? `${overlap + (natural - room) / gaps}px` : null,
-  );
-}
-// Fade only the hand's edges that hide more cards.
-function updateHandEdges() {
-  fanHand();
-  fitRestingHand();
-  const hand = $("hand"),
-    overflow = hand.scrollWidth > hand.clientWidth + 2,
-    first = hand.querySelector(".card-frame:not([hidden])");
-  // Scroll snapping rests the first card at its padded start, not at zero.
-  const start = first
-    ? first.offsetLeft -
-      hand.offsetLeft -
-      (parseFloat(getComputedStyle(hand).scrollPaddingLeft) || 0)
-    : 0;
-  const fade = [
-    overflow && hand.scrollLeft > Math.max(0, start) + 1 && "start",
-    overflow &&
-      hand.scrollLeft + hand.clientWidth < hand.scrollWidth - 2 &&
-      "end",
-  ].filter(Boolean);
-  if (!fade.length) delete hand.dataset.fade;
-  else if (hand.dataset.fade !== fade.join(" "))
-    hand.dataset.fade = fade.join(" ");
-}
-$("hand").addEventListener("scroll", updateHandEdges, { passive: true });
-let handResizeFrame = 0;
-new ResizeObserver(() => {
-  if (handResizeFrame) return;
-  // Fitting the fan changes this hand's width; let its measurement finish.
-  handResizeFrame = requestAnimationFrame(() => {
-    handResizeFrame = 0;
-    updateHandEdges();
-  });
-}).observe($("hand"));
-new ResizeObserver(([entry]) => {
-  document.documentElement.style.setProperty(
-    "--dock-height",
-    `${entry.target.getBoundingClientRect().height}px`,
-  );
-}).observe(document.querySelector(".play-dock"));
-$("hand").addEventListener(
-  "wheel",
-  (e) => {
-    const hand = $("hand");
-    // Pinch zoom passes through; line and page wheels scroll by their unit.
-    if (hand.scrollWidth <= hand.clientWidth + 1 || e.ctrlKey) return;
-    e.preventDefault();
-    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    hand.scrollLeft +=
-      delta *
-      (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? hand.clientWidth : 1);
-  },
-  { passive: false },
-);
-$("hand").addEventListener("keydown", (e) => {
-  if (
-    e.key === "Tab" &&
-    !e.shiftKey &&
-    e.target.dataset.card &&
-    selected.length
-  ) {
-    const action = $("card-actions").querySelector("button:not(:disabled)");
-    if (action) {
-      e.preventDefault();
-      action.focus();
-      return;
-    }
-  }
-  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  const cards = [
-      ...$("hand").querySelectorAll(".card-frame:not([hidden]) .card"),
-    ],
-    at = cards.indexOf(document.activeElement),
-    next = cards[at + (e.key === "ArrowRight" ? 1 : -1)];
-  if (at < 0 || !next) return;
-  e.preventDefault();
-  next.focus({ preventScroll: true });
-  revealHandCard(next.dataset.card ?? next.dataset.questId);
-});
-$("card-actions").addEventListener("keydown", (e) => {
-  if (
-    e.key === "Tab" &&
-    e.shiftKey &&
-    e.target === $("card-actions").firstElementChild
-  ) {
-    e.preventDefault();
-    restoreHandFocus();
-  }
+const { revealHandCard, fanHand, updateHandEdges } = createHandDock({
+  hand: $("hand"),
+  dock: document.querySelector(".play-dock"),
+  actions: $("card-actions"),
+  wideLayout,
+  reducedMotion,
+  hasSelection: () => selected.length > 0,
+  restoreHandFocus,
 });
 // The dialogue lies over the stage's foot, outside it, so it takes drops too.
 for (const zone of [$("stage"), document.querySelector(".dialogue")]) {
