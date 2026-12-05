@@ -11,6 +11,7 @@ import {
 import { profiles } from "../card-game/memory.mjs";
 import { questFor } from "../card-game/talk-quest.mjs";
 import { heldOf, holdQuest } from "../card-game/want.mjs";
+import { openGreekGate } from "../../test/helpers/greek-gate.mjs";
 import {
   clearSelection,
   readyActionButton,
@@ -33,7 +34,7 @@ fixture.turn = fixture.revision = 45;
 fixture.crossings["pond-greek-harbor"].discovered = true;
 fixture.actors.vale.place = "greek-gate";
 fixture.actors.vale.visited.push("pond", "greek-gate");
-fixture.items["greek-creon-writ"].holder = "greek-guard";
+openGreekGate(fixture);
 fixture.items.lamp.holder = "attic";
 for (const item of kit) fixture.items[item].holder = "vale";
 fixture.items[kit[0]].holder = hollow;
