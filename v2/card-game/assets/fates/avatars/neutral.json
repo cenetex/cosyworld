@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "pose": "neutral",
+  "width": 418,
+  "height": 627,
+  "scale": 0.5,
+  "avatars": {
+    "fate-blind": {
+      "name": "Blind",
+      "portrait": "assets/fates/avatars/blind.webp"
+    },
+    "fate-death": {
+      "name": "Death",
+      "portrait": "assets/fates/avatars/death.webp"
+    },
+    "fate-mute": {
+      "name": "Mute",
+      "portrait": "assets/fates/avatars/mute.webp"
+    },
+    "fate-exile": {
+      "name": "Exile",
+      "portrait": "assets/fates/avatars/exile.webp"
+    },
+    "fate-raving": {
+      "name": "Raving",
+      "portrait": "assets/fates/avatars/raving.webp"
+    },
+    "fate-mad": {
+      "name": "Mad",
+      "portrait": "assets/fates/avatars/mad.webp"
+    }
+  }
+}
