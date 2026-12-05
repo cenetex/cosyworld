@@ -55,8 +55,10 @@ try {
   });
   const ready = async () => {
     for (let i = 0; i < 250; i++) {
+      const hand = page.locator("#hand");
       if (
-        (await page.locator("#hand").getAttribute("data-cooling")) === "false"
+        (await hand.getAttribute("data-cooling")) === "false" &&
+        (await hand.getAttribute("aria-busy")) !== "true"
       )
         return;
       if (await page.locator("#dialogue-advance").isVisible())
