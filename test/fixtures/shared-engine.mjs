@@ -31,8 +31,8 @@ const MUTE_MOVEMENT_SINCE = 308;
 const PROPHECY_PERCENT_SINCE = 309;
 const ACTOR_LISTS_SINCE = 316;
 const RIVALS_SINCE = 317;
-const BOX_OPENED_SINCE = 323;
-const PLACE_CRAFTING_SINCE = 324;
+const BOX_OPENED_SINCE = 324;
+const PLACE_CRAFTING_SINCE = 325;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",

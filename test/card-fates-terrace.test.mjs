@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorld } from "../v2/card-game/world.mjs";
+import { createWorld, wantAPI } from "../v2/card-game/world.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { fateAvatars } from "../v2/card-game/human-cast.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
@@ -63,36 +63,50 @@ describe("Fates fetch their curses from Tiresias", () => {
     expect(s.actors[blind.id].fateStack).toEqual([]);
     expect(s.actors[tiresias].fateQueue.map((card) => card.for)).toEqual(["greek-creon"]);
     withTiresias(s);
-    armFates(s);
+    armFates(s, wantAPI(s).reachable);
     expect(s.actors[tiresias].fateQueue.map((card) => card.for)).toEqual(["greek-creon"]);
   });
 
-  it("sends an empty-handed Fate to find Tiresias and hands it one curse of its kind for someone in the world", () => {
+  it("sends an empty-handed Fate to find Tiresias and hands it one curse of its kind for someone in the world, with an errand to them", () => {
     const s = withTiresias(world());
     s.actors[tiresias].place = sanctuary;
     layFate(s, "greek-patroclus", "vale", blind.fate);
     layFate(s, "greek-creon", "vale", blind.fate);
-    armFates(s);
+    armFates(s, wantAPI(s).reachable);
     expect(s.actors[blind.id].want).toMatchObject({ kind: "person", target: tiresias });
     expect(s.actors[blind.id].fateStack).toEqual([]);
     s.actors[blind.id].place = sanctuary;
-    armFates(s);
+    armFates(s, wantAPI(s).reachable);
     expect(s.actors[blind.id].fateStack.map((card) => card.for)).toEqual(["greek-creon"]);
     expect(s.actors[tiresias].fateQueue.map((card) => card.for)).toEqual(["greek-patroclus"]);
-    expect(s.actors[blind.id].want).toBeNull();
+    expect(s.actors[blind.id].want).toEqual({ kind: "person", target: "greek-creon", since: s.turn, refusals: 0 });
   });
 
-  it("passes the curse by chance in a shared room, then goes back for the next", () => {
+  it("keeps its errand while it carries the curse, passes it in a shared room, then goes back for the next", () => {
     const s = withTiresias(world());
     layFate(s, "greek-creon", "vale", blind.fate);
     layFate(s, "greek-antigone", "vale", blind.fate);
     s.actors[blind.id].place = s.actors[tiresias].place;
-    armFates(s);
+    armFates(s, wantAPI(s).reachable);
+    s.actors[blind.id].want = { kind: "place", target: sanctuary, since: s.turn, refusals: 0 };
+    armFates(s, wantAPI(s).reachable);
+    expect(s.actors[blind.id].want).toMatchObject({ kind: "person", target: "greek-creon" });
     s.actors[blind.id].place = s.actors["greek-creon"].place;
     passFateCards(s, () => 1);
     expect(Object.keys(s.actors["greek-creon"].fateCards ?? {})).toContain(blind.fate);
     expect(s.actors[blind.id].fateStack).toEqual([]);
-    armFates(s);
+    armFates(s, wantAPI(s).reachable);
     expect(s.actors[blind.id].want).toMatchObject({ kind: "person", target: tiresias });
+  });
+
+  it("hands over only a curse whose target the Fate can reach", () => {
+    const s = withTiresias(world());
+    layFate(s, "greek-creon", "vale", blind.fate);
+    s.actors[blind.id].place = s.actors[tiresias].place;
+    s.actors["greek-creon"].place = "greek-palace";
+    armFates(s, () => []);
+    expect(s.actors[blind.id].fateStack).toEqual([]);
+    armFates(s, () => ["greek-palace"]);
+    expect(s.actors[blind.id].fateStack.map((card) => card.for)).toEqual(["greek-creon"]);
   });
 });

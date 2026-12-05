@@ -1983,8 +1983,6 @@
         return Boolean(s.elysiumEncounters?.[actor]?.returnedAt);
       case "gate_open":
         return isGate(c.from, c.to) ? !gateGuard(s, c.from, c.to) : packRouteOpen(s, c.from, c.to);
-      case "box_opened":
-        return Boolean(s.opened?.[c.box]?.length);
       case "home_door":
         return s.doors?.[c.home] === c.place;
       // The current player carries the thing, unless another carrier is named.
@@ -2550,7 +2548,7 @@
     return Boolean(a) && !a.fate && !heldFate(s, card.for, card.fate);
   };
   var keeperHere = (s, keeper) => !dormant(s, keeper) && entityActive(s, keeper) && !s.actors[keeper].fate;
-  function armFates(s) {
+  function armFates(s, reach) {
     const keeper = fateKeeper(s);
     if (!keeper) return;
     const k = s.actors[keeper];
@@ -2562,17 +2560,22 @@
     k.fateQueue = (k.fateQueue ?? []).filter((card) => carriable(s, card));
     for (const [fate, id] of Object.entries(FATE_AVATAR)) {
       const a = s.actors[id];
-      if (!a || a.fate || a.fateStack?.length || dormant(s, id) || !entityActive(s, id) || !keeperHere(s, keeper)) continue;
-      const next = k.fateQueue.findIndex((card) => card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for));
-      const seeking = a.want?.kind === "person" && a.want.target === keeper;
-      if (next < 0) continue;
-      if (a.place === k.place) {
-        a.fateStack = k.fateQueue.splice(next, 1);
-        if (seeking) a.want = null;
-      } else if (!seeking) {
-        a.want = { kind: "person", target: keeper, since: s.turn, refusals: 0 };
+      if (!a || a.fate || dormant(s, id) || !entityActive(s, id)) continue;
+      const errand = (target) => {
+        if (a.want?.kind === "person" && a.want.target === target) return;
+        a.want = { kind: "person", target, since: s.turn, refusals: 0 };
         delete a.content;
+      };
+      if (a.fateStack?.length) {
+        errand(a.fateStack[0].for);
+        continue;
       }
+      if (!keeperHere(s, keeper)) continue;
+      const near = /* @__PURE__ */ new Set([a.place, ...reach(id)]);
+      const next = k.fateQueue.findIndex((card) => card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for) && near.has(s.actors[card.for].place));
+      if (next < 0) continue;
+      if (a.place === k.place) a.fateStack = k.fateQueue.splice(next, 1);
+      errand(a.fateStack.length ? a.fateStack[0].for : keeper);
     }
   }
   function formFates(form) {
@@ -2655,11 +2658,11 @@
       if (DRAWERS.includes(bearer) && !b.fateStack.length) drawFate(s, bearer);
     }
   }
-  function settleCurses(s, level) {
+  function settleCurses(s, level, reach) {
     for (const [id, a] of Object.entries(s.actors))
       if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
     passFateCards(s, level);
-    armFates(s);
+    armFates(s, reach);
   }
   function installFates(s) {
     for (const id of [...DRAWERS, ...Object.values(FATE_AVATAR)]) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
@@ -3801,7 +3804,7 @@
   var levelHome = (s, id) => humanAvatarIds.includes(id) || Object.hasOwn(s.actors[id] ?? {}, "exile") ? null : formHome(s, id) ?? packPeople[id]?.home ?? forest_default.people[id]?.home ?? null;
   var banked = (s, id) => levelReady(s.actors[id]);
   var levelReturnHome = (s, id) => banked(s, id) && levelHome(s, id) ? levelHome(s, id) : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf2(id, s) : null;
-  function settleHomeLevels(s, exits2) {
+  function settleHomeLevels(s, exits2, reach) {
     for (const id of Object.keys(s.actors)) {
       const home = levelHome(s, id);
       if (home && banked(s, id) && s.actors[id].place === home && entityActive(s, id) && entityActive(s, home))
@@ -3810,7 +3813,7 @@
     settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
     settleProphecy(s, { level: levelOf, rank: (key2) => mixed(runHash(s, key2)), home: (w, id) => homeOf2(id, w) });
     settleLastWalk(s, levelOf, exits2);
-    settleCurses(s, levelOf);
+    settleCurses(s, levelOf, reach);
   }
   var rankXp = (r) => r * (r - 1) / 2;
   var startXp = (id) => rankXp(rankOf(isPackActor(id) ? packPeople[id].startLevel || 1 : 1));
@@ -4907,7 +4910,6 @@
     "chance",
     "upgraded",
     "gate_open",
-    "box_opened",
     "grounded",
     "held",
     "in_hand",
@@ -5484,9 +5486,6 @@
           case "gate_open":
             ok = keysOk(c, ["kind", "from", "to"]) && anyPlace(c.from) && anyPlace(c.to);
             break;
-          case "box_opened":
-            ok = keysOk(c, ["kind", "box"]) && entity(c.box);
-            break;
           // Where this world's seed put a home's door (homecoming.mjs).
           case "home_door":
             ok = keysOk(c, ["kind", "home", "place"]) && owns6(places2, c.home) && anyPlace(c.place);
@@ -5571,7 +5570,6 @@
       "chance",
       "upgraded",
       "gate_open",
-      "box_opened",
       "home_door",
       "academy_open",
       "at_war",
@@ -13137,7 +13135,7 @@
     fillWants(next, wantAPI(next));
     if (exact.kind === "talk" && next.actors[exact.target]?.place === next.actors[actor].place)
       talkQuest(next, actor, exact.target, wantAPI(next));
-    settleHomeLevels(next, exits);
+    settleHomeLevels(next, exits, wantAPI(next).reachable);
     officesFall(next);
     burialWithheld(next);
     settleCrowns(next);

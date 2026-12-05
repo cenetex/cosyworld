@@ -71,7 +71,7 @@ const RULES = [
   "want-talk.mjs",
   "want.mjs",
   "weather.mjs",
-  // Rules 323: Wine stock conservation and saved press goals.
+  // Rules 325: Wine stock conservation and saved press goals.
   "wine-production.mjs",
   "world/press-goals.mjs",
   "world.mjs",
