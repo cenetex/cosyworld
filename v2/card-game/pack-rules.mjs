@@ -223,6 +223,8 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
       return Boolean(s.elysiumEncounters?.[actor]?.returnedAt);
     case "gate_open":
       return isGate(c.from, c.to) ? !gateGuard(s, c.from, c.to) : packRouteOpen(s, c.from, c.to);
+    case "box_opened":
+      return Boolean(s.opened?.[c.box]?.length);
     case "home_door":
       return s.doors?.[c.home] === c.place;
     // The current player carries the thing, unless another carrier is named.

@@ -81,7 +81,7 @@ export const CONDITION_KINDS = [
   "drawn",
   "chance",
   "upgraded",
-  "gate_open",
+  "gate_open", "box_opened",
   "grounded",
   "held",
   "in_hand",
@@ -988,10 +988,10 @@ export function packProblems(
           ok = keysOk(c, ["kind"]);
           break;
         case "gate_open":
-          ok =
-            keysOk(c, ["kind", "from", "to"]) &&
-            anyPlace(c.from) &&
-            anyPlace(c.to);
+          ok = keysOk(c, ["kind", "from", "to"]) && anyPlace(c.from) && anyPlace(c.to);
+          break;
+        case "box_opened":
+          ok = keysOk(c, ["kind", "box"]) && entity(c.box);
           break;
         // Where this world's seed put a home's door (homecoming.mjs).
         case "home_door":
@@ -1128,7 +1128,7 @@ export function packProblems(
             "drawn",
             "chance",
             "upgraded",
-            "gate_open",
+            "gate_open", "box_opened",
             "home_door",
             "academy_open", "at_war", "at_peace", "token_returned", "beaten", "level", "fate",
           ].includes(c?.kind);
