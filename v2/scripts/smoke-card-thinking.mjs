@@ -148,8 +148,9 @@ try {
     assert(recovered.turn > saved.turn, "the next play ran at once");
     assert.deepEqual((await snapshot()).cast, (await snapshot()).hand);
     await settleHand(page);
-    // A Talk asks for words. Its Thinking card holds the panel back; two
-    // taps stop waiting, and the next move keeps its own speech policy.
+    // A Talk asks for words. A fresh choice shows its action beside its
+    // Thinking card; two taps on the card stop waiting, and the next move
+    // keeps its own speech policy.
     // The replaced Talk stays out of the new room.
     const talkRequest = page.waitForRequest("**/card-game/text");
     await page.keyboard.press("Escape");
@@ -160,9 +161,11 @@ try {
     const asked = requests.length;
     await page.keyboard.press("Escape");
     await selectCard(page, "station");
-    assert.equal(await page.locator("#card-actions button").count(), 0);
+    assert.equal(await page.locator("#card-actions button").count(), 1);
+    await page.keyboard.press("Escape");
     await page.locator("#speech-row").click();
     await page.locator("#speech-row").click();
+    await selectCard(page, "station");
     const returnSpeaks = SPEECH_OCCASIONS.includes("action");
     const movedRequest = returnSpeaks
       ? page.waitForRequest("**/card-game/text")

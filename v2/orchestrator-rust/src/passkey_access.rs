@@ -39,11 +39,16 @@ fn parse_mode(value: Option<&str>) -> io::Result<bool> {
     }
 }
 
+fn under(path: &str, prefix: &str) -> bool {
+    path.strip_prefix(prefix)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+}
+
 fn public_path(method: &Method, path: &str) -> bool {
     if path.starts_with("/auth/")
         || path.starts_with("/internal/")
-        || path.starts_with("/health")
-        || path.starts_with("/moderation")
+        || under(path, "/health")
+        || under(path, "/moderation")
         || path.starts_with("/discord/")
         || method == Method::OPTIONS
     {
@@ -54,10 +59,9 @@ fn public_path(method: &Method, path: &str) -> bool {
     }
     matches!(path, "/" | "/meta" | "/licenses" | "/content-packs")
         || path.starts_with("/assets/")
-        || (path.starts_with("/card-game")
+        || (under(path, "/card-game")
             && !path.starts_with("/card-game/shared/")
-            && path != "/card-game/local"
-            && !path.starts_with("/card-game/local/"))
+            && !under(path, "/card-game/local"))
 }
 
 pub(crate) fn lookup_session(
@@ -197,6 +201,9 @@ mod tests {
             (Method::POST, "/commands"),
             (Method::GET, "/state"),
             (Method::GET, "/stream"),
+            (Method::GET, "/health-spoof"),
+            (Method::POST, "/moderation-spoof"),
+            (Method::GET, "/card-game-spoof"),
         ] {
             assert!(!public_path(&method, path), "{method} {path}");
         }

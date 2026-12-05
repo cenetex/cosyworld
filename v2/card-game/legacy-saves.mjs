@@ -150,7 +150,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
     if (greekRevision < 56) settleGreekPaperwork(s);
     if (greekRevision < 58) settleGreekWars(s);
-    if (greekRevision === 62) retireFactionPosts(s);
+    if (greekRevision <= 62) retireFactionPosts(s);
     if (greekRevision < 43) {
       reconcileGreekHoney(s);
       retainGreekResponseHistory(s);
@@ -779,7 +779,7 @@ export function reconcilePackProgress(s, reworked) {
       );
     }
     for (const [id, item] of Object.entries(pack.items || {}))
-      if (s.items?.[id] && !entityEnabled(s, id, true)) {
+      if (s.items?.[id] && !entityEnabled(s, id, true) && !usedUp(s, id)) {
         for (const other of Object.values(s.items))
           if (other?.holder === id) other.holder = s.items[id].holder;
         Object.assign(s.items[id], { holder: item.holder, history: [] });

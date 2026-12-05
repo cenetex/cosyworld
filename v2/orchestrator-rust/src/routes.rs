@@ -89,6 +89,7 @@ pub(super) fn card_app_router(state: AppState, shutdown: ShutdownSubscription) -
         .route("/health", get(health))
         .route("/health/live", get(health_live))
         .route("/meta", get(super::card_boot::card_meta))
+        .route("/moderation/ai/unbench", post(moderation_ai_unbench))
         .route("/auth/account", get(account_identity))
         .merge(auth_mutation_routes());
     with_ingress_layers(routes, state, shutdown)
@@ -329,6 +330,43 @@ async fn shutdown_admission(
 #[derive(Clone)]
 pub(super) struct ExplicitResponseStatus;
 
+#[derive(serde::Deserialize)]
+struct UnbenchRequest {
+    model: String,
+}
+
+async fn moderation_ai_unbench(
+    State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
+    Json(payload): Json<UnbenchRequest>,
+) -> Response {
+    if !crate::moderation::moderation_authorized(&state, &headers) {
+        return (
+            StatusCode::UNAUTHORIZED,
+            Json(serde_json::json!({ "ok": false, "error": "unauthorized" })),
+        )
+            .into_response();
+    }
+    let model = payload.model.trim();
+    if model.is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "ok": false, "error": "model is required" })),
+        )
+            .into_response();
+    }
+    let unbenched = state
+        .ai_config
+        .as_ref()
+        .as_ref()
+        .is_some_and(|config| config.readiness.unbench(model));
+    (
+        StatusCode::OK,
+        Json(serde_json::json!({ "ok": true, "model": model, "unbenched": unbenched })),
+    )
+        .into_response()
+}
+
 pub(super) async fn action_response_http_status(response: Response) -> Response {
     if response
         .extensions()
@@ -568,5 +606,38 @@ mod tests {
             last = app.clone().oneshot(req).await.unwrap().status();
         }
         assert_eq!(last, StatusCode::TOO_MANY_REQUESTS);
+    }
+
+    #[tokio::test]
+    async fn moderation_ai_unbench_requires_token_and_clears_model() {
+        let mut state = test_app_state(None);
+        state.moderation_token = Some(Arc::new("secret-mod-token".into()));
+        let app = card_app_router(state, ShutdownSubscription::idle());
+        let unauth = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method(axum::http::Method::POST)
+                    .uri("/moderation/ai/unbench")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(r#"{"model":"provider/demo"}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(unauth.status(), StatusCode::UNAUTHORIZED);
+        let ok = app
+            .oneshot(
+                Request::builder()
+                    .method(axum::http::Method::POST)
+                    .uri("/moderation/ai/unbench")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .header(header::AUTHORIZATION, "Bearer secret-mod-token")
+                    .body(Body::from(r#"{"model":"provider/demo"}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(ok.status(), StatusCode::OK);
     }
 }

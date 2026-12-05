@@ -175,10 +175,11 @@ export function berthOpen(s, place) {
   return (
     !ships.length ||
     ships.some((t) =>
-      lanesFrom(t, place).some((to) => {
-        const gate = laneGate(t, to, place);
+      t.docks.some((from) => {
+        if (from === place || !lanesFrom(t, from).includes(place)) return false;
+        const gate = laneGate(t, from, place);
         return (
-          entityActive(s, to) && (!gate || conditionsMet(s, t.packId, gate))
+          entityActive(s, from) && (!gate || conditionsMet(s, t.packId, gate))
         );
       }),
     )
@@ -311,10 +312,12 @@ export function courseOptions(s, id, actor = null) {
 export function isCourse(s, from, to, actor = null) {
   const found = shipAt(from);
   if (!found) return false;
-  const [id] = found;
+  const [id, t] = found;
+  const state = read(s, id);
   return (
-    to !== read(s, id).dock &&
-    openLanes(s, found[1], read(s, id).dock).includes(to)
+    atBerth(state) &&
+    to !== state.dock &&
+    openLanes(s, t, state.dock, actor).includes(to)
   );
 }
 
@@ -462,6 +465,7 @@ export function sendShipHome(s, id) {
     riders: [],
     since: s.turn,
   });
+  if (state.recall && !entityActive(s, state.recall)) state.recall = null;
   if (state.recall) settleEmpty(state, s.turn);
   return { id, kind: "home", from, dock: t.at, ashore };
 }

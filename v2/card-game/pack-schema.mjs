@@ -875,6 +875,12 @@ export function packProblems(
           ok = keysOk(c, ["kind", "place"]) && owns(places, c.place) && academyRoom(c.place);
           break;
         case "at_war": case "at_peace": ok = warConditionOk(pack, c); break;
+        case "held":
+          ok =
+            keysOk(c, ["kind", "item", "actor"]) &&
+            (hub.items.includes(c.item) || owns(items, c.item)) &&
+            (c.actor === undefined || c.actor === hub.player || owns(avatars, c.actor));
+          break;
         case "in_hand":
         case "grounded":
         case "item_used_up":
@@ -1085,6 +1091,7 @@ export function packProblems(
             authors.every(Boolean);
           break;
         }
+        default: ok = false;
       }
     return check(
       ok,
@@ -1149,13 +1156,15 @@ export function packProblems(
     }
     return null;
   };
+  const checkedConditions = [];
   const requirements = (cs, what, persistent = true, scope) => {
     if (cs === undefined) return;
     check(
       Array.isArray(cs) && cs.length <= 12,
       `${what} must be a bounded list`,
     );
-    if (Array.isArray(cs))
+    if (Array.isArray(cs)) {
+      checkedConditions.push(cs);
       cs.forEach((c) => {
         condition(c, what);
         check(
@@ -1165,6 +1174,7 @@ export function packProblems(
           `${what} must use saved state or human presence conditions`,
         );
       });
+    }
   };
   for (const [id, p] of Object.entries(places)) {
     requirements(p.requires, `place ${id} requires`);
@@ -1489,15 +1499,12 @@ export function packProblems(
   }
   const verifyRefs = (cs) =>
     (cs || []).forEach((c) => {
-      if (c.kind === "choice")
-        check(
-          writes.get(c.key)?.has(c.value),
-          "a condition names an unwritten choice",
-        );
-      if (c.kind === "choice_unset")
-        check(writes.has(c.key), "a condition names an unwritten choice");
-      if (c.kind === "flag")
-        check(flags.has(c.key), "a condition names an unwritten flag");
+      if (!record(c)) return;
+      if (c.kind === "not" && c.condition) verifyRefs([c.condition]);
+      if (c.kind === "any" && Array.isArray(c.conditions)) verifyRefs(c.conditions);
+      if (c.kind === "choice") check(writes.get(c.key)?.has(c.value), "a condition names an unwritten choice");
+      if (c.kind === "choice_unset") check(writes.has(c.key), "a condition names an unwritten choice");
+      if (c.kind === "flag") check(flags.has(c.key), "a condition names an unwritten flag");
     });
   const topicIds = new Set();
   for (const topic of pack.topics || []) {
@@ -1513,7 +1520,6 @@ export function packProblems(
     );
     topicIds.add(topic.id);
     requirements(topic.requires, `topic ${topic.id} requires`);
-    verifyRefs(topic.requires);
     if (topic.choiceId !== undefined) {
       const choice = choices.find((entry) => entry.id === topic.choiceId);
       check(
@@ -1522,13 +1528,6 @@ export function packProblems(
       );
     }
   }
-  [
-    ...Object.values(places),
-    ...Object.values(avatars),
-    ...Object.values(items),
-    ...routes,
-    ...choices,
-  ].forEach((e) => verifyRefs(e.requires));
   if (pack.sections !== undefined) {
     check(
       Array.isArray(pack.sections) && pack.sections.length <= 32,
@@ -1558,7 +1557,6 @@ export function packProblems(
         sectionPlaces.add(id);
       requirements(section.requires, `section ${section.id} requires`);
       if (!Array.isArray(section.requires)) continue;
-      verifyRefs(section.requires);
       for (const condition of section.requires) {
         check(
           condition?.kind === "choice" ||
@@ -2009,6 +2007,7 @@ export function packProblems(
   );
   for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
     requirements(kit?.requires, `kit ${kit?.id} requires`);
+  checkedConditions.forEach(verifyRefs);
   problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || []), ...bookProblems(pack));
   return problems;
 }

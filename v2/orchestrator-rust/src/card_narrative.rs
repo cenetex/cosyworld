@@ -399,14 +399,14 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
         })
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Desire {
     items: Vec<String>,
     location: Option<String>,
     avatars: Vec<String>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Memory {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -417,7 +417,7 @@ struct Memory {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     signed: Option<Envelope>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Entity {
     id: String,
@@ -492,7 +492,7 @@ struct Reflection {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     evidence: Vec<u64>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct CardOutcome {
     kind: String,
@@ -505,20 +505,20 @@ struct CardOutcome {
     #[serde(default, rename = "wantMet", skip_serializing_if = "Option::is_none")]
     want_met: Option<WantMet>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct WantMet {
     kind: String,
     target: String,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Travel {
     from: String,
     to: String,
     companions: Vec<String>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct AvatarOutcome {
     id: String,
@@ -528,14 +528,14 @@ struct AvatarOutcome {
     held_item: Option<String>,
     travel: Option<Travel>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct ItemOutcome {
     id: String,
     holder: String,
     location: String,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct TurnOutcome {
     card: CardOutcome,
@@ -544,7 +544,7 @@ struct TurnOutcome {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     observations: Vec<observations::Observation>,
 }
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Context {
     #[serde(skip)]
@@ -1950,7 +1950,7 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
         lines.push(match memory.kind.as_str() {
             // Now, not a log (#1537): a line sees this beat, not past deeds
             // in the present tense ("Vale gives the Lamp to Pip").
-            _ if part == Part::Line => continue,
+            _ if part == Part::Line && !(context.channel && memory.kind == "event") => continue,
             "expression" => (Section::Earlier, conversation::said(text, &own)),
             _ if lines.iter().any(|(_, line)| *line == event) => continue,
             _ => (Section::Memories, format!("I remember: {event}")),
@@ -2009,24 +2009,7 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
     // and the world, never from example utterances.
     let mut view = conversation::frame(context, entity, part, lines, mentions);
     if let Some(p) = perceived {
-        let custody = custody::carrying(context, entity)
-            .into_iter()
-            .chain(custody::hand(context, id))
-            .chain(custody::facts(context, id));
-        view.extend(tagged(Section::Directions, custody));
-        // What I remember of the one I face, then what I perceive now.
-        let memory = entity.recall.as_ref().map_or_else(Vec::new, |r| {
-            recall::lines(context, entity, r)
-                .into_iter()
-                .map(|l| (Section::Memories, l))
-                .collect()
-        });
-        for block in [memory, perception::lines(context, entity, p)] {
-            if !block.is_empty() {
-                view.push((Section::Now, String::new()));
-                view.extend(block);
-            }
-        }
+        perception::append_blocks(&mut view, context, entity, p);
     }
     senses::unseen(context, entity, view)
 }
@@ -2163,14 +2146,15 @@ async fn speak(
         return Err(());
     };
     let tiers: Vec<_> = plan.links.iter().map(|_| AtomicU8::new(0)).collect();
+    let prompt = messages(prompt_context, prompt_entity, part);
+    let view = crate::ai_gateway::led(&prompt.lead, &prose(&prompt.assistant));
     let spoken = fallback::run(
         settings,
         deadline,
         plan.links.len(),
         |n: usize, attempt: u8, timeout: Duration| {
             let link = &plan.links[n];
-            let prompt = messages(prompt_context, prompt_entity, part);
-            let view = crate::ai_gateway::led(&prompt.lead, &prose(&prompt.assistant));
+            let (prompt, view) = (&prompt, view.as_str());
             let images = context.images.as_slice();
             let check = &check;
             let call = &call;
@@ -2192,7 +2176,7 @@ async fn speak(
                     response_format: None,
                     room_id: None,
                 };
-                let completion = request_voice_completion(&link.config, request, &view, images)
+                let completion = request_voice_completion(&link.config, request, view, images)
                     .await
                     .map_err(|error| {
                         if error.code() == "inference_invalid_response" {

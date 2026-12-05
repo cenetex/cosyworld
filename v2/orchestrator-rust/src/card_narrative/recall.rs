@@ -5,7 +5,7 @@ use super::{between::ago, kind, listener, name, person::the, sentence, Context, 
 use serde::{Deserialize, Serialize};
 
 /// The narrator's choice for one speaker. Optional: an older tab sends none.
-#[derive(Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Recall {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -15,7 +15,7 @@ pub(super) struct Recall {
 }
 
 /// The last time we were together before we parted.
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Reunion {
     pub place: String,
@@ -24,7 +24,7 @@ pub(super) struct Reunion {
 }
 
 /// One deed between us, or the topics of our last talk.
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Act {
     pub verb: String,
