@@ -3,6 +3,7 @@ import { controlledByHuman, humanAvatarIds, sharedEnabled } from "./human-cast.m
 import {
   entityActive,
   crossings,
+  entranceGuides,
   isFood,
   released,
   isPackActor,
@@ -442,19 +443,17 @@ export function wantCandidates(
   const items = gated.length ? gated : free;
   // A place is wanted only while a route to it is open.
   const places = reach.filter((id) => wide || !a.visited.includes(id));
-  const people = [
-    ...new Set([
-      ...knownActors(s),
-      ...Object.keys(s.actors).filter(
-        (id) => !humanAvatarIds.includes(id) && entityActive(s, id),
-      ),
-    ]),
-  ].filter(
-    (id) =>
-      id !== actor &&
-      (wide || !a.talked.includes(id)) &&
-      within(s.actors[id].place),
-  );
+  const known = new Set(knownActors(s));
+  // An undirected mystery cannot name a distant stranger behind a guided
+  // entrance until the world has met them. Their own cast knows them already.
+  const people = Object.keys(s.actors).filter((id) => {
+    const place = s.actors[id].place;
+    if (id === actor || (!wide && a.talked.includes(id)) || !within(place)) return false;
+    if (known.has(id)) return true;
+    if (humanAvatarIds.includes(id) || !entityActive(s, id)) return false;
+    return !anywhere || !entranceGuides.has(id) || near.has(place) ||
+      packPeople[id]?.packId === packPeople[actor]?.packId;
+  });
   return [
     ...items.map((target) => ["item", target]),
     ...places.map((target) => ["place", target]),

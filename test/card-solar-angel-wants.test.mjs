@@ -3,7 +3,7 @@ import { createWorld, nameOf, plan, wantAPI } from "../v2/card-game/world.mjs";
 import { homeOf, wanders } from "../v2/card-game/resident-home.mjs";
 import { questFor } from "../v2/card-game/talk-quest.mjs";
 import { wantFact } from "../v2/card-game/want-talk.mjs";
-import { newWant, settleWants, wantMet } from "../v2/card-game/want.mjs";
+import { newWant, settleWants, wantCandidates, wantMet } from "../v2/card-game/want.mjs";
 import { reload } from "./helpers/play.mjs";
 
 const cast = [
@@ -44,4 +44,13 @@ it.each(["solar-flit", "solar-jophiel"])("settles the desire when %s speaks, thr
   expect(restored.actors[owner].want?.target).not.toBe(target);
   restored.actors[owner].want = newWant("person", target, 1);
   expect(wantMet(restored, owner, null, led)).toBe(true);
+});
+
+it("draws mysterious strangers from a gated world after a public introduction", () => {
+  const world = createWorld();
+  const owner = "greek-story-euripides-ion-first", guide = "solar-flit";
+  const mysteries = () => wantCandidates(world, owner, wantAPI(world), null, true, true);
+  expect(mysteries()).not.toContain(`person:${guide}`);
+  world.packs["solar-temple"].met[guide] = world.turn;
+  expect(mysteries()).toContain(`person:${guide}`);
 });
