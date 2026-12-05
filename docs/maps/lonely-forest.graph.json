@@ -1,7 +1,7 @@
 {
   "pack": "lonely-forest",
   "name": "Lonely Forest",
-  "revision": 7,
+  "revision": 8,
   "entry": "forest-cottage",
   "entries": [
     {
@@ -207,22 +207,28 @@
                 {
                   "op": "atom",
                   "atom": "tag_held(place=attic,tag=scarf)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "item_present(item=greek-shelter-blanket,place=attic)"
                 }
               ]
             }
           ]
         },
-        "words": "Lamp is lit at Mirror attic and (Black cloth is in Mirror attic or a scarf thing is held in Mirror attic)",
-        "ids": "lamp is lit at attic and (cloth is in attic or a scarf thing is held in attic)",
+        "words": "Lamp is lit at Mirror attic and (Black cloth is in Mirror attic or a scarf thing is held in Mirror attic or Linen is in Mirror attic)",
+        "ids": "lamp is lit at attic and (cloth is in attic or a scarf thing is held in attic or greek-shelter-blanket is in attic)",
         "latch": [],
         "live": [
           "item_present(item=cloth,place=attic)",
+          "item_present(item=greek-shelter-blanket,place=attic)",
           "light(at=attic,item=lamp,uncovered=true)",
           "tag_held(place=attic,tag=scarf)"
         ],
         "prerequisites": {
           "item": [
             "cloth",
+            "greek-shelter-blanket",
             "lamp"
           ]
         }
@@ -3140,6 +3146,7 @@
       ],
       "crossing:attic-forest-cottage": [
         "item:cloth",
+        "item:greek-shelter-blanket",
         "item:lamp",
         "place:attic"
       ],
@@ -3599,6 +3606,11 @@
       "kind": "item_present",
       "class": "live",
       "words": "cloth is in attic"
+    },
+    "item_present(item=greek-shelter-blanket,place=attic)": {
+      "kind": "item_present",
+      "class": "live",
+      "words": "greek-shelter-blanket is in attic"
     },
     "knows(role=actor,topics=forest-walkers-rati|forest-walkers-oak)": {
       "kind": "knows",
