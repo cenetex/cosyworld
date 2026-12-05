@@ -87,7 +87,6 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   const packs = content.files["v2/card-game/packs.json"];
   if (version < SOLAR_TEMPLE_SINCE) {
     packs.packs = packs.packs.filter((pack) => pack.id !== "solar-temple");
-    // Pre-temple histories contain no references to the unavailable angels or bell.
     content.files["v2/card-game/world-history.json"] = JSON.parse(readFileSync(
       new URL("./card-world-history-rules-321.json", import.meta.url), "utf8",
     ));

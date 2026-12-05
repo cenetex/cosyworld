@@ -27155,7 +27155,11 @@
               backdrop: "assets/solar-temple/ledger-arcade-home.webp"
             },
             stage: {
-              mark: 77
+              mark: 77,
+              focus: {
+                x: 31,
+                y: 50
+              }
             }
           },
           "solar-practice-court": {
@@ -27173,7 +27177,11 @@
               backdrop: "assets/solar-temple/practice-court-home.webp"
             },
             stage: {
-              mark: 76
+              mark: 76,
+              focus: {
+                x: 38,
+                y: 50
+              }
             }
           },
           "solar-cloud-landing": {
@@ -27189,7 +27197,11 @@
               backdrop: "assets/solar-temple/cloud-landing-home.webp"
             },
             stage: {
-              mark: 78
+              mark: 52,
+              focus: {
+                x: 40,
+                y: 50
+              }
             }
           },
           "solar-bell-court": {
@@ -27219,7 +27231,11 @@
               }
             ],
             stage: {
-              mark: 22
+              mark: 22,
+              focus: {
+                x: 53,
+                y: 50
+              }
             }
           }
         },
