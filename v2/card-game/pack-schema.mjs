@@ -614,6 +614,7 @@ export function packProblems(
     (w.minTrust === undefined || intOk(w.minTrust, 1, 3)) &&
     // An eat quest (rules 102): eat or drink one, somewhere, with someone.
     (w.step === undefined ||
+      (w.kind === "person" && keysOk(w.step, ["verb"]) && w.step.verb === "talk") ||
       (w.kind === "place" &&
         w.step.verb === "lay" &&
         keysOk(w.step, ["verb", "items", "finish"]) &&

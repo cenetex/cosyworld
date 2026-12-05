@@ -2174,7 +2174,7 @@ function awayPlan(s, actor) {
   };
   const step = (w) => {
     const { verb, to, at, finish } = w.step || {};
-    if (!verb || verb === "eat") return as(w);
+    if (!verb || verb === "eat" || verb === "talk") return as(w);
     const stock = w.kind === "item" ? nearbyWantedItem(s, actor, w) : null;
     if (verb === "give")
       return holding(stock, () =>
