@@ -148,7 +148,10 @@ export function privateView(world, actor) {
     delete memory.innerLife;
     delete memory.reflections;
     delete memory.learning;
-    delete memory.subjects;
+  }
+  for (const [place, records] of Object.entries(view.placeMemory || {})) {
+    view.placeMemory[place] = records.filter((r) => r.witnesses.includes(actor));
+    if (!view.placeMemory[place].length) delete view.placeMemory[place];
   }
   return view;
 }

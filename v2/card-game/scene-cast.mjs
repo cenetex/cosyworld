@@ -9,7 +9,7 @@ import { knownActors } from "./want.mjs";
 import { hasTemperament } from "./pack-rules.mjs";
 import { listenerDeal } from "./world/arcana.mjs";
 import { ELYSIUM_MODEL_IDS, isLegacyElysiumSpeech } from "./elysium-models.mjs";
-import { profiles } from "./memory.mjs";
+import { memoryOf, memoryWeight, profiles, RECALL_LIMIT } from "./memory.mjs";
 
 const elysiumSpeakers = new Map(ELYSIUM_MODEL_IDS.flatMap((id) =>
   profiles[id] ? [[profiles[id].name, id]] : [],
@@ -39,29 +39,32 @@ export function sceneChanges(world) {
     }));
 }
 
-// Keep a few lasting encounters beside fresh facts. Speech stays secondary to
-// witnessed events. Hidden puzzle bookkeeping is not dialogue material.
-export function speechMemories(memory, { expressions = true } = {}) {
-  const concrete = (e) =>
-    e.kind === "event" &&
-    !/completes hand|finds a new purpose:| Level \d/u.test(e.text);
-  const recent = memory.events.filter(concrete).slice(-4);
-  const lasting = (memory.landmarks || [])
-    .filter(concrete)
-    .filter((e) => !recent.some((r) => r.seq === e.seq))
-    .slice(-2);
+export function recall(world, id, limit = RECALL_LIMIT) {
+  let chosen = memoryOf(world, id);
+  if (profiles[id]?.kind === "avatar" && world.actors?.[id]) {
+    const here = world.actors[id].place;
+    const keys = new Set([
+      here,
+      ...knownActors(world, here),
+      ...Object.keys(world.items || {}).filter((item) => itemPlace(world, item) === here),
+      world.actors[id].want?.target,
+    ].filter((key) => key && key !== id));
+    chosen = chosen.filter((r) => keys.has(r.place) || r.mentions.some((m) => keys.has(m)));
+  }
+  return chosen
+    .sort((a, b) => memoryWeight(b) - memoryWeight(a) || b.seq - a.seq)
+    .slice(0, limit)
+    .sort((a, b) => a.seq - b.seq);
+}
+
+export function speechMemories(world, id, { expressions = true } = {}) {
+  const deeds = recall(world, id).map(({ seq, turn, text }) => ({ seq, turn, kind: "event", text }));
   const said = expressions
-    ? memory.events.filter((e) => {
-        if (e.kind !== "expression") return false;
-        const separator = e.text.indexOf(": ");
-        return separator < 0 || !isLegacyElysiumSpeech(
-          elysiumSpeakers.get(e.text.slice(0, separator)), e.text.slice(separator + 2),
-        );
-      }).slice(-2)
+    ? (world.log || []).filter((e) => e.generated && e.entityId === id && typeof e.text === "string" &&
+        !isLegacyElysiumSpeech(elysiumSpeakers.get(e.speaker), e.text)).slice(-2)
+      .map((e) => ({ seq: e.seq, turn: e.turn, kind: "expression", text: `${e.speaker}: ${e.text}`.slice(0, 650) }))
     : [];
-  return [...lasting, ...recent, ...said]
-    .sort((a, b) => a.seq - b.seq)
-    .map(({ seq, turn, kind, text }) => ({ seq, turn, kind, text }));
+  return [...deeds, ...said].sort((a, b) => a.seq - b.seq);
 }
 
 // The resident who beat the player this turn, when the player came to here.

@@ -1,3 +1,4 @@
+import { memoryOf } from "../v2/card-game/memory.mjs";
 import { academyHomes } from "../v2/card-game/world/academy-layout.mjs";
 import "./helpers/no-dwell.mjs";
 import { atticOpening, selectLamp } from "./fixtures/card-attic-opening.mjs";
@@ -148,19 +149,19 @@ describe("entity memories and model text", () => {
     let world = act(createWorld(), { kind: "take", item: "lamp" });
     for (const id of ["vale", "lamp", "station"])
       expect(
-        world.memories[id].events.some((e) =>
+        memoryOf(world, id).some((e) =>
           e.text.includes("Vale takes the Lamp"),
         ),
       ).toBe(true);
     expect(
-      world.memories.keeper.events.some((e) =>
+      memoryOf(world, "keeper").some((e) =>
         e.text.includes("Vale takes the Lamp"),
       ),
     ).toBe(false);
     world = act(world, { kind: "move", target: "pond" });
     for (const id of ["vale", "lamp", "station", "pond", "moth"])
       expect(
-        world.memories[id].events.some((e) =>
+        memoryOf(world, id).some((e) =>
           e.text.includes("Vale goes to Black pond"),
         ),
       ).toBe(true);
@@ -288,11 +289,11 @@ describe("entity memories and model text", () => {
     const restored = reload(world);
     expect(restored.actors).toEqual(world.actors);
     expect(restored.items).toEqual(world.items);
-    expect(
-      restored.memories.lamp.events.some((e) => e.text.includes("Vale takes")),
-    ).toBe(true);
-    restored.memories.lamp.events[0].turn = 999;
-    expect(() => decodeSave(JSON.stringify(restored))).toThrow();
+    expect(memoryOf(restored, "lamp").some((e) => e.text.includes("Vale takes"))).toBe(true);
+    const bad = restored.placeMemory.station.find((r) => r.text.includes("Vale takes"));
+    bad.turn = 999;
+    expect(memoryOf(decodeSave(JSON.stringify(restored)), "lamp")
+      .some((e) => e.text.includes("Vale takes"))).toBe(false);
   });
 
   it("leaves one bad line silent, publishes the rest and discards replies for older turns", () => {
@@ -1269,7 +1270,7 @@ describe("saved character inner lives", () => {
     );
     expect(recalled.inner_life).toEqual(restored.memories.vale.innerLife);
     expect(
-      restored.memories.vale.events.some((event) =>
+      memoryOf(restored, "vale").some((event) =>
         event.text.includes("tiny sun"),
       ),
     ).toBe(false);

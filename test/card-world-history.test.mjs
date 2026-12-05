@@ -15,7 +15,8 @@ const lived = (start, edit) => {
   edit(end);
   return end;
 };
-const event = (seq, text) => ({ seq, turn: 1, kind: "event", text });
+const deed = (seq, text, witnesses = [RESIDENT]) =>
+  ({ seq, turn: 1, verb: "ring", text, mentions: [], witnesses, landmark: false });
 
 describe("a new world begins with history", () => {
   it("applies the kept changes, starts its clock there and keeps only the opening's lines", () => {
@@ -25,7 +26,7 @@ describe("a new world begins with history", () => {
       s.actors[RESIDENT].xp = 6;
       s.actors[RESIDENT].want = null;
       delete s.actors[RESIDENT].dwellUntil;
-      s.memories["forest-garden"].events.push(event(start.eventSeq, "World: Whiskerwind sings."));
+      (s.placeMemory["forest-garden"] ??= []).push(deed(start.eventSeq, "World: Whiskerwind sings."));
     });
     const world = beginHistory(structuredClone(start), changes(start, end, new Set()));
     expect(world.turn).toBe(2 * DAY_TURNS);
@@ -33,7 +34,7 @@ describe("a new world begins with history", () => {
     expect(world.actors[RESIDENT].xp).toBe(6);
     expect(world.actors[RESIDENT].want).toBe(null);
     expect(world.actors[RESIDENT]).not.toHaveProperty("dwellUntil");
-    expect(world.memories["forest-garden"].events.at(-1).text).toBe("World: Whiskerwind sings.");
+    expect(world.placeMemory["forest-garden"].at(-1).text).toBe("World: Whiskerwind sings.");
     expect(world.log.map((e) => e.text)).toEqual(start.log.map((e) => e.text));
     expect(world.log.every((e) => e.turn === world.turn)).toBe(true);
     expect(() => validateWorld(world)).not.toThrow();
@@ -43,9 +44,9 @@ describe("a new world begins with history", () => {
     const start = startWorld(5);
     const seq = start.eventSeq;
     const end = lived(start, (s) => {
-      s.memories["forest-garden"].events.push(event(seq, "World: Vale waits one turn."));
+      (s.placeMemory["forest-garden"] ??= []).push(deed(seq, "World: Vale waits one turn."));
     });
-    expect(changes(start, end, new Set([seq])).some(([path]) => path[0] === "memories")).toBe(false);
+    expect(changes(start, end, new Set([seq])).some(([path]) => path[0] === "placeMemory")).toBe(false);
   });
 
   it("leaves Thebes as it was authored", () => {

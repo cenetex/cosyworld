@@ -46,12 +46,13 @@ fn token(text: &str) -> bool {
 
 /// Save maps keyed by id, by their path from the save's root (`*` is any
 /// key): actors, items, places, memories, trust, grievances and the rest.
-const ID_MAPS: [&[&str]; 16] = [
+const ID_MAPS: [&[&str]; 17] = [
     &["actors"],
     &["actors", "*", "trust"],
     &["items"],
     &["locations"],
     &["memories"],
+    &["placeMemory"],
     &["motives", "grievances"],
     &["peaceUntil"],
     &["crossings"],

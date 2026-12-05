@@ -82,12 +82,16 @@ fn imported_save_text_reaches_the_journal_only_when_vouched_for() {
     let mut renamed = last.clone();
     renamed["speaker"] = json!("SYSTEM");
     let heard = push(&mut save, renamed);
+    let here = save["actors"]["vale"]["place"].as_str().unwrap().to_string();
+    let records = &mut save["placeMemory"][here.as_str()];
+    if !records.is_array() {
+        *records = json!([]);
+    }
+    records.as_array_mut().unwrap().push(json!({"seq":heard,"turn":turn,"verb":null,
+        "text":format!("Pip: {INJECTION}"),"mentions":[],"witnesses":["vale"],"landmark":false}));
     let vale = &mut save["memories"]["vale"];
     vale["innerLife"] = json!({"persona":INJECTION,"thoughts":[{"turn":0,"text":INJECTION},{"turn":1,"text":thought}],"dreams":[{"turn":0,"text":INJECTION}]});
     vale["text"] = json!(INJECTION);
-    vale["events"].as_array_mut().unwrap().push(
-        json!({"seq":heard,"turn":turn,"kind":"expression","text":format!("Pip: {INJECTION}")}),
-    );
     save["items"]["lamp"]["history"]
         .as_array_mut()
         .unwrap()
@@ -116,10 +120,7 @@ fn imported_save_text_reaches_the_journal_only_when_vouched_for() {
     assert!(game.contains(line), "a signed line is kept");
     assert_eq!(world.game["log"][0], honest["log"][1]);
     assert!(world.game["log"].as_array().unwrap().contains(&last));
-    assert_eq!(
-        world.game["memories"]["vale"]["events"],
-        honest["memories"]["vale"]["events"]
-    );
+    assert_eq!(world.game["placeMemory"], honest["placeMemory"]);
     // The first play's scene carries none of it to a provider.
     let mut w = world;
     w.apply(&json!({"op":"claim","actor":"vale"})).unwrap();
@@ -288,13 +289,14 @@ fn released_listener_turnovers_keep_their_words_without_vouching_for_forgery() {
                     assert!(side["memories"].get(id).is_none(), "{id}");
                     continue;
                 }
-                let mut imported = side["memories"][id].clone();
-                let subjects = imported.as_object_mut().unwrap().remove("subjects");
-                assert_eq!(&imported, memory, "done={done} {id}");
-                if memory.get("seen").is_some() {
-                    assert!(subjects.is_some_and(|records| records.is_object()), "{id}");
+                let mut honest = memory.clone();
+                for key in ["events", "landmarks", "seen", "subjects"] {
+                    honest.as_object_mut().unwrap().remove(key);
+                    assert!(side["memories"][id].get(key).is_none(), "{id} {key}");
                 }
+                assert_eq!(side["memories"][id], honest, "done={done} {id}");
             }
+            assert!(side["placeMemory"].is_object(), "done={done}");
         };
         let kept: Value = serde_json::from_str(&trusted_save(&save, &[]).unwrap()).unwrap();
         assert_eq!(kept["log"], honest["log"], "done={done}");

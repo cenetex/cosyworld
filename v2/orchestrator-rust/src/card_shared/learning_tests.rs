@@ -48,8 +48,16 @@ fn shared_reflections_survive_restart_and_journal_rebuild_with_private_views() {
     for key in ["innerLife", "reflections", "learning", "seen", "text"] {
         assert!(other["world"]["memories"]["vale"].get(key).is_none());
     }
-    assert_eq!(other["world"]["memories"]["vale"]["events"], json!([]));
-    assert!(other["world"]["memories"]["mara"]["events"].is_array());
+    assert!(other["world"]["memories"]["vale"].get("events").is_none());
+    let vale_saw = |memory: &Value| {
+        memory
+            .as_object()
+            .into_iter()
+            .flat_map(|places| places.values())
+            .flat_map(|records| records.as_array().into_iter().flatten())
+            .any(|r| r["witnesses"] == json!(["vale"]))
+    };
+    assert!(!vale_saw(&other["world"]["placeMemory"]));
     c.execute("DELETE FROM card_full_checkpoints", []).unwrap();
     assert_eq!(full_store::world(&c, &id, now()).unwrap(), expected);
     let restored = store::open(&_path).unwrap();
@@ -236,13 +244,13 @@ fn shared_interpreter_lets_an_away_players_avatar_witness_as_a_resident() {
         .unwrap();
     let room = w.room(0).unwrap().to_string();
     w.apply(&json!({"op":"speech","actor":"vale","room":room,"lines":[{"actorId":"vale","text":"A quiet story for this room."}]})).unwrap();
-    assert!(w.game["memories"]["mara"]["events"]
+    let story = w.game["log"]
         .as_array()
         .unwrap()
         .iter()
-        .any(|e| e["text"].as_str().unwrap().contains("quiet story")));
-    let own = w.game["memories"]["vale"]["events"].as_array().unwrap();
-    assert!(own
-        .iter()
-        .any(|e| e["text"].as_str().unwrap().contains("quiet story")));
+        .find(|e| e["text"].as_str().unwrap().contains("quiet story"))
+        .unwrap();
+    for id in ["mara", "vale"] {
+        assert!(story["cast"].as_array().unwrap().contains(&json!(id)), "{id}");
+    }
 }

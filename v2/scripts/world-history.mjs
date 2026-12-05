@@ -7,6 +7,7 @@ import { boxDefs, boxOpen } from "../card-game/world/boxes.mjs";
 import { DAY_TURNS } from "../card-game/resident-home.mjs";
 import { beginHistory } from "../card-game/world/history.mjs";
 import { packDefinition } from "../card-game/pack-registry.mjs";
+import { trimPlace } from "../card-game/memory.mjs";
 import forest from "../card-game/forest.json" with { type: "json" };
 
 export const HISTORY_TURNS = 10 * DAY_TURNS;
@@ -17,7 +18,7 @@ const openingItems = new Set([...Object.keys(forest.initialState.items), ...Obje
 const thebes = packDefinition("greek-drama");
 const protectedIds = new Set([...openingCast, ...openingItems,
   ...[thebes.avatars, thebes.items || {}, thebes.places].flatMap(Object.keys)]);
-const KEPT = new Set(["actors", "items", "memories", "conversations", "knowledge", "placeCard", "turn", "revision", "eventSeq", "log"]);
+const KEPT = new Set(["actors", "items", "memories", "placeMemory", "conversations", "knowledge", "placeCard", "turn", "revision", "eventSeq", "log"]);
 const RESTING = new Set(["sanctuary", "waitSpeech", "slept", "sleeping"]);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const playerOf = (s) => s.playerActorId || "vale";
@@ -104,12 +105,16 @@ export function changes(start, end, scene) {
   for (const id of Object.keys(end.items).sort())
     if (!guarded.has(id) && !protectedRoot(start, id))
       diff(start.items[id], end.items[id], ["items", id], out);
-  for (const id of Object.keys(end.memories).sort()) {
-    if (guarded.has(id)) continue;
-    const had = new Set((start.memories[id]?.events || []).map((e) => e.seq));
-    const events = (end.memories[id].events || []).filter((e) => had.has(e.seq) || !scene.has(e.seq));
-    if (events.some((e) => !had.has(e.seq)))
-      diff(start.memories[id], { ...end.memories[id], events }, ["memories", id], out);
+  for (const place of Object.keys(end.placeMemory || {}).sort()) {
+    if (guarded.has(place)) continue;
+    const before = start.placeMemory?.[place] || [];
+    const had = new Set(before.map((r) => r.seq));
+    const added = end.placeMemory[place]
+      .filter((r) => !had.has(r.seq) && !scene.has(r.seq))
+      .map((r) => ({ ...r, witnesses: r.witnesses.filter((id) => !guarded.has(id)) }))
+      .filter((r) => r.witnesses.length);
+    if (added.length)
+      out.push([["placeMemory", place], trimPlace([...before, ...added].sort((a, b) => a.seq - b.seq))]);
   }
   diff(start.knowledge, keptKnowledge(start, end), ["knowledge"], out);
   diff(start.placeCard, end.placeCard, ["placeCard"], out);
