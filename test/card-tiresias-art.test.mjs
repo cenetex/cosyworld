@@ -28,8 +28,7 @@ const atLevel = (level) => {
   level = Math.max(1, level);
   const world = createWorld({ packScopes: { "greek-drama": "full" } });
   world.turn = world.revision = 80;
-  world.actors["greek-ismene"].level = rankOf(6);
-  world.items["greek-household-token"].holder = "greek-ismene";
+  world.became = { "greek-ismene": id };
   Object.assign(world.actors[id], {
     level: rankOf(level),
     xp: rankXp(rankOf(level)),

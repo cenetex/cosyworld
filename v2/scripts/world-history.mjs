@@ -6,6 +6,7 @@ import { rootHolder } from "../card-game/world/items.mjs";
 import { boxDefs, boxOpen } from "../card-game/world/boxes.mjs";
 import { DAY_TURNS } from "../card-game/resident-home.mjs";
 import { beginHistory } from "../card-game/world/history.mjs";
+import { unbecome } from "../card-game/world/forms.mjs";
 import { entityActive, packDefinition } from "../card-game/pack-registry.mjs";
 import { trimPlace } from "../card-game/memory.mjs";
 import forest from "../card-game/forest.json" with { type: "json" };
@@ -20,7 +21,7 @@ const thebes = packDefinition("greek-drama");
 const protectedIds = new Set([...openingCast, ...openingItems,
   ...[thebes.avatars, thebes.items || {}, thebes.places].flatMap(Object.keys)]);
 const thebesCast = Object.keys(thebes.avatars).filter((id) => !openingCast.has(id)).sort();
-const FATED = ["xp", "level", "form", "doom", "foretold", "fate", "exile"];
+const FATED = ["xp", "level", "form", "primed", "doom", "foretold", "fate", "exile"];
 const KEPT = new Set(["actors", "items", "memories", "placeMemory", "conversations", "knowledge", "placeCard", "turn", "revision", "eventSeq", "log"]);
 const RESTING = new Set(["sanctuary", "waitSpeech", "slept", "sleeping"]);
 let plain;
@@ -184,10 +185,11 @@ export function makeHistory({ seeds = HISTORY_SEEDS, days = HISTORY_DAYS, report
     let end = structuredClone(start);
     for (const day of days) {
       end = runHistory(structuredClone(end), day * DAY_TURNS, scene).end;
-      const refused = refusal(start, end, scene);
-      const scored = score(start, end);
+      const seen = unbecome(end);
+      const refused = refusal(start, seen, scene);
+      const scored = score(start, seen);
       report({ seed, day, refused, ...scored });
-      if (!refused) worlds.push({ seed, turns: end.turn, score: scored.total, changes: changes(start, end, scene) });
+      if (!refused) worlds.push({ seed, turns: end.turn, score: scored.total, changes: changes(start, seen, scene) });
     }
   }
   return { worlds };

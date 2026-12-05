@@ -169,3 +169,19 @@ fn a_blind_prophet_still_names_the_doomed() {
     assert_eq!(heard.matches("Pip").count(), 1, "{heard}");
     assert!(!heard.contains("Bell"), "{heard}");
 }
+
+#[test]
+fn one_who_became_tiresias_is_named_and_gendered_as_him() {
+    let mut c = scene(false);
+    if let Some(outcome) = c.outcome.as_mut() {
+        outcome.avatars.push(
+            serde_json::from_value(
+                json!({"id":"greek-tiresias","location":"station","holding":[],"travel":null}),
+            )
+            .unwrap(),
+        );
+    }
+    let heard = prompt(&c);
+    assert!(heard.contains("Tiresias by he/him"), "{heard}");
+    assert!(!heard.contains("Ismene"), "{heard}");
+}

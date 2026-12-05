@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 67,
+  "revision": 68,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -3383,36 +3383,6 @@
         ],
         "live": [],
         "prerequisites": {}
-      },
-      {
-        "id": "resident:greek-tiresias",
-        "kind": "resident",
-        "title": "Tiresias appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "holding(actor=greek-ismene,item=greek-household-token)"
-            },
-            {
-              "op": "atom",
-              "atom": "level(actor=greek-ismene,tier=uncommon)"
-            }
-          ]
-        },
-        "words": "Ismene holds Household Token and Ismene has reached uncommon",
-        "ids": "greek-ismene holds greek-household-token and greek-ismene has reached uncommon",
-        "latch": [],
-        "live": [
-          "holding(actor=greek-ismene,item=greek-household-token)",
-          "level(actor=greek-ismene,tier=uncommon)"
-        ],
-        "prerequisites": {
-          "item": [
-            "greek-household-token"
-          ]
-        }
       },
       {
         "id": "resident:greek-household-witness",
@@ -25071,8 +25041,7 @@
         "holder": "greek-baker",
         "consumedBy": [],
         "readBy": [
-          "act:greek-creon-grants-writ",
-          "resident:greek-tiresias"
+          "act:greek-creon-grants-writ"
         ]
       },
       {
@@ -28573,10 +28542,6 @@
       "resident:greek-theseus": [
         "resident:greek-theseus"
       ],
-      "resident:greek-tiresias": [
-        "item:greek-household-token",
-        "resident:greek-ismene"
-      ],
       "route:greek-academy-court>greek-academy-walk": [
         "place:greek-academy-walk"
       ],
@@ -30429,11 +30394,6 @@
       "class": "latch",
       "words": "the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa"
     },
-    "level(actor=greek-ismene,tier=uncommon)": {
-      "kind": "level",
-      "class": "live",
-      "words": "greek-ismene has reached uncommon"
-    },
     "light(at=pond,item=lamp)": {
       "kind": "light",
       "class": "live",
@@ -30650,7 +30610,6 @@
     "item_present",
     "item_used_up",
     "knows",
-    "level",
     "light",
     "met",
     "pack_item_present",

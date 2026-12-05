@@ -1,4 +1,4 @@
-import { entityActive, packPeople } from "../pack-registry.mjs";
+import { dormant, entityActive, packPeople } from "../pack-registry.mjs";
 import { humanAvatarIds } from "../human-cast.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
@@ -35,7 +35,7 @@ function takeDoomCard(s, id, level) {
 export function settleProphecy(s, { level, rank, home }) {
   for (const [id, a] of Object.entries(s.actors)) {
     const counts = packPeople[id]?.prophesies;
-    if (!counts || a.fate) continue;
+    if (!counts || a.fate || dormant(s, id)) continue;
     takeDoomCard(s, id, level);
     const now = level(s, id);
     const seen = (a.foretold ??= { level: now, made: 0 });

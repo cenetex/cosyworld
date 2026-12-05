@@ -11,6 +11,7 @@ import {
   legalActions,
 } from "../v2/card-game/world.mjs";
 import { conditionMet } from "../v2/card-game/pack-rules.mjs";
+import { settleForms } from "../v2/card-game/world/forms.mjs";
 import {
   entityActive,
   entityShown,
@@ -21,9 +22,9 @@ import { clearGreekGates } from "./helpers/greek-gate.mjs";
 import { seaRoad, traveler } from "./helpers/open-door.mjs";
 
 const blindOedipus = (t) => {
-  Object.assign(t.s.actors["greek-colonus-keeper"], { level: 30, place: "greek-colonus" });
-  Object.assign(t.s.actors["greek-ismene"], { level: 30 });
-  t.s.items["greek-household-token"].holder = "greek-ismene";
+  Object.assign(t.s.actors["greek-colonus-keeper"], { level: 30, place: "greek-colonus", primed: { 0: 0 } });
+  Object.assign(t.s.actors["greek-ismene"], { level: 30, primed: { 0: 0 } });
+  settleForms(t.s, () => {});
   return t;
 };
 
