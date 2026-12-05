@@ -655,7 +655,7 @@
       return stages.length ? [[owner2, stages]] : [];
     })
   ));
-  var authoredQuestStages = (owner2, target) => authoredStages.get(owner2)?.filter(({ want }) => want.target === target) ?? [];
+  var authoredQuestStages = (owner2, target) => authoredStages.get(owner2)?.filter(({ want: want2 }) => want2.target === target) ?? [];
   var questTerms = (w) => JSON.stringify([
     w.kind,
     w.target,
@@ -672,18 +672,18 @@
   }
   var legacyQuestFactId = (owner2, target) => `quest:${owner2}:${target}`;
   var stagedQuestFactId = (owner2, target, stage) => `${legacyQuestFactId(owner2, target)}:stage:${stage}`;
-  function questFactId(owner2, want) {
-    const stages = authoredQuestStages(owner2, want.target);
-    const base = legacyQuestFactId(owner2, want.target);
+  function questFactId(owner2, want2) {
+    const stages = authoredQuestStages(owner2, want2.target);
+    const base = legacyQuestFactId(owner2, want2.target);
     if (!stages.length) return base;
-    const terms = questTerms(want);
+    const terms = questTerms(want2);
     const stage = stages.find((entry) => questTerms(entry.want) === terms);
-    return stage ? stagedQuestFactId(owner2, want.target, stage.id) : `${base}:unstaged`;
+    return stage ? stagedQuestFactId(owner2, want2.target, stage.id) : `${base}:unstaged`;
   }
   var placeFactId = legacyQuestFactId;
   var liveQuest = (world, fact) => {
-    const owner2 = fact.source.actorId, card = world?.placeCard?.[owner2], want = world?.actors?.[owner2]?.want;
-    return card ? fact.id === placeFactId(owner2, card) : Boolean(want) && fact.id === questFactId(owner2, want);
+    const owner2 = fact.source.actorId, card = world?.placeCard?.[owner2], want2 = world?.actors?.[owner2]?.want;
+    return card ? fact.id === placeFactId(owner2, card) : Boolean(want2) && fact.id === questFactId(owner2, want2);
   };
   var protectedFact = (fact, world) => PROTECTED_KINDS.has(fact.source.kind) && (fact.source.kind !== "quest" || liveQuest(world, fact));
   var owns = (o, key2) => typeof key2 === "string" && !!o && Object.hasOwn(o, key2);
@@ -1177,8 +1177,8 @@
         delete c.company;
   }
   function companySource(s, c) {
-    const source2 = s.log.find((e) => e.seq === c.company);
-    return !source2 || source2.kind === "action" && source2.verb === "talk" && !source2.generated && [source2.actorId, source2.targetId].sort().join() === c.actors.join();
+    const source3 = s.log.find((e) => e.seq === c.company);
+    return !source3 || source3.kind === "action" && source3.verb === "talk" && !source3.generated && [source3.actorId, source3.targetId].sort().join() === c.actors.join();
   }
 
   // v2/card-game/world/company.mjs
@@ -2550,12 +2550,12 @@
     },
     conditions
   );
-  var stepGoal = (s, want, actor) => want?.step?.verb === "lay" && want.step.finish && goalsOf(
+  var stepGoal = (s, want2, actor) => want2?.step?.verb === "lay" && want2.step.finish && goalsOf(
     s,
-    packOf(want.target)?.id,
-    [{ kind: "flag", key: want.step.finish, value: true }],
+    packOf(want2.target)?.id,
+    [{ kind: "flag", key: want2.step.finish, value: true }],
     actor
-  )[0] || want;
+  )[0] || want2;
 
   // v2/card-game/pack-schema-forms.mjs
   var castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
@@ -2564,15 +2564,16 @@
   var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
+  var heirloomOk = (a, item) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || Array.isArray(a.heirloom) && a.heirloom.length >= 1 && a.heirloom.length <= 5 && new Set(a.heirloom).size === a.heirloom.length && a.heirloom.every(item));
   var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
   function formConditionOk(c, keysOk2, actorOk) {
     if (c.kind === "fate")
       return keysOk2(c, ["kind", "actor", "state"]) && actorOk(c.actor) && FATES.includes(c.state);
     return keysOk2(c, ["kind", "actor", "min", "tier"]) && actorOk(c.actor) && c.min === void 0 !== (c.tier === void 0) && (c.min === void 0 || Number.isInteger(c.min) && c.min >= 0 && c.min <= LEVEL_CAP) && (c.tier === void 0 || tiers.some((tier) => tier.id === c.tier));
   }
-  function poseFormOk(p, { place: place2, seed, want, avatar }) {
+  function poseFormOk(p, { place: place2, seed, want: want2, avatar }) {
     if (!isForm(p)) return true;
-    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place2(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place2(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want2(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
   }
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
@@ -2802,7 +2803,7 @@
     const active = activeFates(world, id);
     return Object.entries(cards).every(
       ([fate, turn]) => CURSES.includes(fate) && turnOk(world, turn) && (active.includes(fate) || wasOf(world, id).some(
-        (source2) => packPeople[source2]?.poses?.some((pose) => formFates(pose).includes(fate))
+        (source3) => packPeople[source3]?.poses?.some((pose) => formFates(pose).includes(fate))
       ))
     );
   }
@@ -2915,31 +2916,31 @@
     }));
   }
   var wantOf = (world, id) => world.actors?.[id]?.want || followBecome(world, authoredWant(id));
-  var callWords = (want, name) => `call the ship: hold ${name("cloth")} at ${name(want.target)} while ${name("lamp")} burns on the ground there`;
-  function met(world, id, want) {
-    if (want.kind === "connect" || want.step?.verb === "talk") return false;
-    if (want.step?.verb === "call") return false;
+  var callWords = (want2, name) => `call the ship: hold ${name("cloth")} at ${name(want2.target)} while ${name("lamp")} burns on the ground there`;
+  function met(world, id, want2) {
+    if (want2.kind === "connect" || want2.step?.verb === "talk") return false;
+    if (want2.step?.verb === "call") return false;
     const here = world.actors[id].place;
-    if (want.kind === "item")
-      return want.step?.verb !== "eat" && holdsAsWanted(world, id, want);
-    if (want.step?.verb === "lay") return layMet(world, want);
-    if (want.kind === "place") return here === want.target;
-    return world.actors[want.target]?.place === here;
+    if (want2.kind === "item")
+      return want2.step?.verb !== "eat" && holdsAsWanted(world, id, want2);
+    if (want2.step?.verb === "lay") return layMet(world, want2);
+    if (want2.kind === "place") return here === want2.target;
+    return world.actors[want2.target]?.place === here;
   }
-  function trustedEnough(world, id, want, listener) {
+  function trustedEnough(world, id, want2, listener) {
     if (!listener) return true;
     const same2 = stagedWants(world, id).filter(
-      (entry) => entry.want.kind === want.kind && entry.want.target === want.target
+      (entry) => entry.want.kind === want2.kind && entry.want.target === want2.target
     );
-    const authored2 = same2.find((entry) => questTerms(entry.want) === questTerms(want))?.want ?? same2[0]?.want;
+    const authored2 = same2.find((entry) => questTerms(entry.want) === questTerms(want2))?.want ?? same2[0]?.want;
     if (!authored2?.minTrust) return true;
     return (world.actors[id].trust?.[listener] || 0) >= authored2.minTrust;
   }
-  function revealed(world, id, want, listener) {
+  function revealed(world, id, want2, listener) {
     return Boolean(
-      want && world.actors?.[id] && // A made thing still locked is wanted all the same (rules 102), and a
+      want2 && world.actors?.[id] && // A made thing still locked is wanted all the same (rules 102), and a
       // sealed one (rules 133).
-      (entityActive(world, want.target) || wantedItems(want).some((id2) => id2 !== want.target && entityActive(world, id2)) || Boolean(packThings[want.target]?.locked) || Boolean(packThings[want.target]?.sealed)) && !(want.kind === "item" && !world.items[want.target]) && !(want.kind === "person" && !world.actors[want.target]) && !lostOf(world, want) && !met(world, id, want) && trustedEnough(world, id, want, listener)
+      (entityActive(world, want2.target) || wantedItems(want2).some((id2) => id2 !== want2.target && entityActive(world, id2)) || Boolean(packThings[want2.target]?.locked) || Boolean(packThings[want2.target]?.sealed)) && !(want2.kind === "item" && !world.items[want2.target]) && !(want2.kind === "person" && !world.actors[want2.target]) && !lostOf(world, want2) && !met(world, id, want2) && trustedEnough(world, id, want2, listener)
     );
   }
 
@@ -3098,7 +3099,7 @@
   }
   function watchDelivery(s, actor) {
     return packPeople[actor]?.watchItem && stagedWants(s, actor).find(
-      ({ open, want }) => open && want.step?.verb === "give" && itemCopies(want.target).some((id) => s.items[id]?.holder === actor) && entityActive(s, want.step.to)
+      ({ open, want: want2 }) => open && want2.step?.verb === "give" && itemCopies(want2.target).some((id) => s.items[id]?.holder === actor) && entityActive(s, want2.step.to)
     )?.want;
   }
   function watchExchange(s, actor, actions, willing, conflict) {
@@ -3143,7 +3144,7 @@
       const stages = guard.wants ?? [];
       const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
       const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want.target;
-      if (stages.some(({ want }) => want.step?.verb === "give" && itemCopies(want.target).some((key2) => hands?.[key2] === id && s.items[key2]?.holder !== id)))
+      if (stages.some(({ want: want2 }) => want2.step?.verb === "give" && itemCopies(want2.target).some((key2) => hands?.[key2] === id && s.items[key2]?.holder !== id)))
         a.homeward = true;
       if (drink && itemCopies(drink).some(
         (key2) => hands?.[key2] === id && s.items[key2]?.holder !== id
@@ -3300,6 +3301,102 @@
     return { kind: "item", target: f.want, step: { verb: "give", to: guard } };
   }
 
+  // v2/card-game/world/office.mjs
+  var offices;
+  var OFFICES = () => offices ??= Object.keys(packThings).filter((id) => packThings[id].office).sort();
+  var officePlace = (item) => packThings[item].office;
+  var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
+  var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
+  var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
+  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
+  var rivalData = { override: null };
+  var rivalSource;
+  var rivalTable;
+  function rivalries() {
+    const from = rivalData.override ?? packDefinitions;
+    if (rivalSource !== from)
+      rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.rivals && packThings[f.want]?.office).map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
+    rivalSource = from;
+    return rivalTable;
+  }
+  var rivalryOf = (item) => rivalries().find((r) => r.office === item);
+  function heirOf(s, id) {
+    const ids5 = Object.keys(s.actors).sort(), seen = /* @__PURE__ */ new Set([id]);
+    for (let heir = id; ; ) {
+      heir = seeded(s, `heir:${heir}`, ids5.filter((other) => !seen.has(other)));
+      if (!heir || alive(s, heir)) return heir;
+      seen.add(heir);
+    }
+  }
+  function claimant(s, line) {
+    const head = line.find((id) => unburied(s, id));
+    return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
+  }
+  var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
+  var crowned = (s, item, id) => !rivalryOf(item) || claimants(s, rivalryOf(item)).includes(id);
+  var officesOf = (s, id) => OFFICES().filter((item) => inPlay(s, item) && rootHolder(s, item) === id && crowned(s, item, id));
+  function kingOf(s, r) {
+    const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
+    return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
+  }
+  var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
+  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
+  function learnHeirs(s, id) {
+    const known = hiddenHeirs(s).map(([of]) => of);
+    if (known.length) s.actors[id].foreseen = [.../* @__PURE__ */ new Set([...s.actors[id].foreseen ?? [], ...known])].sort();
+  }
+  var metRank = (a, id) => {
+    const met2 = [...Object.keys(a.trust ?? {}).filter((other) => a.trust[other] > 0), ...a.talked ?? []].indexOf(id);
+    return met2 < 0 ? Infinity : met2;
+  };
+  function crownFor(s, id, r) {
+    const a = s.actors[id];
+    return r.rivals.map((line) => {
+      const c = claimant(s, line), knows2 = !c.hidden || Boolean(a.foreseen?.includes(line.at(-1)));
+      const ids5 = knows2 && c.id ? [...line, c.id] : line;
+      return {
+        to: knows2 ? c.id : null,
+        trust: Math.max(...ids5.map((other) => a.trust?.[other] ?? 0)),
+        met: Math.min(...ids5.map((other) => metRank(a, other)))
+      };
+    }).filter((line) => line.met < Infinity).sort((x, y) => y.trust - x.trust || x.met - y.met)[0] ?? null;
+  }
+  function crownWant(s, id) {
+    if (!alive(s, id)) return null;
+    for (const r of rivalries()) {
+      if (!r.members.some((m) => becameOf(s, m) === id) || id === r.guard || claimants(s, r).includes(id) || !officeOpen(s, r))
+        continue;
+      const pick2 = crownFor(s, id, r);
+      if (pick2 && (pick2.to || rootHolder(s, r.office) !== id))
+        return { kind: "item", target: r.office, since: s.turn, refusals: 0, ...pick2.to && { step: { verb: "give", to: pick2.to } } };
+    }
+    return null;
+  }
+  var kings = (s) => [...new Set(OFFICES().filter((item) => inPlay(s, item)).map((item) => rootHolder(s, item)))].filter((id) => king(s, id) && officesOf(s, id).length);
+  var wantsOf = (a) => a?.want ? [a.want, ...a.under || []] : [];
+  function rivalCurse(s, id, want2) {
+    if (!want2?.target || !officesOf(s, id).length) return;
+    const rivals = kings(s).filter(
+      (other) => other !== id && wantsOf(s.actors[other]).some((w) => w.kind === want2.kind && w.target === want2.target)
+    );
+    const by = seeded(s, `rival:${id}`, rivals);
+    if (by) layCurse(s, id, by);
+  }
+  function guestHarmed(s, id, victim, here) {
+    const offices2 = officesOf(s, id);
+    if (!offices2.length || !s.actors[victim] || victim === id) return;
+    if (here === homeOf2(id, s) || offices2.some((item) => officePlace(item) === here)) layCurse(s, id, victim);
+  }
+  function officesFall(s) {
+    for (const item of OFFICES()) {
+      if (!inPlay(s, item)) continue;
+      const id = rootHolder(s, item), a = s.actors[id];
+      if (!a || !(a.fate?.turn === s.turn || Object.values(a.curses ?? {}).some((c) => c.turn === s.turn))) continue;
+      const rest2 = packThings[item].home ?? packThings[item].holder;
+      sendHome(s, item, rest2 === id || s.actors[rest2]?.fate ? officePlace(item) : rest2);
+    }
+  }
+
   // v2/card-game/resident-home.mjs
   var DAY_TURNS = DAYLIGHT_TURNS * 2;
   var OFFSTAGE_STEPS = 24;
@@ -3352,6 +3449,8 @@
       const friend = world.actors[next.withActor]?.place;
       return world.actors[id].want?.step?.at ?? (friend && friend !== resident2.home ? friend : next.place);
     }
+    const court = world && rivalries().find((r) => r.guard === id && !kingOf(world, r))?.place;
+    if (court) return court;
     const seeking = world && watchDestination(world, id);
     if (seeking) return seeking;
     if (lifeField(id, "guards")) return resident2.home;
@@ -3500,10 +3599,10 @@
     return s.actors[holder3]?.place ?? (s.items[holder3] ? null : holder3);
   };
   function importance(s, id, r) {
-    const want = s.actors[id]?.want;
-    if (want?.target === r.subject || trustIn(s, id, r.holder) >= 2 || trustIn(s, id, r.teller) >= 2)
+    const want2 = s.actors[id]?.want;
+    if (want2?.target === r.subject || trustIn(s, id, r.holder) >= 2 || trustIn(s, id, r.teller) >= 2)
       return 3;
-    return want?.kind === r.kind ? 2 : 1;
+    return want2?.kind === r.kind ? 2 : 1;
   }
   var fit = (s, id, r) => importance(s, id, r) * Math.min(3, r.hops);
   var ranked = (s, id, list) => list.sort(
@@ -3638,102 +3737,6 @@
     ));
   }
 
-  // v2/card-game/world/office.mjs
-  var offices;
-  var OFFICES = () => offices ??= Object.keys(packThings).filter((id) => packThings[id].office).sort();
-  var officePlace = (item) => packThings[item].office;
-  var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
-  var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
-  var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
-  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
-  var rivalData = { override: null };
-  var rivalSource;
-  var rivalTable;
-  function rivalries() {
-    const from = rivalData.override ?? packDefinitions;
-    if (rivalSource !== from)
-      rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.rivals && packThings[f.want]?.office).map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
-    rivalSource = from;
-    return rivalTable;
-  }
-  var rivalryOf = (item) => rivalries().find((r) => r.office === item);
-  function heirOf(s, id) {
-    const ids5 = Object.keys(s.actors).sort(), seen = /* @__PURE__ */ new Set([id]);
-    for (let heir = id; ; ) {
-      heir = seeded(s, `heir:${heir}`, ids5.filter((other) => !seen.has(other)));
-      if (!heir || alive(s, heir)) return heir;
-      seen.add(heir);
-    }
-  }
-  function claimant(s, line) {
-    const head = line.find((id) => unburied(s, id));
-    return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
-  }
-  var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
-  var crowned = (s, item, id) => !rivalryOf(item) || claimants(s, rivalryOf(item)).includes(id);
-  var officesOf = (s, id) => OFFICES().filter((item) => inPlay(s, item) && rootHolder(s, item) === id && crowned(s, item, id));
-  function kingOf(s, r) {
-    const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
-    return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
-  }
-  var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
-  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
-  function learnHeirs(s, id) {
-    const known = hiddenHeirs(s).map(([of]) => of);
-    if (known.length) s.actors[id].foreseen = [.../* @__PURE__ */ new Set([...s.actors[id].foreseen ?? [], ...known])].sort();
-  }
-  var metRank = (a, id) => {
-    const met2 = [...Object.keys(a.trust ?? {}).filter((other) => a.trust[other] > 0), ...a.talked ?? []].indexOf(id);
-    return met2 < 0 ? Infinity : met2;
-  };
-  function crownFor(s, id, r) {
-    const a = s.actors[id];
-    return r.rivals.map((line) => {
-      const c = claimant(s, line), knows2 = !c.hidden || Boolean(a.foreseen?.includes(line.at(-1)));
-      const ids5 = knows2 && c.id ? [...line, c.id] : line;
-      return {
-        to: knows2 ? c.id : null,
-        trust: Math.max(...ids5.map((other) => a.trust?.[other] ?? 0)),
-        met: Math.min(...ids5.map((other) => metRank(a, other)))
-      };
-    }).filter((line) => line.met < Infinity).sort((x, y) => y.trust - x.trust || x.met - y.met)[0] ?? null;
-  }
-  function crownWant(s, id) {
-    if (!alive(s, id)) return null;
-    for (const r of rivalries()) {
-      if (!r.members.some((m) => becameOf(s, m) === id) || id === r.guard || claimants(s, r).includes(id) || !officeOpen(s, r))
-        continue;
-      const pick2 = crownFor(s, id, r);
-      if (pick2 && (pick2.to || rootHolder(s, r.office) !== id))
-        return { kind: "item", target: r.office, since: s.turn, refusals: 0, ...pick2.to && { step: { verb: "give", to: pick2.to } } };
-    }
-    return null;
-  }
-  var kings = (s) => [...new Set(OFFICES().filter((item) => inPlay(s, item)).map((item) => rootHolder(s, item)))].filter((id) => king(s, id) && officesOf(s, id).length);
-  var wantsOf = (a) => a?.want ? [a.want, ...a.under || []] : [];
-  function rivalCurse(s, id, want) {
-    if (!want?.target || !officesOf(s, id).length) return;
-    const rivals = kings(s).filter(
-      (other) => other !== id && wantsOf(s.actors[other]).some((w) => w.kind === want.kind && w.target === want.target)
-    );
-    const by = seeded(s, `rival:${id}`, rivals);
-    if (by) layCurse(s, id, by);
-  }
-  function guestHarmed(s, id, victim, here) {
-    const offices2 = officesOf(s, id);
-    if (!offices2.length || !s.actors[victim] || victim === id) return;
-    if (here === homeOf2(id, s) || offices2.some((item) => officePlace(item) === here)) layCurse(s, id, victim);
-  }
-  function officesFall(s) {
-    for (const item of OFFICES()) {
-      if (!inPlay(s, item)) continue;
-      const id = rootHolder(s, item), a = s.actors[id];
-      if (!a || !(a.fate?.turn === s.turn || Object.values(a.curses ?? {}).some((c) => c.turn === s.turn))) continue;
-      const rest2 = packThings[item].home ?? packThings[item].holder;
-      sendHome(s, item, rest2 === id || s.actors[rest2]?.fate ? officePlace(item) : rest2);
-    }
-  }
-
   // v2/card-game/world/prophecy.mjs
   var fateOf = (s, id) => s.actors[id]?.fate?.state;
   var night = (s) => Math.floor((s.turn ?? 0) / DAYLIGHT_TURNS) % 2 === 1;
@@ -3776,6 +3779,66 @@
       a.fate = { state: "shade", place: a.place, turn: s.turn };
       delete a.homeward;
       if (!humanAvatarIds.includes(id)) a.want = null;
+    }
+  }
+
+  // v2/card-game/world/heirloom.mjs
+  var heirloomData = { override: null };
+  var source2;
+  var table2;
+  function heirloomTable() {
+    const from = heirloomData.override ?? packDefinitions;
+    if (source2 !== from)
+      table2 = heirloomData.override ?? {
+        heirs: packDefinitions.flatMap((pack) => Object.entries(pack.avatars ?? {}).filter(([, a]) => a.heirloom).map(([heir, a]) => ({
+          heir,
+          pieces: a.heirloom,
+          members: Object.values(pack.factions ?? {}).filter((f) => f.members.includes(heir)).flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard))
+        }))),
+        ships: Object.values(transports).map((t) => t.place),
+        scatter: Object.fromEntries(packDefinitions.flatMap((pack) => Object.entries(pack.items ?? {}).filter(([, i]) => i.scattersAboard).map(([id]) => [
+          id,
+          Object.keys(pack.places).filter((p) => !Object.values(transports).some((t) => t.place === p)).sort()
+        ])))
+      };
+    source2 = from;
+    return table2;
+  }
+  var the = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
+  var inPlay2 = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
+  var alive2 = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
+  var his = (s, heir, item) => {
+    const home = homeOf2(heir, s);
+    return home ? itemPlace(s, item) === home : rootHolder(s, item) === heir;
+  };
+  var want = (s, target, step) => ({ kind: "item", target, since: s.turn, refusals: 0, ...step && { step } });
+  function heirloomWant(s, id) {
+    if (!alive2(s, id)) return null;
+    for (const h of heirloomTable().heirs) {
+      const heir = becameOf(s, h.heir);
+      if (!alive2(s, heir) || heir !== id && !h.members.some((m) => becameOf(s, m) === id)) continue;
+      const missing = h.pieces.filter((item) => inPlay2(s, item) && !his(s, heir, item));
+      if (heir === id) {
+        const home = homeOf2(heir, s);
+        if (missing.length) return want(s, missing[0], home && { verb: "bring", at: home });
+      } else {
+        const piece = missing.find((item) => rootHolder(s, item) !== heir);
+        if (piece) return want(s, piece, { verb: "give", to: heir });
+      }
+    }
+    return null;
+  }
+  function scatterAboard(s, nameOf3, log) {
+    const { ships: ships2, scatter: scatter4 } = heirloomTable();
+    for (const [item, places2] of Object.entries(scatter4)) {
+      if (!inPlay2(s, item)) continue;
+      const ship = itemPlace(s, item);
+      if (!ships2.includes(ship)) continue;
+      const to = seeded(s, `scatter:${item}:${s.turn}`, places2.filter((p) => entityActive(s, p)));
+      if (!to) continue;
+      s.items[item].holder = to;
+      s.items[item].history = [...s.items[item].history ?? [], `Turn ${s.turn}: The sea took it to ${nameOf3(to)}.`].slice(-12);
+      log(`The sea takes ${the(nameOf3(item))}.`, ship);
     }
   }
 
@@ -3866,10 +3929,10 @@
   var rankXp = (r) => r * (r - 1) / 2;
   var startXp = (id) => rankXp(rankOf(isPackActor(id) ? packPeople[id].startLevel || 1 : 1));
   var wantOf2 = (s, id) => s.actors[id]?.want ?? null;
-  var wantedItems = (want) => want?.kind !== "item" ? [] : want.lit === void 0 ? itemCopies(want.target) : [want.target];
-  var matchesWantedItem = (want, item) => want?.kind === "item" && (want.lit === void 0 ? itemTypeMatches(want.target, item) : want.target === item);
+  var wantedItems = (want2) => want2?.kind !== "item" ? [] : want2.lit === void 0 ? itemCopies(want2.target) : [want2.target];
+  var matchesWantedItem = (want2, item) => want2?.kind === "item" && (want2.lit === void 0 ? itemTypeMatches(want2.target, item) : want2.target === item);
   var sameQuest = (left, right) => questTerms(left) === questTerms(right);
-  var wantKey = (id, want) => `${id}:${want.kind}:${want.target}:${want.since}:${want.quest?.left ?? ""}:${questTerms(want)}`;
+  var wantKey = (id, want2) => `${id}:${want2.kind}:${want2.target}:${want2.since}:${want2.quest?.left ?? ""}:${questTerms(want2)}`;
   var MAX_HELD = 3;
   var heldOf = (a) => a?.want ? [a.want, ...a.under || []] : [];
   var LISTENER_FROM = "quest:listener:";
@@ -3881,12 +3944,12 @@
   };
   var questsOf = (s, id) => heldOf(s.actors[id]);
   var closedKey = questTerms;
-  function setWant(a, want) {
-    a.want = want ?? null;
+  function setWant(a, want2) {
+    a.want = want2 ?? null;
     if (a.want) delete a.content;
     return a.want;
   }
-  function holdQuest(s, actor, want, from) {
+  function holdQuest(s, actor, want2, from) {
     const a = s.actors[actor];
     if (!a) return null;
     const choice = from?.startsWith(LISTENER_FROM) === true;
@@ -3900,37 +3963,37 @@
         );
     if (slotsUsed(a) >= MAX_HELD && !(choice && fetches)) return null;
     if (a.want) a.under = [a.want, ...a.under || []];
-    a.want = { ...want, ...from ? { from } : {} };
+    a.want = { ...want2, ...from ? { from } : {} };
     delete a.content;
     return a.want;
   }
-  function releaseQuest(a, want) {
-    const held3 = heldOf(a).filter((w) => w !== want);
+  function releaseQuest(a, want2) {
+    const held3 = heldOf(a).filter((w) => w !== want2);
     a.want = held3[0] ?? null;
     if (held3.length > 1) a.under = held3.slice(1);
     else delete a.under;
   }
   var MAX_CLOSED = 64;
-  function closeQuest(a, want, turn) {
-    if (!want.from) return;
+  function closeQuest(a, want2, turn) {
+    if (!want2.from) return;
     const closed = { ...a.closed };
-    if (!(want.from in closed) && Object.keys(closed).length >= MAX_CLOSED) {
+    if (!(want2.from in closed) && Object.keys(closed).length >= MAX_CLOSED) {
       const [oldest] = Object.entries(closed).sort(
         ([ka, [ta]], [kb, [tb]]) => ta - tb || (ka < kb ? -1 : 1)
       );
       delete closed[oldest[0]];
     }
-    closed[want.from] = [turn, closedKey(want)];
+    closed[want2.from] = [turn, closedKey(want2)];
     a.closed = closed;
   }
-  var closedBy = (a, from, want) => a.closed?.[from]?.[1] === closedKey(want);
-  var closedAny = (a, want) => Object.values(a.closed || {}).some(([, terms]) => terms === closedKey(want));
+  var closedBy = (a, from, want2) => a.closed?.[from]?.[1] === closedKey(want2);
+  var closedAny = (a, want2) => Object.values(a.closed || {}).some(([, terms]) => terms === closedKey(want2));
   function dropQuest(s, actor, index = 0) {
-    const a = s.actors[actor], want = heldOf(a)[index];
-    if (!want) return;
-    a.gaveUp = { target: want.target, turn: s.turn };
-    closeQuest(a, want, s.turn);
-    releaseQuest(a, want);
+    const a = s.actors[actor], want2 = heldOf(a)[index];
+    if (!want2) return;
+    a.gaveUp = { target: want2.target, turn: s.turn };
+    closeQuest(a, want2, s.turn);
+    releaseQuest(a, want2);
   }
   var restStep = (s, actor, api) => ({
     ...newWant(
@@ -4012,14 +4075,14 @@
   };
   var stagedOrder = (a, b) => a.rank - b.rank || a.index - b.index;
   function stagedNext(s, id, previous = null) {
-    const crown = crownWant(s, id);
+    const crown = crownWant(s, id) ?? heirloomWant(s, id);
     const fallback = crown && !(previous && questTerms(crown) === questTerms(previous)) && !questMet(s, id, crown, null, null) ? crown : null;
     if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return fallback;
     const day = Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
     const entries = stagedWants(s, id).filter(
-      ({ open, want }) => open && (!want.minTrust || Object.entries(s.actors[id].trust || {}).some(
-        ([who, trust]) => trust >= want.minTrust && controlledByHuman(s, who)
-      )) && validTarget(s, want.kind, want.target) && !lostOf(s, want) && !(previous && questTerms(heldWant(s, want)) === questTerms(previous)) && !questMet(s, id, heldWant(s, want), null, null)
+      ({ open, want: want2 }) => open && (!want2.minTrust || Object.entries(s.actors[id].trust || {}).some(
+        ([who, trust]) => trust >= want2.minTrust && controlledByHuman(s, who)
+      )) && validTarget(s, want2.kind, want2.target) && !lostOf(s, want2) && !(previous && questTerms(heldWant(s, want2)) === questTerms(previous)) && !questMet(s, id, heldWant(s, want2), null, null)
     ).map((entry) => ({
       ...entry,
       rank: mixed(runHash(s, `staged:${id}:${entry.index}:${day}`))
@@ -4066,7 +4129,7 @@
     const free = Object.keys(s.items).filter((id) => {
       const owner2 = api.rootHolder(id);
       const person = Object.hasOwn(s.actors, owner2);
-      return entityActive(s, id) && owner2 !== actor && person && entityActive(s, owner2) && afield(s.actors[owner2].place) && !matchesWantedItem(s.actors[owner2].want, id) && !sought2.some((want) => matchesWantedItem(want, id)) && api.valueOf(actor, id) > floor && (wide || !api.obtainable || api.obtainable(actor, id));
+      return entityActive(s, id) && owner2 !== actor && person && entityActive(s, owner2) && afield(s.actors[owner2].place) && !matchesWantedItem(s.actors[owner2].want, id) && !sought2.some((want2) => matchesWantedItem(want2, id)) && api.valueOf(actor, id) > floor && (wide || !api.obtainable || api.obtainable(actor, id));
     });
     const gated = free.filter((id) => {
       const owner2 = api.rootHolder(id);
@@ -4129,8 +4192,8 @@
     const root2 = rootOf(s, item);
     return s.actors[root2]?.place ?? root2;
   };
-  var anyWantedItem = (s, want, test) => wantedItems(want).some(
-    (id) => Object.hasOwn(s.items, id) && test(id) && (id === want.target || entityActive(s, id))
+  var anyWantedItem = (s, want2, test) => wantedItems(want2).some(
+    (id) => Object.hasOwn(s.items, id) && test(id) && (id === want2.target || entityActive(s, id))
   );
   var together2 = (s, a, b) => Boolean(s.actors[b]) && s.actors[b].place === s.actors[a].place;
   function layItemCopies({ step, lit }, item) {
@@ -4139,37 +4202,37 @@
       (id) => id === item || !step.items.includes(id)
     );
   }
-  function missingLayItems(world, want) {
-    const { target, step, lit } = want;
+  function missingLayItems(world, want2) {
+    const { target, step, lit } = want2;
     return step.items.filter(
-      (item) => !layItemCopies(want, item).some(
+      (item) => !layItemCopies(want2, item).some(
         (id) => world.items[id]?.holder === target && (id === item || entityActive(world, id)) && (!lit || Boolean(world.items[id].lit))
       )
     );
   }
-  function layMet(world, want) {
-    const { target, step } = want;
+  function layMet(world, want2) {
+    const { target, step } = want2;
     if (step.finish)
       return world.packs?.[packOf(target)?.id]?.flags?.[step.finish] === true;
-    return !missingLayItems(world, want).length;
+    return !missingLayItems(world, want2).length;
   }
-  function stepMet(s, actor, want, action) {
-    const { verb, to, at } = want.step, me = s.actors[actor], by = (kind) => action?.kind === kind && action.actor === actor && (verb === "give" ? matchesWantedItem(want, action.item) && action.target === to && action.accepted : action.target === want.target);
+  function stepMet(s, actor, want2, action) {
+    const { verb, to, at } = want2.step, me = s.actors[actor], by = (kind) => action?.kind === kind && action.actor === actor && (verb === "give" ? matchesWantedItem(want2, action.item) && action.target === to && action.accepted : action.target === want2.target);
     if (verb === "call") return false;
-    if (verb === "lay") return layMet(s, want);
+    if (verb === "lay") return layMet(s, want2);
     if (verb === "find")
-      return anyWantedItem(s, want, (item) => placeOfItem(s, item) === me.place);
+      return anyWantedItem(s, want2, (item) => placeOfItem(s, item) === me.place);
     if (verb === "eat")
       return Boolean(
-        action?.kind === "eat" && matchesWantedItem(want, action.item) && action.accepted !== false && (!at || me.place === at) && (action.actor === actor && (!want.step.with || action.target === want.step.with) || want.step.with && action.actor === want.step.with && action.target === actor)
+        action?.kind === "eat" && matchesWantedItem(want2, action.item) && action.accepted !== false && (!at || me.place === at) && (action.actor === actor && (!want2.step.with || action.target === want2.step.with) || want2.step.with && action.actor === want2.step.with && action.target === actor)
       );
     if (verb === "give") return by("give") || by("trade");
-    if (verb === "bring" && want.kind === "person")
-      return at ? together2(s, actor, want.target) && me.place === at : together2(s, want.target, to);
+    if (verb === "bring" && want2.kind === "person")
+      return at ? together2(s, actor, want2.target) && me.place === at : together2(s, want2.target, to);
     if (verb === "bring")
-      return anyWantedItem(s, want, (item) => rootOf(s, item) === actor) && me.place === at && (!to || together2(s, actor, to));
+      return anyWantedItem(s, want2, (item) => rootOf(s, item) === actor) && me.place === at && (!to || together2(s, actor, to));
     if (verb === "meet")
-      return together2(s, actor, want.target) && (!at || me.place === at);
+      return together2(s, actor, want2.target) && (!at || me.place === at);
     if (verb === "rest") return false;
     return by(verb);
   }
@@ -4186,16 +4249,16 @@
     ...ids5.filter((id) => wantMet(s, id)),
     ...api.player(actor) ? knownCards(s, actor, api).filter((card) => questMet(s, actor, card, null, null)).map((card) => card.from) : []
   ];
-  function questMet(s, actor, want, talk, action) {
-    if (!want) return false;
-    const conversation = want.step?.verb === "talk";
-    if (want.step && !conversation) return stepMet(s, actor, want, action);
-    if (want.kind === "connect") return introduced(s, actor, talk);
-    if (want.kind === "item")
-      return holdsAsWanted(s, actor, want) || want.lit === void 0 && action?.kind === "give" && action.accepted === true && action.target === actor && matchesWantedItem(want, action.item);
-    if (want.kind === "place") return s.actors[actor].place === want.target;
+  function questMet(s, actor, want2, talk, action) {
+    if (!want2) return false;
+    const conversation = want2.step?.verb === "talk";
+    if (want2.step && !conversation) return stepMet(s, actor, want2, action);
+    if (want2.kind === "connect") return introduced(s, actor, talk);
+    if (want2.kind === "item")
+      return holdsAsWanted(s, actor, want2) || want2.lit === void 0 && action?.kind === "give" && action.accepted === true && action.target === actor && matchesWantedItem(want2, action.item);
+    if (want2.kind === "place") return s.actors[actor].place === want2.target;
     return Boolean(
-      s.actors[want.target]?.place === s.actors[actor].place && (talk ? talk.actor === actor && talk.target === want.target || talk.actor === want.target && talk.target === actor : !conversation && action?.led?.includes(actor) && entityActive(s, want.target))
+      s.actors[want2.target]?.place === s.actors[actor].place && (talk ? talk.actor === actor && talk.target === want2.target || talk.actor === want2.target && talk.target === actor : !conversation && action?.led?.includes(actor) && entityActive(s, want2.target))
     );
   }
   var meetsItemWant = (s, actor, item, action = null) => {
@@ -4204,11 +4267,11 @@
       matchesWantedItem(w, item) && questMet(s, actor, w, null, action)
     );
   };
-  function holdsAsWanted(s, actor, want) {
-    if (want.lit === void 0)
-      return anyWantedItem(s, want, (item2) => rootOf(s, item2) === actor);
-    const item = s.items[want.target];
-    return item.holder === actor && Boolean(item.lit) === want.lit && !Object.values(s.items).some((i) => i.holder === want.target);
+  function holdsAsWanted(s, actor, want2) {
+    if (want2.lit === void 0)
+      return anyWantedItem(s, want2, (item2) => rootOf(s, item2) === actor);
+    const item = s.items[want2.target];
+    return item.holder === actor && Boolean(item.lit) === want2.lit && !Object.values(s.items).some((i) => i.holder === want2.target);
   }
   function rootOf(s, id) {
     let holder3 = s.items[id].holder;
@@ -4220,9 +4283,9 @@
     return holder3;
   }
   var resting = (s, actor) => {
-    const want = wantOf2(s, actor);
+    const want2 = wantOf2(s, actor);
     return Boolean(
-      s.actors[actor].metTurn !== void 0 && s.turn - s.actors[actor].metTurn < REST_TURNS && (!want || want.since >= s.actors[actor].metTurn)
+      s.actors[actor].metTurn !== void 0 && s.turn - s.actors[actor].metTurn < REST_TURNS && (!want2 || want2.since >= s.actors[actor].metTurn)
     );
   };
   function settleWants(s, actors2, api, action = null, stale = []) {
@@ -4258,25 +4321,36 @@
       for (const id of r.members.map((m) => becameOf(s, m))) {
         const a = s.actors[id];
         if (!a || controlledByHuman(s, id)) continue;
-        const want = crownWant(s, id);
+        const want2 = crownWant(s, id);
         for (const held3 of heldOf(a).filter((w) => w.target === r.office && w.step?.verb === "give"))
-          if (!want || !sameQuest(held3, want)) releaseQuest(a, held3);
-        if (want?.step && !a.want && s.items[r.office] && rootHolder(s, r.office) === id) setWant(a, want);
+          if (!want2 || !sameQuest(held3, want2)) releaseQuest(a, held3);
+        if (want2?.step && !a.want && s.items[r.office] && rootHolder(s, r.office) === id) setWant(a, want2);
+      }
+    settleHeirlooms(s);
+  }
+  function settleHeirlooms(s) {
+    for (const h of heirloomTable().heirs)
+      for (const id of [h.heir, ...h.members].map((m) => becameOf(s, m))) {
+        const a = s.actors[id];
+        if (!a || controlledByHuman(s, id)) continue;
+        const want2 = heirloomWant(s, id);
+        for (const held3 of heldOf(a).filter((w) => w.kind === "item" && h.pieces.includes(w.target)))
+          if (!want2 || !sameQuest(held3, want2)) releaseQuest(a, held3);
       }
   }
   function completeCall(s, owner2, by, api) {
-    const a = s.actors[owner2], want = a.want;
-    if (!want || a.completedQuest && sameQuest(a.completedQuest.want, want)) return;
-    const helpers = Object.keys(s.actors).filter((id) => id !== owner2 && (id === by || knowsFact(s, id, questFactId(owner2, want))));
-    a.completedQuest = { want: structuredClone(want), by, turn: s.turn };
+    const a = s.actors[owner2], want2 = a.want;
+    if (!want2 || a.completedQuest && sameQuest(a.completedQuest.want, want2)) return;
+    const helpers = Object.keys(s.actors).filter((id) => id !== owner2 && (id === by || knowsFact(s, id, questFactId(owner2, want2))));
+    a.completedQuest = { want: structuredClone(want2), by, turn: s.turn };
     const met2 = [], quiet = { ...api, log: () => {
     } };
-    commitMet(s, owner2, quiet, met2, want);
-    helped(s, owner2, quiet, { kind: "call", actor: by }, met2, want);
-    api.log(by, want, owner2);
+    commitMet(s, owner2, quiet, met2, want2);
+    helped(s, owner2, quiet, { kind: "call", actor: by }, met2, want2);
+    api.log(by, want2, owner2);
     for (const id of helpers) {
       if (id !== by) gainTrust(s, owner2, id);
-      const card = { ...api.card(owner2, want), from: `quest:from:${owner2}` };
+      const card = { ...api.card(owner2, want2), from: `quest:from:${owner2}` };
       if (api.player(id) && !closedBy(s.actors[id], card.from, card))
         commitMet(s, id, quiet, met2, card);
     }
@@ -4298,60 +4372,60 @@
     }
     if (action.kind !== "give" || action.chosen) gainTrust(s, owner2, helper);
   }
-  function ownerOf(id, want) {
-    const [, kind, source2] = /^quest:(\w+):(.*)$/su.exec(want.from ?? "") ?? [];
-    if (kind === "home") return want.target;
-    return kind === "from" || kind === "place" ? source2 : kind ? null : id;
+  function ownerOf(id, want2) {
+    const [, kind, source3] = /^quest:(\w+):(.*)$/su.exec(want2.from ?? "") ?? [];
+    if (kind === "home") return want2.target;
+    return kind === "from" || kind === "place" ? source3 : kind ? null : id;
   }
-  function credit(s, owner2, helper, api, met2, want) {
-    const from = `quest:from:${owner2}`, h = s.actors[helper], held3 = heldOf(h).find((w) => w.from === from), card = api.card(owner2, want), knew = knowsFact(s, helper, questFactId(owner2, want));
+  function credit(s, owner2, helper, api, met2, want2) {
+    const from = `quest:from:${owner2}`, h = s.actors[helper], held3 = heldOf(h).find((w) => w.from === from), card = api.card(owner2, want2), knew = knowsFact(s, helper, questFactId(owner2, want2));
     if (held3 || card && knew && h.closed?.[from]?.[0] !== s.turn)
       commitMet(s, helper, api, met2, held3 ?? { ...card, from });
   }
   function commitMet(s, id, api, met2, held3 = null) {
-    const a = s.actors[id], want = held3 ?? a.want, owner2 = ownerOf(id, want), traveler = humanAvatarIds.includes(id);
-    const xp = traveler || a.fate || want.from?.startsWith("quest:box:") ? 0 : 1;
+    const a = s.actors[id], want2 = held3 ?? a.want, owner2 = ownerOf(id, want2), traveler = humanAvatarIds.includes(id);
+    const xp = traveler || a.fate || want2.from?.startsWith("quest:box:") ? 0 : 1;
     if (!traveler) a.level ??= levelFor(a.xp);
     a.xp += xp;
     a.metTurn = s.turn;
-    if (want.step?.verb === "give" && s.actors[want.step.to]) a.gift = want.step.to;
-    rivalCurse(s, id, want);
-    met2.push({ actorId: id, want });
-    api.log(id, want, owner2);
+    if (want2.step?.verb === "give" && s.actors[want2.step.to]) a.gift = want2.step.to;
+    rivalCurse(s, id, want2);
+    met2.push({ actorId: id, want: want2 });
+    api.log(id, want2, owner2);
     if (traveler && owner2 !== id && api.kindOf(owner2) === "person")
       countResidentQuest(a, owner2);
     if (owner2 !== id && api.kindOf(owner2) === "place") {
-      const done = s.placeMet?.[owner2] ?? [], laid = want.step.items.filter((item) => !done.includes(item));
+      const done = s.placeMet?.[owner2] ?? [], laid = want2.step.items.filter((item) => !done.includes(item));
       if (laid.length) s.placeMet = { ...s.placeMet, [owner2]: [...done, ...laid] };
     }
-    if (api.player(id)) closeQuest(a, want, s.turn);
-    if (api.player(id) || a.under) releaseQuest(a, want);
+    if (api.player(id)) closeQuest(a, want2, s.turn);
+    if (api.player(id) || a.under) releaseQuest(a, want2);
     else a.want = null;
     if (!api.player(id) && !a.want) {
-      const staged = stagedNext(s, id, want);
+      const staged = stagedNext(s, id, want2);
       if (staged) setWant(a, staged);
       else a.content = true;
     }
     return met2;
   }
   function refuseWant(s, actor, item, api) {
-    const want = wantOf2(s, actor);
-    if (!matchesWantedItem(want, item) || api.player(actor)) return;
-    if (want.refusals === 0 && !travels(actor, s)) want.since = s.turn;
-    want.refusals = Math.min(REFUSAL_LIMIT, want.refusals + 1);
+    const want2 = wantOf2(s, actor);
+    if (!matchesWantedItem(want2, item) || api.player(actor)) return;
+    if (want2.refusals === 0 && !travels(actor, s)) want2.since = s.turn;
+    want2.refusals = Math.min(REFUSAL_LIMIT, want2.refusals + 1);
   }
   var quietWant = (s, actor, item) => {
-    const want = s.actors[actor]?.want;
-    return matchesWantedItem(want, item) && want.refusals >= REFUSAL_LIMIT;
+    const want2 = s.actors[actor]?.want;
+    return matchesWantedItem(want2, item) && want2.refusals >= REFUSAL_LIMIT;
   };
   function giveUp(s, actor, api) {
-    const a = s.actors[actor], want = a.want;
-    a.gaveUp = { target: want.target, turn: s.turn };
-    setWant(a, nextWant(s, actor, api, want));
+    const a = s.actors[actor], want2 = a.want;
+    a.gaveUp = { target: want2.target, turn: s.turn };
+    setWant(a, nextWant(s, actor, api, want2));
   }
-  var asleep = (s, id, want, api) => api.metTurn(id) === void 0 && stagedWants(s, id).some((entry) => sameQuest(heldWant(s, entry.want), want));
-  var stallStart = (s, id, want, api) => Math.max(
-    want.since,
+  var asleep = (s, id, want2, api) => api.metTurn(id) === void 0 && stagedWants(s, id).some((entry) => sameQuest(heldWant(s, entry.want), want2));
+  var stallStart = (s, id, want2, api) => Math.max(
+    want2.since,
     api.metTurn?.(id) ?? 0,
     (s.actors[id].dwellUntil ?? 0) - MAX_DWELL
   );
@@ -4369,13 +4443,13 @@
         );
     }
     for (const id of actors2) {
-      const want = wantOf2(s, id);
-      if (!api.player(id) && !accepted(s, id) && want?.step?.verb !== "call" && (travels(id, s) || api.wanders?.(id)) && (want?.kind === "place" ? want.target !== s.actors[id].place && !api.reachable(id).includes(want.target) : want?.kind === "person" && (!entityActive(s, want.target) || humanAvatarIds.includes(id) && s.actors[want.target].place !== s.actors[id].place && !api.reachable(id).includes(s.actors[want.target].place))) && s.turn - stallStart(s, id, want, api) >= STALL_TURNS && !asleep(s, id, want, api))
+      const want2 = wantOf2(s, id);
+      if (!api.player(id) && !accepted(s, id) && want2?.step?.verb !== "call" && (travels(id, s) || api.wanders?.(id)) && (want2?.kind === "place" ? want2.target !== s.actors[id].place && !api.reachable(id).includes(want2.target) : want2?.kind === "person" && (!entityActive(s, want2.target) || humanAvatarIds.includes(id) && s.actors[want2.target].place !== s.actors[id].place && !api.reachable(id).includes(s.actors[want2.target].place))) && s.turn - stallStart(s, id, want2, api) >= STALL_TURNS && !asleep(s, id, want2, api))
         giveUp(s, id, api);
     }
     for (const id of Object.keys(s.actors).sort()) {
-      const want = s.actors[id].want;
-      if (want && want.step?.verb !== "call" && !elysiumResidentAnchored(s, id) && !api.player(id) && !humanAvatarIds.includes(id) && entityActive(s, id) && !accepted(s, id) && s.turn - stallStart(s, id, want, api) >= STALL_TURNS && !asleep(s, id, want, api))
+      const want2 = s.actors[id].want;
+      if (want2 && want2.step?.verb !== "call" && !elysiumResidentAnchored(s, id) && !api.player(id) && !humanAvatarIds.includes(id) && entityActive(s, id) && !accepted(s, id) && s.turn - stallStart(s, id, want2, api) >= STALL_TURNS && !asleep(s, id, want2, api))
         giveUp(s, id, api);
     }
   }
@@ -4569,7 +4643,7 @@
       if (item.teachesQuest !== void 0) {
         const avatar = owns4(pack.avatars, item.author) && pack.avatars[item.author];
         const wants = Array.isArray(avatar?.wants) ? avatar.wants.map((entry) => entry?.want) : [avatar?.want];
-        if (!card(item.teachesQuest) || wants.filter((want) => want?.target === item.teachesQuest).length !== 1)
+        if (!card(item.teachesQuest) || wants.filter((want2) => want2?.target === item.teachesQuest).length !== 1)
           fail("teachesQuest must name one authored request of its author");
       }
       if (item.lifecycle !== void 0 && !LIFECYCLES.includes(item.lifecycle))
@@ -5019,11 +5093,11 @@
       return ["observations must be a list of at most 32 states"];
     const seen = /* @__PURE__ */ new Set();
     return definitions.flatMap((d) => {
-      const source2 = d?.source;
-      const collection = source2?.kind === "actor_flag" ? "avatars" : "items";
+      const source3 = d?.source;
+      const collection = source3?.kind === "actor_flag" ? "avatars" : "items";
       const valid = keysOk(d, ["id", "entity", "subjects", "source", "values", "note"]) && idOk4(d.id) && !seen.has(d.id) && catalog[collection]?.includes(d.entity) && Array.isArray(d.subjects) && d.subjects.length > 0 && d.subjects.length <= 4 && d.subjects.every(
         (s) => typeof s === "string" && /^[a-z]+(?: [a-z]+)*$/.test(s) && s.length <= 80
-      ) && keysOk(source2, ["kind", "field"]) && ["item_flag", "item_positive", "actor_flag"].includes(source2.kind) && idOk4(source2.field) && keysOk(d.values, ["true", "false"]) && ["true", "false"].every((key2) => {
+      ) && keysOk(source3, ["kind", "field"]) && ["item_flag", "item_positive", "actor_flag"].includes(source3.kind) && idOk4(source3.field) && keysOk(d.values, ["true", "false"]) && ["true", "false"].every((key2) => {
         const v = d.values[key2];
         return keysOk(v, ["fact", "claims", "legacyToken"]) && textOk2(v.fact, 240) && Array.isArray(v.claims) && v.claims.length > 0 && v.claims.length <= 16 && v.claims.every(
           (s) => typeof s === "string" && /^[a-z']+(?: [a-z']+)*$/.test(s) && s.length <= 80
@@ -5352,7 +5426,9 @@
           "wants",
           "requires",
           "canonicalPerson",
-          "sealed"
+          "sealed",
+          "heirloom",
+          "exile"
         ]),
         `avatar ${id} has an unknown field`
       );
@@ -5711,6 +5787,7 @@
       );
       for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
         requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
+      check(heirloomOk(a, (item) => owns6(items2, item)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, and exile may only be true`);
       if (a.canonicalPerson !== void 0)
         check(
           idOk4(a.canonicalPerson),
@@ -5773,7 +5850,8 @@
           "legend",
           "refuels",
           "combatProfile",
-          "office"
+          "office",
+          "scattersAboard"
         ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
         )) && (anyPlace(i.holder) || owns6(avatars, i.holder)),
@@ -5794,7 +5872,7 @@
         i.reservedUntil === void 0 || Array.isArray(i.reservedUntil) && i.reservedUntil.length > 0,
         `item ${id} reservedUntil needs a condition`
       );
-      check(i.office === void 0 || owns6(places2, i.office), `item ${id} office needs a place of the pack`);
+      check((i.office === void 0 || owns6(places2, i.office)) && [void 0, true].includes(i.scattersAboard), `item ${id} office needs a place of the pack, and scattersAboard may only be true`);
       check(
         i.recoverTo === void 0 || ((r) => r.length && r.every(anyPlace) && new Set(r).size === r.length)([i.recoverTo].flat()),
         `item ${id} recoverTo needs a known place`
@@ -6401,14 +6479,14 @@
   var dormant = (world, id) => Object.hasOwn(world.became ?? {}, id) || becomeTargets.has(id) && !Object.values(world.became ?? {}).includes(id);
   var becameOf = (world, id) => world?.became?.[id] ?? id;
   var wasOf = (world, id) => [id, ...Object.keys(world?.became ?? {}).filter((from) => world.became[from] === id)];
-  function followBecome(world, want) {
-    if (!want || !world?.became) return want;
-    const step = want.step && {
-      ...want.step,
-      ...want.step.to && { to: becameOf(world, want.step.to) },
-      ...want.step.with && { with: becameOf(world, want.step.with) }
+  function followBecome(world, want2) {
+    if (!want2 || !world?.became) return want2;
+    const step = want2.step && {
+      ...want2.step,
+      ...want2.step.to && { to: becameOf(world, want2.step.to) },
+      ...want2.step.with && { with: becameOf(world, want2.step.with) }
     };
-    return { ...want, target: becameOf(world, want.target), ...step && { step } };
+    return { ...want2, target: becameOf(world, want2.target), ...step && { step } };
   }
   var crossings = packDefinitions.flatMap(
     (pack) => pack.crossings.map((c) => ({ ...c, packId: pack.id }))
@@ -7440,8 +7518,8 @@
     destination: a.destination || null
   });
   function learningIntent(world, actor) {
-    const want = world.actors[actor]?.want;
-    return JSON.stringify([want?.kind ?? null, want?.target ?? null]);
+    const want2 = world.actors[actor]?.want;
+    return JSON.stringify([want2?.kind ?? null, want2?.target ?? null]);
   }
   function holder2(world, item) {
     let id = item;
@@ -7680,8 +7758,8 @@
     if (!matchesObservation(trial.conditions, trial.before, actor, goal) || !matchesObservation(trial.afterConditions, trial.after, actor, goal))
       return false;
     if (JSON.parse(trial.conditions)[7] !== trial.intent) return false;
-    const source2 = world.log.find((e) => e.seq === trial.seq);
-    return !source2 || !source2.generated && source2.kind === "action" && source2.actorId === actor && source2.turn === trial.turn && source2.verb === action.kind && (action.kind === "wait" ? source2.guards || null : source2.targetId || null) === action.target && (source2.itemId || null) === action.item && (source2.receiveId || null) === action.receive && (source2.destinationId || null) === action.destination && source2.text.slice(0, 650) === trial.evidence && (!["ask", "accompany"].includes(action.kind) || source2.accepted === trial.after.met);
+    const source3 = world.log.find((e) => e.seq === trial.seq);
+    return !source3 || !source3.generated && source3.kind === "action" && source3.actorId === actor && source3.turn === trial.turn && source3.verb === action.kind && (action.kind === "wait" ? source3.guards || null : source3.targetId || null) === action.target && (source3.itemId || null) === action.item && (source3.receiveId || null) === action.receive && (source3.destinationId || null) === action.destination && source3.text.slice(0, 650) === trial.evidence && (!["ask", "accompany"].includes(action.kind) || source3.accepted === trial.after.met);
   }
 
   // v2/card-game/learning.mjs
@@ -7730,8 +7808,8 @@
         item: l.item,
         destination: l.destination
       };
-      const source2 = world.log.find((e) => e.seq === l.seq);
-      return (!l.followup || Number.isSafeInteger(l.followup.seq) && l.followup.seq > l.seq && l.followup.seq <= world.eventSeq && Number.isSafeInteger(l.followup.turn) && l.followup.turn >= l.turn && l.followup.turn <= world.turn && ["talk", "trade", "wait"].includes(l.followup.kind)) && Number.isSafeInteger(l.seq) && l.seq > 0 && l.seq <= world.eventSeq && (!i || lessons[i - 1].seq < l.seq) && Number.isSafeInteger(l.turn) && l.turn >= 0 && l.turn <= world.turn && kinds.includes(l.kind) && Boolean(world.actors[l.target]) && l.target !== actor && (l.item === null || Boolean(world.items[l.item])) && (l.destination === null || profiles2[l.destination]?.kind === "location") && (l.kind === "ask" ? l.item !== null && l.destination === null : l.destination !== null && l.item === null) && l.key === keyOf2(action) && typeof l.expected === "boolean" && typeof l.observed === "boolean" && l.strategy === (l.observed ? "continue" : l.kind === "ask" ? "offer_trade" : "give_space") && typeof l.conditions === "string" && l.conditions.length <= 16e3 && typeof l.evidence === "string" && l.evidence.length > 0 && l.evidence.length <= 650 && (!source2 || !source2.generated && source2.actorId === actor && source2.verb === l.kind && source2.targetId === l.target && source2.accepted === l.observed && source2.text.slice(0, 650) === l.evidence);
+      const source3 = world.log.find((e) => e.seq === l.seq);
+      return (!l.followup || Number.isSafeInteger(l.followup.seq) && l.followup.seq > l.seq && l.followup.seq <= world.eventSeq && Number.isSafeInteger(l.followup.turn) && l.followup.turn >= l.turn && l.followup.turn <= world.turn && ["talk", "trade", "wait"].includes(l.followup.kind)) && Number.isSafeInteger(l.seq) && l.seq > 0 && l.seq <= world.eventSeq && (!i || lessons[i - 1].seq < l.seq) && Number.isSafeInteger(l.turn) && l.turn >= 0 && l.turn <= world.turn && kinds.includes(l.kind) && Boolean(world.actors[l.target]) && l.target !== actor && (l.item === null || Boolean(world.items[l.item])) && (l.destination === null || profiles2[l.destination]?.kind === "location") && (l.kind === "ask" ? l.item !== null && l.destination === null : l.destination !== null && l.item === null) && l.key === keyOf2(action) && typeof l.expected === "boolean" && typeof l.observed === "boolean" && l.strategy === (l.observed ? "continue" : l.kind === "ask" ? "offer_trade" : "give_space") && typeof l.conditions === "string" && l.conditions.length <= 16e3 && typeof l.evidence === "string" && l.evidence.length > 0 && l.evidence.length <= 650 && (!source3 || !source3.generated && source3.actorId === actor && source3.verb === l.kind && source3.targetId === l.target && source3.accepted === l.observed && source3.text.slice(0, 650) === l.evidence);
     });
     return valid;
   }
@@ -7901,7 +7979,7 @@
       holder3 = s.items[holder3].holder;
     return holder3;
   }
-  var the = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
+  var the2 = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
   var capital = (text2) => text2[0].toUpperCase() + text2.slice(1);
   var note = (s, id, text2) => {
     s.items[id].history = [
@@ -7958,10 +8036,10 @@
       if (consumedIds.some((copy) => !copy) || !consumedIds.includes(a.item) || !tryBack(s, id, home))
         continue;
       for (const copy of consumedIds) consume(s, copy);
-      const used = consumedIds.map((copy) => the(nameOf3(copy)));
+      const used = consumedIds.map((copy) => the2(nameOf3(copy)));
       const performer = placeMaker ? a.actor : locked.by;
       log(
-        `${nameOf3(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf3(home)}` : ""}. ${capital(the(nameOf3(id)))} is ready.`,
+        `${nameOf3(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf3(home)}` : ""}. ${capital(the2(nameOf3(id)))} is ready.`,
         home,
         {
           actorId: performer,
@@ -7980,9 +8058,9 @@
       const consumedIds = craftSupplies(s, id).map((slot) => slot.selected);
       if (consumedIds.some((copy) => !copy || rootOf3(s, copy) === packThings[copy].home) || !tryBack(s, id, home)) continue;
       for (const copy of consumedIds) consume(s, copy);
-      const used = consumedIds.map((copy) => the(nameOf3(copy)));
+      const used = consumedIds.map((copy) => the2(nameOf3(copy)));
       log(
-        `${nameOf3(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the(nameOf3(id)))} is ready.`,
+        `${nameOf3(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the2(nameOf3(id)))} is ready.`,
         home
       );
     }
@@ -7997,7 +8075,7 @@
       const where = s.actors[root2]?.place ?? root2;
       sendHome(s, id, rest2);
       log(
-        `${capital(the(nameOf3(id)))} goes back to ${the(nameOf3(rest2))} and is sealed again.`,
+        `${capital(the2(nameOf3(id)))} goes back to ${the2(nameOf3(rest2))} and is sealed again.`,
         where
       );
     }
@@ -8007,8 +8085,8 @@
     const { consumedIds, sourceSeq } = event;
     if (event.kind !== "narration" || event.generated || !Object.hasOwn(s.actors, event.actorId) || !Object.hasOwn(s.items, event.itemId) || !Number.isSafeInteger(event.seq) || !Number.isSafeInteger(event.turn) || event.turn < 0 || event.turn > s.turn || !Number.isSafeInteger(sourceSeq) || sourceSeq < 1 || sourceSeq >= event.seq || !Array.isArray(consumedIds) || consumedIds.length < 1 || consumedIds.length > 3 || consumedIds.some((id, i) => !Object.hasOwn(s.items, id) || id === event.itemId || consumedIds.indexOf(id) !== i) || !Array.isArray(event.witnesses) || !event.witnesses.includes(event.actorId))
       return false;
-    const source2 = s.log.find((entry) => entry.seq === sourceSeq);
-    return !source2 || source2.kind === "action" && source2.turn === event.turn && ["give", "trade", "drop"].includes(source2.verb) && (source2.verb === "drop" || source2.accepted === true) && consumedIds.includes(source2.itemId) && source2.targetId === (source2.verb === "drop" ? event.locationId : event.actorId);
+    const source3 = s.log.find((entry) => entry.seq === sourceSeq);
+    return !source3 || source3.kind === "action" && source3.turn === event.turn && ["give", "trade", "drop"].includes(source3.verb) && (source3.verb === "drop" || source3.accepted === true) && consumedIds.includes(source3.itemId) && source3.targetId === (source3.verb === "drop" ? event.locationId : event.actorId);
   }
   function itemEvents(s) {
     const events = [];
@@ -8048,18 +8126,19 @@
     (lane) => lane.spends && lane.from === to && lane.to === from
   );
   function settleVoyageCargo(s, voyages, nameOf3, log) {
+    scatterAboard(s, nameOf3, log);
     for (const v of voyages) {
       const t = transports[v.id];
       if (v.kind === "arrive" && laneBetween(t, v.from, v.dock)?.spends)
         for (const id of cargo(s, t, laneBetween(t, v.from, v.dock).opensWith)) {
           if (!packThings[id].home) continue;
           consume(s, id);
-          log(`The voyage uses up ${the(nameOf3(id))}.`, t.place);
+          log(`The voyage uses up ${the2(nameOf3(id))}.`, t.place);
         }
       if (v.kind === "sail" && returnVoyage(t, v.from, v.to)) {
         for (const id of homed)
           if (!usedUp(s, id) && s.items[id].holder === t.place) {
-            const text2 = `${capital(the(nameOf3(t.place)))} leaves ${the(nameOf3(id))} at ${nameOf3(v.from)}.`;
+            const text2 = `${capital(the2(nameOf3(t.place)))} leaves ${the2(nameOf3(id))} at ${nameOf3(v.from)}.`;
             s.items[id].holder = v.from;
             note(s, id, text2);
             log(text2, v.from);
@@ -8092,8 +8171,8 @@
       const inputs = consumes.map((kind) => itemCopies(kind).find((copy) => s.items[copy] && itemTypeMatches(kind, copy) && entityActive(s, copy) && placeOf3(s, copy) === at));
       if (inputs.some((copy) => !copy) || !tryBack(s, id, at)) continue;
       for (const copy of inputs) consume(s, copy);
-      const used = inputs.map((copy) => the(nameOf3(copy)));
-      log(`${capital(the(nameOf3(by)))} turns ${used.join(" and ")} into ${the(nameOf3(id))}.`, at);
+      const used = inputs.map((copy) => the2(nameOf3(copy)));
+      log(`${capital(the2(nameOf3(by)))} turns ${used.join(" and ")} into ${the2(nameOf3(id))}.`, at);
     }
   }
   function settleItemCycle(s, nameOf3, log) {
@@ -8101,7 +8180,7 @@
     settleItemMakers(s, nameOf3, log);
     for (const id of returnRawHome(s)) {
       const { home } = packThings[id];
-      log(`${capital(the(nameOf3(home)))} has ${the(nameOf3(id))} again.`, home);
+      log(`${capital(the2(nameOf3(home)))} has ${the2(nameOf3(id))} again.`, home);
     }
     const events = itemEvents(s);
     if (!events.length) return;
@@ -8115,7 +8194,7 @@
         if (places2.includes(holder3) || !absent && present2 && entityActive(s, holder3)) continue;
         const to = places2[runHash(s, `recover:${id}:${s.turn}`) % places2.length];
         s.items[id].holder = to;
-        const text2 = `${capital(the(nameOf3(to)))} has ${the(nameOf3(id))} back.`;
+        const text2 = `${capital(the2(nameOf3(to)))} has ${the2(nameOf3(id))} back.`;
         note(s, id, text2);
         log(text2, to);
       }
@@ -8123,7 +8202,7 @@
         const home = packThings[id].home;
         if (usedUp(s, id) || !entityActive(s, home) || !heldByAbsent(s, id))
           continue;
-        const text2 = `${capital(the(nameOf3(home)))} has ${the(nameOf3(id))} back.`;
+        const text2 = `${capital(the2(nameOf3(home)))} has ${the2(nameOf3(id))} back.`;
         s.items[id].holder = home;
         note(s, id, text2);
         log(text2, home);
@@ -8147,7 +8226,7 @@
       if (!choices.length) continue;
       const to = choices[runHash(s, `kit:${kit.id}:${count}:${s.turn}:${id}`) % choices.length];
       left = left.filter((p) => p !== to);
-      const text2 = `${capital(the(nameOf3(home)))} no longer has ${the(nameOf3(id))}.`;
+      const text2 = `${capital(the2(nameOf3(home)))} no longer has ${the2(nameOf3(id))}.`;
       s.items[id].holder = to;
       note(s, id, text2);
       log(text2, home);
@@ -8849,45 +8928,45 @@
     kind: kindOf2,
     drink: (id) => consumable(id) === "drink"
   };
-  function wantWords(want, known = () => true, { approach = null, cards = TABLE } = {}) {
-    if (!want) return "nothing in particular";
-    if (want.kind === "connect") return "introduce two people";
+  function wantWords(want2, known = () => true, { approach = null, cards = TABLE } = {}) {
+    if (!want2) return "nothing in particular";
+    if (want2.kind === "connect") return "introduce two people";
     const name = (id, kind) => id == null ? ANY[kind] : known(id) ? cards.name(id) : UNKNOWN[cards.kind(id)];
     const list = (ids5) => [...new Set(ids5.map(name))].join(", ");
     const near = (word, id) => id == null || known(id) || cards.kind(id) !== "place" ? `${word} ${name(id, "place")}` : name(id);
-    const step = want.step, what = name(want.target, want.kind), cold = want.target != null && !known(want.target), verb = step?.verb === "attack" ? "strike" : step?.verb, act = cold && SEEK[want.kind]?.startsWith(`${verb} `) ? SEEK[want.kind] : `${verb} ${what}`;
+    const step = want2.step, what = name(want2.target, want2.kind), cold = want2.target != null && !known(want2.target), verb = step?.verb === "attack" ? "strike" : step?.verb, act = cold && SEEK[want2.kind]?.startsWith(`${verb} `) ? SEEK[want2.kind] : `${verb} ${what}`;
     if (step?.verb === "lay")
-      return `lay ${want.lit ? "the lit " : ""}${list(step.items)} ${near("in", want.target)}`;
+      return `lay ${want2.lit ? "the lit " : ""}${list(step.items)} ${near("in", want2.target)}`;
     if (step?.verb === "call")
-      return callWords(want, name);
+      return callWords(want2, name);
     if (step?.verb === "give")
       return `give ${what} to ${name(step.to, "person")}`;
     if (step?.verb === "trade")
       return `trade ${what} for ${name(step.for, "item")}`;
     if (step?.verb === "eat")
-      return `${cards.drink(want.target) ? "drink" : "eat"} ${what}${step.with !== void 0 ? ` with ${name(step.with, "person")}` : ""}${step.at ? ` ${near("at", step.at)}` : ""}`;
-    if (step?.verb === "bring" && want.kind === "person")
+      return `${cards.drink(want2.target) ? "drink" : "eat"} ${what}${step.with !== void 0 ? ` with ${name(step.with, "person")}` : ""}${step.at ? ` ${near("at", step.at)}` : ""}`;
+    if (step?.verb === "bring" && want2.kind === "person")
       return `bring ${what} ${near("to", step.at ?? step.to)}`;
     if (step?.verb === "bring")
       return `${cold ? `${SEEK.item}, and bring it` : `bring ${what}`} ${step.to ? `to ${name(step.to)} ${near("at", step.at)}` : near("to", step.at)}`;
     if (step?.at) return `${act} ${near("at", step.at)}`;
-    if (step?.verb === "wait") return `wait ${near("at", want.target)}`;
+    if (step?.verb === "wait") return `wait ${near("at", want2.target)}`;
     if (step?.verb === "rest")
-      return approach && !cold ? `${approach} ${what} and rest there` : `rest ${near("at", want.target)}`;
+      return approach && !cold ? `${approach} ${what} and rest there` : `rest ${near("at", want2.target)}`;
     if (step?.verb === "talk") return `talk with ${what}`;
     if (step?.verb === "depart") return `see ${what} depart`;
     if (step) return act;
-    if (cold) return SEEK[want.kind] ?? SEEK.person;
-    if (want.kind === "item")
-      return `hold ${want.lit === void 0 ? "" : want.lit ? "the lit " : "the dark "}${what}`;
-    if (want.kind === "place") return `${approach ?? "go to"} ${what}`;
+    if (cold) return SEEK[want2.kind] ?? SEEK.person;
+    if (want2.kind === "item")
+      return `hold ${want2.lit === void 0 ? "" : want2.lit ? "the lit " : "the dark "}${what}`;
+    if (want2.kind === "place") return `${approach ?? "go to"} ${what}`;
     return `talk with ${what}`;
   }
 
   // v2/card-game/quest-learn.mjs
-  function questText(s, owner2, want) {
+  function questText(s, owner2, want2) {
     const who = nameOf2(owner2);
-    const said = stepGoal(s, want, owner2);
+    const said = stepGoal(s, want2, owner2);
     const step = said.step;
     const what = theName2(said.target);
     if (step?.verb === "call") return `${who} wants you to ${wantWords(said)}.`;
@@ -8905,13 +8984,13 @@
       return `${who} wants ${what} given to ${nameOf2(step.to)}.`;
     return `${who} wants ${what}.`;
   }
-  function learnTold(s, owner2, learner, want = s.actors[owner2].want) {
+  function learnTold(s, owner2, learner, want2 = s.actors[owner2].want) {
     noteTold(s, learner, [owner2]);
     return learnQuest(
       s,
       owner2,
       learner,
-      { id: questFactId(owner2, want), text: questText(s, owner2, want) },
+      { id: questFactId(owner2, want2), text: questText(s, owner2, want2) },
       { seq: s.eventSeq, turn: s.turn }
     );
   }
@@ -8926,18 +9005,18 @@
     const k = s.knowledge;
     if (!k?.facts || !k.known || !Array.isArray(k.pending)) return;
     for (const [id, fact] of Object.entries(k.facts)) {
-      const source2 = fact?.source;
-      if (source2?.kind !== "quest" || !Array.isArray(source2.witnesses)) continue;
-      const owner2 = source2.actorId, target = id.slice(`quest:${owner2}:`.length);
+      const source3 = fact?.source;
+      if (source3?.kind !== "quest" || !Array.isArray(source3.witnesses)) continue;
+      const owner2 = source3.actorId, target = id.slice(`quest:${owner2}:`.length);
       if (id !== legacyQuestFactId(owner2, target)) continue;
-      const matches2 = authoredQuestStages(owner2, target).filter(({ want }) => questText(s, owner2, want) === fact.text);
+      const matches2 = authoredQuestStages(owner2, target).filter(({ want: want2 }) => questText(s, owner2, want2) === fact.text);
       if (matches2.length !== 1) continue;
       const next = questFactId(owner2, matches2[0].want);
       if (Object.hasOwn(k.facts, next)) continue;
       const readers = Object.keys(k.known).filter((actor) => k.known[actor]?.[id]);
       const confirmed = new Set(readers.filter((actor) => {
         const memory = k.known[actor][id];
-        return memory.eventSeq === source2.eventSeq && memory.learnedTurn === source2.turn && (memory.teller === owner2 || memory.kind === "read");
+        return memory.eventSeq === source3.eventSeq && memory.learnedTurn === source3.turn && (memory.teller === owner2 || memory.kind === "read");
       }));
       if (!confirmed.size) continue;
       if (confirmed.size === readers.length) delete k.facts[id];
@@ -8945,7 +9024,7 @@
       k.facts[next] = {
         ...fact,
         id: next,
-        source: { ...source2, witnesses: source2.witnesses.filter((actor) => confirmed.has(actor)) }
+        source: { ...source3, witnesses: source3.witnesses.filter((actor) => confirmed.has(actor)) }
       };
       for (const actor of confirmed) {
         k.known[actor][next] = k.known[actor][id];
@@ -8993,13 +9072,13 @@
     ...Object.keys(forest_default.things),
     ...Object.keys(packThings).sort()
   ].filter(fuelOf);
-  var the2 = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
+  var the3 = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
   var canPour = (s, actor, id) => Boolean(s.actors[actor]) && !usedUp(s, id) && rootHolder(s, fuelOf(id)) === actor && lampDry(s) && entityActive(s, id) && entityActive(s, fuelOf(id));
   function refuelCarried(s, addLog2) {
     for (const id of fuelItems) {
       const target = fuelOf(id), actor = s.items[id] && rootHolder(s, id);
       if (!canPour(s, actor, id)) continue;
-      const text2 = `${nameOf2(actor)} empties ${the2(nameOf2(id))} into the dry ${nameOf2(target)}. The ${nameOf2(target)} is full.`;
+      const text2 = `${nameOf2(actor)} empties ${the3(nameOf2(id))} into the dry ${nameOf2(target)}. The ${nameOf2(target)} is full.`;
       fillLampFuel(s);
       s.items[target].history = [
         ...s.items[target].history,
@@ -9399,8 +9478,8 @@
       if (rule.set !== void 0) return rule.set;
       value += rule.add;
     }
-    const want = s.actors[actor]?.want;
-    if (matchesWantedItem(want, item)) value += 6;
+    const want2 = s.actors[actor]?.want;
+    if (matchesWantedItem(want2, item)) value += 6;
     return Math.max(1, value) + attachmentValue(s, actor, item);
   }
   function bundleValue(s, actor, item) {
@@ -10112,7 +10191,7 @@
     return null;
   }
   function reachable(s, actor, within = null) {
-    const from = s.actors[actor].place, seen = /* @__PURE__ */ new Set([from]), queue = [from], sails = controlledByHuman(s, actor) || !wanders(s, actor);
+    const from = s.actors[actor].place, seen = /* @__PURE__ */ new Set([from]), queue = [from], sails = controlledByHuman(s, actor) || !wanders(s, actor) || homeless(s, actor);
     for (let i = 0; i < queue.length; i++)
       for (const next of exits(s, queue[i], actor))
         if (!seen.has(next) && entityActive(s, next) && (sails || !transportPlace(next)) && (!within || within(next))) {
@@ -10366,7 +10445,7 @@
   );
   var set = (value) => value !== void 0 && value !== null && value !== false;
   var fits = (entry, c) => !entry.generated && Object.entries(c.match || {}).every(
-    ([field, want]) => [want].flat().includes(entry[field])
+    ([field, want2]) => [want2].flat().includes(entry[field])
   ) && (c.with || []).every((field) => set(entry[field])) && (c.without || []).every((field) => !set(entry[field])) && (c.present || []).every((id) => (entry.cast || []).includes(id));
   var countsIn = (c) => c.kind === "count" ? [c] : [...c.conditions || [], ...c.condition ? [c.condition] : []].flatMap(
     countsIn
@@ -10969,7 +11048,7 @@
   var validOffer = (record9) => record9.offer === void 0 || typeof record9.offer === "string" && Object.hasOwn(places, record9.offer) && (record9.paid === true || (record9.level ?? record9.proved?.length) === 0 && !(Array.isArray(record9.spread) && record9.spread.some((slot) => slot.card === STARTER)));
 
   // v2/card-game/world/offers.mjs
-  var offerId = (kind, source2) => kind === "place" ? `${PLACE_FROM}${source2}` : `quest:${kind === "resident" ? "from" : kind}:${source2}`;
+  var offerId = (kind, source3) => kind === "place" ? `${PLACE_FROM}${source3}` : `quest:${kind === "resident" ? "from" : kind}:${source3}`;
   var boxQuest = (s, { kind, target, step, lit }) => ({
     kind,
     target,
@@ -10980,21 +11059,21 @@
     ...lit === void 0 ? {} : { lit }
   });
   var isPlayer = (s, actor) => actor === currentActor(s) || controlledByHuman(s, actor);
-  var stands2 = (s, actor, kind, source2, want) => {
-    const a = s.actors[actor], id = offerId(kind, source2);
+  var stands2 = (s, actor, kind, source3, want2) => {
+    const a = s.actors[actor], id = offerId(kind, source3);
     return Boolean(
-      want && !lostOf(s, want) && !closedBy(a, id, want) && !closedAny(a, want) && !heldOf(a).some((held3) => sameQuest(held3, want))
+      want2 && !lostOf(s, want2) && !closedBy(a, id, want2) && !closedAny(a, want2) && !heldOf(a).some((held3) => sameQuest(held3, want2))
     );
   };
   var ownDoor = (box, actor) => box.kind === "crossing" && actor !== "vale" && box.id === humanAvatar(actor)?.home?.id;
-  function boxOffer(s, source2, actor = currentActor(s)) {
+  function boxOffer(s, source3, actor = currentActor(s)) {
     const a = s.actors[actor];
     if (!a || !isPlayer(s, actor)) return null;
-    const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source2);
+    const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source3);
     const goal = box && !ownDoor(box, actor) && boxWant(s, box, actor);
-    const want = goal && boxQuest(s, goal);
-    if (!stands2(s, actor, "box", source2, want)) return null;
-    return { id: offerId("box", source2), kind: "box", source: source2, want, full: slotsUsed(a) >= MAX_HELD };
+    const want2 = goal && boxQuest(s, goal);
+    if (!stands2(s, actor, "box", source3, want2)) return null;
+    return { id: offerId("box", source3), kind: "box", source: source3, want: want2, full: slotsUsed(a) >= MAX_HELD };
   }
   var placeMet = (s, place2) => s.placeMet && Object.hasOwn(s.placeMet, place2) ? s.placeMet[place2] : [];
   function looseThings(s) {
@@ -11031,13 +11110,13 @@
   function placeOffer(s, actor = currentActor(s)) {
     const a = s.actors[actor];
     if (!a || !isPlayer(s, actor) || !Object.hasOwn(places, a.place)) return null;
-    const want = placeWant(s, a.place);
-    if (!stands2(s, actor, "place", a.place, want)) return null;
+    const want2 = placeWant(s, a.place);
+    if (!stands2(s, actor, "place", a.place, want2)) return null;
     return {
       id: offerId("place", a.place),
       kind: "place",
       source: a.place,
-      want,
+      want: want2,
       full: slotsUsed(a) >= MAX_HELD
     };
   }
@@ -11046,9 +11125,9 @@
     if (!a || !isPlayer(s, actor)) return [];
     const full = slotsUsed(a) >= MAX_HELD;
     const here = a.place, out = [];
-    const add = (kind, source2, want) => {
-      if (full && kind !== "listener" || !stands2(s, actor, kind, source2, want)) return;
-      out.push({ id: offerId(kind, source2), kind, source: source2, want });
+    const add = (kind, source3, want2) => {
+      if (full && kind !== "listener" || !stands2(s, actor, kind, source3, want2)) return;
+      out.push({ id: offerId(kind, source3), kind, source: source3, want: want2 });
     };
     const home = humanAvatar(actor)?.home;
     for (const box of shutBoxesAt(s, here, actor)) {
@@ -11077,10 +11156,10 @@
     return out;
   }
   var curseOf = (s, goal) => goal?.kind === "item" && !goal.step && packPeople[s.items[goal.target]?.holder]?.doomCard === goal.target ? goal.target : null;
-  function curseOffer(s, actor, source2) {
+  function curseOffer(s, actor, source3) {
     const a = s.actors[actor];
     if (!a || !isPlayer(s, actor)) return null;
-    const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source2);
+    const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source3);
     const card = box && curseOf(s, boxWant(s, box, actor));
     return card ? { card, full: !hasSpace(s, actor, card) } : null;
   }
@@ -11105,9 +11184,9 @@
     const a = s.actors[actor];
     if (!a || !them || !isPlayer(s, actor) || !people[them] || s.actors[them]?.place !== a.place || !entityActive(s, them) || !toldWant(s, actor, them) || !revealed(s, them, s.actors[them].want, actor))
       return null;
-    const id = offerId("resident", them), want = questFor(s, them, s.actors[them].want);
-    if (!stands2(s, actor, "resident", them, want)) return null;
-    return { id, kind: "resident", source: them, want, full: slotsUsed(a) >= MAX_HELD };
+    const id = offerId("resident", them), want2 = questFor(s, them, s.actors[them].want);
+    if (!stands2(s, actor, "resident", them, want2)) return null;
+    return { id, kind: "resident", source: them, want: want2, full: slotsUsed(a) >= MAX_HELD };
   }
   var residentOffers = (s, actor = currentActor(s)) => Object.keys(s.actors).sort().map((them) => residentOffer(s, actor, them)).filter(Boolean);
   function fetchPool(s, actor) {
@@ -11162,14 +11241,14 @@
     for (const [place2, item2] of Object.entries(s.placeCard || {})) {
       if (neverBack(s, item2) || usedUp(s, item2)) setCard(s, place2, null);
       else if (s.items[item2].holder === place2) {
-        const want = placeWant(s, place2);
+        const want2 = placeWant(s, place2);
         setCard(s, place2, null);
         if (placeMet(s, place2).includes(item2)) continue;
         s.placeMet = { ...s.placeMet, [place2]: [...placeMet(s, place2), item2] };
-        api.log(actor, want, place2);
+        api.log(actor, want2, place2);
         for (const a of Object.values(s.actors))
           for (const held3 of heldOf(a))
-            if (held3.from === `${PLACE_FROM}${place2}` && sameQuest(held3, want)) releaseQuest(a, held3);
+            if (held3.from === `${PLACE_FROM}${place2}` && sameQuest(held3, want2)) releaseQuest(a, held3);
       }
     }
     const loose = looseThings(s);
@@ -11238,9 +11317,9 @@
   var inStandoff2 = (s, actor) => s.standoffs.some((c) => Object.hasOwn(c.resolve, actor));
   var bundle = (s, item) => s.items.cloth.holder === item ? [item, "cloth"] : [item];
   var needed = (s, actor, item) => bundle(s, item).some((id) => matchesWantedItem(wantOf2(s, actor), id));
-  function nearbyWantedItem(s, actor, want) {
-    const stock = wantedItems(want).filter((id) => entityActive(s, id));
-    return stock.find((id) => rootHolder(s, id) === actor) ?? stock.find((id) => itemPlace(s, id) === s.actors[actor].place) ?? stock[0] ?? want.target;
+  function nearbyWantedItem(s, actor, want2) {
+    const stock = wantedItems(want2).filter((id) => entityActive(s, id));
+    return stock.find((id) => rootHolder(s, id) === actor) ?? stock.find((id) => itemPlace(s, id) === s.actors[actor].place) ?? stock[0] ?? want2.target;
   }
   var humanHeld = (s, id) => controlledByHuman(s, id) || residentAvatar(s, id) && heldByHuman(s, id);
   var safeAtHome = (s, id) => sharedEnabled(s) && Boolean(humanAvatar(id)) && s.actors[id].place === homeOf2(id, s);
@@ -11279,8 +11358,8 @@
     return "wants-something-else";
   }
   function saidWant(s, a, reason) {
-    const want = wantOf2(s, a.target);
-    return want && reason === "wants-something-else" && toldWant(s, a.actor, a.target) && (want.kind === "item" || !want.step && want.kind !== "connect") ? { wantId: want.target } : {};
+    const want2 = wantOf2(s, a.target);
+    return want2 && reason === "wants-something-else" && toldWant(s, a.actor, a.target) && (want2.kind === "item" || !want2.step && want2.kind !== "connect") ? { wantId: want2.target } : {};
   }
   function expects(s, a) {
     if (a.kind === "give" && isElysiumModelToken(a.item) && !controlledByHuman(s, a.target))
@@ -11299,11 +11378,11 @@
       return { accepted: false, reason: "wants-something-else" };
     if (resentment(s, companion, actor))
       return socialTravel(s, actor, companion, destination);
-    const want = wantOf2(s, companion);
-    const stock = wantedItems(want).filter((id) => entityActive(s, id) || id === want.target);
+    const want2 = wantOf2(s, companion);
+    const stock = wantedItems(want2).filter((id) => entityActive(s, id) || id === want2.target);
     if (stock.some((id) => rootHolder(s, id) === actor)) return { accepted: true };
-    const item = want?.kind === "item" && nearbyWantedItem(s, companion, want);
-    const goal = want?.kind === "place" ? want.target : want?.kind === "person" ? s.actors[want.target]?.place : item && rootHolder(s, item) !== companion ? itemPlace(s, item) : null;
+    const item = want2?.kind === "item" && nearbyWantedItem(s, companion, want2);
+    const goal = want2?.kind === "place" ? want2.target : want2?.kind === "person" ? s.actors[want2.target]?.place : item && rootHolder(s, item) !== companion ? itemPlace(s, item) : null;
     const distance = (from, to) => {
       const path = route(s, from, to);
       return path ? path.length - 1 : Infinity;
@@ -11512,7 +11591,8 @@
           crossed: 0,
           lastTalk: -9,
           trust: startingTrust(id, actorIds3),
-          ...newTemperament(id)
+          ...newTemperament(id),
+          ...a.exile && { exile: null }
         };
         addTrustLinks(s.actors, id);
         s.peaceUntil[id] = 0;
@@ -11570,7 +11650,7 @@
   var canReach = (s, actor, item) => itemPlace(s, item) === s.actors[actor].place && !actorIds3.includes(rootHolder(s, item)) || rootHolder(s, item) === actor;
   var canUse = canReach;
   var hasSpace2 = (s, actor, id) => hasSpace(s, actor, id, ids3);
-  var wantText = (want) => wantWords(want);
+  var wantText = (want2) => wantWords(want2);
   var tradePossible2 = (s, actor, give, receive) => tradePossible(s, actor, give, receive, knownActors2);
   var accompanyDecision2 = (s, actor, companion, destination, routeApproved = false) => accompanyDecision(s, actor, companion, destination, routeApproved, routeBetween2);
   var fillSeatWants = (s) => fillWants(s, wantAPI(s), true);
@@ -11604,20 +11684,20 @@
       thick: authoredWant,
       player: (id) => id === currentActor(s) || heldByHuman(s, id),
       dreamCard: (actor) => dreamCard(s, actor),
-      card: (owner2, want) => questFor(s, owner2, want),
-      log: (actor, want, owner2) => addLog(
+      card: (owner2, want2) => questFor(s, owner2, want2),
+      log: (actor, want2, owner2) => addLog(
         s,
         "World",
-        completionWords(actor, want, owner2),
+        completionWords(actor, want2, owner2),
         {
           kind: "narration",
           actorId: actor,
           verb: "want_met",
           ...entityIds.has(owner2) ? { ownerId: owner2 } : {},
-          wantMet: { kind: want.kind, target: want.target },
-          wantKey: wantKey(actor, want),
-          ...want.kind === "item" ? { itemId: want.target } : {},
-          ...want.kind === "person" ? { targetId: want.target } : {}
+          wantMet: { kind: want2.kind, target: want2.target },
+          wantKey: wantKey(actor, want2),
+          ...want2.kind === "item" ? { itemId: want2.target } : {},
+          ...want2.kind === "person" ? { targetId: want2.target } : {}
         }
       ),
       lost: (actor, card, by) => addLog(
@@ -12250,13 +12330,13 @@
   function wantPlace(s, id) {
     const home = levelReturnHome(s, id);
     if (home) return home;
-    const want = wantOf2(s, id);
-    if (!want || resting(s, id)) return null;
-    if (want.kind === "place") return want.target;
-    if (!entityActive(s, want.target)) return null;
-    if (want.kind === "person") return s.actors[want.target]?.place ?? null;
-    if (want.kind === "item" && rootHolder(s, want.target) !== id)
-      return itemPlace(s, want.target);
+    const want2 = wantOf2(s, id);
+    if (!want2 || resting(s, id)) return null;
+    if (want2.kind === "place") return want2.target;
+    if (!entityActive(s, want2.target)) return null;
+    if (want2.kind === "person") return s.actors[want2.target]?.place ?? null;
+    if (want2.kind === "item" && rootHolder(s, want2.target) !== id)
+      return itemPlace(s, want2.target);
     return null;
   }
   function seeks(s, id) {
@@ -12392,7 +12472,7 @@
     const api = wantAPI(s);
     settleWants(s, moved3, api);
     for (const id of moved3.sort()) {
-      const want = wantOf2(s, id), other = want?.kind === "person" ? want.target : null;
+      const want2 = wantOf2(s, id), other = want2?.kind === "person" ? want2.target : null;
       if (other && s.actors[other]?.place === s.actors[id].place && !s.actors[other].sleeping && entityActive(s, other))
         settleWants(s, [id, other], api, {
           kind: "talk",
@@ -12855,8 +12935,8 @@
   var toward2 = (s, actor, target, reads = planningReadsFor(s)) => toward(s, actor, target, legalActions, reads);
   function prepareResidentLamp(s, actor, target = null) {
     if (controlledByHuman(s, actor) || s.items.lamp.holder !== actor) return;
-    const want = wantOf2(s, actor), here = s.actors[actor].place;
-    const destination = target || (s.actors[actor].homeward ? homeOf2(actor, s) : null) || levelReturnHome(s, actor) || (want?.kind === "place" ? want.target : want?.kind === "person" ? s.actors[want.target]?.place : null);
+    const want2 = wantOf2(s, actor), here = s.actors[actor].place;
+    const destination = target || (s.actors[actor].homeward ? homeOf2(actor, s) : null) || levelReturnHome(s, actor) || (want2?.kind === "place" ? want2.target : want2?.kind === "person" ? s.actors[want2.target]?.place : null);
     let choice;
     if (destination && destination !== here && !routeBetween2(s, here, destination, actor)) {
       for (const heldItem2 of [null, "lamp"]) {
@@ -12871,8 +12951,8 @@
           break;
         }
       }
-    } else if (want?.target === "lamp" && typeof want.lit === "boolean")
-      choice = want.lit ? "lamp" : null;
+    } else if (want2?.target === "lamp" && typeof want2.lit === "boolean")
+      choice = want2.lit ? "lamp" : null;
     if (choice === void 0) return;
     chooseHeldItem(s, actor, choice);
     settleLamp(s);
@@ -12910,8 +12990,8 @@
     const here = s.actors[actor].place, near = (id) => s.actors[id]?.place;
     const pick2 = (test) => acts.find((a) => a.kind !== "wait" && test(a)) || null;
     const go = (place2) => place2 && place2 !== here ? as(newWant("place", place2, s.turn)) : null;
-    const as = (want) => {
-      const view2 = { ...s, actors: { ...s.actors, [actor]: { ...s.actors[actor], want } } };
+    const as = (want2) => {
+      const view2 = { ...s, actors: { ...s.actors, [actor]: { ...s.actors[actor], want: want2 } } };
       const chosen = wantPlan(view2, actor).action;
       return chosen && pick2((a) => a.key === chosen.key);
     };
@@ -12992,11 +13072,11 @@
     const here = s.actors[actor].place;
     if (s.peaceUntil[actor] > s.turn) return idle();
     const conflict = standoffFor(s, actor);
-    const want = wantOf2(s, actor);
+    const want2 = wantOf2(s, actor);
     if (conflict) {
       const answer = (action) => action ? { action } : idle();
       const others = fightersOf(conflict).filter((id) => id !== actor);
-      const striker = others.find((id) => conflict.hitBy?.[actor] === id || want?.step?.verb === "attack" && want.target === id);
+      const striker = others.find((id) => conflict.hitBy?.[actor] === id || want2?.step?.verb === "attack" && want2.target === id);
       const foe = striker || others.find(
         (id) => !(controlledByHuman(s, id) && conflict.steppedBack[id]) && ids3.some(
           (item2) => rootHolder(s, item2) === id && needed(s, actor, item2)
@@ -13023,7 +13103,7 @@
     };
     const settled = dwelling2(s, actor);
     const drift = () => ranged && worldLife.on && !settled ? homeStep() : idle();
-    const met2 = want?.kind === "person" && s.actors[want.target]?.place === here && find("talk", (a) => a.target === want.target);
+    const met2 = want2?.kind === "person" && s.actors[want2.target]?.place === here && find("talk", (a) => a.target === want2.target);
     const exchange = watchExchange(s, actor, acts, expects, standoffFor);
     if (exchange) return { action: exchange };
     if (!met2 && walksHome(s, actor)) return settled ? idle() : homeStep();
@@ -13041,18 +13121,18 @@
       const step = stepToward(s, actor, visit2);
       if (step.action?.kind === "move" && !transportPlace(step.action.target)) return step;
     }
-    if (!want) return drift();
-    if (want.step?.verb === "call") return homeStep();
-    if (want.step?.verb === "eat" && want.step.at && want.step.at !== here && (!travels(actor, s) && !wanders(s, actor) || keepsHome(s, actor)))
+    if (!want2) return drift();
+    if (want2.step?.verb === "call") return homeStep();
+    if (want2.step?.verb === "eat" && want2.step.at && want2.step.at !== here && (!travels(actor, s) && !wanders(s, actor) || keepsHome(s, actor)))
       return drift();
     if (resting(s, actor)) return idle();
-    if (want.kind === "item" && makerChoice(actor, want.target)) return idle();
+    if (want2.kind === "item" && makerChoice(actor, want2.target)) return idle();
     const go = (place2) => {
       if (settled || held2(s, actor)) return idle();
       if (!travels(actor, s) && !wanders(s, actor) || keepsHome(s, actor))
         return drift();
       const step = stepToward(s, actor, place2);
-      if (wanders(s, actor) && step.action?.kind === "move" && transportPlace(step.action.target))
+      if (wanders(s, actor) && s.actors[actor].exile !== null && step.action?.kind === "move" && transportPlace(step.action.target))
         return drift();
       const open = exits(s, here, actor).length;
       const key2 = !step.action && humanAvatar(actor) && acts.find(
@@ -13065,9 +13145,9 @@
       if (key2) return { action: key2 };
       return step.action ? { action: step.action } : { ...idle(), ...step.callShip ? { callShip: true } : {} };
     };
-    if (want.kind === "place")
-      return here === want.target ? idle() : go(want.target);
-    if (want.kind === "connect") {
+    if (want2.kind === "place")
+      return here === want2.target ? idle() : go(want2.target);
+    if (want2.kind === "connect") {
       const humans = connectedHumans(s);
       const withMe = humans.filter((id) => s.actors[id].place === here);
       if (withMe.length >= 2) {
@@ -13077,17 +13157,17 @@
       const away = humans.find((id) => s.actors[id].place !== here);
       return away ? go(s.actors[away].place) : idle();
     }
-    if (want.kind === "person") {
-      const there = s.actors[want.target]?.place;
+    if (want2.kind === "person") {
+      const there = s.actors[want2.target]?.place;
       if (there !== here) return go(there);
-      const talk = find(want.step?.verb === "attack" ? "threaten" : "talk", (a) => a.target === want.target);
+      const talk = find(want2.step?.verb === "attack" ? "threaten" : "talk", (a) => a.target === want2.target);
       return talk && s.turn - s.actors[actor].lastTalk >= 1 ? { action: talk } : idle();
     }
-    const item = nearbyWantedItem(s, actor, want), owner2 = rootHolder(s, item);
+    const item = nearbyWantedItem(s, actor, want2), owner2 = rootHolder(s, item);
     if (owner2 === actor) {
-      if (want.step?.verb === "eat" && want.step.at && want.step.at !== here)
-        return go(want.step.at);
-      if (want.lit === void 0) return idle();
+      if (want2.step?.verb === "eat" && want2.step.at && want2.step.at !== here)
+        return go(want2.step.at);
+      if (want2.lit === void 0) return idle();
       const cover = ids3.find((id) => s.items[id].holder === item);
       const fix = cover ? find("take", (a) => a.item === cover) : null;
       return fix ? { action: fix } : idle();
@@ -13118,7 +13198,7 @@
     const trades = spares("trade").filter((a) => a.receive === top);
     const trade = trades.find((a) => expects(s, a)) || trades.find((a) => !recent("trade", (e) => e.itemId === a.item));
     if (trade) return { action: trade };
-    const bold = travels(actor, s) && !avoidsStandoffs(actor) && !humanAvatar(actor) && want.refusals >= 1 && (resentment(s, actor, owner2) > 0 || want.refusals >= 2 || outranks(s, actor, owner2));
+    const bold = travels(actor, s) && !avoidsStandoffs(actor) && !humanAvatar(actor) && want2.refusals >= 1 && (resentment(s, actor, owner2) > 0 || want2.refusals >= 2 || outranks(s, actor, owner2));
     const threat = bold && find("threaten", (a) => a.target === owner2);
     if (threat) return { action: threat };
     return idle();
@@ -13454,7 +13534,7 @@
         fail("standoff");
     }
     const active = /* @__PURE__ */ new Map();
-    const inPlay2 = (id) => {
+    const inPlay3 = (id) => {
       if (!active.has(id)) active.set(id, entityActive(s, id));
       return active.get(id);
     };
@@ -13462,7 +13542,7 @@
       if (!validFateCards(s, id)) fail(`actor:${id}:fate-cards`);
       if (!validVisitSpeech(a, s.turn)) fail(`actor:${id}:speech`);
       if (!validTrust(s.actors, id, a.trust, actorIds3.length)) fail(`actor:${id}:trust`);
-      if (!Object.hasOwn(places, a.place) || !inPlay2(a.place) && inPlay2(id) || !Number.isSafeInteger(a.crossed) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(
+      if (!Object.hasOwn(places, a.place) || !inPlay3(a.place) && inPlay3(id) || !Number.isSafeInteger(a.crossed) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(
         (x, i, all) => !actorIds3.includes(x) || i && all[i - 1] >= x
       )))
         fail(`actor:${id}:place`);
@@ -13476,7 +13556,7 @@
         fail(`item:${id}:holder`);
       const root2 = rootHolder(s, id);
       itemCounts[root2] = (itemCounts[root2] ?? 0) + 1;
-      if ((!inPlay2(item.holder) || !inPlay2(s.actors[root2]?.place ?? root2)) && inPlay2(id))
+      if ((!inPlay3(item.holder) || !inPlay3(s.actors[root2]?.place ?? root2)) && inPlay3(id))
         fail(`item:${id}:active`);
       if (!Array.isArray(item.history) || item.history.length > 12 || item.history.some((t) => typeof t !== "string" || t.length > 400))
         fail(`item:${id}:history`);
@@ -13628,9 +13708,9 @@
 
   // v2/card-game/quest-call.mjs
   var ownerWant = (s, owner2) => s.actors[owner2]?.want ?? s.actors[owner2]?.completedQuest?.want;
-  function completionWords(actor, want, owner2) {
-    if (want.step?.verb === "call") return `${nameOf2(actor)} calls the ship for ${nameOf2(owner2)}.`;
-    return want.kind === "item" ? `${nameOf2(want.step?.verb === "give" ? want.step.to : actor)} has ${theName2(want.target)} at last.` : want.kind === "place" ? `${nameOf2(actor)} reaches ${nameOf2(want.target)}.` : want.kind === "connect" ? `${nameOf2(actor)} makes an introduction at last.` : `${nameOf2(actor)} and ${nameOf2(want.target)} talk at last.`;
+  function completionWords(actor, want2, owner2) {
+    if (want2.step?.verb === "call") return `${nameOf2(actor)} calls the ship for ${nameOf2(owner2)}.`;
+    return want2.kind === "item" ? `${nameOf2(want2.step?.verb === "give" ? want2.step.to : actor)} has ${theName2(want2.target)} at last.` : want2.kind === "place" ? `${nameOf2(actor)} reaches ${nameOf2(want2.target)}.` : want2.kind === "connect" ? `${nameOf2(actor)} makes an introduction at last.` : `${nameOf2(actor)} and ${nameOf2(want2.target)} talk at last.`;
   }
   function seedCallLead(s, addLog2) {
     if (!s.opening || s.actors.keeper.want?.step?.verb !== "call") return;
@@ -13672,44 +13752,44 @@
     if (w.kind === "item") return { kind: "item", target: w.target };
     return w.step.at ? { kind: "place", target: w.step.at } : { kind: "person", target: w.step.to };
   }
-  function questFor(s, them, want) {
-    if (!want) return null;
+  function questFor(s, them, want2) {
+    if (!want2) return null;
     const base = { since: s.turn, refusals: 0 };
-    if (want.kind === "item" && want.step?.verb === "eat" && want.step.at)
+    if (want2.kind === "item" && want2.step?.verb === "eat" && want2.step.at)
       return {
         kind: "item",
-        target: want.target,
+        target: want2.target,
         ...base,
-        step: { verb: "eat", at: want.step.at }
+        step: { verb: "eat", at: want2.step.at }
       };
-    if (want.kind === "item")
+    if (want2.kind === "item")
       return {
         kind: "item",
-        target: want.target,
+        target: want2.target,
         ...base,
         step: { verb: "give", to: them }
       };
-    if (["lay", "call"].includes(want.step?.verb))
-      return { ...base, kind: "place", target: want.target, step: want.step };
+    if (["lay", "call"].includes(want2.step?.verb))
+      return { ...base, kind: "place", target: want2.target, step: want2.step };
     const fixed = fixedResident(s, them);
-    if (want.kind === "place")
+    if (want2.kind === "place")
       return fixed ? null : {
         kind: "person",
         target: them,
         ...base,
-        step: { verb: "bring", at: want.target }
+        step: { verb: "bring", at: want2.target }
       };
-    if (want.kind === "person")
+    if (want2.kind === "person")
       return fixed ? {
         kind: "person",
-        target: want.target,
+        target: want2.target,
         ...base,
         step: { verb: "bring", to: them }
       } : {
         kind: "person",
         target: them,
         ...base,
-        step: { verb: "bring", to: want.target }
+        step: { verb: "bring", to: want2.target }
       };
     return null;
   }
@@ -13725,19 +13805,19 @@
     }
     return null;
   }
-  var askerWants = (want, wanted) => want?.kind === wanted.kind && want.target === wanted.target;
+  var askerWants = (want2, wanted) => want2?.kind === wanted.kind && want2.target === wanted.target;
   function talkQuest(s, actor, them, api) {
-    const want = ownerWant(s, them);
-    if (!api.player(actor) || them === actor || !want) return null;
-    const quest = revealed(s, them, want, actor) && questFor(s, them, want);
+    const want2 = ownerWant(s, them);
+    if (!api.player(actor) || them === actor || !want2) return null;
+    const quest = revealed(s, them, want2, actor) && questFor(s, them, want2);
     if (!quest) return null;
-    learnTold(s, them, actor, want);
+    learnTold(s, them, actor, want2);
     if (s.actors[them].want) askOffer(s, actor, them);
     return quest;
   }
   function toldWant(s, actor, them) {
-    const want = ownerWant(s, them);
-    return Boolean(want && (knowsFact(s, actor, questFactId(them, want)) || s.actors[them].completedQuest && closedBy(s.actors[actor], `quest:from:${them}`, want)));
+    const want2 = ownerWant(s, them);
+    return Boolean(want2 && (knowsFact(s, actor, questFactId(them, want2)) || s.actors[them].completedQuest && closedBy(s.actors[actor], `quest:from:${them}`, want2)));
   }
   function pruneTalkQuests(s, api) {
     pruneOffers(s);
@@ -13829,8 +13909,8 @@
     const id = bookQuestId(book);
     if (!id || knowsFact(world, reader, id)) return null;
     const owner2 = itemOf(bookPack(book), book).author;
-    const want = world.actors[owner2]?.want;
-    return owner2 !== reader && want && questFactId(owner2, want) === id && entityActive(world, owner2) && revealed(world, owner2, want, reader) && questFor(world, owner2, want) ? { owner: owner2, want, id } : null;
+    const want2 = world.actors[owner2]?.want;
+    return owner2 !== reader && want2 && questFactId(owner2, want2) === id && entityActive(world, owner2) && revealed(world, owner2, want2, reader) && questFor(world, owner2, want2) ? { owner: owner2, want: want2, id } : null;
   }
   function readBook(s, a, witnesses, addLog2) {
     addLog2(s, "World", a.text, {
@@ -14106,10 +14186,10 @@
     }
     for (const actor of Object.values(world.actors || {})) {
       const held3 = [actor?.want, ...Array.isArray(actor?.under) ? actor.under : []];
-      for (const want of held3) {
-        const step = want?.step;
-        if (want?.kind === "place" && want.target === "greek-acharnae" && step?.verb === "lay" && Array.isArray(step.items) && step.items.length === 1 && step.items[0] === "greek-grapes")
-          want.target = "greek-wine-press";
+      for (const want2 of held3) {
+        const step = want2?.step;
+        if (want2?.kind === "place" && want2.target === "greek-acharnae" && step?.verb === "lay" && Array.isArray(step.items) && step.items.length === 1 && step.items[0] === "greek-grapes")
+          want2.target = "greek-wine-press";
       }
     }
   }

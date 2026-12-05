@@ -403,6 +403,7 @@ const files = [
   "world/found.mjs",
   "world/history.mjs",
   "world/office.mjs",
+  "world/heirloom.mjs",
   "world/items.mjs",
   "world/watch.mjs",
   "world/lanes.mjs",

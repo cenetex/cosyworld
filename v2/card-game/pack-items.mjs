@@ -32,6 +32,7 @@ import {
 } from "./pack-registry.mjs";
 import { laneBetween } from "./pack-transport.mjs";
 import { restForGood } from "./world/for-good.mjs";
+import { scatterAboard } from "./world/heirloom.mjs";
 import { isWineStock, wineProductionReady } from "./wine-production.mjs";
 
 const homed = Object.keys(packThings)
@@ -308,6 +309,7 @@ const returnVoyage = (t, from, to) =>
   );
 
 export function settleVoyageCargo(s, voyages, nameOf, log) {
+  scatterAboard(s, nameOf, log);
   for (const v of voyages) {
     const t = transports[v.id];
     if (v.kind === "arrive" && laneBetween(t, v.from, v.dock)?.spends)
