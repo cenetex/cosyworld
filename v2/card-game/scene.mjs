@@ -1,4 +1,4 @@
-import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, expressionOf, nativeDisclosure, sceneChanges, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, sceneChanges, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
@@ -889,6 +889,6 @@ export function isSceneText(entry, shared = false, viewer) {
     entry?.generated && !isSignalEcho(entry) && !isLegacyElysiumLine(entry) &&
       (entry.kind === "dialogue" ||
         (entry.kind === "narration" &&
-          (shared || expressionOf(people[entry.actorId]) === "movement"))),
+          (shared || Boolean(people[entry.actorId])))),
   );
 }

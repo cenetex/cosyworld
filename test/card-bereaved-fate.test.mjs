@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { people } from "../v2/card-game/world/catalog.mjs";
 import { voiced } from "../v2/card-game/world/forms.mjs";
@@ -48,7 +48,7 @@ describe("bereaved fate", () => {
     s.actors[friend].metTurn = s.turn;
     s = wait(s);
     expect(s.actors[friend].curse.landed).toBe(s.turn);
-    expect(voiced(s, friend, people[friend]).expression).toBe("emoji");
+    expect(voiced(s, friend, people[friend]).expression).toBe("movement");
   });
 
   it("a death curse becomes a doom at the next want met", () => {
@@ -96,12 +96,27 @@ describe("bereaved fate", () => {
     expect(s.actors[dead].fate.mourner).toBeNull();
   });
 
-  it("can give a player avatar any fate, mute speaking only in emoji", () => {
+  it("can give a player avatar any of the six fates", () => {
     const fates = new Set([...Array(40).keys()].map((seed) => dying(seed, { vale: 3 }).actors.vale.curse.fate));
     expect([...fates].sort()).toEqual([...CURSES].sort());
-    const s = dying(17, { vale: 3 });
-    Object.assign(s.actors.vale.curse, { fate: "mute", landed: s.turn });
-    expect(voiced(s, "vale", people.vale).expression).toBe("emoji");
+  });
+
+  it.each([["mute", "movement"], ["raving", "emoji"], ["unbelieved", "emoji"]])(
+    "uses the %s expression after its curse lands, including saved curses",
+    (fate, expression) => {
+      let s = dying(17, { vale: 3 });
+      s.actors.vale.curse.fate = fate;
+      expect(voiced(s, "vale", people.vale).expression).toBeUndefined();
+      s = wait(s);
+      s.actors.vale.metTurn = s.turn;
+      s = wait(s);
+      const loaded = decodeSave(encodeSave(s));
+      expect(voiced(loaded, "vale", people.vale).expression).toBe(expression);
+    },
+  );
+
+  it("keeps the six card names distinct", () => {
+    expect(CURSES).toEqual(["blind", "death", "mute", "exile", "raving", "mad"]);
   });
 
   const landOnVale = (fate, trust) => {

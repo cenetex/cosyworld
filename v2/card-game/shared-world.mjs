@@ -368,7 +368,7 @@ export function dispatchShared(request) {
         throw new Error("An Elysium name needs its committed Talk.");
       addLog(world, scenic ? nameOf(room) : nameOf(speaker), line.text.trim(), {
         generated: true,
-        kind: scenic ? "narration" : expressionKind(profiles[speaker]),
+        kind: scenic ? "narration" : expressionKind(voiced(world, speaker, profiles[speaker])),
         actorId: speaker,
         entityId: scenic ? room : speaker,
         locationId: room,

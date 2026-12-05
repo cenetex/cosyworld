@@ -859,7 +859,7 @@ export function applyGeneratedText(
       validElysiumName(entry.elysiumName) &&
       elysiumTalk(next, currentActor(next), id, place, next.turn);
     addLog(next, profiles[id].name, text, {
-      kind: avatar ? expressionKind(profiles[id]) : "narration",
+      kind: avatar ? expressionKind(voiced(next, id, profiles[id])) : "narration",
       actorId: avatar ? id : null,
       entityId: id,
       generated: true,

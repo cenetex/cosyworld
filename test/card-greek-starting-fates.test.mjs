@@ -52,6 +52,7 @@ describe("Act 1 starting fates", () => {
   it("Cassandra is unbelieved from the start and nobody else gains a fate", () => {
     const s = wait(fresh());
     expect(unbelieved(s, cassandra)).toBe(true);
+    expect(fateTraits(s, cassandra).expression).toBe("emoji");
     expect(fateOf(s, cassandra)).toBe("alive");
     expect(unbelieved(s, pentheus)).toBe(false);
     expect(fateTraits(s, cadmus).exile).toBeUndefined();
