@@ -3006,58 +3006,58 @@
       "phoneHash": "084664a133fbdd3d2336ad9e2ba96eae471a95ca9c7e4ebd4966c8f3c309d716"
     },
     "assets/fates/blind.webp": {
-      "sourceHash": "7cc87789629f68c527b16f6f99a658b0d3b61c509ae0d8921715c23863a10bc6",
+      "sourceHash": "cedfe761a818de7996f1949fec909c12f549916160cfb674132f61d5e1bb35f9",
       "stage": "assets/fates/blind.webp",
-      "stageHash": "7cc87789629f68c527b16f6f99a658b0d3b61c509ae0d8921715c23863a10bc6",
+      "stageHash": "cedfe761a818de7996f1949fec909c12f549916160cfb674132f61d5e1bb35f9",
       "card": "assets/fates/blind.webp",
-      "cardHash": "7cc87789629f68c527b16f6f99a658b0d3b61c509ae0d8921715c23863a10bc6",
+      "cardHash": "cedfe761a818de7996f1949fec909c12f549916160cfb674132f61d5e1bb35f9",
       "phone": "assets/fates/blind.webp",
-      "phoneHash": "7cc87789629f68c527b16f6f99a658b0d3b61c509ae0d8921715c23863a10bc6"
+      "phoneHash": "cedfe761a818de7996f1949fec909c12f549916160cfb674132f61d5e1bb35f9"
     },
     "assets/fates/death.webp": {
-      "sourceHash": "93904927998d4b9ec237db885d7a464f2d7a62a7863cba32679611ef07c2f4b6",
+      "sourceHash": "c45d19f69657c3183809e17275cda71166e66127c5874ad6dc6207961143a267",
       "stage": "assets/fates/death.webp",
-      "stageHash": "93904927998d4b9ec237db885d7a464f2d7a62a7863cba32679611ef07c2f4b6",
+      "stageHash": "c45d19f69657c3183809e17275cda71166e66127c5874ad6dc6207961143a267",
       "card": "assets/fates/death.webp",
-      "cardHash": "93904927998d4b9ec237db885d7a464f2d7a62a7863cba32679611ef07c2f4b6",
+      "cardHash": "c45d19f69657c3183809e17275cda71166e66127c5874ad6dc6207961143a267",
       "phone": "assets/fates/death.webp",
-      "phoneHash": "93904927998d4b9ec237db885d7a464f2d7a62a7863cba32679611ef07c2f4b6"
+      "phoneHash": "c45d19f69657c3183809e17275cda71166e66127c5874ad6dc6207961143a267"
     },
     "assets/fates/exile.webp": {
-      "sourceHash": "ff5f4063e02c2a558d0654c1e63c64c98445759edb416f6159554a66b6734909",
+      "sourceHash": "f6c100ac7a3895dee5d1af51c14757c5ce4eb7312869e139ac9413b24a7e8d37",
       "stage": "assets/fates/exile.webp",
-      "stageHash": "ff5f4063e02c2a558d0654c1e63c64c98445759edb416f6159554a66b6734909",
+      "stageHash": "f6c100ac7a3895dee5d1af51c14757c5ce4eb7312869e139ac9413b24a7e8d37",
       "card": "assets/fates/exile.webp",
-      "cardHash": "ff5f4063e02c2a558d0654c1e63c64c98445759edb416f6159554a66b6734909",
+      "cardHash": "f6c100ac7a3895dee5d1af51c14757c5ce4eb7312869e139ac9413b24a7e8d37",
       "phone": "assets/fates/exile.webp",
-      "phoneHash": "ff5f4063e02c2a558d0654c1e63c64c98445759edb416f6159554a66b6734909"
+      "phoneHash": "f6c100ac7a3895dee5d1af51c14757c5ce4eb7312869e139ac9413b24a7e8d37"
     },
     "assets/fates/mad.webp": {
-      "sourceHash": "c873715ad0437b1f130eb3ba6377398e0f57c7a53d4065272d004f2414317ebc",
+      "sourceHash": "caed86f9a5db95012bb6bbc0bf49fa9be71077f7b51ebd92a19dfe97eb81a8a8",
       "stage": "assets/fates/mad.webp",
-      "stageHash": "c873715ad0437b1f130eb3ba6377398e0f57c7a53d4065272d004f2414317ebc",
+      "stageHash": "caed86f9a5db95012bb6bbc0bf49fa9be71077f7b51ebd92a19dfe97eb81a8a8",
       "card": "assets/fates/mad.webp",
-      "cardHash": "c873715ad0437b1f130eb3ba6377398e0f57c7a53d4065272d004f2414317ebc",
+      "cardHash": "caed86f9a5db95012bb6bbc0bf49fa9be71077f7b51ebd92a19dfe97eb81a8a8",
       "phone": "assets/fates/mad.webp",
-      "phoneHash": "c873715ad0437b1f130eb3ba6377398e0f57c7a53d4065272d004f2414317ebc"
+      "phoneHash": "caed86f9a5db95012bb6bbc0bf49fa9be71077f7b51ebd92a19dfe97eb81a8a8"
     },
     "assets/fates/mute.webp": {
-      "sourceHash": "b8868f1911bd054ec7a0b22eafcb34863530c009bf96c5449a2cb153c4848336",
+      "sourceHash": "27a5f58150e3a377f235615a2c23d2ba3b93d1330d83bef665294758023f164b",
       "stage": "assets/fates/mute.webp",
-      "stageHash": "b8868f1911bd054ec7a0b22eafcb34863530c009bf96c5449a2cb153c4848336",
+      "stageHash": "27a5f58150e3a377f235615a2c23d2ba3b93d1330d83bef665294758023f164b",
       "card": "assets/fates/mute.webp",
-      "cardHash": "b8868f1911bd054ec7a0b22eafcb34863530c009bf96c5449a2cb153c4848336",
+      "cardHash": "27a5f58150e3a377f235615a2c23d2ba3b93d1330d83bef665294758023f164b",
       "phone": "assets/fates/mute.webp",
-      "phoneHash": "b8868f1911bd054ec7a0b22eafcb34863530c009bf96c5449a2cb153c4848336"
+      "phoneHash": "27a5f58150e3a377f235615a2c23d2ba3b93d1330d83bef665294758023f164b"
     },
     "assets/fates/raving.webp": {
-      "sourceHash": "cd0502b8f407e448cb38744529abac3a728e53b2102472514bc3ad8b4016bdb8",
+      "sourceHash": "7d7925ecc2056cd8a01155067989b98655bebd2c44386e835c6377c3f936bee7",
       "stage": "assets/fates/raving.webp",
-      "stageHash": "cd0502b8f407e448cb38744529abac3a728e53b2102472514bc3ad8b4016bdb8",
+      "stageHash": "7d7925ecc2056cd8a01155067989b98655bebd2c44386e835c6377c3f936bee7",
       "card": "assets/fates/raving.webp",
-      "cardHash": "cd0502b8f407e448cb38744529abac3a728e53b2102472514bc3ad8b4016bdb8",
+      "cardHash": "7d7925ecc2056cd8a01155067989b98655bebd2c44386e835c6377c3f936bee7",
       "phone": "assets/fates/raving.webp",
-      "phoneHash": "cd0502b8f407e448cb38744529abac3a728e53b2102472514bc3ad8b4016bdb8"
+      "phoneHash": "7d7925ecc2056cd8a01155067989b98655bebd2c44386e835c6377c3f936bee7"
     },
     "assets/greek-drama/academy-aristotle.webp": {
       "sourceHash": "bc1fcc1ac4ab291c64b1c1ee0a9e569477b0a74cbb1b6432bd4bc5bf7aa24026",

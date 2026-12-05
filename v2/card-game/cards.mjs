@@ -4,7 +4,7 @@ import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText } from "./rules.mjs";
-import { fateCardIds, fateCardOf, shadeUnseen } from "./rules.mjs";
+import { fateCardIds, fateCardOf, fateName, shadeUnseen } from "./rules.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
 // 133, world/boxes.mjs). The hand draws each face down and the context
@@ -200,7 +200,11 @@ export function cardPlay(world, selected) {
 }
 export const fateReason = (world, id) => {
   const card = fateCardOf(world, id);
-  return card && `${nameOf(card.holder)} ${card.carried ? "carries" : "keeps"} this fate.`;
+  if (!card) return null;
+  const curse = { blind: "blindness", mute: "muteness", mad: "madness" }[card.fate] ?? fateName(card.fate).toLowerCase();
+  return card.carried
+    ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
+    : `${nameOf(card.holder)} is cursed with ${curse}.`;
 };
 function playFromHand(world, cards, available) {
   const fated = cards.find((id) => fateCardOf(world, id));
