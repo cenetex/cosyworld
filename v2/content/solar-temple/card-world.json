@@ -407,16 +407,15 @@
     "solar-return-bell": {
       "name": "Temple Bell",
       "seed": "An indigo cord is knotted through its bronze crown. The loop fits the eastern bracket in the Solar Temple’s Bell Court.",
-      "holder": "pond",
+      "holder": "clearing",
       "art": "assets/solar-temple/return-bell.webp",
       "scatterOutside": [
-        "pond",
         "clearing",
         "forest-cottage",
         "greek-harbor",
         "willows-landing"
       ],
-      "recoverTo": "pond"
+      "recoverTo": "clearing"
     }
   },
   "routes": [],
@@ -428,7 +427,7 @@
       "on": "talk",
       "humanOnly": true,
       "repeats": true,
-      "text": "“Have you seen Jophiel? I heard the bell from above the clouds. Speak with him, then come find me. I want to know who else heard it.”",
+      "text": "“Have you seen Jophiel? There’s a current just below his practice court that could lift him clear over the wall. If you speak with him, come tell me.”",
       "requires": [
         {
           "kind": "not",
@@ -512,7 +511,7 @@
       "on": "talk",
       "humanOnly": true,
       "repeats": true,
-      "text": "“So you’ve spoken with Chamuel.” Jophiel hands you the loose end of the rope. “Walk with me from Divine Heights. We’ll take the steps at your pace.”",
+      "text": "“So you’ve spoken with Chamuel.” Jophiel hands you the loose end of the rope. “At the Divine Heights, hold on to this. I’ll take you up nice and slow.”",
       "requires": [
         {
           "kind": "trusted",
@@ -571,7 +570,7 @@
       "on": "talk",
       "humanOnly": true,
       "repeats": true,
-      "text": "Chamuel draws a fine line between your name and Samael’s. “There. Come find me at Divine Heights. We can walk up together.”",
+      "text": "Chamuel draws a fine line between your name and Samael’s. “There. If you’re beside me at the Divine Heights, there’s room under my wing.”",
       "requires": [
         {
           "kind": "trusted",
