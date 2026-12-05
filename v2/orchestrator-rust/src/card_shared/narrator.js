@@ -29011,23 +29011,6 @@
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
 
-  // v2/card-game/world/fates.mjs
-  var seeded = (s, key2, ids5) => ids5.map((id) => [runHash(s, `${key2}:${id}`), id]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
-  var CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
-  var canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
-  var CURSE_FORMS = {
-    blind: { senses: ["blind"] },
-    death: {},
-    mute: { expression: "movement" },
-    exile: { exile: true },
-    raving: { expression: "emoji", unbelieved: true },
-    mad: { mad: true }
-  };
-  var curseForm = (world, id) => {
-    const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
-    return curses.length ? Object.assign({}, ...curses.map((fate) => CURSE_FORMS[canonicalFate(fate)])) : null;
-  };
-
   // v2/card-game/world/fate-cards.mjs
   var DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
   var FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
@@ -29096,6 +29079,23 @@
       ))
     );
   }
+
+  // v2/card-game/world/fates.mjs
+  var seeded = (s, key2, ids5) => ids5.map((id) => [runHash(s, `${key2}:${id}`), id]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
+  var CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
+  var canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
+  var CURSE_FORMS = {
+    blind: { senses: ["blind"] },
+    death: {},
+    mute: { expression: "movement" },
+    exile: { exile: true },
+    raving: { expression: "emoji", unbelieved: true },
+    mad: { mad: true }
+  };
+  var curseForm = (world, id) => {
+    const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
+    return curses.length ? Object.assign({}, ...curses.map((fate) => CURSE_FORMS[canonicalFate(fate)])) : null;
+  };
 
   // v2/card-game/world/forms.mjs
   var tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
@@ -29914,7 +29914,7 @@
     if (verb === "meet")
       return together(s, actor2, want2.target) && (!at || me.place === at);
     if (verb === "rest") return false;
-    return by(verb);
+    return verb === "threaten" && by(verb);
   }
   function questMet(s, actor2, want2, talk, action) {
     if (!want2) return false;

@@ -601,7 +601,7 @@ function stepMet(s, actor, want, action) {
   if (verb === "meet")
     return together(s, actor, want.target) && (!at || me.place === at);
   if (verb === "rest") return false; // met only on waking there
-  return by(verb); // threaten, attack: any outcome
+  return verb === "threaten" && by(verb);
 }
 export const wantMet = (s, actor, talk = null, action = null) =>
   questMet(s, actor, wantOf(s, actor), talk, action);
