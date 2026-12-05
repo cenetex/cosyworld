@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-ship-willows",
   "pack": "willows",
-  "description": "On a misty night, while the Charybdis sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs downriver from the landing to Black Pond, for anyone. There is no way back upriver.",
+  "description": "On a misty night, while the Charybdis sails between ports, river mist beside its rail opens onto a small Danube island and keeps a path back. While the Worn Paddle lies at the landing and the Swede holds his map, the mended canoe also runs downriver from the landing to Black Pond, for anyone. There is no way back upriver: players and residents return through the mist.",
   "entries": [
     {
       "joins": "greek-drama",
@@ -24,7 +24,7 @@
       "id": "greek-ship-willows-landing",
       "from": "greek-ship",
       "to": "willows-landing",
-      "travelers": "player",
+      "travelers": "any",
       "travel": "through the river mist beside the rail",
       "requires": [
         {
@@ -51,7 +51,7 @@
       "id": "willows-landing-greek-ship",
       "from": "willows-landing",
       "to": "greek-ship",
-      "travelers": "player",
+      "travelers": "any",
       "travel": "through the river mist to the ship",
       "requires": [
         {

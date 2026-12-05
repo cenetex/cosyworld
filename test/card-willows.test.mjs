@@ -104,6 +104,8 @@ function island() {
   summonTransport(world, "greek-ship", "pond");
   world = move(world, "greek-ship");
   world = move(sail(mist(world)), "willows-landing");
+  expect(world.actors.moth.place).toBe("willows-landing");
+  world.actors.moth.place = "pond";
   return world;
 }
 function passVodnik(world) {
@@ -717,7 +719,7 @@ describe("The Willows", () => {
       expect(mounted.packs[id]).toEqual(state);
   });
 
-  it("keeps the Swede at River Camp without his pipe, keeps him off the one-way canoe, and sends him home when he loses it", () => {
+  it("keeps the Swede at River Camp without his pipe, lets him paddle to Black Pond with it, and brings him home through the ship's mist at sea when he loses it", () => {
     expect(pack.choices.some((c) => c.id === "willows-swede-departs")).toBe(false);
     expect(pack.avatars["willows-swede"].requires).toBeUndefined();
     expect(pack.avatars["willows-swede"].home).toBe("willows-camp");
@@ -734,19 +736,31 @@ describe("The Willows", () => {
     const stays = wantPond(structuredClone(world));
     expect(stays.actors["willows-swede"].place).toBe("willows-camp");
     world.items[PIPE].holder = "willows-swede";
+    const where = (w = world) => w.actors["willows-swede"].place;
+    const waits = (w, n, until = () => false) => {
+      for (let i = 0; i < n && !until(w); i++) w = act(w, { kind: "wait" });
+      return w;
+    };
+    expect(where(wantPond(structuredClone(world)))).not.toBe("pond");
+    summonTransport(world, "greek-ship", "pond");
     world = wantPond(world);
-    expect(world.actors["willows-swede"].place).not.toBe("pond");
+    expect(where()).toBe("pond");
     expect(world.items[PIPE].holder).toBe("willows-swede");
     expect(entityActive(world, "willows-swede")).toBe(true);
     expect(world.packs.willows.flags["willows-swede-gone"]).toBeUndefined();
     expect(world.items[MAP].holder).toBe("willows-swede");
     expect(canoe(world)).toBe(true);
     expect(canoe(world, "pond", "willows-landing")).toBe(false);
-    world.actors["willows-swede"].place = "willows-landing";
     world.items[PIPE].holder = "vale";
-    for (let i = 0; i < 8 && world.actors["willows-swede"].place !== "willows-camp"; i++)
-      world = act(world, { kind: "wait" });
-    expect(world.actors["willows-swede"].place).toBe("willows-camp");
+    world = waits(world, 8, (w) => where(w) === "greek-ship");
+    expect(where()).toBe("greek-ship");
+    world = waits(mist(world), 6);
+    expect(world.transports["greek-ship"]).toMatchObject({ dock: "pond", phase: "docked" });
+    expect(where()).toBe("greek-ship");
+    world = waits(sail(world), 1);
+    expect(where()).toBe("willows-landing");
+    world = waits(world, 8, (w) => where(w) === "willows-camp");
+    expect(where()).toBe("willows-camp");
   });
 
   it("lets the Swede travel along when invited aboard only with his pipe, and stay in the world", () => {
