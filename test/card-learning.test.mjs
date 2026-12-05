@@ -1,3 +1,4 @@
+import { memoryOf } from "../v2/card-game/memory.mjs";
 import { questing } from "./helpers/first-quest.mjs";
 import { describe, it, expect } from "vitest";
 import { rest } from "./fixtures/card-rest.mjs";
@@ -232,7 +233,7 @@ describe("avatar learning", () => {
     const context = narrativeContext(world);
     expect(context.conversation[0].witnesses).toEqual(["vale"]);
     expect(
-      world.memories.mara.events.some((e) => e.text.includes("quiet story")),
+      memoryOf(world, "mara").some((e) => e.text.includes("quiet story")),
     ).toBe(false);
     expect(context.outcome.avatars.some((a) => a.id === "mara")).toBe(false);
   });

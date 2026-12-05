@@ -104,7 +104,7 @@ describe("the bell crossing to the Steam Clock", () => {
     });
     expect(turnOutcome(heard).card.kind).toBe("ring");
     expect(
-      heard.memories.pond.events.some((e) =>
+      heard.log.some((e) => e.locationId === "pond" &&
         e.text.includes("forest clearing"),
       ),
     ).toBe(true);

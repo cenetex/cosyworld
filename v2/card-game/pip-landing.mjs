@@ -23,6 +23,7 @@ export function createPipWorld(seed = newRunSeed()) {
   world.log = [];
   world.eventSeq = 0;
   world.memories = newMemories();
+  world.placeMemory = {};
   addLog(world, "World", "You found Pip.");
   return world;
 }

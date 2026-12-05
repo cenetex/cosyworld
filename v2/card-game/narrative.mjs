@@ -665,7 +665,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         poem: recitalContext(world, packDefinitions, id),
         facts: facts.slice(0, 16).map((text) => text.slice(0, 240)),
         desire,
-        memories: speechMemories(world.memories[id], {
+        memories: speechMemories(world, id, {
           expressions: !beforeFirstLight,
         }),
         previous: beforeFirstLight || isLegacyElysiumSpeech(id, world.memories[id].text)

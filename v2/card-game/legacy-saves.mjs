@@ -1,4 +1,4 @@
-import { newMemories, profiles, upgradeSightings, upgradeSubjectMemories } from "./memory.mjs";
+import { newMemories, profiles, upgradePlaceMemory } from "./memory.mjs";
 import {
   packDefinitions,
   canonicalPlace,
@@ -128,7 +128,6 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       })
       .map((p) => p.id),
   );
-  upgradeSightings(s);
   for (const a of Object.values(s.actors || {})) {
     if (a?.offered && !Object.hasOwn(a.offered, "from")) delete a.offered;
     // Old agreements preserve the trip already taken, not permission for future legs.
@@ -162,7 +161,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   }
   reconcileContent(s);
   if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
-  upgradeSubjectMemories(s);
+  upgradePlaceMemory(s);
   reconcilePackProgress(s, reworked);
   retargetOldChoosePlays(s);
   refreshAcademyQuest(s);

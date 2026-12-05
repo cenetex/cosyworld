@@ -20,12 +20,8 @@ export function beginHistory(world, changes = history.changes) {
   for (const known of Object.values(world.knowledge?.known || {}))
     for (const memory of Object.values(known))
       if (opening.has(memory.eventSeq)) memory.learnedTurn = world.turn;
-  for (const memory of Object.values(world.memories))
-    for (const event of memory.events || [])
-      if (opening.has(event.seq)) event.turn = world.turn;
-  for (const memory of Object.values(world.memories))
-    for (const record of Object.values(memory.subjects || {}))
-      for (const event of [record.sight, ...(record.deeds || [])])
-        if (event && opening.has(event.seq)) event.turn = world.turn;
+  for (const records of Object.values(world.placeMemory || {}))
+    for (const record of records)
+      if (opening.has(record.seq)) record.turn = world.turn;
   return world;
 }

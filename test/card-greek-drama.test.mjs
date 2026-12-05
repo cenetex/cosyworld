@@ -1,3 +1,4 @@
+import { memoryOf } from "../v2/card-game/memory.mjs";
 import "./helpers/still-cast.mjs";
 import { THEBES_ARGOS, endWar } from "./helpers/greek-wars.mjs";
 import { selectLamp } from "./fixtures/card-attic-opening.mjs";
@@ -252,7 +253,7 @@ describe("the Wine-Dark Sea crossing", () => {
         witnesses: ["vale"],
       },
     );
-    const remembered = structuredClone(world.memories.vale.landmarks.at(-1));
+    const remembered = structuredClone(memoryOf(world, "vale").filter((r) => r.landmark).at(-1));
     const actorIds = Object.keys(world.actors);
     const itemIds = Object.keys(world.items);
     const originalLevel = levelOf(world, "vale");
@@ -271,8 +272,9 @@ describe("the Wine-Dark Sea crossing", () => {
     expect(world.actors.vale.place).toBe("pond");
     expect(world.actors.vale.trust.moth).toBe(2);
     expect(levelOf(world, "vale")).toBeGreaterThanOrEqual(originalLevel);
-    expect(world.memories.vale.landmarks).toContainEqual(remembered);
-    expect(world.memories.moth.landmarks).toContainEqual(remembered);
+    expect(remembered.text).toContain("Pip gives Vale the cloth");
+    expect(memoryOf(world, "vale")).toContainEqual(remembered);
+    expect(memoryOf(world, "moth")).toContainEqual(remembered);
     expect(rootHolder(world, "lamp")).toBe("vale");
     expect(world.items.cloth.holder).toBe("bell");
     // Everyone is ashore. The fixture's harbor call, made while the Bard was

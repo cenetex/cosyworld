@@ -1,3 +1,4 @@
+import { memoryOf } from "../v2/card-game/memory.mjs";
 import { describe, it, expect } from "vitest";
 import {
   createWorld,
@@ -449,7 +450,7 @@ describe("card standoffs", () => {
     ).not.toContain("Just arrived from Black pond");
     for (const id of ["vale", "moth", "lamp", "station"])
       expect(
-        s.memories[id].events.some((e) => e.text.includes("threatens")),
+        memoryOf(s, id).some((e) => e.text.includes("threatens")),
       ).toBe(true);
     const moth = context.entities.find((e) => e.id === "moth");
     expect(moth.facts.join(" ")).toContain(

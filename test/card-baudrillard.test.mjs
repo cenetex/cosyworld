@@ -1,3 +1,4 @@
+import { memoryOf } from "../v2/card-game/memory.mjs";
 import { describe, expect, it } from "vitest";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { profiles } from "../v2/card-game/memory.mjs";
@@ -49,7 +50,7 @@ describe("Baudrillard at the Academy", () => {
       "Jean Baudrillard, a wandering French philosopher of signs, simulation and symbolic exchange. Dry, playful, paradoxical.",
     );
     expect(
-      world.memories[ID].events.some((event) =>
+      memoryOf(world, ID).some((event) =>
         event.text.includes("conversation"),
       ),
     ).toBe(true);

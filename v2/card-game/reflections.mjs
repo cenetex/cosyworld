@@ -2,7 +2,7 @@
 // thought, persona and dream only when they are due and grounded in the saved
 // scene. Dialogue wording lives in narrative.mjs, outside the shared engine.
 // See docs/design/pack-content-outside-the-engine.md.
-import { profiles, validInnerLife } from "./memory.mjs";
+import { profiles, validInnerLife, witnessedBy } from "./memory.mjs";
 import { dialogueCast, restingWake, speechMemories } from "./scene-cast.mjs";
 
 // The part of a dialogue context that reflections read.
@@ -15,7 +15,7 @@ export function reflectionContext(world, action = null) {
     ...(cast.dream ? { dream: cast.dream } : {}),
     entities: cast.ids.map((id) => ({
       id,
-      memories: speechMemories(world.memories[id], {
+      memories: speechMemories(world, id, {
         expressions: !cast.beforeFirstLight,
       }),
     })),
@@ -112,10 +112,7 @@ function reflectionSources(world, context, id) {
   return selected
     .filter((e) => e.kind === "event")
     .map((e) => {
-      const saved = [
-        ...world.memories[id].events,
-        ...(world.memories[id].landmarks || []),
-      ].find((m) =>
+      const saved = witnessedBy(world, id).find((m) =>
         e.seq ? m.seq === e.seq : m.turn === e.turn && m.text === e.text,
       );
       return saved && { seq: saved.seq, turn: saved.turn, text: saved.text };
@@ -206,8 +203,7 @@ export function applyLaterReflections(world, request) {
       ? (waitedAt(world, resting, turn, true).dream ?? null)
       : null;
   for (const entry of entries) {
-    const memory = world.memories[entry.id];
-    const saved = memory ? [...memory.events, ...(memory.landmarks || [])] : [];
+    const saved = witnessedBy(world, entry.id);
     const evidence = entry.reflection?.evidence;
     const sources = Array.isArray(evidence)
       ? evidence.map((seq) =>
@@ -255,7 +251,7 @@ export function applySharedReflections(world, entries) {
     )
       context.entities.push({
         id: entry.id,
-        memories: speechMemories(world.memories[entry.id]),
+        memories: speechMemories(world, entry.id),
       });
   if (
     !Array.isArray(entries) ||
