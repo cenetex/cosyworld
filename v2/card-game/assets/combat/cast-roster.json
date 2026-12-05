@@ -73,6 +73,76 @@
       ]
     },
     {
+      "stem": "greek-theban-guard",
+      "actorIds": [
+        "greek-theban-guard"
+      ],
+      "name": "The Theban Guard",
+      "reference": "assets/greek-drama/guard-theban.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "greek-attic-guard",
+      "actorIds": [
+        "greek-attic-guard"
+      ],
+      "name": "The Attic Guard",
+      "reference": "assets/greek-drama/guard-attic.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "greek-argive-guard",
+      "actorIds": [
+        "greek-argive-guard"
+      ],
+      "name": "The Argive Guard",
+      "reference": "assets/greek-drama/guard-argive.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "greek-spartan-guard",
+      "actorIds": [
+        "greek-spartan-guard"
+      ],
+      "name": "The Spartan Guard",
+      "reference": "assets/greek-drama/guard-spartan.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "greek-oedipus-guard",
+      "actorIds": [
+        "greek-oedipus-guard"
+      ],
+      "name": "The Guard of Oedipus",
+      "reference": "assets/greek-drama/guard-oedipus.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
       "stem": "greek-baker",
       "actorIds": [
         "greek-baker"
@@ -640,12 +710,20 @@
     },
     {
       "stem": "willows-vodnik",
-      "actorIds": ["willows-vodnik"],
-      "name": "The Vodník",
+      "actorIds": [
+        "willows-vodnik"
+      ],
+      "name": "The Vodn\u00edk",
       "reference": "assets/willows/vodnik.webp",
       "nativeFacing": "left",
-      "poseFacings": { "guard": "right" },
-      "poses": ["attack", "hit", "guard"]
+      "poseFacings": {
+        "guard": "right"
+      },
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
     },
     {
       "stem": "rati",
