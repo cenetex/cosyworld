@@ -435,9 +435,10 @@ export function createExchange({
   };
 }
 
+export const onlyWordsOwed = (exchange, wordsPending) =>
+  Boolean(wordsPending && (exchange.preparing || (exchange.waiting && exchange.read)));
+
 // Keep one explicit next play. The world checks its revision when it runs.
-// `ready(action)` decides when it may run, so a play can wait on words still
-// coming for the play before it.
 export function createPlayQueue({ ready, play, changed = () => {} }) {
   let pending = null;
   function clear() {
