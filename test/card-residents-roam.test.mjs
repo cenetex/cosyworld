@@ -14,6 +14,7 @@ import {
   play,
 } from "../v2/card-game/world.mjs";
 import {
+  dormant,
   entityActive,
   packDefinitions,
   packEntity,
@@ -174,7 +175,7 @@ function offered(id, kind) {
 }
 const cast = () =>
   Object.keys(castWorld.actors).filter(
-    (id) => !humanAvatarIds.includes(id) && id !== "vale",
+    (id) => !humanAvatarIds.includes(id) && id !== "vale" && !dormant(castWorld, id),
   );
 const reachable = (id) => entityActive(castWorld, castWorld.actors[id].place);
 

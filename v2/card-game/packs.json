@@ -387,7 +387,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 67,
+      "revision": 68,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2287,6 +2287,18 @@
           "levelAtHome": true,
           "poses": [
             {
+              "portrait": "assets/greek-drama/tiresias-common-neutral.png",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "greek-household-token",
+                  "actor": "greek-ismene"
+                }
+              ],
+              "next": true,
+              "becomes": "greek-tiresias"
+            },
+            {
               "portrait": "assets/greek-drama/chthonic-ismene.png",
               "requires": [
                 {
@@ -3748,21 +3760,12 @@
               "portrait": "assets/greek-drama/open-door-grove-keeper.webp",
               "requires": [
                 {
-                  "kind": "holding",
-                  "item": "greek-household-token",
-                  "actor": "greek-ismene"
-                },
-                {
                   "kind": "level",
-                  "actor": "greek-ismene",
-                  "tier": "uncommon"
-                },
-                {
-                  "kind": "level",
-                  "actor": "greek-colonus-keeper",
+                  "actor": "greek-tiresias",
                   "tier": "uncommon"
                 }
               ],
+              "next": true,
               "home": "greek-colonus",
               "seed": "Oedipus, once king of Thebes, exiled from the city; Antigone's father.",
               "senses": [
@@ -3786,7 +3789,6 @@
           "place": "greek-sanctuary",
           "home": "greek-sanctuary",
           "levelAtHome": true,
-          "startLevel": 6,
           "values": {},
           "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
           "portrait": "assets/greek-drama/tiresias-common-neutral.png",
@@ -3800,18 +3802,6 @@
             4
           ],
           "doomCard": "greek-doom-card",
-          "appearsWhen": [
-            {
-              "kind": "holding",
-              "item": "greek-household-token",
-              "actor": "greek-ismene"
-            },
-            {
-              "kind": "level",
-              "actor": "greek-ismene",
-              "tier": "uncommon"
-            }
-          ],
           "poses": [
             {
               "portrait": "assets/greek-drama/tiresias-uncommon-neutral.png",

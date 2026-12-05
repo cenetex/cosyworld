@@ -233,6 +233,10 @@ export function validatePackLinks(places, actors, items) {
           throw new Error("A pack entity collides with the host catalog.");
 }
 export const packActorIds = Object.keys(packPeople);
+const becomeTargets = new Set(Object.values(packPeople).flatMap((a) => (a.poses || []).map((p) => p.becomes)));
+export const dormant = (world, id) =>
+  Object.hasOwn(world.became ?? {}, id) ||
+  (becomeTargets.has(id) && !Object.values(world.became ?? {}).includes(id));
 export const crossings = packDefinitions.flatMap((pack) =>
   pack.crossings.map((c) => ({ ...c, packId: pack.id })),
 );
@@ -448,6 +452,7 @@ function entityLive(world, id, lockView) {
     if (holder === BOARDY && !boardyActive(world)) return false;
     if (resident(holder)?.appearsWhen?.length && !entityEnabled(world, holder))
       return false;
+    if (dormant(world, holder)) return false;
   }
   if (humanAvatar(id) && !humanPresent(world, id) && !residentAvatar(world, id))
     return false;
@@ -458,7 +463,7 @@ export const entityActive = (world, id) => entityLive(world, id, false);
 // off or unmounted, but its own conditions may not hold yet.
 export const entityShown = (world, id) => entityLive(world, id, true);
 export function entityEnabled(world, id, saved = false, lockView = false) {
-  if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) ||
+  if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) || dormant(world, id) ||
     (world.actors?.[id]?.fate?.state === "grave" && !humanAvatarIds.includes(id)))
     return false;
   if (!saved && !coordinateEntityActive(world, id)) return false;
