@@ -218,6 +218,12 @@ mod tests {
             let registry = field(file, "COSYWORLD_AI_REGISTRY_JSON").unwrap();
             let registry = crate::ai_gateway::CapabilityRegistrySnapshot::from_json(&registry);
             config.registry = Some(Arc::new(registry.unwrap()));
+            let deployed = field(file, "COSYWORLD_AI_CAPABILITY_MODELS_JSON").unwrap();
+            let deployed: std::collections::BTreeMap<String, String> =
+                serde_json::from_str(&deployed).unwrap();
+            config
+                .capability_models
+                .insert(ModelCapability::Voice, deployed["voice"].clone());
             config
                 .capability_models
                 .insert(ModelCapability::WorldContent, default.clone());
@@ -233,7 +239,7 @@ mod tests {
                 }
                 chain.into_iter().map(|link| link.model).collect::<Vec<_>>()
             };
-            for &id in voiced {
+            for &id in voiced.iter().chain(&["greek-creon"]) {
                 assert_eq!(models(id), [default.as_str(), "openai/gpt-6-luna"]);
             }
             assert_eq!(models("keeper"), [keeper, "openai/gpt-6-luna"]);

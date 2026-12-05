@@ -2,29 +2,30 @@ use crate::ai_gateway::{AiConfig, ModelCapability};
 
 pub(super) const AION_MINI: &str = "aion-labs/aion-3.5-mini";
 
-/// Use world content for the table default and accept explicit voice models
-/// whose providers have no schema-constrained output.
+/// Use world content, else the explicit or configured voice model when its
+/// provider has no schema-constrained output.
 pub(super) fn tier_config(config: &AiConfig, model: Option<&str>) -> (AiConfig, ModelCapability) {
     let mut tier = config.clone();
     let mut capability = ModelCapability::WorldContent;
-    let selection = if let Some(model) = model {
+    if let Some(model) = model {
         tier.capability_models.insert(capability, model.into());
-        let mut selection = tier.pin_model(capability);
-        if selection.is_err() {
-            let mut voice = config.clone();
-            voice
-                .capability_models
-                .insert(ModelCapability::Voice, model.into());
-            if let Ok(pinned) = voice.pin_model(ModelCapability::Voice) {
-                tier = voice;
-                capability = ModelCapability::Voice;
-                selection = Ok(pinned);
-            }
+    }
+    let voice_model = model.or(config
+        .capability_models
+        .get(&ModelCapability::Voice)
+        .map(String::as_str));
+    let mut selection = tier.pin_model(capability);
+    if let (Err(_), Some(model)) = (&selection, voice_model) {
+        let mut voice = config.clone();
+        voice
+            .capability_models
+            .insert(ModelCapability::Voice, model.into());
+        if let Ok(pinned) = voice.pin_model(ModelCapability::Voice) {
+            tier = voice;
+            capability = ModelCapability::Voice;
+            selection = Ok(pinned);
         }
-        selection
-    } else {
-        tier.pin_model(capability)
-    };
+    }
     tier.reasoning_effort = selection
         .ok()
         .filter(|pinned| pinned.candidate().supported_parameters().reasoning)
