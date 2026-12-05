@@ -1,0 +1,1096 @@
+{
+  "schemaVersion": 1,
+  "task": "Five faction guards: sleep plus three unarmed combat poses",
+  "referenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+  "originalsPreserved": true,
+  "selectedCount": 20,
+  "notes": [
+    "Unarmed means empty free hand; faction shield and already sheathed costume gear retained.",
+    "One built-in imagegen call per asset or correction; two discarded studies kept in generation records.",
+    "No image processing applied to saved original PNGs. Game WebPs are converted by Sharp without resizing or cropping.",
+    "All five actors and all four pose types natively face left.",
+    "Transparent RGB may contain a brown vignette; alpha is genuine and checked."
+  ],
+  "generationRecords": [
+    {
+      "actor": "greek-theban-guard",
+      "faction": "theban",
+      "pose": "attack",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult woman, warm olive skin, stern narrow face, dark hair in a low bun, braided gold cloth headband; Tyrian purple mantle with cream Greek-key borders, grey linen tunic, brown leather straps and sandals; purple shield with seven pale little gate icons in two rows, brass rim.\nRequested pose: UNARMED ATTACK. A forceful step and single empty free-hand punch toward SCREEN LEFT, readable extended fist and shoulders engaged, other arm retains faction shield close to torso. Both legs and feet natural, stable balance. No weapon in either hand; shield is retained protective gear.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-theban.webp",
+          "sha256": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-02e74133-f6de-4ed5-9dbf-ff469504a7f5.png",
+        "id": "02e74133-f6de-4ed5-9dbf-ff469504a7f5"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct attack action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 820261,
+        "visibleBoundsAbove16": [19, 71, 976, 1492],
+        "edgeMaxAlpha": 1,
+        "sha256": "85cefc9dac304b570475234022c3d985801af08f051c3d6841c5e2d1092e48da",
+        "bytes": 2429243
+      },
+      "originalPng": "greek-theban-guard-attack.png",
+      "projectPath": "v2/card-game/assets/combat/greek-theban-guard-attack.webp",
+      "webp": {
+        "sha256": "bfdb34a34ab86a6103c345ff379967278ba18cfe6848555c4b9ee9733e92afb1",
+        "bytes": 269126,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 820261,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [19, 71, 976, 1492],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-theban-guard",
+      "faction": "theban",
+      "pose": "guard",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult woman, warm olive skin, stern narrow face, dark hair in a low bun, braided gold cloth headband; Tyrian purple mantle with cream Greek-key borders, grey linen tunic, brown leather straps and sandals; purple shield with seven pale little gate icons in two rows, brass rim.\nRequested pose: GUARD / BRACE. Both knees flexed, grounded stable stance facing SCREEN LEFT, faction shield raised in front of chest to receive a blow from left, empty free hand close to jaw/chest. Distinct guarded silhouette, composed focused face.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-theban.webp",
+          "sha256": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-c1b6a9ba-cf13-4596-8b46-1e952ccc61e5.png",
+        "id": "c1b6a9ba-cf13-4596-8b46-1e952ccc61e5"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct guard action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 773517,
+        "visibleBoundsAbove16": [67, 45, 906, 1500],
+        "edgeMaxAlpha": 1,
+        "sha256": "40f3f0a66db3045ba2c09c457f821c21734c5a82f3cf5b0b0447ea28bd215444",
+        "bytes": 2474670
+      },
+      "originalPng": "greek-theban-guard-guard.png",
+      "projectPath": "v2/card-game/assets/combat/greek-theban-guard-guard.webp",
+      "webp": {
+        "sha256": "d42332655655032c19d97198aecbe4931afe902d33a00a6dcbdacee7513e64cd",
+        "bytes": 273990,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 773517,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [67, 45, 906, 1500],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-theban-guard",
+      "faction": "theban",
+      "pose": "hit",
+      "selected": false,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult woman, warm olive skin, stern narrow face, dark hair in a low bun, braided gold cloth headband; Tyrian purple mantle with cream Greek-key borders, grey linen tunic, brown leather straps and sandals; purple shield with seven pale little gate icons in two rows, brass rim.\nRequested pose: HIT REACTION. Recoil off balance slightly toward SCREEN RIGHT from an unseen blow arriving from left, pained but intact face, torso twists back, empty free hand spreads to recover balance, shield stays on other arm. Both feet visible, no collapse. No blood, wounds, attacker or effects.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-theban.webp",
+          "sha256": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-aed4dc48-8c93-4cbe-a2f9-d8d1ed17bd07.png",
+        "id": "aed4dc48-8c93-4cbe-a2f9-d8d1ed17bd07"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct hit action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 818761,
+        "visibleBoundsAbove16": [69, 82, 961, 1496],
+        "edgeMaxAlpha": 1,
+        "sha256": "9110bf1952e5910357e86f45cfc36f53771971bbca8fdfcf2ee7ac4e66a93210",
+        "bytes": 2379896
+      }
+    },
+    {
+      "actor": "greek-theban-guard",
+      "faction": "theban",
+      "pose": "sleeping",
+      "selected": false,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult woman, warm olive skin, stern narrow face, dark hair in a low bun, braided gold cloth headband; Tyrian purple mantle with cream Greek-key borders, grey linen tunic, brown leather straps and sandals; purple shield with seven pale little gate icons in two rows, brass rim.\nRequested pose: PEACEFUL SLEEP. Seated low on the invisible ground with naturally folded bent legs, upper body relaxed and head gently bowed facing SCREEN LEFT, both eyes completely CLOSED. Empty free hand rests on lap; faction shield rests relaxed against knees/body, supported by its arm. No bed, pillow, chair, blanket or floor. Crucial game geometry: preserve exactly the physical head/body scale implied by the standing source uniformly scaled to a 1024x1536 canvas. Do not enlarge the seated person to fill height. Seated hair/helmet top near y720–800, soles near y1450; compact seated figure occupies lower half to lower two thirds, with clear transparent upper canvas. Preserve anatomy, settled cloth, peaceful expression.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-theban.webp",
+          "sha256": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-b6fba6e4-4490-4788-a633-c05464a27e01.png",
+        "id": "b6fba6e4-4490-4788-a633-c05464a27e01"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: peaceful closed eyes, compact seated pose in lower canvas, shield relaxed with body, empty free hand, exact faction costume and clear margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1044770,
+        "visibleBoundsAbove16": [67, 545, 948, 1481],
+        "edgeMaxAlpha": 1,
+        "sha256": "70601f482f99d5d38f35410de545fef3a47cc6b9ced0ceef5493b72d912869db",
+        "bytes": 1832914
+      }
+    },
+    {
+      "actor": "greek-attic-guard",
+      "faction": "attic",
+      "pose": "attack",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with close dark beard and moustache, bronze helmet with cheek guards; lapis blue cloak with cream/gold ornamental border, cream tunic, leather pteruges, brown straps and sandals; blue shield with large pale owl on branch, brass rim.\nRequested pose: UNARMED ATTACK. A forceful step and single empty free-hand punch toward SCREEN LEFT, readable extended fist and shoulders engaged, other arm retains faction shield close to torso. Both legs and feet natural, stable balance. No weapon in either hand; shield is retained protective gear.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-attic.webp",
+          "sha256": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-c6341dc1-27f1-4d6b-b3a8-6e9f7e0d57bb.png",
+        "id": "c6341dc1-27f1-4d6b-b3a8-6e9f7e0d57bb"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct attack action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 792526,
+        "visibleBoundsAbove16": [14, 70, 957, 1490],
+        "edgeMaxAlpha": 1,
+        "sha256": "ea3d5ffa506e95665f75f05d9254f6657107a03aed76aedfe108d12623b431e4",
+        "bytes": 2482329
+      },
+      "originalPng": "greek-attic-guard-attack.png",
+      "projectPath": "v2/card-game/assets/combat/greek-attic-guard-attack.webp",
+      "webp": {
+        "sha256": "b195ceaa7a9f05a134ac2d5f22532969e857d8ce1d6fc568b65b3ef44d181ae1",
+        "bytes": 291654,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 792526,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [14, 70, 957, 1490],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-attic-guard",
+      "faction": "attic",
+      "pose": "guard",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with close dark beard and moustache, bronze helmet with cheek guards; lapis blue cloak with cream/gold ornamental border, cream tunic, leather pteruges, brown straps and sandals; blue shield with large pale owl on branch, brass rim.\nRequested pose: GUARD / BRACE. Both knees flexed, grounded stable stance facing SCREEN LEFT, faction shield raised in front of chest to receive a blow from left, empty free hand close to jaw/chest. Distinct guarded silhouette, composed focused face.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-attic.webp",
+          "sha256": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-75b2fee6-f75c-45e5-8692-48ef7cf65f9d.png",
+        "id": "75b2fee6-f75c-45e5-8692-48ef7cf65f9d"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct guard action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 724887,
+        "visibleBoundsAbove16": [47, 35, 978, 1507],
+        "edgeMaxAlpha": 1,
+        "sha256": "247981c0bbd982d82533438955bbd8ff2280da0a13002bfe3c37c22aa9e97473",
+        "bytes": 2596429
+      },
+      "originalPng": "greek-attic-guard-guard.png",
+      "projectPath": "v2/card-game/assets/combat/greek-attic-guard-guard.webp",
+      "webp": {
+        "sha256": "3279d8e9f0d9e4b8c9493806ae93962227f218148a940a5962eb72f811321eda",
+        "bytes": 308208,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 724887,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [47, 35, 978, 1507],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-attic-guard",
+      "faction": "attic",
+      "pose": "hit",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with close dark beard and moustache, bronze helmet with cheek guards; lapis blue cloak with cream/gold ornamental border, cream tunic, leather pteruges, brown straps and sandals; blue shield with large pale owl on branch, brass rim.\nRequested pose: HIT REACTION. Recoil off balance slightly toward SCREEN RIGHT from an unseen blow arriving from left, pained but intact face, torso twists back, empty free hand spreads to recover balance, shield stays on other arm. Both feet visible, no collapse. No blood, wounds, attacker or effects.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-attic.webp",
+          "sha256": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-d23c0c87-1752-4afc-98d6-7d8114fe2a55.png",
+        "id": "d23c0c87-1752-4afc-98d6-7d8114fe2a55"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct hit action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 837114,
+        "visibleBoundsAbove16": [67, 58, 978, 1484],
+        "edgeMaxAlpha": 1,
+        "sha256": "d9b3cafdf1e3ef12450865856062858f2979944511ec33366959aac9af44ab41",
+        "bytes": 2424648
+      },
+      "originalPng": "greek-attic-guard-hit.png",
+      "projectPath": "v2/card-game/assets/combat/greek-attic-guard-hit.webp",
+      "webp": {
+        "sha256": "2f2e2bef5534260eb4eda2f2f535490cc1ce9c5edd3f1d01705a1428b1bf1057",
+        "bytes": 273738,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 837114,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [67, 58, 978, 1484],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-attic-guard",
+      "faction": "attic",
+      "pose": "sleeping",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with close dark beard and moustache, bronze helmet with cheek guards; lapis blue cloak with cream/gold ornamental border, cream tunic, leather pteruges, brown straps and sandals; blue shield with large pale owl on branch, brass rim.\nRequested pose: PEACEFUL SLEEP. Seated low on the invisible ground with naturally folded bent legs, upper body relaxed and head gently bowed facing SCREEN LEFT, both eyes completely CLOSED. Empty free hand rests on lap; faction shield rests relaxed against knees/body, supported by its arm. No bed, pillow, chair, blanket or floor. Crucial game geometry: preserve exactly the physical head/body scale implied by the standing source uniformly scaled to a 1024x1536 canvas. Do not enlarge the seated person to fill height. STRICT PLACEMENT: seated hair/helmet/crest top at y780, bottom sole at y1460; total seated figure height ONLY 680 pixels on the 1536-pixel canvas, centered horizontally. Upper 760 pixels completely empty transparent. Human head approximately 150–170 pixels from hair/helmet top to chin, not 250 pixels. Make the full entire person SMALL in the bottom half of this tall canvas, with broad clear transparent upper area. Never crop or zoom in. This intentional unused upper space is essential. Preserve anatomy, settled cloth, peaceful expression.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-attic.webp",
+          "sha256": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-a93ad285-197f-4ded-8744-fa442a82a8c9.png",
+        "id": "a93ad285-197f-4ded-8744-fa442a82a8c9"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: peaceful closed eyes, compact seated pose in lower canvas, shield relaxed with body, empty free hand, exact faction costume and clear margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1224045,
+        "visibleBoundsAbove16": [125, 755, 865, 1499],
+        "edgeMaxAlpha": 1,
+        "sha256": "69a4248c003f734797506f82271d00b0c132128f0ec5faaddd33137c52b2ec21",
+        "bytes": 1450655
+      },
+      "originalPng": "greek-attic-guard-sleeping.png",
+      "projectPath": "v2/card-game/assets/sleep/residents/greek-attic-guard-sleeping.webp",
+      "webp": {
+        "sha256": "00dafaf800ca7b9b6f87ab195a875ab62d4beead3e88622324e2d35c50b294c3",
+        "bytes": 118286,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1224045,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [125, 755, 865, 1499],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-argive-guard",
+      "faction": "argive",
+      "pose": "attack",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with close dark beard, bronze cheek-guard helmet; green cloak with pale laurel border, grey-brown tunic, leather pteruges, brown straps and sandals; green shield with pale horse inside a laurel wreath, brass rim.\nRequested pose: UNARMED ATTACK. A forceful step and single empty free-hand punch toward SCREEN LEFT, readable extended fist and shoulders engaged, other arm retains faction shield close to torso. Both legs and feet natural, stable balance. No weapon in either hand; shield is retained protective gear.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-argive.webp",
+          "sha256": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-b1c67fb8-576b-40d8-b627-07d0f85e36e0.png",
+        "id": "b1c67fb8-576b-40d8-b627-07d0f85e36e0"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct attack action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 816206,
+        "visibleBoundsAbove16": [13, 94, 1004, 1474],
+        "edgeMaxAlpha": 1,
+        "sha256": "deca720b86a311ae5e585e759c5875863d0602d219047066b80950b12e04e418",
+        "bytes": 2460830
+      },
+      "originalPng": "greek-argive-guard-attack.png",
+      "projectPath": "v2/card-game/assets/combat/greek-argive-guard-attack.webp",
+      "webp": {
+        "sha256": "7475c688a5b5d3f31b5ecbcde62c8e685dc9241fc9d59bbdf48442032a18e67e",
+        "bytes": 283174,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 816206,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [13, 94, 1004, 1474],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-argive-guard",
+      "faction": "argive",
+      "pose": "guard",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with close dark beard, bronze cheek-guard helmet; green cloak with pale laurel border, grey-brown tunic, leather pteruges, brown straps and sandals; green shield with pale horse inside a laurel wreath, brass rim.\nRequested pose: GUARD / BRACE. Both knees flexed, grounded stable stance facing SCREEN LEFT, faction shield raised in front of chest to receive a blow from left, empty free hand close to jaw/chest. Distinct guarded silhouette, composed focused face.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-argive.webp",
+          "sha256": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-f9376cc6-1c47-4754-b13f-461428231411.png",
+        "id": "f9376cc6-1c47-4754-b13f-461428231411"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct guard action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 753786,
+        "visibleBoundsAbove16": [54, 65, 928, 1485],
+        "edgeMaxAlpha": 1,
+        "sha256": "80ce64ed73006617d50357306d22ddfe3a573142f40403341e9e907b7c65a0e4",
+        "bytes": 2523552
+      },
+      "originalPng": "greek-argive-guard-guard.png",
+      "projectPath": "v2/card-game/assets/combat/greek-argive-guard-guard.webp",
+      "webp": {
+        "sha256": "204084218bf1ba4d9e594dfd4fe6bdfcde629ef7bfe4d4f2d972584d520a81cb",
+        "bytes": 294252,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 753786,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [54, 65, 928, 1485],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-argive-guard",
+      "faction": "argive",
+      "pose": "hit",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with close dark beard, bronze cheek-guard helmet; green cloak with pale laurel border, grey-brown tunic, leather pteruges, brown straps and sandals; green shield with pale horse inside a laurel wreath, brass rim.\nRequested pose: HIT REACTION. Recoil off balance slightly toward SCREEN RIGHT from an unseen blow arriving from left, pained but intact face, torso twists back, empty free hand spreads to recover balance, shield stays on other arm. Both feet visible, no collapse. No blood, wounds, attacker or effects.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-argive.webp",
+          "sha256": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-7b1e50d5-f7c3-4f30-86ff-06641c909de0.png",
+        "id": "7b1e50d5-f7c3-4f30-86ff-06641c909de0"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct hit action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 796761,
+        "visibleBoundsAbove16": [68, 70, 983, 1485],
+        "edgeMaxAlpha": 1,
+        "sha256": "8f2f2cb82432bfabbad17261903d977ae58c592ee6f51b9957a5d1ae2872e1c0",
+        "bytes": 2453994
+      },
+      "originalPng": "greek-argive-guard-hit.png",
+      "projectPath": "v2/card-game/assets/combat/greek-argive-guard-hit.webp",
+      "webp": {
+        "sha256": "cfd6f4292a56608b7e99ae36e8c430829bb3a7f0ba0f9428b84701d49cc66257",
+        "bytes": 296890,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 796761,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [68, 70, 983, 1485],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-argive-guard",
+      "faction": "argive",
+      "pose": "sleeping",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with close dark beard, bronze cheek-guard helmet; green cloak with pale laurel border, grey-brown tunic, leather pteruges, brown straps and sandals; green shield with pale horse inside a laurel wreath, brass rim.\nRequested pose: PEACEFUL SLEEP. Seated low on the invisible ground with naturally folded bent legs, upper body relaxed and head gently bowed facing SCREEN LEFT, both eyes completely CLOSED. Empty free hand rests on lap; faction shield rests relaxed against knees/body, supported by its arm. No bed, pillow, chair, blanket or floor. Crucial game geometry: preserve exactly the physical head/body scale implied by the standing source uniformly scaled to a 1024x1536 canvas. Do not enlarge the seated person to fill height. STRICT PLACEMENT: seated hair/helmet/crest top at y780, bottom sole at y1460; total seated figure height ONLY 680 pixels on the 1536-pixel canvas, centered horizontally. Upper 760 pixels completely empty transparent. Human head approximately 150–170 pixels from hair/helmet top to chin, not 250 pixels. Make the full entire person SMALL in the bottom half of this tall canvas, with broad clear transparent upper area. Never crop or zoom in. This intentional unused upper space is essential. Preserve anatomy, settled cloth, peaceful expression.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-argive.webp",
+          "sha256": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-b9cf7fba-bb8f-40ec-8af9-29c73df058bd.png",
+        "id": "b9cf7fba-bb8f-40ec-8af9-29c73df058bd"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: peaceful closed eyes, compact seated pose in lower canvas, shield relaxed with body, empty free hand, exact faction costume and clear margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1216581,
+        "visibleBoundsAbove16": [111, 778, 913, 1494],
+        "edgeMaxAlpha": 1,
+        "sha256": "85396e8df5451025ec02ca6f7d525c7b8339ec36bffefb814313810fb03ef2cb",
+        "bytes": 1497044
+      },
+      "originalPng": "greek-argive-guard-sleeping.png",
+      "projectPath": "v2/card-game/assets/sleep/residents/greek-argive-guard-sleeping.webp",
+      "webp": {
+        "sha256": "c3aadcb4c8121ea0aebe82bcc8bc5f806d888031222151db807bc60116c5ec80",
+        "bytes": 124828,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1216581,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [111, 778, 913, 1494],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-spartan-guard",
+      "faction": "spartan",
+      "pose": "attack",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with short dark beard, bronze cheek-guard helmet with red crest; deep red wool mantle with cream Greek-key border, grey-brown tunic, leather pteruges, brown straps and sandals; red shield with large pale Greek lambda emblem, brass rim.\nRequested pose: UNARMED ATTACK. A forceful step and single empty free-hand punch toward SCREEN LEFT, readable extended fist and shoulders engaged, other arm retains faction shield close to torso. Both legs and feet natural, stable balance. No weapon in either hand; shield is retained protective gear.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-spartan.webp",
+          "sha256": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-f2b513e8-7e13-4083-8b85-7da5753549b9.png",
+        "id": "f2b513e8-7e13-4083-8b85-7da5753549b9"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct attack action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 753397,
+        "visibleBoundsAbove16": [13, 66, 994, 1492],
+        "edgeMaxAlpha": 1,
+        "sha256": "0aa134bc1cf8285e25c272100541bcfff287c50a0084ef017d5a550a00e2d68d",
+        "bytes": 2501362
+      },
+      "originalPng": "greek-spartan-guard-attack.png",
+      "projectPath": "v2/card-game/assets/combat/greek-spartan-guard-attack.webp",
+      "webp": {
+        "sha256": "061c6d30dc1249e0aa01edd07562c333a9c09bb0ad170fa94b29aff3e3b6618b",
+        "bytes": 284604,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 753397,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [13, 66, 994, 1492],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-spartan-guard",
+      "faction": "spartan",
+      "pose": "guard",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with short dark beard, bronze cheek-guard helmet with red crest; deep red wool mantle with cream Greek-key border, grey-brown tunic, leather pteruges, brown straps and sandals; red shield with large pale Greek lambda emblem, brass rim.\nRequested pose: GUARD / BRACE. Both knees flexed, grounded stable stance facing SCREEN LEFT, faction shield raised in front of chest to receive a blow from left, empty free hand close to jaw/chest. Distinct guarded silhouette, composed focused face.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-spartan.webp",
+          "sha256": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-98ec4801-11f9-4f74-b192-58ce9606a260.png",
+        "id": "98ec4801-11f9-4f74-b192-58ce9606a260"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct guard action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 704475,
+        "visibleBoundsAbove16": [69, 26, 961, 1512],
+        "edgeMaxAlpha": 1,
+        "sha256": "319a5f418ab0fdac811817c8db2dbcce34e3d1ea4cbeef2a3d5c5f66bfa134a0",
+        "bytes": 2546311
+      },
+      "originalPng": "greek-spartan-guard-guard.png",
+      "projectPath": "v2/card-game/assets/combat/greek-spartan-guard-guard.webp",
+      "webp": {
+        "sha256": "5f9c5aac99d54da19c38030f5053f0893355fe100d3850a52553f17b7b299225",
+        "bytes": 299408,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 704475,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [69, 26, 961, 1512],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-spartan-guard",
+      "faction": "spartan",
+      "pose": "hit",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with short dark beard, bronze cheek-guard helmet with red crest; deep red wool mantle with cream Greek-key border, grey-brown tunic, leather pteruges, brown straps and sandals; red shield with large pale Greek lambda emblem, brass rim.\nRequested pose: HIT REACTION. Recoil off balance slightly toward SCREEN RIGHT from an unseen blow arriving from left, pained but intact face, torso twists back, empty free hand spreads to recover balance, shield stays on other arm. Both feet visible, no collapse. No blood, wounds, attacker or effects.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-spartan.webp",
+          "sha256": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-4fa6f0b7-2c60-41be-886a-49498e06f730.png",
+        "id": "4fa6f0b7-2c60-41be-886a-49498e06f730"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct hit action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 819796,
+        "visibleBoundsAbove16": [56, 44, 989, 1504],
+        "edgeMaxAlpha": 1,
+        "sha256": "0f42649d75c8ac191b656062af2bc577f39c5c519bc799cdcfc8f446d51da4e9",
+        "bytes": 2433555
+      },
+      "originalPng": "greek-spartan-guard-hit.png",
+      "projectPath": "v2/card-game/assets/combat/greek-spartan-guard-hit.webp",
+      "webp": {
+        "sha256": "e8fc99692386684a6540e0621aa8ee9db548026d801a9bc05186a949cf2c3f8a",
+        "bytes": 278816,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 819796,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [56, 44, 989, 1504],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-spartan-guard",
+      "faction": "spartan",
+      "pose": "sleeping",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with short dark beard, bronze cheek-guard helmet with red crest; deep red wool mantle with cream Greek-key border, grey-brown tunic, leather pteruges, brown straps and sandals; red shield with large pale Greek lambda emblem, brass rim.\nRequested pose: PEACEFUL SLEEP. Seated low on the invisible ground with naturally folded bent legs, upper body relaxed and head gently bowed facing SCREEN LEFT, both eyes completely CLOSED. Empty free hand rests on lap; faction shield rests relaxed against knees/body, supported by its arm. No bed, pillow, chair, blanket or floor. Crucial game geometry: preserve exactly the physical head/body scale implied by the standing source uniformly scaled to a 1024x1536 canvas. Do not enlarge the seated person to fill height. STRICT PLACEMENT: seated hair/helmet/crest top at y780, bottom sole at y1460; total seated figure height ONLY 680 pixels on the 1536-pixel canvas, centered horizontally. Upper 760 pixels completely empty transparent. Human head approximately 150–170 pixels from hair/helmet top to chin, not 250 pixels. Make the full entire person SMALL in the bottom half of this tall canvas, with broad clear transparent upper area. Never crop or zoom in. This intentional unused upper space is essential. Preserve anatomy, settled cloth, peaceful expression.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-spartan.webp",
+          "sha256": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-e8688042-e37f-46fe-9536-827184906b53.png",
+        "id": "e8688042-e37f-46fe-9536-827184906b53"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: peaceful closed eyes, compact seated pose in lower canvas, shield relaxed with body, empty free hand, exact faction costume and clear margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1270002,
+        "visibleBoundsAbove16": [168, 764, 847, 1488],
+        "edgeMaxAlpha": 0,
+        "sha256": "0bf6d521348bd69e82b41f2f15f0e7512aa6a75ba5305edf5fc81cecd4763423",
+        "bytes": 1417063
+      },
+      "originalPng": "greek-spartan-guard-sleeping.png",
+      "projectPath": "v2/card-game/assets/sleep/residents/greek-spartan-guard-sleeping.webp",
+      "webp": {
+        "sha256": "425aebae97ac7b64c0c958e52ecd346bbeace7e2dae9bb67b5cffc2415cb08f5",
+        "bytes": 116372,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1270002,
+        "edgeMaxAlpha": 0,
+        "visibleBoundsAbove16": [168, 764, 847, 1488],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-oedipus-guard",
+      "faction": "oedipus",
+      "pose": "attack",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with dark curly hair and short curly beard, gold woven headband; ivory cream cloak with indigo olive branches, dark slate tunic, leather pteruges, brown straps and sandals; ivory shield with indigo olive branch, indigo rim.\nRequested pose: UNARMED ATTACK. A forceful step and single empty free-hand punch toward SCREEN LEFT, readable extended fist and shoulders engaged, other arm retains faction shield close to torso. Both legs and feet natural, stable balance. No weapon in either hand; shield is retained protective gear.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-oedipus.webp",
+          "sha256": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-0e6f86e6-ac80-49bf-a317-3ec257297e2c.png",
+        "id": "0e6f86e6-ac80-49bf-a317-3ec257297e2c"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct attack action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 809835,
+        "visibleBoundsAbove16": [10, 92, 1008, 1480],
+        "edgeMaxAlpha": 1,
+        "sha256": "012c51b4bc9c757ae34884a3cb9fdd96d5304509eccc0361829ec34e85726eb1",
+        "bytes": 2519127
+      },
+      "originalPng": "greek-oedipus-guard-attack.png",
+      "projectPath": "v2/card-game/assets/combat/greek-oedipus-guard-attack.webp",
+      "webp": {
+        "sha256": "3152da0fe30d5ba377afc80a1fa55b10278ab8422998b1ee99eb321dd1248c6a",
+        "bytes": 295270,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 809835,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [10, 92, 1008, 1480],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-oedipus-guard",
+      "faction": "oedipus",
+      "pose": "guard",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with dark curly hair and short curly beard, gold woven headband; ivory cream cloak with indigo olive branches, dark slate tunic, leather pteruges, brown straps and sandals; ivory shield with indigo olive branch, indigo rim.\nRequested pose: GUARD / BRACE. Both knees flexed, grounded stable stance facing SCREEN LEFT, faction shield raised in front of chest to receive a blow from left, empty free hand close to jaw/chest. Distinct guarded silhouette, composed focused face.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-oedipus.webp",
+          "sha256": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-0ee18e14-222b-4ee0-a598-bc2abcc4a03c.png",
+        "id": "0ee18e14-222b-4ee0-a598-bc2abcc4a03c"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct guard action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 807980,
+        "visibleBoundsAbove16": [78, 49, 875, 1492],
+        "edgeMaxAlpha": 1,
+        "sha256": "1e580057a1f7c9ae686c6e680aebc68094d2f3870377c1695c67c6b2be21775d",
+        "bytes": 2488458
+      },
+      "originalPng": "greek-oedipus-guard-guard.png",
+      "projectPath": "v2/card-game/assets/combat/greek-oedipus-guard-guard.webp",
+      "webp": {
+        "sha256": "915efe1d4ef3b6a32588eacf18699b813aed405985eb0d94641bbc0de2e71f8b",
+        "bytes": 289584,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 807980,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [78, 49, 875, 1492],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-oedipus-guard",
+      "faction": "oedipus",
+      "pose": "hit",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with dark curly hair and short curly beard, gold woven headband; ivory cream cloak with indigo olive branches, dark slate tunic, leather pteruges, brown straps and sandals; ivory shield with indigo olive branch, indigo rim.\nRequested pose: HIT REACTION. Recoil off balance slightly toward SCREEN RIGHT from an unseen blow arriving from left, pained but intact face, torso twists back, empty free hand spreads to recover balance, shield stays on other arm. Both feet visible, no collapse. No blood, wounds, attacker or effects.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-oedipus.webp",
+          "sha256": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-6128d746-85a4-4975-b106-4946b9876a07.png",
+        "id": "6128d746-85a4-4975-b106-4946b9876a07"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: distinct hit action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 816171,
+        "visibleBoundsAbove16": [64, 68, 981, 1501],
+        "edgeMaxAlpha": 1,
+        "sha256": "51992386aa256445ffe5282ea9ebfe11a9bc9faf92ad3253195654b44911a09e",
+        "bytes": 2500948
+      },
+      "originalPng": "greek-oedipus-guard-hit.png",
+      "projectPath": "v2/card-game/assets/combat/greek-oedipus-guard-hit.webp",
+      "webp": {
+        "sha256": "0ebbaff4f4fc8b5aa9fb1f6e95fa76e69bdc6e2b9243ebb49b90380ba6f582d0",
+        "bytes": 297472,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 816171,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [64, 68, 981, 1501],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-oedipus-guard",
+      "faction": "oedipus",
+      "pose": "sleeping",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult olive man with dark curly hair and short curly beard, gold woven headband; ivory cream cloak with indigo olive branches, dark slate tunic, leather pteruges, brown straps and sandals; ivory shield with indigo olive branch, indigo rim.\nRequested pose: PEACEFUL SLEEP. Seated low on the invisible ground with naturally folded bent legs, upper body relaxed and head gently bowed facing SCREEN LEFT, both eyes completely CLOSED. Empty free hand rests on lap; faction shield rests relaxed against knees/body, supported by its arm. No bed, pillow, chair, blanket or floor. Crucial game geometry: preserve exactly the physical head/body scale implied by the standing source uniformly scaled to a 1024x1536 canvas. Do not enlarge the seated person to fill height. STRICT PLACEMENT: seated hair/helmet/crest top at y780, bottom sole at y1460; total seated figure height ONLY 680 pixels on the 1536-pixel canvas, centered horizontally. Upper 760 pixels completely empty transparent. Human head approximately 150–170 pixels from hair/helmet top to chin, not 250 pixels. Make the full entire person SMALL in the bottom half of this tall canvas, with broad clear transparent upper area. Never crop or zoom in. This intentional unused upper space is essential. Preserve anatomy, settled cloth, peaceful expression.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-oedipus.webp",
+          "sha256": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-6f800593-6c5a-41ac-9ea8-97e2100828d3.png",
+        "id": "6f800593-6c5a-41ac-9ea8-97e2100828d3"
+      },
+      "revision": null,
+      "visualReview": "Reviewed individually: peaceful closed eyes, compact seated pose in lower canvas, shield relaxed with body, empty free hand, exact faction costume and clear margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1159783,
+        "visibleBoundsAbove16": [104, 705, 920, 1483],
+        "edgeMaxAlpha": 0,
+        "sha256": "ed1a16c5bb293292464b622c899b39f5143afd170e4658a8b80ebd2546fe16ea",
+        "bytes": 1637771
+      },
+      "originalPng": "greek-oedipus-guard-sleeping.png",
+      "projectPath": "v2/card-game/assets/sleep/residents/greek-oedipus-guard-sleeping.webp",
+      "webp": {
+        "sha256": "62eda23e6c13175452f30b38977d49fa1d691fa9ef509b778134a0db08d2eba5",
+        "bytes": 152184,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1159783,
+        "edgeMaxAlpha": 0,
+        "visibleBoundsAbove16": [104, 705, 920, 1483],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-theban-guard",
+      "faction": "theban",
+      "pose": "sleeping",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: identity-preserve. Asset type: production historical Greek game character sprite, one full-body pose. Image 1 is the exact character identity and costume reference. Transform only pose and natural facial expression. Retain the exact person, face, sex, adult age, skin tone, hair, helmet/headband, faction palette, shield shape/emblem, cloth borders, belt, leather straps, sandals and any already sheathed costume gear. Keep shield on its existing arm; free hand EMPTY. Painted realistic gouache/oil fantasy historical illustration matching the source's fine earthy texture and lighting, no change of rendering style. Native three-quarter facing SCREEN LEFT. Single person, entire head/helmet/crest, shield, fingers, cloak and both feet fully within frame with clear safe margins. Output 1024x1536 portrait PNG with genuine transparent alpha background and alpha gaps between limbs. Body/gear fully opaque. No drawn floor, scenery, ground shadow, vignette, haze, text, labels, border or watermark. No spear, sword or other weapon in hand; do not add a weapon.\nIdentity details: adult woman, warm olive skin, stern narrow face, dark hair in a low bun, braided gold cloth headband; Tyrian purple mantle with cream Greek-key borders, grey linen tunic, brown leather straps and sandals; purple shield with seven pale little gate icons in two rows, brass rim.\nRequested pose: PEACEFUL SLEEP. Seated low on the invisible ground with naturally folded bent legs, upper body relaxed and head gently bowed facing SCREEN LEFT, both eyes completely CLOSED. Empty free hand rests on lap; faction shield rests relaxed against knees/body, supported by its arm. No bed, pillow, chair, blanket or floor. Crucial game geometry: preserve exactly the physical head/body scale implied by the standing source uniformly scaled to a 1024x1536 canvas. Do not enlarge the seated person to fill height. STRICT PLACEMENT: seated hair/helmet/crest top at y780, bottom sole at y1460; total seated figure height ONLY 680 pixels on the 1536-pixel canvas, centered horizontally. Upper 760 pixels completely empty transparent. Human head approximately 150–170 pixels from hair/helmet top to chin, not 250 pixels. Make the full entire person SMALL in the bottom half of this tall canvas, with broad clear transparent upper area. Never crop or zoom in. This intentional unused upper space is essential. Preserve anatomy, settled cloth, peaceful expression.\nImage 2 is ONLY a canvas/scale/placement guide showing a different blue guard. Match that image's small seated figure size, head scale and low baseline, with ample empty upper transparency. All facial identity, purple costume and seven-gate shield MUST come from image 1, never from image 2. Keep the Theban woman a woman.",
+      "references": [
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-theban.webp",
+          "sha256": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
+        },
+        {
+          "kind": "generated-intermediate",
+          "basename": "exec-a93ad285-197f-4ded-8744-fa442a82a8c9.png",
+          "generationId": "a93ad285-197f-4ded-8744-fa442a82a8c9",
+          "sha256": "69a4248c003f734797506f82271d00b0c132128f0ec5faaddd33137c52b2ec21"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-d851a7b3-e808-457e-ab17-008593ed317d.png",
+        "id": "d851a7b3-e808-457e-ab17-008593ed317d"
+      },
+      "revision": "Geometry correction; first seated version too large.",
+      "visualReview": "Reviewed individually: peaceful closed eyes, compact seated pose in lower canvas, shield relaxed with body, empty free hand, exact faction costume and clear margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1220362,
+        "visibleBoundsAbove16": [125, 754, 889, 1498],
+        "edgeMaxAlpha": 1,
+        "sha256": "b9ac2a6f9ee62422614c529e7971e73bd79e04ed2dc6183e27b0339045ffdae7",
+        "bytes": 1456234
+      },
+      "originalPng": "greek-theban-guard-sleeping.png",
+      "projectPath": "v2/card-game/assets/sleep/residents/greek-theban-guard-sleeping.webp",
+      "webp": {
+        "sha256": "a634a8aef532afefcff19fb6fdf7393dbbb5a168896299945386591b05a2f2b4",
+        "bytes": 116682,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 1220362,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [125, 754, 889, 1498],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    },
+    {
+      "actor": "greek-theban-guard",
+      "faction": "theban",
+      "pose": "hit",
+      "selected": true,
+      "nativeFacing": "left",
+      "prompt": "Use case: precise-object-edit. Asset type: historical Greek game character transparent sprite. Image 1 is the EDIT TARGET: the Theban woman's existing HIT REACTION sprite. Image 2 is her original identity/shield reference. Make ONE tiny correction ONLY: the purple shield in image1 currently shows six pale little gate/tower icons. Correct the shield paint so it shows EXACTLY SEVEN pale little gate/tower icons arranged THREE in the upper row and FOUR in the lower row, like the seven-gate faction emblem. Keep every other part of image1 unchanged: exact woman's face, hair, golden braid headband, pained expression, off-balance pose, empty free hand and fingers, shield outline/placement/size, body anatomy, feet, purple cloak folds and cream borders, grey tunic, straps, sheathed costume gear, sandals, lighting, texture and full 1024x1536 canvas. Preserve genuine transparent alpha exterior and limb gaps. No backdrop, floor, shadow, text, new objects or weapons in hands. Do not crop, zoom or change framing. The only new paint is the corrected seven-icon arrangement INSIDE the existing shield.",
+      "references": [
+        {
+          "kind": "generated-intermediate",
+          "basename": "exec-aed4dc48-8c93-4cbe-a2f9-d8d1ed17bd07.png",
+          "generationId": "aed4dc48-8c93-4cbe-a2f9-d8d1ed17bd07",
+          "sha256": "9110bf1952e5910357e86f45cfc36f53771971bbca8fdfcf2ee7ac4e66a93210"
+        },
+        {
+          "kind": "repository",
+          "path": "v2/card-game/assets/greek-drama/guard-theban.webp",
+          "sha256": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
+        }
+      ],
+      "generation": {
+        "tool": "built-in image_gen",
+        "basename": "exec-79fa08a1-8420-4239-923a-d1cddc3fa17d.png",
+        "id": "79fa08a1-8420-4239-923a-d1cddc3fa17d"
+      },
+      "revision": "Correct seven-gate emblem only; first hit sprite had six icons.",
+      "visualReview": "Reviewed individually: distinct hit action, native left facing, faction identity and shield retained, empty free hand, whole body with safe margins.",
+      "png": {
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 833206,
+        "visibleBoundsAbove16": [70, 82, 961, 1497],
+        "edgeMaxAlpha": 1,
+        "sha256": "8fabb35497c2f58339c4b1af948d47d033165114deac21b05ee2d75479609082",
+        "bytes": 2343856
+      },
+      "originalPng": "greek-theban-guard-hit.png",
+      "projectPath": "v2/card-game/assets/combat/greek-theban-guard-hit.webp",
+      "webp": {
+        "sha256": "848092b29f97332ab1191fecb4c35ef1371a46b9236c4e00b35612653d686b41",
+        "bytes": 223056,
+        "width": 1024,
+        "height": 1536,
+        "format": "webp",
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaMax": 254,
+        "transparentPixels": 833206,
+        "edgeMaxAlpha": 1,
+        "visibleBoundsAbove16": [70, 82, 961, 1497],
+        "conversion": "Sharp: WebP quality88 alphaQuality100 effort6; no resize or crop"
+      }
+    }
+  ]
+}
