@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { nameOf } from "../v2/card-game/world/catalog.mjs";
@@ -39,6 +39,17 @@ describe("a form that becomes another person", () => {
     at(s, ismene, 11);
     expect(figures(s)).toEqual([tiresias]);
     expect(s.became).toEqual({ [ismene]: tiresias });
+  });
+
+  it("keeps her talks in order under his name", () => {
+    const s = world();
+    s.eventSeq = Math.max(s.eventSeq, 1);
+    s.conversations = [{ actors: [ismene, "greek-shipmaster"], seq: 1, turn: 0 }];
+    s.items[token].holder = ismene;
+    at(at(s, ismene, 4), ismene, 6);
+    expect(s.conversations[0].actors).toEqual(["greek-shipmaster", tiresias]);
+    expect(() => validateWorld(s)).not.toThrow();
+    expect(unbecome(s).conversations[0].actors).toEqual([ismene, "greek-shipmaster"]);
   });
 
   it("keeps her place, trust and memories under his name and pronouns", () => {

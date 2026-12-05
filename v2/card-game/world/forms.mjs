@@ -38,8 +38,13 @@ function swapIds(v, from, to) {
   if (y) v[from] = y[0];
 }
 
-function become(s, from, to) {
+function swapActors(s, from, to) {
   swapIds(s, from, to);
+  for (const row of s.conversations || []) row.actors.sort();
+}
+
+function become(s, from, to) {
+  swapActors(s, from, to);
   s.actors[from].place = packPeople[from].place;
   for (const item of Object.values(s.items)) if (item.holder === from) item.holder = to;
   if (s.actors[from].heldItem) s.actors[from].heldItem = null;
@@ -51,7 +56,7 @@ function become(s, from, to) {
 export function unbecome(world) {
   const s = structuredClone(world);
   for (const [from, to] of Object.entries(world.became ?? {})) {
-    swapIds(s, from, to);
+    swapActors(s, from, to);
     const index = packPeople[from].poses.findIndex((pose) => pose.becomes === to);
     s.actors[from].primed = { ...s.actors[from].primed, [index]: -1 };
   }
