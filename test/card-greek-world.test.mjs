@@ -91,6 +91,21 @@ const recordedAftermath = {
   "greek-story-aeschylus-agamemnon-first-answer": { former: "greek-argos-palace-wine" },
   "greek-story-euripides-phoenician-women-first-answer": { former: "greek-jocasta-rooms-wine" },
   "greek-story-euripides-bacchae-first-answer": { former: "greek-bacchae-libation-cup" },
+  "greek-story-sophocles-philoctetes-second-answer": { former: "greek-lemnos-neoptolemus-water" },
+  "greek-story-euripides-medea-second-answer": { former: "greek-corinth-departure-basket" },
+  "greek-story-euripides-iphigenia-at-aulis-second-answer": { former: "greek-aulis-olives" },
+  "greek-story-sophocles-women-of-trachis-second-answer": { former: "greek-trachis-guard-ration" },
+  "greek-story-sophocles-philoctetes-first-answer": { former: "greek-lemnos-crew-food" },
+  "greek-story-sophocles-oedipus-tyrannus-second-answer": { former: "greek-oedipus-court-cheese" },
+  "greek-story-euripides-trojan-women-second-answer": { former: "greek-troy-water" },
+  "greek-story-euripides-tauris-second-answer": { former: "greek-tauris-water" },
+  "greek-story-euripides-medea-first-answer": { former: "greek-corinth-olives" },
+  "greek-story-euripides-iphigenia-at-aulis-first-answer": { former: "greek-aulis-waiting-tent-water" },
+  "greek-story-euripides-ion-second-answer": { former: "greek-ion-court-honey" },
+  "greek-story-euripides-hecuba-first-answer": { former: "greek-thrace-libation-cup" },
+  "greek-story-euripides-bacchae-second-answer": { former: "greek-cithaeron-cheese" },
+  "greek-story-aeschylus-prometheus-bound-second-answer": { former: "greek-scythian-crag-water" },
+  "greek-story-aeschylus-persians-first-answer": { former: "greek-susa-council-barley" },
   "greek-story-euripides-heracles-second-answer": {
     former: "greek-theban-messenger-pledge",
     text: "The messenger accepts Megara’s pledge and grants the children time to remain inside.",
@@ -164,6 +179,7 @@ const localFollowups = [
     scene: "greek-story-euripides-tauris",
     resident: "greek-story-euripides-tauris-first",
     response: "greek-tauris-entrust-letter",
+    item: "greek-shelter-blanket",
     entrustsProp: false,
   },
 ];
@@ -244,7 +260,7 @@ describe("the world of the Greek plays", () => {
   });
 
   it("preserves a revision 38 gift and enables its new branch-specific aftermath", () => {
-    const work = PACK_DEF.works.find(({ id }) => id === "euripides-medea");
+    const work = PACK_DEF.works.find(({ id }) => id === "aristophanes-wasps");
     const [place] = work.placeIds;
     const [hear, answer] = work.hookChoiceIds.map((id) => choices.get(id));
     const object = playProp(
@@ -456,14 +472,14 @@ describe("the world of the Greek plays", () => {
 
   it.each(localFollowups)(
     "lets a listener ask the resident to act at $place",
-    ({ place, scene, resident, response, entrustsProp }) => {
+    ({ place, scene, resident, response, item, entrustsProp }) => {
       const first = `${scene}-first`;
       const second = `${scene}-second`;
-      const item = `${scene}-object`;
       const hear = choices.get(`${scene}-hear`);
       const speaker = { actor: "vale", target: resident };
       const nextReply = (t) => packTalkChoice(t.s, speaker)?.choiceId;
-      const start = traveler(fixtureAt(place)).talk(first).take(item);
+      const start = traveler(fixtureAt(place)).talk(first);
+      start.s = handOver(start.s, item);
       const alternate = start.fork().give(item, second);
       expect(nextReply(alternate)).not.toBe(response);
 

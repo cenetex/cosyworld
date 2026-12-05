@@ -167,7 +167,7 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
   t.talk(first);
   const bond = "greek-acharnae-sign-household-bond";
   expect(storyState(t.s).receipts[bond]).toBe(t.s.turn);
-  expect(lastTalk(t.s, "vale").text).toContain("from his own press");
+  expect(lastTalk(t.s, "vale").text).toContain("on his account");
   const expected = structuredClone(storyState(t.s));
   const [[, settlement]] = recapOf(t.s, stem);
   t.s = waitLiving(t.s, first);

@@ -5,10 +5,9 @@ import { handOver } from "./helpers/greek-objects.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
 const pack = packDefinition("greek-drama");
-const BARLEY = "greek-acharnae-barley",
-  OLIVES = "greek-acharnae-olives",
-  OIL = "greek-acharnae-oil",
-  AGORA_OLIVES = "greek-agora-olives",
+const GRAIN = "greek-wheat",
+  OIL = "greek-oil-flask",
+  OLIVES = "greek-agora-olives",
   DICAEOPOLIS = "greek-story-aristophanes-acharnians-first",
   MARKET = "greek-acharnae",
   SHRINE = "greek-cithaeron-shrine",
@@ -27,26 +26,13 @@ function at(place) {
 const said = (s, text) => s.log.some((e) => e.text?.includes(text));
 
 describe("Acharnae Market", () => {
-  it("keeps Grain and Olives at the market, back home as soon as they are used", () => {
-    expect(pack.items[BARLEY]).toMatchObject({ home: MARKET, type: "greek-wheat" });
-    expect(pack.items[OLIVES]).toMatchObject({ home: MARKET, type: "greek-agora-olives" });
+  it("has no Oil press: Olives given to Dicaeopolis go home, and the one Oil stays raw", () => {
+    expect(pack.items[OIL]).toMatchObject({ home: "greek-colonus" });
+    expect(pack.items[OIL].locked).toBeUndefined();
     let s = at(MARKET);
-    for (const id of [BARLEY, OLIVES]) expect(s.items[id].holder).toBe(MARKET);
-    s = act(s, { kind: "take", item: OLIVES });
-    s = act(s, { kind: "eat", item: OLIVES });
-    expect(s.usedUp).not.toContain(OLIVES);
-    expect(s.items[OLIVES].holder).toBe(MARKET);
-  });
-
-  it("has Dicaeopolis press Olive Oil from the Agora's olives, which go home", () => {
-    let s = at(MARKET);
-    expect(s.usedUp).toContain(OIL);
-    s.items[AGORA_OLIVES].holder = "vale";
-    s = act(reload(s), { kind: "give", item: AGORA_OLIVES, target: DICAEOPOLIS });
-    expect(s.usedUp).not.toContain(OIL);
-    expect(s.items[OIL].holder).toBe(MARKET);
-    expect(s.items[AGORA_OLIVES].holder).toBe("greek-athens");
-    expect(s.usedUp).not.toContain(AGORA_OLIVES);
+    s.items[OLIVES].holder = "vale";
+    s = act(reload(s), { kind: "give", item: OLIVES, target: DICAEOPOLIS });
+    expect(s.log.some((e) => e.verb === "craft")).toBe(false);
     expect(s.actors["greek-story-aristophanes-frogs-second"].want).toMatchObject({
       kind: "item",
       target: OIL,
@@ -58,10 +44,10 @@ describe("the Cithaeron sanctuary", () => {
   it("is a waystation: Cadmus packs no provisions", () => {
     expect(packThings["greek-cithaeron-basket"]).toBeUndefined();
     let s = at(SHRINE);
-    s.items[BARLEY].holder = "vale";
+    s.items[GRAIN].holder = "vale";
     s.items[OLIVES].holder = "vale";
     s = reload(s);
-    s = act(s, { kind: "give", item: BARLEY, target: CADMUS });
+    s = act(s, { kind: "give", item: GRAIN, target: CADMUS });
     expect(s.log.some((e) => e.verb === "craft")).toBe(false);
   });
 

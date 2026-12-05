@@ -122,14 +122,21 @@ export function ajaxPlea(route = "public") {
   return ajaxMove(world, "greek-greek-camp");
 }
 
+export const AJAX_LINEN = "greek-shelter-blanket";
+export function carryLinen(world) {
+  const next = structuredClone(world);
+  next.items[AJAX_LINEN].holder = "vale";
+  next.usedUp = next.usedUp.filter((id) => id !== AJAX_LINEN);
+  return next;
+}
+
 export function ajaxGrave(route = "public", witness = true) {
   let world = ajaxPlea(route);
   if (route === "appeal" && witness)
     world = ajaxChoice(world, "witness-appeal");
-  for (const item of ["greek-ajax-tools", "greek-ajax-cloth"])
-    world = playOpenDoor(world, "take", { item });
+  world = carryLinen(playOpenDoor(world, "take", { item: "greek-ajax-tools" }));
   world = ajaxMove(world, "greek-ajax-grave");
-  for (const item of ["greek-ajax-tools", "greek-ajax-cloth"])
+  for (const item of ["greek-ajax-tools", AJAX_LINEN])
     world = playOpenDoor(world, "drop", { item, target: "greek-ajax-grave" });
   world = ajaxChoice(world, "prepare-grave");
   return ajaxChoice(world, "lay-cloth");

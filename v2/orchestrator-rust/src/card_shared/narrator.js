@@ -2430,7 +2430,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 83,
+        revision: 84,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6343,7 +6343,7 @@
             seed: "Io asks for help with the dispute at The Scythian Crag.",
             text: "Hera\u2019s gadfly drives me from country to country. Prometheus has told me the crossings from this crag. I can set out with his directions now, or the Oceanid can wait at the fork and tell travelers where to start.",
             values: {
-              "greek-story-euripides-tauris-object": 5,
+              "greek-shelter-blanket": 5,
               "greek-healing-earth": 6
             },
             want: {
@@ -6569,7 +6569,7 @@
               step: {
                 verb: "lay",
                 items: [
-                  "greek-wool-bale"
+                  "greek-wool-fillets"
                 ]
               }
             },
@@ -6705,11 +6705,11 @@
             seed: "The Servant of Alcestis asks for help with the dispute at The House of Admetus at Pherae.",
             text: "I keep watch beside Alcestis, who died in Admetus\u2019s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
             values: {
-              "greek-lustral-water": 6
+              "greek-water-jar": 6
             },
             want: {
               kind: "item",
-              target: "greek-lustral-water"
+              target: "greek-water-jar"
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6760,11 +6760,11 @@
             seed: "Medea\u2019s Nurse asks for help with the dispute at Medea\u2019s House in Corinth.",
             text: "I have one day to get the children out before Creon\u2019s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens. The boys need linen against the sea wind.",
             values: {
-              "greek-trachis-linen": 6
+              "greek-shelter-blanket": 6
             },
             want: {
               kind: "item",
-              target: "greek-trachis-linen"
+              target: "greek-shelter-blanket"
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -6944,7 +6944,7 @@
             standoffs: false,
             seed: "Agamemnon has a stake in the dispute at Thracian Shore.",
             values: {
-              "greek-story-euripides-iphigenia-at-aulis-object": 5,
+              "greek-shelter-blanket": 5,
               "greek-muster-seal": 6
             },
             want: {
@@ -7040,7 +7040,7 @@
               step: {
                 verb: "lay",
                 items: [
-                  "greek-bordered-cloak"
+                  "greek-shelter-blanket"
                 ]
               }
             },
@@ -7142,7 +7142,7 @@
             text: "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus\u2019s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
             values: {
               "greek-olive-sprig": 2,
-              "greek-wool-bale": 2
+              "greek-wool-fillets": 2
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -7273,8 +7273,8 @@
             place: "greek-cithaeron-shrine",
             home: "greek-cithaeron-shrine",
             values: {
-              "greek-acharnae-barley": 2,
-              "greek-acharnae-olives": 2
+              "greek-wheat": 2,
+              "greek-agora-olives": 2
             },
             anchored: {
               while: [
@@ -7420,7 +7420,7 @@
             seed: "Rhesus\u2019s Charioteer asks for help with the dispute at Trojan Night Camp.",
             text: "Rhesus lies dead and his horses are gone. Come to my mat at the start of the night watch and I\u2019ll tell you what I saw.",
             values: {
-              "greek-story-euripides-trojan-women-object": 5
+              "greek-shelter-blanket": 5
             },
             want: {
               kind: "item",
@@ -7756,7 +7756,7 @@
             standoffs: false,
             seed: "Hermes has a stake in the dispute at The Divine Heights.",
             values: {
-              "greek-story-aristophanes-frogs-object": 5,
+              "greek-jurors-pay": 5,
               "greek-gold-cup": 6
             },
             want: {
@@ -7978,11 +7978,11 @@
             seed: "Euripides has a stake in the dispute at The Underworld Landing.",
             values: {
               "greek-story-aristophanes-thesmophoria-object": 5,
-              "greek-acharnae-oil": 6
+              "greek-oil-flask": 6
             },
             want: {
               kind: "item",
-              target: "greek-acharnae-oil"
+              target: "greek-oil-flask"
             },
             tastes: {
               likes: "a traveler who hears both sides",
@@ -8368,9 +8368,17 @@
           "greek-shelter-blanket": {
             name: "Linen",
             holder: "greek-piraeus",
-            home: "greek-piraeus",
+            home: "greek-trachis",
             art: "assets/greek-drama/funeral-cloth.png",
-            seed: "A length of plain linen, woven for a blanket, a shroud or a cloak."
+            seed: "A length of plain linen, woven for a blanket, a shroud or a cloak.",
+            locked: {
+              by: "greek-story-sophocles-women-of-trachis-first",
+              consumes: [
+                "greek-wool-fillets",
+                "greek-loom"
+              ]
+            },
+            absentReturn: true
           },
           "greek-ajax-shield": {
             name: "Ajax\u2019s Shield",
@@ -8384,19 +8392,6 @@
                 value: true
               }
             ]
-          },
-          "greek-ajax-cloth": {
-            type: "greek-shelter-blanket",
-            holder: "greek-greek-camp",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-ajax-open",
-                value: true
-              }
-            ],
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-ajax-tools": {
             name: "The Camp\u2019s Grave Tools",
@@ -8496,29 +8491,6 @@
             art: "assets/greek-drama/repertoire-greek-story-euripides-alcestis-object.webp",
             seed: "The object The Servant of Alcestis asks you to bring to the dispute."
           },
-          "greek-story-euripides-medea-object": {
-            type: "greek-shelter-blanket",
-            holder: "greek-troezen",
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-hippolytus-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-hippolytus-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ],
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
-          },
           "greek-story-euripides-hecuba-object": {
             name: "Polydorus\u2019s Gold",
             holder: "greek-tauris",
@@ -8543,18 +8515,6 @@
             art: "assets/greek-drama/repertoire-greek-story-euripides-hecuba-object.webp",
             seed: "The object Hecuba asks you to bring to the dispute."
           },
-          "greek-story-euripides-trojan-women-object": {
-            type: "greek-shelter-blanket",
-            holder: "greek-story-euripides-rhesus-first",
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
-          },
-          "greek-story-euripides-tauris-object": {
-            type: "greek-shelter-blanket",
-            holder: "greek-story-aeschylus-prometheus-bound-first",
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
-          },
           "greek-story-euripides-ion-object": {
             name: "Delphic cradle basket",
             holder: "greek-story-aeschylus-eumenides-first",
@@ -8566,19 +8526,6 @@
             holder: "greek-story-euripides-phoenician-women-first",
             art: "assets/greek-drama/repertoire-greek-story-euripides-bacchae-object.webp",
             seed: "The object Cadmus asks you to bring to the dispute."
-          },
-          "greek-story-euripides-iphigenia-at-aulis-object": {
-            type: "greek-shelter-blanket",
-            holder: "greek-story-euripides-hecuba-second",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-story-euripides-hecuba-heard",
-                value: true
-              }
-            ],
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
           },
           "greek-story-aristophanes-knights-object": {
             name: "Covered Pantry Basket",
@@ -8653,24 +8600,6 @@
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-object.webp",
             seed: "The object The First Woman asks you to bring to the dispute."
           },
-          "greek-story-aristophanes-frogs-object": {
-            type: "greek-jurors-pay",
-            holder: "greek-story-aristophanes-peace-second",
-            home: "greek-divine-heights",
-            absentReturn: true,
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-story-aristophanes-peace-heard",
-                value: true
-              }
-            ],
-            name: "Obols",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-frogs-object.webp",
-            tags: [
-              "staple"
-            ]
-          },
           "greek-story-aristophanes-wealth-object": {
             name: "Wealth's First Coin",
             holder: "greek-acropolis",
@@ -8694,50 +8623,6 @@
             ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-object.webp",
             seed: "The object Chremylus asks you to bring to the dispute."
-          },
-          "greek-acharnae-household-bond": {
-            type: "greek-oil-flask",
-            holder: "greek-acharnae",
-            home: "greek-acharnae",
-            absentReturn: true,
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-acharnae-household-bond-signed",
-                value: true
-              }
-            ],
-            reservedUntil: [
-              {
-                kind: "choice",
-                key: "greek-acharnae-quay-order",
-                value: "private"
-              }
-            ],
-            name: "Olive Oil",
-            art: "assets/greek-drama/oil-lekythos.png",
-            tags: [
-              "staple"
-            ]
-          },
-          "greek-areopagus-witness-water": {
-            type: "greek-water-jar",
-            holder: "greek-areopagus",
-            home: "greek-areopagus",
-            startsUsed: true,
-            absentReturn: true,
-            requires: [
-              {
-                kind: "receipt",
-                choiceId: "greek-areopagus-open-witness-bench"
-              }
-            ],
-            name: "Water",
-            art: "assets/greek-drama/water-jar.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
           },
           "greek-agora-cheese": {
             name: "Cheese",
@@ -8829,11 +8714,11 @@
             ]
           },
           "greek-wool-fillets": {
-            type: "greek-wool-bale",
-            holder: "greek-cithaeron-shrine",
-            home: "greek-cithaeron-shrine",
             name: "Wool",
-            art: "assets/greek-drama/wool.webp"
+            holder: "greek-cithaeron-shrine",
+            art: "assets/greek-drama/wool.webp",
+            seed: "A bundle of raw wool ready for the loom.",
+            home: "greek-cithaeron-shrine"
           },
           "greek-heralds-wand": {
             name: "Herald\u2019s Wand",
@@ -8890,24 +8775,6 @@
             home: "greek-colonus",
             absentReturn: true
           },
-          "greek-wool-bale": {
-            name: "Wool",
-            holder: "greek-thetis",
-            art: "assets/greek-drama/wool.webp",
-            seed: "A bundle of raw wool ready for the loom.",
-            home: "greek-thetis"
-          },
-          "greek-lustral-water": {
-            type: "greek-water-jar",
-            holder: "greek-delphi",
-            home: "greek-delphi",
-            name: "Water",
-            art: "assets/greek-drama/water-jar.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
           "greek-healing-earth": {
             name: "Healing Earth",
             holder: "greek-lemnos",
@@ -8926,227 +8793,6 @@
             office: "greek-pagasae",
             art: "assets/greek-drama/muster-seal.webp",
             seed: "A seal used to stamp the fleet\u2019s muster orders."
-          },
-          "greek-bordered-cloak": {
-            type: "greek-shelter-blanket",
-            holder: "greek-trojan-camp",
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
-          },
-          "greek-thetis-cheese": {
-            type: "greek-agora-cheese",
-            holder: "greek-thetis",
-            home: "greek-thetis",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-andromache-outcome",
-                value: "second"
-              }
-            ],
-            name: "Cheese",
-            art: "assets/greek-drama/agora-cheese.webp",
-            tags: [
-              "food",
-              "staple"
-            ]
-          },
-          "greek-ion-court-honey": {
-            type: "greek-antigone-grave-honey",
-            holder: "greek-ion-court",
-            home: "greek-ion-court",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-ion-outcome",
-                value: "second"
-              }
-            ],
-            name: "Honey",
-            art: "assets/greek-drama/grove-honey.png",
-            tags: [
-              "food"
-            ]
-          },
-          "greek-corinth-olives": {
-            type: "greek-agora-olives",
-            holder: "greek-corinth",
-            home: "greek-corinth",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-medea-outcome",
-                value: "first"
-              }
-            ],
-            name: "Olives",
-            art: "assets/greek-drama/agora-olives.webp",
-            tags: [
-              "food",
-              "staple"
-            ]
-          },
-          "greek-corinth-departure-basket": {
-            type: "greek-provisions",
-            holder: "greek-corinth",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-medea-outcome",
-                value: "second"
-              }
-            ],
-            home: "greek-corinth",
-            name: "Travel Provisions",
-            art: "assets/greek-drama/provisions.png",
-            tags: [
-              "food",
-              "staple"
-            ]
-          },
-          "greek-eleusis-mothers-rite-cloth": {
-            type: "greek-shelter-blanket",
-            holder: "greek-eleusis",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-eleusis-urn-disposition",
-                value: "altar"
-              }
-            ],
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
-          },
-          "greek-thrace-libation-cup": {
-            type: "greek-gold-cup",
-            holder: "greek-thrace",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-hecuba-outcome",
-                value: "first"
-              }
-            ],
-            name: "Libation Cup",
-            art: "assets/greek-drama/libation-cup.png"
-          },
-          "greek-cithaeron-cheese": {
-            type: "greek-agora-cheese",
-            holder: "greek-cithaeron-shrine",
-            home: "greek-cithaeron-shrine",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-bacchae-outcome",
-                value: "second"
-              }
-            ],
-            name: "Cheese",
-            art: "assets/greek-drama/agora-cheese.webp",
-            tags: [
-              "food",
-              "staple"
-            ]
-          },
-          "greek-aulis-olives": {
-            type: "greek-agora-olives",
-            holder: "greek-aulis",
-            home: "greek-aulis",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-iphigenia-at-aulis-outcome",
-                value: "second"
-              }
-            ],
-            name: "Olives",
-            art: "assets/greek-drama/agora-olives.webp",
-            tags: [
-              "food",
-              "staple"
-            ]
-          },
-          "greek-tauris-water": {
-            type: "greek-water-jar",
-            holder: "greek-tauris",
-            home: "greek-tauris",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-tauris-outcome",
-                value: "second"
-              }
-            ],
-            name: "Water",
-            art: "assets/greek-drama/water-jar.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
-          "greek-troy-water": {
-            type: "greek-water-jar",
-            holder: "greek-troy",
-            home: "greek-troy",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-trojan-women-outcome",
-                value: "second"
-              }
-            ],
-            name: "Water",
-            art: "assets/greek-drama/water-jar.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
-          "greek-aulis-waiting-tent-water": {
-            type: "greek-water-jar",
-            holder: "greek-aulis",
-            home: "greek-aulis",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-iphigenia-at-aulis-outcome",
-                value: "first"
-              }
-            ],
-            name: "Water",
-            art: "assets/greek-drama/water-jar.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
-          "greek-cyclops-silenus-cheese": {
-            type: "greek-agora-cheese",
-            holder: "greek-sicily",
-            home: "greek-sicily",
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-cyclops-outcome",
-                    value: "first"
-                  },
-                  {
-                    kind: "choice",
-                    key: "greek-story-euripides-cyclops-outcome",
-                    value: "second"
-                  }
-                ]
-              }
-            ],
-            name: "Cheese",
-            art: "assets/greek-drama/agora-cheese.webp",
-            tags: [
-              "food",
-              "staple"
-            ]
           },
           "greek-grapes": {
             name: "Grapes",
@@ -9173,22 +8819,6 @@
             ],
             absentReturn: true
           },
-          "greek-press": {
-            name: "Press",
-            holder: "greek-acharnae",
-            home: "greek-acharnae",
-            art: "assets/greek-drama/press.webp",
-            tags: [
-              "staple"
-            ],
-            locked: {
-              by: "greek-story-aristophanes-acharnians-first",
-              consumes: [
-                "greek-bread"
-              ]
-            },
-            absentReturn: true
-          },
           "greek-loom": {
             name: "Loom",
             holder: "greek-trachis",
@@ -9205,41 +8835,6 @@
             },
             absentReturn: true
           },
-          "greek-acharnae-oil": {
-            type: "greek-oil-flask",
-            holder: "greek-acharnae",
-            home: "greek-acharnae",
-            startsUsed: true,
-            locked: {
-              by: "greek-story-aristophanes-acharnians-first",
-              consumes: [
-                "greek-agora-olives",
-                "greek-press"
-              ]
-            },
-            absentReturn: true,
-            name: "Olive Oil",
-            art: "assets/greek-drama/oil-lekythos.png",
-            tags: [
-              "staple"
-            ]
-          },
-          "greek-trachis-linen": {
-            type: "greek-shelter-blanket",
-            holder: "greek-trachis",
-            home: "greek-trachis",
-            startsUsed: true,
-            locked: {
-              by: "greek-story-sophocles-women-of-trachis-first",
-              consumes: [
-                "greek-wool-bale",
-                "greek-loom"
-              ]
-            },
-            absentReturn: true,
-            name: "Linen",
-            art: "assets/greek-drama/funeral-cloth.png"
-          },
           "greek-delphi-wreath": {
             name: "Oracle Wreath",
             holder: "greek-ion-court",
@@ -9252,114 +8847,10 @@
               by: "greek-story-euripides-ion-first",
               consumes: [
                 "greek-olive-sprig",
-                "greek-wool-bale"
+                "greek-wool-fillets"
               ]
             },
             absentReturn: true
-          },
-          "greek-argive-barley-cakes": {
-            type: "greek-wheat",
-            holder: "greek-argolid-road",
-            home: "greek-argolid-road",
-            absentReturn: true,
-            name: "Grain",
-            art: "assets/greek-drama/wheat.png",
-            tags: [
-              "staple"
-            ]
-          },
-          "greek-acharnae-barley": {
-            type: "greek-wheat",
-            holder: "greek-acharnae",
-            home: "greek-acharnae",
-            absentReturn: true,
-            name: "Grain",
-            art: "assets/greek-drama/wheat.png",
-            tags: [
-              "staple"
-            ]
-          },
-          "greek-acharnae-olives": {
-            type: "greek-agora-olives",
-            holder: "greek-acharnae",
-            home: "greek-acharnae",
-            absentReturn: true,
-            name: "Olives",
-            art: "assets/greek-drama/agora-olives.webp",
-            tags: [
-              "food",
-              "staple"
-            ]
-          },
-          "greek-argos-sanctuary-grain": {
-            type: "greek-wheat",
-            holder: "greek-argos-sanctuary",
-            home: "greek-argos-sanctuary",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aeschylus-suppliant-women-outcome",
-                value: "first"
-              }
-            ],
-            name: "Grain",
-            art: "assets/greek-drama/wheat.png",
-            tags: [
-              "staple"
-            ]
-          },
-          "greek-scythian-crag-water": {
-            type: "greek-water-jar",
-            holder: "greek-scythian-crag",
-            home: "greek-scythian-crag",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aeschylus-prometheus-bound-outcome",
-                value: "second"
-              }
-            ],
-            name: "Water",
-            art: "assets/greek-drama/water-jar.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
-          "greek-oedipus-court-cheese": {
-            type: "greek-agora-cheese",
-            holder: "greek-oedipus-court",
-            home: "greek-oedipus-court",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-sophocles-oedipus-tyrannus-outcome",
-                value: "second"
-              }
-            ],
-            name: "Cheese",
-            art: "assets/greek-drama/agora-cheese.webp",
-            tags: [
-              "food",
-              "staple"
-            ]
-          },
-          "greek-susa-council-barley": {
-            type: "greek-wheat",
-            holder: "greek-susa",
-            home: "greek-susa",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-aeschylus-persians-outcome",
-                value: "first"
-              }
-            ],
-            name: "Grain",
-            art: "assets/greek-drama/wheat.png",
-            tags: [
-              "staple"
-            ]
           },
           "greek-antigone-grave-honey": {
             name: "Honey",
@@ -9379,6 +8870,11 @@
                     choiceId: "greek-atreid-aeschylus-refusal"
                   },
                   {
+                    kind: "flag",
+                    key: "greek-atreid-heard-aeschylus",
+                    value: true
+                  },
+                  {
                     kind: "choice",
                     key: "greek-story-aeschylus-eumenides-outcome",
                     value: "second"
@@ -9393,126 +8889,9 @@
             startsUsed: true,
             absentReturn: true
           },
-          "greek-trachis-guard-ration": {
-            type: "greek-provisions",
-            holder: "greek-trachis",
-            home: "greek-trachis",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-sophocles-women-of-trachis-outcome",
-                value: "second"
-              }
-            ],
-            name: "Travel Provisions",
-            art: "assets/greek-drama/provisions.png",
-            tags: [
-              "food",
-              "staple"
-            ]
-          },
-          "greek-argos-palace-honey": {
-            type: "greek-antigone-grave-honey",
-            holder: "greek-argos-palace",
-            home: "greek-argos-palace",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "aeschylus"
-              },
-              {
-                kind: "flag",
-                key: "greek-atreid-heard-aeschylus",
-                value: true
-              }
-            ],
-            name: "Honey",
-            art: "assets/greek-drama/grove-honey.png",
-            tags: [
-              "food"
-            ]
-          },
-          "greek-argive-jury-cheese": {
-            type: "greek-agora-cheese",
-            holder: "greek-argive-jury",
-            home: "greek-argive-jury",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "euripides"
-              },
-              {
-                kind: "flag",
-                key: "greek-atreid-heard-euripides",
-                value: true
-              }
-            ],
-            name: "Cheese",
-            art: "assets/greek-drama/agora-cheese.webp",
-            tags: [
-              "food",
-              "staple"
-            ]
-          },
-          "greek-mycenae-hearing-cup": {
-            type: "greek-gold-cup",
-            holder: "greek-mycenae-palace",
-            home: "greek-mycenae-palace",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "sophocles"
-              },
-              {
-                kind: "choice",
-                key: "greek-atreid-response",
-                value: "hearing"
-              }
-            ],
-            name: "Libation Cup",
-            art: "assets/greek-drama/libation-cup.png"
-          },
-          "greek-lemnos-crew-food": {
-            type: "greek-provisions",
-            holder: "greek-lemnos",
-            home: "greek-lemnos",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-sophocles-philoctetes-outcome",
-                value: "first"
-              }
-            ],
-            name: "Travel Provisions",
-            art: "assets/greek-drama/provisions.png",
-            tags: [
-              "food",
-              "staple"
-            ]
-          },
-          "greek-lemnos-neoptolemus-water": {
-            type: "greek-water-jar",
-            holder: "greek-lemnos",
-            home: "greek-lemnos",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-sophocles-philoctetes-outcome",
-                value: "second"
-              }
-            ],
-            name: "Water",
-            art: "assets/greek-drama/water-jar.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
           "greek-war-thebes-argos-bough": {
             type: "greek-olive-branch",
+            name: "Theban Olive Bough",
             holder: "greek-story-euripides-phoenician-women-first",
             home: "greek-jocasta-rooms",
             absentReturn: true,
@@ -9525,12 +8904,12 @@
                 ]
               }
             ],
-            name: "Olive Bough",
             art: "assets/greek-drama/olive-branch.webp",
             startLevel: 15
           },
           "greek-war-athens-sparta-bough": {
             type: "greek-olive-branch",
+            name: "Athenian Olive Bough",
             holder: "greek-story-aristophanes-acharnians-first",
             home: "greek-acharnae",
             absentReturn: true,
@@ -9543,7 +8922,6 @@
                 ]
               }
             ],
-            name: "Olive Bough",
             art: "assets/greek-drama/olive-branch.webp",
             startLevel: 15
           }
@@ -11039,7 +10417,7 @@
               },
               {
                 kind: "item_at",
-                item: "greek-ajax-cloth",
+                item: "greek-shelter-blanket",
                 place: "greek-ajax-grave"
               }
             ],
@@ -11080,7 +10458,7 @@
               },
               {
                 kind: "item_at",
-                item: "greek-ajax-cloth",
+                item: "greek-shelter-blanket",
                 place: "greek-ajax-grave"
               },
               {
@@ -11207,7 +10585,7 @@
               },
               {
                 kind: "item_at",
-                item: "greek-ajax-cloth",
+                item: "greek-shelter-blanket",
                 place: "greek-ajax-grave"
               },
               {
@@ -11334,7 +10712,7 @@
               },
               {
                 kind: "item_at",
-                item: "greek-ajax-cloth",
+                item: "greek-shelter-blanket",
                 place: "greek-ajax-grave"
               },
               {
@@ -14776,7 +14154,7 @@
             on: "talk",
             humanOnly: true,
             workId: "aristophanes-acharnians",
-            text: "Dicaeopolis fills a flask from his own press and sets it out for the bearer to take to Thaleia at Piraeus.",
+            text: "Dicaeopolis asks the bearer to take a flask of Olive Oil to Thaleia at Piraeus, on his account.",
             requires: [
               {
                 kind: "choice",
@@ -15120,7 +14498,7 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "The Furies\u2019 leader heard Cilissa speak of the women at the door. She opens the witness bench so they can be heard in their own names and sets out Water for anyone who waits with them.",
+            text: "The Furies\u2019 leader heard Cilissa speak of the women at the door. She opens the witness bench so they can be heard in their own names.",
             requires: [
               {
                 kind: "choice",
@@ -15134,8 +14512,8 @@
             ],
             effects: [
               {
-                kind: "drop_item",
-                item: "greek-areopagus-witness-water"
+                kind: "trust",
+                level: 1
               }
             ]
           },
@@ -15146,7 +14524,7 @@
             workId: "aeschylus-eumenides",
             humanOnly: true,
             on: "talk",
-            text: "The Furies\u2019 leader shows you the place where the door witnesses can wait. Anyone may use the water kept at the bench.",
+            text: "The Furies\u2019 leader shows you the place where the door witnesses can wait.",
             requires: [
               {
                 kind: "receipt",
@@ -16331,56 +15709,6 @@
             ]
           },
           {
-            id: "greek-press-bread-upkeep",
-            subject: "greek-story-aristophanes-acharnians-first",
-            at: "greek-acharnae",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-bread",
-                role: "actor"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-bread"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-press"
-              }
-            ]
-          },
-          {
-            id: "greek-press-figs-upkeep",
-            subject: "greek-story-aristophanes-acharnians-first",
-            at: "greek-acharnae",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-figs",
-                role: "actor"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-figs"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-press"
-              }
-            ]
-          },
-          {
             id: "greek-loom-bread-upkeep",
             subject: "greek-story-sophocles-women-of-trachis-first",
             at: "greek-trachis",
@@ -16629,41 +15957,6 @@
             ]
           },
           {
-            id: "greek-acharnae-press-oil",
-            subject: "greek-story-aristophanes-acharnians-first",
-            at: "greek-acharnae",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            text: "Dicaeopolis tips the Olives into his press and sets a flask of Olive Oil on the bench.",
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-agora-olives",
-                role: "actor"
-              },
-              {
-                kind: "item_at",
-                item: "greek-press",
-                place: "greek-acharnae"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-agora-olives"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-press"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-acharnae-oil"
-              }
-            ]
-          },
-          {
             id: "greek-trachis-weave-linen",
             subject: "greek-story-sophocles-women-of-trachis-first",
             at: "greek-trachis",
@@ -16674,7 +15967,7 @@
             requires: [
               {
                 kind: "holding",
-                item: "greek-wool-bale",
+                item: "greek-wool-fillets",
                 role: "actor"
               },
               {
@@ -16686,7 +15979,7 @@
             effects: [
               {
                 kind: "retire_item",
-                item: "greek-wool-bale"
+                item: "greek-wool-fillets"
               },
               {
                 kind: "retire_item",
@@ -16694,7 +15987,7 @@
               },
               {
                 kind: "drop_item",
-                item: "greek-trachis-linen"
+                item: "greek-shelter-blanket"
               }
             ]
           },
@@ -17086,8 +16379,8 @@
             at: "greek-jocasta-rooms",
             on: "talk",
             humanOnly: true,
-            text: "Jocasta puts an Olive Bough in your hands. \u201CCarry it to Adrastus. If the Argives take it, the Thebans and the Argives are at peace.\u201D",
-            fullHandsText: "Jocasta holds out an Olive Bough, but your hands are full.",
+            text: "Jocasta puts a Theban Olive Bough in your hands. \u201CCarry it to Adrastus. If the Argives take it, the Thebans and the Argives are at peace.\u201D",
+            fullHandsText: "Jocasta holds out a Theban Olive Bough, but your hands are full.",
             requires: [
               {
                 kind: "at_war",
@@ -17115,7 +16408,7 @@
             at: "greek-eleusis",
             on: "give",
             humanOnly: true,
-            text: "Adrastus takes the Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis.",
+            text: "Adrastus takes the Theban Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis.",
             requires: [
               {
                 kind: "at_war",
@@ -17155,8 +16448,8 @@
             at: "greek-acharnae",
             on: "talk",
             humanOnly: true,
-            text: "Dicaeopolis puts an Olive Bough in your hands. \u201CCarry it to Lampito. If the Spartans take it, the Athenians and the Spartans are at peace.\u201D",
-            fullHandsText: "Dicaeopolis holds out an Olive Bough, but your hands are full.",
+            text: "Dicaeopolis puts an Athenian Olive Bough in your hands. \u201CCarry it to Lampito. If the Spartans take it, the Athenians and the Spartans are at peace.\u201D",
+            fullHandsText: "Dicaeopolis holds out an Athenian Olive Bough, but your hands are full.",
             requires: [
               {
                 kind: "at_war",
@@ -17184,7 +16477,7 @@
             at: "greek-acropolis",
             on: "give",
             humanOnly: true,
-            text: "Lampito takes the Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again.",
+            text: "Lampito takes the Athenian Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again.",
             requires: [
               {
                 kind: "at_war",
@@ -18054,6 +17347,32 @@
               {
                 kind: "receipt",
                 choiceId: "greek-atreid-aeschylus-refusal"
+              }
+            ],
+            effects: [
+              {
+                kind: "drop_item",
+                item: "greek-antigone-grave-honey"
+              }
+            ]
+          },
+          {
+            id: "greek-argos-palace-honey-supply",
+            at: "greek-argos-palace",
+            subject: "greek-argos-palace",
+            on: "wait",
+            humanOnly: true,
+            text: "Honey is set out at Argive Palace Threshold.",
+            requires: [
+              {
+                kind: "choice",
+                key: "greek-atreid-account",
+                value: "aeschylus"
+              },
+              {
+                kind: "flag",
+                key: "greek-atreid-heard-aeschylus",
+                value: true
               }
             ],
             effects: [
@@ -19402,7 +18721,6 @@
             "greek-wine-skin",
             "greek-wheat",
             "greek-ajax-shield",
-            "greek-ajax-cloth",
             "greek-ajax-tools",
             "greek-shelter-blanket",
             "greek-story-aeschylus-agamemnon-object",
@@ -19410,22 +18728,15 @@
             "greek-story-sophocles-women-of-trachis-object",
             "greek-story-sophocles-philoctetes-object",
             "greek-story-euripides-alcestis-object",
-            "greek-story-euripides-medea-object",
             "greek-story-euripides-hecuba-object",
-            "greek-story-euripides-trojan-women-object",
-            "greek-story-euripides-tauris-object",
             "greek-story-euripides-ion-object",
             "greek-story-euripides-bacchae-object",
-            "greek-story-euripides-iphigenia-at-aulis-object",
             "greek-story-aristophanes-knights-object",
             "greek-story-aristophanes-wasps-object",
             "greek-story-aristophanes-peace-object",
             "greek-story-aristophanes-lysistrata-object",
             "greek-story-aristophanes-thesmophoria-object",
-            "greek-story-aristophanes-frogs-object",
             "greek-story-aristophanes-wealth-object",
-            "greek-acharnae-household-bond",
-            "greek-areopagus-witness-water",
             "greek-agora-cheese",
             "greek-agora-olives",
             "greek-story-aristophanes-wasps-impounded-plate",
@@ -19442,44 +18753,13 @@
             "greek-pitch-jar",
             "greek-gold-cup",
             "greek-olive-sprig",
-            "greek-wool-bale",
-            "greek-lustral-water",
             "greek-healing-earth",
             "greek-spare-oar",
             "greek-muster-seal",
-            "greek-bordered-cloak",
-            "greek-thetis-cheese",
-            "greek-ion-court-honey",
-            "greek-corinth-olives",
-            "greek-corinth-departure-basket",
-            "greek-eleusis-mothers-rite-cloth",
-            "greek-thrace-libation-cup",
-            "greek-cithaeron-cheese",
-            "greek-aulis-olives",
-            "greek-tauris-water",
-            "greek-troy-water",
-            "greek-aulis-waiting-tent-water",
-            "greek-cyclops-silenus-cheese",
             "greek-grapes",
-            "greek-press",
             "greek-loom",
-            "greek-acharnae-oil",
-            "greek-trachis-linen",
             "greek-delphi-wreath",
-            "greek-argive-barley-cakes",
-            "greek-acharnae-barley",
-            "greek-acharnae-olives",
-            "greek-argos-sanctuary-grain",
-            "greek-scythian-crag-water",
-            "greek-oedipus-court-cheese",
-            "greek-susa-council-barley",
             "greek-antigone-grave-honey",
-            "greek-trachis-guard-ration",
-            "greek-argos-palace-honey",
-            "greek-argive-jury-cheese",
-            "greek-mycenae-hearing-cup",
-            "greek-lemnos-crew-food",
-            "greek-lemnos-neoptolemus-water",
             "greek-war-thebes-argos-bough",
             "greek-war-athens-sparta-bough"
           ],
@@ -19726,12 +19006,9 @@
             "greek-ajax-household-receives-traveler",
             "greek-colonus-welcome-at-watch",
             "greek-colonus-welcome-in-house",
-            "greek-press-bread-upkeep",
-            "greek-press-figs-upkeep",
             "greek-loom-bread-upkeep",
             "greek-loom-figs-upkeep",
             "greek-shroud-polynices-woven",
-            "greek-acharnae-press-oil",
             "greek-trachis-weave-linen",
             "greek-delphi-rumour-pagasae",
             "greek-delphi-rumour-corinth",
@@ -19768,6 +19045,7 @@
             "greek-mycenae-electra-watch-bread-supply",
             "greek-antigone-grave-honey-supply",
             "greek-aeschylean-electra-offering-supply",
+            "greek-argos-palace-honey-supply",
             "greek-areopagus-first-offering-supply",
             "greek-io-trail-figs-supply"
           ]
@@ -20293,7 +19571,8 @@
               "greek-argives"
             ],
             item: "greek-olive-branch",
-            text: "Adrastus takes the Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis."
+            bough: "Theban Olive Bough",
+            text: "Adrastus takes the Theban Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis."
           },
           {
             id: "greek-war-athens-sparta",
@@ -20302,7 +19581,8 @@
               "greek-spartans"
             ],
             item: "greek-olive-branch",
-            text: "Lampito takes the Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again."
+            bough: "Athenian Olive Bough",
+            text: "Lampito takes the Athenian Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again."
           }
         ],
         bridge: {
@@ -28006,7 +27286,7 @@
     );
     const wars = Array.isArray(pack.wars) ? pack.wars : [];
     check(
-      Array.isArray(pack.wars) && wars.length >= 1 && wars.length <= 8 && new Set(wars.map((w) => w?.id)).size === wars.length && wars.every((war, i) => only(war, ["id", "factions", "item", "text"]) && idOk(war.id) && sameWar(war, war.factions) && war.factions.every((id) => owns3(factions2, id)) && wars.findIndex((other) => sameWar(other, war.factions)) === i && owns3(pack.items, war.item) && pack.items[war.item].type === void 0 && textOk(pack.items[war.item].name, 80) && (war.text === void 0 || textOk(war.text, 400)) && pack.items[warBough(war)]?.type === war.item && [warOffer(war), warPeace(war)].every((id) => (pack.choices || []).some((c) => c.id === id))),
+      Array.isArray(pack.wars) && wars.length >= 1 && wars.length <= 8 && new Set(wars.map((w) => w?.id)).size === wars.length && wars.every((war, i) => only(war, ["id", "factions", "item", "bough", "text"]) && idOk(war.id) && sameWar(war, war.factions) && war.factions.every((id) => owns3(factions2, id)) && wars.findIndex((other) => sameWar(other, war.factions)) === i && owns3(pack.items, war.item) && pack.items[war.item].type === void 0 && textOk(pack.items[war.item].name, 80) && (war.text === void 0 || textOk(war.text, 400)) && pack.items[warBough(war)]?.type === war.item && (war.bough === void 0 || textOk(war.bough, 40) && pack.items[warBough(war)].name === war.bough) && [warOffer(war), warPeace(war)].every((id) => (pack.choices || []).some((c) => c.id === id))),
       "wars need an id, two factions, a truce item, and their compiled bough and choices"
     );
     return [...problems2, ...factionProblems(pack)];
@@ -29947,6 +29227,7 @@
     for (const field of ITEM_IDENTITY_FIELDS) {
       if (thin && !Object.hasOwn(item, field)) continue;
       const value = item[field], expected = canonical[field];
+      if (field === "name" && typeof value === "string" && value.trim() && value.length <= 80) continue;
       if (value === expected || field === "tags" && Array.isArray(value) && Array.isArray(expected) && value.length === expected.length && value.every((tag, i) => tag === expected[i]))
         continue;
       return `item ${id} ${field} must match its type ${type}`;
@@ -33116,28 +32397,66 @@
 
   // v2/card-game/merged-items.json
   var merged_items_default = {
+    "greek-acharnae-barley": "greek-wheat",
+    "greek-acharnae-household-bond": "greek-oil-flask",
+    "greek-acharnae-oil": "greek-oil-flask",
+    "greek-acharnae-olives": "greek-agora-olives",
     "greek-acharnae-wine": "greek-wine-skin",
+    "greek-ajax-cloth": "greek-shelter-blanket",
+    "greek-areopagus-witness-water": "greek-water-jar",
+    "greek-argive-barley-cakes": "greek-wheat",
+    "greek-argive-jury-cheese": "greek-agora-cheese",
+    "greek-argos-palace-honey": "greek-antigone-grave-honey",
     "greek-argos-palace-wine": "greek-wine-skin",
+    "greek-argos-sanctuary-grain": "greek-wheat",
+    "greek-aulis-olives": "greek-agora-olives",
+    "greek-aulis-waiting-tent-water": "greek-water-jar",
     "greek-bacchae-libation-cup": "greek-wine-skin",
     "greek-barley-sack": "greek-wheat",
+    "greek-bordered-cloak": "greek-shelter-blanket",
     "greek-cithaeron-basket": "greek-provisions",
+    "greek-cithaeron-cheese": "greek-agora-cheese",
     "greek-corinth-amphora": "greek-wine-skin",
-    "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese",
-    "greek-farm-testimony": "greek-argive-jury-cheese",
+    "greek-corinth-departure-basket": "greek-provisions",
+    "greek-corinth-olives": "greek-agora-olives",
+    "greek-cyclops-chorus-milk": "greek-agora-cheese",
+    "greek-cyclops-silenus-cheese": "greek-agora-cheese",
+    "greek-eleusis-mothers-rite-cloth": "greek-shelter-blanket",
+    "greek-farm-testimony": "greek-agora-cheese",
     "greek-helen-egypt-shelter-bedroll": "greek-shelter-blanket",
+    "greek-ion-court-honey": "greek-antigone-grave-honey",
     "greek-jocasta-rooms-wine": "greek-wine-skin",
-    "greek-little-oil-flask": "greek-acharnae-oil",
+    "greek-lemnos-crew-food": "greek-provisions",
+    "greek-lemnos-neoptolemus-water": "greek-water-jar",
+    "greek-little-oil-flask": "greek-oil-flask",
+    "greek-lustral-water": "greek-water-jar",
+    "greek-mycenae-hearing-cup": "greek-gold-cup",
+    "greek-oedipus-court-cheese": "greek-agora-cheese",
     "greek-oracle-wreath": "greek-delphi-wreath",
     "greek-quay-stores": "greek-provisions",
+    "greek-scythian-crag-water": "greek-water-jar",
     "greek-sea-stores": "greek-provisions",
     "greek-story-aristophanes-acharnians-object": "greek-wine-skin",
     "greek-story-aristophanes-clouds-object": "greek-jurors-pay",
+    "greek-story-aristophanes-frogs-object": "greek-jurors-pay",
     "greek-story-aristophanes-wealth-sowing-seed": "greek-wheat",
     "greek-story-euripides-cyclops-object": "greek-wine-skin",
-    "greek-tomb-testimony": "greek-argos-palace-honey",
-    "greek-travel-cloaks": "greek-trachis-linen",
+    "greek-story-euripides-iphigenia-at-aulis-object": "greek-shelter-blanket",
+    "greek-story-euripides-medea-object": "greek-shelter-blanket",
+    "greek-story-euripides-tauris-object": "greek-shelter-blanket",
+    "greek-story-euripides-trojan-women-object": "greek-shelter-blanket",
+    "greek-susa-council-barley": "greek-wheat",
+    "greek-tauris-water": "greek-water-jar",
+    "greek-thetis-cheese": "greek-agora-cheese",
+    "greek-thrace-libation-cup": "greek-gold-cup",
+    "greek-tomb-testimony": "greek-antigone-grave-honey",
+    "greek-trachis-guard-ration": "greek-provisions",
+    "greek-trachis-linen": "greek-shelter-blanket",
+    "greek-travel-cloaks": "greek-shelter-blanket",
+    "greek-troy-water": "greek-water-jar",
     "greek-truce-wine": "greek-wine-skin",
     "greek-unmixed-wine": "greek-wine-skin",
+    "greek-wool-bale": "greek-wool-fillets",
     "hoppycat-draft-page": "hoppycat-sketch",
     "hoppycat-provenance-card": "hoppycat-name-tag"
   };
@@ -33725,7 +33044,6 @@
     "greek-story-aeschylus-agamemnon-object": "greek-argos-palace",
     "greek-story-aeschylus-eumenides-object": "greek-areopagus",
     "greek-story-aristophanes-birds-speaking-sprig": "greek-bird-wilderness",
-    "greek-story-aristophanes-frogs-object": "greek-underworld",
     "greek-story-aristophanes-knights-object": "greek-demos-house",
     "greek-story-aristophanes-lysistrata-object": "greek-acropolis",
     "greek-story-aristophanes-peace-object": "greek-divine-heights",
@@ -33738,10 +33056,6 @@
     "greek-story-euripides-cyclops-object": "greek-sicily",
     "greek-story-euripides-hecuba-object": "greek-thrace",
     "greek-story-euripides-ion-object": "greek-ion-court",
-    "greek-story-euripides-iphigenia-at-aulis-object": "greek-aulis",
-    "greek-story-euripides-medea-object": "greek-corinth",
-    "greek-story-euripides-tauris-object": "greek-tauris",
-    "greek-story-euripides-trojan-women-object": "greek-troy",
     "greek-story-sophocles-philoctetes-object": "greek-lemnos",
     "greek-story-sophocles-women-of-trachis-object": "greek-trachis",
     "greek-wine-skin": "greek-gate",

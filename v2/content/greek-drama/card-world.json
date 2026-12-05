@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 83,
+  "revision": 84,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3492,7 +3492,7 @@
       "seed": "Io asks for help with the dispute at The Scythian Crag.",
       "text": "Hera’s gadfly drives me from country to country. Prometheus has told me the crossings from this crag. I can set out with his directions now, or the Oceanid can wait at the fork and tell travelers where to start.",
       "values": {
-        "greek-story-euripides-tauris-object": 5,
+        "greek-shelter-blanket": 5,
         "greek-healing-earth": 6
       },
       "want": {
@@ -3677,7 +3677,7 @@
         "target": "greek-trachis",
         "step": {
           "verb": "lay",
-          "items": ["greek-wool-bale"]
+          "items": ["greek-wool-fillets"]
         }
       },
       "tastes": {
@@ -3812,11 +3812,11 @@
       "seed": "The Servant of Alcestis asks for help with the dispute at The House of Admetus at Pherae.",
       "text": "I keep watch beside Alcestis, who died in Admetus’s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
       "values": {
-        "greek-lustral-water": 6
+        "greek-water-jar": 6
       },
       "want": {
         "kind": "item",
-        "target": "greek-lustral-water"
+        "target": "greek-water-jar"
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3867,11 +3867,11 @@
       "seed": "Medea’s Nurse asks for help with the dispute at Medea’s House in Corinth.",
       "text": "I have one day to get the children out before Creon’s exile order takes effect. Jason goes to his new bride and leaves me here with their mother, who has a promise of refuge if she can reach Athens. The boys need linen against the sea wind.",
       "values": {
-        "greek-trachis-linen": 6
+        "greek-shelter-blanket": 6
       },
       "want": {
         "kind": "item",
-        "target": "greek-trachis-linen"
+        "target": "greek-shelter-blanket"
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -4049,7 +4049,7 @@
       "standoffs": false,
       "seed": "Agamemnon has a stake in the dispute at Thracian Shore.",
       "values": {
-        "greek-story-euripides-iphigenia-at-aulis-object": 5,
+        "greek-shelter-blanket": 5,
         "greek-muster-seal": 6
       },
       "want": {
@@ -4144,7 +4144,7 @@
         "target": "greek-troy",
         "step": {
           "verb": "lay",
-          "items": ["greek-bordered-cloak"]
+          "items": ["greek-shelter-blanket"]
         }
       },
       "tastes": {
@@ -4245,7 +4245,7 @@
       "text": "I raised Ion here after finding him in a basket, and now my oracle sends him to Athens as Xuthus’s son. Creusa wants to know what is in the basket before Xuthus takes the boy away.",
       "values": {
         "greek-olive-sprig": 2,
-        "greek-wool-bale": 2
+        "greek-wool-fillets": 2
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -4376,8 +4376,8 @@
       "place": "greek-cithaeron-shrine",
       "home": "greek-cithaeron-shrine",
       "values": {
-        "greek-acharnae-barley": 2,
-        "greek-acharnae-olives": 2
+        "greek-wheat": 2,
+        "greek-agora-olives": 2
       },
       "anchored": {
         "while": [
@@ -4498,7 +4498,7 @@
       "seed": "Rhesus’s Charioteer asks for help with the dispute at Trojan Night Camp.",
       "text": "Rhesus lies dead and his horses are gone. Come to my mat at the start of the night watch and I’ll tell you what I saw.",
       "values": {
-        "greek-story-euripides-trojan-women-object": 5
+        "greek-shelter-blanket": 5
       },
       "want": {
         "kind": "item",
@@ -4834,7 +4834,7 @@
       "standoffs": false,
       "seed": "Hermes has a stake in the dispute at The Divine Heights.",
       "values": {
-        "greek-story-aristophanes-frogs-object": 5,
+        "greek-jurors-pay": 5,
         "greek-gold-cup": 6
       },
       "want": {
@@ -5049,11 +5049,11 @@
       "seed": "Euripides has a stake in the dispute at The Underworld Landing.",
       "values": {
         "greek-story-aristophanes-thesmophoria-object": 5,
-        "greek-acharnae-oil": 6
+        "greek-oil-flask": 6
       },
       "want": {
         "kind": "item",
-        "target": "greek-acharnae-oil"
+        "target": "greek-oil-flask"
       },
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -5400,26 +5400,20 @@
     "greek-shelter-blanket": {
       "name": "Linen",
       "holder": "greek-piraeus",
-      "home": "greek-piraeus",
+      "home": "greek-trachis",
       "art": "assets/greek-drama/funeral-cloth.png",
-      "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak."
+      "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak.",
+      "locked": {
+        "by": "greek-story-sophocles-women-of-trachis-first",
+        "consumes": ["greek-wool-fillets", "greek-loom"]
+      },
+      "absentReturn": true
     },
     "greek-ajax-shield": {
       "name": "Ajax’s Shield",
       "startLevel": 11,
       "holder": "greek-greek-camp",
       "art": "assets/greek-drama/ajax-shield.png",
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-ajax-open",
-          "value": true
-        }
-      ]
-    },
-    "greek-ajax-cloth": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-greek-camp",
       "requires": [
         {
           "kind": "flag",
@@ -5526,27 +5520,6 @@
       "art": "assets/greek-drama/repertoire-greek-story-euripides-alcestis-object.webp",
       "seed": "The object The Servant of Alcestis asks you to bring to the dispute."
     },
-    "greek-story-euripides-medea-object": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-troezen",
-      "requires": [
-        {
-          "kind": "any",
-          "conditions": [
-            {
-              "kind": "choice",
-              "key": "greek-story-euripides-hippolytus-outcome",
-              "value": "first"
-            },
-            {
-              "kind": "choice",
-              "key": "greek-story-euripides-hippolytus-outcome",
-              "value": "second"
-            }
-          ]
-        }
-      ]
-    },
     "greek-story-euripides-hecuba-object": {
       "name": "Polydorus’s Gold",
       "holder": "greek-tauris",
@@ -5571,14 +5544,6 @@
       "art": "assets/greek-drama/repertoire-greek-story-euripides-hecuba-object.webp",
       "seed": "The object Hecuba asks you to bring to the dispute."
     },
-    "greek-story-euripides-trojan-women-object": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-story-euripides-rhesus-first"
-    },
-    "greek-story-euripides-tauris-object": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-story-aeschylus-prometheus-bound-first"
-    },
     "greek-story-euripides-ion-object": {
       "name": "Delphic cradle basket",
       "holder": "greek-story-aeschylus-eumenides-first",
@@ -5590,17 +5555,6 @@
       "holder": "greek-story-euripides-phoenician-women-first",
       "art": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-object.webp",
       "seed": "The object Cadmus asks you to bring to the dispute."
-    },
-    "greek-story-euripides-iphigenia-at-aulis-object": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-story-euripides-hecuba-second",
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-story-euripides-hecuba-heard",
-          "value": true
-        }
-      ]
     },
     "greek-story-aristophanes-knights-object": {
       "name": "Covered Pantry Basket",
@@ -5674,19 +5628,6 @@
       ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-object.webp",
       "seed": "The object The First Woman asks you to bring to the dispute."
-    },
-    "greek-story-aristophanes-frogs-object": {
-      "type": "greek-jurors-pay",
-      "holder": "greek-story-aristophanes-peace-second",
-      "home": "greek-divine-heights",
-      "absentReturn": true,
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-story-aristophanes-peace-heard",
-          "value": true
-        }
-      ]
     },
     "greek-story-aristophanes-wealth-object": {
       "name": "Wealth's First Coin",
@@ -7157,7 +7098,7 @@
         },
         {
           "kind": "item_at",
-          "item": "greek-ajax-cloth",
+          "item": "greek-shelter-blanket",
           "place": "greek-ajax-grave"
         }
       ],
@@ -7198,7 +7139,7 @@
         },
         {
           "kind": "item_at",
-          "item": "greek-ajax-cloth",
+          "item": "greek-shelter-blanket",
           "place": "greek-ajax-grave"
         },
         {
@@ -7325,7 +7266,7 @@
         },
         {
           "kind": "item_at",
-          "item": "greek-ajax-cloth",
+          "item": "greek-shelter-blanket",
           "place": "greek-ajax-grave"
         },
         {
@@ -7452,7 +7393,7 @@
         },
         {
           "kind": "item_at",
-          "item": "greek-ajax-cloth",
+          "item": "greek-shelter-blanket",
           "place": "greek-ajax-grave"
         },
         {
@@ -9896,7 +9837,6 @@
       "greek-wine-skin",
       "greek-wheat",
       "greek-ajax-shield",
-      "greek-ajax-cloth",
       "greek-ajax-tools",
       "greek-shelter-blanket",
       "greek-story-aeschylus-agamemnon-object",
@@ -9904,19 +9844,14 @@
       "greek-story-sophocles-women-of-trachis-object",
       "greek-story-sophocles-philoctetes-object",
       "greek-story-euripides-alcestis-object",
-      "greek-story-euripides-medea-object",
       "greek-story-euripides-hecuba-object",
-      "greek-story-euripides-trojan-women-object",
-      "greek-story-euripides-tauris-object",
       "greek-story-euripides-ion-object",
       "greek-story-euripides-bacchae-object",
-      "greek-story-euripides-iphigenia-at-aulis-object",
       "greek-story-aristophanes-knights-object",
       "greek-story-aristophanes-wasps-object",
       "greek-story-aristophanes-peace-object",
       "greek-story-aristophanes-lysistrata-object",
       "greek-story-aristophanes-thesmophoria-object",
-      "greek-story-aristophanes-frogs-object",
       "greek-story-aristophanes-wealth-object"
     ],
     "choices": [
@@ -10594,13 +10529,15 @@
       "id": "greek-war-thebes-argos",
       "factions": ["greek-thebans", "greek-argives"],
       "item": "greek-olive-branch",
-      "text": "Adrastus takes the Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis."
+      "bough": "Theban Olive Bough",
+      "text": "Adrastus takes the Theban Olive Bough and lays it on the altar. The Thebans and the Argives are at peace, and Thebes gives up the Argive dead to their mothers at Eleusis."
     },
     {
       "id": "greek-war-athens-sparta",
       "factions": ["greek-athenians", "greek-spartans"],
       "item": "greek-olive-branch",
-      "text": "Lampito takes the Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again."
+      "bough": "Athenian Olive Bough",
+      "text": "Lampito takes the Athenian Olive Bough and lays it on the treasury steps. The Athenians and the Spartans are at peace, and the Megarian may sell at Acharnae again."
     }
   ]
 }

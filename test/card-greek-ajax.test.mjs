@@ -114,11 +114,11 @@ describe("Earth Beside the Ships", () => {
         "greek-ajax-return": route,
       });
       for (const [item, holder] of Object.entries({
-        shield: "greek-ajax-household",
-        cloth: "greek-ajax-grave",
-        tools: "greek-ajax-grave",
+        "greek-ajax-shield": "greek-ajax-household",
+        "greek-shelter-blanket": "greek-ajax-grave",
+        "greek-ajax-tools": "greek-ajax-grave",
       }))
-        expect(world.items[`greek-ajax-${item}`].holder).toBe(holder);
+        expect(world.items[item].holder).toBe(holder);
       for (const choice of [
         "deliver-shield",
         "deliver-plea",
@@ -225,12 +225,12 @@ describe("Earth Beside the Ships", () => {
   });
   it("requires the actual cloth and tools when the burial is performed", () => {
     let world = ajaxGrave();
-    world = playOpenDoor(world, "take", { item: "greek-ajax-cloth" });
+    world = playOpenDoor(world, "take", { item: "greek-shelter-blanket" });
     expect(graveRite(world)).toBeUndefined();
     world = playOpenDoor(world, "wait");
     expect(buried(world)).toBeUndefined();
     world = playOpenDoor(world, "drop", {
-      item: "greek-ajax-cloth",
+      item: "greek-shelter-blanket",
       target: "greek-ajax-grave",
     });
     world = playOpenDoor(world, "take", { item: "greek-ajax-tools" });
