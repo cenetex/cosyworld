@@ -1,0 +1,275 @@
+{
+  "generator": "OpenAI built-in ImageGen",
+  "assets": [
+    {
+      "item": "elysium-ring-inner",
+      "asset": "v2/card-game/assets/elysium/ring-inner.webp",
+      "sourceDefinition": "v2/content/elysium/card-world.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "108084509a2034f6b6857facd251aae7d023ffff15538115f3b4282a0f3fd162",
+      "webpSha256": "42c1b82cabfe39f6ff15968e6e05be51f3b89f38a2aebe5e511b6a46c08c4744",
+      "references": ["v2/card-game/assets/elysium/void-003-token.png", "v2/card-game/assets/elysium/keystone.png"],
+      "prompt": "Use case: illustration-story. Subject: Inner Sighting Stone, an original Sighting Stone for the Still Observatory in CosyWorld's Elysium. Lore: left in a numbered Void it turns the matching dial. Paint one solid lapidary stone disk with a single circular sighting groove cut into its face. Pale ivory-gray calcite with translucent cool edges and faint smoke inclusions. The disk is palm-small and compact with a thick outer margin. One small engraved ring occupies about 36 percent of the face diameter. Lay it at a shallow three-quarter overhead angle, viewed close to straight-on so its face and narrow solid bevel both read. The groove is a carved mark in the stone, with untouched stone inside and outside it. Do not draw a hole through the stone, separate finger ring, lens, gemstone mounted as jewelry, triangle/pyramid, chain, gold filigree, numbers or additional rings. Input one is a style reference only, for the worn faceted material and cool Elysium light. Input two is a style reference only, for simple relic material and soft highlights. One isolated item cutout for the CosyWorld tabletop. 1254×1254 square PNG preferred, transparent alpha outside the item and through every gap, centered, entirely in frame with generous clean margins, token legible at 96 pixels. Painted physical texture, soft warm directional highlight, edge contrast to work against both dark and light table colors. No scene, floor, cast shadow, smoke, glow spilling into transparency, border, labels, logo or watermark.",
+      "generation": "exec-632fd111-a471-4367-9357-ae6af907f358.png"
+    },
+    {
+      "item": "elysium-ring-middle",
+      "asset": "v2/card-game/assets/elysium/ring-middle.webp",
+      "sourceDefinition": "v2/content/elysium/card-world.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "c302ec5bda9028e149a98060efbea6b4c68ed999b8a24e754c4f3bc0837e546c",
+      "webpSha256": "4312d31fbb40d3a33828c0066319c99a581ff6c1f6111205161a5eae82c3c1ae",
+      "references": ["v2/card-game/assets/elysium/void-006-token.png", "v2/card-game/assets/elysium/keystone.png"],
+      "prompt": "Use case: illustration-story. Subject: Middle Sighting Stone, an original Sighting Stone for the Still Observatory in CosyWorld's Elysium. Lore: left in a numbered Void it turns the matching dial. Paint one solid lapidary stone disk with a single circular sighting groove cut into its face. Deep indigo-blue lapis-like stone with pale indigo highlights and only very sparse mineral flecks. The circular engraving occupies about 60 percent of the stone face diameter. Distinct visible band of stone outside the groove. Lay it at a shallow three-quarter overhead angle, viewed close to straight-on so its face and narrow solid bevel both read. The groove is a carved mark in the stone, with untouched stone inside and outside it. Do not draw a hole through the stone, separate finger ring, lens, gemstone mounted as jewelry, triangle/pyramid, chain, gold filigree, numbers or additional rings. Input one is a style reference only, for the worn faceted material and cool Elysium light. Input two is a style reference only, for simple relic material and soft highlights. One isolated item cutout for the CosyWorld tabletop. 1254×1254 square PNG preferred, transparent alpha outside the item and through every gap, centered, entirely in frame with generous clean margins, token legible at 96 pixels. Painted physical texture, soft warm directional highlight, edge contrast to work against both dark and light table colors. No scene, floor, cast shadow, smoke, glow spilling into transparency, border, labels, logo or watermark.",
+      "generation": "exec-81904dae-886c-4587-b993-d8181fd17419.png"
+    },
+    {
+      "item": "elysium-ring-outer",
+      "asset": "v2/card-game/assets/elysium/ring-outer.webp",
+      "sourceDefinition": "v2/content/elysium/card-world.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "e7a25c222d5ff0b042e06d881ea3de2b5a42279ccc3b38612c70de26aabedc92",
+      "webpSha256": "0e0238a1c1eb435a2fb63106af3f86a40a08d01a4c5a715ed32712990f45e819",
+      "references": ["v2/card-game/assets/elysium/void-007-token.png", "v2/card-game/assets/elysium/keystone.png"],
+      "prompt": "Use case: illustration-story. Subject: Outer Sighting Stone, an original Sighting Stone for the Still Observatory in CosyWorld's Elysium. Lore: left in a numbered Void it turns the matching dial. Paint one solid lapidary stone disk with a single circular sighting groove cut into its face. Broad forest-jade stone with translucent emerald and mossy veins, natural matte-and-polished planes. Make this the broadest, squat stone of the family. One very wide carved ring lies near the perimeter and occupies about 82 percent of the stone face diameter. Lay it at a shallow three-quarter overhead angle, viewed close to straight-on so its face and narrow solid bevel both read. The groove is a carved mark in the stone, with untouched stone inside and outside it. Do not draw a hole through the stone, separate finger ring, lens, gemstone mounted as jewelry, triangle/pyramid, chain, gold filigree, numbers or additional rings. Input one is a style reference only, for the worn faceted material and cool Elysium light. Input two is a style reference only, for simple relic material and soft highlights. One isolated item cutout for the CosyWorld tabletop. 1254×1254 square PNG preferred, transparent alpha outside the item and through every gap, centered, entirely in frame with generous clean margins, token legible at 96 pixels. Painted physical texture, soft warm directional highlight, edge contrast to work against both dark and light table colors. No scene, floor, cast shadow, smoke, glow spilling into transparency, border, labels, logo or watermark.",
+      "generation": "exec-30ff0d27-1c6e-433e-9629-3c999d8157bf.png"
+    },
+    {
+      "item": "greek-agora-cheese",
+      "asset": "v2/card-game/assets/greek-drama/agora-cheese.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/athens-piraeus-services.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "ae19ac33bef721496d24633749cf315ee3d0cc1b5ddbdf416c872e07b72c570f",
+      "webpSha256": "73be5159b26be3c505c8e9b1b0c72e62f15f5be9c5619b604c508f212d6132fa",
+      "references": ["v2/card-game/assets/greek-drama/bread.png"],
+      "prompt": "Use case: illustration-story. Generate one original CosyWorld Greek drama item cutout. A single squat wheel of firm aged ancient Greek goat cheese, a small wedge cut away and rested snugly against the broad wheel so the pale ivory crumbly cut face is legible. Rustic light beige rind. Clearly looks like cheese at small size. Depict no plate, liquid, packaging, grapes or bread. Use the attached existing game item for painterly texture, period materials and warm directional lighting only. Center the complete object on a genuinely transparent square background with clean transparent pixels around the silhouette and in any gaps. Aim for 1254×1254 and 10 percent clear margins. Painterly warm highlights, deep muted shadows, tactile material, simple readable silhouette. No flat backdrop, surface, ground, cast shadow outside the object, framing, text, label, watermark or extra item.",
+      "generation": "exec-7969ffd5-70db-43cb-8808-8eb31b0db526.png"
+    },
+    {
+      "item": "greek-agora-olives",
+      "asset": "v2/card-game/assets/greek-drama/agora-olives.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/athens-piraeus-services.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "fd5c489032333d7c6e078f7c6da3a57399f7e4fbf2b73db365043d4515b3f544",
+      "webpSha256": "84d8c0e3bafef83e14f45ec0f579fe91ebe576238025c5174258bd54afed9653",
+      "references": ["v2/card-game/assets/greek-drama/oil-flask.png", "v2/card-game/assets/greek-drama/figs.png"],
+      "prompt": "Use case: illustration-story. Subject: Olives, the Athens agora's stock of olives cured in brine in the CosyWorld Greek drama pack. One low broad open ancient Greek terracotta jar/bowl with a thick plain completely visible lip and a small foot. Bulbous handmade clay in burnished earthy warm ochre, simple dark painted band at most. Inside is a shallow brine glint with a generous mound of unmistakable full smooth round-to-oval green and purple-black olives, with one or two in front near the rim where they read at icon size. A close elevated three-quarter view shows dark and green skins and the whole bowl. Input one references the current chthonic Greek pottery paint, and input two references only the game food rendering and warm painterly tones. No lid, stopper, pouring neck, jug, single handle, olive branches off to the side, extra plate, text or modern garnish. One isolated item cutout for the CosyWorld tabletop. 1254×1254 square PNG preferred, transparent alpha outside the item and through every gap, centered, entirely in frame with generous clean margins, token legible at 96 pixels. Painted physical texture, soft warm directional highlight, edge contrast to work against both dark and light table colors. No scene, floor, cast shadow, smoke, glow spilling into transparency, border, labels, logo or watermark.",
+      "generation": "exec-e478e3a5-58a3-4d10-bd99-adad22a21aeb.png"
+    },
+    {
+      "item": "greek-ember-pot",
+      "asset": "v2/card-game/assets/greek-drama/ember-pot.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/errand-goods.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "cb4994b7efae9117963a39e0598b171118132d0f3d1d66ffa8283d1d0e3af8c6",
+      "webpSha256": "dde8f0e7e6c125943fd70003d075591b770815dbacdb103f6149198c8afb4741",
+      "references": ["v2/card-game/assets/greek-drama/water-jar.png"],
+      "prompt": "Use case: illustration-story. Generate one original CosyWorld Greek drama item cutout. An ancient Greek portable pot of embers. Small squat lidded-style terracotta fire pot with its rim open just enough to clearly reveal a small pile of distinct black coals carrying subdued red-amber embers inside. A high oval rim and thick small clay side lugs read as a pot, with soot at the neck and faint reflected ember glow on inner clay. Three-quarter from slightly above. Show only the one pot, with no separate lid, fire plume, smoke trail, liquid or sparks outside the object. Use the attached existing game item for painterly texture, period materials and warm directional lighting only. Center the complete object on a genuinely transparent square background with clean transparent pixels around the silhouette and in any gaps. Aim for 1254×1254 and 10 percent clear margins. Painterly warm highlights, deep muted shadows, tactile material, simple readable silhouette. No flat backdrop, surface, ground, cast shadow outside the object, framing, text, label, watermark or extra item.",
+      "generation": "exec-deb4fd86-4ec1-4773-bff6-5c4223a9c926.png"
+    },
+    {
+      "item": "greek-grapes",
+      "asset": "v2/card-game/assets/greek-drama/grapes.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/production.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "43195fc459e2fd9f8647c12cce46dfe4cc431be03e4f317427211fc52ebb475c",
+      "webpSha256": "76b5b8f741a6f2d40833c362d419999b9c467768c46538bb57d84d5256a3cdd4",
+      "references": ["v2/card-game/assets/greek-drama/provision-basket.png"],
+      "prompt": "Use case: illustration-story. Paint an original isolated item cutout for the CosyWorld Greek Drama card game. The supplied image is for the pack’s style only: match its lived-in ancient Greek material texture, tactile painterly realism, warm amber key light, dark earth shadows and clear readable silhouette. Paint a single complete item centered in a square RGBA canvas, ideally 1254 by 1254, with comfortable 8–12% clear margins, entirely visible at a small card size. Genuine transparent alpha outside the object and through any holes. No ground, scenery, shadows outside the alpha silhouette, people, lettering, frame, label, vignette, or watermark. Do not copy the reference’s subject. One compact fresh bunch of classical Attic wine grapes on its branching woody stem. Muted blue-violet to deep plum fruits with natural dusty bloom and copper highlights, with one small dusty olive-green grape leaf attached at the stem for silhouette. Cluster of round grapes tapers low, hanging naturally below short bent stem. Readable at thumbnail size. Grapes and attached leaf only, no baskets, crockery, surface, dewdrops or extra harvest objects.",
+      "generation": "exec-6fd32687-4d5b-4fd7-90d8-6812534472c5.png"
+    },
+    {
+      "item": "greek-healing-earth",
+      "asset": "v2/card-game/assets/greek-drama/healing-earth.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/errand-goods.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "6023acc1b12f1a0e3d83c47e272ba2fc82db651e46242d01936784e8767f153f",
+      "webpSha256": "c213260ab12764d5dac4900dbca730071f0b921e9e160bea6739f3791f2fb96f",
+      "references": ["v2/card-game/assets/greek-drama/household-token.png", "v2/card-game/assets/greek-drama/grove-cup.png"],
+      "prompt": "Use case: illustration-story. Original item cutout for the CosyWorld Greek drama card game. Healing Earth from Lemnos: red earth pressed into a cake for dressing wounds. One squat hand-pressed irregular round tablet of dry deep rusty-red mineral-rich packed earth, broad and roughly circular like a palm-sized compressed clay cake. It has matte powdery ochre striations, tiny grains, one nick and fine dry cracks attesting to packed earth. Three-quarter tilted look. Image reads as dry medicinal earth, with no ingredients, glaze, bowl, vessel, cloth, adhesive, lettering, injury or person. Use the supplied original CosyWorld prop references only for the chthonic Greek painted realism, finely grained materials, warm upper-left light, and muted earth colors. Square 1254×1254 intent, centered at about 77% of canvas, the whole prop in frame with ample clear margins, readable at card size. True transparent alpha immediately outside the cutout, no ground, cast shadow, background haze, frame or external labels. One isolated prop and nothing else.",
+      "generation": "exec-f23c7b93-9aa6-4bae-8e56-dd10478aa39b.png"
+    },
+    {
+      "item": "greek-hearth-charcoal",
+      "asset": "v2/card-game/assets/greek-drama/hearth-charcoal.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/errand-goods.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "1bdfe96833bbf98a2317d016a63041445f871ab1ee70b7773325a8ed5f63b854",
+      "webpSha256": "ad3d3f5e5b6836e767913ef4f90bfc26c71aae5f72010ccf90ccfb13c55933cc",
+      "references": ["v2/card-game/assets/greek-drama/provision-basket.png"],
+      "prompt": "Use case: illustration-story. Paint an original isolated item cutout for the CosyWorld Greek Drama card game. The supplied image is for the pack’s style only: match its lived-in ancient Greek material texture, tactile painterly realism, warm amber key light, dark earth shadows and clear readable silhouette. Paint a single complete item centered in a square RGBA canvas, ideally 1254 by 1254, with comfortable 8–12% clear margins, entirely visible at a small card size. Genuine transparent alpha outside the object and through any holes. No ground, scenery, shadows outside the alpha silhouette, people, lettering, frame, label, vignette, or watermark. Do not copy the reference’s subject. Basket of Charcoal for a Greek hearth. One compact squat open basket of coarse gray-brown woven willow, rounded and distinctly full of large irregular matte charcoal-black chunks. Show jagged split-wood grain in the charcoal, dusty black surfaces and ash-grey lit facets with subtle brown reflected light. The darker charcoal pile rises just above the rim and is the main visual. Slight high three-quarter view to reveal contents. Simple uneven rim, two small side loops, no tall bail. Only this basket and its charcoal, no provisions, loaf, pots, smoke, flames, glowing embers or spilled pieces.",
+      "generation": "exec-f33d61fa-f384-406d-9f13-ace0f8d39a62.png"
+    },
+    {
+      "item": "greek-heralds-wand",
+      "asset": "v2/card-game/assets/greek-drama/heralds-wand.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/errand-goods.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "2c46f60110a68940fdc262ea7696c56d9de7fa96904526503ccbe73d0fcbb314",
+      "webpSha256": "c748bc6ded4c1ab82cacd1764ff30ca8e192a575cb575cb668b0c38fccf32e73",
+      "references": ["v2/card-game/assets/greek-drama/ajax-tools.png", "v2/card-game/assets/greek-drama/olive-branch.webp"],
+      "prompt": "Use case: illustration-story. Original item cutout for the CosyWorld Greek drama card game. Herald’s Wand, respected when carried between two armies. Create a simple unmistakable ancient Greek kerykeion as a single weathered dark olivewood wand with a small bronze heraldic finial in two smooth inward curves and a subtle wrapped grip. Render the curls as abstract bronze craftsmanship, not animals. No other weapons, no elaborate magic, no leaves or foliage. Lay the entire wand diagonally bottom-left to upper-right in the square, with a clearly readable carved shaft.', Use the supplied original CosyWorld prop references only for the chthonic Greek painted realism, finely grained materials, warm upper-left light, and muted earth colors. Square 1254×1254 intent, centered at about 77% of canvas, the whole prop in frame with ample clear margins, readable at card size. True transparent alpha immediately outside the cutout, no ground, cast shadow, background haze, frame or external labels. One isolated prop and nothing else.",
+      "generation": "exec-576d2ac5-d148-465f-a2fd-4be342069d1d.png"
+    },
+    {
+      "item": "greek-honey-cake",
+      "asset": "v2/card-game/assets/greek-drama/honey-cake.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/errand-goods.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "f5bbc0689ea05e9d04f33d0598ce8c94446aef16035045e0bb30db1bf3f95174",
+      "webpSha256": "5298288806284b5b0617c5ba108e50642f67978f7ef1d475d79d9fa43b716209",
+      "references": ["v2/card-game/assets/greek-drama/bread.png", "v2/card-game/assets/greek-drama/grove-cup.png"],
+      "prompt": "Use case: illustration-story. Original item cutout for the CosyWorld Greek drama card game. Honey Cake, still warm. A single hand-shaped ancient Greek golden baked honey cake. Flattened round profile, uneven browned crust and toasted sesame seeds, light fresh honey sheen on top, a small edge broken naturally so the golden baked texture reads. A subtle hint of warmth in the highlights. No modern frosting, icing, jar, bee, honeycomb, plate, napkin or steam cloud. Use the supplied original CosyWorld prop references only for the chthonic Greek painted realism, finely grained materials, warm upper-left light, and muted earth colors. Square 1254×1254 intent, centered at about 77% of canvas, the whole prop in frame with ample clear margins, readable at card size. True transparent alpha immediately outside the cutout, no ground, cast shadow, background haze, frame or external labels. One isolated prop and nothing else.",
+      "generation": "exec-d3d2c674-e737-48ec-bec6-12cadec9e79d.png"
+    },
+    {
+      "item": "greek-loom",
+      "asset": "v2/card-game/assets/greek-drama/loom.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/production.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "e405ddb300089bb1d8d1f370b2a57a385d84c99dd7ad3d7d130fa6e5245d55f4",
+      "webpSha256": "44bca33619d6355df5d1362c97219a1873b0cdb6e5a81345db17f080b92b5e77",
+      "references": ["v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-object.webp"],
+      "prompt": "Use case: illustration-story. Generate one original CosyWorld Greek drama item cutout. A clearly recognizable ancient Greek standing warp-weighted wooden weaving loom with two rough upright frame posts, top beam, tidy vertical undyed warp threads and a small half-woven piece of ivory linen. A row of small pierced terracotta weights at the bottom. Show the complete slightly oblique silhouette with attractive empty gaps among frame and threads. It should instantly read as a loom at card size. Use the attached existing game item for painterly texture, period materials and warm directional lighting only. Center the complete object on a genuinely transparent square background with clean transparent pixels around the silhouette and in any gaps. Aim for 1254×1254 and 10 percent clear margins. Painterly warm highlights, deep muted shadows, tactile material, simple readable silhouette. No flat backdrop, surface, ground, cast shadow outside the object, framing, text, label, watermark or extra item.",
+      "generation": "exec-07a508f6-2d63-461b-a05a-6b857676e911.png"
+    },
+    {
+      "item": "greek-muster-seal",
+      "asset": "v2/card-game/assets/greek-drama/muster-seal.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/errand-goods.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "1a51cb21be64187b6ef777698776a4c126816f3593986e853121dbf0bbf0edf3",
+      "webpSha256": "2b83c92a98c0ea05f85b21a2dad116962b31490813abca640f4f4d8ad52c4311",
+      "references": ["v2/card-game/assets/greek-drama/household-token.png", "v2/card-game/assets/greek-drama/ajax-tools.png"],
+      "prompt": "Use case: illustration-story. Original item cutout for the CosyWorld Greek drama card game. Fleet Muster Seal, used to stamp the fleet’s muster orders at Pagasae. A single compact late Bronze Age Greek handheld stamp seal. Short dark smoothed hardwood knob, bronze or aged brass metal die set flush into a small oval stamping face, engraving of a small boat with an upturned prow and a few short oar lines, all visible with stamp tilted side-on and toward the viewer. Makers' wear, muted metal patina. The handle and die must clearly read as a practical seal tool and be distinct from a round stamped clay token. No paperwork, seal impression, string, hands, letters or readable text. Use the supplied original CosyWorld prop references only for the chthonic Greek painted realism, finely grained materials, warm upper-left light, and muted earth colors. Square 1254×1254 intent, centered at about 77% of canvas, the whole prop in frame with ample clear margins, readable at card size. True transparent alpha immediately outside the cutout, no ground, cast shadow, background haze, frame or external labels. One isolated prop and nothing else.",
+      "generation": "exec-4812d5e0-81f6-49d6-bb8d-f043e5c3332d.png"
+    },
+    {
+      "item": "greek-olive-sprig",
+      "asset": "v2/card-game/assets/greek-drama/olive-sprig.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/errand-goods.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "88387ecb2bce78348e5ae988077b0140ea85e593105d45f40b574dd5c6ec9a77",
+      "webpSha256": "998a9ef9374dcc9e49d43724e970f16b678c072cf79f9517f808c8ff740be2a2",
+      "references": ["v2/card-game/assets/greek-drama/olive-branch.webp"],
+      "prompt": "Use case: illustration-story. Original item cutout for the CosyWorld Greek drama card game. Sacred Olive Sprig, cut from one of Athena’s sacred olives. A tiny fresh green olive shoot with just four or five narrow lance-shaped silver-olive leaves, a light slender freshly clipped pale stem, all clustered within one delicate outline. Turn a leaf to show its silvery underside. Present diagonally with the clean cut visible. No fruit, branching bough, ribbon, wreath, band, birds or supernatural glow. Its small sparse simplicity distinguishes it from a broad Olive Bough. Use the supplied original CosyWorld prop references only for the chthonic Greek painted realism, finely grained materials, warm upper-left light, and muted earth colors. Square 1254×1254 intent, centered at about 77% of canvas, the whole prop in frame with ample clear margins, readable at card size. True transparent alpha immediately outside the cutout, no ground, cast shadow, background haze, frame or external labels. One isolated prop and nothing else.",
+      "generation": "exec-5f155893-40d0-41e2-bf2b-33c2159cb011.png"
+    },
+    {
+      "item": "greek-pitch-jar",
+      "asset": "v2/card-game/assets/greek-drama/pitch-jar.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/errand-goods.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "4d50d7e0c9f23ed01637da832a640054c3d6fb5186b8998f9825621229f153b0",
+      "webpSha256": "a4369662cc9948a43aa58ba1d8f7f519056a6b10b8cbf6f8d90863a7cffd5046",
+      "references": ["v2/card-game/assets/greek-drama/water-jar.png"],
+      "prompt": "Use case: illustration-story. Paint an original isolated item cutout for the CosyWorld Greek Drama card game. The supplied image is for the pack’s style only: match its lived-in ancient Greek material texture, tactile painterly realism, warm amber key light, dark earth shadows and clear readable silhouette. Paint a single complete item centered in a square RGBA canvas, ideally 1254 by 1254, with comfortable 8–12% clear margins, entirely visible at a small card size. Genuine transparent alpha outside the object and through any holes. No ground, scenery, shadows outside the alpha silhouette, people, lettering, frame, label, vignette, or watermark. Do not copy the reference’s subject. A wide, low, squat rough orange-brown terracotta jar containing shipwright’s thick black pine pitch: full wide shallow mouth with very dark glossy viscous tar inside, one tar streak from the lip down its front, two small plain lugs low on the sides. Plain unglazed coarse clay soot-darkened under the mouth, somewhat blocky and utilitarian. Slightly high three-quarter viewpoint so the open mouth and interior sheen are especially legible. Different compact shape and spare surface from the tall decorated water vessel. Jar only, no brush, no plate, no lid, no water, no drips floating outside.",
+      "generation": "exec-0274cbf2-0d06-4e2b-bae2-6215abcfa5ad.png"
+    },
+    {
+      "item": "greek-press",
+      "asset": "v2/card-game/assets/greek-drama/press.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/production.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "d741ce017f23d0263fb3598b2db9bd17b7863b206ff225c8aa95526b474664a4",
+      "webpSha256": "c170f2d811fbaa1fff4fa18b83068fb10136ffb99c9235b18342a60f91e83f8a",
+      "references": ["v2/card-game/assets/greek-drama/ajax-tools.png"],
+      "prompt": "Use case: illustration-story. Paint an original isolated item cutout for the CosyWorld Greek Drama card game. The supplied image is for the pack’s style only: match its lived-in ancient Greek material texture, tactile painterly realism, warm amber key light, dark earth shadows and clear readable silhouette. Paint a single complete item centered in a square RGBA canvas, ideally 1254 by 1254, with comfortable 8–12% clear margins, entirely visible at a small card size. Genuine transparent alpha outside the object and through any holes. No ground, scenery, shadows outside the alpha silhouette, people, lettering, frame, label, vignette, or watermark. Do not copy the reference’s subject. An ancient Greek portable grape press with a simple practical timber lever. Show one compact recognizable wooden press apparatus at three-quarter front view: heavy planked rectangular base, squat round slatted wooden pressing basket banded in dark wood, thick press plate driven by a long horizontal hand lever pivoting from one upright, with a press foot coming down into the basket. Few deep dusty purple grapes visibly peep beneath the plate, and a wine-colored mark where a small wooden outlet meets the base. All attached as one apparatus. Entire lever in frame. Rough warm seasoned oak, restrained worn iron pegs, no modern cranks, gears, shiny steel, typography, separate cups, vines, or scenery.",
+      "generation": "exec-8f27fe83-684b-4696-8c66-2a67b39907a0.png"
+    },
+    {
+      "item": "greek-spare-oar",
+      "asset": "v2/card-game/assets/greek-drama/spare-oar.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/errand-goods.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "dc8a7c29fceee2be28672644b50c254a4bc7499529e47dbaa98a243956f9d85f",
+      "webpSha256": "096b35e14d867ca3519b069bce3be049ee537ff80dd599b5b331ae64fb9b6074",
+      "references": ["v2/card-game/assets/greek-drama/ajax-tools.png"],
+      "prompt": "Use case: illustration-story. Paint an original isolated item cutout for the CosyWorld Greek Drama card game. The supplied image is for the pack’s style only: match its lived-in ancient Greek material texture, tactile painterly realism, warm amber key light, dark earth shadows and clear readable silhouette. Paint a single complete item centered in a square RGBA canvas, ideally 1254 by 1254, with comfortable 8–12% clear margins, entirely visible at a small card size. Genuine transparent alpha outside the object and through any holes. No ground, scenery, shadows outside the alpha silhouette, people, lettering, frame, label, vignette, or watermark. Do not copy the reference’s subject. One single spare ancient Greek ship oar, planed and lightly oiled. A simple long slender smooth pale amber ash shaft and one conspicuous broad flat teardrop-like rowing blade tapering into the shaft, with a plain turned handgrip at the opposite end. Thin woodgrain, a few restrained signs of ship wear and no painted markings. Diagonal lower left to upper right, face of the wide paddle visible, both ends fully in frame. Readable as a single-bladed boat oar, with no scoop metal, no crosspiece, no second blade and no additional things.",
+      "generation": "exec-2a77d4cb-020a-4aeb-a94f-b6c5c49df660.png"
+    },
+    {
+      "item": "greek-story-aristophanes-birds-speaking-sprig",
+      "asset": "v2/card-game/assets/greek-drama/story-aristophanes-birds-speaking-sprig.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/comedy.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "63a985f266972012756b3eb22e8863c1792476d85e4db9c38b0d70d5a358f96a",
+      "webpSha256": "f7309b39c6141c55fedb8d04065a590bf6837f7a3735aa9ee9fb1b8c448876e4",
+      "references": ["v2/card-game/assets/greek-drama/olive-branch.webp", "v2/card-game/assets/greek-drama/ajax-tools.png"],
+      "prompt": "Use case: illustration-story. Original item cutout for the CosyWorld Greek drama card game. The Sparrows’ Speaking Sprig, brought to mark their first speaking turn and tied to the Hoopoe’s council perch. Make one small forked wild twig with three tiny soft muted gray-green leaves at its tip, a tiny naturally shed gray-brown sparrow feather fastened to its fork using a loop of unbleached narrow plant fiber the Hoopoe can tie around the perch. Visible loop and delicate feather distinguish it from Athena’s freshly clipped bare-stem olive sprig and the Olive Bough. Show the whole prop diagonally. No bird, council perch or magic glow. Use the supplied original CosyWorld prop references only for the chthonic Greek painted realism, finely grained materials, warm upper-left light, and muted earth colors. Square 1254×1254 intent, centered at about 77% of canvas, the whole prop in frame with ample clear margins, readable at card size. True transparent alpha immediately outside the cutout, no ground, cast shadow, background haze, frame or external labels. One isolated prop and nothing else.",
+      "generation": "exec-88d53c06-7a88-4c71-b86e-618d33a69df2.png"
+    },
+    {
+      "item": "greek-story-aristophanes-frogs-chorus-staff",
+      "asset": "v2/card-game/assets/greek-drama/story-aristophanes-frogs-chorus-staff.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/comedy.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "67c3b555bcf09aecead1c20f37f99f25038c293ace27f695d4906047f44a1081",
+      "webpSha256": "b2a1c9c1e8ffbde39c54ae5c5ea90e6c82f519371d81a2085b70f218c47f988f",
+      "references": ["v2/card-game/assets/greek-drama/ajax-tools.png"],
+      "prompt": "Use case: illustration-story. Paint an original isolated item cutout for the CosyWorld Greek Drama card game. The supplied image is for the pack’s style only: match its lived-in ancient Greek material texture, tactile painterly realism, warm amber key light, dark earth shadows and clear readable silhouette. Paint a single complete item centered in a square RGBA canvas, ideally 1254 by 1254, with comfortable 8–12% clear margins, entirely visible at a small card size. Genuine transparent alpha outside the object and through any holes. No ground, scenery, shadows outside the alpha silhouette, people, lettering, frame, label, vignette, or watermark. Do not copy the reference’s subject. Aeschylus’s Chorus Staff, used to tap a marching beat at the landing. One long lean reddish-brown hardwood conductor’s walking staff, gently irregular with a small solid rounded top, a simple aged bronze sleeve around one blunt tapping end, sparse carved grooves just below the grip. Full staff spans the composition diagonally from lower left to upper right, entire ends visible. Distinct blunt staff shape with no fork, spear point, blade, magical emitter, ornament pendant, stone, or other tool.",
+      "generation": "exec-bf1d96bf-de14-4b5e-9cb5-11e14b7970cc.png"
+    },
+    {
+      "item": "greek-story-aristophanes-peace-rimstone-wedge",
+      "asset": "v2/card-game/assets/greek-drama/story-aristophanes-peace-rimstone-wedge.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/comedy.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "35041851c7b8c3fc2ffecf5556d1243af4d01dc3f19941c5b777042944b99af8",
+      "webpSha256": "452b370bd04b6d0d4f89db759286bf05436ed726348da7c15fb4d339d13bd8fb",
+      "references": ["v2/card-game/assets/greek-drama/ajax-tools.png"],
+      "prompt": "Use case: illustration-story. Paint an original isolated item cutout for the CosyWorld Greek Drama card game. The supplied image is for the pack’s style only: match its lived-in ancient Greek material texture, tactile painterly realism, warm amber key light, dark earth shadows and clear readable silhouette. Paint a single complete item centered in a square RGBA canvas, ideally 1254 by 1254, with comfortable 8–12% clear margins, entirely visible at a small card size. Genuine transparent alpha outside the object and through any holes. No ground, scenery, shadows outside the alpha silhouette, people, lettering, frame, label, vignette, or watermark. Do not copy the reference’s subject. Rimstone Wedge from Aristophanes’s Peace. A single short, wide, heavy oak wedge used under a stone, made with few coarse axe cuts. Taper clearly from a thick blunt hammer-struck heel to a shallow flat squared-off toe as a simple triangular mechanical wedge, with visible endgrain and worn edges. A trace of pale stone dust in the woodgrain by the toe. Warm dark honey oak. Three-quarter view from above to show top, taper, and blunt rectangular back. Only the wooden wedge. No stone, ropes, axe, mallet, or loose fragments.",
+      "generation": "exec-0522b422-ffec-4288-9b84-7f9eb6439553.png"
+    },
+    {
+      "item": "greek-story-aristophanes-wasps-impounded-plate",
+      "asset": "v2/card-game/assets/greek-drama/story-aristophanes-wasps-impounded-plate.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/comedy.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "0f0095fcf2b07695953ac68bc6da6e233afbc96a0513384d8c499676ada29a94",
+      "webpSha256": "709fd75184d904e574687543b7e9c395d72eac3ffa28831829d265e2a80fec44",
+      "references": ["v2/card-game/assets/greek-drama/grove-cup.png", "v2/card-game/assets/greek-drama/bread.png"],
+      "prompt": "Use case: illustration-story. Original item cutout for the CosyWorld Greek drama card game. The Dog’s Impounded Plate. Philocleon keeps the dog's FULL plate beside his breakfast as evidence. Make a broad almost flat low-fired cream-brown clay plate with a matte black slip ring near its low edge, shown in a high three-quarter view so its shallow rim reads. A visibly generous heap of ancient table scraps, small rough-cut pieces of soft pale cheese and torn brown bread, sits on the plate. A rustic household plate, its restrained ornament contrasting with the empty plain red dog bowl elsewhere in the game. No other breakfast, dog, human or evidence tag. Use the supplied original CosyWorld prop references only for the chthonic Greek painted realism, finely grained materials, warm upper-left light, and muted earth colors. Square 1254×1254 intent, centered at about 77% of canvas, the whole prop in frame with ample clear margins, readable at card size. True transparent alpha immediately outside the cutout, no ground, cast shadow, background haze, frame or external labels. One isolated prop and nothing else.",
+      "generation": "exec-40e58587-ae7d-4067-9ea3-1e5fbbfc99de.png"
+    },
+    {
+      "item": "greek-story-aristophanes-wasps-licked-bowl",
+      "asset": "v2/card-game/assets/greek-drama/story-aristophanes-wasps-licked-bowl.webp",
+      "sourceDefinition": "v2/content/greek-drama/situations/comedy.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "e9ff861099e90ab90b1edf0f2e409493ce34a85684ed0eefa9330dc907ef4e24",
+      "webpSha256": "88861ece785c869474102bcf4ab6502c12f08b0527e2e0143aa41041aebaabc7",
+      "references": ["v2/card-game/assets/greek-drama/grove-cup.png", "v2/card-game/assets/greek-drama/libation-cup.png"],
+      "prompt": "Use case: illustration-story. Original item cutout for the CosyWorld Greek drama card game. The Dog’s Licked Bowl, after acquittal. Make an obviously empty, low wide ancient Greek dog bowl with thick plain rim, simple warm red terracotta exterior and smooth darker clay interior. High three-quarter viewpoint clearly reveals the clean, completely empty inside and distinguishes the deeper vessel from a flat plate. A few wheel marks and minor scuffs in the clay. No food, crumbs, water, dog or pedestal. Use the supplied original CosyWorld prop references only for the chthonic Greek painted realism, finely grained materials, warm upper-left light, and muted earth colors. Square 1254×1254 intent, centered at about 77% of canvas, the whole prop in frame with ample clear margins, readable at card size. True transparent alpha immediately outside the cutout, no ground, cast shadow, background haze, frame or external labels. One isolated prop and nothing else.",
+      "generation": "exec-075a2c65-47f7-4c99-abf4-491bb20b463e.png"
+    },
+    {
+      "item": "hoppycat-name-tag",
+      "asset": "v2/card-game/assets/hoppycat-archive/hoppycat-name-tag.webp",
+      "sourceDefinition": "v2/content/hoppycat-archive/card-world.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "5c8491e6c8764f48a94997df5e6a8091da08f365c10412cc4c9c39ab417f3409",
+      "webpSha256": "3b47663ec946f50a8dffca412ac194439d118d10cc925840a46048bb9cd00a56",
+      "references": ["v2/card-game/assets/hoppycat-archive/hoppycat-red-thread-spool-cutout.png", "v2/card-game/assets/hoppycat-archive/hoppycat-provenance-card-cutout.png"],
+      "prompt": "Use case: illustration-story. Subject: Name Tag, a blank sew-on/pin-on cloth name tag from Penny's Hoppy Cat Archive atelier. One small soft ivory woven cotton fabric rectangle with subtly frayed fibers, softly rounded stitched edges, and a tiny red cotton tail and two unfinished red running stitches at one border from Penny’s spool. Keep the central field completely blank for the maker's name that Penny will later stitch. Turn up a single small corner so the old-fashioned narrow brass pin-fastening at the back is discernible, with no additional object. Slight angle like the archive cutouts. Input one references actual red thread and atelier palette. Input two references the asset family finish only. The object is soft cloth, handmade and wearable, and visually distinct from a paper card, ticket, rigid gold form or sewn-in clothing label. No writing, symbol or needle in front. One isolated item cutout for the CosyWorld tabletop. 1254×1254 square PNG preferred, transparent alpha outside the item and through every gap, centered, entirely in frame with generous clean margins, token legible at 96 pixels. Painted physical texture, soft warm directional highlight, edge contrast to work against both dark and light table colors. No scene, floor, cast shadow, smoke, glow spilling into transparency, border, labels, logo or watermark.",
+      "generation": "exec-536f519b-e0d7-4f60-a8fc-c2a9868917a2.png"
+    },
+    {
+      "item": "hoppycat-sketch",
+      "asset": "v2/card-game/assets/hoppycat-archive/hoppycat-sketch.webp",
+      "sourceDefinition": "v2/content/hoppycat-archive/card-world.json",
+      "dimensions": [1254, 1254],
+      "pngSha256": "3bed929840caf51b0710fa941e135ae7c598ab94a8efc07e95dcb1c59d43a418",
+      "webpSha256": "ac9114d182191c25bc48c9affcaad6e093bf448039329f97cadee3ea62013f77",
+      "references": ["v2/card-game/assets/hoppycat-archive/hoppycat-meraki-brush-cutout.png", "v2/card-game/assets/hoppycat-archive/hoppycat-provenance-card-cutout.png"],
+      "prompt": "Use case: illustration-story. Subject: Mira's Sketch. One unframed small loose leaf from Mira's atelier, warm ivory textured drawing paper, softly irregular corners. The paper clearly bears an unfinished charcoal sketch of one ordinary empty wooden chair, viewed three-quarters, four legs, with a few exploratory lines, one soft unfinished dark patch of shading, and a natural gray thumb smudge on its lower edge. The paper tilts only a little and remains clearly square in the scene, with space around the sketched chair. Archive painterly material, intimate craft, no other props. Input one is atelier material/style. Input two is the game's cutout lighting style only. No gold trim, holes, card panels, red string, signature, handwriting, charcoal stick or real furniture outside the drawing. One isolated item cutout for the CosyWorld tabletop. 1254×1254 square PNG preferred, transparent alpha outside the item and through every gap, centered, entirely in frame with generous clean margins, token legible at 96 pixels. Painted physical texture, soft warm directional highlight, edge contrast to work against both dark and light table colors. No scene, floor, cast shadow, smoke, glow spilling into transparency, border, labels, logo or watermark.",
+      "generation": "exec-e86a3768-37dd-4014-81f6-5d8e63e827fb.png"
+    }
+  ],
+  "existingArtwork": {
+    "item": "greek-doom-card",
+    "asset": "v2/card-game/assets/greek-drama/doom-card.webp",
+    "provenance": "docs/design/assets/fates/level-tier-forms/provenance.json",
+    "integrationPR": "https://github.com/cenetex/cosyworld/pull/3849"
+  }
+}

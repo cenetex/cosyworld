@@ -8,19 +8,19 @@
     "greek-heralds-wand": {
       "name": "Herald’s Wand",
       "holder": "greek-seven-gates",
-      "art": "assets/greek-drama/olive-branch.webp",
+      "art": "assets/greek-drama/heralds-wand.webp",
       "seed": "A herald’s wand, respected when it is carried between two armies."
     },
     "greek-ember-pot": {
       "name": "Pot of Embers",
       "holder": "greek-heracles-altar",
-      "art": "assets/greek-drama/libation-cup.png",
+      "art": "assets/greek-drama/ember-pot.webp",
       "seed": "Embers from a sacred fire, banked in a clay pot."
     },
     "greek-hearth-charcoal": {
       "name": "Basket of Charcoal",
       "holder": "greek-corinth",
-      "art": "assets/greek-drama/provision-basket.png",
+      "art": "assets/greek-drama/hearth-charcoal.webp",
       "seed": "A basket of charcoal for a hearth that must not go out."
     },
     "greek-jurors-pay": {
@@ -35,7 +35,7 @@
     "greek-honey-cake": {
       "name": "Honey Cake",
       "holder": "greek-festival",
-      "art": "assets/greek-drama/grove-honey.png",
+      "art": "assets/greek-drama/honey-cake.webp",
       "seed": "A honey cake, still warm."
     },
     "greek-truce-wine": {
@@ -46,7 +46,7 @@
     "greek-pitch-jar": {
       "name": "Jar of Pitch",
       "holder": "greek-marathon",
-      "art": "assets/greek-drama/water-jar.png",
+      "art": "assets/greek-drama/pitch-jar.webp",
       "seed": "A jar of pitch for caulking a ship’s seams."
     },
     "greek-gold-cup": {
@@ -58,7 +58,7 @@
     "greek-olive-sprig": {
       "name": "Sacred Olive Sprig",
       "holder": "greek-colonus",
-      "art": "assets/greek-drama/olive-branch.webp",
+      "art": "assets/greek-drama/olive-sprig.webp",
       "seed": "A sprig cut from one of Athena’s sacred olives.",
       "home": "greek-colonus",
       "absentReturn": true
@@ -83,19 +83,19 @@
     "greek-healing-earth": {
       "name": "Healing Earth",
       "holder": "greek-lemnos",
-      "art": "assets/greek-drama/grove-cup.png",
+      "art": "assets/greek-drama/healing-earth.webp",
       "seed": "Red earth pressed into a cake for dressing wounds."
     },
     "greek-spare-oar": {
       "name": "Spare Oar",
       "holder": "greek-aulis",
-      "art": "assets/greek-drama/ajax-tools.png",
+      "art": "assets/greek-drama/spare-oar.webp",
       "seed": "A spare oar, planed and oiled."
     },
     "greek-muster-seal": {
       "name": "Fleet Muster Seal",
       "holder": "greek-pagasae",
-      "art": "assets/greek-drama/household-token.png",
+      "art": "assets/greek-drama/muster-seal.webp",
       "seed": "A seal used to stamp the fleet’s muster orders."
     },
     "greek-bordered-cloak": {

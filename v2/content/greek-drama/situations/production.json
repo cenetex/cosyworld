@@ -4,7 +4,7 @@
       "name": "Grapes",
       "holder": "greek-attic-farm",
       "home": "greek-attic-farm",
-      "art": "assets/greek-drama/provision-basket.png",
+      "art": "assets/greek-drama/grapes.webp",
       "tags": ["staple"],
       "absentReturn": true
     },
@@ -12,7 +12,7 @@
       "name": "Press",
       "holder": "greek-acharnae",
       "home": "greek-acharnae",
-      "art": "assets/greek-drama/ajax-tools.png",
+      "art": "assets/greek-drama/press.webp",
       "tags": ["staple"],
       "locked": {
         "by": "greek-story-aristophanes-acharnians-first",
@@ -24,7 +24,7 @@
       "name": "Loom",
       "holder": "greek-trachis",
       "home": "greek-trachis",
-      "art": "assets/greek-drama/ajax-tools.png",
+      "art": "assets/greek-drama/loom.webp",
       "tags": ["staple"],
       "locked": {
         "by": "greek-story-sophocles-women-of-trachis-first",
