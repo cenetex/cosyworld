@@ -32,10 +32,10 @@ assert.deepEqual(
   sceneStaging(willows, { currentState: true }).floorItems.map(({ id }) => id),
   [],
 );
-willows.items["willows-rope"].holder = "vale";
+willows.items["willows-rope"].holder = "willows-bank";
 assert.deepEqual(
   sceneStaging(willows, { currentState: true }).floorItems.map(({ id }) => id),
-  ["willows-paddle"],
+  ["willows-paddle", "willows-rope"],
 );
 const camp = structuredClone(station);
 const lead = "elysium-wayfinder";
