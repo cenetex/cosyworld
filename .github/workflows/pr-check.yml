@@ -1,0 +1,123 @@
+name: PR checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guards:
+    name: PR guards and lint
+    runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Resolve base commit
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+            base="$(git rev-parse HEAD^1)"
+          else
+            base="$PR_BASE"
+          fi
+          echo "BASE=$base" >> "$GITHUB_ENV"
+      - name: Check change budget
+        env:
+          COSYWORLD_PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/check-change-budget.mjs --base "$BASE" --head HEAD
+      - name: Check comment ratchet
+        run: npm run check:comments -- --base "$BASE"
+      - name: Check large-file line ceilings
+        run: npm run check:lines -- --base "$BASE"
+      - name: Check version alignment
+        run: npm run check:version
+      - name: Check pack save safety
+        run: npm run check:save-safety -- --base "$BASE" --head HEAD
+      - name: Check rules bundle immutability
+        run: npm run check:rules-immutability -- --base "$BASE" --head HEAD
+      - name: Check pack revision collisions
+        run: npm run check:pack-revisions -- --base "$BASE" --head HEAD
+      - name: Check UI inventory
+        run: npm run check:ui
+      - name: Check test guards
+        run: npm run check:test-guards
+      - name: Lint JavaScript
+        run: npm run lint
+      - name: Check generated outputs
+        run: npm run regen:check
+
+  unit:
+    name: PR unit tests (${{ matrix.shard }}/4)
+    runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      CI: true
+    steps:
+      - *checkout
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Run PR unit tests
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          SHARD: ${{ matrix.shard }}/4
+          SHARD_NUM: ${{ matrix.shard }}
+        run: |
+          if git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+            base="$(git rev-parse HEAD^1)"
+          else
+            base="$PR_BASE"
+          fi
+          git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt"
+          mapfile -t files < <(node scripts/select-unit-tests.mjs "$RUNNER_TEMP/changed.txt")
+          echo "Unit tests: ${files[*]}"
+          if [ "$SHARD_NUM" = "1" ] && [ "${files[0]}" != "none" ] && [ "${files[0]}" != "full" ]; then
+            npx vitest run \
+              test/card-lamp-oil.test.mjs \
+              test/card-map-rule.test.mjs \
+              test/card-released-rules.test.mjs \
+              test/infrastructure/rules-facade.test.mjs \
+              test/card-ui-inventory.test.mjs
+          fi
+          case "${files[0]}" in
+            none) ;;
+            full) npx vitest run --shard="$SHARD" ;;
+            *) npx vitest related --run --passWithNoTests --shard="$SHARD" "${files[@]}" ;;
+          esac
+
+  all:
+    name: PR checks
+    if: ${{ !cancelled() }}
+    needs: [guards, unit]
+    runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - name: Require PR guards and unit tests
+        env:
+          REQUIRED: ${{ needs.guards.result }} ${{ needs.unit.result }}
+        run: |
+          for result in $REQUIRED; do test "$result" = success; done
