@@ -1,3 +1,4 @@
+import fateAvatars from "./assets/fates/avatars/neutral.json" with { type: "json" };
 import arcana from "./arcana.json" with { type: "json" };
 import musicStreams from "./music-streams.json" with { type: "json" };
 import titleLogos from "./title-logos.json" with { type: "json" };
@@ -174,6 +175,8 @@ const files = [
   "player-fate-art.mjs",
   tiresiasRoadPortrait,
   ...playerFateArtAssets,
+  "assets/fates/avatars/neutral.json",
+  ...Object.values(fateAvatars.avatars).map(({ portrait }) => portrait),
   ...["blind", "death", "mute", "exile", "raving", "mad"].map(
     (fate) => `assets/fates/${fate}.webp`,
   ),
