@@ -2073,13 +2073,7 @@
       "poses": [
         {
           "portrait": "assets/greek-drama/open-door-grove-keeper.webp",
-          "requires": [
-            {
-              "kind": "level",
-              "actor": "greek-colonus-keeper",
-              "tier": "epic"
-            }
-          ],
+          "requires": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}, {"kind": "level", "actor": "greek-ismene", "tier": "uncommon"}, {"kind": "level", "actor": "greek-colonus-keeper", "tier": "uncommon"}],
           "home": "greek-colonus",
           "seed": "Oedipus, once king of Thebes, exiled from the city; Antigone's father.",
           "senses": [
@@ -2103,14 +2097,15 @@
       "place": "greek-sanctuary",
       "home": "greek-sanctuary",
       "levelAtHome": true,
-      "startLevel": 11,
+      "startLevel": 6,
       "values": {},
       "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
       "portrait": "assets/greek-drama/tiresias-common-neutral.png",
       "tastes": {"likes": "a guiding hand and a question asked plainly", "sore": "kings who pay for a hearing and then refuse it"},
-      "prophesies": [1, 3, 5],
-      "appearsWhen": [{"kind": "level", "actor": "greek-colonus-keeper", "tier": "epic"}],
-      "poses": [{"portrait": "assets/greek-drama/tiresias-rare-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "rare"}], "senses": ["blind"]}],
+      "prophesies": [1, 2, 4],
+      "doomCard": "greek-doom-card",
+      "appearsWhen": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}, {"kind": "level", "actor": "greek-ismene", "tier": "uncommon"}],
+      "poses": [{"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
       "wants": [
         {"want": {"kind": "person", "target": "greek-creon"}},
         {"want": {"kind": "person", "target": "greek-colonus-keeper"}},
@@ -4332,6 +4327,12 @@
       },
       "absentReturn": true
     },
+    "greek-doom-card": {
+      "name": "Doom Card",
+      "holder": "greek-tiresias",
+      "seed": "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
+      "art": "assets/greek-drama/household-token.png"
+    },
     "greek-household-token": {
       "name": "Household Token",
       "holder": "greek-baker",
@@ -4946,6 +4947,12 @@
           "to": "greek-story-aristophanes-lysistrata-second"
         }
       }
+    },
+    {
+      "from": "greek-eleusis-lower-precinct",
+      "to": "greek-underworld",
+      "travelerRequires": [{"kind": "holding", "item": "greek-doom-card", "role": "actor"}],
+      "sealed": {"quest": {"kind": "item", "target": "greek-doom-card"}}
     }
   ],
   "choices": [
@@ -8761,6 +8768,7 @@
       "greek-academy-aristotle",
       "greek-antigone",
       "greek-ismene",
+      "greek-tiresias",
       "greek-creon",
       "greek-theban-guard",
       "greek-attic-guard",
@@ -8881,6 +8889,7 @@
       "greek-olive-branch",
       "greek-creon-writ",
       "greek-household-token",
+      "greek-doom-card",
       "greek-figs",
       "greek-wine-skin",
       "greek-wheat",

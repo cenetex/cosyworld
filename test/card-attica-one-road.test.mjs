@@ -72,6 +72,8 @@ describe("one road in Attica", () => {
       "greek-road-athens-eleusis",
       precinct,
     ]);
+    expect(exits(local, precinct, "vale")).toEqual([sanctuary, farm]);
+    local.items["greek-doom-card"].holder = "vale";
     expect(exits(local, precinct, "vale")).toEqual([sanctuary, landing, farm]);
     expect(exits(local, farm, "vale")).toEqual([
       precinct,

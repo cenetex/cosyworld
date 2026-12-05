@@ -4787,9 +4787,19 @@
                 portrait: "assets/greek-drama/open-door-grove-keeper.webp",
                 requires: [
                   {
+                    kind: "holding",
+                    item: "greek-household-token",
+                    actor: "greek-ismene"
+                  },
+                  {
+                    kind: "level",
+                    actor: "greek-ismene",
+                    tier: "uncommon"
+                  },
+                  {
                     kind: "level",
                     actor: "greek-colonus-keeper",
-                    tier: "epic"
+                    tier: "uncommon"
                   }
                 ],
                 home: "greek-colonus",
@@ -4815,7 +4825,7 @@
             place: "greek-sanctuary",
             home: "greek-sanctuary",
             levelAtHome: true,
-            startLevel: 11,
+            startLevel: 6,
             values: {},
             seed: "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
             portrait: "assets/greek-drama/tiresias-common-neutral.png",
@@ -4825,24 +4835,30 @@
             },
             prophesies: [
               1,
-              3,
-              5
+              2,
+              4
             ],
+            doomCard: "greek-doom-card",
             appearsWhen: [
               {
+                kind: "holding",
+                item: "greek-household-token",
+                actor: "greek-ismene"
+              },
+              {
                 kind: "level",
-                actor: "greek-colonus-keeper",
-                tier: "epic"
+                actor: "greek-ismene",
+                tier: "uncommon"
               }
             ],
             poses: [
               {
-                portrait: "assets/greek-drama/tiresias-rare-neutral.png",
+                portrait: "assets/greek-drama/tiresias-uncommon-neutral.png",
                 requires: [
                   {
                     kind: "level",
                     actor: "greek-tiresias",
-                    tier: "rare"
+                    tier: "uncommon"
                   }
                 ],
                 senses: [
@@ -7145,6 +7161,12 @@
             },
             absentReturn: true
           },
+          "greek-doom-card": {
+            name: "Doom Card",
+            holder: "greek-tiresias",
+            seed: "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
+            art: "assets/greek-drama/household-token.png"
+          },
           "greek-household-token": {
             name: "Household Token",
             holder: "greek-baker",
@@ -8729,6 +8751,23 @@
                 kind: "item",
                 target: "greek-olive-branch",
                 to: "greek-story-aristophanes-lysistrata-second"
+              }
+            }
+          },
+          {
+            from: "greek-eleusis-lower-precinct",
+            to: "greek-underworld",
+            travelerRequires: [
+              {
+                kind: "holding",
+                item: "greek-doom-card",
+                role: "actor"
+              }
+            ],
+            sealed: {
+              quest: {
+                kind: "item",
+                target: "greek-doom-card"
               }
             }
           }
@@ -18205,6 +18244,7 @@
             "greek-academy-aristotle",
             "greek-antigone",
             "greek-ismene",
+            "greek-tiresias",
             "greek-creon",
             "greek-theban-guard",
             "greek-attic-guard",
@@ -18325,6 +18365,7 @@
             "greek-olive-branch",
             "greek-creon-writ",
             "greek-household-token",
+            "greek-doom-card",
             "greek-figs",
             "greek-wine-skin",
             "greek-wheat",
@@ -27689,7 +27730,8 @@
     if (!isForm(p)) return true;
     return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0);
   }
-  var prophesiesOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
+  var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
+  var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
 
   // v2/card-game/world/forms.mjs
   function residentForm(world, id) {
@@ -27838,7 +27880,7 @@
   var fated = (s, id) => !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
   function foresight(s, id, nameOf3) {
     if (!packPeople[id]?.prophesies) return [];
-    return Object.keys(s.actors).filter((other) => other !== id && entityActive(s, other) && (s.actors[other].doom?.by === id && !s.actors[other].fate || fated(s, other))).sort().slice(0, FORESIGHT_LIMIT).map((other) => s.actors[other].doom?.by === id ? `I know ${nameOf3(other)} will die at home after rising once more.` : `I know ${nameOf3(other)} will die at home.`);
+    return Object.keys(s.actors).filter((other) => other !== id && entityActive(s, other) && (s.actors[other].doom?.by === id && !s.actors[other].fate || fated(s, other))).sort().slice(0, FORESIGHT_LIMIT).map((other) => s.actors[other].doom?.by !== id ? `I know ${nameOf3(other)} will die at home.` : s.actors[other].doom.card ? `I know ${nameOf3(other)} will die at home after rising once more.` : `I know ${nameOf3(other)} will die at home once they have what they want.`);
   }
 
   // v2/card-game/station-exits.mjs
@@ -29248,6 +29290,7 @@
           "home",
           "levelAtHome",
           "prophesies",
+          "doomCard",
           "homeWhen",
           "passWhen",
           "appearsWhen",
@@ -29612,7 +29655,7 @@
         a.levelAtHome === void 0 || a.levelAtHome === true && !humanAvatarIds.includes(id) && owns6(places2, a.home) && places2[a.home].sanctuary === true && a.homeWhen === void 0,
         `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`
       );
-      check(prophesiesOk(a.prophesies), `avatar ${id} prophesies needs 1 to 5 whole counts`);
+      check(prophesiesOk(a, id, items2), `avatar ${id} prophesies needs 1 to 5 whole counts, and its doomCard an item it holds`);
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
       if (a.homeWhen !== void 0) {
         check(

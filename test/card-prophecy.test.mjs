@@ -21,7 +21,7 @@ const restore = () => {
 };
 const xpFor = (level) => [...Array(400).keys()].find((n) => levelFor(n) === level);
 const world = (seed = 17) => {
-  Object.assign(packPeople[prophet], { home, levelAtHome: true, prophesies: [1, 3] });
+  Object.assign(packPeople[prophet], { home, levelAtHome: true, prophesies: [1, 2, 4] });
   const s = createWorld({ seed });
   s.actors.vale.place = "pond";
   Object.assign(s.actors[prophet], { place: home, xp: xpFor(3), level: 2 });
@@ -41,7 +41,7 @@ const rise = (s) => {
 describe("prophecy", () => {
   afterEach(restore);
 
-  it("dooms one, then three, fixed by the world seed, never the prophet", () => {
+  it("dooms one, then two, then four, fixed by the world seed, never the prophet", () => {
     let s = wait(world());
     expect(s.actors[prophet].level).toBe(3);
     expect(doomed(s)).toEqual([]);
@@ -50,10 +50,12 @@ describe("prophecy", () => {
     expect(doomed(s)).not.toContain(prophet);
     const first = doomed(s);
     s = rise(s);
-    expect(doomed(s)).toHaveLength(4);
+    expect(doomed(s)).toHaveLength(3);
     expect(doomed(s)).toEqual(expect.arrayContaining(first));
     s = rise(s);
-    expect(doomed(s)).toHaveLength(4);
+    expect(doomed(s)).toHaveLength(7);
+    s = rise(s);
+    expect(doomed(s)).toHaveLength(7);
     let again = wait(world());
     again = rise(again);
     expect(doomed(again)).toEqual(first);
@@ -64,7 +66,7 @@ describe("prophecy", () => {
     let s = rise(wait(world()));
     const [one] = doomed(s);
     const lines = foresight(s, prophet, (id) => id);
-    expect(lines).toContain(`I know ${one} will die at home after rising once more.`);
+    expect(lines).toContain(`I know ${one} will die at home once they have what they want.`);
     expect(foresight(s, "moth", (id) => id)).toEqual([]);
     expect(s.knowledge?.facts ? Object.values(s.knowledge.facts).some((f) => f.text.includes(one)) : false).toBe(false);
   });
@@ -79,6 +81,36 @@ describe("prophecy", () => {
     s = wait(s);
     expect(s.actors[id].fate).toMatchObject({ state: "shade", place: homeOf(id, s) });
     expect(s.actors[id].want).toBeNull();
+  });
+
+  it("kills a foretold resident at home once its want is next met", () => {
+    let s = world();
+    const id = "moth";
+    s.actors[id].doom = { by: prophet, turn: 0, tier: 5, want: true };
+    s.actors[id].place = homeOf(id, s);
+    s = wait(s);
+    expect(s.actors[id].fate).toBeUndefined();
+    Object.assign(s.actors[id], { metTurn: s.turn, place: homeOf(id, s) });
+    s = wait(s);
+    expect(s.actors[id].fate).toMatchObject({ state: "shade", place: homeOf(id, s) });
+  });
+
+  it("dooms whoever takes the doom card at their next level, and the card returns when the prophet rises", () => {
+    const card = "greek-figs";
+    let s = world();
+    packPeople[prophet].doomCard = card;
+    s.items[card].holder = "moth";
+    s = wait(s);
+    expect(s.actors.moth.doom).toMatchObject({ by: prophet, card, level: levelOf(s, "moth") });
+    expect(s.actors.moth.fate).toBeUndefined();
+    s = rise(s);
+    expect(s.items[card].holder).toBe(prophet);
+    expect(s.actors.moth.doom.card).toBe(card);
+    s.actors.moth.place = homeOf("moth", s);
+    s.actors.moth.xp = xpFor(levelOf(s, "moth") + 1);
+    s.actors.moth.level = levelOf(s, "moth") + 1;
+    s = wait(s);
+    expect(s.actors.moth.fate).toMatchObject({ state: "shade" });
   });
 
   it("makes a doomed player a shade that only talks or waits and cannot be fought", () => {
