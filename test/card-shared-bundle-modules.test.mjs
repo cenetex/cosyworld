@@ -85,6 +85,7 @@ const RULES = [
   "world/catalog.mjs",
   "world/create.mjs",
   "world/geography.mjs",
+  "world/routing.mjs",
   "world/history.mjs",
   "world/moved-homes.mjs",
   "world/merged-items.mjs",

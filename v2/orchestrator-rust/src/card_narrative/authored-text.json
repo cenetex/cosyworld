@@ -127,6 +127,7 @@
 "v2/card-game/world/pack-records.mjs",
 "v2/card-game/world/prophecy.mjs",
 "v2/card-game/world/read-quests.mjs",
+"v2/card-game/world/routing.mjs",
 "v2/card-game/world/rumours.mjs",
 "v2/card-game/world/senses.mjs",
 "v2/card-game/world/station.mjs",
