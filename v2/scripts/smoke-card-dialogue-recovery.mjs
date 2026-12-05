@@ -265,46 +265,33 @@ try {
       await page.textContent("#dialogue-text"),
       new RegExp(`speaks on turn ${slow.turn}`),
     );
-    // Playing a voiced choice (Wait, here at the pond) while the line is
-    // late keeps the line: the next play waits behind it, as at a shared
-    // seat, then speaks in turn.
+    // A play made while the line is late lands at once (#3829): the move
+    // comes first, and the late line gives way to the new scene's words.
     await page.keyboard.press("Escape");
     await page.locator('#hand [data-card="pond"]').click();
     await page.locator("#card-actions .card-primary").click();
-    assert.equal((await state()).turn, slow.turn, "the next play waits");
-    // A line waits for a tap before the next one, so read on while waiting.
-    const lineFor = async (turn) => {
-      const shown = () =>
-        page.evaluate(
-          (turn) =>
-            document
-              .querySelector("#dialogue-text")
-              .textContent.includes(`speaks on turn ${turn}`),
-          turn,
-        );
-      for (let i = 0; i < 300 && !(await shown()); i++) {
-        if (turn > slow.turn && (await page.locator("#dialogue-advance").isVisible()))
-          await page.locator("#dialogue-advance").click();
-        await page.waitForTimeout(40);
-      }
-      assert(await shown(), `the line for turn ${turn} came`);
-    };
-    await lineFor(slow.turn);
-    assert(!abandoned.includes(slow.revision), "the late line is not dropped");
+    await page.waitForFunction(
+      ({ key, turn }) => JSON.parse(localStorage.getItem(key)).turn > turn,
+      { key, turn: slow.turn },
+      { timeout: 1000 },
+    );
+    for (let i = 0; i < 50 && !abandoned.includes(slow.revision); i++)
+      await page.waitForTimeout(20);
+    assert(abandoned.includes(slow.revision), "the late request gives way");
     await noFailureUi();
-    mode = "ready";
-    await lineFor(slow.turn + 1);
+    await page.waitForFunction(
+      (turn) =>
+        document
+          .querySelector("#dialogue-text")
+          .textContent.includes(`speaks on turn ${turn}`),
+      slow.turn + 1,
+      { timeout: 12_000 },
+    );
     const spoken = (await state()).log.filter((entry) =>
       /speaks on turn \d+/u.test(entry.text || ""),
     );
-    const late = spoken.findIndex((entry) =>
-      entry.text.endsWith(`speaks on turn ${slow.turn}.`),
-    );
-    const next = spoken.findIndex((entry) =>
-      entry.text.endsWith(`speaks on turn ${slow.turn + 1}.`),
-    );
-    assert(late >= 0 && next > late, "the late line comes before the next");
-    assert.equal(spoken[late].turn, slow.turn);
+    assert(!spoken.some((entry) => entry.text.endsWith(`speaks on turn ${slow.turn}.`)));
+    mode = "ready";
     await noFailureUi();
     await page.locator("#toolbar-menu-button").click();
     await page.locator("#world-menu").waitFor({ state: "visible" });

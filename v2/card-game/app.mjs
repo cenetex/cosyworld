@@ -228,6 +228,7 @@ import {
   createSpeechSounds,
   createExchange,
   createPlayQueue,
+  onlyWordsOwed,
   afterDeadline,
   waitForScene,
 } from "./dialogue.mjs";
@@ -836,18 +837,14 @@ function ownSharedEntry() {
     (entry) => entry.actor === currentActor(world),
   );
 }
-// A local play's words still coming for the play before. The rules have
-// run, so a choice comes forward after the grace, but a next play waits
-// behind those words: the late line types into its own beat first, as the
-// shared table's seat makes it do, and the next scene is asked after it.
 const localWordsPending = () => !sharedSession && storyStatus === "pending";
+const onlyWordsPending = () => onlyWordsOwed(exchange, localWordsPending());
 const playQueue = createPlayQueue({
   ready: () =>
-    !cardsCooling &&
+    (!cardsCooling || onlyWordsPending()) &&
     performance.now() >= swapEnd &&
-    (!localWordsPending() || openingWordsDue()) &&
-    !exchange.current &&
-    !queuedChoice && reveal.complete &&
+    ((!exchange.current && !queuedChoice) || onlyWordsPending()) &&
+    reveal.complete &&
     (!sharedSession ||
       (!sharedSending &&
         !sharedSession.state.queue?.some(
@@ -2412,9 +2409,9 @@ function queueChoice() {
     ? !sharedAdvanceRequested && shownSceneLine.seq === sharedLineSeq
     : exchange.current?.seq === shownSceneLine.seq);
   queuedChoice = holdDialogueChoice({
-    queued: queuedChoice, live, complete: reveal.complete,
+    queued: queuedChoice && !onlyWordsPending(), live, complete: reveal.complete,
     speaking: characterSpeech.busy || (!sharedSession && !exchange.read),
-    next: live && (exchange.hasNext || replyPending() ||
+    next: live && !onlyWordsPending() && (exchange.hasNext || replyPending() ||
       (sharedSession && sharedNextLine(readerState(), shownSceneLine.locationId, shownSceneLine.seq))),
   });
 }
