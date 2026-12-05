@@ -386,7 +386,7 @@ export function installPacks(s) {
         crossed: 0,
         lastTalk: -9,
         trust: startingTrust(id, actorIds),
-        ...newTemperament(id),
+        ...newTemperament(id), ...(a.exile && { exile: null }),
       };
       addTrustLinks(s.actors, id);
       s.peaceUntil[id] = 0;
@@ -2352,7 +2352,7 @@ function wantPlan(s, actor) {
     if ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
       return drift();
     const step = stepToward(s, actor, place);
-    if (wanders(s, actor) && step.action?.kind === "move" && transportPlace(step.action.target))
+    if (wanders(s, actor) && s.actors[actor].exile !== null && step.action?.kind === "move" && transportPlace(step.action.target))
       return drift();
     const open = exits(s, here, actor).length;
     const key =

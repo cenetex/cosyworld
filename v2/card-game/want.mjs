@@ -33,6 +33,7 @@ import { doomDue, settleProphecy } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fate-cards.mjs";
 import { crownWant, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
+import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf } from "./resident-home.mjs";
 import {
@@ -324,7 +325,7 @@ const mixed = (h) => {
 };
 export const stagedOrder = (a, b) => a.rank - b.rank || a.index - b.index;
 export function stagedNext(s, id, previous = null) {
-  const crown = crownWant(s, id);
+  const crown = crownWant(s, id) ?? heirloomWant(s, id);
   const fallback = crown && !(previous && questTerms(crown) === questTerms(previous)) &&
     !questMet(s, id, crown, null, null) ? crown : null;
   if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return fallback;
@@ -730,6 +731,17 @@ export function settleCrowns(s) {
       for (const held of heldOf(a).filter((w) => w.target === r.office && w.step?.verb === "give"))
         if (!want || !sameQuest(held, want)) releaseQuest(a, held);
       if (want?.step && !a.want && s.items[r.office] && rootHolder(s, r.office) === id) setWant(a, want);
+    }
+  settleHeirlooms(s);
+}
+export function settleHeirlooms(s) {
+  for (const h of heirloomTable().heirs)
+    for (const id of [h.heir, ...h.members].map((m) => becameOf(s, m))) {
+      const a = s.actors[id];
+      if (!a || controlledByHuman(s, id)) continue;
+      const want = heirloomWant(s, id);
+      for (const held of heldOf(a).filter((w) => w.kind === "item" && h.pieces.includes(w.target)))
+        if (!want || !sameQuest(held, want)) releaseQuest(a, held);
     }
 }
 export function completeCall(s, owner, by, api) {
