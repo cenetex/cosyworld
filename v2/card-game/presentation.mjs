@@ -181,7 +181,7 @@ export function questAction(offers, tarot, turnable, reward, discardable) {
     offers.forEach((offer, index) => {
       let role = 0;
       if (offer.tarot === tarot) {
-        if (offer.kind === "accept") role = labels.indexOf(offer.label) + 1;
+        if (offer.kind === "accept") role = offer.take ? 2 : labels.indexOf(offer.label) + 1;
         else if (offer.kind === "drop" && !offer.item) role = 3;
       }
       input[index] = role;
@@ -199,7 +199,7 @@ export function questAction(offers, tarot, turnable, reward, discardable) {
     (offer) =>
       offer.tarot === tarot &&
       (label
-        ? offer.kind === "accept" && offer.label === label
+        ? offer.kind === "accept" && (offer.label === label || (reward && offer.take === true))
         : discardable && offer.kind === "drop" && !offer.item),
   );
 }

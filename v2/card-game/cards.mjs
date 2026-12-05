@@ -1,5 +1,4 @@
 import { lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole } from "./rules.mjs";
-import { FOOL_PATHS } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -418,8 +417,6 @@ export function cardActions(world, selected) {
   if (cards.length === 1) {
     const id = cards[0];
     if (id === currentActor(world)) {
-      if (world.actors[id].arcana?.foolAt && !world.actors[id].arcana.foolPath)
-        actions.push(...legalActions(world).filter((a) => Object.hasOwn(FOOL_PATHS, a.tarot)));
       hint = "Select a person or place to make a pair.";
     } else if (people[id]) {
       const offers = legalActions(world).filter((a) => a.target === id);

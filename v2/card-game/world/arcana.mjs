@@ -25,6 +25,8 @@ import { nameOf, places, sanctuaries } from "./catalog.mjs";
 import {
   arcanaLevel,
   called,
+  choosing,
+  pathOwed,
   CALLS,
   firstFoolSlot,
   isArcanum,
@@ -573,15 +575,16 @@ export function acceptTarot(s, traveler, index, say = () => {}) {
     kind: "action", verb: "accept", actorId: traveler, witnesses: [traveler], consequence: true,
     ...detail,
   });
-  if (Object.hasOwn(FOOL_PATHS, index)) {
-    if (!pathChoices(s, traveler).includes(index)) return false;
-    const next = place(s, traveler, makeSlot(s, traveler, index, "up"));
-    record.spread = [...(record.spread || []), next];
-    record.need = [index];
-    record.foolPath = index;
+  if (slot?.choice) {
+    const id = slot.card;
+    const next = makeSlot(s, traveler, id, "up");
+    if (!next) return false;
+    record.spread = [...record.spread.filter((other) => !other.choice), place(s, traveler, next)];
+    record.need = [id];
+    record.foolPath = id;
     delete record.sale;
-    collect(a, [index]);
-    act(`${nameOf(traveler)} follows ${nameOf(index)}.`);
+    collect(a, [id]);
+    act(`${nameOf(traveler)} takes ${nameOf(id)}.`);
     return true;
   }
   if (index === "offer") {
@@ -616,6 +619,20 @@ export function acceptTarot(s, traveler, index, say = () => {}) {
 function leave(record, slot) {
   record.spread = record.spread.filter((other) => other !== slot);
   if (!record.spread.length) delete record.spread;
+}
+
+function laySpread(s, traveler, tell) {
+  const record = recordFor(s, traveler);
+  const choices = pathChoices(s, traveler)
+    .map((id) => makeSlot(s, traveler, id, "up"))
+    .filter(Boolean);
+  if (!choices.length || (record.spread || []).length + choices.length > MAX_HELD) return false;
+  record.spread = [
+    ...(record.spread || []),
+    ...choices.map((slot) => ({ ...place(s, traveler, slot), choice: true })),
+  ];
+  tell(`${nameOf(LISTENER)} lays out a spread for ${nameOf(traveler)}.`);
+  return true;
 }
 
 function visit(s, traveler, talk, tell) {
@@ -723,19 +740,24 @@ export function spreadOf(s, traveler) {
     face: slot.face,
     ...(slot === first && slot.face === "down" ? { turnable: true } : {}),
     ...(slot.bonus ? { bonus: true } : {}),
+    ...(slot.choice ? { choice: true } : {}),
     binding: slotBinding(s, slot, traveler),
   }));
 }
 
 function pathChoices(s, actor) {
-  const person = s.actors[actor], record = person.arcana;
-  if (!record?.foolAt || record.foolPath || record.paid || record.offer || record.need?.length ||
-      slotsUsed(person) >= MAX_HELD || arcanaLevel(s, actor) !== 1) return [];
-  return Object.keys(FOOL_PATHS).filter((id) => cardOf(id) && dealable(s, cardOf(id), actor));
+  const person = s.actors[actor];
+  if (!pathOwed(s, actor) || slotsUsed(person) >= MAX_HELD) return [];
+  return FOOL_PATHS.filter((id) => cardOf(id) && dealable(s, cardOf(id), actor));
 }
 
 export function tarotActions(s, actor, offer) {
-  const actions = spreadOf(s, actor).map(({ card, face, index, turnable }) => {
+  const actions = spreadOf(s, actor).map(({ card, face, index, turnable, choice }) => {
+    if (choice) {
+      const text = `${nameOf(actor)} takes ${nameOf(card)}.`;
+      const action = offer("accept", actor, null, null, text, []);
+      return { ...action, tarot: index, take: true, label: `Take ${nameOf(card)}`, key: `${action.key}:tarot:${index}:take` };
+    }
     if (turnable) {
       const text = `${nameOf(actor)} turns over the face-down card.`;
       const action = offer("accept", actor, null, null, text, []);
@@ -752,11 +774,6 @@ export function tarotActions(s, actor, offer) {
       key: `${action.key}:tarot:${index}:${card}`,
     };
   });
-  for (const card of pathChoices(s, actor)) {
-    const text = `${nameOf(actor)} follows ${nameOf(card)}.`;
-    const choice = offer("accept", actor, null, null, text, [actor]);
-    actions.push({ ...choice, tarot: card, label: FOOL_PATHS[card], key: `${choice.key}:tarot:${card}` });
-  }
   const pending = listenerOffer(s, actor);
   if (pending?.ready) {
     const text = listenerAcceptLine(actor, pending.kind);
@@ -795,7 +812,7 @@ export function arcanumTerms(s, traveler, index) {
 export function discardTarot(s, traveler, index) {
   const record = s.actors[traveler]?.arcana;
   const slot = record?.spread?.[index];
-  if (!slot || slot.face === "reward" || slot === firstFoolSlot(s, traveler)) return;
+  if (!slot || slot.face === "reward" || slot.choice || slot === firstFoolSlot(s, traveler)) return;
   leave(record, slot);
   if (slot.card === record.foolPath && record.level === 1 && record.need?.includes(slot.card)) {
     delete record.need;
@@ -816,7 +833,7 @@ export function dreamCard(s, traveler) {
 function settleSlots(s, traveler) {
   const record = s.actors[traveler].arcana;
   for (const slot of [...(record?.spread || [])]) {
-    if (["down", "reward"].includes(slot.face)) continue;
+    if (["down", "reward"].includes(slot.face) || slot.choice) continue;
     const binding = slotBinding(s, slot, traveler);
     if (!binding) {
       leave(record, slot);
@@ -858,7 +875,7 @@ export function settleArcana(s, actor = null, since = 0, say = null, before = s)
         });
       }
       for (const slot of record?.spread || []) {
-        if (["down", "reward"].includes(slot.face)) continue;
+        if (["down", "reward"].includes(slot.face) || slot.choice) continue;
         const binding = slotBinding(s, slot, traveler);
         if (!binding) continue;
         for (const c of resolve(slotCard(slot).proof.flatMap(didsIn), binding))
@@ -887,7 +904,7 @@ export function settleArcana(s, actor = null, since = 0, say = null, before = s)
     }
     const person = s.actors[traveler], record = person.arcana;
     if (record?.foolAt && !record.foolPath && record.level === 1 &&
-        !record.sale && !record.need && slotsUsed(person) < MAX_HELD &&
+        !record.sale && !record.need && !choosing(person) && slotsUsed(person) < MAX_HELD &&
         !pathChoices(s, traveler).length && nextSpread(s, traveler).length)
       record.sale = true;
     settleSlots(s, traveler);
@@ -901,6 +918,7 @@ export function settleArcana(s, actor = null, since = 0, say = null, before = s)
         ...detail,
       });
     if (unlocks(s, traveler)) turnOver(s, traveler);
+    else if (events?.visit && pathChoices(s, traveler).length) laySpread(s, traveler, tell);
     else if (events?.visit && called(s, traveler))
       visit(s, traveler, events.visit, tell);
   }
@@ -922,11 +940,13 @@ function validSlot(slot) {
   if (
     !card ||
     !Object.keys(slot).every((key) =>
-      ["base", "bind", "bonus", "card", "done", "face", "scale"].includes(key),
+      ["base", "bind", "bonus", "card", "choice", "done", "face", "scale"].includes(key),
     ) ||
     !["up", "down", "locked", "reward"].includes(slot.face) ||
     (slot.bonus !== undefined &&
       !(slot.bonus === true && ["up", "reward"].includes(slot.face))) ||
+    (slot.choice !== undefined &&
+      !(slot.choice === true && slot.face === "up" && !slot.bonus && FOOL_PATHS.includes(slot.card))) ||
     (slot.done !== undefined &&
       !(slot.done === true && ["down", "reward"].includes(slot.face))) ||
     (slot.scale !== undefined && ![2, 3].includes(slot.scale))
@@ -1006,13 +1026,13 @@ export function installArcana(s) {
           record.done = record.done.filter((id) => id !== slot.card);
           if (!record.done.length) delete record.done;
         }
-      } else if (slot.face === "up" && !needed.includes(slot.card))
+      } else if (slot.face === "up" && !slot.choice && !needed.includes(slot.card))
         slot.bonus = true;
     }
     if (record.spread !== undefined && !validSpread(record.spread))
       delete record.spread;
     const revealed = (record.spread || [])
-      .filter((slot) => slot.face === "up")
+      .filter((slot) => slot.face === "up" && !slot.choice)
       .map((slot) => slot.card);
     if (revealed.length) collect(actor, revealed);
     if (record.need !== undefined && !validNeed(record.need))

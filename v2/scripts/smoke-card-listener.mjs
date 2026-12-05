@@ -221,6 +221,53 @@ async function checkPaidSpread(browser, origin) {
   await page.close();
 }
 
+async function checkPathSpread(browser, origin) {
+  const world = calledWorld();
+  world.actors.vale.upgrades = ["arcanum-0"];
+  world.actors.vale.arcana = { proved: ["arcanum-0"], did: [], level: 1, foolAt: "station" };
+  const key = "cosyworld.reflected-shore.v1.listener-path";
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce",
+  });
+  page.setDefaultTimeout(15000);
+  await page.addInitScript(({ key, save }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, save);
+    localStorage.setItem("cosyworld.dialogue.sound", "off");
+  }, { key, save: encodeSave(world) });
+  await page.route("**/card-game/text", (route) => route.fulfill({
+    json: { revision: route.request().postDataJSON().revision, model: "listener-path", entries: [] },
+  }));
+  await page.goto(`${origin}/?table=listener-path`);
+  const saved = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
+  await selectCard(page, "vale", { touch: true, exposedTop: true });
+  assert.deepEqual(
+    await page.locator("#card-actions button").evaluateAll((all) => all.map((b) => b.dataset.action)),
+    ["wait"],
+  );
+  await selectCard(page, "vale", { touch: true, exposedTop: true });
+  await selectCard(page, "listener", { touch: true, exposedTop: true });
+  await readyActionButton(page, "talk").tap();
+  await page.waitForFunction((key) =>
+    JSON.parse(localStorage.getItem(key)).actors.vale.arcana.spread?.length === 2, key);
+  const spread = page.locator('#hand .want-card[data-face="up"]');
+  await spread.first().waitFor();
+  assert.equal(await spread.count(), 2);
+  const magician = page.locator('#hand .want-card[data-quest-id="tarot:vale:arcanum-1"]');
+  await tapCard(magician, { touch: true });
+  if ((await magician.getAttribute("aria-pressed")) !== "true") await tapCard(magician, { touch: true });
+  await page.locator('#card-actions [data-open-box="tarot:vale:arcanum-1"]').tap();
+  await page.waitForFunction(() => document.querySelector(
+    '#hand .want-card[data-quest-id="tarot:vale:arcanum-1"]')?.dataset.unrevealed === "false");
+  const take = page.locator("#card-actions button");
+  await page.locator("#card-actions .card-primary", { hasText: "Take The Magician" }).waitFor();
+  assert.equal(await take.count(), 1);
+  await take.first().tap();
+  await page.waitForFunction((key) =>
+    JSON.parse(localStorage.getItem(key)).actors.vale.arcana.foolPath === "arcanum-1", key);
+  assert.deepEqual((await saved()).actors.vale.arcana.spread.map((slot) => slot.card), ["arcanum-1"]);
+  await page.close();
+}
+
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -314,6 +361,7 @@ try {
   }
   await checkShared(browser, origin);
   await checkPaidSpread(browser, origin);
+  await checkPathSpread(browser, origin);
   console.log(
     "The Listener finishes the reading before the player can take, turn over and collect the first Fool on desktop, mobile, and a shared table.",
   );
