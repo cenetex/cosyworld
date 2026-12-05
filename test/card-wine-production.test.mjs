@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import merged from "../v2/card-game/merged-items.json" with { type: "json" };
 import {
   entityEnabled,
   itemCopies,
@@ -11,15 +12,17 @@ import { wineProductionReady } from "../v2/card-game/wine-production.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
 
-const WINE = "greek-wine-skin",
-  PRESSED = "greek-acharnae-wine";
+const WINE = "greek-wine-skin";
 const GRAPES = "greek-grapes",
   FIGS = "greek-figs",
   BREAD = "greek-bread";
 const SHIPMASTER = "greek-shipmaster",
   PROVISIONS = "greek-provisions";
-const HOME = packThings[PRESSED].home;
-const stocks = [WINE, PRESSED];
+const HOME = packThings[WINE].home;
+const stocks = [WINE];
+const aliases = Object.entries(merged)
+  .filter(([, to]) => to === WINE)
+  .map(([old]) => old);
 const liveWine = (world) =>
   itemCopies(WINE).filter((id) => world.items[id] && entityEnabled(world, id));
 const sound = (world) => expect(decodeSave(encodeSave(world))).toEqual(world);
@@ -56,10 +59,10 @@ describe("Wine is pressed after the previous stock is consumed", () => {
     expect(wineProductionReady(world)).toBe(true);
     expect(liveWine(world)).toEqual([]);
     world = press(reload(world));
-    expect(liveWine(world)).toEqual([PRESSED]);
-    expect(world.items[PRESSED].holder).toBe(HOME);
-    expect(world.items[GRAPES].holder).toBe("greek-attic-farm");
-    expect(usedUp(world, WINE)).toBe(true);
+    expect(liveWine(world)).toEqual([WINE]);
+    expect(world.items[WINE].holder).toBe(HOME);
+    expect(packThings[GRAPES].returnsTo).toContain(world.items[GRAPES].holder);
+    expect(usedUp(world, WINE)).toBe(false);
     sound(world);
   });
 
@@ -88,7 +91,7 @@ describe("Wine is pressed after the previous stock is consumed", () => {
       // This fixture tests the recipes; road travel has separate coverage.
       world.actors.vale.place = HOME;
       world = press(reload(world));
-      expect(liveWine(world)).toEqual([PRESSED]);
+      expect(liveWine(world)).toEqual([WINE]);
       sound(world);
     },
   );
@@ -129,37 +132,43 @@ describe("Wine is pressed after the previous stock is consumed", () => {
     sound(world);
   });
 
-  it.each(["greek-truce-wine", "greek-unmixed-wine", "greek-corinth-amphora"])(
-    "counts existing %s as live Wine stock",
-    (stock) => {
-      const world = press(fixture(stock, "mara"));
-      expect(world.items[stock].holder).toBe("mara");
-      expect(liveWine(world)).toEqual([stock]);
-      expect(usedUp(world, PRESSED)).toBe(true);
+  it.each(aliases)(
+    "loads %s as the existing Wine and blocks another press",
+    (old) => {
+      const before = fixture(null);
+      before.items[old] = { holder: "mara", history: ["Turn 0: taken."] };
+      before.actors.mara.heldItem = old;
+      const loaded = decodeSave(JSON.stringify(before));
+      expect(loaded.items[old]).toBeUndefined();
+      expect(loaded.items[WINE]).toEqual(before.items[old]);
+      expect(loaded.actors.mara.heldItem).toBe(WINE);
+      const world = press(loaded);
+      expect(world.items[WINE].holder).toBe("mara");
+      expect(liveWine(world)).toEqual([WINE]);
+      expect(usedUp(world, GRAPES)).toBe(false);
       sound(world);
     },
   );
 
-  it("keeps valid existing duplicates without producing a third stock", () => {
+  it("folds duplicate aliases without changing the canonical Wine's own custody", () => {
     const before = fixture();
-    bringBack(before, PRESSED, "mara");
-    const world = press(reload(before));
+    for (const old of aliases)
+      before.items[old] = { holder: "mara", history: ["Turn 0: taken."] };
+    const world = press(decodeSave(JSON.stringify(before)));
     expect(world.items[WINE]).toEqual(before.items[WINE]);
-    expect(world.items[PRESSED]).toEqual(before.items[PRESSED]);
-    expect(liveWine(world)).toEqual([WINE, PRESSED]);
+    for (const old of aliases) expect(world.items[old]).toBeUndefined();
+    expect(liveWine(world)).toEqual([WINE]);
     expect(usedUp(world, GRAPES)).toBe(false);
     sound(world);
   });
 
-  it("ignores unmade and authored-disabled future Wine copies", () => {
+  it("has one canonical stock that waits used up for its press", () => {
     const world = fixture(null);
-    const future = "greek-jocasta-rooms-wine";
-    expect(world.items[future]).toBeDefined();
-    expect(usedUp(world, future)).toBe(false);
-    expect(entityEnabled(world, future)).toBe(false);
-    expect(usedUp(world, PRESSED)).toBe(true);
+    expect(itemCopies(WINE)).toEqual([WINE]);
+    for (const old of aliases) expect(packThings[old]).toBeUndefined();
+    expect(usedUp(world, WINE)).toBe(true);
     expect(wineProductionReady(world)).toBe(true);
-    expect(liveWine(press(world))).toEqual([PRESSED]);
+    expect(liveWine(press(world))).toEqual([WINE]);
   });
 
   it("preserves stock held by an absent shared traveler across replay and reload", () => {
@@ -194,7 +203,7 @@ describe("Wine is pressed after the previous stock is consumed", () => {
     expect(twice.world).toEqual(once.world);
     expect(once.events).toEqual(twice.events);
     expect(once.world.items[WINE].holder).toBe("mara");
-    expect(usedUp(once.world, PRESSED)).toBe(true);
+    expect(usedUp(once.world, WINE)).toBe(false);
     expect(wineProductionReady(once.world)).toBe(false);
     sound(once.world);
   });
@@ -236,8 +245,8 @@ describe("Wine is pressed after the previous stock is consumed", () => {
     expect(usedUp(world, WINE)).toBe(true);
     expect(wineProductionReady(world)).toBe(true);
     world = play(reload(world), "mara", "drop", GRAPES);
-    expect(liveWine(world)).toEqual([PRESSED]);
-    expect(world.items[PRESSED].holder).toBe(HOME);
+    expect(liveWine(world)).toEqual([WINE]);
+    expect(world.items[WINE].holder).toBe(HOME);
     sound(world);
   });
 });

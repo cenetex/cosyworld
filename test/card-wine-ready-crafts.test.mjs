@@ -1,10 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// Retain both legacy NPC recipes to exercise automatic settlement after migration.
+// Synthetic stock exercises legacy NPC recipes after real Wine aliases merge.
 vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
   const compiled = structuredClone((await importOriginal()).default);
   const pack = compiled.packs.find((entry) => entry.id === "greek-drama");
-  for (const id of ["greek-wine-skin", "greek-acharnae-wine"]) {
+  const wine = pack.items["greek-wine-skin"];
+  pack.items["greek-test-wine-stock"] = {
+    type: "greek-wine-skin",
+    name: wine.name,
+    art: wine.art,
+    tags: [...wine.tags],
+    holder: "greek-acharnae",
+    home: "greek-acharnae",
+    startsUsed: true,
+  };
+  for (const id of ["greek-wine-skin", "greek-test-wine-stock"]) {
     pack.items[id].home = "greek-acharnae";
     pack.items[id].locked = {
       by: "greek-story-aristophanes-acharnians-first",
@@ -25,7 +35,7 @@ import { act, reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
 
 const WINE = "greek-wine-skin",
-  COPY = "greek-acharnae-wine";
+  COPY = "greek-test-wine-stock";
 const GRAPES = "greek-grapes",
   HOME = "greek-acharnae";
 const MAKER = "greek-story-aristophanes-acharnians-first";
