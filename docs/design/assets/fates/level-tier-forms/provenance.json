@@ -61,6 +61,182 @@
       ]
     },
     {
+      "file": "vale-shade.png",
+      "prompt": "Use case: identity-preserve.\nAsset type: CosyWorld full-body playable Vale shade sprite for the Greek drama tabletop.\nInput images: Image 1 is the exact standing or seated avatar edit target. Image 2 is Polynices' shade, a style reference only.\nOnly change the avatar's material and light into a shade. Match the existing game's painterly pale cool moonlit treatment. Render the core with subtle desaturated remnants of the avatar color and clearly legible face and textures. Taper the outermost edges to cool translucent haze close to the silhouette, with thinnest alpha at the hems and soles. Keep every recognizable identity cue, including short dark curls, charcoal long coat, cream open collar, dark trousers and boots, open palm. Preserve the original face, expression, age, skin undertone, hair, proportions, posture, gesture, clothing cut, original orientation and in-frame scale. Keep the exact complete base anatomy and all props and mobility equipment from Image 1. Preserve the full extent of the feet or chair, with clear margins. Borrow no costume, face or pose from Polynices. Output one 1024×1536 portrait PNG with genuine transparent alpha outside the subject and within silhouette gaps. Keep the character legible over dark and light stage backgrounds. No scene, ground, floor, bright outline, floating particles, distant fog, cast shadow, text, signature, border, interface, or added objects.",
+      "transparent": true,
+      "references": [
+        {
+          "file": "v2/card-game/assets/shared/characters/vale.png",
+          "sha256": "7e6dfd1bd18f9c6e7d548aeb27637284887b555373e2ad00109fdc233366d512"
+        },
+        {
+          "file": "v2/card-game/assets/greek-drama/polynices-shade.webp",
+          "sha256": "c926e605b3cba3eeb0bcbafbeb1f60d8d8465110d7db59e1d4b72d42d82a28d9"
+        }
+      ],
+      "generation": "exec-d1964b10-559b-4c44-a69f-72510ce299cd.png",
+      "sha256": "e10c7420d5ed4a25b8f013d0dd1dd2ab635e8c8536fbeea1300dd050175bb536",
+      "visualReview": "Open hand, coat and boots read clearly. Coat folds and lower hem differ slightly from the base.",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "file": "mara-shade.png",
+      "prompt": "Use case: identity-preserve.\nAsset type: CosyWorld full-body playable Mara shade sprite for the Greek drama tabletop.\nInput images: Image 1 is the exact standing or seated avatar edit target. Image 2 is Polynices' shade, a style reference only.\nOnly change the avatar's material and light into a shade. Match the existing game's painterly pale cool moonlit treatment. Render the core with subtle desaturated remnants of the avatar color and clearly legible face and textures. Taper the outermost edges to cool translucent haze close to the silhouette, with thinnest alpha at the hems and soles. Keep every recognizable identity cue, including brown curls, long split red coat, cream sleeves, red trousers and boots, open palm. Preserve the original face, expression, age, skin undertone, hair, proportions, posture, gesture, clothing cut, original orientation and in-frame scale. Keep the exact complete base anatomy and all props and mobility equipment from Image 1. Preserve the full extent of the feet or chair, with clear margins. Borrow no costume, face or pose from Polynices. Output one 1024×1536 portrait PNG with genuine transparent alpha outside the subject and within silhouette gaps. Keep the character legible over dark and light stage backgrounds. No scene, ground, floor, bright outline, floating particles, distant fog, cast shadow, text, signature, border, interface, or added objects.",
+      "transparent": true,
+      "references": [
+        {
+          "file": "v2/card-game/assets/shared/characters/mara.png",
+          "sha256": "c182c00f2ab3d455e3228af72c67df061789ae8d050e187cc44d9e4bf67b76b1"
+        },
+        {
+          "file": "v2/card-game/assets/greek-drama/polynices-shade.webp",
+          "sha256": "c926e605b3cba3eeb0bcbafbeb1f60d8d8465110d7db59e1d4b72d42d82a28d9"
+        }
+      ],
+      "generation": "exec-eabaed03-1ca2-4599-9dd3-e9767384db43.png",
+      "sha256": "2900c5f948b79802dc222e140bdcbc1f9c242fb3736dbeb6668d7404fc443c14",
+      "visualReview": "Split coat, gathered sleeves and outstretched hand remain legible. Red is reduced to a pale rose.",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "file": "ash-shade.png",
+      "prompt": "Use case: identity-preserve.\nAsset type: CosyWorld full-body playable Ash shade sprite for the Greek drama tabletop.\nInput images: Image 1 is the exact standing or seated avatar edit target. Image 2 is Polynices' shade, a style reference only.\nOnly change the avatar's material and light into a shade. Match the existing game's painterly pale cool moonlit treatment. Render the core with subtle desaturated remnants of the avatar color and clearly legible face and textures. Taper the outermost edges to cool translucent haze close to the silhouette, with thinnest alpha at the hems and soles. Keep every recognizable identity cue, including sturdy broad frame, silver hair and beard, ochre work overalls and work boots, open palm. Preserve the original face, expression, age, skin undertone, hair, proportions, posture, gesture, clothing cut, original orientation and in-frame scale. Keep the exact complete base anatomy and all props and mobility equipment from Image 1. Preserve the full extent of the feet or chair, with clear margins. Borrow no costume, face or pose from Polynices. Output one 1024×1536 portrait PNG with genuine transparent alpha outside the subject and within silhouette gaps. Keep the character legible over dark and light stage backgrounds. No scene, ground, floor, bright outline, floating particles, distant fog, cast shadow, text, signature, border, interface, or added objects.",
+      "transparent": true,
+      "references": [
+        {
+          "file": "v2/card-game/assets/shared/characters/ash.png",
+          "sha256": "2592261ccbf329574da95ca83d88fedeb787a38d01335276c3d66d368fa8d285"
+        },
+        {
+          "file": "v2/card-game/assets/greek-drama/polynices-shade.webp",
+          "sha256": "c926e605b3cba3eeb0bcbafbeb1f60d8d8465110d7db59e1d4b72d42d82a28d9"
+        }
+      ],
+      "generation": "exec-6f8f7d66-ee8c-4409-bc80-33cbc01401e0.png",
+      "sha256": "ac1ed5c86dd310219e82022bb4cc06affb299989090c2b24ec43b07d9f31a404",
+      "visualReview": "Broad build, bearded face and work clothes read clearly. Teal-gray edge light is strongest on the forearms.",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "file": "nell-shade.png",
+      "prompt": "Use case: identity-preserve.\nAsset type: CosyWorld full-body playable Nell shade sprite for the Greek drama tabletop.\nInput images: Image 1 is the exact standing or seated avatar edit target. Image 2 is Polynices' shade, a style reference only.\nOnly change the avatar's material and light into a shade. Match the existing game's painterly pale cool moonlit treatment. Render the core with subtle desaturated remnants of the avatar color and clearly legible face and textures. Taper the outermost edges to cool translucent haze close to the silhouette, with thinnest alpha at the hems and soles. Keep every recognizable identity cue, including light braid, wide woven hat, golden apron over cream layered dress, and leather boots. Preserve the original face, expression, age, skin undertone, hair, proportions, posture, gesture, clothing cut, original orientation and in-frame scale. Keep the exact complete base anatomy and all props and mobility equipment from Image 1. Preserve the full extent of the feet or chair, with clear margins. Borrow no costume, face or pose from Polynices. Output one 1024×1536 portrait PNG with genuine transparent alpha outside the subject and within silhouette gaps. Keep the character legible over dark and light stage backgrounds. No scene, ground, floor, bright outline, floating particles, distant fog, cast shadow, text, signature, border, interface, or added objects.",
+      "transparent": true,
+      "references": [
+        {
+          "file": "v2/card-game/assets/shared/characters/nell.png",
+          "sha256": "705a095b4f379338192290d4e6003d065b7d87c04b88b47706ff1f744471043f"
+        },
+        {
+          "file": "v2/card-game/assets/greek-drama/polynices-shade.webp",
+          "sha256": "c926e605b3cba3eeb0bcbafbeb1f60d8d8465110d7db59e1d4b72d42d82a28d9"
+        }
+      ],
+      "generation": "exec-ba68498e-b6dc-4708-a25d-af842712b8b1.png",
+      "sha256": "46b9de94ae287bcb504598972f7a942c9bc29c651c4f283093e6a7da7a3ad20e",
+      "visualReview": "Hat, braid and long layered apron remain readable. Apron folds render lighter than the base.",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "file": "tavi-shade.png",
+      "prompt": "Use case: identity-preserve.\nAsset type: CosyWorld full-body playable Tavi shade sprite for the Greek drama tabletop.\nInput images: Image 1 is the exact standing or seated avatar edit target. Image 2 is Polynices' shade, a style reference only.\nOnly change the avatar's material and light into a shade. Match the existing game's painterly pale cool moonlit treatment. Render the core with subtle desaturated remnants of the avatar color and clearly legible face and textures. Taper the outermost edges to cool translucent haze close to the silhouette, with thinnest alpha at the hems and soles. Keep every recognizable identity cue, including brown curls, green hood and flowing scarf, cream shirt, cropped trousers and boots, raised hand. Preserve the original face, expression, age, skin undertone, hair, proportions, posture, gesture, clothing cut, original orientation and in-frame scale. Keep the exact complete base anatomy and all props and mobility equipment from Image 1. Preserve the full extent of the feet or chair, with clear margins. Borrow no costume, face or pose from Polynices. Output one 1024×1536 portrait PNG with genuine transparent alpha outside the subject and within silhouette gaps. Keep the character legible over dark and light stage backgrounds. No scene, ground, floor, bright outline, floating particles, distant fog, cast shadow, text, signature, border, interface, or added objects.",
+      "transparent": true,
+      "references": [
+        {
+          "file": "v2/card-game/assets/shared/characters/tavi.png",
+          "sha256": "6798af3ad543eab76109801ec0ad1ef953566f2975e43667882ec033d39f8a3a"
+        },
+        {
+          "file": "v2/card-game/assets/greek-drama/polynices-shade.webp",
+          "sha256": "c926e605b3cba3eeb0bcbafbeb1f60d8d8465110d7db59e1d4b72d42d82a28d9"
+        }
+      ],
+      "generation": "exec-56d093c3-c49b-47f8-9ab8-84587d4ca2a4.png",
+      "sha256": "a7e02800c2c6b508be652b34bef8a26a457c06f6c6f5e90b4cb6ae922c1a84f2",
+      "visualReview": "Green cloak, raised hand and planted stance survive. The flowing cloak has stronger separated translucent tails.",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "file": "rue-shade.png",
+      "prompt": "Use case: identity-preserve.\nAsset type: CosyWorld full-body playable Rue shade sprite for the Greek drama tabletop.\nInput images: Image 1 is the exact standing or seated avatar edit target. Image 2 is Polynices' shade, a style reference only.\nOnly change the avatar's material and light into a shade. Match the existing game's painterly pale cool moonlit treatment. Render the core with subtle desaturated remnants of the avatar color and clearly legible face and textures. Taper the outermost edges to cool translucent haze close to the silhouette, with thinnest alpha at the hems and soles. Keep every recognizable identity cue, including deep brown skin, short coiled hair, long tailored blue coat, blue trousers and tall black boots. Preserve the original face, expression, age, skin undertone, hair, proportions, posture, gesture, clothing cut, original orientation and in-frame scale. Keep the exact complete base anatomy and all props and mobility equipment from Image 1. Preserve the full extent of the feet or chair, with clear margins. Borrow no costume, face or pose from Polynices. Output one 1024×1536 portrait PNG with genuine transparent alpha outside the subject and within silhouette gaps. Keep the character legible over dark and light stage backgrounds. No scene, ground, floor, bright outline, floating particles, distant fog, cast shadow, text, signature, border, interface, or added objects.",
+      "transparent": true,
+      "references": [
+        {
+          "file": "v2/card-game/assets/shared/characters/rue.png",
+          "sha256": "e8655322dc5f4d5f13da698fb5f0664837f176b67ff9a954e09d9f6b2a52b633"
+        },
+        {
+          "file": "v2/card-game/assets/greek-drama/polynices-shade.webp",
+          "sha256": "c926e605b3cba3eeb0bcbafbeb1f60d8d8465110d7db59e1d4b72d42d82a28d9"
+        }
+      ],
+      "generation": "exec-c9b2e643-71ef-4eae-b76a-8490f1c97a74.png",
+      "sha256": "4c4d17a5939af3c9d79a988b547267606d1e9e80326199d50037c4d084df30fc",
+      "visualReview": "Short coiled hair, long blue coat and standing pose remain readable. Face and coat are significantly desaturated.",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "file": "orin-shade.png",
+      "prompt": "Use case: identity-preserve.\nAsset type: CosyWorld full-body playable Orin shade sprite for the Greek drama tabletop.\nInput images: Image 1 is the exact standing or seated avatar edit target. Image 2 is Polynices' shade, a style reference only.\nOnly change the avatar's material and light into a shade. Match the existing game's painterly pale cool moonlit treatment. Render the core with subtle desaturated remnants of the avatar color and clearly legible face and textures. Taper the outermost edges to cool translucent haze close to the silhouette, with thinnest alpha at the hems and soles. Keep every recognizable identity cue, including auburn hair, cream gathered shirt, long blue vest, loose charcoal trousers and brown boots. Preserve the original face, expression, age, skin undertone, hair, proportions, posture, gesture, clothing cut, original orientation and in-frame scale. Keep the exact complete base anatomy and all props and mobility equipment from Image 1. Preserve the full extent of the feet or chair, with clear margins. Borrow no costume, face or pose from Polynices. Output one 1024×1536 portrait PNG with genuine transparent alpha outside the subject and within silhouette gaps. Keep the character legible over dark and light stage backgrounds. No scene, ground, floor, bright outline, floating particles, distant fog, cast shadow, text, signature, border, interface, or added objects.",
+      "transparent": true,
+      "references": [
+        {
+          "file": "v2/card-game/assets/shared/characters/orin.png",
+          "sha256": "909bd6f9b2a7e4e58b637a765e8059fc0474eb07e8767d45b1623c9dccccfba4"
+        },
+        {
+          "file": "v2/card-game/assets/greek-drama/polynices-shade.webp",
+          "sha256": "c926e605b3cba3eeb0bcbafbeb1f60d8d8465110d7db59e1d4b72d42d82a28d9"
+        }
+      ],
+      "generation": "exec-fee109f2-cefa-4bca-833e-5d41351b4acc.png",
+      "sha256": "11474ec4f3eb3f9e90d82eb21f7cb0f73798e06b585c33417c0d1bc37289aecc",
+      "visualReview": "Gathered sleeves, clasped hands and long vest remain visible. The dark vest loses much of its original blue.",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "file": "ada-shade.png",
+      "prompt": "Use case: identity-preserve.\nAsset type: CosyWorld full-body playable Ada shade sprite for the Greek drama tabletop.\nInput images: Image 1 is the exact standing or seated avatar edit target. Image 2 is Polynices' shade, a style reference only.\nOnly change the avatar's material and light into a shade. Match the existing game's painterly pale cool moonlit treatment. Render the core with subtle desaturated remnants of the avatar color and clearly legible face and textures. Taper the outermost edges to cool translucent haze close to the silhouette, with thinnest alpha at the hems and soles. Keep every recognizable identity cue, including white wavy hair, purple blouse and dress, neck scarf, seated pose and complete wood-and-brass wheelchair. Preserve the original face, expression, age, skin undertone, hair, proportions, posture, gesture, clothing cut, original orientation and in-frame scale. Keep the exact complete base anatomy and all props and mobility equipment from Image 1. Preserve the full extent of the feet or chair, with clear margins. Borrow no costume, face or pose from Polynices. Output one 1024×1536 portrait PNG with genuine transparent alpha outside the subject and within silhouette gaps. Keep the character legible over dark and light stage backgrounds. No scene, ground, floor, bright outline, floating particles, distant fog, cast shadow, text, signature, border, interface, or added objects.",
+      "transparent": true,
+      "references": [
+        {
+          "file": "v2/card-game/assets/shared/characters/ada.png",
+          "sha256": "4f3a53f874cd2d715b8edd7c704bb1fc1a54d182829ea03d2c6dfc5c83058512"
+        },
+        {
+          "file": "v2/card-game/assets/greek-drama/polynices-shade.webp",
+          "sha256": "c926e605b3cba3eeb0bcbafbeb1f60d8d8465110d7db59e1d4b72d42d82a28d9"
+        }
+      ],
+      "generation": "exec-0704f47c-ae97-4304-b913-3d8d8a7a292f.png",
+      "sha256": "02461c428bd463ab43eec1dcda8473040a76036785d928c5256efa22804d9598",
+      "visualReview": "The seated pose, purple clothing and full wheelchair remain recognizable. Wheel hardware and upholstery have minor texture drift.",
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
       "file": "doom-card.png",
       "prompt": "Use case: illustration-story. Create one original CosyWorld chthonic Greek item cutout: a single Doom Card from the small packet at the waist of Tiresias in the reference. Reference image is for the design of the card only. A thin rigid charcoal-black card, warm ivory edge with small worn chips, and a simple faded ivory engraving of a CLOSED funeral doorway, lightly arched, with a fine visible vertical seam down the center. The closed door is the dominant graphic and reads at thumbnail size. Preserve the old oil-painted Greek material texture and muted bronze/ivory light, sparse design. One card only, untied, no stack, viewed mostly face-on with a subtle turn so its edge has depth. Center it at around 75 percent of a square canvas with clean padding on all sides. Cool dark face and restrained warm edge highlights. Genuinely transparent background with clean alpha, no floor, shadow beyond the object, glow, letters, numbers, card suits, skull, frame, people, or watermark.",
       "transparent": true,
