@@ -108,7 +108,7 @@ const hasInvite = (game, world) =>
     );
 
 it.each([false, true])(
-  "graduates a token resident through ordinary life (shared %s)",
+  "graduates a token resident through ordinary life once its token is returned (shared %s)",
   (shared) => {
     const game = table(shared);
     const returned = returnToken(game);
@@ -125,16 +125,20 @@ it.each([false, true])(
     expect(returned.items[token].holder).toBe(resident);
     expect(returned.actors[resident].trust[player]).toBeGreaterThan(0);
 
+    expect(rangeOf(structuredClone(returned), resident)).toBe(Infinity);
+    expect(returned.life.actors[resident]).toEqual({
+      experiences: [],
+      attachments: {},
+      company: {},
+    });
     const pending = game.act(returned, wait, [
       { ...receipt, returnedAt: receipt.returnedAt - 1 },
       { ...receipt, resident: "elysium-gemini" },
     ]);
     expect(pending.elysiumEncounters[resident].portraitReady).toBeFalsy();
-    expect(pending.actors[resident].want).toBeNull();
-    expect(pending.actors[resident].place).toBe(study);
-    expect(rangeOf(pending, resident)).toBe(0);
+    expect(rangeOf(pending, resident)).toBe(Infinity);
     expect(exits(game.view(pending), study, resident)).not.toContain(station);
-    expect(hasInvite(game, pending)).toBe(false);
+    expect(hasInvite(game, pending)).toBe(true);
 
     const missingToken = structuredClone(pending);
     missingToken.items[token].holder = player;
@@ -260,3 +264,13 @@ it.each([false, true])(
     }
   },
 );
+
+it("gives a resident returned under the portrait rule its life when the world loads", () => {
+  const returned = returnToken(table(false));
+  delete returned.life.actors[resident];
+  delete returned.elysiumEncounters[resident].portraitReady;
+  const loaded = decodeSave(encodeSave(returned));
+  expect(loaded.life.actors[resident]).toEqual({ experiences: [], attachments: {}, company: {} });
+  expect(rangeOf(loaded, resident)).toBe(Infinity);
+  expect(decodeSave(encodeSave(loaded))).toEqual(loaded);
+});

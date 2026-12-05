@@ -776,7 +776,7 @@ export function addLog(s, speaker, text, detail = {}) {
     ...detail,
   });
   const entry = s.log.at(-1);
-  recordElysiumEncounter(s, entry);
+  recordElysiumEncounter(s, entry, installLife);
   if (
     !entry.generated &&
     entry.actorId === currentActor(s) &&
@@ -2856,7 +2856,7 @@ export function play(
       state: s,
       error: "That play has changed. Check the cards and choose again.",
     };
-  const next = withElysiumPortraits(structuredClone(s), portraitReceipts, installLife);
+  const next = withElysiumPortraits(structuredClone(s), portraitReceipts);
   if (exact.kind === "accept") {
     if (exact.tarot !== undefined)
       acceptTarot(next, actor, exact.tarot, (text, detail) => addLog(next, "World", text, detail));

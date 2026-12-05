@@ -217,8 +217,8 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
       return Boolean(s.actors[actor]?.upgrades?.includes(c.upgrade));
     case "shared_world":
       return sharedEnabled(s);
-    case "portrait_ready":
-      return s.elysiumEncounters?.[actor]?.portraitReady === true;
+    case "token_returned":
+      return Boolean(s.elysiumEncounters?.[actor]?.returnedAt);
     case "gate_open":
       return packRouteOpen(s, c.from, c.to);
     case "home_door":

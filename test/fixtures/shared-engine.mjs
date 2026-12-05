@@ -24,6 +24,7 @@ const RECOVER_LIST_SINCE = 266;
 const FORMS_SINCE = 272;
 const PROPHECY_SINCE = 274;
 const DOOM_CARD_SINCE = 280;
+const TOKEN_RETURNED_SINCE = 289;
 const formed = (node) => ["level", "fate", "bury"].includes(node?.kind) ||
   (node && typeof node === "object" && Object.values(node).some(formed));
 const unform = (pack) => {
@@ -55,7 +56,7 @@ const unanchor = (people) => {
     const { anchored, ...rest } = a;
     for (const key of Object.keys(a)) delete a[key];
     Object.assign(a, rest, { travels: false });
-    if (anchored.until?.[0]?.kind !== "portrait_ready" && anchored.until)
+    if (!["portrait_ready", "token_returned"].includes(anchored.until?.[0]?.kind) && anchored.until)
       a.stayUntil = anchored.until;
   }
 };
@@ -85,6 +86,8 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
     if (version < ANCHORED_SINCE) unanchor(pack.avatars);
     if (version < FORMS_SINCE) unform(pack);
     for (const a of Object.values(pack.avatars || {})) {
+      if (version < TOKEN_RETURNED_SINCE && a.anchored?.until?.[0]?.kind === "token_returned")
+        a.anchored.until = [{ kind: "portrait_ready" }];
       if (version < PROPHECY_SINCE) delete a.prophesies;
       if (version < DOOM_CARD_SINCE) delete a.doomCard;
     }

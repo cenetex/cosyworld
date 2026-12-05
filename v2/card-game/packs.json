@@ -24102,7 +24102,7 @@
           "anchored": {
             "until": [
               {
-                "kind": "portrait_ready"
+                "kind": "token_returned"
               }
             ]
           },
@@ -24121,7 +24121,7 @@
           "anchored": {
             "until": [
               {
-                "kind": "portrait_ready"
+                "kind": "token_returned"
               }
             ]
           },
@@ -24140,7 +24140,7 @@
           "anchored": {
             "until": [
               {
-                "kind": "portrait_ready"
+                "kind": "token_returned"
               }
             ]
           },
@@ -24159,7 +24159,7 @@
           "anchored": {
             "until": [
               {
-                "kind": "portrait_ready"
+                "kind": "token_returned"
               }
             ]
           },
@@ -24178,7 +24178,7 @@
           "anchored": {
             "until": [
               {
-                "kind": "portrait_ready"
+                "kind": "token_returned"
               }
             ]
           },
@@ -24197,7 +24197,7 @@
           "anchored": {
             "until": [
               {
-                "kind": "portrait_ready"
+                "kind": "token_returned"
               }
             ]
           },

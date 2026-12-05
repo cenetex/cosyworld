@@ -2797,8 +2797,7 @@ function renderActions() {
   }
   const note = document.querySelector(".action-beat-note");
   let noteText = !rested && !packAsk && !lockShown && !picked && !pipPrelude()
-    ? (!closed && elysiumPortrait.note(viewed)) ||
-      (only?.kind === "give" && returnsPondLamp(world, only) ? "" : pondSignalNote(world, known, selected)) || firstFoolNote(world, known)
+    ? (only?.kind === "give" && returnsPondLamp(world, only) ? "" : pondSignalNote(world, known, selected)) || firstFoolNote(world, known)
     : "";
   if (abandonQuest) {
     panel.dataset.tier = "danger";

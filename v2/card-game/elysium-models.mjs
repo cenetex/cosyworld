@@ -34,14 +34,16 @@ export const keepsElysiumToken = (resident, item) =>
 
 export const elysiumPortraitReady = (world, id) =>
   world?.elysiumEncounters?.[id]?.portraitReady === true;
+export const elysiumTokenReturned = (world, id) =>
+  Boolean(world?.elysiumEncounters?.[id]?.returnedAt);
 export const elysiumResidentAnchored = (world, id) =>
-  isElysiumModel(id) && !elysiumPortraitReady(world, id);
+  isElysiumModel(id) && !elysiumTokenReturned(world, id);
 
-export function withElysiumPortraits(world, receipts, installLife) {
+export function withElysiumPortraits(world, receipts) {
   if (!Array.isArray(receipts)) return world;
   for (const receipt of receipts) {
     const resident = receipt?.resident;
-    if (!elysiumResidentAnchored(world, resident)) continue;
+    if (!isElysiumModel(resident) || elysiumPortraitReady(world, resident)) continue;
     const encounter = world.elysiumEncounters?.[resident];
     if (
       encounter?.returnedAt &&
@@ -49,7 +51,6 @@ export function withElysiumPortraits(world, receipts, installLife) {
       world.items[elysiumModelToken(resident)]?.holder === resident
     ) {
       encounter.portraitReady = true;
-      installLife(world, (id) => id === resident);
     }
   }
   return world;
@@ -90,7 +91,7 @@ export function elysiumTalk(world, actor, resident, place, turn, before = Infini
     entry.targetId === resident && entry.locationId === place && entry.fromLocationId === place);
 }
 
-export function recordElysiumEncounter(s, event) {
+export function recordElysiumEncounter(s, event, installLife) {
   discoverCoordinate(s, event);
   if (event.elysiumArrival) {
     (s.elysiumEncounters ??= {})[event.elysiumArrival] = {
@@ -103,13 +104,14 @@ export function recordElysiumEncounter(s, event) {
     const record = s.elysiumEncounters[event.portraitModel];
     record.returnedAt = event.seq;
     record.returnedBy = event.actorId;
+    installLife(s, (id) => id === event.portraitModel);
   }
 }
 
 // Shared introductions and token returns must be played in the shared world.
 export function resetImportedElysiumEncounters(s, people) {
   for (const resident of ELYSIUM_MODEL_IDS) {
-    if (!elysiumPortraitReady(s, resident)) continue;
+    if (!elysiumTokenReturned(s, resident)) continue;
     const actor = s.actors[resident];
     actor.place = people[resident].home;
     actor.want = null;
