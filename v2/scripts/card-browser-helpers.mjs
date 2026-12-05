@@ -315,6 +315,7 @@ export async function clearSelection(page) {
 export async function endStandoff(page, world, actor = "vale") {
   if (!world.standoffs?.some((c) => Object.hasOwn(c.resolve, actor)))
     return false;
+  await page.locator('#hand[aria-busy="false"]').waitFor();
   await clearSelection(page);
   await selectCard(page, world.actors[actor].place);
   await page.locator('#card-actions [data-action="wait"]').click();
