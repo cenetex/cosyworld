@@ -5,7 +5,7 @@ import { avatarImage } from "./scarves.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodPortrait } from "./mood-art.mjs";
 import { moodOf } from "./mood.mjs";
-import { tiresiasArt } from "./tiresias-art.mjs";
+import { hasTierArt, tiresiasArt } from "./tiresias-art.mjs";
 import { residentPortrait } from "./resident-portrait.mjs";
 import { rarityForm } from "./rarity-portraits.mjs";
 import { flipStagePortrait, nativePortraitFacing } from "./portrait-facing.mjs";
@@ -72,7 +72,7 @@ export function placeBackdrop(world, id) {
 export function portrait(id, facing = null, world = null, listenerOffering = true) {
   const sleeping = sleepingPortrait(world, id);
   if (sleeping) return `./${sleeping}`;
-  const tierArt = id === "greek-tiresias" && tiresiasArt(
+  const tierArt = hasTierArt(id) && tiresiasArt(
     id, world ? levelOf(world, id) : 0, moodOf(world, id) || "neutral",
   );
   if (tierArt) return `./${tierArt}`;
