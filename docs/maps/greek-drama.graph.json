@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 91,
+  "revision": 92,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -5708,6 +5708,7 @@
           ],
           "item": [
             "greek-creon-writ",
+            "greek-guards-spear",
             "greek-household-token"
           ]
         },
@@ -5740,14 +5741,19 @@
                   "atom": "holding(actor=greek-guard,item=greek-wine-skin)"
                 }
               ]
+            },
+            {
+              "op": "atom",
+              "atom": "holding(actor=greek-guard,item=greek-guards-spear)"
             }
           ]
         },
-        "words": "Creon holds Creon's Writ and not (The Gate Guard holds Wine)",
-        "ids": "greek-creon holds greek-creon-writ and not (greek-guard holds greek-wine-skin)",
+        "words": "Creon holds Creon's Writ and not (The Gate Guard holds Wine) and The Gate Guard holds Guard’s Spear",
+        "ids": "greek-creon holds greek-creon-writ and not (greek-guard holds greek-wine-skin) and greek-guard holds greek-guards-spear",
         "latch": [],
         "live": [
           "holding(actor=greek-creon,item=greek-creon-writ)",
+          "holding(actor=greek-guard,item=greek-guards-spear)",
           "holding(actor=greek-guard,item=greek-wine-skin)"
         ],
         "prerequisites": {
@@ -5756,6 +5762,7 @@
           ],
           "item": [
             "greek-creon-writ",
+            "greek-guards-spear",
             "greek-household-token"
           ]
         },
@@ -20940,12 +20947,6 @@
       {
         "avatar": "greek-guard",
         "kind": "item",
-        "target": "greek-creon-writ",
-        "items": []
-      },
-      {
-        "avatar": "greek-guard",
-        "kind": "item",
         "target": "greek-guards-spear",
         "items": []
       },
@@ -23600,7 +23601,9 @@
         "name": "Guard’s Spear",
         "holder": "greek-guard",
         "consumedBy": [],
-        "readBy": []
+        "readBy": [
+          "act:greek-guard-asks-for-wine"
+        ]
       },
       {
         "id": "greek-shovel",
@@ -24665,6 +24668,7 @@
       ],
       "act:greek-guard-asks-for-wine": [
         "item:greek-creon-writ",
+        "item:greek-guards-spear",
         "place:greek-gate",
         "resident:greek-creon",
         "resident:greek-guard"
@@ -28059,6 +28063,11 @@
       "kind": "holding",
       "class": "live",
       "words": "greek-creon holds greek-creon-writ"
+    },
+    "holding(actor=greek-guard,item=greek-guards-spear)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "greek-guard holds greek-guards-spear"
     },
     "holding(actor=greek-guard,item=greek-wine-skin)": {
       "kind": "holding",

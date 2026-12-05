@@ -9,6 +9,7 @@ import {
 } from "../v2/card-game/world.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
+import { toldWant } from "../v2/card-game/talk-quest.mjs";
 import { watchDestination } from "../v2/card-game/world/watch.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { chooseHeldItem } from "../v2/card-game/held-item.mjs";
@@ -45,6 +46,17 @@ describe("the guard's watch", () => {
     s.items[spear].holder = other;
     s.actors[other].want = null;
     wants(decodeSave(JSON.stringify(s)), other);
+  });
+
+  it("asks for the spear in Talk after the Gate Guard loses it", () => {
+    lifeFor(false);
+    const s = visit(royal);
+    s.items[spear].holder = "greek-attic-guard";
+    s.packs["greek-drama"].revision = 91;
+    const next = act(decodeSave(JSON.stringify(s)), { kind: "talk", target: royal });
+    expect(next.actors[royal].want?.target).toBe(spear);
+    expect(toldWant(next, "vale", royal)).toBe(true);
+    expect(next.log.some((entry) => /Bring me Wine/u.test(entry.text ?? ""))).toBe(false);
   });
 
   it.each(guards)(

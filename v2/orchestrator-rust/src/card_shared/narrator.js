@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 91,
+        revision: 92,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4675,12 +4675,9 @@
                 },
                 when: [
                   {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-theban-guard",
-                      item: "greek-guards-spear"
-                    }
+                    kind: "holding",
+                    item: "greek-guards-spear",
+                    actor: "greek-theban-guard"
                   },
                   {
                     kind: "not",
@@ -4718,15 +4715,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-theban-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-theban-guard"
                     }
                   }
@@ -4785,12 +4777,9 @@
                 },
                 when: [
                   {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-attic-guard",
-                      item: "greek-guards-spear"
-                    }
+                    kind: "holding",
+                    item: "greek-guards-spear",
+                    actor: "greek-attic-guard"
                   },
                   {
                     kind: "not",
@@ -4828,15 +4817,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-attic-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-attic-guard"
                     }
                   }
@@ -4895,12 +4879,9 @@
                 },
                 when: [
                   {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-argive-guard",
-                      item: "greek-guards-spear"
-                    }
+                    kind: "holding",
+                    item: "greek-guards-spear",
+                    actor: "greek-argive-guard"
                   },
                   {
                     kind: "not",
@@ -4938,15 +4919,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-argive-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-argive-guard"
                     }
                   }
@@ -5005,12 +4981,9 @@
                 },
                 when: [
                   {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-spartan-guard",
-                      item: "greek-guards-spear"
-                    }
+                    kind: "holding",
+                    item: "greek-guards-spear",
+                    actor: "greek-spartan-guard"
                   },
                   {
                     kind: "not",
@@ -5048,15 +5021,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-spartan-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-spartan-guard"
                     }
                   }
@@ -5115,12 +5083,9 @@
                 },
                 when: [
                   {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-oedipus-guard",
-                      item: "greek-guards-spear"
-                    }
+                    kind: "holding",
+                    item: "greek-guards-spear",
+                    actor: "greek-oedipus-guard"
                   },
                   {
                     kind: "not",
@@ -5158,15 +5123,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-oedipus-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-oedipus-guard"
                     }
                   }
@@ -5231,8 +5191,8 @@
                 when: [
                   {
                     kind: "holding",
-                    item: "greek-creon-writ",
-                    actor: "greek-creon"
+                    item: "greek-guards-spear",
+                    actor: "greek-guard"
                   },
                   {
                     kind: "not",
@@ -5240,14 +5200,6 @@
                       kind: "holding",
                       item: "greek-wine-skin",
                       actor: "greek-guard"
-                    }
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-guard",
-                      item: "greek-guards-spear"
                     }
                   }
                 ]
@@ -5272,47 +5224,6 @@
                 ]
               },
               {
-                want: {
-                  kind: "item",
-                  target: "greek-creon-writ"
-                },
-                when: [
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "holding",
-                      item: "greek-creon-writ",
-                      actor: "greek-creon"
-                    }
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "holding",
-                      item: "greek-wine-skin",
-                      actor: "greek-guard"
-                    }
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "watch_claim",
-                      actor: "greek-guard",
-                      item: "greek-guards-spear"
-                    }
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "holding",
-                      item: "greek-creon-writ",
-                      actor: "greek-guard"
-                    }
-                  }
-                ],
-                id: "writ"
-              },
-              {
                 id: "recover",
                 want: {
                   kind: "item",
@@ -5320,15 +5231,10 @@
                 },
                 when: [
                   {
-                    kind: "watch_claim",
-                    actor: "greek-guard",
-                    item: "greek-guards-spear"
-                  },
-                  {
                     kind: "not",
                     condition: {
                       kind: "holding",
-                      item: "greek-wine-skin",
+                      item: "greek-guards-spear",
                       actor: "greek-guard"
                     }
                   }
@@ -9518,6 +9424,11 @@
                   item: "greek-wine-skin",
                   actor: "greek-guard"
                 }
+              },
+              {
+                kind: "holding",
+                item: "greek-guards-spear",
+                actor: "greek-guard"
               }
             ],
             effects: [
@@ -29137,6 +29048,15 @@
       open: !entry.when?.length || Boolean(person && conditionsMet(world, person.packId, entry.when))
     }));
   }
+  function stagedChoices(world, id) {
+    const entries = stagedWants(world, id);
+    const spear = packPeople[id]?.watchItem;
+    if (!spear) return entries;
+    const armed = world.items[spear]?.holder === id;
+    return entries.filter(
+      ({ want: want2 }) => armed ? want2.target !== spear && want2.step?.verb !== "give" : want2.target === spear
+    );
+  }
   var wantOf = (world, id) => world.actors?.[id]?.want || followBecome(world, authoredWant(id));
   var article = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
   var callWords = (want2, name) => `call the ship: hold ${name("cloth")} at ${name(want2.target)} while ${name("lamp")} burns on the ground there`;
@@ -29313,6 +29233,11 @@
       ({ open, want: want2 }) => open && want2.step?.verb === "give" && itemCopies(want2.target).some((id) => s.items[id]?.holder === actor2) && entityActive(s, want2.step.to)
     )?.want;
   }
+  function watchDrink(s, actor2) {
+    return packPeople[actor2]?.watchItem && stagedWants(s, actor2).find(
+      ({ open, want: want2 }) => open && want2.step?.verb === "eat"
+    )?.want;
+  }
   function validWatchItem(s, id, item) {
     if (item.watchClaim !== void 0 && (packPeople[item.watchClaim]?.watchItem !== id || packPeople[item.holder]?.watchItem === id))
       return false;
@@ -29326,7 +29251,6 @@
     for (const [id, guard] of watchRoster()) {
       const a = s.actors[id];
       if (!a || a.fate) continue;
-      const item = s.items[guard.watchItem];
       const stages = guard.wants ?? [];
       const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
       const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want.target;
@@ -29336,17 +29260,16 @@
         (key2) => hands?.[key2] === id && s.items[key2]?.holder !== id
       ))
         a.homeward = true;
-      if (hands && !targets.some(
+      if (hands && a.want && !targets.some(
         (key2) => hands[key2] !== (s.actors[s.items[key2]?.holder] ? s.items[key2].holder : void 0)
-      ) && !(a.want?.target === guard.watchItem && item?.watchClaim !== id))
+      ))
         continue;
-      if (!entityActive(s, id)) continue;
-      const eligible = stagedWants(s, id);
+      if (hands && !entityActive(s, id)) continue;
+      const eligible = stagedChoices(s, id);
       if (a.want && eligible.some((entry) => entry.open && sameQuest(a.want, entry.want)))
         continue;
       const next = stagedNext(s, id);
-      if (next || eligible.some((entry) => a.want && sameQuest(a.want, entry.want)))
-        setWant(a, next);
+      setWant(a, next);
     }
   }
 
@@ -29588,7 +29511,7 @@
     const next = resident2?.homeWhen;
     if (world && next && conditionsMet(world, resident2.packId, next.requires, id)) {
       const friend = world.actors[next.withActor]?.place;
-      return world.actors[id].want?.step?.at ?? (friend && friend !== resident2.home ? friend : next.place);
+      return watchDrink(world, id)?.step.at ?? world.actors[id].want?.step?.at ?? (friend && friend !== resident2.home ? friend : next.place);
     }
     const court = world && rivalries().find((r) => r.guard === id && !kingOf(world, r))?.place;
     if (court) return court;
@@ -29824,7 +29747,7 @@
     const fallback = crown && !(previous && questTerms(crown) === questTerms(previous)) && !questMet(s, id, crown, null, null) ? crown : null;
     if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return fallback;
     const day = Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
-    const entries = stagedWants(s, id).filter(
+    const entries = stagedChoices(s, id).filter(
       ({ open, want: want2 }) => open && (!want2.minTrust || Object.entries(s.actors[id].trust || {}).some(
         ([who, trust]) => trust >= want2.minTrust && controlledByHuman(s, who)
       )) && validTarget(s, want2.kind, want2.target) && !lostOf(s, want2) && !(previous && questTerms(heldWant(s, want2)) === questTerms(previous)) && !questMet(s, id, heldWant(s, want2), null, null)
@@ -35590,8 +35513,8 @@
             s.actors[friend].trust[id] ??= packEntity(friend).bonds[id];
           }
         }
-        settleWatchWants(s);
       }
+      if (greekRevision < 92) settleWatchWants(s);
       if (greekRevision < 85) reconcileScyllaLanes(s);
     }
     forgetPlaceCards(s, leftHome);
