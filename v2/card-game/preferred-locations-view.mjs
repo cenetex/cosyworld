@@ -48,7 +48,7 @@ export function createPreferredLocationsView(stage, art, cast) {
       const maxHeight = Math.max(
         1,
         Math.min(
-          homePortrait ? stageBox.width * 0.72 : Infinity,
+          homePortrait ? stageBox.width * 1.08 : Infinity,
           (stageBox.width * 1.5) /
             (stageBox.width < 701
               ? closeUp
