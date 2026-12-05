@@ -53,6 +53,8 @@ describe("last walk", () => {
   it("sets out for the place farthest from home, picked by seed", () => {
     const s = wait(world());
     const goal = s.actors[walker].exile;
+    expect(s.actors[walker].fate).toBeUndefined();
+    expect(s.actors[walker].fateCards.death).toBe(s.turn);
     expect(goal).toBe(farthestPlace(s, walker, exits));
     expect(homeOf(walker, s)).toBe(goal);
     expect(s.actors[walker].homeward).toBe(true);

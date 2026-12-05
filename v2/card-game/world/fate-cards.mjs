@@ -6,7 +6,7 @@ function formFates(form) {
   if (!form) return [];
   const fates = [];
   if (form.senses?.includes("blind")) fates.push("blind");
-  if (form.fate === "shade") fates.push("death");
+  if (form.fate === "shade" || form.lastWalk) fates.push("death");
   if (form.expression === "movement") fates.push("mute");
   if (form.exile) fates.push("exile");
   if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
