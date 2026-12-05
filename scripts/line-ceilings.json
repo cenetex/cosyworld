@@ -7,7 +7,7 @@
     "v2/card-game/style.css": 3660,
     "v2/card-game/world.mjs": 3326,
     "v2/orchestrator-rust/src/account_auth.rs": 1743,
-    "v2/orchestrator-rust/src/ai_gateway.rs": 3104,
+    "v2/orchestrator-rust/src/ai_gateway.rs": 3204,
     "v2/orchestrator-rust/src/ai_registry.rs": 1891,
     "v2/orchestrator-rust/src/card_narrative.rs": 5779,
     "v2/orchestrator-rust/src/card_narrative/channel.rs": 1252,
