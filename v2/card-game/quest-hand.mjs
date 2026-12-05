@@ -3,7 +3,7 @@ import { questEntryKey } from "./card-entry.mjs";
 import { imageUrl } from "./images.mjs";
 import { LOCKED_BACK } from "./locked-box.mjs";
 import { tableHolder } from "./mystery-view.mjs";
-import { ownerCard, offerWords, questTier } from "./quest-card.mjs";
+import { isQuestId, ownerCard, offerWords, questTier } from "./quest-card.mjs";
 import { questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant } from "./rules.mjs";
 
 export function tableQuest(world, viewer, owner) {
@@ -121,4 +121,17 @@ export function syncTableFold(fold, world, table, view) {
     "aria-label",
     quest ? `${offerWords(quest, view.known)}. Open it.` : downWords(view, table.owner),
   );
+}
+
+export function questStack(ids, id, { open = false, extra = 0, chosen = false, expanded = false } = {}) {
+  const fanned = open && ids.length > 1,
+    top = ids.indexOf(id) <= 0;
+  return {
+    kind: "quest",
+    chosen,
+    open: fanned,
+    top,
+    under: top && !fanned ? ids.length - 1 + extra : isQuestId(id) && (fanned || top) ? extra : 0,
+    shown: expanded && (fanned || top || chosen),
+  };
 }

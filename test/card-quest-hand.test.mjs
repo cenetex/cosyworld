@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { questing } from "./helpers/first-quest.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
-import { besideOwners, notBehindOwners, tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { besideOwners, notBehindOwners, questStack, tableQuests } from "../v2/card-game/quest-hand.mjs";
 import { questCards } from "../v2/card-game/quest-card.mjs";
 
 const talk = (s, target) =>
@@ -57,5 +57,33 @@ describe("the quest card behind a resident", () => {
     expect(
       besideOwners(["vale", "lamp", "moth", "cloth", "station"], table(), s, (id) => id === "cloth"),
     ).toEqual(["vale", "lamp", "moth", "offer:moth", "cloth", "station"]);
+  });
+});
+
+describe("the player's quest cards in the hand", () => {
+  const ids = ["tarot:vale:a", "tarot:vale:b", "quest:0"];
+  const at = (id, opts) => questStack(ids, id, { expanded: true, ...opts });
+
+  it("lie in one stack: the top shows with the rest as edges beneath it", () => {
+    expect(at("tarot:vale:a", { extra: 1 })).toMatchObject({ top: true, shown: true, under: 3, open: false });
+    expect(at("tarot:vale:b")).toMatchObject({ top: false, shown: false, under: 0 });
+    expect(at("quest:0", { extra: 1 })).toMatchObject({ shown: false, under: 0 });
+  });
+
+  it("fan out side by side when opened, each card chosen on its own", () => {
+    expect(at("tarot:vale:a", { open: true })).toMatchObject({ shown: true, under: 0, open: true });
+    expect(at("tarot:vale:b", { open: true })).toMatchObject({ shown: true, under: 0 });
+    expect(at("quest:0", { open: true, extra: 2 })).toMatchObject({ shown: true, under: 2 });
+  });
+
+  it("keep a chosen lower card in view and hide all while the avatar is folded", () => {
+    expect(at("tarot:vale:b", { chosen: true })).toMatchObject({ shown: true });
+    expect(questStack(ids, "tarot:vale:a", { expanded: false })).toMatchObject({ shown: false });
+  });
+
+  it("show a lone quest as before, with its other held wants as edges", () => {
+    expect(questStack(["quest:0"], "quest:0", { expanded: true, extra: 2, open: true })).toMatchObject({
+      top: true, open: false, shown: true, under: 2,
+    });
   });
 });
