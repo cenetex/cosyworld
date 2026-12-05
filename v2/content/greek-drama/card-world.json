@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 79,
+  "revision": 80,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -391,9 +391,23 @@
     },
     "greek-acharnae": {
       "name": "Acharnae Market",
-      "exits": ["greek-attic-farm", "greek-bird-wilderness"],
+      "exits": ["greek-attic-farm", "greek-bird-wilderness", "greek-wine-press", "greek-olive-press"],
       "backdrop": "assets/greek-drama/repertoire-greek-acharnae.webp",
       "seed": "An Attic market with a salt trader at the stall rope and a truce backed by Dicaeopolis's household."
+    },
+    "greek-wine-press": {
+      "name": "Wine Press",
+      "seed": "A stone basin and a wooden beam stand beneath the olive trees. Grapes can be pressed here once the last wine has been consumed.",
+      "exits": ["greek-acharnae"],
+      "backdrop": "assets/greek-drama/wine-press-day.webp",
+      "backdrops": [{"backdrop": "assets/greek-drama/wine-press-night.webp", "requires": [{"kind": "daylight", "phase": "night"}]}]
+    },
+    "greek-olive-press": {
+      "name": "Olive Press",
+      "seed": "An old stone wheel crushes olives beside a timber press. Its channels lead into clay receiving vessels.",
+      "exits": ["greek-acharnae"],
+      "backdrop": "assets/greek-drama/olive-press-day.webp",
+      "backdrops": [{"backdrop": "assets/greek-drama/olive-press-night.webp", "requires": [{"kind": "daylight", "phase": "night"}]}]
     },
     "greek-colonus": {
       "name": "Colonus Grove",
@@ -9757,6 +9771,8 @@
       "greek-cithaeron-shrine",
       "greek-sicily",
       "greek-acharnae",
+      "greek-wine-press",
+      "greek-olive-press",
       "greek-jury-house",
       "greek-divine-heights",
       "greek-bird-wilderness",
