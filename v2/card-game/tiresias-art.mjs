@@ -1,4 +1,4 @@
-import { levelTier, tiers } from "./rules.mjs";
+import { homeOf, levelTier, tiers } from "./rules.mjs";
 
 const actor = "greek-tiresias";
 const roles = ["neutral", "happy", "sad", "strike", "brace", "hit", "sleep"];
@@ -24,7 +24,12 @@ export const tiresiasCombatAssets = Object.values(art).flatMap((poses) =>
   Object.values(fight).map((role) => poses[role]),
 );
 
+export const tiresiasRoadPortrait = `${root}exile.webp`;
 export const hasTierArt = (id) => id === actor;
+export function tiresiasTravels(world, id) {
+  const place = world?.actors?.[id]?.place;
+  return id === actor && Boolean(place) && place !== homeOf(id, world);
+}
 export const tiresiasArt = (id, level = 0, role = "neutral") =>
   id === actor ? (art[levelTier(level).id]?.[role] ?? null) : null;
 

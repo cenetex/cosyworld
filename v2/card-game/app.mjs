@@ -1,5 +1,6 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
+import { playerGraveArt } from "./player-fate-art.mjs";
 import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, packOf, variantOf } from "./rules.mjs";
@@ -566,8 +567,7 @@ const pickedQuest = () => (questOpen && questEntry(questOpen)?.quest) || null;
 const tarotKeys = () => questEntries().map((entry) => entry.id).filter(isTarotKey);
 const withheldTarot = (cards = levelCards(world)) =>
   listenerCardHeld ? (cards.find((card) => card.turnable) ?? cards.findLast((card) => card.face === "down"))?.index : undefined;
-const cardArt = (id) =>
-  packMedia(id, "art") ||
+const cardArt = (id) => playerGraveArt(world, id) || packMedia(id, "art") ||
   (things[id]?.art ? `./${things[id].art}` : `./assets/${id}-card.png`);
 // A place card shows that place as you would find it there: the same
 // painting the action beat shows, so a destination card shows where you are
@@ -3065,7 +3065,7 @@ function card(id) {
   img.src = imageUrl(
     locked
       ? LOCKED_BACK
-      : type === "item"
+      : type === "item" || type === "grave"
       ? cardArt(id)
       : type === "avatar"
         ? tablePortrait(id)
@@ -3253,7 +3253,7 @@ function shownQuestCaption(quest, includeLevel = true) {
   return elysiumPortrait.text(questCaption(shown, hidden, questVerb(world, quest, hidden), known));
 }
 const drawnPortrait = (id, sleeping = world.actors[id]?.sleeping || sleepView.sleeper === id) =>
-  !cardIsClosed(id) && elysiumPortrait.source(id, sleeping);
+  !["shade", "grave"].includes(world.actors[id]?.fate?.state) && !cardIsClosed(id) && elysiumPortrait.source(id, sleeping);
 const tablePortrait = (id) => drawnPortrait(id) || portrait(id, null, asleepWorld(world), !listenerCardHeld);
 const questArt = {
   url: (src) => imageUrl(src, "card"),
@@ -4302,14 +4302,14 @@ function fillPortrait(face, id) {
   image.alt = "";
   image.decoding = "async";
   image.src = source;
-  face.dataset.kind = people[id] ? "avatar" : "scene";
-  if (people[id]) frameFigure(image);
+  face.dataset.kind = people[id] && !playerGraveArt(world, id) ? "avatar" : "scene";
+  if (face.dataset.kind === "avatar") frameFigure(image);
   face.append(image);
 }
 function beatPortrait(id) {
   if (!id || cardIsCovered(id)) return "";
   return imageUrl(
-    people[id]
+    people[id] && !playerGraveArt(world, id)
       ? tablePortrait(id)
       : places[id]
         ? placeArt(id)

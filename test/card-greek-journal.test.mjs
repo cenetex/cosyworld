@@ -6,6 +6,7 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { committed, witnessed } from "./fixtures/card-branch-ways.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
+import { ajaxChoice, ajaxMove } from "./helpers/greek-ajax.mjs";
 import "./helpers/still-cast.mjs";
 
 const known = () => true;
@@ -69,4 +70,19 @@ it("offers a letter handoff only at a personally known destination and character
   expect(story(known).next).toMatch(/Electra.*Jury Yard/);
   expect(story((id) => id !== yard).next).not.toContain("Jury Yard");
   expect(story((id) => id !== electra).next).not.toContain("Electra");
+});
+
+
+it("shows Ajax as a remembered figure only after hearing his story", () => {
+  const harbor = ajaxMove(greekStart(), "greek-harbor");
+  const ajax = (world, actor) =>
+    greekJournal(world, actor, known).find(({ title }) => title === "Ajax");
+  expect(ajax(harbor, "vale")).toBeUndefined();
+
+  const invited = ajaxChoice(harbor, "invitation");
+  expect(ajax(invited, "vale")?.illustration).toEqual({
+    art: "assets/greek-drama/ajax-mad.webp",
+    alt: "Ajax as remembered by the Trojan camp",
+  });
+  expect(ajax(invited, "mara")).toBeUndefined();
 });

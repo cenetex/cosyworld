@@ -5727,7 +5727,7 @@
             },
             poses: [
               {
-                portrait: "assets/greek-drama/open-door-grove-keeper.webp",
+                portrait: "assets/greek-drama/oedipus-blind.webp",
                 requires: [
                   {
                     kind: "level",
@@ -5751,6 +5751,17 @@
                     ]
                   }
                 }
+              },
+              {
+                portrait: "assets/greek-drama/oedipus-exile.webp",
+                at: "greek-colonus",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "greek-tiresias",
+                    tier: "uncommon"
+                  }
+                ]
               }
             ]
           },
@@ -29253,6 +29264,9 @@
 
   // v2/card-game/world/prophecy.mjs
   var FORESIGHT_LIMIT = 5;
+  var fateOf = (s, id) => s.actors[id]?.fate?.state;
+  var night = (s) => Math.floor((s.turn ?? 0) / DAYLIGHT_TURNS) % 2 === 1;
+  var shadeUnseen = (s, id) => fateOf(s, id) === "shade" && !night(s);
   var fated = (s, id) => !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
   var bereaved = (s, id) => s.actors[id].curse?.fate === "death" && !s.actors[id].fate;
   var wanting = (s, id, prophet) => !s.actors[id].fate && s.actors[id].doom?.by === prophet || bereaved(s, id);
@@ -29404,8 +29418,8 @@
     );
   };
   var placeOfItem = (s, item) => {
-    const root2 = rootOf(s, item);
-    return s.actors[root2]?.place ?? root2;
+    const root3 = rootOf(s, item);
+    return s.actors[root3]?.place ?? root3;
   };
   var anyWantedItem = (s, want, test) => wantedItems(want).some(
     (id) => Object.hasOwn(s.items, id) && test(id) && (id === want.target || entityActive(s, id))
@@ -32291,13 +32305,13 @@
       const items2 = new Map(parts[5].map(([id, owner2]) => [id, owner2]));
       if ([...items2.values()].filter((id) => id === actor2).length !== observed.held)
         return false;
-      let root2 = goal.item;
+      let root3 = goal.item;
       const visited = /* @__PURE__ */ new Set();
-      while (items2.has(root2) && !visited.has(root2)) {
-        visited.add(root2);
-        root2 = items2.get(root2);
+      while (items2.has(root3) && !visited.has(root3)) {
+        visited.add(root3);
+        root3 = items2.get(root3);
       }
-      const met2 = goal.kind === "ask" ? root2 === actor2 : parts[0] === goal.destination && parts[6] === goal.destination;
+      const met2 = goal.kind === "ask" ? root3 === actor2 : parts[0] === goal.destination && parts[6] === goal.destination;
       return met2 === observed.met;
     } catch {
       return false;
@@ -32932,8 +32946,8 @@
     const count = {};
     for (const id of Object.keys(s.items)) {
       if (leaving.has(id)) continue;
-      const root2 = rootHolder(s, id);
-      count[root2] = (count[root2] ?? 0) + 1;
+      const root3 = rootHolder(s, id);
+      count[root3] = (count[root3] ?? 0) + 1;
     }
     for (const [actor2, targets] of actors2) {
       const a = s.actors[actor2];
@@ -32962,8 +32976,8 @@
         taken.add(to);
         for (const other of Object.values(s.items))
           if (other?.holder === old) other.holder = to;
-        const root2 = rootHolder(s, to);
-        if (s.actors?.[root2]) placed.set(root2, [...placed.get(root2) || [], to]);
+        const root3 = rootHolder(s, to);
+        if (s.actors?.[root3]) placed.set(root3, [...placed.get(root3) || [], to]);
       }
       for (const [id, a] of Object.entries(s.actors || {})) {
         if (a.heldItem !== old) continue;
@@ -34494,9 +34508,9 @@
     for (const [id, item] of Object.entries(s.items)) {
       if (!validWatchItem(s, id, item) || !validBookHolder(id, item.holder) || !holderIds.has(item.holder) && !(id === "cloth" && (item.holder === "lamp" || item.holder === "bell")))
         fail(`item:${id}:holder`);
-      const root2 = rootHolder(s, id);
-      itemCounts[root2] = (itemCounts[root2] ?? 0) + 1;
-      if ((!inPlay(item.holder) || !inPlay(s.actors[root2]?.place ?? root2)) && inPlay(id))
+      const root3 = rootHolder(s, id);
+      itemCounts[root3] = (itemCounts[root3] ?? 0) + 1;
+      if ((!inPlay(item.holder) || !inPlay(s.actors[root3]?.place ?? root3)) && inPlay(id))
         fail(`item:${id}:active`);
       if (!Array.isArray(item.history) || item.history.length > 12 || item.history.some((t) => typeof t !== "string" || t.length > 400))
         fail(`item:${id}:history`);
@@ -35056,13 +35070,13 @@
   }
   function reconcileGreekHoney(s) {
     const honey = "greek-antigone-grave-honey";
-    const grave = "greek-polynices-hollow";
+    const grave2 = "greek-polynices-hollow";
     const former = s.items?.[honey];
-    if (former?.holder === grave && !former.history.length && !s.packs["greek-drama"].flags["greek-burial-performed"]) {
+    if (former?.holder === grave2 && !former.history.length && !s.packs["greek-drama"].flags["greek-burial-performed"]) {
       useUp(s, honey, packEntity(honey).holder);
     }
     reconcileSingletonStock(s, honey);
-    forgetPlaceCards(s, (place, item) => place === grave && item === honey);
+    forgetPlaceCards(s, (place, item) => place === grave2 && item === honey);
   }
   function retainGreekResponseHistory(s) {
     const pack = packDefinitions.find(({ id }) => id === "greek-drama");
@@ -35392,7 +35406,7 @@
         added.push(id);
       }
     mergeItems(s);
-    const root2 = (id) => {
+    const root3 = (id) => {
       let holder2 = s.items[id]?.holder;
       const seen = /* @__PURE__ */ new Set([id]);
       while (s.items[holder2] && !seen.has(holder2)) {
@@ -35405,7 +35419,7 @@
       (id) => !Object.hasOwn(authored2, id)
     );
     for (const id of gone3) {
-      const keeper = root2(id);
+      const keeper = root3(id);
       for (const item of Object.values(s.items))
         if (item?.holder === id) item.holder = keeper;
       delete s.items[id];
@@ -36671,6 +36685,7 @@
   var tiresiasCombatAssets = Object.values(art2).flatMap(
     (poses) => Object.values(fight).map((role) => poses[role])
   );
+  var tiresiasRoadPortrait = `${root}exile.webp`;
   var tiresiasArt = (id, level = 0, role = "neutral") => id === actor ? art2[levelTier(level).id]?.[role] ?? null : null;
 
   // v2/card-game/sleep-portraits.mjs
@@ -37317,6 +37332,14 @@
     }
     return isCovered ? forgetCovered(world, context, isCovered) : forgetUnfound(world, context);
   }
+
+  // v2/card-game/player-fate-art.mjs
+  var root2 = "assets/shared/characters";
+  var shades = new Map(humanAvatarIds.map((id) => [id, `${root2}/${id}-shade.webp`]));
+  var grave = `${root2}/grave.webp`;
+  var playerShadeAssets = [...shades.values()];
+  var playerFateArtAssets = [...playerShadeAssets, grave];
+  var playerGraveArt = (world, id) => shades.has(id) && world?.actors?.[id]?.fate?.state === "grave" ? `./${grave}` : void 0;
 
   // v2/card-game/rarity-portraits.mjs
   var appearances = {
@@ -38102,6 +38125,7 @@
   // v2/card-game/portrait-facing.mjs
   var groups = {
     right: [
+      ...playerShadeAssets,
       ...[
         "greek-story-aeschylus-prometheus-bound-first.png",
         "greek-story-aeschylus-prometheus-bound-second.png",
@@ -38149,6 +38173,9 @@
     ],
     left: [
       ...tiresiasPortraitAssets,
+      tiresiasRoadPortrait,
+      "assets/greek-drama/oedipus-blind.webp",
+      "assets/greek-drama/oedipus-exile.webp",
       ...spearGuards.map((g) => g.reference),
       ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(
         (name) => `assets/greek-drama/guard-${name}.webp`
@@ -38416,6 +38443,7 @@
   var personIds = Object.keys(people);
   var speakerId = (entry) => entry.actorId || personIds.find((id) => nameOf2(id) === entry.speaker) || null;
   var entryKind = (entry) => entry.kind || (speakerId(entry) ? "dialogue" : entry.speaker === "You" ? "input" : "narration");
+  var showsOnStage = (world, id) => !playerGraveArt(world, id) && (id === currentActor(world) || !shadeUnseen(world, id));
   function sceneCast(world, through = world.log.length - 1, recordedCast = null) {
     const here2 = world.actors[currentActor(world)].place;
     const known = recordedCast ? null : new Set(knownActors(world));
@@ -38427,7 +38455,7 @@
     const target = world.log.slice(0, through + 1).findLast(
       (entry) => entry.turn === world.turn && entry.actorId === currentActor(world) && entry.kind === "action"
     )?.targetId;
-    const priority = [.../* @__PURE__ */ new Set([traveler, target, reader, ...present])].filter((id) => present.includes(id) && people[id]).slice(0, world.controlledActors ? 6 : 3);
+    const priority = [.../* @__PURE__ */ new Set([traveler, target, reader, ...present])].filter((id) => present.includes(id) && people[id] && showsOnStage(world, id)).slice(0, world.controlledActors ? 6 : 3);
     const slots = personIds.filter((id) => priority.includes(id));
     while (slots.length < 2) slots.push(null);
     return slots;

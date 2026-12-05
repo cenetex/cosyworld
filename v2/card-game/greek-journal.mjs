@@ -180,7 +180,13 @@ export function greekJournal(world, actor, known) {
     }
     if (!next) next = work.choices.map((c) => followsAtKnownPlace(world, actor, c, evidence, visited, known, state.receipts)).find(Boolean);
     rows.push({ title: work.title, author: work.author, era: eras[work.era], account,
-      place: place ? nameOf(place) : "", personal, settled, next: next || "" });
+      place: place ? nameOf(place) : "", personal, settled, next: next || "",
+      ...(work.id === "sophocles-ajax" && {
+        illustration: {
+          art: "assets/greek-drama/ajax-mad.webp",
+          alt: "Ajax as remembered by the Trojan camp",
+        },
+      }) });
   }
   return rows;
 }

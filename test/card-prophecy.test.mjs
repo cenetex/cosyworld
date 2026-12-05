@@ -6,6 +6,8 @@ import { levelFor, levelOf } from "../v2/card-game/want.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { foresight } from "../v2/card-game/world/prophecy.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
+import { publicAssets } from "../v2/card-game/public-assets.mjs";
+import { imageUrl } from "../v2/card-game/images.mjs";
 
 const prophet = "greek-rhapsode",
   pack = packPeople[prophet].packId,
@@ -41,6 +43,17 @@ const rise = (s) => {
 
 describe("prophecy", () => {
   afterEach(restore);
+
+  it("publishes a distinct Doom Card face at each card size", () => {
+    const art = packThings["greek-doom-card"].art;
+    expect(art).toBe("assets/greek-drama/doom-card.webp");
+    expect(packThings["greek-household-token"].art).toBe("assets/greek-drama/household-token.png");
+    expect(publicAssets.some(({ file }) => file === art)).toBe(true);
+    for (const size of ["card", "phone"]) {
+      const variant = new URL(imageUrl(`./${art}`, size)).pathname;
+      expect(variant).toContain(`/optimized/${size}/`);
+    }
+  });
 
   it("dooms one, then two, then four, fixed by the world seed, never the prophet", () => {
     let s = wait(world());
