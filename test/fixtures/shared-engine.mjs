@@ -34,6 +34,7 @@ const RIVALS_SINCE = 317;
 const BOX_OPENED_SINCE = 326;
 const PLACE_CRAFTING_SINCE = 326;
 const SOLAR_TEMPLE_SINCE = 324;
+const ITEM_MAKERS_SINCE = 329;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",
@@ -125,6 +126,8 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
         if (version < since) delete item[field];
       if (version < PLACE_CRAFTING_SINCE && PRESS_MAKERS[item.locked?.by])
         item.locked.by = PRESS_MAKERS[item.locked.by];
+      if (version < ITEM_MAKERS_SINCE && item.locked?.by === "greek-loom")
+        Object.assign(item, { home: "greek-trachis" }).locked.by = "greek-story-sophocles-women-of-trachis-first";
       if (version < RECOVER_LIST_SINCE && Array.isArray(item.recoverTo)) item.recoverTo = item.recoverTo[0];
       if (version < HOLDER_ANYWHERE_SINCE && !Object.hasOwn(pack.places, item.holder) &&
           !Object.hasOwn(pack.avatars || {}, item.holder) && !packs.hub.places.includes(item.holder))
