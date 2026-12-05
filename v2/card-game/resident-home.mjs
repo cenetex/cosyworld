@@ -25,7 +25,7 @@ export { life };
 export const DAY_TURNS = DAYLIGHT_TURNS * 2;
 export const OFFSTAGE_STEPS = 24;
 // Still-cast tests turn this off to isolate the story. The rules leave it unchanged.
-export const worldLife = { on: true };
+export const worldLife = { on: true, visits: true };
 
 
 const own = (o, k) => Boolean(o) && Object.hasOwn(o, k);
@@ -79,7 +79,7 @@ export function wayHome(s, id, action, route) {
 // A public visit uses ordinary walking time and never changes the resident's home.
 export function scheduledVisit(s, id) {
   const visit = packPeople[id]?.visits;
-  if (!visit) return null;
+  if (!visit || !worldLife.visits) return null;
   const resident = s.actors[id];
   if (!worldLife.on || resident.fate || resident.exile || resident.lastWalk || !wanders(s, id)) return null;
   const hour = s.turn % DAY_TURNS;
