@@ -168,39 +168,25 @@ export function finishCardReveal(id) {
   return true;
 }
 
-// A face-down card in an open pack with a tell: its tier's colour as a rim
-// glow and nothing else (no number, name or art). The rim is a steady
-// shadow; the slow pulse is the card's opacity breathing, so only opacity
-// moves. Under reduced motion the rim holds still. Found again by its
-// animation id after every redraw, never kept by element.
-const TELL_ID = "pack-tell";
-const tellColor = (tier) =>
-  levelTiers.find((entry) => entry.id === tier)?.color ?? "#c8dce6";
-export function tellCard(button, tier, reduced = reduceMotion()) {
-  if (
-    button.getAnimations().some((a) => a.id === TELL_ID && a.effect.tier === tier)
-  )
-    return;
-  clearTell(button);
-  const color = tellColor(tier),
-    glow = tellGlow(tier) ?? 14,
-    rim = `0 0 0 2px ${color}dd, 0 0 ${glow}px ${glow / 4}px ${color}aa, 0 6px 20px #0006`,
-    held = button.animate([{ boxShadow: rim }, { boxShadow: rim }], {
-      duration: 1000,
-      iterations: Infinity,
+// The first inspectable lid catches the eye once when the pack opens.
+export function cuePackOpening(hand, reduced) {
+  const card = hand.querySelector(
+    '[data-pack="open"]:not([hidden]) > .card:enabled[data-unrevealed="true"]:not([data-locked="true"])',
+  );
+  if (!card) return null;
+  if (!reduced)
+    card.querySelector(".card-back")?.animate([{ opacity: 0.72 }, { opacity: 1 }], {
+      id: "pack-inspect",
+      duration: 480,
+      easing: "ease-out",
     });
-  held.id = TELL_ID;
-  held.effect.tier = tier;
-  if (reduced) return;
-  const breath = button.animate([{ opacity: 0.8 }, { opacity: 1 }], {
-    duration: 2400,
-    iterations: Infinity,
-    direction: "alternate",
-    easing: "ease-in-out",
-  });
-  breath.id = TELL_ID;
+  return card.dataset.card ?? card.dataset.questId;
 }
-export function clearTell(button) {
-  for (const animation of button.getAnimations())
-    if (animation.id === TELL_ID) animation.cancel();
+
+// A face-down rare card keeps its tier-coloured rim while players inspect the pack.
+export function tellCard(button, tier) {
+  const color = levelTiers.find((entry) => entry.id === tier)?.color ?? "#c8dce6";
+  const glow = tellGlow(tier) ?? 14;
+  button.dataset.tell = tier;
+  button.style.boxShadow = `0 0 0 2px ${color}dd, 0 0 ${glow}px ${glow / 4}px ${color}aa, 0 6px 20px #0006`;
 }

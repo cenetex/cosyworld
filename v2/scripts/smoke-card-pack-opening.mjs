@@ -250,9 +250,25 @@ for (const [width, motion] of [
   await shot("1-closed");
 
   // 2. Tap the pack: the hand rises, the cards rise face down, one button.
+  const inspection = await page.locator("#hand").evaluateHandle((hand) => ({
+    opened: new Promise((resolve) => hand.addEventListener("click", () => {
+      const eligible = hand.querySelector(
+        '[data-pack="open"]:not([hidden]) > .card:enabled[data-unrevealed="true"]:not([data-locked="true"])',
+      );
+      const cues = hand.getAnimations({ subtree: true }).filter((a) => a.id === "pack-inspect");
+      resolve(cues.map((cue) => ({
+        first: eligible?.contains(cue.effect.target),
+        iterations: cue.effect.getTiming().iterations,
+      })));
+    }, { once: true })),
+  }));
   await tapCard(page.locator('#hand [data-pack="closed"]:not([hidden]) > .card'));
   await page.waitForFunction(() => document.querySelectorAll('#hand [data-pack="open"]').length > 1);
   assert.equal(await page.locator("body").getAttribute("data-hand-expanded"), "true");
+  assert.deepEqual(await inspection.evaluate((sample) => sample.opened),
+    motion === "reduce" ? [] : [{ first: true, iterations: 1 }],
+    `${label}: the first available lid gets one opening cue`);
+  await inspection.dispose();
   await page.waitForTimeout(400);
   assert.deepEqual(await buttons(page), [], `${label}: a raised hand puts Reveal all away`);
   const shownOpen = await page.evaluate(
@@ -268,10 +284,10 @@ for (const [width, motion] of [
       tell: c.dataset.tell || "",
       unrevealed: c.dataset.unrevealed,
       locked: c.dataset.locked,
-      glow: c.getAnimations().filter((a) => a.id === "pack-tell").length,
+      glow: c.style.boxShadow,
       breathes: c
         .getAnimations()
-        .some((a) => a.id === "pack-tell" && a.effect.getKeyframes().some((k) => "opacity" in k)),
+        .some((a) => a.effect.getTiming().iterations === Infinity && a.effect.getKeyframes().some((k) => "opacity" in k)),
       name: c.querySelector(".name")?.textContent.trim() ?? "",
     })),
   );
@@ -285,8 +301,8 @@ for (const [width, motion] of [
   assert.ok(tells.length >= scenario.rare, `${label}: the Rare or better show a tell`);
   assert.ok(tells.length < open.length, `${label}: not every card shows a tell`);
   for (const card of tells) {
-    assert.ok(card.glow >= 1, `${label}: ${card.id} glows`);
-    assert.equal(card.breathes, motion !== "reduce", `${label}: the glow pulses only with motion`);
+    assert.ok(card.glow, `${label}: ${card.id} glows`);
+    assert.equal(card.breathes, false, `${label}: rarity rims stay steady`);
   }
   await page.waitForTimeout(700);
   assert.deepEqual(await unreachableCards(page), [], `${label}: an open pack's cards are reachable`);
@@ -343,14 +359,14 @@ for (const [width, motion] of [
       level: c.dataset.level,
       revealing: c.dataset.revealing || "",
       tell: c.dataset.tell || "",
-      glow: c.getAnimations().filter((a) => a.id === "pack-tell").length,
+      glow: c.style.boxShadow,
     })),
   );
   for (const card of turned) {
     assert.equal(card.unrevealed, "false", `${label}: ${card.id} is turned`);
     assert.equal(card.revealing, "", `${label}: ${card.id} is not half turned`);
     assert.equal(card.tell, "", `${label}: ${card.id} keeps no tell once turned`);
-    assert.equal(card.glow, 0, `${label}: ${card.id} keeps no glow once turned`);
+    assert.equal(card.glow, "", `${label}: ${card.id} keeps no glow once turned`);
   }
   for (const id of members.filter((id) => isLockedBox(scenario.world, id))) {
     const box = turned.find((card) => card.id === id);
