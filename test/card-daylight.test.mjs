@@ -369,6 +369,13 @@ describe("day and night in Greece", () => {
     expect(travelCard(world, "greek-scylla").art).toBe(
       "./assets/greek-drama/scylla-deck.webp",
     );
+    world.turn = world.revision = DAYLIGHT_TURNS;
+    expect(currentScene(world).background).toBe("./assets/greek-drama/sicily-ship-at-berth-night.webp");
+    expect(travelCard(world, "greek-scylla").art).toBe("./assets/greek-drama/scylla-deck-night.webp");
+    summonTransport(world, "greek-scylla", "greek-pagasae");
+    expect(backdrop("greek-sicily", decodeSave(encodeSave(world)))).toBe("./assets/greek-drama/repertoire-greek-sicily-night.webp");
+    world.turn = world.revision = DAYLIGHT_TURNS * 2;
+    expect(currentScene(world).background).toBe("./assets/greek-drama/repertoire-greek-sicily.webp");
   });
 
   it("shows the road's night painting on both approach cards and in the scene", () => {
@@ -387,6 +394,17 @@ describe("day and night in Greece", () => {
     expect(currentScene(world).daylight.description).toBe(
       "It is night in Thebes.",
     );
+    for (const phase of [0, DAYLIGHT_TURNS]) {
+      world.turn = world.revision = phase;
+      const art = `./assets/greek-drama/repertoire-greek-road-saronic${phase ? "-night" : ""}.webp`;
+      for (const end of ["greek-piraeus", "greek-argolid-road"]) {
+        world.actors.vale.place = end;
+        expect(travelCard(world, "greek-road-saronic").art).toBe(art);
+      }
+      world.actors.vale.place = "greek-road-saronic";
+      expect(currentScene(world).background).toBe(art);
+      expect(backdrop("greek-argolid-road", world)).not.toBe(art);
+    }
   });
 
   it("gives both Attic harbors the shared phase and their own place facts", () => {
