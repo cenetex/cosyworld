@@ -2951,6 +2951,60 @@
       "phone": "assets/optimized/phone/png/elysium/wayfinder.webp",
       "phoneHash": "7a04bd4489cc04889a675804085bd979fd78574612af66b82d07623eb6040f9f"
     },
+    "assets/fates/avatars/blind.webp": {
+      "sourceHash": "b4d429649c809ef9602e5028de8c2034dc42a0a5b03925862cf13da936639ebe",
+      "stage": "assets/fates/avatars/blind.webp",
+      "stageHash": "b4d429649c809ef9602e5028de8c2034dc42a0a5b03925862cf13da936639ebe",
+      "card": "assets/fates/avatars/blind.webp",
+      "cardHash": "b4d429649c809ef9602e5028de8c2034dc42a0a5b03925862cf13da936639ebe",
+      "phone": "assets/fates/avatars/blind.webp",
+      "phoneHash": "b4d429649c809ef9602e5028de8c2034dc42a0a5b03925862cf13da936639ebe"
+    },
+    "assets/fates/avatars/death.webp": {
+      "sourceHash": "87718bacda0d84cdb9fcb26c7d4d172681401f664aea389cab648d4a67c1f718",
+      "stage": "assets/fates/avatars/death.webp",
+      "stageHash": "87718bacda0d84cdb9fcb26c7d4d172681401f664aea389cab648d4a67c1f718",
+      "card": "assets/fates/avatars/death.webp",
+      "cardHash": "87718bacda0d84cdb9fcb26c7d4d172681401f664aea389cab648d4a67c1f718",
+      "phone": "assets/fates/avatars/death.webp",
+      "phoneHash": "87718bacda0d84cdb9fcb26c7d4d172681401f664aea389cab648d4a67c1f718"
+    },
+    "assets/fates/avatars/exile.webp": {
+      "sourceHash": "349735120329302acc900c8452acd85079b64c53185695e25089762bf4f8a963",
+      "stage": "assets/fates/avatars/exile.webp",
+      "stageHash": "349735120329302acc900c8452acd85079b64c53185695e25089762bf4f8a963",
+      "card": "assets/fates/avatars/exile.webp",
+      "cardHash": "349735120329302acc900c8452acd85079b64c53185695e25089762bf4f8a963",
+      "phone": "assets/fates/avatars/exile.webp",
+      "phoneHash": "349735120329302acc900c8452acd85079b64c53185695e25089762bf4f8a963"
+    },
+    "assets/fates/avatars/mad.webp": {
+      "sourceHash": "b789528db28e90ac0aab978ee790d086fcaa4b6bc81b43aeb59893db7e3081e2",
+      "stage": "assets/fates/avatars/mad.webp",
+      "stageHash": "b789528db28e90ac0aab978ee790d086fcaa4b6bc81b43aeb59893db7e3081e2",
+      "card": "assets/fates/avatars/mad.webp",
+      "cardHash": "b789528db28e90ac0aab978ee790d086fcaa4b6bc81b43aeb59893db7e3081e2",
+      "phone": "assets/fates/avatars/mad.webp",
+      "phoneHash": "b789528db28e90ac0aab978ee790d086fcaa4b6bc81b43aeb59893db7e3081e2"
+    },
+    "assets/fates/avatars/mute.webp": {
+      "sourceHash": "a0406419f411fd0ea2ed4e519c3dcf09f35b088a3a1e736bf643a98a43da9e60",
+      "stage": "assets/fates/avatars/mute.webp",
+      "stageHash": "a0406419f411fd0ea2ed4e519c3dcf09f35b088a3a1e736bf643a98a43da9e60",
+      "card": "assets/fates/avatars/mute.webp",
+      "cardHash": "a0406419f411fd0ea2ed4e519c3dcf09f35b088a3a1e736bf643a98a43da9e60",
+      "phone": "assets/fates/avatars/mute.webp",
+      "phoneHash": "a0406419f411fd0ea2ed4e519c3dcf09f35b088a3a1e736bf643a98a43da9e60"
+    },
+    "assets/fates/avatars/raving.webp": {
+      "sourceHash": "084664a133fbdd3d2336ad9e2ba96eae471a95ca9c7e4ebd4966c8f3c309d716",
+      "stage": "assets/fates/avatars/raving.webp",
+      "stageHash": "084664a133fbdd3d2336ad9e2ba96eae471a95ca9c7e4ebd4966c8f3c309d716",
+      "card": "assets/fates/avatars/raving.webp",
+      "cardHash": "084664a133fbdd3d2336ad9e2ba96eae471a95ca9c7e4ebd4966c8f3c309d716",
+      "phone": "assets/fates/avatars/raving.webp",
+      "phoneHash": "084664a133fbdd3d2336ad9e2ba96eae471a95ca9c7e4ebd4966c8f3c309d716"
+    },
     "assets/fates/blind.webp": {
       "sourceHash": "7cc87789629f68c527b16f6f99a658b0d3b61c509ae0d8921715c23863a10bc6",
       "stage": "assets/fates/blind.webp",
