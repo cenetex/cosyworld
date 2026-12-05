@@ -200,7 +200,11 @@ export function cardPlay(world, selected) {
 }
 export const fateReason = (world, id) => {
   const card = fateCardOf(world, id);
-  return card && `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`;
+  if (!card) return null;
+  const curse = { blind: "blindness", mute: "muteness", mad: "madness" }[card.fate] ?? fateName(card.fate).toLowerCase();
+  return card.carried
+    ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
+    : `${nameOf(card.holder)} is cursed with ${curse}.`;
 };
 function playFromHand(world, cards, available) {
   const fated = cards.find((id) => fateCardOf(world, id));
