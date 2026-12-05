@@ -23076,7 +23076,7 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 7,
+        revision: 8,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
         tone: "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the paddle at the landing and the map in the Swede's hands.",
@@ -35371,6 +35371,13 @@
           if (record9 && !Object.hasOwn(now, e.key)) delete record9[e.key];
         }
       }
+      const written = new Set(
+        pack.choices.flatMap(
+          (c) => c.effects.filter((e) => e.kind === "set_flag").map((e) => e.key)
+        )
+      );
+      for (const key2 of Object.keys(state.flags))
+        if (!written.has(key2)) delete state.flags[key2];
       if (dropped.length)
         s.log = (s.log || []).filter(
           (e) => !(e?.packId === pack.id && dropped.includes(e.choiceId))
