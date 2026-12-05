@@ -1,11 +1,36 @@
-import { dormant, entityActive, packPeople, wasOf } from "../pack-registry.mjs";
+import { dormant, entityActive, packPeople, packPlaces, wasOf } from "../pack-registry.mjs";
 import { fateAvatars, humanAvatars } from "../human-cast.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { canonicalFate, CURSE_FORMS, CURSES, seeded, turnForm } from "./fates.mjs";
 import { residentForm } from "./forms.mjs";
+import forest from "../forest.json" with { type: "json" };
+import { transportPlace } from "../pack-transport.mjs";
+import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 
 const DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
 const FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
+const SCATTERED = [...humanAvatars, ...fateAvatars].filter((a) => a.scatters).map((a) => a.id);
+const dayOf = (s) => Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
+
+export const scatterPlaces = (s) =>
+  [...Object.keys(forest.places), ...Object.keys(packPlaces)].filter((place) => !transportPlace(place) && entityActive(s, place)).sort();
+
+export function scatterFates(s) {
+  const day = dayOf(s);
+  let spots;
+  for (const id of SCATTERED) {
+    const a = s.actors[id];
+    if (!a || a.scattered === day || a.fate || a.sleeping || dormant(s, id) || !entityActive(s, id) ||
+      s.standoffs?.some((c) => c.challenger === id || c.defender === id))
+      continue;
+    a.scattered = day;
+    const place = seeded(s, `scatter:${id}:${day}`, (spots ??= scatterPlaces(s)));
+    if (!place || place === a.place) continue;
+    a.place = place;
+    if (!a.visited.includes(place)) a.visited.push(place);
+    delete a.homeward;
+  }
+}
 const FATE_NAMES = { blind: "Blind", death: "Death", mute: "Mute", exile: "Exile", raving: "Raving", mad: "Mad" };
 
 function formFates(form) {
@@ -108,6 +133,7 @@ export function passFateCards(s, level) {
 export function settleCurses(s, level) {
   for (const [id, a] of Object.entries(s.actors))
     if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
+  scatterFates(s);
   passFateCards(s, level);
 }
 
@@ -146,6 +172,7 @@ const plain = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 export function validFateCards(world, id) {
   const actor = world.actors[id];
   if (actor.curse !== undefined) return false;
+  if (actor.scattered !== undefined && !(Number.isSafeInteger(actor.scattered) && actor.scattered >= 0)) return false;
   if (actor.curses !== undefined && (!plain(actor.curses) || Object.entries(actor.curses).some(([fate, c]) =>
     !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
     return false;

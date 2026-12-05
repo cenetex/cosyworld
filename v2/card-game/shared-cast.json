@@ -245,6 +245,7 @@
     {
       "id": "fate-blind",
       "fate": "blind",
+      "scatters": true,
       "name": "Blind",
       "seed": "I close eyes. I do not choose whose.",
       "pleasure": "Find a quiet room where nobody looks at me.",
@@ -253,6 +254,7 @@
     {
       "id": "fate-death",
       "fate": "death",
+      "scatters": true,
       "name": "Death",
       "seed": "I keep the end of every road. I am in no hurry.",
       "pleasure": "Sit where a story ends and hear it end.",
@@ -261,6 +263,7 @@
     {
       "id": "fate-mute",
       "fate": "mute",
+      "scatters": true,
       "name": "Mute",
       "seed": "I seal mouths with red wax. I say nothing.",
       "pleasure": "Hear a word worth keeping.",
@@ -269,6 +272,7 @@
     {
       "id": "fate-exile",
       "fate": "exile",
+      "scatters": true,
       "name": "Exile",
       "seed": "I row people away from home. I never row back.",
       "pleasure": "See a shore I have never landed on.",
@@ -277,6 +281,7 @@
     {
       "id": "fate-raving",
       "fate": "raving",
+      "scatters": true,
       "name": "Raving",
       "seed": "I give true words that nobody believes.",
       "pleasure": "Be believed, once.",
@@ -285,6 +290,7 @@
     {
       "id": "fate-mad",
       "fate": "mad",
+      "scatters": true,
       "name": "Mad",
       "seed": "I turn the mind in a spiral. I dance in it.",
       "pleasure": "Find something that stays still.",

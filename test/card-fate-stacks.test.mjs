@@ -12,7 +12,7 @@ const drawer = humanAvatars.find((a) => a.carriesFates).id;
 const level = () => 1;
 const synthetic = () => {
   const actors = { "test-a": { place: "test-here" }, "test-b": { place: "test-there" }, "test-c": { place: "test-there" } };
-  for (const { id } of fateAvatars) actors[id] = { place: "test-loft", fateStack: [] };
+  for (const { id } of fateAvatars) actors[id] = { place: "test-loft", visited: [], fateStack: [] };
   actors[drawer] = { place: "test-loft", fateStack: [] };
   return { turn: 4, run: { seed: 9 }, sharedVersion: 1, packs: { "shared-homes": { revision: 2, met: {} } }, actors };
 };
