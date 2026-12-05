@@ -53,17 +53,21 @@ export function funeralJourney(world = null) {
     move("sanctuary");
     act("give", { item: "greek-household-token", target: "greek-ismene" });
     world = askCreonWithIsmene(world);
-    move(world.actors["greek-guard"].place.replace("greek-", ""));
-    worldLife.on = true;
-    act("give", { item: "greek-creon-writ", target: "greek-guard" });
     move("gate");
     act("take", { item: "greek-shovel" });
     move("courtyard");
     act("take", { item: "greek-oil-flask" });
-    move("sanctuary");
+    move(world.actors["greek-guard"].place.replace("greek-", ""));
+    worldLife.on = true;
+    act("give", { item: "greek-creon-writ", target: "greek-guard" });
     world.items.cloth.holder = "vale";
+    move("gate");
+    for (let n = 0; n < 16 && !legalActions(world).some(
+      (a) => a.kind === "move" && a.target === "greek-battlefield",
+    ); n++) act("wait");
     states.supplied = world;
-    move("battlefield");
+    world.actors["greek-antigone"].trust.vale = 2;
+    act("accompany", { target: "greek-antigone", destination: "greek-battlefield" });
     for (let turns = 0; turns < 48 && !legalActions(world).some(
       (a) => a.kind === "talk" && a.target === "greek-polynices-shade",
     ); turns++) act("wait");

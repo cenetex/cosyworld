@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lockText } from "./helpers/lock-text.mjs";
-import { encodeSave, exits, legalActions, play, questOffers, sealedWays } from "../v2/card-game/world.mjs";
+import { encodeSave, exits, legalActions, play, sealedWays } from "../v2/card-game/world.mjs";
 import { cardActions, sealedReason } from "../v2/card-game/cards.mjs";
 import { placeBackdrop } from "../v2/card-game/scene.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -40,7 +40,7 @@ describe("the Gate Guard", () => {
     expect(exits(s, GATE, GUARD)).toContain(FIELD);
     expect(lockText(s, FIELD)).toBe("Talk with the Gate Guard");
     expect(
-      questOffers(s).find((o) => o.id === `quest:box:${FIELD}`),
+      legalActions(s).find((a) => a.kind === "talk" && a.target === GUARD),
     ).toBeTruthy();
     const far = structuredClone(s);
     far.actors.vale.place = FIELD;
@@ -95,7 +95,7 @@ describe("the Gate Guard", () => {
   it("keeps the gate locked while he holds the writ at his post", () => {
     const s = lifeWorld({ place: GATE });
     s.items["greek-creon-writ"].holder = GUARD;
-    settleGuards(s);
+    settleGate(s);
     expect(s.actors[GUARD].guarding).toBe(FIELD);
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
     s.actors[GUARD].place = "greek-courtyard";

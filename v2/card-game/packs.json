@@ -712,7 +712,7 @@
                 {
                   "kind": "gate_open",
                   "from": "greek-north-gate",
-                  "to": "greek-assembly"
+                  "to": "greek-city-road-fork"
                 }
               ]
             },
@@ -726,7 +726,7 @@
                 {
                   "kind": "gate_open",
                   "from": "greek-north-gate",
-                  "to": "greek-assembly"
+                  "to": "greek-city-road-fork"
                 }
               ]
             },
