@@ -43,6 +43,18 @@ export function stagedWants(world, id) {
       Boolean(person && conditionsMet(world, person.packId, entry.when)),
   }));
 }
+// Watch duties can continue after custody changes, while the current want
+// follows the spear.
+export function stagedChoices(world, id) {
+  const entries = stagedWants(world, id);
+  const spear = packPeople[id]?.watchItem;
+  if (!spear) return entries;
+  const armed = world.items[spear]?.holder === id;
+  return entries.filter(({ want }) =>
+    armed ? want.target !== spear && want.step?.verb !== "give" : want.target === spear,
+  );
+}
+
 export const wantOf = (world, id) =>
   world.actors?.[id]?.want || followBecome(world, authoredWant(id));
 

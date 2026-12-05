@@ -402,7 +402,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 91,
+      "revision": 92,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2631,12 +2631,9 @@
               },
               "when": [
                 {
-                  "kind": "not",
-                  "condition": {
-                    "kind": "watch_claim",
-                    "actor": "greek-theban-guard",
-                    "item": "greek-guards-spear"
-                  }
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-theban-guard"
                 },
                 {
                   "kind": "not",
@@ -2674,15 +2671,10 @@
               },
               "when": [
                 {
-                  "kind": "watch_claim",
-                  "actor": "greek-theban-guard",
-                  "item": "greek-guards-spear"
-                },
-                {
                   "kind": "not",
                   "condition": {
                     "kind": "holding",
-                    "item": "greek-wine-skin",
+                    "item": "greek-guards-spear",
                     "actor": "greek-theban-guard"
                   }
                 }
@@ -2741,12 +2733,9 @@
               },
               "when": [
                 {
-                  "kind": "not",
-                  "condition": {
-                    "kind": "watch_claim",
-                    "actor": "greek-attic-guard",
-                    "item": "greek-guards-spear"
-                  }
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-attic-guard"
                 },
                 {
                   "kind": "not",
@@ -2784,15 +2773,10 @@
               },
               "when": [
                 {
-                  "kind": "watch_claim",
-                  "actor": "greek-attic-guard",
-                  "item": "greek-guards-spear"
-                },
-                {
                   "kind": "not",
                   "condition": {
                     "kind": "holding",
-                    "item": "greek-wine-skin",
+                    "item": "greek-guards-spear",
                     "actor": "greek-attic-guard"
                   }
                 }
@@ -2851,12 +2835,9 @@
               },
               "when": [
                 {
-                  "kind": "not",
-                  "condition": {
-                    "kind": "watch_claim",
-                    "actor": "greek-argive-guard",
-                    "item": "greek-guards-spear"
-                  }
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-argive-guard"
                 },
                 {
                   "kind": "not",
@@ -2894,15 +2875,10 @@
               },
               "when": [
                 {
-                  "kind": "watch_claim",
-                  "actor": "greek-argive-guard",
-                  "item": "greek-guards-spear"
-                },
-                {
                   "kind": "not",
                   "condition": {
                     "kind": "holding",
-                    "item": "greek-wine-skin",
+                    "item": "greek-guards-spear",
                     "actor": "greek-argive-guard"
                   }
                 }
@@ -2961,12 +2937,9 @@
               },
               "when": [
                 {
-                  "kind": "not",
-                  "condition": {
-                    "kind": "watch_claim",
-                    "actor": "greek-spartan-guard",
-                    "item": "greek-guards-spear"
-                  }
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-spartan-guard"
                 },
                 {
                   "kind": "not",
@@ -3004,15 +2977,10 @@
               },
               "when": [
                 {
-                  "kind": "watch_claim",
-                  "actor": "greek-spartan-guard",
-                  "item": "greek-guards-spear"
-                },
-                {
                   "kind": "not",
                   "condition": {
                     "kind": "holding",
-                    "item": "greek-wine-skin",
+                    "item": "greek-guards-spear",
                     "actor": "greek-spartan-guard"
                   }
                 }
@@ -3071,12 +3039,9 @@
               },
               "when": [
                 {
-                  "kind": "not",
-                  "condition": {
-                    "kind": "watch_claim",
-                    "actor": "greek-oedipus-guard",
-                    "item": "greek-guards-spear"
-                  }
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-oedipus-guard"
                 },
                 {
                   "kind": "not",
@@ -3114,15 +3079,10 @@
               },
               "when": [
                 {
-                  "kind": "watch_claim",
-                  "actor": "greek-oedipus-guard",
-                  "item": "greek-guards-spear"
-                },
-                {
                   "kind": "not",
                   "condition": {
                     "kind": "holding",
-                    "item": "greek-wine-skin",
+                    "item": "greek-guards-spear",
                     "actor": "greek-oedipus-guard"
                   }
                 }
@@ -3187,8 +3147,8 @@
               "when": [
                 {
                   "kind": "holding",
-                  "item": "greek-creon-writ",
-                  "actor": "greek-creon"
+                  "item": "greek-guards-spear",
+                  "actor": "greek-guard"
                 },
                 {
                   "kind": "not",
@@ -3196,14 +3156,6 @@
                     "kind": "holding",
                     "item": "greek-wine-skin",
                     "actor": "greek-guard"
-                  }
-                },
-                {
-                  "kind": "not",
-                  "condition": {
-                    "kind": "watch_claim",
-                    "actor": "greek-guard",
-                    "item": "greek-guards-spear"
                   }
                 }
               ]
@@ -3228,47 +3180,6 @@
               ]
             },
             {
-              "want": {
-                "kind": "item",
-                "target": "greek-creon-writ"
-              },
-              "when": [
-                {
-                  "kind": "not",
-                  "condition": {
-                    "kind": "holding",
-                    "item": "greek-creon-writ",
-                    "actor": "greek-creon"
-                  }
-                },
-                {
-                  "kind": "not",
-                  "condition": {
-                    "kind": "holding",
-                    "item": "greek-wine-skin",
-                    "actor": "greek-guard"
-                  }
-                },
-                {
-                  "kind": "not",
-                  "condition": {
-                    "kind": "watch_claim",
-                    "actor": "greek-guard",
-                    "item": "greek-guards-spear"
-                  }
-                },
-                {
-                  "kind": "not",
-                  "condition": {
-                    "kind": "holding",
-                    "item": "greek-creon-writ",
-                    "actor": "greek-guard"
-                  }
-                }
-              ],
-              "id": "writ"
-            },
-            {
               "id": "recover",
               "want": {
                 "kind": "item",
@@ -3276,15 +3187,10 @@
               },
               "when": [
                 {
-                  "kind": "watch_claim",
-                  "actor": "greek-guard",
-                  "item": "greek-guards-spear"
-                },
-                {
                   "kind": "not",
                   "condition": {
                     "kind": "holding",
-                    "item": "greek-wine-skin",
+                    "item": "greek-guards-spear",
                     "actor": "greek-guard"
                   }
                 }
@@ -7474,6 +7380,11 @@
                 "item": "greek-wine-skin",
                 "actor": "greek-guard"
               }
+            },
+            {
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-guard"
             }
           ],
           "effects": [

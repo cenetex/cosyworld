@@ -9,6 +9,7 @@ import {
 } from "../v2/card-game/world.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
+import { watchDestination } from "../v2/card-game/world/watch.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { chooseHeldItem } from "../v2/card-game/held-item.mjs";
 import { portrait } from "../v2/card-game/scene.mjs";
@@ -31,6 +32,21 @@ function visit(id) {
 }
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards);
 describe("the guard's watch", () => {
+  it("wants wine only for the spear bearer, including after upgrading an old save", () => {
+    const s = visit(royal);
+    const wants = (world, bearer) => {
+      for (const [id] of guards) {
+        expect(world.actors[id].want?.target, id).toBe(id === bearer ? wine : spear);
+      }
+    };
+    wants(s, royal);
+    const other = "greek-attic-guard";
+    s.packs["greek-drama"].revision = 91;
+    s.items[spear].holder = other;
+    s.actors[other].want = null;
+    wants(decodeSave(JSON.stringify(s)), other);
+  });
+
   it.each(guards)(
     "lets %s leave, share the wine and resume duty",
     (id, guard) => {
@@ -40,7 +56,7 @@ describe("the guard's watch", () => {
         friend = guard.homeWhen.withActor,
         bearer = s.items[spear].holder;
       s = act(s, { kind: "give", item: wine, target: id });
-      expect(s.actors[id].want?.step?.with).toBe(friend);
+      expect(s.actors[id].want?.target).toBe(bearer === id ? wine : spear);
       let met = false,
         left = false;
       for (let i = 0; i < 180; i++) {
@@ -56,12 +72,12 @@ describe("the guard's watch", () => {
         post,
       ]);
       expect(s.items[spear].holder).toBe(bearer);
-      expect(s.actors[id].want?.target).not.toBe(spear);
+      expect(s.actors[id].want?.target).toBe(bearer === id ? wine : spear);
     },
     30000,
   );
 
-  it("lets a former bearer drink the Wine before resuming the search", () => {
+  it("lets a former bearer take Wine while still wanting the spear", () => {
     const id = "greek-attic-guard",
       otherWine = wine;
     const s = visit(id);
@@ -72,7 +88,7 @@ describe("the guard's watch", () => {
     s.usedUp = s.usedUp.filter((other) => other !== otherWine);
     const next = act(s, { kind: "give", target: id, item: otherWine });
     expect(next.items[otherWine].holder).toBe(id);
-    expect(next.actors[id].want.step?.with).toBe("greek-quay-host");
+    expect(next.actors[id].want?.target).toBe(spear);
     expect(next.items[spear].watchClaim).toBe(id);
   });
 
@@ -80,7 +96,7 @@ describe("the guard's watch", () => {
     lifeFor(true);
     let s = act(visit(royal), { kind: "trade", item: wine, receive: spear });
     expect(s.items[spear]).toMatchObject({ holder: "vale", watchClaim: royal });
-    expect(s.actors[royal].want.step.with).toBe("greek-shipmaster");
+    expect(s.actors[royal].want?.target).toBe(spear);
     for (let i = 0; i < 55 && s.items[wine].holder === royal; i++) s = wait(s);
     expect(s.actors[royal].want?.target).toBe(spear);
     expect(decodeSave(encodeSave(s)).items[spear]).toEqual(s.items[spear]);
@@ -88,8 +104,10 @@ describe("the guard's watch", () => {
     s.actors.vale.place = s.actors[other].place;
     s = act(s, { kind: "give", item: spear, target: other });
     expect(s.items[spear].holder).toBe(other);
+    expect(s.actors[other].want?.target).toBe(wine);
     expect(s.items[spear].watchClaim).toBeUndefined();
-    expect(s.actors[royal].want?.target).not.toBe(spear);
+    expect(s.actors[royal].want?.target).toBe(spear);
+    expect(watchDestination(s, royal)).toBeNull();
   });
 
   it("lets an armed guard pass the spear to an eligible colleague on the way to drink", () => {
@@ -115,6 +133,9 @@ describe("the guard's watch", () => {
     });
     expect(s.items[spear].watchClaim).toBeUndefined();
     expect(homeOf(royal, s)).toBe("greek-gate");
+    s.actors[royal].place = "greek-gate";
+    s.peaceUntil[royal] = s.turn;
+    expect(plan(s, royal).action).not.toMatchObject({ kind: "take", item: spear });
     const other = "greek-theban-guard";
     s.actors[other].place = "greek-gate";
     expect(plan(s, other).action).toMatchObject({ kind: "take", item: spear });
@@ -178,7 +199,8 @@ describe("the guard's watch", () => {
     s = act(s, { kind: "attack", target: royal });
     expect(s.items[spear].holder).toBe("vale");
     expect(s.items[spear].watchClaim).toBeUndefined();
-    expect(s.actors[royal].want?.target).not.toBe(spear);
+    expect(s.actors[royal].want?.target).toBe(spear);
+    expect(watchDestination(s, royal)).toBeNull();
     expect(homeOf(royal, s)).toBe("greek-gate");
   });
 

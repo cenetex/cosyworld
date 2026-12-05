@@ -78,7 +78,7 @@ import {
   validMotives,
 } from "./motives.mjs";
 import { newMemories, rememberEvent, validMemories } from "./memory.mjs";
-import { changeWatchHolder, keptByOffice, localWatchExchanges, settleWatchWants, validWatchItem, walkingWatch, watchExchange } from "./world/watch.mjs";
+import { changeWatchHolder, keptByOffice, localWatchExchanges, settleWatchWants, validWatchItem, walkingWatch, watchDrink, watchExchange } from "./world/watch.mjs";
 import { activeWeapon, applyHeldChoice, chooseHeldItem, handSnapshot, settleHeldItems, validHeldItems } from "./held-item.mjs";
 import {
   installKnowledge,
@@ -2315,11 +2315,12 @@ function wantPlan(s, actor) {
   const exchange = watchExchange(s, actor, acts, expects, standoffFor);
   if (exchange) return { action: exchange };
   if (!met && walksHome(s, actor)) return settled ? idle() : homeStep();
+  const mealWant = watchDrink(s, actor) || want;
   const meal = acts.find(
     (a) =>
       a.kind === "eat" &&
       (() => {
-        const w = wantOf(s, actor);
+        const w = mealWant;
         return Boolean(
           w?.step?.verb === "eat" &&
             matchesWantedItem(w, a.item) &&
@@ -2420,6 +2421,7 @@ function wantPlan(s, actor) {
           x.item.localeCompare(y.item),
       );
   if (!actorIds.includes(owner)) {
+    if (s.items[top].yieldedBy === actor) return idle();
     if (stagedWants(s, actor).some((entry) => entry.want.minTrust)) return idle();
     const take =
       find("take", (a) => a.item === top) ||

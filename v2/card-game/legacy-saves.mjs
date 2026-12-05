@@ -206,8 +206,8 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
           s.actors[friend].trust[id] ??= packEntity(friend).bonds[id];
         }
       }
-      settleWatchWants(s);
     }
+    if (greekRevision < 92) settleWatchWants(s);
     if (greekRevision < 85) reconcileScyllaLanes(s);
   }
   forgetPlaceCards(s, leftHome);
