@@ -1263,7 +1263,7 @@ export function packProblems(
         "locked",
         "sealed",
         "reservedUntil",
-        "recoverTo",
+        "recoverTo", "returnsTo",
         "scatterOutside",
         "legend", "refuels", "combatProfile", "office",
       ]) &&

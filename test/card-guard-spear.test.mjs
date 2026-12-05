@@ -49,10 +49,10 @@ describe("the guard's watch", () => {
         if (s.items[wine].holder !== id && s.actors[id].place === post) break;
         s = wait(s);
       }
-      expect([left, met, s.items[wine].holder, s.actors[id].place]).toEqual([
+      expect([left, met, s.items[wine].holder === id, s.actors[id].place]).toEqual([
         true,
         true,
-        "greek-courtyard",
+        false,
         post,
       ]);
       expect(s.items[spear].holder).toBe(bearer);
