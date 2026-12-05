@@ -7,7 +7,7 @@
 //   npm run land -- claude/prep-dark-attic [--base origin/main] [--name claude/land-dark-attic]
 // It stops on any conflict in the branch's real work. It never pushes.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -159,6 +159,14 @@ function land({ base, branch, name }) {
   }
 
   for (const step of steps(base).filter((s) => !s.optional)) run(process.execPath, [step.build.script, ...step.build.args]);
+  if (existsSync(path.join(repoRoot, 'v2/card-game/packs.json'))) {
+    for (const check of ['scripts/check-pack-save-safety.mjs', 'scripts/check-pack-revisions.mjs']) {
+      if (existsSync(path.join(repoRoot, check))) run(process.execPath, [check, '--base', base]);
+    }
+  }
+  if (existsSync(path.join(repoRoot, rulesDir)) && existsSync(path.join(repoRoot, 'scripts/check-rules-immutability.mjs'))) {
+    run(process.execPath, ['scripts/check-rules-immutability.mjs', '--base', base]);
+  }
 
   const subjects = git(['log', '--reverse', '--format=%s', `${mergeBase}..${tip}`])
     .split('\n')
