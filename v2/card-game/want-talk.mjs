@@ -43,8 +43,6 @@ export function stagedWants(world, id) {
       Boolean(person && conditionsMet(world, person.packId, entry.when)),
   }));
 }
-// Watch duties can continue after custody changes, while the current want
-// follows the spear.
 export function stagedChoices(world, id) {
   const entries = stagedWants(world, id);
   const spear = packPeople[id]?.watchItem;
