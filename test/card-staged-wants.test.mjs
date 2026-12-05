@@ -46,6 +46,11 @@ const place = (target, when) => ({
   ...(when ? { when } : {}),
 });
 const flag = (key) => [{ kind: "flag", key, value: true }];
+const WRITTEN = [
+  "greek-burial-performed",
+  "greek-polynices-veiled",
+  "greek-polynices-anointed",
+];
 const stage = (...wants) => {
   delete packPeople[R].want;
   packPeople[R].wants = wants;
@@ -73,7 +78,7 @@ describe("schema", () => {
         attempt((a) => {
           delete a.want;
           a.wants = Array.from({ length: n }, (_, i) =>
-            place(i ? "greek-courtyard" : "greek-sanctuary", flag(`f${i}`)),
+            place(i ? "greek-courtyard" : "greek-sanctuary", flag(WRITTEN[i])),
           );
         }),
       ).not.toThrow();
@@ -124,7 +129,7 @@ describe("schema", () => {
         delete a.want;
         a.wants = [place("greek-sanctuary", conditions)];
       });
-    expect(() => when(flag("opened"))).not.toThrow();
+    expect(() => when(flag(WRITTEN[0]))).not.toThrow();
     expect(() =>
       when([{ kind: "holding", item: "greek-figs", actor: "greek-baker" }]),
     ).not.toThrow();

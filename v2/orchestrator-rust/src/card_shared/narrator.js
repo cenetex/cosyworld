@@ -29317,6 +29317,9 @@
           case "at_peace":
             ok = warConditionOk(pack, c);
             break;
+          case "held":
+            ok = keysOk(c, ["kind", "item", "actor"]) && (hub2.items.includes(c.item) || owns6(items2, c.item)) && (c.actor === void 0 || c.actor === hub2.player || owns6(avatars, c.actor));
+            break;
           case "in_hand":
           case "grounded":
           case "item_used_up":
@@ -29433,6 +29436,8 @@
             ok = (c.topics === void 0 ? keysOk(c, ["kind", "topic", "role"]) : keysOk(c, ["kind", "topics", "role"]) && named2.length >= 2 && named2.length <= 4 && new Set(authors).size === named2.length) && c.role === "actor" && authors.every(Boolean);
             break;
           }
+          default:
+            ok = false;
         }
       return check(
         ok,
@@ -29488,13 +29493,15 @@
       }
       return null;
     };
+    const checkedConditions = [];
     const requirements = (cs, what, persistent = true, scope) => {
       if (cs === void 0) return;
       check(
         Array.isArray(cs) && cs.length <= 12,
         `${what} must be a bounded list`
       );
-      if (Array.isArray(cs))
+      if (Array.isArray(cs)) {
+        checkedConditions.push(cs);
         cs.forEach((c) => {
           condition(c, what);
           check(
@@ -29502,6 +29509,7 @@
             `${what} must use saved state or human presence conditions`
           );
         });
+      }
     };
     for (const [id, p] of Object.entries(places2)) {
       requirements(p.requires, `place ${id} requires`);
@@ -29695,15 +29703,12 @@
       }
     }
     const verifyRefs = (cs) => (cs || []).forEach((c) => {
-      if (c.kind === "choice")
-        check(
-          writes.get(c.key)?.has(c.value),
-          "a condition names an unwritten choice"
-        );
-      if (c.kind === "choice_unset")
-        check(writes.has(c.key), "a condition names an unwritten choice");
-      if (c.kind === "flag")
-        check(flags.has(c.key), "a condition names an unwritten flag");
+      if (!record6(c)) return;
+      if (c.kind === "not" && c.condition) verifyRefs([c.condition]);
+      if (c.kind === "any" && Array.isArray(c.conditions)) verifyRefs(c.conditions);
+      if (c.kind === "choice") check(writes.get(c.key)?.has(c.value), "a condition names an unwritten choice");
+      if (c.kind === "choice_unset") check(writes.has(c.key), "a condition names an unwritten choice");
+      if (c.kind === "flag") check(flags.has(c.key), "a condition names an unwritten flag");
     });
     const topicIds = /* @__PURE__ */ new Set();
     for (const topic of pack.topics || []) {
@@ -29713,7 +29718,6 @@
       );
       topicIds.add(topic.id);
       requirements(topic.requires, `topic ${topic.id} requires`);
-      verifyRefs(topic.requires);
       if (topic.choiceId !== void 0) {
         const choice = choices.find((entry) => entry.id === topic.choiceId);
         check(
@@ -29722,13 +29726,6 @@
         );
       }
     }
-    [
-      ...Object.values(places2),
-      ...Object.values(avatars),
-      ...Object.values(items2),
-      ...routes2,
-      ...choices
-    ].forEach((e) => verifyRefs(e.requires));
     if (pack.sections !== void 0) {
       check(
         Array.isArray(pack.sections) && pack.sections.length <= 32,
@@ -29748,7 +29745,6 @@
           sectionPlaces.add(id);
         requirements(section.requires, `section ${section.id} requires`);
         if (!Array.isArray(section.requires)) continue;
-        verifyRefs(section.requires);
         for (const condition2 of section.requires) {
           check(
             condition2?.kind === "choice" || condition2?.kind === "flag" && condition2.value === true,
@@ -30086,6 +30082,7 @@
     );
     for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
       requirements(kit?.requires, `kit ${kit?.id} requires`);
+    checkedConditions.forEach(verifyRefs);
     problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || []), ...bookProblems(pack));
     return problems2;
   }
@@ -33749,7 +33746,7 @@
       if (greekRevision < 42) reconcileSingletonStock(s, "greek-figs");
       if (greekRevision < 56) settleGreekPaperwork(s);
       if (greekRevision < 58) settleGreekWars(s);
-      if (greekRevision === 62) retireFactionPosts(s);
+      if (greekRevision <= 62) retireFactionPosts(s);
       if (greekRevision < 43) {
         reconcileGreekHoney(s);
         retainGreekResponseHistory(s);
@@ -34273,7 +34270,7 @@
         );
       }
       for (const [id, item] of Object.entries(pack.items || {}))
-        if (s.items?.[id] && !entityEnabled(s, id, true)) {
+        if (s.items?.[id] && !entityEnabled(s, id, true) && !usedUp(s, id)) {
           for (const other of Object.values(s.items))
             if (other?.holder === id) other.holder = s.items[id].holder;
           Object.assign(s.items[id], { holder: item.holder, history: [] });
