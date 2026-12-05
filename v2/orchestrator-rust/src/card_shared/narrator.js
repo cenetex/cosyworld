@@ -5823,7 +5823,7 @@
               sore: "a promise without a deed"
             },
             bonds: {
-              "greek-argive-guard": 2
+              "greek-argive-guard": 1
             },
             wants: [
               {
