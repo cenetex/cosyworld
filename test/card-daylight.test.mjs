@@ -173,7 +173,9 @@ describe("day and night in Greece", () => {
         ].includes(road)
           ? `repertoire-${road}`
           : "attic-road";
-        const painting = `./assets/greek-drama/${file}${suffix}.webp`;
+        const painting = road === "greek-road-athens-piraeus"
+          ? `./assets/greek-drama/${file}-closed-${phase}.webp`
+          : `./assets/greek-drama/${file}${suffix}.webp`;
         for (const from of greek.places[road].road) {
           world.actors.vale.place = from;
           expect(travelCard(world, road).art).toBe(painting);
@@ -275,13 +277,20 @@ describe("day and night in Greece", () => {
     },
   );
 
-  it("keeps the unpainted Argive sanctuary on its current backdrop", () => {
+  it("gives the unguarded Argive sanctuary its own day and night paintings", () => {
     const world = createWorld({ packScopes: { "greek-drama": "full" } });
     const place = "greek-argos-sanctuary";
-    const day = backdrop(place, world);
+    expect(backdrop(place, world)).toBe(
+      "./assets/greek-drama/suppliants-argive-shore-day.webp",
+    );
     world.turn = world.revision = DAYLIGHT_TURNS;
-    expect(locationDaylight(world, place)).toBeNull();
-    expect(backdrop(place, world)).toBe(day);
+    expect(locationDaylight(world, place)?.phase).toBe("night");
+    expect(backdrop(place, world)).toBe(
+      "./assets/greek-drama/suppliants-argive-shore-night.webp",
+    );
+    expect(backdrop(place, decodeSave(encodeSave(world)))).toBe(
+      backdrop(place, world),
+    );
   });
 
   it.each([

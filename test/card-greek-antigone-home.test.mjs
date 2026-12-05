@@ -1,6 +1,6 @@
 import { MAX_DWELL } from "../v2/card-game/world/dwell.mjs";
 import { describe, expect, it } from "vitest";
-import { createWorld, legalActions } from "../v2/card-game/world.mjs";
+import { createWorld, exits, legalActions } from "../v2/card-game/world.mjs";
 import { act, lifeIn } from "./helpers/play.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
@@ -48,8 +48,7 @@ describe("Antigone's home is the Hollow", () => {
   });
 
   it("walks to the Hollow on her own once the way is open, carrying nothing", () => {
-    // The player earns the gate's key: Ismene, with her token, asks Creon
-    // for his writ, and the writ goes to the guard.
+    // Ismene's token earns the writ. The gate opens when its courier leaves.
     let world = createWorld();
     world.crossings["pond-greek-harbor"].discovered = true;
     world.actors.vale.place = "greek-courtyard";
@@ -80,6 +79,9 @@ describe("Antigone's home is the Hollow", () => {
       item: "greek-creon-writ",
       target: "greek-guard",
     });
+    for (let turn = 0; turn < 24 && world.actors["greek-guard"].place === GATE; turn++)
+      world = act(world, "wait");
+    expect(exits(world, GATE, "vale")).toContain("greek-battlefield");
     // The gate is open, but the way into the Hollow waits on the Shade's word,
     // so she still cannot get there: no script moves her.
     world = walk(world, "battlefield");
@@ -98,13 +100,26 @@ describe("Antigone's home is the Hollow", () => {
       world = act(world, "wait");
     expect(antigone(world).place).toBe(GATE);
     world = act(world, { kind: "talk", target: "greek-polynices-shade" });
+    // The guard has returned during the wait for night. Wine sends him away
+    // again so Antigone can walk through the physical gate herself.
+    world = walk(world, "courtyard");
+    world = act(world, { kind: "take", item: "greek-wine-skin" });
+    world = walk(world, "gate");
+    for (let turn = 0; turn < 120 &&
+      (world.actors["greek-guard"].place !== GATE || world.actors["greek-guard"].sleeping);
+      turn++) world = act(world, "wait");
+    expect(world.actors["greek-guard"].place).toBe(GATE);
+    world = act(world, { kind: "give", item: "greek-wine-skin", target: "greek-guard" });
+    for (let turn = 0; turn < 24 && world.actors["greek-guard"].place === GATE; turn++)
+      world = act(world, "wait");
+    expect(exits(world, GATE, "vale")).toContain("greek-battlefield");
     // Each step is a move of her own, so she dwells at the gate and again on
     // the battlefield (rules 133): wait for her, not for a count of turns.
-    const talked = world.turn;
+    const opened = world.turn;
     for (let turn = 0; turn < 120 && antigone(world).place !== HOLLOW; turn++)
       world = act(world, "wait");
     expect(antigone(world).place).toBe(HOLLOW);
-    expect(world.turn - talked).toBeLessThanOrEqual(2 * MAX_DWELL + 2);
+    expect(world.turn - opened).toBeLessThanOrEqual(2 * MAX_DWELL + 2);
     // She does not fetch or carry the burial items: residents do not yet take
     // or carry toward a want (the next rules batch).
     expect(holdsNone(world)).toBe(true);

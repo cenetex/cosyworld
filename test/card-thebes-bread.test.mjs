@@ -1,7 +1,7 @@
 // Rules 102 and Greek revision 20 (#2284): Dione bakes Bread from the water
 // jar and the wheat, and Myrto packs the Charybdis's provisions from bread,
-// figs and wine. The guard bars the gate until he holds Creon's Writ, which
-// Creon gives for Ismene and her token, or until he takes Wine down to Myrto
+// figs and wine. The guard bars the gate while at his post, then carries
+// Creon's Writ back to Creon, or takes Wine down to Myrto
 // (Greek revision 57). Eaten or used, a thing goes home: made things locked,
 // the rest ready to fetch again.
 import { blindLockText, lockText } from "./helpers/lock-text.mjs";
@@ -21,10 +21,9 @@ import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { CONTENT_TURNS, questsOf, setWant } from "../v2/card-game/want.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { greekErrands } from "./helpers/greek-opening.mjs";
-import { acceptBox } from "./helpers/accept-quest.mjs";
 import { sailTo } from "./helpers/voyage.mjs";
 import { courseOptions } from "../v2/card-game/pack-transport.mjs";
-import { act as actOn, reload } from "./helpers/play.mjs";
+import { act as actOn, lifeFor, reload } from "./helpers/play.mjs";
 
 const pack = packDefinition("greek-drama");
 const GATE = "greek-gate",
@@ -102,15 +101,15 @@ describe("Dione's bread", () => {
 });
 
 describe("the guard and Creon's writ", () => {
-  it("guards the gate until he holds Creon's writ, and again once it leaves him", () => {
+  it("opens while the guard delivers Creon's writ, then closes when he returns", () => {
     const states = greekErrands();
     let s = states.decree;
     expect(s.items["greek-creon-writ"].holder).toBe("greek-creon");
     expect(out(s)).toBe(false);
-    // The card beyond is locked; its reason names him, and its quest is a card.
+    // The physical gate points to its guard; Talk offers the Wine quest.
     expect(availableCards(s)).toContain(FIELD);
-    expect(lockText(s, FIELD)).toBe("Give Creon's Writ to the Gate Guard");
-    s = acceptBox(s, FIELD);
+    expect(lockText(s, FIELD)).toBe("Give Wine to the Gate Guard");
+    expect(legalActions(s).some((a) => a.kind === "accept" && a.target === FIELD)).toBe(false);
     const talked = act(act(s, "talk", { target: GUARD }), "accept", { target: GUARD });
     expect(questsOf(talked, "vale")[0].from).toBe(`quest:from:${GUARD}`);
     expect(questsOf(talked, "vale")).toContainEqual(
@@ -125,25 +124,25 @@ describe("the guard and Creon's writ", () => {
     expect(s.items["greek-household-token"].holder).toBe("greek-ismene");
     expect(s.items["greek-creon-writ"].holder).toBe("greek-creon");
     expect(out(s)).toBe(false);
-    // Creon gives his writ; the writ in his hands, he stands aside.
-    s = states.opened;
+    s = act(walk(states.writ, "gate"), "give", { item: "greek-creon-writ", target: GUARD });
     expect(s.items["greek-creon-writ"].holder).toBe(GUARD);
+    expect(out(s)).toBe(false);
+    lifeFor(true);
+    for (let turn = 0; turn < 24 && s.actors[GUARD].place === GATE; turn++)
+      s = act(s, "wait");
+    expect(s.actors[GUARD].place).not.toBe(GATE);
     expect(out(s)).toBe(true);
     expect(sealedReason(s, FIELD)).toBe(null);
-    // He keeps the writ when asked.
-    expect(
-      act(s, "ask", { item: "greek-creon-writ", target: GUARD }).items[
-        "greek-creon-writ"
-      ].holder,
-    ).toBe(GUARD);
-    // Without it he guards again, both ways.
-    const lost = structuredClone(s);
-    lost.items["greek-creon-writ"].holder = "greek-gate";
-    s = act(reload(lost), "wait");
+    s = reload(s);
+    for (let turn = 0; turn < 160 &&
+      (s.items["greek-creon-writ"].holder !== "greek-creon" || s.actors[GUARD].place !== GATE);
+      turn++) s = act(s, "wait");
+    expect(s.items["greek-creon-writ"].holder).toBe("greek-creon");
+    expect(s.actors[GUARD].place).toBe(GATE);
     expect(out(s)).toBe(false);
     const field = structuredClone(s);
     field.actors.vale.place = FIELD;
-    expect(exits(reload(field), FIELD, "vale")).not.toContain(GATE);
+    expect(exits(reload(field), FIELD, "vale")).toContain(GATE);
   });
 
   it("yields the gate to a fight when the bread is gone", () => {
@@ -371,6 +370,10 @@ describe("the Charybdis's provisions", () => {
       item: "greek-creon-writ",
       target: GUARD,
     });
+    expect(out(s)).toBe(false);
+    lifeFor(true);
+    for (let turn = 0; turn < 24 && s.actors[GUARD].place === GATE; turn++)
+      s = act(s, "wait");
     expect(out(s)).toBe(true);
   });
 });

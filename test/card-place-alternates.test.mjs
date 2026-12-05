@@ -18,6 +18,12 @@ describe("alternate place paintings", () => {
   it("shows today's painting everywhere no alternate condition holds", () => {
     expect(paintings(createWorld())).toEqual({
       ...mounted(before.day),
+      "greek-attic-farm":
+        "./assets/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+      "greek-north-gate":
+        "./assets/greek-drama/repertoire-greek-north-gate-closed-day.webp",
+      "greek-road-athens-piraeus":
+        "./assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp",
       "greek-road-athens-eleusis":
         "./assets/greek-drama/sacred-way-dipylon.webp",
       "greek-road-cithaeron-eleusis": "./assets/greek-drama/attic-road.webp",
@@ -28,6 +34,16 @@ describe("alternate place paintings", () => {
     });
     expect(paintings(night(createWorld()))).toEqual({
       ...mounted(before.night),
+      "greek-attic-farm":
+        "./assets/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+      "greek-north-gate":
+        "./assets/greek-drama/repertoire-greek-north-gate-closed-night.webp",
+      "greek-road-athens-piraeus":
+        "./assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp",
+      "greek-argos-sanctuary":
+        "./assets/greek-drama/suppliants-argive-shore-night.webp",
+      "greek-seven-gates":
+        "./assets/greek-drama/repertoire-greek-seven-gates-night.webp",
       "greek-road-athens-eleusis":
         "./assets/greek-drama/sacred-way-dipylon-night.webp",
       "greek-road-cithaeron-eleusis": "./assets/greek-drama/attic-road.webp",
