@@ -2,6 +2,7 @@ import { newMemories, profiles, upgradePlaceMemory } from "./memory.mjs";
 import {
   packDefinitions,
   canonicalPlace,
+  crossings,
   conditionsMet,
   entityEnabled,
   packEntity,
@@ -643,6 +644,9 @@ export function reconcileContent(s) {
   if (s.memories && typeof s.memories === "object")
     for (const [id, memory] of Object.entries(fresh))
       if (profiles[id].kind === "location") s.memories[id] ??= memory;
+  const defined = new Set(crossings.map((c) => c.id));
+  for (const id of Object.keys(s.crossings || {}))
+    if (!defined.has(id)) delete s.crossings[id];
   for (const pack of packDefinitions)
     for (const c of pack.crossings)
       if (c.retired && s.crossings?.[c.id])
