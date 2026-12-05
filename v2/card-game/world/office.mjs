@@ -11,6 +11,7 @@ export const officePlace = (item) => packThings[item].office;
 const inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
 export const king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
 const alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
+const unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
 
 export const rivalData = { override: null };
 let rivalSource, rivalTable;
@@ -35,7 +36,7 @@ export function heirOf(s, id) {
   }
 }
 export function claimant(s, line) {
-  const head = line.find((id) => alive(s, id));
+  const head = line.find((id) => unburied(s, id));
   return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
 }
 const claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
@@ -48,8 +49,8 @@ export function kingOf(s, r) {
 }
 export const officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
 export const hiddenHeirs = (s) =>
-  [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]))]
-    .filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]);
+  [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)])
+    .filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
 
 export function learnHeirs(s, id) {
   const known = hiddenHeirs(s).map(([of]) => of);

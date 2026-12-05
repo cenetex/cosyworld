@@ -122,3 +122,50 @@ describe("hidden heir", () => {
     expect(crown(s, "test-giver")).toBe(heir);
   });
 });
+
+describe("a line of two keeps its claim until both are buried", () => {
+  const house = { ...rivalry, rivals: [["test-a", "test-other"], ["test-b"]] };
+  const line = house.rivals[0];
+  const fate = (s, id, state) => {
+    s.actors[id].fate = { state, place: "test-seat", turn: 1 };
+  };
+
+  it("passes from a shade only once he is buried, then to a hidden heir", () => {
+    rivalData.override = [house];
+    const s = world(3);
+    expect(claimant(s, line)).toEqual({ id: "test-a", hidden: false });
+    fate(s, "test-a", "shade");
+    expect(claimant(s, line)).toEqual({ id: "test-a", hidden: false });
+    fate(s, "test-a", "grave");
+    expect(claimant(s, line)).toEqual({ id: "test-other", hidden: false });
+    fate(s, "test-other", "shade");
+    expect(claimant(s, line)).toEqual({ id: "test-other", hidden: false });
+    expect(hiddenHeirs(s)).toEqual([]);
+    fate(s, "test-other", "grave");
+    const heir = heirOf(s, "test-other");
+    expect(line).not.toContain(heir);
+    expect(heirOf(world(3), "test-other")).toBe(heir);
+    expect(claimant(s, line)).toEqual({ id: heir, hidden: true });
+    expect(hiddenHeirs(s)).toEqual([["test-other", heir]]);
+  });
+
+  it("names the hidden heir only to one who learned it from the prophet", () => {
+    rivalData.override = [house];
+    const s = world(5);
+    fate(s, "test-a", "grave");
+    fate(s, "test-other", "grave");
+    const heir = heirOf(s, "test-other");
+    expect(heir).not.toBe("test-giver");
+    s.actors["test-giver"].trust = { "test-other": 2 };
+    expect(crownWant(s, "test-giver")).toBeNull();
+    learnHeirs(s, "test-giver");
+    expect(crown(s, "test-giver")).toBe(heir);
+  });
+
+  it("lists a buried line once when another line ends in the same avatar", () => {
+    rivalData.override = [house, { ...rivalry, id: "test-seat-two", rivals: [["test-other"], ["test-b"]] }];
+    const s = world(3);
+    fate(s, "test-other", "grave");
+    expect(hiddenHeirs(s)).toEqual([["test-other", heirOf(s, "test-other")]]);
+  });
+});
