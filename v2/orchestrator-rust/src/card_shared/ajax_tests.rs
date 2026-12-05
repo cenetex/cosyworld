@@ -171,7 +171,10 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
     );
     play(&c, &id, &mut world, 0, &[("kind", "wait")]);
     assert!(world.game["packs"]["greek-drama"]["receipts"]["greek-ajax-bury-appeal"].is_null());
-    assert_eq!(world.game["items"]["greek-shelter-blanket"]["holder"], "mara");
+    assert_eq!(
+        world.game["items"]["greek-shelter-blanket"]["holder"],
+        "mara"
+    );
     play(
         &c,
         &id,
