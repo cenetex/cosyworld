@@ -8,7 +8,7 @@ import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, vali
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
-import { FORM_KEYS, castListOk, formConditionOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
+import { FORM_KEYS, castListOk, formConditionOk, heirloomOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
@@ -683,8 +683,7 @@ export function packProblems(
         "want",
         "wants",
         "requires",
-        "canonicalPerson",
-        "sealed",
+        "canonicalPerson", "sealed", "heirloom", "exile",
       ]),
       `avatar ${id} has an unknown field`,
     );
@@ -1218,6 +1217,7 @@ export function packProblems(
     );
     for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
       requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
+    check(heirloomOk(a, (item) => owns(items, item)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, and exile may only be true`);
     if (a.canonicalPerson !== undefined)
       check(
         idOk(a.canonicalPerson),
@@ -1284,7 +1284,7 @@ export function packProblems(
         "reservedUntil",
         "recoverTo", "returnsTo",
         "scatterOutside",
-        "legend", "refuels", "combatProfile", "office",
+        "legend", "refuels", "combatProfile", "office", "scattersAboard",
       ]) &&
         (i.combatProfile === undefined || i.combatProfile === "spear") &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
@@ -1333,7 +1333,7 @@ export function packProblems(
         (Array.isArray(i.reservedUntil) && i.reservedUntil.length > 0),
       `item ${id} reservedUntil needs a condition`,
     );
-    check(i.office === undefined || owns(places, i.office), `item ${id} office needs a place of the pack`);
+    check((i.office === undefined || owns(places, i.office)) && [undefined, true].includes(i.scattersAboard), `item ${id} office needs a place of the pack, and scattersAboard may only be true`);
     check(
       i.recoverTo === undefined || ((r) => r.length && r.every(anyPlace) && new Set(r).size === r.length)([i.recoverTo].flat()),
       `item ${id} recoverTo needs a known place`,
