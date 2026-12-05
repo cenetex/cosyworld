@@ -172,6 +172,7 @@ import { authoredWant, stagedWants } from "./want-talk.mjs";
 import { dailyRumours, dayOf, noteRumours, talkRumours } from "./world/rumours.mjs";
 import {
   newCrossingState,
+  canGuideCrossing,
   newPackRecord,
   newTemperament,
   crossingBetween,
@@ -820,7 +821,7 @@ export function legalActions(s, actor = currentActor(s)) {
     )?.verb === "wait"
   )
     out.push(sleep);
-  for (const to of exits(s, here, actor)) {
+  for (const to of exits(s, here, actor, null, true)) {
     if (departureWaits(s, actor, to)) continue;
     // A course card aboard a docked ship sets the voyage for everyone aboard.
     if (isCourse(s, here, to, actor)) {
@@ -849,6 +850,7 @@ export function legalActions(s, actor = currentActor(s)) {
     for (const other of company.filter(
       (id) =>
         !wayfinderPassage(here, to) &&
+        (!crossing?.guides || canGuideCrossing(s, crossing, actor, id)) &&
         (crossing?.travelers !== "player" || human) &&
         (!transportPlace(here) ||
           !crossing?.transport ||
@@ -869,6 +871,7 @@ export function legalActions(s, actor = currentActor(s)) {
       request.key += `:${to}`;
       out.push(request);
     }
+    if (crossing?.guides && !crossing.guides.includes(actor)) continue;
     out.push(
       offer(
         "move",

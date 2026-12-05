@@ -196,6 +196,7 @@ pub(crate) struct Crossing {
     pub from: String,
     pub to: String,
     pub travelers: Travelers,
+    pub guides: Option<Vec<String>>,
     pub travel: String,
     pub requires: Vec<Record>,
     pub signal: Option<Record>,

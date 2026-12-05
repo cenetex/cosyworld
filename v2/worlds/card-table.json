@@ -39,7 +39,7 @@
       "solar": {
         "name": "Solar Temple",
         "packs": ["solar-temple"],
-        "reachedBy": "shore"
+        "reachedBy": "sea"
       },
       "radio": {
         "name": "Night Shift at RatiRadio",
