@@ -15,6 +15,7 @@ import {
   isGuardable,
 } from "../resident-guard.mjs";
 import { factionLines } from "../faction.mjs";
+import { gateHeld, gatePost } from "../gate-presence.mjs";
 import { crossingScenery, crossingExits } from "../pack-rules.mjs";
 import {
   transportExits,
@@ -82,7 +83,7 @@ export function exits(s, place, actor = null, previous = null, withGuide = false
     entityActive(s, to) &&
     humanRoomAvailable(s, actor, to) &&
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
-    (carriesCurse(s, actor) || !guardOf(s, place, to, actor));
+    (carriesCurse(s, actor) || (!guardOf(s, place, to, actor) && !gateHeld(s, place, to, actor)));
   const admitted = limitedExits(s, place, ways.filter(usable));
   const portal = wayfinderExit(s, place, actor);
   if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
@@ -103,6 +104,7 @@ export function sealedWays(s, actor = currentActor(s)) {
       ...sealedRoutes.filter((r) => r.from === here),
       // A guard bars his way from both sides (rules 100).
       ...guardedFrom(here).map((to) => ({ from: here, to })),
+      ...(gatePost(here) ? ordinaryExits(s, here, actor).map((to) => ({ from: here, to })) : []),
     ]
       // The card beyond lies shut even while its own conditions fail (rules
       // 133); `exits` still uses `entityActive`, so it cannot be entered.
@@ -113,7 +115,7 @@ export function sealedWays(s, actor = currentActor(s)) {
   return ways
     .filter((r) => !open.includes(r.to))
     .flatMap((r) => {
-      const guard = guardOf(s, here, r.to, actor);
+      const guard = guardOf(s, here, r.to, actor) ?? gateHeld(s, here, r.to, actor);
       if (!guard)
         return r.sealed && sealedRouteCanOpen(s, packIdOf(r.from), r) ? [r] : [];
       // The card beyond a guarded way is locked and gives no quest (rules

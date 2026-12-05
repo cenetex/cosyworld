@@ -39,6 +39,7 @@ import {
   traveler,
 } from "./helpers/open-door.mjs";
 import { settleGate } from "./helpers/world-life.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 import { settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
@@ -596,7 +597,7 @@ describe("ports reachable on foot or by a free leg home", () => {
       "greek-road-thebes",
       "greek-harbor",
     ])
-      step({ kind: "move", target });
+      step({ kind: "move", target: standAside(s, "move", { target }) && target });
     expect(s.actors.vale.place).toBe("greek-harbor");
   });
 });

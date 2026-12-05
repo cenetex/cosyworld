@@ -45,6 +45,7 @@ import {
 
 import { endStandoff } from "./helpers/standoff.mjs";
 import { act as playAct, reload } from "./helpers/play.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 import { SAVE_SCHEMA } from "../v2/card-game/legacy-saves.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
@@ -141,6 +142,7 @@ function move(world, target, planned = false) {
     )
       world = act(world, "wait");
   }
+  standAside(world, "move", { target });
   expect(exits(world, world.actors.vale.place, "vale")).toContain(target);
   expect(availableCards(world)).toContain(target);
   const action = cardPlay(world, [target]).action;

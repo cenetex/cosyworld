@@ -31,7 +31,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "e95e05b359e9855d"
+      "sha256": "3134e309b9968c5c"
     },
     "traded": {
       "turn": 14,
@@ -56,7 +56,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "0fe6681860c7eb27"
+      "sha256": "f7eb79e2a1565f15"
     }
   },
   "greek-before-funeral-dry": {
@@ -74,7 +74,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "5655a30cbdb86cb3"
+      "sha256": "9723d18827109e84"
     }
   },
   "greek-gate-open": {
@@ -109,7 +109,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "e95e05b359e9855d"
+      "sha256": "3134e309b9968c5c"
     },
     "traded": {
       "turn": 14,
@@ -134,7 +134,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "0fe6681860c7eb27"
+      "sha256": "f7eb79e2a1565f15"
     },
     "battlefield": {
       "turn": 23,
@@ -142,7 +142,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "2c7f39bcd0084814"
+      "sha256": "bd7ff0670d637edb"
     }
   },
   "greek-gate-open-full": {
@@ -177,7 +177,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "1fde7f052bfeadb8"
+      "sha256": "a4a1c78761a7952e"
     },
     "traded": {
       "turn": 14,
@@ -202,7 +202,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "63e490e7e654e615"
+      "sha256": "eb86caf27df8521f"
     },
     "battlefield": {
       "turn": 23,
@@ -210,7 +210,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "cd70c16bb434099a"
+      "sha256": "4df9b339bb483ca6"
     }
   },
   "quest-cards": {
