@@ -6,6 +6,9 @@ import { nameOf } from "../v2/card-game/world/catalog.mjs";
 import { residentForm, settleForms, unbecome } from "../v2/card-game/world/forms.mjs";
 import { beginHistory } from "../v2/card-game/world/history.mjs";
 import { changes } from "../v2/scripts/world-history.mjs";
+import { stagedNext } from "../v2/card-game/want.mjs";
+import { stagedWants } from "../v2/card-game/want-talk.mjs";
+import { factionPass, factions, factionTable, membersOf } from "../v2/card-game/faction.mjs";
 import senses from "../v2/card-game/senses.json" with { type: "json" };
 
 const ismene = "greek-ismene",
@@ -67,6 +70,27 @@ describe("a form that becomes another person", () => {
     expect(residentForm(s, oedipus)).toBeNull();
     at(s, oedipus, 11);
     expect(residentForm(s, oedipus).senses).toEqual(["blind"]);
+  });
+
+  it("turns wants for Ismene into wants for Tiresias once she has changed", () => {
+    const s = world();
+    s.items[token].holder = ismene;
+    s.items["greek-creon-writ"].holder = "greek-creon";
+    at(at(s, ismene, 4), ismene, 6);
+    expect(stagedWants(s, "greek-creon")[0].want.target).toBe(tiresias);
+    expect(stagedNext(s, "greek-creon")).toMatchObject({ kind: "person", target: tiresias });
+  });
+
+  it("keeps her place in the House of Oedipus as Tiresias", () => {
+    const s = world();
+    const house = factions().find((f) => f.members.includes(ismene));
+    expect(membersOf(s, house)).toContain(ismene);
+    s.items[token].holder = ismene;
+    at(at(s, ismene, 4), ismene, 6);
+    expect(membersOf(s, house)).toContain(tiresias);
+    expect(membersOf(s, house)).not.toContain(ismene);
+    expect(factionPass(s, house, tiresias)).toBe(true);
+    expect(factionTable(s).find((f) => f.id === house.id).members).toContain(tiresias);
   });
 
   it("replays a history in which Ismene became Tiresias", () => {

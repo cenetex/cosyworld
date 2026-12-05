@@ -13,6 +13,7 @@ import {
   heldSlots,
   makerChoice,
   conditionsMet,
+  followBecome,
   packPeople,
   packPlaces,
 } from "./pack-registry.mjs";
@@ -35,7 +36,7 @@ export function stagedWants(world, id) {
   ];
   return list.map((entry, index) => ({
     index,
-    want: entry.want,
+    want: followBecome(world, entry.want),
     when: entry.when ?? [],
     open:
       !entry.when?.length ||
@@ -43,7 +44,7 @@ export function stagedWants(world, id) {
   }));
 }
 export const wantOf = (world, id) =>
-  world.actors?.[id]?.want || authoredWant(id);
+  world.actors?.[id]?.want || followBecome(world, authoredWant(id));
 
 const article = (name) => (/^(the|a|an) /iu.test(name) ? name : `the ${name}`);
 export const callWords = (want, name) =>

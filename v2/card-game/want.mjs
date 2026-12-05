@@ -13,6 +13,8 @@ import {
   packDefinition,
   packOf,
   packPeople,
+  becameOf,
+  followBecome,
 } from "./pack-registry.mjs";
 import forest from "./forest.json" with { type: "json" };
 import { DAYLIGHT_TURNS, packDiscovered, runHash } from "./pack-rules.mjs";
@@ -263,7 +265,7 @@ const validTarget = (s, kind, target) =>
   kind === "item"
     ? Object.hasOwn(s.items, target)
     : kind === "person"
-      ? Object.hasOwn(s.actors, target)
+      ? Object.hasOwn(s.actors, becameOf(s, target))
       : kind === "connect"
         ? target === CONNECT_TARGET
         : true;
@@ -286,11 +288,14 @@ export function lostOf(s, w) {
   ].find((id) => typeof id === "string" && neverBack(s, id));
 }
 
-const heldWant = (s, w) => ({
-  ...newWant(w.kind, w.target, s.turn),
-  ...(w.kind === "item" && typeof w.lit === "boolean" ? { lit: w.lit } : {}),
-  ...(w.step ? { step: { ...w.step } } : {}),
-});
+const heldWant = (s, authored) => {
+  const w = followBecome(s, authored);
+  return {
+    ...newWant(w.kind, w.target, s.turn),
+    ...(w.kind === "item" && typeof w.lit === "boolean" ? { lit: w.lit } : {}),
+    ...(w.step ? { step: { ...w.step } } : {}),
+  };
+};
 
 // A resident's staged wants (rules 133): of the entries of its `wants` list
 // that can be taken now, the one with the lowest seeded hash of (resident,
