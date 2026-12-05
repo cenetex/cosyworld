@@ -1,6 +1,6 @@
 import { legalActions, play } from "../../v2/card-game/world.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
-import { beside, findPerson } from "./find-person.mjs";
+import { beside, findPerson, RETURN_TURNS } from "./find-person.mjs";
 import { endStandoff } from "./standoff.mjs";
 import { worldLife } from "../../v2/card-game/resident-home.mjs";
 
@@ -14,7 +14,7 @@ export function playWhere(world, test, actor = "vale") {
   return result.state;
 }
 
-export function waitBeside(world, id, actor = "vale", limit = 96) {
+export function waitBeside(world, id, actor = "vale", limit = RETURN_TURNS) {
   for (let n = 0; n < limit && !beside(world, id, actor); n++)
     world = playWhere(world, (a) => a.kind === "wait" && !a.sleep && !a.guards, actor);
   if (!beside(world, id, actor))
@@ -22,7 +22,7 @@ export function waitBeside(world, id, actor = "vale", limit = 96) {
   return world;
 }
 
-export function waitLiving(world, id, actor = "vale", limit = 96) {
+export function waitLiving(world, id, actor = "vale", limit = RETURN_TURNS) {
   const was = worldLife.on;
   worldLife.on = true;
   try {
@@ -44,13 +44,17 @@ export function walkWithTo(world, id, place) {
 
 const PALACE = "greek-palace";
 const talksCreon = (a) => a.kind === "talk" && a.target === "greek-creon";
-export function askCreonWithIsmene(world, limit = 240) {
+export function askCreonWithIsmene(world, limit = RETURN_TURNS) {
   for (let n = 0; n < limit; n++) {
     const creonHome =
       world.actors["greek-creon"].place === PALACE &&
       !world.actors["greek-creon"].sleeping;
     if (world.actors.vale.place === PALACE && beside(world, "greek-ismene") && beside(world, "greek-creon"))
       return playWhere(world, talksCreon);
+    if (world.actors["greek-creon"].place !== PALACE && !world.actors["greek-creon"].sleeping) {
+      world = walkWithTo(world, "greek-creon", PALACE);
+      continue;
+    }
     const leading = legalActions(world).some(
       (a) => a.kind === "accompany" && a.target === "greek-ismene" && a.destination === PALACE,
     );

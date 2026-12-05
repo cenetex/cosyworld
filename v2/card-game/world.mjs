@@ -247,10 +247,9 @@ import { bedtime, residentAsleep, validSleep } from "./resident-sleep.mjs";
 import {
   attending,
   dwellRule,
-  startAttend,
+  startAttend, held, startStay, settleStay,
   dwelling as dwellingNow,
-  startDwell as startDwellNow,
-  validDwell,
+  startDwell as startDwellNow, validDwell,
 } from "./world/dwell.mjs";
 // Arrivals always record a stay (so a browser and the shared engine agree);
 // story suites hold world life off, and are not held by one.
@@ -1849,13 +1848,13 @@ function residentRound(s, acted) {
       transportPlace(a.place)
     )
       continue;
-    // A resident with a home sleeps there only (rules 133): away, it stays
-    // up and walks home at its own pace (dwell holds each step), then sleeps
+    // A resident with a home sleeps there only (rules 133), and a roamer where
+    // it stays: away, it walks home at its own pace (dwell holds each step), then sleeps
     // if the window is still open. An avatar with no range sleeps where it
     // stands, as before.
     const home = homeOf(id, s);
     prepareResidentLamp(s, id, home);
-    if (rangeOf(s, id) !== null && home && a.place !== home) {
+    if (rangeOf(s, id) !== null && !wanders(s, id) && home && a.place !== home) {
       if (
         entityActive(s, home) &&
         stepToward(s, id, home).action?.kind === "move"
@@ -1894,12 +1893,12 @@ function residentRound(s, acted) {
     const ashore = transportPlace(here) && exits(s, here, id).find((p) => !transportPlace(p));
     if (transportPlace(here) && !ashore) continue;
     if (!open) delete a.homeward;
-    const goal = wantPlace(s, id);
-    const settled = dwelling(s, id);
+    const goal = wantPlace(s, id), settled = dwelling(s, id), roams = wanders(s, id);
+    if (roams && open) settleStay(s, id, home, goal);
     const target = ashore ||
       (open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id)
         ? home
-        : !settled && daytime && seeks(s, id) && goal !== here
+        : !settled && !held(s, id) && daytime && seeks(s, id) && goal !== here
           ? goal
           : null);
     if (!target) continue;
@@ -1907,9 +1906,10 @@ function residentRound(s, acted) {
     prepareResidentLamp(s, id, target);
     const step = stepToward(s, id, target).action;
     const to = step?.kind === "move" ? step.target : null;
-    if (!to || transportPlace(to)) continue;
+    if (!to || transportPlace(to)) { if (!to && roams) delete a.homeward; continue; }
     travel(s, id, to);
     if (to === home) delete a.homeward;
+    if (roams && (to === goal || to === home)) startStay(s, id, to === home);
     moved.push(id);
     if (seen(to) || seen(here))
       addLog(
@@ -2695,7 +2695,7 @@ function wantPlan(s, actor) {
   // A maker leaves what it makes for others to carry.
   if (want.kind === "item" && makerChoice(actor, want.target)) return idle();
   const go = (place) => {
-    if (settled) return idle();
+    if (settled || held(s, actor)) return idle();
     if ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
       return drift();
     const step = stepToward(s, actor, place);

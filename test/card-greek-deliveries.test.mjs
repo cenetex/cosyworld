@@ -4,6 +4,7 @@ import { packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { knowsLane } from "../v2/card-game/pack-transport.mjs";
 import { legalActions } from "../v2/card-game/world.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
+import { openGreekGate } from "./helpers/greek-gate.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
@@ -60,7 +61,9 @@ it("carries Iphigenia’s word from Tauris to Electra", () => {
   expect(receipts(t)[ENTRUST]).toBe(t.s.turn);
   expect(t.s.items[LINEN].holder).toBe("greek-tauris");
 
-  t.move("scylla", "pagasae", "harbor", "argos-sanctuary", ARGOS);
+  t.move("scylla", "pagasae");
+  openGreekGate(t.s);
+  t.move("harbor", "argos-sanctuary", ARGOS);
   const talk = { actor: "vale", target: ELECTRA };
   if (packTalkChoice(t.s, talk)?.choiceId !== DELIVERY) t.talk(ELECTRA);
   expect(packTalkChoice(t.s, talk)?.choiceId).toBe(DELIVERY);

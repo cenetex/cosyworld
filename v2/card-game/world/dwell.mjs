@@ -1,3 +1,6 @@
+import { stagedWants } from "../want-talk.mjs";
+import { rangeOf } from "../resident-home.mjs";
+
 // Dwell (rules 133): a resident that arrives at a place stays there a while
 // before it makes another move of its own. `dwellUntil` is the first turn it
 // may walk on, saved on the actor so a replay agrees. There is no clock and
@@ -20,18 +23,59 @@ export const DWELL_SPREAD = 6;
 export const MAX_DWELL = DWELL_TURNS + DWELL_SPREAD - 1;
 
 // FNV-1a over the resident and the arrival turn.
-function scatter(id, turn) {
+function scatter(id, turn, spread = DWELL_SPREAD) {
   let h = 2166136261;
   for (const ch of `${id}@${turn}`) {
     h ^= ch.codePointAt(0);
     h = Math.imul(h, 16777619) >>> 0;
   }
-  return h % DWELL_SPREAD;
+  return h % spread;
 }
 export function startDwell(s, id) {
   s.actors[id].dwellUntil = s.turn + DWELL_TURNS + scatter(id, s.turn);
 }
 export const dwelling = (s, id) => (s.actors[id]?.dwellUntil ?? 0) > s.turn;
+export const STAY_TURNS = 96;
+export const STAY_SPREAD = 97;
+export const MAX_STAY = STAY_TURNS + STAY_SPREAD - 1;
+export const HOME_STAY_TURNS = 192;
+export const HOME_STAY_SPREAD = 193;
+export function startStay(s, id, atHome = false) {
+  const [turns, spread] = atHome
+    ? [HOME_STAY_TURNS, HOME_STAY_SPREAD]
+    : [STAY_TURNS, STAY_SPREAD];
+  const a = s.actors[id];
+  a.stay = { at: a.place, until: s.turn + turns + scatter(id, s.turn, spread) };
+}
+const stayHere = (s, id) => s.actors[id]?.stay?.at === s.actors[id]?.place;
+export const staying = (s, id) =>
+  stayHere(s, id) && s.actors[id].stay.until > s.turn;
+const carried = (s, w) =>
+  w.kind === "item" && s.actors[s.items[w.target]?.holder] &&
+  rangeOf(s, s.items[w.target].holder) === null;
+const pulled = (s, id, w = s.actors[id].want) =>
+  Boolean(w) && !carried(s, w) &&
+  stagedWants(s, id).some(
+    (e) => e.want.kind === w.kind && e.want.target === w.target,
+  );
+export const held = (s, id) => staying(s, id) && !pulled(s, id);
+export function settleStay(s, id, home, goal) {
+  const a = s.actors[id];
+  if (a.place === home && !stayHere(s, id))
+    a.stay
+      ? startStay(s, id, true)
+      : (a.stay = {
+          at: home,
+          until:
+            s.turn + scatter(id, s.turn, HOME_STAY_TURNS + HOME_STAY_SPREAD),
+        });
+  else if (a.place !== home && !stayHere(s, id) && (a.place === goal || !a.want))
+    startStay(s, id);
+  else if (a.place !== home && stayHere(s, id) && !staying(s, id)) {
+    delete a.stay;
+    a.homeward = true;
+  }
+}
 
 // Courtesy (rules 133): after a human Talks, Asks, Gives, Trades with a
 // resident, or is refused an Accompany, it makes no move of its own for
@@ -56,6 +100,12 @@ export const validDwell = (s) =>
         (Number.isSafeInteger(a.dwellUntil) &&
           a.dwellUntil > 0 &&
           a.dwellUntil <= s.turn + MAX_DWELL)) &&
+      (a.stay === undefined ||
+        (Object.keys(a.stay).sort().join() === "at,until" &&
+          typeof a.stay.at === "string" &&
+          Number.isSafeInteger(a.stay.until) &&
+          a.stay.until > 0 &&
+          a.stay.until < s.turn + HOME_STAY_TURNS + HOME_STAY_SPREAD)) &&
       (a.attend === undefined ||
         (Object.keys(a.attend).sort().join() === "since,until" &&
           Number.isSafeInteger(a.attend.since) &&

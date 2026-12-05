@@ -5,9 +5,9 @@ import { packDefinition } from "../../v2/card-game/pack-registry.mjs";
 import { MAX_DWELL } from "../../v2/card-game/world/dwell.mjs";
 import { DAY_TURNS, homeOf } from "../../v2/card-game/resident-home.mjs";
 import { openGreekGate } from "./greek-gate.mjs";
-import { beside, findPerson } from "./find-person.mjs";
+import { beside, findPerson, RETURN_TURNS } from "./find-person.mjs";
 
-export const AJAX_RESIDENT_WAIT = 4 * (MAX_DWELL + DAY_TURNS / 2);
+export const AJAX_RESIDENT_WAIT = Math.max(4 * (MAX_DWELL + DAY_TURNS / 2), RETURN_TURNS);
 
 export const ajaxState = (world) => world.packs["greek-drama"];
 export function ajaxChoice(world, id) {

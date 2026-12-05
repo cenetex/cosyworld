@@ -16,6 +16,7 @@ import {
 import { newWant } from "../v2/card-game/want.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { needsVoyage, sailTo } from "./helpers/voyage.mjs";
+import { freeToRoam } from "./helpers/world-life.mjs";
 import { act as playAct, lifeFor, reload } from "./helpers/play.mjs";
 const singer = "greek-rhapsode";
 function untilSinger(s, place, limit = 8) {
@@ -27,7 +28,7 @@ function untilSinger(s, place, limit = 8) {
 function wants(s, place) {
   s.actors[singer].want = newWant("place", place, s.turn);
   delete s.actors[singer].metTurn;
-  return s;
+  return freeToRoam(s, singer);
 }
 function act(s, kind = "wait", fields = {}, actor = "vale") {
   if (

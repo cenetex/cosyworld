@@ -9,7 +9,8 @@ import { homeOf, worldLife } from "../../v2/card-game/resident-home.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { needsVoyage, sailTo } from "./voyage.mjs";
 import { endStandoff } from "./standoff.mjs";
-import { findPerson } from "./find-person.mjs";
+import { findPerson, RETURN_TURNS } from "./find-person.mjs";
+import { openGreekGate } from "./greek-gate.mjs";
 import { funeralJourney } from "./greek-funeral.mjs";
 import {
   summonTransport,
@@ -124,7 +125,7 @@ export function traveler(world = greekStart()) {
           t.act("accompany", { target: g(who), destination });
       return t;
     },
-    waitFor(who, limit = 72) {
+    waitFor(who, limit = RETURN_TURNS) {
       const id = g(who);
       const ready = () =>
         t.s.actors[id].place === t.s.actors.vale.place &&
@@ -148,10 +149,10 @@ export function traveler(world = greekStart()) {
       }
       return t;
     },
-    atHome(who, limit = 96) {
+    atHome(who, limit = RETURN_TURNS) {
       return t.meetAt(who, homeOf(g(who), t.s), limit);
     },
-    meetAt(who, place, limit = 96) {
+    meetAt(who, place, limit = RETURN_TURNS) {
       const still = worldLife.on;
       worldLife.on = true;
       try {
@@ -258,7 +259,12 @@ export function burial(t) {
     t.act("wait");
   t.talk("polynices-shade").move("polynices-hollow");
   for (const item of ["greek-oil-flask", "cloth", "greek-shovel"]) {
-    t.waitFor("antigone", 96);
+    try {
+      t.waitFor("antigone");
+    } catch {
+      openGreekGate(t.s);
+      t.waitFor("antigone");
+    }
     t.act("give", { item, target: "greek-antigone" });
   }
   return t;
