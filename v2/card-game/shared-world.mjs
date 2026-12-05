@@ -4,7 +4,7 @@ import { checkpointed, upgradeLoaded } from "./loaded-world.mjs";
 import { privateView } from "./learning.mjs";
 import { settleHeldItems } from "./held-item.mjs";
 import { expressionKind, validExpression } from "./expression.mjs";
-import { scatterFates, settleFateCards } from "./world/fate-cards.mjs";
+import { settleFateCards } from "./world/fate-cards.mjs";
 import { voiced } from "./world/forms.mjs";
 // This shared adapter receives authenticated claims and presence from the host.
 import {
@@ -200,7 +200,6 @@ export function dispatchShared(request) {
     }
     if (!world.sharedVersion) settleHomeItems(world);
     enableShared(world);
-    if (request.save == null) scatterFates(world);
     // The host's pick from its passkey's locked avatars (#1936).
     if (request.save == null) hideAvatar(world, request);
     // A world opened for an unlocked avatar: its belonging is out there.

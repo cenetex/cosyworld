@@ -6,7 +6,7 @@ import { voiced } from "../v2/card-game/world/forms.mjs";
 import { CURSES } from "../v2/card-game/world/fates.mjs";
 import { packPeople, packPlaces } from "../v2/card-game/pack-registry.mjs";
 import { foresight } from "../v2/card-game/world/prophecy.mjs";
-import { curseOf, cursed, deliver, fateAvatarFor, setFate } from "./fixtures/fate-stacks.mjs";
+import { curseOf, cursed, deliver, queueOf, setFate } from "./fixtures/fate-stacks.mjs";
 
 const dead = "greek-rhapsode",
   friend = "greek-market-neighbor",
@@ -30,14 +30,14 @@ const dying = (seed = 17, trust = { [friend]: 3, vale: 1 }) => {
 };
 
 describe("bereaved fate", () => {
-  it("gives the matching Fate a card for the one who trusted the dead most", () => {
+  it("queues a card with Tiresias for the one who trusted the dead most", () => {
     const s = dying();
     expect(s.actors[dead].fate?.state).toBe("shade");
     expect(cursed(s)).toEqual([friend]);
     const card = curseOf(s, friend);
     expect(card).toMatchObject({ by: dead, turn: s.actors[dead].fate.turn });
     expect(CURSES).toContain(card.fate);
-    expect(s.actors[fateAvatarFor(card.fate)].fateStack).toContainEqual(card);
+    expect(queueOf(s)).toContainEqual(card);
     expect(s.actors[friend].curses).toBeUndefined();
     expect(s.actors[dead].fate.mourner).toBe(friend);
   });

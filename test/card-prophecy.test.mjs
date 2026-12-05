@@ -8,7 +8,7 @@ import { doomCount, foresight } from "../v2/card-game/world/prophecy.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
 import { imageUrl } from "../v2/card-game/images.mjs";
-import { fateAvatarFor } from "./fixtures/fate-stacks.mjs";
+import { fateAvatarFor, laid } from "./fixtures/fate-stacks.mjs";
 
 const prophet = "greek-rhapsode",
   pack = packPeople[prophet].packId,
@@ -37,7 +37,7 @@ const wait = (s) => {
   return result.state;
 };
 const doomed = (s) => Object.keys(s.actors).filter((id) => s.actors[id].doom?.by === prophet ||
-  s.actors[fateAvatarFor("death")].fateStack.some((card) => card.for === id && card.by === prophet)).sort();
+  laid(s, "death").some((card) => card.for === id && card.by === prophet)).sort();
 const rise = (s) => {
   s.actors[prophet].xp = xpFor(s.actors[prophet].level + 5);
   return wait(s);
