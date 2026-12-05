@@ -29975,17 +29975,17 @@
           r.places.includes(c.at) && [...r.places, ...r.avatars, ...r.items].includes(c.subject),
           "release choice is unavailable"
         );
-      const reachable = /* @__PURE__ */ new Set([pack.entry]);
-      for (const id of reachable)
+      const reachable2 = /* @__PURE__ */ new Set([pack.entry]);
+      for (const id of reachable2)
         for (const to of [
           ...places2[id].exits,
           ...Object.values(pack.transports || {}).filter((t) => Array.isArray(t.docks) && t.docks.includes(id)).map((t) => t.place),
           ...Object.values(pack.transports || {}).filter((t) => t.place === id).flatMap((t) => t.docks),
           ...routes2.filter((r2) => r2.from === id).map((r2) => r2.to)
         ].filter((id2) => r.places.includes(id2)))
-          reachable.add(to);
+          reachable2.add(to);
       warn(
-        r.places.every((p) => reachable.has(p) || places2[p]?.retired === true),
+        r.places.every((p) => reachable2.has(p) || places2[p]?.retired === true),
         "release contains a disconnected place"
       );
     }
@@ -32626,6 +32626,25 @@
           if (residents2.has(id) || residents2.has(value)) delete fight2[key2][id];
   }
 
+  // v2/card-game/world/routing.mjs
+  var atticInterior = (() => {
+    const found2 = /* @__PURE__ */ new Set(["attic"]), queue = ["attic"];
+    const routes2 = packDefinitions.flatMap((pack) => pack.routes || []);
+    for (let i = 0; i < queue.length && i < Object.keys(places).length; i++) {
+      const from = queue[i];
+      for (const to of [
+        ...places[from].exits,
+        ...crossings.filter((c) => c.from === from && !c.transport).map((c) => c.to),
+        ...routes2.filter((r) => r.from === from).map((r) => r.to)
+      ]) {
+        if (to === "pond" || found2.has(to)) continue;
+        found2.add(to);
+        queue.push(to);
+      }
+    }
+    return found2;
+  })();
+
   // v2/card-game/world/fool-journey.mjs
   var FOOL_PATHS = {
     "arcanum-1": "The Magician \xB7 Open a locked box",
@@ -33053,23 +33072,6 @@
   var lifeProblems = lifeDataProblems(places, people);
   if (lifeProblems.length)
     throw new Error(`Invalid world life data: ${lifeProblems.join("; ")}`);
-  var atticInterior = (() => {
-    const found2 = /* @__PURE__ */ new Set(["attic"]), queue = ["attic"];
-    const routes2 = packDefinitions.flatMap((pack) => pack.routes || []);
-    for (let i = 0; i < queue.length && i < Object.keys(places).length; i++) {
-      const from = queue[i];
-      for (const to of [
-        ...places[from].exits,
-        ...crossings.filter((c) => c.from === from && !c.transport).map((c) => c.to),
-        ...routes2.filter((r) => r.from === from).map((r) => r.to)
-      ]) {
-        if (to === "pond" || found2.has(to)) continue;
-        found2.add(to);
-        queue.push(to);
-      }
-    }
-    return found2;
-  })();
   var ids = Object.keys(things);
   var actorIds = [...Object.keys(forest_default.people), ...packActorIds];
   var placeIds = Object.keys(places);
