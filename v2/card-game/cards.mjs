@@ -5,7 +5,7 @@ import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText } from "./rules.mjs";
 import { fateCardIds, fateCardOf, fateName, shadeUnseen } from "./rules.mjs";
-import { placeCraftOutput } from "./rules.mjs";
+import { curseOffer, placeCraftOutput } from "./rules.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
 // 133, world/boxes.mjs). The hand draws each face down and the context
@@ -279,8 +279,10 @@ function selectionPlay(world, selected, available = availableCards(world)) {
         id === here
           ? fixturesOn(id, actions)[0] || wait
           : find("move", null, id) ||
-              find("course", null, id),
-        sealedReason(world, id) || `Travel to ${nameOf(id)}.`,
+              find("course", null, id) ||
+              actions.find((a) => a.kind === "accept" && a.curse && a.box === id),
+        (curseOffer(world, player, id)?.full && TOO_MANY_ITEMS) ||
+          sealedReason(world, id) || `Travel to ${nameOf(id)}.`,
       );
     if (id === currentActor(world))
       return result(actions.find((a) => a.kind === "accept" && a.label === "Collect" && a.tarot !== undefined) || find("guard") || wait);

@@ -456,7 +456,7 @@ import {
 } from "./world/arcana.mjs";
 import { homeOf, restsAt } from "./world/home.mjs";
 import {
-  offer, boxOffer,
+  offer, boxOffer, boxAccepts, acceptCurse,
   placeOffer,
   lockedOffer,
   questOffers,
@@ -1107,11 +1107,7 @@ export function legalActions(s, actor = currentActor(s)) {
           [],
         ),
       );
-  for (const shut of questOffers(s, actor)) {
-    if (shut.kind !== "box") continue;
-    const take = offer("accept", actor, null, null, `${nameOf(actor)} accepts the closed box's quest.`, []);
-    out.push({ ...take, box: shut.source, key: `${take.key}box:${shut.source}` });
-  }
+  out.push(...boxAccepts(s, actor, offer));
   const called = placeOffer(s, actor);
   if (called && !called.full) {
     const take = offer("accept", actor, null, null, `${nameOf(actor)} accepts ${nameOf(called.source)}'s quest.`, []);
@@ -2519,6 +2515,7 @@ export function play(
   if (exact.kind === "accept") {
     if (exact.tarot !== undefined)
       acceptTarot(next, actor, exact.tarot, (text, detail) => addLog(next, "World", text, detail));
+    else if (exact.curse) acceptCurse(s, next, actor, exact.box, transfer, (text, detail) => addLog(next, "World", text, detail));
     else {
       const asked = exact.box
         ? boxOffer(next, exact.box, actor)

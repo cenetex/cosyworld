@@ -1,8 +1,9 @@
-import { entityActive, neverBack, packOf, transports } from "../pack-registry.mjs";
+import { entityActive, neverBack, packOf, packPeople, transports } from "../pack-registry.mjs";
 import { packDiscovered, runHash } from "../pack-rules.mjs";
 import { usedUp } from "../item-use.mjs";
 import { arcanaLevel, LISTENER, owesGiving, recordOf, selling } from "./arcana-record.mjs";
-import { rootHolder } from "./items.mjs";
+import { hasSpace, rootHolder } from "./items.mjs";
+import { takeDoomCard } from "./prophecy.mjs";
 import { controlledByHuman, currentActor, humanAvatar } from "../human-cast.mjs";
 import {
   MAX_HELD,
@@ -10,6 +11,7 @@ import {
   closedAny,
   closedBy,
   heldOf,
+  levelOf,
   lostOf,
   slotsUsed,
   newWant,
@@ -17,8 +19,8 @@ import {
 } from "../want.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
 import { revealed } from "../want-talk.mjs";
-import { boxWant, shutBoxesAt } from "./boxes.mjs";
-import { nameOf, people, places, things } from "./catalog.mjs";
+import { boxWant, creditOpened, shutBoxesAt } from "./boxes.mjs";
+import { nameOf, people, places, theName, things } from "./catalog.mjs";
 
 export const OFFER_KINDS = ["box", "resident", "home", "listener", "place"];
 export const offerId = (kind, source) =>
@@ -157,7 +159,7 @@ export function questOffers(s, actor = currentActor(s)) {
       );
     else {
       const goal = boxWant(s, box, actor);
-      if (goal) add("box", box.id, boxQuest(s, goal));
+      if (goal && !curseOf(s, goal)) add("box", box.id, boxQuest(s, goal));
     }
   }
   if (
@@ -173,6 +175,42 @@ export function questOffers(s, actor = currentActor(s)) {
         step: { verb: "give", to: LISTENER },
       });
   return out;
+}
+
+const curseOf = (s, goal) =>
+  goal?.kind === "item" && !goal.step && packPeople[s.items[goal.target]?.holder]?.doomCard === goal.target
+    ? goal.target
+    : null;
+export function curseOffer(s, actor, source) {
+  const a = s.actors[actor];
+  if (!a || !isPlayer(s, actor)) return null;
+  const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source);
+  const card = box && curseOf(s, boxWant(s, box, actor));
+  return card ? { card, full: !hasSpace(s, actor, card) } : null;
+}
+export function boxAccepts(s, actor, offer) {
+  const take = (box, text, extra = {}) => {
+    const action = offer("accept", actor, null, null, text, []);
+    return { ...action, box, ...extra, key: `${action.key}box:${box}` };
+  };
+  const shut = questOffers(s, actor)
+    .filter((o) => o.kind === "box")
+    .map((o) => take(o.source, `${nameOf(actor)} accepts the closed box's quest.`));
+  const cursed = shutBoxesAt(s, s.actors[actor]?.place, actor)
+    .map((box) => [box.id, curseOffer(s, actor, box.id)])
+    .filter(([, c]) => c && !c.full)
+    .map(([box, { card }]) =>
+      take(box, `${nameOf(actor)} accepts ${theName(card)}.`, { curse: card, label: `Accept ${theName(card)}` }));
+  return [...shut, ...cursed];
+}
+export function acceptCurse(before, s, actor, box, transfer, say) {
+  const card = curseOffer(before, actor, box)?.card,
+    prophet = s.items[card]?.holder;
+  const text = `${nameOf(actor)} accepts ${theName(card)} from ${nameOf(prophet)}.`;
+  transfer(s, card, actor, text);
+  takeDoomCard(s, prophet, levelOf);
+  creditOpened(before, s, actor);
+  say(text, { kind: "action", verb: "accept", actorId: actor, targetId: prophet, itemId: card, witnesses: [actor], consequence: true });
 }
 
 export function residentOffer(s, actor, them) {
