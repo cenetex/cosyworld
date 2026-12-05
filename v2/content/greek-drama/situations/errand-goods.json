@@ -5,7 +5,17 @@
       "holder": "greek-cithaeron-shrine",
       "art": "assets/greek-drama/wool.webp",
       "seed": "A bundle of raw wool ready for the loom.",
-      "home": "greek-cithaeron-shrine"
+      "home": "greek-cithaeron-shrine",
+      "returnsTo": [
+        "greek-attic-farm",
+        "greek-cithaeron",
+        "greek-cithaeron-shrine",
+        "greek-oeta",
+        "greek-road-cithaeron-eleusis",
+        "greek-road-oeta-pass",
+        "greek-road-sacred-way",
+        "greek-road-thebes"
+      ]
     },
     "greek-heralds-wand": {
       "name": "Herald’s Wand",

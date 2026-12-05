@@ -188,7 +188,7 @@ export function settleCrafting(s, a, nameOf, log) {
 export function settleReadyCrafts(s, nameOf, log) {
   for (const id of lockedThings) {
     const { home, locked } = packThings[id];
-    if (!usedUp(s, id) || s.actors[locked.by]?.place !== home ||
+    if (!home || !usedUp(s, id) || s.actors[locked.by]?.place !== home ||
         !entityActive(s, locked.by)) continue;
     if (isWineStock(id) && !wineProductionReady(s)) continue;
     const consumedIds = craftSupplies(s, id).map((slot) => slot.selected);
@@ -355,8 +355,25 @@ export function returnRawHome(s) {
   return back;
 }
 
+const placeOf = (s, id) => s.actors[rootOf(s, id)]?.place ?? rootOf(s, id);
+export function settleItemMakers(s, nameOf, log) {
+  for (const id of lockedThings) {
+    const { by, consumes } = packThings[id].locked;
+    if (!packThings[by] || !usedUp(s, id) || !entityActive(s, by)) continue;
+    const at = placeOf(s, by);
+    const inputs = consumes.map((kind) => itemCopies(kind).find((copy) =>
+      s.items[copy] && itemTypeMatches(kind, copy) && entityActive(s, copy) &&
+      placeOf(s, copy) === at));
+    if (inputs.some((copy) => !copy) || !tryBack(s, id, at)) continue;
+    for (const copy of inputs) consume(s, copy);
+    const used = inputs.map((copy) => the(nameOf(copy)));
+    log(`${capital(the(nameOf(by)))} turns ${used.join(" and ")} into ${the(nameOf(id))}.`, at);
+  }
+}
+
 export function settleItemCycle(s, nameOf, log) {
   settleReadyCrafts(s, nameOf, log);
+  settleItemMakers(s, nameOf, log);
   for (const id of returnRawHome(s)) {
     const { home } = packThings[id];
     log(`${capital(the(nameOf(home)))} has ${the(nameOf(id))} again.`, home);

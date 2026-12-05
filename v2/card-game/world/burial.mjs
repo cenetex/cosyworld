@@ -7,7 +7,7 @@ import { layCurse } from "./fate-cards.mjs";
 import { king, officePlace, officesOf } from "./office.mjs";
 
 const RITE = {
-  spent: [["greek-oil-flask"], ["cloth", "greek-shelter-blanket"]],
+  spent: [["greek-oil-flask"], ["greek-shelter-blanket"]],
   kept: [["greek-shovel"]],
 };
 
@@ -41,7 +41,7 @@ export function buryShade(s, id) {
   const rite = riteAt(s, s.actors[id].place);
   if (!rite || s.actors[id].fate?.state !== "shade") return false;
   for (const item of rite.spent)
-    if (packThings[item]?.home) consume(s, item);
+    if (packThings[item]?.home || packThings[item]?.locked) consume(s, item);
     else useUpForGood(s, item, restForGood(item));
   Object.assign(s.actors[id].fate, { state: "grave", buriedAt: s.turn });
   return true;

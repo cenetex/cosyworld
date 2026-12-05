@@ -152,7 +152,8 @@ describe("Greek Olive Oil", () => {
     const t = traveler(greekStart()).take(OIL);
     expect(itemCopies(OIL)).toEqual([OIL]);
     const lampOil = structuredClone(t.s.items.oil);
-    settle(arrive(t, PHERAE), ALC, "first");
+    t.s.items["greek-shelter-blanket"].holder = "vale";
+    arrive(t, PHERAE).talk(`${ALC}-first`).give("greek-shelter-blanket", `${ALC}-first`);
     const servant = `${ALC}-first`;
     t.s.actors[servant].place = PHERAE;
     expect(talkChoice(t, servant)).toBe("greek-pherae-tend-vigil-lamp");

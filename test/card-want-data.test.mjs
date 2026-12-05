@@ -122,6 +122,11 @@ describe("want data", () => {
         kind: "item",
         target: "greek-spare-oar",
       },
+      "greek-story-sophocles-women-of-trachis-first": {
+        kind: "place",
+        target: "greek-trachis",
+        step: { verb: "lay", items: ["greek-wool-fillets"] },
+      },
       "greek-story-aeschylus-seven-thebes-first": {
         kind: "place",
         target: "greek-seven-gates",
