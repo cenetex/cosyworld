@@ -182,14 +182,14 @@ async function local(width, questAfterWait = false) {
   assert.equal(await t.page.locator("#speaker").innerText(), speaker);
   assert.equal(await t.page.locator("#live-line").isHidden(), true);
   await t.shot("local-stowed-lamp");
-  // D3: a choice made after a play waits behind its Thinking card.
+  // D3: a choice made after a play shows its action beside the Thinking card.
   mode = "hold";
   await t.choose("moth");
   await readyActionButton(t.page, "talk").click();
   await t.choose("pond");
   await t.page.waitForTimeout(300);
   const thinking = await until(t.page, (s) => s.thinking, "Thinking card");
-  assert.equal(thinking.panel, false, "no panel beside the Thinking card");
+  assert.equal(thinking.panel, true, "a fresh choice shows its panel");
   await t.shot("local-thinking-after-play");
   mode = "reply";
   await until(t.page, () => held.length, "a reply was requested");
