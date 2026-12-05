@@ -2635,7 +2635,7 @@
               "greek-cithaeron-shrine",
               "greek-eleusis"
             ],
-            backdrop: "assets/greek-drama/attic-road.webp"
+            backdrop: "assets/greek-drama/eleusis-pass.webp"
           },
           "greek-aulis": {
             name: "Aulis Anchorage",
@@ -3738,7 +3738,7 @@
               "greek-piraeus",
               "greek-argolid-road"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp"
+            backdrop: "assets/greek-drama/saronic-road.webp"
           },
           "greek-road-coast": {
             name: "The Coast Road",
@@ -26489,7 +26489,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-002.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -26508,7 +26508,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-003.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -26527,7 +26527,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-004.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -26546,7 +26546,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-005.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -26565,7 +26565,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-006.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -26584,7 +26584,7 @@
               ]
             },
             standoffs: false,
-            portrait: "assets/elysium/resident.png",
+            portrait: "assets/elysium/resident-007.webp",
             tastes: {
               likes: "The quiet of its Void",
               sore: "A cut filament"
@@ -38318,6 +38318,12 @@
       "assets/ratiradio/rati.webp",
       "assets/ratiradio/raven.webp",
       "assets/elysium/resident.png",
+      "assets/elysium/resident-002.webp",
+      "assets/elysium/resident-003.webp",
+      "assets/elysium/resident-004.webp",
+      "assets/elysium/resident-005.webp",
+      "assets/elysium/resident-006.webp",
+      "assets/elysium/resident-007.webp",
       "assets/greek-drama/patroclus.png",
       "assets/greek-drama/patroclus-bread.png",
       "assets/sleep/residents/greek-patroclus-sleeping.png",

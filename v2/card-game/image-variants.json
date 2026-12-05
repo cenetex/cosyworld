@@ -2807,6 +2807,60 @@
       "phone": "assets/optimized/phone/png/elysium/observatory.webp",
       "phoneHash": "22b1a2c97849e3451886183dbd3d72d5767d9344fea11ee7d981c765c393d06f"
     },
+    "assets/elysium/resident-002.webp": {
+      "sourceHash": "2c6f0b89e378f744061a63b0c06e007ef534d2969826ff6ca3c0628964a5ded2",
+      "stage": "assets/elysium/resident-002.webp",
+      "stageHash": "2c6f0b89e378f744061a63b0c06e007ef534d2969826ff6ca3c0628964a5ded2",
+      "card": "assets/optimized/card/webp/elysium/resident-002.webp",
+      "cardHash": "f9e6cb4d6d0e1520d763c1b6ee6005543fb634f32dedcd4229016ae865e95ec9",
+      "phone": "assets/optimized/phone/webp/elysium/resident-002.webp",
+      "phoneHash": "0bccb5c316301a0a49208a1b4590b7bbd499b92a97971c9b8ac27eec34575347"
+    },
+    "assets/elysium/resident-003.webp": {
+      "sourceHash": "758fba39e58822fecd3996b1152ee338c7ec30824b97dffa871b2739ed88bf8d",
+      "stage": "assets/elysium/resident-003.webp",
+      "stageHash": "758fba39e58822fecd3996b1152ee338c7ec30824b97dffa871b2739ed88bf8d",
+      "card": "assets/optimized/card/webp/elysium/resident-003.webp",
+      "cardHash": "cd3041cf152249ab4690699a6fe33492fb7b7afdee1de7b58d1f9d89e3e539cf",
+      "phone": "assets/optimized/phone/webp/elysium/resident-003.webp",
+      "phoneHash": "b8e6835f8b71fb76e9d75d7aabbce037ee5665d20a10a02b466a872164b0f7b7"
+    },
+    "assets/elysium/resident-004.webp": {
+      "sourceHash": "63c0de47a7612d1a349b4dec91a10265d7ff94fcfd24096a0ef97615aa880bdc",
+      "stage": "assets/elysium/resident-004.webp",
+      "stageHash": "63c0de47a7612d1a349b4dec91a10265d7ff94fcfd24096a0ef97615aa880bdc",
+      "card": "assets/optimized/card/webp/elysium/resident-004.webp",
+      "cardHash": "7e7d2c6e2ff28f4481c6ed6bdfd230d2399077cecf5dada8a9b7928890f55403",
+      "phone": "assets/optimized/phone/webp/elysium/resident-004.webp",
+      "phoneHash": "d38fe321f8f4a9009344f4a1cc306dd4f335c96b1c5a13358de8acbcec78cb3f"
+    },
+    "assets/elysium/resident-005.webp": {
+      "sourceHash": "85ce4c34fa3430773abf0196503f2fca886b5794828dedcf679ee46b0ceee26c",
+      "stage": "assets/elysium/resident-005.webp",
+      "stageHash": "85ce4c34fa3430773abf0196503f2fca886b5794828dedcf679ee46b0ceee26c",
+      "card": "assets/optimized/card/webp/elysium/resident-005.webp",
+      "cardHash": "c5ce780d4ed50b71e251d9f4c05ded6c8a9736a473c7d66bfd82ca6487b4828f",
+      "phone": "assets/optimized/phone/webp/elysium/resident-005.webp",
+      "phoneHash": "1b96e45e1a7bee3cf64abccc8a20ed9e1512b3460005d756d2d47220565fe862"
+    },
+    "assets/elysium/resident-006.webp": {
+      "sourceHash": "d30b87acc78b095d73a87eb9c22241d7b465fd07cb3091045a0e3afb791bc13e",
+      "stage": "assets/elysium/resident-006.webp",
+      "stageHash": "d30b87acc78b095d73a87eb9c22241d7b465fd07cb3091045a0e3afb791bc13e",
+      "card": "assets/optimized/card/webp/elysium/resident-006.webp",
+      "cardHash": "63247ffb376a2ae70b2dc0ceaeec837a06ae8124dd0d8a705fe0edd501cd2fe9",
+      "phone": "assets/optimized/phone/webp/elysium/resident-006.webp",
+      "phoneHash": "55c73cb6704bbe532df48b8b9f38fa0fd3f1e3bff10eb2700cdb15b849f8d4b1"
+    },
+    "assets/elysium/resident-007.webp": {
+      "sourceHash": "fdbb94440f49d1f971c90dbb6e726500b17a43c0bc64ce73e937e7ad480da2e9",
+      "stage": "assets/elysium/resident-007.webp",
+      "stageHash": "fdbb94440f49d1f971c90dbb6e726500b17a43c0bc64ce73e937e7ad480da2e9",
+      "card": "assets/optimized/card/webp/elysium/resident-007.webp",
+      "cardHash": "399e092ba9f3bb785c45ebcaefda306a607bd99ee366cfc4810f7a60b1bddeeb",
+      "phone": "assets/optimized/phone/webp/elysium/resident-007.webp",
+      "phoneHash": "44e8cb8c02d56a69985002944b19ff7578d5a2da445b2dda98bf7f081fbe9286"
+    },
     "assets/elysium/resident.png": {
       "sourceHash": "c6fa913e2a6e0ff9e8dab08859352ec6a64edcbe2906c4765e725c6af105329e",
       "stage": "assets/optimized/stage/png/elysium/resident.webp",
@@ -3661,6 +3715,15 @@
       "cardHash": "3810cf5819d768836e95b1a2a7466aa4dc2fba9deb4bdfd9fd8e4025ce568093",
       "phone": "assets/optimized/phone/webp/greek-drama/doom-card.webp",
       "phoneHash": "196ec062f20455f26bdedf053c2166d96b49ca7cc9cf06396010d1f1995afef4"
+    },
+    "assets/greek-drama/eleusis-pass.webp": {
+      "sourceHash": "a6d9460aa21fc2d033339051875f643228c2ba99cd9cc41adda40edfb5f0817a",
+      "stage": "assets/greek-drama/eleusis-pass.webp",
+      "stageHash": "a6d9460aa21fc2d033339051875f643228c2ba99cd9cc41adda40edfb5f0817a",
+      "card": "assets/optimized/card/webp/greek-drama/eleusis-pass.webp",
+      "cardHash": "44fc1be3888fda6d6d303bdfa5f5df7e282a6127fcb906e5ddce1bc93b01a7e3",
+      "phone": "assets/optimized/phone/webp/greek-drama/eleusis-pass.webp",
+      "phoneHash": "dc0c041d3d0fa782bb573ca1f7742a0e4bc8bb0ee902027b2340c34e71c1e212"
     },
     "assets/greek-drama/ember-pot.webp": {
       "sourceHash": "dde8f0e7e6c125943fd70003d075591b770815dbacdb103f6149198c8afb4741",
@@ -6568,6 +6631,15 @@
       "cardHash": "1c5958697946bfde08c6d0cf0628f715784b34316fd3f1f5dc0523035614487c",
       "phone": "assets/optimized/phone/webp/greek-drama/sanctuary-night.webp",
       "phoneHash": "6b629a1b46602bfd1b4b4d1f202c5624bb18e864bff095b9969efd6a9cc3178c"
+    },
+    "assets/greek-drama/saronic-road.webp": {
+      "sourceHash": "5b6860c80a2e3b8305774a80486c23b3345b4f88ac63a4f18126701c30e9f7f0",
+      "stage": "assets/greek-drama/saronic-road.webp",
+      "stageHash": "5b6860c80a2e3b8305774a80486c23b3345b4f88ac63a4f18126701c30e9f7f0",
+      "card": "assets/optimized/card/webp/greek-drama/saronic-road.webp",
+      "cardHash": "391ddc0ccd7df08297307dc2bc37692c732a8ddea9070d2fea59059a6ca404a3",
+      "phone": "assets/optimized/phone/webp/greek-drama/saronic-road.webp",
+      "phoneHash": "caed85469d66423060a77d355c808ff6f6eb6ce69d435879d0d7c932cf6ea949"
     },
     "assets/greek-drama/scylla-card.webp": {
       "sourceHash": "e7f5c934cb5f507dd2ea43c6bb7f6ce72cd95e48e9c27d26f624fc31e0a7e120",

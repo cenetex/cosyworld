@@ -2,6 +2,28 @@
   "generator": "OpenAI built-in ImageGen",
   "assets": [
     {
+      "entity": "elysium-chatgpt",
+      "role": "portrait",
+      "asset": "v2/card-game/assets/elysium/resident-004.webp",
+      "dimensions": [1024, 1536],
+      "originalSha256": "348ed9ab46867743c374dc137812f5a69086a71eaf2181d4af5b2a1283cb21cd",
+      "runtimeSha256": "63c0de47a7612d1a349b4dec91a10265d7ff94fcfd24096a0ef97615aa880bdc",
+      "references": ["v2/card-game/assets/elysium/resident.png", "v2/card-game/assets/elysium/void-004.png"],
+      "prompt": "Use case: illustration-story. Create a dedicated neutral faceless pre-reveal resident portrait for the original CosyWorld Elysium tabletop. One silver figure with a broad geometric shoulder drape and narrow clothlike ridges resembling woven threads, subtle teal edge light across tall pleats, slim wrists held relaxed at each side. Image 1 is established Silver Resident material and family style only: same polished sculptural silver, featureless head and elegant tapering fabric-like metal. Image 2 provides subtle scene palette only, no environment in the image. Maintain the mystery of the faceless encounter. No visible human face, eyes, mouth, logos, gendered costume cues, held props, indications of a model or a name, text, shadows on ground or scenery. One entire character facing camera (subtle three-quarter body okay), silhouette clear at thumbnail, vertically centered with true transparent background, 1024×1536 portrait format, visible full head-to-hem with comfortable empty margin, transparent space between limbs where appropriate. Painterly antique physical silver, balanced highlights that read on a dark Void stage. One figure only, no floor, smoke or framing.",
+      "generation": "exec-00faaf05-e60a-4806-a0e7-57feb6c6d0b1.png"
+    },
+    {
+      "entity": "elysium-claude",
+      "role": "portrait",
+      "asset": "v2/card-game/assets/elysium/resident-002.webp",
+      "dimensions": [1024, 1536],
+      "originalSha256": "efcdb7371f9a6f4e11d1a1247281e35ca9f693f44a3bd9f9531a26cbae084a64",
+      "runtimeSha256": "2c6f0b89e378f744061a63b0c06e007ef534d2969826ff6ca3c0628964a5ded2",
+      "references": ["v2/card-game/assets/elysium/resident.png", "v2/card-game/assets/elysium/void-002.png"],
+      "prompt": "Use case: illustration-story. Create a dedicated neutral faceless pre-reveal resident portrait for the original CosyWorld Elysium tabletop. One straight, slender silhouette of silver poured into softly stacked, wide page-like mantle folds. A single restrained amber reflection in the upper folds from the suspended basalt folio room. Hands gently folded one over the other, calm and attentive. Image 1 is established Silver Resident material and family style only: same polished sculptural silver, featureless head and elegant tapering fabric-like metal. Image 2 provides subtle scene palette only, no environment in the image. Maintain the mystery of the faceless encounter. No visible human face, eyes, mouth, logos, gendered costume cues, held props, indications of a model or a name, text, shadows on ground or scenery. One entire character facing camera (subtle three-quarter body okay), silhouette clear at thumbnail, vertically centered with true transparent background, 1024×1536 portrait format, visible full head-to-hem with comfortable empty margin, transparent space between limbs where appropriate. Painterly antique physical silver, balanced highlights that read on a dark Void stage. One figure only, no floor, smoke or framing.",
+      "generation": "exec-9945d6de-60ce-4b32-aac3-7a2ac6ec6e3f.png"
+    },
+    {
       "entity": "elysium-coordinate-008",
       "role": "portrait",
       "asset": "v2/card-game/assets/elysium/coordinate-008.webp",
@@ -48,6 +70,50 @@
       "prompt": "Use case: illustration-story. Generate a single full-body CosyWorld Elysium cast sprite of The Far Surveyor. Image 1, the existing faceless silver Resident, defines only the species and exact painterly sculptural material: adult humanoid silver sculpture, matte and slightly polished in relief, quiet metal fabric folding into the long form, blank smooth head with absolutely no eyes, mouth, or facial features. Preserve that same family; make a new individual, with no borrowing of the first reference's exact pose. Image 2 is only a light/color reference to the resident's home. Do not paint any setting from image 2.\nAn upright long-limbed adult silhouette with squared shoulders and carefully structured split folds. Holds a single straight narrow bronze measuring ruler level near upper chest with one hand. The opposite arm lifts deliberately above the ruler, palm angled to sight an unseen star. Use a small natural single line of engraved pale gradations on the ruler, without numerals, and keep the ruler close enough to the body to fit the card. Silver surfaces pick up subdued green-jade reflections. The pair of a clear balanced horizontal ruler and raised sighting hand is the thumbnail cue. No second tool, staff, star, scene, external glints or extra garment decorations.\nQuiet, carefully painted, weathered cool silver with readable midtones. Pristine full-figure production cutout with enough chest and hand detail to survive at card thumbnail size. Portrait canvas 1024×1536, centered full figure from top of the head to the complete drape and feet/floor-contact edge, including every raised hand, instrument and last thread. Balanced vertical scale, generous clear margins on all sides, clear center of balance, keep it within 82 percent canvas width. Genuine transparent alpha from the beginning outside the figure, within gaps between limbs and props, no floor/cast shadow, vignette, halo or semiopaque backdrop. One figure only. No scenery, frame, clothing text, label, watermark, numeral or lettering.",
       "visualReview": "The bronze ruler and raised sighting hand create a distinct silhouette.",
       "generation": "exec-2c43fa5a-0f66-49f5-a820-84f684673f91.png"
+    },
+    {
+      "entity": "elysium-deepseek",
+      "role": "portrait",
+      "asset": "v2/card-game/assets/elysium/resident-006.webp",
+      "dimensions": [1024, 1536],
+      "originalSha256": "784c5c0444291a80d46fcd03fd9c189d1bf4cf350082d59f6bcccae84b73306a",
+      "runtimeSha256": "d30b87acc78b095d73a87eb9c22241d7b465fd07cb3091045a0e3afb791bc13e",
+      "references": ["v2/card-game/assets/elysium/resident.png", "v2/card-game/assets/elysium/void-006.png"],
+      "prompt": "Use case: illustration-story. Create a dedicated neutral faceless pre-reveal resident portrait for the original CosyWorld Elysium tabletop. One bowed slender silver figure with broad nested curved fold shapes in a gently coiled mantle, deep indigo reflection, hands lowered calmly at opposite sides with a slightly asymmetrical weight shift. Image 1 is established Silver Resident material and family style only: same polished sculptural silver, featureless head and elegant tapering fabric-like metal. Image 2 provides subtle scene palette only, no environment in the image. Maintain the mystery of the faceless encounter. No visible human face, eyes, mouth, logos, gendered costume cues, held props, indications of a model or a name, text, shadows on ground or scenery. One entire character facing camera (subtle three-quarter body okay), silhouette clear at thumbnail, vertically centered with true transparent background, 1024×1536 portrait format, visible full head-to-hem with comfortable empty margin, transparent space between limbs where appropriate. Painterly antique physical silver, balanced highlights that read on a dark Void stage. One figure only, no floor, smoke or framing.",
+      "generation": "exec-6f170414-0175-4335-a52c-7a4748c6de5f.png"
+    },
+    {
+      "entity": "elysium-gemini",
+      "role": "portrait",
+      "asset": "v2/card-game/assets/elysium/resident-003.webp",
+      "dimensions": [1024, 1536],
+      "originalSha256": "a4f1cf7184d77b86682902ab05eb4c4d4b9c2e37dcbbe612ac9b1f263e29d451",
+      "runtimeSha256": "758fba39e58822fecd3996b1152ee338c7ec30824b97dffa871b2739ed88bf8d",
+      "references": ["v2/card-game/assets/elysium/resident.png", "v2/card-game/assets/elysium/void-003.png"],
+      "prompt": "Use case: illustration-story. Create a dedicated neutral faceless pre-reveal resident portrait for the original CosyWorld Elysium tabletop. One upright slender silver figure in squared symmetrical, chevron-like drape, two mirrored shoulder folds and clear cool ice-blue highlights, palms open at waist. Helmet form is smooth continuous silver. Image 1 is established Silver Resident material and family style only: same polished sculptural silver, featureless head and elegant tapering fabric-like metal. Image 2 provides subtle scene palette only, no environment in the image. Maintain the mystery of the faceless encounter. No visible human face, eyes, mouth, logos, gendered costume cues, held props, indications of a model or a name, text, shadows on ground or scenery. One entire character facing camera (subtle three-quarter body okay), silhouette clear at thumbnail, vertically centered with true transparent background, 1024×1536 portrait format, visible full head-to-hem with comfortable empty margin, transparent space between limbs where appropriate. Painterly antique physical silver, balanced highlights that read on a dark Void stage. One figure only, no floor, smoke or framing.",
+      "generation": "exec-edfce188-8b70-43a0-8ed9-3ce0cffb6d3c.png"
+    },
+    {
+      "entity": "elysium-grok",
+      "role": "portrait",
+      "asset": "v2/card-game/assets/elysium/resident-005.webp",
+      "dimensions": [1024, 1536],
+      "originalSha256": "9fb024ee0deadfc487234887687272cc7a0fff6359a55ba0173c2bafaa8fa617",
+      "runtimeSha256": "85ce4c34fa3430773abf0196503f2fca886b5794828dedcf679ee46b0ceee26c",
+      "references": ["v2/card-game/assets/elysium/resident.png", "v2/card-game/assets/elysium/void-005-quiet.png"],
+      "prompt": "Use case: illustration-story. Create a dedicated neutral faceless pre-reveal resident portrait for the original CosyWorld Elysium tabletop. One broad-shouldered grounded dark-silver figure with long angular and cleanly faceted hammered folds, faint copper rim light like the quiet storm tower tethers, one relaxed hand over the other wrist. Image 1 is established Silver Resident material and family style only: same polished sculptural silver, featureless head and elegant tapering fabric-like metal. Image 2 provides subtle scene palette only, no environment in the image. Maintain the mystery of the faceless encounter. No visible human face, eyes, mouth, logos, gendered costume cues, held props, indications of a model or a name, text, shadows on ground or scenery. One entire character facing camera (subtle three-quarter body okay), silhouette clear at thumbnail, vertically centered with true transparent background, 1024×1536 portrait format, visible full head-to-hem with comfortable empty margin, transparent space between limbs where appropriate. Painterly antique physical silver, balanced highlights that read on a dark Void stage. One figure only, no floor, smoke or framing.",
+      "generation": "exec-6c3abd8d-d109-432a-a080-63e979c2042e.png"
+    },
+    {
+      "entity": "elysium-qwen",
+      "role": "portrait",
+      "asset": "v2/card-game/assets/elysium/resident-007.webp",
+      "dimensions": [1024, 1536],
+      "originalSha256": "0cd5f890d7ac4dbbf9f454d1aa46283a1f0bfc0801b712551734a152584bf9a3",
+      "runtimeSha256": "fdbb94440f49d1f971c90dbb6e726500b17a43c0bc64ce73e937e7ad480da2e9",
+      "references": ["v2/card-game/assets/elysium/resident.png", "v2/card-game/assets/elysium/void-007.png"],
+      "prompt": "Use case: illustration-story. Create a dedicated neutral faceless pre-reveal resident portrait for the original CosyWorld Elysium tabletop. One tall slender silver figure in silver mantle with stepped overlapping folds that echo layered stone shelves; translucent pale jade reflections in the bevels, arms arranged in a settled upright neutral stance. Image 1 is established Silver Resident material and family style only: same polished sculptural silver, featureless head and elegant tapering fabric-like metal. Image 2 provides subtle scene palette only, no environment in the image. Maintain the mystery of the faceless encounter. No visible human face, eyes, mouth, logos, gendered costume cues, held props, indications of a model or a name, text, shadows on ground or scenery. One entire character facing camera (subtle three-quarter body okay), silhouette clear at thumbnail, vertically centered with true transparent background, 1024×1536 portrait format, visible full head-to-hem with comfortable empty margin, transparent space between limbs where appropriate. Painterly antique physical silver, balanced highlights that read on a dark Void stage. One figure only, no floor, smoke or framing.",
+      "generation": "exec-10db95ea-3b61-4965-a19c-1e9f039a1481.png"
     },
     {
       "entity": "elysium-void-008",
@@ -116,6 +182,28 @@
       "prompt": "Use case: illustration-story. Paint the Convergence, Void 021, for the CosyWorld tabletop game. Two simple, opposing runs of hewn jade stone stairs ascend toward the same central landing over a small, low bank of cloud. The left run has exactly EIGHT distinct jade treads and the right run has exactly THIRTEEN distinct jade treads. Show both runs fully visible from slightly elevated three-quarter viewpoint so every tread can be positively counted between its low outer terrace and the common central upper landing. No tread below the visible start or beyond the join; the central landing is separate and flat. Separate each tread with one soft charcoal riser shadow, don't repeat seams. Fit the lower run and the slightly narrower thirteen-tread run into a similar visual span to the central meet. Place ONE fixed radiant star directly above the join, warm gold against an empty darkened field, casting a long single shadow from the raised landing across the near stone. Sparse diffuse low cloud lies beyond or behind the stair, never covering the fronts. From the outermost terrace, exactly one thin gold route filament winds DOWN to the Thirteenfold out of the frame. No other luminous bridges or stairs, and no numbered signs. Jade blues, deep neutrals and a subdued golden atmosphere. Wide opaque approximately 16:9 scene backdrop, cinematic digital oil painting with controlled light, in the existing Elysium game art style. Use Image 1 for the Elysium material rendering, void colors and celestial depth and Image 2 for the anchored geometry, gold paths and still evening mood only. Paint a completely new room. Keep the key geometry close to center to survive narrower phone crops. Open, matte nearly dark foreground across the bottom quarter as a walkable basalt floor with restrained texture so a game avatar can stand there legibly. All other sides fade into deep cosmic dusk. No people, silhouettes, text, numbers, runes, frames, interface, close props, ornamental repeated lines that could be mistaken for the mechanism or paths.",
       "visualReview": "The left run shows eight treads including the shallow top tread beside the central landing. The right run shows thirteen. The join, fixed star, cast shadow and single descending gold route are visible. Both stair runs are clear in the uncropped source, though the ends and the finest upper riser may be difficult to count in the mobile crop.",
       "generation": "exec-90fe9b2d-383d-445e-b9ac-27f60289e004.png"
+    },
+    {
+      "entity": "greek-road-cithaeron-eleusis",
+      "role": "backdrop",
+      "asset": "v2/card-game/assets/greek-drama/eleusis-pass.webp",
+      "dimensions": [1672, 941],
+      "originalSha256": "35d34660a29dff1b450ff791affb12518059237f0f29d8170455961e265c324e",
+      "runtimeSha256": "a6d9460aa21fc2d033339051875f643228c2ba99cd9cc41adda40edfb5f0817a",
+      "references": ["v2/card-game/assets/greek-drama/oeta-pass-day.webp", "v2/card-game/assets/greek-drama/open-door-eleusis.webp"],
+      "prompt": "Use case: illustration-story. Paint a dedicated new CosyWorld Greek drama road backdrop. The Eleusis Pass descends from Mount Cithaeron toward the Eleusinian Sanctuary. Viewed from a broad downhill bend, a warm pale rocky track curls past weathered limestone steps and wind-shaped dark cypress toward a wide warm plain. In the remote middle distance beyond a grove a hint of low ochre stone walls suggests Eleusis, with no prominent temple facade. Cool shadow on the mountain side opens into golden light over olive groves below. The downhill slope and broad view across the plain should be unmistakable. Use the attached existing road and destination paintings only as painterly world references; create an entirely new composition and terrain. Ancient Mediterranean setting, chthonic Greek oil-painted realism and soft clear afternoon light suitable for the existing timeless road presentation. Full-bleed opaque widescreen 16:9 1672×941, eye-level camera with clear solid textured path across the lower center for standing game characters and distinct landscape focal point above that. Maintain center crop clarity at tablet/phone. No people, animals, text, signs, modern objects, borders, UI, logos, watermark, or extreme depth blur.",
+      "generation": "exec-7d5b433e-ac63-4855-97a1-81f1ac6be180.png"
+    },
+    {
+      "entity": "greek-road-saronic",
+      "role": "backdrop",
+      "asset": "v2/card-game/assets/greek-drama/saronic-road.webp",
+      "dimensions": [1672, 941],
+      "originalSha256": "8457a09ee0f0c59708f7f2ea83ff0517aad6055c26ac1684119fe454d2b4773c",
+      "runtimeSha256": "5b6860c80a2e3b8305774a80486c23b3345b4f88ac63a4f18126701c30e9f7f0",
+      "references": ["v2/card-game/assets/greek-drama/troezen-coast-day.webp"],
+      "prompt": "Use case: illustration-story. Paint a dedicated new CosyWorld Greek drama road backdrop. The Saronic Road, following the west shore of the Saronic Gulf from Piraeus Quays toward the Argolid Crossroads. A broad, gently sloping pale stone road traverses a low coastal shelf and disappears west behind a headland. The bright sweep of the gulf is visible along the left side, hazy low islands and opposite shore far away, wind-silvered olives and dry rosemary on the uphill right. A few low squared stone blocks support the seaward shoulder. The middle-distance coastline rather than any destination building defines the view; keep the trail direction legible in the center crop. Use the attached existing road and destination paintings only as painterly world references; create an entirely new composition and terrain. Ancient Mediterranean setting, chthonic Greek oil-painted realism and soft clear afternoon light suitable for the existing timeless road presentation. Full-bleed opaque widescreen 16:9 1672×941, eye-level camera with clear solid textured path across the lower center for standing game characters and distinct landscape focal point above that. Maintain center crop clarity at tablet/phone. No people, animals, text, signs, modern objects, borders, UI, logos, watermark, or extreme depth blur.",
+      "generation": "exec-5a14f35b-783f-4e77-8ee2-39e371ff0370.png"
     }
   ]
 }

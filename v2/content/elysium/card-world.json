@@ -224,7 +224,7 @@
       "home": "elysium-void-002",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-002.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-gemini": {
@@ -234,7 +234,7 @@
       "home": "elysium-void-003",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-003.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-chatgpt": {
@@ -244,7 +244,7 @@
       "home": "elysium-void-004",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-004.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-grok": {
@@ -254,7 +254,7 @@
       "home": "elysium-void-005",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-005.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-deepseek": {
@@ -264,7 +264,7 @@
       "home": "elysium-void-006",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-006.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-qwen": {
@@ -274,7 +274,7 @@
       "home": "elysium-void-007",
       "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
-      "portrait": "assets/elysium/resident.png",
+      "portrait": "assets/elysium/resident-007.webp",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
     },
     "elysium-coordinate-008": {

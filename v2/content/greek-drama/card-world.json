@@ -215,7 +215,7 @@
       "seed": "The road comes down from the slopes of Cithaeron to the Eleusinian Sanctuary.",
       "exits": ["greek-cithaeron-shrine", "greek-eleusis"],
       "road": ["greek-cithaeron-shrine", "greek-eleusis"],
-      "backdrop": "assets/greek-drama/attic-road.webp"
+      "backdrop": "assets/greek-drama/eleusis-pass.webp"
     },
     "greek-aulis": {
       "name": "Aulis Anchorage",
@@ -1114,7 +1114,7 @@
       "seed": "The road runs west along the gulf from Piraeus Quays to the Argolid Crossroads.",
       "exits": ["greek-piraeus", "greek-argolid-road"],
       "road": ["greek-piraeus", "greek-argolid-road"],
-      "backdrop": "assets/greek-drama/repertoire-greek-argolid-road.webp"
+      "backdrop": "assets/greek-drama/saronic-road.webp"
     },
     "greek-road-coast": {
       "name": "The Coast Road",

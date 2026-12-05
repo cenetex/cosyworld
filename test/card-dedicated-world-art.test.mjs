@@ -29,3 +29,25 @@ it.each(["008", "013", "019", "021"])("publishes dedicated room and stage cast a
   expectPublished(backdropArt);
   expectPublished(residentArt);
 });
+
+it.each([
+  ["claude", "002"],
+  ["gemini", "003"],
+  ["chatgpt", "004"],
+  ["grok", "005"],
+  ["deepseek", "006"],
+  ["qwen", "007"],
+])("publishes the faceless %s resident before the generated portrait reveal", (id, number) => {
+  const source = `./assets/elysium/resident-${number}.webp`;
+  expect(portrait(`elysium-${id}`, null, createWorld())).toBe(source);
+  expectPublished(source);
+});
+
+it.each([
+  ["greek-road-cithaeron-eleusis", "eleusis-pass"],
+  ["greek-road-saronic", "saronic-road"],
+])("publishes a distinct painting for %s", (place, stem) => {
+  const source = `./assets/greek-drama/${stem}.webp`;
+  expect(backdrop(place, createWorld())).toBe(source);
+  expectPublished(source);
+});
