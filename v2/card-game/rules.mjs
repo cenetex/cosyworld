@@ -23,7 +23,7 @@ export {
   observatoryCoordinates,
 } from "./world/elysium-coordinates.mjs";
 export { homeOf } from "./world/home.mjs";
-export { residentForm, voiced } from "./world/forms.mjs";
+export { residentForm, fateTraits, voiced } from "./world/forms.mjs";
 export { foresight, shadeUnseen } from "./world/prophecy.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
 export { placeWant } from "./world/offers.mjs";
