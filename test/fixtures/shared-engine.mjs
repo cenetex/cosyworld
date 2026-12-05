@@ -31,6 +31,7 @@ const MUTE_MOVEMENT_SINCE = 308;
 const PROPHECY_PERCENT_SINCE = 309;
 const ACTOR_LISTS_SINCE = 316;
 const RIVALS_SINCE = 317;
+const BOX_OPENED_SINCE = 322;
 const listed = (node) => Array.isArray(node?.actors) ||
   (node && typeof node === "object" && Object.values(node).some(listed));
 const unbecome = (pack) => {
@@ -72,6 +73,18 @@ const unbeaten = (node) => {
   }
   for (const value of Object.values(node)) unbeaten(value);
 };
+const unopened = (node) => {
+  if (!node || typeof node !== "object") return;
+  // Old engines retain the live alternative, without a permanent opening record.
+  if (node.kind === "any") {
+    const conditions = node.conditions.filter((c) => c.kind !== "box_opened");
+    if (conditions.length === 1) {
+      for (const key of Object.keys(node)) delete node[key];
+      Object.assign(node, conditions[0]);
+    } else node.conditions = conditions;
+  }
+  for (const value of Object.values(node)) unopened(value);
+};
 const unanchor = (people) => {
   for (const a of Object.values(people || {})) {
     if (a.anchored === undefined) continue;
@@ -85,6 +98,7 @@ const unanchor = (people) => {
 export function contentFor(version, content = JSON.parse(read("content.json"))) {
   const packs = content.files["v2/card-game/packs.json"];
   if (version < BEATEN_SINCE) unbeaten(packs);
+  if (version < BOX_OPENED_SINCE) unopened(packs);
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
   for (const pack of packs.packs) {
     for (const item of Object.values(pack.items || {})) {
