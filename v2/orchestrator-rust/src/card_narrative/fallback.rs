@@ -201,9 +201,14 @@ mod tests {
         let production = include_str!("../../../../fly.lonelyforest.toml");
         let gemma = "google/gemma-4-26b-a4b-it";
         let free = "openrouter/free";
-        for (file, text_model, keeper) in [
-            (dev, free, free),
-            (production, gemma, "anthropic/claude-haiku-5.5"),
+        for (file, text_model, keeper, voiced) in [
+            (dev, free, free, &["vale", "moth", "badger"][..]),
+            (
+                production,
+                gemma,
+                "anthropic/claude-haiku-5.5",
+                &["vale", "moth", "badger", "pip"][..],
+            ),
         ] {
             let default = field(file, "COSYWORLD_CARD_TEXT_MODEL").unwrap();
             assert_eq!(default, text_model);
@@ -228,7 +233,7 @@ mod tests {
                 }
                 chain.into_iter().map(|link| link.model).collect::<Vec<_>>()
             };
-            for id in ["vale", "moth", "badger", "pip"] {
+            for &id in voiced {
                 assert_eq!(models(id), [default.as_str(), "openai/gpt-6-luna"]);
             }
             assert_eq!(models("keeper"), [keeper, "openai/gpt-6-luna"]);

@@ -47,7 +47,7 @@ const counted = (text, n) => (n > 1 ? text.replace(/\.?$/u, ` (${n} times).`) : 
 
 export function summarizePlace(records, { nameOf: name, kindOf }) {
   const lines = new Map();
-  const add = (key, r, text, mentions) => {
+  const note = (key, r, text, mentions) => {
     const line = lines.get(key) ?? { count: 0 };
     lines.set(key, { count: line.count + 1, seq: r.seq, text, mentions });
   };
@@ -62,8 +62,8 @@ export function summarizePlace(records, { nameOf: name, kindOf }) {
       const tally = held.get(key) ?? { net: 0 };
       held.set(key, { ...tally, net: tally.net + shift, [shift]: { r, text } });
     } else if (r.verb === "talk" && other)
-      add(`talk|${actor}|${other}`, r, `${name(actor)} talks with ${name(other)}.`, [actor, other]);
-    else add(text, r, text, r.mentions);
+      note(`talk|${actor}|${other}`, r, `${name(actor)} talks with ${name(other)}.`, [actor, other]);
+    else note(text, r, text, r.mentions);
   }
   for (const [key, { net, ...last }] of held) {
     if (!net) continue;
@@ -189,7 +189,7 @@ export function memoriesSection(chain) {
     add("h4", place.name, "memory-place");
     for (const line of place.lines) section.append(markedLine(line));
   }
-  if (passed.length) add("p", `Passed through: ${passed.join(", ")}.`, "sheet-note");
-  if (!chain.memories.length) add("p", "None yet.", "sheet-note");
+  if (passed.length || !chain.memories.length)
+    add("p", passed.length ? `Passed through: ${passed.join(", ")}.` : "None yet.", "sheet-note");
   return section;
 }
