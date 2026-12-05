@@ -8,7 +8,7 @@
     "v2/card-game/world.mjs": 3321,
     "v2/orchestrator-rust/src/account_auth.rs": 1743,
     "v2/orchestrator-rust/src/ai_gateway.rs": 3104,
-    "v2/orchestrator-rust/src/ai_registry.rs": 2058,
+    "v2/orchestrator-rust/src/ai_registry.rs": 1891,
     "v2/orchestrator-rust/src/card_narrative.rs": 5763,
     "v2/orchestrator-rust/src/card_narrative/channel.rs": 1252,
     "v2/orchestrator-rust/src/card_shared/full_tests.rs": 1597
