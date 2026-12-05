@@ -477,9 +477,14 @@ try {
       await page.locator("#toolbar-menu-button").click();
       await page.locator("#history-button").click();
       const memories = page.getByRole("region", { name: "Vale's memories" });
-      const lampMemory = memories.locator("p").filter({ hasText: /^Vale takes the Lamp\.$/u }).first();
+      const pond = memories.locator("h4.memory-place").filter({ hasText: /^Black pond$/u });
+      assert.equal(await pond.count(), 1);
+      assert.match(await pond.locator("xpath=following-sibling::p[1]").innerText(), /^Vale .+\.$/u);
+      const lampMemory = memories.locator("p").filter({ hasText: /\bVale keeps it\b/u }).first();
       assert.equal(await lampMemory.locator("strong").innerText(), "Lamp");
-      assert.equal(await lampMemory.locator("xpath=preceding-sibling::h4[1]").textContent(), "Black pond");
+      assert.equal(await lampMemory.locator("xpath=preceding-sibling::h4[1]").textContent(), "Theban Courtyard");
+      assert.match(await memories.locator(".sheet-note").innerText(), /^Passed through: .*The Wine-Dark Harbor/u);
+      assert.equal((await state()).items.lamp.holder, "vale");
       assert.doesNotMatch(
         await page.locator("#messages").innerText(),
         /The water is still|Turn \d|first flash|ritual progress/,
