@@ -38,6 +38,7 @@ import {
   conditionsMet,
   entityActive,
   packDefinition,
+  packGiveChoice,
   transports,
 } from "../v2/card-game/pack-registry.mjs";
 
@@ -389,18 +390,31 @@ describe("Greek choices and their receipts", () => {
     expect(roads).not.toContain("greek-troy-beach");
   });
   it("keeps a saved completed burial complete when supplies reach the Hollow", () => {
-    const world = funeralJourney().buried;
+    let world = reload(funeralJourney().buried);
     const hollow = "greek-polynices-hollow";
-    world.actors.vale.place = hollow;
-    world.actors["greek-antigone"].place = hollow;
+    const receipt = done(world, "bury-polynices");
+    world = take(move(world, "greek-athens"), "greek-agora-olives");
+    world = act(move(world, "greek-olive-press"), "drop", {
+      item: "greek-agora-olives", target: "greek-olive-press",
+    });
+    expect(world.usedUp).not.toContain("greek-oil-flask");
+    world = take(world, "greek-oil-flask");
+    world = act(move(world, hollow), "drop", {
+      item: "greek-oil-flask", target: hollow,
+    });
+    world = act(move(world, BATTLEFIELD), "accompany", {
+      target: "greek-antigone", destination: hollow,
+    });
+    world = reload(world);
     for (const item of ["greek-oil-flask", "greek-shovel"])
-      world.items[item].holder = hollow;
+      expect(world.items[item].holder).toBe(hollow);
     expect(stateOf(world).flags["greek-burial-performed"]).toBe(true);
-    expect(
-      legalActions(reload(world)).filter(
-        (a) => a.choiceId === "greek-anoint-polynices",
-      ),
-    ).toEqual([]);
+    expect(done(world, "bury-polynices")).toBe(receipt);
+    expect(world.actors["greek-antigone"].place).toBe(hollow);
+    world = take(world, "greek-oil-flask");
+    expect(packGiveChoice(world, {
+      kind: "give", actor: "vale", item: "greek-oil-flask", target: "greek-antigone",
+    })).toBeNull();
   });
 });
 
@@ -455,12 +469,17 @@ describe("Before the Burial", () => {
     const turns = [beforeAnoint, anointed, veiled, buried].map((w) => w.turn);
     expect(turns).toEqual([...turns].sort((a, b) => a - b));
     expect(new Set(turns).size).toBe(4);
-    expect(anointed.items["greek-oil-flask"].holder).toBe("greek-colonus");
+    expect(anointed.usedUp).toContain("greek-oil-flask");
+    expect(anointed.items["greek-oil-flask"]).toEqual({ holder: COURTYARD, history: [] });
+    expect(done(anointed, "anoint-polynices")).toBe(anointed.turn);
+    expect(anointed.log.at(-1)).toMatchObject({
+      verb: "give", itemId: "greek-oil-flask", targetId: "greek-antigone", accepted: true,
+    });
     expect(veiled.gone).toEqual(["cloth"]);
     expect(entityActive(buried, "greek-colonus")).toBe(true);
     expect(entityActive(buried, "greek-eleusis")).toBe(true);
-    const oilAgain = take(move(buried, "greek-colonus"), "greek-oil-flask");
-    expect(oilAgain.items["greek-oil-flask"].holder).toBe("vale");
+    expect(reload(buried).usedUp).toContain("greek-oil-flask");
+    expect(availableCards(move(buried, COURTYARD))).not.toContain("greek-oil-flask");
     expect(buried.items["greek-shovel"].holder).toBe("greek-polynices-hollow");
     expect(stateOf(buried).flags).toMatchObject({
       "greek-burial-performed": true,
