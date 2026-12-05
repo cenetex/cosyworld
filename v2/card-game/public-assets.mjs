@@ -382,6 +382,7 @@ const files = [
   "world/senses.mjs",
   "world/fates.mjs",
   "world/forms.mjs",
+  "world/last-walk.mjs",
   "world/prophecy.mjs",
   "world/burial.mjs",
   "world/station.mjs",

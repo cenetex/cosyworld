@@ -1880,10 +1880,10 @@
         return false;
       const { address } = route;
       const { model, scenery, temperament, openedAt } = record9;
-      const seeded = draw(world, address);
+      const seeded2 = draw(world, address);
       const event = world.log.find((entry) => entry.seq === openedAt);
       const parentOpened = records[route.from]?.openedAt ?? 0;
-      return model === seeded.model && scenery === seeded.scenery && temperament === seeded.temperament && Number.isSafeInteger(openedAt) && openedAt > 1 && openedAt > parentOpened && openedAt <= world.eventSeq && (event ? event.kind === "action" && event.verb === "drop" && address[stones.indexOf(event.itemId)] === numberOf(event.locationId) : openedAt < world.log[0]?.seq);
+      return model === seeded2.model && scenery === seeded2.scenery && temperament === seeded2.temperament && Number.isSafeInteger(openedAt) && openedAt > 1 && openedAt > parentOpened && openedAt <= world.eventSeq && (event ? event.kind === "action" && event.verb === "drop" && address[stones.indexOf(event.itemId)] === numberOf(event.locationId) : openedAt < world.log[0]?.seq);
     });
   }
   var coordinateScenery = (world, room) => surroundings[world.elysiumCoordinates?.[room]?.scenery];
@@ -2357,7 +2357,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 68,
+        revision: 69,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -5773,6 +5773,23 @@
             ],
             doomCard: "greek-doom-card",
             poses: [
+              {
+                portrait: "assets/greek-drama/tiresias-mythic-neutral.png",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "greek-tiresias",
+                    tier: "mythic"
+                  }
+                ],
+                senses: [
+                  "blind"
+                ],
+                expression: "emoji",
+                unbelieved: true,
+                exile: true,
+                lastWalk: true
+              },
               {
                 portrait: "assets/greek-drama/tiresias-uncommon-neutral.png",
                 requires: [
@@ -28635,7 +28652,7 @@
   )[0] || want;
 
   // v2/card-game/pack-schema-forms.mjs
-  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes"];
+  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
   var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
@@ -28646,7 +28663,7 @@
   }
   function poseFormOk(p, { place, seed, want, avatar }) {
     if (!isForm(p)) return true;
-    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || p.expression === "emoji") && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || p.expression === "emoji") && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
   }
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);

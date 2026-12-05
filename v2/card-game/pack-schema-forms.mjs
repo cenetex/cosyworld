@@ -1,5 +1,5 @@
 import { LEVEL_CAP, tiers } from "./level-tiers.mjs";
-export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes"];
+export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk"];
 export const FATES = ["alive", "shade", "grave"];
 export const FORM_SENSES = ["blind"];
 export const isForm = (pose) => FORM_KEYS.some((key) => pose?.[key] !== undefined);
@@ -35,6 +35,7 @@ export function poseFormOk(p, { place, seed, want, avatar }) {
     (p.next === undefined || p.next === true) &&
     (p.becomes === undefined || avatar(p.becomes)) &&
     ["exile", "unbelieved", "mad"].every((key) => p[key] === undefined || p[key] === true) &&
+    (p.lastWalk === undefined || (p.lastWalk === true && p.exile === true)) &&
     !(p.exile && (p.home !== undefined || p.fate !== undefined))
   );
 }

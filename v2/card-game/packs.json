@@ -387,7 +387,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 68,
+      "revision": 69,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3803,6 +3803,23 @@
           ],
           "doomCard": "greek-doom-card",
           "poses": [
+            {
+              "portrait": "assets/greek-drama/tiresias-mythic-neutral.png",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-tiresias",
+                  "tier": "mythic"
+                }
+              ],
+              "senses": [
+                "blind"
+              ],
+              "expression": "emoji",
+              "unbelieved": true,
+              "exile": true,
+              "lastWalk": true
+            },
             {
               "portrait": "assets/greek-drama/tiresias-uncommon-neutral.png",
               "requires": [
