@@ -267,16 +267,24 @@ try {
           const at = page.locator("#dialogue-text");
           const turning = async () =>
             /^(\d+)\/(?!\1$)/.test((await at.getAttribute("data-page")) || "");
-          for (let p = 0; p < 9; p++) {
-            if ((await advance.getAttribute("data-revealing")) === "true")
+          const readPages = async () => {
+            for (let p = 0; p < 12; p++) {
+              if ((await advance.getAttribute("data-revealing")) === "true")
+                await advance.click();
+              await page.waitForTimeout(250);
+              if (!(await turning())) return;
               await advance.click();
-            if (!(await turning())) break;
-            await advance.click();
-          }
+            }
+          };
+          await readPages();
           assert.equal(await card("vale").isDisabled(), false);
           if (kind === "wait" && i === speakers.length - 1) {
             queuedTurn = (await state()).turn;
             const asked = requestCount;
+            await page.waitForFunction(
+              () => document.querySelector("#hand").dataset.cooling === "false",
+            );
+            await readPages();
             await selectCard(page, "vale");
             await action.click();
             if (SPEECH_OCCASIONS.includes("first_wait")) {
