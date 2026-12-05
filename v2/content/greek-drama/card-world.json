@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 84,
+  "revision": 85,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -673,7 +673,7 @@
       "name": "Pagasae Anchorage",
       "exits": ["greek-pherae"],
       "backdrop": "assets/greek-drama/repertoire-greek-pagasae.webp",
-      "seed": "At the Scylla’s home berth, Philon tells travelers from Pherae how to reach Aulis, Lemnos and Sicily."
+      "seed": "At the Scylla’s home berth, Philon tells travelers from Pherae how to reach Lemnos and Sicily."
     },
     "greek-thetis": {
       "name": "Thetis’s Altar in Phthia",
@@ -763,7 +763,7 @@
     },
     "greek-troy-beach": {
       "name": "The Homecoming Beach",
-      "seed": "The Scylla calls here from Lemnos. The same course leads back to the island.",
+      "seed": "The Scylla calls here from Thrace. The same course leads back to the Thracian shore.",
       "exits": [],
       "backdrop": "assets/greek-drama/homecoming-beach-day.webp",
       "requires": [
@@ -6067,7 +6067,7 @@
       "at": "greek-well",
       "humanOnly": true,
       "on": "talk",
-      "text": "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course before sailing on to Homecoming Beach.",
+      "text": "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course, then to sail on by Thrace to Homecoming Beach.",
       "requires": [
         {
           "kind": "choice_unset",

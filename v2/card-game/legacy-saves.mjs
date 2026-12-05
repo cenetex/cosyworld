@@ -206,6 +206,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       }
       settleWatchWants(s);
     }
+    if (greekRevision < 85) reconcileScyllaLanes(s);
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -446,6 +447,45 @@ function reconcileAulis(s) {
   forgetRouteEdges(s, new Set(["greek-aulis>greek-gate", "greek-gate>greek-aulis"]));
   for (const [id, actor] of Object.entries(s.actors))
     if (actor.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-pagasae");
+}
+
+const movedScyllaLanes = [
+  [["greek-pagasae", "greek-aulis"], ["greek-tauris", "greek-aulis"]],
+  [["greek-lemnos", "greek-troy-beach"], ["greek-thrace", "greek-troy-beach"]],
+];
+
+function reconcileScyllaLanes(s) {
+  const scylla = transports["greek-scylla"];
+  for (const [[a, b], [c, d]] of movedScyllaLanes) {
+    const old = new Set([seaEdge(a, b), seaEdge(b, a)].map((e) => e.join(">")));
+    const knew = Object.entries(s.routeKnowledge || {})
+      .filter(([, edges]) => Array.isArray(edges) && edges.some((e) => Array.isArray(e) && old.has(e.join(">"))))
+      .map(([actor]) => actor);
+    forgetRouteEdges(s, old);
+    for (const actor of knew) learnLane(s, actor, c, d);
+  }
+  for (const [id, actor] of Object.entries(s.actors))
+    if (actor.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-tauris");
+  const ship = s.transports?.["greek-scylla"];
+  if (
+    !scylla ||
+    ship?.version !== TRANSPORT_VERSION ||
+    ship.destination === null ||
+    lanesFrom(scylla, ship.dock).includes(ship.destination)
+  )
+    return;
+  const riders = Object.keys(s.actors)
+    .filter((id) => s.actors[id].place === scylla.place && entityEnabled(s, id, true))
+    .sort();
+  s.transports["greek-scylla"] = {
+    version: TRANSPORT_VERSION,
+    phase: riders.length ? "arrived" : "docked",
+    dock: ship.dock,
+    destination: null,
+    riders,
+    since: s.turn,
+    recall: null,
+  };
 }
 
 function reconcileMarathonRoad(s) {
