@@ -14302,7 +14302,7 @@
           }
         }
       }
-      if (greekRevision < 92) settleWatchWants(s);
+      if (greekRevision < 93) settleWatchWants(s);
       if (greekRevision < 85) reconcileScyllaLanes(s);
     }
     forgetPlaceCards(s, leftHome);

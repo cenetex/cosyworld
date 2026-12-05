@@ -42,7 +42,7 @@ describe("the guard's watch", () => {
     };
     wants(s, royal);
     const other = "greek-attic-guard";
-    s.packs["greek-drama"].revision = 91;
+    s.packs["greek-drama"].revision = 92;
     s.items[spear].holder = other;
     s.actors[other].want = null;
     wants(decodeSave(JSON.stringify(s)), other);
@@ -52,7 +52,7 @@ describe("the guard's watch", () => {
     lifeFor(false);
     const s = visit(royal);
     s.items[spear].holder = "greek-attic-guard";
-    s.packs["greek-drama"].revision = 91;
+    s.packs["greek-drama"].revision = 92;
     const next = act(decodeSave(JSON.stringify(s)), { kind: "talk", target: royal });
     expect(next.actors[royal].want?.target).toBe(spear);
     expect(toldWant(next, "vale", royal)).toBe(true);
