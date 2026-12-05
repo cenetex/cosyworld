@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { createWorld, decodeSave, encodeSave, validateWorld } from "../v2/card-game/world.mjs";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { packDefinition, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
+import { newWant } from "../v2/card-game/want.mjs";
+import { funeralJourney } from "./helpers/greek-funeral.mjs";
+
+const PACK = "greek-drama", RETIRED = "greek-press", MARKET = "greek-acharnae";
+const WINE = "greek-acharnae-wine", OIL = "greek-acharnae-oil";
+const ROOMS = ["greek-wine-press", "greek-olive-press"];
+const removed = ["greek-acharnae-press-wine", "greek-acharnae-press-oil", "greek-press-bread-upkeep", "greek-press-figs-upkeep"];
+function oldSave(world = createWorld(), holder = MARKET) {
+  const old = structuredClone(world);
+  old.packs[PACK].revision = Math.min(80, packDefinition(PACK).revision - 1);
+  old.items[RETIRED] = { holder, history: [] };
+  old.memories[RETIRED] = structuredClone(old.memories["greek-loom"]);
+  for (const room of ROOMS) delete old.memories[room];
+  for (const id of [WINE, OIL]) if (old.usedUp.includes(id)) old.items[id].holder = MARKET;
+  return old;
+}
+function loads(old) {
+  const save = JSON.stringify(old), local = decodeSave(save);
+  const shared = dispatchShared({ op: "create", save });
+  expect(shared.ok, shared.error).toBe(true);
+  return [local, shared.world];
+}
+function sound(world) {
+  expect(() => validateWorld(world)).not.toThrow();
+  expect(decodeSave(encodeSave(world))).toEqual(world);
+}
+describe("presses become places without resetting a save", () => {
+  it("starts both recipes at their own released leaf room", () => {
+    const world = createWorld(), pack = packDefinition(PACK);
+    expect(pack.revision).toBeGreaterThanOrEqual(80);
+    expect(packThings[RETIRED]).toBeUndefined();
+    for (const room of ROOMS) {
+      expect(packPlaces[room].exits).toEqual([MARKET]);
+      expect(packPlaces[MARKET].exits).toContain(room);
+      expect(pack.release.places).toContain(room);
+      expect(world.memories[room]).toBeDefined();
+    }
+    for (const id of [WINE, OIL]) {
+      expect(world.items[id].holder).toBe(packThings[id].home);
+      expect(world.usedUp).toContain(id);
+      expect(packThings[id].locked.by).toBe(packThings[id].home);
+      expect(packThings[id].locked.consumes).toHaveLength(1);
+    }
+    expect(pack.choices.some((choice) => removed.includes(choice.id))).toBe(false);
+    sound(world);
+  });
+  it.each([MARKET, "vale"])("retires a Press held by %s and preserves its contents and unrelated want", (holder) => {
+    const old = oldSave(undefined, holder), kept = newWant("item", "greek-bread", old.turn);
+    old.items.bell.holder = RETIRED;
+    old.actors.vale.heldItem = RETIRED;
+    old.actors.vale.want = newWant("item", RETIRED, old.turn);
+    old.actors.vale.under = [kept];
+    for (const world of loads(old)) {
+      expect(world.items[RETIRED]).toBeUndefined();
+      expect(world.memories[RETIRED]).toBeUndefined();
+      expect(world.items.bell.holder).toBe(holder);
+      expect(world.actors.vale.heldItem).not.toBe(RETIRED);
+      expect(world.actors.vale.want).toEqual(kept);
+      expect(world.packs[PACK].revision).toBe(packDefinition(PACK).revision);
+      for (const room of ROOMS) expect(world.memories[room]).toBeDefined();
+      sound(world);
+    }
+  });
+  it("removes a used-up Press and rehomes unmade outputs", () => {
+    const old = oldSave();
+    old.usedUp = [...new Set([...old.usedUp, RETIRED])].sort();
+    for (const world of loads(old)) {
+      expect(world.usedUp).not.toContain(RETIRED);
+      for (const id of [WINE, OIL]) {
+        expect(world.usedUp).toContain(id);
+        expect(world.items[id].holder).toBe(packThings[id].home);
+      }
+      sound(world);
+    }
+  });
+  it("preserves made stock in hand and loose at the old market", () => {
+    const old = oldSave();
+    old.usedUp = old.usedUp.filter((id) => ![WINE, OIL].includes(id));
+    old.items[WINE].holder = "vale";
+    old.items[OIL].holder = MARKET;
+    for (const world of loads(old)) {
+      expect(world.items[WINE].holder).toBe("vale");
+      expect(world.items[OIL].holder).toBe(MARKET);
+      expect(world.usedUp).not.toContain(WINE);
+      expect(world.usedUp).not.toContain(OIL);
+      sound(world);
+    }
+  });
+  it("keeps a naturally completed burial and its ordered receipts", () => {
+    const { buried } = funeralJourney();
+    for (const world of loads(oldSave(buried))) {
+      expect(world.packs[PACK].flags["greek-burial-performed"]).toBe(true);
+      for (const id of ["greek-anoint-polynices", "greek-shroud-polynices", "greek-bury-polynices"])
+        expect(world.packs[PACK].receipts[id]).toBe(buried.packs[PACK].receipts[id]);
+      sound(world);
+    }
+  });
+});

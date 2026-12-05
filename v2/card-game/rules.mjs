@@ -28,6 +28,7 @@ export { foresight, shadeUnseen } from "./world/prophecy.mjs";
 export { fateCardIds, fateCardOf, fateName } from "./world/fate-cards.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
 export { placeWant } from "./world/offers.mjs";
+export { placeCraftOutput } from "./place-crafting.mjs";
 export { rumourWords } from "./world/rumours.mjs";
 export {
   UNKNOWN,

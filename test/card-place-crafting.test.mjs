@@ -1,13 +1,15 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { itemCycleProblems } from "../v2/card-game/pack-items-schema.mjs";
 import { packThings } from "../v2/card-game/pack-registry.mjs";
-import { createWorld } from "../v2/card-game/world.mjs";
+import { createWorld, encodeSave, decodeSave, play } from "../v2/card-game/world.mjs";
 import { boxWant } from "../v2/card-game/world/boxes.mjs";
+import { cardPlay, playLabel, playText } from "../v2/card-game/cards.mjs";
+import { itemCopies } from "../v2/card-game/pack-registry.mjs";
+import { useUp, usedUp } from "../v2/card-game/item-use.mjs";
+import "./helpers/still-cast.mjs";
 
-const OIL = "greek-acharnae-oil", OLIVES = "greek-acharnae-olives", HOME = "greek-acharnae";
-const original = structuredClone(packThings[OIL]);
+const OIL = "greek-acharnae-oil", OLIVES = "greek-acharnae-olives", HOME = packThings[OIL].home;
 const box = { kind: "item", at: HOME, id: OIL };
-afterEach(() => Object.assign(packThings[OIL], structuredClone(original)));
 function definition(by = "workshop", home = "workshop") {
   return {
     id: "test-workshop",
@@ -21,11 +23,15 @@ function definition(by = "workshop", home = "workshop") {
   };
 }
 function world() {
-  packThings[OIL].locked = { by: HOME, consumes: ["greek-agora-olives"] };
   const world = createWorld({ seed: 17, packScopes: { "greek-drama": "full" } });
   world.actors.vale.place = HOME;
   world.items[OLIVES].holder = "vale";
   return world;
+}
+function execute(state, action) {
+  const result = play(state, action);
+  expect(result.ok, result.error).toBe(true);
+  return result.state;
 }
 
 describe("crafting at a place", () => {
@@ -49,5 +55,43 @@ describe("crafting at a place", () => {
     state.usedUp.push(OLIVES);
     expect(boxWant(state, box)?.kind).toBe("place");
     expect(boxWant(state, box)?.step.verb).toBe("lay");
+  });
+  it.each([
+    [OIL, OLIVES, "Olives", "Olive Press"],
+    ["greek-acharnae-wine", "greek-grapes", "Grapes", "Wine Press"],
+  ])("previews and completes %s with the ingredient and current place cards", (output, input, ingredient, press) => {
+    const state = world(), home = packThings[output].home;
+    state.actors.vale.place = home;
+    state.items[input].holder = "vale";
+    for (const id of itemCopies("greek-wine-skin")) useUp(state, id, packThings[id].holder);
+    const before = encodeSave(state);
+    const { action, hint } = cardPlay(state, [input, home]);
+    expect(action).toMatchObject({ kind: "drop", item: input, target: home });
+    expect(playLabel(action)).toBe("Press");
+    expect(playText(action)).toContain(`presses ${ingredient} at ${press}`);
+    expect(hint).toBe(playText(action));
+    expect(encodeSave(state)).toBe(before);
+    const made = execute(state, action);
+    expect(usedUp(made, output)).toBe(false);
+    expect(made.items[output].holder).toBe(home);
+    expect(made.log.findLast((entry) => entry.verb === "craft")).toMatchObject({ actorId: "vale", itemId: output, consumedIds: [input] });
+    expect(decodeSave(encodeSave(made))).toEqual(made);
+  });
+  it("keeps an ordinary Put down when Wine stock still exists", () => {
+    const state = world(), input = "greek-grapes", home = packThings["greek-acharnae-wine"].home;
+    state.actors.vale.place = home;
+    state.items[input].holder = "vale";
+    const { action } = cardPlay(state, [input, home]);
+    expect(playLabel(action)).toBe("Put down");
+    const after = execute(state, action);
+    expect(usedUp(after, "greek-acharnae-wine")).toBe(true);
+    expect(after.items[input].holder).toBe(home);
+  });
+  it("does not press the wrong ingredient or replace Oil already made", () => {
+    const state = world();
+    state.items["greek-grapes"].holder = "vale";
+    expect(playLabel(cardPlay(state, ["greek-grapes", HOME]).action)).toBe("Put down");
+    state.usedUp = state.usedUp.filter((id) => id !== OIL);
+    expect(playLabel(cardPlay(state, [OLIVES, HOME]).action)).toBe("Put down");
   });
 });
