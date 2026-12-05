@@ -5,6 +5,7 @@ import { decodeSave, encodeSave, holdChoice, nameOf, senses, validateWorld, want
 import { settleCrossingUnlocks } from "../v2/card-game/quest-call.mjs";
 import { knowledgeFacts, knowsFact } from "../v2/card-game/knowledge.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
+import { levelFor } from "../v2/card-game/level-tiers.mjs";
 import { besideOwners, tableOwner, tableQuest, tableQuests } from "../v2/card-game/quest-hand.mjs";
 import { offerWords } from "../v2/card-game/quest-card.mjs";
 import { availableCards } from "../v2/card-game/cards.mjs";
@@ -149,7 +150,7 @@ test("quiet selection completes an already-docked ship exactly once before learn
   choose(s, "cloth");
   assert.equal(s.turn, turn);
   assert.deepEqual([s.actors.keeper.completedQuest.by, s.actors.keeper.completedQuest.turn], ["vale", turn]);
-  assert.equal(s.actors.keeper.level, 2);
+  assert.equal(levelFor(s.actors.keeper.xp), 2);
   assert.equal(recordOf(s, "vale").calls, 1);
   assert.equal(s.actors.keeper.trust.vale, 1);
   assert(!knowsFact(s, "vale", fact));
@@ -182,7 +183,7 @@ test("known helpers receive shared credit without being named as the caller", ()
   assert.deepEqual(met(s).map((e) => e.actorId), ["vale"]);
   assert.equal(recordOf(s, "mara").calls, 1);
   assert.equal(s.actors.keeper.trust.mara, 1);
-  assert.equal(s.actors.keeper.level, 2);
+  assert.equal(levelFor(s.actors.keeper.xp), 2);
 });
 
 test("later Talk, custody changes, dawn replacement and reload cannot repay the deed", () => {
@@ -200,7 +201,7 @@ test("later Talk, custody changes, dawn replacement and reload cannot repay the 
   assert.equal(s.actors.keeper.want, null);
   assert.deepEqual(s.actors.keeper.completedQuest, receipt);
   assert.equal(s.actors.keeper.trust.vale, 1);
-  assert.equal(s.actors.keeper.level, 2);
+  assert.equal(levelFor(s.actors.keeper.xp), 2);
   assert.equal(met(s).length, 1);
   assert.match(offerWords(tableQuest(s, "vale", "keeper").quest), /Vale called the ship/u);
   assert.equal(wantFact(s, "keeper", nameOf, "vale"), "Vale called the ship for me.");

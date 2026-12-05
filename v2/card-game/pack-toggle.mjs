@@ -6,6 +6,7 @@
 import {
   crossings,
   entityActive,
+  entityEnabled,
   GROUPS,
   groupAwake,
   hub,
@@ -122,7 +123,7 @@ function scatter(s, pack, api) {
   }
   // People from elsewhere: players to the first way out, the rest spread.
   for (const [id, a] of byId(s.actors))
-    if (!mine(id) && mine(a.place)) {
+    if (!mine(id) && mine(a.place) && entityEnabled(s, id, true)) {
       const withOffer = id === "listener" && Object.values(s.actors).some(
         (traveler) => traveler.arcana?.offer === a.place,
       );

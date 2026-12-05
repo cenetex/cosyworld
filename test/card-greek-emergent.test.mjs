@@ -153,8 +153,11 @@ describe("ordinary hospitality across Attica", () => {
       world = result.world;
     };
     const walk = (actor, to) => {
-      for (const target of greekTravelTargets(world.actors[actor].place, to))
+      for (const target of greekTravelTargets(world.actors[actor].place, to)) {
+        for (let i = 0; i < 48 && !actions(actor).some((a) => a.kind === "move" && a.target === target); i++)
+          act(actor, "wait", { sleep: undefined, guards: undefined });
         act(actor, "move", { target });
+      }
     };
     const seek = (actor, id) => {
       for (let i = 0; i < 96; i++) {

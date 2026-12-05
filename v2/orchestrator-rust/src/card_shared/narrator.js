@@ -2436,7 +2436,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 78,
+        revision: 79,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2692,7 +2692,6 @@
             backdrop: "assets/greek-drama/sanctuary-dawn.webp"
           },
           "greek-fates-terrace": {
-            sanctuary: true,
             name: "The Fates' Terrace",
             seed: "Steps climb under an old olive tree. The six Fates rest here between curses.",
             exits: [
@@ -9936,7 +9935,13 @@
                   "greek-tiresias"
                 ]
               }
-            ]
+            ],
+            sealed: {
+              quest: {
+                kind: "place",
+                target: "greek-fates-terrace"
+              }
+            }
           }
         ],
         choices: [
@@ -27729,6 +27734,7 @@
         ],
         grove: [
           "greek-sanctuary",
+          "greek-fates-terrace",
           "greek-cithaeron",
           "greek-cithaeron-shrine"
         ]

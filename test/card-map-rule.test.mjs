@@ -36,6 +36,7 @@ const TOWNS = {
     "greek-well",
     "greek-gate",
     "greek-sanctuary",
+    "greek-fates-terrace",
     "greek-palace",
     // Outside the walls but still Theban: the gate opens onto it directly,
     // by a route that needs the guard to hold the decree there. No road.

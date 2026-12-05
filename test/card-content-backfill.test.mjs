@@ -71,7 +71,7 @@ describe("content added after a world was saved", () => {
     delete greek.avatars["greek-colonus-keeper"].poses;
     delete greek.items["greek-doom-card"];
     delete greek.items["greek-painting-tiresias"];
-    greek.routes = greek.routes.filter((r) => !JSON.stringify(r).includes("greek-doom-card"));
+    greek.routes = greek.routes.filter((r) => !/greek-doom-card|greek-tiresias/.test(JSON.stringify(r)));
     for (const list of ["avatars", "items"])
       greek.release[list] = greek.release[list].filter((id) => !["greek-tiresias", "greek-doom-card", "greek-painting-tiresias"].includes(id));
     const { world } = engine(version, priorContent)({ op: "create", seed: 7 });
