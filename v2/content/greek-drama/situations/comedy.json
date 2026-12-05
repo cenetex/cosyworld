@@ -4,35 +4,35 @@
       "id": "greek-story-aristophanes-wasps-impounded-plate",
       "name": "The Dog’s Impounded Plate",
       "holder": "greek-jury-house",
-      "art": "assets/greek-drama/grove-cup.png",
+      "art": "assets/greek-drama/story-aristophanes-wasps-impounded-plate.webp",
       "seed": "The dog’s full plate, which Philocleon keeps beside his breakfast as evidence."
     },
     "greek-story-aristophanes-wasps-second-answer": {
       "id": "greek-story-aristophanes-wasps-licked-bowl",
       "name": "The Dog’s Licked Bowl",
       "holder": "greek-story-aristophanes-clouds-first",
-      "art": "assets/greek-drama/libation-cup.png",
+      "art": "assets/greek-drama/story-aristophanes-wasps-licked-bowl.webp",
       "seed": "The dog licked it clean after acquittal. Bdelycleon will put it away for the next meal."
     },
     "greek-story-aristophanes-peace-first-answer": {
       "id": "greek-story-aristophanes-peace-rimstone-wedge",
       "name": "Rimstone Wedge",
       "holder": "greek-divine-heights",
-      "art": "assets/greek-drama/ajax-tools.png",
+      "art": "assets/greek-drama/story-aristophanes-peace-rimstone-wedge.webp",
       "seed": "An oak wedge the farmers drove under the first stone before pulling on Trygaeus’s line."
     },
     "greek-story-aristophanes-birds-second-answer": {
       "id": "greek-story-aristophanes-birds-speaking-sprig",
       "name": "The Sparrows’ Speaking Sprig",
       "holder": "greek-story-aristophanes-peace-first",
-      "art": "assets/greek-drama/olive-branch.webp",
+      "art": "assets/greek-drama/story-aristophanes-birds-speaking-sprig.webp",
       "seed": "The sparrows bring this to mark their turn and ask the Hoopoe to tie it to the council perch."
     },
     "greek-story-aristophanes-frogs-first-answer": {
       "id": "greek-story-aristophanes-frogs-chorus-staff",
       "name": "Aeschylus’s Chorus Staff",
       "holder": "greek-underworld",
-      "art": "assets/greek-drama/ajax-tools.png",
+      "art": "assets/greek-drama/story-aristophanes-frogs-chorus-staff.webp",
       "seed": "A staff Aeschylus tapped against the landing to test the marching beat before departure."
     }
   },

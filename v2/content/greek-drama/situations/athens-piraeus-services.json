@@ -15,7 +15,7 @@
       "home": "greek-athens",
       "tags": ["food", "staple"],
       "absentReturn": true,
-      "art": "assets/greek-drama/oil-flask.png",
+      "art": "assets/greek-drama/agora-olives.webp",
       "seed": "A jar of olives cured in brine."
     }
   },

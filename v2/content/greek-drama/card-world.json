@@ -5309,7 +5309,7 @@
       "name": "Doom Card",
       "holder": "greek-tiresias",
       "seed": "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
-      "art": "assets/greek-drama/household-token.png"
+      "art": "assets/greek-drama/doom-card.webp"
     },
     "greek-household-token": {
       "name": "Household Token",

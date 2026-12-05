@@ -8112,7 +8112,7 @@
             name: "Doom Card",
             holder: "greek-tiresias",
             seed: "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
-            art: "assets/greek-drama/household-token.png"
+            art: "assets/greek-drama/doom-card.webp"
           },
           "greek-household-token": {
             name: "Household Token",
@@ -8578,13 +8578,13 @@
               "staple"
             ],
             absentReturn: true,
-            art: "assets/greek-drama/oil-flask.png",
+            art: "assets/greek-drama/agora-olives.webp",
             seed: "A jar of olives cured in brine."
           },
           "greek-story-aristophanes-wasps-impounded-plate": {
             name: "The Dog\u2019s Impounded Plate",
             holder: "greek-jury-house",
-            art: "assets/greek-drama/grove-cup.png",
+            art: "assets/greek-drama/story-aristophanes-wasps-impounded-plate.webp",
             seed: "The dog\u2019s full plate, which Philocleon keeps beside his breakfast as evidence.",
             requires: [
               {
@@ -8597,7 +8597,7 @@
           "greek-story-aristophanes-wasps-licked-bowl": {
             name: "The Dog\u2019s Licked Bowl",
             holder: "greek-story-aristophanes-clouds-first",
-            art: "assets/greek-drama/libation-cup.png",
+            art: "assets/greek-drama/story-aristophanes-wasps-licked-bowl.webp",
             seed: "The dog licked it clean after acquittal. Bdelycleon will put it away for the next meal.",
             requires: [
               {
@@ -8610,7 +8610,7 @@
           "greek-story-aristophanes-peace-rimstone-wedge": {
             name: "Rimstone Wedge",
             holder: "greek-divine-heights",
-            art: "assets/greek-drama/ajax-tools.png",
+            art: "assets/greek-drama/story-aristophanes-peace-rimstone-wedge.webp",
             seed: "An oak wedge the farmers drove under the first stone before pulling on Trygaeus\u2019s line.",
             requires: [
               {
@@ -8623,7 +8623,7 @@
           "greek-story-aristophanes-birds-speaking-sprig": {
             name: "The Sparrows\u2019 Speaking Sprig",
             holder: "greek-story-aristophanes-peace-first",
-            art: "assets/greek-drama/olive-branch.webp",
+            art: "assets/greek-drama/story-aristophanes-birds-speaking-sprig.webp",
             seed: "The sparrows bring this to mark their turn and ask the Hoopoe to tie it to the council perch.",
             requires: [
               {
@@ -8636,7 +8636,7 @@
           "greek-story-aristophanes-frogs-chorus-staff": {
             name: "Aeschylus\u2019s Chorus Staff",
             holder: "greek-underworld",
-            art: "assets/greek-drama/ajax-tools.png",
+            art: "assets/greek-drama/story-aristophanes-frogs-chorus-staff.webp",
             seed: "A staff Aeschylus tapped against the landing to test the marching beat before departure.",
             requires: [
               {
@@ -8656,7 +8656,7 @@
           "greek-heralds-wand": {
             name: "Herald\u2019s Wand",
             holder: "greek-seven-gates",
-            art: "assets/greek-drama/olive-branch.webp",
+            art: "assets/greek-drama/heralds-wand.webp",
             seed: "A herald\u2019s wand, respected when it is carried between two armies."
           },
           "greek-ember-pot": {
@@ -8668,7 +8668,7 @@
           "greek-hearth-charcoal": {
             name: "Basket of Charcoal",
             holder: "greek-corinth",
-            art: "assets/greek-drama/provision-basket.png",
+            art: "assets/greek-drama/hearth-charcoal.webp",
             seed: "A basket of charcoal for a hearth that must not go out."
           },
           "greek-jurors-pay": {
@@ -8685,7 +8685,7 @@
           "greek-honey-cake": {
             name: "Honey Cake",
             holder: "greek-festival",
-            art: "assets/greek-drama/grove-honey.png",
+            art: "assets/greek-drama/honey-cake.webp",
             seed: "A honey cake, still warm."
           },
           "greek-truce-wine": {
@@ -8702,7 +8702,7 @@
           "greek-pitch-jar": {
             name: "Jar of Pitch",
             holder: "greek-marathon",
-            art: "assets/greek-drama/water-jar.png",
+            art: "assets/greek-drama/pitch-jar.webp",
             seed: "A jar of pitch for caulking a ship\u2019s seams."
           },
           "greek-gold-cup": {
@@ -8714,7 +8714,7 @@
           "greek-olive-sprig": {
             name: "Sacred Olive Sprig",
             holder: "greek-colonus",
-            art: "assets/greek-drama/olive-branch.webp",
+            art: "assets/greek-drama/olive-sprig.webp",
             seed: "A sprig cut from one of Athena\u2019s sacred olives.",
             home: "greek-colonus",
             absentReturn: true
@@ -8751,19 +8751,19 @@
           "greek-healing-earth": {
             name: "Healing Earth",
             holder: "greek-lemnos",
-            art: "assets/greek-drama/grove-cup.png",
+            art: "assets/greek-drama/healing-earth.webp",
             seed: "Red earth pressed into a cake for dressing wounds."
           },
           "greek-spare-oar": {
             name: "Spare Oar",
             holder: "greek-aulis",
-            art: "assets/greek-drama/ajax-tools.png",
+            art: "assets/greek-drama/spare-oar.webp",
             seed: "A spare oar, planed and oiled."
           },
           "greek-muster-seal": {
             name: "Fleet Muster Seal",
             holder: "greek-pagasae",
-            art: "assets/greek-drama/household-token.png",
+            art: "assets/greek-drama/muster-seal.webp",
             seed: "A seal used to stamp the fleet\u2019s muster orders."
           },
           "greek-bordered-cloak": {
@@ -8819,7 +8819,7 @@
               }
             ],
             name: "Olives",
-            art: "assets/greek-drama/oil-flask.png",
+            art: "assets/greek-drama/agora-olives.webp",
             tags: [
               "food",
               "staple"
@@ -8917,7 +8917,7 @@
               }
             ],
             name: "Olives",
-            art: "assets/greek-drama/oil-flask.png",
+            art: "assets/greek-drama/agora-olives.webp",
             tags: [
               "food",
               "staple"
@@ -9027,7 +9027,7 @@
             name: "Grapes",
             holder: "greek-attic-farm",
             home: "greek-attic-farm",
-            art: "assets/greek-drama/provision-basket.png",
+            art: "assets/greek-drama/grapes.webp",
             tags: [
               "staple"
             ],
@@ -9037,7 +9037,7 @@
             name: "Press",
             holder: "greek-acharnae",
             home: "greek-acharnae",
-            art: "assets/greek-drama/ajax-tools.png",
+            art: "assets/greek-drama/press.webp",
             tags: [
               "staple"
             ],
@@ -9176,7 +9176,7 @@
             home: "greek-acharnae",
             absentReturn: true,
             name: "Olives",
-            art: "assets/greek-drama/oil-flask.png",
+            art: "assets/greek-drama/agora-olives.webp",
             tags: [
               "food",
               "staple"
@@ -21134,7 +21134,7 @@
             persona: "A blank cloth tag with a pin at the back. Penny stitches a maker's name on it in red thread, and the maker wears it.",
             holder: "hoppycat-tapi-lilt",
             home: "hoppycat-meraki-atelier",
-            art: "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png",
+            art: "assets/hoppycat-archive/hoppycat-name-tag.webp",
             requires: [
               {
                 kind: "any",
@@ -21414,7 +21414,7 @@
                 value: true
               }
             ],
-            art: "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png"
+            art: "assets/hoppycat-archive/hoppycat-sketch.webp"
           }
         },
         specials: {
@@ -26591,21 +26591,21 @@
             text: "A jade stone cut with the widest of three rings.",
             persona: "A broad jade stone cut with the widest ring of the Still Observatory. Left on the ground in a numbered Void, it turns the outer dial to that number.",
             holder: "elysium-observatory",
-            art: "assets/elysium/void-007-token.png"
+            art: "assets/elysium/ring-outer.webp"
           },
           "elysium-ring-middle": {
             name: "Middle Sighting Stone",
             text: "An indigo stone cut with the middle ring.",
             persona: "An indigo stone cut with the middle ring of the Still Observatory. Left on the ground in a numbered Void, it turns the middle dial to that number.",
             holder: "elysium-gold-spiral",
-            art: "assets/elysium/void-006-token.png"
+            art: "assets/elysium/ring-middle.webp"
           },
           "elysium-ring-inner": {
             name: "Inner Sighting Stone",
             text: "A pale stone cut with the smallest ring.",
             persona: "A pale stone cut with the smallest ring of the Still Observatory. Left on the ground in a numbered Void, it turns the inner dial to that number.",
             holder: "elysium-keystone-ledge",
-            art: "assets/elysium/void-003-token.png"
+            art: "assets/elysium/ring-inner.webp"
           },
           "elysium-claude-token": {
             name: "Amber Leaf",

@@ -504,7 +504,7 @@
       "persona": "A blank cloth tag with a pin at the back. Penny stitches a maker's name on it in red thread, and the maker wears it.",
       "holder": "hoppycat-tapi-lilt",
       "home": "hoppycat-meraki-atelier",
-      "art": "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png",
+      "art": "assets/hoppycat-archive/hoppycat-name-tag.webp",
       "requires": [
         {
           "kind": "any",
@@ -784,7 +784,7 @@
           "value": true
         }
       ],
-      "art": "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png"
+      "art": "assets/hoppycat-archive/hoppycat-sketch.webp"
     }
   },
   "specials": {

@@ -2780,6 +2780,33 @@
       "phone": "assets/optimized/phone/png/elysium/resident.webp",
       "phoneHash": "552b2da55a667921442a140a75a38cf1cf3953c34f37f1fb12bd7d4cf3fbd851"
     },
+    "assets/elysium/ring-inner.webp": {
+      "sourceHash": "42c1b82cabfe39f6ff15968e6e05be51f3b89f38a2aebe5e511b6a46c08c4744",
+      "stage": "assets/elysium/ring-inner.webp",
+      "stageHash": "42c1b82cabfe39f6ff15968e6e05be51f3b89f38a2aebe5e511b6a46c08c4744",
+      "card": "assets/optimized/card/webp/elysium/ring-inner.webp",
+      "cardHash": "cd7ef645d19af06c390b87b6aca4070e8bde1c06bd9dae598f60cf9ff0f2d8f4",
+      "phone": "assets/optimized/phone/webp/elysium/ring-inner.webp",
+      "phoneHash": "200775242639715ffec0de402931f13a3ee28dd3545b5be7928dd8c30081f869"
+    },
+    "assets/elysium/ring-middle.webp": {
+      "sourceHash": "4312d31fbb40d3a33828c0066319c99a581ff6c1f6111205161a5eae82c3c1ae",
+      "stage": "assets/elysium/ring-middle.webp",
+      "stageHash": "4312d31fbb40d3a33828c0066319c99a581ff6c1f6111205161a5eae82c3c1ae",
+      "card": "assets/optimized/card/webp/elysium/ring-middle.webp",
+      "cardHash": "3593ea87ff8849688539d44147ebcc71bf9fe6440143ce4213adafe610d9e98e",
+      "phone": "assets/optimized/phone/webp/elysium/ring-middle.webp",
+      "phoneHash": "f0c01144f5886e388f012b0aadbf3c1babd1c3699cb8997a6897a1ac21b3a9a6"
+    },
+    "assets/elysium/ring-outer.webp": {
+      "sourceHash": "0e0238a1c1eb435a2fb63106af3f86a40a08d01a4c5a715ed32712990f45e819",
+      "stage": "assets/elysium/ring-outer.webp",
+      "stageHash": "0e0238a1c1eb435a2fb63106af3f86a40a08d01a4c5a715ed32712990f45e819",
+      "card": "assets/optimized/card/webp/elysium/ring-outer.webp",
+      "cardHash": "87e0426d2ce5b9ae03bc91ad53df5cd91fe2d715c1d78f50f1ba31ab178e118f",
+      "phone": "assets/optimized/phone/webp/elysium/ring-outer.webp",
+      "phoneHash": "77397a734207a7e72a8e19441fc02d1a533bf5865ee7aebbb9dd69587c712fc1"
+    },
     "assets/elysium/star-chart.png": {
       "sourceHash": "0ef2ce3efea537bbfb75440a7cc23333c5c50c8dc417cb2fc2c2ad90236be0c6",
       "stage": "assets/optimized/stage/png/elysium/star-chart.webp",
@@ -3067,6 +3094,15 @@
       "cardHash": "0a03400dc519e8da3f891684bc7c7994459b42388f20edadacb2221bcd91406a",
       "phone": "assets/optimized/phone/webp/greek-drama/agora-cheese.webp",
       "phoneHash": "940b22231efec9e0005e4d132c8a40450f62deb28351d386432edc34db6ffda2"
+    },
+    "assets/greek-drama/agora-olives.webp": {
+      "sourceHash": "84d8c0e3bafef83e14f45ec0f579fe91ebe576238025c5174258bd54afed9653",
+      "stage": "assets/greek-drama/agora-olives.webp",
+      "stageHash": "84d8c0e3bafef83e14f45ec0f579fe91ebe576238025c5174258bd54afed9653",
+      "card": "assets/optimized/card/webp/greek-drama/agora-olives.webp",
+      "cardHash": "8bfa77566393c61379e052c4cacd89df0bb76870bb01ce2975a746bf07a42fa3",
+      "phone": "assets/optimized/phone/webp/greek-drama/agora-olives.webp",
+      "phoneHash": "1f6f07d94fe7537e24e2029d984080c43483233b7de4281281cdb27854e74d6a"
     },
     "assets/greek-drama/ajax-camp-day.webp": {
       "sourceHash": "846fd6875ded126c01eb4108247d5b94c5a0c6fbf2f9909ff42dafe21ebfbe77",
@@ -3536,6 +3572,15 @@
       "phone": "assets/optimized/phone/webp/greek-drama/creon-writ.webp",
       "phoneHash": "a4d1831c8261d822b6eee280cd8abf090c7ca95a3b1c42f5ed4aa29ad65f1bb2"
     },
+    "assets/greek-drama/doom-card.webp": {
+      "sourceHash": "bb17deb0a468d4a8b0faf432d48ace3841c82cc5dd9087e02a092defab13a9a7",
+      "stage": "assets/greek-drama/doom-card.webp",
+      "stageHash": "bb17deb0a468d4a8b0faf432d48ace3841c82cc5dd9087e02a092defab13a9a7",
+      "card": "assets/optimized/card/webp/greek-drama/doom-card.webp",
+      "cardHash": "3810cf5819d768836e95b1a2a7466aa4dc2fba9deb4bdfd9fd8e4025ce568093",
+      "phone": "assets/optimized/phone/webp/greek-drama/doom-card.webp",
+      "phoneHash": "196ec062f20455f26bdedf053c2166d96b49ca7cc9cf06396010d1f1995afef4"
+    },
     "assets/greek-drama/ember-pot.webp": {
       "sourceHash": "dde8f0e7e6c125943fd70003d075591b770815dbacdb103f6149198c8afb4741",
       "stage": "assets/greek-drama/ember-pot.webp",
@@ -3563,14 +3608,14 @@
       "phone": "assets/optimized/phone/png/greek-drama/funeral-cloth.webp",
       "phoneHash": "8ba4a3d0fbdc92dc5b59d1886deb0b134538a2351a16c939d9fa981e2b9a3538"
     },
-    "assets/greek-drama/grove-cup.png": {
-      "sourceHash": "f095122a5ed04b9a46cf66fe3e94869af80d41ab1c78c510f2eb607493f52628",
-      "stage": "assets/optimized/stage/png/greek-drama/grove-cup.webp",
-      "stageHash": "aa2f56e53fe5ae8fb43a9b46dcab5358e117b889dca13906b19222e26db7fd06",
-      "card": "assets/optimized/card/png/greek-drama/grove-cup.webp",
-      "cardHash": "0c5d96b3bd762de5518f4813c58747291de7f9b02b92e337329b7e6861a9b5da",
-      "phone": "assets/optimized/phone/png/greek-drama/grove-cup.webp",
-      "phoneHash": "1395e127baf77a469d2c1f5d4b8d1ecf09cd83bd765baf3395dbc8badad8b4f6"
+    "assets/greek-drama/grapes.webp": {
+      "sourceHash": "76b5b8f741a6f2d40833c362d419999b9c467768c46538bb57d84d5256a3cdd4",
+      "stage": "assets/greek-drama/grapes.webp",
+      "stageHash": "76b5b8f741a6f2d40833c362d419999b9c467768c46538bb57d84d5256a3cdd4",
+      "card": "assets/optimized/card/webp/greek-drama/grapes.webp",
+      "cardHash": "05e762a466daa5cf4dc28deec629190358446cb7a33fc06fbb117361c54924d4",
+      "phone": "assets/optimized/phone/webp/greek-drama/grapes.webp",
+      "phoneHash": "9acd41ba643ad4cec3856b5c48461403af811d5979bb8db7b322f754566c2a94"
     },
     "assets/greek-drama/grove-honey.png": {
       "sourceHash": "be52d7c78b142ac2bb57df0901052b92d93dc8574d92d1991313be75e48e7691",
@@ -3752,6 +3797,24 @@
       "phone": "assets/optimized/phone/webp/greek-drama/harbor-ship-at-berth.webp",
       "phoneHash": "48569780611b2d3753a30828be472afa7ed46ea4b7eb49456bd39f9a6e2b8cdd"
     },
+    "assets/greek-drama/healing-earth.webp": {
+      "sourceHash": "c213260ab12764d5dac4900dbca730071f0b921e9e160bea6739f3791f2fb96f",
+      "stage": "assets/greek-drama/healing-earth.webp",
+      "stageHash": "c213260ab12764d5dac4900dbca730071f0b921e9e160bea6739f3791f2fb96f",
+      "card": "assets/optimized/card/webp/greek-drama/healing-earth.webp",
+      "cardHash": "ce85d8d46c810d55be22954534d53de18e47a8febf2559af09385fa78f496841",
+      "phone": "assets/optimized/phone/webp/greek-drama/healing-earth.webp",
+      "phoneHash": "80ab13ded1ac268cbbbb6506c5f0a4e5ebcfbcfa3a0f46dae6a4f6494e72df5f"
+    },
+    "assets/greek-drama/hearth-charcoal.webp": {
+      "sourceHash": "ad3d3f5e5b6836e767913ef4f90bfc26c71aae5f72010ccf90ccfb13c55933cc",
+      "stage": "assets/greek-drama/hearth-charcoal.webp",
+      "stageHash": "ad3d3f5e5b6836e767913ef4f90bfc26c71aae5f72010ccf90ccfb13c55933cc",
+      "card": "assets/optimized/card/webp/greek-drama/hearth-charcoal.webp",
+      "cardHash": "5ea2262254f10d4daa89ee54605b7f407e67f43cddb537b15796fdc62cf547c9",
+      "phone": "assets/optimized/phone/webp/greek-drama/hearth-charcoal.webp",
+      "phoneHash": "f8d30af85a2a8adfe2424639945e8b72be313d867a6c202fcad4fb4fdcc8cdbc"
+    },
     "assets/greek-drama/helen-egypt-tomb-day.webp": {
       "sourceHash": "63bc8c00bf579fea29258160385d2ae1c8f2df38d03fd1d2d73b77124af33a81",
       "stage": "assets/greek-drama/helen-egypt-tomb-day.webp",
@@ -3760,6 +3823,15 @@
       "cardHash": "720d8c3e6ab18dadc9ffa62e19ae359ce78aca34b59234530d1f737be07d24dc",
       "phone": "assets/optimized/phone/webp/greek-drama/helen-egypt-tomb-day.webp",
       "phoneHash": "aa2088af9d0c823ffb59f39506293da222a563f5f17d612799429ef9cabf015f"
+    },
+    "assets/greek-drama/heralds-wand.webp": {
+      "sourceHash": "c748bc6ded4c1ab82cacd1764ff30ca8e192a575cb575cb668b0c38fccf32e73",
+      "stage": "assets/greek-drama/heralds-wand.webp",
+      "stageHash": "c748bc6ded4c1ab82cacd1764ff30ca8e192a575cb575cb668b0c38fccf32e73",
+      "card": "assets/optimized/card/webp/greek-drama/heralds-wand.webp",
+      "cardHash": "c1bd711bf7f5e8870c38dbfcb8dd21310e78bcca4a040b01ba8a4611525bed62",
+      "phone": "assets/optimized/phone/webp/greek-drama/heralds-wand.webp",
+      "phoneHash": "6462a6170b4a857227affc62d27713ab1d89aac4b0510c95fe3765dde87278df"
     },
     "assets/greek-drama/homecoming-beach-day.webp": {
       "sourceHash": "8e461736c23712ada916b04ce2b0d6a9a57185f4a75f1b2a0a8e2cddfe1a65c3",
@@ -3778,6 +3850,15 @@
       "cardHash": "dd9786e5416c3a9a349652ec1f4edcec17499fc902c065260e6f9d5858df9e37",
       "phone": "assets/optimized/phone/webp/greek-drama/homecoming-beach-night.webp",
       "phoneHash": "b1aa19f4da37ca11084939f2ce60a4f0248b9fa701c62413af3585faba1e76e3"
+    },
+    "assets/greek-drama/honey-cake.webp": {
+      "sourceHash": "5298288806284b5b0617c5ba108e50642f67978f7ef1d475d79d9fa43b716209",
+      "stage": "assets/greek-drama/honey-cake.webp",
+      "stageHash": "5298288806284b5b0617c5ba108e50642f67978f7ef1d475d79d9fa43b716209",
+      "card": "assets/optimized/card/webp/greek-drama/honey-cake.webp",
+      "cardHash": "3cc863246df98182bf539e7e90703cac6d3e1714117422c518e67d98674eeae7",
+      "phone": "assets/optimized/phone/webp/greek-drama/honey-cake.webp",
+      "phoneHash": "9e4bab3470470c409274e74089c3ca3a65c20db4db38a4edb91f6c316cdc9af5"
     },
     "assets/greek-drama/hoopoe-thicket.webp": {
       "sourceHash": "d21aca7896ecb0e7315ebdbc7d7f8bfee300db86e04a92d0c856937fe7eaf8ab",
@@ -3986,6 +4067,15 @@
       "phone": "assets/optimized/phone/webp/greek-drama/market-well-night.webp",
       "phoneHash": "e52617ee94090481f6fe6d0c938351cda87e3a04ddcc10f2eb71214c58615bdd"
     },
+    "assets/greek-drama/muster-seal.webp": {
+      "sourceHash": "2b83c92a98c0ea05f85b21a2dad116962b31490813abca640f4f4d8ad52c4311",
+      "stage": "assets/greek-drama/muster-seal.webp",
+      "stageHash": "2b83c92a98c0ea05f85b21a2dad116962b31490813abca640f4f4d8ad52c4311",
+      "card": "assets/optimized/card/webp/greek-drama/muster-seal.webp",
+      "cardHash": "497f99176d0eff10f66b2a5f179b9d8505d8ffafc90a66d6d9f6aeebe1047392",
+      "phone": "assets/optimized/phone/webp/greek-drama/muster-seal.webp",
+      "phoneHash": "73e6ac3ce01352b86c3021288909929d2aada149ec60a0a53a43073a291c9473"
+    },
     "assets/greek-drama/myrine.webp": {
       "sourceHash": "e507850aa9959a4d1fedf42eb6ba17d1b70e8a1c2b25799c033e7926bb6ae0ec",
       "stage": "assets/greek-drama/myrine.webp",
@@ -4013,15 +4103,6 @@
       "phone": "assets/greek-drama/oeta-pass-night.webp",
       "phoneHash": "5a410b88d316cda63f76d1b0af1a54ef2e1e94fe72998ed54705dbf1fe409681"
     },
-    "assets/greek-drama/oil-flask.png": {
-      "sourceHash": "93a2cc9f0e8bfdc2b7da0077aa1f0f16f5e6768467f7a39489e9d3dc41dc6f3a",
-      "stage": "assets/optimized/stage/png/greek-drama/oil-flask.webp",
-      "stageHash": "7af1368607283d627a62333e161c003ff943dffaf2fcc96f5ffb875ed48dc3db",
-      "card": "assets/optimized/card/png/greek-drama/oil-flask.webp",
-      "cardHash": "639925d561dd1b8e072df0f755111672920c1b7009452d5fb5f8bd2881b62c4c",
-      "phone": "assets/optimized/phone/png/greek-drama/oil-flask.webp",
-      "phoneHash": "23539cba0a7681b57a333160c79724868b1cd121b307fdcda981d7f6d9bcb1a4"
-    },
     "assets/greek-drama/oil-lekythos.png": {
       "sourceHash": "a6bb18d15d0e4079e877d0a0cf808a6680207b6a7ab8cd600dc067eb4c6f6b1a",
       "stage": "assets/optimized/stage/png/greek-drama/oil-lekythos.webp",
@@ -4039,6 +4120,15 @@
       "cardHash": "a785cf5db382a778b77b76acbd3d29ddf81d98dc8018cd3a4579f5099c6d346f",
       "phone": "assets/optimized/phone/webp/greek-drama/olive-branch.webp",
       "phoneHash": "2ab4e9c43741cdb438b2079cf8bf109eab8af5bd310b5ba8d2334d6734137016"
+    },
+    "assets/greek-drama/olive-sprig.webp": {
+      "sourceHash": "998a9ef9374dcc9e49d43724e970f16b678c072cf79f9517f808c8ff740be2a2",
+      "stage": "assets/greek-drama/olive-sprig.webp",
+      "stageHash": "998a9ef9374dcc9e49d43724e970f16b678c072cf79f9517f808c8ff740be2a2",
+      "card": "assets/optimized/card/webp/greek-drama/olive-sprig.webp",
+      "cardHash": "89dd254675d35f8917aa1546fd4bfdd00eafddabf7614d3b13a273aab3ced602",
+      "phone": "assets/optimized/phone/webp/greek-drama/olive-sprig.webp",
+      "phoneHash": "187187c09e0a06558fa34dc365b0ae316eb957ba0b8eda7a3639a888114b440f"
     },
     "assets/greek-drama/open-door-adrastus.webp": {
       "sourceHash": "d8d915b76cd25d41b69a31e90f0d61795f34c342cc3f7c96f6da542c6a339ccd",
@@ -4274,6 +4364,15 @@
       "phone": "assets/optimized/phone/webp/greek-drama/piraeus-ship-at-berth-night.webp",
       "phoneHash": "fca941610c0e90f241327cbdfbda452a206f01a94699d3224ea5d16695d1e136"
     },
+    "assets/greek-drama/pitch-jar.webp": {
+      "sourceHash": "a4369662cc9948a43aa58ba1d8f7f519056a6b10b8cbf6f8d90863a7cffd5046",
+      "stage": "assets/greek-drama/pitch-jar.webp",
+      "stageHash": "a4369662cc9948a43aa58ba1d8f7f519056a6b10b8cbf6f8d90863a7cffd5046",
+      "card": "assets/optimized/card/webp/greek-drama/pitch-jar.webp",
+      "cardHash": "69a7ba704cc0c7c70a0b1ec3b319d9d368ea47baabeff5d006d3ce5010c53fcc",
+      "phone": "assets/optimized/phone/webp/greek-drama/pitch-jar.webp",
+      "phoneHash": "4c199d5a82671d1641538d78e3a79039a4622fe533a5e6fea68b6cb00cd285cb"
+    },
     "assets/greek-drama/polynices-anointed.webp": {
       "sourceHash": "aaf112c203842525981eacd1471f65d7e2fccd627ab830b4767365ad560dd635",
       "stage": "assets/greek-drama/polynices-anointed.webp",
@@ -4400,14 +4499,14 @@
       "phone": "assets/optimized/phone/png/greek-drama/pond-ship-overlay.webp",
       "phoneHash": "7f2fee43c32687b4e7d4e40fd34c1937da9efaa68229fbac71ea18b7c434fc49"
     },
-    "assets/greek-drama/provision-basket.png": {
-      "sourceHash": "6412e6bba9e8d13343ac7d3c39014c13dd3ac80b7cba7b27d971389273aad0af",
-      "stage": "assets/optimized/stage/png/greek-drama/provision-basket.webp",
-      "stageHash": "3b00de30b8aa8ef8464830dc91990a46aa1431ef8c5d3fb9cf8b36326551cd4c",
-      "card": "assets/optimized/card/png/greek-drama/provision-basket.webp",
-      "cardHash": "22efbdfea87f3d36757045c5f30dfdb6e4bb8abeed85cc19cfc044644cadfaee",
-      "phone": "assets/optimized/phone/png/greek-drama/provision-basket.webp",
-      "phoneHash": "b27ac03c4059e3bf15a7a980da315612c97d760ecebefba8b55574fb53e7beb8"
+    "assets/greek-drama/press.webp": {
+      "sourceHash": "c170f2d811fbaa1fff4fa18b83068fb10136ffb99c9235b18342a60f91e83f8a",
+      "stage": "assets/greek-drama/press.webp",
+      "stageHash": "c170f2d811fbaa1fff4fa18b83068fb10136ffb99c9235b18342a60f91e83f8a",
+      "card": "assets/optimized/card/webp/greek-drama/press.webp",
+      "cardHash": "54b731314c9b699bf186f3a229e94ebf166c5ffee5f5e4e79419309634664350",
+      "phone": "assets/optimized/phone/webp/greek-drama/press.webp",
+      "phoneHash": "9f8d904cd279e6463f7271ef22f8a03a93bbaa3a6f96d45a728f243c9c27720c"
     },
     "assets/greek-drama/provisions.png": {
       "sourceHash": "318f5f4a2fe860efb4d5b8b747d334a79eecc321368cccd51113b579222149f4",
@@ -6506,6 +6605,60 @@
       "phone": "assets/optimized/phone/png/greek-drama/shovel.webp",
       "phoneHash": "b99db0102a5cbc54d49d6d8095c3f538dc4ad730abfed6af563f3249652ec8d6"
     },
+    "assets/greek-drama/spare-oar.webp": {
+      "sourceHash": "096b35e14d867ca3519b069bce3be049ee537ff80dd599b5b331ae64fb9b6074",
+      "stage": "assets/greek-drama/spare-oar.webp",
+      "stageHash": "096b35e14d867ca3519b069bce3be049ee537ff80dd599b5b331ae64fb9b6074",
+      "card": "assets/optimized/card/webp/greek-drama/spare-oar.webp",
+      "cardHash": "117bffdffaa2b2b60d943864a4bb56cf52aced64686b2d2a29b582f7f106c02d",
+      "phone": "assets/optimized/phone/webp/greek-drama/spare-oar.webp",
+      "phoneHash": "cbddee593bf8bc7aaf45d29d3743ee7e3da8730e8576de57870f6d284718cffd"
+    },
+    "assets/greek-drama/story-aristophanes-birds-speaking-sprig.webp": {
+      "sourceHash": "f7309b39c6141c55fedb8d04065a590bf6837f7a3735aa9ee9fb1b8c448876e4",
+      "stage": "assets/greek-drama/story-aristophanes-birds-speaking-sprig.webp",
+      "stageHash": "f7309b39c6141c55fedb8d04065a590bf6837f7a3735aa9ee9fb1b8c448876e4",
+      "card": "assets/optimized/card/webp/greek-drama/story-aristophanes-birds-speaking-sprig.webp",
+      "cardHash": "e7d03eb1cdd76bb374a8f3c1947d0f5369fc16f6a709914e71c80d28f3768afa",
+      "phone": "assets/optimized/phone/webp/greek-drama/story-aristophanes-birds-speaking-sprig.webp",
+      "phoneHash": "cc5e35d4b927df61aeb76fc1a9bccef697f860a2f1d4fc8bb2befe4356226179"
+    },
+    "assets/greek-drama/story-aristophanes-frogs-chorus-staff.webp": {
+      "sourceHash": "b2a1c9c1e8ffbde39c54ae5c5ea90e6c82f519371d81a2085b70f218c47f988f",
+      "stage": "assets/greek-drama/story-aristophanes-frogs-chorus-staff.webp",
+      "stageHash": "b2a1c9c1e8ffbde39c54ae5c5ea90e6c82f519371d81a2085b70f218c47f988f",
+      "card": "assets/optimized/card/webp/greek-drama/story-aristophanes-frogs-chorus-staff.webp",
+      "cardHash": "495e4a2b1540fcd4cdd12a8ead1193109c364a94212a2d537fe2af86f1b7bdc6",
+      "phone": "assets/optimized/phone/webp/greek-drama/story-aristophanes-frogs-chorus-staff.webp",
+      "phoneHash": "3506c609a9ddfa81d2a2308dab2b76d6377bcf6d7e9ff56870cb1ce422b13ecd"
+    },
+    "assets/greek-drama/story-aristophanes-peace-rimstone-wedge.webp": {
+      "sourceHash": "452b370bd04b6d0d4f89db759286bf05436ed726348da7c15fb4d339d13bd8fb",
+      "stage": "assets/greek-drama/story-aristophanes-peace-rimstone-wedge.webp",
+      "stageHash": "452b370bd04b6d0d4f89db759286bf05436ed726348da7c15fb4d339d13bd8fb",
+      "card": "assets/optimized/card/webp/greek-drama/story-aristophanes-peace-rimstone-wedge.webp",
+      "cardHash": "de10edd0ac368988ca6c0f75a541d88b3b3461e0254bd4a80500b655b808d3a7",
+      "phone": "assets/optimized/phone/webp/greek-drama/story-aristophanes-peace-rimstone-wedge.webp",
+      "phoneHash": "2fe86fd70d9828970676511fd6aa7443a512462d383fa4be5bb828286d9ab9e7"
+    },
+    "assets/greek-drama/story-aristophanes-wasps-impounded-plate.webp": {
+      "sourceHash": "709fd75184d904e574687543b7e9c395d72eac3ffa28831829d265e2a80fec44",
+      "stage": "assets/greek-drama/story-aristophanes-wasps-impounded-plate.webp",
+      "stageHash": "709fd75184d904e574687543b7e9c395d72eac3ffa28831829d265e2a80fec44",
+      "card": "assets/optimized/card/webp/greek-drama/story-aristophanes-wasps-impounded-plate.webp",
+      "cardHash": "de1752e76952b09e61fa4597003f20fc0cc1510e7d6480d562add105efaf8c0e",
+      "phone": "assets/optimized/phone/webp/greek-drama/story-aristophanes-wasps-impounded-plate.webp",
+      "phoneHash": "003cb741b292f03c1e828cea4f44b108b72abc2c9bab10b27f0cc267a5e31166"
+    },
+    "assets/greek-drama/story-aristophanes-wasps-licked-bowl.webp": {
+      "sourceHash": "88861ece785c869474102bcf4ab6502c12f08b0527e2e0143aa41041aebaabc7",
+      "stage": "assets/greek-drama/story-aristophanes-wasps-licked-bowl.webp",
+      "stageHash": "88861ece785c869474102bcf4ab6502c12f08b0527e2e0143aa41041aebaabc7",
+      "card": "assets/optimized/card/webp/greek-drama/story-aristophanes-wasps-licked-bowl.webp",
+      "cardHash": "b8ec6e545a44e3ed6c4ef832e16111e20922016a59292d85a0baa805bea31f18",
+      "phone": "assets/optimized/phone/webp/greek-drama/story-aristophanes-wasps-licked-bowl.webp",
+      "phoneHash": "614dc3e494cf872c165ff8700cfd88801bdf686ccdfdafe7f7c2e68e32915f6f"
+    },
     "assets/greek-drama/suppliants-argive-shore-closed-day.webp": {
       "sourceHash": "11603605714a3ee9ae4e04e6a9d9cd2ec0ed468f56d0315980856929f92d1326",
       "stage": "assets/greek-drama/suppliants-argive-shore-closed-day.webp",
@@ -7388,6 +7541,15 @@
       "phone": "assets/optimized/phone/webp/hoppycat-archive/hoppycat-mira-meraki.webp",
       "phoneHash": "168ad57287544bdfa3ecbf71de5323b95bb6bc2893dbcc738cd88023cec07b2e"
     },
+    "assets/hoppycat-archive/hoppycat-name-tag.webp": {
+      "sourceHash": "3b47663ec946f50a8dffca412ac194439d118d10cc925840a46048bb9cd00a56",
+      "stage": "assets/hoppycat-archive/hoppycat-name-tag.webp",
+      "stageHash": "3b47663ec946f50a8dffca412ac194439d118d10cc925840a46048bb9cd00a56",
+      "card": "assets/optimized/card/webp/hoppycat-archive/hoppycat-name-tag.webp",
+      "cardHash": "e8d1e73afb479d22d0fc05e690394a156570bf9b0dcf22208b182674ac9a694c",
+      "phone": "assets/optimized/phone/webp/hoppycat-archive/hoppycat-name-tag.webp",
+      "phoneHash": "e68557357fe467cdf36756baf1dba7cafb00d4b0e19b2af3aa4c6c1ec811e26a"
+    },
     "assets/hoppycat-archive/hoppycat-nix-fermata-cutout.png": {
       "sourceHash": "12f8d9951ac94f773f56dab7c1680ac2c9674239dbf8c493286d84451929a85c",
       "stage": "assets/optimized/stage/png/hoppycat-archive/hoppycat-nix-fermata-cutout.webp",
@@ -7478,15 +7640,6 @@
       "phone": "assets/optimized/phone/webp/hoppycat-archive/hoppycat-prism-foundry.webp",
       "phoneHash": "5bb997674e32448bcf2e9ebe75862d542ca365da232775fbd17ae40e8ce485be"
     },
-    "assets/hoppycat-archive/hoppycat-provenance-card-cutout.png": {
-      "sourceHash": "a2a6313287a7e6f043ff19a6b43976a1fc48bc77be2d7aef2d496f5c18ac982e",
-      "stage": "assets/optimized/stage/png/hoppycat-archive/hoppycat-provenance-card-cutout.webp",
-      "stageHash": "a5b0128a0ee0fd59fd453858c1ce47e45a4205f664755bfb48357fcc3888932a",
-      "card": "assets/optimized/card/png/hoppycat-archive/hoppycat-provenance-card-cutout.webp",
-      "cardHash": "47454c77da0be398b58ab5b5a3eb15970003725f4d9dd8bb724325a10fd52a78",
-      "phone": "assets/optimized/phone/png/hoppycat-archive/hoppycat-provenance-card-cutout.webp",
-      "phoneHash": "1e8065fefad6911f56d761d984f8cfd9f40b28a3fd3fa5e9547433a8ebad5dce"
-    },
     "assets/hoppycat-archive/hoppycat-provenance-card.webp": {
       "sourceHash": "a31eb007c98b5c46121a4b95df4fc60146dffc64afdcc0d8dc503df982ab79fe",
       "stage": "assets/hoppycat-archive/hoppycat-provenance-card.webp",
@@ -7567,6 +7720,15 @@
       "cardHash": "8d0101af138ed67c84e5abf01ffd646b311cfe2efe4f243da4b6a81bea95a26b",
       "phone": "assets/optimized/phone/webp/hoppycat-archive/hoppycat-signal-jetty.webp",
       "phoneHash": "eafacee146ba09b4a593966051ac3209836edccaa6fc44a20d412df36b05082c"
+    },
+    "assets/hoppycat-archive/hoppycat-sketch.webp": {
+      "sourceHash": "ac9114d182191c25bc48c9affcaad6e093bf448039329f97cadee3ea62013f77",
+      "stage": "assets/hoppycat-archive/hoppycat-sketch.webp",
+      "stageHash": "ac9114d182191c25bc48c9affcaad6e093bf448039329f97cadee3ea62013f77",
+      "card": "assets/optimized/card/webp/hoppycat-archive/hoppycat-sketch.webp",
+      "cardHash": "c3d708e8426238fb5f9bad037912b37e51cbcf623ba723db5480874e489ebe60",
+      "phone": "assets/optimized/phone/webp/hoppycat-archive/hoppycat-sketch.webp",
+      "phoneHash": "cedbd011b05d1ecde4962825663092b7e7d1f197a74ed6d8a32179e6409267ec"
     },
     "assets/hoppycat-archive/hoppycat-solwashere-cutout.png": {
       "sourceHash": "e358ff815fd644e07d5e9578a1e5f30d664cccdd084cfddaa2fc65b62f632a6b",
