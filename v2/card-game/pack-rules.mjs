@@ -10,6 +10,7 @@ import {
   roomHumanCount,
   sharedEnabled,
 } from "./human-cast.mjs";
+import { ACCOMPANY_TRUST } from "./world/company.mjs";
 import { BOARDY } from "./boardyai.mjs";
 import { knowsFact, grievanceActive } from "./knowledge.mjs";
 import { locationWeather } from "./weather.mjs";
@@ -187,7 +188,7 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
     case "talked":
       return talkedDirectly(
         s,
-        actor || senses?.player || currentActor(s),
+        c.actor ?? (actor || senses?.player || currentActor(s)),
         c.person,
       );
     case "knows": {
@@ -366,10 +367,18 @@ const windowOpen = (s, c) =>
     ? crossingState(s, c.id)?.phase === c.signal.steps.length
     : s.turn < (crossingState(s, c.id)?.until ?? 0));
 const VOYAGE_WAITS = new Set(["daylight", "clock", "weather", "ship_at"]);
-export const crossingOpen = (s, c, senses, actor = senses?.player ?? null, voyage = false) =>
+export function canGuideCrossing(s, c, traveler, guide) {
+  const resident = s.actors[guide];
+  return c.guides.includes(guide) && resident?.place === c.from && !resident.sleeping &&
+    !resident.fate && entityActive(s, guide) && conditionMet(s,
+      { kind: "trusted", actor: guide, min: ACCOMPANY_TRUST }, null, c.packId, traveler);
+}
+export const crossingOpen = (s, c, senses, actor = senses?.player ?? null, voyage = false, withGuide = true) =>
   (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) &&
   entityActive(s, c.from) &&
   entityActive(s, c.to) &&
+  (!c.guides || c.guides.includes(actor) ||
+    (withGuide && c.guides.some((guide) => canGuideCrossing(s, c, actor, guide)))) &&
   (c.transport
     ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from
     : windowOpen(s, c) && signalReady(s, c, senses)) &&
@@ -390,13 +399,13 @@ export const mayCross = (c, actor, senses) =>
   humanAvatarIds.includes(actor);
 
 /** Places reachable by crossing from `place` now. */
-export const crossingExits = (s, place, actor, senses, voyage = false) =>
+export const crossingExits = (s, place, actor, senses, voyage = false, withGuide = false) =>
   crossings
     .filter(
       (c) =>
         c.from === place &&
         mayCross(c, actor, senses) &&
-        crossingOpen(s, c, senses, actor, voyage) &&
+        crossingOpen(s, c, senses, actor, voyage, withGuide) &&
         (!c.transport || knowsLaneFrom(s, c.transport, c.from, actor)),
     )
     .map((c) => (c.transport ? transports[c.transport].place : c.to));

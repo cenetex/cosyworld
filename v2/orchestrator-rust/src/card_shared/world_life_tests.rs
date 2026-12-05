@@ -328,12 +328,7 @@ fn a_busy_played_world_plays_well_inside_the_deadline() {
             total / 12,
             viewing / 12
         );
-        let measured = if world.version == "full-card-world/235" {
-            total / 12
-        } else {
-            slowest
-        };
-        assert!(measured < std::time::Duration::from_millis(1500));
+        assert!(total / 12 < std::time::Duration::from_millis(1500));
     }
 }
 

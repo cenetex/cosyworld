@@ -134,26 +134,31 @@ it("gives travelers saved at Aulis a way home on the Scylla", () => {
   old.actors.vale.place = aulis;
   (old.routeKnowledge[rhapsode] ||= []).push([aulis, gate], [gate, aulis]);
   const save = JSON.stringify(old);
-  const world = decodeSave(save);
+  let world = decodeSave(save);
   const shared = dispatchShared({ op: "create", save });
   expect(shared.ok, shared.error).toBe(true);
   for (const loaded of [world, shared.world]) {
     expect(loaded.actors.vale.place).toBe(aulis);
     expect(loaded.routeKnowledge[rhapsode]).not.toContainEqual([aulis, gate]);
     expect(loaded.routeKnowledge[rhapsode]).not.toContainEqual([gate, aulis]);
-    expect(knowsLane(loaded, "vale", aulis, pagasae)).toBe(true);
+    expect(knowsLane(loaded, "vale", aulis, "greek-tauris")).toBe(true);
+    expect(knowsLane(loaded, "vale", aulis, pagasae)).toBe(false);
   }
-  const wait = legalActions(world).find((action) => action.kind === "wait" && !action.sleep);
-  expect(wait).toBeDefined();
-  const arrival = play(world, wait, world.revision);
-  expect(arrival.ok, arrival.error).toBe(true);
-  expect(legalActions(arrival.state).some((action) =>
+  const boards = (s) => legalActions(s).some((action) =>
     action.kind === "move" && action.target === "greek-scylla",
-  )).toBe(true);
+  );
+  for (let legs = 0; legs < 4 && !boards(world); legs++) {
+    const wait = legalActions(world).find((action) => action.kind === "wait" && !action.sleep);
+    expect(wait).toBeDefined();
+    const arrival = play(world, wait, world.revision);
+    expect(arrival.ok, arrival.error).toBe(true);
+    world = arrival.state;
+  }
+  expect(boards(world)).toBe(true);
 });
 
 it("keeps the Trojan account and gives travelers saved at Homecoming Beach a way back to Pagasae", () => {
-  const beach = "greek-troy-beach", harbor = "greek-harbor", lemnos = "greek-lemnos";
+  const beach = "greek-troy-beach", harbor = "greek-harbor", lemnos = "greek-lemnos", thrace = "greek-thrace";
   const scylla = "greek-scylla", pagasae = "greek-pagasae";
   const oldEdges = [[harbor, beach], [beach, harbor]];
   const old = witnessed("troy");
@@ -173,11 +178,18 @@ it("keeps the Trojan account and gives travelers saved at Homecoming Beach a way
     );
     for (const edge of oldEdges) expect(loaded.routeKnowledge.vale).not.toContainEqual(edge);
     expect(legalActions(loaded).some((a) => a.kind === "move" && a.target === harbor)).toBe(false);
-    expect(knowsLane(loaded, "vale", beach, lemnos)).toBe(true);
+    expect(knowsLane(loaded, "vale", beach, thrace)).toBe(true);
   }
   let world = decodeSave(save);
-  world = act(world, "wait", (a) => !a.sleep);
-  world = act(world, "wait", (a) => !a.sleep);
+  for (let legs = 0; legs < 4 && !legalActions(world).some((a) => a.kind === "move" && a.target === scylla); legs++)
+    world = act(world, "wait", (a) => !a.sleep);
+  world = act(world, "move", (a) => a.target === scylla);
+  world = act(world, "course", (a) => a.target === thrace);
+  world = act(world, "wait");
+  world = act(world, "move", (a) => a.target === thrace);
+  expect(knowsLane(world, "vale", thrace, lemnos)).toBe(false);
+  world = act(world, "talk", (a) => a.target === "greek-story-euripides-hecuba-first");
+  expect(knowsLane(world, "vale", thrace, lemnos)).toBe(true);
   world = act(world, "move", (a) => a.target === scylla);
   world = act(world, "course", (a) => a.target === lemnos);
   world = act(world, "wait");

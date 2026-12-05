@@ -125,7 +125,8 @@ it.each(["opening", "full"])(
       if (art) expect(burialCard(world)?.art).toContain(`polynices-${art}`);
     }
     expect(burialCard(world)?.target).not.toBe(hollow);
-    expect(world.items[oil].holder).toBe("greek-colonus");
+    expect(world.items[oil].holder).toBe("greek-courtyard");
+    expect(world.usedUp).toContain(oil);
     expect(world.items.lamp).toMatchObject({ holder: hollow, fuel: 0 });
     expect(world.log.some((e) => e.verb === "refuel")).toBe(false);
     expect(world.gone).toEqual([cloth]);

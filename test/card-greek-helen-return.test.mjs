@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { knowsFact } from "../v2/card-game/knowledge.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
-import { lanePath } from "../v2/card-game/pack-transport.mjs";
+import { lanePath, learnLane } from "../v2/card-game/pack-transport.mjs";
 import { decodeSave, exits } from "../v2/card-game/world.mjs";
 import { reload } from "./helpers/play.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
@@ -14,6 +14,7 @@ const harbor = "greek-harbor";
 const scylla = "greek-scylla";
 const pagasae = "greek-pagasae";
 const lemnos = "greek-lemnos";
+const thrace = "greek-thrace";
 const beach = "greek-troy-beach";
 const egypt = "greek-egypt-tomb";
 const linen = "greek-shelter-blanket";
@@ -39,7 +40,8 @@ function reachBeach(t) {
   expect(exits(t.s, harbor, "vale")).not.toContain(beach);
   t.move(pagasae);
   t.s = ajaxTalk(t.s, `lane:${pagasae}>${lemnos}`, { target: "greek-pagasae-pilot" });
-  return sail(t, lemnos, beach);
+  learnLane(t.s, "vale", lemnos, thrace);
+  return sail(t, lemnos, thrace, beach);
 }
 
 describe("Helen’s passage records", () => {
@@ -102,7 +104,7 @@ describe("Helen’s passage records", () => {
     expect(migrated.items[oldShelterWine]).toBeUndefined();
 
     expect(t.s.packs[pack].receipts[report]).toBeUndefined();
-    sail(t, lemnos, pagasae).move(harbor);
+    sail(t, thrace, lemnos, pagasae).move(harbor);
     expect(t.s.actors.vale.place).toBe(harbor);
   });
 
@@ -117,7 +119,7 @@ describe("Helen’s passage records", () => {
     expect(t.s.items["greek-helen-troy-return-tally"]).toBeUndefined();
     const saved = reload(t.s);
     t.s = saved;
-    sail(t, lemnos, pagasae);
+    sail(t, thrace, lemnos, pagasae);
     expect(t.s.actors.vale.place).toBe(pagasae);
     expect(t.s.usedUp).toContain("greek-provisions");
   });

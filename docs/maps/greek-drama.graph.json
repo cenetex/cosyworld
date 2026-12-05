@@ -1055,7 +1055,7 @@
       },
       {
         "from": "greek-aulis",
-        "to": "greek-pagasae",
+        "to": "greek-tauris",
         "kind": "crossing",
         "gate": null,
         "transport": "greek-scylla"
@@ -1410,13 +1410,6 @@
         "gate": null
       },
       {
-        "from": "greek-lemnos",
-        "to": "greek-troy-beach",
-        "kind": "lane",
-        "transport": "greek-scylla",
-        "gate": null
-      },
-      {
         "from": "greek-marathon",
         "to": "greek-road-athens-marathon",
         "kind": "exit",
@@ -1480,13 +1473,6 @@
         "from": "greek-olive-press",
         "to": "greek-wine-press",
         "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-pagasae",
-        "to": "greek-aulis",
-        "kind": "lane",
-        "transport": "greek-scylla",
         "gate": null
       },
       {
@@ -1795,6 +1781,13 @@
       },
       {
         "from": "greek-tauris",
+        "to": "greek-aulis",
+        "kind": "lane",
+        "transport": "greek-scylla",
+        "gate": null
+      },
+      {
+        "from": "greek-tauris",
         "to": "greek-road-scythia",
         "kind": "exit",
         "gate": null
@@ -1834,6 +1827,13 @@
       {
         "from": "greek-thrace",
         "to": "greek-tauris",
+        "kind": "lane",
+        "transport": "greek-scylla",
+        "gate": null
+      },
+      {
+        "from": "greek-thrace",
+        "to": "greek-troy-beach",
         "kind": "lane",
         "transport": "greek-scylla",
         "gate": null
@@ -1894,7 +1894,7 @@
       },
       {
         "from": "greek-troy-beach",
-        "to": "greek-lemnos",
+        "to": "greek-thrace",
         "kind": "crossing",
         "gate": null,
         "transport": "greek-scylla"

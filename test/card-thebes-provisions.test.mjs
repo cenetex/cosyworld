@@ -3,12 +3,8 @@ import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { act, reload } from "./helpers/play.mjs";
+import { traveler } from "./helpers/open-door.mjs";
 
-// Thebes on rules 95: the burial rites use the funeral cloth and oil. Under
-// rules 102 nothing regrows at dawn: a used thing goes straight back to its
-// home at Eleusis or Colonus, or, while its home is out of reach, to where
-// it started. The provisions, the bread and the gate are rules 102 now:
-// card-thebes-bread.test.mjs.
 const walk = (s, ...ids) =>
   ids.reduce(
     (w, id) =>
@@ -29,27 +25,34 @@ function until(s, light) {
 }
 
 describe("the burial supplies", () => {
-  it("go home to Colonus or are gone for good after the rite", () => {
+  it("leaves spent Oil at the Courtyard and the cloth gone for good after the rite", () => {
     let s = funeralJourney().buried;
     expect(s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);
     expect(s.gone).toEqual(["cloth"]);
-    expect(s.items["greek-oil-flask"].holder).toBe("greek-colonus");
+    expect(s.items["greek-oil-flask"].holder).toBe("greek-courtyard");
+    expect(s.usedUp).toContain("greek-oil-flask");
     // The shovel is a tool: it stays where it was used.
     expect(s.items["greek-shovel"].holder).toBe("greek-polynices-hollow");
     // Nothing moves them at dawn.
     s = until(s, "dawn");
     expect(s.gone).toEqual(["cloth"]);
     expect(s.items.cloth.holder).toBe("pond");
-    expect(s.items["greek-oil-flask"].holder).toBe("greek-colonus");
+    expect(s.items["greek-oil-flask"].holder).toBe("greek-courtyard");
+    expect(s.usedUp).toContain("greek-oil-flask");
     expect(s.items["greek-shovel"].holder).toBe("greek-polynices-hollow");
   });
   it("stay where they are laid, dawn after dawn", () => {
-    let s = funeralJourney().buried;
+    const t = traveler(funeralJourney().buried);
     const grave = "greek-polynices-hollow";
-    s.items["greek-oil-flask"].holder = grave;
+    t.move("athens").take("agora-olives").move("olive-press").drop("agora-olives");
+    expect(t.s.usedUp).not.toContain("greek-oil-flask");
+    expect(t.s.items["greek-oil-flask"].holder).toBe("greek-olive-press");
+    t.take("oil-flask").move(grave).drop("oil-flask");
+    let s = t.s;
     for (let day = 0; day < 3; day++) {
       s = until(s, "dawn");
       expect(s.items["greek-oil-flask"].holder).toBe(grave);
+      expect(s.usedUp).not.toContain("greek-oil-flask");
     }
   });
 });

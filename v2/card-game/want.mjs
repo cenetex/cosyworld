@@ -3,6 +3,7 @@ import { controlledByHuman, humanAvatarIds, sharedEnabled } from "./human-cast.m
 import {
   entityActive,
   crossings,
+  entranceGuides,
   isFood,
   released,
   isPackActor,
@@ -442,19 +443,16 @@ export function wantCandidates(
   const items = gated.length ? gated : free;
   // A place is wanted only while a route to it is open.
   const places = reach.filter((id) => wide || !a.visited.includes(id));
-  const people = [
-    ...new Set([
-      ...knownActors(s),
-      ...Object.keys(s.actors).filter(
-        (id) => !humanAvatarIds.includes(id) && entityActive(s, id),
-      ),
-    ]),
-  ].filter(
-    (id) =>
-      id !== actor &&
-      (wide || !a.talked.includes(id)) &&
-      within(s.actors[id].place),
-  );
+  const known = new Set(knownActors(s));
+  // A distant guide can become a mystery once someone outside the temple has met them.
+  const people = Object.keys(s.actors).filter((id) => {
+    const place = s.actors[id].place;
+    if (id === actor || (!wide && a.talked.includes(id)) || !within(place)) return false;
+    if (known.has(id)) return true;
+    if (humanAvatarIds.includes(id) || !entityActive(s, id)) return false;
+    return !anywhere || !entranceGuides.has(id) || near.has(place) ||
+      packPeople[id]?.packId === packPeople[actor]?.packId;
+  });
   return [
     ...items.map((target) => ["item", target]),
     ...places.map((target) => ["place", target]),
@@ -631,7 +629,8 @@ export const staleWants = (s, ids, actor, api) => [
 ];
 function questMet(s, actor, want, talk, action) {
   if (!want) return false;
-  if (want.step) return stepMet(s, actor, want, action);
+  const conversation = want.step?.verb === "talk";
+  if (want.step && !conversation) return stepMet(s, actor, want, action);
   if (want.kind === "connect") return introduced(s, actor, talk);
   if (want.kind === "item")
     return (
@@ -648,7 +647,7 @@ function questMet(s, actor, want, talk, action) {
       (talk
         ? (talk.actor === actor && talk.target === want.target) ||
           (talk.actor === want.target && talk.target === actor)
-        : action?.led?.includes(actor) && entityActive(s, want.target)),
+        : !conversation && action?.led?.includes(actor) && entityActive(s, want.target)),
   );
 }
 export const meetsItemWant = (s, actor, item, action = null) => {
@@ -959,6 +958,7 @@ export function renewWant(s, id, api) {
 const STEP_CARDS = { give: ["to"], bring: ["to", "at"] };
 function validStep(s, w, id) {
   const { verb, ...cards } = w.step;
+  if (verb === "talk") return w.kind === "person" && !Object.keys(cards).length;
   if (verb === "call")
     return w.kind === "place" && Object.keys(cards).join() === "crossing" &&
       crossings.some((c) => c.id === cards.crossing && c.from === w.target && c.unlockWhen?.length);

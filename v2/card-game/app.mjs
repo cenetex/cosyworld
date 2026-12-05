@@ -571,7 +571,7 @@ const cardArt = (id) => (fateCardOf(world, id) ? `./assets/fates/${fateCardOf(wo
 // A place card shows that place as you would find it there: the same
 // painting the action beat shows, so a destination card shows where you are
 // going (the ship's deck from its berth), lit for the hour and weather.
-const placeArt = (id) => placeCardArt(world, id);
+const placeArt = (id) => placeCardArt(world, id, cardIsCovered);
 const pipPrelude = () => startingPip && !world.opening;
 // The printed card says "Wants Lamp": a visitor with it in hand already knows
 // Pip and the Lamp, so both are known cards from the first look.
@@ -2915,7 +2915,7 @@ function tuckQuest(frame, from) {
 }
 function card(id) {
   const type = tableType(world, id),
-    crossingFace = type === "location" ? travelCard(world, id) : null,
+    crossingFace = type === "location" ? travelCard(world, id, cardIsCovered) : null,
     name = crossingFace?.name ?? displayName(id),
     locked = isLockedBox(world, id),
     hidden = cardIsCovered(id) || locked;
@@ -3389,6 +3389,7 @@ function renderScene() {
     seq: lineSeq,
     hold: exchange.preparing,
     review: reviewing || Boolean(sharedSession),
+    covered: cardIsCovered,
   });
   renderStage(scene.locationId);
   renderCoordinateReadout($("keystone-coordinates"), world, currentActor(world), !reviewing && scene.locationId === placeHere() && !cardIsCovered(scene.locationId));
@@ -3609,7 +3610,7 @@ function renderScene() {
       });
     }
   });
-  showPreferredLocations(staging.actors, stageOf(world, placeHere()).focus);
+  showPreferredLocations(staging.actors, stageOf(world, placeHere()).focus, staging.paintedResident);
   renderStageLight($("stage"), {
     turn: sleepLight.turn,
     strength: gradeStrength({

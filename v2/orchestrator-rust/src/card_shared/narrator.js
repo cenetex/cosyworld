@@ -2078,6 +2078,13 @@
           ],
           reachedBy: "shore"
         },
+        solar: {
+          name: "Solar Temple",
+          packs: [
+            "solar-temple"
+          ],
+          reachedBy: "sea"
+        },
         radio: {
           name: "Night Shift at RatiRadio",
           packs: [
@@ -2214,6 +2221,14 @@
             at: "station",
             arrive: "elysium-void-002",
             via: "elysium-void-002-station"
+          }
+        ],
+        "solar-temple": [
+          {
+            joins: "greek-drama",
+            at: "greek-divine-heights",
+            arrive: "solar-cloud-landing",
+            via: "divine-heights-cloud-landing"
           }
         ]
       }
@@ -3331,7 +3346,7 @@
               "greek-pherae"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-pagasae.webp",
-            seed: "At the Scylla\u2019s home berth, Philon tells travelers from Pherae how to reach Aulis, Lemnos and Sicily."
+            seed: "At the Scylla\u2019s home berth, Philon tells travelers from Pherae how to reach Lemnos and Sicily."
           },
           "greek-thetis": {
             name: "Thetis\u2019s Altar in Phthia",
@@ -3444,7 +3459,7 @@
           },
           "greek-troy-beach": {
             name: "The Homecoming Beach",
-            seed: "The Scylla calls here from Lemnos. The same course leads back to the island.",
+            seed: "The Scylla calls here from Thrace. The same course leads back to the Thracian shore.",
             exits: [],
             backdrop: "assets/greek-drama/homecoming-beach-day.webp",
             requires: [
@@ -9488,7 +9503,7 @@
             at: "greek-well",
             humanOnly: true,
             on: "talk",
-            text: "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course before sailing on to Homecoming Beach.",
+            text: "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course, then to sail on by Thrace to Homecoming Beach.",
             requires: [
               {
                 kind: "choice_unset",
@@ -19797,7 +19812,7 @@
           {
             id: "greek-troy-beach-ship",
             from: "greek-troy-beach",
-            to: "greek-lemnos",
+            to: "greek-thrace",
             travelers: "any",
             travel: "aboard the Scylla",
             requires: [],
@@ -19918,7 +19933,7 @@
           {
             id: "greek-aulis-ship",
             from: "greek-aulis",
-            to: "greek-pagasae",
+            to: "greek-tauris",
             travelers: "any",
             travel: "aboard the Scylla",
             requires: [],
@@ -20047,7 +20062,7 @@
                 to: "greek-ajax-landing"
               },
               {
-                from: "greek-lemnos",
+                from: "greek-thrace",
                 to: "greek-troy-beach"
               },
               {
@@ -20059,7 +20074,7 @@
                 to: "greek-egypt-tomb"
               },
               {
-                from: "greek-pagasae",
+                from: "greek-tauris",
                 to: "greek-aulis"
               }
             ],
@@ -26488,6 +26503,725 @@
             cloth: 1
           }
         }
+      },
+      {
+        schemaVersion: 1,
+        id: "solar-temple",
+        packId: "cosyworld.solar-temple",
+        revision: 1,
+        name: "Solar Temple",
+        description: "Four angels share five sunlit terraces above the clouds. A smaller bronze bell is missing from the Bell Court.",
+        entry: "solar-cloud-landing",
+        places: {
+          "solar-sun-gate": {
+            name: "Sun Gate",
+            text: "The sundial catches the first light. Beyond the arch, broad steps lead into the training court.",
+            persona: "Three pale steps lead past a bronze sundial. From the gate the desk lies under the left arcade. The sunlit training court opens on the right.",
+            exits: [
+              "solar-ledger-arcade",
+              "solar-practice-court"
+            ],
+            backdrop: "assets/solar-temple/sun-gate.webp"
+          },
+          "solar-ledger-arcade": {
+            name: "Ledger Arcade",
+            text: "A violet awning shades an open ledger. A ribbon holds the page for the noon bell.",
+            persona: "The writing desk stands beneath the sandstone arcade. Two columns frame the cloud sea. The Sun Gate and Bell Court both open off this walk.",
+            exits: [
+              "solar-sun-gate",
+              "solar-bell-court"
+            ],
+            backdrop: "assets/solar-temple/ledger-arcade.webp",
+            homeScene: {
+              actor: "solar-chamuel",
+              backdrop: "assets/solar-temple/ledger-arcade-home.webp"
+            },
+            stage: {
+              mark: 77,
+              focus: {
+                x: 31,
+                y: 50
+              }
+            }
+          },
+          "solar-practice-court": {
+            name: "Practice Court",
+            text: "Three rings are worn into the terrace. The outer circle opens toward the landing.",
+            persona: "Wide stone pavers mark out a training ground under the sky. A clear path runs back to the Sun Gate, out to Cloud Landing and up to the bells.",
+            exits: [
+              "solar-sun-gate",
+              "solar-cloud-landing",
+              "solar-bell-court"
+            ],
+            backdrop: "assets/solar-temple/practice-court.webp",
+            homeScene: {
+              actor: "solar-jophiel",
+              backdrop: "assets/solar-temple/practice-court-home.webp"
+            },
+            stage: {
+              mark: 76,
+              focus: {
+                x: 38,
+                y: 50
+              }
+            }
+          },
+          "solar-cloud-landing": {
+            name: "Cloud Landing",
+            text: "A purple streamer snaps above the rail. Far below, a gap in the clouds opens on the sea.",
+            persona: "A narrow platform projects beyond the temple wall. A low parapet catches the wind. The practice rings lie inland. A stair below the rail descends to the Divine Heights.",
+            exits: [
+              "solar-practice-court"
+            ],
+            backdrop: "assets/solar-temple/cloud-landing.webp",
+            homeScene: {
+              actor: "solar-flit",
+              backdrop: "assets/solar-temple/cloud-landing-home.webp"
+            },
+            stage: {
+              mark: 52,
+              focus: {
+                x: 40,
+                y: 50
+              }
+            }
+          },
+          "solar-bell-court": {
+            name: "Bell Court",
+            text: "Two arches open onto the clouds. An indigo cord marks the eastern bracket where the smaller temple bell belongs.",
+            persona: "A low bench stands in the shade of the bell arches. From its seat both the ledger walk and practice rings are visible.",
+            exits: [
+              "solar-ledger-arcade",
+              "solar-practice-court"
+            ],
+            backdrop: "assets/solar-temple/bell-court.webp",
+            homeScene: {
+              actor: "solar-samael",
+              backdrop: "assets/solar-temple/bell-court-home.webp"
+            },
+            backdrops: [
+              {
+                requires: [
+                  {
+                    kind: "item_at",
+                    item: "solar-return-bell",
+                    place: "solar-bell-court"
+                  }
+                ],
+                backdrop: "assets/solar-temple/bell-court-returned.webp",
+                homeBackdrop: "assets/solar-temple/bell-court-returned-home.webp"
+              }
+            ],
+            stage: {
+              mark: 22,
+              focus: {
+                x: 53,
+                y: 50
+              }
+            }
+          }
+        },
+        avatars: {
+          "solar-samael": {
+            name: "Samael",
+            place: "solar-bell-court",
+            home: "solar-bell-court",
+            seed: "Samael, the purple-winged first angel of the Solar Temple.",
+            text: "Samael keeps the noon bell. He would like to ask the Keeper how the hours sound out in the forest.",
+            portrait: "assets/solar-temple/samael.webp",
+            tastes: {
+              likes: "testimony given in a witness\u2019s own words",
+              sore: "a verdict written before the witnesses speak"
+            },
+            wants: [
+              {
+                id: "conversation",
+                want: {
+                  kind: "person",
+                  target: "keeper",
+                  step: {
+                    verb: "talk"
+                  }
+                },
+                when: [
+                  {
+                    kind: "any",
+                    conditions: [
+                      {
+                        kind: "not",
+                        condition: {
+                          kind: "talked",
+                          actor: "solar-samael",
+                          person: "keeper"
+                        }
+                      },
+                      {
+                        kind: "item_at",
+                        item: "solar-return-bell",
+                        place: "solar-bell-court"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                id: "return-bell",
+                want: {
+                  kind: "place",
+                  target: "solar-bell-court",
+                  step: {
+                    verb: "lay",
+                    items: [
+                      "solar-return-bell"
+                    ]
+                  }
+                },
+                when: [
+                  {
+                    kind: "talked",
+                    actor: "solar-samael",
+                    person: "keeper"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "solar-return-bell",
+                      place: "solar-bell-court"
+                    }
+                  }
+                ]
+              }
+            ],
+            values: {
+              "solar-return-bell": 3
+            }
+          },
+          "solar-chamuel": {
+            name: "Chamuel",
+            place: "solar-ledger-arcade",
+            home: "solar-ledger-arcade",
+            seed: "Chamuel, a grey-winged page with a ruled ledger.",
+            text: "Chamuel has a question for Samael that he would rather ask in person. He closes the ledger and slips a pencil behind his ear.",
+            portrait: "assets/solar-temple/chamuel.webp",
+            tastes: {
+              likes: "a dated entry and a sharpened pencil",
+              sore: "a guess written down as a fact"
+            },
+            wants: [
+              {
+                id: "conversation",
+                want: {
+                  kind: "person",
+                  target: "solar-samael",
+                  step: {
+                    verb: "talk"
+                  }
+                },
+                when: [
+                  {
+                    kind: "any",
+                    conditions: [
+                      {
+                        kind: "not",
+                        condition: {
+                          kind: "talked",
+                          actor: "solar-chamuel",
+                          person: "solar-samael"
+                        }
+                      },
+                      {
+                        kind: "item_at",
+                        item: "solar-return-bell",
+                        place: "solar-bell-court"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                id: "return-bell",
+                want: {
+                  kind: "place",
+                  target: "solar-bell-court",
+                  step: {
+                    verb: "lay",
+                    items: [
+                      "solar-return-bell"
+                    ]
+                  }
+                },
+                when: [
+                  {
+                    kind: "talked",
+                    actor: "solar-chamuel",
+                    person: "solar-samael"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "solar-return-bell",
+                      place: "solar-bell-court"
+                    }
+                  }
+                ]
+              }
+            ],
+            values: {
+              "solar-return-bell": 3
+            }
+          },
+          "solar-jophiel": {
+            name: "Jophiel",
+            place: "solar-practice-court",
+            home: "solar-practice-court",
+            visits: {
+              at: "greek-divine-heights",
+              from: 4,
+              to: 19
+            },
+            seed: "Jophiel, a golden-winged athlete who counts prayers in sets.",
+            text: "Jophiel wants to see Chamuel. The page promised to try a lap with him and Jophiel has been saving the inside ring.",
+            portrait: "assets/solar-temple/jophiel.webp",
+            tastes: {
+              likes: "company on the last lap",
+              sore: "skipping the way back"
+            },
+            wants: [
+              {
+                id: "conversation",
+                want: {
+                  kind: "person",
+                  target: "solar-chamuel",
+                  step: {
+                    verb: "talk"
+                  }
+                },
+                when: [
+                  {
+                    kind: "any",
+                    conditions: [
+                      {
+                        kind: "not",
+                        condition: {
+                          kind: "talked",
+                          actor: "solar-jophiel",
+                          person: "solar-chamuel"
+                        }
+                      },
+                      {
+                        kind: "item_at",
+                        item: "solar-return-bell",
+                        place: "solar-bell-court"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                id: "return-bell",
+                want: {
+                  kind: "place",
+                  target: "solar-bell-court",
+                  step: {
+                    verb: "lay",
+                    items: [
+                      "solar-return-bell"
+                    ]
+                  }
+                },
+                when: [
+                  {
+                    kind: "talked",
+                    actor: "solar-jophiel",
+                    person: "solar-chamuel"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "solar-return-bell",
+                      place: "solar-bell-court"
+                    }
+                  }
+                ]
+              }
+            ],
+            values: {
+              "solar-return-bell": 3
+            }
+          },
+          "solar-flit": {
+            name: "Flit",
+            place: "solar-cloud-landing",
+            home: "solar-cloud-landing",
+            visits: {
+              at: "greek-divine-heights",
+              from: 1,
+              to: 17
+            },
+            seed: "Flit, a bright-winged lookout who lands feet first and rarely quietly.",
+            text: "Flit wants to tell Jophiel which current lifts a flyer clear of the landing wall. She has tried it twice today.",
+            portrait: "assets/solar-temple/flit.webp",
+            tastes: {
+              likes: "a clear view and a fresh wind",
+              sore: "a warning waved aside"
+            },
+            wants: [
+              {
+                id: "conversation",
+                want: {
+                  kind: "person",
+                  target: "solar-jophiel",
+                  step: {
+                    verb: "talk"
+                  }
+                },
+                when: [
+                  {
+                    kind: "any",
+                    conditions: [
+                      {
+                        kind: "not",
+                        condition: {
+                          kind: "talked",
+                          actor: "solar-flit",
+                          person: "solar-jophiel"
+                        }
+                      },
+                      {
+                        kind: "item_at",
+                        item: "solar-return-bell",
+                        place: "solar-bell-court"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                id: "return-bell",
+                want: {
+                  kind: "place",
+                  target: "solar-bell-court",
+                  step: {
+                    verb: "lay",
+                    items: [
+                      "solar-return-bell"
+                    ]
+                  }
+                },
+                when: [
+                  {
+                    kind: "talked",
+                    actor: "solar-flit",
+                    person: "solar-jophiel"
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "solar-return-bell",
+                      place: "solar-bell-court"
+                    }
+                  }
+                ]
+              }
+            ],
+            values: {
+              "solar-return-bell": 3
+            }
+          }
+        },
+        items: {
+          "solar-return-bell": {
+            name: "Temple Bell",
+            seed: "An indigo cord is knotted through its bronze crown. The loop fits the eastern bracket in the Solar Temple\u2019s Bell Court.",
+            holder: "clearing",
+            art: "assets/solar-temple/return-bell.webp",
+            scatterOutside: [
+              "clearing",
+              "forest-cottage",
+              "greek-harbor",
+              "willows-landing"
+            ],
+            recoverTo: "clearing"
+          }
+        },
+        routes: [],
+        choices: [
+          {
+            id: "solar-flit-acquaintance",
+            subject: "solar-flit",
+            at: "solar-cloud-landing",
+            on: "talk",
+            humanOnly: true,
+            repeats: true,
+            text: "\u201CHave you seen Jophiel? There\u2019s a current just below his practice court that could lift him clear over the wall. If you speak with him, come tell me.\u201D",
+            requires: [
+              {
+                kind: "not",
+                condition: {
+                  kind: "trusted",
+                  actor: "solar-flit",
+                  min: 1
+                }
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 1
+              }
+            ]
+          },
+          {
+            id: "solar-flit-introduction",
+            subject: "solar-flit",
+            at: "solar-cloud-landing",
+            on: "talk",
+            humanOnly: true,
+            repeats: true,
+            text: "Flit folds a wing to make room. \u201CYou spoke with Jophiel! Meet me at Divine Heights. I\u2019ll take you up through the clouds.\u201D",
+            requires: [
+              {
+                kind: "trusted",
+                actor: "solar-flit",
+                min: 1
+              },
+              {
+                kind: "talked",
+                person: "solar-jophiel"
+              },
+              {
+                kind: "not",
+                condition: {
+                  kind: "trusted",
+                  actor: "solar-flit",
+                  min: 2
+                }
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 2
+              }
+            ]
+          },
+          {
+            id: "solar-jophiel-acquaintance",
+            subject: "solar-jophiel",
+            at: "solar-practice-court",
+            on: "talk",
+            humanOnly: true,
+            repeats: true,
+            text: "Jophiel coils the skipping rope. \u201CChamuel keeps the count in his ledger. Speak to him. I\u2019ll have time to hear how he is after this set.\u201D",
+            requires: [
+              {
+                kind: "not",
+                condition: {
+                  kind: "trusted",
+                  actor: "solar-jophiel",
+                  min: 1
+                }
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 1
+              }
+            ]
+          },
+          {
+            id: "solar-jophiel-introduction",
+            subject: "solar-jophiel",
+            at: "solar-practice-court",
+            on: "talk",
+            humanOnly: true,
+            repeats: true,
+            text: "\u201CSo you\u2019ve spoken with Chamuel.\u201D Jophiel hands you the loose end of the rope. \u201CAt the Divine Heights, hold on to this. I\u2019ll take you up nice and slow.\u201D",
+            requires: [
+              {
+                kind: "trusted",
+                actor: "solar-jophiel",
+                min: 1
+              },
+              {
+                kind: "talked",
+                person: "solar-chamuel"
+              },
+              {
+                kind: "not",
+                condition: {
+                  kind: "trusted",
+                  actor: "solar-jophiel",
+                  min: 2
+                }
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 2
+              }
+            ]
+          },
+          {
+            id: "solar-chamuel-acquaintance",
+            subject: "solar-chamuel",
+            at: "solar-ledger-arcade",
+            on: "talk",
+            humanOnly: true,
+            repeats: true,
+            text: "Chamuel leaves space beside your name. \u201CIf you speak with Samael, come back to me. I have a line for the people who know us both.\u201D",
+            requires: [
+              {
+                kind: "not",
+                condition: {
+                  kind: "trusted",
+                  actor: "solar-chamuel",
+                  min: 1
+                }
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 1
+              }
+            ]
+          },
+          {
+            id: "solar-chamuel-introduction",
+            subject: "solar-chamuel",
+            at: "solar-ledger-arcade",
+            on: "talk",
+            humanOnly: true,
+            repeats: true,
+            text: "Chamuel draws a fine line between your name and Samael\u2019s. \u201CThere. If you\u2019re beside me at the Divine Heights, there\u2019s room under my wing.\u201D",
+            requires: [
+              {
+                kind: "trusted",
+                actor: "solar-chamuel",
+                min: 1
+              },
+              {
+                kind: "talked",
+                person: "solar-samael"
+              },
+              {
+                kind: "not",
+                condition: {
+                  kind: "trusted",
+                  actor: "solar-chamuel",
+                  min: 2
+                }
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 2
+              }
+            ]
+          },
+          {
+            id: "solar-samael-acquaintance",
+            subject: "solar-samael",
+            at: "solar-bell-court",
+            on: "talk",
+            humanOnly: true,
+            repeats: true,
+            text: "Samael lifts his hand as if listening for the hour. \u201CThere\u2019s a Keeper with a clock for a face. Speak with the Keeper, then come back. I\u2019d like to know someone who knows us both.\u201D",
+            requires: [
+              {
+                kind: "not",
+                condition: {
+                  kind: "trusted",
+                  actor: "solar-samael",
+                  min: 1
+                }
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 1
+              }
+            ]
+          },
+          {
+            id: "solar-samael-introduction",
+            subject: "solar-samael",
+            at: "solar-bell-court",
+            on: "talk",
+            humanOnly: true,
+            repeats: true,
+            text: "\u201CYou\u2019ve spoken with the Keeper too.\u201D Samael turns his purple wing aside. \u201CCome with me from Divine Heights. I\u2019ll show you the way home.\u201D",
+            requires: [
+              {
+                kind: "trusted",
+                actor: "solar-samael",
+                min: 1
+              },
+              {
+                kind: "talked",
+                person: "keeper"
+              },
+              {
+                kind: "not",
+                condition: {
+                  kind: "trusted",
+                  actor: "solar-samael",
+                  min: 2
+                }
+              }
+            ],
+            effects: [
+              {
+                kind: "trust",
+                level: 2
+              }
+            ]
+          }
+        ],
+        bridge: {
+          id: "divine-heights-solar-temple",
+          description: "A trusted angel can carry a companion from the Divine Heights to Cloud Landing. Steps under the landing lead back down."
+        },
+        crossings: [
+          {
+            id: "divine-heights-cloud-landing",
+            from: "greek-divine-heights",
+            to: "solar-cloud-landing",
+            travelers: "any",
+            guides: [
+              "solar-samael",
+              "solar-chamuel",
+              "solar-jophiel",
+              "solar-flit"
+            ],
+            travel: "over the cloud bank",
+            requires: [],
+            scenery: {
+              open: "The angel spreads their wings. Pair them with Cloud Landing to fly up together.",
+              closed: "Look for Flit and Jophiel at the Divine Heights before noon. A temple angel who trusts you can carry you to Cloud Landing."
+            }
+          },
+          {
+            id: "cloud-landing-divine-heights",
+            from: "solar-cloud-landing",
+            to: "greek-divine-heights",
+            travelers: "any",
+            travel: "down the cloud stair",
+            requires: [],
+            scenery: {
+              open: "A stair winds down from the landing to the Divine Heights."
+            }
+          }
+        ]
       }
     ]
   };
@@ -26916,6 +27650,35 @@
   function companySource(s, c) {
     const source2 = s.log.find((e) => e.seq === c.company);
     return !source2 || source2.kind === "action" && source2.verb === "talk" && !source2.generated && [source2.actorId, source2.targetId].sort().join() === c.actors.join();
+  }
+
+  // v2/card-game/world/company.mjs
+  var coreActors = [.../* @__PURE__ */ new Set([...humanAvatarIds, ...Object.keys(forest_default.people)])];
+  var core = new Set(coreActors);
+  var needsTrust = (id, other) => id !== other && (core.has(id) || core.has(other));
+  function startingTrust(id, actors2) {
+    return Object.fromEntries(
+      (core.has(id) ? actors2 : coreActors).filter((other) => id !== other).map((other) => [other, 0])
+    );
+  }
+  function addTrustLinks(actors2, id) {
+    for (const [other, actor2] of Object.entries(actors2))
+      if (needsTrust(id, other)) actor2.trust[id] ??= 0;
+  }
+  function compactTrust(actors2) {
+    for (const [id, actor2] of Object.entries(actors2))
+      for (const [other, value] of Object.entries(actor2?.trust ?? {}))
+        if (value === 0 && id !== other && Object.hasOwn(actors2, other) && !needsTrust(id, other))
+          delete actor2.trust[other];
+  }
+  var ACCOMPANY_TRUST = 2;
+  function validTrust(actors2, id, trust, actorCount) {
+    if (!trust || typeof trust !== "object" || Array.isArray(trust)) return false;
+    const peers = Object.keys(trust);
+    const complete = core.has(id) ? peers.length === actorCount - 1 : coreActors.every((other) => Object.hasOwn(trust, other));
+    return complete && peers.every(
+      (other) => other !== id && Object.hasOwn(actors2, other) && Number.isInteger(trust[other]) && trust[other] >= 0 && trust[other] <= 3
+    );
   }
 
   // v2/card-game/weather.json
@@ -27785,7 +28548,7 @@
       case "talked":
         return talkedDirectly(
           s,
-          actor2 || senses2?.player || currentActor(s),
+          c.actor ?? (actor2 || senses2?.player || currentActor(s)),
           c.person
         );
       case "knows": {
@@ -27907,12 +28670,22 @@
   var signalReady = (s, c, senses2) => (c.signal?.while || []).every((r) => conditionMet(s, r, senses2, c.packId));
   var windowOpen = (s, c) => !c.signal || (c.signal.opens === null ? crossingState(s, c.id)?.phase === c.signal.steps.length : s.turn < (crossingState(s, c.id)?.until ?? 0));
   var VOYAGE_WAITS = /* @__PURE__ */ new Set(["daylight", "clock", "weather", "ship_at"]);
-  var crossingOpen = (s, c, senses2, actor2 = senses2?.player ?? null, voyage = false) => (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) && entityActive(s, c.from) && entityActive(s, c.to) && (c.transport ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from : windowOpen(s, c) && signalReady(s, c, senses2)) && c.requires.every(
+  function canGuideCrossing(s, c, traveler, guide) {
+    const resident2 = s.actors[guide];
+    return c.guides.includes(guide) && resident2?.place === c.from && !resident2.sleeping && !resident2.fate && entityActive(s, guide) && conditionMet(
+      s,
+      { kind: "trusted", actor: guide, min: ACCOMPANY_TRUST },
+      null,
+      c.packId,
+      traveler
+    );
+  }
+  var crossingOpen = (s, c, senses2, actor2 = senses2?.player ?? null, voyage = false, withGuide = true) => (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) && entityActive(s, c.from) && entityActive(s, c.to) && (!c.guides || c.guides.includes(actor2) || withGuide && c.guides.some((guide) => canGuideCrossing(s, c, actor2, guide))) && (c.transport ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from : windowOpen(s, c) && signalReady(s, c, senses2)) && c.requires.every(
     (r) => voyage && VOYAGE_WAITS.has(r.kind) || conditionMet(s, r, senses2, c.packId, actor2)
   );
   var mayCross = (c, actor2, senses2) => c.travelers === "any" || actor2 === senses2.player || actor2 === BOARDY || senses2.humanActors?.includes(actor2) || humanAvatarIds.includes(actor2);
-  var crossingExits = (s, place, actor2, senses2, voyage = false) => crossings.filter(
-    (c) => c.from === place && mayCross(c, actor2, senses2) && crossingOpen(s, c, senses2, actor2, voyage) && (!c.transport || knowsLaneFrom(s, c.transport, c.from, actor2))
+  var crossingExits = (s, place, actor2, senses2, voyage = false, withGuide = false) => crossings.filter(
+    (c) => c.from === place && mayCross(c, actor2, senses2) && crossingOpen(s, c, senses2, actor2, voyage, withGuide) && (!c.transport || knowsLaneFrom(s, c.transport, c.from, actor2))
   ).map((c) => c.transport ? transports[c.transport].place : c.to);
   var packDiscovered = (s, packId) => packId === ELYSIUM_PACK && humanAvatarIds.some((id) => s.actors[id]?.visited?.includes(ELYSIUM_ENTRY)) || crossings.some(
     (c) => c.packId === packId && isPackPlace(c.to) && crossingState(s, c.id)?.discovered
@@ -28312,7 +29085,7 @@
   var article = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
   var callWords = (want, name) => `call the ship: hold ${name("cloth")} at ${name(want.target)} while ${name("lamp")} burns on the ground there`;
   function met(world, id, want) {
-    if (want.kind === "connect") return false;
+    if (want.kind === "connect" || want.step?.verb === "talk") return false;
     if (want.step?.verb === "call") return false;
     const here2 = world.actors[id].place;
     if (want.kind === "item")
@@ -28354,6 +29127,7 @@
     const said = stepGoal(world, want, listener ?? id);
     const name = nameOf3(said.target);
     const help = listener && offerFrom(world, listener) === id ? " I would be glad of your help." : "";
+    if (said.step?.verb === "talk") return `I want to talk with ${name}.${help}`;
     if (said.step?.verb === "lay")
       return `I want ${said.step.items.map((item) => article(nameOf3(item))).join(", ")} laid in ${name}.${help}`;
     if (said.step?.verb === "call") return `I want you to ${callWords(said, nameOf3)}.${help}`;
@@ -28747,34 +29521,6 @@
     (a) => (a.dwellUntil === void 0 || Number.isSafeInteger(a.dwellUntil) && a.dwellUntil > 0 && a.dwellUntil <= s.turn + MAX_DWELL) && (a.stay === void 0 || Object.keys(a.stay).sort().join() === "at,until" && typeof a.stay.at === "string" && Number.isSafeInteger(a.stay.until) && a.stay.until > 0 && a.stay.until < s.turn + HOME_STAY_TURNS + HOME_STAY_SPREAD) && (a.attend === void 0 || Object.keys(a.attend).sort().join() === "since,until" && Number.isSafeInteger(a.attend.since) && Number.isSafeInteger(a.attend.until) && a.attend.since >= 0 && a.attend.since <= s.turn && a.attend.until > a.attend.since && a.attend.until <= a.attend.since + ATTEND_CAP)
   );
 
-  // v2/card-game/world/company.mjs
-  var coreActors = [.../* @__PURE__ */ new Set([...humanAvatarIds, ...Object.keys(forest_default.people)])];
-  var core = new Set(coreActors);
-  var needsTrust = (id, other) => id !== other && (core.has(id) || core.has(other));
-  function startingTrust(id, actors2) {
-    return Object.fromEntries(
-      (core.has(id) ? actors2 : coreActors).filter((other) => id !== other).map((other) => [other, 0])
-    );
-  }
-  function addTrustLinks(actors2, id) {
-    for (const [other, actor2] of Object.entries(actors2))
-      if (needsTrust(id, other)) actor2.trust[id] ??= 0;
-  }
-  function compactTrust(actors2) {
-    for (const [id, actor2] of Object.entries(actors2))
-      for (const [other, value] of Object.entries(actor2?.trust ?? {}))
-        if (value === 0 && id !== other && Object.hasOwn(actors2, other) && !needsTrust(id, other))
-          delete actor2.trust[other];
-  }
-  function validTrust(actors2, id, trust, actorCount) {
-    if (!trust || typeof trust !== "object" || Array.isArray(trust)) return false;
-    const peers = Object.keys(trust);
-    const complete = core.has(id) ? peers.length === actorCount - 1 : coreActors.every((other) => Object.hasOwn(trust, other));
-    return complete && peers.every(
-      (other) => other !== id && Object.hasOwn(actors2, other) && Number.isInteger(trust[other]) && trust[other] >= 0 && trust[other] <= 3
-    );
-  }
-
   // v2/card-game/world/rumours.mjs
   var RUMOURS_HELD = 3;
   var TELL_FAILS = 2;
@@ -29061,13 +29807,14 @@
   }
   function questMet(s, actor2, want, talk, action) {
     if (!want) return false;
-    if (want.step) return stepMet(s, actor2, want, action);
+    const conversation = want.step?.verb === "talk";
+    if (want.step && !conversation) return stepMet(s, actor2, want, action);
     if (want.kind === "connect") return introduced(s, actor2, talk);
     if (want.kind === "item")
       return holdsAsWanted(s, actor2, want) || want.lit === void 0 && action?.kind === "give" && action.accepted === true && action.target === actor2 && matchesWantedItem(want, action.item);
     if (want.kind === "place") return s.actors[actor2].place === want.target;
     return Boolean(
-      s.actors[want.target]?.place === s.actors[actor2].place && (talk ? talk.actor === actor2 && talk.target === want.target || talk.actor === want.target && talk.target === actor2 : action?.led?.includes(actor2) && entityActive(s, want.target))
+      s.actors[want.target]?.place === s.actors[actor2].place && (talk ? talk.actor === actor2 && talk.target === want.target || talk.actor === want.target && talk.target === actor2 : !conversation && action?.led?.includes(actor2) && entityActive(s, want.target))
     );
   }
   function holdsAsWanted(s, actor2, want) {
@@ -29088,6 +29835,7 @@
   var STEP_CARDS = { give: ["to"], bring: ["to", "at"] };
   function validStep(s, w, id) {
     const { verb, ...cards } = w.step;
+    if (verb === "talk") return w.kind === "person" && !Object.keys(cards).length;
     if (verb === "call")
       return w.kind === "place" && Object.keys(cards).join() === "crossing" && crossings.some((c) => c.id === cards.crossing && c.from === w.target && c.unlockWhen?.length);
     if (verb === "lay")
@@ -29437,13 +30185,16 @@
       const effects = Array.isArray(c.effects) ? c.effects : [];
       if (c.repeats === true && c.on === "talk" && effects.length === 1 && effects[0].kind === "fetch_item")
         continue;
+      const [bond] = effects;
+      if (c.repeats === true && c.on === "talk" && c.humanOnly && effects.length === 1 && bond.kind === "trust" && c.requires?.some((r) => r.kind === "not" && r.condition?.kind === "trusted" && r.condition.actor === c.subject && r.condition.min === bond.level))
+        continue;
       const made2 = effects.filter((e) => e.kind === "drop_item");
       const consumed = effects.filter((e) => e.kind === "retire_item");
       const servesSupply = effects.length === 1 && consumed.length === 1 && !consumed[0].forGood && owns5(items2, consumed[0].item);
       const makesSupply = made2.length === 1 && Boolean(items2[made2[0].item]?.home) && effects.every((e) => ["retire_item", "drop_item", "set_flag"].includes(e.kind));
       check(
         c.repeats === true && c.on === "give" && (servesSupply || makesSupply),
-        `choice ${c.id} repeats only as a give that uses or restores a supply, or a talk that fetches one thing`
+        `choice ${c.id} repeats only as a give that uses or restores a supply, or a talk that fetches one thing or establishes personal trust`
       );
       for (const e of consumed)
         check(
@@ -29880,6 +30631,7 @@
           "exits",
           "backdrop",
           "backdrops",
+          "homeScene",
           "art",
           "music",
           "musicMode",
@@ -29908,10 +30660,17 @@
         `place ${id} exits must name other places in this pack`
       );
       media(p.backdrop, `place ${id} backdrop`);
+      if (p.homeScene !== void 0) {
+        const scene = p.homeScene;
+        check(
+          keysOk(scene, ["actor", "backdrop"]) && owns6(avatars, scene.actor) && avatars[scene.actor].home === id && mediaPathOk(pack.id, scene.backdrop),
+          `place ${id} homeScene needs its own resident and a painting in this pack`
+        );
+      }
       if (p.backdrops !== void 0)
         check(
           Array.isArray(p.backdrops) && p.backdrops.length > 0 && p.backdrops.length <= 8 && p.backdrops.every(
-            (b) => keysOk(b, ["backdrop", "requires"]) && mediaPathOk(pack.id, b.backdrop) && Array.isArray(b.requires) && b.requires.length > 0
+            (b) => keysOk(b, ["backdrop", "requires", "homeBackdrop"]) && (b.homeBackdrop === void 0 || p.homeScene && mediaPathOk(pack.id, b.homeBackdrop)) && mediaPathOk(pack.id, b.backdrop) && Array.isArray(b.requires) && b.requires.length > 0
           ),
           `place ${id} backdrops need a backdrop in this pack and saved conditions`
         );
@@ -29976,7 +30735,7 @@
       );
     }
     const wantOk = (w, id) => keysOk(w, ["kind", "target", "step", "minTrust"]) && (w.minTrust === void 0 || intOk(w.minTrust, 1, 3)) && // An eat quest (rules 102): eat or drink one, somewhere, with someone.
-    (w.step === void 0 || w.kind === "place" && w.step.verb === "lay" && keysOk(w.step, ["verb", "items", "finish"]) && Array.isArray(w.step.items) && intOk(w.step.items.length, 1, 3) && new Set(w.step.items).size === w.step.items.length && w.step.items.every(
+    (w.step === void 0 || w.kind === "person" && keysOk(w.step, ["verb"]) && w.step.verb === "talk" || w.kind === "place" && w.step.verb === "lay" && keysOk(w.step, ["verb", "items", "finish"]) && Array.isArray(w.step.items) && intOk(w.step.items.length, 1, 3) && new Set(w.step.items).size === w.step.items.length && w.step.items.every(
       (item) => owns6(items2, item) || hub2.items.includes(item)
     ) && (w.step.finish === void 0 || idOk4(w.step.finish)) || w.kind === "item" && avatars[id]?.watchItem && keysOk(w.step, ["verb", "to"]) && w.step.verb === "give" && w.step.to !== id && owns6(avatars, w.step.to) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns6(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns6(places2, w.step.at))) && (w.kind === "item" ? owns6(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns6(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns6(avatars, w.target) || hub2.avatars.includes(w.target)));
     for (const [id, a] of Object.entries(avatars)) {
@@ -30000,6 +30759,7 @@
           "prophesies",
           "doomCard",
           "homeWhen",
+          "visits",
           "watchItem",
           "passWhen",
           "appearsWhen",
@@ -30182,7 +30942,7 @@
             ok = keysOk(c, ["kind", "key", "value"]) && idOk4(c.key) && typeof c.value === "boolean";
             break;
           case "talked":
-            ok = keysOk(c, ["kind", "person"]) && owns6(avatars, c.person);
+            ok = keysOk(c, ["kind", "person", "actor"]) && (owns6(avatars, c.person) || hub2.avatars.includes(c.person)) && (c.actor === void 0 || owns6(avatars, c.actor) && c.actor !== c.person);
             break;
           case "beaten":
             ok = keysOk(c, ["kind", "actor"]) && owns6(avatars, c.actor);
@@ -30275,7 +31035,7 @@
         `${what} must use the closed condition vocabulary with valid references`
       );
     };
-    const savedCondition = (c, scope) => c?.kind === "any" ? Array.isArray(c.conditions) && c.conditions.every((r) => savedCondition(r, scope)) : c?.kind === "not" ? savedCondition(c.condition, scope) : scope === "route" && c?.kind === "light" && hub2.items.includes(c.item) || [
+    const savedCondition = (c, scope) => c?.kind === "any" ? Array.isArray(c.conditions) && c.conditions.every((r) => savedCondition(r, scope)) : c?.kind === "not" ? savedCondition(c.condition, scope) : scope === "route" && c?.kind === "light" && hub2.items.includes(c.item) || (scope === "traveler" || scope === "humanChoice") && c?.kind === "trusted" || [
       "clock",
       "actor_at",
       "traveler_is",
@@ -30315,13 +31075,12 @@
         if ([
           "trusted",
           "traveler_is",
-          "talked",
           "knows",
           "upgraded",
           "in_hand",
           "held",
           "actor_at"
-        ].includes(c?.kind) || c?.kind === "holding" && c.role === "actor")
+        ].includes(c?.kind) || c?.kind === "talked" && !c.actor || c?.kind === "holding" && c.role === "actor")
           return c.kind;
         const inner = travelerKind(
           c?.kind === "not" ? [c.condition] : c?.conditions
@@ -30342,7 +31101,7 @@
         cs.forEach((c) => {
           condition(c, what);
           check(
-            !persistent || savedCondition(c, scope) || (scope === "traveler" || scope === "humanChoice") && c?.kind === "trusted",
+            !persistent || savedCondition(c, scope),
             `${what} must use saved state or human presence conditions`
           );
         });
@@ -30377,6 +31136,13 @@
       check(owns6(places2, a.home) || mountedPlaces.includes(a.home), `avatar ${id} needs a home place in this pack`);
       check(prophesiesOk(a, id, items2), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
+      if (a.visits !== void 0) {
+        const visit = a.visits;
+        check(
+          keysOk(visit, ["at", "from", "to"]) && (owns6(places2, visit.at) || mountedPlaces.includes(visit.at) || hub2.places.includes(visit.at)) && intOk(visit.from, 0, 47) && intOk(visit.to, 0, 47) && visit.from !== visit.to,
+          `avatar ${id} needs a visit with a known place and clock window`
+        );
+      }
       if (a.homeWhen !== void 0) {
         check(
           keysOk(a.homeWhen, ["place", "requires", "withActor"]) && (a.homeWhen.withActor === void 0 || a.homeWhen.withActor !== id && owns6(avatars, a.homeWhen.withActor)) && owns6(places2, a.homeWhen?.place) && Array.isArray(a.homeWhen?.requires) && a.homeWhen.requires.length >= 1 && a.homeWhen.requires.length <= 4,
@@ -30789,6 +31555,7 @@
           "from",
           "to",
           "travelers",
+          "guides",
           "travel",
           "signal",
           "unlockWhen",
@@ -30808,6 +31575,11 @@
       const toOwnPack = owns6(places2, c.to);
       const transportDocks = owns6(pack.transports, c.transport) ? pack.transports[c.transport].docks : [];
       const boardsTransport = Array.isArray(transportDocks) && c.from !== c.to && transportDocks.includes(c.from) && transportDocks.includes(c.to);
+      if (c.guides !== void 0)
+        check(
+          c.travelers === "any" && !c.transport && castListOk(c.guides, (id) => owns6(avatars, id)),
+          `${name} guides must be distinct resident avatars on a walkable crossing`
+        );
       if (c.transport !== void 0)
         check(boardsTransport, `${name} has an invalid transport`);
       check(
@@ -31070,6 +31842,7 @@
   );
   var isPackActor = (id) => Object.hasOwn(packPeople, id) && !humanAvatar(id);
   var isPackPlace = (id) => Object.hasOwn(packPlaces, id);
+  var entranceGuides = new Set(crossings.flatMap((c) => c.guides || []));
   var packOf = (id) => packDefinition(entities[id]?.packId);
   var resident = (id) => packPeople[id] || null;
   var anchor = (id) => (packPeople[id] ?? forest_default.people[id])?.anchored;
@@ -31123,8 +31896,9 @@
       packDefinitions.flatMap((pack) => [
         ...Object.values(pack.places).flatMap((p) => [
           p.backdrop,
+          p.homeScene?.backdrop,
           p.art,
-          ...(p.backdrops || []).map((b) => b.backdrop)
+          ...(p.backdrops || []).flatMap((b) => [b.backdrop, b.homeBackdrop])
         ]),
         ...Object.values(pack.items || {}).flatMap((i) => [
           i.art,
@@ -32362,7 +33136,7 @@
     ...factionLines(s, place, nameOf2)
   ].filter(Boolean).join(" ");
   var homeVoyage = false;
-  function rawOrdinaryExits(s, place, actor2, previous) {
+  function rawOrdinaryExits(s, place, actor2, previous, withGuide) {
     return [
       .../* @__PURE__ */ new Set([
         ...baseExits(s, place),
@@ -32372,18 +33146,19 @@
           place,
           actor2,
           sensesFor(s),
-          homeVoyage && previous != null && transportPlace(place)
+          homeVoyage && previous != null && transportPlace(place),
+          withGuide
         ),
         ...transportExits(s, place, previous, actor2),
         ...packExits(s, place, actor2)
       ])
     ];
   }
-  function ordinaryExits(s, place, actor2, previous) {
-    return limitedExits(s, place, rawOrdinaryExits(s, place, actor2, previous));
+  function ordinaryExits(s, place, actor2, previous, withGuide) {
+    return limitedExits(s, place, rawOrdinaryExits(s, place, actor2, previous, withGuide));
   }
-  function exits(s, place, actor2 = null, previous = null) {
-    const ways2 = [...ordinaryExits(s, place, actor2, previous)];
+  function exits(s, place, actor2 = null, previous = null, withGuide = false) {
+    const ways2 = [...ordinaryExits(s, place, actor2, previous, withGuide)];
     for (const to of guardedExits(s, place))
       if (!ways2.includes(to)) ways2.push(to);
     const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor2, to) && personalRouteOpen(s, place, to, actor2 || currentActor(s)) && !guardOf(s, place, to, actor2);
@@ -32701,6 +33476,7 @@
     if (step?.verb === "wait") return `wait ${near("at", want.target)}`;
     if (step?.verb === "rest")
       return approach2 && !cold ? `${approach2} ${what} and rest there` : `rest ${near("at", want.target)}`;
+    if (step?.verb === "talk") return `talk with ${what}`;
     if (step?.verb === "depart") return `see ${what} depart`;
     if (step) return act;
     if (cold) return SEEK[want.kind] ?? SEEK.person;
@@ -34702,6 +35478,7 @@
         }
         settleWatchWants(s);
       }
+      if (greekRevision < 85) reconcileScyllaLanes(s);
     }
     forgetPlaceCards(s, leftHome);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -34901,6 +35678,34 @@
     forgetRouteEdges(s, /* @__PURE__ */ new Set(["greek-aulis>greek-gate", "greek-gate>greek-aulis"]));
     for (const [id, actor2] of Object.entries(s.actors))
       if (actor2.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-pagasae");
+  }
+  var movedScyllaLanes = [
+    [["greek-pagasae", "greek-aulis"], ["greek-tauris", "greek-aulis"]],
+    [["greek-lemnos", "greek-troy-beach"], ["greek-thrace", "greek-troy-beach"]]
+  ];
+  function reconcileScyllaLanes(s) {
+    const scylla = transports["greek-scylla"];
+    for (const [[a, b], [c, d]] of movedScyllaLanes) {
+      const old = new Set([seaEdge(a, b), seaEdge(b, a)].map((e) => e.join(">")));
+      const knew = Object.entries(s.routeKnowledge || {}).filter(([, edges]) => Array.isArray(edges) && edges.some((e) => Array.isArray(e) && old.has(e.join(">")))).map(([actor2]) => actor2);
+      forgetRouteEdges(s, old);
+      for (const actor2 of knew) learnLane(s, actor2, c, d);
+    }
+    for (const [id, actor2] of Object.entries(s.actors))
+      if (actor2.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-tauris");
+    const ship = s.transports?.["greek-scylla"];
+    if (!scylla || ship?.version !== TRANSPORT_VERSION || ship.destination === null || lanesFrom(scylla, ship.dock).includes(ship.destination))
+      return;
+    const riders = Object.keys(s.actors).filter((id) => s.actors[id].place === scylla.place && entityEnabled(s, id, true)).sort();
+    s.transports["greek-scylla"] = {
+      version: TRANSPORT_VERSION,
+      phase: riders.length ? "arrived" : "docked",
+      dock: ship.dock,
+      destination: null,
+      riders,
+      since: s.turn,
+      recall: null
+    };
   }
   function reconcileMarathonRoad(s) {
     const marathon = "greek-marathon";
@@ -36388,6 +37193,10 @@
     "ada"
   ]);
   var residentSleepArt = [
+    "solar-samael",
+    "solar-chamuel",
+    "solar-jophiel",
+    "solar-flit",
     "greek-ismene",
     "greek-creon",
     "greek-elder",
@@ -37028,6 +37837,15 @@
   var playerShadeAssets = [...shades.values()];
   var playerFateArtAssets = [...playerShadeAssets, grave];
   var playerGraveArt = (world, id) => shades.has(id) && world?.actors?.[id]?.fate?.state === "grave" ? `./${grave}` : void 0;
+
+  // v2/card-game/mood-art.mjs
+  var solarMoods = Object.fromEntries(
+    ["samael", "chamuel", "jophiel", "flit"].map((name) => [
+      `solar-${name}`,
+      { happy: `assets/solar-temple/${name}-happy.webp`, sad: `assets/solar-temple/${name}-sad.webp` }
+    ])
+  );
+  var residentMoodAssets = Object.values(solarMoods).flatMap(Object.values);
 
   // v2/card-game/rarity-portraits.mjs
   var appearances = {
@@ -37778,6 +38596,62 @@
           "hit",
           "guard"
         ]
+      },
+      {
+        stem: "solar-samael",
+        actorIds: [
+          "solar-samael"
+        ],
+        name: "Samael",
+        reference: "assets/solar-temple/samael.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "solar-chamuel",
+        actorIds: [
+          "solar-chamuel"
+        ],
+        name: "Chamuel",
+        reference: "assets/solar-temple/chamuel.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "solar-jophiel",
+        actorIds: [
+          "solar-jophiel"
+        ],
+        name: "Jophiel",
+        reference: "assets/solar-temple/jophiel.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "solar-flit",
+        actorIds: [
+          "solar-flit"
+        ],
+        name: "Flit",
+        reference: "assets/solar-temple/flit.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
       }
     ]
   };
@@ -37860,6 +38734,9 @@
       )
     ],
     left: [
+      ...["samael", "chamuel", "jophiel", "flit"].flatMap(
+        (name) => ["", "-happy", "-sad"].map((pose) => `assets/solar-temple/${name}${pose}.webp`)
+      ),
       ...tiresiasPortraitAssets,
       tiresiasRoadPortrait,
       "assets/greek-drama/oedipus-blind.webp",
@@ -38109,22 +38986,37 @@
         b.requires
       ) : b.requires.every((c) => conditionMet(world, c, null))
     );
-    return match?.backdrop || null;
+    return match || null;
   }
   var baseBackdrop = (world, id) => packPlaces[id]?.backdrop || world?.actors && places[id]?.backdrop || null;
-  function backdrop(id, world = null) {
-    const variant = world?.actors && visibleCrossing(world, id)?.scenery.backdrop;
-    const file = variant ? daylightBackdrop(world, id, variant) : placeBackdrop(world, id);
+  function occupiedHomeScene(world, place, covered) {
+    const scene = packPlaces[place]?.homeScene;
+    const actor2 = world?.actors?.[scene?.actor];
+    if (!scene || actor2?.place !== place || covered?.(scene.actor)) return null;
+    if (actor2.sleeping || actor2.guarding || actor2.fate || world.standoffs?.some((fight2) => fight2.location === place)) return null;
+    return entityActive(world, scene.actor) ? scene : null;
+  }
+  function stagePainting(world, id, covered) {
+    const crossing = world?.actors && visibleCrossing(world, id)?.scenery.backdrop;
+    return crossing ? { file: daylightBackdrop(world, id, crossing), resident: null } : roomPainting(world, id, covered);
+  }
+  function backdrop(id, world = null, covered) {
+    const { file } = stagePainting(world, id, covered);
     return file ? `./${file}` : `./assets/${id}.png`;
   }
-  function placeBackdrop(world, id) {
-    return stateBackdrop(world, id) || daylightBackdrop(world, id, baseBackdrop(world, id));
+  function roomPainting(world, id, covered) {
+    const state = stateBackdrop(world, id);
+    const home = occupiedHomeScene(world, id, covered);
+    const occupied = home && (state ? state.homeBackdrop : home.backdrop);
+    const source2 = occupied || state?.backdrop || baseBackdrop(world, id);
+    const file = state ? source2 : daylightBackdrop(world, id, source2);
+    return { file, resident: occupied && file === occupied ? home.actor : null };
   }
   var visibleCrossing = (world, place) => crossings.find(
     (c) => c.from === place && (c.scenery?.overlay || c.scenery?.backdrop) && crossingOpen(world, c, senses)
   );
   function locationVariant(world, id) {
-    const hub2 = !packPlaces[id] && places[id]?.backdrops ? stateBackdrop(world, id) || baseBackdrop(world, id) : null;
+    const hub2 = !packPlaces[id] && places[id]?.backdrops ? stateBackdrop(world, id)?.backdrop || baseBackdrop(world, id) : null;
     const crossing = visibleCrossing(world, id)?.id || hub2?.replace(/^.*\/|\.\w+$/g, "") || "base";
     const weather = locationWeather(world, id);
     const variant = weather ? `${crossing}:${weather.variant}` : crossing;
@@ -38179,7 +39071,7 @@
       )
     );
   }
-  function currentScene(world, lineIndex = null, { hold = false, seq = null, review = false } = {}) {
+  function currentScene(world, lineIndex = null, { hold = false, seq = null, review = false, covered } = {}) {
     const lines = sceneLines(world);
     const chosen = lines.find(
       (e) => seq === null ? e.index === lineIndex : e.seq === seq
@@ -38189,7 +39081,7 @@
     const previous = line ? lines.findLast((e) => e.index < line.index && e.index >= start) || null : null;
     return {
       locationId: world.actors[currentActor(world)].place,
-      background: backdrop(world.actors[currentActor(world)].place, world),
+      background: backdrop(world.actors[currentActor(world)].place, world, covered),
       variant: locationVariant(world, world.actors[currentActor(world)].place),
       overlay: locationOverlay(world, world.actors[currentActor(world)].place),
       weather: locationWeather(world, world.actors[currentActor(world)].place),

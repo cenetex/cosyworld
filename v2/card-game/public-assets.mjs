@@ -13,6 +13,7 @@ import { stageAmbienceAssets } from "./stage-light.mjs";
 import { rarityPortraitAssets } from "./rarity-portraits.mjs";
 import { tiresiasPortraitAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
 import { castCombatAssets } from "./cast-combat-art.mjs";
+import { residentMoodAssets } from "./mood-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { BENCH, SCENE } from "./settings-cards.mjs";
 import { playerFateArtAssets } from "./player-fate-art.mjs";
@@ -133,6 +134,7 @@ const files = [
   "assets/rest/short-rest.webp",
   "assets/rest/long-rest.webp",
   "mood-art.mjs",
+  ...residentMoodAssets,
   "mood.mjs",
   "sleep-portraits.mjs",
   ...sleepPortraitAssets,

@@ -55,6 +55,9 @@ const groups = {
     ),
   ],
   left: [
+    ...["samael", "chamuel", "jophiel", "flit"].flatMap((name) =>
+      ["", "-happy", "-sad"].map((pose) => `assets/solar-temple/${name}${pose}.webp`),
+    ),
     ...tiresiasPortraitAssets,
     tiresiasRoadPortrait,
     "assets/greek-drama/oedipus-blind.webp",

@@ -19,6 +19,13 @@ import { ACADEMY, academyRooms } from "../v2/card-game/world/academy-layout.mjs"
 
 const TOWNS = {
   ratiradio: ["ratiradio-staff-kitchen", "ratiradio-dispatch-window", "ratiradio-listening-room", "ratiradio-broadcast-booth"].filter((id) => packPlaces[id]),
+  "solar-temple": [
+    "solar-sun-gate",
+    "solar-ledger-arcade",
+    "solar-practice-court",
+    "solar-cloud-landing",
+    "solar-bell-court",
+  ],
   "wine-dark-harbor": ["greek-harbor"],
   argolid: [
     "greek-argolid-road",

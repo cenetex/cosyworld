@@ -6,8 +6,8 @@ const door = (pack) => pack.routes.find((r) => r.to === "greek-underworld");
 const hasOpened = (node) => node?.kind === "box_opened" || Boolean(node && typeof node === "object" && Object.values(node).some(hasOpened));
 
 describe("current content in historical shared engines", () => {
-  it("retains the live door condition before rules324 and preserves the new permanent record from324", () => {
-    const source = contentFor(324), pack = greek(source);
+  it("retains the live door condition before rules326 and preserves the new permanent record from326", () => {
+    const source = contentFor(326), pack = greek(source);
     const holding = { kind: "holding", item: "greek-doom-card", role: "actor" };
     const opened = { kind: "box_opened", box: "greek-underworld" };
     door(pack).travelerRequires = [{ kind: "any", conditions: [holding, opened] }];
@@ -15,8 +15,8 @@ describe("current content in historical shared engines", () => {
       backdrop: pack.places["greek-eleusis-lower-precinct"].backdrop,
       requires: [{ kind: "any", conditions: [holding, opened] }],
     });
-    const old = greek(contentFor(323, structuredClone(source)));
-    const current = greek(contentFor(324, structuredClone(source)));
+    const old = greek(contentFor(325, structuredClone(source)));
+    const current = greek(contentFor(326, structuredClone(source)));
     expect(hasOpened(old)).toBe(false);
     expect(door(old).travelerRequires).toEqual([holding]);
     expect(old.places["greek-eleusis-lower-precinct"].backdrops.at(-1).requires).toEqual([holding]);
@@ -39,8 +39,8 @@ describe("current content in historical shared engines", () => {
     expect(typeof sharedEngine(251).cardShared).toBe("function");
   });
 
-  it("maps canonical Press recipes to their historical maker only before rules325", () => {
-    const source = contentFor(325), pack = greek(source);
+  it("maps canonical Press recipes to their historical maker only before rules326", () => {
+    const source = contentFor(326), pack = greek(source);
     const recipes = [
       ["greek-wine-skin", "greek-wine-press", "greek-grapes"],
       ["greek-oil-flask", "greek-olive-press", "greek-agora-olives"],
@@ -51,8 +51,8 @@ describe("current content in historical shared engines", () => {
       pack.items[id].home = place;
       pack.items[id].locked = { by: place, consumes: [input] };
     }
-    const old = greek(contentFor(324, structuredClone(source)));
-    const current = greek(contentFor(325, structuredClone(source)));
+    const old = greek(contentFor(325, structuredClone(source)));
+    const current = greek(contentFor(326, structuredClone(source)));
     for (const [id] of recipes) {
       expect(old.items[id].locked.by).toBe("greek-story-aristophanes-acharnians-first");
       expect(old.items[id].home).toBe(pack.items[id].home);
@@ -61,7 +61,7 @@ describe("current content in historical shared engines", () => {
     }
   });
 
-  it.each([323, 324, 325])("loads and creates a world in released engine %s", (version) => {
+  it.each([324, 325, 326])("loads and creates a world in released engine %s", (version) => {
     const engine = sharedEngine(version);
     const result = JSON.parse(engine.cardShared(JSON.stringify({ op: "create", seed: 17 })));
     expect(result.ok, result.error).toBe(true);
