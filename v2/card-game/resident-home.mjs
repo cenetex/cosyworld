@@ -81,7 +81,8 @@ export function scheduledVisit(s, id) {
   const visit = packPeople[id]?.visits;
   if (!visit) return null;
   const resident = s.actors[id];
-  if (!worldLife.on || resident.fate || resident.exile || resident.lastWalk || !wanders(s, id)) return null;
+  if (!worldLife.on || resident.fate || Object.hasOwn(resident, "exile") ||
+      resident.lastWalk || !wanders(s, id)) return null;
   const hour = s.turn % DAY_TURNS;
   const open = visit.from < visit.to ? hour >= visit.from && hour < visit.to : hour >= visit.from || hour < visit.to;
   return open && entityActive(s, visit.at) ? visit.at : null;
