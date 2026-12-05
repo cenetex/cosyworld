@@ -10,10 +10,11 @@ import discordFaces from "./assets/discord-faces.json" with { type: "json" };
 import { daylightAssets } from "./daylight.mjs";
 import { stageAmbienceAssets } from "./stage-light.mjs";
 import { rarityPortraitAssets } from "./rarity-portraits.mjs";
-import { tiresiasPortraitAssets } from "./tiresias-art.mjs";
+import { tiresiasPortraitAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
 import { castCombatAssets } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { BENCH, SCENE } from "./settings-cards.mjs";
+import { playerFateArtAssets } from "./player-fate-art.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
@@ -170,6 +171,10 @@ const files = [
   "rarity-portraits.mjs",
   ...rarityPortraitAssets,
   "tiresias-art.mjs",
+  "player-fate-art.mjs",
+  tiresiasRoadPortrait,
+  ...playerFateArtAssets,
+  "assets/greek-drama/ajax-mad.webp",
   "quest-action.mjs",
   "quest-card.mjs",
   "quest-call.mjs",

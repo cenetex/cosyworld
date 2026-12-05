@@ -4,6 +4,7 @@
 // locks count; absence, disabled packs and personal avatar discovery do not.
 import { isLockedBox } from "./locked-box.mjs";
 import { cardType } from "./cards.mjs";
+import { playerGraveArt } from "./player-fate-art.mjs";
 import { lockedStackProjection } from "./presentation.mjs";
 import { currentActor, rootHolder, things } from "./rules.mjs";
 
@@ -15,7 +16,8 @@ export function tableHolder(world, id) {
 // All mysteries have the same silhouette until the committed rules reveal
 // their contents. On opening, their original type and holder take over.
 export function tableType(world, id) {
-  return isLockedBox(world, id) ? "item" : cardType(id);
+  if (isLockedBox(world, id)) return "item";
+  return playerGraveArt(world, id) ? "grave" : cardType(id);
 }
 
 export function roomItemLead(world, cards, quests, actions, closed) {
