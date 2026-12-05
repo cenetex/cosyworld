@@ -39,7 +39,7 @@ import {
   traveler,
 } from "./helpers/open-door.mjs";
 import { settleGate } from "./helpers/world-life.mjs";
-import { settleGuards } from "../v2/card-game/resident-guard.mjs";
+import { guardOf, settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 
@@ -54,6 +54,12 @@ const discovered = (world) => {
   return world;
 };
 // Fresh, open-door, Ajax-opening and old full-scope worlds.
+const standAside = (s, to) => {
+  for (let guard; (guard = guardOf(s, s.actors.vale.place, to, "vale")); ) {
+    expect(exits(s, s.actors.vale.place, "vale")).not.toContain(to);
+    s.actors[guard].place = "greek-courtyard";
+  }
+};
 const stages = {
   opening: () => discovered(createWorld()),
   "open door": () => discovered(createWorld()),
@@ -415,6 +421,9 @@ describe("ports reachable on foot or by a free leg home", () => {
       for (const id of AJAX_PLACES)
         expect(entityActive(s, id), id).toBe(opened);
       for (const id of FAR_SHORES) expect(entityActive(s, id), id).toBe(true);
+      expect(s.actors["greek-theban-guard"].place).toBe("greek-north-gate");
+      expect(reach(s, "greek-harbor", { ship: true, local: false }).has(MARATHON)).toBe(false);
+      s.actors["greek-theban-guard"].place = "greek-courtyard";
       const seen = reach(s, "greek-harbor", { ship: true, local: false });
       expect(seen.has(MARATHON)).toBe(true);
       expect(seen.has(PAGASAE)).toBe(true);
@@ -519,7 +528,10 @@ describe("ports reachable on foot or by a free leg home", () => {
       "greek-pherae",
       PAGASAE,
     ];
-    for (const place of overland) t.act("move", { target: place });
+    for (const place of overland) {
+      standAside(t.s, place);
+      t.act("move", { target: place });
+    }
     expect(t.s.actors.vale.place).toBe(PAGASAE);
     expect(exits(t.s, PAGASAE, "vale")).toContain("greek-pherae");
 
@@ -539,8 +551,10 @@ describe("ports reachable on foot or by a free leg home", () => {
       "greek-courtyard",
       "greek-road-thebes",
       "greek-harbor",
-    ])
+    ]) {
+      standAside(t.s, target);
       t.act("move", { target });
+    }
     expect(t.s.actors.vale.place).toBe("greek-harbor");
     expect(t.s.actors.vale.visited).not.toContain("greek-ship");
     expect(t.hands()).not.toContain("greek-provisions");
@@ -595,8 +609,10 @@ describe("ports reachable on foot or by a free leg home", () => {
       "greek-courtyard",
       "greek-road-thebes",
       "greek-harbor",
-    ])
+    ]) {
+      standAside(s, target);
       step({ kind: "move", target });
+    }
     expect(s.actors.vale.place).toBe("greek-harbor");
   });
 });
