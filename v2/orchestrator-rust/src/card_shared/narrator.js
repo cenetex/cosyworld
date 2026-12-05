@@ -32446,6 +32446,7 @@
   );
   var isPackActor = (id) => Object.hasOwn(packPeople, id) && !humanAvatar(id);
   var isPackPlace = (id) => Object.hasOwn(packPlaces, id);
+  var entranceGuides = new Set(crossings.flatMap((c) => c.guides || []));
   var packOf = (id) => packDefinition(entities[id]?.packId);
   var resident = (id) => packPeople[id] || null;
   var anchor = (id) => (packPeople[id] ?? forest_default.people[id])?.anchored;

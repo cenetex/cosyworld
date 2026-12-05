@@ -444,8 +444,7 @@ export function wantCandidates(
   // A place is wanted only while a route to it is open.
   const places = reach.filter((id) => wide || !a.visited.includes(id));
   const known = new Set(knownActors(s));
-  // An undirected mystery cannot name a distant stranger behind a guided
-  // entrance until the world has met them. Their own cast knows them already.
+  // A distant guide can become a mystery once someone outside the temple has met them.
   const people = Object.keys(s.actors).filter((id) => {
     const place = s.actors[id].place;
     if (id === actor || (!wide && a.talked.includes(id)) || !within(place)) return false;
@@ -630,7 +629,6 @@ export const staleWants = (s, ids, actor, api) => [
 ];
 function questMet(s, actor, want, talk, action) {
   if (!want) return false;
-  // Explicit Talk uses the person goal below, without the escort shortcut.
   const conversation = want.step?.verb === "talk";
   if (want.step && !conversation) return stepMet(s, actor, want, action);
   if (want.kind === "connect") return introduced(s, actor, talk);

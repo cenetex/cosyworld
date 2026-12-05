@@ -41,7 +41,6 @@ function stateBackdrop(world, id) {
 // A hub place's own backdrop applies only to a live world.
 const baseBackdrop = (world, id) =>
   packPlaces[id]?.backdrop || (world?.actors && places[id]?.backdrop) || null;
-// The same resident uses ordinary cast art away from home, asleep or in a fight.
 // A covered resident stays concealed even when the location card is already open.
 function occupiedHomeScene(world, place, covered) {
   const scene = packPlaces[place]?.homeScene;

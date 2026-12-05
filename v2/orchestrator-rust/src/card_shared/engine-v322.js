@@ -4040,16 +4040,14 @@
     });
     const items2 = gated.length ? gated : free;
     const places2 = reach.filter((id) => wide || !a.visited.includes(id));
-    const people2 = [
-      .../* @__PURE__ */ new Set([
-        ...knownActors(s),
-        ...Object.keys(s.actors).filter(
-          (id) => !humanAvatarIds.includes(id) && entityActive(s, id)
-        )
-      ])
-    ].filter(
-      (id) => id !== actor && (wide || !a.talked.includes(id)) && within(s.actors[id].place)
-    );
+    const known = new Set(knownActors(s));
+    const people2 = Object.keys(s.actors).filter((id) => {
+      const place2 = s.actors[id].place;
+      if (id === actor || !wide && a.talked.includes(id) || !within(place2)) return false;
+      if (known.has(id)) return true;
+      if (humanAvatarIds.includes(id) || !entityActive(s, id)) return false;
+      return !anywhere || !entranceGuides.has(id) || near.has(place2) || packPeople[id]?.packId === packPeople[actor]?.packId;
+    });
     return [
       ...items2.map((target) => ["item", target]),
       ...places2.map((target) => ["place", target]),
@@ -6368,6 +6366,7 @@
   );
   var isPackActor = (id) => Object.hasOwn(packPeople, id) && !humanAvatar(id);
   var isPackPlace = (id) => Object.hasOwn(packPlaces, id);
+  var entranceGuides = new Set(crossings.flatMap((c) => c.guides || []));
   var packOf = (id) => packDefinition(entities[id]?.packId);
   var resident = (id) => packPeople[id] || null;
   var anchor = (id) => (packPeople[id] ?? forest_default.people[id])?.anchored;
