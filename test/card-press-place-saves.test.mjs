@@ -31,16 +31,22 @@ function sound(world) {
   expect(decodeSave(encodeSave(world))).toEqual(world);
 }
 describe("presses become places without resetting a save", () => {
-  it("starts both recipes at their own released leaf room", () => {
+  it("starts both recipes at their own released room along the Farm–Market path", () => {
     const world = createWorld(), pack = packDefinition(PACK);
     expect(pack.revision).toBeGreaterThanOrEqual(80);
     expect(packThings[RETIRED]).toBeUndefined();
+    const edges = {
+      [ROOMS[0]]: [MARKET, "greek-attic-farm", ROOMS[1]],
+      [ROOMS[1]]: [ROOMS[0]],
+    };
     for (const room of ROOMS) {
-      expect(packPlaces[room].exits).toEqual([MARKET]);
-      expect(packPlaces[MARKET].exits).toContain(room);
+      expect(packPlaces[room].exits).toEqual(edges[room]);
+      for (const adjacent of edges[room]) expect(packPlaces[adjacent].exits).toContain(room);
       expect(pack.release.places).toContain(room);
       expect(world.memories[room]).toBeDefined();
     }
+    expect(packPlaces[MARKET].exits).not.toContain("greek-attic-farm");
+    expect(packPlaces["greek-attic-farm"].exits).not.toContain(MARKET);
     for (const id of [WINE, OIL]) {
       expect(world.items[id].holder).toBe(packThings[id].holder);
       expect(world.usedUp.includes(id)).toBe(Boolean(packThings[id].startsUsed));

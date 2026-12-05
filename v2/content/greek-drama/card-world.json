@@ -339,7 +339,7 @@
       "exits": [
         "greek-eleusis-lower-precinct",
         "greek-colonus",
-        "greek-acharnae"
+        "greek-wine-press"
       ],
       "backdrop": "assets/greek-drama/repertoire-greek-attic-farm.webp",
       "seed": "The conflict of Wealth is unfolding here.",
@@ -391,21 +391,21 @@
     },
     "greek-acharnae": {
       "name": "Acharnae Market",
-      "exits": ["greek-attic-farm", "greek-bird-wilderness", "greek-wine-press", "greek-olive-press"],
+      "exits": ["greek-wine-press", "greek-bird-wilderness"],
       "backdrop": "assets/greek-drama/repertoire-greek-acharnae.webp",
       "seed": "An Attic market with a salt trader at the stall rope and a truce backed by Dicaeopolis's household."
     },
     "greek-wine-press": {
       "name": "Wine Press",
       "seed": "A timber press waits over a stone basin. Make wine here after the last wine has been consumed.",
-      "exits": ["greek-acharnae"],
+      "exits": ["greek-acharnae", "greek-attic-farm", "greek-olive-press"],
       "backdrop": "assets/greek-drama/wine-press-day.webp",
       "backdrops": [{"backdrop": "assets/greek-drama/wine-press-night.webp", "requires": [{"kind": "daylight", "phase": "night"}]}]
     },
     "greek-olive-press": {
       "name": "Olive Press",
       "seed": "An old stone wheel crushes olives beside a timber press. Its channels lead into clay receiving vessels.",
-      "exits": ["greek-acharnae"],
+      "exits": ["greek-wine-press"],
       "backdrop": "assets/greek-drama/olive-press-day.webp",
       "backdrops": [{"backdrop": "assets/greek-drama/olive-press-night.webp", "requires": [{"kind": "daylight", "phase": "night"}]}]
     },

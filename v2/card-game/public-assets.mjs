@@ -492,7 +492,6 @@ const files = [
   "pack-transport.mjs",
   "item-use.mjs",
   "pack-items.mjs",
-  "place-crafting.mjs",
   "wine-production.mjs",
   "pack-items-schema.mjs",
   "faction.mjs",

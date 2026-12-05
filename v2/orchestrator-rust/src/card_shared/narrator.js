@@ -2862,7 +2862,7 @@
             exits: [
               "greek-eleusis-lower-precinct",
               "greek-colonus",
-              "greek-acharnae"
+              "greek-wine-press"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-attic-farm.webp",
             seed: "The conflict of Wealth is unfolding here.",
@@ -2915,10 +2915,8 @@
           "greek-acharnae": {
             name: "Acharnae Market",
             exits: [
-              "greek-attic-farm",
-              "greek-bird-wilderness",
               "greek-wine-press",
-              "greek-olive-press"
+              "greek-bird-wilderness"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-acharnae.webp",
             seed: "An Attic market with a salt trader at the stall rope and a truce backed by Dicaeopolis's household."
@@ -2927,7 +2925,9 @@
             name: "Wine Press",
             seed: "A timber press waits over a stone basin. Make wine here after the last wine has been consumed.",
             exits: [
-              "greek-acharnae"
+              "greek-acharnae",
+              "greek-attic-farm",
+              "greek-olive-press"
             ],
             backdrop: "assets/greek-drama/wine-press-day.webp",
             backdrops: [
@@ -2946,7 +2946,7 @@
             name: "Olive Press",
             seed: "An old stone wheel crushes olives beside a timber press. Its channels lead into clay receiving vessels.",
             exits: [
-              "greek-acharnae"
+              "greek-wine-press"
             ],
             backdrop: "assets/greek-drama/olive-press-day.webp",
             backdrops: [

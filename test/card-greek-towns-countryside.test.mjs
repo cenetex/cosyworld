@@ -9,7 +9,7 @@ const BARLEY = "greek-acharnae-barley",
   OLIVES = "greek-acharnae-olives",
   OIL = "greek-acharnae-oil",
   AGORA_OLIVES = "greek-agora-olives",
-  DICAEOPOLIS = "greek-story-aristophanes-acharnians-first",
+  OLIVE_PRESS = "greek-olive-press",
   MARKET = "greek-acharnae",
   SHRINE = "greek-cithaeron-shrine",
   CADMUS = "greek-story-euripides-bacchae-first",
@@ -38,13 +38,13 @@ describe("Acharnae Market", () => {
     expect(s.items[OLIVES].holder).toBe(MARKET);
   });
 
-  it("has Dicaeopolis press Olive Oil from the Agora's olives, which go home", () => {
-    let s = at(MARKET);
+  it("presses Olive Oil at Olive Press from the Agora's olives, which go home", () => {
+    let s = at(OLIVE_PRESS);
     expect(s.usedUp).toContain(OIL);
     s.items[AGORA_OLIVES].holder = "vale";
-    s = act(reload(s), { kind: "give", item: AGORA_OLIVES, target: DICAEOPOLIS });
+    s = act(reload(s), { kind: "drop", item: AGORA_OLIVES, target: OLIVE_PRESS });
     expect(s.usedUp).not.toContain(OIL);
-    expect(s.items[OIL].holder).toBe(MARKET);
+    expect(s.items[OIL].holder).toBe(OLIVE_PRESS);
     expect(s.items[AGORA_OLIVES].holder).toBe("greek-athens");
     expect(s.usedUp).not.toContain(AGORA_OLIVES);
     expect(s.actors["greek-story-aristophanes-frogs-second"].want).toMatchObject({

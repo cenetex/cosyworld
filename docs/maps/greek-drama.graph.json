@@ -856,19 +856,7 @@
       },
       {
         "from": "greek-acharnae",
-        "to": "greek-attic-farm",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-acharnae",
         "to": "greek-bird-wilderness",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-acharnae",
-        "to": "greek-olive-press",
         "kind": "exit",
         "gate": null
       },
@@ -1049,12 +1037,6 @@
       },
       {
         "from": "greek-attic-farm",
-        "to": "greek-acharnae",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-attic-farm",
         "to": "greek-colonus",
         "kind": "exit",
         "gate": null
@@ -1062,6 +1044,12 @@
       {
         "from": "greek-attic-farm",
         "to": "greek-eleusis-lower-precinct",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-attic-farm",
+        "to": "greek-wine-press",
         "kind": "exit",
         "gate": null
       },
@@ -1490,7 +1478,7 @@
       },
       {
         "from": "greek-olive-press",
-        "to": "greek-acharnae",
+        "to": "greek-wine-press",
         "kind": "exit",
         "gate": null
       },
@@ -1950,6 +1938,18 @@
       {
         "from": "greek-wine-press",
         "to": "greek-acharnae",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-wine-press",
+        "to": "greek-attic-farm",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-wine-press",
+        "to": "greek-olive-press",
         "kind": "exit",
         "gate": null
       },

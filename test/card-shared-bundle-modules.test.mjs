@@ -4,9 +4,8 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { sharedContentInput } from "../v2/scripts/shared-content-input.mjs";
 
-// Every shared rules module must replay forever, so new imports change the engine.
-// See docs/design/pack-content-outside-the-engine.md. The narrator bundle owns
-// scene, narrative, and daylight. The host supplies content.json per request.
+// Rules replay forever; new imports change the engine (docs/design/pack-content-outside-the-engine.md).
+// The narrator owns presentation. The host supplies content.json per request.
 const RULES = [
   "avatar-reset.mjs",
   "adaptive-learning.mjs",
@@ -72,6 +71,9 @@ const RULES = [
   "want-talk.mjs",
   "want.mjs",
   "weather.mjs",
+  // Rules 323: Wine stock conservation and saved press goals.
+  "wine-production.mjs",
+  "world/press-goals.mjs",
   "world.mjs",
   "world/academy-layout.mjs",
   "world/academy.mjs",

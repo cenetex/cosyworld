@@ -24,7 +24,6 @@ describe("current content in historical shared engines", () => {
     const source = contentFor(323), pack = greek(source);
     for (const [id, place] of [
       ["greek-wine-skin", "greek-wine-press"],
-      ["greek-acharnae-wine", "greek-wine-press"],
       ["greek-acharnae-oil", "greek-olive-press"],
     ]) {
       pack.items[id].locked.by = place;
@@ -32,7 +31,7 @@ describe("current content in historical shared engines", () => {
     }
     const old = greek(contentFor(322, structuredClone(source)));
     const current = greek(contentFor(323, structuredClone(source)));
-    for (const id of ["greek-wine-skin", "greek-acharnae-wine", "greek-acharnae-oil"]) {
+    for (const id of ["greek-wine-skin", "greek-acharnae-oil"]) {
       expect(old.items[id].locked.by).toBe("greek-story-aristophanes-acharnians-first");
       expect(current.items[id]).toEqual(pack.items[id]);
       expect(old.items[id].home).toBe(pack.items[id].home);
