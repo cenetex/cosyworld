@@ -3757,7 +3757,7 @@
           },
           "poses": [
             {
-              "portrait": "assets/greek-drama/open-door-grove-keeper.webp",
+              "portrait": "assets/greek-drama/oedipus-blind.webp",
               "requires": [
                 {
                   "kind": "level",
@@ -3781,6 +3781,17 @@
                   ]
                 }
               }
+            },
+            {
+              "portrait": "assets/greek-drama/oedipus-exile.webp",
+              "at": "greek-colonus",
+              "requires": [
+                {
+                  "kind": "level",
+                  "actor": "greek-tiresias",
+                  "tier": "uncommon"
+                }
+              ]
             }
           ]
         },

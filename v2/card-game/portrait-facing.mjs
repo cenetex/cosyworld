@@ -4,11 +4,13 @@
 import { rarityForms, rarityPortraitAssets } from "./rarity-portraits.mjs";
 import { castCombatFacings, spearGuards } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
-import { tiresiasPortraitAssets, tiresiasCombatAssets } from "./tiresias-art.mjs";
+import { tiresiasPortraitAssets, tiresiasCombatAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
+import { playerShadeAssets } from "./player-fate-art.mjs";
 const groups = {
   right: [
     "assets/elysium/coordinate-021.webp",
     "assets/elysium/coordinate-008.webp",
+    ...playerShadeAssets,
     ...[
       "greek-story-aeschylus-prometheus-bound-first.png",
       "greek-story-aeschylus-prometheus-bound-second.png",
@@ -57,6 +59,9 @@ const groups = {
   left: [
     "assets/elysium/coordinate-013.webp",
     ...tiresiasPortraitAssets,
+    tiresiasRoadPortrait,
+    "assets/greek-drama/oedipus-blind.webp",
+    "assets/greek-drama/oedipus-exile.webp",
     ...spearGuards.map((g) => g.reference),
     ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(
       (name) => `assets/greek-drama/guard-${name}.webp`,
