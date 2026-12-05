@@ -44,6 +44,8 @@ describe("a play's object is kept somewhere else", () => {
   it.each(scenes)("$item starts away from $at behind a gate", (scene) => {
     const item = pack.items[scene.item],
       keeper = pack.avatars[item.holder];
+    if (item.locked)
+      return item.locked.consumes.forEach((input) => expect(objectStart(input)).not.toBe(scene.at));
     expect(objectStart(scene.item)).not.toBe(scene.at);
     if (!keeper)
       return item.type
