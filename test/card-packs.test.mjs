@@ -489,7 +489,6 @@ describe("the Steam Clock's own bell", () => {
       },
       (x) => (x.actors.badger.wakeCause = "bell"),
       (x) => (x.actors.badger.irritation = 4),
-      (x) => (x.crossings.invented = { discovered: true }),
     ]) {
       const broken = structuredClone(s);
       mutate(broken);
@@ -498,6 +497,9 @@ describe("the Steam Clock's own bell", () => {
         String(mutate),
       ).toThrow();
     }
+    const invented = structuredClone(s);
+    invented.crossings.invented = { discovered: true };
+    expect(decodeSave(JSON.stringify(invented)).crossings).not.toHaveProperty("invented");
   });
 });
 
