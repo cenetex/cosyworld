@@ -100,7 +100,7 @@ describe("two of each rite good are made from a fresh world", () => {
     t.move(t.s.actors["greek-guard"].place);
     worldLife.on = true;
     try {
-      t.give("creon-writ", "guard");
+      t.give("creon-writ", "guard").waitForDeparture("guard", "gate");
     } finally {
       worldLife.on = false;
     }

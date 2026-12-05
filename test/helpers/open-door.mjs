@@ -136,6 +136,17 @@ export function traveler(world = greekStart()) {
       return t;
     },
     creonWrit: () => creonWrit(t),
+    waitForDeparture(who, place) {
+      const life = worldLife.on;
+      worldLife.on = true;
+      try {
+        for (let n = 0; n < 32 && t.s.actors[g(who)].place === g(place); n++) t.act("wait");
+        if (t.s.actors[g(who)].place === g(place)) throw new Error(`${who} never left ${place}`);
+        return t;
+      } finally {
+        worldLife.on = life;
+      }
+    },
     bring(who, place) {
       t.s = findPerson(t.s, g(who));
       for (const destination of greekTravelTargets(
@@ -247,7 +258,11 @@ export function creonWrit(t) {
 }
 
 export function burial(t) {
-  t.move("battlefield");
+  if (t.s.actors["greek-antigone"].place === "greek-gate") {
+    t.move("gate");
+    t.s.actors["greek-antigone"].trust.vale = Math.max(2, t.s.actors["greek-antigone"].trust.vale);
+    t.act("accompany", { target: "greek-antigone", destination: "greek-battlefield" });
+  } else t.move("battlefield");
   for (
     let i = 0;
     i < 48 &&
@@ -318,6 +333,7 @@ export function openDoorStart({ rumours = false } = {}) {
   buried ||= funeralJourney().buried;
   let world = structuredClone(buried);
   if (rumours) world.packs["greek-drama"].scope = "full";
+  openGreekGate(world);
   world = openDoorWalk(world, "courtyard");
   if (world.items.lamp.holder === "vale")
     world = playGreek(world, "drop", {

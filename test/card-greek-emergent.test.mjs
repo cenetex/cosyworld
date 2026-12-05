@@ -73,7 +73,7 @@ function reachAcropolis() {
     .move("well")
     .take(WATER)
     .move("courtyard", "gate")
-    .give("creon-writ", "guard")
+    .give("creon-writ", "guard").waitForDeparture("guard", "gate")
     .move("battlefield", "cithaeron", "eleusis", "athens", ACROPOLIS);
 }
 

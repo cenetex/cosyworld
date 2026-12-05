@@ -109,3 +109,27 @@ it("reclamps an expanding awake portrait and releases departed figures", () => {
   show([]);
   expect(observed.has(figure)).toBe(false);
 });
+
+it("keeps an authored landmark in view while still centering unframed cast", () => {
+  let pending;
+  vi.stubGlobal("requestAnimationFrame", (fn) => { pending = fn; return 1; });
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} });
+  vi.stubGlobal("document", { querySelector: () => null });
+  const focus = new Map([["--focus-x", "0.5"]]);
+  const rect = { top: 0, bottom: 844, left: 0, right: 390, width: 390, height: 844 };
+  const stage = {
+    style: { setProperty: (k, v) => focus.set(k, v), getPropertyValue: (k) => focus.get(k) },
+    getBoundingClientRect: () => rect,
+  };
+  const art = { getBoundingClientRect: () => ({ ...rect, width: 1500 }) };
+  const cast = { children: [], getBoundingClientRect: () => rect };
+  const show = createPreferredLocationsView(stage, art, cast);
+  const actors = [{ id: "vale", paintedSpot: [30, 80, 1] }];
+  show(actors, { x: 70, y: 50 });
+  pending();
+  expect(focus.get("--focus-x")).toBe("0.7");
+  focus.set("--focus-x", "0.5");
+  show(actors);
+  pending();
+  expect(Number(focus.get("--focus-x"))).toBeCloseTo((195 - 450) / (390 - 1500));
+});

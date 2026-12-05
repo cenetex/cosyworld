@@ -124,21 +124,21 @@ describe("3. one bough, three hands", () => {
     t.move("eleusis").give("oil-flask", "aethra");
     return peace(t).take(BOUGH);
   };
-  it("(a) gate first: Jocasta's bough opens the Theban gate and Aethra waits", () => {
+  it("(a) gate first: giving Jocasta's bough keeps the gate locked and Aethra waiting", () => {
     const t = withBough();
     t.move("piraeus", "harbor", "courtyard", "gate").waitFor("guard").give(BOUGH, "guard");
-    expect(gateOpen(t.s)).toBe(true);
+    expect(gateOpen(t.s)).toBe(false);
     expect(urnMade(t.s)).toBe(false);
     valid(t.s);
   });
 
-  it("(b) urn first: Aethra burns Jocasta's bough, and Theseus gives his own for the gate", () => {
+  it("(b) urn first: Aethra burns Jocasta's bough; Theseus's bough does not draw the guard away", () => {
     const t = withBough().atHome("aethra").give(BOUGH, "aethra");
     expect(urnMade(t.s)).toBe(true);
     t.move("road-athens-eleusis", "athens").waitFor("theseus");
     t.act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
     t.move("piraeus", "harbor", "courtyard", "gate").waitFor("guard").give("olive-branch", "guard");
-    expect(gateOpen(t.s)).toBe(true);
+    expect(gateOpen(t.s)).toBe(false);
     valid(t.s);
   });
 });

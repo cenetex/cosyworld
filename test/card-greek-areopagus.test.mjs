@@ -37,7 +37,7 @@ function goToCourt(t = traveler(greekStart())) {
     .creonWrit()
     .move("gate")
     .waitFor("guard")
-    .give("creon-writ", "guard")
+    .give("creon-writ", "guard").waitForDeparture("guard", "gate")
     .move("battlefield", "cithaeron", "eleusis", "athens", "acropolis", place);
 }
 
