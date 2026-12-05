@@ -1,0 +1,62 @@
+{
+  "tool": "built-in imagegen",
+  "created": "2026-12-05",
+  "records": [
+    {
+      "key": "winePressDay",
+      "name": "wine-press-day",
+      "prompt": "Use case: precise-object-edit. Asset type: opaque landscape background for a classical Greek game location. Input image is the EDIT TARGET. Transform this Acharnae market work area into its neighbouring Wine Press location. Replace the central weighing scales and the charcoal baskets with an ancient Greek wine-pressing courtyard: a solid low stone grape-treading basin beneath a sturdy wooden lever-beam press, a shallow collection channel and an empty earthenware receiving vessel, with two baskets of purple grapes beside the basin. Preserve the painterly fantasy-classical style, open-sided plaster and timber sheds, olive trees, cypresses, distant hills, late-afternoon sunlight, and wide camera framing. Make the press equipment the clear identifiable focus in the middle third of the painting. Keep the lower third open as quiet worn stone paving, with room for character sprites; no people appear in the painting. Materials are weathered stone, plain timber, woven wicker and unglazed clay. Palette: purple grapes and warm golden stone, matched to the source. No text, signs, labels, UI, logos, modern machinery or metal screw mechanism. Full-bleed opaque painting in the same wide landscape aspect ratio.",
+      "reference": "assets/greek-drama/repertoire-greek-acharnae.webp",
+      "source": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-ff73df36-d19e-419e-bce2-bffefd714feb.png",
+      "original": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/press-locations/wine-press-day.png",
+      "file": "assets/greek-drama/wine-press-day.webp",
+      "sourceSha256": "3fe015baf07bf5964629684b968016904f8e802ff85258e2515d1ce02824a143",
+      "runtimeSha256": "0da984d67052c41dd81865efd89199e0d6b39eafec728fc38a1da7acde68d539",
+      "width": 1672,
+      "height": 941,
+      "review": "Press machinery identifiable; quiet foreground; matching day/night geography; no characters or lettering."
+    },
+    {
+      "key": "winePressNight",
+      "name": "wine-press-night",
+      "prompt": "Use case: lighting-weather. Asset type: nighttime variant of the Wine Press location in a classical Greek game. Input image is the EDIT TARGET. Change only the time of day from warm afternoon into a quiet clear moonlit night. Use cool deep blue shadows and a few warm oil-lamp glows under the existing side sheds. Preserve the exact same press machinery, stonework, all baskets, earthenware vessels, olive branches, cypress trees, hills, camera framing and open foreground paving. The same equipment must occupy the same positions. Keep the painterly textures and full-bleed opaque wide landscape aspect ratio. No people, words, labels, UI or modern lighting.",
+      "reference": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-ff73df36-d19e-419e-bce2-bffefd714feb.png",
+      "source": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-1bb2bc9d-ca2b-4640-b476-4eb95f1865d5.png",
+      "original": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/press-locations/wine-press-night.png",
+      "file": "assets/greek-drama/wine-press-night.webp",
+      "sourceSha256": "abc4978dac415cfc0d29bba05d5f1f048f9d2f2e70178fc9996b51cacfb0f7c9",
+      "runtimeSha256": "a99c4edb030e29c77271ee5c7db2daccea80121dd1c1d495ace39634c52a67b8",
+      "width": 1672,
+      "height": 941,
+      "review": "Press machinery identifiable; quiet foreground; matching day/night geography; no characters or lettering."
+    },
+    {
+      "key": "olivePressDay",
+      "name": "olive-press-day",
+      "prompt": "Use case: precise-object-edit. Asset type: opaque landscape background for a classical Greek game location. Input image is the EDIT TARGET. Transform this Acharnae market work area into its neighbouring Olive Press location. Replace the central weighing scales and the charcoal baskets with an ancient Greek olive-pressing courtyard: a large round stone crushing bed with an upright stone wheel, a sturdy wooden lever-beam press beside it, and two baskets of green and dark olives, with empty earthenware receiving vessels. Preserve the painterly fantasy-classical style, open-sided plaster and timber sheds, olive trees, cypresses, distant hills, late-afternoon sunlight, and wide camera framing. Make the press equipment the clear identifiable focus in the middle third of the painting. Keep the lower third open as quiet worn stone paving, with room for character sprites; no people appear in the painting. Materials are weathered stone, plain timber, woven wicker and unglazed clay. Palette: olive greens and warm golden stone, matched to the source. No text, signs, labels, UI, logos, modern machinery or metal screw mechanism. Full-bleed opaque painting in the same wide landscape aspect ratio.",
+      "reference": "assets/greek-drama/repertoire-greek-acharnae.webp",
+      "source": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-b8d07060-6a75-44c0-a63c-0533a71100d6.png",
+      "original": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/press-locations/olive-press-day.png",
+      "file": "assets/greek-drama/olive-press-day.webp",
+      "sourceSha256": "2aa6e77231891a683f57f9ee51d48b4d037de7488b9d6ca831a068f42ed7a044",
+      "runtimeSha256": "745091aacd30258fe12181847de3ec98276146780492c6ca3713f412b6837f0b",
+      "width": 1672,
+      "height": 941,
+      "review": "Press machinery identifiable; quiet foreground; matching day/night geography; no characters or lettering."
+    },
+    {
+      "key": "olivePressNight",
+      "name": "olive-press-night",
+      "prompt": "Use case: lighting-weather. Asset type: nighttime variant of the Olive Press location in a classical Greek game. Input image is the EDIT TARGET. Change only the time of day from warm afternoon into a quiet clear moonlit night. Use cool deep blue shadows and a few warm oil-lamp glows under the existing side sheds. Preserve the exact same press machinery, stonework, all baskets, earthenware vessels, olive branches, cypress trees, hills, camera framing and open foreground paving. The same equipment must occupy the same positions. Keep the painterly textures and full-bleed opaque wide landscape aspect ratio. No people, words, labels, UI or modern lighting.",
+      "reference": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-b8d07060-6a75-44c0-a63c-0533a71100d6.png",
+      "source": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-d08c4619-f5bf-49ce-b95b-944a6d46658a.png",
+      "original": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/press-locations/olive-press-night.png",
+      "file": "assets/greek-drama/olive-press-night.webp",
+      "sourceSha256": "1010b9d806c8e0047c61a4f152b47beb0964fb886d944ded27fce6b348932059",
+      "runtimeSha256": "8b081ccff0e8824fc696dca36d3e144736e24b717bb6d6c6fe58fdf9f2b5d71c",
+      "width": 1672,
+      "height": 941,
+      "review": "Press machinery identifiable; quiet foreground; matching day/night geography; no characters or lettering."
+    }
+  ]
+}
