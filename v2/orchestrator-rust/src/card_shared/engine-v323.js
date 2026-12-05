@@ -1180,65 +1180,6 @@
     return !source2 || source2.kind === "action" && source2.verb === "talk" && !source2.generated && [source2.actorId, source2.targetId].sort().join() === c.actors.join();
   }
 
-  // v2/card-game/world/company.mjs
-  var coreActors = [.../* @__PURE__ */ new Set([...humanAvatarIds, ...Object.keys(forest_default.people)])];
-  var core = new Set(coreActors);
-  var needsTrust = (id, other) => id !== other && (core.has(id) || core.has(other));
-  function startingTrust(id, actors2) {
-    return Object.fromEntries(
-      (core.has(id) ? actors2 : coreActors).filter((other) => id !== other).map((other) => [other, 0])
-    );
-  }
-  function addTrustLinks(actors2, id) {
-    for (const [other, actor] of Object.entries(actors2))
-      if (needsTrust(id, other)) actor.trust[id] ??= 0;
-  }
-  function compactTrust(actors2) {
-    for (const [id, actor] of Object.entries(actors2))
-      for (const [other, value] of Object.entries(actor?.trust ?? {}))
-        if (value === 0 && id !== other && Object.hasOwn(actors2, other) && !needsTrust(id, other))
-          delete actor.trust[other];
-  }
-  var ACCOMPANY_TRUST = 2;
-  function validTrust(actors2, id, trust, actorCount) {
-    if (!trust || typeof trust !== "object" || Array.isArray(trust)) return false;
-    const peers = Object.keys(trust);
-    const complete = core.has(id) ? peers.length === actorCount - 1 : coreActors.every((other) => Object.hasOwn(trust, other));
-    return complete && peers.every(
-      (other) => other !== id && Object.hasOwn(actors2, other) && Number.isInteger(trust[other]) && trust[other] >= 0 && trust[other] <= 3
-    );
-  }
-  var TRUST_LOSS = { threaten: 2, threatenForItem: 3, attack: 1 };
-  function loseTrust(s, resident2, actor, amount) {
-    const trust = s.actors?.[resident2]?.trust;
-    if (!trust || !(trust[actor] > 0)) return 0;
-    const before = trust[actor];
-    trust[actor] = Math.max(0, before - amount);
-    return before - trust[actor];
-  }
-  var TRUST_FADE_TURNS = 96;
-  function gainTrust(s, resident2, actor) {
-    const a = s.actors?.[resident2];
-    if (!a?.trust || actor === resident2 || !Object.hasOwn(s.actors, actor)) return;
-    const prior = a.trust[actor] ?? 0;
-    a.contact = { ...a.contact, [actor]: [s.turn, a.contact?.[actor]?.[1] ?? prior] };
-    a.trust[actor] = Math.min(3, prior + 1);
-  }
-  function fadeTrust(s) {
-    for (const a of Object.values(s.actors)) {
-      if (!a.contact) continue;
-      for (const [other, [turn, floor]] of Object.entries(a.contact)) {
-        if (s.actors[other]?.place === a.place) a.contact[other] = [s.turn, floor];
-        else if (s.turn - turn >= TRUST_FADE_TURNS) {
-          if (a.trust[other] > floor) a.trust[other] -= 1;
-          if (a.trust[other] > floor) a.contact[other] = [s.turn, floor];
-          else delete a.contact[other];
-        }
-      }
-      if (!Object.keys(a.contact).length) delete a.contact;
-    }
-  }
-
   // card-content:v2/card-game/weather.json
   var weather_default = globalThis.cardContent.files["v2/card-game/weather.json"];
 
@@ -2009,7 +1950,7 @@
       case "talked":
         return talkedDirectly(
           s,
-          c.actor ?? (actor || senses2?.player || currentActor(s)),
+          actor || senses2?.player || currentActor(s),
           c.person
         );
       case "knows": {
@@ -2129,23 +2070,13 @@
   var signalReady = (s, c, senses2) => (c.signal?.while || []).every((r) => conditionMet(s, r, senses2, c.packId));
   var windowOpen = (s, c) => !c.signal || (c.signal.opens === null ? crossingState(s, c.id)?.phase === c.signal.steps.length : s.turn < (crossingState(s, c.id)?.until ?? 0));
   var VOYAGE_WAITS = /* @__PURE__ */ new Set(["daylight", "clock", "weather", "ship_at"]);
-  function canGuideCrossing(s, c, traveler, guide) {
-    const resident2 = s.actors[guide];
-    return c.guides.includes(guide) && resident2?.place === c.from && !resident2.sleeping && !resident2.fate && entityActive(s, guide) && conditionMet(
-      s,
-      { kind: "trusted", actor: guide, min: ACCOMPANY_TRUST },
-      null,
-      c.packId,
-      traveler
-    );
-  }
-  var crossingOpen = (s, c, senses2, actor = senses2?.player ?? null, voyage = false, withGuide = true) => (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) && entityActive(s, c.from) && entityActive(s, c.to) && (!c.guides || c.guides.includes(actor) || withGuide && c.guides.some((guide) => canGuideCrossing(s, c, actor, guide))) && (c.transport ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from : windowOpen(s, c) && signalReady(s, c, senses2)) && c.requires.every(
+  var crossingOpen = (s, c, senses2, actor = senses2?.player ?? null, voyage = false) => (!c.retired || Boolean(crossingState(s, c.id)?.discovered)) && entityActive(s, c.from) && entityActive(s, c.to) && (c.transport ? transportUnlocked(s, c.transport) && shipDock(s, c.transport) === c.from : windowOpen(s, c) && signalReady(s, c, senses2)) && c.requires.every(
     (r) => voyage && VOYAGE_WAITS.has(r.kind) || conditionMet(s, r, senses2, c.packId, actor)
   );
   var crossingBetween = (from, to, s = null) => s && transportCrossing(s, from, to) || crossings.find((c) => !c.transport && c.from === from && c.to === to) || null;
   var mayCross = (c, actor, senses2) => c.travelers === "any" || actor === senses2.player || actor === BOARDY || senses2.humanActors?.includes(actor) || humanAvatarIds.includes(actor);
-  var crossingExits = (s, place2, actor, senses2, voyage = false, withGuide = false) => crossings.filter(
-    (c) => c.from === place2 && mayCross(c, actor, senses2) && crossingOpen(s, c, senses2, actor, voyage, withGuide) && (!c.transport || knowsLaneFrom(s, c.transport, c.from, actor))
+  var crossingExits = (s, place2, actor, senses2, voyage = false) => crossings.filter(
+    (c) => c.from === place2 && mayCross(c, actor, senses2) && crossingOpen(s, c, senses2, actor, voyage) && (!c.transport || knowsLaneFrom(s, c.transport, c.from, actor))
   ).map((c) => c.transport ? transports[c.transport].place : c.to);
   var packDiscovered = (s, packId) => packId === ELYSIUM_PACK && humanAvatarIds.some((id) => s.actors[id]?.visited?.includes(ELYSIUM_ENTRY)) || crossings.some(
     (c) => c.packId === packId && isPackPlace(c.to) && crossingState(s, c.id)?.discovered
@@ -2617,7 +2548,7 @@
     return Boolean(a) && !a.fate && !heldFate(s, card.for, card.fate);
   };
   var keeperHere = (s, keeper) => !dormant(s, keeper) && entityActive(s, keeper) && !s.actors[keeper].fate;
-  function armFates(s) {
+  function armFates(s, reach) {
     const keeper = fateKeeper(s);
     if (!keeper) return;
     const k = s.actors[keeper];
@@ -2629,17 +2560,22 @@
     k.fateQueue = (k.fateQueue ?? []).filter((card) => carriable(s, card));
     for (const [fate, id] of Object.entries(FATE_AVATAR)) {
       const a = s.actors[id];
-      if (!a || a.fate || a.fateStack?.length || dormant(s, id) || !entityActive(s, id) || !keeperHere(s, keeper)) continue;
-      const next = k.fateQueue.findIndex((card) => card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for));
-      const seeking = a.want?.kind === "person" && a.want.target === keeper;
-      if (next < 0) continue;
-      if (a.place === k.place) {
-        a.fateStack = k.fateQueue.splice(next, 1);
-        if (seeking) a.want = null;
-      } else if (!seeking) {
-        a.want = { kind: "person", target: keeper, since: s.turn, refusals: 0 };
+      if (!a || a.fate || dormant(s, id) || !entityActive(s, id)) continue;
+      const errand = (target) => {
+        if (a.want?.kind === "person" && a.want.target === target) return;
+        a.want = { kind: "person", target, since: s.turn, refusals: 0 };
         delete a.content;
+      };
+      if (a.fateStack?.length) {
+        errand(a.fateStack[0].for);
+        continue;
       }
+      if (!keeperHere(s, keeper)) continue;
+      const near = /* @__PURE__ */ new Set([a.place, ...reach(id)]);
+      const next = k.fateQueue.findIndex((card) => card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for) && near.has(s.actors[card.for].place));
+      if (next < 0) continue;
+      if (a.place === k.place) a.fateStack = k.fateQueue.splice(next, 1);
+      errand(a.fateStack.length ? a.fateStack[0].for : keeper);
     }
   }
   function formFates(form) {
@@ -2722,11 +2658,11 @@
       if (DRAWERS.includes(bearer) && !b.fateStack.length) drawFate(s, bearer);
     }
   }
-  function settleCurses(s, level) {
+  function settleCurses(s, level, reach) {
     for (const [id, a] of Object.entries(s.actors))
       if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
     passFateCards(s, level);
-    armFates(s);
+    armFates(s, reach);
   }
   function installFates(s) {
     for (const id of [...DRAWERS, ...Object.values(FATE_AVATAR)]) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
@@ -2884,7 +2820,7 @@
   var wantOf = (world, id) => world.actors?.[id]?.want || followBecome(world, authoredWant(id));
   var callWords = (want, name) => `call the ship: hold ${name("cloth")} at ${name(want.target)} while ${name("lamp")} burns on the ground there`;
   function met(world, id, want) {
-    if (want.kind === "connect" || want.step?.verb === "talk") return false;
+    if (want.kind === "connect") return false;
     if (want.step?.verb === "call") return false;
     const here = world.actors[id].place;
     if (want.kind === "item")
@@ -3270,7 +3206,7 @@
   // v2/card-game/resident-home.mjs
   var DAY_TURNS = DAYLIGHT_TURNS * 2;
   var OFFSTAGE_STEPS = 24;
-  var worldLife = { on: true, visits: true };
+  var worldLife = { on: true };
   var own2 = (o, k) => Boolean(o) && Object.hasOwn(o, k);
   var sleepOk = (z) => z === null || Boolean(z) && Object.keys(z).sort().join() === "from,to" && [z.from, z.to].every((n) => Number.isInteger(n) && n >= 0 && n < 48) && z.from !== z.to;
   var recordOk = (r, keys) => Boolean(r) && typeof r === "object" && Object.keys(r).every((k) => keys.includes(k)) && (r.sleep === void 0 || sleepOk(r.sleep));
@@ -3296,15 +3232,6 @@
     const home = homeOf2(id, s), here = s.actors[id].place, to = action?.target;
     if (action?.kind !== "move" || !home || to === home || !entityActive(s, home)) return action || null;
     return !route(s, here, home, id) || route(s, to, home, id) ? action : null;
-  }
-  function scheduledVisit(s, id) {
-    const visit2 = packPeople[id]?.visits;
-    if (!visit2 || !worldLife.visits) return null;
-    const resident2 = s.actors[id];
-    if (!worldLife.on || resident2.fate || Object.hasOwn(resident2, "exile") || resident2.lastWalk || !wanders(s, id)) return null;
-    const hour = s.turn % DAY_TURNS;
-    const open = visit2.from < visit2.to ? hour >= visit2.from && hour < visit2.to : hour >= visit2.from || hour < visit2.to;
-    return open && entityActive(s, visit2.at) ? visit2.at : null;
   }
   function homeOf2(id, world) {
     const walk = world?.actors[id]?.lastWalk;
@@ -3439,6 +3366,65 @@
   var validDwell = (s) => Object.values(s.actors).every(
     (a) => (a.dwellUntil === void 0 || Number.isSafeInteger(a.dwellUntil) && a.dwellUntil > 0 && a.dwellUntil <= s.turn + MAX_DWELL) && (a.stay === void 0 || Object.keys(a.stay).sort().join() === "at,until" && typeof a.stay.at === "string" && Number.isSafeInteger(a.stay.until) && a.stay.until > 0 && a.stay.until < s.turn + HOME_STAY_TURNS + HOME_STAY_SPREAD) && (a.attend === void 0 || Object.keys(a.attend).sort().join() === "since,until" && Number.isSafeInteger(a.attend.since) && Number.isSafeInteger(a.attend.until) && a.attend.since >= 0 && a.attend.since <= s.turn && a.attend.until > a.attend.since && a.attend.until <= a.attend.since + ATTEND_CAP)
   );
+
+  // v2/card-game/world/company.mjs
+  var coreActors = [.../* @__PURE__ */ new Set([...humanAvatarIds, ...Object.keys(forest_default.people)])];
+  var core = new Set(coreActors);
+  var needsTrust = (id, other) => id !== other && (core.has(id) || core.has(other));
+  function startingTrust(id, actors2) {
+    return Object.fromEntries(
+      (core.has(id) ? actors2 : coreActors).filter((other) => id !== other).map((other) => [other, 0])
+    );
+  }
+  function addTrustLinks(actors2, id) {
+    for (const [other, actor] of Object.entries(actors2))
+      if (needsTrust(id, other)) actor.trust[id] ??= 0;
+  }
+  function compactTrust(actors2) {
+    for (const [id, actor] of Object.entries(actors2))
+      for (const [other, value] of Object.entries(actor?.trust ?? {}))
+        if (value === 0 && id !== other && Object.hasOwn(actors2, other) && !needsTrust(id, other))
+          delete actor.trust[other];
+  }
+  var ACCOMPANY_TRUST = 2;
+  function validTrust(actors2, id, trust, actorCount) {
+    if (!trust || typeof trust !== "object" || Array.isArray(trust)) return false;
+    const peers = Object.keys(trust);
+    const complete = core.has(id) ? peers.length === actorCount - 1 : coreActors.every((other) => Object.hasOwn(trust, other));
+    return complete && peers.every(
+      (other) => other !== id && Object.hasOwn(actors2, other) && Number.isInteger(trust[other]) && trust[other] >= 0 && trust[other] <= 3
+    );
+  }
+  var TRUST_LOSS = { threaten: 2, threatenForItem: 3, attack: 1 };
+  function loseTrust(s, resident2, actor, amount) {
+    const trust = s.actors?.[resident2]?.trust;
+    if (!trust || !(trust[actor] > 0)) return 0;
+    const before = trust[actor];
+    trust[actor] = Math.max(0, before - amount);
+    return before - trust[actor];
+  }
+  var TRUST_FADE_TURNS = 96;
+  function gainTrust(s, resident2, actor) {
+    const a = s.actors?.[resident2];
+    if (!a?.trust || actor === resident2 || !Object.hasOwn(s.actors, actor)) return;
+    const prior = a.trust[actor] ?? 0;
+    a.contact = { ...a.contact, [actor]: [s.turn, a.contact?.[actor]?.[1] ?? prior] };
+    a.trust[actor] = Math.min(3, prior + 1);
+  }
+  function fadeTrust(s) {
+    for (const a of Object.values(s.actors)) {
+      if (!a.contact) continue;
+      for (const [other, [turn, floor]] of Object.entries(a.contact)) {
+        if (s.actors[other]?.place === a.place) a.contact[other] = [s.turn, floor];
+        else if (s.turn - turn >= TRUST_FADE_TURNS) {
+          if (a.trust[other] > floor) a.trust[other] -= 1;
+          if (a.trust[other] > floor) a.contact[other] = [s.turn, floor];
+          else delete a.contact[other];
+        }
+      }
+      if (!Object.keys(a.contact).length) delete a.contact;
+    }
+  }
 
   // v2/card-game/world/rumours.mjs
   var HEARD_FROM = "quest:heard";
@@ -3818,7 +3804,7 @@
   var levelHome = (s, id) => humanAvatarIds.includes(id) || Object.hasOwn(s.actors[id] ?? {}, "exile") ? null : formHome(s, id) ?? packPeople[id]?.home ?? forest_default.people[id]?.home ?? null;
   var banked = (s, id) => levelReady(s.actors[id]);
   var levelReturnHome = (s, id) => banked(s, id) && levelHome(s, id) ? levelHome(s, id) : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf2(id, s) : null;
-  function settleHomeLevels(s, exits2) {
+  function settleHomeLevels(s, exits2, reach) {
     for (const id of Object.keys(s.actors)) {
       const home = levelHome(s, id);
       if (home && banked(s, id) && s.actors[id].place === home && entityActive(s, id) && entityActive(s, home))
@@ -3827,7 +3813,7 @@
     settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
     settleProphecy(s, { level: levelOf, rank: (key2) => mixed(runHash(s, key2)), home: (w, id) => homeOf2(id, w) });
     settleLastWalk(s, levelOf, exits2);
-    settleCurses(s, levelOf);
+    settleCurses(s, levelOf, reach);
   }
   var rankXp = (r) => r * (r - 1) / 2;
   var startXp = (id) => rankXp(rankOf(isPackActor(id) ? packPeople[id].startLevel || 1 : 1));
@@ -4040,14 +4026,16 @@
     });
     const items2 = gated.length ? gated : free;
     const places2 = reach.filter((id) => wide || !a.visited.includes(id));
-    const known = new Set(knownActors(s));
-    const people2 = Object.keys(s.actors).filter((id) => {
-      const place2 = s.actors[id].place;
-      if (id === actor || !wide && a.talked.includes(id) || !within(place2)) return false;
-      if (known.has(id)) return true;
-      if (humanAvatarIds.includes(id) || !entityActive(s, id)) return false;
-      return !anywhere || !entranceGuides.has(id) || near.has(place2) || packPeople[id]?.packId === packPeople[actor]?.packId;
-    });
+    const people2 = [
+      .../* @__PURE__ */ new Set([
+        ...knownActors(s),
+        ...Object.keys(s.actors).filter(
+          (id) => !humanAvatarIds.includes(id) && entityActive(s, id)
+        )
+      ])
+    ].filter(
+      (id) => id !== actor && (wide || !a.talked.includes(id)) && within(s.actors[id].place)
+    );
     return [
       ...items2.map((target) => ["item", target]),
       ...places2.map((target) => ["place", target]),
@@ -4154,14 +4142,13 @@
   ];
   function questMet(s, actor, want, talk, action) {
     if (!want) return false;
-    const conversation = want.step?.verb === "talk";
-    if (want.step && !conversation) return stepMet(s, actor, want, action);
+    if (want.step) return stepMet(s, actor, want, action);
     if (want.kind === "connect") return introduced(s, actor, talk);
     if (want.kind === "item")
       return holdsAsWanted(s, actor, want) || want.lit === void 0 && action?.kind === "give" && action.accepted === true && action.target === actor && matchesWantedItem(want, action.item);
     if (want.kind === "place") return s.actors[actor].place === want.target;
     return Boolean(
-      s.actors[want.target]?.place === s.actors[actor].place && (talk ? talk.actor === actor && talk.target === want.target || talk.actor === want.target && talk.target === actor : !conversation && action?.led?.includes(actor) && entityActive(s, want.target))
+      s.actors[want.target]?.place === s.actors[actor].place && (talk ? talk.actor === actor && talk.target === want.target || talk.actor === want.target && talk.target === actor : action?.led?.includes(actor) && entityActive(s, want.target))
     );
   }
   var meetsItemWant = (s, actor, item, action = null) => {
@@ -4387,7 +4374,6 @@
   var STEP_CARDS = { give: ["to"], bring: ["to", "at"] };
   function validStep(s, w, id) {
     const { verb, ...cards } = w.step;
-    if (verb === "talk") return w.kind === "person" && !Object.keys(cards).length;
     if (verb === "call")
       return w.kind === "place" && Object.keys(cards).join() === "crossing" && crossings.some((c) => c.id === cards.crossing && c.from === w.target && c.unlockWhen?.length);
     if (verb === "lay")
@@ -4725,16 +4711,13 @@
       const effects = Array.isArray(c.effects) ? c.effects : [];
       if (c.repeats === true && c.on === "talk" && effects.length === 1 && effects[0].kind === "fetch_item")
         continue;
-      const [bond] = effects;
-      if (c.repeats === true && c.on === "talk" && c.humanOnly && effects.length === 1 && bond.kind === "trust" && c.requires?.some((r) => r.kind === "not" && r.condition?.kind === "trusted" && r.condition.actor === c.subject && r.condition.min === bond.level))
-        continue;
       const made2 = effects.filter((e) => e.kind === "drop_item");
       const consumed = effects.filter((e) => e.kind === "retire_item");
       const servesSupply = effects.length === 1 && consumed.length === 1 && !consumed[0].forGood && owns5(items2, consumed[0].item);
       const makesSupply = made2.length === 1 && Boolean(items2[made2[0].item]?.home) && effects.every((e) => ["retire_item", "drop_item", "set_flag"].includes(e.kind));
       check(
         c.repeats === true && c.on === "give" && (servesSupply || makesSupply),
-        `choice ${c.id} repeats only as a give that uses or restores a supply, or a talk that fetches one thing or establishes personal trust`
+        `choice ${c.id} repeats only as a give that uses or restores a supply, or a talk that fetches one thing`
       );
       for (const e of consumed)
         check(
@@ -5170,7 +5153,6 @@
           "exits",
           "backdrop",
           "backdrops",
-          "homeScene",
           "art",
           "music",
           "musicMode",
@@ -5199,17 +5181,10 @@
         `place ${id} exits must name other places in this pack`
       );
       media(p.backdrop, `place ${id} backdrop`);
-      if (p.homeScene !== void 0) {
-        const scene = p.homeScene;
-        check(
-          keysOk(scene, ["actor", "backdrop"]) && owns6(avatars, scene.actor) && avatars[scene.actor].home === id && mediaPathOk(pack.id, scene.backdrop),
-          `place ${id} homeScene needs its own resident and a painting in this pack`
-        );
-      }
       if (p.backdrops !== void 0)
         check(
           Array.isArray(p.backdrops) && p.backdrops.length > 0 && p.backdrops.length <= 8 && p.backdrops.every(
-            (b) => keysOk(b, ["backdrop", "requires", "homeBackdrop"]) && (b.homeBackdrop === void 0 || p.homeScene && mediaPathOk(pack.id, b.homeBackdrop)) && mediaPathOk(pack.id, b.backdrop) && Array.isArray(b.requires) && b.requires.length > 0
+            (b) => keysOk(b, ["backdrop", "requires"]) && mediaPathOk(pack.id, b.backdrop) && Array.isArray(b.requires) && b.requires.length > 0
           ),
           `place ${id} backdrops need a backdrop in this pack and saved conditions`
         );
@@ -5274,7 +5249,7 @@
       );
     }
     const wantOk = (w, id) => keysOk(w, ["kind", "target", "step", "minTrust"]) && (w.minTrust === void 0 || intOk(w.minTrust, 1, 3)) && // An eat quest (rules 102): eat or drink one, somewhere, with someone.
-    (w.step === void 0 || w.kind === "person" && keysOk(w.step, ["verb"]) && w.step.verb === "talk" || w.kind === "place" && w.step.verb === "lay" && keysOk(w.step, ["verb", "items", "finish"]) && Array.isArray(w.step.items) && intOk(w.step.items.length, 1, 3) && new Set(w.step.items).size === w.step.items.length && w.step.items.every(
+    (w.step === void 0 || w.kind === "place" && w.step.verb === "lay" && keysOk(w.step, ["verb", "items", "finish"]) && Array.isArray(w.step.items) && intOk(w.step.items.length, 1, 3) && new Set(w.step.items).size === w.step.items.length && w.step.items.every(
       (item) => owns6(items2, item) || hub2.items.includes(item)
     ) && (w.step.finish === void 0 || idOk4(w.step.finish)) || w.kind === "item" && avatars[id]?.watchItem && keysOk(w.step, ["verb", "to"]) && w.step.verb === "give" && w.step.to !== id && owns6(avatars, w.step.to) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns6(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns6(places2, w.step.at))) && (w.kind === "item" ? owns6(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns6(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns6(avatars, w.target) || hub2.avatars.includes(w.target)));
     for (const [id, a] of Object.entries(avatars)) {
@@ -5298,7 +5273,6 @@
           "prophesies",
           "doomCard",
           "homeWhen",
-          "visits",
           "watchItem",
           "passWhen",
           "appearsWhen",
@@ -5481,7 +5455,7 @@
             ok = keysOk(c, ["kind", "key", "value"]) && idOk4(c.key) && typeof c.value === "boolean";
             break;
           case "talked":
-            ok = keysOk(c, ["kind", "person", "actor"]) && (owns6(avatars, c.person) || hub2.avatars.includes(c.person)) && (c.actor === void 0 || owns6(avatars, c.actor) && c.actor !== c.person);
+            ok = keysOk(c, ["kind", "person"]) && owns6(avatars, c.person);
             break;
           case "beaten":
             ok = keysOk(c, ["kind", "actor"]) && owns6(avatars, c.actor);
@@ -5571,7 +5545,7 @@
         `${what} must use the closed condition vocabulary with valid references`
       );
     };
-    const savedCondition = (c, scope) => c?.kind === "any" ? Array.isArray(c.conditions) && c.conditions.every((r) => savedCondition(r, scope)) : c?.kind === "not" ? savedCondition(c.condition, scope) : scope === "route" && c?.kind === "light" && hub2.items.includes(c.item) || (scope === "traveler" || scope === "humanChoice") && c?.kind === "trusted" || [
+    const savedCondition = (c, scope) => c?.kind === "any" ? Array.isArray(c.conditions) && c.conditions.every((r) => savedCondition(r, scope)) : c?.kind === "not" ? savedCondition(c.condition, scope) : scope === "route" && c?.kind === "light" && hub2.items.includes(c.item) || [
       "clock",
       "actor_at",
       "traveler_is",
@@ -5610,12 +5584,13 @@
         if ([
           "trusted",
           "traveler_is",
+          "talked",
           "knows",
           "upgraded",
           "in_hand",
           "held",
           "actor_at"
-        ].includes(c?.kind) || c?.kind === "talked" && !c.actor || c?.kind === "holding" && c.role === "actor")
+        ].includes(c?.kind) || c?.kind === "holding" && c.role === "actor")
           return c.kind;
         const inner = travelerKind(
           c?.kind === "not" ? [c.condition] : c?.conditions
@@ -5636,7 +5611,7 @@
         cs.forEach((c) => {
           condition(c, what);
           check(
-            !persistent || savedCondition(c, scope),
+            !persistent || savedCondition(c, scope) || (scope === "traveler" || scope === "humanChoice") && c?.kind === "trusted",
             `${what} must use saved state or human presence conditions`
           );
         });
@@ -5671,13 +5646,6 @@
       check(owns6(places2, a.home) || mountedPlaces.includes(a.home), `avatar ${id} needs a home place in this pack`);
       check(prophesiesOk(a, id, items2), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
-      if (a.visits !== void 0) {
-        const visit2 = a.visits;
-        check(
-          keysOk(visit2, ["at", "from", "to"]) && (owns6(places2, visit2.at) || mountedPlaces.includes(visit2.at) || hub2.places.includes(visit2.at)) && intOk(visit2.from, 0, 47) && intOk(visit2.to, 0, 47) && visit2.from !== visit2.to,
-          `avatar ${id} needs a visit with a known place and clock window`
-        );
-      }
       if (a.homeWhen !== void 0) {
         check(
           keysOk(a.homeWhen, ["place", "requires", "withActor"]) && (a.homeWhen.withActor === void 0 || a.homeWhen.withActor !== id && owns6(avatars, a.homeWhen.withActor)) && owns6(places2, a.homeWhen?.place) && Array.isArray(a.homeWhen?.requires) && a.homeWhen.requires.length >= 1 && a.homeWhen.requires.length <= 4,
@@ -6090,7 +6058,6 @@
           "from",
           "to",
           "travelers",
-          "guides",
           "travel",
           "signal",
           "unlockWhen",
@@ -6110,11 +6077,6 @@
       const toOwnPack = owns6(places2, c.to);
       const transportDocks = owns6(pack.transports, c.transport) ? pack.transports[c.transport].docks : [];
       const boardsTransport = Array.isArray(transportDocks) && c.from !== c.to && transportDocks.includes(c.from) && transportDocks.includes(c.to);
-      if (c.guides !== void 0)
-        check(
-          c.travelers === "any" && !c.transport && castListOk(c.guides, (id) => owns6(avatars, id)),
-          `${name} guides must be distinct resident avatars on a walkable crossing`
-        );
       if (c.transport !== void 0)
         check(boardsTransport, `${name} has an invalid transport`);
       check(
@@ -6367,7 +6329,6 @@
   );
   var isPackActor = (id) => Object.hasOwn(packPeople, id) && !humanAvatar(id);
   var isPackPlace = (id) => Object.hasOwn(packPlaces, id);
-  var entranceGuides = new Set(crossings.flatMap((c) => c.guides || []));
   var packOf = (id) => packDefinition(entities[id]?.packId);
   var resident = (id) => packPeople[id] || null;
   var anchor = (id) => (packPeople[id] ?? forest_default.people[id])?.anchored;
@@ -6428,9 +6389,8 @@
       packDefinitions.flatMap((pack) => [
         ...Object.values(pack.places).flatMap((p) => [
           p.backdrop,
-          p.homeScene?.backdrop,
           p.art,
-          ...(p.backdrops || []).flatMap((b) => [b.backdrop, b.homeBackdrop])
+          ...(p.backdrops || []).map((b) => b.backdrop)
         ]),
         ...Object.values(pack.items || {}).flatMap((i) => [
           i.art,
@@ -8211,7 +8171,7 @@
       homeVoyage = before;
     }
   }
-  function rawOrdinaryExits(s, place2, actor, previous, withGuide) {
+  function rawOrdinaryExits(s, place2, actor, previous) {
     return [
       .../* @__PURE__ */ new Set([
         ...baseExits(s, place2),
@@ -8221,19 +8181,18 @@
           place2,
           actor,
           sensesFor(s),
-          homeVoyage && previous != null && transportPlace(place2),
-          withGuide
+          homeVoyage && previous != null && transportPlace(place2)
         ),
         ...transportExits(s, place2, previous, actor),
         ...packExits(s, place2, actor)
       ])
     ];
   }
-  function ordinaryExits(s, place2, actor, previous, withGuide) {
-    return limitedExits(s, place2, rawOrdinaryExits(s, place2, actor, previous, withGuide));
+  function ordinaryExits(s, place2, actor, previous) {
+    return limitedExits(s, place2, rawOrdinaryExits(s, place2, actor, previous));
   }
-  function exits(s, place2, actor = null, previous = null, withGuide = false) {
-    const ways2 = [...ordinaryExits(s, place2, actor, previous, withGuide)];
+  function exits(s, place2, actor = null, previous = null) {
+    const ways2 = [...ordinaryExits(s, place2, actor, previous)];
     for (const to of guardedExits(s, place2))
       if (!ways2.includes(to)) ways2.push(to);
     const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor, to) && personalRouteOpen(s, place2, to, actor || currentActor(s)) && !guardOf(s, place2, to, actor);
@@ -8798,7 +8757,6 @@
     if (step?.verb === "wait") return `wait ${near("at", want.target)}`;
     if (step?.verb === "rest")
       return approach && !cold ? `${approach} ${what} and rest there` : `rest ${near("at", want.target)}`;
-    if (step?.verb === "talk") return `talk with ${what}`;
     if (step?.verb === "depart") return `see ${what} depart`;
     if (step) return act;
     if (cold) return SEEK[want.kind] ?? SEEK.person;
@@ -11688,7 +11646,7 @@
       (e) => e.kind === "action" && e.actorId === actor && !e.generated
     )?.verb === "wait")
       out.push(sleep);
-    for (const to of exits(s, here, actor, null, true)) {
+    for (const to of exits(s, here, actor)) {
       if (departureWaits(s, actor, to)) continue;
       if (isCourse(s, here, to, actor)) {
         const course = offer(
@@ -11708,7 +11666,7 @@
       const way = !through ? "" : crossing?.travel ? ` ${crossing.travel}` : reflectionsFrom(s, here).includes(to) ? " through the reflection" : "";
       const human = controlledByHuman(s, actor);
       for (const other of company.filter(
-        (id) => !wayfinderPassage(here, to) && (!crossing?.guides || canGuideCrossing(s, crossing, actor, id)) && (crossing?.travelers !== "player" || human) && (!transportPlace(here) || !crossing?.transport || canDisembark(s, crossing.transport, id)) && !controlledByHuman(s, id) && !staysByRole(s, id) && !departureWaits(s, id, to)
+        (id) => !wayfinderPassage(here, to) && (crossing?.travelers !== "player" || human) && (!transportPlace(here) || !crossing?.transport || canDisembark(s, crossing.transport, id)) && !controlledByHuman(s, id) && !staysByRole(s, id) && !departureWaits(s, id, to)
       )) {
         const request = offer(
           "accompany",
@@ -11722,7 +11680,6 @@
         request.key += `:${to}`;
         out.push(request);
       }
-      if (crossing?.guides && !crossing.guides.includes(actor)) continue;
       out.push(
         offer(
           "move",
@@ -12254,14 +12211,8 @@
       if (!open) delete a.homeward;
       const goal = wantPlace(s, id), settled = dwelling2(s, id), roams = wanders(s, id);
       if (roams && open) settleStay(s, id, home, goal);
-      const visit2 = !a.homeward && scheduledVisit(s, id);
-      const stop = visit2 && (levelReturnHome(s, id) || visit2);
-      let target = ashore || stop;
-      if (!target && open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id))
-        target = home;
-      if (!target && !settled && !held2(s, id) && daytime && seeks(s, id))
-        target = goal;
-      if (!target || target === here) continue;
+      const target = ashore || (open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id) ? home : !settled && !held2(s, id) && daytime && seeks(s, id) && goal !== here ? goal : null);
+      if (!target) continue;
       steps += 1;
       prepareResidentLamp(s, id, target);
       const step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
@@ -12827,7 +12778,7 @@
     };
     const step = (w) => {
       const { verb, to, at, finish } = w.step || {};
-      if (!verb || verb === "eat" || verb === "talk") return as(w);
+      if (!verb || verb === "eat") return as(w);
       const stock = w.kind === "item" ? nearbyWantedItem(s, actor, w) : null;
       if (verb === "give")
         return holding(
@@ -12911,10 +12862,9 @@
       );
       return answer(friend && find("intercept", (a) => a.target === friend));
     }
-    const visit2 = scheduledVisit(s, actor);
     const levelHome2 = levelReturnHome(s, actor);
     if (levelHome2) {
-      const step = here === levelHome2 || dwelling2(s, actor) && (!visit2 || attending(s, actor)) ? {} : stepToward(s, actor, levelHome2);
+      const step = here === levelHome2 || dwelling2(s, actor) ? {} : stepToward(s, actor, levelHome2);
       return { ...step, action: step.action || idle().action };
     }
     const home = homeOf2(actor, s), ranged = rangeOf(s, actor) === 0;
@@ -12937,11 +12887,6 @@
       })()
     );
     if (meal) return { action: meal };
-    if (visit2 && !met2) {
-      if (here === visit2 || attending(s, actor)) return idle();
-      const step = stepToward(s, actor, visit2);
-      if (step.action?.kind === "move" && !transportPlace(step.action.target)) return step;
-    }
     if (!want) return drift();
     if (want.step?.verb === "call") return homeStep();
     if (want.step?.verb === "eat" && want.step.at && want.step.at !== here && (!travels(actor, s) && !wanders(s, actor) || keepsHome(s, actor)))
@@ -13190,7 +13135,7 @@
     fillWants(next, wantAPI(next));
     if (exact.kind === "talk" && next.actors[exact.target]?.place === next.actors[actor].place)
       talkQuest(next, actor, exact.target, wantAPI(next));
-    settleHomeLevels(next, exits);
+    settleHomeLevels(next, exits, wantAPI(next).reachable);
     officesFall(next);
     burialWithheld(next);
     settleCrowns(next);

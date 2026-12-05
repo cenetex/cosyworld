@@ -107,7 +107,7 @@ export const levelReturnHome = (s, id) =>
   banked(s, id) && levelHome(s, id)
     ? levelHome(s, id)
     : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf(id, s) : null;
-export function settleHomeLevels(s, exits) {
+export function settleHomeLevels(s, exits, reach) {
   for (const id of Object.keys(s.actors)) {
     const home = levelHome(s, id);
     if (
@@ -121,7 +121,7 @@ export function settleHomeLevels(s, exits) {
   settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
   settleProphecy(s, { level: levelOf, rank: (key) => mixed(runHash(s, key)), home: (w, id) => homeOf(id, w) });
   settleLastWalk(s, levelOf, exits);
-  settleCurses(s, levelOf);
+  settleCurses(s, levelOf, reach);
 }
 export const rankXp = (r) => (r * (r - 1)) / 2;
 export const startXp = (id) =>

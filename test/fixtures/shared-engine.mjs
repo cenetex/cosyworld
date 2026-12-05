@@ -31,7 +31,7 @@ const MUTE_MOVEMENT_SINCE = 308;
 const PROPHECY_PERCENT_SINCE = 309;
 const ACTOR_LISTS_SINCE = 316;
 const RIVALS_SINCE = 317;
-const SOLAR_TEMPLE_SINCE = 323;
+const SOLAR_TEMPLE_SINCE = 324;
 const listed = (node) => Array.isArray(node?.actors) ||
   (node && typeof node === "object" && Object.values(node).some(listed));
 const WAR_BOUGH_NAME_SINCE = 322;
