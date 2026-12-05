@@ -245,7 +245,6 @@
     {
       "id": "fate-blind",
       "fate": "blind",
-      "scatters": true,
       "home": "greek-fates-terrace",
       "name": "Blind",
       "seed": "I close eyes. I do not choose whose.",
@@ -255,7 +254,6 @@
     {
       "id": "fate-death",
       "fate": "death",
-      "scatters": true,
       "home": "greek-fates-terrace",
       "name": "Death",
       "seed": "I keep the end of every road. I am in no hurry.",
@@ -265,7 +263,6 @@
     {
       "id": "fate-mute",
       "fate": "mute",
-      "scatters": true,
       "home": "greek-fates-terrace",
       "name": "Mute",
       "seed": "I seal mouths with red wax. I say nothing.",
@@ -275,7 +272,6 @@
     {
       "id": "fate-exile",
       "fate": "exile",
-      "scatters": true,
       "home": "greek-fates-terrace",
       "name": "Exile",
       "seed": "I row people away from home. I never row back.",
@@ -285,7 +281,6 @@
     {
       "id": "fate-raving",
       "fate": "raving",
-      "scatters": true,
       "home": "greek-fates-terrace",
       "name": "Raving",
       "seed": "I give true words that nobody believes.",
@@ -295,7 +290,6 @@
     {
       "id": "fate-mad",
       "fate": "mad",
-      "scatters": true,
       "home": "greek-fates-terrace",
       "name": "Mad",
       "seed": "I turn the mind in a spiral. I dance in it.",

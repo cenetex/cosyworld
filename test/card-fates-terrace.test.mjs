@@ -2,17 +2,27 @@ import { describe, expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { fateAvatars } from "../v2/card-game/human-cast.mjs";
-import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
+import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { exits } from "../v2/card-game/world/geography.mjs";
-import { passFateCards, scatterFates, scatterPlaces } from "../v2/card-game/world/fate-cards.mjs";
+import { settleForms } from "../v2/card-game/world/forms.mjs";
+import { armFates, fateKeeper, layFate, passFateCards } from "../v2/card-game/world/fate-cards.mjs";
 
 const terrace = "greek-fates-terrace", sanctuary = "greek-sanctuary", tiresias = "greek-tiresias";
 const fates = fateAvatars.map((a) => a.id);
+const [blind] = fateAvatars, ismene = "greek-ismene";
 const world = (turn = 0) => {
   const s = createWorld({ seed: 7 });
   s.sharedVersion = 1;
   s.turn = turn;
   s.actors.vale.place = sanctuary;
+  return s;
+};
+const withTiresias = (s) => {
+  s.items["greek-household-token"].holder = ismene;
+  for (const level of [7, 10, 11]) {
+    s.actors[ismene].level = rankOf(level);
+    settleForms(s, () => {});
+  }
   return s;
 };
 const open = (s, who = "vale") => exits(s, sanctuary, who).includes(terrace);
@@ -24,15 +34,17 @@ describe("the Fates' Terrace", () => {
     for (const id of fates) expect(s.actors[id].place).toBe(terrace);
   });
 
-  it("opens to a visitor at dawn only while all six Fates are home", () => {
-    expect(open(world(0))).toBe(true);
-    expect(open(world(2 * DAYLIGHT_TURNS + 3))).toBe(true);
-    expect(open(world(7))).toBe(true);
-    expect(open(world(8))).toBe(false);
-    expect(open(world(DAYLIGHT_TURNS))).toBe(false);
-    const away = world(0);
-    away.actors[fates[3]].place = "greek-palace";
-    expect(open(away)).toBe(false);
+  it("opens to a visitor from 06:00 to 10:00 while Tiresias is home", () => {
+    const s = withTiresias(world(0));
+    s.actors[tiresias].place = terrace;
+    expect(open(s)).toBe(true);
+    s.turn = 7;
+    expect(open(s)).toBe(true);
+    s.turn = 8;
+    expect(open(s)).toBe(false);
+    s.turn = 0;
+    s.actors[tiresias].place = "greek-palace";
+    expect(open(s)).toBe(false);
   });
 
   it("always lets the Fates and Tiresias go home", () => {
@@ -41,70 +53,46 @@ describe("the Fates' Terrace", () => {
     expect(open(s)).toBe(false);
     for (const id of [...fates, tiresias]) expect(open(s, id)).toBe(true);
   });
+});
 
-  it("sends a Fate out while it carries a card and home once it carries none", () => {
-    const s = world(0);
-    const [{ id, fate }] = fateAvatars;
-    s.actors[id].fateStack = [{ fate, for: "greek-creon", by: "vale", turn: 0 }];
-    scatterFates(s);
-    expect(s.actors[id].place).not.toBe(terrace);
-    for (const other of fates.slice(1)) expect(s.actors[other].place).toBe(terrace);
-    s.turn += 1;
-    s.actors[id].fateStack = [];
-    scatterFates(s);
-    expect(s.actors[id].place).toBe(terrace);
-    s.actors[id].fateStack = [{ fate, for: "greek-creon", by: "vale", turn: 1 }];
-    scatterFates(s);
-    expect(s.actors[id].place).toBe(terrace);
-    s.turn = 4 * DAYLIGHT_TURNS;
-    scatterFates(s);
-    expect(s.actors[id].place).not.toBe(terrace);
+describe("Fates fetch their curses from Tiresias", () => {
+  it("queues a new curse with Tiresias, not the Fate, even before Ismene becomes him", () => {
+    const s = world();
+    expect(fateKeeper(s)).toBe(tiresias);
+    expect(layFate(s, "greek-creon", "vale", blind.fate)).toBe(true);
+    expect(s.actors[blind.id].fateStack).toEqual([]);
+    expect(s.actors[tiresias].fateQueue.map((card) => card.for)).toEqual(["greek-creon"]);
+    withTiresias(s);
+    armFates(s);
+    expect(s.actors[tiresias].fateQueue.map((card) => card.for)).toEqual(["greek-creon"]);
   });
 
-  it("carries one card out at a time and rests at home until the next day after each", () => {
-    const s = world(0);
-    const [{ id, fate }] = fateAvatars;
-    const targets = ["greek-creon", "greek-antigone"];
-    s.actors[id].fateStack = targets.map((target) => ({ fate, for: target, by: "vale", turn: 0 }));
-    scatterFates(s);
-    const spot = s.actors[id].place;
-    for (const target of targets) s.actors[target].place = spot;
-    passFateCards(s, () => 1);
-    expect(Object.keys(s.actors[targets[0]].fateCards ?? {})).toContain(fate);
-    expect(s.actors[id].fateStack.map((card) => card.for)).toEqual([targets[1]]);
-    s.turn += 1;
-    scatterFates(s);
-    passFateCards(s, () => 1);
-    expect(s.actors[id].place).toBe(terrace);
-    expect(s.actors[id].fateStack).toHaveLength(1);
-    s.turn = 2 * DAYLIGHT_TURNS;
-    scatterFates(s);
-    expect(s.actors[id].place).not.toBe(terrace);
+  it("sends an empty-handed Fate to find Tiresias and hands it one curse of its kind for someone in the world", () => {
+    const s = withTiresias(world());
+    s.actors[tiresias].place = sanctuary;
+    layFate(s, "greek-patroclus", "vale", blind.fate);
+    layFate(s, "greek-creon", "vale", blind.fate);
+    armFates(s);
+    expect(s.actors[blind.id].want).toMatchObject({ kind: "person", target: tiresias });
+    expect(s.actors[blind.id].fateStack).toEqual([]);
+    s.actors[blind.id].place = sanctuary;
+    armFates(s);
+    expect(s.actors[blind.id].fateStack.map((card) => card.for)).toEqual(["greek-creon"]);
+    expect(s.actors[tiresias].fateQueue.map((card) => card.for)).toEqual(["greek-patroclus"]);
+    expect(s.actors[blind.id].want).toBeNull();
   });
 
-  it("carries a card only for someone already in the world", () => {
-    const s = world(0);
-    const [{ id, fate }] = fateAvatars;
-    s.actors[id].fateStack = [{ fate, for: "greek-patroclus", by: "vale", turn: 0 }];
-    scatterFates(s);
-    expect(s.actors[id].place).toBe(terrace);
-    s.actors[id].fateStack.push({ fate, for: "greek-creon", by: "vale", turn: 0 });
-    scatterFates(s);
-    s.actors["greek-creon"].place = s.actors[id].place;
+  it("passes the curse by chance in a shared room, then goes back for the next", () => {
+    const s = withTiresias(world());
+    layFate(s, "greek-creon", "vale", blind.fate);
+    layFate(s, "greek-antigone", "vale", blind.fate);
+    s.actors[blind.id].place = s.actors[tiresias].place;
+    armFates(s);
+    s.actors[blind.id].place = s.actors["greek-creon"].place;
     passFateCards(s, () => 1);
-    expect(s.actors[id].fateStack.map((card) => card.for)).toEqual(["greek-patroclus"]);
-  });
-
-  it("lands a Fate on a ship's deck and brings it home from there", () => {
-    const s = world(0);
-    const [{ id, fate }] = fateAvatars;
-    expect(scatterPlaces(s)).toContain("greek-ship");
-    Object.assign(s.actors[id], { place: "greek-ship", fateStack: [{ fate, for: "greek-creon", by: "vale", turn: 0 }], scattered: 0 });
-    s.actors["greek-creon"].place = "greek-ship";
-    passFateCards(s, () => 1);
-    expect(Object.keys(s.actors["greek-creon"].fateCards ?? {})).toContain(fate);
-    s.turn += 1;
-    scatterFates(s);
-    expect(s.actors[id].place).toBe(terrace);
+    expect(Object.keys(s.actors["greek-creon"].fateCards ?? {})).toContain(blind.fate);
+    expect(s.actors[blind.id].fateStack).toEqual([]);
+    armFates(s);
+    expect(s.actors[blind.id].want).toMatchObject({ kind: "person", target: tiresias });
   });
 });

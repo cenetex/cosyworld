@@ -982,7 +982,6 @@
       {
         id: "fate-blind",
         fate: "blind",
-        scatters: true,
         home: "greek-fates-terrace",
         name: "Blind",
         seed: "I close eyes. I do not choose whose.",
@@ -992,7 +991,6 @@
       {
         id: "fate-death",
         fate: "death",
-        scatters: true,
         home: "greek-fates-terrace",
         name: "Death",
         seed: "I keep the end of every road. I am in no hurry.",
@@ -1002,7 +1000,6 @@
       {
         id: "fate-mute",
         fate: "mute",
-        scatters: true,
         home: "greek-fates-terrace",
         name: "Mute",
         seed: "I seal mouths with red wax. I say nothing.",
@@ -1012,7 +1009,6 @@
       {
         id: "fate-exile",
         fate: "exile",
-        scatters: true,
         home: "greek-fates-terrace",
         name: "Exile",
         seed: "I row people away from home. I never row back.",
@@ -1022,7 +1018,6 @@
       {
         id: "fate-raving",
         fate: "raving",
-        scatters: true,
         home: "greek-fates-terrace",
         name: "Raving",
         seed: "I give true words that nobody believes.",
@@ -1032,7 +1027,6 @@
       {
         id: "fate-mad",
         fate: "mad",
-        scatters: true,
         home: "greek-fates-terrace",
         name: "Mad",
         seed: "I turn the mind in a spiral. I dance in it.",
@@ -2436,7 +2430,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 80,
+        revision: 81,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2693,7 +2687,7 @@
           },
           "greek-fates-terrace": {
             name: "The Fates' Terrace",
-            seed: "Steps climb under an old olive tree. The six Fates rest here between curses.",
+            seed: "Steps climb under an old olive tree. Tiresias keeps the curses the Fates carry here.",
             exits: [
               "greek-sanctuary"
             ],
@@ -9904,12 +9898,7 @@
                 kind: "actor_at",
                 place: "greek-fates-terrace",
                 actors: [
-                  "fate-blind",
-                  "fate-death",
-                  "fate-mute",
-                  "fate-exile",
-                  "fate-raving",
-                  "fate-mad"
+                  "greek-tiresias"
                 ]
               }
             ],
@@ -28937,7 +28926,7 @@
 
   // v2/card-game/pack-schema-forms.mjs
   var castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
-  var castListOk = (ids5, known) => Array.isArray(ids5) && ids5.length >= 2 && ids5.length <= 8 && new Set(ids5).size === ids5.length && ids5.every((id) => known(id) || castIds.includes(id));
+  var castListOk = (ids5, known) => Array.isArray(ids5) && ids5.length >= 1 && ids5.length <= 8 && new Set(ids5).size === ids5.length && ids5.every((id) => known(id) || castIds.includes(id));
   var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk", "lays"];
   var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
   var FATES = ["alive", "shade", "grave"];
@@ -28975,7 +28964,8 @@
   // v2/card-game/world/fate-cards.mjs
   var DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
   var FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
-  var SCATTERED = [...humanAvatars, ...fateAvatars].filter((a) => a.scatters).map((a) => a.id);
+  var keepers = null;
+  var fateKeeper = (s) => (keepers ??= Object.keys(packPeople).filter((id) => packPeople[id].prophesies).sort()).find((id) => s.actors?.[id]) ?? null;
   function formFates(form) {
     if (!form) return [];
     const fates = [];
@@ -28997,7 +28987,7 @@
   }
   var bearers = (s) => Object.keys(s.actors).filter((id) => Array.isArray(s.actors[id].fateStack)).sort();
   var heldFate = (s, id, fate) => activeFates(s, id).includes(fate) || Object.hasOwn(s.actors[id].fateCards ?? {}, fate);
-  var fateComing = (s, id, fate) => bearers(s).some((bearer) => s.actors[bearer].fateStack.some((card) => card.for === id && card.fate === fate));
+  var fateComing = (s, id, fate) => [...bearers(s).map((bearer) => s.actors[bearer].fateStack), s.actors[fateKeeper(s)]?.fateQueue ?? []].some((cards) => cards.some((card) => card.for === id && card.fate === fate));
   var holdsFate = (s, id, fate) => heldFate(s, id, fate) || fateComing(s, id, fate);
   var fateAvatarOf = (s, fate) => Array.isArray(s.actors[FATE_AVATAR[fate]]?.fateStack) ? FATE_AVATAR[fate] : null;
   function drawFate(s, bearer) {
@@ -29015,8 +29005,8 @@
       delete a.curse;
       const fate = canonicalFate(curse.fate);
       if (Object.hasOwn(curse, "landed")) (a.curses ??= {})[fate] ??= { by: curse.by, turn: curse.landed };
-      else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate))
-        s.actors[fateAvatarOf(s, fate)].fateStack.push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
+      else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate) && fateKeeper(s))
+        (s.actors[fateKeeper(s)].fateQueue ??= []).push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
     }
     for (const id of DRAWERS) if (s.actors?.[id]?.fateStack?.length === 0) drawFate(s, id);
   }
@@ -29025,10 +29015,9 @@
   function validFateCards(world, id) {
     const actor2 = world.actors[id];
     if (actor2.curse !== void 0) return false;
-    if (["scattered", "delivered"].some((key2) => actor2[key2] !== void 0 && !(Number.isSafeInteger(actor2[key2]) && actor2[key2] >= 0))) return false;
     if (actor2.curses !== void 0 && (!plain(actor2.curses) || Object.entries(actor2.curses).some(([fate, c]) => !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
       return false;
-    if (actor2.fateStack !== void 0 && (!Array.isArray(actor2.fateStack) || actor2.fateStack.some((card) => !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) || typeof card.by !== "string" || !turnOk(world, card.turn))))
+    if (["fateStack", "fateQueue"].some((key2) => actor2[key2] !== void 0 && (!Array.isArray(actor2[key2]) || actor2[key2].some((card) => !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) || typeof card.by !== "string" || !turnOk(world, card.turn)))))
       return false;
     const cards = actor2.fateCards;
     if (cards === void 0) return true;

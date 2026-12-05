@@ -1,40 +1,43 @@
-import { dormant, entityActive, packPeople, packPlaces, wasOf } from "../pack-registry.mjs";
+import { dormant, entityActive, packPeople, wasOf } from "../pack-registry.mjs";
 import { fateAvatars, humanAvatars } from "../human-cast.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { canonicalFate, CURSE_FORMS, CURSES, seeded, turnForm } from "./fates.mjs";
 import { residentForm } from "./forms.mjs";
-import forest from "../forest.json" with { type: "json" };
-import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 
 const DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
 const FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
-const SCATTERED = [...humanAvatars, ...fateAvatars].filter((a) => a.scatters).map((a) => a.id);
-const dayOf = (s) => Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
-
-export const scatterPlaces = (s) =>
-  [...Object.keys(forest.places), ...Object.keys(packPlaces)].filter((place) => entityActive(s, place)).sort();
-
-const carried = (s, b) => b.fateStack?.find((card) => {
+let keepers = null;
+export const fateKeeper = (s) =>
+  (keepers ??= Object.keys(packPeople).filter((id) => packPeople[id].prophesies).sort()).find((id) => s.actors?.[id]) ?? null;
+const carriable = (s, card) => {
   const a = s.actors[card.for];
-  return a && !a.fate && !heldFate(s, card.for, card.fate) && !dormant(s, card.for) && entityActive(s, card.for);
-});
+  return Boolean(a) && !a.fate && !heldFate(s, card.for, card.fate);
+};
+const keeperHere = (s, keeper) => !dormant(s, keeper) && entityActive(s, keeper) && !s.actors[keeper].fate;
 
-export function scatterFates(s) {
-  const day = dayOf(s);
-  let spots;
-  for (const id of SCATTERED) {
+export function armFates(s) {
+  const keeper = fateKeeper(s);
+  if (!keeper) return;
+  const k = s.actors[keeper];
+  for (const [from, to] of Object.entries(s.became ?? {}))
+    if (to === keeper && s.actors[from]?.fateQueue) {
+      k.fateQueue = [...(k.fateQueue ?? []), ...s.actors[from].fateQueue];
+      delete s.actors[from].fateQueue;
+    }
+  k.fateQueue = (k.fateQueue ?? []).filter((card) => carriable(s, card));
+  for (const [fate, id] of Object.entries(FATE_AVATAR)) {
     const a = s.actors[id];
-    if (!a || a.fate || a.sleeping || dormant(s, id) || !entityActive(s, id) ||
-      s.standoffs?.some((c) => c.challenger === id || c.defender === id))
-      continue;
-    const out = Boolean(carried(s, a)) && a.delivered !== day, home = packPeople[id]?.home;
-    if (out && a.scattered === day) continue;
-    if (out) a.scattered = day;
-    const place = out ? seeded(s, `scatter:${id}:${day}`, (spots ??= scatterPlaces(s))) : entityActive(s, home) && home;
-    if (!place || place === a.place) continue;
-    a.place = place;
-    if (!a.visited.includes(place)) a.visited.push(place);
-    delete a.homeward;
+    if (!a || a.fate || a.fateStack?.length || dormant(s, id) || !entityActive(s, id) || !keeperHere(s, keeper)) continue;
+    const next = k.fateQueue.findIndex((card) => card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for));
+    const seeking = a.want?.kind === "person" && a.want.target === keeper;
+    if (next < 0) continue;
+    if (a.place === k.place) {
+      a.fateStack = k.fateQueue.splice(next, 1);
+      if (seeking) a.want = null;
+    } else if (!seeking) {
+      a.want = { kind: "person", target: keeper, since: s.turn, refusals: 0 };
+      delete a.content;
+    }
   }
 }
 const FATE_NAMES = { blind: "Blind", death: "Death", mute: "Mute", exile: "Exile", raving: "Raving", mad: "Mad" };
@@ -65,7 +68,8 @@ export const bearers = (s) => Object.keys(s.actors).filter((id) => Array.isArray
 const heldFate = (s, id, fate) =>
   activeFates(s, id).includes(fate) || Object.hasOwn(s.actors[id].fateCards ?? {}, fate);
 export const fateComing = (s, id, fate) =>
-  bearers(s).some((bearer) => s.actors[bearer].fateStack.some((card) => card.for === id && card.fate === fate));
+  [...bearers(s).map((bearer) => s.actors[bearer].fateStack), s.actors[fateKeeper(s)]?.fateQueue ?? []]
+    .some((cards) => cards.some((card) => card.for === id && card.fate === fate));
 export const holdsFate = (s, id, fate) => heldFate(s, id, fate) || fateComing(s, id, fate);
 
 export const fateAvatarOf = (s, fate) =>
@@ -73,12 +77,12 @@ export const fateAvatarOf = (s, fate) =>
 
 export const fateFits = (s, id, by, fate) => {
   const a = s.actors[id], bearer = fateAvatarOf(s, fate);
-  return Boolean(a && bearer) && id !== by && id !== bearer && !a.fate && !dormant(s, id) && !holdsFate(s, id, fate);
+  return Boolean(a && bearer && fateKeeper(s)) && id !== by && id !== bearer && !a.fate && !dormant(s, id) && !holdsFate(s, id, fate);
 };
 
 export function layFate(s, id, by, fate) {
   if (!fateFits(s, id, by, fate)) return false;
-  s.actors[fateAvatarOf(s, fate)].fateStack.push({ fate, for: id, by, turn: s.turn });
+  (s.actors[fateKeeper(s)].fateQueue ??= []).push({ fate, for: id, by, turn: s.turn });
   return true;
 }
 
@@ -123,16 +127,13 @@ export function passFateCards(s, level) {
   for (const bearer of bearers(s)) {
     const b = s.actors[bearer];
     if (!dormant(s, bearer) && entityActive(s, bearer)) {
-      const one = SCATTERED.includes(bearer), day = dayOf(s), carry = one && b.delivered !== day && carried(s, b);
       let passed = 0;
       b.fateStack = b.fateStack.filter((card) => {
         const a = s.actors[card.for];
         if (!a || a.fate || heldFate(s, card.for, card.fate)) return false;
-        if (one && card !== carry) return true;
         if (a.place !== b.place || dormant(s, card.for) || !entityActive(s, card.for)) return true;
         handOver(s, card, level);
         passed++;
-        if (one) b.delivered = day;
         return false;
       });
       if (DRAWERS.includes(bearer)) for (let i = 0; i < passed; i++) drawFate(s, bearer);
@@ -144,8 +145,8 @@ export function passFateCards(s, level) {
 export function settleCurses(s, level) {
   for (const [id, a] of Object.entries(s.actors))
     if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
-  scatterFates(s);
   passFateCards(s, level);
+  armFates(s);
 }
 
 export function installFates(s) {
@@ -156,8 +157,8 @@ export function installFates(s) {
     delete a.curse;
     const fate = canonicalFate(curse.fate);
     if (Object.hasOwn(curse, "landed")) (a.curses ??= {})[fate] ??= { by: curse.by, turn: curse.landed };
-    else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate))
-      s.actors[fateAvatarOf(s, fate)].fateStack.push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
+    else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate) && fateKeeper(s))
+      (s.actors[fateKeeper(s)].fateQueue ??= []).push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
   }
   for (const id of DRAWERS) if (s.actors?.[id]?.fateStack?.length === 0) drawFate(s, id);
 }
@@ -183,13 +184,12 @@ const plain = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 export function validFateCards(world, id) {
   const actor = world.actors[id];
   if (actor.curse !== undefined) return false;
-  if (["scattered", "delivered"].some((key) => actor[key] !== undefined && !(Number.isSafeInteger(actor[key]) && actor[key] >= 0))) return false;
   if (actor.curses !== undefined && (!plain(actor.curses) || Object.entries(actor.curses).some(([fate, c]) =>
     !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
     return false;
-  if (actor.fateStack !== undefined && (!Array.isArray(actor.fateStack) || actor.fateStack.some((card) =>
+  if (["fateStack", "fateQueue"].some((key) => actor[key] !== undefined && (!Array.isArray(actor[key]) || actor[key].some((card) =>
     !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) ||
-    typeof card.by !== "string" || !turnOk(world, card.turn))))
+    typeof card.by !== "string" || !turnOk(world, card.turn)))))
     return false;
   const cards = actor.fateCards;
   if (cards === undefined) return true;
