@@ -231,6 +231,13 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
     const effects = Array.isArray(c.effects) ? c.effects : [];
     if (c.repeats === true && c.on === "talk" && effects.length === 1 && effects[0].kind === "fetch_item")
       continue;
+    // Each traveler can earn the introduction once at each trust threshold.
+    const [bond] = effects;
+    if (c.repeats === true && c.on === "talk" && c.humanOnly && effects.length === 1 &&
+        bond.kind === "trust" && c.requires?.some((r) => r.kind === "not" &&
+          r.condition?.kind === "trusted" && r.condition.actor === c.subject &&
+          r.condition.min === bond.level))
+      continue;
     const made = effects.filter((e) => e.kind === "drop_item");
     const consumed = effects.filter((e) => e.kind === "retire_item");
     const servesSupply = effects.length === 1 && consumed.length === 1 &&
@@ -239,7 +246,7 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
       effects.every((e) => ["retire_item", "drop_item", "set_flag"].includes(e.kind));
     check(
       c.repeats === true && c.on === "give" && (servesSupply || makesSupply),
-      `choice ${c.id} repeats only as a give that uses or restores a supply, or a talk that fetches one thing`,
+      `choice ${c.id} repeats only as a give that uses or restores a supply, or a talk that fetches one thing or establishes personal trust`,
     );
     for (const e of consumed)
       check(

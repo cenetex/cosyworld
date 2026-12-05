@@ -52,7 +52,7 @@ export function sailingHome(plan) {
     homeVoyage = before;
   }
 }
-function rawOrdinaryExits(s, place, actor, previous) {
+function rawOrdinaryExits(s, place, actor, previous, withGuide) {
   return [
     ...new Set([
       ...baseExits(s, place),
@@ -63,17 +63,18 @@ function rawOrdinaryExits(s, place, actor, previous) {
         actor,
         sensesFor(s),
         homeVoyage && previous != null && transportPlace(place),
+        withGuide,
       ),
       ...transportExits(s, place, previous, actor),
       ...packExits(s, place, actor),
     ]),
   ];
 }
-function ordinaryExits(s, place, actor, previous) {
-  return limitedExits(s, place, rawOrdinaryExits(s, place, actor, previous));
+function ordinaryExits(s, place, actor, previous, withGuide) {
+  return limitedExits(s, place, rawOrdinaryExits(s, place, actor, previous, withGuide));
 }
-export function exits(s, place, actor = null, previous = null) {
-  const ways = [...ordinaryExits(s, place, actor, previous)];
+export function exits(s, place, actor = null, previous = null, withGuide = false) {
+  const ways = [...ordinaryExits(s, place, actor, previous, withGuide)];
   // A guardable way, and the way back through it (rules 100).
   for (const to of guardedExits(s, place))
     if (!ways.includes(to)) ways.push(to);

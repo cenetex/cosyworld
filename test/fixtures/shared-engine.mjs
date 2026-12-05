@@ -31,7 +31,8 @@ const MUTE_MOVEMENT_SINCE = 308;
 const PROPHECY_PERCENT_SINCE = 309;
 const ACTOR_LISTS_SINCE = 316;
 const RIVALS_SINCE = 317;
-const BOX_OPENED_SINCE = 324;
+const BOX_OPENED_SINCE = 325;
+const SOLAR_TEMPLE_SINCE = 324;
 const listed = (node) => Array.isArray(node?.actors) ||
   (node && typeof node === "object" && Object.values(node).some(listed));
 const WAR_BOUGH_NAME_SINCE = 322;
@@ -104,6 +105,12 @@ const unanchor = (people) => {
 };
 export function contentFor(version, content = JSON.parse(read("content.json"))) {
   const packs = content.files["v2/card-game/packs.json"];
+  if (version < SOLAR_TEMPLE_SINCE) {
+    packs.packs = packs.packs.filter((pack) => pack.id !== "solar-temple");
+    content.files["v2/card-game/world-history.json"] = JSON.parse(readFileSync(
+      new URL("./card-world-history-rules-321.json", import.meta.url), "utf8",
+    ));
+  }
   if (version < BEATEN_SINCE) unbeaten(packs);
   if (version < BOX_OPENED_SINCE) unopened(packs);
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);

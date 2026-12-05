@@ -25,7 +25,7 @@ export { life };
 export const DAY_TURNS = DAYLIGHT_TURNS * 2;
 export const OFFSTAGE_STEPS = 24;
 // Still-cast tests turn this off to isolate the story. The rules leave it unchanged.
-export const worldLife = { on: true };
+export const worldLife = { on: true, visits: true };
 
 
 const own = (o, k) => Boolean(o) && Object.hasOwn(o, k);
@@ -75,6 +75,16 @@ export function wayHome(s, id, action, route) {
   const home = homeOf(id, s), here = s.actors[id].place, to = action?.target;
   if (action?.kind !== "move" || !home || to === home || !entityActive(s, home)) return action || null;
   return !route(s, here, home, id) || route(s, to, home, id) ? action : null;
+}
+export function scheduledVisit(s, id) {
+  const visit = packPeople[id]?.visits;
+  if (!visit || !worldLife.visits) return null;
+  const resident = s.actors[id];
+  if (!worldLife.on || resident.fate || Object.hasOwn(resident, "exile") ||
+      resident.lastWalk || !wanders(s, id)) return null;
+  const hour = s.turn % DAY_TURNS;
+  const open = visit.from < visit.to ? hour >= visit.from && hour < visit.to : hour >= visit.from || hour < visit.to;
+  return open && entityActive(s, visit.at) ? visit.at : null;
 }
 export function homeOf(id, world) {
   const walk = world?.actors[id]?.lastWalk;
