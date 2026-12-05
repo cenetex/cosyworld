@@ -1121,6 +1121,7 @@ export function packProblems(
         : (scope === "route" &&
             c?.kind === "light" &&
             hub.items.includes(c.item)) ||
+          ((scope === "traveler" || scope === "humanChoice") && c?.kind === "trusted") ||
           [
             "clock", "actor_at", "traveler_is", "choice",
             "choice_unset",
@@ -1181,9 +1182,7 @@ export function packProblems(
       cs.forEach((c) => {
         condition(c, what);
         check(
-          !persistent ||
-            savedCondition(c, scope) ||
-            ((scope === "traveler" || scope === "humanChoice") && c?.kind === "trusted"),
+          !persistent || savedCondition(c, scope),
           `${what} must use saved state or human presence conditions`,
         );
       });
