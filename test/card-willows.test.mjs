@@ -80,6 +80,13 @@ function mist(world) {
   world.transports["greek-ship"].since = world.turn;
   return world;
 }
+function sail(world) {
+  Object.assign(world.transports["greek-ship"], {
+    destination: "greek-harbor",
+    phase: "sea",
+  });
+  return world;
+}
 function clock(world, night) {
   while (isNight(world) !== night) world.turn += 1;
   world.revision = Math.max(world.revision, world.turn);
@@ -96,7 +103,7 @@ function island() {
   world.crossings["pond-greek-harbor"].discovered = true;
   summonTransport(world, "greek-ship", "pond");
   world = move(world, "greek-ship");
-  world = move(mist(world), "willows-landing");
+  world = move(sail(mist(world)), "willows-landing");
   return world;
 }
 function passVodnik(world) {
@@ -126,7 +133,7 @@ function canoeReady(world) {
   world = move(world, "willows-camp");
   world = act(world, { kind: "trade", item: MAP, receive: ROPE });
   world = move(move(world, "willows-thicket"), "willows-bank");
-  world = take(observe(world, "hook-paddle"), "paddle");
+  world = take(world, "paddle");
   world = move(move(world, "willows-thicket"), "willows-camp");
   return drop(move(world, "willows-landing"), "paddle");
 }
@@ -134,24 +141,39 @@ const canoe = (w, from = "willows-landing", to = "pond") =>
   exits(w, from, "vale").includes(to);
 
 describe("The Willows", () => {
-  it("keeps the Worn Paddle in the roots until someone lowers the Tent Rope from the bank", () => {
+  it("opens the Worn Paddle at the bank only while the traveller holds the Tent Rope", () => {
     expect(pack.items[PADDLE].sealed).toEqual({});
-    let world = createWorld({ seed: 7 });
+    expect(pack.choices.some((c) => c.id === "willows-hook-paddle")).toBe(false);
+    let world = passVodnik(createWorld({ seed: 7 }));
     world.actors.vale.place = "willows-bank";
-    expect(entityActive(world, PADDLE)).toBe(false);
+    const open = (w) => entityActive(w, PADDLE);
+    expect(open(world)).toBe(false);
     expect(find(world, { item: PADDLE })).toBeUndefined();
     expect(lockWords(world, PADDLE, () => true)).toBe("Hold Tent Rope");
     for (let i = 0; i < 6; i++) world = act(world, { kind: "wait" });
-    expect(seen(world, "hook-paddle")).toBe(false);
-    expect(entityActive(world, PADDLE)).toBe(false);
+    expect(open(world)).toBe(false);
     world.items[ROPE].holder = "vale";
-    world = move(move(passVodnik(world), "willows-thicket"), "willows-bank");
-    world = observe(world, "hook-paddle");
-    expect(world.log.findLast((e) => e.verb === "wait").text).toMatch(/rope/);
-    world = take(world, "paddle");
-    world = drop(move(move(world, "willows-thicket"), "willows-camp"), "rope");
+    expect(open(world)).toBe(true);
+    const swede = structuredClone(world);
+    swede.items[ROPE].holder = "willows-swede";
+    expect(open(swede)).toBe(false);
+    world = drop(world, "rope");
+    expect(world.items[ROPE].holder).toBe("willows-bank");
+    expect(open(world)).toBe(false);
+    world = take(take(world, "rope"), "paddle");
     expect(world.items[PADDLE].holder).toBe("vale");
-    expect(entityActive(world, PADDLE)).toBe(true);
+    world = move(world, "willows-thicket");
+    world = drop(move(world, "willows-camp"), "rope");
+    expect(open(world)).toBe(true);
+    world = drop(world, "paddle");
+    expect(open(world)).toBe(true);
+    world = take(world, "paddle");
+    world = move(move(world, "willows-thicket"), "willows-bank");
+    world = drop(world, "paddle");
+    expect(world.items[PADDLE].holder).toBe("willows-bank");
+    expect(open(world)).toBe(false);
+    world.items[ROPE].holder = "vale";
+    expect(open(world)).toBe(true);
   });
 
   it("sees the hollows and the drowned man by day, or by night with the Lamp in hand", () => {
@@ -208,7 +230,7 @@ describe("The Willows", () => {
     }
   });
 
-  it("shares the ship side passage while preserving riders, dock and pending recall", () => {
+  it("shares the ship side passage at sea while preserving riders and dock", () => {
     let world = dispatchShared({
       op: "create",
       save: encodeSave(createWorld()),
@@ -235,41 +257,32 @@ describe("The Willows", () => {
       expect(result.ok, result.error).toBe(true);
       world = result.world;
     };
+    const sees = (target) =>
+      dispatchShared({ op: "view", world, ...request, actor: "vale" }).actions.some(
+        (a) => a.kind === "move" && a.target === target,
+      );
     mist(world);
     go("vale", "greek-ship");
     go("mara", "greek-ship");
-    const { since: _since, ...voyage } = structuredClone(
-      world.transports["greek-ship"],
-    );
-    go("vale", "willows-landing");
-    expect(world.transports["greek-ship"]).toMatchObject(voyage);
-    expect(world.actors.mara.place).toBe("greek-ship");
+    expect(sees("willows-landing")).toBe(false);
     go("mara", "greek-harbor", "course");
-    go("mara", null, "wait");
+    expect(world.transports["greek-ship"].phase).toBe("sea");
+    go("vale", "willows-landing");
+    expect(world.actors.mara.place).toBe("greek-ship");
+    expect(world.transports["greek-ship"]).toMatchObject({
+      phase: "arrived",
+      dock: "greek-harbor",
+      riders: ["mara"],
+    });
     go("mara", "greek-harbor");
     expect(world.transports["greek-ship"].dock).toBe("greek-harbor");
-    // The ship has left Black Pond: Vale waits on the island, mist or not.
-    expect(
-      dispatchShared({
-        op: "view",
-        world,
-        ...request,
-        actor: "vale",
-      }).actions.some((a) => a.kind === "move" && a.target === "greek-ship"),
-    ).toBe(false);
-    // The lamp calls the empty ship home; the next dark mist reopens the way.
+    // The ship has made port: Vale waits on the island, mist or not.
+    expect(sees("greek-ship")).toBe(false);
+    // The lamp calls the empty ship home, but a docked ship is out of reach.
     summonTransport(world, "greek-ship", "pond");
     mist(world);
-    go("vale", "greek-ship");
     expect(world.transports["greek-ship"].dock).toBe("pond");
-    go("vale", "willows-landing");
-    // The call is spent. Residents left aboard may set the next course once
-    // the last human steps off (the sea mist now comes round every 48 turns,
-    // so the moth and the keeper are on deck at this hour).
-    expect(world.transports["greek-ship"]).toMatchObject({
-      dock: "pond",
-      recall: null,
-    });
+    expect(sees("greek-ship")).toBe(false);
   });
 
   it("gives the four locations their voices, and the Swede and the vodník their roles", () => {
@@ -291,10 +304,9 @@ describe("The Willows", () => {
       return exits(view, place, "vale").length > 0;
     });
     expect(open).toEqual(Object.keys(pack.places));
-    expect(
-      exits(world, "willows-landing", "vale"),
-    ).toContain("greek-ship");
-    expect(move(world, "greek-ship").actors.vale.place).toBe("greek-ship");
+    const back = sail(mist(world));
+    expect(exits(back, "willows-landing", "vale")).toContain("greek-ship");
+    expect(move(back, "greek-ship").actors.vale.place).toBe("greek-ship");
   });
 
   it("accepts a bounded any of two to four conditions and the @sea dock", () => {
@@ -310,7 +322,7 @@ describe("The Willows", () => {
     expect(requires({ kind: "any", conditions: [sea, sea] })).not.toThrow();
   });
 
-  it("rises beside the rail only on a misty night, and keeps a traveller there until the next", () => {
+  it("rises beside the rail only on a misty night at sea, and keeps a traveller there until the next", () => {
     let world = enableMotives(createWorld({ opening: true }), {
       questPrograms: true,
       personalQuests: true,
@@ -338,17 +350,18 @@ describe("The Willows", () => {
     expect(locationWeather(mistyDay, "greek-ship").condition).toBe("mist");
     expect(isNight(mistyDay)).toBe(false);
     expect(deck(mistyDay)).not.toContain("willows-landing");
-    // Night and dark mist are all it takes: the empty ship has no cargo, no
-    // Travel Provisions and nothing from Hoppy Cat aboard.
+    // Night, dark mist and the ship at sea are all it takes: the ship has no
+    // cargo, no Travel Provisions and nothing from Hoppy Cat aboard.
     const night = mist(at(0));
     expect(night.turn).toBe(24);
     for (const [id, item] of Object.entries(night.items))
       if (id.startsWith("greek-provisions") || id.startsWith("hoppycat-"))
         expect(item.holder, id).not.toBe("greek-ship");
-    expect(deck(night)).toContain("willows-landing");
-    expect(availableCards(night)).toContain("willows-landing");
-    // At Black Pond or at sea between ports (#1589); the same dark mist at
-    // the Wine-Dark Harbor raises nothing.
+    // Docked anywhere, at Black Pond or the Wine-Dark Harbor, the same dark
+    // mist raises nothing.
+    expect(night.transports["greek-ship"]).toMatchObject({ dock: "pond", phase: "docked" });
+    expect(deck(night)).not.toContain("willows-landing");
+    expect(availableCards(night)).not.toContain("willows-landing");
     const harbor = structuredClone(night);
     Object.assign(harbor.transports["greek-ship"], {
       dock: "greek-harbor",
@@ -370,28 +383,32 @@ describe("The Willows", () => {
       expect(deck(off)).not.toContain("willows-landing");
     }
     // Stepping off at sea leaves the empty ship to finish its voyage; the
-    // island keeps a way back only while it sails or lies at the pond.
+    // island keeps a way back only while a ship sails.
     const fromSea = move(sea, "willows-landing");
     expect(fromSea.actors.vale.place).toBe("willows-landing");
+    expect(fromSea.transports["greek-ship"].phase).not.toBe("sea");
+    expect(exits(fromSea, "willows-landing", "vale")).not.toContain("greek-ship");
+    sail(fromSea);
     expect(exits(fromSea, "willows-landing", "vale")).toContain("greek-ship");
-    Object.assign(fromSea.transports["greek-ship"], {
-      dock: "pond",
-      destination: null,
-      phase: "docked",
-    });
-    expect(exits(fromSea, "willows-landing", "vale")).toContain("greek-ship");
-    fromSea.transports["greek-ship"].dock = "greek-harbor";
-    expect(exits(fromSea, "willows-landing", "vale")).not.toContain(
-      "greek-ship",
-    );
+    for (const dock of ["pond", "greek-harbor"]) {
+      const docked = structuredClone(fromSea);
+      Object.assign(docked.transports["greek-ship"], {
+        dock,
+        destination: null,
+        phase: "docked",
+      });
+      expect(exits(docked, "willows-landing", "vale")).not.toContain("greek-ship");
+    }
     // Ashore when the mist lifts: no way back until the next misty night.
-    let ashore = move(night, "willows-landing");
+    const ashore = structuredClone(fromSea);
     ashore.turn = ashore.revision = 36;
     expect(exits(ashore, "willows-landing", "vale")).not.toContain(
       "greek-ship",
     );
     expect(mist(ashore).turn).toBe(72);
     expect(exits(ashore, "willows-landing", "vale")).toContain("greek-ship");
+    expect(exits(fromSea, "pond", "vale")).not.toContain("willows-landing");
+    expect(pack.crossings.some((c) => c.from === "pond" && c.to === "willows-landing")).toBe(false);
   });
 
   it("records each discovery before it becomes a fact for the landscape or Swede", () => {
@@ -530,7 +547,7 @@ describe("The Willows", () => {
     expect(world.items[ROPE].holder).toBe("vale");
     expect(world.items[MAP].holder).toBe("willows-swede");
     world = move(move(world, "willows-thicket"), "willows-bank");
-    world = take(observe(world, "hook-paddle"), "paddle");
+    world = take(world, "paddle");
     expect(world.items[PADDLE].holder).toBe("vale");
   });
 
@@ -546,7 +563,7 @@ describe("The Willows", () => {
     world = clock(world, false);
     world.items[MAP].holder = "willows-swede";
     world.items[ROPE].holder = "vale";
-    world = take(observe(move(world, "willows-bank"), "hook-paddle"), "paddle");
+    world = take(move(world, "willows-bank"), "paddle");
     world = move(move(world, "willows-thicket"), "willows-camp");
     world = drop(move(world, "willows-landing"), "paddle");
     expect(world.items[PIPE].holder).toBe("willows-swede");
@@ -605,14 +622,13 @@ describe("The Willows", () => {
     expect(world.items[PADDLE].holder).toBe("willows-landing");
     expect(world.items[MAP].holder).toBe("willows-swede");
     expect(canoe(world)).toBe(true);
-    expect(canoe(world, "pond", "willows-landing")).toBe(true);
+    expect(canoe(world, "pond", "willows-landing")).toBe(false);
     const noMap = structuredClone(world);
     noMap.items[MAP].holder = "willows-camp";
     const noPaddle = structuredClone(world);
     noPaddle.items[PADDLE].holder = "willows-camp";
     for (const shut of [noMap, noPaddle]) {
       expect(canoe(shut)).toBe(false);
-      expect(canoe(shut, "pond", "willows-landing")).toBe(false);
       expect(exits(shut, "willows-landing", "willows-swede")).not.toContain("pond");
     }
     const painting = (w) => backdrop("willows-landing", w);
@@ -626,11 +642,8 @@ describe("The Willows", () => {
     const night = clock(structuredClone(day), true);
     while (darkMist(night)) night.turn += 1;
     expect(painting(night)).toBe("./assets/willows/landing-night.webp");
-    const misty = mist(structuredClone(day));
-    misty.transports["greek-ship"].dock = "pond";
+    const misty = sail(mist(structuredClone(day)));
     expect(painting(misty)).toBe("./assets/willows/landing-ship-night.webp");
-    const carried = move(take(world, "paddle"), "willows-camp");
-    expect(canoe(carried, "pond", "willows-landing")).toBe(false);
     expect(move(world, "pond").actors.vale.place).toBe("pond");
   });
 
@@ -704,7 +717,7 @@ describe("The Willows", () => {
       expect(mounted.packs[id]).toEqual(state);
   });
 
-  it("keeps the Swede at River Camp without his pipe, lets him roam by canoe with it, and sends him home when he loses it", () => {
+  it("keeps the Swede at River Camp without his pipe, keeps him off the one-way canoe, and sends him home when he loses it", () => {
     expect(pack.choices.some((c) => c.id === "willows-swede-departs")).toBe(false);
     expect(pack.avatars["willows-swede"].requires).toBeUndefined();
     expect(pack.avatars["willows-swede"].home).toBe("willows-camp");
@@ -722,24 +735,14 @@ describe("The Willows", () => {
     expect(stays.actors["willows-swede"].place).toBe("willows-camp");
     world.items[PIPE].holder = "willows-swede";
     world = wantPond(world);
-    expect(world.actors["willows-swede"].place).toBe("pond");
+    expect(world.actors["willows-swede"].place).not.toBe("pond");
     expect(world.items[PIPE].holder).toBe("willows-swede");
     expect(entityActive(world, "willows-swede")).toBe(true);
     expect(world.packs.willows.flags["willows-swede-gone"]).toBeUndefined();
     expect(world.items[MAP].holder).toBe("willows-swede");
     expect(canoe(world)).toBe(true);
-    expect(canoe(world, "pond", "willows-landing")).toBe(true);
-    const shut = structuredClone(world);
-    shut.items[PADDLE].holder = "willows-camp";
-    expect(canoe(shut, "pond", "willows-landing")).toBe(false);
-    const view = dispatchShared({
-      op: "view",
-      world: dispatchShared({ op: "create", save: encodeSave(world) }).world,
-      actor: "vale",
-      claimed: ["vale"],
-      present: ["vale"],
-    });
-    expect(view.world.actors["willows-swede"].place).toBe("pond");
+    expect(canoe(world, "pond", "willows-landing")).toBe(false);
+    world.actors["willows-swede"].place = "willows-landing";
     world.items[PIPE].holder = "vale";
     for (let i = 0; i < 8 && world.actors["willows-swede"].place !== "willows-camp"; i++)
       world = act(world, { kind: "wait" });
@@ -751,7 +754,8 @@ describe("The Willows", () => {
     world.actors.vale.place = "pond";
     world.crossings["pond-greek-harbor"].discovered = true;
     summonTransport(world, "greek-ship", "pond");
-    world = move(mist(move(world, "greek-ship")), "willows-landing");
+    world = move(sail(mist(move(world, "greek-ship"))), "willows-landing");
+    sail(world);
     world.items[PADDLE].holder = "willows-landing";
     world.items[MAP].holder = "willows-swede";
     world.actors["willows-swede"].place = "willows-landing";

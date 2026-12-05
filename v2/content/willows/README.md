@@ -17,10 +17,10 @@ visiting companion.
 
 ## Play
 
-Aboard the Greek ship on a misty night, at Black Pond or at sea between ports,
+Aboard the Greek ship on a misty night, at sea between ports,
 choose Visit the Willows. The ship carries no cargo for it; only night and mist
 open the way. River mist beside the rail leads to River Landing. By
-day, on a night without mist, or with the ship at any other port, the mist does
+day, on a night without mist, or with the ship docked at any port, the mist does
 not rise and the card is not on the deck. No date changes this: after Halloween
 as before, only night and mist open the way. The deck has its own sea weather
 (`weather.json` region `sea`: mist, rain, mist, rain, mist, clear), so night and
@@ -64,14 +64,17 @@ road and the bank is locked.
 
 The Swede holds the Tent Rope and wants his map. He trades the rope for it and
 gives it for nothing else. The paddle hangs face down in the roots below the
-bank (`sealed`) until someone waits there holding the rope and fishes it up
-(`willows-hook-paddle`).
+bank (`sealed`). It is open only while the traveller holds the rope (`held`).
+Put the rope down, or lay the paddle back at the bank without it, and the paddle
+locks again. Away from the bank it stays free.
 
 While the paddle lies at the landing and the Swede holds his map, the canoe is
-mended, and anyone may paddle it between the landing and Black Pond. The Swede
+mended, and anyone may paddle it downriver from the landing to Black Pond. No
+canoe comes back upriver: the ship's mist is the only way in. The Swede
 keeps to River Camp until the canoe is open and he holds his pipe as well. Then
-he roams like any resident, by canoe or the ship's mist, with River Camp his
-home. Take the pipe from him and he walks home and stays.
+he roams the island like any resident, with River Camp his home. No canoe
+brings him back from Black Pond, so he does not take it. Take the pipe from him
+and he walks home and stays.
 
 The Swede's Pipe lies somewhere on the island, cold, with sand in the bowl. He
 values it above anything else here. Given back, it stays in his hands; talk

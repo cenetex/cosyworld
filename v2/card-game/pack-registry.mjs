@@ -489,6 +489,7 @@ export function entityEnabled(world, id, saved = false, lockView = false) {
               (c) => !["connected_humans", "humans_at"].includes(c.kind),
             )
           : requires,
+        currentActor(world),
       ) ||
         (!saved && !conditionsMet(world, e.packId, e.appearsWhen)) ||
         !sectionAllows(world, pack, id, conditionsMet))) ||
