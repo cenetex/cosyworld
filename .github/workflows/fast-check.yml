@@ -61,6 +61,8 @@ jobs:
         run: npm run check:lines -- --base "$GITHUB_SHA~1"
       - name: Check version alignment
         run: npm run check:version
+      - name: Check pack save safety
+        run: npm run check:save-safety -- --base "$GITHUB_SHA~1" --head "$GITHUB_SHA"
       # New card-table UI needs the owner's approval in ui-inventory.json.
       - name: Check UI inventory
         run: npm run check:ui
