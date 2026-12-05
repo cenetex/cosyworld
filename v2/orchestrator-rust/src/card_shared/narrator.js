@@ -2357,7 +2357,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 73,
+        revision: 74,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -8203,6 +8203,7 @@
           "greek-household-token": {
             name: "Household Token",
             holder: "greek-baker",
+            office: "greek-oedipus-court",
             seed: "A clay token stamped with the house of Oedipus. Whoever holds it may speak for the family.",
             art: "assets/greek-drama/household-token.png"
           },
