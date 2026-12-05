@@ -476,11 +476,10 @@ try {
       await art();
       await page.locator("#toolbar-menu-button").click();
       await page.locator("#history-button").click();
-      const lampMemory = page.getByRole("region", { name: "Vale's memories" })
-        .locator("dt").filter({ hasText: /^Lamp$/u })
-        .locator("xpath=following-sibling::dd[1]");
-      const memory = await lampMemory.innerText();
-      assert.match(memory, /Took Lamp at Black pond\./u);
+      const memories = page.getByRole("region", { name: "Vale's memories" });
+      const lampMemory = memories.locator("p").filter({ hasText: /^Vale takes the Lamp\.$/u }).first();
+      assert.equal(await lampMemory.locator("strong").innerText(), "Lamp");
+      assert.equal(await lampMemory.locator("xpath=preceding-sibling::h4[1]").textContent(), "Black pond");
       assert.doesNotMatch(
         await page.locator("#messages").innerText(),
         /The water is still|Turn \d|first flash|ritual progress/,
