@@ -134,7 +134,7 @@ describe("want data", () => {
       },
       "greek-story-euripides-alcestis-first": {
         kind: "item",
-        target: "greek-lustral-water",
+        target: "greek-water-jar",
       },
       "greek-story-euripides-heracles-first": {
         kind: "item",
@@ -146,13 +146,17 @@ describe("want data", () => {
       },
       "greek-story-euripides-medea-first": {
         kind: "item",
-        target: "greek-trachis-linen",
+        target: "greek-shelter-blanket",
       },
       "greek-story-euripides-trojan-women-first": {
         kind: "place",
         target: "greek-troy",
-        step: { verb: "lay", items: ["greek-bordered-cloak"] },
+        step: { verb: "lay", items: ["greek-shelter-blanket"] },
       },
+      "greek-story-aeschylus-prometheus-bound-first": { kind: "item", target: "greek-healing-earth" },
+      "greek-story-aristophanes-peace-second": { kind: "item", target: "greek-gold-cup" },
+      "greek-story-euripides-hecuba-second": { kind: "item", target: "greek-muster-seal" },
+      "greek-story-euripides-rhesus-first": { kind: "item", target: "greek-water-jar" },
       "greek-quay-host": { kind: "person", target: "greek-household-witness" },
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
       "willows-swede": { kind: "item", target: "willows-map" },

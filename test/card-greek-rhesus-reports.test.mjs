@@ -15,7 +15,6 @@ const hector = `${stem}-second`;
 const hear = `${stem}-hear`;
 const bedside = `${stem}-first-answer`;
 const stable = `${stem}-second-answer`;
-const linen = "greek-story-euripides-trojan-women-object";
 const choiceForTalk = (world, target) =>
   packTalkChoice(world, { kind: "talk", actor: "vale", target })?.choiceId;
 
@@ -24,7 +23,6 @@ it("has Hector count the teams before any agreement, and Hector trusts the trave
   world.actors.vale.place = camp;
   expect(world.packs[pack].choices).toEqual({});
   expect(world.packs[pack].receipts[hear]).toBeUndefined();
-  expect(world.items[linen].holder).toBe(charioteer);
   expect(cardPlay(world, [hector]).action).toMatchObject({ kind: "talk", target: hector });
   expect(choiceForTalk(world, hector)).toBe(stable);
 

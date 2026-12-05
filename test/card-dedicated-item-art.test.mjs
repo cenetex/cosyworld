@@ -21,7 +21,6 @@ const art = {
   "greek-olive-sprig": "greek-drama/olive-sprig.webp",
   "greek-painting-tiresias": "greek-drama/tiresias-sanctuary-painting.webp",
   "greek-pitch-jar": "greek-drama/pitch-jar.webp",
-  "greek-press": "greek-drama/press.webp",
   "greek-spare-oar": "greek-drama/spare-oar.webp",
   "greek-story-aristophanes-birds-speaking-sprig": "greek-drama/story-aristophanes-birds-speaking-sprig.webp",
   "greek-story-aristophanes-frogs-chorus-staff": "greek-drama/story-aristophanes-frogs-chorus-staff.webp",
@@ -53,7 +52,7 @@ describe("dedicated item art", () => {
     expect(packThings["greek-ajax-tools"].art).toBe("assets/greek-drama/ajax-tools.png");
     expect(packThings["greek-gold-cup"].art).toBe("assets/greek-drama/libation-cup.png");
     expect(packThings["greek-household-token"].art).toBe("assets/greek-drama/household-token.png");
-    expect(itemCopies("greek-agora-cheese")).toHaveLength(6);
-    expect(itemCopies("greek-agora-olives")).toHaveLength(4);
+    expect(itemCopies("greek-agora-cheese")).toEqual(["greek-agora-cheese"]);
+    expect(itemCopies("greek-agora-olives")).toEqual(["greek-agora-olives"]);
   });
 });

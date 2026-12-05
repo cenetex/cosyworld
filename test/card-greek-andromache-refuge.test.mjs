@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { entityActive, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
+import { packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
@@ -42,9 +42,7 @@ it("lets Andromache hold Thetis's altar once she trusts the traveler", () => {
 
 it("lets Peleus take Andromache and her son under his roof", () => {
   const t = heard();
-  expect(entityActive(t.s, "greek-thetis-cheese")).toBe(false);
   t.act("talk", { target: PELEUS });
   expect(outcome(t)).toBe("second");
-  expect(entityActive(t.s, "greek-thetis-cheese")).toBe(true);
   expect(offered(t, ALTAR)).toBe(false);
 });

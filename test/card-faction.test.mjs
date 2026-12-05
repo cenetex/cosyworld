@@ -72,6 +72,7 @@ afterEach(() => {
 function guardingDelphi() {
   const s = lifeWorld({ place: ROAD });
   s.actors[NURSE].place = DELPHI;
+  s.actors[NURSE].want = null;
   hold(s, SHOVEL, NURSE);
   s.actors[ARGIVE].place = ROAD;
   settleGuards(s);
@@ -424,6 +425,7 @@ describe("dispatch is the guard's own motive", () => {
     let s = lifeWorld({ place: ROAD });
     expect(factionPost(s, ARGIVE)).toBeNull();
     s.actors[NURSE].place = DELPHI;
+    s.actors[NURSE].want = null;
     s = reload(hold(s, SHOVEL, NURSE));
     expect(row(s, "greek-argives")).toMatchObject({
       atEase: false,

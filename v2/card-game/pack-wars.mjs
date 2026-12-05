@@ -21,7 +21,8 @@ function warChoices(pack, war) {
   const [a, b] = war.factions.map((id) => pack.factions[id]);
   const offerer = pack.avatars[a.leader],
     receiver = pack.avatars[b.leader];
-  const name = pack.items[war.item].name,
+  const truce = pack.items[war.item],
+    name = war.bough ?? truce.name,
     bough = warBough(war);
   const atWar = { kind: "at_war", factions: war.factions };
   const offer = {
@@ -51,6 +52,7 @@ function warChoices(pack, war) {
   };
   const item = {
     type: war.item,
+    ...(war.bough && { name: war.bough }),
     holder: a.leader,
     home: offerer.home ?? offerer.place,
     absentReturn: true,
@@ -107,13 +109,14 @@ export function warProblems(pack) {
     Array.isArray(pack.wars) && wars.length >= 1 && wars.length <= 8 &&
       new Set(wars.map((w) => w?.id)).size === wars.length &&
       wars.every((war, i) =>
-        only(war, ["id", "factions", "item", "text"]) && idOk(war.id) &&
+        only(war, ["id", "factions", "item", "bough", "text"]) && idOk(war.id) &&
         sameWar(war, war.factions) && war.factions.every((id) => owns(factions, id)) &&
         wars.findIndex((other) => sameWar(other, war.factions)) === i &&
         owns(pack.items, war.item) && pack.items[war.item].type === undefined &&
         textOk(pack.items[war.item].name, 80) &&
         (war.text === undefined || textOk(war.text, 400)) &&
         pack.items[warBough(war)]?.type === war.item &&
+        (war.bough === undefined || (textOk(war.bough, 40) && pack.items[warBough(war)].name === war.bough)) &&
         [warOffer(war), warPeace(war)].every((id) => (pack.choices || []).some((c) => c.id === id))),
     "wars need an id, two factions, a truce item, and their compiled bough and choices",
   );

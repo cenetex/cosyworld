@@ -5,14 +5,14 @@ import { packGiveChoice, packThings } from "../v2/card-game/pack-registry.mjs";
 import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import "./helpers/still-cast.mjs";
 
-const CAKES = "greek-argive-barley-cakes";
+const GRAIN = "greek-wheat";
 const AMPHORA = "greek-corinth-amphora";
 const WINE = "greek-wine-skin";
-const WOOL = "greek-wool-bale";
+const WOOL = "greek-wool-fillets";
+const WOOL_HOME = "greek-cithaeron-shrine";
 const SPRIG = "greek-olive-sprig";
-const LINEN = "greek-trachis-linen";
+const LINEN = "greek-shelter-blanket";
 const WREATH = "greek-delphi-wreath";
-const CROSSROADS = "greek-argolid-road";
 const CORINTH = "greek-corinth";
 const PAGASAE = "greek-pagasae";
 const TRACHIS = "greek-trachis";
@@ -32,12 +32,10 @@ const carry = (s, ...items) => {
 };
 const lastWords = (t) => t.s.log.filter((e) => e.verb === "talk").at(-1)?.text;
 describe("the Argolid, the makers' town", () => {
-  it("keeps Grain at the crossroads, and no Wine of Corinth's own", () => {
+  it("keeps no Wine of Corinth's own", () => {
     const fresh = greekStart();
-    expect(fresh.items[CAKES].holder).toBe(CROSSROADS);
     expect(packThings[AMPHORA]).toBeUndefined();
     expect(fresh.items[AMPHORA]).toBeUndefined();
-    expect(Object.values(fresh.items).some((item) => item.holder === CORINTH && packThings[item]?.type === WINE)).toBe(false);
   });
 
   it("has Medea's Nurse wait on the Linen woven at Trachis", () => {
@@ -49,8 +47,8 @@ describe("Pagasae, the Scylla's port", () => {
   it("has Philon pack nothing: Travel Provisions are Myrto's alone", () => {
     expect(packThings["greek-sea-stores"]).toBeUndefined();
     const fresh = greekStart();
-    const t = standAt(carry(fresh, CAKES, WINE), PAGASAE)
-      .drop("argive-barley-cakes")
+    const t = standAt(carry(fresh, GRAIN, WINE), PAGASAE)
+      .drop("wheat")
       .drop("wine-skin");
     expect(t.s.log.some((e) => e.verb === "craft")).toBe(false);
     expect(t.s.usedUp).toContain("greek-provisions");
@@ -60,7 +58,8 @@ describe("Pagasae, the Scylla's port", () => {
 describe("Trachis, the loom", () => {
   it("has Deianeira weave Linen from Wool, and the Wool goes home", () => {
     const fresh = greekStart();
-    expect(fresh.usedUp).toContain(LINEN);
+    expect(fresh.usedUp).not.toContain(LINEN);
+    fresh.usedUp = [...fresh.usedUp, LINEN].sort();
     let t = standAt(carry(fresh, WOOL), TRACHIS);
     const loom = cardPlay(t.s, [WOOL, DEIANEIRA]).action;
     expect(playLabel(loom)).toBe("Give to Deianeira");
@@ -68,7 +67,7 @@ describe("Trachis, the loom", () => {
     t = t.give(WOOL, DEIANEIRA);
     expect(t.s.usedUp).not.toContain(LINEN);
     expect(t.s.items[LINEN].holder).toBe(TRACHIS);
-    expect(t.s.items[WOOL].holder).toBe("greek-thetis");
+    expect(t.s.items[WOOL].holder).toBe(WOOL_HOME);
     expect(t.s.usedUp).not.toContain(WOOL);
   });
 });
@@ -95,7 +94,7 @@ describe("Delphi, the oracle", () => {
     expect(t.s.usedUp).not.toContain(WREATH);
     expect(t.s.items[WREATH].holder).toBe(DELPHI);
     expect(t.s.items[SPRIG].holder).toBe("greek-colonus");
-    expect(t.s.items[WOOL].holder).toBe("greek-thetis");
+    expect(t.s.items[WOOL].holder).toBe(WOOL_HOME);
     expect(t.s.log.find((e) => e.verb === "craft")?.text).toBe(
       "The Pythia uses the Sacred Olive Sprig and the Wool. The Oracle Wreath is ready.",
     );

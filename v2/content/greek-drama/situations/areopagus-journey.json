@@ -1,19 +1,5 @@
 {
-  "items": {
-    "greek-areopagus-witness-water": {
-      "type": "greek-water-jar",
-      "holder": "greek-areopagus",
-      "home": "greek-areopagus",
-      "startsUsed": true,
-      "absentReturn": true,
-      "requires": [
-        {
-          "kind": "receipt",
-          "choiceId": "greek-areopagus-open-witness-bench"
-        }
-      ]
-    }
-  },
+  "items": {},
   "choices": [
     {
       "id": "greek-ismene-point-to-argos-evidence",
@@ -96,7 +82,7 @@
       "workId": "aeschylus-eumenides",
       "humanOnly": true,
       "on": "talk",
-      "text": "The Furies’ leader heard Cilissa speak of the women at the door. She opens the witness bench so they can be heard in their own names and sets out Water for anyone who waits with them.",
+      "text": "The Furies’ leader heard Cilissa speak of the women at the door. She opens the witness bench so they can be heard in their own names.",
       "requires": [
         {
           "kind": "choice",
@@ -109,10 +95,7 @@
         }
       ],
       "effects": [
-        {
-          "kind": "drop_item",
-          "item": "greek-areopagus-witness-water"
-        }
+        { "kind": "trust", "level": 1 }
       ]
     },
     {
@@ -122,7 +105,7 @@
       "workId": "aeschylus-eumenides",
       "humanOnly": true,
       "on": "talk",
-      "text": "The Furies’ leader shows you the place where the door witnesses can wait. Anyone may use the water kept at the bench.",
+      "text": "The Furies’ leader shows you the place where the door witnesses can wait.",
       "requires": [
         { "kind": "receipt", "choiceId": "greek-areopagus-open-witness-bench" }
       ],

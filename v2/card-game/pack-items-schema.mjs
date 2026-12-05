@@ -62,6 +62,7 @@ export function itemTypeProblem(items, id, { thin = false } = {}) {
     if (thin && !Object.hasOwn(item, field)) continue;
     const value = item[field],
       expected = canonical[field];
+    if (field === "name" && typeof value === "string" && value.trim() && value.length <= 80) continue;
     if (
       value === expected ||
       (field === "tags" &&
