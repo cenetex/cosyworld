@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, validateWorld } from "../v2/card-game/world.mjs";
 import { packDefinition, packPeople, packThings } from "../v2/card-game/pack-registry.mjs";
 import { foresight } from "../v2/card-game/world/prophecy.mjs";
-import { guestHarmed, officesFall, officesOf } from "../v2/card-game/world/office.mjs";
+import { guestHarmed, officesFall, officesOf, rivalData } from "../v2/card-game/world/office.mjs";
 import { curseOf, deliver, fateAvatarFor, setFate } from "./fixtures/fate-stacks.mjs";
 import { act } from "./helpers/play.mjs";
 
@@ -11,6 +11,13 @@ const writ = "greek-creon-writ", seal = "greek-muster-seal", wreath = "greek-del
 const prize = "greek-shelter-blanket", token = "greek-household-token", gift = "greek-heralds-wand", shovel = "greek-shovel";
 const king = "greek-market-neighbor", rival = "greek-oedipus-guard", creon = "greek-creon";
 const palace = "greek-palace";
+
+beforeEach(() => {
+  rivalData.override = [];
+});
+afterEach(() => {
+  rivalData.override = null;
+});
 
 const world = () => {
   const s = createWorld({ seed: 13 });

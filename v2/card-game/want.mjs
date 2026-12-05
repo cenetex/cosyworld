@@ -30,7 +30,8 @@ import { LEVEL_CAP, levelFor, levelReady, rankOf, trackLevel } from "./level-tie
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fate-cards.mjs";
-import { rivalCurse } from "./world/office.mjs";
+import { crownWant, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
+import { rootHolder } from "./world/items.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf } from "./resident-home.mjs";
 import {
@@ -322,7 +323,10 @@ const mixed = (h) => {
 };
 export const stagedOrder = (a, b) => a.rank - b.rank || a.index - b.index;
 export function stagedNext(s, id, previous = null) {
-  if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return null;
+  const crown = crownWant(s, id);
+  const fallback = crown && !(previous && questTerms(crown) === questTerms(previous)) &&
+    !questMet(s, id, crown, null, null) ? crown : null;
+  if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return fallback;
   const day = Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
   const entries = stagedWants(s, id)
     .filter(
@@ -342,7 +346,7 @@ export function stagedNext(s, id, previous = null) {
       rank: mixed(runHash(s, `staged:${id}:${entry.index}:${day}`)),
     }))
     .sort(stagedOrder);
-  return entries.length ? heldWant(s, entries[0].want) : null;
+  return entries.length ? heldWant(s, entries[0].want) : fallback;
 }
 
 export function installWants(s) {
@@ -702,6 +706,7 @@ export function settleWants(s, actors, api, action = null, stale = []) {
       const other = talk.actor === id ? talk.target : talk.actor;
       if (s.actors[other] && !a.talked.includes(other))
         a.talked = [...a.talked, other].slice(-64);
+      if (packPeople[other]?.prophesies && !s.actors[other]?.fate) learnHeirs(s, id);
     }
     const known =
       action?.actor === id && api.player(id)
@@ -716,6 +721,17 @@ export function settleWants(s, actors, api, action = null, stale = []) {
       }
   }
   return met;
+}
+export function settleCrowns(s) {
+  for (const r of rivalries())
+    for (const id of r.members.map((m) => becameOf(s, m))) {
+      const a = s.actors[id];
+      if (!a || controlledByHuman(s, id)) continue;
+      const want = crownWant(s, id);
+      for (const held of heldOf(a).filter((w) => w.target === r.office && w.step?.verb === "give"))
+        if (!want || !sameQuest(held, want)) releaseQuest(a, held);
+      if (want?.step && !a.want && s.items[r.office] && rootHolder(s, r.office) === id) setWant(a, want);
+    }
 }
 export function completeCall(s, owner, by, api) {
   const a = s.actors[owner], want = a.want;
@@ -1040,6 +1056,7 @@ export function validWant(s, id) {
         typeof a.gaveUp.target === "string" &&
         whole(a.gaveUp.turn))) &&
     list(a.talked, s.actors) &&
+    (a.foreseen === undefined || list(a.foreseen, s.actors)) &&
     a.heard === undefined &&
     validTold(s, id) &&
     validRumours(s, id) &&

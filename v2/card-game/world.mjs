@@ -122,6 +122,7 @@ import {
   DREAM_FROM,
   newWant,
   setWant,
+  settleCrowns,
 } from "./want.mjs";
 import { pruneTalkQuests, questFor, talkQuest } from "./talk-quest.mjs";
 import {
@@ -2676,6 +2677,7 @@ export function play(
   settleHomeLevels(next, exits);
   officesFall(next);
   burialWithheld(next);
+  settleCrowns(next);
   // A round of waits still ends a standoff nobody would carry on.
   settleStandoffs(next);
   settleArcana(next, actor, s.eventSeq ?? s.log.length, (text, detail) => addLog(next, "World", text, detail), s);

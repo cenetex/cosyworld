@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 77,
+  "revision": 78,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1586,7 +1586,8 @@
         "sore": "being called indifferent because she is afraid"
       },
       "bonds": {
-        "greek-antigone": 3
+        "greek-antigone": 3,
+        "greek-colonus-keeper": 1
       },
       "poses": [
         {"portrait": "assets/greek-drama/tiresias-common-neutral.png", "requires": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}], "next": true, "becomes": "greek-tiresias"},
@@ -10476,6 +10477,7 @@
         "greek-story-aeschylus-suppliant-women-second",
         "greek-argive-guard"
       ],
+      "rivals": ["greek-adrastus", "greek-polynices-shade"],
       "guard": "greek-argive-guard",
       "posts": [
         {
@@ -10549,6 +10551,7 @@
         "greek-guard",
         "greek-elder"
       ],
+      "rivals": ["greek-creon", "greek-polynices-shade"],
       "guard": "greek-guard",
       "posts": [
         {
@@ -10577,8 +10580,10 @@
       "members": [
         "greek-antigone",
         "greek-ismene",
-        "greek-oedipus-guard"
+        "greek-oedipus-guard",
+        "greek-baker"
       ],
+      "rivals": [["greek-colonus-keeper", "greek-polynices-shade"], "greek-creon"],
       "guard": "greek-oedipus-guard",
       "posts": [],
       "want": "greek-household-token",
