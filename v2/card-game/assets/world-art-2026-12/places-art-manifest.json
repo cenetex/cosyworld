@@ -1,0 +1,122 @@
+{
+  "sourceCommit": "07a5fd78d",
+  "status": "8 selected assets reviewed; runtime integration remains with lead",
+  "provenance": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/provenance.json",
+  "prompts": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/prompts.json",
+  "targetedCorrectionPrompts": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/corrections.json",
+  "countVerification": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/count-verification.json",
+  "assets": [
+    {
+      "id": "elysium-void-008",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/elysium-void-008.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/elysium-void-008.webp",
+      "dimensions": [
+        1671,
+        941
+      ],
+      "pngSha256": "ca2da5223b30d39ae54efeae56e76db462b15d690e270f475d1fe561701d1e93",
+      "webpSha256": "78363dd38bc338922395cc30fdcd8d1b748edf89c33382e6016a307e10956210",
+      "suggestedRuntimePath": "assets/elysium/void-008.webp",
+      "review": "Distinct loom architecture, visible3+5 combs, separated8 threads; broad clear basalt foreground. No text or actors.",
+      "geometryNote": "Built-in output1671 pixels wide versus1672 reference; full canvas preserved without crop or resize."
+    },
+    {
+      "id": "elysium-void-013",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/elysium-void-013.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/elysium-void-013.webp",
+      "dimensions": [
+        1670,
+        941
+      ],
+      "pngSha256": "b062946fb5fab10b891114d4c5e8aac08e80d7c8a8fb85e3c57e096ce5bd6d05",
+      "webpSha256": "c4d8a0b52bff831be6a5722a5826ffbe1ca4cea6704bccb8d1ca4bd59c43e4d9",
+      "suggestedRuntimePath": "assets/elysium/void-013.webp",
+      "review": "Reviewed corrected final: exactly5+8=13 suspended points (pixel-component verification),5 near-rail luminous marks and8 far-rail marks visually counted. Two mirror reflections remain separate. Empty foreground; no text or actors.",
+      "geometryNote": "Built-in retries returned1671 then1670 pixels wide, versus1672 reference; full generated canvases preserved without crop or resize. Stage composition remains visually stable."
+    },
+    {
+      "id": "elysium-void-019",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/elysium-void-019.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/elysium-void-019.webp",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "pngSha256": "6c33f8ce65aa48b7a2919bb723b792bd1aacb4ca23a97ce4c0cdd05db8168f2e",
+      "webpSha256": "8ff560b957a154ff7acfa239dbbde70de831f0f6dda25d4c5ca9602d6ff7ebec",
+      "suggestedRuntimePath": "assets/elysium/void-019.webp",
+      "review": "Reviewed corrected final:9 apertures left of the solid center pier plus10 on right=19. Eight lit apertures at global prime positions2,3,5,7,11,13,17,19. Unlit7th right aperture was closed by the built-in image tool only. Empty foreground; no text or actors.",
+      "geometryNote": "Generated native dimensions match primary reference; no crop or resize."
+    },
+    {
+      "id": "elysium-void-021",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/elysium-void-021.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/elysium-void-021.webp",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "pngSha256": "8f2d3a63cf208677dee10e98cc8b29df6d1e9cc81b8bec8b9fccc7c30a6e4557",
+      "webpSha256": "c09d7681233ea55e2f2bb3cfb5230e8451889fffd227af908d01dfa17c88fdd0",
+      "suggestedRuntimePath": "assets/elysium/void-021.webp",
+      "review": "Reviewed both stair runs in enlarged inspection views: broad8-step left run and narrower13-step right run rise to shared landing, fixed star and long shadow. Perspective compresses topmost risers. No text or actors; distinct composition.",
+      "geometryNote": "Generated native dimensions match primary reference; no crop or resize."
+    },
+    {
+      "id": "behind-station-staff-open",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/behind-station-staff-open.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/behind-station-staff-open.webp",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "pngSha256": "cb60433033ecaf00ef1f32876dbba7bfba2b0305102ac3f07ec742d53bf33d5d",
+      "webpSha256": "ea187c2a38bb5e85b8b888ff5587bc8b69c564a107217386742135cba93617c9",
+      "suggestedRuntimePath": "assets/ratiradio/behind-station-staff-open.webp",
+      "review": "Rounded staff entrance visibly open into teal kitchen, neighboring green door closed. Original facade, camera and floor layout retained. Smile plaque remains on door panel. No actors or text.",
+      "geometryNote": "Generated native dimensions match primary reference; no crop or resize."
+    },
+    {
+      "id": "listening-room-booth-open",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/listening-room-booth-open.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/listening-room-booth-open.webp",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "pngSha256": "2f669ade032672bb6de899db437f06cd3c4f486e4fcf5e85ef2d80751912009c",
+      "webpSha256": "a9f713b37ce87a67049b5eabc109f6b64dbb8a3d91fad9cdb017a1daeb4f24d6",
+      "suggestedRuntimePath": "assets/ratiradio/listening-room-booth-open.webp",
+      "review": "Right-hand Booth door visibly open into mixing desk room. Chair, lamp, radio table, window and rug retained. No actors or text.",
+      "geometryNote": "Generated native dimensions match primary reference; no crop or resize."
+    },
+    {
+      "id": "tauris-shore-night",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/tauris-shore-night.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/tauris-shore-night.webp",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "pngSha256": "a156777fee6aebb701474d7e595103a77598b7f22fc26121932ba41a1297ffe2",
+      "webpSha256": "50aa7d2241dfda6d873ae9bab8494d98b28b0cd0e51c0448b71e8cb19349e8de",
+      "suggestedRuntimePath": "assets/greek-drama/tauris-shore-night.webp",
+      "review": "Night relighting preserves temple, stairs, landing, coastline, mountains and foreground layout. No ship added. Clear cool night palette, no actors or text.",
+      "geometryNote": "Generated native dimensions match primary reference; no crop or resize."
+    },
+    {
+      "id": "sicily-ship-at-berth-night",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/sicily-ship-at-berth-night.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/sicily-ship-at-berth-night.webp",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "pngSha256": "ebb12ede4ae482a7d6b1c3ed2776ffdb75909ad2f20cbf6d3c416d06735dab1f",
+      "webpSha256": "3e80e3120ef300aa3069a0cb82f6c0d341cff778f36cb65540a12c5b68437958",
+      "suggestedRuntimePath": "assets/greek-drama/sicily-ship-at-berth-night.webp",
+      "review": "Night relighting retains ship position/design, mooring rope, oars, sail, cave and volcano. No actors or text; foreground remains readable.",
+      "geometryNote": "Generated native dimensions match primary reference; no crop or resize."
+    }
+  ]
+}

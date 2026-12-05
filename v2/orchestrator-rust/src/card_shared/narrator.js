@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 87,
+        revision: 89,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2707,7 +2707,18 @@
             exits: [
               "greek-sanctuary"
             ],
-            backdrop: "assets/greek-drama/sanctuary-dawn.webp"
+            backdrop: "assets/greek-drama/fates-terrace-day.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/fates-terrace-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-cithaeron": {
             name: "The Cithaeron Road",
@@ -2719,6 +2730,17 @@
             road: [
               "greek-battlefield",
               "greek-cithaeron-shrine"
+            ],
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/bacchae-cithaeron-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
             ]
           },
           "greek-road-cithaeron-eleusis": {
@@ -2732,7 +2754,18 @@
               "greek-cithaeron-shrine",
               "greek-eleusis"
             ],
-            backdrop: "assets/greek-drama/attic-road.webp"
+            backdrop: "assets/greek-drama/attic-road.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/attic-road-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-aulis": {
             name: "Aulis Anchorage",
@@ -2764,7 +2797,18 @@
               "greek-civic-avenue",
               "greek-north-gate"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-city-road-fork.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-city-road-fork.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-city-road-fork-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-north-gate": {
             name: "North Gate",
@@ -3078,7 +3122,18 @@
               "greek-road-saronic",
               "greek-argos-sanctuary"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-argolid-road-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-argos-sanctuary": {
             name: "Argive Shore Altar",
@@ -3329,6 +3384,17 @@
             road: [
               "greek-delphi",
               "greek-trachis"
+            ],
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-oeta-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
             ]
           },
           "greek-pherae": {
@@ -3832,7 +3898,18 @@
               "greek-civic-avenue",
               "greek-delphi"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-road-sacred-way.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-road-sacred-way.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-sacred-way-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-road-royal": {
             name: "The Royal Road",
@@ -3844,7 +3921,18 @@
               "greek-troy",
               "greek-susa"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-road-royal.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-road-royal.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-royal-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-road-black-sea": {
             name: "The Black Sea Road",
@@ -3922,7 +4010,18 @@
               "greek-piraeus",
               "greek-argolid-road"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-road-saronic.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-saronic-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-road-coast": {
             name: "The Coast Road",
@@ -4259,6 +4358,17 @@
             road: [
               "greek-tauris",
               "greek-scythian-crag"
+            ],
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-scythia-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
             ]
           }
         },
@@ -6664,7 +6774,7 @@
             seed: "Deianeira asks for help with the dispute at House at Trachis.",
             text: "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
             values: {
-              "greek-story-euripides-alcestis-object": 5
+              "greek-wool-fillets": 5
             },
             want: {
               kind: "place",
@@ -8477,17 +8587,14 @@
           "greek-shelter-blanket": {
             name: "Linen",
             holder: "greek-piraeus",
-            home: "greek-trachis",
             art: "assets/greek-drama/funeral-cloth.png",
             seed: "A length of plain linen, woven for a blanket, a shroud or a cloak.",
             locked: {
-              by: "greek-story-sophocles-women-of-trachis-first",
+              by: "greek-loom",
               consumes: [
-                "greek-wool-fillets",
-                "greek-loom"
+                "greek-wool-fillets"
               ]
-            },
-            absentReturn: true
+            }
           },
           "greek-ajax-shield": {
             name: "Ajax\u2019s Shield",
@@ -8593,12 +8700,6 @@
             holder: "greek-story-euripides-andromache-first",
             art: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
             seed: "The object Philoctetes asks you to bring to the dispute."
-          },
-          "greek-story-euripides-alcestis-object": {
-            name: "Alcestis\u2019s mourning cloth",
-            holder: "greek-story-sophocles-women-of-trachis-first",
-            art: "assets/greek-drama/repertoire-greek-story-euripides-alcestis-object.webp",
-            seed: "The object The Servant of Alcestis asks you to bring to the dispute."
           },
           "greek-story-euripides-hecuba-object": {
             name: "Polydorus\u2019s Gold",
@@ -8827,7 +8928,17 @@
             holder: "greek-cithaeron-shrine",
             art: "assets/greek-drama/wool.webp",
             seed: "A bundle of raw wool ready for the loom.",
-            home: "greek-cithaeron-shrine"
+            home: "greek-cithaeron-shrine",
+            returnsTo: [
+              "greek-attic-farm",
+              "greek-cithaeron",
+              "greek-cithaeron-shrine",
+              "greek-oeta",
+              "greek-road-cithaeron-eleusis",
+              "greek-road-oeta-pass",
+              "greek-road-sacred-way",
+              "greek-road-thebes"
+            ]
           },
           "greek-heralds-wand": {
             name: "Herald\u2019s Wand",
@@ -8936,12 +9047,6 @@
             tags: [
               "staple"
             ],
-            locked: {
-              by: "greek-story-sophocles-women-of-trachis-first",
-              consumes: [
-                "greek-bread"
-              ]
-            },
             absentReturn: true
           },
           "greek-delphi-wreath": {
@@ -10592,6 +10697,10 @@
             ],
             effects: [
               {
+                kind: "retire_item",
+                item: "greek-shelter-blanket"
+              },
+              {
                 kind: "set_flag",
                 key: "greek-ajax-buried",
                 value: true
@@ -10718,6 +10827,10 @@
               }
             ],
             effects: [
+              {
+                kind: "retire_item",
+                item: "greek-shelter-blanket"
+              },
               {
                 kind: "set_flag",
                 key: "greek-ajax-buried",
@@ -10850,6 +10963,10 @@
               }
             ],
             effects: [
+              {
+                kind: "retire_item",
+                item: "greek-shelter-blanket"
+              },
               {
                 kind: "set_flag",
                 key: "greek-ajax-buried",
@@ -11128,7 +11245,7 @@
               },
               {
                 kind: "holding",
-                item: "cloth",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -11140,7 +11257,7 @@
             effects: [
               {
                 kind: "retire_item",
-                item: "cloth"
+                item: "greek-shelter-blanket"
               },
               {
                 kind: "set_flag",
@@ -12457,7 +12574,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-alcestis-object",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -12473,8 +12590,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-euripides-alcestis-object",
-                forGood: true
+                item: "greek-shelter-blanket"
               }
             ]
           },
@@ -12494,7 +12610,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-alcestis-object",
+                item: "greek-shelter-blanket",
                 role: "actor"
               },
               {
@@ -12510,7 +12626,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-euripides-alcestis-object",
+                item: "greek-shelter-blanket",
                 place: "greek-pherae"
               }
             ]
@@ -12828,9 +12944,8 @@
                 value: "second"
               },
               {
-                kind: "place_item",
-                item: "greek-shelter-blanket",
-                place: "greek-troy"
+                kind: "retire_item",
+                item: "greek-shelter-blanket"
               }
             ]
           },
@@ -15825,56 +15940,6 @@
             ]
           },
           {
-            id: "greek-loom-bread-upkeep",
-            subject: "greek-story-sophocles-women-of-trachis-first",
-            at: "greek-trachis",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-bread",
-                role: "actor"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-bread"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-loom"
-              }
-            ]
-          },
-          {
-            id: "greek-loom-figs-upkeep",
-            subject: "greek-story-sophocles-women-of-trachis-first",
-            at: "greek-trachis",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-figs",
-                role: "actor"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-figs"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-loom"
-              }
-            ]
-          },
-          {
             id: "greek-shroud-polynices-woven",
             subject: "greek-antigone",
             at: "greek-polynices-hollow",
@@ -16069,41 +16134,6 @@
                 kind: "choose",
                 key: "greek-story-euripides-andromache-outcome",
                 value: "second"
-              }
-            ]
-          },
-          {
-            id: "greek-trachis-weave-linen",
-            subject: "greek-story-sophocles-women-of-trachis-first",
-            at: "greek-trachis",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            text: "Deianeira sets the Wool on her loom and weaves a length of Linen. She folds it on the bench.",
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-wool-fillets",
-                role: "actor"
-              },
-              {
-                kind: "item_at",
-                item: "greek-loom",
-                place: "greek-trachis"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-wool-fillets"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-loom"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-shelter-blanket"
               }
             ]
           },
@@ -18845,7 +18875,6 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-story-sophocles-women-of-trachis-object",
             "greek-story-sophocles-philoctetes-object",
-            "greek-story-euripides-alcestis-object",
             "greek-story-euripides-hecuba-object",
             "greek-story-euripides-ion-object",
             "greek-story-euripides-bacchae-object",
@@ -19124,10 +19153,7 @@
             "greek-ajax-household-receives-traveler",
             "greek-colonus-welcome-at-watch",
             "greek-colonus-welcome-in-house",
-            "greek-loom-bread-upkeep",
-            "greek-loom-figs-upkeep",
             "greek-shroud-polynices-woven",
-            "greek-trachis-weave-linen",
             "greek-delphi-rumour-pagasae",
             "greek-delphi-rumour-corinth",
             "greek-cithaeron-name-roads",
@@ -25071,7 +25097,7 @@
         schemaVersion: 1,
         id: "ratiradio",
         packId: "cosyworld.ratiradio",
-        revision: 6,
+        revision: 7,
         name: "Night Shift at RatiRadio",
         description: "A late-night radio station opens through recovered possessions. Bring the glass, ceramic raven, red beanie home to the Listening Room. RATi roams from this home; Raven joins the world when the return is complete.",
         entry: "ratiradio-staff-kitchen",
@@ -25100,7 +25126,19 @@
               "ratiradio-dispatch-window"
             ],
             backdrop: "assets/ratiradio/listening-room.webp",
-            sanctuary: true
+            sanctuary: true,
+            backdrops: [
+              {
+                backdrop: "assets/ratiradio/listening-room-booth-open.webp",
+                requires: [
+                  {
+                    kind: "flag",
+                    key: "booth-open",
+                    value: true
+                  }
+                ]
+              }
+            ]
           },
           "ratiradio-broadcast-booth": {
             name: "Broadcast Booth",
@@ -25577,6 +25615,7 @@
             ],
             scenery: {
               open: "The staff entrance opens onto a kitchen of humming refrigerators.",
+              backdrop: "assets/ratiradio/behind-station-staff-open.webp",
               closed: "A brass lock waits beneath STAFF KITCHEN. Carry the Station Key to open the staff entrance."
             }
           },
@@ -25594,7 +25633,7 @@
         schemaVersion: 1,
         id: "elysium",
         packId: "cosyworld.elysium",
-        revision: 6,
+        revision: 7,
         name: "Elysium",
         description: "Gold in the void. Filaments join stone islands, where silver figures keep strange tokens. Beyond the Gold Spiral an unlit passage leads to an old observatory.",
         entry: "elysium-void-001",
@@ -25830,7 +25869,7 @@
             exits: [
               "elysium-observatory"
             ],
-            backdrop: "assets/elysium/void-004.png"
+            backdrop: "assets/elysium/void-008.webp"
           },
           "elysium-void-013": {
             music: [
@@ -25848,7 +25887,7 @@
             exits: [
               "elysium-void-008"
             ],
-            backdrop: "assets/elysium/void-003.png"
+            backdrop: "assets/elysium/void-013.webp"
           },
           "elysium-void-019": {
             music: [
@@ -25866,7 +25905,7 @@
             exits: [
               "elysium-void-008"
             ],
-            backdrop: "assets/elysium/void-006.png"
+            backdrop: "assets/elysium/void-019.webp"
           },
           "elysium-void-021": {
             music: [
@@ -25884,7 +25923,7 @@
             exits: [
               "elysium-void-013"
             ],
-            backdrop: "assets/elysium/void-007.png"
+            backdrop: "assets/elysium/void-021.webp"
           }
         },
         avatars: {
@@ -30138,6 +30177,8 @@
       const thing = items2[id];
       if (!thing || seen.has(id)) return false;
       if (thing.home) return true;
+      if (owns5(items2, thing.locked?.by))
+        return thing.locked.consumes.every((c) => renews(c, /* @__PURE__ */ new Set([...seen, id])));
       return drops(id).some(
         (c) => c.repeats && c.effects.filter((e) => e.kind === "retire_item").every((e) => renews(e.item, /* @__PURE__ */ new Set([...seen, id])))
       );
@@ -30165,7 +30206,7 @@
       const lock = i.locked;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).length === 2 && (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
+          record5(lock) && Object.keys(lock).length === 2 && (owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
           `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
@@ -33331,6 +33372,7 @@
     "greek-story-aristophanes-clouds-object": "greek-jurors-pay",
     "greek-story-aristophanes-frogs-object": "greek-jurors-pay",
     "greek-story-aristophanes-wealth-sowing-seed": "greek-wheat",
+    "greek-story-euripides-alcestis-object": "greek-shelter-blanket",
     "greek-story-euripides-cyclops-object": "greek-wine-skin",
     "greek-story-euripides-iphigenia-at-aulis-object": "greek-shelter-blanket",
     "greek-story-euripides-medea-object": "greek-shelter-blanket",
@@ -33943,7 +33985,6 @@
     "greek-story-aristophanes-wasps-licked-bowl": "greek-jury-house",
     "greek-story-aristophanes-wasps-object": "greek-jury-house",
     "greek-story-aristophanes-wealth-object": "greek-attic-farm",
-    "greek-story-euripides-alcestis-object": "greek-pherae",
     "greek-story-euripides-bacchae-object": "greek-cithaeron-shrine",
     "greek-story-euripides-cyclops-object": "greek-sicily",
     "greek-story-euripides-hecuba-object": "greek-thrace",
@@ -34622,7 +34663,7 @@
 
   // v2/card-game/world/burial.mjs
   var RITE = {
-    spent: [["greek-oil-flask"], ["cloth", "greek-shelter-blanket"]],
+    spent: [["greek-oil-flask"], ["greek-shelter-blanket"]],
     kept: [["greek-shovel"]]
   };
   var RITE_ITEMS = new Set([...RITE.spent, ...RITE.kept].flat().flatMap(itemCopies));
@@ -36538,6 +36579,8 @@
     "greek-trojan-camp": art("trojan-night-camp-night"),
     "greek-lemnos": art("lemnian-cave-night"),
     "greek-thrace": art("thracian-shore-night"),
+    "greek-tauris": art("tauris-shore-night"),
+    "greek-sicily": art("repertoire-greek-sicily-night"),
     "greek-troy-beach": art("homecoming-beach-night"),
     "greek-greek-camp": art("ajax-camp-night"),
     "greek-ajax-landing": art("repertoire-greek-ajax-landing-night"),
@@ -36549,7 +36592,8 @@
     [art("harbor-ship-at-berth")]: art("harbor-ship-at-berth-night"),
     [art("ajax-landing-ship-at-berth")]: art("ajax-landing-ship-at-berth-night"),
     [art("athens-harbor")]: art("athens-harbor-ship-at-berth-night"),
-    [art("open-door-piraeus")]: art("piraeus-ship-at-berth-night")
+    [art("open-door-piraeus")]: art("piraeus-ship-at-berth-night"),
+    [art("repertoire-greek-sicily-ship")]: art("sicily-ship-at-berth-night")
   };
   var placeDescriptions = {
     "greek-athens-harbor": "at Athens Harbor",
@@ -36568,6 +36612,8 @@
     "greek-trojan-camp": "at the Trojan camp",
     "greek-lemnos": "at the Lemnian Cave",
     "greek-thrace": "on the Thracian shore",
+    "greek-tauris": "on the Taurian shore",
+    "greek-sicily": "at the Sicilian cave",
     "greek-troy-beach": "on the Homecoming Beach",
     "greek-ship": "aboard the Charybdis",
     "greek-scylla": "aboard the Scylla",

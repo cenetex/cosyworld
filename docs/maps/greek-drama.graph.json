@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 87,
+  "revision": 89,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -3170,16 +3170,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -3751,7 +3747,6 @@
             "greek-bread",
             "greek-figs",
             "greek-grapes",
-            "greek-loom",
             "greek-oil-flask",
             "greek-provisions",
             "greek-shelter-blanket",
@@ -4871,18 +4866,13 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-story-sophocles-women-of-trachis-first",
+          "by": "greek-loom",
           "consumes": [
-            "greek-wool-fillets",
-            "greek-loom"
+            "greek-wool-fillets"
           ]
         },
         "prerequisites": {
           "item": [
-            "greek-bread",
-            "greek-loom",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         }
@@ -5023,15 +5013,11 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -5146,11 +5132,7 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "resident": [
@@ -5527,32 +5509,6 @@
         }
       },
       {
-        "id": "item:greek-loom",
-        "kind": "recipe",
-        "title": "Loom is made",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "recipe": {
-          "by": "greek-story-sophocles-women-of-trachis-first",
-          "consumes": [
-            "greek-bread"
-          ]
-        },
-        "prerequisites": {
-          "item": [
-            "greek-bread",
-            "greek-water-jar",
-            "greek-wheat"
-          ]
-        }
-      },
-      {
         "id": "item:greek-delphi-wreath",
         "kind": "recipe",
         "title": "Oracle Wreath is made",
@@ -5645,14 +5601,10 @@
           "item": [
             "cloth",
             "greek-agora-olives",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -6154,11 +6106,7 @@
             "greek-helen-songs-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -6355,11 +6303,7 @@
             "greek-helen-songs-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -6564,14 +6508,10 @@
             "cloth",
             "greek-agora-olives",
             "greek-antigone-grave-honey",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -6664,14 +6604,10 @@
             "cloth",
             "greek-agora-olives",
             "greek-antigone-grave-honey",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -7955,11 +7891,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -8065,11 +7997,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -8099,7 +8027,9 @@
           "greek-ajax-ending=public"
         ],
         "gives": [],
-        "retires": []
+        "retires": [
+          "greek-shelter-blanket"
+        ]
       },
       {
         "id": "act:greek-ajax-record-public",
@@ -8167,11 +8097,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -8278,11 +8204,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -8391,11 +8313,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -8425,7 +8343,9 @@
           "greek-ajax-ending=household"
         ],
         "gives": [],
-        "retires": []
+        "retires": [
+          "greek-shelter-blanket"
+        ]
       },
       {
         "id": "act:greek-ajax-record-household",
@@ -8493,11 +8413,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -8604,11 +8520,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -8724,11 +8636,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -8758,7 +8666,9 @@
           "greek-ajax-ending=appeal"
         ],
         "gives": [],
-        "retires": []
+        "retires": [
+          "greek-shelter-blanket"
+        ]
       },
       {
         "id": "act:greek-ajax-record-appeal",
@@ -8826,11 +8736,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -8937,11 +8843,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -9027,13 +8929,9 @@
           "item": [
             "cloth",
             "greek-agora-olives",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -9094,13 +8992,9 @@
           "item": [
             "cloth",
             "greek-agora-olives",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -9159,13 +9053,9 @@
           "item": [
             "cloth",
             "greek-agora-olives",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -9271,7 +9161,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=cloth,role=actor)"
+              "atom": "holding(item=greek-shelter-blanket,role=actor)"
             },
             {
               "op": "atom",
@@ -9279,15 +9169,15 @@
             }
           ]
         },
-        "words": "Jocasta is a shade and greek-jocasta-anointed is set and the traveler holds Black cloth and greek-jocasta-veiled is not set",
-        "ids": "greek-story-euripides-phoenician-women-first is a shade and greek-jocasta-anointed is set and the traveler holds cloth and greek-jocasta-veiled is not set",
+        "words": "Jocasta is a shade and greek-jocasta-anointed is set and the traveler holds Linen and greek-jocasta-veiled is not set",
+        "ids": "greek-story-euripides-phoenician-women-first is a shade and greek-jocasta-anointed is set and the traveler holds greek-shelter-blanket and greek-jocasta-veiled is not set",
         "latch": [
           "flag(key=greek-jocasta-anointed,value=true)",
           "flag(key=greek-jocasta-veiled,value=false)"
         ],
         "live": [
           "fate(actor=greek-story-euripides-phoenician-women-first,state=shade)",
-          "holding(item=cloth,role=actor)"
+          "holding(item=greek-shelter-blanket,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -9297,9 +9187,10 @@
             "greek-jocasta-anointed"
           ],
           "item": [
-            "cloth",
             "greek-agora-olives",
-            "greek-oil-flask"
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-jocasta-rooms",
@@ -9312,7 +9203,7 @@
         "chooses": [],
         "gives": [],
         "retires": [
-          "cloth"
+          "greek-shelter-blanket"
         ]
       },
       {
@@ -9354,10 +9245,11 @@
             "greek-jocasta-veiled"
           ],
           "item": [
-            "cloth",
             "greek-agora-olives",
             "greek-oil-flask",
-            "greek-shovel"
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-jocasta-rooms",
@@ -9406,7 +9298,6 @@
             "greek-bread",
             "greek-figs",
             "greek-grapes",
-            "greek-loom",
             "greek-oil-flask",
             "greek-provisions",
             "greek-shelter-blanket",
@@ -10180,11 +10071,7 @@
         ],
         "prerequisites": {
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -10232,11 +10119,7 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -10281,11 +10164,7 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -10332,11 +10211,7 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -10744,11 +10619,7 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -11006,16 +10877,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -11239,16 +11106,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -11362,16 +11225,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -11874,7 +11733,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-euripides-alcestis-object,role=actor)"
+              "atom": "holding(item=greek-shelter-blanket,role=actor)"
             },
             {
               "op": "atom",
@@ -11882,14 +11741,14 @@
             }
           ]
         },
-        "words": "greek-story-euripides-alcestis-heard is set and the traveler holds Alcestis’s mourning cloth and greek-story-euripides-alcestis-outcome not chosen yet",
-        "ids": "greek-story-euripides-alcestis-heard is set and the traveler holds greek-story-euripides-alcestis-object and greek-story-euripides-alcestis-outcome not chosen yet",
+        "words": "greek-story-euripides-alcestis-heard is set and the traveler holds Linen and greek-story-euripides-alcestis-outcome not chosen yet",
+        "ids": "greek-story-euripides-alcestis-heard is set and the traveler holds greek-shelter-blanket and greek-story-euripides-alcestis-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-euripides-alcestis-outcome)",
           "flag(key=greek-story-euripides-alcestis-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-euripides-alcestis-object,role=actor)"
+          "holding(item=greek-shelter-blanket,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -11899,7 +11758,8 @@
             "greek-story-euripides-alcestis-heard"
           ],
           "item": [
-            "greek-story-euripides-alcestis-object"
+            "greek-shelter-blanket",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-pherae",
@@ -11912,7 +11772,7 @@
         ],
         "gives": [],
         "retires": [
-          "greek-story-euripides-alcestis-object"
+          "greek-shelter-blanket"
         ]
       },
       {
@@ -11927,7 +11787,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-euripides-alcestis-object,role=actor)"
+              "atom": "holding(item=greek-shelter-blanket,role=actor)"
             },
             {
               "op": "atom",
@@ -11935,14 +11795,14 @@
             }
           ]
         },
-        "words": "greek-story-euripides-alcestis-heard is set and the traveler holds Alcestis’s mourning cloth and greek-story-euripides-alcestis-outcome not chosen yet",
-        "ids": "greek-story-euripides-alcestis-heard is set and the traveler holds greek-story-euripides-alcestis-object and greek-story-euripides-alcestis-outcome not chosen yet",
+        "words": "greek-story-euripides-alcestis-heard is set and the traveler holds Linen and greek-story-euripides-alcestis-outcome not chosen yet",
+        "ids": "greek-story-euripides-alcestis-heard is set and the traveler holds greek-shelter-blanket and greek-story-euripides-alcestis-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-euripides-alcestis-outcome)",
           "flag(key=greek-story-euripides-alcestis-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-euripides-alcestis-object,role=actor)"
+          "holding(item=greek-shelter-blanket,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -11952,7 +11812,8 @@
             "greek-story-euripides-alcestis-heard"
           ],
           "item": [
-            "greek-story-euripides-alcestis-object"
+            "greek-shelter-blanket",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-alcestis-second"
@@ -12029,11 +11890,7 @@
             "greek-story-euripides-medea-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -12087,11 +11944,7 @@
             "greek-story-euripides-medea-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "resident": [
@@ -12179,12 +12032,8 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
             "greek-story-euripides-hecuba-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "resident": [
@@ -12249,12 +12098,8 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
             "greek-story-euripides-hecuba-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "resident": [
@@ -12358,11 +12203,7 @@
             "greek-story-euripides-trojan-women-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -12416,11 +12257,7 @@
             "greek-story-euripides-trojan-women-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "resident": [
@@ -12436,7 +12273,9 @@
           "greek-story-euripides-trojan-women-outcome=second"
         ],
         "gives": [],
-        "retires": []
+        "retires": [
+          "greek-shelter-blanket"
+        ]
       },
       {
         "id": "act:greek-story-euripides-tauris-hear",
@@ -12498,11 +12337,7 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -12554,11 +12389,7 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "resident": [
@@ -12944,11 +12775,7 @@
             "greek-story-euripides-iphigenia-at-aulis-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -13002,11 +12829,7 @@
             "greek-story-euripides-iphigenia-at-aulis-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "resident": [
@@ -14310,11 +14133,7 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -14375,11 +14194,7 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -14438,11 +14253,7 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -15176,16 +14987,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -15298,16 +15105,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -15426,16 +15229,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -15548,16 +15347,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -16339,7 +16134,8 @@
             "greek-story-euripides-alcestis-heard"
           ],
           "item": [
-            "greek-story-euripides-alcestis-object"
+            "greek-shelter-blanket",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-pherae",
@@ -16779,11 +16575,7 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -16827,11 +16619,7 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -17264,12 +17052,8 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
             "greek-story-euripides-hecuba-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "resident": [
@@ -17401,15 +17185,11 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -17515,16 +17295,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -17607,11 +17383,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -17753,76 +17525,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-loom-bread-upkeep",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-bread,role=actor)"
-            }
-          ]
-        },
-        "words": "the traveler holds Bread",
-        "ids": "the traveler holds greek-bread",
-        "latch": [],
-        "live": [
-          "holding(item=greek-bread,role=actor)"
-        ],
-        "prerequisites": {
-          "item": [
-            "greek-bread",
-            "greek-water-jar",
-            "greek-wheat"
-          ]
-        },
-        "at": "greek-trachis",
-        "subject": "greek-story-sophocles-women-of-trachis-first",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": [
-          "greek-bread"
-        ]
-      },
-      {
-        "id": "act:greek-loom-figs-upkeep",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-figs,role=actor)"
-            }
-          ]
-        },
-        "words": "the traveler holds Dried Figs",
-        "ids": "the traveler holds greek-figs",
-        "latch": [],
-        "live": [
-          "holding(item=greek-figs,role=actor)"
-        ],
-        "prerequisites": {
-          "item": [
-            "greek-figs"
-          ]
-        },
-        "at": "greek-trachis",
-        "subject": "greek-story-sophocles-women-of-trachis-first",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": [
-          "greek-figs"
-        ]
-      },
-      {
         "id": "act:greek-shroud-polynices-woven",
         "kind": "act",
         "cond": {
@@ -17866,13 +17568,9 @@
           "item": [
             "cloth",
             "greek-agora-olives",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ]
         },
@@ -18119,50 +17817,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-trachis-weave-linen",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-wool-fillets,role=actor)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_at(item=greek-loom,place=greek-trachis)"
-            }
-          ]
-        },
-        "words": "the traveler holds Wool and Loom lies at House at Trachis",
-        "ids": "the traveler holds greek-wool-fillets and greek-loom lies at greek-trachis",
-        "latch": [],
-        "live": [
-          "holding(item=greek-wool-fillets,role=actor)",
-          "item_at(item=greek-loom,place=greek-trachis)"
-        ],
-        "prerequisites": {
-          "item": [
-            "greek-bread",
-            "greek-loom",
-            "greek-water-jar",
-            "greek-wheat",
-            "greek-wool-fillets"
-          ]
-        },
-        "at": "greek-trachis",
-        "subject": "greek-story-sophocles-women-of-trachis-first",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": [
-          "greek-loom",
-          "greek-wool-fillets"
-        ]
-      },
-      {
         "id": "act:greek-delphi-rumour-pagasae",
         "kind": "act",
         "cond": {
@@ -18407,14 +18061,10 @@
             "cloth",
             "greek-agora-olives",
             "greek-antigone-grave-honey",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -18487,14 +18137,10 @@
             "cloth",
             "greek-agora-olives",
             "greek-antigone-grave-honey",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -18637,16 +18283,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -18810,16 +18452,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -18952,16 +18590,12 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -20435,7 +20069,8 @@
             "greek-story-euripides-alcestis-heard"
           ],
           "item": [
-            "greek-story-euripides-alcestis-object"
+            "greek-shelter-blanket",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-alcestis-second"
@@ -20515,15 +20150,11 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -20681,11 +20312,7 @@
           "item": [
             "greek-ajax-shield",
             "greek-ajax-tools",
-            "greek-bread",
-            "greek-loom",
             "greek-shelter-blanket",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -20829,15 +20456,11 @@
             "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -20916,14 +20539,10 @@
             "cloth",
             "greek-agora-olives",
             "greek-antigone-grave-honey",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -20994,14 +20613,10 @@
             "cloth",
             "greek-agora-olives",
             "greek-antigone-grave-honey",
-            "greek-bread",
-            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-eumenides-object",
-            "greek-water-jar",
-            "greek-wheat",
             "greek-wool-fillets"
           ],
           "place": [
@@ -23909,7 +23524,6 @@
         "home": "greek-courtyard",
         "consumedBy": [
           "greek-acropolis-lampito-shares-bread",
-          "greek-loom-bread-upkeep",
           "greek-pherae-share-bread"
         ],
         "readBy": [
@@ -23918,7 +23532,6 @@
           "act:greek-acropolis-lampito-shares-bread",
           "act:greek-assembly-register-bread",
           "act:greek-dione-recover-wheat",
-          "act:greek-loom-bread-upkeep",
           "act:greek-pherae-share-bread"
         ]
       },
@@ -23940,12 +23553,8 @@
         "name": "Dried Figs",
         "holder": "greek-sanctuary",
         "home": "greek-sanctuary",
-        "consumedBy": [
-          "greek-loom-figs-upkeep"
-        ],
-        "readBy": [
-          "act:greek-loom-figs-upkeep"
-        ]
+        "consumedBy": [],
+        "readBy": []
       },
       {
         "id": "greek-wine-skin",
@@ -24084,14 +23693,19 @@
         "id": "greek-shelter-blanket",
         "name": "Linen",
         "holder": "greek-piraeus",
-        "home": "greek-trachis",
         "consumedBy": [
+          "greek-ajax-bury-appeal",
+          "greek-ajax-bury-household",
+          "greek-ajax-bury-public",
+          "greek-shroud-jocasta",
           "greek-shroud-polynices-woven",
+          "greek-story-euripides-alcestis-first-answer",
           "greek-story-euripides-iphigenia-at-aulis-first-answer",
           "greek-story-euripides-medea-first-answer",
           "greek-story-euripides-medea-second-answer",
           "greek-story-euripides-tauris-second-answer",
-          "greek-story-euripides-trojan-women-first-answer"
+          "greek-story-euripides-trojan-women-first-answer",
+          "greek-story-euripides-trojan-women-second-answer"
         ],
         "readBy": [
           "act:greek-ajax-bury-appeal",
@@ -24102,7 +23716,10 @@
           "act:greek-helen-egypt-shelter",
           "act:greek-helen-troy-shelter",
           "act:greek-open-door-marathon-blanket",
+          "act:greek-shroud-jocasta",
           "act:greek-shroud-polynices-woven",
+          "act:greek-story-euripides-alcestis-first-answer",
+          "act:greek-story-euripides-alcestis-second-answer",
           "act:greek-story-euripides-iphigenia-at-aulis-first-answer",
           "act:greek-story-euripides-iphigenia-at-aulis-second-answer",
           "act:greek-story-euripides-medea-first-answer",
@@ -24188,18 +23805,6 @@
         "readBy": [
           "act:greek-story-sophocles-philoctetes-first-answer",
           "act:greek-story-sophocles-philoctetes-second-answer"
-        ]
-      },
-      {
-        "id": "greek-story-euripides-alcestis-object",
-        "name": "Alcestis’s mourning cloth",
-        "holder": "greek-story-sophocles-women-of-trachis-first",
-        "consumedBy": [
-          "greek-story-euripides-alcestis-first-answer"
-        ],
-        "readBy": [
-          "act:greek-story-euripides-alcestis-first-answer",
-          "act:greek-story-euripides-alcestis-second-answer"
         ]
       },
       {
@@ -24381,12 +23986,8 @@
         "name": "Wool",
         "holder": "greek-cithaeron-shrine",
         "home": "greek-cithaeron-shrine",
-        "consumedBy": [
-          "greek-trachis-weave-linen"
-        ],
-        "readBy": [
-          "act:greek-trachis-weave-linen"
-        ]
+        "consumedBy": [],
+        "readBy": []
       },
       {
         "id": "greek-heralds-wand",
@@ -24490,12 +24091,8 @@
         "name": "Loom",
         "holder": "greek-trachis",
         "home": "greek-trachis",
-        "consumedBy": [
-          "greek-trachis-weave-linen"
-        ],
-        "readBy": [
-          "act:greek-trachis-weave-linen"
-        ]
+        "consumedBy": [],
+        "readBy": []
       },
       {
         "id": "greek-delphi-wreath",
@@ -25217,16 +24814,6 @@
         "resident:greek-antigone",
         "resident:greek-story-euripides-phoenician-women-first"
       ],
-      "act:greek-loom-bread-upkeep": [
-        "item:greek-bread",
-        "place:greek-trachis",
-        "resident:greek-story-sophocles-women-of-trachis-first"
-      ],
-      "act:greek-loom-figs-upkeep": [
-        "item:greek-figs",
-        "place:greek-trachis",
-        "resident:greek-story-sophocles-women-of-trachis-first"
-      ],
       "act:greek-marathon-escort-captive": [
         "flag:greek-open-door-marathon-captive-heard",
         "place:greek-road-athens-marathon",
@@ -25428,7 +25015,7 @@
       ],
       "act:greek-shroud-jocasta": [
         "flag:greek-jocasta-anointed",
-        "item:cloth",
+        "item:greek-shelter-blanket",
         "place:greek-jocasta-rooms",
         "resident:greek-story-euripides-phoenician-women-first"
       ],
@@ -25750,7 +25337,7 @@
       ],
       "act:greek-story-euripides-alcestis-first-answer": [
         "flag:greek-story-euripides-alcestis-heard",
-        "item:greek-story-euripides-alcestis-object",
+        "item:greek-shelter-blanket",
         "place:greek-pherae",
         "resident:greek-story-euripides-alcestis-first"
       ],
@@ -25760,7 +25347,7 @@
       ],
       "act:greek-story-euripides-alcestis-second-answer": [
         "flag:greek-story-euripides-alcestis-heard",
-        "item:greek-story-euripides-alcestis-object",
+        "item:greek-shelter-blanket",
         "place:greek-pherae",
         "resident:greek-story-euripides-alcestis-second"
       ],
@@ -26050,12 +25637,6 @@
         "choice:greek-story-sophocles-women-of-trachis-outcome=first",
         "place:greek-trachis",
         "resident:greek-trachis"
-      ],
-      "act:greek-trachis-weave-linen": [
-        "item:greek-loom",
-        "item:greek-wool-fillets",
-        "place:greek-trachis",
-        "resident:greek-story-sophocles-women-of-trachis-first"
       ],
       "act:greek-troezen-hear-the-nurse": [
         "choice:greek-story-euripides-hippolytus-outcome=first",
@@ -26758,10 +26339,6 @@
         "item:greek-wool-fillets",
         "resident:greek-story-euripides-ion-first"
       ],
-      "item:greek-loom": [
-        "item:greek-bread",
-        "resident:greek-story-sophocles-women-of-trachis-first"
-      ],
       "item:greek-oil-flask": [
         "item:greek-agora-olives",
         "resident:greek-olive-press"
@@ -26781,9 +26358,8 @@
         "resident:greek-shipmaster"
       ],
       "item:greek-shelter-blanket": [
-        "item:greek-loom",
         "item:greek-wool-fillets",
-        "resident:greek-story-sophocles-women-of-trachis-first"
+        "resident:greek-loom"
       ],
       "item:greek-story-aeschylus-agamemnon-object": [
         "choice:greek-atreid-account=aeschylus",
@@ -28544,11 +28120,6 @@
       "class": "live",
       "words": "the traveler holds greek-doom-card"
     },
-    "holding(item=greek-figs,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-figs"
-    },
     "holding(item=greek-jurors-pay,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -28624,11 +28195,6 @@
       "class": "live",
       "words": "the traveler holds greek-story-aristophanes-wealth-object"
     },
-    "holding(item=greek-story-euripides-alcestis-object,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-story-euripides-alcestis-object"
-    },
     "holding(item=greek-story-euripides-bacchae-object,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -28679,11 +28245,6 @@
       "class": "live",
       "words": "the traveler holds greek-wine-skin"
     },
-    "holding(item=greek-wool-fillets,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-wool-fillets"
-    },
     "in_hand(item=cloth)": {
       "kind": "in_hand",
       "class": "live",
@@ -28698,11 +28259,6 @@
       "kind": "item_at",
       "class": "live",
       "words": "greek-ash-urn lies at greek-piraeus"
-    },
-    "item_at(item=greek-loom,place=greek-trachis)": {
-      "kind": "item_at",
-      "class": "live",
-      "words": "greek-loom lies at greek-trachis"
     },
     "item_at(item=greek-oil-flask,place=greek-colonus)": {
       "kind": "item_at",

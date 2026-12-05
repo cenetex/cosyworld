@@ -2811,11 +2811,10 @@
     });
   }
   var swapped = (x, from, to) => x === from ? to : x === to ? from : x;
-  function swapIds(v, from, to, seen = /* @__PURE__ */ new WeakSet()) {
-    if (!v || typeof v !== "object" || seen.has(v)) return;
-    seen.add(v);
+  function swapIds(v, from, to) {
+    if (!v || typeof v !== "object") return;
     for (const key2 of Object.keys(v)) {
-      swapIds(v[key2], from, to, seen);
+      swapIds(v[key2], from, to);
       v[key2] = swapped(v[key2], from, to);
     }
     if (Array.isArray(v)) return;
@@ -4706,6 +4705,8 @@
       const thing = items2[id];
       if (!thing || seen.has(id)) return false;
       if (thing.home) return true;
+      if (owns5(items2, thing.locked?.by))
+        return thing.locked.consumes.every((c) => renews(c, /* @__PURE__ */ new Set([...seen, id])));
       return drops(id).some(
         (c) => c.repeats && c.effects.filter((e) => e.kind === "retire_item").every((e) => renews(e.item, /* @__PURE__ */ new Set([...seen, id])))
       );
@@ -4733,7 +4734,7 @@
       const lock = i.locked;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).length === 2 && (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
+          record5(lock) && Object.keys(lock).length === 2 && (owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
           `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
@@ -7242,7 +7243,7 @@
     const way = guardedWay(from, to);
     if (!way) return null;
     const [post, beyond] = way;
-    if (isGate(post, beyond)) return gateGuard(s, from, to, traveller);
+    if (isGate(post, beyond)) return from === post ? gateGuard(s, from, to, traveller) : null;
     for (const id of guardians) {
       const a = s.actors[id];
       if (id === traveller || a?.guarding !== beyond || a.place !== post || !entityActive(s, id))
@@ -7954,7 +7955,7 @@
   function settleReadyCrafts(s, nameOf3, log) {
     for (const id of lockedThings) {
       const { home, locked } = packThings[id];
-      if (!usedUp(s, id) || s.actors[locked.by]?.place !== home || !entityActive(s, locked.by)) continue;
+      if (!home || !usedUp(s, id) || s.actors[locked.by]?.place !== home || !entityActive(s, locked.by)) continue;
       if (isWineStock(id) && !wineProductionReady(s)) continue;
       const consumedIds = craftSupplies(s, id).map((slot) => slot.selected);
       if (consumedIds.some((copy) => !copy || rootOf3(s, copy) === packThings[copy].home) || !tryBack(s, id, home)) continue;
@@ -8062,8 +8063,22 @@
     }
     return back;
   }
+  var placeOf3 = (s, id) => s.actors[rootOf3(s, id)]?.place ?? rootOf3(s, id);
+  function settleItemMakers(s, nameOf3, log) {
+    for (const id of lockedThings) {
+      const { by, consumes } = packThings[id].locked;
+      if (!packThings[by] || !usedUp(s, id) || !entityActive(s, by)) continue;
+      const at = placeOf3(s, by);
+      const inputs = consumes.map((kind) => itemCopies(kind).find((copy) => s.items[copy] && itemTypeMatches(kind, copy) && entityActive(s, copy) && placeOf3(s, copy) === at));
+      if (inputs.some((copy) => !copy) || !tryBack(s, id, at)) continue;
+      for (const copy of inputs) consume(s, copy);
+      const used = inputs.map((copy) => the(nameOf3(copy)));
+      log(`${capital(the(nameOf3(by)))} turns ${used.join(" and ")} into ${the(nameOf3(id))}.`, at);
+    }
+  }
   function settleItemCycle(s, nameOf3, log) {
     settleReadyCrafts(s, nameOf3, log);
+    settleItemMakers(s, nameOf3, log);
     for (const id of returnRawHome(s)) {
       const { home } = packThings[id];
       log(`${capital(the(nameOf3(home)))} has ${the(nameOf3(id))} again.`, home);
@@ -11162,7 +11177,7 @@
 
   // v2/card-game/world/burial.mjs
   var RITE = {
-    spent: [["greek-oil-flask"], ["cloth", "greek-shelter-blanket"]],
+    spent: [["greek-oil-flask"], ["greek-shelter-blanket"]],
     kept: [["greek-shovel"]]
   };
   var RITE_ITEMS = new Set([...RITE.spent, ...RITE.kept].flat().flatMap(itemCopies));
@@ -11182,7 +11197,7 @@
     const rite = riteAt(s, s.actors[id].place);
     if (!rite || s.actors[id].fate?.state !== "shade") return false;
     for (const item of rite.spent)
-      if (packThings[item]?.home) consume(s, item);
+      if (packThings[item]?.home || packThings[item]?.locked) consume(s, item);
       else useUpForGood(s, item, restForGood(item));
     Object.assign(s.actors[id].fate, { state: "grave", buriedAt: s.turn });
     return true;

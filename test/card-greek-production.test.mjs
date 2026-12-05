@@ -24,14 +24,11 @@ const LOOM = "greek-loom";
 const MARKET = "greek-acharnae";
 const FARM = "greek-attic-farm";
 const HOUSE = "greek-trachis";
-const WEAVER = "greek-story-sophocles-women-of-trachis-first";
+const AWAY = "greek-corinth";
 
 const pack = packDefinition(PACK);
 const used = (t, id) => t.s.usedUp.includes(id);
 const at = (t, id) => t.s.items[id].holder;
-const receipts = (t) => t.s.packs[PACK].receipts;
-const declined = (t) =>
-  t.s.log.findLast((e) => e.verb === "give").accepted === false;
 const saves = (t) => expect(decodeSave(encodeSave(t.s))).toEqual(t.s);
 const back = (t, id, source) => {
   expect(used(t, id), id).toBe(false);
@@ -70,15 +67,16 @@ describe("one Oil and one Linen", () => {
     }
   });
 
-  it("weaves the Linen again at Trachis only once it is used", () => {
-    const t = standAt(HOUSE, WOOL);
-    t.give(WOOL, WEAVER);
-    expect(declined(t)).toBe(true);
+  it("weaves the Linen again wherever the Loom meets Wool, only once it is used", () => {
+    const t = standAt(AWAY, WOOL, LOOM).act("wait");
     expect(at(t, LINEN)).toBe("greek-piraeus");
-    spend(t, LINEN).give(WOOL, WEAVER);
-    back(t, LINEN, HOUSE);
+    expect(at(t, WOOL)).toBe("vale");
+    spend(t, LINEN).act("wait");
+    back(t, LINEN, AWAY);
     back(t, WOOL, WOOL_HOME);
-    expect(used(t, LOOM)).toBe(true);
+    expect(pack.items[WOOL].returnsTo).not.toContain(AWAY);
+    expect(at(t, LOOM)).toBe("vale");
+    expect(used(t, LOOM)).toBe(false);
     saves(t);
   });
 });
@@ -135,54 +133,31 @@ it("uses the starter Oil and Linen in the rite, then makes replacements from raw
   t.move("attic-farm").take(GRAPES).move(WINE_PRESS).drop(GRAPES);
   back(t, WINE, WINE_PRESS);
   back(t, GRAPES, FARM);
-  t.move(WOOL_HOME).take(WOOL).move(HOUSE).give(WOOL, WEAVER);
+  t.move(WOOL_HOME).take(WOOL).move(HOUSE);
   back(t, LINEN, HOUSE);
   back(t, WOOL, WOOL_HOME);
-  expect(used(t, LOOM)).toBe(true);
+  expect(used(t, LOOM)).toBe(false);
   for (const [output, input] of [[OIL, OLIVES], [WINE, GRAPES]]) {
     const receipt = t.s.log.findLast((entry) => entry.verb === "craft" && entry.itemId === output);
     expect(receipt.consumedIds).toContain(input);
   }
-  expect(receipts(t)["greek-trachis-weave-linen"]).toBe(t.s.turn);
   saves(t);
 }, 240_000);
 
 describe("a raw good goes back to its source the moment it is used", () => {
-  it("returns from the press's place and the loom, given or laid", () => {
-    for (const [raw, source, good, tool, place, maker] of [
-      [GRAPES, FARM, WINE, null, WINE_PRESS, "vale"],
-      [OLIVES, "greek-athens", OIL, null, OLIVE_PRESS, "vale"],
-      [WOOL, WOOL_HOME, LINEN, LOOM, HOUSE, WEAVER],
-    ])
-      for (const verb of tool ? ["give", "drop"] : ["drop"]) {
-        const t = spend(standAt(place, raw), good);
-        if (verb === "give") t.give(raw, maker);
-        else t.drop(raw);
-        back(t, good, place);
-        back(t, raw, source);
-        if (tool) expect(used(t, tool)).toBe(true);
-        if (verb === "drop")
-          expect(t.s.log.findLast((e) => e.verb === "craft")).toMatchObject({
-            actorId: maker,
-            itemId: good,
-            consumedIds: expect.arrayContaining([raw, ...(tool ? [tool] : [])]),
-          });
-        saves(t);
-      }
-  });
-
-  it("feeds the weaver with Bread or Figs, and only when the Loom is spent", () => {
-    for (const [food, kind] of [
-      [BREAD, "bread"],
-      [FIGS, "figs"],
+  it("returns from the press's place, laid", () => {
+    for (const [raw, source, good, place] of [
+      [GRAPES, FARM, WINE, WINE_PRESS],
+      [OLIVES, "greek-athens", OIL, OLIVE_PRESS],
     ]) {
-      const ready = standAt(HOUSE, food).give(food, WEAVER);
-      expect(receipts(ready)[`greek-loom-${kind}-upkeep`]).toBeUndefined();
-      expect(at(ready, food)).toBe("vale");
-      const t = spend(ready, LOOM).give(food, WEAVER);
-      expect(receipts(t)[`greek-loom-${kind}-upkeep`]).toBe(t.s.turn);
-      expect(at(t, food)).not.toBe("vale");
-      back(t, LOOM, HOUSE);
+      const t = spend(standAt(place, raw), good).drop(raw);
+      back(t, good, place);
+      back(t, raw, source);
+      expect(t.s.log.findLast((e) => e.verb === "craft")).toMatchObject({
+        actorId: "vale",
+        itemId: good,
+        consumedIds: [raw],
+      });
       saves(t);
     }
   });
@@ -215,11 +190,12 @@ describe("the chains are plain pack data", () => {
     expect(item(OIL).locked).toEqual({ by: OLIVE_PRESS, consumes: [OLIVES] });
     expect(item(OIL).home).toBe(OLIVE_PRESS);
     expect(item(WINE).locked).toEqual({ by: WINE_PRESS, consumes: [GRAPES] });
-    expect(item(LINEN).locked).toEqual({ by: WEAVER, consumes: [WOOL, LOOM] });
+    expect(item(LINEN).locked).toEqual({ by: LOOM, consumes: [WOOL] });
     expect(Object.values(pack.items).filter((i) => i.type === WINE)).toEqual([]);
-    expect(item(LOOM).locked.consumes).toEqual([BREAD]);
+    expect(item(LOOM).locked).toBeUndefined();
     expect(item(WINE).home).toBe(WINE_PRESS);
-    for (const id of [LINEN, LOOM]) expect(item(id).home).toBe(HOUSE);
+    expect(item(LINEN).home).toBeUndefined();
+    expect(item(LOOM).home).toBe(HOUSE);
     for (const name of ["Grapes", "Loom", "Wine", "Olive Oil", "Linen", "Olives", "Wool"])
       expect(Object.values(pack.items).filter((i) => i.name === name)).toHaveLength(1);
     expect(Object.values(pack.items).filter((i) => i.name === "Press")).toEqual([]);
@@ -230,16 +206,24 @@ describe("the chains are plain pack data", () => {
     const chain = pack.choices.filter((c) =>
       /^greek-(press|loom)-|^greek-acharnae-press-wine$|^greek-shroud-polynices-woven$/u.test(c.id),
     );
-    expect(chain.map((c) => c.id)).toEqual([
-      "greek-loom-bread-upkeep",
-      "greek-loom-figs-upkeep",
-      "greek-shroud-polynices-woven",
-    ]);
+    expect(chain.map((c) => c.id)).toEqual(["greek-shroud-polynices-woven"]);
     for (const c of chain)
       for (const field of ["label", "text", "textTemplate", "summary"])
         expect(c[field], `${c.id} ${field}`).toBeUndefined();
     for (const id of [GRAPES, LOOM, WINE])
       expect(pack.items[id].seed, id).toBeUndefined();
+  });
+
+  it("uses up the one Linen at every burial but Polynices's Black cloth shroud", () => {
+    const uses = (id) => pack.choices.find((c) => c.id === id).effects
+      .filter((e) => e.kind === "retire_item").map((e) => [e.item, Boolean(e.forGood)]);
+    for (const id of ["greek-ajax-bury-public", "greek-ajax-bury-household", "greek-ajax-bury-appeal",
+      "greek-shroud-jocasta", "greek-shroud-polynices-woven",
+      "greek-story-euripides-trojan-women-first-answer", "greek-story-euripides-trojan-women-second-answer",
+      "greek-story-euripides-alcestis-first-answer"])
+      expect(uses(id), id).toEqual([[LINEN, false]]);
+    expect(uses("greek-shroud-polynices")).toEqual([["cloth", false]]);
+    expect(item("greek-story-euripides-alcestis-object")).toBeUndefined();
   });
 
   it("stays inside the pack's budgets", () => {

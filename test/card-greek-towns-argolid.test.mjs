@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { reload } from "./helpers/play.mjs";
-import { packGiveChoice, packThings } from "../v2/card-game/pack-registry.mjs";
-import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
+import { packThings } from "../v2/card-game/pack-registry.mjs";
 import "./helpers/still-cast.mjs";
 
 const GRAIN = "greek-wheat";
 const AMPHORA = "greek-corinth-amphora";
 const WINE = "greek-wine-skin";
 const WOOL = "greek-wool-fillets";
-const WOOL_HOME = "greek-cithaeron-shrine";
 const SPRIG = "greek-olive-sprig";
 const LINEN = "greek-shelter-blanket";
 const WREATH = "greek-delphi-wreath";
@@ -18,7 +16,6 @@ const PAGASAE = "greek-pagasae";
 const TRACHIS = "greek-trachis";
 const DELPHI = "greek-ion-court";
 const PYTHIA = "greek-story-euripides-ion-first";
-const DEIANEIRA = "greek-story-sophocles-women-of-trachis-first";
 const NURSE = "greek-story-euripides-medea-first";
 
 const standAt = (s, place) => {
@@ -56,19 +53,17 @@ describe("Pagasae, the Scylla's port", () => {
 });
 
 describe("Trachis, the loom", () => {
-  it("has Deianeira weave Linen from Wool, and the Wool goes home", () => {
+  it("weaves used-up Linen once Wool reaches the Loom, and the Wool scatters", () => {
     const fresh = greekStart();
     expect(fresh.usedUp).not.toContain(LINEN);
     fresh.usedUp = [...fresh.usedUp, LINEN].sort();
-    let t = standAt(carry(fresh, WOOL), TRACHIS);
-    const loom = cardPlay(t.s, [WOOL, DEIANEIRA]).action;
-    expect(playLabel(loom)).toBe("Give to Deianeira");
-    expect(packGiveChoice(t.s, loom)?.choiceId).toBe("greek-trachis-weave-linen");
-    t = t.give(WOOL, DEIANEIRA);
+    const t = standAt(carry(fresh, WOOL), TRACHIS).act("wait");
     expect(t.s.usedUp).not.toContain(LINEN);
     expect(t.s.items[LINEN].holder).toBe(TRACHIS);
-    expect(t.s.items[WOOL].holder).toBe(WOOL_HOME);
+    expect(packThings[WOOL].returnsTo).toContain(t.s.items[WOOL].holder);
     expect(t.s.usedUp).not.toContain(WOOL);
+    expect(t.s.items["greek-loom"].holder).toBe(TRACHIS);
+    expect(t.s.log.at(-1).text).toBe("The Loom turns the Wool into the Linen.");
   });
 });
 
@@ -94,7 +89,7 @@ describe("Delphi, the oracle", () => {
     expect(t.s.usedUp).not.toContain(WREATH);
     expect(t.s.items[WREATH].holder).toBe(DELPHI);
     expect(t.s.items[SPRIG].holder).toBe("greek-colonus");
-    expect(t.s.items[WOOL].holder).toBe(WOOL_HOME);
+    expect(packThings[WOOL].returnsTo).toContain(t.s.items[WOOL].holder);
     expect(t.s.log.find((e) => e.verb === "craft")?.text).toBe(
       "The Pythia uses the Sacred Olive Sprig and the Wool. The Oracle Wreath is ready.",
     );
