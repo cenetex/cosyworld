@@ -1,9 +1,6 @@
 #[path = "ai_image_options.rs"]
 pub(crate) mod image_options;
 
-#[path = "ai_gateway_stream.rs"]
-mod streaming;
-
 #[path = "ai_gateway_chat_response.rs"]
 mod chat_response;
 
@@ -345,7 +342,7 @@ impl AiConfig {
         self.readiness.gate(endpoint, requested_model_id)
     }
 
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub(crate) fn global_chat_route_is_ready(&self) -> bool {
         self.pin_models(ModelCapability::Voice)
             .is_ok_and(|selections| {
@@ -754,7 +751,6 @@ pub(crate) async fn request_routed_chat_completion(
         false,
         false,
         None,
-        None,
     )
     .await
 }
@@ -763,7 +759,7 @@ pub(crate) async fn request_chat_completion(
     config: &AiConfig,
     request: ChatCompletionRequest<'_>,
 ) -> Result<AiCompletion, AiGatewayError> {
-    request_chat_completion_progress(config, request, "", &[], None).await
+    request_pinned_chat_completion(config, request, "", &[]).await
 }
 
 pub(crate) async fn request_voice_completion(
@@ -772,15 +768,14 @@ pub(crate) async fn request_voice_completion(
     assistant: &str,
     images: &[String],
 ) -> Result<AiCompletion, AiGatewayError> {
-    request_chat_completion_progress(config, request, assistant, images, None).await
+    request_pinned_chat_completion(config, request, assistant, images).await
 }
 
-async fn request_chat_completion_progress(
+async fn request_pinned_chat_completion(
     config: &AiConfig,
     request: ChatCompletionRequest<'_>,
     assistant: &str,
     images: &[String],
-    on_delta: Option<&(dyn Fn(&str) -> bool + Send + Sync)>,
 ) -> Result<AiCompletion, AiGatewayError> {
     let selection = config
         .pin_model(request.capability)
@@ -828,7 +823,6 @@ async fn request_chat_completion_progress(
         raw_mode,
         selection.sends_openrouter_zdr_constraint(),
         Some(&selection),
-        on_delta,
     )
     .await
 }
@@ -1401,7 +1395,6 @@ async fn request_completion(
     raw_mode: bool,
     enforce_zero_data_retention: bool,
     selection: Option<&PinnedModelSelection>,
-    on_delta: Option<&(dyn Fn(&str) -> bool + Send + Sync)>,
 ) -> Result<AiCompletion, AiGatewayError> {
     let started_at = Instant::now();
     // A speaking voice (no system shape) that heard a line continues its
@@ -1480,10 +1473,6 @@ async fn request_completion(
         "model": model,
         "messages": chat_messages(system, assistant, user_content, quote)
     });
-    if on_delta.is_some() {
-        payload["stream"] = json!(true);
-        payload["stream_options"] = json!({ "include_usage": true });
-    }
     if !provider_managed_reasoning {
         payload["max_tokens"] = json!(max_tokens);
     }
@@ -1643,20 +1632,9 @@ async fn request_completion(
             attempts: attempt,
             latency: started_at.elapsed(),
         };
-        let body: serde_json::Value = if let Some(on_delta) = on_delta {
-            streaming::read_completion(response, on_delta, selection)
-                .await
-                .map_err(|message| AiGatewayError {
-                    kind: AiFailureKind::InvalidResponse,
-                    message: format!("{feature} stream failed: {message}"),
-                    attempts: attempt,
-                    latency: started_at.elapsed(),
-                })?
-        } else {
-            chat_response::read_bounded_json(response)
-                .await
-                .map_err(invalid_chat)?
-        };
+        let body: serde_json::Value = chat_response::read_bounded_json(response)
+            .await
+            .map_err(invalid_chat)?;
         let chat_response::VisibleReply {
             text,
             reasoning_trace,
