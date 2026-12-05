@@ -2430,7 +2430,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 83,
+        revision: 84,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2916,10 +2916,50 @@
             name: "Acharnae Market",
             exits: [
               "greek-attic-farm",
-              "greek-bird-wilderness"
+              "greek-bird-wilderness",
+              "greek-wine-press",
+              "greek-olive-press"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-acharnae.webp",
             seed: "An Attic market with a salt trader at the stall rope and a truce backed by Dicaeopolis's household."
+          },
+          "greek-wine-press": {
+            name: "Wine Press",
+            seed: "A timber press waits over a stone basin. Make wine here after the last wine has been consumed.",
+            exits: [
+              "greek-acharnae"
+            ],
+            backdrop: "assets/greek-drama/wine-press-day.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/wine-press-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
+          },
+          "greek-olive-press": {
+            name: "Olive Press",
+            seed: "An old stone wheel crushes olives beside a timber press. Its channels lead into clay receiving vessels.",
+            exits: [
+              "greek-acharnae"
+            ],
+            backdrop: "assets/greek-drama/olive-press-day.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/olive-press-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-colonus": {
             name: "Colonus Grove",
@@ -7570,7 +7610,7 @@
             },
             want: {
               kind: "place",
-              target: "greek-acharnae",
+              target: "greek-wine-press",
               step: {
                 verb: "lay",
                 items: [
@@ -8283,13 +8323,13 @@
             name: "Wine",
             holder: "greek-courtyard",
             art: "assets/greek-drama/wine-skin.png",
-            home: "greek-acharnae",
+            home: "greek-wine-press",
             tags: [
               "drink",
               "staple"
             ],
             locked: {
-              by: "greek-story-aristophanes-acharnians-first",
+              by: "greek-wine-press",
               consumes: [
                 "greek-grapes"
               ]
@@ -9280,6 +9320,7 @@
             tags: [
               "staple"
             ],
+            absentReturn: true,
             returnsTo: [
               "greek-cithaeron",
               "greek-oeta",
@@ -9294,24 +9335,7 @@
               "greek-road-saronic",
               "greek-road-thebes",
               "greek-road-troezen-coast"
-            ],
-            absentReturn: true
-          },
-          "greek-press": {
-            name: "Press",
-            holder: "greek-acharnae",
-            home: "greek-acharnae",
-            art: "assets/greek-drama/press.webp",
-            tags: [
-              "staple"
-            ],
-            locked: {
-              by: "greek-story-aristophanes-acharnians-first",
-              consumes: [
-                "greek-bread"
-              ]
-            },
-            absentReturn: true
+            ]
           },
           "greek-loom": {
             name: "Loom",
@@ -9331,14 +9355,13 @@
           },
           "greek-acharnae-wine": {
             type: "greek-wine-skin",
-            holder: "greek-acharnae",
-            home: "greek-acharnae",
+            holder: "greek-wine-press",
+            home: "greek-wine-press",
             startsUsed: true,
             locked: {
-              by: "greek-story-aristophanes-acharnians-first",
+              by: "greek-wine-press",
               consumes: [
-                "greek-grapes",
-                "greek-press"
+                "greek-grapes"
               ]
             },
             absentReturn: true,
@@ -9351,14 +9374,13 @@
           },
           "greek-acharnae-oil": {
             type: "greek-oil-flask",
-            holder: "greek-acharnae",
-            home: "greek-acharnae",
+            holder: "greek-olive-press",
+            home: "greek-olive-press",
             startsUsed: true,
             locked: {
-              by: "greek-story-aristophanes-acharnians-first",
+              by: "greek-olive-press",
               consumes: [
-                "greek-agora-olives",
-                "greek-press"
+                "greek-agora-olives"
               ]
             },
             absentReturn: true,
@@ -16520,90 +16542,6 @@
             ]
           },
           {
-            id: "greek-acharnae-press-wine",
-            subject: "greek-story-aristophanes-acharnians-first",
-            at: "greek-acharnae",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-grapes",
-                role: "actor"
-              },
-              {
-                kind: "item_at",
-                item: "greek-press",
-                place: "greek-acharnae"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-grapes"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-press"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-acharnae-wine"
-              }
-            ]
-          },
-          {
-            id: "greek-press-bread-upkeep",
-            subject: "greek-story-aristophanes-acharnians-first",
-            at: "greek-acharnae",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-bread",
-                role: "actor"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-bread"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-press"
-              }
-            ]
-          },
-          {
-            id: "greek-press-figs-upkeep",
-            subject: "greek-story-aristophanes-acharnians-first",
-            at: "greek-acharnae",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-figs",
-                role: "actor"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-figs"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-press"
-              }
-            ]
-          },
-          {
             id: "greek-loom-bread-upkeep",
             subject: "greek-story-sophocles-women-of-trachis-first",
             at: "greek-trachis",
@@ -16848,41 +16786,6 @@
                 kind: "choose",
                 key: "greek-story-euripides-andromache-outcome",
                 value: "second"
-              }
-            ]
-          },
-          {
-            id: "greek-acharnae-press-oil",
-            subject: "greek-story-aristophanes-acharnians-first",
-            at: "greek-acharnae",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            text: "Dicaeopolis tips the Olives into his press and sets a flask of Olive Oil on the bench.",
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-agora-olives",
-                role: "actor"
-              },
-              {
-                kind: "item_at",
-                item: "greek-press",
-                place: "greek-acharnae"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-agora-olives"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-press"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-acharnae-oil"
               }
             ]
           },
@@ -19486,6 +19389,8 @@
             "greek-cithaeron-shrine",
             "greek-sicily",
             "greek-acharnae",
+            "greek-wine-press",
+            "greek-olive-press",
             "greek-jury-house",
             "greek-divine-heights",
             "greek-bird-wilderness",
@@ -19689,7 +19594,6 @@
             "greek-aulis-waiting-tent-water",
             "greek-cyclops-silenus-cheese",
             "greek-grapes",
-            "greek-press",
             "greek-loom",
             "greek-acharnae-wine",
             "greek-acharnae-oil",
@@ -19957,13 +19861,9 @@
             "greek-ajax-household-receives-traveler",
             "greek-colonus-welcome-at-watch",
             "greek-colonus-welcome-in-house",
-            "greek-acharnae-press-wine",
-            "greek-press-bread-upkeep",
-            "greek-press-figs-upkeep",
             "greek-loom-bread-upkeep",
             "greek-loom-figs-upkeep",
             "greek-shroud-polynices-woven",
-            "greek-acharnae-press-oil",
             "greek-trachis-weave-linen",
             "greek-delphi-rumour-pagasae",
             "greek-delphi-rumour-corinth",
@@ -30000,6 +29900,10 @@
   // v2/card-game/world/history.mjs
   var legacyChoiceText = (choiceId, name) => choiceId === "greek-guard-asks-for-wine" ? "The guard leans on his spear. \u201CNobody goes out to the dead. Creon\u2019s order.\u201D He wets his dry lips. \u201CA man gets thirsty on this wall. Bring me Wine and I\u2019ll take it down to Myrto at the harbor. She never lets a man drink alone.\u201D" : choiceId === "greek-helen-troy" ? `${name} gives Helen\u2019s Account Tablet to The Chorus Elder at Theban Market Well.` : null;
 
+  // v2/card-game/wine-production.mjs
+  var WINE = "greek-wine-skin";
+  var isWineStock = (id) => itemTypeMatches(WINE, id);
+
   // v2/card-game/book-schema.mjs
   var BOOK_KEYS = [
     "author",
@@ -30259,8 +30163,8 @@
       const lock = i.locked;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).length === 2 && owns5(pack.avatars, lock.by) && owns5(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
-          `item ${id} locked needs a maker of the pack, a home and homed things it consumes`
+          record5(lock) && Object.keys(lock).length === 2 && (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
+          `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
         continue;
@@ -33053,7 +32957,7 @@
     return false;
   }
   var restOf2 = (id) => packThings[id].home ?? packThings[id].holder;
-  var rawThing = (id) => Boolean(packThings[id]?.home && !packThings[id].locked);
+  var rawThing = (id) => Boolean(packThings[id]?.home && !packThings[id].locked && !isWineStock(id));
   var lockedThings = Object.keys(packThings).filter((id) => packThings[id].locked).sort();
   function validCraftEvent(s, event) {
     if (event.verb !== "craft") return event.consumedIds === void 0;
@@ -35387,6 +35291,19 @@
     }
   }
 
+  // v2/card-game/world/press-goals.mjs
+  function migratePressGoals(world, revision) {
+    if (!Number.isSafeInteger(revision) || revision < 1 || revision >= 84) return;
+    for (const actor2 of Object.values(world.actors || {})) {
+      const held3 = [actor2?.want, ...Array.isArray(actor2?.under) ? actor2.under : []];
+      for (const want of held3) {
+        const step = want?.step;
+        if (want?.kind === "place" && want.target === "greek-acharnae" && step?.verb === "lay" && Array.isArray(step.items) && step.items.length === 1 && step.items[0] === "greek-grapes")
+          want.target = "greek-wine-press";
+      }
+    }
+  }
+
   // v2/card-game/legacy-saves.mjs
   var SAVE_SCHEMA = 8;
   function canBackfillPackResidents(pack, previous) {
@@ -35416,6 +35333,7 @@
       relocateAcademyResidents(s);
     const greekRevision = s.packs?.["greek-drama"]?.revision;
     if (reworked.has("greek-drama")) {
+      migratePressGoals(s, greekRevision);
       const restore = greekRevision < 43 ? releaseGreekStaples(s) : [];
       if (greekRevision < 41) {
         reconcileSingletonStock(s, "greek-bread");

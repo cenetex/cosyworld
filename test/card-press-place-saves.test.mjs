@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, validateWorld } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { packDefinition, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
-import { newWant } from "../v2/card-game/want.mjs";
+import { holdQuest, newWant } from "../v2/card-game/want.mjs";
+import { questFor } from "../v2/card-game/talk-quest.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 
 const PACK = "greek-drama", RETIRED = "greek-press", MARKET = "greek-acharnae";
 const WINE = "greek-acharnae-wine", OIL = "greek-acharnae-oil";
 const ROOMS = ["greek-wine-press", "greek-olive-press"];
+const MAKER = "greek-story-aristophanes-acharnians-first";
 const removed = ["greek-acharnae-press-wine", "greek-acharnae-press-oil", "greek-press-bread-upkeep", "greek-press-figs-upkeep"];
 function oldSave(world = createWorld(), holder = MARKET) {
   const old = structuredClone(world);
@@ -98,5 +100,53 @@ describe("presses become places without resetting a save", () => {
         expect(world.packs[PACK].receipts[id]).toBe(buried.packs[PACK].receipts[id]);
       sound(world);
     }
+  });
+  it("moves the revision83 production want to Wine Press without resetting its progress", () => {
+    const old = createWorld();
+    old.packs[PACK].revision = 83;
+    const want = { ...newWant("place", MARKET, old.turn), refusals: 2, step: { verb: "lay", items: ["greek-grapes"] } };
+    old.actors[MAKER].want = want;
+    for (const world of loads(old)) {
+      expect(world.actors[MAKER].want).toEqual({ ...want, target: ROOMS[0] });
+      expect(world.actors[MAKER].xp).toBe(old.actors[MAKER].xp);
+      sound(world);
+    }
+  });
+  it.each(["active", "stacked"])("moves a player's %s production quest copied by Talk", (position) => {
+    const old = createWorld();
+    old.packs[PACK].revision = 83;
+    const want = { ...newWant("place", MARKET, old.turn), step: { verb: "lay", items: ["greek-grapes"] } };
+    old.actors[MAKER].want = want;
+    old.actors.vale.want = null;
+    delete old.actors.vale.under;
+    const quest = holdQuest(old, "vale", questFor(old, MAKER, want), `quest:from:${MAKER}`);
+    const kept = newWant("place", MARKET, old.turn);
+    if (position === "stacked") holdQuest(old, "vale", kept);
+    const migrated = { ...quest, target: ROOMS[0] };
+    for (const world of loads(old)) {
+      expect(position === "active" ? world.actors.vale.want : world.actors.vale.under[0]).toEqual(migrated);
+      if (position === "stacked") expect(world.actors.vale.want).toEqual(kept);
+      sound(world);
+    }
+  });
+  it.each([
+    newWant("place", MARKET, 0),
+    { ...newWant("place", MARKET, 0), step: { verb: "lay", items: ["greek-acharnae-olives"] } },
+    { ...newWant("place", MARKET, 0), step: { verb: "lay", items: ["greek-grapes", "greek-acharnae-olives"] } },
+  ])("preserves an unrelated Market want: %j", (want) => {
+    const old = createWorld();
+    old.packs[PACK].revision = 83;
+    old.actors.vale.want = structuredClone(want);
+    delete old.actors.vale.under;
+    for (const world of loads(old)) {
+      expect(world.actors.vale.want).toEqual(want);
+      sound(world);
+    }
+  });
+  it("leaves a current-revision Grapes goal at its chosen place", () => {
+    const world = createWorld();
+    world.actors.vale.want = { ...newWant("place", MARKET, world.turn), step: { verb: "lay", items: ["greek-grapes"] } };
+    delete world.actors.vale.under;
+    expect(decodeSave(encodeSave(world))).toEqual(world);
   });
 });

@@ -4256,6 +4256,24 @@
       "phone": "assets/optimized/phone/webp/greek-drama/olive-branch.webp",
       "phoneHash": "2ab4e9c43741cdb438b2079cf8bf109eab8af5bd310b5ba8d2334d6734137016"
     },
+    "assets/greek-drama/olive-press-day.webp": {
+      "sourceHash": "745091aacd30258fe12181847de3ec98276146780492c6ca3713f412b6837f0b",
+      "stage": "assets/greek-drama/olive-press-day.webp",
+      "stageHash": "745091aacd30258fe12181847de3ec98276146780492c6ca3713f412b6837f0b",
+      "card": "assets/optimized/card/webp/greek-drama/olive-press-day.webp",
+      "cardHash": "3e1248867f1d93d63d51993a8e4ff6895e7a1878b4c796ccccf4a2bfe1310f51",
+      "phone": "assets/optimized/phone/webp/greek-drama/olive-press-day.webp",
+      "phoneHash": "5b0bf1ca1d782670dea1362f281d446d2c1cc040b598cb9728b3b3e9b1fc66d6"
+    },
+    "assets/greek-drama/olive-press-night.webp": {
+      "sourceHash": "8b081ccff0e8824fc696dca36d3e144736e24b717bb6d6c6fe58fdf9f2b5d71c",
+      "stage": "assets/greek-drama/olive-press-night.webp",
+      "stageHash": "8b081ccff0e8824fc696dca36d3e144736e24b717bb6d6c6fe58fdf9f2b5d71c",
+      "card": "assets/optimized/card/webp/greek-drama/olive-press-night.webp",
+      "cardHash": "6aaf655828bef129e604626a1bea37479f14fb6632b0654bc32b78149e51259f",
+      "phone": "assets/optimized/phone/webp/greek-drama/olive-press-night.webp",
+      "phoneHash": "192f656099b05add40861aa783831355adb2a3d3c24219eeca54f2890e53b80f"
+    },
     "assets/greek-drama/olive-sprig.webp": {
       "sourceHash": "998a9ef9374dcc9e49d43724e970f16b678c072cf79f9517f808c8ff740be2a2",
       "stage": "assets/greek-drama/olive-sprig.webp",
@@ -7378,6 +7396,24 @@
       "cardHash": "45636b8e187ff61a81af67ca730cb9cc17fde9e92abcb00bff37a15b737607ed",
       "phone": "assets/optimized/phone/png/greek-drama/wheat.webp",
       "phoneHash": "d071d19b691ec50ef644c1b9f9a3d4a961f942d864b9fa81233e116cd8ee5f48"
+    },
+    "assets/greek-drama/wine-press-day.webp": {
+      "sourceHash": "0da984d67052c41dd81865efd89199e0d6b39eafec728fc38a1da7acde68d539",
+      "stage": "assets/greek-drama/wine-press-day.webp",
+      "stageHash": "0da984d67052c41dd81865efd89199e0d6b39eafec728fc38a1da7acde68d539",
+      "card": "assets/optimized/card/webp/greek-drama/wine-press-day.webp",
+      "cardHash": "3f0c4cd54f5e26128e27a51198510418c98dc09daafc98f1c1b8ff85ade762a2",
+      "phone": "assets/optimized/phone/webp/greek-drama/wine-press-day.webp",
+      "phoneHash": "802edd77d226fc885d215d79bdbea1218c9b85782527985cdd3a0fce9a3a8aa0"
+    },
+    "assets/greek-drama/wine-press-night.webp": {
+      "sourceHash": "a99c4edb030e29c77271ee5c7db2daccea80121dd1c1d495ace39634c52a67b8",
+      "stage": "assets/greek-drama/wine-press-night.webp",
+      "stageHash": "a99c4edb030e29c77271ee5c7db2daccea80121dd1c1d495ace39634c52a67b8",
+      "card": "assets/optimized/card/webp/greek-drama/wine-press-night.webp",
+      "cardHash": "df1b6f056fd360f9f0df606ff5de93c01813c9418c600f2ba43fc410530a2c75",
+      "phone": "assets/optimized/phone/webp/greek-drama/wine-press-night.webp",
+      "phoneHash": "9e9e04d2cf54da1b6ae4ac924de325e7a19275905b7a23c20daa933f3c28fdde"
     },
     "assets/greek-drama/wine-skin.png": {
       "sourceHash": "07d0e485f4b142aa6031eb9561718465769cb1285bb526cd816294d1df177678",

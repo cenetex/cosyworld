@@ -36,6 +36,7 @@ import { extendPackRecords } from "./world/pack-records.mjs";
 import { forgetGoneResidents } from "./world/gone-residents.mjs";
 import { settleGreekPaperwork } from "./world/greek-paperwork.mjs";
 import { settleGreekWars } from "./world/greek-wars.mjs";
+import { migratePressGoals } from "./world/press-goals.mjs";
 import { settlePeace } from "./world/factions.mjs";
 import { ELYSIUM_PACK } from "./elysium-models.mjs";
 import {
@@ -145,6 +146,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     relocateAcademyResidents(s);
   const greekRevision = s.packs?.["greek-drama"]?.revision;
   if (reworked.has("greek-drama")) {
+    migratePressGoals(s, greekRevision);
     const restore = greekRevision < 43 ? releaseGreekStaples(s) : [];
     if (greekRevision < 41) {
       reconcileSingletonStock(s, "greek-bread");

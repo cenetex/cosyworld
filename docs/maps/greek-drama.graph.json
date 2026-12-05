@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 83,
+  "revision": 84,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -37,7 +37,9 @@
           "greek-divine-heights",
           "greek-eleusis",
           "greek-eleusis-lower-precinct",
-          "greek-underworld"
+          "greek-olive-press",
+          "greek-underworld",
+          "greek-wine-press"
         ]
       },
       {
@@ -547,6 +549,12 @@
         "kind": "road"
       },
       {
+        "id": "greek-olive-press",
+        "name": "Olive Press",
+        "kind": "place",
+        "district": "d-greek-acharnae"
+      },
+      {
         "id": "greek-pagasae",
         "name": "Pagasae Anchorage",
         "kind": "place",
@@ -751,6 +759,12 @@
         "district": "d-greek-battlefield"
       },
       {
+        "id": "greek-wine-press",
+        "name": "Wine Press",
+        "kind": "place",
+        "district": "d-greek-acharnae"
+      },
+      {
         "id": "hoppycat-signal-jetty",
         "name": "Signal Jetty",
         "kind": "external"
@@ -849,6 +863,18 @@
       {
         "from": "greek-acharnae",
         "to": "greek-bird-wilderness",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-acharnae",
+        "to": "greek-olive-press",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-acharnae",
+        "to": "greek-wine-press",
         "kind": "exit",
         "gate": null
       },
@@ -1463,6 +1489,12 @@
         "gate": null
       },
       {
+        "from": "greek-olive-press",
+        "to": "greek-acharnae",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-pagasae",
         "to": "greek-aulis",
         "kind": "lane",
@@ -1912,6 +1944,12 @@
       {
         "from": "greek-well",
         "to": "greek-palace",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-wine-press",
+        "to": "greek-acharnae",
         "kind": "exit",
         "gate": null
       },
@@ -4645,7 +4683,7 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-story-aristophanes-acharnians-first",
+          "by": "greek-wine-press",
           "consumes": [
             "greek-grapes"
           ]
@@ -6243,32 +6281,6 @@
         }
       },
       {
-        "id": "item:greek-press",
-        "kind": "recipe",
-        "title": "Press is made",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "recipe": {
-          "by": "greek-story-aristophanes-acharnians-first",
-          "consumes": [
-            "greek-bread"
-          ]
-        },
-        "prerequisites": {
-          "item": [
-            "greek-bread",
-            "greek-water-jar",
-            "greek-wheat"
-          ]
-        }
-      },
-      {
         "id": "item:greek-loom",
         "kind": "recipe",
         "title": "Loom is made",
@@ -6307,19 +6319,14 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-story-aristophanes-acharnians-first",
+          "by": "greek-wine-press",
           "consumes": [
-            "greek-grapes",
-            "greek-press"
+            "greek-grapes"
           ]
         },
         "prerequisites": {
           "item": [
-            "greek-bread",
-            "greek-grapes",
-            "greek-press",
-            "greek-water-jar",
-            "greek-wheat"
+            "greek-grapes"
           ]
         }
       },
@@ -6336,19 +6343,14 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-story-aristophanes-acharnians-first",
+          "by": "greek-olive-press",
           "consumes": [
-            "greek-agora-olives",
-            "greek-press"
+            "greek-agora-olives"
           ]
         },
         "prerequisites": {
           "item": [
-            "greek-agora-olives",
-            "greek-bread",
-            "greek-press",
-            "greek-water-jar",
-            "greek-wheat"
+            "greek-agora-olives"
           ]
         }
       },
@@ -18819,120 +18821,6 @@
         "retires": []
       },
       {
-        "id": "act:greek-acharnae-press-wine",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-grapes,role=actor)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_at(item=greek-press,place=greek-acharnae)"
-            }
-          ]
-        },
-        "words": "the traveler holds Grapes and Press lies at Acharnae Market",
-        "ids": "the traveler holds greek-grapes and greek-press lies at greek-acharnae",
-        "latch": [],
-        "live": [
-          "holding(item=greek-grapes,role=actor)",
-          "item_at(item=greek-press,place=greek-acharnae)"
-        ],
-        "prerequisites": {
-          "item": [
-            "greek-bread",
-            "greek-grapes",
-            "greek-press",
-            "greek-water-jar",
-            "greek-wheat"
-          ]
-        },
-        "at": "greek-acharnae",
-        "subject": "greek-story-aristophanes-acharnians-first",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": [
-          "greek-grapes",
-          "greek-press"
-        ]
-      },
-      {
-        "id": "act:greek-press-bread-upkeep",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-bread,role=actor)"
-            }
-          ]
-        },
-        "words": "the traveler holds Bread",
-        "ids": "the traveler holds greek-bread",
-        "latch": [],
-        "live": [
-          "holding(item=greek-bread,role=actor)"
-        ],
-        "prerequisites": {
-          "item": [
-            "greek-bread",
-            "greek-water-jar",
-            "greek-wheat"
-          ]
-        },
-        "at": "greek-acharnae",
-        "subject": "greek-story-aristophanes-acharnians-first",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": [
-          "greek-bread"
-        ]
-      },
-      {
-        "id": "act:greek-press-figs-upkeep",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-figs,role=actor)"
-            }
-          ]
-        },
-        "words": "the traveler holds Dried Figs",
-        "ids": "the traveler holds greek-figs",
-        "latch": [],
-        "live": [
-          "holding(item=greek-figs,role=actor)"
-        ],
-        "prerequisites": {
-          "item": [
-            "greek-figs"
-          ]
-        },
-        "at": "greek-acharnae",
-        "subject": "greek-story-aristophanes-acharnians-first",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": [
-          "greek-figs"
-        ]
-      },
-      {
         "id": "act:greek-loom-bread-upkeep",
         "kind": "act",
         "cond": {
@@ -19291,50 +19179,6 @@
         ],
         "gives": [],
         "retires": []
-      },
-      {
-        "id": "act:greek-acharnae-press-oil",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "holding(item=greek-agora-olives,role=actor)"
-            },
-            {
-              "op": "atom",
-              "atom": "item_at(item=greek-press,place=greek-acharnae)"
-            }
-          ]
-        },
-        "words": "the traveler holds Olives and Press lies at Acharnae Market",
-        "ids": "the traveler holds greek-agora-olives and greek-press lies at greek-acharnae",
-        "latch": [],
-        "live": [
-          "holding(item=greek-agora-olives,role=actor)",
-          "item_at(item=greek-press,place=greek-acharnae)"
-        ],
-        "prerequisites": {
-          "item": [
-            "greek-agora-olives",
-            "greek-bread",
-            "greek-press",
-            "greek-water-jar",
-            "greek-wheat"
-          ]
-        },
-        "at": "greek-acharnae",
-        "subject": "greek-story-aristophanes-acharnians-first",
-        "on": "give",
-        "sets": [],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": [
-          "greek-agora-olives",
-          "greek-press"
-        ]
       },
       {
         "id": "act:greek-trachis-weave-linen",
@@ -22670,7 +22514,7 @@
       {
         "avatar": "greek-story-aristophanes-acharnians-first",
         "kind": "place",
-        "target": "greek-acharnae",
+        "target": "greek-wine-press",
         "items": [
           "greek-grapes"
         ]
@@ -25088,8 +24932,7 @@
         "consumedBy": [
           "greek-acropolis-lampito-shares-bread",
           "greek-loom-bread-upkeep",
-          "greek-pherae-share-bread",
-          "greek-press-bread-upkeep"
+          "greek-pherae-share-bread"
         ],
         "readBy": [
           "act:greek-acharnae-quay-bread-ready",
@@ -25098,8 +24941,7 @@
           "act:greek-assembly-register-bread",
           "act:greek-dione-recover-wheat",
           "act:greek-loom-bread-upkeep",
-          "act:greek-pherae-share-bread",
-          "act:greek-press-bread-upkeep"
+          "act:greek-pherae-share-bread"
         ]
       },
       {
@@ -25121,19 +24963,17 @@
         "holder": "greek-sanctuary",
         "home": "greek-sanctuary",
         "consumedBy": [
-          "greek-loom-figs-upkeep",
-          "greek-press-figs-upkeep"
+          "greek-loom-figs-upkeep"
         ],
         "readBy": [
-          "act:greek-loom-figs-upkeep",
-          "act:greek-press-figs-upkeep"
+          "act:greek-loom-figs-upkeep"
         ]
       },
       {
         "id": "greek-wine-skin",
         "name": "Wine",
         "holder": "greek-courtyard",
-        "home": "greek-acharnae",
+        "home": "greek-wine-press",
         "consumedBy": [
           "greek-story-aristophanes-acharnians-first-answer",
           "greek-story-aristophanes-acharnians-second-answer",
@@ -25581,12 +25421,8 @@
         "name": "Olives",
         "holder": "greek-athens",
         "home": "greek-athens",
-        "consumedBy": [
-          "greek-acharnae-press-oil"
-        ],
-        "readBy": [
-          "act:greek-acharnae-press-oil"
-        ]
+        "consumedBy": [],
+        "readBy": []
       },
       {
         "id": "greek-story-aristophanes-wasps-impounded-plate",
@@ -25886,26 +25722,8 @@
         "name": "Grapes",
         "holder": "greek-attic-farm",
         "home": "greek-attic-farm",
-        "consumedBy": [
-          "greek-acharnae-press-wine"
-        ],
-        "readBy": [
-          "act:greek-acharnae-press-wine"
-        ]
-      },
-      {
-        "id": "greek-press",
-        "name": "Press",
-        "holder": "greek-acharnae",
-        "home": "greek-acharnae",
-        "consumedBy": [
-          "greek-acharnae-press-oil",
-          "greek-acharnae-press-wine"
-        ],
-        "readBy": [
-          "act:greek-acharnae-press-oil",
-          "act:greek-acharnae-press-wine"
-        ]
+        "consumedBy": [],
+        "readBy": []
       },
       {
         "id": "greek-loom",
@@ -25922,16 +25740,16 @@
       {
         "id": "greek-acharnae-wine",
         "name": "Wine",
-        "holder": "greek-acharnae",
-        "home": "greek-acharnae",
+        "holder": "greek-wine-press",
+        "home": "greek-wine-press",
         "consumedBy": [],
         "readBy": []
       },
       {
         "id": "greek-acharnae-oil",
         "name": "Olive Oil",
-        "holder": "greek-acharnae",
-        "home": "greek-acharnae",
+        "holder": "greek-olive-press",
+        "home": "greek-olive-press",
         "consumedBy": [],
         "readBy": []
       },
@@ -26126,18 +25944,6 @@
         "choice:greek-story-aristophanes-acharnians-outcome=second",
         "place:greek-acharnae",
         "resident:greek-story-aristophanes-acharnians-second"
-      ],
-      "act:greek-acharnae-press-oil": [
-        "item:greek-agora-olives",
-        "item:greek-press",
-        "place:greek-acharnae",
-        "resident:greek-story-aristophanes-acharnians-first"
-      ],
-      "act:greek-acharnae-press-wine": [
-        "item:greek-grapes",
-        "item:greek-press",
-        "place:greek-acharnae",
-        "resident:greek-story-aristophanes-acharnians-first"
       ],
       "act:greek-acharnae-private-loaf-supply": [
         "choice:greek-story-aristophanes-acharnians-outcome=first",
@@ -26982,16 +26788,6 @@
         "item:greek-antigone-grave-honey",
         "place:greek-polynices-hollow",
         "resident:greek-antigone"
-      ],
-      "act:greek-press-bread-upkeep": [
-        "item:greek-bread",
-        "place:greek-acharnae",
-        "resident:greek-story-aristophanes-acharnians-first"
-      ],
-      "act:greek-press-figs-upkeep": [
-        "item:greek-figs",
-        "place:greek-acharnae",
-        "resident:greek-story-aristophanes-acharnians-first"
       ],
       "act:greek-return-water-jar": [
         "item:greek-water-jar",
@@ -28315,13 +28111,11 @@
       ],
       "item:greek-acharnae-oil": [
         "item:greek-agora-olives",
-        "item:greek-press",
-        "resident:greek-story-aristophanes-acharnians-first"
+        "resident:greek-olive-press"
       ],
       "item:greek-acharnae-wine": [
         "item:greek-grapes",
-        "item:greek-press",
-        "resident:greek-story-aristophanes-acharnians-first"
+        "resident:greek-wine-press"
       ],
       "item:greek-ajax-cloth": [
         "flag:greek-ajax-open"
@@ -28429,10 +28223,6 @@
       "item:greek-painting-tiresias": [
         "resident:greek-tiresias"
       ],
-      "item:greek-press": [
-        "item:greek-bread",
-        "resident:greek-story-aristophanes-acharnians-first"
-      ],
       "item:greek-provisions": [
         "item:greek-bread",
         "item:greek-figs",
@@ -28529,7 +28319,7 @@
       ],
       "item:greek-wine-skin": [
         "item:greek-grapes",
-        "resident:greek-story-aristophanes-acharnians-first"
+        "resident:greek-wine-press"
       ],
       "lane:greek-ship:greek-harbor>greek-piraeus": [
         "item:greek-provisions",
@@ -28941,7 +28731,7 @@
       ],
       "want:greek-story-aristophanes-acharnians-first": [
         "item:greek-grapes",
-        "place:greek-acharnae",
+        "place:greek-wine-press",
         "resident:greek-story-aristophanes-acharnians-first"
       ],
       "want:greek-story-aristophanes-assemblywomen-first": [
@@ -30312,11 +30102,6 @@
       "class": "live",
       "words": "the traveler holds greek-agora-cheese"
     },
-    "holding(item=greek-agora-olives,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-agora-olives"
-    },
     "holding(item=greek-ajax-shield,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -30346,11 +30131,6 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-figs"
-    },
-    "holding(item=greek-grapes,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-grapes"
     },
     "holding(item=greek-jurors-pay,role=actor)": {
       "kind": "holding",
@@ -30526,11 +30306,6 @@
       "kind": "item_at",
       "class": "live",
       "words": "greek-olive-branch lies at greek-athens"
-    },
-    "item_at(item=greek-press,place=greek-acharnae)": {
-      "kind": "item_at",
-      "class": "live",
-      "words": "greek-press lies at greek-acharnae"
     },
     "item_at(item=greek-provisions,place=greek-ship)": {
       "kind": "item_at",

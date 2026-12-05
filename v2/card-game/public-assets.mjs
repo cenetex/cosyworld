@@ -55,6 +55,7 @@ const files = [
   "world/pack-records.mjs",
   "world/greek-paperwork.mjs",
   "world/greek-wars.mjs",
+  "world/press-goals.mjs",
   "world/factions.mjs",
   "pack-wars.mjs",
   "world/fool-journey.mjs",
