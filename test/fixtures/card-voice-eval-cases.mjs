@@ -5,6 +5,7 @@
 // Scripted for a cast that walks on at once (rules 132); dwell is held off.
 import "../helpers/no-dwell.mjs";
 import { createWorld, legalActions, play } from "../../v2/card-game/world.mjs";
+import { gateGuardIds } from "../../v2/card-game/gate-presence.mjs";
 import { enableMotives } from "../../v2/card-game/motives.mjs";
 import {
   narrativeContext,
@@ -275,7 +276,7 @@ export function perceptionScenes() {
   ].map(({ name, context, lines = {} }) => ({ name, context, lines }));
 }
 
-// The Theban City Gate shut and open: Vale asks the Gate Guard to open it.
+// The Theban City Gate shut with its guard, then open while guards are away.
 // Each speaker hears the way as the rules have it.
 export function gateScenes() {
   let world = selectLamp(enableMotives(atticOpening()));
@@ -290,18 +291,16 @@ export function gateScenes() {
     "greek-courtyard",
   );
   const opened = structuredClone(court);
-  opened.items["greek-creon-writ"].holder = "greek-guard";
-  opened.actors["greek-guard"].trust.vale = 1;
+  for (const id of gateGuardIds()) opened.actors[id].place = "greek-harbor";
   const open = playCard(opened, "move", null, "greek-gate");
-  const lines = { vale: "Will you open the gate for us?" };
   return [
-    ["gate shut", playCard(court, "move", null, "greek-gate")],
-    ["gate open", open],
-  ].map(([name, w]) => ({
-    name,
-    context: step(w, "talk", "greek-guard", 0).context,
-    lines,
-  }));
+    {
+      name: "gate shut",
+      context: step(playCard(court, "move", null, "greek-gate"), "talk", "greek-guard", 0).context,
+      lines: { vale: "Will you open the gate for us?" },
+    },
+    { name: "gate open", context: step(open, "wait", null, 0).context, lines: {} },
+  ];
 }
 
 // A silent play (Light, Put down, Take, ...) sends no voice request, so only
