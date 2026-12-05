@@ -3,6 +3,7 @@ import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, r
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
+import { fatePortraitScale } from "./fate-art.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodPortrait } from "./mood-art.mjs";
 import { moodOf } from "./mood.mjs";
@@ -630,7 +631,8 @@ export function sceneStaging(
         : mirror
           ? "left"
           : "right";
-      const movement = events.findLast(
+      const sleeping = Boolean(world.actors[id]?.sleeping);
+      const movement = !sleeping && events.findLast(
         (e) =>
           e.fromLocationId &&
           e.fromLocationId !== e.locationId &&
@@ -678,7 +680,7 @@ export function sceneStaging(
         x: at.get(id),
         paintedSpot: preferred[id] || null,
         scale:
-          positions[index][1] *
+          positions[index][1] * fatePortraitScale(id) *
           (residentPose(world, id, listenerOffering)?.scale ?? 1) *
           (preferred[id]?.[2] ?? 1),
         floor: positions[index][2],
@@ -686,7 +688,7 @@ export function sceneStaging(
         gazeTargetId,
         cutout,
         flip: flipStagePortrait(cutout, facing),
-        pose: sleepingPortrait(world, id)
+        pose: sleeping
           ? "sleep"
           : movement
             ? "walk"

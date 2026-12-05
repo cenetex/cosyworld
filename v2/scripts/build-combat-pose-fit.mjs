@@ -6,6 +6,8 @@
 import { writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import { spearGuards } from "../card-game/cast-combat-art.mjs";
+import { oedipusCombatIdentities } from "../card-game/oedipus-art.mjs";
+import { antigoneEpicCombatIdentities } from "../card-game/antigone-art.mjs";
 import roster from "../card-game/assets/combat/cast-roster.json" with { type: "json" };
 
 const root = new URL("../card-game/", import.meta.url);
@@ -32,12 +34,12 @@ async function figure(path) {
 
 const round = (n) => Math.round(n * 1000) / 1000;
 const fits = {};
-for (const identity of [...roster.identities, ...spearGuards]) {
+for (const identity of [...roster.identities, ...spearGuards, ...oedipusCombatIdentities, ...antigoneEpicCombatIdentities]) {
   if (identity.presentation === "backdrop") continue;
   const plain = await figure(identity.reference);
   const poses = await Promise.all(
     identity.poses.map((pose) =>
-      figure(`assets/combat/${identity.stem}-${pose}.webp`),
+      figure(identity.files?.[pose] ?? `assets/combat/${identity.stem}-${pose}.webp`),
     ),
   );
   // One scale per identity keeps the poses' own differences (a crouch
@@ -49,7 +51,7 @@ for (const identity of [...roster.identities, ...spearGuards]) {
     // Scaled about the box's foot, the feet then drop onto the plain line.
     const drop = round(poses[i].gap * scale - plain.gap);
     if (scale !== 1 || Math.abs(drop) >= 0.01)
-      fits[`assets/combat/${identity.stem}-${pose}.webp`] = { drop, scale };
+      fits[identity.files?.[pose] ?? `assets/combat/${identity.stem}-${pose}.webp`] = { drop, scale };
   });
 }
 await writeFile(
