@@ -306,13 +306,14 @@ try {
   assert.equal(arrived.world.actors.vale.place, "greek-athens");
   await command(tavi, { op: "enter" });
   assert.equal((await view(tavi)).world.presentActors.includes("tavi"), false);
-  // Vale leaves by the Eleusis road, which is always open from the Agora.
-  await step("move", "greek-road-athens-eleusis");
+  // Keep this capacity check on ordinary roads: the Sacred Way's physical
+  // gate may be occupied after the earlier voyages and shared turns.
+  await step("move", AVENUE);
   await command(tavi, { op: "enter" });
   assert.equal((await view(tavi)).world.presentActors.includes("tavi"), true);
   presentPages.add(tavi);
   assert.ok(!(await view(vale)).exits.includes("greek-athens"));
-  await step("move", "greek-eleusis");
+  await step("move", FORK);
   evidence.checks.push({
     name: "leave restores road; full room delays re-entry; freed place admits re-entry",
     passed: true,

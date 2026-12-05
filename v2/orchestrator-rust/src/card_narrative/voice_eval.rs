@@ -630,7 +630,13 @@ fn speakers_at_the_gate_hear_it_as_the_rules_have_it() {
     let cases = cases();
     for (case, open) in [("gate shut", false), ("gate open", true)] {
         let (_, context, lines) = cases.iter().find(|(name, ..)| name == case).unwrap();
-        for id in ["greek-guard", "vale"] {
+        assert!(context.speakers.iter().any(|id| id == "vale"), "{case}");
+        assert_eq!(
+            context.speakers.iter().any(|id| id == "greek-guard"),
+            !open,
+            "{case}: the guard speaks only while present"
+        );
+        for id in &context.speakers {
             let heard = scene_for(context, lines, id);
             let c = heard.as_ref().unwrap_or(context);
             let p = messages(c, entity(c, id), Part::Line);

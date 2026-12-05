@@ -11,9 +11,9 @@ import {
   nameOf,
 } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
-import { guardPost, settleGuards } from "../card-game/resident-guard.mjs";
+import { settleGuards } from "../card-game/resident-guard.mjs";
 import { packPeople } from "../card-game/pack-registry.mjs";
-import { selectCard } from "./card-browser-helpers.mjs";
+import { readyActionButton, selectCard } from "./card-browser-helpers.mjs";
 import { placeMemories } from "../card-game/inner-life.mjs";
 import { rest } from "../../test/fixtures/card-rest.mjs";
 import {
@@ -225,8 +225,7 @@ try {
         await page.reload();
       }
     }
-    const guard = "greek-guard",
-      beyond = guardPost(guard).to;
+    const guard = "greek-guard";
     const guarded = createWorld({ seed: 2 });
     guarded.actors.vale.place = "greek-gate";
     guarded.packs["greek-drama"].met[guard] = 0;
@@ -271,8 +270,7 @@ try {
     await ready();
     await page.keyboard.press("Escape");
     await selectCard(page, "vale");
-    await selectCard(page, beyond);
-    await page.locator("#card-actions .card-primary").click();
+    await readyActionButton(page, "wait").click();
     await ready();
     const trial = await page.evaluate(
       (key) =>
@@ -280,7 +278,12 @@ try {
       key,
     );
     assert.equal(trial.action.kind, "wait");
-    assert.equal(trial.action.target, beyond);
+    assert.equal(trial.action.target, null);
+    assert.equal(await page.evaluate((key) => {
+      const world = JSON.parse(localStorage.getItem(key));
+      const trial = world.memories.vale.learning.at(-1);
+      return world.log.find((event) => event.seq === trial.seq).guards;
+    }, key), undefined);
     await page.reload();
     await ready();
     assert.deepEqual(

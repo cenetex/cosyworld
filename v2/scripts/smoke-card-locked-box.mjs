@@ -1,8 +1,7 @@
 // Face-down cards use a plain back; real locks use the keyhole. At
 // the shut City Gate the battlefield is a nameless lid with a red edge.
-// Talk gives the guard's quest. Giving
-// the guard Creon's Writ opens the way: the box turns over once and
-// stays open through redraws.
+// Talk gives the guard's quest. Giving Creon's Writ sends the guard to
+// Creon. His departure opens the way; redraws preserve the open box.
 //
 //   node v2/scripts/smoke-card-locked-box.mjs [screenshot-dir]
 import assert from "node:assert/strict";
@@ -216,12 +215,12 @@ try {
       assert.equal(await lock.textContent(), "Locked");
       assert.equal(
         await page.locator(".action-beat-text").textContent(),
-        "Give Creon's Writ to the Gate Guard",
+        "Give Wine to the Gate Guard",
       );
       assert.equal(await lock.isDisabled(), true);
       assert.equal(await lock.getAttribute("title"), await page.locator(".action-beat-text").textContent());
       assert.equal(await page.locator("#selection-name").textContent(), "Closed box");
-      assert.match(await page.locator("#play-readout").textContent(), /Give Creon's Writ to the Gate Guard/u);
+      assert.match(await page.locator("#play-readout").textContent(), /Give Wine to the Gate Guard/u);
       assert.doesNotMatch(await page.locator("#play-readout").textContent(), /Battlefield/u);
       assert.deepEqual(await questState(), beforeBox, "box preview adds no quest or outcome");
       await clearSelection(page);
@@ -252,7 +251,7 @@ try {
       await page.keyboard.press("Escape");
       await boxed();
 
-      // The writ to the guard opens the way; the box turns over once.
+      // The writ sends the guard away. His presence keeps the gate shut.
       await page.keyboard.press("Escape");
       await selectCard(page, "greek-creon-writ");
       await selectCard(page, "greek-guard");
@@ -264,14 +263,23 @@ try {
         "greek-guard",
       );
       await page.keyboard.press("Escape");
-      await page.waitForTimeout(1000);
+      await ready();
+      for (let n = 0; n < 32 && (await state()).actors["greek-guard"].place === "greek-gate"; n++) {
+        await boxed();
+        await clearSelection(page);
+        await selectCard(page, "vale");
+        await readyActionButton(page, "wait").click();
+        await ready();
+        await page.keyboard.press("Escape");
+      }
+      assert.notEqual((await state()).actors["greek-guard"].place, "greek-gate", "the guard leaves to deliver the writ");
       assert.equal(await attr("data-revealing"), null);
       await revealCard(page, FIELD);
       await ready();
       await open();
       await shot("03-box-open");
       // Redraws and a reload keep it open and never turn it again.
-      await selectCard(page, "greek-guard");
+      await selectCard(page, "vale");
       await page.keyboard.press("Escape");
       await open();
       assert.equal(await attr("data-revealing"), null);
