@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 71,
+  "revision": 72,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3667,6 +3667,7 @@
         ]
       },
       "standoffs": false,
+      "poses": [{"portrait": "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-first.png", "requires": [{"kind": "choice", "key": "greek-story-sophocles-women-of-trachis-outcome", "value": "second"}], "home": "greek-trachis", "fate": "shade"}],
       "seed": "Deianeira asks for help with the dispute at House at Trachis.",
       "text": "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
       "values": {

@@ -416,6 +416,7 @@ const files = [
   "stage-light.mjs",
   "stage-light.json",
   "stage-light-view.mjs",
+  "stage-scenery.mjs",
   "coordinate-view.mjs",
   "coordinate-view.css",
   "transitions.mjs",
