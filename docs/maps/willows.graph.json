@@ -1,7 +1,7 @@
 {
   "pack": "willows",
   "name": "The Willows",
-  "revision": 8,
+  "revision": 9,
   "entry": "willows-landing",
   "entries": [
     {
@@ -235,7 +235,7 @@
           "of": [
             {
               "op": "atom",
-              "atom": "item_near(item=willows-paddle,place=willows-landing)"
+              "atom": "item_at(item=willows-paddle,place=willows-landing)"
             },
             {
               "op": "atom",
@@ -243,12 +243,12 @@
             }
           ]
         },
-        "words": "Worn Paddle is in River Landing and The Swede holds The Swede's Map",
-        "ids": "willows-paddle is in willows-landing and willows-swede holds willows-map",
+        "words": "Worn Paddle lies at River Landing and The Swede holds The Swede's Map",
+        "ids": "willows-paddle lies at willows-landing and willows-swede holds willows-map",
         "latch": [],
         "live": [
           "holding(actor=willows-swede,item=willows-map)",
-          "item_near(item=willows-paddle,place=willows-landing)"
+          "item_at(item=willows-paddle,place=willows-landing)"
         ],
         "prerequisites": {
           "item": [
@@ -324,7 +324,7 @@
               "of": [
                 {
                   "op": "atom",
-                  "atom": "holding(item=willows-rope,role=actor)"
+                  "atom": "item_at(item=willows-rope,place=willows-bank)"
                 },
                 {
                   "op": "not",
@@ -339,12 +339,12 @@
             }
           ]
         },
-        "words": "(the traveler holds Tent Rope or not (Worn Paddle lies at Crumbling Bank))",
-        "ids": "(the traveler holds willows-rope or not (willows-paddle lies at willows-bank))",
+        "words": "(Tent Rope lies at Crumbling Bank or not (Worn Paddle lies at Crumbling Bank))",
+        "ids": "(willows-rope lies at willows-bank or not (willows-paddle lies at willows-bank))",
         "latch": [],
         "live": [
-          "holding(item=willows-rope,role=actor)",
-          "item_at(item=willows-paddle,place=willows-bank)"
+          "item_at(item=willows-paddle,place=willows-bank)",
+          "item_at(item=willows-rope,place=willows-bank)"
         ],
         "prerequisites": {
           "item": [
@@ -868,7 +868,7 @@
       {
         "id": "willows-pipe",
         "name": "The Swede's Pipe",
-        "holder": "willows-thicket",
+        "holder": "willows-landing",
         "consumedBy": [],
         "readBy": [
           "act:willows-light-pipe",
@@ -961,7 +961,8 @@
         "act:willows-pace-willows"
       ],
       "item:willows-paddle": [
-        "item:willows-rope"
+        "item:willows-rope",
+        "place:willows-bank"
       ],
       "resident:willows-vodnik": [
         "item:willows-pipe",
@@ -1030,20 +1031,20 @@
       "class": "live",
       "words": "the traveler holds lamp"
     },
-    "holding(item=willows-rope,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds willows-rope"
-    },
     "item_at(item=willows-paddle,place=willows-bank)": {
       "kind": "item_at",
       "class": "live",
       "words": "willows-paddle lies at willows-bank"
     },
-    "item_near(item=willows-paddle,place=willows-landing)": {
-      "kind": "item_near",
+    "item_at(item=willows-paddle,place=willows-landing)": {
+      "kind": "item_at",
       "class": "live",
-      "words": "willows-paddle is in willows-landing"
+      "words": "willows-paddle lies at willows-landing"
+    },
+    "item_at(item=willows-rope,place=willows-bank)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "willows-rope lies at willows-bank"
     },
     "met(actor=willows-swede)": {
       "kind": "met",
@@ -1067,7 +1068,6 @@
     "flag",
     "holding",
     "item_at",
-    "item_near",
     "met",
     "ship_at",
     "weather"
