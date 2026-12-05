@@ -15,11 +15,13 @@ const paintings = (world) =>
 const night = (world) => ({ ...world, turn: DAYLIGHT_TURNS });
 
 describe("alternate place paintings", () => {
-  it("shows today's painting everywhere no alternate condition holds", () => {
+  it("shows the starting world's paintings in each light", () => {
     expect(paintings(createWorld())).toEqual({
       ...mounted(before.day),
       "greek-attic-farm":
         "./assets/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+      "greek-eleusis-lower-precinct":
+        "./assets/greek-drama/underworld-door-closed-day.webp",
       "greek-north-gate":
         "./assets/greek-drama/repertoire-greek-north-gate-closed-day.webp",
       "greek-road-athens-piraeus":
@@ -36,6 +38,8 @@ describe("alternate place paintings", () => {
       ...mounted(before.night),
       "greek-attic-farm":
         "./assets/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+      "greek-eleusis-lower-precinct":
+        "./assets/greek-drama/underworld-door-closed-night.webp",
       "greek-north-gate":
         "./assets/greek-drama/repertoire-greek-north-gate-closed-night.webp",
       "greek-road-athens-piraeus":

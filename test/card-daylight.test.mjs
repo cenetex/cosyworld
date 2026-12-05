@@ -10,6 +10,7 @@ import {
   backdrop,
   currentScene,
   locationVariant,
+  placeCardArt,
   travelCard,
 } from "../v2/card-game/scene.mjs";
 import { locationDaylight, DAYLIGHT_TURNS } from "../v2/card-game/daylight.mjs";
@@ -114,11 +115,6 @@ describe("day and night in Greece", () => {
     ["greek-athens", "athens-grand-agora", "in the Athenian Agora"],
     ["greek-colonus", "open-door-colonus", "in Colonus Grove"],
     ["greek-eleusis", "open-door-eleusis", "at the Eleusinian Sanctuary"],
-    [
-      "greek-eleusis-lower-precinct",
-      "repertoire-greek-eleusis-lower-precinct",
-      "at Lower Precinct",
-    ],
     ["greek-road-athens-eleusis", "sacred-way-dipylon", "on the Sacred Way"],
     ["greek-marathon", "open-door-marathon", "at Marathon Altar"],
     ["greek-ship", "ship-deck", "aboard the Charybdis"],
@@ -146,6 +142,29 @@ describe("day and night in Greece", () => {
       ).toContain(`It is night ${where}.`);
     },
   );
+
+  it.each([
+    [false, "day", "underworld-door-closed-day"],
+    [false, "night", "underworld-door-closed-night"],
+    [true, "day", "repertoire-greek-eleusis-lower-precinct"],
+    [true, "night", "repertoire-greek-eleusis-lower-precinct-night"],
+  ])("keeps the Lower Precinct door open=%s in %s light across its card, scene and save", (open, phase, file) => {
+    const world = createWorld({ packScopes: { "greek-drama": "full" } });
+    const place = "greek-eleusis-lower-precinct", art = `./assets/greek-drama/${file}.webp`;
+    world.turn = world.revision = phase === "night" ? DAYLIGHT_TURNS : 0;
+    if (open) world.opened = { ...world.opened, "greek-underworld": ["vale"] };
+    expect(world.items["greek-doom-card"].holder).toBe("greek-tiresias");
+    world.actors.vale.place = "greek-eleusis";
+    expect(placeCardArt(world, place)).toBe(art);
+    world.actors.vale.place = place;
+    expect(backdrop(place, world)).toBe(art);
+    expect(currentScene(world).background).toBe(art);
+    expect(currentScene(decodeSave(encodeSave(world))).background).toBe(art);
+    expect(locationVariant(world, place).endsWith(":night")).toBe(phase === "night");
+    expect(locationDaylight(world, place).description).toBe(`It is ${phase} at Lower Precinct.`);
+    expect(narrativeContext(world).entities.find((entity) => entity.id === place).facts)
+      .toContain(`It is ${phase} at Lower Precinct.`);
+  });
 
   it("keeps Scylla’s own deck paintings while she is at sea", () => {
     const world = createWorld();
