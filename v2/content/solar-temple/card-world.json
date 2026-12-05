@@ -154,5 +154,242 @@
   },
   "items": {},
   "routes": [],
-  "choices": []
+  "choices": [
+    {
+      "id": "solar-flit-acquaintance",
+      "subject": "solar-flit",
+      "at": "solar-cloud-landing",
+      "on": "talk",
+      "humanOnly": true,
+      "repeats": true,
+      "text": "“Have you seen Jophiel? I heard the bell from above the clouds. Speak with him, then come find me. I want to know who else heard it.”",
+      "requires": [
+        {
+          "kind": "not",
+          "condition": {
+            "kind": "trusted",
+            "actor": "solar-flit",
+            "min": 1
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "solar-flit-introduction",
+      "subject": "solar-flit",
+      "at": "solar-cloud-landing",
+      "on": "talk",
+      "humanOnly": true,
+      "repeats": true,
+      "text": "Flit folds a wing to make room. “You spoke with Jophiel! Meet me at Divine Heights. I’ll take you up through the clouds.”",
+      "requires": [
+        {
+          "kind": "trusted",
+          "actor": "solar-flit",
+          "min": 1
+        },
+        {
+          "kind": "talked",
+          "person": "solar-jophiel"
+        },
+        {
+          "kind": "not",
+          "condition": {
+            "kind": "trusted",
+            "actor": "solar-flit",
+            "min": 2
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "solar-jophiel-acquaintance",
+      "subject": "solar-jophiel",
+      "at": "solar-practice-court",
+      "on": "talk",
+      "humanOnly": true,
+      "repeats": true,
+      "text": "Jophiel coils the skipping rope. “Chamuel keeps the count in his ledger. Speak to him. I’ll have time to hear how he is after this set.”",
+      "requires": [
+        {
+          "kind": "not",
+          "condition": {
+            "kind": "trusted",
+            "actor": "solar-jophiel",
+            "min": 1
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "solar-jophiel-introduction",
+      "subject": "solar-jophiel",
+      "at": "solar-practice-court",
+      "on": "talk",
+      "humanOnly": true,
+      "repeats": true,
+      "text": "“So you’ve spoken with Chamuel.” Jophiel hands you the loose end of the rope. “Walk with me from Divine Heights. We’ll take the steps at your pace.”",
+      "requires": [
+        {
+          "kind": "trusted",
+          "actor": "solar-jophiel",
+          "min": 1
+        },
+        {
+          "kind": "talked",
+          "person": "solar-chamuel"
+        },
+        {
+          "kind": "not",
+          "condition": {
+            "kind": "trusted",
+            "actor": "solar-jophiel",
+            "min": 2
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "solar-chamuel-acquaintance",
+      "subject": "solar-chamuel",
+      "at": "solar-ledger-arcade",
+      "on": "talk",
+      "humanOnly": true,
+      "repeats": true,
+      "text": "Chamuel leaves space beside your name. “If you speak with Samael, come back to me. I have a line for the people who know us both.”",
+      "requires": [
+        {
+          "kind": "not",
+          "condition": {
+            "kind": "trusted",
+            "actor": "solar-chamuel",
+            "min": 1
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "solar-chamuel-introduction",
+      "subject": "solar-chamuel",
+      "at": "solar-ledger-arcade",
+      "on": "talk",
+      "humanOnly": true,
+      "repeats": true,
+      "text": "Chamuel draws a fine line between your name and Samael’s. “There. Come find me at Divine Heights. We can walk up together.”",
+      "requires": [
+        {
+          "kind": "trusted",
+          "actor": "solar-chamuel",
+          "min": 1
+        },
+        {
+          "kind": "talked",
+          "person": "solar-samael"
+        },
+        {
+          "kind": "not",
+          "condition": {
+            "kind": "trusted",
+            "actor": "solar-chamuel",
+            "min": 2
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "solar-samael-acquaintance",
+      "subject": "solar-samael",
+      "at": "solar-bell-court",
+      "on": "talk",
+      "humanOnly": true,
+      "repeats": true,
+      "text": "Samael lifts his hand as if listening for the hour. “There’s a Keeper with a clock for a face. Speak with the Keeper, then come back. I’d like to know someone who knows us both.”",
+      "requires": [
+        {
+          "kind": "not",
+          "condition": {
+            "kind": "trusted",
+            "actor": "solar-samael",
+            "min": 1
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "solar-samael-introduction",
+      "subject": "solar-samael",
+      "at": "solar-bell-court",
+      "on": "talk",
+      "humanOnly": true,
+      "repeats": true,
+      "text": "“You’ve spoken with the Keeper too.” Samael turns his purple wing aside. “Come with me from Divine Heights. I’ll show you the way home.”",
+      "requires": [
+        {
+          "kind": "trusted",
+          "actor": "solar-samael",
+          "min": 1
+        },
+        {
+          "kind": "talked",
+          "person": "keeper"
+        },
+        {
+          "kind": "not",
+          "condition": {
+            "kind": "trusted",
+            "actor": "solar-samael",
+            "min": 2
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "trust",
+          "level": 2
+        }
+      ]
+    }
+  ]
 }
