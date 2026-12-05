@@ -16,7 +16,7 @@ import { authoredRouteEdges } from "./roaming-routes.mjs";
 import { DAYLIGHT_TURNS } from "./pack-rules.mjs";
 import { BOARDY } from "./boardyai.mjs";
 import { factionPost } from "./faction.mjs";
-import { formHome } from "./world/forms.mjs";
+import { formHome, homeless } from "./world/forms.mjs";
 
 export { life };
 // The rules day: day then night, turn 0 is 06:00 and each turn half an hour.
@@ -76,7 +76,7 @@ export function wayHome(s, id, action, route) {
 }
 export function homeOf(id, world) {
   const resident = packPeople[id], form = formHome(world, id);
-  if (form) return form;
+  if (form || homeless(world, id)) return form;
   const next = resident?.homeWhen;
   if (world && next && conditionsMet(world, resident.packId, next.requires, id))
     return next.place;

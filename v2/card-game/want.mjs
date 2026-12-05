@@ -25,7 +25,7 @@ import { knowsFact, questFactId, questTerms } from "./knowledge.mjs";
 import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
 import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
-import { residentForm, settleForms } from "./world/forms.mjs";
+import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
 import { homeOf } from "./resident-home.mjs";
 import {
@@ -93,7 +93,7 @@ export const levelOf = (s, id) =>
 // fixed even when a journey or a visit changes their latest sanctuary.
 export const levelReturnHome = (s, id) =>
   packPeople[id]?.levelAtHome && !s.actors[id].fate && levelFor(s.actors[id].xp) > rankAt(s, id)
-    ? residentForm(s, id)?.home ?? packPeople[id].home
+    ? formHome(s, id) ?? packPeople[id].home
     : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf(id, s) : null;
 export function settleHomeLevels(s) {
   for (const id of Object.keys(s.actors)) {
@@ -954,6 +954,7 @@ function validStep(s, w, id) {
   const gift = verb === "give" && w.story;
   // The quest to sleep at a sanctuary stands alone (rules 99).
   const slept = verb === "rest" && !w.story;
+  const mad = verb === "attack" && w.kind === "person" && !w.story;
   // An eat quest, authored or drawn, names a food (rules 102).
   const eaten = verb === "eat" && w.kind === "item" && isFood(w.target);
   // Talk's quests (rules 99): give an item, or bring a person to a place or
@@ -970,7 +971,7 @@ function validStep(s, w, id) {
         ? [cards.at === undefined ? "to" : "at"]
         : STEP_CARDS[verb] || (verb === "meet" && cards.at ? ["at"] : []);
   return (
-    (home || gift || slept || asked || eaten) &&
+    (home || gift || slept || asked || eaten || mad) &&
     [
       ...(STEP_VERBS[w.kind] || []),
       ...(eaten ? ["eat"] : []),

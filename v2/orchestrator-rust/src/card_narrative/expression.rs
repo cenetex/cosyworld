@@ -16,6 +16,13 @@ pub(super) fn mode(profile: &Value) -> Mode {
     }
 }
 
+pub(super) fn of(entity: &super::Entity) -> Mode {
+    match entity.expression.as_deref() {
+        Some("emoji") => Mode::Emoji,
+        _ => mode(&super::profiles()[&entity.id]),
+    }
+}
+
 fn symbols() -> &'static BTreeMap<String, String> {
     static SYMBOLS: OnceLock<BTreeMap<String, String>> = OnceLock::new();
     SYMBOLS.get_or_init(|| {

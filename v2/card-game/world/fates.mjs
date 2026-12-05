@@ -1,0 +1,46 @@
+import { entityActive, packPeople, packPlaces } from "../pack-registry.mjs";
+import { runHash } from "../pack-rules.mjs";
+
+export const WELL_TRAVELLED = 6;
+const seeded = (s, key, ids) =>
+  ids
+    .map((id) => [runHash(s, `${key}:${id}`), id])
+    .sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
+const acquainted = (s, id, other) =>
+  [[id, other], [other, id]].some(
+    ([a, b]) => (s.actors[a].trust?.[b] ?? 0) > 0 || s.actors[a].talked?.includes(b),
+  );
+
+export function exileHome(s, id) {
+  const a = s.actors[id], person = packPeople[id];
+  if (new Set(a.visited).size >= WELL_TRAVELLED) return null;
+  const strange = Object.keys(packPlaces).filter(
+    (place) =>
+      packPlaces[place].packId === person.packId &&
+      place !== person.home &&
+      !a.visited.includes(place) &&
+      entityActive(s, place) &&
+      !Object.keys(s.actors).some(
+        (other) =>
+          other !== id &&
+          (s.actors[other].place === place || packPeople[other]?.home === place) &&
+          acquainted(s, id, other),
+      ),
+  );
+  return seeded(s, `exile:${id}`, strange);
+}
+
+export function friendToFight(s, id) {
+  const trust = s.actors[id].trust || {};
+  const friends = Object.keys(trust).filter(
+    (other) => trust[other] > 0 && s.actors[other] && !s.actors[other].fate && entityActive(s, other),
+  );
+  const most = Math.max(0, ...friends.map((other) => trust[other]));
+  return seeded(s, `mad:${id}`, friends.filter((other) => trust[other] === most));
+}
+
+export function turnForm(s, id, a, form) {
+  if (form.exile && !Object.hasOwn(a, "exile")) a.exile = exileHome(s, id);
+  const foe = form.mad && friendToFight(s, id);
+  if (foe) a.want = { kind: "person", target: foe, since: s.turn, refusals: 0, step: { verb: "attack" } };
+}

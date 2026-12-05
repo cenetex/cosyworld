@@ -27725,7 +27725,7 @@
   )[0] || want;
 
   // v2/card-game/pack-schema-forms.mjs
-  var FORM_KEYS = ["home", "seed", "want", "senses", "fate"];
+  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
   var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
@@ -27736,7 +27736,7 @@
   }
   function poseFormOk(p, { place, seed, want }) {
     if (!isForm(p)) return true;
-    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0);
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || p.expression === "emoji") && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
   }
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
@@ -27749,7 +27749,12 @@
       (pose) => isForm(pose) && conditionsMet(world, person.packId, pose.requires, id)
     ) || null;
   }
-  var formHome = (world, id) => world?.actors?.[id]?.fate?.place ?? residentForm(world, id)?.home ?? null;
+  var formHome = (world, id) => {
+    const a = world?.actors?.[id];
+    if (a?.fate?.place) return a.fate.place;
+    return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
+  };
+  var homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
 
   // v2/card-game/want-talk.mjs
   var authoredWant = (id) => forest_default.people[id]?.want || packPeople[id]?.want || null;
@@ -28154,7 +28159,7 @@
   var lifeField = (id, key2) => own(world_life_default.residents?.[id], key2) ? world_life_default.residents[id][key2] : void 0;
   function homeOf2(id, world) {
     const resident2 = packPeople[id], form = formHome(world, id);
-    if (form) return form;
+    if (form || homeless(world, id)) return form;
     const next = resident2?.homeWhen;
     if (world && next && conditionsMet(world, resident2.packId, next.requires, id))
       return next.place;
@@ -28409,10 +28414,11 @@
     const home = verb === "bring" && w.story && !cards.to;
     const gift = verb === "give" && w.story;
     const slept = verb === "rest" && !w.story;
+    const mad = verb === "attack" && w.kind === "person" && !w.story;
     const eaten = verb === "eat" && w.kind === "item" && isFood(w.target);
     const asked = !w.story && (verb === "give" && w.kind === "item" || verb === "bring" && w.kind === "person");
     const named2 = eaten ? ["at", "with"].filter((key2) => cards[key2] !== void 0) : home ? ["at"] : asked && w.kind === "person" ? [cards.at === void 0 ? "to" : "at"] : STEP_CARDS[verb] || (verb === "meet" && cards.at ? ["at"] : []);
-    return (home || gift || slept || asked || eaten) && [
+    return (home || gift || slept || asked || eaten || mad) && [
       ...STEP_VERBS[w.kind] || [],
       ...eaten ? ["eat"] : [],
       ...w.kind === "person" ? SAVED_STEP_VERBS : [],
@@ -36134,7 +36140,8 @@
             inner_life: groundedLife(world, id),
             hope: null,
             ...sensesOf(world, id).length ? { senses: sensesOf(world, id) } : {},
-            ...seedOf(world, id) ? { seed: seedOf(world, id) } : {}
+            ...seedOf(world, id) ? { seed: seedOf(world, id) } : {},
+            ...residentForm(world, id)?.expression ? { expression: residentForm(world, id).expression } : {}
           } : {},
           ...between.entries.length ? { between: between.entries } : {},
           ...kind === "avatar" && speakers.includes(id) ? {

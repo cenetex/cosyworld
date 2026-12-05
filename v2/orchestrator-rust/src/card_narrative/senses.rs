@@ -4,13 +4,15 @@ use std::collections::BTreeSet;
 const SENSES: [&str; 1] = ["blind"];
 
 pub(super) fn valid(entity: &Entity) -> bool {
-    entity.senses.is_empty()
-        || (kind(&entity.id, "avatar")
-            && entity.senses.len() <= SENSES.len()
-            && entity
-                .senses
-                .iter()
-                .all(|sense| SENSES.contains(&sense.as_str())))
+    let voice = entity.expression.as_deref();
+    (voice.is_none() || (voice == Some("emoji") && kind(&entity.id, "avatar")))
+        && (entity.senses.is_empty()
+            || (kind(&entity.id, "avatar")
+                && entity.senses.len() <= SENSES.len()
+                && entity
+                    .senses
+                    .iter()
+                    .all(|sense| SENSES.contains(&sense.as_str()))))
 }
 
 pub(super) fn seed_valid(entity: &Entity) -> bool {
