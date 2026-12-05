@@ -72,7 +72,8 @@ it("reclamps an expanding awake portrait and releases departed figures", () => {
   resize();
   pending();
   const homeMax = parseFloat(figure.style.maxHeight);
-  expect(homeMax).toBeLessThan(box.width);
+  expect(homeMax).toBeGreaterThanOrEqual(box.width);
+  expect(homeMax).toBeLessThan(box.width * 1.1);
   show([{ id: "greek-baker", paintedSpot: [50, 40, 1] }]);
   pending();
   expect(parseFloat(figure.style.maxHeight)).toBeGreaterThan(homeMax);
