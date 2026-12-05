@@ -1,5 +1,6 @@
 import compiled from "../packs.json" with { type: "json" };
 import { declaredWar, sameWar } from "../pack-wars.mjs";
+import { becameOf, wasOf } from "../pack-registry.mjs";
 
 const PACKS = compiled.packs.filter((pack) => Array.isArray(pack.wars));
 const WARS = PACKS.flatMap((pack) =>
@@ -34,14 +35,14 @@ export const hostile = (s, a, b) =>
   WARS.some(
     (war) =>
       !ended(s, war) &&
-      ((war.sides[0].has(a) && war.sides[1].has(b)) ||
-        (war.sides[1].has(a) && war.sides[0].has(b))),
+      [[0, 1], [1, 0]].some(([x, y]) =>
+        wasOf(s, a).some((id) => war.sides[x].has(id)) && wasOf(s, b).some((id) => war.sides[y].has(id))),
   );
 
 export function* warOpponents(s, faction) {
   for (const war of WARS) {
     const side = war.factions.indexOf(faction);
-    if (side !== -1 && !ended(s, war)) yield* war.sides[1 - side];
+    if (side !== -1 && !ended(s, war)) for (const id of war.sides[1 - side]) yield becameOf(s, id);
   }
 }
 

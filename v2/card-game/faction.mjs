@@ -1,4 +1,5 @@
 import {
+  becameOf,
   entityActive,
   packDefinitions,
   packRouteOpen,
@@ -51,14 +52,15 @@ export const factionPosts = (id) => factionOfGuard(id)?.posts ?? [];
 
 const holder = (s, item) => (s.items?.[item] ? rootHolder(s, item) : null);
 const placeOf = (s, item) => (s.items?.[item] ? itemPlace(s, item) : null);
+export const membersOf = (s, f) => f.members.map((m) => becameOf(s, m));
 const stands = (s, f) =>
-  f.members.map((m) => s.actors[m]?.place).filter(Boolean);
+  membersOf(s, f).map((m) => s.actors[m]?.place).filter(Boolean);
 const rests = (item) =>
   [packThings[item]?.home, packThings[item]?.holder].filter(Boolean);
 
 export function factionStanding(s, f, actor) {
   let best = 0;
-  for (const m of f.members) {
+  for (const m of membersOf(s, f)) {
     if (m === actor) continue;
     if (
       (s.motives?.grievances?.[m] || []).some(
@@ -72,12 +74,12 @@ export function factionStanding(s, f, actor) {
 }
 
 function troubleSpot(s, f) {
-  for (const member of f.members) {
+  for (const member of membersOf(s, f)) {
     for (const g of s.motives?.grievances?.[member] || []) {
       const at = s.actors[g.other]?.place;
       if (
         at &&
-        !f.members.includes(g.other) &&
+        !membersOf(s, f).includes(g.other) &&
         grievanceActive(s, g) &&
         entityActive(s, g.other)
       )
@@ -103,7 +105,7 @@ export function factionMood(s, f) {
   const wantHeld =
     held === null ||
     usedUp(s, f.want) ||
-    f.members.includes(held) ||
+    membersOf(s, f).includes(held) ||
     (!s.actors[held] &&
       (spots.includes(held) ||
         rests(f.want).includes(held) ||
@@ -158,7 +160,7 @@ export function factionPost(s, id) {
 
 const carries = (s, actor, item) => holder(s, item) === actor;
 export const factionPass = (s, f, traveller) =>
-  f.members.includes(traveller) ||
+  membersOf(s, f).includes(traveller) ||
   (!carries(s, traveller, f.forbids) &&
     (carries(s, traveller, f.want) || factionStanding(s, f, traveller) >= 1));
 
@@ -189,7 +191,7 @@ export function factionTable(s) {
       return {
         id: f.id,
         name: f.name,
-        members: [...f.members],
+        members: membersOf(s, f),
         guard: f.guard,
         want: f.want,
         forbids: f.forbids,

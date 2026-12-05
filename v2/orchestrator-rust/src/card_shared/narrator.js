@@ -27882,12 +27882,12 @@
     return Boolean(war) && !s.packs?.[packId]?.peace?.includes(war.id);
   }
   var hostile = (s, a, b) => a !== b && WARS.some(
-    (war) => !ended(s, war) && (war.sides[0].has(a) && war.sides[1].has(b) || war.sides[1].has(a) && war.sides[0].has(b))
+    (war) => !ended(s, war) && [[0, 1], [1, 0]].some(([x, y]) => wasOf(s, a).some((id) => war.sides[x].has(id)) && wasOf(s, b).some((id) => war.sides[y].has(id)))
   );
   function* warOpponents(s, faction) {
     for (const war of WARS) {
       const side = war.factions.indexOf(faction);
-      if (side !== -1 && !ended(s, war)) yield* war.sides[1 - side];
+      if (side !== -1 && !ended(s, war)) for (const id of war.sides[1 - side]) yield becameOf(s, id);
     }
   }
   var peaceFrom = (pack, receipts = {}) => (pack.wars || []).filter(
@@ -28690,12 +28690,12 @@
     ];
     return list.map((entry, index) => ({
       index,
-      want: entry.want,
+      want: followBecome(world, entry.want),
       when: entry.when ?? [],
       open: !entry.when?.length || Boolean(person && conditionsMet(world, person.packId, entry.when))
     }));
   }
-  var wantOf = (world, id) => world.actors?.[id]?.want || authoredWant(id);
+  var wantOf = (world, id) => world.actors?.[id]?.want || followBecome(world, authoredWant(id));
   var article = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
   var callWords = (want, name) => `call the ship: hold ${name("cloth")} at ${name(want.target)} while ${name("lamp")} burns on the ground there`;
   function met(world, id, want) {
@@ -28937,11 +28937,12 @@
   var factionPosts = (id) => factionOfGuard(id)?.posts ?? [];
   var holder = (s, item) => s.items?.[item] ? rootHolder(s, item) : null;
   var placeOf = (s, item) => s.items?.[item] ? itemPlace(s, item) : null;
-  var stands = (s, f) => f.members.map((m) => s.actors[m]?.place).filter(Boolean);
+  var membersOf = (s, f) => f.members.map((m) => becameOf(s, m));
+  var stands = (s, f) => membersOf(s, f).map((m) => s.actors[m]?.place).filter(Boolean);
   var rests = (item) => [packThings[item]?.home, packThings[item]?.holder].filter(Boolean);
   function factionStanding(s, f, actor2) {
     let best = 0;
-    for (const m of f.members) {
+    for (const m of membersOf(s, f)) {
       if (m === actor2) continue;
       if ((s.motives?.grievances?.[m] || []).some(
         (g) => g.other === actor2 && grievanceActive(s, g)
@@ -28952,10 +28953,10 @@
     return best;
   }
   function troubleSpot(s, f) {
-    for (const member of f.members) {
+    for (const member of membersOf(s, f)) {
       for (const g of s.motives?.grievances?.[member] || []) {
         const at = s.actors[g.other]?.place;
-        if (at && !f.members.includes(g.other) && grievanceActive(s, g) && entityActive(s, g.other))
+        if (at && !membersOf(s, f).includes(g.other) && grievanceActive(s, g) && entityActive(s, g.other))
           return at;
       }
     }
@@ -28968,7 +28969,7 @@
   }
   function factionMood(s, f) {
     const held2 = holder(s, f.want), seen = placeOf(s, f.forbids), spots = stands(s, f);
-    const wantHeld = held2 === null || usedUp(s, f.want) || f.members.includes(held2) || !s.actors[held2] && (spots.includes(held2) || rests(f.want).includes(held2) || f.posts.some((post) => post.from === held2 || post.to === held2));
+    const wantHeld = held2 === null || usedUp(s, f.want) || membersOf(s, f).includes(held2) || !s.actors[held2] && (spots.includes(held2) || rests(f.want).includes(held2) || f.posts.some((post) => post.from === held2 || post.to === held2));
     const home = f.posts[0] ? [f.posts[0].from, f.posts[0].to] : [];
     const forbiddenAt = seen !== null && (spots.includes(seen) || home.includes(seen)) ? seen : null;
     const troubleAt = troubleSpot(s, f);
@@ -29012,7 +29013,7 @@
     );
   }
   var carries = (s, actor2, item) => holder(s, item) === actor2;
-  var factionPass = (s, f, traveller) => f.members.includes(traveller) || !carries(s, traveller, f.forbids) && (carries(s, traveller, f.want) || factionStanding(s, f, traveller) >= 1);
+  var factionPass = (s, f, traveller) => membersOf(s, f).includes(traveller) || !carries(s, traveller, f.forbids) && (carries(s, traveller, f.want) || factionStanding(s, f, traveller) >= 1);
   var order = (guard, post, beyond) => factionOfGuard(guard)?.ordered.some(
     (p) => p.from === post && p.to === beyond
   ) ? factionOfGuard(guard) : null;
@@ -29027,7 +29028,7 @@
       return {
         id: f.id,
         name: f.name,
-        members: [...f.members],
+        members: membersOf(s, f),
         guard: f.guard,
         want: f.want,
         forbids: f.forbids,
@@ -29255,7 +29256,7 @@
     since: turn,
     refusals: 0
   });
-  var validTarget = (s, kind, target) => kind === "item" ? Object.hasOwn(s.items, target) : kind === "person" ? Object.hasOwn(s.actors, target) : kind === "connect" ? target === CONNECT_TARGET : true;
+  var validTarget = (s, kind, target) => kind === "item" ? Object.hasOwn(s.items, target) : kind === "person" ? Object.hasOwn(s.actors, becameOf(s, target)) : kind === "connect" ? target === CONNECT_TARGET : true;
   var copyCanReturn = (s, expected, copies) => copies.some(
     (id) => id !== expected && Object.hasOwn(s.items, id) && !neverBack(s, id)
   );
@@ -29271,11 +29272,14 @@
       )
     ].find((id) => typeof id === "string" && neverBack(s, id));
   }
-  var heldWant = (s, w) => ({
-    ...newWant(w.kind, w.target, s.turn),
-    ...w.kind === "item" && typeof w.lit === "boolean" ? { lit: w.lit } : {},
-    ...w.step ? { step: { ...w.step } } : {}
-  });
+  var heldWant = (s, authored2) => {
+    const w = followBecome(s, authored2);
+    return {
+      ...newWant(w.kind, w.target, s.turn),
+      ...w.kind === "item" && typeof w.lit === "boolean" ? { lit: w.lit } : {},
+      ...w.step ? { step: { ...w.step } } : {}
+    };
+  };
   var mixed = (h) => {
     h = Math.imul(h ^ h >>> 16, 2246822507);
     h = Math.imul(h ^ h >>> 13, 3266489909);
@@ -31352,6 +31356,17 @@
   var packActorIds = Object.keys(packPeople);
   var becomeTargets = new Set(Object.values(packPeople).flatMap((a) => (a.poses || []).map((p) => p.becomes)));
   var dormant = (world, id) => Object.hasOwn(world.became ?? {}, id) || becomeTargets.has(id) && !Object.values(world.became ?? {}).includes(id);
+  var becameOf = (world, id) => world?.became?.[id] ?? id;
+  var wasOf = (world, id) => [id, ...Object.keys(world?.became ?? {}).filter((from) => world.became[from] === id)];
+  function followBecome(world, want) {
+    if (!want || !world?.became) return want;
+    const step = want.step && {
+      ...want.step,
+      ...want.step.to && { to: becameOf(world, want.step.to) },
+      ...want.step.with && { with: becameOf(world, want.step.with) }
+    };
+    return { ...want, target: becameOf(world, want.target), ...step && { step } };
+  }
   var crossings = packDefinitions.flatMap(
     (pack) => pack.crossings.map((c) => ({ ...c, packId: pack.id }))
   );
