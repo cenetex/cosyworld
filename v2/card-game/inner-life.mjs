@@ -42,18 +42,60 @@ const newestFirst = (moments) =>
     .map((m) => m.text);
 
 
-export function placeMemories(world, actor = currentActor(world), known = () => true) {
-  const places = new Map();
-  for (const r of witnessedBy(world, actor).sort((x, y) => y.seq - x.seq)) {
-    if (!known(r.place) || !profiles[r.place]) continue;
-    if (!places.has(r.place)) places.set(r.place, { id: r.place, name: nameOf(r.place), lines: [] });
-    places.get(r.place).lines.push({
-      text: r.text.replace(/^World: /u, ""),
-      mentions: r.mentions.filter((id) =>
-        id !== actor && known(id) && ["avatar", "item"].includes(profiles[id]?.kind)),
-    });
+const HANDLING = { take: [1, "takes"], drop: [-1, "puts"] };
+const counted = (text, n) => (n > 1 ? text.replace(/\.?$/u, ` (${n} times).`) : text);
+
+export function summarizePlace(records, { nameOf: name, kindOf }) {
+  const lines = new Map();
+  const add = (key, r, text, mentions) => {
+    const line = lines.get(key) ?? { count: 0 };
+    lines.set(key, { count: line.count + 1, seq: r.seq, text, mentions });
+  };
+  const held = new Map();
+  for (const r of [...records].sort((x, y) => x.seq - y.seq)) {
+    const text = r.text.replace(/^World: /u, "");
+    const [actor, other] = r.mentions;
+    const [shift, word] = HANDLING[r.verb] ?? [];
+    if (r.verb === "move") continue;
+    if (shift && kindOf(other) === "item" && text.startsWith(`${name(actor)} ${word} `)) {
+      const key = `${actor}|${other}`;
+      const tally = held.get(key) ?? { net: 0 };
+      held.set(key, { ...tally, net: tally.net + shift, [shift]: { r, text } });
+    } else if (r.verb === "talk" && other)
+      add(`talk|${actor}|${other}`, r, `${name(actor)} talks with ${name(other)}.`, [actor, other]);
+    else add(text, r, text, r.mentions);
   }
-  return [...places.values()];
+  for (const [key, { net, ...last }] of held) {
+    if (!net) continue;
+    const { r, text } = last[Math.sign(net)];
+    lines.set(key, { count: 1, seq: r.seq, text, mentions: r.mentions });
+  }
+  return [...lines.values()]
+    .sort((x, y) => y.seq - x.seq)
+    .map(({ count, seq, text, mentions }) => ({ seq, text: counted(text, count), mentions }));
+}
+
+export function placeMemories(world, actor = currentActor(world), known = () => true) {
+  const byPlace = Map.groupBy(
+    witnessedBy(world, actor).filter((r) => known(r.place) && profiles[r.place]),
+    (r) => r.place,
+  );
+  const kindOf = (id) => profiles[id]?.kind;
+  const shown = (id) => id !== actor && known(id) && ["avatar", "item"].includes(kindOf(id));
+  const places = [...byPlace].map(([id, records]) => {
+    const lines = summarizePlace(records, { nameOf, kindOf });
+    return {
+      id,
+      name: nameOf(id),
+      seq: lines[0]?.seq ?? Math.max(...records.map((r) => r.seq)),
+      lines: lines.map(({ text, mentions }) => ({ text, mentions: mentions.filter(shown) })),
+    };
+  });
+  const order = (x, y) => y.seq - x.seq;
+  return [
+    ...places.filter((p) => p.lines.length).sort(order),
+    ...places.filter((p) => !p.lines.length).sort(order),
+  ].map(({ id, name, lines }) => ({ id, name, lines }));
 }
 
 export function innerLifeChain(world, actor = currentActor(world), read = (text) => text, known = () => true) {
@@ -142,10 +184,12 @@ function markedLine(line) {
 export function memoriesSection(chain) {
   const { section, add } = lifeSection(chain, "memories");
   add("h3", "Memories");
-  for (const place of chain.memories) {
+  const passed = chain.memories.filter((place) => !place.lines.length).map((place) => place.name);
+  for (const place of chain.memories.filter((p) => p.lines.length)) {
     add("h4", place.name, "memory-place");
     for (const line of place.lines) section.append(markedLine(line));
   }
+  if (passed.length) add("p", `Passed through: ${passed.join(", ")}.`, "sheet-note");
   if (!chain.memories.length) add("p", "None yet.", "sheet-note");
   return section;
 }
