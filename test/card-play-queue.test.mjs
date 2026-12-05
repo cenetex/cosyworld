@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createExchange, createPlayQueue } from "../v2/card-game/dialogue.mjs";
+import { createExchange, createPlayQueue, onlyWordsOwed } from "../v2/card-game/dialogue.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 
 describe("plays queued during dialogue", () => {
@@ -68,32 +68,26 @@ describe("plays queued during dialogue", () => {
     expect(results[0].state.turn).toBe(1);
   });
 
-  it("holds a next play behind the last play's late words, never dropping them", () => {
-    // Local play: the app's ready() waits while the committed play's words
-    // are still pending, as the shared seat does. A quest choice takes no
-    // turn and never waits.
-    let words = "pending";
+  it("runs a next play at once while only the last play's words are owed", async () => {
     const log = [];
+    const exchange = createExchange({ show: (line) => log.push(`show ${line.seq}`) });
     const queue = createPlayQueue({
-      ready: (action) => action.kind === "focus" || words !== "pending",
+      ready: () => !exchange.current || onlyWordsOwed(exchange, true),
       play: (action) => log.push(`play ${action.key}`),
     });
-    queue.submit({ key: "focus", kind: "focus" }, 1);
-    expect(log).toEqual(["play focus"]);
-    queue.submit({ key: "Q", kind: "wait" }, 1);
-    expect(log).toEqual(["play focus"]);
-    expect(queue.pending.action.key).toBe("Q");
-    // P's late line lands first, then the waiting play runs.
-    log.push("P's line");
-    words = "ready";
+    exchange.begin();
+    expect(onlyWordsOwed(exchange, true)).toBe(true);
+    queue.submit({ key: "Q", kind: "move" }, 1);
+    expect(log).toEqual(["play Q"]);
+    exchange.begin();
+    exchange.load([{ seq: 1, text: "Vale speaks." }], { pending: true });
+    await Promise.resolve();
+    expect(log).toEqual(["play Q", "show 1"]);
+    queue.submit({ key: "R", kind: "move" }, 2);
+    expect(queue.pending.action.key).toBe("R");
+    exchange.revealed(1);
     expect(queue.flush()).toBe(true);
-    expect(log).toEqual(["play focus", "P's line", "play Q"]);
-    // Words that failed are "…" at once and free the next play too.
-    words = "pending";
-    queue.submit({ key: "R", kind: "wait" }, 2);
-    log.push("P's …");
-    words = "ready";
-    queue.flush();
-    expect(log.slice(-2)).toEqual(["P's …", "play R"]);
+    expect(log.at(-1)).toBe("play R");
+    expect(onlyWordsOwed(exchange, false)).toBe(false);
   });
 });
