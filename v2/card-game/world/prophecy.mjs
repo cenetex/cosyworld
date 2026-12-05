@@ -44,8 +44,8 @@ export function settleProphecy(s, { level, rank, home }) {
     if (s.items[packPeople[id].doomCard]) s.items[packPeople[id].doomCard].holder = id;
     const count = counts[seen.made];
     if (count === undefined) continue;
-    const doomed = Object.keys(s.actors)
-      .filter((other) => doomable(s, other, id))
+    const doomed = humanAvatarIds
+      .filter((other) => s.actors[other] && other !== id && !s.actors[other].fate && !s.actors[other].doom)
       .map((other) => [rank(`doom:${id}:${seen.made}:${other}`), other])
       .sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))
       .slice(0, count);

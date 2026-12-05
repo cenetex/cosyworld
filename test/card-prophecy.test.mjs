@@ -5,6 +5,7 @@ import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { levelFor, levelOf } from "../v2/card-game/want.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { foresight } from "../v2/card-game/world/prophecy.mjs";
+import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 
 const prophet = "greek-rhapsode",
   pack = packPeople[prophet].packId,
@@ -62,9 +63,25 @@ describe("prophecy", () => {
     expect(doomed(decodeSave(encodeSave(s)))).toEqual(doomed(s));
   });
 
+  it("dooms only the human avatars, 1, 2 and 4, leaving one seeded survivor", () => {
+    const survivors = new Set();
+    for (const seed of [3, 17, 29, 41, 57]) {
+      let s = wait(world(seed));
+      for (const total of [1, 3, 7]) {
+        s = rise(s);
+        expect(doomed(s)).toHaveLength(total);
+        expect(doomed(s).every((id) => humanAvatarIds.includes(id))).toBe(true);
+      }
+      const left = humanAvatarIds.filter((id) => !s.actors[id].doom);
+      expect(left).toHaveLength(1);
+      survivors.add(left[0]);
+    }
+    expect(survivors.size).toBeGreaterThan(1);
+  });
+
   it("lets only the prophet know, first person", () => {
-    let s = rise(wait(world()));
-    const [one] = doomed(s);
+    let s = rise(rise(rise(wait(world()))));
+    const one = doomed(s).find((id) => entityActive(s, id));
     const lines = foresight(s, prophet, (id) => id);
     expect(lines).toContain(`I know ${one} will die at home once they have what they want.`);
     expect(foresight(s, "moth", (id) => id)).toEqual([]);
