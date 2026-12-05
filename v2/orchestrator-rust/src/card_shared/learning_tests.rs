@@ -7,6 +7,15 @@ fn shared_reflections_survive_restart_and_journal_rebuild_with_private_views() {
     claim(&mut c, &id, 1);
     let mut w = full_store::world(&c, &id, now()).unwrap();
     hold(&c, &id, &mut w, 0, Value::Null);
+    let deed = home_action(&w, 0, "move");
+    full_store::commit(
+        &c,
+        &id,
+        &mut w,
+        json!({"op":"play","actor":"vale","action":deed}),
+        now(),
+    )
+    .unwrap();
     // Only the avatar who waits after something new turns inward.
     let action = home_action(&w, 0, "wait");
     let result = full_store::commit(
@@ -71,6 +80,15 @@ fn publication_keeps_reflection_private_after_disconnect_and_duplicate_finish() 
     claim(&mut c, &id, 0);
     let mut stowed = full_store::world(&c, &id, now()).unwrap();
     hold(&c, &id, &mut stowed, 0, Value::Null);
+    let deed = home_action(&stowed, 0, "move");
+    full_store::commit(
+        &c,
+        &id,
+        &mut stowed,
+        json!({"op":"play","actor":"vale","action":deed}),
+        now(),
+    )
+    .unwrap();
     let mut queued = body("play", None);
     queued.key = "learning-publication".into();
     queued.action = home_action(&full_store::world(&c, &id, now()).unwrap(), 0, "wait");
@@ -251,6 +269,9 @@ fn shared_interpreter_lets_an_away_players_avatar_witness_as_a_resident() {
         .find(|e| e["text"].as_str().unwrap().contains("quiet story"))
         .unwrap();
     for id in ["mara", "vale"] {
-        assert!(story["cast"].as_array().unwrap().contains(&json!(id)), "{id}");
+        assert!(
+            story["cast"].as_array().unwrap().contains(&json!(id)),
+            "{id}"
+        );
     }
 }

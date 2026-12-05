@@ -82,7 +82,10 @@ fn imported_save_text_reaches_the_journal_only_when_vouched_for() {
     let mut renamed = last.clone();
     renamed["speaker"] = json!("SYSTEM");
     let heard = push(&mut save, renamed);
-    let here = save["actors"]["vale"]["place"].as_str().unwrap().to_string();
+    let here = save["actors"]["vale"]["place"]
+        .as_str()
+        .unwrap()
+        .to_string();
     let records = &mut save["placeMemory"][here.as_str()];
     if !records.is_array() {
         *records = json!([]);
