@@ -7,6 +7,8 @@ import { laneFactText } from "./world/lanes.mjs";
 import { SAVE_SCHEMA, upgradeSave } from "./legacy-saves.mjs";
 import { validPlaceMet } from "./world/offers.mjs";
 import { validPlaceCard } from "./quest-deck.mjs";
+import { installLife } from "./life.mjs";
+import { ELYSIUM_MODEL_IDS, elysiumTokenReturned } from "./elysium-models.mjs";
 
 export function upgradeLoaded(s, installPacks) {
   upgradeSave(s, { installPacks, laneText: laneFactText });
@@ -17,6 +19,7 @@ export function upgradeLoaded(s, installPacks) {
   settleLamp(s);
   restoreStationExits(s);
   settlePlaceRecords(s);
+  installLife(s, (id) => ELYSIUM_MODEL_IDS.includes(id) && elysiumTokenReturned(s, id));
   return s;
 }
 function keep(s, key, valid) {

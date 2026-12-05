@@ -86,7 +86,7 @@ export const CONDITION_KINDS = [
   "held",
   "in_hand",
   "actor_at",
-  "home_door", "at_war", "at_peace", "portrait_ready", "beaten", "level", "fate",
+  "home_door", "at_war", "at_peace", "token_returned", "beaten", "level", "fate",
 ];
 // The `ship_at` dock for a ship sailing between ports.
 export const AT_SEA = "@sea";
@@ -985,7 +985,7 @@ export function packProblems(
             c.role === "actor";
           break;
         case "shared_world":
-        case "portrait_ready":
+        case "token_returned":
           ok = keysOk(c, ["kind"]);
           break;
         case "gate_open":
@@ -1131,7 +1131,7 @@ export function packProblems(
             "upgraded",
             "gate_open",
             "home_door",
-            "academy_open", "at_war", "at_peace", "portrait_ready", "beaten", "level", "fate",
+            "academy_open", "at_war", "at_peace", "token_returned", "beaten", "level", "fate",
           ].includes(c?.kind);
   // The first condition kind in a list that reads one traveler's own facts
   // (trust, talks, what they know or carry), or null.

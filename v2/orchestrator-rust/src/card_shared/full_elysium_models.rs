@@ -20,7 +20,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, VecDeque},
     fs::{self, File, OpenOptions, TryLockError},
-    io::{self, Read, Write},
+    io::{self, Read, Seek, Write},
     net::SocketAddr,
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
@@ -586,7 +586,7 @@ async fn model_words(
                 let code = error.response_detail().unwrap_or(error.code());
                 record_portrait(resident, Some(attempt), "describing", Some(code));
             }
-            request.max_tokens = 2048;
+            request.max_tokens = 1024;
             result = request_chat_completion(&config, request).await;
         }
     }
@@ -790,6 +790,10 @@ fn read_portrait(dir: &Path) -> Option<Vec<u8>> {
     None
 }
 
+fn portrait_backoff(attempts: u32) -> Duration {
+    PORTRAIT_RETRY.saturating_mul(1 << attempts.saturating_sub(1).min(8))
+}
+
 fn drawing_lease(dir: &Path) -> io::Result<Option<File>> {
     let mut lease = open_lock(dir, ".portrait.lock")?;
     match lease.try_lock() {
@@ -797,17 +801,21 @@ fn drawing_lease(dir: &Path) -> io::Result<Option<File>> {
         Err(TryLockError::WouldBlock) => return Ok(None),
         Err(TryLockError::Error(error)) => return Err(error),
     }
-    let metadata = lease.metadata()?;
-    if read_portrait(dir).is_some()
-        || (metadata.len() > 0
-            && SystemTime::now()
-                .duration_since(metadata.modified()?)
-                .unwrap_or_default()
-                < PORTRAIT_RETRY)
-    {
+    if read_portrait(dir).is_some() {
         return Ok(None);
     }
-    lease.write_all(b"1")?;
+    let mut text = String::new();
+    lease.read_to_string(&mut text)?;
+    let attempts = text.trim().parse::<u32>().unwrap_or(0);
+    let since = SystemTime::now()
+        .duration_since(lease.metadata()?.modified()?)
+        .unwrap_or_default();
+    if attempts > 0 && since < portrait_backoff(attempts) {
+        return Ok(None);
+    }
+    lease.set_len(0)?;
+    lease.rewind()?;
+    write!(lease, "{}", attempts.saturating_add(1))?;
     lease.sync_data()?;
     Ok(Some(lease))
 }
@@ -837,20 +845,15 @@ async fn render(
         None => description.to_string(),
     };
     let attempt = Some(record_portrait(resident, None, "describing", None));
-    let words = model_words(state, resident, "appearance", &task, 1024, attempt)
+    let words = model_words(state, resident, "appearance", &task, 512, attempt)
         .await
         .inspect_err(|code| {
             record_portrait(resident, attempt, "describing", Some(*code));
         })?;
-    let appearance = words.split_whitespace().collect::<Vec<_>>().join(" ");
-    if words.chars().any(|c| c.is_control() && !c.is_whitespace())
-        || appearance.is_empty()
-        || appearance.chars().count() > 400
-        || !human_message_is_cozy_safe(&appearance)
-    {
+    let Some(appearance) = look::clean(&words) else {
         record_portrait(resident, attempt, "describing", Some("invalid_appearance"));
         return Err("invalid_appearance");
-    }
+    };
     let styled = format!("{appearance} Fine silver etching, deep graphite and restrained gold, strong contours, black-paper texture on the full figure only.");
     record_portrait(resident, attempt, "drawing", None);
     let bytes = draw_model_void_portrait(state, resident.id, &styled)
@@ -1176,6 +1179,10 @@ mod tests {
         let release_retry = Arc::new(tokio::sync::Notify::new());
         let retry_gate = release_retry.clone();
         let gemini_revision = residents()[1].model_revisions[0];
+        let long_reply = format!(
+            "**A long silver coat.**\n\n- A round glass face. {}",
+            "Thin wire hair. ".repeat(40)
+        );
         let provider = Router::new().route("/{*path}", post(move |uri: Uri, Json(body): Json<Value>| {
             let is_image = uri.path() == "/images";
             let mut calls = captured.lock().unwrap();
@@ -1187,7 +1194,7 @@ mod tests {
             } else if calls.len() == 1 {
                 json!({"model":gemini_revision,"choices":[{"message":{"content":null,"reasoning":"Private reflection"},"finish_reason":"length"}]})
             } else {
-                json!({"model":gemini_revision,"choices":[{"message":{"content":"A long silver coat.\n\nA round glass face."},"finish_reason":"stop"}]})
+                json!({"model":gemini_revision,"choices":[{"message":{"content":long_reply},"finish_reason":"stop"}]})
             };
             async move {
                 if wait_for_diagnostics {
@@ -1272,10 +1279,18 @@ mod tests {
             assert_eq!(calls[1].0, "/chat/completions");
             assert_eq!(calls[1].1["model"], model);
             assert_eq!(calls[0].1["reasoning"]["effort"], "low");
-            assert_eq!(calls[1].1["max_tokens"], 2048);
+            assert_eq!(calls[0].1["max_tokens"], 512);
+            assert_eq!(calls[1].1["max_tokens"], 1024);
             assert_eq!(calls[2].0, "/images");
             let prompt = calls[2].1["prompt"].as_str().unwrap();
-            assert!(prompt.contains("A long silver coat. A round glass face."));
+            assert!(prompt.contains("A long silver coat. A round glass face. Thin wire hair."));
+            let start = prompt.find("A long silver coat.").unwrap();
+            let look = prompt[start..]
+                .split(" Fine silver etching")
+                .next()
+                .unwrap();
+            assert!(!look.contains(['*', '\n']));
+            assert!(look.chars().count() <= 400 && look.ends_with("hair."));
             assert!(!prompt.contains("Private reflection"));
         }
         let portrait_trace = tokio::time::timeout(Duration::from_secs(1), async {

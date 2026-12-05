@@ -95,7 +95,7 @@ const guardedWay = (from, to) =>
       ? [to, from]
       : null;
 // A gate guard bars both directions. Faction frontiers admit outbound travellers
-// and those with standing or the wanted item. A present player's guard bars residents.
+// and those with standing or the wanted item.
 export function guardOf(s, from, to, traveller = null) {
   guardData();
   const way = guardedWay(from, to);
@@ -131,8 +131,7 @@ const rival = (s, id, post) =>
   s.actors[id].guarding !== post.to && Boolean(siteHolder(s, post.to, id));
 const inStandoff = (s, id) =>
   (s.standoffs || []).some((c) => Object.hasOwn(c.resolve || {}, id));
-// Residents at their posts guard unless the way is lifted or they are fighting.
-// A player's guard lapses when the player leaves or stands elsewhere.
+// Physical gates follow presence; ordinary frontier posts follow faction orders.
 export function settleGuards(s) {
   guardData();
   for (const id of residentGuards) {
@@ -155,8 +154,7 @@ export function settleGuards(s) {
   return s;
 }
 
-// A guard names the place beyond the way: its own post for a resident, any
-// guardable way for a player.
+// A guard marker names the place beyond its actual gate or faction post.
 export function validGuard(s, places) {
   guardData();
   for (const [id, a] of Object.entries(s.actors)) {

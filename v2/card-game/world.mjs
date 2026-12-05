@@ -436,14 +436,14 @@ export { reflectionOpen, senses, sensesFor };
 import {
   placeText,
   exits,
-  sealedWays,
+  sealedWays, sailingHome,
 } from "./world/geography.mjs";
 export { placeText, exits, sealedWays };
 import {
   atticInterior,
   movesTo,
   reachable,
-  routeBetween as routeBetweenIn,
+  routeBetween as routeBetweenIn, homeRoute,
   voyageAction,
   toward as towardIn,
 } from "./world/routing.mjs";
@@ -775,7 +775,7 @@ export function addLog(s, speaker, text, detail = {}) {
     ...detail,
   });
   const entry = s.log.at(-1);
-  recordElysiumEncounter(s, entry);
+  recordElysiumEncounter(s, entry, installLife);
   if (
     !entry.generated &&
     entry.actorId === currentActor(s) &&
@@ -1860,8 +1860,9 @@ function residentRound(s, acted) {
       here = a.place,
       home = homeOf(id, s),
       open = Boolean(home) && entityActive(s, home);
-    const ashore = transportPlace(here) && exits(s, here, id).find((p) => !transportPlace(p));
-    if (transportPlace(here) && !ashore) continue;
+    const sailsHome = transportPlace(here) && open && walksHome(s, id) && Boolean(homeRoute(s, here, home, id));
+    const ashore = transportPlace(here) && !sailsHome && exits(s, here, id).find((p) => !transportPlace(p));
+    if (transportPlace(here) && !ashore && !sailsHome) continue;
     if (!open) delete a.homeward;
     const goal = wantPlace(s, id), settled = dwelling(s, id), roams = wanders(s, id);
     if (roams && open) settleStay(s, id, home, goal);
@@ -1874,9 +1875,9 @@ function residentRound(s, acted) {
     if (!target) continue;
     steps += 1;
     prepareResidentLamp(s, id, target);
-    const step = stepToward(s, id, target).action;
+    const step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
     const to = step?.kind === "move" ? step.target : null;
-    if (!to || transportPlace(to)) { if (!to && roams) delete a.homeward; continue; }
+    if (!to || (transportPlace(to) && target !== home)) { if (!to && roams) delete a.homeward; continue; }
     travel(s, id, to);
     if (to === home) delete a.homeward;
     if (roams && (to === goal || to === home)) startStay(s, id, to === home);
@@ -2412,8 +2413,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
 
 const routeBetween = (s, from, target, actor = null) =>
   routeBetweenIn(s, from, target, actor, planningReadsFor(s));
-const toward = (s, actor, target) =>
-  towardIn(s, actor, target, legalActions, planningReadsFor(s));
+const toward = (s, actor, target, reads = planningReadsFor(s)) => towardIn(s, actor, target, legalActions, reads);
 // A resident may quietly choose its own prop before deciding its next play.
 function prepareResidentLamp(s, actor, target = null) {
   if (controlledByHuman(s, actor) || s.items.lamp.holder !== actor) return;
@@ -2536,10 +2536,10 @@ function plannedActions(s, actor) {
     !(a.kind === "trade" && (reservedItem(s, a.receive) || isElysiumModelToken(a.receive))));
 }
 // One legal step toward a place; a roamer never steps where its way home ends.
-function stepToward(s, actor, target) {
+function stepToward(s, actor, target, reads = planningReadsFor(s)) {
   const known = s.routeKnowledge?.[actor];
-  if (wanders(s, actor)) return { action: wayHome(s, actor, toward(s, actor, target), routeBetween) };
-  if (!known) return { action: toward(s, actor, target) || null };
+  if (wanders(s, actor)) return { action: wayHome(s, actor, toward(s, actor, target, reads), homeRoute) };
+  if (!known) return { action: toward(s, actor, target, reads) || null };
   const here = s.actors[actor].place;
   const open = (from, to, previous) =>
     exits(
@@ -2831,7 +2831,7 @@ export function play(
       state: s,
       error: "That play has changed. Check the cards and choose again.",
     };
-  const next = withElysiumPortraits(structuredClone(s), portraitReceipts, installLife);
+  const next = withElysiumPortraits(structuredClone(s), portraitReceipts);
   if (exact.kind === "accept") {
     if (exact.tarot !== undefined)
       acceptTarot(next, actor, exact.tarot, (text, detail) => addLog(next, "World", text, detail));

@@ -21,6 +21,7 @@ fn created(version: &str) -> World {
     game["crossings"]["pond-greek-harbor"]["discovered"] = json!(true);
     game["actors"][ELDER]["place"] = json!("greek-well");
     game["actors"][ELDER]["want"] = json!({"kind":"place","target":COURT,"since":116,"refusals":0});
+    game["actors"][ELDER]["stay"] = json!({"at":"greek-well","until":116});
     World {
         version: version.into(),
         game,

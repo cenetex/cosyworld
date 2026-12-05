@@ -2,7 +2,7 @@ import { controlledByHuman } from "../human-cast.mjs";
 import { crossings, entityActive, packDefinitions } from "../pack-registry.mjs";
 import { courseToward, transportPlace, VOYAGE } from "../pack-transport.mjs";
 import { places } from "./catalog.mjs";
-import { exits } from "./geography.mjs";
+import { exits, sailingHome } from "./geography.mjs";
 
 // Geography identifies resources beyond the attic; each real trip keeps its gates.
 export const atticInterior = (() => {
@@ -105,6 +105,9 @@ function readRouteBetween(s, from, target, actor = null) {
       }
   }
 }
+
+export const homeRoute = (s, from, target, actor) =>
+  sailingHome(() => readRouteBetween(s, from, target, actor));
 
 // Aboard a ship, reaching a dock means setting a course toward it, waiting
 // out the voyage, or stepping ashore once the ship has arrived.

@@ -5,7 +5,7 @@ use super::{
 };
 use serde_json::json;
 
-fn fixture() -> (std::path::PathBuf, rusqlite::Connection, String) {
+pub(super) fn fixture() -> (std::path::PathBuf, rusqlite::Connection, String) {
     let path =
         std::env::temp_dir().join(format!("full-card-world-{}.sqlite", crate::random_hex(12)));
     let c = store::open(&path).unwrap();
@@ -32,7 +32,7 @@ fn name_seed_reads_the_run_seed_and_falls_back_to_the_id() {
         full_world::run_seed("missing")
     );
 }
-fn body(op: &str, avatar: Option<&str>) -> full::Command {
+pub(super) fn body(op: &str, avatar: Option<&str>) -> full::Command {
     full::Command {
         op: op.into(),
         avatar: avatar.map(str::to_string),
@@ -145,7 +145,7 @@ fn a_cosmetic_upgrade_stays_with_the_passkey_in_every_world() {
     tx.execute("DELETE FROM card_full_checkpoints", []).unwrap();
     assert_eq!(full_store::world(&tx, &second, now()).unwrap(), other);
 }
-fn claim(c: &mut rusqlite::Connection, id: &str, a: usize) {
+pub(super) fn claim(c: &mut rusqlite::Connection, id: &str, a: usize) {
     let tx = c
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .unwrap();
@@ -177,7 +177,7 @@ fn full_world_has_existing_residents_and_packs_and_replays_from_seed() {
     c.execute("DELETE FROM card_full_checkpoints", []).unwrap();
     assert_eq!(full_store::world(&c, &id, now()).unwrap(), before);
 }
-fn home_action(w: &World, actor: usize, kind: &str) -> Value {
+pub(super) fn home_action(w: &World, actor: usize, kind: &str) -> Value {
     w.project(actor).unwrap()["actions"]
         .as_array()
         .unwrap()
@@ -1217,9 +1217,10 @@ fn bard_walks_to_his_want_and_replays() {
     w.game["absent"] = json!(["ada", "ash", "mara", "nell", "orin", "rue", "tavi"]);
     w.game["crossings"]["pond-greek-harbor"]["discovered"] = json!(true);
     let goal = "greek-road-thebes";
-    w.game["actors"]["greek-rhapsode"]["place"] = json!("greek-harbor");
-    w.game["actors"]["greek-rhapsode"]["want"] =
-        json!({"kind":"place","target":goal,"since":0,"refusals":0});
+    let bard = &mut w.game["actors"]["greek-rhapsode"];
+    bard["place"] = json!("greek-harbor");
+    bard["want"] = json!({"kind":"place","target":goal,"since":0,"refusals":0});
+    bard["stay"] = json!({"at":"greek-harbor","until":1});
     full_store::seed(&c, &id, &w, "bard-walk", now()).unwrap();
     for op in ["claim", "enter"] {
         full_store::commit(&c, &id, &mut w, json!({"op":op,"actor":"vale"}), now()).unwrap();

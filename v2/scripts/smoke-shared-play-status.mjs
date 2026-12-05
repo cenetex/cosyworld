@@ -278,7 +278,11 @@ async function check(width) {
     await page.screenshot({ path: resolve(output, `playing-${width}.png`) });
     await page.waitForTimeout(1500);
     assert.equal((await front()).live, true, "no step back without input");
-    // The scene has been read; the next play need not wait for it.
+    await chooseWait();
+    const during = keys.length;
+    await wait.click();
+    await until(() => keys.length > during);
+    await page.keyboard.press("Escape");
     queue = [];
     history = [{ play: key, room: "station", lines: [] }];
     assert.equal((await status()).text, "");

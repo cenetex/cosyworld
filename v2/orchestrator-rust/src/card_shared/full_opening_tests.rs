@@ -173,12 +173,7 @@ fn opening_precedes_a_guest_play_queued_at_the_same_time() {
     let first = full::take_work(&app, &id).unwrap().unwrap();
     assert_eq!(first.id, key(&id, 0));
     assert!(full::take_work(&app, &id).unwrap().is_none());
-    full::publish(&app, &id, first, Ok(words(0))).unwrap();
-    c.execute(
-        "UPDATE card_full_plays SET until_at=0 WHERE world=? AND status='playing'",
-        [&id],
-    )
-    .unwrap();
+    assert!(full::publish(&app, &id, first, Ok(words(0))).unwrap());
     let next = full::take_work(&app, &id).unwrap().unwrap();
     assert_eq!(next.id, play.key);
 }

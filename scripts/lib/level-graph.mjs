@@ -28,7 +28,7 @@ export const LATCH_KINDS = [
   "drawn",
   "home_door",
   "academy_open",
-  "portrait_ready",
+  "token_returned",
 ];
 export const LIVE_KINDS = [
   "watch_claim", "traveler_is",
@@ -118,7 +118,7 @@ const WORDS = {
   humans_at: (c, L) => `${c.minimum} travelers at ${L.place(c.place)}`,
   connected_humans: (c) => `${c.minimum} travelers connected`,
   shared_world: () => "the world is shared",
-  portrait_ready: () => "its portrait is ready",
+  token_returned: () => "its token is returned",
   trusted: (c, L) => `${L.who(c.actor)} trusts the traveler (level ${c.min})`,
   beaten: (c, L) => `${L.who(c.actor)} was beaten since nightfall`,
   level: (c, L) => `${L.who(c.actor)} has reached ${c.tier ?? `level ${c.min}`}`,

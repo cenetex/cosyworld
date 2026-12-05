@@ -70,11 +70,15 @@ locks again. Away from the bank it stays free.
 
 While the paddle lies at the landing and the Swede holds his map, the canoe is
 mended, and anyone may paddle it downriver from the landing to Black Pond. No
-canoe comes back upriver: the ship's mist is the only way in. The Swede
-keeps to River Camp until the canoe is open and he holds his pipe as well. Then
-he roams the island like any resident, with River Camp his home. No canoe
-brings him back from Black Pond, so he does not take it. Take the pipe from him
-and he walks home and stays.
+canoe comes back upriver: the ship's mist is the only way in, for players and
+residents alike. The Swede keeps to River Camp until the canoe is open and he
+holds his pipe as well. Then he roams like any resident, with River Camp his
+home. He paddles to Black Pond only while the Charybdis lies there, since the
+ship is his way back. Take the pipe from him there and he boards her and waits
+aboard. When she is at sea on a misty night, he crosses through the mist and
+walks home to River Camp. A resident going home plans through the ship's
+voyage, so a crossing from her deck that waits on night, mist or the sea
+counts as a way home (`sailingHome`).
 
 The Swede's Pipe lies somewhere on the island, cold, with sand in the bowl. He
 values it above anything else here. Given back, it stays in his hands; talk

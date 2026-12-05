@@ -56,6 +56,8 @@ pub(crate) use full::elysium_models::{
 mod full_floor;
 #[cfg(test)]
 mod full_floor_tests;
+#[cfg(test)]
+mod full_move_first_tests;
 mod full_speech;
 mod full_store;
 #[cfg(test)]

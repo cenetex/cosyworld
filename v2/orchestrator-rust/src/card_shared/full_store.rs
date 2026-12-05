@@ -291,9 +291,19 @@ pub(super) fn expire(c: &Connection, id: &str, w: &mut World, now: i64) -> Resul
         }
         c.execute("UPDATE card_full_plays SET status='cancelled' WHERE world=? AND actor=? AND status IN ('waiting','retry')",params![id,a]).map_err(sql_error)?;
     }
-    let mut q=c.prepare("SELECT id,room,result FROM card_full_plays WHERE world=? AND status='working' AND until_at<?").map_err(sql_error)?;
+    silence_working(c, id, None, now)?;
+    c.execute("UPDATE card_full_plays SET status='done' WHERE world=? AND status='playing' AND until_at<=?",params![id,now]).map_err(sql_error)?;
+    Ok(())
+}
+pub(super) fn silence_working(
+    c: &Connection,
+    id: &str,
+    actor: Option<usize>,
+    now: i64,
+) -> Result<()> {
+    let mut q=c.prepare("SELECT id,room,result FROM card_full_plays WHERE world=?1 AND status='working' AND ((?2 IS NULL AND until_at<?3) OR actor=?2)").map_err(sql_error)?;
     let interrupted = q
-        .query_map(params![id, now], |r| {
+        .query_map(params![id, actor, now], |r| {
             Ok((
                 r.get::<_, String>(0)?,
                 r.get::<_, String>(1)?,
@@ -343,10 +353,14 @@ pub(super) fn expire(c: &Connection, id: &str, w: &mut World, now: i64) -> Resul
         )
         .map_err(sql_error)?;
         // Late words for this play are dropped; its voices show "…".
-        tracing::warn!(feature = "card_voice", %play, voices = voices.len(), "shared card words lease expired");
-        crate::routes::card_game::narrative::voice_scenes::shared("expired", voices.len());
+        let end = if actor.is_some() {
+            "superseded"
+        } else {
+            "expired"
+        };
+        tracing::warn!(feature = "card_voice", %play, voices = voices.len(), end, "shared card words gave way");
+        crate::routes::card_game::narrative::voice_scenes::shared(end, voices.len());
     }
-    c.execute("UPDATE card_full_plays SET status='done' WHERE world=? AND status='playing' AND until_at<=?",params![id,now]).map_err(sql_error)?;
     Ok(())
 }
 pub(super) fn snapshot(c: &Connection, id: &str, user: &str, now: i64) -> Result<Value> {
@@ -503,7 +517,7 @@ pub(super) fn enqueue(
     if minute >= 24 || hour >= 240 || total >= 1200 {
         return Err("The table is resting for a moment. Try your play shortly.".into());
     }
-    let pending:i32=c.query_row("SELECT count(*) FROM card_full_plays WHERE world=? AND actor=? AND status IN ('waiting','retry','working','playing')",params![id,a],|r|r.get(0)).map_err(sql_error)?;
+    let pending:i32=c.query_row("SELECT count(*) FROM card_full_plays WHERE world=? AND actor=? AND status IN ('waiting','retry')",params![id,a],|r|r.get(0)).map_err(sql_error)?;
     if pending > 0 {
         return Err("Your play is already at the table.".into());
     }
@@ -521,6 +535,12 @@ pub(super) fn enqueue(
         rejections(user, true);
         return Err(error);
     }
+    silence_working(c, id, Some(a), now)?;
+    c.execute(
+        "UPDATE card_full_plays SET status='done' WHERE world=? AND actor=? AND status='playing'",
+        params![id, a],
+    )
+    .map_err(sql_error)?;
     let room = w.room(a)?;
     let count:i32=c.query_row("SELECT count(*) FROM card_full_plays WHERE world=? AND room=? AND status IN ('waiting','retry','working','playing')",params![id,room],|r|r.get(0)).map_err(sql_error)?;
     if count >= 4 {

@@ -56,11 +56,13 @@ it("anchors a resident only while its while conditions hold", () => {
   expect(released(s, id)).toBe(false);
 });
 
-it("releases a resident when its portrait is ready", () => {
-  packPeople[id].anchored = { until: [{ kind: "portrait_ready" }] };
+it("releases a resident when its token is returned, drawn or not", () => {
+  packPeople[id].anchored = { until: [{ kind: "token_returned" }] };
   const s = lifeWorld();
   expect(anchored(id, s)).toBe(true);
-  s.elysiumEncounters = { [id]: { portraitReady: true } };
+  s.elysiumEncounters = { [id]: { scatteredAt: 1 } };
+  expect(anchored(id, s)).toBe(true);
+  s.elysiumEncounters = { [id]: { scatteredAt: 1, returnedAt: 3 } };
   expect(anchored(id, s)).toBe(false);
 });
 

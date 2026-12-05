@@ -136,7 +136,6 @@ it("loads a saved personal portrait offsite and reports the decoded return once"
   const world = returnedWorld({ scatteredAt: 10, talkedAt: 11 });
   display.observe(world, "vale", null);
   expect(fetch).not.toHaveBeenCalled();
-  expect(display.note(resident)).toBe("");
 
   world.actors.vale.place = "pond";
   world.elysiumEncounters[resident] = { scatteredAt: 10, returnedAt: 14, returnedBy: "vale" };
@@ -148,7 +147,6 @@ it("loads a saved personal portrait offsite and reports the decoded return once"
   world.actors.vale.place = room;
   restored.observe(world, "vale", null);
   restored.observe(world, "vale", null);
-  expect(restored.note(resident)).toBe("Portrait pending.");
   expect(fetch).toHaveBeenCalledExactlyOnceWith(`/card-game/elysium-portrait/${resident}`, expect.objectContaining({
     credentials: "same-origin",
     method: "POST",
@@ -163,8 +161,7 @@ it("loads a saved personal portrait offsite and reports the decoded return once"
   expect(restored.ready(world)).toEqual([]);
   expect(restored.source(resident, false)).toBe(portraitSource);
   expect(restored.source(resident, true)).toBeNull();
-  expect(restored.note(resident)).toBe("");
-  expect(redraw).toHaveBeenCalledTimes(2);
+  expect(redraw).toHaveBeenCalledOnce();
 });
 
 it("keeps an earned personal portrait request on departure and aborts it on pagehide", () => {
@@ -182,11 +179,9 @@ it("keeps an earned personal portrait request on departure and aborts it on page
   display.observe(world, "vale", null);
   expect(departed.aborted).toBe(false);
   expect(fetch).toHaveBeenCalledOnce();
-  expect(display.note(resident)).toBe("Portrait pending.");
 
   events.get("pagehide")();
   expect(departed.aborted).toBe(true);
-  expect(display.note(resident)).toBe("");
   expect(display.ready(world)).toEqual([]);
   display.observe(world, "vale", null);
   expect(fetch).toHaveBeenCalledOnce();
@@ -219,21 +214,22 @@ it("clears decoded personal proof when the return receipt or run changes", async
   expect(display.source(resident, false)).toBeNull();
 });
 
-it("reports the portrait retry and stops showing it when the reward is unavailable", async () => {
+it("retries a failing portrait quietly and keeps the placeholder", async () => {
   vi.useFakeTimers();
-  vi.stubGlobal("fetch", async () => new Response(null, {
+  const fetch = vi.fn(async () => new Response(null, {
     status: 202,
     headers: { "X-Cosyworld-Portrait-Status": "retrying" },
   }));
-  const display = createElysiumPortrait(null, () => {}, "table-one");
+  vi.stubGlobal("fetch", fetch);
+  const redraw = vi.fn();
+  const display = createElysiumPortrait(null, redraw, "table-one");
   const world = returnedWorld({ scatteredAt: 10, talkedAt: 11, returnedAt: 14, returnedBy: "vale" });
   display.observe(world, "vale", null);
-  expect(display.note(resident)).toBe("Portrait pending.");
-  await vi.advanceTimersByTimeAsync(0);
-  expect(display.note(resident)).toBe("Retrying portrait.");
   await vi.advanceTimersByTimeAsync(510_000);
-  expect(display.note(resident)).toBe("Portrait unavailable.");
+  expect(fetch).toHaveBeenCalledTimes(21);
+  expect(redraw).not.toHaveBeenCalled();
   expect(display.source(resident, false)).toBeNull();
+  expect(display).not.toHaveProperty("note");
 });
 
 it.each([null, "world"])("waits for a second portrait render in table %s", async (worldId) => {
@@ -377,7 +373,6 @@ it("cools down after exhausted retries so revision bumps do not storm portrait r
   const world = returnedWorld({ scatteredAt: 10, talkedAt: 11, returnedAt: 14, returnedBy: "vale" });
   display.observe(world, "vale", null);
   await vi.advanceTimersByTimeAsync(510_000);
-  expect(display.note(resident)).toBe("Portrait unavailable.");
   const callsAfterExhaust = fetch.mock.calls.length;
 
   world.revision++;

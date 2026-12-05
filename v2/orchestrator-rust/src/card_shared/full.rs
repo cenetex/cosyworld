@@ -761,10 +761,8 @@ pub(super) fn take_work(state: &AppState, id: &str) -> Result<Option<Work>> {
     let time = now();
     let mut w = store::world(&tx, id, time)?;
     store::expire(&tx, id, &mut w, time)?;
-    // The authored world advances NPCs across rooms each turn. Serialize the
-    // entire world's turn and speech so every room sees one coherent result.
-    let busy:i32=tx.query_row("SELECT count(*) FROM card_full_plays WHERE world=? AND status IN ('working','playing')",[id],|r|r.get(0)).map_err(sql_error)?;
-    if busy > 0 {
+    let opening: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM card_full_plays WHERE world=? AND status='working' AND json_extract(command,'$.op')='opening')",[id],|r|r.get(0)).map_err(sql_error)?;
+    if opening {
         tx.commit().map_err(sql_error)?;
         return Ok(None);
     }
@@ -1018,6 +1016,23 @@ async fn voice_once(state: &AppState, id: &str) -> Result<VoiceStep> {
         Ok(Ok(TakeOutcome::Idle)) => return Ok(VoiceStep::Idle),
         _ => return Ok(VoiceStep::Idle),
     };
+    if work.context["opening"] == true {
+        voice_work(state, id, work).await?;
+        return Ok(VoiceStep::Done);
+    }
+    let state = state.clone();
+    let id = id.to_string();
+    tokio::spawn(async move {
+        let Ok(_permit) = capacity().clone().acquire_owned().await else {
+            return;
+        };
+        if let Err(error) = voice_work(&state, &id, work).await {
+            tracing::warn!(%error, "shared card words were not published");
+        }
+    });
+    Ok(VoiceStep::Done)
+}
+async fn voice_work(state: &AppState, id: &str, work: Work) -> Result<()> {
     if work.portrait_eligible {
         elysium::draw(state.clone());
     }
@@ -1046,7 +1061,7 @@ async fn voice_once(state: &AppState, id: &str) -> Result<VoiceStep> {
                     reflect::spawn(state.clone(), id.to_string(), work, &lines);
                 }
             }
-            Ok(VoiceStep::Done)
+            Ok(())
         }
         other => {
             tracing::warn!(result=?other, "shared card publication failed");

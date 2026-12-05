@@ -1250,23 +1250,6 @@
   // card-content:v2/card-game/world-life.json
   var world_life_default = globalThis.cardContent.files["v2/card-game/world-life.json"];
 
-  // v2/card-game/gate-presence.mjs
-  var gateGuardIds = () => [.../* @__PURE__ */ new Set([
-    ...Object.entries(world_life_default.residents || {}).filter(([, r]) => r.guards).map(([id]) => id),
-    ...packDefinitions.flatMap((p) => Object.values(p.factions || {}).map((f) => f.guard).filter(Boolean))
-  ])].sort();
-  var isGate = (from, to) => (world_life_default.guardable || []).some((g) => g.from === from && g.to === to || g.from === to && g.to === from);
-  function gateGuard(s, from, to, traveller = null) {
-    const gate = (world_life_default.guardable || []).find((g) => g.from === from && g.to === to || g.from === to && g.to === from);
-    if (!gate) return null;
-    const guards3 = gateGuardIds();
-    if (guards3.includes(traveller)) return null;
-    return guards3.find((id) => {
-      const a = s.actors[id];
-      return a?.place === gate.from && entityActive(s, id) && !["shade", "grave"].includes(a.fate?.state);
-    }) ?? null;
-  }
-
   // v2/card-game/faction-schema.mjs
   var record2 = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
   var owns2 = (o, key2) => record2(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
@@ -1960,7 +1943,7 @@
       case "portrait_ready":
         return s.elysiumEncounters?.[actor]?.portraitReady === true;
       case "gate_open":
-        return isGate(c.from, c.to) ? !gateGuard(s, c.from, c.to) : packRouteOpen(s, c.from, c.to);
+        return packRouteOpen(s, c.from, c.to);
       case "home_door":
         return s.doors?.[c.home] === c.place;
       // The current player carries the thing, unless another carrier is named.
@@ -2725,16 +2708,9 @@
     const place2 = itemPlace(s, id);
     return entityActive(s, place2) ? place2 : null;
   }
-  function watchDelivery(s, actor) {
-    return packPeople[actor]?.watchItem && stagedWants(s, actor).find(
-      ({ open, want }) => open && want.step?.verb === "give" && itemCopies(want.target).some((id) => s.items[id]?.holder === actor) && entityActive(s, want.step.to)
-    )?.want;
-  }
   function watchExchange(s, actor, actions, willing, conflict) {
     const id = packPeople[actor]?.watchItem;
     if (!id) return null;
-    const delivery = watchDelivery(s, actor);
-    if (delivery) return actions.find((a) => a.kind === "give" && a.target === delivery.step.to && itemCopies(delivery.target).includes(a.item) && willing(s, a));
     const item = s.items[id];
     if (s.actors[actor].want?.step?.verb === "eat") {
       if (item?.holder !== actor) return null;
@@ -2759,7 +2735,7 @@
     const roster = watchRoster();
     return roster.filter(([id, guard]) => {
       const a = s.actors[id], item = s.items[guard.watchItem];
-      return a && item && (watchDelivery(s, id)?.step.to && s.actors[watchDelivery(s, id).step.to]?.place === a.place || item.holder === a.place && item.yieldedBy !== id || item.holder === id && a.want?.step?.verb === "eat" && roster.some(
+      return a && item && (item.holder === a.place && item.yieldedBy !== id || item.holder === id && a.want?.step?.verb === "eat" && roster.some(
         ([other]) => other !== id && s.actors[other]?.place === a.place
       ));
     }).map(([id]) => id).sort();
@@ -2772,8 +2748,6 @@
       const stages = guard.wants ?? [];
       const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
       const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want.target;
-      if (stages.some(({ want }) => want.step?.verb === "give" && itemCopies(want.target).some((key2) => hands?.[key2] === id && s.items[key2]?.holder !== id)))
-        a.homeward = true;
       if (drink && itemCopies(drink).some(
         (key2) => hands?.[key2] === id && s.items[key2]?.holder !== id
       ))
@@ -2794,8 +2768,6 @@
   function walkingWatch(s, actor) {
     const guard = packPeople[actor], a = s.actors[actor];
     if (!guard?.watchItem) return false;
-    if (a.homeward) return true;
-    if (watchDelivery(s, actor)) return true;
     if (s.items[guard.watchItem]?.watchClaim === actor) return true;
     if (!guard.homeWhen || hops(guard.home, guard.homeWhen.place) <= 3)
       return false;
@@ -2961,9 +2933,6 @@
   function homeOf2(id, world) {
     const resident2 = packPeople[id], form = formHome(world, id);
     if (form || homeless(world, id)) return form;
-    const delivery = world && watchDelivery(world, id);
-    if (delivery) return world.actors[delivery.step.to].place;
-    if (world?.actors[id]?.homeward && lifeField(id, "guards")) return resident2.home;
     const next = resident2?.homeWhen;
     if (world && next && conditionsMet(world, resident2.packId, next.requires, id)) {
       const friend = world.actors[next.withActor]?.place;
@@ -2971,7 +2940,6 @@
     }
     const seeking = world && watchDestination(world, id);
     if (seeking) return seeking;
-    if (lifeField(id, "guards")) return resident2.home;
     const post = world ? factionPost(world, id) : null;
     if (post) return post.from;
     return resident2?.home ?? forest_default.people[id]?.home ?? humanAvatar(id)?.home?.id ?? null;
@@ -4818,7 +4786,7 @@
     const wantOk = (w, id) => keysOk(w, ["kind", "target", "step", "minTrust"]) && (w.minTrust === void 0 || intOk(w.minTrust, 1, 3)) && // An eat quest (rules 102): eat or drink one, somewhere, with someone.
     (w.step === void 0 || w.kind === "place" && w.step.verb === "lay" && keysOk(w.step, ["verb", "items", "finish"]) && Array.isArray(w.step.items) && intOk(w.step.items.length, 1, 3) && new Set(w.step.items).size === w.step.items.length && w.step.items.every(
       (item) => owns6(items2, item) || hub2.items.includes(item)
-    ) && (w.step.finish === void 0 || idOk4(w.step.finish)) || w.kind === "item" && avatars[id]?.watchItem && keysOk(w.step, ["verb", "to"]) && w.step.verb === "give" && w.step.to !== id && owns6(avatars, w.step.to) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns6(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns6(places2, w.step.at))) && (w.kind === "item" ? owns6(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns6(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns6(avatars, w.target) || hub2.avatars.includes(w.target)));
+    ) && (w.step.finish === void 0 || idOk4(w.step.finish)) || w.kind === "item" && keysOk(w.step, ["verb", "at", "with"]) && w.step.verb === "eat" && ["food", "drink"].some((tag) => items2[w.target]?.tags?.includes(tag)) && (w.step.with === void 0 || w.step.with !== id && (owns6(avatars, w.step.with) || hub2.avatars.includes(w.step.with))) && (w.step.at === void 0 || owns6(places2, w.step.at))) && (w.kind === "item" ? owns6(items2, w.target) || hub2.items.includes(w.target) : w.kind === "place" ? owns6(places2, w.target) || hub2.places.includes(w.target) : w.kind === "connect" ? w.target === "humans" : w.kind === "person" && w.target !== id && (owns6(avatars, w.target) || hub2.avatars.includes(w.target)));
     for (const [id, a] of Object.entries(avatars)) {
       check(
         keysOk(a, [
@@ -4893,8 +4861,8 @@
       );
       if (a.wants !== void 0) {
         check(
-          Array.isArray(a.wants) && a.wants.length >= 1 && a.wants.length <= (a.watchItem ? 5 : 3),
-          `avatar ${id} wants needs one to three staged wants, or five for a watch`
+          Array.isArray(a.wants) && a.wants.length >= 1 && a.wants.length <= (a.watchItem ? 4 : 3),
+          `avatar ${id} wants needs one to three staged wants, or four for a watch`
         );
         const stages = Array.isArray(a.wants) ? a.wants : [];
         check(distinctQuestStages(stages), `avatar ${id} wants need distinct ids and terms for stages sharing a target`);
@@ -6688,11 +6656,15 @@
       if (!returns.has(to)) returns.set(to, /* @__PURE__ */ new Set());
       returns.get(to).add(from);
     }
-    residentGuards = [.../* @__PURE__ */ new Set([...gateGuardIds(), ...Object.keys(packPeople).filter(
-      (id) => (lifeField(id, "guards") || factionOfGuard(id)) && !humanAvatar(id)
-    )])].sort();
-    guardians = residentGuards;
+    residentGuards = Object.keys(packPeople).filter(
+      (id) => (lifeField(id, "guards") || factionPosts(id).length) && !humanAvatar(id)
+    ).sort();
+    guardians = [...residentGuards, ...humanAvatarIds];
   }
+  var guardableWays = (place2) => {
+    guardData();
+    return [...guardable.get(place2) || []];
+  };
   var isGuardable = (from, to) => {
     guardData();
     return Boolean(guardable.get(from)?.has(to));
@@ -6700,7 +6672,6 @@
   var ownPost = (id) => lifeField(id, "guards") && !humanAvatar(id) ? { from: homeOf2(id), to: lifeField(id, "guards") } : null;
   function guardPost(id, s) {
     if (humanAvatar(id)) return null;
-    if (ownPost(id)) return ownPost(id);
     const posts = factionPosts(id);
     if (s && posts.length) return factionPost(s, id);
     return ownPost(id) ?? posts[0] ?? null;
@@ -6716,18 +6687,19 @@
     const way = guardedWay(from, to);
     if (!way) return null;
     const [post, beyond] = way;
-    if (isGate(post, beyond)) return gateGuard(s, from, to, traveller);
     for (const id of guardians) {
       const a = s.actors[id];
       if (id === traveller || a?.guarding !== beyond || a.place !== post || !entityActive(s, id))
         continue;
-      {
+      if (!humanAvatar(id)) {
         const person = packPeople[id];
         if (traveller && person?.passWhen && conditionsMet(s, person.packId, person.passWhen, traveller))
           continue;
         if (factionLets(s, id, post, beyond, from, traveller)) continue;
         return id;
       }
+      if (humanPresent(s, id) && !(traveller && controlledByHuman(s, traveller)))
+        return id;
     }
     return null;
   }
@@ -6736,13 +6708,17 @@
   function settleGuards(s) {
     guardData();
     for (const id of residentGuards) {
-      const a = s.actors[id], gate = (world_life_default.guardable || []).find((p) => p.from === s.actors[id]?.place), post = gate || guardPost(id, s);
+      const a = s.actors[id], post = guardPost(id, s);
       if (!a) continue;
-      if (post && a.place === post.from && entityActive(s, id) && !["shade", "grave"].includes(a.fate?.state) && (gate || !wayLifted(s, post.from, post.to) && !inStandoff(s, id) && !a.sleeping && !rival(s, id, post)))
+      if (post && a.place === post.from && entityActive(s, id) && !wayLifted(s, post.from, post.to) && !inStandoff(s, id) && !a.sleeping && !rival(s, id, post))
         a.guarding = post.to;
       else delete a.guarding;
     }
-    for (const id of humanAvatarIds) delete s.actors[id]?.guarding;
+    for (const id of humanAvatarIds) {
+      const a = s.actors[id];
+      if (a?.guarding !== void 0 && (!humanPresent(s, id) || !isGuardable(a.place, a.guarding) || inStandoff(s, id)))
+        delete a.guarding;
+    }
     return s;
   }
   function validGuard(s, places2) {
@@ -6750,8 +6726,7 @@
     for (const [id, a] of Object.entries(s.actors)) {
       if (a.guarding === void 0) continue;
       const posts = humanAvatar(id) ? [] : guardPosts(id);
-      const gate = residentGuards.includes(id) && (world_life_default.guardable || []).some((p) => p.from === a.place && p.to === a.guarding);
-      if (!Object.hasOwn(places2, a.guarding) || !gate && (posts.length ? !posts.some((post) => post.to === a.guarding) : true))
+      if (!Object.hasOwn(places2, a.guarding) || (posts.length ? !posts.some((post) => post.to === a.guarding) : !humanAvatar(id)))
         return false;
     }
     return true;
@@ -7982,7 +7957,7 @@
         const guard = def.guard && guardOf(s, def.at, def.id, actor);
         if (guard)
           return [
-            wantOf3(s, def, actor) ?? (isGate(def.at, def.id) ? null : factionLock(s, guard, def.guard.post, def.guard.beyond, actor)) ?? {
+            wantOf3(s, def, actor) ?? factionLock(s, guard, def.guard.post, def.guard.beyond, actor) ?? {
               kind: "person",
               target: guard
             }
@@ -11152,6 +11127,22 @@
       (e) => e.kind === "action" && e.actorId === actor && !e.generated
     )?.verb === "wait")
       out.push(sleep);
+    if (!conflict && !transportPlace(here) && (actor === currentActor(s) || controlledByHuman(s, actor))) {
+      const open2 = exits(s, here, actor);
+      for (const to of guardableWays(here).filter((to2) => open2.includes(to2)))
+        out.push({
+          ...offer(
+            "wait",
+            actor,
+            null,
+            to,
+            `${nameOf2(actor)} guards the way to ${nameOf2(to)}.`,
+            [actor, to]
+          ),
+          key: `guard-way:${actor}::${to}`,
+          guards: to
+        });
+    }
     for (const to of exits(s, here, actor)) {
       if (departureWaits(s, actor, to)) continue;
       if (isCourse(s, here, to, actor)) {
@@ -11823,6 +11814,7 @@
       const asleep2 = Boolean(s.actors[a.actor].sleeping);
       rest(s, a.actor, here, a.sleep);
       settleCompany(s, entityActive);
+      if (a.guards) s.actors[a.actor].guarding = a.guards;
       const learningStart2 = beginLearning2(s, a);
       if (a.actor === currentActor(s)) calm(s, here);
       const sign = !asleep2 && !a.sleep && packWaitChoice(s, a.actor, { checkReceipt: true });
@@ -11833,7 +11825,8 @@
           actorId: a.actor,
           verb: "wait",
           witnesses,
-          ...a.sleep ? { sleep: true } : {}
+          ...a.sleep ? { sleep: true } : {},
+          ...a.guards ? { guards: a.guards } : {}
         });
         if (learningStart2) recordLearning(s, a, learningStart2, s.log.at(-1));
       }
@@ -13505,7 +13498,7 @@
       }
       if (greekRevision < 51) reconcileThebanRoads(s);
       if (greekRevision < 59) settleThebanWine(s);
-      if (greekRevision < 67) {
+      if (greekRevision < 66) {
         for (const [id, a] of Object.entries(packDefinitions.find((p) => p.id === "greek-drama").avatars)) {
           const friend = a.homeWhen?.withActor;
           if (a.watchItem && friend) {

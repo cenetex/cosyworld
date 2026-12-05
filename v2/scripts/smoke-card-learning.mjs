@@ -8,6 +8,7 @@ import {
   legalActions,
   play,
   encodeSave,
+  nameOf,
 } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
 import { guardPost, settleGuards } from "../card-game/resident-guard.mjs";
@@ -184,7 +185,7 @@ try {
       await memories.getByRole("heading", { name: "Memories", exact: true }).waitFor();
       await memories.getByRole("heading", { name: latest.name, exact: true }).first().waitFor();
       await memories.getByText(latest.lines[0].text).first().waitFor();
-      if (latest.lines.some((line) => line.mentions.length))
+      if (latest.lines.some((line) => line.mentions.some((id) => line.text.includes(nameOf(id)))))
         assert((await memories.locator("p strong").count()) > 0, "names in a memory are marked");
       assert.doesNotMatch(await memories.innerText(), /The shore feels quiet|private sentinel/u);
       assert.match(await persona.innerText(), /A traveller/u);
