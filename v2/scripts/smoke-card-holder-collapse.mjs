@@ -502,7 +502,14 @@ try {
         );
         assert.equal(await action("give").count(), 1);
         await page.waitForTimeout(600);
-        await readyActionButton(page, "give").click();
+        // The receipt belongs to the new holder even if its stack is folded.
+        await Promise.all([
+          page.waitForFunction(() => {
+            const holder = document.querySelector('#hand [data-card="moth"]')?.parentElement;
+            return holder?.getAnimations().some((motion) => motion.id === "custody-arrival");
+          }),
+          readyActionButton(page, "give").click(),
+        ]);
         await settled();
         assert(
           !(await selected()).includes("lamp"),

@@ -101,14 +101,14 @@ function resolveBar() {
   }
   return bar;
 }
-const resolveWidth = (v) => `${(100 * Math.max(0, v)) / MAX_RESOLVE}%`;
+const resolveTransform = (value) => `scaleX(${Math.max(0, value) / MAX_RESOLVE})`;
 function setResolve(bar, id, value) {
   bar.dataset.resolve = String(value);
   bar.setAttribute(
     "aria-label",
     `${nameOf(id)}: ${value} of ${MAX_RESOLVE} resolve`,
   );
-  for (const layer of bar.children) layer.style.width = resolveWidth(value);
+  for (const layer of bar.children) layer.style.transform = resolveTransform(value);
 }
 
 const ICONS = {
@@ -202,13 +202,16 @@ export function createCombatView({
     setResolve(bar, id, value);
     const fill = bar.querySelector(".combat-pips-fill"),
       ghost = bar.querySelector(".combat-pips-ghost");
-    const width = resolveWidth;
     if (from === value || reduced()) return;
-    animate(fill, [{ width: width(from) }, { width: width(value) }], {
+    const frames = [
+      { transform: resolveTransform(from) },
+      { transform: resolveTransform(value) },
+    ];
+    animate(fill, frames, {
       duration: BEAT_MS.drain,
       easing: "ease-out",
     });
-    animate(ghost, [{ width: width(from) }, { width: width(value) }], {
+    animate(ghost, frames, {
       duration: BEAT_MS.drain + 250,
       delay: 300,
       easing: "ease-in-out",

@@ -61,8 +61,12 @@ export function morphFrame(was, frame, syncImage) {
 
 // The CSP drops a redrawn style attribute, so a kept card's tier goes by CSSOM.
 export function syncTier(frame, like) {
-  const tier = cardIn(like)?.style.getPropertyValue("--tier-color");
-  if (tier) cardIn(frame).style.setProperty("--tier-color", tier);
+  const next = cardIn(like), card = cardIn(frame);
+  if (next && card) {
+    const tier = next.style.getPropertyValue("--tier-color");
+    if (tier) card.style.setProperty("--tier-color", tier);
+    card.style.boxShadow = next.style.boxShadow;
+  }
   return frame;
 }
 

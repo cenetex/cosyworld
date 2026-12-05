@@ -7,7 +7,7 @@ import { act } from "./helpers/play.mjs";
 
 const greek = "greek-drama";
 const writ = "greek-creon-writ", seal = "greek-muster-seal", wreath = "greek-delphi-wreath";
-const prize = "greek-household-token", gift = "greek-heralds-wand", shovel = "greek-shovel";
+const prize = "greek-shelter-blanket", token = "greek-household-token", gift = "greek-heralds-wand", shovel = "greek-shovel";
 const king = "greek-market-neighbor", rival = "greek-oedipus-guard", creon = "greek-creon";
 const palace = "greek-palace";
 
@@ -41,10 +41,13 @@ describe("office items", () => {
     expect(packThings[writ].office).toBe(palace);
     expect(packThings[seal].office).toBe("greek-pagasae");
     expect(packThings[wreath].office).toBe("greek-ion-court");
+    expect(packThings[token].office).toBe("greek-oedipus-court");
     const s = world();
     expect(officesOf(s, creon)).toEqual([writ]);
     s.items[seal].holder = "vale";
     expect(officesOf(s, "vale")).toEqual([seal]);
+    s.items[token].holder = "vale";
+    expect(officesOf(s, "vale")).toEqual([token, seal]);
   });
 });
 

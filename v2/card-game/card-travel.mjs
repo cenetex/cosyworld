@@ -26,6 +26,19 @@ export function heldFrom(entry, cards, chosen = [], actor = null) {
 export const handedOver = (holders, id, holder) =>
   Boolean(holder) && holders.has(id) && holders.get(id) !== holder;
 
+// Only a newly recorded gift involving this player can mark a recipient.
+// The item may have moved again while a shared update was in flight.
+export function receivedGift(world, since, actor) {
+  if (since == null || world.eventSeq <= since) return null;
+  const gift = world.log.findLast((event) =>
+    event.seq > since && event.kind === "action" && !event.generated &&
+    event.verb === "give" && event.accepted === true &&
+    (event.actorId === actor || event.targetId === actor) &&
+    world.items[event.itemId]?.holder === event.targetId,
+  );
+  return gift ?? null;
+}
+
 export function travelFrames(from, to) {
   const dx = from.left - to.left,
     dy = from.top - to.top,
@@ -54,6 +67,7 @@ export const closeTiming = (leaving, swapping = false) =>
 // A handover keeps its native animation while its frame and holder survive a redraw.
 export function createHandMotions() {
   const active = new Map();
+  let arrival = null;
   const current = ({ element, holder, parent }) =>
     element.isConnected && !element.hidden && element.parentElement === parent &&
     element.dataset.holder === holder;
@@ -64,7 +78,27 @@ export function createHandMotions() {
     if (!["finished", "idle"].includes(entry.motion.playState)) entry.motion.cancel();
   };
   return {
-    values: () => [...active.values()].map(({ motion }) => motion),
+    showRecipient(world, gift, frame, { reduced, reset }) {
+      if (arrival && (
+        reset || gift || !arrival.frame.isConnected || arrival.frame.hidden ||
+        world.items[arrival.gift.itemId]?.holder !== arrival.gift.targetId
+      )) {
+        arrival.motion.cancel();
+        arrival = null;
+      }
+      if (!frame || frame.hidden || reset) return;
+      // A steady rim also works when the item is tucked under its holder.
+      const rim = { outline: "3px solid #f2c46d", outlineOffset: "-3px" };
+      const duration = TRAVEL_MS + 300;
+      const frames = reduced ? [rim, rim] : [
+        rim, { ...rim, offset: TRAVEL_MS / duration }, { ...rim, outlineColor: "transparent" },
+      ];
+      const motion = frame.animate(frames, { id: "custody-arrival", duration });
+      arrival = { frame, gift, motion };
+      const release = () => { if (arrival?.motion === motion) arrival = null; };
+      motion.finished.then(release, release);
+    },
+    values: () => [...active.values(), ...(arrival ? [arrival] : [])].map(({ motion }) => motion),
     redraw(keepFlights) {
       for (const [key, entry] of active)
         if (!keepFlights || !flying(entry)) remove(key, entry);

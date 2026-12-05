@@ -182,6 +182,15 @@ try {
       /vale-guard\.webp$/,
       "The saved standing guard selects its painting before another play",
     );
+    const valeResolve = page.locator('#cast [data-avatar="vale"] .combat-pips');
+    assert.equal(await valeResolve.getAttribute("aria-label"), "Vale: 1 of 4 resolve");
+    assert.ok(await valeResolve.evaluate((bar) => {
+      const { left, width } = bar.getBoundingClientRect();
+      return [...bar.children].every((layer) => {
+        const rect = layer.getBoundingClientRect();
+        return Math.abs(rect.left - left) < 1 && Math.abs(rect.width - width / 4) < 1;
+      });
+    }), "Both standing Resolve layers fill the leftmost segment");
     // Vale's own card alone is Brace; with the opponent it is Guard.
     await selectCard(page, opponent);
     const strikeButton = readyActionButton(page, "attack");
