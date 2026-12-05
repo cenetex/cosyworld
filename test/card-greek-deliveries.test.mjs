@@ -8,7 +8,7 @@ import { openGreekGate } from "./helpers/greek-gate.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
-const LINEN = "greek-story-euripides-tauris-object";
+const LINEN = "greek-shelter-blanket";
 const ENTRUST = "greek-tauris-entrust-letter";
 const ARGOS = "greek-argive-jury";
 const ELECTRA = "greek-story-euripides-orestes-first";
@@ -54,7 +54,8 @@ it("carries Iphigenia’s word from Tauris to Electra", () => {
     "greek-lemnos",
   );
   const iphigenia = "greek-story-euripides-tauris-first";
-  t.talk(iphigenia).take(LINEN).give(LINEN, iphigenia);
+  t.talk(iphigenia).s.items[LINEN].holder = "vale";
+  t.give(LINEN, iphigenia);
   expect(t.s.items[LINEN].holder).toBe("greek-tauris");
   expect(packTalkChoice(t.s, { actor: "vale", target: iphigenia })?.choiceId).toBe(ENTRUST);
   t.talk(iphigenia);

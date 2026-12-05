@@ -1,8 +1,10 @@
 {
   "items": {
     "greek-wool-fillets": {
-      "type": "greek-wool-bale",
+      "name": "Wool",
       "holder": "greek-cithaeron-shrine",
+      "art": "assets/greek-drama/wool.webp",
+      "seed": "A bundle of raw wool ready for the loom.",
       "home": "greek-cithaeron-shrine"
     },
     "greek-heralds-wand": {
@@ -58,18 +60,6 @@
       "home": "greek-colonus",
       "absentReturn": true
     },
-    "greek-wool-bale": {
-      "name": "Wool",
-      "holder": "greek-thetis",
-      "art": "assets/greek-drama/wool.webp",
-      "seed": "A bundle of raw wool ready for the loom.",
-      "home": "greek-thetis"
-    },
-    "greek-lustral-water": {
-      "type": "greek-water-jar",
-      "holder": "greek-delphi",
-      "home": "greek-delphi"
-    },
     "greek-healing-earth": {
       "name": "Healing Earth",
       "holder": "greek-lemnos",
@@ -88,10 +78,6 @@
       "office": "greek-pagasae",
       "art": "assets/greek-drama/muster-seal.webp",
       "seed": "A seal used to stamp the fleet’s muster orders."
-    },
-    "greek-bordered-cloak": {
-      "type": "greek-shelter-blanket",
-      "holder": "greek-trojan-camp"
     }
   }
 }

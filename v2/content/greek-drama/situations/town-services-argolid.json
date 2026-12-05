@@ -1,11 +1,5 @@
 {
   "items": {
-    "greek-argive-barley-cakes": {
-      "type": "greek-wheat",
-      "holder": "greek-argolid-road",
-      "home": "greek-argolid-road",
-      "absentReturn": true
-    }
   },
   "choices": [
     {

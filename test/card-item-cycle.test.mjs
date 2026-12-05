@@ -69,9 +69,8 @@ const unmade = (id) =>
 const outside = [
   "greek-ash-urn",
   "greek-delphi-wreath",
-  "greek-acharnae-oil",
   "greek-wine-skin",
-  "greek-trachis-linen",
+  "greek-shelter-blanket",
 ];
 const inLoop = (used) =>
   used.filter((id) => !outside.includes(id) && !unmade(id));

@@ -127,7 +127,7 @@ function expandItemTypes(pack) {
     const canonical = items[item.type];
     const stock = { ...item };
     for (const field of ITEM_IDENTITY_FIELDS)
-      if (canonical[field] !== undefined) stock[field] = canonical[field];
+      if (canonical[field] !== undefined && !(field === "name" && item.name)) stock[field] = canonical[field];
     items[id] = stock;
   }
   return { ...pack, items };

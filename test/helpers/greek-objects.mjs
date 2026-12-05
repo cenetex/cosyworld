@@ -86,6 +86,17 @@ function played(world, wanted, actor) {
 }
 
 function fetch(world, item, actor) {
+  if (world.usedUp.includes(item))
+    world = firstThatWorks(
+      world,
+      pack()
+        .choices.filter(
+          (choice) =>
+            choice.on === "wait" &&
+            choice.effects.some((e) => e.kind === "drop_item" && e.item === item),
+        )
+        .map((choice) => (w) => settleChoice(w, choice, actor)),
+    );
   const back = world.actors[actor].place;
   let holder = world.items[item].holder;
   while (world.items[holder]) holder = world.items[holder].holder;

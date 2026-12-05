@@ -33,6 +33,14 @@ const ACTOR_LISTS_SINCE = 316;
 const RIVALS_SINCE = 317;
 const listed = (node) => Array.isArray(node?.actors) ||
   (node && typeof node === "object" && Object.values(node).some(listed));
+const WAR_BOUGH_NAME_SINCE = 322;
+const unnameBoughs = (pack) => {
+  for (const war of pack.wars || []) {
+    if (war.bough === undefined) continue;
+    delete war.bough;
+    pack.items[`${war.id}-bough`].name = pack.items[war.item].name;
+  }
+};
 const unbecome = (pack) => {
   const avatars = Object.values(pack.avatars || {});
   for (const id of avatars.flatMap((a) => (a.poses || []).map((pose) => pose.becomes)).filter(Boolean))
@@ -124,6 +132,7 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
       if (version < PROPHECY_SINCE) delete a.prophesies;
       if (version < DOOM_CARD_SINCE) delete a.doomCard;
     }
+    if (version < WAR_BOUGH_NAME_SINCE) unnameBoughs(pack);
     if (version < ROAMING_SINCE && pack.recital) pack.avatars[pack.recital.actor].roamingQuest = "latest-completion";
     if (version < ACTOR_LISTS_SINCE && pack.routes) pack.routes = pack.routes.filter((r) => !listed(r));
     if (version < RIVALS_SINCE)

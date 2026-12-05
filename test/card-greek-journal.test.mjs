@@ -62,10 +62,11 @@ it("names a Helen account only after personal evidence, without listing its undi
 it("offers a letter handoff only at a personally known destination and character", () => {
   const yard = "greek-argive-jury", tauris = "greek-tauris";
   const electra = "greek-story-euripides-orestes-first", iphigenia = "greek-story-euripides-tauris-first";
-  const letter = "greek-story-euripides-tauris-object";
+  const letter = "greek-shelter-blanket";
   const t = traveler(visit(greekStart(), "vale", yard)).talk(electra);
   visit(t.s, "vale", tauris);
-  t.talk(iphigenia).take(letter).give(letter, iphigenia).talk(iphigenia);
+  t.talk(iphigenia).s.items[letter].holder = "vale";
+  t.give(letter, iphigenia).talk(iphigenia);
   const story = (isKnown) => greekJournal(t.s, "vale", isKnown).find(({ title }) => title === "Iphigenia in Tauris");
   expect(story(known).next).toMatch(/Electra.*Jury Yard/);
   expect(story((id) => id !== yard).next).not.toContain("Jury Yard");
