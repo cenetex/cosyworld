@@ -27,6 +27,7 @@ const DOOM_CARD_SINCE = 280;
 const TOKEN_RETURNED_SINCE = 289;
 const BECOMES_SINCE = 298;
 const LAST_WALK_SINCE = 300;
+const MUTE_MOVEMENT_SINCE = 308;
 const unbecome = (pack) => {
   const avatars = Object.values(pack.avatars || {});
   for (const id of avatars.flatMap((a) => (a.poses || []).map((pose) => pose.becomes)).filter(Boolean))
@@ -42,7 +43,7 @@ const unform = (pack) => {
   for (const [id, a] of Object.entries(pack.avatars || {})) {
     if (formed(a.appearsWhen)) a.appearsWhen = [{ kind: "flag", key: `${id}-formed`, value: true }];
     if (a.poses) {
-      a.poses = a.poses.filter((pose) => pose.at !== undefined);
+      a.poses = a.poses.filter((pose) => pose.at !== undefined && !formed(pose.requires));
       if (!a.poses.length) delete a.poses;
     }
   }
@@ -105,6 +106,8 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
     for (const a of Object.values(pack.avatars || {})) {
       if (version < TOKEN_RETURNED_SINCE && a.anchored?.until?.[0]?.kind === "token_returned")
         a.anchored.until = [{ kind: "portrait_ready" }];
+      if (version < MUTE_MOVEMENT_SINCE)
+        for (const pose of a.poses || []) if (pose.expression === "movement") delete pose.expression;
       if (version < PROPHECY_SINCE) delete a.prophesies;
       if (version < DOOM_CARD_SINCE) delete a.doomCard;
     }

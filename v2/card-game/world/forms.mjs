@@ -70,7 +70,11 @@ export const formHome = (world, id) => {
   return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
 };
 export const homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
-export const fateTraits = (world, id) => ({ ...curseForm(world, id), ...residentForm(world, id) });
+export function fateTraits(world, id) {
+  const traits = { ...curseForm(world, id), ...residentForm(world, id) };
+  if (traits.unbelieved) traits.expression ??= "emoji";
+  return traits;
+}
 export const voiced = (world, id, profile) => {
   const expression = fateTraits(world, id).expression;
   return expression && profile ? { ...profile, expression } : profile;

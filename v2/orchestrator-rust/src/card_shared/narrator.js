@@ -24037,7 +24037,7 @@
         schemaVersion: 1,
         id: "lonely-forest",
         packId: "cosyworld.lonely-forest",
-        revision: 5,
+        revision: 6,
         name: "Lonely Forest",
         description: "Tea beneath the oak. A household task leads through the rain, along a watched path, and home with a story.",
         tone: "Plain words, useful work, distinct personalities, and gradual discovery of a shared living mind. Warmth comes from the kettle, the hearth and care for returning travelers.",
@@ -24108,6 +24108,19 @@
             seed: "Skull, a wolf.",
             expression: "movement",
             portrait: "assets/lonely-forest/skull.png",
+            poses: [
+              {
+                portrait: "assets/lonely-forest/skull.png",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "skull",
+                    min: 0
+                  }
+                ],
+                expression: "movement"
+              }
+            ],
             tastes: {
               likes: "Clear pawprints and a safe way home",
               sore: "Noise that hides footsteps",
@@ -28742,23 +28755,25 @@
   }
   function poseFormOk(p, { place, seed, want, avatar }) {
     if (!isForm(p)) return true;
-    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || p.expression === "emoji") && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
   }
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
 
   // v2/card-game/world/fates.mjs
+  var CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
+  var canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
   var CURSE_FORMS = {
     blind: { senses: ["blind"] },
     death: {},
-    mute: { expression: "emoji" },
+    mute: { expression: "movement" },
     exile: { exile: true },
-    unbelieved: { unbelieved: true },
+    raving: { expression: "emoji", unbelieved: true },
     mad: { mad: true }
   };
   var curseForm = (world, id) => {
     const curse = world?.actors?.[id]?.curse;
-    return curse && Object.hasOwn(curse, "landed") ? CURSE_FORMS[curse.fate] : null;
+    return curse && Object.hasOwn(curse, "landed") ? CURSE_FORMS[canonicalFate(curse.fate)] : null;
   };
 
   // v2/card-game/world/forms.mjs
@@ -28775,7 +28790,11 @@
     return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
   };
   var homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
-  var fateTraits = (world, id) => ({ ...curseForm(world, id), ...residentForm(world, id) });
+  function fateTraits(world, id) {
+    const traits = { ...curseForm(world, id), ...residentForm(world, id) };
+    if (traits.unbelieved) traits.expression ??= "emoji";
+    return traits;
+  }
 
   // v2/card-game/want-talk.mjs
   var authoredWant = (id) => forest_default.people[id]?.want || packPeople[id]?.want || null;
@@ -33511,6 +33530,37 @@
     return true;
   }
 
+  // v2/card-game/world/fate-cards.mjs
+  function formFates(form) {
+    if (!form) return [];
+    const fates = [];
+    if (form.senses?.includes("blind")) fates.push("blind");
+    if (form.fate === "shade" || form.lastWalk) fates.push("death");
+    if (form.expression === "movement") fates.push("mute");
+    if (form.exile) fates.push("exile");
+    if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
+    if (form.mad) fates.push("mad");
+    return fates;
+  }
+  function activeFates(world, id) {
+    const actor2 = world.actors[id];
+    const fates = formFates(residentForm(world, id));
+    if (actor2.curse?.landed !== void 0) fates.push(canonicalFate(actor2.curse.fate));
+    if (actor2.doom || actor2.fate) fates.push("death");
+    return fates;
+  }
+  function validFateCards(world, id) {
+    const cards = world.actors[id].fateCards;
+    if (cards === void 0) return true;
+    if (!cards || typeof cards !== "object" || Array.isArray(cards)) return false;
+    const active = activeFates(world, id);
+    return Object.entries(cards).every(
+      ([fate, turn]) => CURSES.includes(fate) && Number.isSafeInteger(turn) && turn >= 0 && turn <= world.turn && (active.includes(fate) || wasOf(world, id).some(
+        (source2) => packPeople[source2]?.poses?.some((pose) => formFates(pose).includes(fate))
+      ))
+    );
+  }
+
   // v2/card-game/moved-homes.json
   var moved_homes_default = {
     "elysium-wayfinder": "station",
@@ -34510,6 +34560,7 @@
       return active.get(id);
     };
     for (const [id, a] of Object.entries(s.actors)) {
+      if (!validFateCards(s, id)) fail(`actor:${id}:fate-cards`);
       if (!validVisitSpeech(a, s.turn)) fail(`actor:${id}:speech`);
       if (!validTrust(s.actors, id, a.trust, actorIds3.length)) fail(`actor:${id}:trust`);
       if (!Object.hasOwn(places, a.place) || !inPlay(a.place) && inPlay(id) || !Number.isSafeInteger(a.crossed) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(

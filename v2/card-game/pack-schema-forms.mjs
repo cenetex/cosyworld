@@ -31,7 +31,7 @@ export function poseFormOk(p, { place, seed, want, avatar }) {
         new Set(p.senses).size === p.senses.length &&
         p.senses.every((sense) => FORM_SENSES.includes(sense)))) &&
     (p.fate === undefined || (p.fate === "shade" && p.home !== undefined)) &&
-    (p.expression === undefined || p.expression === "emoji") &&
+    (p.expression === undefined || ["emoji", "movement"].includes(p.expression)) &&
     (p.next === undefined || p.next === true) &&
     (p.becomes === undefined || avatar(p.becomes)) &&
     ["exile", "unbelieved", "mad"].every((key) => p[key] === undefined || p[key] === true) &&

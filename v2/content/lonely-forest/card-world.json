@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "lonely-forest",
   "packId": "cosyworld.lonely-forest",
-  "revision": 5,
+  "revision": 6,
   "name": "Lonely Forest",
   "description": "Tea beneath the oak. A household task leads through the rain, along a watched path, and home with a story.",
   "tone": "Plain words, useful work, distinct personalities, and gradual discovery of a shared living mind. Warmth comes from the kettle, the hearth and care for returning travelers.",
@@ -63,6 +63,7 @@
       "seed": "Skull, a wolf.",
       "expression": "movement",
       "portrait": "assets/lonely-forest/skull.png",
+      "poses": [{"portrait": "assets/lonely-forest/skull.png", "requires": [{"kind": "level", "actor": "skull", "min": 0}], "expression": "movement"}],
       "tastes": {
         "likes": "Clear pawprints and a safe way home",
         "sore": "Noise that hides footsteps",

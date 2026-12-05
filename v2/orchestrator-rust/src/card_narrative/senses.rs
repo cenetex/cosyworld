@@ -5,7 +5,7 @@ const SENSES: [&str; 1] = ["blind"];
 
 pub(super) fn valid(entity: &Entity) -> bool {
     let voice = entity.expression.as_deref();
-    (voice.is_none() || (voice == Some("emoji") && kind(&entity.id, "avatar")))
+    (voice.is_none() || (matches!(voice, Some("emoji" | "movement")) && kind(&entity.id, "avatar")))
         && (entity.senses.is_empty()
             || (kind(&entity.id, "avatar")
                 && entity.senses.len() <= SENSES.len()

@@ -315,7 +315,7 @@ export function knownActors(world, place) {
   if (!reads) return readKnownActors(world);
   return (reads.knownActors ??= readKnownActors(world)).slice();
 }
-
+import { settleFateCards, validFateCards } from "./world/fate-cards.mjs";
 import { createWorld, seedRun } from "./world/create.mjs";
 import { settleAcademy, validAcademy } from "./world/academy.mjs";
 import { hostile } from "./world/factions.mjs";
@@ -765,6 +765,7 @@ export function holdChoice(s, actor, choice) {
   );
   settleGuards(s);
   settleStationExits(s);
+  settleFateCards(s, before);
   validateWorld(s);
 }
 import {
@@ -2489,6 +2490,7 @@ export function play(
     settleStationExits(next);
     settleAcademy(s, next);
     settleQuests(next);
+    settleFateCards(next, s);
     validateWorld(next);
     return { ok: true, state: next };
   }
@@ -2513,6 +2515,7 @@ export function play(
       if (!exact.box && !exact.place) lapseOffer(next, actor);
     }
     next.revision += 1;
+    settleFateCards(next, s);
     validateWorld(next);
     return { ok: true, state: next };
   }
@@ -2670,13 +2673,7 @@ export function play(
   settleHomeLevels(next, exits);
   // A round of waits still ends a standoff nobody would carry on.
   settleStandoffs(next);
-  settleArcana(
-    next,
-    actor,
-    s.eventSeq ?? s.log.length,
-    (text, detail) => addLog(next, "World", text, detail),
-    s,
-  );
+  settleArcana(next, actor, s.eventSeq ?? s.log.length, (text, detail) => addLog(next, "World", text, detail), s);
   settleSealedItems(next, nameOf, worldLine);
   settleGuards(next);
   settleCompany(next, entityActive);
@@ -2702,6 +2699,7 @@ export function play(
   settleQuests(next);
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
+  settleFateCards(next, s);
   validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;
@@ -2974,6 +2972,7 @@ export function validateWorld(s) {
     return active.get(id);
   };
   for (const [id, a] of Object.entries(s.actors)) {
+    if (!validFateCards(s, id)) fail(`actor:${id}:fate-cards`);
     if (!validVisitSpeech(a, s.turn)) fail(`actor:${id}:speech`);
     if (!validTrust(s.actors, id, a.trust, actorIds.length)) fail(`actor:${id}:trust`);
     if (

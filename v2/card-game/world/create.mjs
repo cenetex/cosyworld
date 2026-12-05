@@ -11,6 +11,7 @@ import { validSeed } from "../pack-specials.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { settleGuards } from "../resident-guard.mjs";
 import { seedCallLead } from "../quest-call.mjs";
+import { settleFateCards } from "./fate-cards.mjs";
 import { scatterWayfinder } from "./elysium-travel.mjs";
 import { homesMoved } from "./moved-homes.mjs";
 import {
@@ -67,6 +68,7 @@ export function createWorld({ opening = false, packScopes = {}, seed } = {}) {
   settleHeldItems(world);
   settleLamp(world);
   settleStationExits(world);
+  settleFateCards(world);
   return world;
 }
 

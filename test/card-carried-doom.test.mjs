@@ -12,10 +12,12 @@ describe("a doom carried from the account", () => {
   it("joins the world on the avatar, the lowest tier kept", () => {
     const world = joined({ doom: 2 });
     expect(world.actors.mara.doom).toMatchObject({ tier: 2 });
+    expect(world.actors.mara.fateCards).toEqual({ death: world.turn });
     const again = dispatchShared({ world, op: "join", actor: "mara", claimed: ["vale", "mara"], present: ["vale", "mara"], progress: { doom: 4 } }).world;
     expect(again.actors.mara.doom.tier).toBe(2);
     const lower = dispatchShared({ world: again, op: "join", actor: "mara", claimed: ["vale", "mara"], present: ["vale", "mara"], progress: { doom: 1, upgrades: ["scarf"] } }).world;
     expect(lower.actors.mara.doom.tier).toBe(1);
+    expect(lower.actors.mara.fateCards).toEqual(world.actors.mara.fateCards);
     expect(lower.actors.mara.upgrades).toContain("scarf");
   });
 
