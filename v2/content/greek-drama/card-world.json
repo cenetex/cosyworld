@@ -10444,10 +10444,6 @@
           "to": "greek-argos-sanctuary"
         },
         {
-          "from": "greek-road-athens-eleusis",
-          "to": "greek-eleusis"
-        },
-        {
           "from": "greek-road-sacred-way",
           "to": "greek-delphi"
         },
