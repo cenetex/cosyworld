@@ -4,6 +4,7 @@ import { packDefinitions, packThings } from "../v2/card-game/pack-registry.mjs";
 import { homesMoved, moveHomes } from "../v2/card-game/world/moved-homes.mjs";
 import { useUp } from "../v2/card-game/item-use.mjs";
 import moved from "../v2/card-game/moved-homes.json" with { type: "json" };
+import merged from "../v2/card-game/merged-items.json" with { type: "json" };
 import { movedHomes } from "../v2/scripts/list-moved-homes.mjs";
 import { reload } from "./helpers/play.mjs";
 
@@ -52,6 +53,10 @@ describe("an item whose authored home changed moves once in a saved world", () =
   it("marks a new world with every move the content names", () => {
     expect(fresh.homesMoved).toEqual(Object.keys(shipped).sort());
     for (const [id, home] of Object.entries(shipped)) {
+      if (Object.hasOwn(merged, id)) {
+        expect(fresh.items[merged[id]], id).toBeTruthy();
+        continue;
+      }
       expect(packThings[id]?.holder ?? fresh.items[id]?.holder, id).toBeTruthy();
       expect(home, id).not.toBe(packThings[id]?.holder);
     }
