@@ -1,34 +1,118 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import "./helpers/still-cast.mjs";
-import {
-  createWorld,
-  decodeSave,
-  encodeSave,
-  legalActions,
-  play,
-  wantAPI,
-} from "../v2/card-game/world.mjs";
-import {
-  installWants,
-  refuseWant,
-  settleWants,
-  stagedNext,
-  stagedOrder,
-} from "../v2/card-game/want.mjs";
-import { revealed, stagedWants } from "../v2/card-game/want-talk.mjs";
-import {
-  packDefinition,
-  packDefinitions,
-  packPeople,
-  validatePackDefinition,
-} from "../v2/card-game/pack-registry.mjs";
-import { packProblems, packWarnings } from "../v2/card-game/pack-schema.mjs";
-import { authoredWant } from "../v2/card-game/want-talk.mjs";
 
-// Staged wants (rules 133), made from Ismene in memory: a resident carries a
-// short list of wants, each with a condition, read fresh and never saved.
-const R = "greek-ismene",
-  gate = "greek-gate";
+vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
+  const real = await importOriginal();
+  const thing = (name, holder) => ({
+    name,
+    text: `${name}.`,
+    holder,
+    persona: `${name}.`,
+    art: "assets/sw-pack/i.png",
+  });
+  const spot = (name, exits) => ({
+    name,
+    text: `${name}.`,
+    persona: `${name}.`,
+    exits,
+    backdrop: "assets/sw-pack/p.png",
+  });
+  const person = (name, home, extra = {}) => ({
+    name,
+    text: `${name}.`,
+    place: home,
+    home,
+    seed: `${name}.`,
+    portrait: "assets/sw-pack/a.png",
+    tastes: { likes: "quiet", sore: "noise", reason: "Quiet." },
+    ...extra,
+  });
+  const stagedPack = {
+    schemaVersion: 1,
+    id: "sw-pack",
+    packId: "cosyworld.sw-pack",
+    revision: 1,
+    name: "Staged Want Pack",
+    description: "Invented pack for staged want rules.",
+    entry: "sw-gate",
+    places: {
+      "sw-gate": spot("Sw Gate", ["sw-hall", "sw-yard"]),
+      "sw-hall": spot("Sw Hall", ["sw-gate"]),
+      "sw-yard": spot("Sw Yard", ["sw-gate"]),
+    },
+    avatars: {
+      "sw-hero": person("Hero", "sw-gate", {
+        wants: [
+          {
+            want: { kind: "place", target: "sw-hall" },
+            when: [{ kind: "flag", key: "sw-flag-a", value: true }],
+          },
+          { want: { kind: "item", target: "sw-shovel" } },
+        ],
+      }),
+      "sw-guard": person("Guard", "sw-gate", {
+        want: { kind: "place", target: "sw-hall" },
+      }),
+      "sw-baker": person("Baker", "sw-yard"),
+    },
+    items: {
+      "sw-figs": thing("Test Figs", "sw-yard"),
+      "sw-shovel": thing("Test Shovel", "sw-hall"),
+      "sw-skin": thing("Test Skin", "sw-yard"),
+    },
+    crossings: [
+      { id: "station-sw-gate", from: "station", to: "sw-gate", travelers: "any", travel: "through the gate", requires: [] },
+      { id: "sw-gate-station", from: "sw-gate", to: "station", travelers: "any", travel: "back to station", requires: [] },
+    ],
+    choices: [
+      {
+        id: "sw-set-flags",
+        on: "talk",
+        subject: "sw-baker",
+        at: "sw-yard",
+        label: "Note",
+        text: "Noted.",
+        effects: [
+          { kind: "set_flag", key: "sw-flag-a", value: true },
+          { kind: "set_flag", key: "sw-flag-b", value: true },
+          { kind: "set_flag", key: "sw-flag-c", value: true },
+        ],
+      },
+    ],
+    bridge: { id: "shore-sw-pack", description: "Invented." },
+  };
+  return {
+    default: {
+      ...real.default,
+      packs: [...real.default.packs, stagedPack],
+    },
+  };
+});
+
+const { createWorld, decodeSave, encodeSave, legalActions, play, wantAPI } =
+  await import("../v2/card-game/world.mjs");
+const { installWants, refuseWant, settleWants, stagedNext, stagedOrder } =
+  await import("../v2/card-game/want.mjs");
+const { authoredWant, revealed, stagedWants } = await import(
+  "../v2/card-game/want-talk.mjs"
+);
+const { packDefinition, packPeople, validatePackDefinition } = await import(
+  "../v2/card-game/pack-registry.mjs"
+);
+const { packProblems, packWarnings } = await import(
+  "../v2/card-game/pack-schema.mjs"
+);
+
+const PACK = "sw-pack",
+  R = "sw-hero",
+  GUARD = "sw-guard",
+  BAKER = "sw-baker",
+  gate = "sw-gate",
+  hall = "sw-hall",
+  yard = "sw-yard",
+  FIGS = "sw-figs",
+  SHOVEL = "sw-shovel",
+  SKIN = "sw-skin";
 const saved = { want: packPeople[R].want, wants: packPeople[R].wants };
 const restore = () => {
   if (saved.want === undefined) delete packPeople[R].want;
@@ -46,46 +130,40 @@ const place = (target, when) => ({
   ...(when ? { when } : {}),
 });
 const flag = (key) => [{ kind: "flag", key, value: true }];
-const WRITTEN = [
-  "greek-burial-performed",
-  "greek-polynices-veiled",
-  "greek-polynices-anointed",
-];
+const WRITTEN = ["sw-flag-a", "sw-flag-b", "sw-flag-c"];
 const stage = (...wants) => {
   delete packPeople[R].want;
   packPeople[R].wants = wants;
 };
 const world = (seed = 7, turn = 0) => {
-  const s = createWorld({ seed, packScopes: { "greek-drama": "full" } });
+  const s = createWorld({ seed });
   s.turn = turn;
   return s;
 };
-const setFlag = (s, key) => (s.packs["greek-drama"].flags[key] = true);
+const setFlag = (s, key) => (s.packs[PACK].flags[key] = true);
 const termsOf = (w) => w && [w.kind, w.target];
 
 describe("schema", () => {
   const attempt = (patch) => {
-    const p = structuredClone(packDefinition("greek-drama"));
-    delete p.items["greek-household-token"].teachesQuest;
-    delete p.items["greek-household-token"].questReadText;
+    const p = structuredClone(packDefinition(PACK));
     patch(p.avatars[R]);
     return validatePackDefinition(p);
   };
   it("accepts one to three staged wants and the single want as before", () => {
-    expect(() => validatePackDefinition(packDefinition("greek-drama"))).not.toThrow();
+    expect(() => validatePackDefinition(packDefinition(PACK))).not.toThrow();
     for (const n of [1, 2, 3])
       expect(() =>
         attempt((a) => {
           delete a.want;
           a.wants = Array.from({ length: n }, (_, i) =>
-            place(i ? "greek-courtyard" : "greek-sanctuary", flag(WRITTEN[i])),
+            place(i ? yard : hall, flag(WRITTEN[i])),
           );
         }),
       ).not.toThrow();
   });
   it("rejects four, none, both forms, and unknown fields", () => {
     const wants = (n) =>
-      Array.from({ length: n }, () => place("greek-sanctuary"));
+      Array.from({ length: n }, () => place(hall));
     expect(() =>
       attempt((a) => {
         delete a.want;
@@ -100,7 +178,7 @@ describe("schema", () => {
     ).toThrow();
     expect(() =>
       attempt((a) => {
-        a.want = place("greek-sanctuary").want;
+        a.want = place(hall).want;
         a.wants = wants(1);
       }),
     ).toThrow(
@@ -109,7 +187,7 @@ describe("schema", () => {
     expect(() =>
       attempt((a) => {
         delete a.want;
-        a.wants = [{ ...place("greek-sanctuary"), order: 1 }];
+        a.wants = [{ ...place(hall), order: 1 }];
       }),
     ).toThrow();
   });
@@ -119,35 +197,33 @@ describe("schema", () => {
         delete a.want;
         a.wants = [entry];
       });
-    expect(() => one(item("greek-figs", { minTrust: 3 }))).not.toThrow();
-    expect(() => one(item("greek-figs", { minTrust: 4 }))).toThrow();
-    expect(() => one(item("greek-nowhere"))).toThrow();
+    expect(() => one(item(FIGS, { minTrust: 3 }))).not.toThrow();
+    expect(() => one(item(FIGS, { minTrust: 4 }))).toThrow();
+    expect(() => one(item("sw-nowhere"))).toThrow();
   });
   it("reads when from saved world facts, never a traveler", () => {
     const when = (conditions) =>
       attempt((a) => {
         delete a.want;
-        a.wants = [place("greek-sanctuary", conditions)];
+        a.wants = [place(hall, conditions)];
       });
     expect(() => when(flag(WRITTEN[0]))).not.toThrow();
     expect(() =>
-      when([{ kind: "holding", item: "greek-figs", actor: "greek-baker" }]),
+      when([{ kind: "holding", item: FIGS, actor: BAKER }]),
     ).not.toThrow();
     for (const kind of [
       { kind: "trusted", actor: R, min: 1 },
-      { kind: "talked", person: "greek-guard" },
-      { kind: "holding", item: "greek-figs", role: "actor" },
+      { kind: "talked", person: GUARD },
+      { kind: "holding", item: FIGS, role: "actor" },
       { kind: "not", condition: { kind: "trusted", actor: R, min: 1 } },
     ])
       expect(() => when([kind])).toThrow(/has no traveler/u);
     expect(() => when([])).toThrow();
   });
   it("warns, without failing, when a give choice takes a staged gift", () => {
-    const p = structuredClone(packDefinition("greek-drama"));
-    delete p.items["greek-household-token"].teachesQuest;
-    delete p.items["greek-household-token"].questReadText;
+    const p = structuredClone(packDefinition(PACK));
     delete p.avatars[R].want;
-    p.avatars[R].wants = [item("greek-figs")];
+    p.avatars[R].wants = [item(FIGS)];
     p.choices.push({
       id: "test-give-figs",
       on: "give",
@@ -155,29 +231,24 @@ describe("schema", () => {
       at: gate,
       label: "Give",
       text: "Thanks.",
-      requires: [{ kind: "holding", item: "greek-figs", role: "actor" }],
+      requires: [{ kind: "holding", item: FIGS, role: "actor" }],
       effects: [{ kind: "set_flag", key: "t", value: true }],
     });
     expect(packProblems(p, {})).not.toContain(expect.stringMatching(/staged/u));
-    const before = new Set(packWarnings(packDefinition("greek-drama")));
-    expect(packWarnings(p).filter((w) => !before.has(w))).toEqual([
+    expect(packWarnings(p)).toEqual([
       expect.stringMatching(
-        /test-give-figs intercepts the Give of greek-figs/u,
+        /test-give-figs intercepts the Give of sw-figs/u,
       ),
     ]);
-    expect(
-      packWarnings(packDefinition("greek-drama")).filter(
-        (w) => !/choice greek-story-[\w-]+ uses up greek-[\w-]+ for good, which closes /u.test(w),
-      ),
-    ).toEqual([]);
+    expect(packWarnings(packDefinition(PACK))).toEqual([]);
   });
 });
 
 describe("selection", () => {
   it("installs an eligible entry, and none whose when does not hold", () => {
-    stage(item("greek-figs", {}, flag("a")), item("greek-shovel"));
+    stage(item(FIGS, {}, flag("a")), item(SHOVEL));
     const s = world();
-    expect(termsOf(s.actors[R].want)).toEqual(["item", "greek-shovel"]);
+    expect(termsOf(s.actors[R].want)).toEqual(["item", SHOVEL]);
     expect(Object.keys(s.actors[R].want).sort()).toEqual([
       "kind",
       "refusals",
@@ -191,7 +262,7 @@ describe("selection", () => {
     expect(s.actors[R].want).toBeTruthy();
   });
   it("is unordered: the pick varies with the seed and the day, and is stable within them", () => {
-    stage(item("greek-figs"), item("greek-shovel"));
+    stage(item(FIGS), item(SHOVEL));
     const pick = (seed, turn) => {
       const s = world(seed, turn);
       return stagedNext(s, R)?.target;
@@ -214,7 +285,7 @@ describe("selection", () => {
     expect([b, a, c].sort(stagedOrder)).toEqual([c, a, b]);
   });
   it("takes the next eligible staged want when one is met, not a drawn one or contentment", () => {
-    stage(item("greek-figs"), item("greek-shovel"), item("greek-wine-skin"));
+    stage(item(FIGS), item(SHOVEL), item(SKIN));
     const s = world();
     const first = s.actors[R].want;
     s.items[first.target].holder = R;
@@ -231,16 +302,16 @@ describe("selection", () => {
     expect(stagedNext(s, R)?.target).not.toBe(first.target);
   });
   it("falls back to content and a drawn want once no staged entry is eligible", () => {
-    stage(item("greek-shovel"));
+    stage(item(SHOVEL));
     const s = world();
-    expect(s.actors[R].want.target).toBe("greek-shovel");
-    s.items["greek-shovel"].holder = R;
+    expect(s.actors[R].want.target).toBe(SHOVEL);
+    s.items[SHOVEL].holder = R;
     settleWants(s, [R], wantAPI(s));
     expect(s.actors[R].want).toBeNull();
     expect(s.actors[R].content).toBe(true);
   });
   it("keeps a refused staged want", () => {
-    stage(item("greek-figs"), item("greek-shovel"));
+    stage(item(FIGS), item(SHOVEL));
     const s = world();
     const held = s.actors[R].want.target;
     refuseWant(s, R, held, wantAPI(s));
@@ -250,9 +321,9 @@ describe("selection", () => {
     expect(s.actors[R].want.target).toBe(held);
   });
   it("saves nothing new: only the want, and a reload agrees", () => {
-    stage(item("greek-figs"), item("greek-shovel"), item("greek-wine-skin"));
+    stage(item(FIGS), item(SHOVEL), item(SKIN));
     const s = world();
-    const legacy = { ...world().actors["greek-guard"], level: packPeople[R].levelAtHome };
+    const legacy = { ...world().actors[GUARD], level: packPeople[R].levelAtHome };
     const extra = Object.keys(s.actors[R]).filter(
       (key) => !Object.hasOwn(legacy, key),
     );
@@ -263,38 +334,32 @@ describe("selection", () => {
   });
   it("leaves a resident with one want exactly as before", () => {
     const fresh = world();
-    for (const pack of packDefinitions) {
-      for (const [id, person] of Object.entries(pack.avatars)) {
-        if (person.wants) expect(person.want, id).toBeUndefined();
-        expect(stagedWants(fresh, id).length, id).toBe(
-          person.wants?.length ?? (person.want ? 1 : 0),
-        );
-      }
+    for (const [id, person] of Object.entries(packDefinition(PACK).avatars)) {
+      if (person.wants) expect(person.want, id).toBeUndefined();
+      expect(stagedWants(fresh, id).length, id).toBe(
+        person.wants?.length ?? (person.want ? 1 : 0),
+      );
     }
     const s = world();
-    const one = Object.keys(packPeople).find(
-      (id) => packPeople[id].want?.kind === "place" && !packPeople[id].want.step,
-    );
+    const one = GUARD;
     expect(termsOf(s.actors[one].want)).toEqual(termsOf(authoredWant(one)));
     s.actors[one].place = authoredWant(one).target;
-    if (authoredWant(one).kind === "place") {
-      settleWants(s, [one], wantAPI(s));
-      expect(s.actors[one].content).toBe(true);
-    }
+    settleWants(s, [one], wantAPI(s));
+    expect(s.actors[one].content).toBe(true);
   });
 });
 
 describe("a bond through staged gifts", () => {
   it("raises trust by a plain Give at each stage, and takes a want once its minTrust is met", () => {
     stage(
-      item("greek-wine-skin"),
-      item("greek-shovel", { minTrust: 1 }),
-      item("greek-figs", { minTrust: 2 }),
+      item(SKIN),
+      item(SHOVEL, { minTrust: 1 }),
+      item(FIGS, { minTrust: 2 }),
     );
     let s = world();
     s.actors.vale.place = packPeople[R].home;
     s.actors[R].place = packPeople[R].home;
-    s.packs["greek-drama"].met[R] = 0;
+    s.packs[PACK].met[R] = 0;
     for (const kept of Object.values(s.items))
       if (kept.holder === R) kept.holder = packPeople[R].home;
     const trusts = [];
