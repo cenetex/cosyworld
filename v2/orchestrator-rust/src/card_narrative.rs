@@ -2384,6 +2384,22 @@ pub(crate) mod tests {
         ]})).unwrap()
     }
     #[test]
+    fn fate_avatars_are_cards_a_scene_may_name_or_conceal() {
+        let mut scene = context();
+        scene.speakers = vec!["vale".into(), "fate-death".into()];
+        scene.entities[3] = serde_json::from_value(json!({"id":"fate-death","facts":[],
+            "desire":{"items":[],"avatars":[]},"memories":[],"previous":null}))
+        .unwrap();
+        scene.concealed = ["blind", "mute", "exile", "raving", "mad"]
+            .map(|fate| format!("fate-{fate}"))
+            .into();
+        assert!(valid(&scene));
+        assert!(kind("fate-death", "avatar"));
+        scene.concealed.push("fate:vale:mute:0".into());
+        assert!(!valid(&scene));
+    }
+
+    #[test]
     fn witnessed_battle_facts_reach_the_personal_prompt() {
         let mut c = context();
         for entity in &mut c.entities {
