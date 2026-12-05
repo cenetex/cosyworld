@@ -21439,7 +21439,7 @@
       "schemaVersion": 1,
       "id": "lonely-forest",
       "packId": "cosyworld.lonely-forest",
-      "revision": 7,
+      "revision": 8,
       "name": "Lonely Forest",
       "description": "Tea beneath the oak. A household task leads through the rain, along a watched path, and home with a story.",
       "tone": "Plain words, useful work, distinct personalities, and gradual discovery of a shared living mind. Warmth comes from the kettle, the hearth and care for returning travelers.",
@@ -22989,7 +22989,7 @@
       },
       "bridge": {
         "id": "shore-lonely-forest",
-        "description": "The Black cloth or a traveler's scarf in the lamplit attic reveals stairs down to the cottage. The cottage keeps a free stair back to the attic."
+        "description": "The Black cloth, Linen or a traveler's scarf in the lamplit attic reveals stairs down to the cottage. The cottage keeps a free stair back to the attic."
       },
       "crossings": [
         {
@@ -23018,6 +23018,11 @@
                 {
                   "kind": "tag_held",
                   "tag": "scarf",
+                  "place": "attic"
+                },
+                {
+                  "kind": "item_present",
+                  "item": "greek-shelter-blanket",
                   "place": "attic"
                 }
               ]
