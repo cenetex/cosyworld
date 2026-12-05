@@ -50,6 +50,7 @@ export function createHandDock({
     shown.forEach((frame, i) => {
       setStyle(frame.style, "--fan-at", String(i - (shown.length - 1) / 2));
       setStyle(frame.style, "--frame-overlap", fateFrame(frame) || fateFrame(shown[i - 1]) ? "0px" : null);
+      setStyle(frame.style, "--next-frame-overlap", fateFrame(frame) || fateFrame(shown[i + 1]) ? "0px" : null);
     });
   }
   // A resting hand on a wide screen is as wide as its fanned cards, so none

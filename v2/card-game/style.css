@@ -1275,7 +1275,7 @@ body
     [data-raised="true"],
     :has(> .card[data-selected="true"])
   ):has(~ .card-frame:not([hidden])) {
-  margin-right: var(--fan-overlap);
+  margin-right: var(--next-frame-overlap, var(--fan-overlap));
 }
 body .hand > .card-frame {
   --fan-at: 0;

@@ -187,7 +187,7 @@
     ".hand>.card-frame:has(>.card:is([data-hovered=\"true\"],:focus-visible))+.card-frame>.card[data-setting]>:is(.quest-head,.name) { padding-left: calc(var(--fan-overlap)+8px) }",
     ".hand>.card-frame:has(~.card-frame:not([hidden])) .card :is(.name,.quest-head) { padding-right: calc(var(--fan-overlap)+8px) }",
     ".hand>.card-frame:has(~.card-frame:not([hidden])):has(>.card:is([data-hovered=\"true\"],:focus-visible)) .card :is(.name,.quest-head),.hand>.card-frame:has(>.card[data-selected=\"true\"]) .card :is(.name,.quest-head),.hand>.card-frame.want-frame[data-raised=\"true\"] .card .quest-head { padding-right: 10px }",
-    ".hand>.card-frame:is([data-raised=\"true\"],:has(>.card[data-selected=\"true\"])):has(~.card-frame:not([hidden])) { margin-right: var(--fan-overlap) }",
+    ".hand>.card-frame:is([data-raised=\"true\"],:has(>.card[data-selected=\"true\"])):has(~.card-frame:not([hidden])) { margin-right: var(--next-frame-overlap,var(--fan-overlap)) }",
     ".hand>.card-frame:not([hidden])~.card-frame { margin-left: calc(var(--frame-overlap,var(--fan-overlap)) * -1) }",
     ".hand>.card-frame[data-holder=\"listener\"]:has(>[data-face=\"offered\"]) { margin-left: calc(var(--fan-overlap) * -1.4) }",
     ".hand[aria-busy=\"true\"] .card,#card-actions[aria-busy=\"true\"] button { opacity: 0.7 }",
