@@ -18,6 +18,8 @@ describe("alternate place paintings", () => {
   it("shows the starting world's paintings in each light", () => {
     expect(paintings(createWorld())).toEqual({
       ...mounted(before.day),
+      "greek-wine-press": "./assets/greek-drama/wine-press-day.webp",
+      "greek-olive-press": "./assets/greek-drama/olive-press-day.webp",
       "greek-attic-farm":
         "./assets/greek-drama/repertoire-greek-attic-farm-open-day.webp",
       "greek-eleusis-lower-precinct":
@@ -36,6 +38,8 @@ describe("alternate place paintings", () => {
     });
     expect(paintings(night(createWorld()))).toEqual({
       ...mounted(before.night),
+      "greek-wine-press": "./assets/greek-drama/wine-press-night.webp",
+      "greek-olive-press": "./assets/greek-drama/olive-press-night.webp",
       "greek-attic-farm":
         "./assets/greek-drama/repertoire-greek-attic-farm-open-night.webp",
       "greek-eleusis-lower-precinct":
