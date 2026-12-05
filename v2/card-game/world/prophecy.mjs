@@ -4,6 +4,7 @@ import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 import { fateComing, fateFits, layFate } from "./fate-cards.mjs";
+import { hiddenHeirs } from "./office.mjs";
 
 const FORESIGHT_LIMIT = 5;
 const fateOf = (s, id) => s.actors[id]?.fate?.state;
@@ -80,5 +81,6 @@ export function foresight(s, id, nameOf) {
       ? `I know ${nameOf(other)} will die at home.`
       : s.actors[other].doom?.by === id && s.actors[other].doom.card
         ? `I know ${nameOf(other)} will die at home after rising once more.`
-        : `I know ${nameOf(other)} will die at home once they have what they want.`);
+        : `I know ${nameOf(other)} will die at home once they have what they want.`)
+    .concat(hiddenHeirs(s).map(([of, heir]) => `I know ${nameOf(heir)} is the heir of ${nameOf(of)}.`));
 }

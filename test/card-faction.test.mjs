@@ -236,7 +236,7 @@ describe("at ease or aroused, read from where things are", () => {
       ["greek-athenians", true, "greek-road-athens-piraeus", "greek-piraeus", null],
       ["greek-spartans", true, "greek-road-cithaeron-eleusis", null, null],
       ["greek-creons-thebes", false, GATE, FIELD, FIELD],
-      ["greek-house-of-oedipus", false, "greek-cadmea-street", null, null],
+      ["greek-house-of-oedipus", true, "greek-cadmea-street", null, null],
     ]);
     expect(row(s, "greek-creons-thebes").forbiddenAt).toBe(GATE);
     expect(placeText(s, ALTAR)).not.toMatch(/guards the way/u);

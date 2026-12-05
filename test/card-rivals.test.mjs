@@ -1,0 +1,124 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { settleCrowns } from "../v2/card-game/want.mjs";
+import {
+  claimant, crownWant, heirOf, hiddenHeirs, kingOf, learnHeirs, officeOpen, rivalData, rivalries,
+} from "../v2/card-game/world/office.mjs";
+
+const rivalry = {
+  id: "test-house", office: "test-token", place: "test-seat", guard: "test-guard",
+  members: ["test-giver", "test-other", "test-guard", "test-a"],
+  rivals: [["test-a"], ["test-b"]],
+};
+const world = (seed = 5) => {
+  const actors = {};
+  for (const id of ["test-a", "test-b", "test-giver", "test-other", "test-guard", "test-stranger"])
+    actors[id] = { place: "test-seat", trust: {}, talked: [], want: null };
+  return { turn: 3, run: { seed }, packs: {}, actors, items: { "test-token": { holder: "test-giver", history: [] } } };
+};
+const crown = (s, id) => crownWant(s, id)?.step?.to ?? null;
+
+afterEach(() => {
+  rivalData.override = null;
+});
+
+describe("two rivals", () => {
+  it("only a living rival holding the token is king", () => {
+    rivalData.override = [rivalry];
+    const s = world();
+    expect(kingOf(s, rivalry)).toBeNull();
+    expect(officeOpen(s, rivalry)).toBe(true);
+    s.items["test-token"].holder = "test-b";
+    expect(kingOf(s, rivalry)).toBe("test-b");
+    expect(officeOpen(s, rivalry)).toBe(false);
+    s.actors["test-b"].fate = { state: "shade", place: "test-seat", turn: 1 };
+    expect(kingOf(s, rivalry)).toBeNull();
+  });
+
+  it("reads the greek pairs from faction data", () => {
+    const factions = packDefinition("greek-drama").factions;
+    expect(Object.fromEntries(Object.entries(factions).filter(([, f]) => f.rivals).map(([id, f]) => [id, f.rivals]))).toEqual({
+      "greek-argives": ["greek-adrastus", "greek-polynices-shade"],
+      "greek-creons-thebes": ["greek-creon", "greek-polynices-shade"],
+      "greek-house-of-oedipus": [["greek-colonus-keeper", "greek-polynices-shade"], "greek-creon"],
+    });
+    expect(rivalries().map((r) => r.id).sort()).toEqual(["greek-creons-thebes", "greek-house-of-oedipus"]);
+  });
+});
+
+describe("members are kingmakers", () => {
+  it("want the token for the rival they trust more while the office is open", () => {
+    rivalData.override = [rivalry];
+    const s = world();
+    expect(crownWant(s, "test-other")).toBeNull();
+    s.actors["test-other"].trust = { "test-a": 1, "test-b": 2 };
+    expect(crownWant(s, "test-other")).toEqual({ kind: "item", target: "test-token", since: 3, refusals: 0, step: { verb: "give", to: "test-b" } });
+    s.items["test-token"].holder = "test-a";
+    expect(crownWant(s, "test-other")).toBeNull();
+  });
+
+  it("break a tie for the rival they met first", () => {
+    rivalData.override = [rivalry];
+    const s = world();
+    s.actors["test-other"].trust = { "test-b": 1, "test-a": 1 };
+    expect(crown(s, "test-other")).toBe("test-b");
+    s.actors["test-other"].trust = {};
+    s.actors["test-other"].talked = ["test-a", "test-b"];
+    expect(crown(s, "test-other")).toBe("test-a");
+  });
+
+  it("leaves out rivals, the guard and strangers to the house", () => {
+    rivalData.override = [rivalry];
+    const s = world();
+    for (const id of ["test-a", "test-guard", "test-stranger"]) {
+      s.actors[id].trust = { "test-b": 2 };
+      expect(crownWant(s, id)).toBeNull();
+    }
+  });
+
+  it("a member holding the open office takes the want to give it", () => {
+    rivalData.override = [rivalry];
+    const s = world();
+    s.actors["test-giver"].trust = { "test-a": 2 };
+    settleCrowns(s);
+    expect(s.actors["test-giver"].want.step).toEqual({ verb: "give", to: "test-a" });
+    s.items["test-token"].holder = "test-a";
+    settleCrowns(s);
+    expect(s.actors["test-giver"].want).toBeNull();
+  });
+});
+
+describe("hidden heir", () => {
+  const dead = () => {
+    rivalData.override = [rivalry];
+    const s = world(3);
+    s.actors["test-a"].fate = { state: "grave", place: "test-seat", turn: 1 };
+    s.actors["test-giver"].trust = { "test-a": 2 };
+    return s;
+  };
+
+  it("is picked by the seed from any avatar and stays the same", () => {
+    const s = dead();
+    const heir = heirOf(s, "test-a");
+    expect(heir).not.toBe("test-a");
+    expect(Object.keys(s.actors)).toContain(heir);
+    expect(heirOf(dead(), "test-a")).toBe(heir);
+    expect(claimant(s, ["test-a"])).toEqual({ id: heir, hidden: true });
+    expect(hiddenHeirs(s)).toEqual([["test-a", heir]]);
+    s.actors[heir].fate = { state: "grave", place: "test-seat", turn: 1 };
+    expect(heirOf(s, "test-a")).not.toBe(heir);
+  });
+
+  it("is given to only once foresight names them", () => {
+    const s = dead();
+    const heir = heirOf(s, "test-a");
+    expect(crownWant(s, "test-giver")).toBeNull();
+    expect(crownWant(s, "test-other")).toBeNull();
+    s.actors["test-other"].trust = { "test-a": 1 };
+    expect(crownWant(s, "test-other")).toEqual({ kind: "item", target: "test-token", since: 3, refusals: 0 });
+    learnHeirs(s, "test-giver");
+    expect(s.actors["test-giver"].foreseen).toEqual(["test-a"]);
+    expect(heir).toBe("test-stranger");
+    expect(crown(s, "test-giver")).toBe(heir);
+  });
+});
