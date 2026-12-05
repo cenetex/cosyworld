@@ -2316,18 +2316,12 @@ function wantPlan(s, actor) {
   if (exchange) return { action: exchange };
   if (!met && walksHome(s, actor)) return settled ? idle() : homeStep();
   const mealWant = watchDrink(s, actor) || want;
-  const meal = acts.find(
-    (a) =>
-      a.kind === "eat" &&
-      (() => {
-        const w = mealWant;
-        return Boolean(
-          w?.step?.verb === "eat" &&
-            matchesWantedItem(w, a.item) &&
-            (w.step.with ?? null) === (a.target ?? null) &&
-            (!w.step.at || w.step.at === here),
-        );
-      })(),
+  const meal = acts.find((a) =>
+    a.kind === "eat" &&
+    mealWant?.step?.verb === "eat" &&
+    matchesWantedItem(mealWant, a.item) &&
+    (mealWant.step.with ?? null) === (a.target ?? null) &&
+    (!mealWant.step.at || mealWant.step.at === here),
   );
   if (meal) return { action: meal };
   if (visit && !met) {
