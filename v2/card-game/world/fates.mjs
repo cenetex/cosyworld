@@ -46,18 +46,19 @@ export function turnForm(s, id, a, form) {
   if (foe) a.want = { kind: "person", target: foe, since: s.turn, refusals: 0, step: { verb: "attack" } };
 }
 
-export const CURSES = ["blind", "death", "mute", "exile", "unbelieved", "mad"];
+export const CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
+export const canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
 const CURSE_FORMS = {
   blind: { senses: ["blind"] },
   death: {},
-  mute: { expression: "emoji" },
+  mute: { expression: "movement" },
   exile: { exile: true },
-  unbelieved: { unbelieved: true },
+  raving: { expression: "emoji", unbelieved: true },
   mad: { mad: true },
 };
 export const curseForm = (world, id) => {
   const curse = world?.actors?.[id]?.curse;
-  return curse && Object.hasOwn(curse, "landed") ? CURSE_FORMS[curse.fate] : null;
+  return curse && Object.hasOwn(curse, "landed") ? CURSE_FORMS[canonicalFate(curse.fate)] : null;
 };
 
 function bereave(s, dead) {
@@ -79,7 +80,7 @@ export function settleCurses(s, level) {
     curse.landed = s.turn;
     if (curse.fate === "death")
       a.doom ??= { by: curse.by, turn: curse.turn, tier: levelTier(level(s, id)).rank, want: true };
-    else turnForm(s, id, a, CURSE_FORMS[curse.fate]);
+    else turnForm(s, id, a, CURSE_FORMS[canonicalFate(curse.fate)]);
   }
   for (const [id, a] of Object.entries(s.actors))
     if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
