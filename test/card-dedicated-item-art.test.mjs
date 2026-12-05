@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { imageUrl } from "../v2/card-game/images.mjs";
-import { itemCopies, packMedia, packThings } from "../v2/card-game/pack-registry.mjs";
+import { itemCopies, packMedia, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
 
 const art = {
@@ -21,7 +21,6 @@ const art = {
   "greek-olive-sprig": "greek-drama/olive-sprig.webp",
   "greek-painting-tiresias": "greek-drama/tiresias-sanctuary-painting.webp",
   "greek-pitch-jar": "greek-drama/pitch-jar.webp",
-  "greek-press": "greek-drama/press.webp",
   "greek-spare-oar": "greek-drama/spare-oar.webp",
   "greek-story-aristophanes-birds-speaking-sprig": "greek-drama/story-aristophanes-birds-speaking-sprig.webp",
   "greek-story-aristophanes-frogs-chorus-staff": "greek-drama/story-aristophanes-frogs-chorus-staff.webp",
@@ -55,5 +54,22 @@ describe("dedicated item art", () => {
     expect(packThings["greek-household-token"].art).toBe("assets/greek-drama/household-token.png");
     expect(itemCopies("greek-agora-cheese")).toHaveLength(6);
     expect(itemCopies("greek-agora-olives")).toHaveLength(4);
+  });
+  it.each(["wine", "olive"])("publishes day and night place art for the %s press", (kind) => {
+    const place = packPlaces[`greek-${kind}-press`];
+    expect(place.backdrop).toBe(`assets/greek-drama/${kind}-press-day.webp`);
+    expect(place.backdrops).toEqual([{
+      backdrop: `assets/greek-drama/${kind}-press-night.webp`,
+      requires: [{ kind: "daylight", phase: "night" }],
+    }]);
+    for (const source of [place.backdrop, place.backdrops[0].backdrop]) {
+      expect(published.has(source)).toBe(true);
+      for (const size of ["stage", "card", "phone"]) {
+        const file = new URL(imageUrl(`./${source}`, size), new URL("../v2/card-game/", import.meta.url)).pathname.split("/card-game/").at(-1);
+        expect(published.has(file), `${size}: ${file}`).toBe(true);
+        if (size !== "stage") expect(file).toContain(`/optimized/${size}/`);
+      }
+    }
+    expect(packThings["greek-press"]).toBeUndefined();
   });
 });

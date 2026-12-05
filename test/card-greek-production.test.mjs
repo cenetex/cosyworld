@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { cardPlay } from "../v2/card-game/cards.mjs";
-import { entityActive, packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { entityActive, itemCopies, packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { worldLife } from "../v2/card-game/resident-home.mjs";
 import { matchesWantedItem } from "../v2/card-game/want.mjs";
 import {
@@ -22,7 +22,8 @@ const WATER = "greek-water-jar";
 const OLIVES = "greek-acharnae-olives";
 const GRAPES = "greek-grapes";
 const WOOL = "greek-wool-bale";
-const PRESS = "greek-press";
+const WINE_PRESS = "greek-wine-press";
+const OLIVE_PRESS = "greek-olive-press";
 const LOOM = "greek-loom";
 const SHOVEL = "greek-shovel";
 const MARKET = "greek-acharnae";
@@ -31,7 +32,6 @@ const ALTAR = "greek-thetis";
 const HOUSE = "greek-trachis";
 const SANCTUARY = "greek-sanctuary";
 const HOLLOW = "greek-polynices-hollow";
-const PRESSER = "greek-story-aristophanes-acharnians-first";
 const WEAVER = "greek-story-sophocles-women-of-trachis-first";
 const HOST = "greek-quay-host";
 
@@ -81,16 +81,24 @@ function tally(t) {
     if (came) made[good] += 1;
     return came;
   };
-  return { made, hand };
+  const press = (item, good) => {
+    const before = used(t, good);
+    t.drop(item);
+    const came = before && !used(t, good);
+    if (came) made[good] += 1;
+    return came;
+  };
+  return { made, hand, press };
 }
 
 describe("two of each rite good are made from a fresh world", () => {
-  let t, made, hand;
+  let t, made, hand, press;
   const order = [];
 
   beforeAll(() => {
     t = traveler(greekStart());
-    ({ made, hand } = tally(t));
+    ({ made, hand, press } = tally(t));
+    t.take("wine-skin").act("eat", { item: "greek-wine-skin" });
 
     t.move("well").take(WATER).move("courtyard").give(WATER, "baker");
     t.take(BREAD).act("ask", { item: "greek-household-token" });
@@ -125,41 +133,35 @@ describe("two of each rite good are made from a fresh world", () => {
     expect(at(t, LINEN)).toBe(HOUSE);
     expect(used(t, LOOM)).toBe(true);
     saves(t);
+    t.take("unmixed-wine").act("eat", { item: "greek-unmixed-wine" });
     t.give(FIGS, WEAVER);
     expect(receipts(t)["greek-loom-figs-upkeep"]).toBe(t.s.turn);
     back(t, FIGS, SANCTUARY);
     back(t, LOOM, HOUSE);
     t.take(LINEN);
 
-    t.move("attic-farm").take(GRAPES).move("acharnae");
-    expect(at(t, PRESS)).toBe(MARKET);
-    expect(hand(GRAPES, PRESSER, WINE)).toBe(true);
+    t.move("corinth").take("corinth-amphora").act("eat", { item: "greek-corinth-amphora" });
+    t.move("attic-farm").take("truce-wine").act("eat", { item: "greek-truce-wine" });
+    t.take(GRAPES).move(WINE_PRESS);
+    expect(press(GRAPES, WINE)).toBe(true);
     order.push("wine 1");
     back(t, GRAPES, FARM);
-    expect(at(t, WINE)).toBe(MARKET);
-    expect(used(t, PRESS)).toBe(true);
+    expect(at(t, WINE)).toBe(WINE_PRESS);
     saves(t);
 
-    t.take(OLIVES);
-    expect(hand(OLIVES, PRESSER, OIL)).toBe(false);
-    expect(declined(t)).toBe(true);
-    expect(at(t, OLIVES)).toBe("vale");
-    t.give(BREAD, PRESSER);
-    expect(receipts(t)["greek-press-bread-upkeep"]).toBe(t.s.turn);
-    expect(used(t, BREAD)).toBe(true);
-    back(t, PRESS, MARKET);
-    expect(hand(OLIVES, PRESSER, OIL)).toBe(true);
+    t.move(MARKET).take(OLIVES).move(OLIVE_PRESS);
+    expect(press(OLIVES, OIL)).toBe(true);
     order.push("oil 1");
     back(t, OLIVES, MARKET);
-    expect(used(t, PRESS)).toBe(true);
+    expect(at(t, BREAD)).toBe("vale");
     saves(t);
 
-    t.take(OIL).take(WINE).act("eat", { item: WINE });
+    t.act("eat", { item: BREAD }).take(OIL).move(WINE_PRESS).take(WINE).act("eat", { item: WINE });
     expect(used(t, WINE)).toBe(true);
-    expect(at(t, WINE)).toBe(MARKET);
+    expect(at(t, WINE)).toBe(WINE_PRESS);
   }, 240_000);
 
-  it("weaves the first Linen, presses the first Wine, and presses Oil only after Bread", () => {
+  it("weaves the first Linen and presses the first Wine and Oil in their own places", () => {
     expect(made).toEqual({ [OIL]: 1, [WINE]: 1, [LINEN]: 1 });
     expect(t.hands()).toEqual([OIL, LINEN].sort());
     saves(t);
@@ -185,7 +187,7 @@ describe("two of each rite good are made from a fresh world", () => {
     expect(receipts(t)["greek-anoint-polynices"]).toBeDefined();
     expect(receipts(t)["greek-shroud-polynices-woven"]).toBeDefined();
     expect(receipts(t)["greek-shroud-polynices"]).toBeUndefined();
-    for (const [id, maker] of [[OIL, MARKET], [LINEN, HOUSE]]) {
+    for (const [id, maker] of [[OIL, OLIVE_PRESS], [LINEN, HOUSE]]) {
       expect(used(t, id)).toBe(true);
       expect(at(t, id)).toBe(maker);
       expect(t.s.gone ?? []).not.toContain(id);
@@ -195,38 +197,26 @@ describe("two of each rite good are made from a fresh world", () => {
     saves(t);
   }, 240_000);
 
-  it("presses one thing at a time, and the second Wine costs Figs", () => {
+  it("presses the second Wine after the first is consumed, without spending Figs", () => {
     t.move("battlefield", "gate", "well").take(WATER).move("sanctuary").take(FIGS);
     t.move("gate", "battlefield", "eleusis", "attic-farm").take(GRAPES);
-    t.move("acharnae");
+    t.move(WINE_PRESS);
     expect([OIL, WINE].every((id) => used(t, id))).toBe(true);
-    expect(used(t, PRESS)).toBe(true);
-    expect(hand(GRAPES, PRESSER, WINE)).toBe(false);
-    expect(declined(t)).toBe(true);
-    expect(at(t, GRAPES)).toBe("vale");
-
-    t.give(FIGS, PRESSER);
-    expect(receipts(t)["greek-press-figs-upkeep"]).toBe(t.s.turn);
-    back(t, FIGS, SANCTUARY);
-    back(t, PRESS, MARKET);
-    expect(hand(GRAPES, PRESSER, WINE)).toBe(true);
+    expect(press(GRAPES, WINE)).toBe(true);
     order.push("wine 2");
     back(t, GRAPES, FARM);
-    expect(used(t, PRESS)).toBe(true);
+    expect(at(t, FIGS)).toBe("vale");
     saves(t);
   }, 240_000);
 
-  it("pays Bread baked at Piraeus for the second Oil", () => {
+  it("presses the second Oil while keeping Bread baked at Piraeus", () => {
     t.move("piraeus").give(WATER, HOST).take(BREAD);
-    t.move("acharnae").take(OLIVES);
-    expect(hand(OLIVES, PRESSER, OIL)).toBe(false);
-    expect(declined(t)).toBe(true);
-    t.give(BREAD, PRESSER);
-    back(t, PRESS, MARKET);
-    expect(hand(OLIVES, PRESSER, OIL)).toBe(true);
+    t.move("acharnae").take(OLIVES).move(OLIVE_PRESS);
+    expect(press(OLIVES, OIL)).toBe(true);
     order.push("oil 2");
     back(t, OLIVES, MARKET);
-    back(t, OIL, MARKET);
+    back(t, OIL, OLIVE_PRESS);
+    expect(at(t, BREAD)).toBe("vale");
     saves(t);
   }, 240_000);
 
@@ -260,32 +250,32 @@ describe("two of each rite good are made from a fresh world", () => {
 });
 
 describe("a raw good goes back to its source the moment it is used", () => {
-  it("returns from the press and the loom, given or laid", () => {
+  it("returns from place presses when laid and from the loom when given or laid", () => {
     for (const [raw, source, good, tool, place, maker] of [
-      [OLIVES, MARKET, OIL, PRESS, MARKET, PRESSER],
-      [GRAPES, FARM, WINE, PRESS, MARKET, PRESSER],
+      [OLIVES, MARKET, OIL, null, OLIVE_PRESS, "vale"],
+      [GRAPES, FARM, WINE, null, WINE_PRESS, "vale"],
       [WOOL, ALTAR, LINEN, LOOM, HOUSE, WEAVER],
     ])
-      for (const verb of ["give", "drop"]) {
+      for (const verb of tool ? ["give", "drop"] : ["drop"]) {
         const t = standAt(place, raw);
+        if (good === WINE) spend(t, ...itemCopies("greek-wine-skin").filter((id) => entityActive(t.s, id)));
         if (verb === "give") t.give(raw, maker);
         else t.drop(raw);
         back(t, good, place);
         back(t, raw, source);
-        expect(used(t, tool)).toBe(true);
+        if (tool) expect(used(t, tool)).toBe(true);
         if (verb === "drop")
           expect(t.s.log.findLast((e) => e.verb === "craft")).toMatchObject({
             actorId: maker,
             itemId: good,
-            consumedIds: expect.arrayContaining([raw, tool]),
+            consumedIds: tool ? expect.arrayContaining([raw, tool]) : [raw],
           });
         saves(t);
       }
   });
 
-  it("feeds either maker with Bread or Figs, and only when the tool is spent", () => {
+  it("feeds the weaver with Bread or Figs only when the Loom is spent", () => {
     for (const [tool, place, maker, stem] of [
-      [PRESS, MARKET, PRESSER, "greek-press"],
       [LOOM, HOUSE, WEAVER, "greek-loom"],
     ])
       for (const [food, kind] of [
@@ -303,12 +293,12 @@ describe("a raw good goes back to its source the moment it is used", () => {
       }
   });
 
-  it("leaves a spent Press alone until its maker is fed", () => {
-    const t = spend(standAt(MARKET, GRAPES), PRESS).drop(GRAPES);
-    expect(at(t, GRAPES)).toBe(MARKET);
+  it("does not produce more Wine on a clock while existing Wine remains", () => {
+    const t = standAt(WINE_PRESS, GRAPES).drop(GRAPES);
+    expect(at(t, GRAPES)).toBe(WINE_PRESS);
     for (let i = 0; i < 40; i++) t.act("wait");
-    expect(used(t, PRESS)).toBe(true);
     expect(used(t, WINE)).toBe(true);
+    expect(used(t, GRAPES)).toBe(false);
   });
 
   it("never waits for a clock", () => {
@@ -336,17 +326,18 @@ describe("the guard's Wine", () => {
 describe("the chains are plain pack data", () => {
   const item = (id) => pack.items[id];
   it("keeps one card per made good, waiting with its maker", () => {
-    expect(item(OIL).locked).toEqual({ by: PRESSER, consumes: ["greek-agora-olives", PRESS] });
-    expect(item(WINE).locked).toEqual({ by: PRESSER, consumes: [GRAPES, PRESS] });
+    expect(item(OIL).locked).toEqual({ by: OLIVE_PRESS, consumes: ["greek-agora-olives"] });
+    expect(item(WINE).locked).toEqual({ by: WINE_PRESS, consumes: [GRAPES] });
     expect(item(LINEN).locked).toEqual({ by: WEAVER, consumes: [WOOL, LOOM] });
     expect(item(OIL).type).toBe("greek-oil-flask");
     expect(item(WINE).type).toBe("greek-wine-skin");
     expect(item(LINEN).type).toBe("greek-shelter-blanket");
-    for (const id of [PRESS, LOOM])
-      expect(item(id).locked.consumes).toEqual([BREAD]);
-    for (const id of [OIL, WINE, PRESS]) expect(item(id).home).toBe(MARKET);
+    expect(item(LOOM).locked.consumes).toEqual([BREAD]);
+    expect(item(OIL).home).toBe(OLIVE_PRESS);
+    expect(item(WINE).home).toBe(WINE_PRESS);
+    expect(item("greek-press")).toBeUndefined();
     for (const id of [LINEN, LOOM]) expect(item(id).home).toBe(HOUSE);
-    for (const name of ["Grapes", "Press", "Loom"])
+    for (const name of ["Grapes", "Loom"])
       expect(Object.values(pack.items).filter((i) => i.name === name)).toHaveLength(1);
     expect(item("greek-oil-flask").refuels).toBe("lamp");
   });
@@ -356,9 +347,6 @@ describe("the chains are plain pack data", () => {
       /^greek-(press|loom)-|^greek-acharnae-press-wine$|^greek-shroud-polynices-woven$/u.test(c.id),
     );
     expect(chain.map((c) => c.id)).toEqual([
-      "greek-acharnae-press-wine",
-      "greek-press-bread-upkeep",
-      "greek-press-figs-upkeep",
       "greek-loom-bread-upkeep",
       "greek-loom-figs-upkeep",
       "greek-shroud-polynices-woven",
@@ -366,7 +354,7 @@ describe("the chains are plain pack data", () => {
     for (const c of chain)
       for (const field of ["label", "text", "textTemplate", "summary"])
         expect(c[field], `${c.id} ${field}`).toBeUndefined();
-    for (const id of [GRAPES, PRESS, LOOM, WINE])
+    for (const id of [GRAPES, LOOM, WINE])
       expect(pack.items[id].seed, id).toBeUndefined();
   });
 

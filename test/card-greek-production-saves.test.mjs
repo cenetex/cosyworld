@@ -22,6 +22,8 @@ function before(world, edit = () => {}) {
     delete old.items[id];
     delete old.memories?.[id];
   }
+  for (const id of ["greek-wine-press", "greek-olive-press"])
+    delete old.memories?.[id];
   old.usedUp = old.usedUp.filter((id) => !NEW.includes(id));
   edit(old);
   return JSON.stringify(old);
@@ -45,13 +47,17 @@ describe("saves from main before the press and loom", () => {
   it("loads a fresh world and sets the new cards where they start", () => {
     for (const world of loaded(before(createWorld()))) {
       expect(world.packs[PACK].revision).toBe(packDefinition(PACK).revision);
-      expect(world.items["greek-press"].holder).toBe("greek-acharnae");
+      expect(world.items["greek-press"]).toBeUndefined();
+      for (const id of ["greek-wine-press", "greek-olive-press"])
+        expect(world.memories[id]).toBeDefined();
       expect(world.items["greek-loom"].holder).toBe("greek-trachis");
       expect(world.items["greek-grapes"].holder).toBe("greek-attic-farm");
       for (const id of ["greek-acharnae-wine", OIL, LINEN])
         expect(world.usedUp).toContain(id);
-      for (const id of ["greek-press", "greek-loom", "greek-grapes"])
+      for (const id of ["greek-loom", "greek-grapes"])
         expect(world.usedUp).not.toContain(id);
+      expect(world.items["greek-acharnae-wine"].holder).toBe("greek-wine-press");
+      expect(world.items[OIL].holder).toBe("greek-olive-press");
       sound(world);
     }
   });

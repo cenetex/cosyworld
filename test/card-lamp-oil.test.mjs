@@ -260,8 +260,9 @@ describe("a pack item that refuels the lamp", () => {
     expect(reload(s)).toEqual(s);
   });
 
-  it("leaves the pressed Oil waiting with its maker", () => {
+  it("leaves consumed pressed Oil waiting at the Olive Press", () => {
     const market = "greek-acharnae";
+    const press = "greek-olive-press";
     let s = atGreece(market, "greek-acharnae-oil");
     expect(lockedAt(s, market)).not.toContain("greek-acharnae-oil");
     s = act(s, { kind: "take", item: "greek-acharnae-oil" });
@@ -269,8 +270,9 @@ describe("a pack item that refuels the lamp", () => {
     expect(refuels(s)).toMatchObject([{ itemId: "greek-acharnae-oil", actorId: "vale" }]);
     expect(usedUp(s, "greek-acharnae-oil")).toBe(true);
     expect(neverBack(s, "greek-acharnae-oil")).toBe(false);
-    expect(s.items["greek-acharnae-oil"].holder).toBe(market);
-    expect(lockedAt(s, market)).toContain("greek-acharnae-oil");
+    expect(s.items["greek-acharnae-oil"].holder).toBe(press);
+    expect(lockedAt(s, press)).toContain("greek-acharnae-oil");
+    expect(lockedAt(s, market)).not.toContain("greek-acharnae-oil");
     expect(reload(s)).toEqual(s);
   });
 
