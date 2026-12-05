@@ -11,13 +11,16 @@ import { trimPlace } from "../card-game/memory.mjs";
 import forest from "../card-game/forest.json" with { type: "json" };
 
 export const HISTORY_TURNS = 10 * DAY_TURNS;
-export const HISTORY_SEEDS = [11, 23, 37, 41, 59, 73];
+export const HISTORY_SEEDS = [11, 23];
+export const HISTORY_DAYS = [10, 30, 60];
 const humans = new Set(humanAvatarIds);
 const openingCast = new Set([...humans, ...Object.keys(forest.initialState.actors)]);
 const openingItems = new Set([...Object.keys(forest.initialState.items), ...Object.keys(forest.opening.items)]);
 const thebes = packDefinition("greek-drama");
 const protectedIds = new Set([...openingCast, ...openingItems,
   ...[thebes.avatars, thebes.items || {}, thebes.places].flatMap(Object.keys)]);
+const thebesCast = Object.keys(thebes.avatars).filter((id) => !openingCast.has(id)).sort();
+const FATED = ["xp", "level", "form", "doom", "foretold", "fate", "exile"];
 const KEPT = new Set(["actors", "items", "memories", "placeMemory", "conversations", "knowledge", "placeCard", "turn", "revision", "eventSeq", "log"]);
 const RESTING = new Set(["sanctuary", "waitSpeech", "slept", "sleeping"]);
 let plain;
@@ -32,9 +35,8 @@ export function startWorld(seed) {
 const plainWait = (s) =>
   legalActions(s).find((a) => a.kind === "wait" && !a.sleep && !a.guards);
 
-export function runHistory(start, turns = HISTORY_TURNS) {
+export function runHistory(start, turns = HISTORY_TURNS, scene = new Set()) {
   const player = playerOf(start);
-  const scene = new Set();
   let s = start, seen = s.eventSeq;
   while (s.turn < turns) {
     const done = play(s, plainWait(s), s.revision);
@@ -82,7 +84,9 @@ export function score(start, end) {
     if (start.items[id] && !protectedRoot(start, id) && !protectedRoot(end, id) && rootHolder(start, id) !== rootHolder(end, id))
       n.moved++, changed.add(rootHolder(end, id));
   const total = n.xp + 5 * n.levels + n.wants + 2 * n.trust + 3 * n.moved + 2 * changed.size;
-  return { ...n, residents: changed.size, total };
+  const thebes = thebesCast.filter((id) => start.actors[id] && end.actors[id])
+    .reduce((t, id) => t + Math.max(0, (levelOf(end, id) || 0) - (levelOf(start, id) || 0)), 0);
+  return { ...n, residents: changed.size, thebes, total };
 }
 
 const diff = (a, b, path, out) => {
@@ -106,6 +110,15 @@ export function changes(start, end, scene) {
     const a = end.actors[id], was = start.actors[id];
     const kept = [start, plainWorld()].every((s) => entityActive(s, a.place)) ? a : { ...a, place: was.place, stay: was.stay };
     diff(without(was, RESTING), without(kept, RESTING), ["actors", id], out);
+  }
+  for (const id of thebesCast) {
+    const was = start.actors[id], now = end.actors[id];
+    if (!was || !now) continue;
+    const fated = { ...was };
+    for (const key of FATED)
+      if (Object.hasOwn(now, key)) fated[key] = now[key];
+      else delete fated[key];
+    diff(was, fated, ["actors", id], out);
   }
   for (const id of Object.keys(end.items).sort())
     if (!guarded.has(id) && !protectedRoot(start, id))
@@ -164,16 +177,18 @@ export function refusal(start, end, scene) {
   return null;
 }
 
-export function makeHistory({ seeds = HISTORY_SEEDS, turns = HISTORY_TURNS, report = () => {} } = {}) {
-  let best = null;
+export function makeHistory({ seeds = HISTORY_SEEDS, days = HISTORY_DAYS, report = () => {} } = {}) {
+  const worlds = [];
   for (const seed of seeds) {
-    const start = startWorld(seed);
-    const { end, scene } = runHistory(structuredClone(start), turns);
-    const refused = refusal(start, end, scene);
-    const scored = score(start, end);
-    report({ seed, refused, ...scored });
-    if (!refused && (!best || scored.total > best.score))
-      best = { seed, score: scored.total, changes: changes(start, end, scene) };
+    const start = startWorld(seed), scene = new Set();
+    let end = structuredClone(start);
+    for (const day of days) {
+      end = runHistory(structuredClone(end), day * DAY_TURNS, scene).end;
+      const refused = refusal(start, end, scene);
+      const scored = score(start, end);
+      report({ seed, day, refused, ...scored });
+      if (!refused) worlds.push({ seed, turns: end.turn, score: scored.total, changes: changes(start, end, scene) });
+    }
   }
-  return best ? { turns, ...best } : { turns: 0, changes: [] };
+  return { worlds };
 }
