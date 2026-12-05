@@ -253,6 +253,7 @@ export const crossings = packDefinitions.flatMap((pack) =>
 export const isPackActor = (id) =>
   Object.hasOwn(packPeople, id) && !humanAvatar(id);
 export const isPackPlace = (id) => Object.hasOwn(packPlaces, id);
+export const entranceGuides = new Set(crossings.flatMap((c) => c.guides || []));
 export const packOf = (id) => packDefinition(entities[id]?.packId);
 export const resident = (id) => packPeople[id] || null;
 const anchor = (id) => (packPeople[id] ?? forest.people[id])?.anchored;
@@ -333,8 +334,9 @@ export const packMediaFiles = [
     packDefinitions.flatMap((pack) => [
       ...Object.values(pack.places).flatMap((p) => [
         p.backdrop,
+        p.homeScene?.backdrop,
         p.art,
-        ...(p.backdrops || []).map((b) => b.backdrop),
+        ...(p.backdrops || []).flatMap((b) => [b.backdrop, b.homeBackdrop]),
       ]),
       ...Object.values(pack.items || {}).flatMap((i) => [
         i.art,

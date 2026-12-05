@@ -40,7 +40,7 @@ export function availableCards(world) {
     items
       .filter((id) => world.items[id].holder === holder)
       .flatMap((id) => [id, ...after(id)]);
-  const destinations = exits(world, here, player).filter(
+  const destinations = exits(world, here, player, null, true).filter(
     (place) =>
       !world.presentActors ||
       world.presentActors.filter((id) => world.actors[id]?.place === place)

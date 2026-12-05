@@ -6,7 +6,7 @@ import { levelTier } from "../card-game/level-tiers.mjs";
 import { residentForm } from "../card-game/world/forms.mjs";
 import { rootHolder } from "../card-game/world/items.mjs";
 import { boxDefs, boxOpen } from "../card-game/world/boxes.mjs";
-import { DAY_TURNS } from "../card-game/resident-home.mjs";
+import { DAY_TURNS, worldLife } from "../card-game/resident-home.mjs";
 import { beginHistory } from "../card-game/world/history.mjs";
 import { unbecome } from "../card-game/world/forms.mjs";
 import { entityActive, packDefinition } from "../card-game/pack-registry.mjs";
@@ -39,6 +39,18 @@ const plainWait = (s) =>
   legalActions(s).find((a) => a.kind === "wait" && !a.sleep && !a.guards);
 
 export function runHistory(start, turns = HISTORY_TURNS, scene = new Set()) {
+  // Public appointments begin when players arrive. Preserve ordinary roaming
+  // and the untouched first crossings during the pre-player simulation.
+  const visits = worldLife.visits;
+  worldLife.visits = false;
+  try {
+    return advanceHistory(start, turns, scene);
+  } finally {
+    worldLife.visits = visits;
+  }
+}
+
+function advanceHistory(start, turns, scene) {
   const player = playerOf(start);
   let s = start, seen = s.eventSeq;
   while (s.turn < turns) {

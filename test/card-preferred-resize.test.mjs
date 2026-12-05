@@ -55,6 +55,10 @@ it("reclamps an expanding awake portrait and releases departed figures", () => {
   const show = createPreferredLocationsView(stage, art, cast);
   show([{ id: "greek-baker", paintedSpot: [50, 40, 1] }]);
   pending();
+  const desktopMax = figure.style.maxHeight;
+  show([{ id: "greek-baker", paintedSpot: [50, 40, 1] }], null, "resident");
+  pending();
+  expect(figure.style.maxHeight).toBe(desktopMax);
   const oldBottom = parseFloat(figure.style.bottom);
   height = 600;
   expect(box.bottom - oldBottom - height).toBeLessThan(0);
@@ -65,6 +69,14 @@ it("reclamps an expanding awake portrait and releases departed figures", () => {
     box.bottom - parseFloat(figure.style.bottom) - height,
   ).toBeGreaterThanOrEqual(0);
   box.width = box.right = 390;
+  resize();
+  pending();
+  const homeMax = parseFloat(figure.style.maxHeight);
+  expect(homeMax).toBeGreaterThanOrEqual(box.width);
+  expect(homeMax).toBeLessThan(box.width * 1.1);
+  show([{ id: "greek-baker", paintedSpot: [50, 40, 1] }]);
+  pending();
+  expect(parseFloat(figure.style.maxHeight)).toBeGreaterThan(homeMax);
   height = 400;
   const group = [figure, ...["vale", "moth"].map((avatar) => ({
     ...figure, dataset: { avatar }, style: {},
