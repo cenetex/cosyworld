@@ -5573,7 +5573,6 @@
 [["avatar "," expression needs speech, movement or emoji"],31,"a"],
 [["avatar "," has an unknown field"],31,"a"],
 [["avatar "," home requires"],31,"a"],
-[["avatar "," levelAtHome needs a fixed sanctuary home for a resident"],31,"a"],
 [["avatar "," may only set standoffs to false"],31,"a"],
 [["avatar "," needs a conditional home with one to four requirements"],31,"a"],
 [["avatar "," needs a home place in this pack"],31,"a"],

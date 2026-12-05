@@ -45,9 +45,11 @@ function formFates(form) {
   return fates;
 }
 
+export const walked = (actor) => Boolean(actor?.lastWalk) && Object.hasOwn(actor, "exile");
+
 function activeFates(world, id) {
   const actor = world.actors[id];
-  const fates = formFates(residentForm(world, id));
+  const fates = formFates(residentForm(world, id)).filter((fate) => fate !== "death" || !walked(actor));
   fates.push(...Object.keys(actor.curses ?? {}));
   if (actor.doom || actor.fate) fates.push("death");
   return fates;

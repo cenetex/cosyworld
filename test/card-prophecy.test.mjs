@@ -25,7 +25,7 @@ const restore = () => {
 };
 const xpFor = (level) => [...Array(400).keys()].find((n) => levelFor(n) === level);
 const world = (seed = 17) => {
-  Object.assign(packPeople[prophet], { home, levelAtHome: true, prophesies: [10, 20, 40] });
+  Object.assign(packPeople[prophet], { home, prophesies: [10, 20, 40] });
   const s = createWorld({ seed });
   s.actors.vale.place = "pond";
   Object.assign(s.actors[prophet], { place: home, xp: xpFor(3), level: 2 });

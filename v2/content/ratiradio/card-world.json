@@ -50,7 +50,6 @@
       "seed": "RATi, a late-night listener at RatiRadio.",
       "place": "ratiradio-listening-room",
       "home": "ratiradio-listening-room",
-      "levelAtHome": true,
       "portrait": "assets/ratiradio/rati.webp",
       "tastes": {
         "likes": "A warm drink, a voice through the static, things finding their way home",
