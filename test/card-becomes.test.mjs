@@ -140,7 +140,7 @@ describe("a form that becomes another person", () => {
     s.items["greek-olive-branch"].holder = tiresias;
     const loaded = decodeSave(JSON.stringify(s));
     expect(figures(loaded)).toEqual([ismene]);
-    expect(loaded.actors[tiresias].place).toBe("greek-sanctuary");
+    expect(loaded.actors[tiresias].place).toBe("greek-fates-terrace");
     expect(loaded.items["greek-olive-branch"].holder).toBe(branch);
   });
 });

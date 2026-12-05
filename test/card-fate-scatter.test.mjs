@@ -8,13 +8,13 @@ const DAY = 2 * DAYLIGHT_TURNS;
 const level = () => 1;
 const synthetic = (turn = 4, seed = 9) => {
   const actors = { "test-a": { place: "test-here", visited: [] }, "test-b": { place: "test-there", visited: [] } };
-  for (const { id } of fateAvatars) actors[id] = { place: "test-loft", visited: ["test-loft"], fateStack: [] };
+  for (const { id, fate } of fateAvatars) actors[id] = { place: "test-loft", visited: ["test-loft"], fateStack: [{ fate, for: "test-b", by: "test-a", turn: 0 }] };
   return { turn, run: { seed }, sharedVersion: 1, packs: { "shared-homes": { revision: 2, met: {} } }, actors };
 };
 const where = (s) => fateAvatars.map(({ id }) => s.actors[id].place);
 
 describe("Fate scatter", () => {
-  it("places every Fate at a seeded active place, the same for the same seed and day", () => {
+  it("places every Fate carrying a card at a seeded active place, the same for the same seed and day", () => {
     const s = synthetic(), again = synthetic();
     scatterFates(s);
     scatterFates(again);
@@ -48,6 +48,7 @@ describe("Fate scatter", () => {
     const probe = synthetic();
     scatterFates(probe);
     const [{ id, fate }] = fateAvatars;
+    s.actors[id].fateStack = [];
     s.actors["test-a"].place = probe.actors[id].place;
     layFate(s, "test-a", "test-b", fate);
     settleCurses(s, level);

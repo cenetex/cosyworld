@@ -1,4 +1,8 @@
 import { LEVEL_CAP, tiers } from "./level-tiers.mjs";
+import { fateAvatars, humanAvatarIds } from "./human-cast.mjs";
+const castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
+export const castListOk = (ids, known) => Array.isArray(ids) && ids.length >= 2 && ids.length <= 8 &&
+  new Set(ids).size === ids.length && ids.every((id) => known(id) || castIds.includes(id));
 export const FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk"];
 export const FATES = ["alive", "shade", "grave"];
 export const FORM_SENSES = ["blind"];
