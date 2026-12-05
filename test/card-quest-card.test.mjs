@@ -67,6 +67,17 @@ describe("the quest card", () => {
     expect(questGround(s, { ...give(), step: null }, false)).toBe("greek-gate");
   });
 
+  it("shows a person quest's place only when the quest names one", () => {
+    const s = { actors: { a: { place: "court" }, b: { place: "court" } }, items: {} };
+    const person = (step) => ({ actor: "a", kind: "person", target: "b", ...(step ? { step } : {}) });
+    expect(questGround(s, person(), false)).toBe(null);
+    expect(questGround(s, person({ verb: "meet" }), false)).toBe(null);
+    expect(questGround(s, person({ verb: "bring", to: "c" }), false)).toBe(null);
+    expect(questGround(s, person({ verb: "meet", at: "court" }), false)).toBe("court");
+    expect(questGround(s, person({ verb: "bring", at: "forecourt" }), false)).toBe("forecourt");
+    expect(questGround(s, person({ verb: "bring", at: "forecourt" }), false, () => false)).toBe(null);
+  });
+
   it("shows the carved box, not the place here, for a home not yet found", () => {
     // Cass carries the board at the station; the pavilion is still unknown.
     const s = baseCreateWorld();
