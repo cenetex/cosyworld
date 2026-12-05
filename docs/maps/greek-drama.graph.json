@@ -22224,6 +22224,96 @@
         "items": []
       },
       {
+        "avatar": "greek-theban-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-theban-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-theban-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
+      },
+      {
+        "avatar": "greek-attic-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-attic-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-attic-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
+      },
+      {
+        "avatar": "greek-argive-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-argive-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-argive-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
+      },
+      {
+        "avatar": "greek-spartan-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-spartan-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-spartan-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
+      },
+      {
+        "avatar": "greek-oedipus-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-oedipus-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-oedipus-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
+      },
+      {
         "avatar": "greek-guard",
         "kind": "item",
         "target": "greek-wine-skin",
@@ -22239,6 +22329,12 @@
         "avatar": "greek-guard",
         "kind": "item",
         "target": "greek-creon-writ",
+        "items": []
+      },
+      {
+        "avatar": "greek-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
         "items": []
       },
       {
@@ -24958,6 +25054,13 @@
           "act:greek-open-door-colonus-water",
           "resident:greek-aethra"
         ]
+      },
+      {
+        "id": "greek-guards-spear",
+        "name": "Guard’s Spear",
+        "holder": "greek-guard",
+        "consumedBy": [],
+        "readBy": []
       },
       {
         "id": "greek-shovel",
@@ -28621,8 +28724,14 @@
         "place:greek-polynices-hollow",
         "resident:greek-antigone"
       ],
+      "want:greek-argive-guard": [
+        "resident:greek-argive-guard"
+      ],
       "want:greek-argive-mother": [
         "resident:greek-argive-mother"
+      ],
+      "want:greek-attic-guard": [
+        "resident:greek-attic-guard"
       ],
       "want:greek-baker": [
         "item:greek-water-jar",
@@ -28659,6 +28768,9 @@
       "want:greek-market-neighbor": [
         "resident:greek-market-neighbor"
       ],
+      "want:greek-oedipus-guard": [
+        "resident:greek-oedipus-guard"
+      ],
       "want:greek-pagasae-pilot": [
         "resident:greek-pagasae-pilot"
       ],
@@ -28683,6 +28795,9 @@
       ],
       "want:greek-shipmaster": [
         "resident:greek-shipmaster"
+      ],
+      "want:greek-spartan-guard": [
+        "resident:greek-spartan-guard"
       ],
       "want:greek-story-aeschylus-eumenides-first": [
         "item:greek-olive-sprig",
@@ -28764,6 +28879,9 @@
         "item:greek-wool-bale",
         "place:greek-trachis",
         "resident:greek-story-sophocles-women-of-trachis-first"
+      ],
+      "want:greek-theban-guard": [
+        "resident:greek-theban-guard"
       ],
       "want:greek-theseus": [
         "resident:greek-theseus"

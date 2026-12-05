@@ -1,4 +1,4 @@
-import { currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, guardOf, isGuardable, locationWeather, expressionOf, nativeDisclosure, sceneChanges, listenerDeal, listenerOffer, isLegacyElysiumLine } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, guardOf, isGuardable, locationWeather, expressionOf, nativeDisclosure, sceneChanges, listenerDeal, listenerOffer, isLegacyElysiumLine } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
@@ -106,6 +106,7 @@ export function residentPose(world, id, listenerOffering = true) {
   const resident = packPeople[id] ?? people[id];
   const place = world?.actors?.[id]?.place;
   if (!resident?.poses || !place) return null;
+  if (resident.watchItem && world.standoffs && standoffFor(world, id) && heldItem(world, id) !== resident.watchItem) return null;
   const holds = (requires) =>
     resident.packId
       ? conditionsMet(world, resident.packId, requires)

@@ -375,6 +375,7 @@ const files = [
   "world/found.mjs",
   "world/history.mjs",
   "world/items.mjs",
+  "world/watch.mjs",
   "world/lanes.mjs",
   "world/talk-knowledge.mjs",
   "world/senses.mjs",

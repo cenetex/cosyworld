@@ -2017,7 +2017,106 @@
             "likes": "reports from the other six gates",
             "sore": "a gate left unbarred"
           },
-          "anchored": true
+          "anchored": true,
+          "watchItem": "greek-guards-spear",
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/guard-theban-spear.webp",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-theban-guard"
+                }
+              ]
+            }
+          ],
+          "homeWhen": {
+            "place": "greek-harbor",
+            "withActor": "greek-shipmaster",
+            "requires": [
+              {
+                "kind": "holding",
+                "item": "greek-wine-skin",
+                "actor": "greek-theban-guard"
+              }
+            ]
+          },
+          "values": {
+            "greek-wine-skin": 4,
+            "greek-guards-spear": 3,
+            "greek-truce-wine": 4
+          },
+          "bonds": {
+            "greek-shipmaster": 2
+          },
+          "wants": [
+            {
+              "id": "wine",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin"
+              },
+              "when": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "watch_claim",
+                    "actor": "greek-theban-guard",
+                    "item": "greek-guards-spear"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-theban-guard"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "drink",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin",
+                "step": {
+                  "verb": "eat",
+                  "with": "greek-shipmaster"
+                }
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "greek-wine-skin",
+                  "actor": "greek-theban-guard"
+                }
+              ]
+            },
+            {
+              "id": "recover",
+              "want": {
+                "kind": "item",
+                "target": "greek-guards-spear"
+              },
+              "when": [
+                {
+                  "kind": "watch_claim",
+                  "actor": "greek-theban-guard",
+                  "item": "greek-guards-spear"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-theban-guard"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "greek-attic-guard": {
           "name": "Attic Guard",
@@ -2029,7 +2128,106 @@
             "likes": "news from the olive groves",
             "sore": "axes among the sacred trees"
           },
-          "anchored": true
+          "anchored": true,
+          "watchItem": "greek-guards-spear",
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/guard-attic-spear.webp",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-attic-guard"
+                }
+              ]
+            }
+          ],
+          "homeWhen": {
+            "place": "greek-piraeus",
+            "withActor": "greek-quay-host",
+            "requires": [
+              {
+                "kind": "holding",
+                "item": "greek-wine-skin",
+                "actor": "greek-attic-guard"
+              }
+            ]
+          },
+          "values": {
+            "greek-wine-skin": 4,
+            "greek-guards-spear": 3,
+            "greek-truce-wine": 4
+          },
+          "bonds": {
+            "greek-quay-host": 2
+          },
+          "wants": [
+            {
+              "id": "wine",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin"
+              },
+              "when": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "watch_claim",
+                    "actor": "greek-attic-guard",
+                    "item": "greek-guards-spear"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-attic-guard"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "drink",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin",
+                "step": {
+                  "verb": "eat",
+                  "with": "greek-quay-host"
+                }
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "greek-wine-skin",
+                  "actor": "greek-attic-guard"
+                }
+              ]
+            },
+            {
+              "id": "recover",
+              "want": {
+                "kind": "item",
+                "target": "greek-guards-spear"
+              },
+              "when": [
+                {
+                  "kind": "watch_claim",
+                  "actor": "greek-attic-guard",
+                  "item": "greek-guards-spear"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-attic-guard"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "greek-argive-guard": {
           "name": "Argive Guard",
@@ -2041,7 +2239,106 @@
             "likes": "water laid out for travelers",
             "sore": "horses ridden hard past the altar"
           },
-          "anchored": true
+          "anchored": true,
+          "watchItem": "greek-guards-spear",
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/guard-argive-spear.webp",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-argive-guard"
+                }
+              ]
+            }
+          ],
+          "homeWhen": {
+            "place": "greek-argos-sanctuary",
+            "withActor": "greek-story-aeschylus-suppliant-women-first",
+            "requires": [
+              {
+                "kind": "holding",
+                "item": "greek-wine-skin",
+                "actor": "greek-argive-guard"
+              }
+            ]
+          },
+          "values": {
+            "greek-wine-skin": 4,
+            "greek-guards-spear": 3,
+            "greek-truce-wine": 4
+          },
+          "bonds": {
+            "greek-story-aeschylus-suppliant-women-first": 2
+          },
+          "wants": [
+            {
+              "id": "wine",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin"
+              },
+              "when": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "watch_claim",
+                    "actor": "greek-argive-guard",
+                    "item": "greek-guards-spear"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-argive-guard"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "drink",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin",
+                "step": {
+                  "verb": "eat",
+                  "with": "greek-story-aeschylus-suppliant-women-first"
+                }
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "greek-wine-skin",
+                  "actor": "greek-argive-guard"
+                }
+              ]
+            },
+            {
+              "id": "recover",
+              "want": {
+                "kind": "item",
+                "target": "greek-guards-spear"
+              },
+              "when": [
+                {
+                  "kind": "watch_claim",
+                  "actor": "greek-argive-guard",
+                  "item": "greek-guards-spear"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-argive-guard"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "greek-spartan-guard": {
           "name": "Spartan Guard",
@@ -2053,7 +2350,106 @@
             "likes": "a watch relieved on time",
             "sore": "a signal called too soon"
           },
-          "anchored": true
+          "anchored": true,
+          "watchItem": "greek-guards-spear",
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/guard-spartan-spear.webp",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-spartan-guard"
+                }
+              ]
+            }
+          ],
+          "homeWhen": {
+            "place": "greek-cithaeron-shrine",
+            "withActor": "greek-story-euripides-bacchae-first",
+            "requires": [
+              {
+                "kind": "holding",
+                "item": "greek-wine-skin",
+                "actor": "greek-spartan-guard"
+              }
+            ]
+          },
+          "values": {
+            "greek-wine-skin": 4,
+            "greek-guards-spear": 3,
+            "greek-truce-wine": 4
+          },
+          "bonds": {
+            "greek-story-euripides-bacchae-first": 2
+          },
+          "wants": [
+            {
+              "id": "wine",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin"
+              },
+              "when": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "watch_claim",
+                    "actor": "greek-spartan-guard",
+                    "item": "greek-guards-spear"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-spartan-guard"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "drink",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin",
+                "step": {
+                  "verb": "eat",
+                  "with": "greek-story-euripides-bacchae-first"
+                }
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "greek-wine-skin",
+                  "actor": "greek-spartan-guard"
+                }
+              ]
+            },
+            {
+              "id": "recover",
+              "want": {
+                "kind": "item",
+                "target": "greek-guards-spear"
+              },
+              "when": [
+                {
+                  "kind": "watch_claim",
+                  "actor": "greek-spartan-guard",
+                  "item": "greek-guards-spear"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-spartan-guard"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "greek-oedipus-guard": {
           "name": "House Guard of Oedipus",
@@ -2065,7 +2461,106 @@
             "likes": "visitors who give their names",
             "sore": "a stranger claiming kinship"
           },
-          "anchored": true
+          "anchored": true,
+          "watchItem": "greek-guards-spear",
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/guard-oedipus-spear.webp",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-oedipus-guard"
+                }
+              ]
+            }
+          ],
+          "homeWhen": {
+            "place": "greek-oedipus-court",
+            "withActor": "greek-story-sophocles-oedipus-tyrannus-first",
+            "requires": [
+              {
+                "kind": "holding",
+                "item": "greek-wine-skin",
+                "actor": "greek-oedipus-guard"
+              }
+            ]
+          },
+          "values": {
+            "greek-wine-skin": 4,
+            "greek-guards-spear": 3,
+            "greek-truce-wine": 4
+          },
+          "bonds": {
+            "greek-story-sophocles-oedipus-tyrannus-first": 2
+          },
+          "wants": [
+            {
+              "id": "wine",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin"
+              },
+              "when": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "watch_claim",
+                    "actor": "greek-oedipus-guard",
+                    "item": "greek-guards-spear"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-oedipus-guard"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "drink",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin",
+                "step": {
+                  "verb": "eat",
+                  "with": "greek-story-sophocles-oedipus-tyrannus-first"
+                }
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "greek-wine-skin",
+                  "actor": "greek-oedipus-guard"
+                }
+              ]
+            },
+            {
+              "id": "recover",
+              "want": {
+                "kind": "item",
+                "target": "greek-guards-spear"
+              },
+              "when": [
+                {
+                  "kind": "watch_claim",
+                  "actor": "greek-oedipus-guard",
+                  "item": "greek-guards-spear"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-oedipus-guard"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "greek-guard": {
           "name": "The Gate Guard",
@@ -2073,6 +2568,7 @@
           "home": "greek-gate",
           "homeWhen": {
             "place": "greek-harbor",
+            "withActor": "greek-shipmaster",
             "requires": [
               {
                 "kind": "holding",
@@ -2086,7 +2582,9 @@
             "greek-bread": 2,
             "greek-wine-skin": 4,
             "greek-creon-writ": 7,
-            "greek-olive-branch": 6
+            "greek-olive-branch": 6,
+            "greek-guards-spear": 3,
+            "greek-truce-wine": 4
           },
           "seed": "Creon’s Gate Guard wears royal gold and carries a bronze sun on his shield.",
           "portrait": "assets/greek-drama/guard-royal.webp",
@@ -2113,6 +2611,14 @@
                     "kind": "holding",
                     "item": "greek-wine-skin",
                     "actor": "greek-guard"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "watch_claim",
+                    "actor": "greek-guard",
+                    "item": "greek-guards-spear"
                   }
                 }
               ]
@@ -2149,6 +2655,44 @@
                     "item": "greek-creon-writ",
                     "actor": "greek-creon"
                   }
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-guard"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "watch_claim",
+                    "actor": "greek-guard",
+                    "item": "greek-guards-spear"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "recover",
+              "want": {
+                "kind": "item",
+                "target": "greek-guards-spear"
+              },
+              "when": [
+                {
+                  "kind": "watch_claim",
+                  "actor": "greek-guard",
+                  "item": "greek-guards-spear"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-guard"
+                  }
                 }
               ]
             }
@@ -2157,6 +2701,25 @@
             "greek-baker": 2,
             "greek-shipmaster": 2
           },
+          "watchItem": "greek-guards-spear",
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/guard-royal-spear.webp",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-guard"
+                }
+              ]
+            }
+          ],
+          "passWhen": [
+            {
+              "kind": "traveler_is",
+              "actor": "greek-theban-guard"
+            }
+          ],
           "anchored": true
         },
         "greek-baker": {
@@ -2240,7 +2803,8 @@
             }
           },
           "bonds": {
-            "greek-guard": 2
+            "greek-guard": 2,
+            "greek-theban-guard": 2
           }
         },
         "greek-rhapsode": {
@@ -2794,6 +3358,9 @@
           "want": {
             "kind": "person",
             "target": "greek-household-witness"
+          },
+          "bonds": {
+            "greek-attic-guard": 2
           }
         },
         "greek-colonus-keeper": {
@@ -3286,6 +3853,9 @@
             "likes": "a traveler who hears both sides",
             "sore": "a promise without a deed"
           },
+          "bonds": {
+            "greek-argive-guard": 1
+          },
           "wants": [
             {
               "want": {
@@ -3589,6 +4159,9 @@
           "tastes": {
             "likes": "a traveler who hears both sides",
             "sore": "a promise without a deed"
+          },
+          "bonds": {
+            "greek-oedipus-guard": 2
           }
         },
         "greek-story-sophocles-philoctetes-first": {
@@ -4252,6 +4825,9 @@
           "tastes": {
             "likes": "a traveler who hears both sides",
             "sore": "a promise without a deed"
+          },
+          "bonds": {
+            "greek-spartan-guard": 2
           }
         },
         "greek-story-euripides-bacchae-second": {
@@ -5166,6 +5742,13 @@
           ],
           "refuels": "lamp",
           "absentReturn": true
+        },
+        "greek-guards-spear": {
+          "name": "Guard’s Spear",
+          "holder": "greek-guard",
+          "art": "assets/greek-drama/guards-spear.webp",
+          "combatProfile": "spear",
+          "seed": "Black linen binds the nicked bronze head. Select it to use Pierce. The hit deals one extra damage and ignores Brace."
         },
         "greek-shovel": {
           "name": "Burial Shovel",
@@ -6871,7 +7454,7 @@
           "id": "greek-guard-asks-for-wine",
           "subject": "greek-guard",
           "at": "greek-gate",
-          "text": "The guard leans on his spear. “Nobody goes out to the dead. Creon’s order.” He wets his dry lips. “A man gets thirsty on this wall. Bring me Wine and I’ll take it down to Myrto at the harbor. She never lets a man drink alone.”",
+          "text": "The guard looks out over the wall. “Nobody goes out to the dead. Creon’s order.” He wets his dry lips. “A man gets thirsty on this wall. Bring me Wine and I’ll take it down to Myrto at the harbor. She never lets a man drink alone.”",
           "humanOnly": true,
           "requires": [
             {
@@ -16392,6 +16975,7 @@
           "greek-water-jar",
           "greek-bread",
           "greek-oil-flask",
+          "greek-guards-spear",
           "greek-shovel",
           "greek-provisions",
           "greek-ash-urn",
