@@ -54,6 +54,7 @@ try {
     });
   });
   const ready = async () => {
+    const hand = page.locator("#hand");
     for (let i = 0; i < 250; i++) {
       const hand = page.locator("#hand");
       if (
