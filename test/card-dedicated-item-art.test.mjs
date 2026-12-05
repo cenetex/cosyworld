@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { imageUrl } from "../v2/card-game/images.mjs";
-import { itemCopies, packMedia, packThings } from "../v2/card-game/pack-registry.mjs";
+import { itemCopies, packMedia, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
 
 const art = {
@@ -54,5 +54,22 @@ describe("dedicated item art", () => {
     expect(packThings["greek-household-token"].art).toBe("assets/greek-drama/household-token.png");
     expect(itemCopies("greek-agora-cheese")).toEqual(["greek-agora-cheese"]);
     expect(itemCopies("greek-agora-olives")).toEqual(["greek-agora-olives"]);
+  });
+  it.each(["wine", "olive"])("publishes day and night place art for the %s press", (kind) => {
+    const place = packPlaces[`greek-${kind}-press`];
+    expect(place.backdrop).toBe(`assets/greek-drama/${kind}-press-day.webp`);
+    expect(place.backdrops).toEqual([{
+      backdrop: `assets/greek-drama/${kind}-press-night.webp`,
+      requires: [{ kind: "daylight", phase: "night" }],
+    }]);
+    for (const source of [place.backdrop, place.backdrops[0].backdrop]) {
+      expect(published.has(source)).toBe(true);
+      for (const size of ["stage", "card", "phone"]) {
+        const file = new URL(imageUrl(`./${source}`, size), new URL("../v2/card-game/", import.meta.url)).pathname.split("/card-game/").at(-1);
+        expect(published.has(file), `${size}: ${file}`).toBe(true);
+        if (size !== "stage") expect(file).toContain(`/optimized/${size}/`);
+      }
+    }
+    expect(packThings["greek-press"]).toBeUndefined();
   });
 });

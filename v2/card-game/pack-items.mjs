@@ -1,9 +1,8 @@
 // Things that are used up and come back (rules 95). Each physical thing has
 // its own saved record, even when several portions share one recipe type.
 //
-//   home            A raw thing (homed, not made) goes straight back home,
-//                   in play, whenever it is eaten, spent or made into
-//                   something; a made thing waits there for its maker.
+//   home            Consumed things return home. Made goods and Wine wait
+//                   used up until replaced; other raw goods return at once.
 //   absent hands    At dawn a thing marked `absentReturn` goes home from an
 //                   absent traveler's hands (held for the owner's decision
 //                   on absence penalties). A thing left lying stays there.
@@ -33,6 +32,7 @@ import {
 } from "./pack-registry.mjs";
 import { laneBetween } from "./pack-transport.mjs";
 import { restForGood } from "./world/for-good.mjs";
+import { isWineStock, wineProductionReady } from "./wine-production.mjs";
 
 const homed = Object.keys(packThings)
   .filter((id) => packThings[id].home)
@@ -77,12 +77,11 @@ function tryBack(s, id, holder) {
   return false;
 }
 
-// A thing consumed (rules 102), eaten or made into something: it leaves
-// whoever held it and goes back to its home, as the one thing it always was.
-// A crafted thing waits for its maker; a raw thing comes back at once.
+// Consumption clears custody and history, then returns renewable raw stock.
+// Wine and crafted goods remain used up until production.
 export const restOf = (id) => packThings[id].home ?? packThings[id].holder;
 export const rawThing = (id) =>
-  Boolean(packThings[id]?.home && !packThings[id].locked);
+  Boolean(packThings[id]?.home && !packThings[id].locked && !isWineStock(id));
 export function consume(s, id) {
   useUp(s, id, packThings[id].holder);
   if (rawThing(id)) tryBack(s, id, returnPlace(s, id));
@@ -127,17 +126,37 @@ export function craftSupplies(s, id, offered) {
   return slots;
 }
 
-// Its maker, standing at its home, makes it on the play that gives her, or
-// lays down there, the last thing it consumes, once every one is in her
-// hands or lying loose there: those are consumed, and it unlocks. Unlocking
-// is a play, as eating is a choice (owner, 2026-11-04; reversible).
+export function placeCraftOutput(world, action) {
+  if (action?.kind !== "drop" || !action.item ||
+    world.actors[action.actor]?.place !== action.target ||
+    !packPlaces[action.target] || !entityActive(world, action.target)) return null;
+  const placed = {
+    ...world,
+    items: { ...world.items, [action.item]: { ...world.items[action.item], holder: action.target } },
+  };
+  return Object.keys(packThings).sort().find((id) => {
+    const { home, locked } = packThings[id];
+    if (!locked || locked.by !== action.target || home !== action.target ||
+      !usedUp(world, id) || gone(world, id) ||
+      (isWineStock(id) && !wineProductionReady(world))) return false;
+    const available = { ...placed, usedUp: world.usedUp.filter((copy) => copy !== id) };
+    if (!entityEnabled(available, id)) return false;
+    const supplies = craftSupplies(placed, id, action.item).map((slot) => slot.selected);
+    return supplies.every(Boolean) && supplies.includes(action.item);
+  }) ?? null;
+}
+
+// At its home, a recipe consumes the final offered input once all supplies
+// are ready. An NPC accepts gifts or Drops; a place recipe requires a Drop.
 export function settleCrafting(s, a, nameOf, log) {
   for (const id of lockedThings) {
     const { home, locked } = packThings[id],
+      placeMaker = Boolean(packPlaces[locked.by] && locked.by === home),
       maker = s.actors[locked.by];
-    if (!usedUp(s, id) || !maker || maker.place !== home) continue;
+    if (!usedUp(s, id) || (!placeMaker && (!maker || maker.place !== home))) continue;
+    if (isWineStock(id) && !wineProductionReady(s)) continue;
     const handed =
-      ((["give", "trade"].includes(a.kind) && a.target === locked.by) ||
+      ((!placeMaker && ["give", "trade"].includes(a.kind) && a.target === locked.by) ||
         (a.kind === "drop" && a.target === home)) &&
       locked.consumes.some((expected) => itemTypeMatches(expected, a.item));
     if (!handed || !entityActive(s, locked.by)) continue;
@@ -152,11 +171,12 @@ export function settleCrafting(s, a, nameOf, log) {
       continue;
     for (const copy of consumedIds) consume(s, copy);
     const used = consumedIds.map((copy) => the(nameOf(copy)));
+    const performer = placeMaker ? a.actor : locked.by;
     log(
-      `${nameOf(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the(nameOf(id)))} is ready.`,
+      `${nameOf(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf(home)}` : ""}. ${capital(the(nameOf(id)))} is ready.`,
       home,
       {
-        actorId: locked.by,
+        actorId: performer,
         itemId: id,
         consumedIds,
         holderId: s.items[id].holder,
@@ -170,6 +190,7 @@ export function settleReadyCrafts(s, nameOf, log) {
     const { home, locked } = packThings[id];
     if (!usedUp(s, id) || s.actors[locked.by]?.place !== home ||
         !entityActive(s, locked.by)) continue;
+    if (isWineStock(id) && !wineProductionReady(s)) continue;
     const consumedIds = craftSupplies(s, id).map((slot) => slot.selected);
     if (consumedIds.some((copy) => !copy || rootOf(s, copy) === packThings[copy].home) ||
         !tryBack(s, id, home)) continue;

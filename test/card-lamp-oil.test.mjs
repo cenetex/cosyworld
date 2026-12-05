@@ -33,6 +33,7 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { fuelItems } from "../v2/card-game/lamp-refuel.mjs";
 import { lampDry } from "../v2/card-game/lamp-state.mjs";
+import { lockedAt } from "../v2/card-game/pack-items.mjs";
 import {
   hub,
   neverBack,
@@ -239,7 +240,7 @@ describe("a pack item that refuels the lamp", () => {
     return reload(s);
   }
 
-  it("fills the dry lamp when taken and goes back home to Colonus", () => {
+  it("uses the canonical Oil to fill the lamp, then waits for the Olive Press", () => {
     let s = atGreece("greek-courtyard", "greek-oil-flask");
     s = act(s, { kind: "take", item: "greek-oil-flask" });
     expect(s.items.lamp).toMatchObject({ fuel: 12, fuelRooms: 3 });
@@ -251,8 +252,10 @@ describe("a pack item that refuels the lamp", () => {
       locationId: "greek-courtyard",
       text: "Vale empties the Olive Oil into the dry Lamp. The Lamp is full.",
     }]);
-    expect(s.items["greek-oil-flask"].holder).toBe("greek-colonus");
-    expect(usedUp(s, "greek-oil-flask")).toBe(false);
+    expect(s.items["greek-oil-flask"].holder).toBe("greek-courtyard");
+    expect(usedUp(s, "greek-oil-flask")).toBe(true);
+    expect(neverBack(s, "greek-oil-flask")).toBe(false);
+    expect(lockedAt(s, "greek-olive-press")).toContain("greek-oil-flask");
     expect(usedUp(s, "oil")).toBe(false);
     expect(reload(s)).toEqual(s);
   });

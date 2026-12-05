@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 85,
+  "revision": 86,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -37,7 +37,9 @@
           "greek-divine-heights",
           "greek-eleusis",
           "greek-eleusis-lower-precinct",
-          "greek-underworld"
+          "greek-olive-press",
+          "greek-underworld",
+          "greek-wine-press"
         ]
       },
       {
@@ -547,6 +549,12 @@
         "kind": "road"
       },
       {
+        "id": "greek-olive-press",
+        "name": "Olive Press",
+        "kind": "place",
+        "district": "d-greek-acharnae"
+      },
+      {
         "id": "greek-pagasae",
         "name": "Pagasae Anchorage",
         "kind": "place",
@@ -751,6 +759,12 @@
         "district": "d-greek-battlefield"
       },
       {
+        "id": "greek-wine-press",
+        "name": "Wine Press",
+        "kind": "place",
+        "district": "d-greek-acharnae"
+      },
+      {
         "id": "hoppycat-signal-jetty",
         "name": "Signal Jetty",
         "kind": "external"
@@ -842,13 +856,13 @@
       },
       {
         "from": "greek-acharnae",
-        "to": "greek-attic-farm",
+        "to": "greek-bird-wilderness",
         "kind": "exit",
         "gate": null
       },
       {
         "from": "greek-acharnae",
-        "to": "greek-bird-wilderness",
+        "to": "greek-wine-press",
         "kind": "exit",
         "gate": null
       },
@@ -1023,12 +1037,6 @@
       },
       {
         "from": "greek-attic-farm",
-        "to": "greek-acharnae",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-attic-farm",
         "to": "greek-colonus",
         "kind": "exit",
         "gate": null
@@ -1036,6 +1044,12 @@
       {
         "from": "greek-attic-farm",
         "to": "greek-eleusis-lower-precinct",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-attic-farm",
+        "to": "greek-wine-press",
         "kind": "exit",
         "gate": null
       },
@@ -1452,6 +1466,12 @@
       {
         "from": "greek-oeta",
         "to": "greek-trachis",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-olive-press",
+        "to": "greek-wine-press",
         "kind": "exit",
         "gate": null
       },
@@ -1912,6 +1932,24 @@
       {
         "from": "greek-well",
         "to": "greek-palace",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-wine-press",
+        "to": "greek-acharnae",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-wine-press",
+        "to": "greek-attic-farm",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-wine-press",
+        "to": "greek-olive-press",
         "kind": "exit",
         "gate": null
       },
@@ -2652,14 +2690,25 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "holding(item=greek-doom-card,role=actor)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-doom-card,role=actor)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "box_opened(box=greek-underworld)"
+                }
+              ]
             }
           ]
         },
-        "words": "the traveler holds Doom Card",
-        "ids": "the traveler holds greek-doom-card",
-        "latch": [],
+        "words": "(the traveler holds Death Curse or The Underworld Landing has been opened in this world)",
+        "ids": "(the traveler holds greek-doom-card or greek-underworld has been opened in this world)",
+        "latch": [
+          "box_opened(box=greek-underworld)"
+        ],
         "live": [
           "holding(item=greek-doom-card,role=actor)"
         ],
@@ -2669,6 +2718,9 @@
           "target": "greek-doom-card"
         },
         "prerequisites": {
+          "box": [
+            "greek-underworld"
+          ],
           "item": [
             "greek-doom-card"
           ]
@@ -3115,6 +3167,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -3314,6 +3367,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         }
@@ -3389,6 +3443,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -3431,6 +3486,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -3504,6 +3560,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -3690,6 +3747,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-bread",
             "greek-figs",
             "greek-grapes",
@@ -4595,6 +4653,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         }
@@ -4638,7 +4697,7 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-story-aristophanes-acharnians-first",
+          "by": "greek-wine-press",
           "consumes": [
             "greek-grapes"
           ]
@@ -4646,6 +4705,30 @@
         "prerequisites": {
           "item": [
             "greek-grapes"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-oil-flask",
+        "kind": "recipe",
+        "title": "Olive Oil is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-olive-press",
+          "consumes": [
+            "greek-agora-olives"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-agora-olives"
           ]
         }
       },
@@ -4765,6 +4848,7 @@
         },
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -4936,6 +5020,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -5559,6 +5644,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-bread",
             "greek-loom",
             "greek-oil-flask",
@@ -6476,6 +6562,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-bread",
             "greek-loom",
@@ -6575,6 +6662,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-bread",
             "greek-loom",
@@ -6750,6 +6838,7 @@
             "greek-atreid-roads-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -6827,6 +6916,7 @@
             "greek-atreid-roads-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -8936,6 +9026,7 @@
         "prerequisites": {
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-bread",
             "greek-loom",
             "greek-oil-flask",
@@ -9002,6 +9093,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-bread",
             "greek-loom",
             "greek-oil-flask",
@@ -9066,6 +9158,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-bread",
             "greek-loom",
             "greek-oil-flask",
@@ -9145,6 +9238,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         },
@@ -9204,6 +9298,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         },
@@ -9260,6 +9355,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-shovel"
           ]
@@ -9306,6 +9402,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-bread",
             "greek-figs",
             "greek-grapes",
@@ -9352,6 +9449,7 @@
         "live": [],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -9394,6 +9492,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -9441,6 +9540,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -9494,6 +9594,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -9605,6 +9706,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -9660,6 +9762,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -9720,6 +9823,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -9793,6 +9897,7 @@
             "greek-open-door-quay-provisioned"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -9871,6 +9976,7 @@
             "greek-open-door-colonus-entered"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         },
@@ -9913,6 +10019,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         },
@@ -9957,6 +10064,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -10011,6 +10119,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -10308,6 +10417,7 @@
             "greek-open-door-quay-provisioned"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -10369,6 +10479,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -10431,6 +10542,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -10512,6 +10624,7 @@
             "greek-open-door-quay-provisioned"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -10575,6 +10688,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -10692,6 +10806,7 @@
             "greek-open-door-quay-provisioned"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -10771,6 +10886,7 @@
             "greek-open-door-quay-provisioned"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -10887,6 +11003,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -11119,6 +11236,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -11241,6 +11359,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -14126,6 +14245,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -14527,6 +14647,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-grapes",
             "greek-oil-flask",
             "greek-wine-skin"
@@ -14583,6 +14704,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-grapes",
             "greek-oil-flask",
             "greek-wine-skin"
@@ -14655,6 +14777,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-grapes",
             "greek-oil-flask",
             "greek-wine-skin"
@@ -15050,6 +15173,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -15171,6 +15295,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -15298,6 +15423,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -15419,6 +15545,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -16250,6 +16377,7 @@
             "greek-eleusis-urn-disposition=quay"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -16334,6 +16462,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -16381,6 +16510,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -17268,6 +17398,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -17381,6 +17512,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -17547,6 +17679,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -17603,6 +17736,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -17731,6 +17865,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-bread",
             "greek-loom",
             "greek-oil-flask",
@@ -18270,6 +18405,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-bread",
             "greek-loom",
@@ -18349,6 +18485,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-bread",
             "greek-loom",
@@ -18497,6 +18634,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -18669,6 +18807,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -18810,6 +18949,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -20372,6 +20512,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -20685,6 +20826,7 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
             "greek-bread",
@@ -20772,6 +20914,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-bread",
             "greek-loom",
@@ -20849,6 +20992,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-bread",
             "greek-loom",
@@ -21420,7 +21564,7 @@
       {
         "avatar": "greek-story-aristophanes-acharnians-first",
         "kind": "place",
-        "target": "greek-acharnae",
+        "target": "greek-wine-press",
         "items": [
           "greek-grapes"
         ]
@@ -23807,7 +23951,7 @@
         "id": "greek-wine-skin",
         "name": "Wine",
         "holder": "greek-courtyard",
-        "home": "greek-acharnae",
+        "home": "greek-wine-press",
         "consumedBy": [
           "greek-story-aristophanes-acharnians-first-answer",
           "greek-story-aristophanes-acharnians-second-answer",
@@ -23827,7 +23971,7 @@
         "id": "greek-oil-flask",
         "name": "Olive Oil",
         "holder": "greek-courtyard",
-        "home": "greek-colonus",
+        "home": "greek-olive-press",
         "consumedBy": [
           "greek-acharnae-accept-private-order",
           "greek-anoint-jocasta",
@@ -23883,7 +24027,7 @@
       },
       {
         "id": "greek-doom-card",
-        "name": "Doom Card",
+        "name": "Death Curse",
         "holder": "greek-tiresias",
         "consumedBy": [],
         "readBy": [
@@ -26618,6 +26762,10 @@
         "item:greek-bread",
         "resident:greek-story-sophocles-women-of-trachis-first"
       ],
+      "item:greek-oil-flask": [
+        "item:greek-agora-olives",
+        "resident:greek-olive-press"
+      ],
       "item:greek-olive-branch": [
         "item:greek-olive-branch",
         "place:greek-athens",
@@ -26688,7 +26836,7 @@
       ],
       "item:greek-wine-skin": [
         "item:greek-grapes",
-        "resident:greek-story-aristophanes-acharnians-first"
+        "resident:greek-wine-press"
       ],
       "lane:greek-ship:greek-harbor>greek-piraeus": [
         "item:greek-provisions",
@@ -26934,6 +27082,7 @@
         "resident:greek-polynices-shade"
       ],
       "route:greek-eleusis-lower-precinct>greek-underworld": [
+        "box:greek-underworld",
         "item:greek-doom-card",
         "resident:undefined"
       ],
@@ -27099,7 +27248,7 @@
       ],
       "want:greek-story-aristophanes-acharnians-first": [
         "item:greek-grapes",
-        "place:greek-acharnae",
+        "place:greek-wine-press",
         "resident:greek-story-aristophanes-acharnians-first"
       ],
       "want:greek-story-aristophanes-assemblywomen-first": [
@@ -27229,6 +27378,11 @@
       "kind": "at_war",
       "class": "latch",
       "words": "greek-thebans and greek-argives are at war"
+    },
+    "box_opened(box=greek-underworld)": {
+      "kind": "box_opened",
+      "class": "latch",
+      "words": "greek-underworld has been opened in this world"
     },
     "choice_unset(key=greek-acharnae-quay-order)": {
       "kind": "choice_unset",
@@ -28856,6 +29010,7 @@
     "actor_at",
     "at_peace",
     "at_war",
+    "box_opened",
     "choice",
     "choice_unset",
     "clock",

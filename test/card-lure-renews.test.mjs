@@ -3,9 +3,15 @@ import {
   entityActive,
   itemCopies,
   packPeople,
+  packPlaces,
   packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { consume } from "../v2/card-game/pack-items.mjs";
+import { bringBack, usedUp } from "../v2/card-game/item-use.mjs";
+import {
+  isWineStock,
+  wineProductionReady,
+} from "../v2/card-game/wine-production.mjs";
 import { homeLures } from "../v2/card-game/world/watch.mjs";
 import { legalActions, play } from "../v2/card-game/world.mjs";
 import { greekStart } from "./helpers/open-door.mjs";
@@ -20,6 +26,10 @@ const returning = Object.keys(packThings)
 
 const inPlay = (s, id) => !s.usedUp.includes(id) && entityActive(s, id);
 const copies = lures.flatMap((lure) => itemCopies(lure)).sort();
+const liveWine = (s) =>
+  itemCopies("greek-wine-skin").filter((id) => inPlay(s, id));
+const renewedStock = (s, id) =>
+  isWineStock(id) ? liveWine(s)[0] : inPlay(s, id) && id;
 
 function wait(s) {
   const action = legalActions(s).find((a) => a.kind === "wait" && !a.sleep);
@@ -29,8 +39,13 @@ function wait(s) {
 }
 
 function remake(s, id) {
-  expect(packThings[id].locked, `${id} is locked with a maker`).toBeDefined();
-  for (let tries = 0; tries < 3 && !inPlay(s, id); tries++) s = layRecipe(s, id);
+  const recipe = packThings[id].locked
+    ? id
+    : isWineStock(id) &&
+      itemCopies("greek-wine-skin").find((copy) => packThings[copy].locked);
+  expect(recipe, `${id} has a replacement recipe`).toBeTruthy();
+  for (let tries = 0; tries < 3 && !renewedStock(s, id); tries++)
+    s = layRecipe(s, recipe);
   return s;
 }
 
@@ -38,12 +53,27 @@ function layRecipe(s, id) {
   const { by, consumes } = packThings[id].locked,
     home = packThings[id].home;
   s = structuredClone(s);
-  s.actors[by].place = home;
+  const placeMaker = Boolean(packPlaces[by]);
+  if (placeMaker) {
+    s.actors.vale.place = home;
+    s.actors.vale.visited = [...new Set([...s.actors.vale.visited, home])];
+  } else s.actors[by].place = home;
   for (const need of consumes) {
     s.usedUp = s.usedUp.filter((other) => other !== need);
     s.items[need].holder = home;
   }
-  s = wait(reload(s));
+  if (placeMaker) {
+    const last = consumes.at(-1);
+    s.items[last].holder = "vale";
+    s = reload(s);
+    const action = legalActions(s).find(
+      (a) => a.kind === "drop" && a.item === last && a.target === home,
+    );
+    expect(action).toBeDefined();
+    const result = play(s, action, s.revision);
+    expect(result.ok, result.error).toBe(true);
+    s = result.state;
+  } else s = wait(reload(s));
   for (const need of consumes.filter((need) => packThings[need].returnsTo))
     expect(packThings[need].returnsTo).toContain(s.items[need].holder);
   return s;
@@ -51,31 +81,56 @@ function layRecipe(s, id) {
 
 const lays = (person, place, item) =>
   [person.want, ...(person.wants || []).map((w) => w.want)].some(
-    (w) => w?.kind === "place" && w.target === place &&
-      w.step?.verb === "lay" && w.step.items?.includes(item),
+    (w) =>
+      w?.kind === "place" &&
+      w.target === place &&
+      w.step?.verb === "lay" &&
+      w.step.items?.includes(item),
   );
 
-describe("a maker of a home lure wants its recipe laid where it is made", () => {
+describe("home lure recipes are laid at their maker's place", () => {
   for (const id of copies.filter((id) => packThings[id].locked))
     it(id, () => {
       const { by, consumes } = packThings[id].locked;
-      expect(consumes.some((need) => lays(packPeople[by], packThings[id].home, need))).toBe(true);
+      if (packPlaces[by]) expect(by).toBe(packThings[id].home);
+      else
+        expect(
+          consumes.some((need) =>
+            lays(packPeople[by], packThings[id].home, need),
+          ),
+        ).toBe(true);
     });
 });
 
-describe("every copy of a resident's home lure can be had again after it is used", () => {
+describe("a consumed home lure can be replaced without duplicating stock", () => {
   it("names lures", () => expect(copies.length).toBeGreaterThan(0));
 
   for (const id of copies)
-    it(`${id} renews through three uses`, () => {
-      let s = greekStart();
+    it(`${id} has a replacement through three uses`, () => {
+      let s = greekStart({ full: true });
+      if (packThings[id].locked) bringBack(s, id, packThings[id].home);
       if (!s.items[id] || !entityActive(s, id)) return;
-      if (!inPlay(s, id)) s = remake(s, id);
+      if (isWineStock(id))
+        for (const other of liveWine(s).filter((copy) => copy !== id))
+          consume(s, other);
+      let stock = id;
       for (let round = 0; round < 3; round++) {
-        consume(s, id);
+        consume(s, stock);
         s = reload(s);
-        if (!inPlay(s, id)) s = remake(s, id);
-        expect(inPlay(s, id), `round ${round}`).toBe(true);
+        if (isWineStock(id)) {
+          expect(liveWine(s)).toEqual([]);
+          expect(wineProductionReady(s)).toBe(true);
+        }
+        s = remake(s, id);
+        stock = renewedStock(s, id);
+        expect(stock, `round ${round}`).toBeTruthy();
+        expect(inPlay(s, stock)).toBe(true);
+        if (isWineStock(id)) {
+          expect(liveWine(s)).toEqual([stock]);
+          expect(wineProductionReady(s)).toBe(false);
+          if (!packThings[id].locked) expect(usedUp(s, id)).toBe(true);
+        }
+        expect(reload(s)).toEqual(s);
       }
     });
 });

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { cardPlay } from "../v2/card-game/cards.mjs";
 import { entityActive, packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { matchesWantedItem } from "../v2/card-game/want.mjs";
-import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
+import { worldLife } from "../v2/card-game/resident-home.mjs";
+import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { reload } from "./helpers/play.mjs";
 import "./helpers/still-cast.mjs";
@@ -17,12 +18,12 @@ const OLIVES = "greek-agora-olives";
 const GRAPES = "greek-grapes";
 const WOOL = "greek-wool-fillets";
 const WOOL_HOME = "greek-cithaeron-shrine";
-const PRESS = "greek-press";
+const WINE_PRESS = "greek-wine-press";
+const OLIVE_PRESS = "greek-olive-press";
 const LOOM = "greek-loom";
 const MARKET = "greek-acharnae";
 const FARM = "greek-attic-farm";
 const HOUSE = "greek-trachis";
-const PRESSER = "greek-story-aristophanes-acharnians-first";
 const WEAVER = "greek-story-sophocles-women-of-trachis-first";
 
 const pack = packDefinition(PACK);
@@ -82,13 +83,78 @@ describe("one Oil and one Linen", () => {
   });
 });
 
+it("uses the starter Oil and Linen in the rite, then makes replacements from raw goods", () => {
+  const t = traveler(greekStart());
+  t.take(WINE).act("eat", { item: WINE });
+  t.move("well").take("water-jar").move("courtyard").give("water-jar", "baker");
+  t.take(BREAD).act("ask", { item: "greek-household-token" });
+  t.move("gate").talk("antigone");
+  t.move("sanctuary").give("household-token", "ismene").take(FIGS);
+  t.walkWith("ismene", "palace").talk("creon");
+  t.move(t.s.actors["greek-guard"].place);
+  t.s.actors["greek-antigone"].trust.vale = 2;
+  worldLife.on = true;
+  try {
+    t.give("creon-writ", "guard").waitForDeparture("guard", "gate");
+    if (t.s.actors["greek-antigone"].place === "greek-gate")
+      t.act("accompany", { target: "greek-antigone", destination: "greek-battlefield" });
+    else t.move("battlefield");
+    expect(t.s.actors["greek-antigone"].place).toBe("greek-battlefield");
+  } finally {
+    worldLife.on = false;
+  }
+  t.act("eat", { item: BREAD }).act("eat", { item: FIGS });
+  t.move("piraeus").take(LINEN).move("courtyard").take(OIL);
+  t.move("gate").take("shovel").move("battlefield");
+  worldLife.on = true;
+  try {
+    for (let n = 0; n < 48 && !legalActions(t.s).some(
+      (a) => a.kind === "talk" && a.target === "greek-polynices-shade",
+    ); n++) t.act("wait");
+    t.talk("polynices-shade").move("polynices-hollow");
+    for (const item of [OIL, LINEN, "greek-shovel"]) {
+      for (let n = 0; n < 48 && !legalActions(t.s).some(
+        (a) => a.kind === "give" && a.item === item && a.target === "greek-antigone",
+      ); n++) t.act("wait");
+      t.give(item, "antigone");
+    }
+  } finally {
+    worldLife.on = false;
+  }
+  expect(t.s.packs[PACK].flags["greek-burial-performed"]).toBe(true);
+  for (const id of [OIL, LINEN]) expect(used(t, id)).toBe(true);
+  expect(at(t, OIL)).toBe(pack.items[OIL].holder);
+  expect(at(t, LINEN)).toBe(pack.items[LINEN].holder);
+  saves(t);
+
+  t.move("athens").take(OLIVES).move(OLIVE_PRESS);
+  expect(cardPlay(t.s, [OLIVES, OLIVE_PRESS]).action.label).toBe("Press");
+  t.drop(OLIVES);
+  back(t, OIL, OLIVE_PRESS);
+  back(t, OLIVES, "greek-athens");
+  t.move("attic-farm").take(GRAPES).move(WINE_PRESS).drop(GRAPES);
+  back(t, WINE, WINE_PRESS);
+  back(t, GRAPES, FARM);
+  t.move(WOOL_HOME).take(WOOL).move(HOUSE).give(WOOL, WEAVER);
+  back(t, LINEN, HOUSE);
+  back(t, WOOL, WOOL_HOME);
+  expect(used(t, LOOM)).toBe(true);
+  for (const [output, input] of [[OIL, OLIVES], [WINE, GRAPES]]) {
+    const receipt = t.s.log.findLast((entry) => entry.verb === "craft" && entry.itemId === output);
+    expect(receipt.consumedIds).toContain(input);
+  }
+  expect(receipts(t)["greek-trachis-weave-linen"]).toBe(t.s.turn);
+  saves(t);
+}, 240_000);
+
 describe("a raw good goes back to its source the moment it is used", () => {
   it("returns from the press's place and the loom, given or laid", () => {
     for (const [raw, source, good, tool, place, maker] of [
-      [GRAPES, FARM, WINE, null, MARKET, PRESSER],
+      [GRAPES, FARM, WINE, null, WINE_PRESS, "vale"],
+      [OLIVES, "greek-athens", OIL, null, OLIVE_PRESS, "vale"],
       [WOOL, WOOL_HOME, LINEN, LOOM, HOUSE, WEAVER],
     ])
-      for (const verb of ["give", "drop"]) {
+      for (const verb of tool ? ["give", "drop"] : ["drop"]) {
         const t = spend(standAt(place, raw), good);
         if (verb === "give") t.give(raw, maker);
         else t.drop(raw);
@@ -145,14 +211,14 @@ describe("the guard's Wine", () => {
 describe("the chains are plain pack data", () => {
   const item = (id) => pack.items[id];
   it("keeps one card per made good, waiting with its maker", () => {
-    expect(item(PRESS)).toBeUndefined();
-    expect(item(OIL).locked).toBeUndefined();
-    expect(item(OIL).home).toBe("greek-colonus");
-    expect(item(WINE).locked).toEqual({ by: PRESSER, consumes: [GRAPES] });
+    expect(item("greek-press")).toBeUndefined();
+    expect(item(OIL).locked).toEqual({ by: OLIVE_PRESS, consumes: [OLIVES] });
+    expect(item(OIL).home).toBe(OLIVE_PRESS);
+    expect(item(WINE).locked).toEqual({ by: WINE_PRESS, consumes: [GRAPES] });
     expect(item(LINEN).locked).toEqual({ by: WEAVER, consumes: [WOOL, LOOM] });
     expect(Object.values(pack.items).filter((i) => i.type === WINE)).toEqual([]);
     expect(item(LOOM).locked.consumes).toEqual([BREAD]);
-    expect(item(WINE).home).toBe(MARKET);
+    expect(item(WINE).home).toBe(WINE_PRESS);
     for (const id of [LINEN, LOOM]) expect(item(id).home).toBe(HOUSE);
     for (const name of ["Grapes", "Loom", "Wine", "Olive Oil", "Linen", "Olives", "Wool"])
       expect(Object.values(pack.items).filter((i) => i.name === name)).toHaveLength(1);

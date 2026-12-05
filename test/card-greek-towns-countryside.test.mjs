@@ -26,9 +26,9 @@ function at(place) {
 const said = (s, text) => s.log.some((e) => e.text?.includes(text));
 
 describe("Acharnae Market", () => {
-  it("has no Oil press: Olives given to Dicaeopolis go home, and the one Oil stays raw", () => {
-    expect(pack.items[OIL]).toMatchObject({ home: "greek-colonus" });
-    expect(pack.items[OIL].locked).toBeUndefined();
+  it("keeps pressing at Olive Press when Olives are given to Dicaeopolis", () => {
+    expect(pack.items[OIL]).toMatchObject({ home: "greek-olive-press" });
+    expect(pack.items[OIL].locked).toMatchObject({ by: "greek-olive-press", consumes: [OLIVES] });
     let s = at(MARKET);
     s.items[OLIVES].holder = "vale";
     s = act(reload(s), { kind: "give", item: OLIVES, target: DICAEOPOLIS });

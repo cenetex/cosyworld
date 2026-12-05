@@ -25,6 +25,7 @@ export const LATCH_KINDS = [
   "talked",
   "upgraded",
   "gate_open",
+  "box_opened",
   "drawn",
   "home_door",
   "academy_open",
@@ -134,6 +135,7 @@ const WORDS = {
   talked: (c, L) => `the traveler has talked to ${L.who(c.person)}`,
   upgraded: (c) => `the traveler has the ${c.upgrade} upgrade`,
   gate_open: (c, L) => `the way ${L.place(c.from)} to ${L.place(c.to)} is open`,
+  box_opened: (c, L) => `${L.place(c.box)} has been opened in this world`,
   drawn: (c) => `${c.id} was drawn`,
   home_door: (c, L) => `${c.home} has its door at ${L.place(c.place)}`,
   academy_open: (c, L) => `the drawn quest for ${L.place(c.place)} is complete`,
@@ -172,6 +174,7 @@ const NEEDS = {
   talked: (c) => [`resident:${c.person}`],
   knows: (c) => factIds(c).map((t) => `topic:${t}`),
   gate_open: (c) => [`route:${c.from}>${c.to}`],
+  box_opened: (c) => [`box:${c.box}`],
 };
 
 function check(kind, owner) {

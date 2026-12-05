@@ -94,7 +94,8 @@ describe("2. two dead, one kit", () => {
     const t = burial(landRoad());
     expect(t.s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);
     expect(t.s.gone).toContain("cloth");
-    expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
+    expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-courtyard");
+    expect(t.s.usedUp).toContain("greek-oil-flask");
     expect(entityActive(t.s, "greek-aethra")).toBe(false);
     expect(entityActive(t.s, "greek-colonus-keeper")).toBe(true);
     t.move("battlefield", "cithaeron", "eleusis", "colonus").talk("colonus-keeper");
@@ -102,12 +103,16 @@ describe("2. two dead, one kit", () => {
     valid(t.s);
   });
 
-  it("(b) makes the urn first, then borrows the cloth and oil back for the Hollow", () => {
+  it("(b) makes the urn first, then presses replacement Oil for the Hollow", () => {
     const t = urnReady(fromEleusis());
     expect(urnMade(t.s)).toBe(true);
-    expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
+    expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-courtyard");
+    expect(t.s.usedUp).toContain("greek-oil-flask");
     expect(whereIs(t.s, g(BOUGH))).toBe("greek-jocasta-rooms");
-    t.move("colonus").take("oil-flask");
+    t.move("athens").take("agora-olives").move("olive-press").drop("agora-olives");
+    expect(t.s.usedUp).not.toContain("greek-oil-flask");
+    expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-olive-press");
+    t.take("oil-flask");
     t.act("ask", { target: "greek-theseus", item: "greek-olive-branch" });
     openGreekGate(t.s);
     t.move("gate").give("olive-branch", "guard").take("shovel");
@@ -115,7 +120,8 @@ describe("2. two dead, one kit", () => {
     t.give("wine-skin", "guard");
     burial(t);
     expect(t.s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);
-    expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
+    expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-courtyard");
+    expect(t.s.usedUp).toContain("greek-oil-flask");
     valid(t.s);
   }, 120_000);
 });

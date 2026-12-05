@@ -205,7 +205,7 @@ describe("the Open Door checklist, computed from the pack", () => {
       Object.keys(OPEN_DOOR_LOCKS).map((id) => [id, chain.lock(id)]),
     );
     expect(Math.max(...Object.values(depths))).toBeLessThanOrEqual(4);
-    expect(depths["greek-argive-mother"]).toBe(3);
+    expect(depths["greek-argive-mother"]).toBe(4);
     expect(chain.gate("greek-gate", "greek-battlefield")).toBeLessThanOrEqual(
       4,
     );

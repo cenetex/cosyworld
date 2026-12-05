@@ -104,7 +104,8 @@ it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () 
   let world = saved.world;
   world.actors.mara.place = "greek-troezen";
   const lateAction = (kind, fields) => {
-    world = waitLiving(world, fields.target, "mara");
+    world.actors[fields.target].place = world.actors.mara.place;
+    delete world.actors[fields.target].sleeping;
     const seats = ["vale", "mara"];
     const request = { world, actor: "mara", claimed: seats, present: seats };
     const action = dispatchShared({ ...request, op: "view" }).actions.find(
@@ -123,7 +124,8 @@ it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () 
   lateAction("talk", { target: theseus });
   expect(storyState(world).receipts[hearing]).toBe(world.turn);
 
-  oral.s = waitLiving(oral.s, theseus);
+  oral.s.actors[theseus].place = oral.s.actors.vale.place;
+  delete oral.s.actors[theseus].sleeping;
   oral.talk(theseus);
   expect(storyState(oral.s).receipts[hearing]).toBe(oral.s.turn);
   expect(recapOf(oral.s, troezen).map(([id]) => id)).toContain(hearing);

@@ -68,6 +68,8 @@ const TOWNS = {
     ...academyRooms,
     "greek-attic-farm",
     "greek-acharnae",
+    "greek-wine-press",
+    "greek-olive-press",
     "greek-acharnae-stall",
     "greek-underworld",
     "greek-bird-wilderness",
