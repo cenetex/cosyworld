@@ -1,4 +1,10 @@
 import { isNight } from "./daylight.mjs";
+import {
+  hasBrokenImage,
+  isBrokenImage,
+  retryBrokenImage,
+  sameImageSource,
+} from "./image-retry.mjs";
 import { imageUrl } from "./images.mjs";
 import { packOf, places, variantOf } from "./rules.mjs";
 import { lampLitHere, portrait, stageOf } from "./scene.mjs";
@@ -70,7 +76,9 @@ export function createStageScenery({
     figure.style.setProperty("--sprite-width", `${sprite.width}%`);
     const mood = variantOf(world, stage.resident);
     const source = imageUrl(drawnPortrait(stage.resident) || portrait(stage.resident, null, world));
-    if (figure.getAttribute("src") !== source) figure.src = source;
+    if (isBrokenImage(figure)) retryBrokenImage(figure, source);
+    else if (!sameImageSource(figure.getAttribute("src"), source))
+      figure.src = source;
     figure.dataset.state = mood?.name || "present";
     figure.alt = coveredCards.has(stage.resident)
       ? "Someone"
@@ -99,7 +107,7 @@ export function createStageScenery({
       (id) => world.items[id].holder === itemId,
     );
     const cover = revealedCover(covering, cardIsClosed), key = JSON.stringify([itemId, cover]);
-    if (preview.dataset.key !== key) {
+    if (preview.dataset.key !== key || hasBrokenImage(preview)) {
       const images = [itemId, cover].filter(Boolean).map((id, index) => {
         const image = node("img", undefined, index ? "object-cover" : "");
         image.decoding = "async";
@@ -132,7 +140,7 @@ export function createStageScenery({
             fadeInRevealed(prop, { reduced: reducedMotion.matches });
         }
         const exposed = revealedCover(cover, cardIsClosed), key = JSON.stringify([id, exposed]);
-        if (prop.dataset.key !== key) {
+        if (prop.dataset.key !== key || hasBrokenImage(prop)) {
           prop.dataset.key = key;
           prop.replaceChildren(
             ...[id, exposed].filter(Boolean).map((art, index) => {
