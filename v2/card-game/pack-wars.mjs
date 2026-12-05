@@ -90,11 +90,17 @@ export function warProblems(pack) {
   check(
     record(factions) && sides.length >= 2 && sides.length <= 16 &&
       Object.entries(factions).every(([id, f]) =>
-        idOk(id) && only(f, ["name", "leader", "members", ...FACTION_GUARD_KEYS]) && textOk(f.name, 40) &&
+        idOk(id) && only(f, ["name", "leader", "members", "rivals", ...FACTION_GUARD_KEYS]) && textOk(f.name, 40) &&
         Array.isArray(f.members) && f.members.length >= 1 && f.members.length <= 24 &&
         f.members.every((m) => owns(pack.avatars, m)) && f.members.includes(f.leader)) &&
       new Set(members).size === members.length,
     "factions need a name, a leader among their members, and residents in one faction each",
+  );
+  check(
+    sides.every((f) => f?.rivals === undefined || (Array.isArray(f.rivals) && f.rivals.length === 2 &&
+      f.rivals.flat().length && f.rivals.every((line) => [line].flat().length && [line].flat().every((id) => owns(pack.avatars, id))) &&
+      new Set(f.rivals.flat()).size === f.rivals.flat().length)),
+    "faction rivals are two lines of the pack's avatars, each named once",
   );
   const wars = Array.isArray(pack.wars) ? pack.wars : [];
   check(
