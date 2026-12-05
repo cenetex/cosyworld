@@ -10,6 +10,7 @@ import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { portrait } from "../v2/card-game/scene.mjs";
 import variants from "../v2/card-game/image-variants.json" with { type: "json" };
 import roster from "../v2/card-game/assets/combat/cast-roster.json" with { type: "json" };
+import { oedipusCombatIdentities } from "../v2/card-game/oedipus-art.mjs";
 import {
   nativePortraitFacing,
   flipStagePortrait,
@@ -21,6 +22,7 @@ const painted = new Set([
   "moth",
   "keeper",
   "greek-tiresias",
+  ...oedipusCombatIdentities.flatMap((identity) => identity.actorIds),
   ...roster.identities
     .filter((identity) => identity.presentation !== "backdrop")
     .flatMap((identity) => identity.actorIds),

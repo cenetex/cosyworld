@@ -1,0 +1,683 @@
+{
+  "tool": "built-in image_gen",
+  "baseCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+  "createdAt": "2026-12-05T13:16:15.477Z",
+  "assetCount": 12,
+  "policy": "Original generated PNGs copied without pixel edits. Three distinct source wardrobes: king, blind blue cloak, exile brown cloak. Each complete pose was visually inspected; alpha/margins checked read-only. Tiny alpha1 edge specks are recorded as returned by imagegen; all corners are alpha0.",
+  "assets": [
+    {
+      "id": "king-sleep",
+      "family": "king",
+      "role": "sleep",
+      "file": "oedipus-king-sleep.png",
+      "prompt": "Use case: identity-preserve. Asset type: one production game transparent full-body SLEEP pose. Reference is the exact identity/wardrobe/anatomy/style master. King Oedipus, same dark hair and beard, gold circlet, faded blue cloak and cream patterned tunic. His eyes are gently closed. No staff. Head from hair to beard about190px high on1024x1536canvas. Change ONLY pose: same mature adult man sits on the invisible floor with knees comfortably bent and both sandaled feet visible; slumped relaxed shoulders, head bowed gently as he sleeps, hands resting naturally on knees/lap. Native three-quarter screen-left facing. Preserve complete adult anatomy, hands, sandals, cloth, circlet/blindfold/prop as specified. CRITICAL STAGE SCALE: this is a1024x1536portrait canvas, not a close-up. Keep his physical head size like the standing reference. The seated BODY occupies ONLY the lower approx750-820pixels of thecanvas: top of hair aroundy650-720, soles aroundy1430-1460, substantial empty transparent space above his head. Do NOT enlarge the seated person to fill thecanvas. All figure edges comfortably inside canvas, entire staff visible where applicable. Soft neutral lighting and same detailed realistic painted textures. Genuine RGBA transparency alpha0 outside figure and through gaps. NO background, no ground, no rock/stool/throne, no shadow plate, no scene, no vignette, no text/UI, no halo, no extra people. One complete seated sleeping figure only, at correct standing head scale.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-2790a545-781a-41aa-b4cf-ef40e648c413.png",
+      "generationId": "2790a545-781a-41aa-b4cf-ef40e648c413",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": false,
+        "staffComplete": false,
+        "nativeFacing": "left",
+        "sleepLowerCanvas": true
+      },
+      "sha256": "aec88e1515b0d9e90360f9dae46f9cba1040de65647211218c8e32008079c14d",
+      "projectSha256": "aec88e1515b0d9e90360f9dae46f9cba1040de65647211218c8e32008079c14d",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
+          "sha256": "08dc17df5e902bc98a92e921c4a7219a8e7500bd8513f2ef0bdc919c3b1aa73b"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.7189973195393881,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 81,
+          "t": 646,
+          "r": 947,
+          "b": 1478
+        },
+        "margins": {
+          "left": 81,
+          "top": 646,
+          "right": 76,
+          "bottom": 57
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "king-attack",
+      "family": "king",
+      "role": "attack",
+      "file": "oedipus-king-attack.png",
+      "prompt": "Use case: identity-preserve. Asset type: one production game full-body transparent character pose. Edit the reference into exactly ONE king-attack pose. The reference is the identity, costume, age, hair, beard, physical proportions, cloth colours, trim, sandals and painterly realistic rendering master; preserve those exactly. An unarmed striking pose: left leg steps forward toward screen-left, left forearm thrust forward as a forceful palm strike, right hand drawn near chest. No weapons. Maintain the exact gold circlet on his head. Preserve the exact mature adult face and body; do not turn him into the unrelated grey elder. Keep the same native three-quarter screen-left facing. Full body, complete hands, both legs, both sandals, every prop end visible. Portrait 2:3 canvas, same physical head size relative to reference figure; fit the whole active silhouette within the canvas with at least 6% clear padding at every side and 8% above/below. Same soft neutral painted lighting, sharp garment texture. Genuine transparent RGBA: alpha 0 everywhere outside the figure, including between arms/staff/legs. No background, no backdrop vignette, no checkerboard painted into RGB, no ground or shadow plate, no text, no extra character, no frame, no halo or particles. One pose only, no sheet.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-1ada6672-9599-41a0-9ef1-07aa1aa03c59.png",
+      "generationId": "1ada6672-9599-41a0-9ef1-07aa1aa03c59",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": false,
+        "staffComplete": false,
+        "nativeFacing": "left"
+      },
+      "sha256": "64f3b1887e51fd21e4c2f6d9523cb3978b88e570fc3ec06eb2c9e9eb936dd18c",
+      "projectSha256": "64f3b1887e51fd21e4c2f6d9523cb3978b88e570fc3ec06eb2c9e9eb936dd18c",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
+          "sha256": "08dc17df5e902bc98a92e921c4a7219a8e7500bd8513f2ef0bdc919c3b1aa73b"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.5132242838541666,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 56,
+          "t": 149,
+          "r": 943,
+          "b": 1431
+        },
+        "margins": {
+          "left": 56,
+          "top": 149,
+          "right": 80,
+          "bottom": 104
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "king-guard",
+      "family": "king",
+      "role": "guard",
+      "file": "oedipus-king-guard.png",
+      "prompt": "Use case: identity-preserve. Asset type: one production game full-body transparent character pose. Edit the reference into exactly ONE king-guard pose. Reference is the strict identity, costume, age, hair, beard, body proportions, cloth colours, trim, sandals and realistic painterly rendering master. Preserve all exactly. An unarmed Brace pose: knees slightly bent, body leans back a little, forearms raised defensively in front of chest and face toward screen-left. No weapons. Keep his exact gold circlet visible. Native three-quarter screen-left facing, same mature adult head and anatomy. Full body, complete fingers, both legs and sandals, every staff end inside canvas. Portrait 2:3 canvas. Keep reference head/body scale with at least6% clear padding all sides and8% above/below; do not crop or enlarge head. Match soft neutral lighting and crisp painted garment texture. Genuine RGBA transparency: alpha0 everywhere outside figure and through all limb/prop gaps. No background vignette, no ground/shadow plate, no text, no label, no UI, no extra character, no glow. One pose only.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-a070e4b1-bdd2-4ce3-b874-8375188edb4e.png",
+      "generationId": "a070e4b1-bdd2-4ce3-b874-8375188edb4e",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": false,
+        "staffComplete": false,
+        "nativeFacing": "left"
+      },
+      "sha256": "1aa00ccceeed2442f47d3d51ac11a06a6583db6d1c499a1b727b94b4f6435ad8",
+      "projectSha256": "1aa00ccceeed2442f47d3d51ac11a06a6583db6d1c499a1b727b94b4f6435ad8",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
+          "sha256": "08dc17df5e902bc98a92e921c4a7219a8e7500bd8513f2ef0bdc919c3b1aa73b"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.6322186787923177,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 127,
+          "t": 169,
+          "r": 832,
+          "b": 1416
+        },
+        "margins": {
+          "left": 127,
+          "top": 169,
+          "right": 191,
+          "bottom": 119
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "king-hit",
+      "family": "king",
+      "role": "hit",
+      "file": "oedipus-king-hit.png",
+      "prompt": "Use case: identity-preserve. Asset type: exactly one full-body transparent production game character pose. Edit the supplied reference only into this king-hit reaction. A clean combat Hit reaction: recoiling slightly backward from a blow coming from screen-left, shoulders turn a little, knees bend, one forearm protects the chest, the other steadies him. His face briefly winces; eyes remain normal. Keep exact gold circlet and blue cloak. No weapon. Preserve exact mature adult face, age, hair/beard colour and shape, physique, clothing colours, fabric wear, patterned hems, sandals, props and detailed painterly realistic style. Keep native three-quarter screen-left facing. Restrained believable recoil, no injuries, blood, weapon strike, attacker or effects. Portrait2:3canvas with whole head, complete hands, both feet and entire prop, at least6% clearpadding onallsides; do notcrop orzoom. Maintain original physicalhead/body size; do notturn crouching into giantportrait. Soft neutral lighting. Genuine RGBA transparency alpha0 outside the figure and in all gaps, no background/vignette/shadow plate, no text/UI/frame, no extra objects. One figure only.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-68858524-ca8e-425e-8a26-feefc64cca22.png",
+      "generationId": "68858524-ca8e-425e-8a26-feefc64cca22",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": false,
+        "staffComplete": false,
+        "nativeFacing": "left"
+      },
+      "sha256": "2481db4f06404977271847269eb153acadd5dec7d1867907e4640ce73d046e82",
+      "projectSha256": "2481db4f06404977271847269eb153acadd5dec7d1867907e4640ce73d046e82",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
+          "sha256": "08dc17df5e902bc98a92e921c4a7219a8e7500bd8513f2ef0bdc919c3b1aa73b"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.7018540700276693,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 217,
+          "t": 191,
+          "r": 818,
+          "b": 1391
+        },
+        "margins": {
+          "left": 217,
+          "top": 191,
+          "right": 205,
+          "bottom": 144
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "blind-sleep",
+      "family": "blind",
+      "role": "sleep",
+      "file": "oedipus-blind-sleep.png",
+      "prompt": "Use case: identity-preserve. Asset type: one production game transparent full-body SLEEP pose. Reference is the exact identity/wardrobe/anatomy/style master. Blind Oedipus, same dark-grey hair and beard, SAME ivory blindfold fully covering both eyes, faded BLUE cloak and cream patterned tunic. SAME straight wooden staff remains whole, leaning nearly vertically beside him: staff upper end aroundy300, lower end nearfeetbaseliney1450. Staff can extend above seated head. Head from hair to beard about240px high on1024x1536canvas. Change ONLY pose: same mature adult man sits on the invisible floor with knees comfortably bent and both sandaled feet visible; slumped relaxed shoulders, head bowed gently as he sleeps, hands resting naturally on knees/lap. Native three-quarter screen-left facing. Preserve complete adult anatomy, hands, sandals, cloth, circlet/blindfold/prop as specified. CRITICAL STAGE SCALE: this is a1024x1536portrait canvas, not a close-up. Keep his physical head size like the standing reference. The seated BODY occupies ONLY the lower approx750-820pixels of thecanvas: top of hair aroundy650-720, soles aroundy1430-1460, substantial empty transparent space above his head. Do NOT enlarge the seated person to fill thecanvas. All figure edges comfortably inside canvas, entire staff visible where applicable. Soft neutral lighting and same detailed realistic painted textures. Genuine RGBA transparency alpha0 outside figure and through gaps. NO background, no ground, no rock/stool/throne, no shadow plate, no scene, no vignette, no text/UI, no halo, no extra people. One complete seated sleeping figure only, at correct standing head scale.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-blind.webp"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-d8876855-19ce-48ba-a68d-7c419e15d2f8.png",
+      "generationId": "d8876855-19ce-48ba-a68d-7c419e15d2f8",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": true,
+        "staffComplete": true,
+        "nativeFacing": "left",
+        "sleepLowerCanvas": true
+      },
+      "sha256": "0141c6ab8ecb9eaed81babae93ef99038a57c418e033a9801ef84f0e9f59bd38",
+      "projectSha256": "0141c6ab8ecb9eaed81babae93ef99038a57c418e033a9801ef84f0e9f59bd38",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-blind.webp",
+          "sha256": "8e9adcfe2d1d35c170be244886c11cb3e35c6acea70dd0e3a3b55364f8dae3e2"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.7090307871500651,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 96,
+          "t": 447,
+          "r": 923,
+          "b": 1498
+        },
+        "margins": {
+          "left": 96,
+          "top": 447,
+          "right": 100,
+          "bottom": 37
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "blind-attack",
+      "family": "blind",
+      "role": "attack",
+      "file": "oedipus-blind-attack.png",
+      "prompt": "Use case: identity-preserve. Asset type: one production game full-body transparent character pose. Edit the reference into exactly ONE blind-attack pose. The reference is the identity, costume, age, hair, beard, physical proportions, cloth colours, trim, sandals and painterly realistic rendering master; preserve those exactly. A blind man's defensive staff strike toward screen-left: two hands control his SAME plain wooden walking staff diagonally forward. The entire staff stays visible. Both eyes remain fully covered by the SAME ivory cloth blindfold; no eyes may appear. Preserve the exact mature adult face and body; do not turn him into the unrelated grey elder. Keep the same native three-quarter screen-left facing. Full body, complete hands, both legs, both sandals, every prop end visible. Portrait 2:3 canvas, same physical head size relative to reference figure; fit the whole active silhouette within the canvas with at least 6% clear padding at every side and 8% above/below. Same soft neutral painted lighting, sharp garment texture. Genuine transparent RGBA: alpha 0 everywhere outside the figure, including between arms/staff/legs. No background, no backdrop vignette, no checkerboard painted into RGB, no ground or shadow plate, no text, no extra character, no frame, no halo or particles. One pose only, no sheet.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-blind.webp"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-db430e32-d43d-49d1-b2f4-86545c660a98.png",
+      "generationId": "db430e32-d43d-49d1-b2f4-86545c660a98",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": true,
+        "staffComplete": true,
+        "nativeFacing": "left"
+      },
+      "sha256": "a2fc520afd5973df589a36172f30ee094866162a8fb413f65a806d08c6e248ef",
+      "projectSha256": "a2fc520afd5973df589a36172f30ee094866162a8fb413f65a806d08c6e248ef",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-blind.webp",
+          "sha256": "8e9adcfe2d1d35c170be244886c11cb3e35c6acea70dd0e3a3b55364f8dae3e2"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.5495917002360026,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 25,
+          "t": 92,
+          "r": 921,
+          "b": 1488
+        },
+        "margins": {
+          "left": 25,
+          "top": 92,
+          "right": 102,
+          "bottom": 47
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "blind-guard",
+      "family": "blind",
+      "role": "guard",
+      "file": "oedipus-blind-guard.png",
+      "prompt": "Use case: identity-preserve. Asset type: one production game full-body transparent character pose. Edit the reference into exactly ONE blind-guard pose. Reference is the strict identity, costume, age, hair, beard, body proportions, cloth colours, trim, sandals and realistic painterly rendering master. Preserve all exactly. A blind man's defensive Brace pose: knees slightly bent, he holds his SAME plain wooden walking staff with both hands diagonally across his body to block a strike coming from screen-left. Entire staff and both hands visible. SAME ivory blindfold fully covers both eyes. Native three-quarter screen-left facing, same mature adult head and anatomy. Full body, complete fingers, both legs and sandals, every staff end inside canvas. Portrait 2:3 canvas. Keep reference head/body scale with at least6% clear padding all sides and8% above/below; do not crop or enlarge head. Match soft neutral lighting and crisp painted garment texture. Genuine RGBA transparency: alpha0 everywhere outside figure and through all limb/prop gaps. No background vignette, no ground/shadow plate, no text, no label, no UI, no extra character, no glow. One pose only.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-blind.webp"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-47963b96-0d0c-479a-bc2e-a7f12907d6c3.png",
+      "generationId": "47963b96-0d0c-479a-bc2e-a7f12907d6c3",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": true,
+        "staffComplete": true,
+        "nativeFacing": "left"
+      },
+      "sha256": "8d315686efaa5cf101d776e2e9c8620283139b8abcdd6ab808d4569495bcbbbe",
+      "projectSha256": "8d315686efaa5cf101d776e2e9c8620283139b8abcdd6ab808d4569495bcbbbe",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-blind.webp",
+          "sha256": "8e9adcfe2d1d35c170be244886c11cb3e35c6acea70dd0e3a3b55364f8dae3e2"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.49662208557128906,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 40,
+          "t": 108,
+          "r": 961,
+          "b": 1496
+        },
+        "margins": {
+          "left": 40,
+          "top": 108,
+          "right": 62,
+          "bottom": 39
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "blind-hit",
+      "family": "blind",
+      "role": "hit",
+      "file": "oedipus-blind-hit.png",
+      "prompt": "Use case: identity-preserve. Asset type: exactly one full-body transparent production game character pose. Edit the supplied reference only into this blind-hit reaction. A clean combat Hit reaction: recoiling slightly backward from screen-left, shoulders and knees give under impact, one hand still grips his SAME plain wooden walking staff planted for balance, other forearm protects chest. Keep ivory blindfold fully covering both eyes and exact blue cloak. Whole staff visible; no eyes exposed. Preserve exact mature adult face, age, hair/beard colour and shape, physique, clothing colours, fabric wear, patterned hems, sandals, props and detailed painterly realistic style. Keep native three-quarter screen-left facing. Restrained believable recoil, no injuries, blood, weapon strike, attacker or effects. Portrait2:3canvas with whole head, complete hands, both feet and entire prop, at least6% clearpadding onallsides; do notcrop orzoom. Maintain original physicalhead/body size; do notturn crouching into giantportrait. Soft neutral lighting. Genuine RGBA transparency alpha0 outside the figure and in all gaps, no background/vignette/shadow plate, no text/UI/frame, no extra objects. One figure only.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-blind.webp"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-2991f428-d6d3-4e04-9fb3-4e594bf0cd2e.png",
+      "generationId": "2991f428-d6d3-4e04-9fb3-4e594bf0cd2e",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": true,
+        "staffComplete": true,
+        "nativeFacing": "left"
+      },
+      "sha256": "ac7c4e1ea06937db675351a919163c151edc201433d34aa67c86818cd64c1c6d",
+      "projectSha256": "ac7c4e1ea06937db675351a919163c151edc201433d34aa67c86818cd64c1c6d",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-blind.webp",
+          "sha256": "8e9adcfe2d1d35c170be244886c11cb3e35c6acea70dd0e3a3b55364f8dae3e2"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.5815505981445312,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 172,
+          "t": 75,
+          "r": 816,
+          "b": 1492
+        },
+        "margins": {
+          "left": 172,
+          "top": 75,
+          "right": 207,
+          "bottom": 43
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "exile-sleep",
+      "family": "exile",
+      "role": "sleep",
+      "file": "oedipus-exile-sleep.png",
+      "prompt": "Use case: identity-preserve. Asset type: one production game transparent full-body SLEEP pose. Reference is the exact identity/wardrobe/anatomy/style master. Exiled Oedipus, same white-grey curly hair and beard, SAME ivory blindfold fully covering both eyes, ragged BROWN cloak and ragged cream tunic. SAME knotted wooden staff remains whole, leaning nearly vertically beside him: staff upper end aroundy300, lower end nearfeetbaseliney1450. Staff can extend above seated head. Head from hair to beard about240px high on1024x1536canvas. Change ONLY pose: same mature adult man sits on the invisible floor with knees comfortably bent and both sandaled feet visible; slumped relaxed shoulders, head bowed gently as he sleeps, hands resting naturally on knees/lap. Native three-quarter screen-left facing. Preserve complete adult anatomy, hands, sandals, cloth, circlet/blindfold/prop as specified. CRITICAL STAGE SCALE: this is a1024x1536portrait canvas, not a close-up. Keep his physical head size like the standing reference. The seated BODY occupies ONLY the lower approx750-820pixels of thecanvas: top of hair aroundy650-720, soles aroundy1430-1460, substantial empty transparent space above his head. Do NOT enlarge the seated person to fill thecanvas. All figure edges comfortably inside canvas, entire staff visible where applicable. Soft neutral lighting and same detailed realistic painted textures. Genuine RGBA transparency alpha0 outside figure and through gaps. NO background, no ground, no rock/stool/throne, no shadow plate, no scene, no vignette, no text/UI, no halo, no extra people. One complete seated sleeping figure only, at correct standing head scale.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-exile.webp"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-d2982dd1-2aa7-4f44-bbfe-8d18170964e8.png",
+      "generationId": "d2982dd1-2aa7-4f44-bbfe-8d18170964e8",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": true,
+        "staffComplete": true,
+        "nativeFacing": "left",
+        "sleepLowerCanvas": true
+      },
+      "sha256": "7dcd53ac37b0d52b5971c2c207d2f7f480455b74e7f5b7bb046e377e0661b0ba",
+      "projectSha256": "7dcd53ac37b0d52b5971c2c207d2f7f480455b74e7f5b7bb046e377e0661b0ba",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-exile.webp",
+          "sha256": "d05ce96ad9471f470bc5229954889a9cc0e6edf25bbb8e128941556f6818f6ae"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.6253960927327474,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 81,
+          "t": 504,
+          "r": 961,
+          "b": 1487
+        },
+        "margins": {
+          "left": 81,
+          "top": 504,
+          "right": 62,
+          "bottom": 48
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "exile-attack",
+      "family": "exile",
+      "role": "attack",
+      "file": "oedipus-exile-attack.png",
+      "prompt": "Use case: identity-preserve. Asset type: one production game full-body transparent character pose. Edit the reference into exactly ONE exile-attack pose. The reference is the identity, costume, age, hair, beard, physical proportions, cloth colours, trim, sandals and painterly realistic rendering master; preserve those exactly. A blind exile's defensive staff strike toward screen-left: two hands control his SAME knotted wooden walking staff diagonally forward. Entire staff stays visible. Both eyes remain fully covered by the SAME ivory cloth blindfold; no eyes may appear. Preserve the exact mature adult face and body; do not turn him into the unrelated grey elder. Keep the same native three-quarter screen-left facing. Full body, complete hands, both legs, both sandals, every prop end visible. Portrait 2:3 canvas, same physical head size relative to reference figure; fit the whole active silhouette within the canvas with at least 6% clear padding at every side and 8% above/below. Same soft neutral painted lighting, sharp garment texture. Genuine transparent RGBA: alpha 0 everywhere outside the figure, including between arms/staff/legs. No background, no backdrop vignette, no checkerboard painted into RGB, no ground or shadow plate, no text, no extra character, no frame, no halo or particles. One pose only, no sheet.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-exile.webp"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-16042d6f-2e6f-43d7-a00f-f36dda1ac4a2.png",
+      "generationId": "16042d6f-2e6f-43d7-a00f-f36dda1ac4a2",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": true,
+        "staffComplete": true,
+        "nativeFacing": "left"
+      },
+      "sha256": "61ef9953258fd4f13ffe39591b7d7acd2058fe22b3e663a7f358dd33fd7f1ae5",
+      "projectSha256": "61ef9953258fd4f13ffe39591b7d7acd2058fe22b3e663a7f358dd33fd7f1ae5",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-exile.webp",
+          "sha256": "d05ce96ad9471f470bc5229954889a9cc0e6edf25bbb8e128941556f6818f6ae"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.6218039194742838,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 25,
+          "t": 194,
+          "r": 988,
+          "b": 1356
+        },
+        "margins": {
+          "left": 25,
+          "top": 194,
+          "right": 35,
+          "bottom": 179
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "exile-guard",
+      "family": "exile",
+      "role": "guard",
+      "file": "oedipus-exile-guard.png",
+      "prompt": "Use case: identity-preserve. Asset type: one production game full-body transparent character pose. Edit the reference into exactly ONE exile-guard pose. Reference is the strict identity, costume, age, hair, beard, body proportions, cloth colours, trim, sandals and realistic painterly rendering master. Preserve all exactly. A blind exile's defensive Brace pose: knees slightly bent, he holds his SAME knotted wooden walking staff with both hands diagonally across his body to block a strike coming from screen-left. Entire staff and both hands visible. SAME ivory blindfold fully covers both eyes. Native three-quarter screen-left facing, same mature adult head and anatomy. Full body, complete fingers, both legs and sandals, every staff end inside canvas. Portrait 2:3 canvas. Keep reference head/body scale with at least6% clear padding all sides and8% above/below; do not crop or enlarge head. Match soft neutral lighting and crisp painted garment texture. Genuine RGBA transparency: alpha0 everywhere outside figure and through all limb/prop gaps. No background vignette, no ground/shadow plate, no text, no label, no UI, no extra character, no glow. One pose only.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-exile.webp"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-613b0a25-845d-4984-bfb0-353238590e82.png",
+      "generationId": "613b0a25-845d-4984-bfb0-353238590e82",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": true,
+        "staffComplete": true,
+        "nativeFacing": "left"
+      },
+      "sha256": "e661fc8cc8bdc8f3a5f7217795d110eebf23e5580da1882eda661bf769d0f8f6",
+      "projectSha256": "e661fc8cc8bdc8f3a5f7217795d110eebf23e5580da1882eda661bf769d0f8f6",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-exile.webp",
+          "sha256": "d05ce96ad9471f470bc5229954889a9cc0e6edf25bbb8e128941556f6818f6ae"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.5015455881754557,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 46,
+          "t": 80,
+          "r": 972,
+          "b": 1482
+        },
+        "margins": {
+          "left": 46,
+          "top": 80,
+          "right": 51,
+          "bottom": 53
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "exile-hit",
+      "family": "exile",
+      "role": "hit",
+      "file": "oedipus-exile-hit.png",
+      "prompt": "Use case: identity-preserve. Asset type: exactly one full-body transparent production game character pose. Edit the supplied reference only into this exile-hit reaction. A clean combat Hit reaction: recoiling slightly backward from screen-left, shoulders and knees give under impact, one hand still grips his SAME knotted wooden walking staff planted for balance, other forearm protects chest. Keep ivory blindfold fully covering both eyes and exact brown ragged cloak. Whole staff visible; no eyes exposed. Preserve exact mature adult face, age, hair/beard colour and shape, physique, clothing colours, fabric wear, patterned hems, sandals, props and detailed painterly realistic style. Keep native three-quarter screen-left facing. Restrained believable recoil, no injuries, blood, weapon strike, attacker or effects. Portrait2:3canvas with whole head, complete hands, both feet and entire prop, at least6% clearpadding onallsides; do notcrop orzoom. Maintain original physicalhead/body size; do notturn crouching into giantportrait. Soft neutral lighting. Genuine RGBA transparency alpha0 outside the figure and in all gaps, no background/vignette/shadow plate, no text/UI/frame, no extra objects. One figure only.",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-exile.webp"
+      ],
+      "source": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-e025e3e0-d947-4527-952c-c5ed29aa549c.png",
+      "generationId": "e025e3e0-d947-4527-952c-c5ed29aa549c",
+      "visualReview": {
+        "individuallyViewed": true,
+        "completeFigure": true,
+        "bothSandals": true,
+        "identityAndOutfitPreserved": true,
+        "blindfoldPreserved": true,
+        "staffComplete": true,
+        "nativeFacing": "left"
+      },
+      "sha256": "026e921ae0991ff04a24796e58b796ecbaf545ca5b09c94244816ee5223ba47d",
+      "projectSha256": "026e921ae0991ff04a24796e58b796ecbaf545ca5b09c94244816ee5223ba47d",
+      "referenceHashes": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/oedipus-pose-fix/v2/card-game/assets/greek-drama/oedipus-exile.webp",
+          "sha256": "d05ce96ad9471f470bc5229954889a9cc0e6edf25bbb8e128941556f6818f6ae"
+        }
+      ],
+      "metadata": {
+        "width": 1024,
+        "height": 1536,
+        "hasAlpha": true,
+        "alphaMin": 0,
+        "alphaZeroFraction": 0.50665283203125,
+        "borderMaxAlpha": 1,
+        "visibleBounds": {
+          "l": 74,
+          "t": 79,
+          "r": 918,
+          "b": 1477
+        },
+        "margins": {
+          "left": 74,
+          "top": 79,
+          "right": 105,
+          "bottom": 58
+        },
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "qa": {
+    "images": 12,
+    "individuallyViewed": 12,
+    "allNativeSize": "1024x1536",
+    "unchangedCopies": true,
+    "minimumVisibleMargin": 25,
+    "maxOuterBorderAlpha": 1,
+    "cornerAlphaMax": 0,
+    "helperTests": "12passed",
+    "fitMetrics": "Root owns combat fit integration; sleep uses native seated scale."
+  }
+}

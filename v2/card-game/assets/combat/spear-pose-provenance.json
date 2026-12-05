@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 1,
+  "task": "Six guards: spear attack, brace, hit review",
+  "reviewedCount": 18,
+  "reusedUnchangedCount": 17,
+  "generatedCorrectionCount": 1,
+  "versionedByteCopies": 2,
+  "referenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+  "notes": [
+    "All18 prior action images individually inspected against all6 armed references plus neutral/new unarmed identities.",
+    "Only the Theban brace emblem was wrong: six icons; corrected to seven. Theban attack and hit already had seven.",
+    "Seventeen historical assets reused unchanged; original generation prompts for historical assets are not asserted.",
+    "Two correct Theban actions copied unchanged under the v2 stem, without regeneration. Original18 source files remain intact.",
+    "Active spear hand controls the combat wardrobe during a standoff; inventory custody alone is not the combat check. Outside a standoff, authored neutral armed poses follow custody.",
+    "Root owns runtime image registries, pose-fit build, and actual armed browser controller verification.",
+    "Existing combat sources use tight alpha-bounding frames; these are reused without changing framing."
+  ],
+  "assets": [
+    {
+      "actor": "greek-guard",
+      "role": "royal",
+      "pose": "attack",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-royal-spear-attack.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-royal-spear-attack.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "a3138c486e0d46ebf377e062220a17d11fc200cc666ea40125d0b255b67c7b12",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-royal-spear.webp",
+          "sha256": "12c4b452e38fc2ead1f8a4d07bfe675764b4b243e13412a25879447934357dfc"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-royal.webp",
+          "sha256": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8"
+        }
+      ],
+      "visualReview": "Individually reviewed: same helmeted bearded man, ochre cloak and sunburst shield. Readable forward left spear thrust, shield retained, natural lunge.",
+      "webp": {
+        "sha256": "a3138c486e0d46ebf377e062220a17d11fc200cc666ea40125d0b255b67c7b12",
+        "bytes": 118708,
+        "width": 810,
+        "height": 675,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 341995,
+        "visibleBoundsAbove16": [0, 0, 810, 675]
+      }
+    },
+    {
+      "actor": "greek-guard",
+      "role": "royal",
+      "pose": "guard",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-royal-spear-guard.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-royal-spear-guard.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "d34f88a0feea721b2cea1ce2a1a82cc91726491de76bc192fa99fb0bbe97be50",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-royal-spear.webp",
+          "sha256": "12c4b452e38fc2ead1f8a4d07bfe675764b4b243e13412a25879447934357dfc"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-royal.webp",
+          "sha256": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8"
+        }
+      ],
+      "visualReview": "Individually reviewed: same helmeted bearded man, ochre cloak and sunburst shield. Readable crouched brace with raised shield, spear gripped and retained.",
+      "webp": {
+        "sha256": "d34f88a0feea721b2cea1ce2a1a82cc91726491de76bc192fa99fb0bbe97be50",
+        "bytes": 132828,
+        "width": 575,
+        "height": 713,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 174359,
+        "visibleBoundsAbove16": [0, 0, 575, 713]
+      }
+    },
+    {
+      "actor": "greek-guard",
+      "role": "royal",
+      "pose": "hit",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-royal-spear-hit.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-royal-spear-hit.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "7ca4819139469fbdad5e3a6073277f972720fd2028aa1aa528020e350a43cfd6",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-royal-spear.webp",
+          "sha256": "12c4b452e38fc2ead1f8a4d07bfe675764b4b243e13412a25879447934357dfc"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-royal.webp",
+          "sha256": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8"
+        }
+      ],
+      "visualReview": "Individually reviewed: same helmeted bearded man, ochre cloak and sunburst shield. Readable recoil from left; spear and shield retained, face and anatomy intact.",
+      "webp": {
+        "sha256": "7ca4819139469fbdad5e3a6073277f972720fd2028aa1aa528020e350a43cfd6",
+        "bytes": 138652,
+        "width": 580,
+        "height": 715,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 198720,
+        "visibleBoundsAbove16": [0, 0, 580, 715]
+      }
+    },
+    {
+      "actor": "greek-theban-guard",
+      "role": "theban",
+      "pose": "attack",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-theban-spear-v2-attack.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-theban-spear-attack.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-theban-spear.webp",
+          "sha256": "5b286137b935d161014324a024875b8a218042a1342cc663e02faf050b5a8f20"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-theban.webp",
+          "sha256": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
+        }
+      ],
+      "visualReview": "Individually reviewed: same olive-skinned woman, braided gold headband, purple Greek-key cloak and seven-gate shield. Readable forward left spear thrust, shield retained, natural lunge. Shield has seven icons (4 upper +3 lower).",
+      "webp": {
+        "sha256": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12",
+        "bytes": 128704,
+        "width": 810,
+        "height": 706,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 346161,
+        "visibleBoundsAbove16": [0, 0, 810, 706]
+      },
+      "versionedCopy": "Byte-identical copy of correct existing action, reused unchanged for the v2 family stem."
+    },
+    {
+      "actor": "greek-theban-guard",
+      "role": "theban",
+      "pose": "guard",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-theban-spear-v2-guard.webp",
+      "nativeFacing": "left",
+      "status": "generated emblem correction",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-theban-spear-guard.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "0a7fcba13acb44231e6fcbe131fa35461fe674330fed008214316cd58ed2c8e7",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-theban-spear.webp",
+          "sha256": "5b286137b935d161014324a024875b8a218042a1342cc663e02faf050b5a8f20"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-theban.webp",
+          "sha256": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
+        }
+      ],
+      "visualReview": "Individually reviewed: same olive-skinned woman, braided gold headband, purple Greek-key cloak and seven-gate shield. Readable crouched brace with raised shield, spear gripped and retained. Corrected exactly seven distinct gate icons (3 upper +4 lower), preserved crouch/face/spear/shield layout.",
+      "webp": {
+        "sha256": "53b0f8351784cc5ad4d0ea6d9459f11bd97c2b9d5d40e96b1ecd637fb2a0bb87",
+        "bytes": 273414,
+        "width": 1146,
+        "height": 1372,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 664109,
+        "visibleBoundsAbove16": [0, 0, 1126, 1339]
+      },
+      "generation": {
+        "tool": "built-in imagegen",
+        "id": "a5c8d502-d6df-4bbc-8bdf-c1726d54bbfd",
+        "basename": "exec-a5c8d502-d6df-4bbc-8bdf-c1726d54bbfd.png",
+        "prompt": "Use case: precise-object-edit. Asset type: historical Greek game transparent character sprite. Image1 is the exact EDIT TARGET: the Theban woman's crouched SPEAR BRACE pose. Image2 is her original armed identity reference. Make one tiny correction ONLY: the purple shield currently shows SIX pale little gate/tower icons in two rows of three. Change that paint to EXACTLY SEVEN separate pale gate/tower icons: THREE in the upper row, FOUR in the lower row. Every gate must be distinctly countable, contained inside the shield. Do not add any other marks. Preserve EVERYTHING ELSE in image1: exact woman's face/sex/age/olive skin, dark bun and gold braided headband, serious left-facing expression, crouched knees, every hand and finger, shield raised above shoulder/head, spear tightly gripped in free hand, entire long spear shaft, bronze leaf spearhead and black binding, purple cloak folds/cream Greek-key borders, grey tunic, leather straps and sandals. Keep the existing body, clothing, gear and shield outline in exactly the same pose and layout. Keep image1 aspect ratio with only enough clear alpha margin to retain complete spear tip, shaft end, feet, cloak and shield; do not crop body or tip. Match source earthy fine oil/gouache painted texture and lighting. Genuine transparent alpha outside figure and gaps, fully opaque body/gear. No backdrop, vignette, floor, ground shadow, effects, text, watermark, or new objects. This is a shield-emblem repair, not a character redesign.",
+        "references": [
+          {
+            "path": "v2/card-game/assets/combat/greek-guard-theban-spear-guard.webp",
+            "sha256": "0a7fcba13acb44231e6fcbe131fa35461fe674330fed008214316cd58ed2c8e7"
+          },
+          {
+            "path": "v2/card-game/assets/greek-drama/guard-theban-spear.webp",
+            "sha256": "5b286137b935d161014324a024875b8a218042a1342cc663e02faf050b5a8f20"
+          }
+        ]
+      },
+      "originalPng": "greek-guard-theban-spear-v2-guard.png",
+      "png": {
+        "sha256": "cff8aea8f5f75c3af00c951955b1d2fd36acef079c595bc0577ed15d992d0164",
+        "bytes": 2019232,
+        "width": 1146,
+        "height": 1372,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 664109,
+        "visibleBoundsAbove16": [0, 0, 1126, 1339]
+      }
+    },
+    {
+      "actor": "greek-theban-guard",
+      "role": "theban",
+      "pose": "hit",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-theban-spear-v2-hit.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-theban-spear-hit.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-theban-spear.webp",
+          "sha256": "5b286137b935d161014324a024875b8a218042a1342cc663e02faf050b5a8f20"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-theban.webp",
+          "sha256": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
+        }
+      ],
+      "visualReview": "Individually reviewed: same olive-skinned woman, braided gold headband, purple Greek-key cloak and seven-gate shield. Readable recoil from left; spear and shield retained, face and anatomy intact. Shield has seven icons (4 upper +3 lower).",
+      "webp": {
+        "sha256": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8",
+        "bytes": 138420,
+        "width": 624,
+        "height": 708,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 215857,
+        "visibleBoundsAbove16": [0, 0, 624, 708]
+      },
+      "versionedCopy": "Byte-identical copy of correct existing action, reused unchanged for the v2 family stem."
+    },
+    {
+      "actor": "greek-attic-guard",
+      "role": "attic",
+      "pose": "attack",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-attic-spear-attack.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-attic-spear-attack.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "7f9a257b3ec82c62ae0ff81ccf6b76d9268e5dd083483e436ef956725155fc7a",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-attic-spear.webp",
+          "sha256": "d25e6cb850c780ea86282f6cb7d43d9c52d0e2857ce82152230f933be29c2f7d"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-attic.webp",
+          "sha256": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e"
+        }
+      ],
+      "visualReview": "Individually reviewed: same helmeted bearded man, blue cloak, cream tunic and owl shield. Readable forward left spear thrust, shield retained, natural lunge.",
+      "webp": {
+        "sha256": "7f9a257b3ec82c62ae0ff81ccf6b76d9268e5dd083483e436ef956725155fc7a",
+        "bytes": 158076,
+        "width": 761,
+        "height": 707,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 264418,
+        "visibleBoundsAbove16": [0, 0, 761, 707]
+      }
+    },
+    {
+      "actor": "greek-attic-guard",
+      "role": "attic",
+      "pose": "guard",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-attic-spear-guard.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-attic-spear-guard.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "b771340d6413b5a890c6d0fed510990024dbec5d9d2637eca64516f0fb4db71e",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-attic-spear.webp",
+          "sha256": "d25e6cb850c780ea86282f6cb7d43d9c52d0e2857ce82152230f933be29c2f7d"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-attic.webp",
+          "sha256": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e"
+        }
+      ],
+      "visualReview": "Individually reviewed: same helmeted bearded man, blue cloak, cream tunic and owl shield. Readable crouched brace with raised shield, spear gripped and retained.",
+      "webp": {
+        "sha256": "b771340d6413b5a890c6d0fed510990024dbec5d9d2637eca64516f0fb4db71e",
+        "bytes": 163878,
+        "width": 599,
+        "height": 702,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 148134,
+        "visibleBoundsAbove16": [0, 0, 599, 702]
+      }
+    },
+    {
+      "actor": "greek-attic-guard",
+      "role": "attic",
+      "pose": "hit",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-attic-spear-hit.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-attic-spear-hit.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "3eae016275fc8170c68de040ac71b218c96bb499ba63a25675f15dbd1785518e",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-attic-spear.webp",
+          "sha256": "d25e6cb850c780ea86282f6cb7d43d9c52d0e2857ce82152230f933be29c2f7d"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-attic.webp",
+          "sha256": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e"
+        }
+      ],
+      "visualReview": "Individually reviewed: same helmeted bearded man, blue cloak, cream tunic and owl shield. Readable recoil from left; spear and shield retained, face and anatomy intact.",
+      "webp": {
+        "sha256": "3eae016275fc8170c68de040ac71b218c96bb499ba63a25675f15dbd1785518e",
+        "bytes": 153762,
+        "width": 664,
+        "height": 702,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 222074,
+        "visibleBoundsAbove16": [0, 0, 664, 702]
+      }
+    },
+    {
+      "actor": "greek-argive-guard",
+      "role": "argive",
+      "pose": "attack",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-argive-spear-attack.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-argive-spear-attack.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "5d9a16db0eb4ed50738431b9683b3f913cba841005f98e1cff82d44281e3a790",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-argive-spear.webp",
+          "sha256": "98bc991a53ca8176dc10a995ce8b0c4019e54cde429e1b854148e23ef7a9c302"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-argive.webp",
+          "sha256": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a"
+        }
+      ],
+      "visualReview": "Individually reviewed: same helmeted bearded man, green laurel cloak and horse/wreath shield. Readable forward left spear thrust, shield retained, natural lunge.",
+      "webp": {
+        "sha256": "5d9a16db0eb4ed50738431b9683b3f913cba841005f98e1cff82d44281e3a790",
+        "bytes": 123010,
+        "width": 810,
+        "height": 632,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 306733,
+        "visibleBoundsAbove16": [0, 0, 810, 632]
+      }
+    },
+    {
+      "actor": "greek-argive-guard",
+      "role": "argive",
+      "pose": "guard",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-argive-spear-guard.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-argive-spear-guard.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "7c2d0be4cb30d3fe33550f93514c63ca2d1a274d90b266dcff287bf1e924d5ed",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-argive-spear.webp",
+          "sha256": "98bc991a53ca8176dc10a995ce8b0c4019e54cde429e1b854148e23ef7a9c302"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-argive.webp",
+          "sha256": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a"
+        }
+      ],
+      "visualReview": "Individually reviewed: same helmeted bearded man, green laurel cloak and horse/wreath shield. Readable crouched brace with raised shield, spear gripped and retained.",
+      "webp": {
+        "sha256": "7c2d0be4cb30d3fe33550f93514c63ca2d1a274d90b266dcff287bf1e924d5ed",
+        "bytes": 120888,
+        "width": 581,
+        "height": 709,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 199377,
+        "visibleBoundsAbove16": [0, 0, 581, 709]
+      }
+    },
+    {
+      "actor": "greek-argive-guard",
+      "role": "argive",
+      "pose": "hit",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-argive-spear-hit.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-argive-spear-hit.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "22e9ea6eb3ea6c6aa9029b610c975418ddcfaae976ae2b8fa19bc01d5de95bd8",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-argive-spear.webp",
+          "sha256": "98bc991a53ca8176dc10a995ce8b0c4019e54cde429e1b854148e23ef7a9c302"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-argive.webp",
+          "sha256": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a"
+        }
+      ],
+      "visualReview": "Individually reviewed: same helmeted bearded man, green laurel cloak and horse/wreath shield. Readable recoil from left; spear and shield retained, face and anatomy intact.",
+      "webp": {
+        "sha256": "22e9ea6eb3ea6c6aa9029b610c975418ddcfaae976ae2b8fa19bc01d5de95bd8",
+        "bytes": 131718,
+        "width": 629,
+        "height": 709,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 236321,
+        "visibleBoundsAbove16": [0, 0, 629, 709]
+      }
+    },
+    {
+      "actor": "greek-spartan-guard",
+      "role": "spartan",
+      "pose": "attack",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-spartan-spear-attack.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-spartan-spear-attack.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "b894b2e0b539299f32f3ff337ad122f5c4eb02fbf9f89adf6c2a31c0e476e452",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-spartan-spear.webp",
+          "sha256": "9cc2df3259bf027a76b1dcb2a56c47a92072e1a50431505b8d1683b903b663ae"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-spartan.webp",
+          "sha256": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2"
+        }
+      ],
+      "visualReview": "Individually reviewed: same red-crested helmeted man, red Greek-key cloak and lambda shield. Readable forward left spear thrust, shield retained, natural lunge.",
+      "webp": {
+        "sha256": "b894b2e0b539299f32f3ff337ad122f5c4eb02fbf9f89adf6c2a31c0e476e452",
+        "bytes": 124040,
+        "width": 810,
+        "height": 676,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 338801,
+        "visibleBoundsAbove16": [0, 0, 810, 676]
+      }
+    },
+    {
+      "actor": "greek-spartan-guard",
+      "role": "spartan",
+      "pose": "guard",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-spartan-spear-guard.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-spartan-spear-guard.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "ef81bd641628d974ae0d14276b4ae1b51384a71ec3bb8a29f8542c73f4a533ce",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-spartan-spear.webp",
+          "sha256": "9cc2df3259bf027a76b1dcb2a56c47a92072e1a50431505b8d1683b903b663ae"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-spartan.webp",
+          "sha256": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2"
+        }
+      ],
+      "visualReview": "Individually reviewed: same red-crested helmeted man, red Greek-key cloak and lambda shield. Readable crouched brace with raised shield, spear gripped and retained.",
+      "webp": {
+        "sha256": "ef81bd641628d974ae0d14276b4ae1b51384a71ec3bb8a29f8542c73f4a533ce",
+        "bytes": 126838,
+        "width": 592,
+        "height": 707,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 200568,
+        "visibleBoundsAbove16": [0, 0, 592, 707]
+      }
+    },
+    {
+      "actor": "greek-spartan-guard",
+      "role": "spartan",
+      "pose": "hit",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-spartan-spear-hit.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-spartan-spear-hit.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "2dec83f11c96a508052beae2eb1af1328bc69177b4f2165d54f275053918c182",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-spartan-spear.webp",
+          "sha256": "9cc2df3259bf027a76b1dcb2a56c47a92072e1a50431505b8d1683b903b663ae"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-spartan.webp",
+          "sha256": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2"
+        }
+      ],
+      "visualReview": "Individually reviewed: same red-crested helmeted man, red Greek-key cloak and lambda shield. Readable recoil from left; spear and shield retained, face and anatomy intact.",
+      "webp": {
+        "sha256": "2dec83f11c96a508052beae2eb1af1328bc69177b4f2165d54f275053918c182",
+        "bytes": 141254,
+        "width": 606,
+        "height": 706,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 203380,
+        "visibleBoundsAbove16": [0, 0, 606, 706]
+      }
+    },
+    {
+      "actor": "greek-oedipus-guard",
+      "role": "oedipus",
+      "pose": "attack",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-oedipus-spear-attack.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-oedipus-spear-attack.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "1c96abd545a13197846073cad42be6bd0d4a8ef3bc05a59d4fc9b214922840d1",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-oedipus-spear.webp",
+          "sha256": "b2c80b17d5609cf3cd72f9c6c4fec77caf76fe37adfa798b709f3aaf74f0b576"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-oedipus.webp",
+          "sha256": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444"
+        }
+      ],
+      "visualReview": "Individually reviewed: same curly-haired bearded man, gold headband, ivory/indigo olive-branch cloak and shield. Readable forward left spear thrust, shield retained, natural lunge.",
+      "webp": {
+        "sha256": "1c96abd545a13197846073cad42be6bd0d4a8ef3bc05a59d4fc9b214922840d1",
+        "bytes": 131506,
+        "width": 784,
+        "height": 704,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 339054,
+        "visibleBoundsAbove16": [0, 0, 784, 704]
+      }
+    },
+    {
+      "actor": "greek-oedipus-guard",
+      "role": "oedipus",
+      "pose": "guard",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-oedipus-spear-guard.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-oedipus-spear-guard.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "9733da5ac4dafc5c8e2af44e1dd32918ddd007c47c66621e3d0972ca2bd1f193",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-oedipus-spear.webp",
+          "sha256": "b2c80b17d5609cf3cd72f9c6c4fec77caf76fe37adfa798b709f3aaf74f0b576"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-oedipus.webp",
+          "sha256": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444"
+        }
+      ],
+      "visualReview": "Individually reviewed: same curly-haired bearded man, gold headband, ivory/indigo olive-branch cloak and shield. Readable crouched brace with raised shield, spear gripped and retained.",
+      "webp": {
+        "sha256": "9733da5ac4dafc5c8e2af44e1dd32918ddd007c47c66621e3d0972ca2bd1f193",
+        "bytes": 140816,
+        "width": 563,
+        "height": 710,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 163433,
+        "visibleBoundsAbove16": [0, 0, 563, 710]
+      }
+    },
+    {
+      "actor": "greek-oedipus-guard",
+      "role": "oedipus",
+      "pose": "hit",
+      "projectPath": "v2/card-game/assets/combat/greek-guard-oedipus-spear-hit.webp",
+      "nativeFacing": "left",
+      "status": "reused unchanged",
+      "sourcePath": "v2/card-game/assets/combat/greek-guard-oedipus-spear-hit.webp",
+      "sourceReferenceCommit": "7940e0ac88199d3d3301adf668eb076a218554cd",
+      "sourceSha256": "81fec03dce12939672672e4da427c1b96ed99ffbb6237845cb0a3072e2cda172",
+      "references": [
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-oedipus-spear.webp",
+          "sha256": "b2c80b17d5609cf3cd72f9c6c4fec77caf76fe37adfa798b709f3aaf74f0b576"
+        },
+        {
+          "path": "v2/card-game/assets/greek-drama/guard-oedipus.webp",
+          "sha256": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444"
+        }
+      ],
+      "visualReview": "Individually reviewed: same curly-haired bearded man, gold headband, ivory/indigo olive-branch cloak and shield. Readable recoil from left; spear and shield retained, face and anatomy intact.",
+      "webp": {
+        "sha256": "81fec03dce12939672672e4da427c1b96ed99ffbb6237845cb0a3072e2cda172",
+        "bytes": 134468,
+        "width": 582,
+        "height": 714,
+        "mode": "RGBA",
+        "alphaMin": 0,
+        "alphaMax": 255,
+        "transparentPixels": 208062,
+        "visibleBoundsAbove16": [0, 0, 582, 714]
+      }
+    }
+  ],
+  "checks": {
+    "focusedTests": "30 passed; two Theban selector assertions await generated image-variants registration for the v2 sources. No other failures.",
+    "existing17HashesUnchanged": true,
+    "thebanCopiesByteIdentical": true,
+    "originalPngCopyByteIdentical": true,
+    "facings": "all left"
+  }
+}

@@ -13,6 +13,7 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { chooseHeldItem } from "../v2/card-game/held-item.mjs";
 import { portrait } from "../v2/card-game/scene.mjs";
 import { combatPortrait } from "../v2/card-game/combat-portraits.mjs";
+import { spearGuards } from "../v2/card-game/cast-combat-art.mjs";
 import { playLabel } from "../v2/card-game/cards.mjs";
 import { act, legal, lifeFor } from "./helpers/play.mjs";
 
@@ -231,12 +232,13 @@ describe("the guard's watch", () => {
   it("shows each guard's own three combat paintings only in the spear wardrobe", () => {
     const s = visit(royal);
     for (const [id, g] of guards) {
+      const { stem } = spearGuards.find((entry) => entry.actor === id);
       s.items[spear].holder = id;
       const base = portrait(id, "left", s);
       expect(base).toContain("-spear.webp");
       for (const pose of ["attack", "guard", "hit"]) {
         expect(combatPortrait(id, pose, base, "left")).toBe(
-          `./assets/combat/greek-${g.poses[0].portrait.split("/").at(-1).replace(".webp", "")}-${pose}.webp`,
+          `./assets/combat/${stem}-${pose}.webp`,
         );
         expect(
           combatPortrait(id, pose, g.portrait, "left") || "",
@@ -244,4 +246,33 @@ describe("the guard's watch", () => {
       }
     }
   });
+
+  it.each(spearGuards)(
+    "selects $actor's spear actions from the active hand during a fight",
+    ({ actor, stem, reference }) => {
+      lifeFor(false);
+      let s = visit(actor);
+      s.items[spear].holder = actor;
+      chooseHeldItem(s, actor, spear);
+      s = act(s, { kind: "threaten", target: actor });
+      const armed = portrait(actor, "left", s);
+      expect(armed).toBe(`./${reference}`);
+      for (const pose of ["attack", "guard", "hit"])
+        expect(combatPortrait(actor, pose, armed, "left")).toBe(
+          `./assets/combat/${stem}-${pose}.webp`,
+        );
+
+      s.items[wine].holder = actor;
+      for (const held of [null, wine]) {
+        chooseHeldItem(s, actor, held);
+        const plain = portrait(actor, "left", s);
+        expect(s.items[spear].holder).toBe(actor);
+        expect(plain).toBe(`./${packPeople[actor].portrait}`);
+        for (const pose of ["attack", "guard", "hit"])
+          expect(
+            combatPortrait(actor, pose, plain, "left") || "",
+          ).not.toContain("-spear-");
+      }
+    },
+  );
 });

@@ -198,13 +198,16 @@ describe("experience", () => {
     expect(opening.actors.vale.xp).toBe(before);
   });
 
-  it("still pays residents and raises their level", () => {
-    const s = createWorld();
+  it("pays residents, then raises their banked level at home", () => {
+    let s = createWorld();
     Object.assign(s.actors.keeper, { xp: 2, level: 2 });
     s.actors.keeper.want = newWant("place", s.actors.keeper.place, 0);
     const level = levelOf(s, "keeper");
     settleWants(s, ["keeper"], wantAPI(s));
     expect(s.actors.keeper.xp).toBe(3);
+    expect(levelOf(s, "keeper")).toBe(level);
+    s.actors.keeper.place = homeOf("keeper", s);
+    s = wait(s);
     expect(levelOf(s, "keeper")).toBeGreaterThan(level);
   });
 });

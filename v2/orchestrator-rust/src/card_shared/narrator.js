@@ -29658,9 +29658,6 @@
   }
   var wantless = (id) => forest_default.people[id]?.wants === false;
   var travels = (id, s = null) => !isPackActor(id) && forest_default.people[id]?.anchored !== true || released(s, id) || id === BOARDY || humanAvatarIds.includes(id);
-  var rankAt = (s, id) => s.actors[id]?.level ?? levelFor(s.actors[id]?.xp || 0);
-  var placeRank = (s, id) => s.placeMet && Object.hasOwn(s.placeMet, id) ? 1 + s.placeMet[id].length : null;
-  var levelOf = (s, id) => humanAvatarIds.includes(id) ? arcanaLevel(s, id) : trackLevel(placeRank(s, id) ?? rankAt(s, id));
   var rankXp = (r) => r * (r - 1) / 2;
   var startXp = (id) => rankXp(rankOf(isPackActor(id) ? packPeople[id].startLevel || 1 : 1));
   var wantOf2 = (s, id) => s.actors[id]?.want ?? null;
@@ -30312,17 +30309,17 @@
   var PACK_SCHEMA_VERSION = 1;
   var AUTHORED_TOPIC_LIMIT = 128;
   function packCompositionProblems(packs) {
-    const problems2 = [], seen = /* @__PURE__ */ new Map(), families = /* @__PURE__ */ new Map();
+    const problems2 = [], seen = /* @__PURE__ */ new Map(), families2 = /* @__PURE__ */ new Map();
     let count = 0;
     for (const pack of packs) {
       const stories = Array.isArray(pack?.storyQuests) ? pack.storyQuests : [];
       for (const id of new Set(stories.map((story) => story?.id))) {
         if (typeof id !== "string") continue;
-        if (families.has(id))
+        if (families2.has(id))
           problems2.push(
-            `${pack.id}: story family ${id} is also defined by ${families.get(id)}`
+            `${pack.id}: story family ${id} is also defined by ${families2.get(id)}`
           );
-        else families.set(id, pack.id);
+        else families2.set(id, pack.id);
       }
       if (!Array.isArray(pack?.topics)) continue;
       for (const topic of pack.topics) {
@@ -34430,8 +34427,8 @@
       (key2) => ["base", "bind", "bonus", "card", "done", "face", "scale"].includes(key2)
     ) || !["up", "down", "locked", "reward"].includes(slot.face) || slot.bonus !== void 0 && !(slot.bonus === true && ["up", "reward"].includes(slot.face)) || slot.done !== void 0 && !(slot.done === true && ["down", "reward"].includes(slot.face)) || slot.scale !== void 0 && ![2, 3].includes(slot.scale))
       return false;
-    const roles2 = (card.roles || []).map((role) => role.name).sort();
-    if (roles2.length ? !plainObject(slot.bind) || Object.keys(slot.bind).sort().join() !== roles2.join() || !Object.values(slot.bind).every((id) => typeof id === "string" && id) : slot.bind !== void 0)
+    const roles3 = (card.roles || []).map((role) => role.name).sort();
+    if (roles3.length ? !plainObject(slot.bind) || Object.keys(slot.bind).sort().join() !== roles3.join() || !Object.values(slot.bind).every((id) => typeof id === "string" && id) : slot.bind !== void 0)
       return false;
     const rising = [...new Set(risingIn(card).map((c) => c.of))].sort();
     if (card.id === STARTER && !rising.length && plainObject(slot.base) && Object.keys(slot.base).length === 1 && Number.isSafeInteger(slot.base.visited) && slot.base.visited >= 0) return true;
@@ -36255,7 +36252,7 @@
     const conflict = standoffFor(world, actor2);
     const closedNow = (id) => world.peaceUntil?.[id] === world.turn + 3;
     const fighters = conflict ? fightersOf(conflict) : closedNow(actor2) ? Object.keys(world.actors).filter(closedNow) : [];
-    const roles2 = {
+    const roles3 = {
       actor: [actor2],
       target: [target],
       host: cast.defeat ? [cast.speakers[0]] : [],
@@ -36286,8 +36283,8 @@
       threatened: verb === "threaten" && Boolean(target),
       battle_wait: waited && fighters.length > 0,
       companion: verb === "accompany" && played.accepted === true,
-      first_meeting: roles2.newcomer.length > 0,
-      want_met: roles2.met.length > 0,
+      first_meeting: roles3.newcomer.length > 0,
+      want_met: roles3.met.length > 0,
       long_rest: waited && cast.rest === "long",
       first_wait: verb === "wait" && !played.sleep && !played.guards && visitSpeech(world, actor2).turn === world.turn,
       signal_echo: Boolean(echo),
@@ -36310,7 +36307,7 @@
     const occasions = meets.defeat ? ["defeat"] : SPEECH_OCCASIONS.filter((name) => meets[name]);
     const named2 = occasions.flatMap((name) => speech_default[name] || []);
     const voices = [
-      ...new Set(named2.flatMap((role) => roles2[role] || []))
+      ...new Set(named2.flatMap((role) => roles3[role] || []))
     ].filter(
       (id) => id && cast.ids.includes(id) && profiles[id]?.kind === "avatar"
     );
@@ -36955,205 +36952,6 @@
     return facts;
   }
 
-  // v2/card-game/account-reset-storage.mjs
-  var META = "cosyworld.account-reset";
-  var PREFIX = "cosyworld.reset-data:";
-  var DB = "cosyworld.authoring";
-  var gameKeys = /* @__PURE__ */ new Set([
-    "cosyworld.playing",
-    "cosyworld.invite",
-    "cosyworld.menu",
-    "cosyworld.local.upgrades",
-    "cosyworld.world-tier",
-    "cosyworld-card-signed-words",
-    "cosyworld.title-intro",
-    "cosyworld.title-logo",
-    "cosyworld.music-revealed"
-  ]);
-  var isAccountGameKey = (key2) => gameKeys.has(key2) || /^(cosyworld\.cards\.|cosyworld\.reflected-shore\.v1|cosyworld\.performance:)/u.test(key2);
-  var metadata = (storage) => JSON.parse(storage.getItem(META) || "{}");
-  var databaseName = (epoch) => epoch ? `${DB}:${epoch}` : DB;
-  var physicalKey = (epoch, key2) => epoch && isAccountGameKey(key2) ? `${PREFIX}${epoch}:${key2}` : key2;
-  var stale = () => new Error("Account reset changed this browser. Reload to continue.");
-  function createAccountStorage(storage, control = storage) {
-    const initial = metadata(control);
-    function assertCurrent() {
-      const now = metadata(control);
-      if (initial.pending || now.pending || now.fence !== initial.fence) throw stale();
-    }
-    return {
-      assertCurrent,
-      databaseName: databaseName(initial.epoch),
-      keyFor: (key2) => physicalKey(initial.epoch, key2),
-      getItem(key2) {
-        if (isAccountGameKey(key2)) assertCurrent();
-        return storage.getItem(physicalKey(initial.epoch, key2));
-      },
-      setItem(key2, value) {
-        if (isAccountGameKey(key2)) assertCurrent();
-        storage.setItem(physicalKey(initial.epoch, key2), value);
-      },
-      removeItem(key2) {
-        if (isAccountGameKey(key2)) assertCurrent();
-        storage.removeItem(physicalKey(initial.epoch, key2));
-      }
-    };
-  }
-  var browserStore;
-  try {
-    if (globalThis.localStorage) browserStore = createAccountStorage(globalThis.localStorage);
-  } catch {
-  }
-  var sessionStore;
-  try {
-    if (globalThis.sessionStorage && globalThis.localStorage)
-      sessionStore = createAccountStorage(globalThis.sessionStorage, globalThis.localStorage);
-  } catch {
-  }
-
-  // v2/card-game/scarves.mjs
-  var scarfItemId = (actor2) => `forest-scarf-${actor2}`;
-  var holdsScarf = (world, actor2) => Boolean(actor2) && world?.items?.[scarfItemId(actor2)]?.holder === actor2;
-  var scarfPortrait = (actor2) => `assets/shared/characters/${actor2}-scarf.png`;
-  var PORTRAITS = { scarf: scarfPortrait };
-  var upgradesOf = (world, actor2) => world?.actors?.[actor2]?.upgrades || [];
-  function avatarImage(world, actor2) {
-    const avatar = humanAvatar(actor2);
-    if (!avatar) return null;
-    const has = upgradesOf(world, actor2);
-    const upgrade = Object.keys(PORTRAITS).find((id) => has.includes(id));
-    if (upgrade) return PORTRAITS[upgrade](actor2);
-    return holdsScarf(world, actor2) ? scarfPortrait(actor2) : avatar.image;
-  }
-
-  // v2/card-game/tiresias-art.mjs
-  var actor = "greek-tiresias";
-  var roles = ["neutral", "happy", "sad", "strike", "brace", "hit", "sleep"];
-  var fight = { attack: "strike", guard: "brace", hit: "hit" };
-  var root = "assets/greek-drama/tiresias-";
-  var art2 = Object.fromEntries(
-    tiers.map(({ id }) => [
-      id,
-      Object.fromEntries(roles.map((role) => [role, `${root}${id}-${role}.png`]))
-    ])
-  );
-  var sources = new Map(
-    Object.entries(art2).flatMap(
-      ([tier, poses]) => Object.values(poses).map((file) => [file, tier])
-    )
-  );
-  var tiresiasPortraitAssets = Object.values(art2).flatMap(Object.values);
-  var tiresiasSleepAssets = Object.values(art2).map(
-    (poses) => poses.sleep
-  );
-  var tiresiasCombatAssets = Object.values(art2).flatMap(
-    (poses) => Object.values(fight).map((role) => poses[role])
-  );
-  var tiresiasRoadPortrait = `${root}exile.webp`;
-  var tiresiasArt = (id, level = 0, role = "neutral") => id === actor ? art2[levelTier(level).id]?.[role] ?? null : null;
-
-  // v2/card-game/sleep-portraits.mjs
-  var travelers = /* @__PURE__ */ new Set([
-    "vale",
-    "mara",
-    "ash",
-    "nell",
-    "tavi",
-    "rue",
-    "orin",
-    "ada"
-  ]);
-  var residentSleepArt = [
-    "greek-ismene",
-    "greek-creon",
-    "greek-elder",
-    "greek-shipmaster",
-    "greek-market-neighbor",
-    "greek-temple-attendant",
-    "greek-ferryman",
-    "greek-helen-egypt",
-    "greek-menelaus-egypt",
-    "greek-electra-aeschylus",
-    "greek-orestes-aeschylus",
-    "greek-aethra",
-    "greek-adrastus",
-    "greek-argive-mother",
-    "greek-iphis",
-    "greek-theseus",
-    "greek-quay-host",
-    "greek-colonus-keeper",
-    "greek-marathon-keeper",
-    "greek-household-witness",
-    "greek-ajax-tecmessa",
-    "greek-ajax-teucer",
-    "greek-ajax-odysseus",
-    "hoppycat-tapi-lilt",
-    "hoppycat-penny-vellum",
-    "hoppycat-rill-current",
-    "hoppycat-patch-fern",
-    "hoppycat-lumen-facet",
-    "hoppycat-mira-meraki",
-    "hoppycat-glim-twice",
-    "hoppycat-nix-fermata",
-    "hoppycat-hoppy-cat",
-    "hoppycat-fable",
-    "hoppycat-phase-two",
-    "hoppycat-arc",
-    "hoppycat-staticwashere",
-    "hoppycat-solwashere",
-    "hoppycat-ledger-opus",
-    "hoppycat-ledger-sonnet",
-    "willows-swede",
-    "willows-vodnik",
-    "rati",
-    "skull",
-    "whiskerwind",
-    "oak"
-  ];
-  var residentSleepAliases = {
-    "greek-helen-troy": "greek-helen-egypt",
-    "greek-menelaus-troy": "greek-menelaus-egypt",
-    "greek-electra-sophocles": "greek-electra-aeschylus",
-    "greek-electra-euripides": "greek-electra-aeschylus",
-    "greek-orestes-sophocles": "greek-orestes-aeschylus",
-    "greek-orestes-euripides": "greek-orestes-aeschylus"
-  };
-  var residentSleepPath = (id) => `assets/sleep/residents/${id}-sleeping.webp`;
-  var residentSleepPortraits = {
-    ...Object.fromEntries(residentSleepArt.map((id) => [id, residentSleepPath(id)])),
-    badger: "assets/badger-forest/badger-sleeping.png",
-    "greek-antigone": "assets/sleep/residents/greek-antigone-sleeping.png",
-    "greek-baker": "assets/sleep/greek-baker-sleeping.png",
-    "greek-patroclus": "assets/sleep/residents/greek-patroclus-sleeping.png",
-    listener: "assets/listener/listener-sleeping.webp",
-    wittgenstein: "assets/wittgenstein/wittgenstein-sleeping.webp",
-    baudrillard: "assets/baudrillard/baudrillard-sleeping.webp"
-  };
-  var sleepPortraitAssets = [
-    ...tiresiasSleepAssets,
-    ...[...travelers].flatMap(
-      (id) => ["", "-scarf"].map(
-        (wardrobe) => `assets/shared/characters/${id}-sleeping${wardrobe}.webp`
-      )
-    ),
-    ...Object.values(residentSleepPortraits),
-    residentSleepPath("willows-vodnik-empty-handed"),
-    ...["moth", "keeper"].map((id) => `assets/sleep/${id}-sleeping.webp`)
-  ];
-  function sleepingPortrait(world, id) {
-    if (!world?.actors?.[id]?.sleeping) return null;
-    if (id === "greek-tiresias") return tiresiasArt(id, levelOf(world, id), "sleep");
-    if (travelers.has(id)) {
-      const scarf = avatarImage(world, id) === scarfPortrait(id);
-      return `assets/shared/characters/${id}-sleeping${scarf ? "-scarf" : ""}.webp`;
-    }
-    if (id === "willows-vodnik" && world.items?.["willows-map"]?.holder !== id)
-      return residentSleepPath("willows-vodnik-empty-handed");
-    const resident2 = residentSleepPortraits[residentSleepAliases[id] ?? id];
-    if (resident2) return resident2;
-    return ["moth", "keeper"].includes(id) ? `assets/sleep/${id}-sleeping.webp` : null;
-  }
-
   // v2/card-game/mood.mjs
   var player = (world, id) => humanAvatarIds.includes(id) || Boolean(world.controlledActors?.includes(id));
   var here = (world, id, other) => Boolean(world.actors[other]) && other !== id && entityActive(world, other) && world.actors[other].place === world.actors[id].place;
@@ -37229,7 +37027,7 @@
     return `${nameOf2(played.targetId)} refused ${nameOf2(played.actorId)}'s ${asked} (refusal: ${played.reason || "wants-something-else"}). ${refusalWhy(played, nameOf2)} Nothing changed.`;
   }
   function turnOutcome(world) {
-    const hand = (id) => sleepingPortrait(world, id) ? null : heldItem(world, id);
+    const hand = (id) => world.actors[id]?.sleeping ? null : heldItem(world, id);
     const events = world.log.filter(
       (entry) => entry.turn === world.turn && !entry.generated
     );
@@ -37338,12 +37136,12 @@
   function visibleItem(world, observer, item, location) {
     const here2 = world.actors[observer]?.place ?? location;
     const owner2 = rootHolder(world, item);
-    return itemPlace(world, item) === here2 && (owner2 === observer || owner2 === here2 || !sleepingPortrait(world, owner2) && world.items[item].holder === owner2 && heldItem(world, owner2) === item);
+    return itemPlace(world, item) === here2 && (owner2 === observer || owner2 === here2 || !world.actors[owner2]?.sleeping && world.items[item].holder === owner2 && heldItem(world, owner2) === item);
   }
   function exchangeFacts(world, speaker, played) {
     const partner = played?.targetId === speaker ? played.actorId : currentActor(world);
     const here2 = world.actors[speaker]?.place;
-    if (!world.actors[partner] || partner === speaker || world.actors[partner].place !== here2 || controlledByHuman(world, speaker) || residentAvatar(world, speaker) || sleepingPortrait(world, speaker) || sleepingPortrait(world, partner)) return [];
+    if (!world.actors[partner] || partner === speaker || world.actors[partner].place !== here2 || controlledByHuman(world, speaker) || residentAvatar(world, speaker) || world.actors[speaker]?.sleeping || world.actors[partner]?.sleeping) return [];
     const owned = carried2(world, speaker).filter(
       (item) => world.items[item].holder === speaker && entityActive(world, item)
     );
@@ -37697,13 +37495,208 @@
     return isCovered ? forgetCovered(world, context, isCovered) : forgetUnfound(world, context);
   }
 
+  // v2/card-game/account-reset-storage.mjs
+  var META = "cosyworld.account-reset";
+  var PREFIX = "cosyworld.reset-data:";
+  var DB = "cosyworld.authoring";
+  var gameKeys = /* @__PURE__ */ new Set([
+    "cosyworld.playing",
+    "cosyworld.invite",
+    "cosyworld.menu",
+    "cosyworld.local.upgrades",
+    "cosyworld.world-tier",
+    "cosyworld-card-signed-words",
+    "cosyworld.title-intro",
+    "cosyworld.title-logo",
+    "cosyworld.music-revealed"
+  ]);
+  var isAccountGameKey = (key2) => gameKeys.has(key2) || /^(cosyworld\.cards\.|cosyworld\.reflected-shore\.v1|cosyworld\.performance:)/u.test(key2);
+  var metadata = (storage) => JSON.parse(storage.getItem(META) || "{}");
+  var databaseName = (epoch) => epoch ? `${DB}:${epoch}` : DB;
+  var physicalKey = (epoch, key2) => epoch && isAccountGameKey(key2) ? `${PREFIX}${epoch}:${key2}` : key2;
+  var stale = () => new Error("Account reset changed this browser. Reload to continue.");
+  function createAccountStorage(storage, control = storage) {
+    const initial = metadata(control);
+    function assertCurrent() {
+      const now = metadata(control);
+      if (initial.pending || now.pending || now.fence !== initial.fence) throw stale();
+    }
+    return {
+      assertCurrent,
+      databaseName: databaseName(initial.epoch),
+      keyFor: (key2) => physicalKey(initial.epoch, key2),
+      getItem(key2) {
+        if (isAccountGameKey(key2)) assertCurrent();
+        return storage.getItem(physicalKey(initial.epoch, key2));
+      },
+      setItem(key2, value) {
+        if (isAccountGameKey(key2)) assertCurrent();
+        storage.setItem(physicalKey(initial.epoch, key2), value);
+      },
+      removeItem(key2) {
+        if (isAccountGameKey(key2)) assertCurrent();
+        storage.removeItem(physicalKey(initial.epoch, key2));
+      }
+    };
+  }
+  var browserStore;
+  try {
+    if (globalThis.localStorage) browserStore = createAccountStorage(globalThis.localStorage);
+  } catch {
+  }
+  var sessionStore;
+  try {
+    if (globalThis.sessionStorage && globalThis.localStorage)
+      sessionStore = createAccountStorage(globalThis.sessionStorage, globalThis.localStorage);
+  } catch {
+  }
+
   // v2/card-game/player-fate-art.mjs
-  var root2 = "assets/shared/characters";
-  var shades = new Map(humanAvatarIds.map((id) => [id, `${root2}/${id}-shade.webp`]));
-  var grave = `${root2}/grave.webp`;
+  var root = "assets/shared/characters";
+  var shades = new Map(humanAvatarIds.map((id) => [id, `${root}/${id}-shade.webp`]));
+  var grave = `${root}/grave.webp`;
   var playerShadeAssets = [...shades.values()];
   var playerFateArtAssets = [...playerShadeAssets, grave];
   var playerGraveArt = (world, id) => shades.has(id) && world?.actors?.[id]?.fate?.state === "grave" ? `./${grave}` : void 0;
+
+  // v2/card-game/tiresias-art.mjs
+  var roles = ["neutral", "happy", "sad", "strike", "brace", "hit", "sleep"];
+  var fight = { attack: "strike", guard: "brace", hit: "hit" };
+  var root2 = "assets/greek-drama/tiresias-";
+  var art2 = Object.fromEntries(
+    tiers.map(({ id }) => [
+      id,
+      Object.fromEntries(roles.map((role) => [role, `${root2}${id}-${role}.png`]))
+    ])
+  );
+  var sources = new Map(
+    Object.entries(art2).flatMap(
+      ([tier, poses]) => Object.values(poses).map((file) => [file, tier])
+    )
+  );
+  var tiresiasPortraitAssets = Object.values(art2).flatMap(Object.values);
+  var tiresiasSleepAssets = Object.values(art2).map(
+    (poses) => poses.sleep
+  );
+  var tiresiasCombatAssets = Object.values(art2).flatMap(
+    (poses) => Object.values(fight).map((role) => poses[role])
+  );
+  var tiresiasRoadPortrait = `${root2}exile.webp`;
+
+  // v2/card-game/oedipus-art.mjs
+  var actor = "greek-colonus-keeper";
+  var roles2 = ["sleep", "attack", "guard", "hit"];
+  var families = [
+    ["king", "repertoire-greek-story-sophocles-oedipus-tyrannus-second.png"],
+    ["blind", "oedipus-blind.webp"],
+    ["exile", "oedipus-exile.webp"]
+  ].map(([id, reference]) => ({
+    id,
+    reference: `assets/greek-drama/${reference}`,
+    files: Object.fromEntries(roles2.map((role) => [
+      role,
+      `assets/greek-drama/oedipus-${id}-${role}.png`
+    ]))
+  }));
+  var sources2 = new Map(families.flatMap(
+    (family) => [family.reference, ...Object.values(family.files)].map((file) => [file, family])
+  ));
+  var oedipusPoseAssets = families.flatMap((family) => Object.values(family.files));
+  var oedipusCombatIdentities = families.map((family) => ({
+    id: family.id,
+    stem: `oedipus-${family.id}`,
+    actorIds: [actor],
+    reference: family.reference,
+    nativeFacing: "left",
+    poses: ["attack", "guard", "hit"],
+    files: Object.fromEntries(["attack", "guard", "hit"].map((pose) => [pose, family.files[pose]]))
+  }));
+
+  // v2/card-game/sleep-portraits.mjs
+  var travelers = /* @__PURE__ */ new Set([
+    "vale",
+    "mara",
+    "ash",
+    "nell",
+    "tavi",
+    "rue",
+    "orin",
+    "ada"
+  ]);
+  var residentSleepArt = [
+    "greek-ismene",
+    "greek-creon",
+    "greek-elder",
+    "greek-shipmaster",
+    "greek-market-neighbor",
+    "greek-temple-attendant",
+    "greek-ferryman",
+    "greek-helen-egypt",
+    "greek-menelaus-egypt",
+    "greek-electra-aeschylus",
+    "greek-orestes-aeschylus",
+    "greek-aethra",
+    "greek-adrastus",
+    "greek-argive-mother",
+    "greek-iphis",
+    "greek-theseus",
+    "greek-quay-host",
+    "greek-theban-guard",
+    "greek-attic-guard",
+    "greek-argive-guard",
+    "greek-spartan-guard",
+    "greek-oedipus-guard",
+    "greek-marathon-keeper",
+    "greek-household-witness",
+    "greek-ajax-tecmessa",
+    "greek-ajax-teucer",
+    "greek-ajax-odysseus",
+    "hoppycat-tapi-lilt",
+    "hoppycat-penny-vellum",
+    "hoppycat-rill-current",
+    "hoppycat-patch-fern",
+    "hoppycat-lumen-facet",
+    "hoppycat-mira-meraki",
+    "hoppycat-glim-twice",
+    "hoppycat-nix-fermata",
+    "hoppycat-hoppy-cat",
+    "hoppycat-fable",
+    "hoppycat-phase-two",
+    "hoppycat-arc",
+    "hoppycat-staticwashere",
+    "hoppycat-solwashere",
+    "hoppycat-ledger-opus",
+    "hoppycat-ledger-sonnet",
+    "willows-swede",
+    "willows-vodnik",
+    "rati",
+    "skull",
+    "whiskerwind",
+    "oak"
+  ];
+  var residentSleepPath = (id) => `assets/sleep/residents/${id}-sleeping.webp`;
+  var residentSleepPortraits = {
+    ...Object.fromEntries(residentSleepArt.map((id) => [id, residentSleepPath(id)])),
+    badger: "assets/badger-forest/badger-sleeping.png",
+    "greek-antigone": "assets/sleep/residents/greek-antigone-sleeping.png",
+    "greek-baker": "assets/sleep/greek-baker-sleeping.png",
+    "greek-patroclus": "assets/sleep/residents/greek-patroclus-sleeping.png",
+    listener: "assets/listener/listener-sleeping.webp",
+    wittgenstein: "assets/wittgenstein/wittgenstein-sleeping.webp",
+    baudrillard: "assets/baudrillard/baudrillard-sleeping.webp"
+  };
+  var sleepPortraitAssets = [
+    ...tiresiasSleepAssets,
+    ...oedipusPoseAssets.filter((file) => file.endsWith("-sleep.png")),
+    ...[...travelers].flatMap(
+      (id) => ["", "-scarf"].map(
+        (wardrobe) => `assets/shared/characters/${id}-sleeping${wardrobe}.webp`
+      )
+    ),
+    ...Object.values(residentSleepPortraits),
+    residentSleepPath("willows-vodnik-empty-handed"),
+    ...["moth", "keeper"].map((id) => `assets/sleep/${id}-sleeping.webp`)
+  ];
 
   // v2/card-game/rarity-portraits.mjs
   var appearances = {
@@ -37802,6 +37795,76 @@
         ],
         name: "The Gate Guard",
         reference: "assets/greek-drama/guard-royal.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "greek-theban-guard",
+        actorIds: [
+          "greek-theban-guard"
+        ],
+        name: "The Theban Guard",
+        reference: "assets/greek-drama/guard-theban.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "greek-attic-guard",
+        actorIds: [
+          "greek-attic-guard"
+        ],
+        name: "The Attic Guard",
+        reference: "assets/greek-drama/guard-attic.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "greek-argive-guard",
+        actorIds: [
+          "greek-argive-guard"
+        ],
+        name: "The Argive Guard",
+        reference: "assets/greek-drama/guard-argive.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "greek-spartan-guard",
+        actorIds: [
+          "greek-spartan-guard"
+        ],
+        name: "The Spartan Guard",
+        reference: "assets/greek-drama/guard-spartan.webp",
+        nativeFacing: "left",
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
+      },
+      {
+        stem: "greek-oedipus-guard",
+        actorIds: [
+          "greek-oedipus-guard"
+        ],
+        name: "The Guard of Oedipus",
+        reference: "assets/greek-drama/guard-oedipus.webp",
         nativeFacing: "left",
         poses: [
           "attack",
@@ -38046,20 +38109,6 @@
         ],
         name: "Thaleia the Quay Host",
         reference: "assets/greek-drama/open-door-quay-host.webp",
-        nativeFacing: "left",
-        poses: [
-          "attack",
-          "hit",
-          "guard"
-        ]
-      },
-      {
-        stem: "greek-colonus-keeper",
-        actorIds: [
-          "greek-colonus-keeper"
-        ],
-        name: "The Grove Keeper",
-        reference: "assets/greek-drama/open-door-grove-keeper.webp",
         nativeFacing: "left",
         poses: [
           "attack",
@@ -38377,12 +38426,20 @@
       },
       {
         stem: "willows-vodnik",
-        actorIds: ["willows-vodnik"],
+        actorIds: [
+          "willows-vodnik"
+        ],
         name: "The Vodn\xEDk",
         reference: "assets/willows/vodnik.webp",
         nativeFacing: "left",
-        poseFacings: { guard: "right" },
-        poses: ["attack", "hit", "guard"]
+        poseFacings: {
+          guard: "right"
+        },
+        poses: [
+          "attack",
+          "hit",
+          "guard"
+        ]
       },
       {
         stem: "rati",
@@ -38474,7 +38531,7 @@
     "oedipus"
   ].map((role) => ({
     actor: role === "royal" ? "greek-guard" : `greek-${role}-guard`,
-    stem: `greek-guard-${role}-spear`,
+    stem: `greek-guard-${role}-spear${role === "theban" ? "-v2" : ""}`,
     reference: `assets/greek-drama/guard-${role}-spear.webp`,
     nativeFacing: "left",
     poses: ["attack", "guard", "hit"]
@@ -38536,6 +38593,10 @@
       )
     ],
     left: [
+      ...oedipusPoseAssets,
+      ...["theban", "attic", "argive", "spartan", "oedipus"].map(
+        (role) => `assets/sleep/residents/greek-${role}-guard-sleeping.webp`
+      ),
       ...tiresiasPortraitAssets,
       tiresiasRoadPortrait,
       "assets/greek-drama/oedipus-blind.webp",
@@ -38724,6 +38785,7 @@
     )
   );
   var widePortraits = /* @__PURE__ */ new Set([
+    ...oedipusPoseAssets,
     ...tiresiasCombatAssets,
     ...sleepPortraitAssets,
     "assets/lonely-forest/skull.png",
