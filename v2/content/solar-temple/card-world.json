@@ -74,8 +74,171 @@
       }
     }
   },
-  "avatars": {},
-  "items": {},
+  "avatars": {
+    "solar-samael": {
+      "name": "Samael",
+      "place": "solar-bell-court",
+      "home": "solar-bell-court",
+      "seed": "Samael, the purple-winged first angel of the Solar Temple.",
+      "text": "Samael keeps the noon bell. He leaves a silence where its drowned twin once answered. Ask what Flit heard. Jophiel had a hand on the rope.",
+      "portrait": "assets/solar-temple/samael.webp",
+      "tastes": {
+        "likes": "testimony given in a witness’s own words",
+        "sore": "a verdict written before the witnesses speak"
+      },
+      "want": {
+        "kind": "person",
+        "target": "solar-flit"
+      }
+    },
+    "solar-chamuel": {
+      "name": "Chamuel",
+      "place": "solar-ledger-arcade",
+      "home": "solar-ledger-arcade",
+      "seed": "Chamuel, a grey-winged page with a ruled ledger.",
+      "text": "Chamuel left a blank line at noon. Flit keeps the lookout’s flight log at Cloud Landing. He wants it laid on the desk in the Ledger Arcade so anyone can read the entry.",
+      "portrait": "assets/solar-temple/chamuel.webp",
+      "tastes": {
+        "likes": "a dated entry and a sharpened pencil",
+        "sore": "a guess written down as a fact"
+      },
+      "wants": [
+        {
+          "id": "file-flight-log",
+          "want": {
+            "kind": "place",
+            "target": "solar-ledger-arcade",
+            "step": {
+              "verb": "lay",
+              "items": [
+                "solar-flight-log"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "solar-jophiel": {
+      "name": "Jophiel",
+      "place": "solar-practice-court",
+      "home": "solar-practice-court",
+      "seed": "Jophiel, a golden-winged athlete who counts prayers in sets.",
+      "text": "Jophiel runs between the sundial at the gate and the rings in the Practice Court. Match his circuit. At noon he rang the bronze bell once. He remembers exactly when he reached for the rope again.",
+      "portrait": "assets/solar-temple/jophiel.webp",
+      "tastes": {
+        "likes": "company on the last lap",
+        "sore": "skipping the way back"
+      },
+      "wants": [
+        {
+          "id": "touch-sundial",
+          "want": {
+            "kind": "place",
+            "target": "solar-sun-gate"
+          }
+        },
+        {
+          "id": "return-to-rings",
+          "want": {
+            "kind": "place",
+            "target": "solar-practice-court"
+          }
+        }
+      ]
+    },
+    "solar-flit": {
+      "name": "Flit",
+      "place": "solar-cloud-landing",
+      "home": "solar-cloud-landing",
+      "seed": "Flit, a bright-winged lookout who lands feet first and rarely quietly.",
+      "text": "Flit heard a note rising through the clouds. The lookout traces its path down to the forest pond and back to Cloud Landing. There is a flight log by the rail.",
+      "portrait": "assets/solar-temple/flit.webp",
+      "tastes": {
+        "likes": "a clear view and a fresh wind",
+        "sore": "a warning waved aside"
+      },
+      "wants": [
+        {
+          "id": "scout-pond",
+          "want": {
+            "kind": "place",
+            "target": "pond"
+          }
+        },
+        {
+          "id": "return-to-landing",
+          "want": {
+            "kind": "place",
+            "target": "solar-cloud-landing"
+          }
+        }
+      ]
+    }
+  },
+  "items": {
+    "solar-flight-log": {
+      "name": "Flit’s Flight Log",
+      "seed": "A lookout’s pocket book with one corner darkened by rain.",
+      "holder": "solar-cloud-landing",
+      "art": "assets/solar-temple/flight-log.webp",
+      "author": "solar-flit",
+      "lifecycle": "kept",
+      "claims": [
+        {
+          "id": "lower-note",
+          "text": "Flit heard a lower note rise through the cloud bank after one stroke from the temple bell.",
+          "about": "solar-bell-court"
+        }
+      ]
+    }
+  },
   "routes": [],
-  "choices": []
+  "choices": [
+    {
+      "id": "solar-listen-at-noon",
+      "on": "talk",
+      "subject": "solar-samael",
+      "at": "solar-bell-court",
+      "label": "Leave a silence at noon",
+      "text": "Samael listens to Flit’s entry and Jophiel’s account. He winds the spare rope around the bench. “One stroke tomorrow. Let us hear what answers.”",
+      "requires": [
+        {
+          "kind": "knows",
+          "role": "actor",
+          "topics": [
+            "claim:solar-temple:solar-flight-log:lower-note",
+            "solar-hand-on-rope"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "kind": "set_flag",
+          "key": "solar-heard-both",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "solar-hand-on-rope",
+      "speaker": "solar-jophiel",
+      "at": "solar-practice-court",
+      "text": "Jophiel heard the lower note before his hand reached the rope for the second stroke."
+    },
+    {
+      "id": "solar-noon-silence",
+      "speaker": "solar-samael",
+      "at": "solar-bell-court",
+      "text": "Samael will ring once at noon and leave room for the answering note.",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "solar-heard-both",
+          "value": true
+        }
+      ]
+    }
+  ]
 }

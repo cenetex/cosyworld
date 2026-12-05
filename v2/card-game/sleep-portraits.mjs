@@ -17,6 +17,10 @@ const travelers = new Set([
 // to the same asset without changing the world-life rules or base portrait.
 // Source art and character aliases are recorded in docs/design/assets/resident-sleep.
 const residentSleepArt = [
+  "solar-samael",
+  "solar-chamuel",
+  "solar-jophiel",
+  "solar-flit",
   "greek-ismene",
   "greek-creon",
   "greek-elder",
