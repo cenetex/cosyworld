@@ -267,6 +267,7 @@ export function flipStagePortrait(cutout, facing) {
 
 // Broad silhouettes keep their whole face and arms inside a narrow scene.
 const widePortraits = new Set([
+  ...oedipusPoseAssets,
   ...tiresiasCombatAssets,
   ...sleepPortraitAssets,
   "assets/lonely-forest/skull.png",

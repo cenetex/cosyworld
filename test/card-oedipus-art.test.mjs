@@ -3,6 +3,7 @@ import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { settleForms } from "../v2/card-game/world/forms.mjs";
 import { portrait } from "../v2/card-game/scene.mjs";
+import { portraitFraming } from "../v2/card-game/portrait-facing.mjs";
 import variants from "../v2/card-game/image-variants.json" with { type: "json" };
 import {
   oedipusSleepArt,
@@ -44,6 +45,7 @@ function fixture(family) {
 describe("Oedipus pose identity", () => {
   it("publishes separate king, blind and exile families", () => {
     expect(new Set(oedipusPoseAssets).size).toBe(12);
+    for (const file of oedipusPoseAssets) expect(portraitFraming(file)).toBe("wide");
     expect(oedipusCombatIdentities.map((identity) => identity.id)).toEqual(["king", "blind", "exile"]);
     for (const identity of oedipusCombatIdentities)
       for (const pose of identity.poses)

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tool": "Built-in image_gen",
   "nativePNGPolicy": "Native generated PNGs retained unchanged in the audit output; runtime copies encoded as quality-90 WebP with alpha quality100. Recovered Oedipus PNGs remain PNG at runtime.",
-  "newGeneratedCount": 121,
+  "newGeneratedCount": 122,
   "recoveredOriginalCount": 38,
   "records": [
     {
@@ -19,7 +19,7 @@
       "nativeFacing": "left",
       "group": "approved-patroclus-reuse",
       "references": [
-        "assets/greek-drama/patroclus.webp"
+        "assets/greek-drama/patroclus.png"
       ]
     },
     {
@@ -36,7 +36,7 @@
       "nativeFacing": "left",
       "group": "approved-patroclus-reuse",
       "references": [
-        "assets/greek-drama/patroclus.webp"
+        "assets/greek-drama/patroclus.png"
       ]
     },
     {
@@ -53,7 +53,7 @@
       "nativeFacing": "left",
       "group": "approved-patroclus-reuse",
       "references": [
-        "assets/greek-drama/patroclus.webp"
+        "assets/greek-drama/patroclus.png"
       ]
     },
     {
@@ -617,7 +617,7 @@
         "file": "greek-story-aeschylus-prometheus-bound-first-sleeping.png",
         "sha256": "87ff143abf2ac7ffe5825f265cdebf0fc1c97b60064419608aa2ecc366814034"
       },
-      "nativeFacing": "left",
+      "nativeFacing": "right",
       "group": "greek-core-art",
       "references": [
         {
@@ -638,7 +638,7 @@
         "file": "greek-story-aeschylus-prometheus-bound-second-sleeping.png",
         "sha256": "49b25e042f670db8dfaf1ad5fe1aac8cbf103b067e1db928b00579c3d2046ca9"
       },
-      "nativeFacing": "left",
+      "nativeFacing": "right",
       "group": "greek-core-art",
       "references": [
         {
@@ -1046,6 +1046,24 @@
         }
       ],
       "prompt": "Use case: identity-preserve. Transparent sleeping game sprite of the Pagasae Pilot. Image1 is sole identity reference. Preserve his exact older clean-shaven face, wavy grey hair, blue cloak with cream wave border, cream short Greek-key chiton, rope belt, sandals and cylindrical brown chart case. Change pose into peaceful seated sleep, eyes fully closed, head gently lowered toward screen-right, legs folded with settled clothing, chart case resting securely across lap beneath relaxed hands. Preserve face, age, clothing and painterly realistic style. COMPACT SCALE on 1024x1536 canvas: upper y0–650 entirely clear alpha, top hair near y720, feet near y1450, seated body about750px high. Same physical head size as the standing reference at this canvas size. Do not zoom. Entire silhouette inside clear margins. Genuine alpha. No floor, chair, pillow, scenery, vignette, writing, glow or added props."
+    },
+    {
+      "actors": [
+        "greek-antigone"
+      ],
+      "role": "sleep-epic",
+      "runtime": "assets/sleep/residents/greek-story-euripides-phoenician-women-second-sleeping.webp",
+      "sha256": "3f64a3b09efd99b5c27e1adfbc42c9b29850506ec3fd64dd5ed40fea257e195a",
+      "nativePNG": {
+        "file": "greek-antigone-epic-sleeping.png",
+        "sha256": "557c0b1c8df92dcd2295942a7d5bf431c631178278f2839e1a8f645b0fe2a0df"
+      },
+      "nativeFacing": "left",
+      "group": "antigone-epic-art",
+      "references": [
+        "assets/greek-drama/repertoire-greek-story-euripides-phoenician-women-second.png"
+      ],
+      "prompt": "Use case: identity-preserve. Create the exact woman in the supplied approved full-body reference, Antigone's epic costume, naturally asleep. Preserve her exact face, age, long loose dark wavy hair, skin tone, black/charcoal dress, cream ivory draped cloak, round bronze sun clasp on her left shoulder, dark burgundy waist sash and leather sandals. Change only pose to peaceful healthy sleep: seated compactly on the ground with knees drawn in, head resting gently on folded forearms/knees, eyes fully closed, relaxed hands. Full body including both complete feet, natural anatomy and reference-matching head scale. Same painterly classical Greek style. Canvas1024 by1536 portrait with large genuinely transparent empty upper45percent; entire crouched body in lower55percent, feet nearbottom with generous side margins. No bed, pillow, scenery, throne, crown, wreath, new jewelry, props, pedestal, text or border. No visible ground plane or glow; genuine alpha cutout. Face gently toward screen left, costume unclipped."
     },
     {
       "actors": [
@@ -2380,7 +2398,7 @@
       "sha256": "dc675423a4f396bc7166499af3dfe949a2db172a9d6606478039bdb969e894e3",
       "nativePNG": {
         "file": "fate-mad-guard.png",
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "sha256": "ece5232ed6f57d5913062407197414c3de4ea57d0b096e395166fadc8a65779d"
       },
       "nativeFacing": "left",
       "group": "fate-combat",
