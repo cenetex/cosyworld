@@ -1389,7 +1389,17 @@
     },
     {
       "actors": [
-        "elysium-resident"
+        "elysium-resident",
+        "elysium-claude",
+        "elysium-gemini",
+        "elysium-chatgpt",
+        "elysium-grok",
+        "elysium-deepseek",
+        "elysium-qwen",
+        "elysium-coordinate-008",
+        "elysium-coordinate-013",
+        "elysium-coordinate-019",
+        "elysium-coordinate-021"
       ],
       "role": "attack",
       "runtime": "assets/combat/elysium-resident-attack.webp",
@@ -1443,7 +1453,17 @@
     },
     {
       "actors": [
-        "elysium-resident"
+        "elysium-resident",
+        "elysium-claude",
+        "elysium-gemini",
+        "elysium-chatgpt",
+        "elysium-grok",
+        "elysium-deepseek",
+        "elysium-qwen",
+        "elysium-coordinate-008",
+        "elysium-coordinate-013",
+        "elysium-coordinate-019",
+        "elysium-coordinate-021"
       ],
       "role": "guard",
       "runtime": "assets/combat/elysium-resident-guard.webp",
@@ -1497,7 +1517,17 @@
     },
     {
       "actors": [
-        "elysium-resident"
+        "elysium-resident",
+        "elysium-claude",
+        "elysium-gemini",
+        "elysium-chatgpt",
+        "elysium-grok",
+        "elysium-deepseek",
+        "elysium-qwen",
+        "elysium-coordinate-008",
+        "elysium-coordinate-013",
+        "elysium-coordinate-019",
+        "elysium-coordinate-021"
       ],
       "role": "hit",
       "runtime": "assets/combat/elysium-resident-hit.webp",
