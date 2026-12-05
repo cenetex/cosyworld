@@ -413,11 +413,26 @@
     },
     "greek-eleusis-lower-precinct": {
       "name": "Lower Precinct",
+      "seed": "A bronze door bars the steps into the underworld. Accepting the Death Curse opens it for everyone.",
       "exits": ["greek-eleusis", "greek-underworld", "greek-attic-farm"],
-      "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+      "backdrop": "assets/greek-drama/underworld-door-closed-day.webp",
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct-night.webp",
+          "requires": [{ "kind": "daylight", "phase": "night" }, {"kind": "any", "conditions": [
+            {"kind": "holding", "item": "greek-doom-card", "role": "actor"},
+            {"kind": "box_opened", "box": "greek-underworld"}
+          ]}]
+        },
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+          "requires": [{ "kind": "daylight", "phase": "day" }, {"kind": "any", "conditions": [
+            {"kind": "holding", "item": "greek-doom-card", "role": "actor"},
+            {"kind": "box_opened", "box": "greek-underworld"}
+          ]}]
+        },
+        {
+          "backdrop": "assets/greek-drama/underworld-door-closed-night.webp",
           "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ]
