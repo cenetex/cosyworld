@@ -15,7 +15,7 @@ const carriable = (s, card) => {
 };
 const keeperHere = (s, keeper) => !dormant(s, keeper) && entityActive(s, keeper) && !s.actors[keeper].fate;
 
-export function armFates(s) {
+export function armFates(s, reach) {
   const keeper = fateKeeper(s);
   if (!keeper) return;
   const k = s.actors[keeper];
@@ -27,17 +27,23 @@ export function armFates(s) {
   k.fateQueue = (k.fateQueue ?? []).filter((card) => carriable(s, card));
   for (const [fate, id] of Object.entries(FATE_AVATAR)) {
     const a = s.actors[id];
-    if (!a || a.fate || a.fateStack?.length || dormant(s, id) || !entityActive(s, id) || !keeperHere(s, keeper)) continue;
-    const next = k.fateQueue.findIndex((card) => card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for));
-    const seeking = a.want?.kind === "person" && a.want.target === keeper;
-    if (next < 0) continue;
-    if (a.place === k.place) {
-      a.fateStack = k.fateQueue.splice(next, 1);
-      if (seeking) a.want = null;
-    } else if (!seeking) {
-      a.want = { kind: "person", target: keeper, since: s.turn, refusals: 0 };
+    if (!a || a.fate || dormant(s, id) || !entityActive(s, id)) continue;
+    const errand = (target) => {
+      if (a.want?.kind === "person" && a.want.target === target) return;
+      a.want = { kind: "person", target, since: s.turn, refusals: 0 };
       delete a.content;
+    };
+    if (a.fateStack?.length) {
+      errand(a.fateStack[0].for);
+      continue;
     }
+    if (!keeperHere(s, keeper)) continue;
+    const near = new Set([a.place, ...reach(id)]);
+    const next = k.fateQueue.findIndex((card) =>
+      card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for) && near.has(s.actors[card.for].place));
+    if (next < 0) continue;
+    if (a.place === k.place) a.fateStack = k.fateQueue.splice(next, 1);
+    errand(a.fateStack.length ? a.fateStack[0].for : keeper);
   }
 }
 const FATE_NAMES = { blind: "Blind", death: "Death", mute: "Mute", exile: "Exile", raving: "Raving", mad: "Mad" };
@@ -142,11 +148,11 @@ export function passFateCards(s, level) {
   }
 }
 
-export function settleCurses(s, level) {
+export function settleCurses(s, level, reach) {
   for (const [id, a] of Object.entries(s.actors))
     if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
   passFateCards(s, level);
-  armFates(s);
+  armFates(s, reach);
 }
 
 export function installFates(s) {

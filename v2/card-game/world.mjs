@@ -2674,7 +2674,7 @@ export function play(
     next.actors[exact.target]?.place === next.actors[actor].place
   )
     talkQuest(next, actor, exact.target, wantAPI(next));
-  settleHomeLevels(next, exits);
+  settleHomeLevels(next, exits, wantAPI(next).reachable);
   officesFall(next);
   burialWithheld(next);
   settleCrowns(next);
