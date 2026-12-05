@@ -1,5 +1,4 @@
-import { currentActor, nameOf, profiles, humanAvatar } from "./rules.mjs";
-import { witnessedBy } from "./memory.mjs";
+import { currentActor, nameOf, profiles, humanAvatar, witnessedBy } from "./rules.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
 
 // Screen older saved thoughts.
