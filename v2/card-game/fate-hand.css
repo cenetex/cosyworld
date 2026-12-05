@@ -41,3 +41,21 @@
     to { transform: none; }
   }
 }
+
+.held-fates {
+  position: absolute;
+  z-index: 4;
+  inset: auto 4% 6%;
+  display: flex;
+  justify-content: end;
+  gap: 1px;
+  pointer-events: none;
+}
+.card-frame:not([data-expanded="true"]) > .held-fates {
+  display: none;
+}
+.held-fates img {
+  max-width: 16%;
+  height: calc(var(--card-height) * .57);
+  object-fit: contain;
+}

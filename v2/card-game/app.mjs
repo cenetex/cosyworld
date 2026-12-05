@@ -2,7 +2,7 @@ import { accountStorage as localStorage, accountStorageKey } from "./account-res
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
-import { createFateHand } from "./fate-hand.mjs";
+import { createFateHand, showResidentFates } from "./fate-hand.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { createStageScenery } from "./stage-scenery.mjs";
 import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
@@ -2893,7 +2893,7 @@ function updateCardSelection(frame) {
     frame.hidden = places[frame.dataset.holder]
       ? !expandedHolders.has(frame.dataset.holder)
       : !raised && !expandedHolders.has(frame.dataset.holder);
-  if (held.length) {
+  if (held.length || frame.querySelector(".held-fates")) {
     frame.dataset.expanded = String(expandedHolders.has(id));
     button.setAttribute("aria-expanded", String(expandedHolders.has(id)));
   }
@@ -3200,17 +3200,16 @@ function card(id) {
     );
   }
   if (!locked && (people[id] || places[id])) {
-    const held = availableCards(world).filter(
-      (item) => tableHolder(world, item) === id,
-    );
-    if (held.length && !hidden) {
+    if (!hidden && id !== currentActor(world)) showResidentFates(frame, world.actors[id]?.fateCards, name);
+    const held = availableCards(world).filter((item) => tableHolder(world, item) === id);
+    if (!hidden && (held.length || frame.querySelector(".held-fates"))) {
       frame.dataset.inventory = String(held.length);
       frame.dataset.expanded = String(expandedHolders.has(id));
       el.setAttribute("aria-expanded", String(expandedHolders.has(id)));
       const named = held.filter((item) => !cardIsClosed(item)).map(nameOf);
       if (named.length < held.length)
         named.push(`${held.length - named.length} covered`);
-      if (!hidden)
+      if (held.length)
         observation.textContent += ` ${places[id] ? "Contains" : "Carries"} ${named.join(", ")}. Select to show these cards.`;
       const item = id === placeHere() ? featuredRoomItem ?? held.find((id) => !isStackedLock(id) && !packTucked(id)) : held[0];
       if (item) {
@@ -4497,7 +4496,8 @@ function render() {
       "day",
   );
   humRoom();
-  const focused = document.activeElement?.dataset.card, scroll = $("hand").scrollLeft;
+  const focused = document.activeElement?.dataset.card,
+    scroll = $("hand").scrollLeft;
   $("hand").dataset.presentedRevision = String(world.revision);
   $("place-title").textContent = knownName(placeHere());
   if (rowCollapsed) expandedHolders.clear();
@@ -4616,7 +4616,7 @@ function render() {
     roomFan,
   ]);
   if (handKey !== renderedHand) {
-    // The opening hand is already dealt.
+    // The hand a page or a new game opens on is already dealt.
     // A hand away after a loss lets the old cards go unseen.
     if (document.body.dataset.handAway) quietExits = true;
     const opening = renderedHandPlace === null;
