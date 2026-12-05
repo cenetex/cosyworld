@@ -42,7 +42,6 @@ it.each(["solar-flit", "solar-jophiel"])("settles the desire when %s speaks, thr
   const restored = reload(world);
   expect(restored.actors[owner]).toMatchObject({ xp: 1, talked: [target] });
   expect(restored.actors[owner].want?.target).not.toBe(target);
-  // Existing social desires still accept the traveler's escort.
   restored.actors[owner].want = newWant("person", target, 1);
   expect(wantMet(restored, owner, null, led)).toBe(true);
 });

@@ -1,7 +1,6 @@
 import { packPeople } from "./rules.mjs";
 import { moodOf } from "./mood.mjs";
 
-// The private-world maker overlays its poses on the shipped mood paintings.
 const solarMoods = Object.fromEntries(
   ["samael", "chamuel", "jophiel", "flit"].map((name) => [
     `solar-${name}`,

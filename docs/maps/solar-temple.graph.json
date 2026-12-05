@@ -1,0 +1,646 @@
+{
+  "pack": "solar-temple",
+  "name": "Solar Temple",
+  "revision": 1,
+  "entry": "solar-cloud-landing",
+  "entries": [
+    {
+      "joins": "greek-drama",
+      "at": "greek-divine-heights",
+      "arrive": "solar-cloud-landing",
+      "via": "divine-heights-cloud-landing"
+    }
+  ],
+  "space": {
+    "districts": [
+      {
+        "id": "d-solar-practice-court",
+        "name": "Practice Court",
+        "places": [
+          "solar-bell-court",
+          "solar-cloud-landing",
+          "solar-ledger-arcade",
+          "solar-practice-court",
+          "solar-sun-gate"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "greek-divine-heights",
+        "name": "The Divine Heights",
+        "kind": "external"
+      },
+      {
+        "id": "solar-bell-court",
+        "name": "Bell Court",
+        "kind": "place",
+        "district": "d-solar-practice-court"
+      },
+      {
+        "id": "solar-cloud-landing",
+        "name": "Cloud Landing",
+        "kind": "place",
+        "district": "d-solar-practice-court"
+      },
+      {
+        "id": "solar-ledger-arcade",
+        "name": "Ledger Arcade",
+        "kind": "place",
+        "district": "d-solar-practice-court"
+      },
+      {
+        "id": "solar-practice-court",
+        "name": "Practice Court",
+        "kind": "place",
+        "district": "d-solar-practice-court"
+      },
+      {
+        "id": "solar-sun-gate",
+        "name": "Sun Gate",
+        "kind": "place",
+        "district": "d-solar-practice-court"
+      }
+    ],
+    "edges": [
+      {
+        "from": "greek-divine-heights",
+        "to": "solar-cloud-landing",
+        "kind": "crossing",
+        "gate": null
+      },
+      {
+        "from": "solar-bell-court",
+        "to": "solar-ledger-arcade",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "solar-bell-court",
+        "to": "solar-practice-court",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "solar-cloud-landing",
+        "to": "greek-divine-heights",
+        "kind": "crossing",
+        "gate": null
+      },
+      {
+        "from": "solar-cloud-landing",
+        "to": "solar-practice-court",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "solar-ledger-arcade",
+        "to": "solar-bell-court",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "solar-ledger-arcade",
+        "to": "solar-sun-gate",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "solar-practice-court",
+        "to": "solar-bell-court",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "solar-practice-court",
+        "to": "solar-cloud-landing",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "solar-practice-court",
+        "to": "solar-sun-gate",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "solar-sun-gate",
+        "to": "solar-ledger-arcade",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "solar-sun-gate",
+        "to": "solar-practice-court",
+        "kind": "exit",
+        "gate": null
+      }
+    ],
+    "retired": []
+  },
+  "mission": {
+    "gates": [],
+    "acts": [
+      {
+        "id": "act:solar-flit-acquaintance",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "trusted(actor=solar-flit,min=1)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "not (Flit trusts the traveler (level 1))",
+        "ids": "not (solar-flit trusts the traveler (level 1))",
+        "latch": [],
+        "live": [
+          "trusted(actor=solar-flit,min=1)"
+        ],
+        "prerequisites": {},
+        "at": "solar-cloud-landing",
+        "subject": "solar-flit",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:solar-flit-introduction",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "trusted(actor=solar-flit,min=1)"
+            },
+            {
+              "op": "atom",
+              "atom": "talked(person=solar-jophiel)"
+            },
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "trusted(actor=solar-flit,min=2)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "Flit trusts the traveler (level 1) and the traveler has talked to Jophiel and not (Flit trusts the traveler (level 2))",
+        "ids": "solar-flit trusts the traveler (level 1) and the traveler has talked to solar-jophiel and not (solar-flit trusts the traveler (level 2))",
+        "latch": [
+          "talked(person=solar-jophiel)"
+        ],
+        "live": [
+          "trusted(actor=solar-flit,min=1)",
+          "trusted(actor=solar-flit,min=2)"
+        ],
+        "prerequisites": {},
+        "at": "solar-cloud-landing",
+        "subject": "solar-flit",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:solar-jophiel-acquaintance",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "trusted(actor=solar-jophiel,min=1)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "not (Jophiel trusts the traveler (level 1))",
+        "ids": "not (solar-jophiel trusts the traveler (level 1))",
+        "latch": [],
+        "live": [
+          "trusted(actor=solar-jophiel,min=1)"
+        ],
+        "prerequisites": {},
+        "at": "solar-practice-court",
+        "subject": "solar-jophiel",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:solar-jophiel-introduction",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "trusted(actor=solar-jophiel,min=1)"
+            },
+            {
+              "op": "atom",
+              "atom": "talked(person=solar-chamuel)"
+            },
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "trusted(actor=solar-jophiel,min=2)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "Jophiel trusts the traveler (level 1) and the traveler has talked to Chamuel and not (Jophiel trusts the traveler (level 2))",
+        "ids": "solar-jophiel trusts the traveler (level 1) and the traveler has talked to solar-chamuel and not (solar-jophiel trusts the traveler (level 2))",
+        "latch": [
+          "talked(person=solar-chamuel)"
+        ],
+        "live": [
+          "trusted(actor=solar-jophiel,min=1)",
+          "trusted(actor=solar-jophiel,min=2)"
+        ],
+        "prerequisites": {},
+        "at": "solar-practice-court",
+        "subject": "solar-jophiel",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:solar-chamuel-acquaintance",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "trusted(actor=solar-chamuel,min=1)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "not (Chamuel trusts the traveler (level 1))",
+        "ids": "not (solar-chamuel trusts the traveler (level 1))",
+        "latch": [],
+        "live": [
+          "trusted(actor=solar-chamuel,min=1)"
+        ],
+        "prerequisites": {},
+        "at": "solar-ledger-arcade",
+        "subject": "solar-chamuel",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:solar-chamuel-introduction",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "trusted(actor=solar-chamuel,min=1)"
+            },
+            {
+              "op": "atom",
+              "atom": "talked(person=solar-samael)"
+            },
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "trusted(actor=solar-chamuel,min=2)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "Chamuel trusts the traveler (level 1) and the traveler has talked to Samael and not (Chamuel trusts the traveler (level 2))",
+        "ids": "solar-chamuel trusts the traveler (level 1) and the traveler has talked to solar-samael and not (solar-chamuel trusts the traveler (level 2))",
+        "latch": [
+          "talked(person=solar-samael)"
+        ],
+        "live": [
+          "trusted(actor=solar-chamuel,min=1)",
+          "trusted(actor=solar-chamuel,min=2)"
+        ],
+        "prerequisites": {},
+        "at": "solar-ledger-arcade",
+        "subject": "solar-chamuel",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:solar-samael-acquaintance",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "trusted(actor=solar-samael,min=1)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "not (Samael trusts the traveler (level 1))",
+        "ids": "not (solar-samael trusts the traveler (level 1))",
+        "latch": [],
+        "live": [
+          "trusted(actor=solar-samael,min=1)"
+        ],
+        "prerequisites": {},
+        "at": "solar-bell-court",
+        "subject": "solar-samael",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:solar-samael-introduction",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "trusted(actor=solar-samael,min=1)"
+            },
+            {
+              "op": "atom",
+              "atom": "talked(person=keeper)"
+            },
+            {
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "trusted(actor=solar-samael,min=2)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "Samael trusts the traveler (level 1) and the traveler has talked to The keeper and not (Samael trusts the traveler (level 2))",
+        "ids": "solar-samael trusts the traveler (level 1) and the traveler has talked to keeper and not (solar-samael trusts the traveler (level 2))",
+        "latch": [
+          "talked(person=keeper)"
+        ],
+        "live": [
+          "trusted(actor=solar-samael,min=1)",
+          "trusted(actor=solar-samael,min=2)"
+        ],
+        "prerequisites": {},
+        "at": "solar-bell-court",
+        "subject": "solar-samael",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      }
+    ],
+    "wants": [
+      {
+        "avatar": "solar-samael",
+        "kind": "person",
+        "target": "keeper",
+        "items": []
+      },
+      {
+        "avatar": "solar-samael",
+        "kind": "place",
+        "target": "solar-bell-court",
+        "items": [
+          "solar-return-bell"
+        ]
+      },
+      {
+        "avatar": "solar-chamuel",
+        "kind": "person",
+        "target": "solar-samael",
+        "items": []
+      },
+      {
+        "avatar": "solar-chamuel",
+        "kind": "place",
+        "target": "solar-bell-court",
+        "items": [
+          "solar-return-bell"
+        ]
+      },
+      {
+        "avatar": "solar-jophiel",
+        "kind": "person",
+        "target": "solar-chamuel",
+        "items": []
+      },
+      {
+        "avatar": "solar-jophiel",
+        "kind": "place",
+        "target": "solar-bell-court",
+        "items": [
+          "solar-return-bell"
+        ]
+      },
+      {
+        "avatar": "solar-flit",
+        "kind": "person",
+        "target": "solar-jophiel",
+        "items": []
+      },
+      {
+        "avatar": "solar-flit",
+        "kind": "place",
+        "target": "solar-bell-court",
+        "items": [
+          "solar-return-bell"
+        ]
+      }
+    ],
+    "flags": {},
+    "items": [
+      {
+        "id": "solar-return-bell",
+        "name": "Temple Bell",
+        "holder": "pond",
+        "consumedBy": [],
+        "readBy": []
+      }
+    ],
+    "needs": {
+      "act:solar-chamuel-acquaintance": [
+        "place:solar-ledger-arcade",
+        "resident:solar-chamuel"
+      ],
+      "act:solar-chamuel-introduction": [
+        "place:solar-ledger-arcade",
+        "resident:solar-chamuel",
+        "resident:solar-samael"
+      ],
+      "act:solar-flit-acquaintance": [
+        "place:solar-cloud-landing",
+        "resident:solar-flit"
+      ],
+      "act:solar-flit-introduction": [
+        "place:solar-cloud-landing",
+        "resident:solar-flit",
+        "resident:solar-jophiel"
+      ],
+      "act:solar-jophiel-acquaintance": [
+        "place:solar-practice-court",
+        "resident:solar-jophiel"
+      ],
+      "act:solar-jophiel-introduction": [
+        "place:solar-practice-court",
+        "resident:solar-chamuel",
+        "resident:solar-jophiel"
+      ],
+      "act:solar-samael-acquaintance": [
+        "place:solar-bell-court",
+        "resident:solar-samael"
+      ],
+      "act:solar-samael-introduction": [
+        "place:solar-bell-court",
+        "resident:keeper",
+        "resident:solar-samael"
+      ],
+      "want:solar-chamuel": [
+        "item:solar-return-bell",
+        "place:solar-bell-court",
+        "resident:solar-chamuel"
+      ],
+      "want:solar-flit": [
+        "item:solar-return-bell",
+        "place:solar-bell-court",
+        "resident:solar-flit"
+      ],
+      "want:solar-jophiel": [
+        "item:solar-return-bell",
+        "place:solar-bell-court",
+        "resident:solar-jophiel"
+      ],
+      "want:solar-samael": [
+        "item:solar-return-bell",
+        "place:solar-bell-court",
+        "resident:solar-samael"
+      ]
+    }
+  },
+  "atoms": {
+    "talked(person=keeper)": {
+      "kind": "talked",
+      "class": "latch",
+      "words": "the traveler has talked to keeper"
+    },
+    "talked(person=solar-chamuel)": {
+      "kind": "talked",
+      "class": "latch",
+      "words": "the traveler has talked to solar-chamuel"
+    },
+    "talked(person=solar-jophiel)": {
+      "kind": "talked",
+      "class": "latch",
+      "words": "the traveler has talked to solar-jophiel"
+    },
+    "talked(person=solar-samael)": {
+      "kind": "talked",
+      "class": "latch",
+      "words": "the traveler has talked to solar-samael"
+    },
+    "trusted(actor=solar-chamuel,min=1)": {
+      "kind": "trusted",
+      "class": "live",
+      "words": "solar-chamuel trusts the traveler (level 1)"
+    },
+    "trusted(actor=solar-chamuel,min=2)": {
+      "kind": "trusted",
+      "class": "live",
+      "words": "solar-chamuel trusts the traveler (level 2)"
+    },
+    "trusted(actor=solar-flit,min=1)": {
+      "kind": "trusted",
+      "class": "live",
+      "words": "solar-flit trusts the traveler (level 1)"
+    },
+    "trusted(actor=solar-flit,min=2)": {
+      "kind": "trusted",
+      "class": "live",
+      "words": "solar-flit trusts the traveler (level 2)"
+    },
+    "trusted(actor=solar-jophiel,min=1)": {
+      "kind": "trusted",
+      "class": "live",
+      "words": "solar-jophiel trusts the traveler (level 1)"
+    },
+    "trusted(actor=solar-jophiel,min=2)": {
+      "kind": "trusted",
+      "class": "live",
+      "words": "solar-jophiel trusts the traveler (level 2)"
+    },
+    "trusted(actor=solar-samael,min=1)": {
+      "kind": "trusted",
+      "class": "live",
+      "words": "solar-samael trusts the traveler (level 1)"
+    },
+    "trusted(actor=solar-samael,min=2)": {
+      "kind": "trusted",
+      "class": "live",
+      "words": "solar-samael trusts the traveler (level 2)"
+    }
+  },
+  "conditionKinds": [
+    "talked",
+    "trusted"
+  ]
+}

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { stagedNext, layMet } from "../v2/card-game/want.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { placeBackdrop } from "../v2/card-game/scene.mjs";
@@ -41,4 +41,22 @@ it("opens the bell search for the angel who has spoken and only restores the bel
   expect(placeBackdrop(world, court)).toContain("bell-court-returned-home.webp");
   world.actors["solar-samael"].place = packPeople["solar-chamuel"].home;
   expect(placeBackdrop(decodeSave(encodeSave(world)), court)).toContain("bell-court-returned.webp");
+});
+
+it("lets a traveler take the scattered bell and return it with an ordinary Drop", () => {
+  let world = createWorld({ seed: 7 });
+  world.actors.vale.place = world.items[bell].holder;
+  const take = legalActions(world).find((action) => action.kind === "take" && action.item === bell);
+  expect(take).toBeDefined();
+  const taken = play(world, take);
+  expect(taken.ok, taken.error).toBe(true);
+  world = decodeSave(encodeSave(taken.state));
+  expect(world.items[bell].holder).toBe("vale");
+  world.actors.vale.place = court;
+  const drop = legalActions(world).find((action) => action.kind === "drop" && action.item === bell);
+  expect(drop).toBeDefined();
+  const returned = play(world, drop);
+  expect(returned.ok, returned.error).toBe(true);
+  expect(decodeSave(encodeSave(returned.state)).items[bell].holder).toBe(court);
+  expect(placeBackdrop(returned.state, court)).toContain("bell-court-returned");
 });

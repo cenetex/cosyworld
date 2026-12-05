@@ -25,7 +25,6 @@ export const newRunSeed = () =>
 export function createLandingWorld(pack = null, seed = newRunSeed()) {
   const world = createWorld({ opening: !pack, seed });
   if (!pack) return world;
-  // A guided entrance starts the traveler on the public side of the crossing.
   const approach = pack.crossings.find((c) => c.guides?.length && c.to === pack.entry);
   if (approach) {
     world.actors.vale.place = approach.from;

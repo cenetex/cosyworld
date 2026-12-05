@@ -11,8 +11,6 @@ const introductions = [
 ];
 
 it.each(introductions)("can earn %s's trust outside the temple by speaking with %s", (angel, friend) => {
-  // Stage the same roadside encounter for each traveling pair. All trust,
-  // discoveries and conversation history come from the normal game actions.
   let world = createWorld({ seed: 7 });
   function meetAtStation() {
     world.actors[angel].place = "station";
