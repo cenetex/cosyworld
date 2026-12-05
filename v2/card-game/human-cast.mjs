@@ -4,6 +4,8 @@ export const humanAvatars = cast.avatars;
 export const lamplessPlaces = cast.lampless;
 export const humanAvatarIds = humanAvatars.map((a) => a.id);
 export const fateAvatars = cast.fates;
+export const carriesCurse = (world, id) =>
+  fateAvatars.some((a) => a.id === id) && world.actors?.[id]?.fateStack?.length > 0;
 const avatarById = new Map();
 for (const a of humanAvatars)
   if (!avatarById.has(a.id)) avatarById.set(a.id, a);

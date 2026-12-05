@@ -7,7 +7,7 @@ import {
   packIdOf,
   sealedRouteCanOpen,
 } from "../pack-registry.mjs";
-import { humanRoomAvailable, currentActor } from "../human-cast.mjs";
+import { carriesCurse, humanRoomAvailable, currentActor } from "../human-cast.mjs";
 import {
   guardedExits,
   guardOf,
@@ -82,7 +82,7 @@ export function exits(s, place, actor = null, previous = null, withGuide = false
     entityActive(s, to) &&
     humanRoomAvailable(s, actor, to) &&
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
-    !guardOf(s, place, to, actor);
+    (carriesCurse(s, actor) || !guardOf(s, place, to, actor));
   const admitted = limitedExits(s, place, ways.filter(usable));
   const portal = wayfinderExit(s, place, actor);
   if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);

@@ -19,6 +19,7 @@ import { makePeace, peaceKeys, validPeace } from "./world/factions.mjs";
 import compiled from "./packs.json" with { type: "json" };
 import forest from "./forest.json" with { type: "json" };
 import {
+  carriesCurse,
   humanHomePack,
   currentActor,
   humanAvatar,
@@ -582,6 +583,7 @@ export function personalRouteOpen(world, from, to, actor) {
       .map((route) => ({ pack: pack.id, route })),
   );
   return (
+    carriesCurse(world, actor) ||
     !routes.some(({ route }) => route.travelerRequires?.length) ||
     routes.some(
       ({ pack, route }) =>
@@ -596,13 +598,14 @@ export function packExits(world, place, actor = null) {
       .filter(
         (r) =>
           r.from === place &&
-          routeOpen(world, pack.id, r) &&
-          conditionsMet(
-            world,
-            pack.id,
-            r.travelerRequires,
-            actor || currentActor(world),
-          ),
+          (carriesCurse(world, actor) ||
+            (routeOpen(world, pack.id, r) &&
+              conditionsMet(
+                world,
+                pack.id,
+                r.travelerRequires,
+                actor || currentActor(world),
+              ))),
       )
       .map((r) => r.to),
   );

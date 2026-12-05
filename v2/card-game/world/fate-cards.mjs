@@ -24,6 +24,15 @@ export function armFates(s, reach) {
       k.fateQueue = [...(k.fateQueue ?? []), ...s.actors[from].fateQueue];
       delete s.actors[from].fateQueue;
     }
+  if (k.fate) {
+    delete k.fateQueue;
+    for (const id of Object.values(FATE_AVATAR)) {
+      const a = s.actors[id];
+      if (a?.want?.kind === "person" && [keeper, a.fateStack?.[0]?.for].includes(a.want.target)) a.want = null;
+      if (a?.fateStack?.length) a.fateStack = [];
+    }
+    return;
+  }
   k.fateQueue = (k.fateQueue ?? []).filter((card) => carriable(s, card));
   for (const [fate, id] of Object.entries(FATE_AVATAR)) {
     const a = s.actors[id];
@@ -38,9 +47,12 @@ export function armFates(s, reach) {
       continue;
     }
     if (!keeperHere(s, keeper)) continue;
+    const kind = k.fateQueue.filter((card) => card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for));
+    if (!kind.length) continue;
+    a.fateStack = kind.slice(0, 1);
     const near = new Set([a.place, ...reach(id)]);
-    const next = k.fateQueue.findIndex((card) =>
-      card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for) && near.has(s.actors[card.for].place));
+    a.fateStack = [];
+    const next = k.fateQueue.indexOf(kind.find((card) => near.has(s.actors[card.for].place)));
     if (next < 0) continue;
     if (a.place === k.place) a.fateStack = k.fateQueue.splice(next, 1);
     errand(a.fateStack.length ? a.fateStack[0].for : keeper);
