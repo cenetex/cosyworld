@@ -103,6 +103,19 @@ describe("inner life panel", () => {
       lines: [{ text: "Pip gives the Black cloth to Vale.", marks: ["Pip", "Black cloth"] }] });
   });
 
+  it("puts places where only passing happened last, with no lines", () => {
+    const world = reflective();
+    const deed = (seq, fields) => {
+      world.eventSeq = Math.max(world.eventSeq, seq);
+      rememberEvent(world, { seq, turn: seq, speaker: "World", kind: "action", ...fields });
+    };
+    deed(10, { verb: "take", text: "Vale takes the Bell.", actorId: "vale", itemId: "bell",
+      locationId: "pond", cast: ["vale"] });
+    deed(11, { verb: "move", text: "Vale goes to Empty station.", actorId: "vale",
+      fromLocationId: "pond", locationId: "station", cast: ["vale"] });
+    expect(placeMemories(world, "vale").map((p) => [p.id, p.lines.length])).toEqual([["pond", 1], ["station", 0]]);
+  });
+
   it("shows the same place memories after saving a legal play, without changing state", () => {
     const world = createWorld();
     const action = legalActions(world).find((a) => a.kind === "take");
