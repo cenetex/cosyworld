@@ -1,0 +1,35 @@
+{
+  "brief": "https://github.com/cenetex/cosyworld/issues/3781#issuecomment-7427127411",
+  "generator": "OpenAI built-in image_gen",
+  "referenceCommit": "2aceb7f98ec1e46b1a6662d39420b58c856f7602",
+  "assets": [
+    {
+      "file": "doom-card.png",
+      "prompt": "Use case: illustration-story. Create one original CosyWorld chthonic Greek item cutout: a single Doom Card from the small packet at the waist of Tiresias in the reference. Reference image is for the design of the card only. A thin rigid charcoal-black card, warm ivory edge with small worn chips, and a simple faded ivory engraving of a CLOSED funeral doorway, lightly arched, with a fine visible vertical seam down the center. The closed door is the dominant graphic and reads at thumbnail size. Preserve the old oil-painted Greek material texture and muted bronze/ivory light, sparse design. One card only, untied, no stack, viewed mostly face-on with a subtle turn so its edge has depth. Center it at around 75 percent of a square canvas with clean padding on all sides. Cool dark face and restrained warm edge highlights. Genuinely transparent background with clean alpha, no floor, shadow beyond the object, glow, letters, numbers, card suits, skull, frame, people, or watermark.",
+      "transparent": true,
+      "references": [
+        "docs/design/assets/tiresias/household-studies/tiresias-common-neutral-token.png"
+      ],
+      "generation": "exec-a67319a3-a2cd-4db5-8c55-93e200b5ed63.png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "sha256": "d82101e124245887e98d7625600c959d8631dd64bca7320587c88ee22b081736"
+    },
+    {
+      "file": "grave.png",
+      "prompt": "Use case: illustration-story. Paint new 1024x1536 portrait-oriented full-bleed artwork for the CosyWorld card game: a reusable traveler’s grave following burial. Use reference only for the chthonic Greek painterly finish, viewpoint intimacy, copper earth and warm dim light. Show a modest hand-laid mound of packed earth and a low unmarked slab of weathered stone, surrounded by a few ordinary fieldstones, one old olive twig at the head, a little dry grass along the margins. The slab and burial mound should form a single quiet legible silhouette at card size. Close three-quarter view from slightly above, soft low evening light, warm russet ground and subdued cool gray stone, still and dignified. Keep the game world’s earthy painted brushwork. This can belong to any traveler. No equipment from Polynices, heraldry, modern cemetery details, bodies, people, readable inscriptions, letters, interface frame or watermark. Opaque full bleed with room around the mound.",
+      "transparent": false,
+      "references": [
+        "v2/card-game/assets/greek-drama/polynices-grave.webp"
+      ],
+      "generation": "exec-11bc2252-6e1e-45b7-8a06-ba8cbdc5e1de.png",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sha256": "7c3657639e0a33c8be54581c96443e193b621357e4b800b479b615429d7bbd8c"
+    }
+  ]
+}
