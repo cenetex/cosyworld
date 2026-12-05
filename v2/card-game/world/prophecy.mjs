@@ -15,7 +15,7 @@ export const shadeOnly = (s, actor, a) =>
   (!["attack", "threaten", "intercept"].includes(a.kind) || fateOf(s, a.target) !== "shade");
 
 export const doomable = (s, id, prophet) =>
-  id !== prophet && !s.actors[id].fate && !s.actors[id].doom && entityActive(s, id);
+  id !== prophet && !s.actors[id].fate && !s.actors[id].doom && !dormant(s, id);
 
 const tierRank = (level) => levelTier(level).rank;
 export function doomDue(s, id, level) {
@@ -70,8 +70,8 @@ const wanting = (s, id, prophet) => !s.actors[id].fate && s.actors[id].doom?.by 
 export function foresight(s, id, nameOf) {
   if (!packPeople[id]?.prophesies) return [];
   return Object.keys(s.actors)
-    .filter((other) => other !== id && entityActive(s, other) && (wanting(s, other, id) || fated(s, other)))
-    .sort()
+    .filter((other) => other !== id && !dormant(s, other) && (wanting(s, other, id) || entityActive(s, other) && fated(s, other)))
+    .sort((x, y) => entityActive(s, y) - entityActive(s, x) || x.localeCompare(y))
     .slice(0, FORESIGHT_LIMIT)
     .map((other) => !wanting(s, other, id)
       ? `I know ${nameOf(other)} will die at home.`
