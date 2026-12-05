@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "generator": "Built-in image_gen",
+  "sourceCommit": "04631d93ffa1f6d967bd504a54a9ba30c57c1abc",
+  "key": "sicily-base-night",
+  "filename": "repertoire-greek-sicily-night",
+  "prompt": "Use case: lighting-weather.\nAsset type: matching production nighttime landscape background for the Greek-drama game CosyWorld, fully opaque wide1672×941.\nPrimary request: edit the supplied Sicilian cave INTERIOR painting into its NIGHT version. This is the no-ship base scene, not the separate ship-berth exterior.\nInput image1: EDIT TARGET. Preserve the exact camera, framing, perspective, cave roof opening, layered volcanic rock arches, stone walls, low wooden railings on bothsides, existing small central hearth/fire and broad empty rocky foreground. Keep every physical feature, prop, stone and fence in exactly its present place. Preserve detailed restrained painterly realism.\nChange ONLY natural time-of-day illumination. The golden sunlight shaft through the existing roof opening becomes a soft cool silver-blue moonlight shaft from the same opening. Outside the roof opening is dark night sky, not daylight. Cooler blue-grey cave stone and faint moonlit foreground make this clearly nighttime. The existing modest hearth remains the same size and position, with restrained warm orange glow immediately around it; do not enlarge the fire or flood the whole cave with warm daylight. Keep floor and rock structure legible for separately rendered characters.\nConstraints: no ship, boat, people, guards, animals, monsters, characters, text, signs, labels, UI, borders, logos, modernobjects or new architecture. Do not turn the interior into an exterior shore. No new torches, lamps, openings or props. Full opaque painted background to every edge; no transparent areas. Preserve exactsource scene geometry.",
+  "references": [
+    "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/unique-world-art/v2/card-game/assets/greek-drama/repertoire-greek-sicily.webp"
+  ],
+  "originalSourcePNG": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-15034f9c-cfe4-4edb-8f14-fa296e7def71.png",
+  "toolOutputHint": "Generated images are saved to /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de as /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-15034f9c-cfe4-4edb-8f14-fa296e7def71.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+  "generationSourceId": "exec-15034f9c-cfe4-4edb-8f14-fa296e7def71",
+  "referenceFiles": [
+    {
+      "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/unique-world-art/v2/card-game/assets/greek-drama/repertoire-greek-sicily.webp",
+      "sha256": "5bf10d0c72399a67b12f934d6ae7bc5fadf59380a11fba8d44ffaaa594e78efe",
+      "bytes": 250306,
+      "format": "webp",
+      "width": 1104,
+      "height": 621,
+      "hasAlpha": false,
+      "opaque": true
+    }
+  ],
+  "originalSource": {
+    "path": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-15034f9c-cfe4-4edb-8f14-fa296e7def71.png",
+    "sha256": "17c9ceb1e05f20b2a2cf35a41d7d03f7b1d210c106f43ce783039ac49b4540b8",
+    "bytes": 2371794,
+    "format": "png",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "opaque": true
+  },
+  "png": {
+    "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/additional-art/repertoire-greek-sicily-night.png",
+    "sha256": "17c9ceb1e05f20b2a2cf35a41d7d03f7b1d210c106f43ce783039ac49b4540b8",
+    "bytes": 2371794,
+    "format": "png",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "opaque": true
+  },
+  "webp": {
+    "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/additional-art/repertoire-greek-sicily-night.webp",
+    "sha256": "19a51bdc6bfea1dbe7e1c4a4d0131bb8a69dc53f82c8a6ab705f447bc14a0f71",
+    "bytes": 245718,
+    "format": "webp",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "opaque": true
+  },
+  "encoding": {
+    "webpQuality": 90,
+    "resize": false,
+    "crop": false,
+    "pngOriginalBytesPreserved": true
+  },
+  "visualReview": {
+    "status": "pass",
+    "reviewedIndividually": true,
+    "notes": "Cave interior, roof opening, layered rock arches, fences, stone walls, hearth position and broad floor preserved. Cool moonbeam replaces sunlight; existing small fire keeps localized warm glow. No ship, characters, labels or UI. Opaque background."
+  },
+  "checks": {
+    "webpFullDecode": true,
+    "decodedDimensions": [
+      1672,
+      941
+    ]
+  }
+}

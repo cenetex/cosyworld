@@ -1,0 +1,38 @@
+[
+  {
+    "id": "elysium-void-013",
+    "references": [
+      "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/elysium-void-013.png"
+    ],
+    "prompt": "Use case: precise-object-edit.\nAsset type: opaque landscape game backdrop, identical1672x941 canvas, same Elysium twin-mirror style.\nEdit target: the supplied first-pass Thirteenfold painting.\nPrimary request: correct ONLY the counted star arrangement and counted rail marks; keep the twin mirrors, basalt terrace, foreground, camera and other scene details unchanged.\nThe suspended star chain currently has too many points. Replace the entire chain with EXACTLY THIRTEEN small star points in two visibly separated groups: FIVE on the left, EIGHT on the right. Both groups hang between the two mirror faces, with one obvious small unlit gap between groups. Make one row of FIVE distinct widely spaced points on the left (1,2,3,4,5), then one row of EIGHT distinct widely spaced points on the right (1,2,3,4,5,6,7,8). The parentheses are counting instructions, NOT text to draw. Only physical light points, no numerals or lettering. No additional dots along the chain. Count the result before finishing:5+8=13. Keep the star reflected INSIDE each mirror as it is; those reflections are separate from the thirteen suspended points.\nAlso ensure the NEAR bronze rail has exactly FIVE deliberate broad luminous incised marks in one countable group, and the FAR rail has exactly EIGHT deliberate broad luminous incised marks in one countable group. Structural slab seams stay dark and should not look like additional luminous marks.\nPreserve the original landscape geometry and empty staging foreground. Same quiet silver and gold light, black void, opaque hand-painted scene. No actors, text, digits, labels, new objects, UI, logos, border or watermark.",
+    "iteration": 2,
+    "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-e1af7362-6335-48fe-9f70-92e7b2308e50.png"
+  },
+  {
+    "id": "elysium-void-019",
+    "references": [
+      "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/places-art/elysium-void-019.png"
+    ],
+    "prompt": "Use case: precise-object-edit.\nAsset type: opaque landscape game backdrop, preserve1672x941 canvas and Elysium indigo well composition.\nEdit target: the supplied first-pass Prime Well painting.\nPrimary request: correct ONLY the well's UPPER PARAPET so it has EXACTLY NINETEEN apertures, readily countable. Keep the well, inner indigo rings, basalt foreground, camera and floating fragments unchanged.\nReplace the entire row of too-many small arches with TWO clear groups divided by ONE broad solid unpierced basalt pier at the center. LEFT of this center pier: exactly NINE apertures in a shallow arc, all visible, no hidden end slot. RIGHT of this pier: exactly TEN apertures in a shallow arc, all visible, no hidden end slot. The groups must read9+10=19. Use broad dark arched openings separated by thick solid stone. Make no other window/aperture row anywhere in the wall. Count every opening before finishing. No numbers or labels drawn.\nPrime-position lamps, counted left-to-right across both groups: in the LEFT group light apertures2,3,5,7 only; leave1,4,6,8,9 dark. In the RIGHT group light apertures2,4,8,10 only; leave its other six dark. Thus exactly EIGHT tiny warm-gold lamps are lit overall, corresponding to the global prime positions2,3,5,7,11,13,17,19. Put each lamp within its existing aperture, no additional fixtures.\nKeep the nineteen-opening parapet fully readable and unobscured. Preserve all other painting geometry, the single gold filament, indigo descending rings and broad empty foreground. Same detailed hand-painted black basalt with gold seams. No actors, faces, letters, numerals, text, interface, logos, border or watermark.",
+    "iteration": 2,
+    "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-a3338228-4c6a-452e-bc86-37fb9d278eb4.png"
+  },
+  {
+    "id": "elysium-void-013",
+    "references": [
+      "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-e1af7362-6335-48fe-9f70-92e7b2308e50.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Make one tiny deletion in the supplied painting; keep every other pixel/composition detail unchanged. The suspended star chain has FIVE points in its left group and NINE points in its right group. Delete ONLY the rightmost point of the right group, at approximately image coordinate x1222,y222 on the1671x941 canvas, the small high point nearest the right mirror. Replace that ONE point, its little cross-shaped rays and the last faint short chain segment leading to it with the same dark void. Do not move, replace, dim or add any other point. The eight points that must remain in the right group have centers approximately x801,y286; x857,y286; x912,y284; x967,y280; x1021,y273; x1074,y264; x1125,y252; x1175,y238. The five points in the left group stay untouched. Thus exactly FIVE plus EIGHT equals THIRTEEN suspended points after deleting the single extra endpoint. Keep the reflected star inside each mirror untouched. Keep the five near-rail and eight far-rail marks, all architecture, stairs, foreground, lighting and framing unchanged. No lettering, numbers, labels, actors, border, watermark or transparency.",
+    "iteration": 3,
+    "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-3c55af45-257e-4f66-9d2a-f6bccf99b36d.png"
+  },
+  {
+    "id": "elysium-void-019",
+    "references": [
+      "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-a3338228-4c6a-452e-bc86-37fb9d278eb4.png"
+    ],
+    "prompt": "Use case: precise-object-edit. Make ONE local correction only; preserve all other composition and detail. The well parapet currently has NINE apertures left of the broad center pier and ELEVEN right of it. Close exactly ONE unlit aperture in the right group: the dark opening centered approximately x1270,y312 on the1672x941 canvas, the SEVENTH opening counting rightward from the broad solid center pier. It is between the dark opening near x1220 and the dark opening near x1322. Fill this one arch completely with matching SOLID black basalt blocks so it becomes part of the wall; remove its arch outline too. Do not close or add any other opening, do not change any lamp, do not shift the remaining apertures. After this single closure, there must be exactly NINE left openings and exactly TEN right openings, NINETEEN overall. The existing eight lit apertures then have global prime positions2,3,5,7,11,13,17,19; leave all eight lamps exactly where they are. Keep the well, indigo rings, foreground, gold filament, camera, aspect ratio and all other geometry untouched. No new objects, people, text, numerals, labels, border, watermark or transparency.",
+    "iteration": 3,
+    "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-d1fb050f-525c-4d86-907b-142390a76758.png"
+  }
+]

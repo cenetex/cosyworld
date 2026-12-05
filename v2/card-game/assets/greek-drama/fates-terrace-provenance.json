@@ -1,0 +1,46 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "assets": [
+    {
+      "name": "fates-terrace-day",
+      "native": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-76c03a89-4cd5-4d56-ac34-a7ac8c737fcc.png",
+      "prompt": "Use case: precise-object-edit. Image 1 is the EDIT TARGET: the daytime Fates' Terrace. Images 2–5 are GLYPH REFERENCES ONLY for Blind, Death, Raving, and Mad, respectively. Replace ONLY the relief carvings on the six pedestal FRONT PANELS. Place these six distinct Fate emblems LEFT TO RIGHT: (1) Blind: the closed curved eyelid with downward eyelashes shown in image 2; (2) Death: the two-handled funerary urn/amphora shown in image 3; (3) Mute: a round wax-seal-shaped disk impressed with closed human lips, with softly scalloped rim; (4) Exile: one plain long wooden oar, small rounded handgrip at the top, narrow shaft ending in a broad paddle blade; (5) Raving: the leafy curling branch bearing three small theatrical faces, laughing, grieving, astonished, shown in image 4; (6) Mad: the simple inward-coiling spiral shown in image 5. Adapt them all into matching warm limestone bas-relief carvings. All SIX symbols must be different and readable. Remove every old repeated spool/leaf/vase carving. Do not copy the reference card frames, colors, backgrounds, titles or letters. Preserve the architecture, exactly six niches in their same positions, empty niche recesses, olive tree, steps, parapet, Thebes, mountains, dawn light, camera and open foreground as closely as possible. No people or fairies. No text or UI. Same opaque 1672 by 941 wide landscape.",
+      "references": [
+        "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-e1982600-5d3b-4dd4-afc1-ef9765d32f1e.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/greek-world-deployed-07a5fd78/v2/card-game/assets/fates/blind.webp",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/greek-world-deployed-07a5fd78/v2/card-game/assets/fates/death.webp",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/greek-world-deployed-07a5fd78/v2/card-game/assets/fates/raving.webp",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/greek-world-deployed-07a5fd78/v2/card-game/assets/fates/mad.webp"
+      ],
+      "outputPng": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/fates-art/fates-terrace-day.png",
+      "outputWebp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/fates-art/fates-terrace-day.webp",
+      "repo": "v2/card-game/assets/greek-drama/fates-terrace-day.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "bdc45ee784ac4102263834b97de636f59a7d94bb871dd942201055bee93704aa"
+    },
+    {
+      "name": "fates-terrace-night",
+      "native": "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-a32ed9a1-bcd2-4fdc-a299-e36d64e9cc14.png",
+      "prompt": "Use case: lighting-weather. Image1 is the EDIT TARGET, the corrected six-symbol Fates' Terrace. Image2 is a NIGHT-LIGHTING REFERENCE ONLY. Make Image1 a clear quiet moonlit night matching the cool blue illumination and tiny warm niche lamps of Image2. Preserve exactly the six distinct carved Fate emblems from Image1, LEFT TO RIGHT: closed eye, funerary urn, sealed lips disk, oar, leafy branch with three theatrical masks, inward spiral. Do not replace, repeat, omit or reorder any symbol. Preserve Image1's exact pedestal geometry, six niches, stone steps, ancient olive tree, Thebes panorama, mountains, framing, and clear foreground. One small oil lamp inside each niche, faint warm lights in the far city, readable cool moonlit paving, stars and a single moon. All relief details remain legible in the soft moonlight. No figures, people, fairies, text, cards, or UI. Opaque wide landscape, same 1672 by941 aspect ratio.",
+      "references": [
+        "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-76c03a89-4cd5-4d56-ac34-a7ac8c737fcc.png",
+        "/Users/ratimics/.codex/generated_images/01a24319-a1e1-76d0-b39e-f5535de67713/exec-7c132d5d-0524-4a97-af50-a72dfdfa8470.png"
+      ],
+      "outputPng": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/fates-art/fates-terrace-night.png",
+      "outputWebp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/greek-art-audit/fates-art/fates-terrace-night.webp",
+      "repo": "v2/card-game/assets/greek-drama/fates-terrace-night.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "76f8bf379fe574542b8870747ea4044c5a175689f3c9cbf9ade01b54e50ad4a4"
+    }
+  ],
+  "symbolOrder": [
+    "Blind — closed eye",
+    "Death — funerary urn",
+    "Mute — sealed lips",
+    "Exile — oar",
+    "Raving — mask-bearing branch",
+    "Mad — spiral"
+  ]
+}

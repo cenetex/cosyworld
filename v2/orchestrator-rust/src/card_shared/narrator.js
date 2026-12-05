@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 87,
+        revision: 88,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2707,7 +2707,18 @@
             exits: [
               "greek-sanctuary"
             ],
-            backdrop: "assets/greek-drama/sanctuary-dawn.webp"
+            backdrop: "assets/greek-drama/fates-terrace-day.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/fates-terrace-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-cithaeron": {
             name: "The Cithaeron Road",
@@ -2719,6 +2730,17 @@
             road: [
               "greek-battlefield",
               "greek-cithaeron-shrine"
+            ],
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/bacchae-cithaeron-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
             ]
           },
           "greek-road-cithaeron-eleusis": {
@@ -2732,7 +2754,18 @@
               "greek-cithaeron-shrine",
               "greek-eleusis"
             ],
-            backdrop: "assets/greek-drama/attic-road.webp"
+            backdrop: "assets/greek-drama/attic-road.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/attic-road-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-aulis": {
             name: "Aulis Anchorage",
@@ -2764,7 +2797,18 @@
               "greek-civic-avenue",
               "greek-north-gate"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-city-road-fork.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-city-road-fork.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-city-road-fork-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-north-gate": {
             name: "North Gate",
@@ -3078,7 +3122,18 @@
               "greek-road-saronic",
               "greek-argos-sanctuary"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-argolid-road-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-argos-sanctuary": {
             name: "Argive Shore Altar",
@@ -3329,6 +3384,17 @@
             road: [
               "greek-delphi",
               "greek-trachis"
+            ],
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-oeta-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
             ]
           },
           "greek-pherae": {
@@ -3832,7 +3898,18 @@
               "greek-civic-avenue",
               "greek-delphi"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-road-sacred-way.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-road-sacred-way.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-sacred-way-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-road-royal": {
             name: "The Royal Road",
@@ -3844,7 +3921,18 @@
               "greek-troy",
               "greek-susa"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-road-royal.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-road-royal.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-royal-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-road-black-sea": {
             name: "The Black Sea Road",
@@ -3922,7 +4010,18 @@
               "greek-piraeus",
               "greek-argolid-road"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-argolid-road.webp"
+            backdrop: "assets/greek-drama/repertoire-greek-road-saronic.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-saronic-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-road-coast": {
             name: "The Coast Road",
@@ -4259,6 +4358,17 @@
             road: [
               "greek-tauris",
               "greek-scythian-crag"
+            ],
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-road-scythia-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
             ]
           }
         },
@@ -25071,7 +25181,7 @@
         schemaVersion: 1,
         id: "ratiradio",
         packId: "cosyworld.ratiradio",
-        revision: 6,
+        revision: 7,
         name: "Night Shift at RatiRadio",
         description: "A late-night radio station opens through recovered possessions. Bring the glass, ceramic raven, red beanie home to the Listening Room. RATi roams from this home; Raven joins the world when the return is complete.",
         entry: "ratiradio-staff-kitchen",
@@ -25100,7 +25210,19 @@
               "ratiradio-dispatch-window"
             ],
             backdrop: "assets/ratiradio/listening-room.webp",
-            sanctuary: true
+            sanctuary: true,
+            backdrops: [
+              {
+                backdrop: "assets/ratiradio/listening-room-booth-open.webp",
+                requires: [
+                  {
+                    kind: "flag",
+                    key: "booth-open",
+                    value: true
+                  }
+                ]
+              }
+            ]
           },
           "ratiradio-broadcast-booth": {
             name: "Broadcast Booth",
@@ -25577,6 +25699,7 @@
             ],
             scenery: {
               open: "The staff entrance opens onto a kitchen of humming refrigerators.",
+              backdrop: "assets/ratiradio/behind-station-staff-open.webp",
               closed: "A brass lock waits beneath STAFF KITCHEN. Carry the Station Key to open the staff entrance."
             }
           },
@@ -25594,7 +25717,7 @@
         schemaVersion: 1,
         id: "elysium",
         packId: "cosyworld.elysium",
-        revision: 6,
+        revision: 7,
         name: "Elysium",
         description: "Gold in the void. Filaments join stone islands, where silver figures keep strange tokens. Beyond the Gold Spiral an unlit passage leads to an old observatory.",
         entry: "elysium-void-001",
@@ -25830,7 +25953,7 @@
             exits: [
               "elysium-observatory"
             ],
-            backdrop: "assets/elysium/void-004.png"
+            backdrop: "assets/elysium/void-008.webp"
           },
           "elysium-void-013": {
             music: [
@@ -25848,7 +25971,7 @@
             exits: [
               "elysium-void-008"
             ],
-            backdrop: "assets/elysium/void-003.png"
+            backdrop: "assets/elysium/void-013.webp"
           },
           "elysium-void-019": {
             music: [
@@ -25866,7 +25989,7 @@
             exits: [
               "elysium-void-008"
             ],
-            backdrop: "assets/elysium/void-006.png"
+            backdrop: "assets/elysium/void-019.webp"
           },
           "elysium-void-021": {
             music: [
@@ -25884,7 +26007,7 @@
             exits: [
               "elysium-void-013"
             ],
-            backdrop: "assets/elysium/void-007.png"
+            backdrop: "assets/elysium/void-021.webp"
           }
         },
         avatars: {
@@ -36538,6 +36661,8 @@
     "greek-trojan-camp": art("trojan-night-camp-night"),
     "greek-lemnos": art("lemnian-cave-night"),
     "greek-thrace": art("thracian-shore-night"),
+    "greek-tauris": art("tauris-shore-night"),
+    "greek-sicily": art("repertoire-greek-sicily-night"),
     "greek-troy-beach": art("homecoming-beach-night"),
     "greek-greek-camp": art("ajax-camp-night"),
     "greek-ajax-landing": art("repertoire-greek-ajax-landing-night"),
@@ -36549,7 +36674,8 @@
     [art("harbor-ship-at-berth")]: art("harbor-ship-at-berth-night"),
     [art("ajax-landing-ship-at-berth")]: art("ajax-landing-ship-at-berth-night"),
     [art("athens-harbor")]: art("athens-harbor-ship-at-berth-night"),
-    [art("open-door-piraeus")]: art("piraeus-ship-at-berth-night")
+    [art("open-door-piraeus")]: art("piraeus-ship-at-berth-night"),
+    [art("repertoire-greek-sicily-ship")]: art("sicily-ship-at-berth-night")
   };
   var placeDescriptions = {
     "greek-athens-harbor": "at Athens Harbor",
@@ -36568,6 +36694,8 @@
     "greek-trojan-camp": "at the Trojan camp",
     "greek-lemnos": "at the Lemnian Cave",
     "greek-thrace": "on the Thracian shore",
+    "greek-tauris": "on the Taurian shore",
+    "greek-sicily": "at the Sicilian cave",
     "greek-troy-beach": "on the Homecoming Beach",
     "greek-ship": "aboard the Charybdis",
     "greek-scylla": "aboard the Scylla",

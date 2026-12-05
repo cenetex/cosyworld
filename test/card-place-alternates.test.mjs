@@ -18,6 +18,12 @@ describe("alternate place paintings", () => {
   it("shows the starting world's paintings in each light", () => {
     expect(paintings(createWorld())).toEqual({
       ...mounted(before.day),
+      "behind-station": "./assets/ratiradio/behind-station-staff-open.webp",
+      "elysium-void-008": "./assets/elysium/void-008.webp",
+      "elysium-void-013": "./assets/elysium/void-013.webp",
+      "elysium-void-019": "./assets/elysium/void-019.webp",
+      "elysium-void-021": "./assets/elysium/void-021.webp",
+      "greek-fates-terrace": "./assets/greek-drama/fates-terrace-day.webp",
       "greek-wine-press": "./assets/greek-drama/wine-press-day.webp",
       "greek-olive-press": "./assets/greek-drama/olive-press-day.webp",
       "greek-attic-farm":
@@ -32,12 +38,27 @@ describe("alternate place paintings", () => {
         "./assets/greek-drama/sacred-way-dipylon.webp",
       "greek-road-cithaeron-eleusis": "./assets/greek-drama/attic-road.webp",
       "greek-road-saronic":
-        "./assets/greek-drama/repertoire-greek-argolid-road.webp",
+        "./assets/greek-drama/repertoire-greek-road-saronic.webp",
       "greek-polynices-hollow":
         "./assets/greek-drama/polynices-hollow-fallen-day.webp",
     });
     expect(paintings(night(createWorld()))).toEqual({
       ...mounted(before.night),
+      "greek-tauris": "./assets/greek-drama/tauris-shore-night.webp",
+      "greek-sicily": "./assets/greek-drama/repertoire-greek-sicily-night.webp",
+      "behind-station": "./assets/ratiradio/behind-station-staff-open.webp",
+      "elysium-void-008": "./assets/elysium/void-008.webp",
+      "elysium-void-013": "./assets/elysium/void-013.webp",
+      "elysium-void-019": "./assets/elysium/void-019.webp",
+      "elysium-void-021": "./assets/elysium/void-021.webp",
+      "greek-fates-terrace": "./assets/greek-drama/fates-terrace-night.webp",
+      "greek-argolid-road": "./assets/greek-drama/repertoire-greek-argolid-road-night.webp",
+      "greek-city-road-fork": "./assets/greek-drama/repertoire-greek-city-road-fork-night.webp",
+      "greek-cithaeron": "./assets/greek-drama/bacchae-cithaeron-night.webp",
+      "greek-oeta": "./assets/greek-drama/repertoire-greek-oeta-night.webp",
+      "greek-road-sacred-way": "./assets/greek-drama/repertoire-greek-road-sacred-way-night.webp",
+      "greek-road-royal": "./assets/greek-drama/repertoire-greek-road-royal-night.webp",
+      "greek-road-scythia": "./assets/greek-drama/repertoire-greek-road-scythia-night.webp",
       "greek-wine-press": "./assets/greek-drama/wine-press-night.webp",
       "greek-olive-press": "./assets/greek-drama/olive-press-night.webp",
       "greek-attic-farm":
@@ -54,9 +75,9 @@ describe("alternate place paintings", () => {
         "./assets/greek-drama/repertoire-greek-seven-gates-night.webp",
       "greek-road-athens-eleusis":
         "./assets/greek-drama/sacred-way-dipylon-night.webp",
-      "greek-road-cithaeron-eleusis": "./assets/greek-drama/attic-road.webp",
+      "greek-road-cithaeron-eleusis": "./assets/greek-drama/attic-road-night.webp",
       "greek-road-saronic":
-        "./assets/greek-drama/repertoire-greek-argolid-road.webp",
+        "./assets/greek-drama/repertoire-greek-road-saronic-night.webp",
       "greek-polynices-hollow":
         "./assets/greek-drama/polynices-hollow-fallen-night.webp",
       "willows-landing": "./assets/willows/landing-night.webp",

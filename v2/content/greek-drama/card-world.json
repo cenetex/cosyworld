@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 87,
+  "revision": 88,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -208,20 +208,53 @@
       "name": "The Fates' Terrace",
       "seed": "Steps climb under an old olive tree. Tiresias keeps the curses the Fates carry here.",
       "exits": ["greek-sanctuary"],
-      "backdrop": "assets/greek-drama/sanctuary-dawn.webp"
+      "backdrop": "assets/greek-drama/fates-terrace-day.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/fates-terrace-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-cithaeron": {
       "name": "The Cithaeron Road",
       "exits": ["greek-battlefield", "greek-cithaeron-shrine"],
       "backdrop": "assets/greek-drama/bacchae-cithaeron-day.webp",
-      "road": ["greek-battlefield", "greek-cithaeron-shrine"]
+      "road": ["greek-battlefield", "greek-cithaeron-shrine"],
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/bacchae-cithaeron-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-road-cithaeron-eleusis": {
       "name": "The Eleusis Pass",
       "seed": "The road comes down from the slopes of Cithaeron to the Eleusinian Sanctuary.",
       "exits": ["greek-cithaeron-shrine", "greek-eleusis"],
       "road": ["greek-cithaeron-shrine", "greek-eleusis"],
-      "backdrop": "assets/greek-drama/attic-road.webp"
+      "backdrop": "assets/greek-drama/attic-road.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/attic-road-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-aulis": {
       "name": "Aulis Anchorage",
@@ -242,7 +275,18 @@
     "greek-city-road-fork": {
       "name": "City Road Fork",
       "exits": ["greek-civic-avenue", "greek-north-gate"],
-      "backdrop": "assets/greek-drama/repertoire-greek-city-road-fork.webp"
+      "backdrop": "assets/greek-drama/repertoire-greek-city-road-fork.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-city-road-fork-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-north-gate": {
       "name": "North Gate",
@@ -460,7 +504,18 @@
     "greek-argolid-road": {
       "name": "The Argolid Crossroads",
       "exits": ["greek-road-saronic", "greek-argos-sanctuary"],
-      "backdrop": "assets/greek-drama/repertoire-greek-argolid-road.webp"
+      "backdrop": "assets/greek-drama/repertoire-greek-argolid-road.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-argolid-road-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-argos-sanctuary": {
       "name": "Argive Shore Altar",
@@ -690,7 +745,18 @@
       "seed": "The pass links Delphi and Trachis. Continue through Trachis for Pherae and the coast.",
       "exits": ["greek-delphi", "greek-trachis"],
       "backdrop": "assets/greek-drama/repertoire-greek-oeta.webp",
-      "road": ["greek-delphi", "greek-trachis"]
+      "road": ["greek-delphi", "greek-trachis"],
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-oeta-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-pherae": {
       "name": "The House of Admetus at Pherae",
@@ -1101,13 +1167,35 @@
       "seed": "The Civic Avenue leads into Athens. The Delphic Temple lies inland, on the way to Pagasae.",
       "exits": ["greek-civic-avenue", "greek-delphi"],
       "road": ["greek-civic-avenue", "greek-delphi"],
-      "backdrop": "assets/greek-drama/repertoire-greek-road-sacred-way.webp"
+      "backdrop": "assets/greek-drama/repertoire-greek-road-sacred-way.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-sacred-way-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-road-royal": {
       "name": "The Royal Road",
       "exits": ["greek-troy", "greek-susa"],
       "road": ["greek-troy", "greek-susa"],
-      "backdrop": "assets/greek-drama/repertoire-greek-road-royal.webp"
+      "backdrop": "assets/greek-drama/repertoire-greek-road-royal.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-royal-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-road-black-sea": {
       "name": "The Black Sea Road",
@@ -1149,7 +1237,18 @@
       "seed": "The road runs west along the gulf from Piraeus Quays to the Argolid Crossroads.",
       "exits": ["greek-piraeus", "greek-argolid-road"],
       "road": ["greek-piraeus", "greek-argolid-road"],
-      "backdrop": "assets/greek-drama/repertoire-greek-argolid-road.webp"
+      "backdrop": "assets/greek-drama/repertoire-greek-road-saronic.webp",
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-saronic-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     },
     "greek-road-coast": {
       "name": "The Coast Road",
@@ -1437,7 +1536,18 @@
       "exits": ["greek-tauris", "greek-scythian-crag"],
       "backdrop": "assets/greek-drama/repertoire-greek-road-scythia.webp",
       "seed": "The track rises from the Taurian shore to the crag where Prometheus is bound.",
-      "road": ["greek-tauris", "greek-scythian-crag"]
+      "road": ["greek-tauris", "greek-scythian-crag"],
+      "backdrops": [
+        {
+          "backdrop": "assets/greek-drama/repertoire-greek-road-scythia-night.webp",
+          "requires": [
+            {
+              "kind": "daylight",
+              "phase": "night"
+            }
+          ]
+        }
+      ]
     }
   },
   "avatars": {

@@ -55,6 +55,8 @@ const nightBackdrops = {
   "greek-trojan-camp": art("trojan-night-camp-night"),
   "greek-lemnos": art("lemnian-cave-night"),
   "greek-thrace": art("thracian-shore-night"),
+  "greek-tauris": art("tauris-shore-night"),
+  "greek-sicily": art("repertoire-greek-sicily-night"),
   "greek-troy-beach": art("homecoming-beach-night"),
   "greek-greek-camp": art("ajax-camp-night"),
   "greek-ajax-landing": art("repertoire-greek-ajax-landing-night"),
@@ -68,6 +70,7 @@ const dockedNightBackdrops = {
   [art("ajax-landing-ship-at-berth")]: art("ajax-landing-ship-at-berth-night"),
   [art("athens-harbor")]: art("athens-harbor-ship-at-berth-night"),
   [art("open-door-piraeus")]: art("piraeus-ship-at-berth-night"),
+  [art("repertoire-greek-sicily-ship")]: art("sicily-ship-at-berth-night"),
 };
 const placeDescriptions = {
   "greek-athens-harbor": "at Athens Harbor",
@@ -86,6 +89,8 @@ const placeDescriptions = {
   "greek-trojan-camp": "at the Trojan camp",
   "greek-lemnos": "at the Lemnian Cave",
   "greek-thrace": "on the Thracian shore",
+  "greek-tauris": "on the Taurian shore",
+  "greek-sicily": "at the Sicilian cave",
   "greek-troy-beach": "on the Homecoming Beach",
   "greek-ship": "aboard the Charybdis",
   "greek-scylla": "aboard the Scylla",
