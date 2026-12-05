@@ -20,9 +20,8 @@ export function farthestPlace(s, id, exits) {
 }
 
 function foretell(s, id, level) {
-  const place = s.actors[id].place, all = Object.keys(s.actors).filter((other) => doomable(s, other, id));
-  const here = all.filter((other) => s.actors[other].place === place);
-  const doomed = seeded(s, `last-walk:${id}:${place}`, here.length ? here : all);
+  const place = s.actors[id].place;
+  const doomed = seeded(s, `last-walk:${id}:${place}`, Object.keys(s.actors).filter((other) => doomable(s, other, id)));
   if (doomed) s.actors[doomed].doom = { by: id, turn: s.turn, tier: levelTier(level(s, doomed)).rank, want: true };
 }
 

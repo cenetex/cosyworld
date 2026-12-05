@@ -36,13 +36,14 @@ const wait = (s) => {
   return result.state;
 };
 const walk = (s) => {
-  const stops = [];
+  const stops = [], away = [];
   for (let i = 0; i < 400 && !s.actors[walker].fate; i++) {
-    const before = s.actors[walker].place;
+    const before = s.actors[walker].place, was = new Set(doomedBy(s));
     s = wait(s);
     if (s.actors[walker].place !== before) stops.push(s.actors[walker].place);
+    away.push(...doomedBy(s).filter((id) => !was.has(id) && s.actors[id].place !== s.actors[walker].place));
   }
-  return { s, stops };
+  return { s, stops, away };
 };
 const doomedBy = (s) => Object.keys(s.actors).filter((id) => s.actors[id].doom?.by === walker).sort();
 
@@ -64,7 +65,7 @@ describe("last walk", () => {
   });
 
   it("prophesies a death at each stop and dies on arrival", () => {
-    const { s, stops } = walk(wait(world()));
+    const { s, stops, away } = walk(wait(world()));
     const goal = s.actors[walker].exile;
     expect(stops.at(-1)).toBe(goal);
     expect(s.actors[walker].fate).toMatchObject({ state: "shade", place: goal });
@@ -73,6 +74,7 @@ describe("last walk", () => {
     expect(ways.size).toBeGreaterThan(0);
     expect(doomedBy(s)).toHaveLength(ways.size);
     for (const id of doomedBy(s)) expect(s.actors[id].doom).toMatchObject({ want: true });
+    expect(away.length).toBeGreaterThan(0);
     expect(homeOf(walker, s)).toBe(goal);
   });
 

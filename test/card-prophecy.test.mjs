@@ -88,6 +88,17 @@ describe("prophecy", () => {
     expect(s.knowledge?.facts ? Object.values(s.knowledge.facts).some((f) => f.text.includes(one)) : false).toBe(false);
   });
 
+  it("names a doomed or death-cursed avatar nobody has found yet", () => {
+    const s = wait(world());
+    const [unfound, other] = humanAvatarIds.filter((id) => s.actors[id] && !entityActive(s, id) && !s.actors[id].doom);
+    expect(other).toBeDefined();
+    s.actors[unfound].doom = { by: prophet, turn: s.turn, tier: 0, want: true };
+    s.actors[other].curse = { fate: "death", by: "moth", turn: s.turn };
+    const lines = foresight(s, prophet, (id) => id);
+    expect(lines).toContain(`I know ${unfound} will die at home once they have what they want.`);
+    expect(lines).toContain(`I know ${other} will die at home once they have what they want.`);
+  });
+
   it("kills a doomed resident at home after its next tier, leaving a shade", () => {
     let s = world();
     const id = "moth";
