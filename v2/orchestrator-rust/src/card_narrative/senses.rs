@@ -81,6 +81,10 @@ pub(super) fn hidden(context: &Context, entity: &Entity, id: &str) -> bool {
     sightless(entity) && !known(context, entity, id)
 }
 
+fn foreseen(text: &str, span: &std::ops::Range<usize>) -> bool {
+    text[..span.start].ends_with("I know ") && text[span.end..].starts_with(" will die at home")
+}
+
 pub(super) fn blur(context: &Context, entity: &Entity, prompt: &mut Prompt) {
     if !sightless(entity) {
         return;
@@ -93,7 +97,7 @@ pub(super) fn blur(context: &Context, entity: &Entity, prompt: &mut Prompt) {
         }
         for (span, id) in named_spans(text).into_iter().rev() {
             let word = match () {
-                _ if known(id) => continue,
+                _ if known(id) || foreseen(text, &span) => continue,
                 _ if kind(id, "location") => "somewhere",
                 _ if kind(id, "item") => "something",
                 _ if kind(id, "avatar") => "someone",

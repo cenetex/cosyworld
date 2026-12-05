@@ -20,6 +20,7 @@ const painted = new Set([
   ...humanAvatarIds,
   "moth",
   "keeper",
+  "greek-tiresias",
   ...roster.identities
     .filter((identity) => identity.presentation !== "backdrop")
     .flatMap((identity) => identity.actorIds),
