@@ -86,12 +86,13 @@ describe("quest step verbs", () => {
     for (const [kind, target, verb, cards] of [
       ["item", "lamp", "bring", { to: "moth", at: "pond" }],
       ["item", "lamp", "find", {}],
-      ["person", "moth", "attack", {}],
       ["person", "moth", "meet", {}],
     ]) {
       step(s, kind, target, verb, cards);
       expect(validWant(s, "vale"), verb).toBe(false);
     }
+    step(s, "person", "moth", "attack");
+    expect(validWant(s, "vale")).toBe(true);
     step(s, "item", "lamp", "give", { to: "moth" });
     s.actors.vale.want.quest = { level: 3, left: 1 };
     expect(validWant(s, "vale")).toBe(false);
