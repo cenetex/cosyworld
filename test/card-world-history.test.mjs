@@ -4,6 +4,7 @@ import { legalActions, validateWorld } from "../v2/card-game/world.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { beginHistory, historyOf } from "../v2/card-game/world/history.mjs";
 import { levelOf } from "../v2/card-game/want.mjs";
+import { doomDue } from "../v2/card-game/world/prophecy.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import recorded from "../v2/card-game/world-history.json" with { type: "json" };
 import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
@@ -114,7 +115,8 @@ describe("a new world begins with history", () => {
       s.actors[id].trust = { ...s.actors[id].trust, [friend]: 4 };
     });
     const world = beginHistory(structuredClone(start), changes(start, end, new Set()));
-    expect(world.actors[id]).toMatchObject({ xp: 60, level: 11, doom, exile: null, form: 0 });
+    expect(world.actors[id]).toMatchObject({ xp: 60, level: 11, exile: null, form: 0 });
+    expect(world.actors[id].doom).toMatchObject({ by: friend, want: true, turn: world.turn });
     expect(levelOf(world, id)).toBeGreaterThan(levelOf(start, id));
     expect(authored(world, id)).toEqual(authored(start, id));
   });
@@ -138,5 +140,32 @@ describe("a new world begins with history", () => {
     const cast = thebes.filter((id) => fresh.actors[id]);
     expect(cast.some((id) => levelOf(world, id) > levelOf(fresh, id))).toBe(true);
     for (const id of cast) expect(authored(world, id)).toEqual(authored(fresh, id));
+  });
+
+  it("lays dooms and curses in history but lands none until players enter", () => {
+    const start = startWorld(5);
+    const end = lived(start, (s) => {
+      Object.assign(s.actors[RESIDENT], {
+        metTurn: s.turn - 1,
+        doom: { by: CREON, turn: 10, tier: 0, want: true },
+        curse: { fate: "death", by: CREON, turn: 10 },
+      });
+    });
+    const world = beginHistory(structuredClone(start), changes(start, end, new Set()));
+    expect(doomDue(world, RESIDENT, levelOf)).toBe(false);
+    expect(world.actors[RESIDENT].curse.turn).toBe(world.turn);
+    const died = lived(start, (s) => (s.actors[RESIDENT].fate = { state: "shade", place: s.actors[RESIDENT].place, turn: 9 }));
+    expect(refusal(start, died, new Set())).toBe(`history landed a death for ${RESIDENT}`);
+  });
+
+  it("begins every recorded history with nobody dead or due to die", () => {
+    recorded.worlds.forEach((_, seed) => {
+      const fresh = dispatchShared({ op: "create", seed }).world;
+      const world = dispatchShared({ op: "create", seed, history: true }).world;
+      for (const id of Object.keys(world.actors)) {
+        expect(world.actors[id].fate).toEqual(fresh.actors[id]?.fate);
+        expect(doomDue(world, id, levelOf)).toBe(false);
+      }
+    });
   });
 });
