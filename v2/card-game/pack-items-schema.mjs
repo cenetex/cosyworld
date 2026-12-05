@@ -180,14 +180,15 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
       check(
         record(lock) &&
           Object.keys(lock).length === 2 &&
-          owns(pack.avatars, lock.by) &&
+          (owns(pack.avatars, lock.by) ||
+            (owns(places, lock.by) && lock.by === i.home)) &&
           owns(places, i.home) &&
           Array.isArray(lock.consumes) &&
           lock.consumes.length >= 1 &&
           lock.consumes.length <= 3 &&
           new Set(lock.consumes).size === lock.consumes.length &&
           lock.consumes.every((c) => c !== id && owns(places, items[c]?.home)),
-        `item ${id} locked needs a maker of the pack, a home and homed things it consumes`,
+        `item ${id} locked needs a maker or its home place, and homed things it consumes`,
       );
     if (
       i.home === undefined &&
