@@ -377,7 +377,8 @@ describe("Acharnae orders at Piraeus", () => {
     ).toContain("her own wine");
     expect(supplier(t.s, QUAY_SUPPLY)).toBeUndefined();
     expect(ordered.gone ?? []).not.toContain(OIL);
-    expect(ordered.items[OIL].holder).toBe("greek-colonus");
+    expect(ordered.items[OIL].holder).toBe(COURTYARD);
+    expect(ordered.usedUp).toContain(OIL);
 
     const old = structuredClone(t.s);
     old.packs[PACK].revision = 42;
