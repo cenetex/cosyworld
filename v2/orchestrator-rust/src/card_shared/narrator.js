@@ -28660,6 +28660,20 @@
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
 
+  // v2/card-game/world/fates.mjs
+  var CURSE_FORMS = {
+    blind: { senses: ["blind"] },
+    death: {},
+    mute: { expression: "emoji" },
+    exile: { exile: true },
+    unbelieved: { unbelieved: true },
+    mad: { mad: true }
+  };
+  var curseForm = (world, id) => {
+    const curse = world?.actors?.[id]?.curse;
+    return curse && Object.hasOwn(curse, "landed") ? CURSE_FORMS[curse.fate] : null;
+  };
+
   // v2/card-game/world/forms.mjs
   function residentForm(world, id) {
     const person = packPeople[id];
@@ -28674,6 +28688,7 @@
     return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
   };
   var homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
+  var fateTraits = (world, id) => ({ ...curseForm(world, id), ...residentForm(world, id) });
 
   // v2/card-game/want-talk.mjs
   var authoredWant = (id) => forest_default.people[id]?.want || packPeople[id]?.want || null;
@@ -36716,7 +36731,7 @@
   // v2/card-game/narrative.mjs
   var SENSES = ["blind"];
   function sensesOf(world, id) {
-    const senses2 = residentForm(world, id)?.senses ?? packPeople[id]?.senses ?? [];
+    const senses2 = fateTraits(world, id).senses ?? packPeople[id]?.senses ?? [];
     return senses2.filter((sense) => SENSES.includes(sense));
   }
   var seedOf = (world, id) => residentForm(world, id)?.seed ?? null;
@@ -37162,7 +37177,7 @@
             hope: null,
             ...sensesOf(world, id).length ? { senses: sensesOf(world, id) } : {},
             ...seedOf(world, id) ? { seed: seedOf(world, id) } : {},
-            ...residentForm(world, id)?.expression ? { expression: residentForm(world, id).expression } : {}
+            ...fateTraits(world, id).expression ? { expression: fateTraits(world, id).expression } : {}
           } : {},
           ...between.entries.length ? { between: between.entries } : {},
           ...kind === "avatar" && speakers.includes(id) ? {

@@ -1,6 +1,6 @@
 import { conditionsMet, packPeople } from "../pack-registry.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
-import { turnForm } from "./fates.mjs";
+import { curseForm, turnForm } from "./fates.mjs";
 
 export function residentForm(world, id) {
   const person = packPeople[id];
@@ -20,12 +20,13 @@ export const formHome = (world, id) => {
   return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
 };
 export const homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
+export const fateTraits = (world, id) => ({ ...curseForm(world, id), ...residentForm(world, id) });
 export const voiced = (world, id, profile) => {
-  const expression = residentForm(world, id)?.expression;
+  const expression = fateTraits(world, id).expression;
   return expression && profile ? { ...profile, expression } : profile;
 };
-export const unbelieved = (world, id) => residentForm(world, id)?.unbelieved === true;
-export const formSenses = (world, id) => residentForm(world, id)?.senses ?? [];
+export const unbelieved = (world, id) => fateTraits(world, id).unbelieved === true;
+export const formSenses = (world, id) => fateTraits(world, id).senses ?? [];
 
 export function settleForms(s, nextWant) {
   for (const [id, a] of Object.entries(s.actors)) {

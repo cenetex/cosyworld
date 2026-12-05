@@ -27,6 +27,7 @@ import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
 import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
+import { settleCurses } from "./world/fates.mjs";
 import { homeOf } from "./resident-home.mjs";
 import {
   arcanaLevel,
@@ -108,6 +109,7 @@ export function settleHomeLevels(s) {
   }
   settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
   settleProphecy(s, { level: levelOf, rank: (key) => mixed(runHash(s, key)), home: (w, id) => homeOf(id, w) });
+  settleCurses(s, levelOf);
 }
 export const rankXp = (r) => (r * (r - 1)) / 2;
 export const startXp = (id) =>
