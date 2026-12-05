@@ -44,6 +44,7 @@
     "test:journeys:build": "node v2/scripts/build-test-journeys.mjs --write",
     "test:journeys:check": "node v2/scripts/build-test-journeys.mjs --check",
     "check:version": "node scripts/check-version-bump.mjs",
+    "check:save-safety": "node scripts/check-pack-save-safety.mjs",
     "land": "node scripts/land-branch.mjs",
     "regen": "node scripts/regen.mjs",
     "regen:check": "node scripts/regen.mjs --check",
