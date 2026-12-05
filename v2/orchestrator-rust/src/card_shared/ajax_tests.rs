@@ -244,6 +244,13 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         "greek-gate",
         "greek-courtyard",
     ] {
+        if target == "greek-courtyard" {
+            let guard = [("target", "greek-guard")];
+            play(&c, &id, &mut world, 1, &[("kind", "threaten"), guard[0]]);
+            while world.game["actors"]["greek-guard"]["place"] == "greek-gate" {
+                play(&c, &id, &mut world, 1, &[("kind", "attack"), guard[0]]);
+            }
+        }
         play(
             &c,
             &id,
