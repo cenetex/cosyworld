@@ -35162,6 +35162,19 @@
   // v2/card-game/world/press-goals.mjs
   function migratePressGoals(world, revision) {
     if (!Number.isSafeInteger(revision) || revision < 1 || revision >= 85) return;
+    for (const [actor2, known] of Object.entries(world.routeKnowledge || {})) {
+      if (!Array.isArray(known)) continue;
+      const replacements = [];
+      const kept = known.filter((edge) => {
+        if (!Array.isArray(edge) || edge.length !== 2 || !["greek-acharnae", "greek-attic-farm"].every((place) => edge.includes(place))) return true;
+        replacements.push([edge[0], "greek-wine-press"], ["greek-wine-press", edge[1]]);
+        return false;
+      });
+      if (replacements.length) {
+        world.routeKnowledge[actor2] = kept;
+        rememberRoutes(world, actor2, replacements);
+      }
+    }
     for (const actor2 of Object.values(world.actors || {})) {
       const held3 = [actor2?.want, ...Array.isArray(actor2?.under) ? actor2.under : []];
       for (const want of held3) {
