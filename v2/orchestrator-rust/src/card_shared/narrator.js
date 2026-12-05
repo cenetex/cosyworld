@@ -29014,7 +29014,7 @@
   function settleWatchWants(s, hands) {
     for (const [id, guard] of watchRoster()) {
       const a = s.actors[id];
-      if (!a) continue;
+      if (!a || a.fate) continue;
       const item = s.items[guard.watchItem];
       const stages = guard.wants ?? [];
       const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
