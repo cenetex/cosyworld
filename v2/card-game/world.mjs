@@ -2836,7 +2836,7 @@ export function play(
     next.actors[exact.target]?.place === next.actors[actor].place
   )
     talkQuest(next, actor, exact.target, wantAPI(next));
-  settleHomeLevels(next);
+  settleHomeLevels(next, exits);
   // A round of waits still ends a standoff nobody would carry on.
   settleStandoffs(next);
   settleArcana(

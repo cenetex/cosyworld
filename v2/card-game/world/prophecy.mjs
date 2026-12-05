@@ -14,7 +14,7 @@ export const shadeOnly = (s, actor, a) =>
   (fateOf(s, actor) !== "shade" || (night(s) ? ["talk", "wait"] : ["wait"]).includes(a.kind)) &&
   (!["attack", "threaten", "intercept"].includes(a.kind) || fateOf(s, a.target) !== "shade");
 
-const doomable = (s, id, prophet) =>
+export const doomable = (s, id, prophet) =>
   id !== prophet && !s.actors[id].fate && !s.actors[id].doom && entityActive(s, id);
 
 const tierRank = (level) => levelTier(level).rank;

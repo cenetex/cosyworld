@@ -1,0 +1,100 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
+import { hub, packDefinition, packPeople, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
+import { packProblems } from "../v2/card-game/pack-schema.mjs";
+import { levelFor, newWant } from "../v2/card-game/want.mjs";
+import { homeOf } from "../v2/card-game/resident-home.mjs";
+import { movesTo, reachable } from "../v2/card-game/world/routing.mjs";
+import { fateTraits } from "../v2/card-game/world/forms.mjs";
+import { farthestPlace } from "../v2/card-game/world/last-walk.mjs";
+import { exits } from "../v2/card-game/world/geography.mjs";
+
+const walker = "greek-rhapsode",
+  pack = packPeople[walker].packId,
+  home = "greek-harbor";
+const original = structuredClone(packPeople[walker]);
+const restore = () => {
+  for (const key of Object.keys(packPeople[walker])) delete packPeople[walker][key];
+  Object.assign(packPeople[walker], structuredClone(original));
+};
+const lastForm = { senses: ["blind"], expression: "emoji", unbelieved: true, exile: true, lastWalk: true };
+const world = (seed = 17) => {
+  Object.assign(packPeople[walker], {
+    home,
+    levelAtHome: true,
+    poses: [{ portrait: original.portrait, requires: [{ kind: "level", actor: walker, min: 3 }], ...lastForm }],
+  });
+  const s = createWorld({ seed });
+  s.actors.vale.place = "pond";
+  const xp = [...Array(40).keys()].find((n) => levelFor(n) === 3);
+  Object.assign(s.actors[walker], { place: home, xp, level: 2, want: newWant("place", "greek-well", 0) });
+  return s;
+};
+const wait = (s) => {
+  const result = play(s, legalActions(s).find((a) => a.kind === "wait"));
+  expect(result.ok, result.error).toBe(true);
+  return result.state;
+};
+const walk = (s) => {
+  const stops = [];
+  for (let i = 0; i < 400 && !s.actors[walker].fate; i++) {
+    const before = s.actors[walker].place;
+    s = wait(s);
+    if (s.actors[walker].place !== before) stops.push(s.actors[walker].place);
+  }
+  return { s, stops };
+};
+const doomedBy = (s) => Object.keys(s.actors).filter((id) => s.actors[id].doom?.by === walker).sort();
+
+describe("last walk", () => {
+  afterEach(restore);
+
+  it("sets out for the place farthest from home, picked by seed", () => {
+    const s = wait(world());
+    const goal = s.actors[walker].exile;
+    expect(goal).toBe(farthestPlace(s, walker, exits));
+    expect(homeOf(walker, s)).toBe(goal);
+    expect(s.actors[walker].homeward).toBe(true);
+    const far = movesTo(s, walker, goal);
+    expect(far).toBeGreaterThan(1);
+    for (const place of reachable(s, walker)) expect(movesTo(s, walker, place)).toBeLessThanOrEqual(far);
+    expect(wait(world()).actors[walker].exile).toBe(goal);
+    const ties = reachable(s, walker).filter((place) => movesTo(s, walker, place) === far);
+    for (const seed of [1, 2, 3, 4]) expect(ties).toContain(wait(world(seed)).actors[walker].exile);
+  });
+
+  it("prophesies a death at each stop and dies on arrival", () => {
+    const { s, stops } = walk(wait(world()));
+    const goal = s.actors[walker].exile;
+    expect(stops.at(-1)).toBe(goal);
+    expect(s.actors[walker].fate).toMatchObject({ state: "shade", place: goal });
+    expect(s.actors[walker].want).toBeNull();
+    const ways = new Set(stops.slice(0, -1).filter((place) => place !== home));
+    expect(ways.size).toBeGreaterThan(0);
+    expect(doomedBy(s)).toHaveLength(ways.size);
+    for (const id of doomedBy(s)) expect(s.actors[id].doom).toMatchObject({ want: true });
+    expect(homeOf(walker, s)).toBe(goal);
+  });
+
+  it("carries every fate that fits together", () => {
+    const s = wait(world());
+    expect(fateTraits(s, walker)).toMatchObject(lastForm);
+    const tiresias = packPeople["greek-tiresias"].poses.find((pose) => pose.lastWalk);
+    expect(tiresias).toMatchObject({ ...lastForm, requires: [{ kind: "level", tier: "mythic" }] });
+    expect(tiresias.mad).toBeUndefined();
+  });
+
+  it("checks lastWalk in the pack schema", () => {
+    const definition = structuredClone(packDefinition(pack));
+    const problems = () =>
+      packProblems(definition, hub, Object.keys(packPlaces), Object.keys(packThings)).filter((p) => /rhapsode/u.test(p));
+    const person = definition.avatars[walker];
+    const form = (keys) => (person.poses = [{ portrait: original.portrait, requires: [{ kind: "level", actor: walker, min: 3 }], ...keys }]);
+    form(lastForm);
+    expect(problems()).toEqual([]);
+    for (const bad of [{ lastWalk: true }, { exile: true, lastWalk: false }]) {
+      form(bad);
+      expect(problems().length).toBeGreaterThan(0);
+    }
+  });
+});

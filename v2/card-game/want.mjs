@@ -30,6 +30,7 @@ import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fates.mjs";
+import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf } from "./resident-home.mjs";
 import {
   arcanaLevel,
@@ -98,7 +99,7 @@ export const levelReturnHome = (s, id) =>
   packPeople[id]?.levelAtHome && !s.actors[id].fate && levelFor(s.actors[id].xp) > rankAt(s, id)
     ? formHome(s, id) ?? packPeople[id].home
     : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf(id, s) : null;
-export function settleHomeLevels(s) {
+export function settleHomeLevels(s, exits) {
   for (const id of Object.keys(s.actors)) {
     const home = levelReturnHome(s, id);
     if (
@@ -111,6 +112,7 @@ export function settleHomeLevels(s) {
   }
   settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
   settleProphecy(s, { level: levelOf, rank: (key) => mixed(runHash(s, key)), home: (w, id) => homeOf(id, w) });
+  settleLastWalk(s, levelOf, exits);
   settleCurses(s, levelOf);
 }
 export const rankXp = (r) => (r * (r - 1)) / 2;

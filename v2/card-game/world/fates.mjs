@@ -3,7 +3,7 @@ import { runHash } from "../pack-rules.mjs";
 import { levelTier } from "../level-tiers.mjs";
 
 export const WELL_TRAVELLED = 6;
-const seeded = (s, key, ids) =>
+export const seeded = (s, key, ids) =>
   ids
     .map((id) => [runHash(s, `${key}:${id}`), id])
     .sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
@@ -41,7 +41,7 @@ export function friendToFight(s, id) {
 }
 
 export function turnForm(s, id, a, form) {
-  if (form.exile && !Object.hasOwn(a, "exile")) a.exile = exileHome(s, id);
+  if (form.exile && !form.lastWalk && !Object.hasOwn(a, "exile")) a.exile = exileHome(s, id);
   const foe = form.mad && friendToFight(s, id);
   if (foe) a.want = { kind: "person", target: foe, since: s.turn, refusals: 0, step: { verb: "attack" } };
 }
