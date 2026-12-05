@@ -35,7 +35,7 @@ describe("sealed Greek ways after a commitment", () => {
       .act("ask", { item: "greek-household-token" })
       .move("sanctuary").give("household-token", "ismene")
       .creonWrit()
-      .move("gate").waitFor("guard").give("creon-writ", "guard").waitForDeparture("guard", "gate")
+      .move("gate").waitForDeparture("guard", "gate")
       .move("battlefield", "cithaeron", "eleusis", "attic-farm");
     walked.s.items[`greek-${WINE}`].holder = "vale";
     walked.s.usedUp = walked.s.usedUp.filter((id) => id !== `greek-${WINE}`);

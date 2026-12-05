@@ -6129,7 +6129,7 @@
       "id": "greek-creon-grants-writ",
       "subject": "greek-creon",
       "at": "greek-palace",
-      "text": "Ismene holds up the token. “I speak for our house, and I ask for our brother.” Creon hears her out and hands you his writ. “Give this to the guard. Let the household bury him, and let the city see it done.”",
+      "text": "Ismene holds up the token. “I speak for our house, and I ask for our brother.” Creon hears her out and hands you his writ. “Take it, and my guards stand down. Let the household bury him, and let the city see it done.”",
       "fullHandsText": "Creon holds out his writ, but your hands are full.",
       "humanOnly": true,
       "requires": [
