@@ -129,6 +129,17 @@ describe("Wine is pressed after the previous stock is consumed", () => {
     sound(world);
   });
 
+  it.each(["greek-truce-wine", "greek-unmixed-wine", "greek-corinth-amphora"])(
+    "counts existing %s as live Wine stock",
+    (stock) => {
+      const world = press(fixture(stock, "mara"));
+      expect(world.items[stock].holder).toBe("mara");
+      expect(liveWine(world)).toEqual([stock]);
+      expect(usedUp(world, PRESSED)).toBe(true);
+      sound(world);
+    },
+  );
+
   it("keeps valid existing duplicates without producing a third stock", () => {
     const before = fixture();
     bringBack(before, PRESSED, "mara");
@@ -186,5 +197,47 @@ describe("Wine is pressed after the previous stock is consumed", () => {
     expect(usedUp(once.world, PRESSED)).toBe(true);
     expect(wineProductionReady(once.world)).toBe(false);
     sound(once.world);
+  });
+
+  it("lets another shared traveler press the replacement after a Drink", () => {
+    const created = dispatchShared({
+      op: "create",
+      save: encodeSave(fixture()),
+    });
+    expect(created.ok, created.error).toBe(true);
+    const before = created.world;
+    before.actors.mara.place = HOME;
+    before.actors.mara.visited.push(HOME);
+    before.items[GRAPES].holder = "mara";
+    const common = { claimed: ["vale", "mara"], present: ["vale", "mara"] };
+    const play = (world, actor, kind, item) => {
+      const view = dispatchShared({ ...common, op: "view", world, actor });
+      const action = view.actions.find(
+        (entry) => entry.kind === kind && entry.item === item && !entry.target,
+      );
+      const drop = view.actions.find(
+        (entry) =>
+          entry.kind === kind && entry.item === item && entry.target === HOME,
+      );
+      expect(action || drop).toBeDefined();
+      const request = {
+        ...common,
+        op: "play",
+        world,
+        actor,
+        action: (action || drop).key,
+      };
+      const result = dispatchShared(request);
+      expect(result.ok, result.error).toBe(true);
+      expect(dispatchShared(request).world).toEqual(result.world);
+      return result.world;
+    };
+    let world = play(created.world, "vale", "eat", WINE);
+    expect(usedUp(world, WINE)).toBe(true);
+    expect(wineProductionReady(world)).toBe(true);
+    world = play(reload(world), "mara", "drop", GRAPES);
+    expect(liveWine(world)).toEqual([PRESSED]);
+    expect(world.items[PRESSED].holder).toBe(HOME);
+    sound(world);
   });
 });

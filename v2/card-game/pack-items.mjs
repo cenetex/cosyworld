@@ -125,10 +125,8 @@ export function craftSupplies(s, id, offered) {
   return slots;
 }
 
-// Its maker, standing at its home, makes it on the play that gives her, or
-// lays down there, the last thing it consumes, once every one is in her
-// hands or lying loose there: those are consumed, and it unlocks. Unlocking
-// is a play, as eating is a choice (owner, 2026-11-04; reversible).
+// At its home, a recipe consumes the final offered input once all supplies
+// are ready. An NPC accepts gifts or Drops; a place recipe requires a Drop.
 export function settleCrafting(s, a, nameOf, log) {
   for (const id of lockedThings) {
     const { home, locked } = packThings[id],
@@ -154,7 +152,7 @@ export function settleCrafting(s, a, nameOf, log) {
     const used = consumedIds.map((copy) => the(nameOf(copy)));
     const performer = placeMaker ? a.actor : locked.by;
     log(
-      `${nameOf(performer)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf(home)}` : ""}. ${capital(the(nameOf(id)))} is ready.`,
+      `${nameOf(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf(home)}` : ""}. ${capital(the(nameOf(id)))} is ready.`,
       home,
       {
         actorId: performer,
