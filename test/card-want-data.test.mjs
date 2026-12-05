@@ -75,6 +75,11 @@ describe("want data", () => {
         target: "greek-courtyard",
         step: { verb: "lay", items: ["greek-water-jar"] },
       },
+      "greek-story-aristophanes-acharnians-first": {
+        kind: "place",
+        target: "greek-acharnae",
+        step: { verb: "lay", items: ["greek-grapes"] },
+      },
       // Myrto makes the provisions and wants to eat them at Piraeus.
       "greek-shipmaster": {
         kind: "item",

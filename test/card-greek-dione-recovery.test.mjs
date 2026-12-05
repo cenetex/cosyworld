@@ -5,6 +5,7 @@ import { decodeSave, encodeSave, exits } from "../v2/card-game/world.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
+import { handOver } from "./helpers/greek-objects.mjs";
 
 const PACK = "greek-drama";
 const COURTYARD = "greek-courtyard";
@@ -33,6 +34,10 @@ const WINE = "greek-wine-skin";
 function takeWine(t) {
   t.move(COURTYARD);
   for (let n = 0; n < 192 && packPeople[t.s.items[WINE].holder]?.watchItem; n++) t.act("wait");
+  if (t.s.usedUp.includes(WINE)) {
+    t.s = handOver(t.s, WINE);
+    return t;
+  }
   const holder = t.s.items[WINE].holder;
   return t.s.actors[holder]
     ? t.act("ask", { item: WINE, target: holder })

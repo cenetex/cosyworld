@@ -217,6 +217,7 @@ describe("Greek supplies", () => {
 
     at(t, HARBOR);
     t.s.items[FIGS].holder = MYRTO;
+    t.s.usedUp = t.s.usedUp.filter((id) => id !== WINE);
     t.s.items[WINE].holder = MYRTO;
     expect(t.s.usedUp).toContain(PROVISIONS);
     t.drop(BREAD);
@@ -308,6 +309,7 @@ describe("Greek supplies", () => {
     t.s.usedUp = t.s.usedUp.filter((id) => id !== BREAD);
     t.s.items[BREAD].holder = "vale";
     t.s.items[FIGS].holder = MYRTO;
+    t.s.usedUp = t.s.usedUp.filter((id) => id !== WINE);
     t.s.items[WINE].holder = MYRTO;
     t.drop(BREAD);
     const old = revision40(t.s);

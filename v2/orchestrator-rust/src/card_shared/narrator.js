@@ -2430,7 +2430,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 81,
+        revision: 82,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -7518,6 +7518,19 @@
               ]
             },
             standoffs: false,
+            values: {
+              "greek-grapes": 3
+            },
+            want: {
+              kind: "place",
+              target: "greek-acharnae",
+              step: {
+                verb: "lay",
+                items: [
+                  "greek-grapes"
+                ]
+              }
+            },
             seed: "Dicaeopolis asks for help with the dispute at Acharnae Market.",
             text: "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
             tastes: {
@@ -8223,11 +8236,17 @@
             name: "Wine",
             holder: "greek-courtyard",
             art: "assets/greek-drama/wine-skin.png",
-            home: "greek-courtyard",
+            home: "greek-acharnae",
             tags: [
               "drink",
               "staple"
             ],
+            locked: {
+              by: "greek-story-aristophanes-acharnians-first",
+              consumes: [
+                "greek-grapes"
+              ]
+            },
             absentReturn: true
           },
           "greek-oil-flask": {
@@ -9213,6 +9232,21 @@
             art: "assets/greek-drama/grapes.webp",
             tags: [
               "staple"
+            ],
+            returnsTo: [
+              "greek-cithaeron",
+              "greek-oeta",
+              "greek-road-athens-eleusis",
+              "greek-road-athens-marathon",
+              "greek-road-athens-piraeus",
+              "greek-road-cithaeron-eleusis",
+              "greek-road-isthmian-grove",
+              "greek-road-oeta-pass",
+              "greek-road-royal",
+              "greek-road-sacred-way",
+              "greek-road-saronic",
+              "greek-road-thebes",
+              "greek-road-troezen-coast"
             ],
             absentReturn: true
           },
@@ -30153,6 +30187,10 @@
         `item ${id} scatterOutside must be true or list distinct places outside its pack`
       );
       check(
+        i.returnsTo === void 0 || Array.isArray(i.returnsTo) && i.returnsTo.length > 0 && i.returnsTo.every((p) => owns5(places2, p)) && new Set(i.returnsTo).size === i.returnsTo.length && i.home !== void 0 && i.locked === void 0,
+        `item ${id} returnsTo needs distinct places of the pack and a raw thing with a home`
+      );
+      check(
         !["food", "drink"].some((tag) => i.tags?.includes(tag)) || owns5(places2, i.home),
         `item ${id} is food or drink, so it needs a home to go back to`
       );
@@ -31161,6 +31199,7 @@
           "sealed",
           "reservedUntil",
           "recoverTo",
+          "returnsTo",
           "scatterOutside",
           "legend",
           "refuels",

@@ -195,7 +195,8 @@ describe("a want on a thing that can never come back", () => {
         .find(
           (id) =>
             entityActive(world, id) &&
-            Object.hasOwn(makers, world.actors[id].want?.target ?? ""),
+            Object.hasOwn(makers, world.actors[id].want?.target ?? "") &&
+            usedUp(world, world.actors[id].want.target),
         );
       expect(id).toBeTruthy();
       const made = world.actors[id].want.target;
