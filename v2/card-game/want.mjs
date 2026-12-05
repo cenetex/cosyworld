@@ -410,6 +410,9 @@ export function wantCandidates(
   const afield = (place) =>
     place !== a.place &&
     (roams ? within(place) : !world || api.worldOf(place) === world);
+  const sought = Object.entries(s.actors)
+    .filter(([id, other]) => id !== actor && !api.player?.(id) && other.want?.kind === "item")
+    .map(([, other]) => other.want);
   const free = Object.keys(s.items).filter((id) => {
     const owner = api.rootHolder(id);
     const person = Object.hasOwn(s.actors, owner);
@@ -420,6 +423,7 @@ export function wantCandidates(
       entityActive(s, owner) &&
       afield(s.actors[owner].place) &&
       !matchesWantedItem(s.actors[owner].want, id) &&
+      !sought.some((want) => matchesWantedItem(want, id)) &&
       api.valueOf(actor, id) > floor &&
       (wide || !api.obtainable || api.obtainable(actor, id))
     );
