@@ -29,7 +29,7 @@ fn cached_bytecode_answers_byte_for_byte_like_a_fresh_parse_across_interleaved_w
     let versions = [
         engine::version().to_string(),
         format!("full-card-world/{FLOOR}"),
-        "full-card-world/203".to_string(),
+        format!("full-card-world/{}", FLOOR + 1),
     ];
     let cases: Vec<(&str, &'static str, String)> = versions
         .iter()

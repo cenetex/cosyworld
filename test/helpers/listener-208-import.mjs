@@ -1,17 +1,20 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 export function listener208Import(done = false) {
-  const content = execFileSync("git", ["show",
-    "e953dd2aedaaf82ebebe030c13fcdbb7009c284b:v2/orchestrator-rust/src/card_shared/content.json",
-  ], { encoding: "utf8", maxBuffer: 64 << 20 });
+  const show = (path) =>
+    execFileSync("git", ["show", `e953dd2aedaaf82ebebe030c13fcdbb7009c284b:${path}`], {
+      encoding: "utf8",
+      maxBuffer: 64 << 20,
+    });
+  const content = show("v2/orchestrator-rust/src/card_shared/content.json");
   const catalog = JSON.parse(content);
   const runtime = vm.createContext({ structuredClone, cardContent: catalog });
-  vm.runInContext(readFileSync(new URL(
-    "../../v2/orchestrator-rust/src/card_shared/engine-v208.js", import.meta.url,
-  ), "utf8"), runtime);
+  vm.runInContext(
+    show("v2/orchestrator-rust/src/card_shared/engine-v208.js"),
+    runtime,
+  );
   const dispatch = (request) => JSON.parse(runtime.cardShared(JSON.stringify(request)));
   let world = dispatch({ op: "create", seed: 23 }).world;
   const context = { actor: "vale", claimed: ["vale"], present: ["vale"] };

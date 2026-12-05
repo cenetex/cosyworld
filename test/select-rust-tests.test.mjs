@@ -115,7 +115,10 @@ describe("fast check Rust test selection", () => {
   });
 
   it("runs a changed module, the module that embeds a bundle, and every table reader", () => {
-    expect(pick(`${SRC}/card_shared/engine-v187.js`)).toEqual([
+    const pinnedFloor = Object.keys(
+      JSON.parse(readFileSync(`${SRC}/card_shared/rules.json`, "utf8")),
+    )[0];
+    expect(pick(`${SRC}/card_shared/engine-v${pinnedFloor}.js`)).toEqual([
       "card_shared::engine::",
     ]);
     expect(pick(`${SRC}/card_shared/narrator.js`)).toEqual([

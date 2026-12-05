@@ -1,5 +1,5 @@
 use super::js_bridge_tests::played_save;
-use super::{content, engine, full_store, full_world::World, now, store};
+use super::{content, engine, full_floor::FLOOR, full_store, full_world::World, now, store};
 use serde_json::{json, Value};
 
 fn fixture(name: &str, world: &World) -> (std::path::PathBuf, rusqlite::Connection, String) {
@@ -278,32 +278,36 @@ fn a_busy_played_world_plays_well_inside_the_deadline() {
     }
     eprintln!("busy played world: slowest play {slowest:?}");
     assert!(slowest < std::time::Duration::from_millis(1500));
-    let historical_version = "full-card-world/235";
-    let historical_content = include_str!("../../../../test/fixtures/card-content-rules-235.json");
-    let historical_hash = content::hash(historical_content);
-    let c = rusqlite::Connection::open_in_memory().unwrap();
-    full_store::schema(&c).unwrap();
-    c.execute(
-        "INSERT INTO card_full_packs(hash,revision,content) VALUES(?,?,?)",
-        rusqlite::params![historical_hash, historical_version, historical_content],
-    )
-    .unwrap();
-    content::preload(&c, &historical_hash).unwrap();
-    let historical_game = engine::reduce_pack(
-        historical_version,
-        Some(&historical_hash),
-        json!({"op":"create","seed":9,"history":true}),
-    )
-    .unwrap();
-    let current = World::create(Some(&save)).unwrap();
-    let historical = World {
-        version: historical_version.into(),
-        game: historical_game["world"].clone(),
-        claimed: [0; 8],
-        present: [0; 8],
-        pack: Some(historical_hash),
-    };
-    for mut world in [historical, current] {
+    let mut worlds = Vec::new();
+    if FLOOR <= 235 {
+        let historical_version = "full-card-world/235";
+        let historical_content =
+            include_str!("../../../../test/fixtures/card-content-rules-235.json");
+        let historical_hash = content::hash(historical_content);
+        let c = rusqlite::Connection::open_in_memory().unwrap();
+        full_store::schema(&c).unwrap();
+        c.execute(
+            "INSERT INTO card_full_packs(hash,revision,content) VALUES(?,?,?)",
+            rusqlite::params![historical_hash, historical_version, historical_content],
+        )
+        .unwrap();
+        content::preload(&c, &historical_hash).unwrap();
+        let historical_game = engine::reduce_pack(
+            historical_version,
+            Some(&historical_hash),
+            json!({"op":"create","seed":9,"history":true}),
+        )
+        .unwrap();
+        worlds.push(World {
+            version: historical_version.into(),
+            game: historical_game["world"].clone(),
+            claimed: [0; 8],
+            present: [0; 8],
+            pack: Some(historical_hash),
+        });
+    }
+    worlds.push(World::create(Some(&save)).unwrap());
+    for mut world in worlds {
         world.claimed[0] = 1;
         world.present[0] = 1;
         let (mut slowest, mut total) = (std::time::Duration::ZERO, std::time::Duration::ZERO);
