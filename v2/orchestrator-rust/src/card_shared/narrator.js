@@ -2436,7 +2436,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 79,
+        revision: 80,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4353,7 +4353,8 @@
                   }
                 ],
                 next: true,
-                becomes: "greek-tiresias"
+                becomes: "greek-tiresias",
+                lays: "blind"
               },
               {
                 portrait: "assets/greek-drama/chthonic-ismene.png",
@@ -28937,7 +28938,8 @@
   // v2/card-game/pack-schema-forms.mjs
   var castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
   var castListOk = (ids5, known) => Array.isArray(ids5) && ids5.length >= 2 && ids5.length <= 8 && new Set(ids5).size === ids5.length && ids5.every((id) => known(id) || castIds.includes(id));
-  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk"];
+  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk", "lays"];
+  var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
   var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
@@ -28948,7 +28950,7 @@
   }
   function poseFormOk(p, { place, seed, want, avatar }) {
     if (!isForm(p)) return true;
-    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
   }
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
@@ -28969,6 +28971,75 @@
     const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
     return curses.length ? Object.assign({}, ...curses.map((fate) => CURSE_FORMS[canonicalFate(fate)])) : null;
   };
+
+  // v2/card-game/world/fate-cards.mjs
+  var DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
+  var FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
+  var SCATTERED = [...humanAvatars, ...fateAvatars].filter((a) => a.scatters).map((a) => a.id);
+  function formFates(form) {
+    if (!form) return [];
+    const fates = [];
+    if (form.senses?.includes("blind")) fates.push("blind");
+    if (form.fate === "shade" || form.lastWalk) fates.push("death");
+    if (form.expression === "movement") fates.push("mute");
+    if (form.exile) fates.push("exile");
+    if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
+    if (form.mad) fates.push("mad");
+    return fates;
+  }
+  var walked = (actor2) => Boolean(actor2?.lastWalk) && Object.hasOwn(actor2, "exile");
+  function activeFates(world, id) {
+    const actor2 = world.actors[id];
+    const fates = formFates(residentForm(world, id)).filter((fate) => fate !== "death" || !walked(actor2));
+    fates.push(...Object.keys(actor2.curses ?? {}));
+    if (actor2.doom || actor2.fate) fates.push("death");
+    return fates;
+  }
+  var bearers = (s) => Object.keys(s.actors).filter((id) => Array.isArray(s.actors[id].fateStack)).sort();
+  var heldFate = (s, id, fate) => activeFates(s, id).includes(fate) || Object.hasOwn(s.actors[id].fateCards ?? {}, fate);
+  var fateComing = (s, id, fate) => bearers(s).some((bearer) => s.actors[bearer].fateStack.some((card) => card.for === id && card.fate === fate));
+  var holdsFate = (s, id, fate) => heldFate(s, id, fate) || fateComing(s, id, fate);
+  var fateAvatarOf = (s, fate) => Array.isArray(s.actors[FATE_AVATAR[fate]]?.fateStack) ? FATE_AVATAR[fate] : null;
+  function drawFate(s, bearer) {
+    const open = Object.keys(s.actors).filter((id2) => id2 !== bearer && !s.actors[id2].fate && !dormant(s, id2)).flatMap((id2) => CURSES.filter((fate2) => id2 !== FATE_AVATAR[fate2] && !holdsFate(s, id2, fate2)).map((fate2) => `${fate2}:${id2}`));
+    const drawn = seeded(s, `fated:${bearer}:${s.turn}:${s.actors[bearer].fateStack.length}`, open);
+    if (!drawn) return;
+    const [fate, id] = drawn.split(":");
+    s.actors[bearer].fateStack.push({ fate, for: id, by: bearer, turn: s.turn });
+  }
+  function installFates(s) {
+    for (const id of [...DRAWERS, ...Object.values(FATE_AVATAR)]) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
+    for (const [id, a] of Object.entries(s.actors ?? {})) {
+      const curse = a.curse;
+      if (!curse) continue;
+      delete a.curse;
+      const fate = canonicalFate(curse.fate);
+      if (Object.hasOwn(curse, "landed")) (a.curses ??= {})[fate] ??= { by: curse.by, turn: curse.landed };
+      else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate))
+        s.actors[fateAvatarOf(s, fate)].fateStack.push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
+    }
+    for (const id of DRAWERS) if (s.actors?.[id]?.fateStack?.length === 0) drawFate(s, id);
+  }
+  var turnOk = (world, turn) => Number.isSafeInteger(turn) && turn >= 0 && turn <= world.turn;
+  var plain = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+  function validFateCards(world, id) {
+    const actor2 = world.actors[id];
+    if (actor2.curse !== void 0) return false;
+    if (["scattered", "delivered"].some((key2) => actor2[key2] !== void 0 && !(Number.isSafeInteger(actor2[key2]) && actor2[key2] >= 0))) return false;
+    if (actor2.curses !== void 0 && (!plain(actor2.curses) || Object.entries(actor2.curses).some(([fate, c]) => !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
+      return false;
+    if (actor2.fateStack !== void 0 && (!Array.isArray(actor2.fateStack) || actor2.fateStack.some((card) => !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) || typeof card.by !== "string" || !turnOk(world, card.turn))))
+      return false;
+    const cards = actor2.fateCards;
+    if (cards === void 0) return true;
+    if (!plain(cards)) return false;
+    const active = activeFates(world, id);
+    return Object.entries(cards).every(
+      ([fate, turn]) => CURSES.includes(fate) && turnOk(world, turn) && (active.includes(fate) || wasOf(world, id).some(
+        (source2) => packPeople[source2]?.poses?.some((pose) => formFates(pose).includes(fate))
+      ))
+    );
+  }
 
   // v2/card-game/world/forms.mjs
   var tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
@@ -29491,75 +29562,6 @@
     ));
   }
 
-  // v2/card-game/world/fate-cards.mjs
-  var DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
-  var FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
-  var SCATTERED = [...humanAvatars, ...fateAvatars].filter((a) => a.scatters).map((a) => a.id);
-  function formFates(form) {
-    if (!form) return [];
-    const fates = [];
-    if (form.senses?.includes("blind")) fates.push("blind");
-    if (form.fate === "shade" || form.lastWalk) fates.push("death");
-    if (form.expression === "movement") fates.push("mute");
-    if (form.exile) fates.push("exile");
-    if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
-    if (form.mad) fates.push("mad");
-    return fates;
-  }
-  var walked = (actor2) => Boolean(actor2?.lastWalk) && Object.hasOwn(actor2, "exile");
-  function activeFates(world, id) {
-    const actor2 = world.actors[id];
-    const fates = formFates(residentForm(world, id)).filter((fate) => fate !== "death" || !walked(actor2));
-    fates.push(...Object.keys(actor2.curses ?? {}));
-    if (actor2.doom || actor2.fate) fates.push("death");
-    return fates;
-  }
-  var bearers = (s) => Object.keys(s.actors).filter((id) => Array.isArray(s.actors[id].fateStack)).sort();
-  var heldFate = (s, id, fate) => activeFates(s, id).includes(fate) || Object.hasOwn(s.actors[id].fateCards ?? {}, fate);
-  var fateComing = (s, id, fate) => bearers(s).some((bearer) => s.actors[bearer].fateStack.some((card) => card.for === id && card.fate === fate));
-  var holdsFate = (s, id, fate) => heldFate(s, id, fate) || fateComing(s, id, fate);
-  var fateAvatarOf = (s, fate) => Array.isArray(s.actors[FATE_AVATAR[fate]]?.fateStack) ? FATE_AVATAR[fate] : null;
-  function drawFate(s, bearer) {
-    const open = Object.keys(s.actors).filter((id2) => id2 !== bearer && !s.actors[id2].fate && !dormant(s, id2)).flatMap((id2) => CURSES.filter((fate2) => id2 !== FATE_AVATAR[fate2] && !holdsFate(s, id2, fate2)).map((fate2) => `${fate2}:${id2}`));
-    const drawn = seeded(s, `fated:${bearer}:${s.turn}:${s.actors[bearer].fateStack.length}`, open);
-    if (!drawn) return;
-    const [fate, id] = drawn.split(":");
-    s.actors[bearer].fateStack.push({ fate, for: id, by: bearer, turn: s.turn });
-  }
-  function installFates(s) {
-    for (const id of [...DRAWERS, ...Object.values(FATE_AVATAR)]) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
-    for (const [id, a] of Object.entries(s.actors ?? {})) {
-      const curse = a.curse;
-      if (!curse) continue;
-      delete a.curse;
-      const fate = canonicalFate(curse.fate);
-      if (Object.hasOwn(curse, "landed")) (a.curses ??= {})[fate] ??= { by: curse.by, turn: curse.landed };
-      else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate))
-        s.actors[fateAvatarOf(s, fate)].fateStack.push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
-    }
-    for (const id of DRAWERS) if (s.actors?.[id]?.fateStack?.length === 0) drawFate(s, id);
-  }
-  var turnOk = (world, turn) => Number.isSafeInteger(turn) && turn >= 0 && turn <= world.turn;
-  var plain = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
-  function validFateCards(world, id) {
-    const actor2 = world.actors[id];
-    if (actor2.curse !== void 0) return false;
-    if (["scattered", "delivered"].some((key2) => actor2[key2] !== void 0 && !(Number.isSafeInteger(actor2[key2]) && actor2[key2] >= 0))) return false;
-    if (actor2.curses !== void 0 && (!plain(actor2.curses) || Object.entries(actor2.curses).some(([fate, c]) => !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
-      return false;
-    if (actor2.fateStack !== void 0 && (!Array.isArray(actor2.fateStack) || actor2.fateStack.some((card) => !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) || typeof card.by !== "string" || !turnOk(world, card.turn))))
-      return false;
-    const cards = actor2.fateCards;
-    if (cards === void 0) return true;
-    if (!plain(cards)) return false;
-    const active = activeFates(world, id);
-    return Object.entries(cards).every(
-      ([fate, turn]) => CURSES.includes(fate) && turnOk(world, turn) && (active.includes(fate) || wasOf(world, id).some(
-        (source2) => packPeople[source2]?.poses?.some((pose) => formFates(pose).includes(fate))
-      ))
-    );
-  }
-
   // v2/card-game/world/office.mjs
   var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
   var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
@@ -29878,7 +29880,7 @@
     const whole6 = (n) => Number.isSafeInteger(n) && n >= 0 && n <= s.turn;
     const list = (v, of) => Array.isArray(v) && v.length <= 64 && new Set(v).size === v.length && v.every((x) => Object.hasOwn(of, x));
     const most = startXp(id) + (a.carried ?? 0) + s.turn * 8 + (humanAvatarIds.includes(id) ? 0 : rankXp(rankOf(LEVEL_CAP))) + Object.values(s.opened || {}).filter((who) => who.includes?.(id)).length;
-    return Number.isSafeInteger(a.xp) && a.xp >= 0 && (a.carried === void 0 || Number.isSafeInteger(a.carried) && a.carried >= 0) && (a.level === void 0 || Number.isSafeInteger(a.level) && a.level >= 1 && a.level <= levelFor(most)) && a.xp <= most && (a.metTurn === void 0 || whole6(a.metTurn)) && validUnder(s, id) && validClosed(s, a) && (a.completedQuest === void 0 || validCompletion(s, id, a.completedQuest)) && a.questRewards === void 0 && (a.content === void 0 || a.content === true) && (a.glimpse === void 0 || validGlimpse(a.glimpse)) && a.halfwayIssued === void 0 && (a.gaveUp === void 0 || a.gaveUp && Object.keys(a.gaveUp).length === 2 && typeof a.gaveUp.target === "string" && whole6(a.gaveUp.turn)) && list(a.talked, s.actors) && (a.foreseen === void 0 || list(a.foreseen, s.actors)) && a.heard === void 0 && validTold(s, id) && validRumours(s, id) && validOffered(s, id) && !a.talked.includes(id) && Array.isArray(a.visited) && (a.want === null || validQuest(s, id, a.want));
+    return Number.isSafeInteger(a.xp) && a.xp >= 0 && (a.carried === void 0 || Number.isSafeInteger(a.carried) && a.carried >= 0) && (a.level === void 0 || Number.isSafeInteger(a.level) && a.level >= 1 && a.level <= levelFor(most)) && a.xp <= most && (a.metTurn === void 0 || whole6(a.metTurn)) && validUnder(s, id) && validClosed(s, a) && (a.completedQuest === void 0 || validCompletion(s, id, a.completedQuest)) && a.questRewards === void 0 && (a.content === void 0 || a.content === true) && (a.glimpse === void 0 || validGlimpse(a.glimpse)) && a.halfwayIssued === void 0 && (a.gaveUp === void 0 || a.gaveUp && Object.keys(a.gaveUp).length === 2 && typeof a.gaveUp.target === "string" && whole6(a.gaveUp.turn)) && list(a.talked, s.actors) && (a.foreseen === void 0 || list(a.foreseen, s.actors)) && (a.gift === void 0 || Object.hasOwn(s.actors, a.gift) && a.gift !== id) && a.heard === void 0 && validTold(s, id) && validRumours(s, id) && validOffered(s, id) && !a.talked.includes(id) && Array.isArray(a.visited) && (a.want === null || validQuest(s, id, a.want));
   }
   function validCompletion(s, id, done) {
     return Boolean(done && Object.keys(done).sort().join() === "by,turn,want" && Object.hasOwn(s.actors, done.by) && Number.isSafeInteger(done.turn) && done.turn >= done.want?.since && done.turn <= s.turn && done.want?.step?.verb === "call" && validQuest(s, id, done.want));
