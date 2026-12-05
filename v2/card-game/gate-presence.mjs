@@ -7,6 +7,11 @@ export const gateGuardIds = () => [...new Set([
 ])].sort();
 export const isGate = (from, to) => (life.guardable || []).some((g) =>
   (g.from === from && g.to === to) || (g.from === to && g.to === from));
+export function arriveAt(a, from, to) {
+  a.place = to;
+  if (gatePost(to)) a.cameFrom = from;
+  else delete a.cameFrom;
+}
 export const gatePost = (place) => (life.guardable || []).find((g) => g.from === place) ?? null;
 export function gateHeld(s, place, to, traveller = null) {
   const gate = gatePost(place), back = s.actors[traveller]?.cameFrom;

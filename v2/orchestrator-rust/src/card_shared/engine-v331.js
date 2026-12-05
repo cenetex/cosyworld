@@ -1333,6 +1333,11 @@
     ...packDefinitions.flatMap((p) => Object.values(p.factions || {}).map((f) => f.guard).filter(Boolean))
   ])].sort();
   var isGate = (from, to) => (world_life_default.guardable || []).some((g) => g.from === from && g.to === to || g.from === to && g.to === from);
+  function arriveAt(a, from, to) {
+    a.place = to;
+    if (gatePost(to)) a.cameFrom = from;
+    else delete a.cameFrom;
+  }
   var gatePost = (place2) => (world_life_default.guardable || []).find((g) => g.from === place2) ?? null;
   function gateHeld(s, place2, to, traveller = null) {
     const gate = gatePost(place2), back = s.actors[traveller]?.cameFrom;
@@ -7282,6 +7287,7 @@
   function validGuard(s, places2) {
     guardData();
     for (const [id, a] of Object.entries(s.actors)) {
+      if (a.cameFrom !== void 0 && !Object.hasOwn(places2, a.cameFrom)) return false;
       if (a.guarding === void 0) continue;
       const posts = humanAvatar(id) ? [] : guardPosts(id);
       const gate = residentGuards.includes(id) && (world_life_default.guardable || []).some((p) => p.from === a.place && p.to === a.guarding);
@@ -12095,9 +12101,7 @@
       if (own3 && own3.home.id === from && s.items[own3.item.id]?.holder === actor)
         s.items[own3.item.id].holder = from;
       if (through) s.actors[actor].crossed += 1;
-      s.actors[actor].place = destination;
-      if (gatePost(destination)) s.actors[actor].cameFrom = from;
-      else delete s.actors[actor].cameFrom;
+      arriveAt(s.actors[actor], from, destination);
       if (!controlledByHuman(s, actor) && !transportPlace(destination) && (joined || [wantPlace(s, actor) ?? destination, homeOf2(actor, s)].includes(destination)))
         startDwell2(s, actor);
       for (const id of carried3(s, actor).filter((id2) => entityActive(s, id2)))
@@ -13451,7 +13455,7 @@
       if (!validFateCards(s, id)) fail(`actor:${id}:fate-cards`);
       if (!validVisitSpeech(a, s.turn)) fail(`actor:${id}:speech`);
       if (!validTrust(s.actors, id, a.trust, actorIds3.length)) fail(`actor:${id}:trust`);
-      if (!Object.hasOwn(places, a.place) || !inPlay2(a.place) && inPlay2(id) || !Number.isSafeInteger(a.crossed) || a.cameFrom !== void 0 && !Object.hasOwn(places, a.cameFrom) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(
+      if (!Object.hasOwn(places, a.place) || !inPlay2(a.place) && inPlay2(id) || !Number.isSafeInteger(a.crossed) || a.crossed < 0 || !Number.isSafeInteger(a.lastTalk) || a.lastTalk > s.turn || a.sanctuary !== void 0 && !sanctuaries.includes(a.sanctuary) || a.sleeping !== void 0 && a.sleeping?.until === void 0 && (!a.sleeping || Object.keys(a.sleeping).sort().join() !== "place,present,since" || !Number.isSafeInteger(a.sleeping.since) || a.sleeping.since < 0 || a.sleeping.since > s.turn || s.turn - a.sleeping.since >= SLEEP_TURNS || !Object.hasOwn(places, a.sleeping.place) || !Array.isArray(a.sleeping.present) || a.sleeping.present.some(
         (x, i, all) => !actorIds3.includes(x) || i && all[i - 1] >= x
       )))
         fail(`actor:${id}:place`);

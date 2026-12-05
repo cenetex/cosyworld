@@ -9,8 +9,8 @@ import {
   humanAvatarIds,
 } from "./human-cast.mjs";
 import { life, lifeField, homeOf } from "./resident-home.mjs";
-import { gateGuardIds, gateHeld, isGate } from "./gate-presence.mjs";
-export { isGate };
+import { arriveAt, gateGuardIds, gateHeld, isGate } from "./gate-presence.mjs";
+export { arriveAt, isGate };
 import {
   factionLets,
   factionPost,
@@ -158,6 +158,7 @@ export function settleGuards(s) {
 export function validGuard(s, places) {
   guardData();
   for (const [id, a] of Object.entries(s.actors)) {
+    if (a.cameFrom !== undefined && !Object.hasOwn(places, a.cameFrom)) return false;
     if (a.guarding === undefined) continue;
     const posts = humanAvatar(id) ? [] : guardPosts(id);
     const gate = residentGuards.includes(id) &&
