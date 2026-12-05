@@ -377,7 +377,7 @@ describe("release rustc wrapper", () => {
     ).stdout;
   it("gives the orchestrator crates their real release version", () => {
     expect(wrap("cosyworld_orchestrator", "1.2.65")).toBe("1.2.65|1|2|65|");
-    expect(wrap("card_policy_lab", "2.0.1-rc.1")).toBe("2.0.1-rc.1|2|0|1|rc.1");
+    expect(wrap("cosyworld_orchestrator", "2.0.1-rc.1")).toBe("2.0.1-rc.1|2|0|1|rc.1");
   });
   it("leaves dependency crates alone", () => {
     expect(wrap("serde", "1.2.65")).toBe("0.0.0|0|0|0|");

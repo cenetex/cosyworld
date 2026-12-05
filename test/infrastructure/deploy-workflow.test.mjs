@@ -9,7 +9,6 @@ import {
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -40,13 +39,6 @@ const lonelyForestFlyConfig = readFileSync(
 );
 const dockerfile = readFileSync(
   new URL("../../Dockerfile", import.meta.url),
-  "utf8",
-);
-const cardPolicyModel = readFileSync(
-  new URL("../../models/card-policy/incumbent.cwrank", import.meta.url),
-);
-const dockerignore = readFileSync(
-  new URL("../../.dockerignore", import.meta.url),
   "utf8",
 );
 const volumeGuardPath = fileURLToPath(
@@ -118,18 +110,6 @@ describe("deploy workflow", () => {
     expect(primaryFlyConfig).toContain("force_https = true");
     expect(primaryFlyConfig).not.toContain("force_https = false");
     expect(dockerfile).toContain('ENTRYPOINT ["/app/entrypoint.sh"]');
-  });
-
-  it("ships the checksummed card ranker file", () => {
-    expect(cardPolicyModel.subarray(0, 8).toString("utf8")).toBe("CWRANK2\n");
-    expect(cardPolicyModel).toHaveLength(516);
-    expect(createHash("sha256").update(cardPolicyModel).digest("hex")).toBe(
-      "778558accea1d57cc7fbb1a169cbc2c29d37672971141e2800421c9131775cf4",
-    );
-    expect(dockerignore).toContain("!models/card-policy/**");
-    expect(dockerfile).toContain(
-      "COPY models/card-policy /app/models/card-policy",
-    );
   });
 
   it("keeps the Docker entrypoint COPY, chmod, and ENTRYPOINT destinations aligned", () => {

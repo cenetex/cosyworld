@@ -35,7 +35,6 @@ describe("a .dev release without an image", () => {
       "v2/orchestrator-rust/src/card_shared/engine.rs",
       "v2/orchestrator-rust/src/card_narrative/authored.rs",
       "v2/orchestrator-rust/src/card_shared/seat_guard.rs",
-      "models/card-policy/incumbent.cwrank",
       "scripts/compile-release-binary.sh",
     ])
       expect(imageInput(file), file).toBe(true);

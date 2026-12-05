@@ -22,7 +22,7 @@ describe("fast check Rust test selection", () => {
     const path = (f) => modules.get(`${SRC}/${f}`).join("::");
     expect(path("card_narrative/voice_eval.rs")).toBe(`${N}voice_eval`);
     expect(path("startup.rs")).toBe("startup");
-    expect(path("card_policy/ranker.rs")).toBe("card_policy::ranker");
+    expect(path("card_shared/engine.rs")).toBe("card_shared::engine");
   });
 
   it("names only real modules and derived inputs in its config", () => {
@@ -145,7 +145,6 @@ describe("fast check Rust test selection", () => {
     for (const file of [
       "v2/orchestrator-rust/Cargo.lock",
       `${SRC}/main.rs`,
-      `${SRC}/bin/card-policy-lab.rs`,
       "v2/scripts/check-rust.sh",
     ])
       expect(pick(file), file).toEqual(["card_shared::", N]);

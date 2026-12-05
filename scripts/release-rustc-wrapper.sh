@@ -9,7 +9,7 @@ for arg; do
   prev=$arg
 done
 case "$name" in
-  cosyworld_orchestrator | card_policy_lab | card_policy_mock_provider)
+  cosyworld_orchestrator)
     version="$COSYWORLD_RELEASE_VERSION"
     core="${version%%-*}"
     export CARGO_PKG_VERSION="$version"
