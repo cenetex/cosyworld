@@ -506,7 +506,8 @@ export function packProblems(
           p.backdrops.length <= 8 &&
           p.backdrops.every(
             (b) =>
-              keysOk(b, ["backdrop", "requires"]) &&
+              keysOk(b, ["backdrop", "requires", "homeBackdrop"]) &&
+              (b.homeBackdrop === undefined || (p.homeScene && mediaPathOk(pack.id, b.homeBackdrop))) &&
               mediaPathOk(pack.id, b.backdrop) &&
               Array.isArray(b.requires) &&
               b.requires.length > 0,
@@ -1832,6 +1833,7 @@ export function packProblems(
         "from",
         "to",
         "travelers",
+        "guides",
         "travel",
         "signal",
         "unlockWhen",
@@ -1863,6 +1865,9 @@ export function packProblems(
       c.from !== c.to &&
       transportDocks.includes(c.from) &&
       transportDocks.includes(c.to);
+    if (c.guides !== undefined)
+      check(c.travelers === "any" && !c.transport && castListOk(c.guides, (id) => owns(avatars, id)),
+        `${name} guides must be distinct resident avatars on a walkable crossing`);
     if (c.transport !== undefined)
       check(boardsTransport, `${name} has an invalid transport`);
     check(

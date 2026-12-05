@@ -1,37 +1,44 @@
 {
   "schemaVersion": 1,
-  "id": "shore-solar-temple",
+  "id": "divine-heights-solar-temple",
   "pack": "solar-temple",
-  "description": "The sun stair joins Empty station to the open temple gate. Travelers can walk it in either direction.",
+  "description": "A trusted angel can carry a companion from the Divine Heights to Cloud Landing. Steps under the landing lead back down.",
   "entries": [
     {
-      "joins": "hub",
-      "at": "station",
-      "arrive": "solar-sun-gate",
-      "via": "station-solar-sun-gate"
+      "joins": "greek-drama",
+      "at": "greek-divine-heights",
+      "arrive": "solar-cloud-landing",
+      "via": "divine-heights-cloud-landing"
     }
   ],
   "crossings": [
     {
-      "id": "station-solar-sun-gate",
-      "from": "station",
-      "to": "solar-sun-gate",
+      "id": "divine-heights-cloud-landing",
+      "from": "greek-divine-heights",
+      "to": "solar-cloud-landing",
       "travelers": "any",
-      "travel": "up the sun stair",
+      "guides": [
+        "solar-samael",
+        "solar-chamuel",
+        "solar-jophiel",
+        "solar-flit"
+      ],
+      "travel": "over the cloud bank",
       "requires": [],
       "scenery": {
-        "open": "Sunlight falls across a stair to the Solar Temple."
+        "open": "The angel spreads their wings. Pair them with Cloud Landing to fly up together.",
+        "closed": "A high landing shows above the clouds. A temple angel who trusts you can take you there from these heights."
       }
     },
     {
-      "id": "solar-sun-gate-station",
-      "from": "solar-sun-gate",
-      "to": "station",
+      "id": "cloud-landing-divine-heights",
+      "from": "solar-cloud-landing",
+      "to": "greek-divine-heights",
       "travelers": "any",
-      "travel": "down the sun stair",
+      "travel": "down the cloud stair",
       "requires": [],
       "scenery": {
-        "open": "The sun stair descends to Empty station."
+        "open": "A stair winds down from the landing to the Divine Heights."
       }
     }
   ]
