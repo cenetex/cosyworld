@@ -1275,7 +1275,7 @@ export function packProblems(
         "reservedUntil",
         "recoverTo",
         "scatterOutside",
-        "legend", "refuels", "combatProfile",
+        "legend", "refuels", "combatProfile", "office",
       ]) &&
         (i.combatProfile === undefined || i.combatProfile === "spear") &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
@@ -1324,6 +1324,7 @@ export function packProblems(
         (Array.isArray(i.reservedUntil) && i.reservedUntil.length > 0),
       `item ${id} reservedUntil needs a condition`,
     );
+    check(i.office === undefined || owns(places, i.office), `item ${id} office needs a place of the pack`);
     check(
       i.recoverTo === undefined || ((r) => r.length && r.every(anyPlace) && new Set(r).size === r.length)([i.recoverTo].flat()),
       `item ${id} recoverTo needs a known place`,

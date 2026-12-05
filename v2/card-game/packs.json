@@ -387,7 +387,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 72,
+      "revision": 73,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6336,6 +6336,7 @@
           "name": "Creon's Writ",
           "seed": "Creon’s written leave for the household to bury the brother.",
           "holder": "greek-creon",
+          "office": "greek-palace",
           "art": "assets/greek-drama/creon-writ.webp",
           "author": "greek-creon",
           "claims": [
@@ -6879,6 +6880,7 @@
         "greek-muster-seal": {
           "name": "Fleet Muster Seal",
           "holder": "greek-pagasae",
+          "office": "greek-pagasae",
           "art": "assets/greek-drama/muster-seal.webp",
           "seed": "A seal used to stamp the fleet’s muster orders."
         },
@@ -7240,6 +7242,7 @@
           "name": "Oracle Wreath",
           "holder": "greek-ion-court",
           "home": "greek-ion-court",
+          "office": "greek-ion-court",
           "art": "assets/greek-drama/oracle-wreath.webp",
           "seed": "A wreath a traveler wears home from an oracle.",
           "startsUsed": true,

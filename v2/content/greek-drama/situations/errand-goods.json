@@ -95,6 +95,7 @@
     "greek-muster-seal": {
       "name": "Fleet Muster Seal",
       "holder": "greek-pagasae",
+      "office": "greek-pagasae",
       "art": "assets/greek-drama/muster-seal.webp",
       "seed": "A seal used to stamp the fleet’s muster orders."
     },
