@@ -5,6 +5,8 @@ import { endStandoff } from "./standoff.mjs";
 import { DAY_TURNS, worldLife } from "../../v2/card-game/resident-home.mjs";
 import { staying } from "../../v2/card-game/world/dwell.mjs";
 
+const RETURN_WALK_TURNS = 2 * DAY_TURNS;
+
 export function playWhere(world, test, actor = "vale") {
   world = endStandoff(world);
   const action = legalActions(world, actor).find(test);
@@ -20,11 +22,9 @@ export function waitBeside(world, id, actor = "vale", limit) {
   let deadline = firstDeadline;
   while (world.turn < deadline && !beside(world, id, actor)) {
     world = playWhere(world, (a) => a.kind === "wait" && !a.sleep && !a.guards, actor);
-    // A resident can arrive for a long visit late in the wait. Honor that
-    // recorded stay once and allow two walking days to return.
     if (limit === undefined && world.turn === firstDeadline &&
         world.actors[id].place !== world.actors[actor].place && staying(world, id))
-      deadline = world.actors[id].stay.until + 2 * DAY_TURNS;
+      deadline = world.actors[id].stay.until + RETURN_WALK_TURNS;
   }
   if (!beside(world, id, actor))
     throw new Error(`${id} never came to ${world.actors[actor].place}`);
