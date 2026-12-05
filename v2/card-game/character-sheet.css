@@ -57,6 +57,14 @@ button.sheet-tarot:hover img { border-color: var(--gold); }
 .sheet-quest { margin-top: 10px; padding: 10px 12px; border-left: 2px solid #a8997666; background: #ffffff04; }
 .sheet-quest h4 { margin: 0 0 3px; color: var(--gold); font: 600 11px/1.5 system-ui, sans-serif; }
 .sheet-quest p { margin: 0; font-size: 13px; }
+.sheet-quest[data-illustrated="true"] {
+  min-height: 7.5rem;
+  padding-inline-end: 5.5rem;
+  background-image: var(--story-illustration);
+  background-repeat: no-repeat;
+  background-position: right .5rem center;
+  background-size: 4.5rem auto;
+}
 #history-dialog .inner-life { margin-top: 20px; padding-top: 16px; border-top: 1px solid #a8997633; }
 #history-dialog .inner-life h3 {
   margin: 0 0 8px; color: var(--gold); font: normal 21px/1.3 Georgia, serif;

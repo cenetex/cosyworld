@@ -3140,6 +3140,15 @@
       "phone": "assets/optimized/phone/webp/greek-drama/ajax-landing-ship-at-berth.webp",
       "phoneHash": "20cedb7bcc064a579347fd104194cfe42bb404c323ff9bd90b75f7ee6d658843"
     },
+    "assets/greek-drama/ajax-mad.webp": {
+      "sourceHash": "f353b4617acbee6b889a3be5e27f38da0b6027181aa454b169982e03974692fc",
+      "stage": "assets/greek-drama/ajax-mad.webp",
+      "stageHash": "f353b4617acbee6b889a3be5e27f38da0b6027181aa454b169982e03974692fc",
+      "card": "assets/optimized/card/webp/greek-drama/ajax-mad.webp",
+      "cardHash": "5291b811856aca0bba87c3205b66398c48ed6e807cb7174ba26ce3d8702d4877",
+      "phone": "assets/optimized/phone/webp/greek-drama/ajax-mad.webp",
+      "phoneHash": "817f516cd5db4b8e30e1b9fccf42ce5a4152536aa913270e4b3689b02e5c59b3"
+    },
     "assets/greek-drama/ajax-odysseus.png": {
       "sourceHash": "1434a77416bccea91a6b81c66eb96e00040f886a49407129c17bd6b5ccc1ab62",
       "stage": "assets/optimized/stage/png/greek-drama/ajax-odysseus.webp",
@@ -4084,6 +4093,24 @@
       "cardHash": "cb769f2ddfbbf79f4909bbe3f573421714b69b5a2653d1725e4db91e5a4f0d45",
       "phone": "assets/optimized/phone/webp/greek-drama/myrine.webp",
       "phoneHash": "4467e21edabeb3c8e4f7427f51010617425d2fa25c677b186c18de14c6f90641"
+    },
+    "assets/greek-drama/oedipus-blind.webp": {
+      "sourceHash": "8e9adcfe2d1d35c170be244886c11cb3e35c6acea70dd0e3a3b55364f8dae3e2",
+      "stage": "assets/greek-drama/oedipus-blind.webp",
+      "stageHash": "8e9adcfe2d1d35c170be244886c11cb3e35c6acea70dd0e3a3b55364f8dae3e2",
+      "card": "assets/optimized/card/webp/greek-drama/oedipus-blind.webp",
+      "cardHash": "c2b45d6c408c9f7d5b0e17c292c1069d395f51a10dfb378065344f3caa28816c",
+      "phone": "assets/optimized/phone/webp/greek-drama/oedipus-blind.webp",
+      "phoneHash": "f8ff0786557cfa8274bdf99530201f270e7ffc21da6e9ad0c02cd719e69a9220"
+    },
+    "assets/greek-drama/oedipus-exile.webp": {
+      "sourceHash": "d05ce96ad9471f470bc5229954889a9cc0e6edf25bbb8e128941556f6818f6ae",
+      "stage": "assets/greek-drama/oedipus-exile.webp",
+      "stageHash": "d05ce96ad9471f470bc5229954889a9cc0e6edf25bbb8e128941556f6818f6ae",
+      "card": "assets/optimized/card/webp/greek-drama/oedipus-exile.webp",
+      "cardHash": "7c38b68c98df132a401f52dda51936d4eeb139922f89fa8c40bb5819ff94f363",
+      "phone": "assets/optimized/phone/webp/greek-drama/oedipus-exile.webp",
+      "phoneHash": "bd893b4fb9c14c8b7ab16437ed982c001579c4cb1e85f6cd5b9171eaf2d986c2"
     },
     "assets/greek-drama/oeta-pass-day.webp": {
       "sourceHash": "e4058bfffbecf8a0b5e6e9e90035393bb54b7c065f36dc82f9ba2fbf1cdb7a95",
@@ -6866,6 +6893,15 @@
       "phone": "assets/optimized/phone/png/greek-drama/tiresias-epic-strike.webp",
       "phoneHash": "fb139f8b1e206f4d437ecf0e03bf9b4d23d7014a7464db0add817f7d4e729c4c"
     },
+    "assets/greek-drama/tiresias-exile.webp": {
+      "sourceHash": "0a6a515099ed551a22dd290aa341be3d310b31ae46ad15adc717202e0496d351",
+      "stage": "assets/greek-drama/tiresias-exile.webp",
+      "stageHash": "0a6a515099ed551a22dd290aa341be3d310b31ae46ad15adc717202e0496d351",
+      "card": "assets/optimized/card/webp/greek-drama/tiresias-exile.webp",
+      "cardHash": "56b709a1b12ea6d798c045748b9a5ee5871b0c39d1f0be65f78924b3d1f0d47d",
+      "phone": "assets/optimized/phone/webp/greek-drama/tiresias-exile.webp",
+      "phoneHash": "7f24f3b15b19c376b2338d6bc1e0a122948cbe92d62e4c4f6c643155542ccd6e"
+    },
     "assets/greek-drama/tiresias-legendary-brace.png": {
       "sourceHash": "5345c3dd2235ec5001e6fde217a5cb073e0f5475b4b5ee5b0f3d423d4a871f68",
       "stage": "assets/optimized/stage/png/greek-drama/tiresias-legendary-brace.webp",
@@ -8540,6 +8576,15 @@
       "phone": "assets/optimized/phone/png/shared/characters/ada-scarf.webp",
       "phoneHash": "9d081cf228d63595e64295a19582eea41e1724694ced8e59e9569c47574d6ff2"
     },
+    "assets/shared/characters/ada-shade.webp": {
+      "sourceHash": "791a38724d0c0c48cfd0a5584e8082d00f93995d49f8d76f40f062b6345dce41",
+      "stage": "assets/shared/characters/ada-shade.webp",
+      "stageHash": "791a38724d0c0c48cfd0a5584e8082d00f93995d49f8d76f40f062b6345dce41",
+      "card": "assets/optimized/card/webp/shared/characters/ada-shade.webp",
+      "cardHash": "0ae031f2f95e3638b4eb1fc34d0a3f84d118c68bc82123e2e0fb92dac97ca423",
+      "phone": "assets/optimized/phone/webp/shared/characters/ada-shade.webp",
+      "phoneHash": "788969739bffc4877e8b72887d36b5314afd25b25132959a36c19c8f88f48c32"
+    },
     "assets/shared/characters/ada-sleeping-scarf.webp": {
       "sourceHash": "c705c1fd6a545c39f17799ccb7f16936783980f3a9cdfd2f7fe383321afc4fc5",
       "stage": "assets/shared/characters/ada-sleeping-scarf.webp",
@@ -8576,6 +8621,15 @@
       "phone": "assets/optimized/phone/png/shared/characters/ash-scarf.webp",
       "phoneHash": "58f0e5e3d529fe11413f1ed0725bf2ce1623308a7b1f70d7c744546f22de5011"
     },
+    "assets/shared/characters/ash-shade.webp": {
+      "sourceHash": "466e7d48e97b5c9f48c501d69e0ea185a9c5636663e5c8ca8f5e5e8cd1e12daf",
+      "stage": "assets/shared/characters/ash-shade.webp",
+      "stageHash": "466e7d48e97b5c9f48c501d69e0ea185a9c5636663e5c8ca8f5e5e8cd1e12daf",
+      "card": "assets/optimized/card/webp/shared/characters/ash-shade.webp",
+      "cardHash": "a3da4eea254cd3aa11007f6dc76361530603e75b289b8113f9e8f0e659c80eb4",
+      "phone": "assets/optimized/phone/webp/shared/characters/ash-shade.webp",
+      "phoneHash": "a8780b6c9ebb80d63240857e5e23bd0a1f436a2629b6a3e086ce6f8f095fc517"
+    },
     "assets/shared/characters/ash-sleeping-scarf.webp": {
       "sourceHash": "adca0bcc6a5a5330458c71aee08065db707f460cae05ea6ac7ed4dd13fa4bf70",
       "stage": "assets/shared/characters/ash-sleeping-scarf.webp",
@@ -8603,6 +8657,15 @@
       "phone": "assets/optimized/phone/png/shared/characters/ash.webp",
       "phoneHash": "2653ccd8418c1401b345e24d29d7330b6c5dbed4e21710836f4d52862304b87f"
     },
+    "assets/shared/characters/grave.webp": {
+      "sourceHash": "8d96e5c2c720f18b1e1b9394d1eab2db61e34d0e534c6f95e8d5e1a0ad79837b",
+      "stage": "assets/shared/characters/grave.webp",
+      "stageHash": "8d96e5c2c720f18b1e1b9394d1eab2db61e34d0e534c6f95e8d5e1a0ad79837b",
+      "card": "assets/optimized/card/webp/shared/characters/grave.webp",
+      "cardHash": "eeccd1c8424b9f6efa1c8028a9bc39c9389a3d46a818dfb482741072001b71da",
+      "phone": "assets/optimized/phone/webp/shared/characters/grave.webp",
+      "phoneHash": "c21250668c46885a84b2e45ace80232997b6f21bc77ceefaff2caba618e09159"
+    },
     "assets/shared/characters/mara-scarf.png": {
       "sourceHash": "68242c050db52986c8563f894943ae5391ec31489065d9375d37035e65bb3f7f",
       "stage": "assets/optimized/stage/png/shared/characters/mara-scarf.webp",
@@ -8611,6 +8674,15 @@
       "cardHash": "2eebcee401c45f6633b6ef12bb523af08814252a0a295fa3a49c3e69e618ae06",
       "phone": "assets/optimized/phone/png/shared/characters/mara-scarf.webp",
       "phoneHash": "ccf7019cbb464992a03f1a074959fbe8a48c08153748f905c996ccd8f7b319a3"
+    },
+    "assets/shared/characters/mara-shade.webp": {
+      "sourceHash": "e4a88ba93175df1b833ed59c8dbd09afabaf55fee3f381a60a165c7f6a2a51eb",
+      "stage": "assets/shared/characters/mara-shade.webp",
+      "stageHash": "e4a88ba93175df1b833ed59c8dbd09afabaf55fee3f381a60a165c7f6a2a51eb",
+      "card": "assets/optimized/card/webp/shared/characters/mara-shade.webp",
+      "cardHash": "e29d40446907183fcf815cd4cf88f74bdd79c21293222d6a572076357337e067",
+      "phone": "assets/optimized/phone/webp/shared/characters/mara-shade.webp",
+      "phoneHash": "47bb20231adfbaee5a282a190db82821594b374274bbb3918df957e21961d70d"
     },
     "assets/shared/characters/mara-sleeping-scarf.webp": {
       "sourceHash": "b178fe990b5d0f19fc04d48ab94c272a4bff4fe553194b56c5b984713ac6e8f8",
@@ -8648,6 +8720,15 @@
       "phone": "assets/optimized/phone/png/shared/characters/nell-scarf.webp",
       "phoneHash": "231cec2728124f7cbdc0fcf5839c6e0efeda840236e414d72d2e77a0e63b9ec2"
     },
+    "assets/shared/characters/nell-shade.webp": {
+      "sourceHash": "4d3f215400ef0f5c9333ad1e5f317f8bc64aa0ccbbf0a4dc6d0df8ea3ee8308f",
+      "stage": "assets/shared/characters/nell-shade.webp",
+      "stageHash": "4d3f215400ef0f5c9333ad1e5f317f8bc64aa0ccbbf0a4dc6d0df8ea3ee8308f",
+      "card": "assets/optimized/card/webp/shared/characters/nell-shade.webp",
+      "cardHash": "ca157193e7e93d20eafce85c1f8c7850e9dfdde8032f192619183157125365cf",
+      "phone": "assets/optimized/phone/webp/shared/characters/nell-shade.webp",
+      "phoneHash": "5b762b13ed188f3874bce0eaf8a25b2ce48be94130c5299a31bbd3bb6a1a48fe"
+    },
     "assets/shared/characters/nell-sleeping-scarf.webp": {
       "sourceHash": "8e96fde476d9dc710cad21662a473efcf49f783ee23746256c399743d54dbdc6",
       "stage": "assets/shared/characters/nell-sleeping-scarf.webp",
@@ -8683,6 +8764,15 @@
       "cardHash": "1c7a3e1112f921cc351b129bdf3a3d5c9e5690135a44524afc3ebff9be750ae0",
       "phone": "assets/optimized/phone/png/shared/characters/orin-scarf.webp",
       "phoneHash": "537c8e5b2f7becabab1100710c1bc24857e824a18370f40395b0089d88d3a0b2"
+    },
+    "assets/shared/characters/orin-shade.webp": {
+      "sourceHash": "1a8cfc03725db4b8ac69d42f9a8c1dfcd21ce2460164e4c571bc7f18049ef2d0",
+      "stage": "assets/shared/characters/orin-shade.webp",
+      "stageHash": "1a8cfc03725db4b8ac69d42f9a8c1dfcd21ce2460164e4c571bc7f18049ef2d0",
+      "card": "assets/optimized/card/webp/shared/characters/orin-shade.webp",
+      "cardHash": "f52f6473fef098f70ef9543bb80b1cd4d9b3314ecbe592317ffb6e0e014241b8",
+      "phone": "assets/optimized/phone/webp/shared/characters/orin-shade.webp",
+      "phoneHash": "20fcf4ad7b4f79891ea54c773030e75702ed425981f408d760b5ce9ca715f1fd"
     },
     "assets/shared/characters/orin-sleeping-scarf.webp": {
       "sourceHash": "bae1f965d17a9ffd79d17efbcce83d25f1922daca7fd729e623d8c00c8843a38",
@@ -8720,6 +8810,15 @@
       "phone": "assets/optimized/phone/png/shared/characters/rue-scarf.webp",
       "phoneHash": "4962db342aac6551400b6abd5133ed6af7248f161d97113a098b4146fb3cabbf"
     },
+    "assets/shared/characters/rue-shade.webp": {
+      "sourceHash": "d804ffb9949c97b7d9c682dfbffffa4f494e94d0d0593c86822185fab1999056",
+      "stage": "assets/shared/characters/rue-shade.webp",
+      "stageHash": "d804ffb9949c97b7d9c682dfbffffa4f494e94d0d0593c86822185fab1999056",
+      "card": "assets/optimized/card/webp/shared/characters/rue-shade.webp",
+      "cardHash": "b275251a5e072b668b0ec9fdc3252fc53d8b9b953adc18291a8aa3b47bbb172b",
+      "phone": "assets/optimized/phone/webp/shared/characters/rue-shade.webp",
+      "phoneHash": "232b45efc21f0f66702216fa8aa8558c824afd35ecf7480ce13b07baacc6417d"
+    },
     "assets/shared/characters/rue-sleeping-scarf.webp": {
       "sourceHash": "aa76e92cbf7dcc8f9f21d2b84b50234597390391899ea5c209e1044b4aac0e75",
       "stage": "assets/shared/characters/rue-sleeping-scarf.webp",
@@ -8756,6 +8855,15 @@
       "phone": "assets/optimized/phone/png/shared/characters/tavi-scarf.webp",
       "phoneHash": "bca301b9df4e427a5d9430a47b594acf497190dc15e7a4b591e19fbe8b444f4f"
     },
+    "assets/shared/characters/tavi-shade.webp": {
+      "sourceHash": "e61774043153dbc986ebea9fb0c913abac57e4ef1e47fb98a4ab37b2cc805a53",
+      "stage": "assets/shared/characters/tavi-shade.webp",
+      "stageHash": "e61774043153dbc986ebea9fb0c913abac57e4ef1e47fb98a4ab37b2cc805a53",
+      "card": "assets/optimized/card/webp/shared/characters/tavi-shade.webp",
+      "cardHash": "0308d6b771d1c96c22486dad09741f3b460c2be0f7a9e4e844c1e8423e4cba2a",
+      "phone": "assets/optimized/phone/webp/shared/characters/tavi-shade.webp",
+      "phoneHash": "8f8ae41aba607ab4958d07030ce6540143c0ed6cab5b66ca2a2bca69eb89faf3"
+    },
     "assets/shared/characters/tavi-sleeping-scarf.webp": {
       "sourceHash": "f783f61781470e896ec18b68b5963e00e47ff9cecd1a4eede4680cc05976bd65",
       "stage": "assets/shared/characters/tavi-sleeping-scarf.webp",
@@ -8791,6 +8899,15 @@
       "cardHash": "2038adeab033687bf5616fb5c202bc99b67a45edf583de641c5b8f6de006aab4",
       "phone": "assets/optimized/phone/png/shared/characters/vale-scarf.webp",
       "phoneHash": "b9cd55e4fc92e34beb9a84e63b68b3257714d37ce2c5e0f1cb23600e1e4c8250"
+    },
+    "assets/shared/characters/vale-shade.webp": {
+      "sourceHash": "c7554376ace28b0de453048d3fac4cbde540c8695a0abe82dd68aab4ca18dd66",
+      "stage": "assets/shared/characters/vale-shade.webp",
+      "stageHash": "c7554376ace28b0de453048d3fac4cbde540c8695a0abe82dd68aab4ca18dd66",
+      "card": "assets/optimized/card/webp/shared/characters/vale-shade.webp",
+      "cardHash": "ca588bef944b4fc12c72d0a2099113ce0cb26ec20454140c233aff7f111c369d",
+      "phone": "assets/optimized/phone/webp/shared/characters/vale-shade.webp",
+      "phoneHash": "93af00dda19298177fc28e7fc35722d4e1ac63ee8216c04c327b944b8d150a5b"
     },
     "assets/shared/characters/vale-sleeping-scarf.webp": {
       "sourceHash": "261537e9b12aac6d937c4656ed2afe15118dfde9f9c8246c89ed2c4d62dc7330",

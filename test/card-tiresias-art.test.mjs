@@ -106,6 +106,20 @@ describe("Tiresias tier art", () => {
     },
   );
 
+  it("uses the road portrait away from home and restores tier art on return", () => {
+    const world = atLevel(12);
+    const actor = world.actors[id];
+    const away = "./assets/greek-drama/tiresias-exile.webp";
+    actor.place = world.actors.vale.place = "greek-road-thebes";
+    expect(portrait(id, null, decodeSave(encodeSave(world)))).toBe(away);
+    expect(sceneStaging(world, { cast: [id] }).actors.find((person) => person.id === id)?.cutout).toBe(away);
+    expect(nativePortraitFacing(away)).toBe("left");
+    actor.place = "greek-sanctuary";
+    expect(portrait(id, null, world)).toBe(`./${file("rare")}`);
+    actor.exile = null;
+    expect(portrait(id, null, world)).toBe(away);
+  });
+
   it("publishes every pose with matching variants and left-facing metadata", () => {
     const published = new Set(publicAssets.map((a) => a.file));
     expect(new Set(tiresiasPortraitAssets).size).toBe(42);
