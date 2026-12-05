@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createPipWorld } from "../v2/card-game/pip-landing.mjs";
+import { cardPlay } from "../v2/card-game/cards.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { owesGiving } from "../v2/card-game/world/arcana-record.mjs";
 import {
@@ -44,6 +45,7 @@ describe("earned tarot rewards", () => {
     const action = reward(s), before = { turn: s.turn, revision: s.revision };
     expect(action).toMatchObject({ kind: "accept", tarot: 0, label: "Collect" });
     expect(action.key).toContain(`:tarot:0:${FOOL}`);
+    expect(cardPlay(s, ["vale"]).action).toMatchObject({ kind: "accept", tarot: 0, label: "Collect" });
     expect(play(s, action, s.revision - 1).ok).toBe(false);
     s = claim(s);
     expect(s.turn).toBe(before.turn);

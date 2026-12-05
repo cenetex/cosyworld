@@ -281,7 +281,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
               find("course", null, id),
         sealedReason(world, id) || `Travel to ${nameOf(id)}.`,
       );
-    if (id === currentActor(world)) return result(find("guard") || wait);
+    if (id === currentActor(world))
+      return result(actions.find((a) => a.kind === "accept" && a.label === "Collect" && a.tarot !== undefined) || find("guard") || wait);
     if (people[id])
       return result(
         find("bury", null, id) || find("talk", null, id) || find("attack", null, id),
