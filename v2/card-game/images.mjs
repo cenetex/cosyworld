@@ -1,5 +1,8 @@
 import variants from "./image-variants.json" with { type: "json" };
+import { installImageRetry } from "./image-retry.mjs";
 import { mediaUrl } from "./media.mjs";
+
+installImageRetry();
 
 const base = new URL("./", import.meta.url);
 const resolved = new Map();
