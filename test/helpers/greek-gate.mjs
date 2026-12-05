@@ -10,3 +10,12 @@ export function openGreekGate(world) {
   settleGuards(world);
   return world;
 }
+
+export function clearGreekGates(world) {
+  for (const id of gateGuardIds()) {
+    world.actors[id].place = "greek-courtyard";
+    world.packs["greek-drama"].met[id] = 0;
+  }
+  settleGuards(world);
+  return world;
+}

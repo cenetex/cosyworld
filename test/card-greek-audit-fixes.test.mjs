@@ -17,6 +17,7 @@ import {
   packDefinition,
 } from "../v2/card-game/pack-registry.mjs";
 import { knownRoute, rememberRoutes } from "../v2/card-game/roaming-routes.mjs";
+import { clearGreekGates } from "./helpers/greek-gate.mjs";
 import { seaRoad, traveler } from "./helpers/open-door.mjs";
 
 const blindOedipus = (t) => {
@@ -111,6 +112,7 @@ describe("Attica is simply there", () => {
     t.move(marathonRoad).act("wait").move(marathon).talk("marathon-alcmene");
     expect(pack().choices[disposition]).toBe("household");
     expect(decodeSave(encodeSave(t.s))).toEqual(t.s);
+    clearGreekGates(t.s);
     t.move(marathonRoad, "athens", "piraeus");
     expect(t.s.actors.vale.place).toBe("greek-piraeus");
   });

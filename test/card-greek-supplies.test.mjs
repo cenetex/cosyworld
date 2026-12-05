@@ -196,6 +196,8 @@ describe("Greek supplies", () => {
 
   it("packs Bread into Myrto’s provisions before a second supplier can restock it", () => {
     const world = greekStart();
+    world.actors["greek-theban-guard"].place = "greek-cadmea-street";
+    world.actors["greek-theban-guard"].guarding = undefined;
     world.actors["greek-market-neighbor"].want = null;
     const t = settle(at(traveler(world), MARKET), ACHARNAE, "first");
     stock(settle(at(t, HOUSE), KNIGHTS, "second"), KITCHEN_SUPPLY);

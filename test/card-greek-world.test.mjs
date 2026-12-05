@@ -24,7 +24,6 @@ import {
   traveler,
 } from "./helpers/open-door.mjs";
 import { handOver, objectStart, playObject } from "./helpers/greek-objects.mjs";
-import { worldLife } from "../v2/card-game/resident-home.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
@@ -52,14 +51,12 @@ const offerEpisodes = episodes.filter(
     ].includes(id),
 );
 function onStage(world, who, place) {
-  const still = worldLife.on;
-  worldLife.on = true;
-  try {
-    return traveler(world).move(place).waitFor(who).s;
-  } finally {
-    worldLife.on = still;
-  }
+  world = structuredClone(world);
+  world.actors[who].place = place;
+  delete world.actors[who].sleeping;
+  return traveler(world).move(place).s;
 }
+
 const choices = new Map(PACK_DEF.choices.map((choice) => [choice.id, choice]));
 const supplies = PACK_DEF.choices.filter(
   ({ on, effects }) => on === "wait" && effects.some(({ kind }) => kind === "drop_item"),

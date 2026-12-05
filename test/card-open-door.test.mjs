@@ -159,6 +159,10 @@ describe("4. one urn, two mourners", () => {
     const t = withUrn();
     t.s.actors["greek-adrastus"].trust["greek-household-witness"] = 1;
     t.move("road-athens-eleusis", "athens", "road-athens-piraeus", "piraeus").drop("ash-urn");
+    for (const id of ["greek-iphis", "greek-household-witness"]) {
+      t.s.actors[id].place = "greek-piraeus";
+      t.s.packs["greek-drama"].met[id] = t.s.turn;
+    }
     t.waitFor("iphis").talk("iphis");
     expect(satisfied(t.s, "iphis")).toBe(true);
     expect(satisfied(t.s, "argive-mother")).toBe(false);
