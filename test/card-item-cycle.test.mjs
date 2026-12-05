@@ -362,7 +362,7 @@ describe("rules 95 item cycle", () => {
     ).toBeUndefined();
   });
 
-  it("shows a friend the guarded card locked, with no quest, until the writ", () => {
+  it("shows a friend the guarded card locked, with no quest, until the guard leaves", () => {
     let s = harbor();
     s.actors.vale.place = "greek-gate";
     s.items["greek-creon-writ"].holder = "vale";
@@ -371,12 +371,15 @@ describe("rules 95 item cycle", () => {
     expect(exits(s, "greek-gate", "vale")).not.toContain("greek-battlefield");
     expect(availableCards(s)).toContain("greek-battlefield");
     expect(lockText(s, "greek-battlefield")).toBe(
-      "Give Creon's Writ to the Gate Guard",
+      "Give Wine to the Gate Guard",
     );
     // The locked card only says what it waits on (rules 102); Talk gives his
     // quest.
     expect(cardActions(s, ["greek-battlefield"]).actions).toEqual([]);
     s = act(s, "give", { item: "greek-creon-writ", target: "greek-guard" });
+    expect(exits(s, "greek-gate", "vale")).not.toContain("greek-battlefield");
+    s.actors["greek-guard"].place = "greek-courtyard";
+    s = reload(s);
     expect(sealedReason(s, "greek-battlefield")).toBe(null);
     expect(exits(s, "greek-gate", "vale")).toContain("greek-battlefield");
   });

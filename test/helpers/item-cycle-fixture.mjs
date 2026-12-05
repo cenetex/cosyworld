@@ -1,7 +1,6 @@
 // A test copy of the Greek pack with the item cycle: figs, water and wine go
 // straight home once used; Myrto makes the provisions from them in a repeating
-// give; the Piraeus voyage spends them; two homed things form a kit; and the
-// City Gate's road shows a sealed card.
+// give; the Piraeus voyage spends them; two homed things form a kit.
 export function itemCycleFixture(compiled) {
   const original = structuredClone(compiled);
   const greek = original.packs.find((p) => p.id === "greek-drama");
@@ -98,11 +97,6 @@ export function itemCycleFixture(compiled) {
     (l) => l.from === "greek-harbor" && l.to === "greek-piraeus",
   );
   lane.spends = true;
-  for (const r of greek.routes)
-    if (r.from === "greek-gate" && r.to === "greek-battlefield")
-      r.sealed = {
-        quest: { kind: "item", target: "greek-creon-writ", to: "greek-guard" },
-      };
   return original;
 }
 
