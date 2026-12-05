@@ -23199,7 +23199,7 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 8,
+        revision: 9,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
         tone: "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the paddle at the landing and the map in the Swede's hands.",
@@ -23421,7 +23421,7 @@
             anchored: {
               until: [
                 {
-                  kind: "item_near",
+                  kind: "item_at",
                   item: "willows-paddle",
                   place: "willows-landing"
                 },
@@ -23647,9 +23647,9 @@
                 kind: "any",
                 conditions: [
                   {
-                    kind: "holding",
+                    kind: "item_at",
                     item: "willows-rope",
-                    role: "actor"
+                    place: "willows-bank"
                   },
                   {
                     kind: "not",
@@ -23684,7 +23684,7 @@
             startLevel: 19,
             text: "The Swede's worn briar pipe, cold, with sand in the bowl.",
             persona: "The Swede's well-used briar pipe. He let it fall somewhere on the island and misses it. Given back at his fire, it wins his trust.",
-            holder: "willows-thicket",
+            holder: "willows-landing",
             art: "assets/willows/pipe.png"
           }
         },
@@ -24053,7 +24053,7 @@
             travel: "downriver in the mended canoe",
             requires: [
               {
-                kind: "item_near",
+                kind: "item_at",
                 item: "willows-paddle",
                 place: "willows-landing"
               },
