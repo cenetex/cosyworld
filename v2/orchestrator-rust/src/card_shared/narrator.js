@@ -1920,6 +1920,7 @@
   var elysiumModelToken = (id) => `${id}-token`;
   var firstTalk = (record9) => record9?.talkedAt === void 0 ? record9?.scatteredAt : record9.talkedAt;
   var keepsElysiumToken = (resident2, item) => isElysiumModel(resident2) && elysiumModelToken(resident2) === item;
+  var elysiumTokenReturned = (world, id) => Boolean(world?.elysiumEncounters?.[id]?.returnedAt);
   function validElysiumName(name) {
     return typeof name === "string" && [...name].length <= 40 && /\p{Alphabetic}/u.test(name) && !/[^\p{Alphabetic} -]/u.test(name) && name.trim().split(/ +/u).length <= 3;
   }
@@ -26071,7 +26072,7 @@
             anchored: {
               until: [
                 {
-                  kind: "portrait_ready"
+                  kind: "token_returned"
                 }
               ]
             },
@@ -26090,7 +26091,7 @@
             anchored: {
               until: [
                 {
-                  kind: "portrait_ready"
+                  kind: "token_returned"
                 }
               ]
             },
@@ -26109,7 +26110,7 @@
             anchored: {
               until: [
                 {
-                  kind: "portrait_ready"
+                  kind: "token_returned"
                 }
               ]
             },
@@ -26128,7 +26129,7 @@
             anchored: {
               until: [
                 {
-                  kind: "portrait_ready"
+                  kind: "token_returned"
                 }
               ]
             },
@@ -26147,7 +26148,7 @@
             anchored: {
               until: [
                 {
-                  kind: "portrait_ready"
+                  kind: "token_returned"
                 }
               ]
             },
@@ -26166,7 +26167,7 @@
             anchored: {
               until: [
                 {
-                  kind: "portrait_ready"
+                  kind: "token_returned"
                 }
               ]
             },
@@ -27896,8 +27897,8 @@
         return Boolean(s.actors[actor2]?.upgrades?.includes(c.upgrade));
       case "shared_world":
         return sharedEnabled(s);
-      case "portrait_ready":
-        return s.elysiumEncounters?.[actor2]?.portraitReady === true;
+      case "token_returned":
+        return Boolean(s.elysiumEncounters?.[actor2]?.returnedAt);
       case "gate_open":
         return packRouteOpen(s, c.from, c.to);
       case "home_door":
@@ -29533,7 +29534,7 @@
     "home_door",
     "at_war",
     "at_peace",
-    "portrait_ready",
+    "token_returned",
     "beaten",
     "level",
     "fate"
@@ -30097,7 +30098,7 @@
             ok = keysOk(c, ["kind", "upgrade", "role"]) && idOk4(c.upgrade) && c.role === "actor";
             break;
           case "shared_world":
-          case "portrait_ready":
+          case "token_returned":
             ok = keysOk(c, ["kind"]);
             break;
           case "gate_open":
@@ -30188,7 +30189,7 @@
       "academy_open",
       "at_war",
       "at_peace",
-      "portrait_ready",
+      "token_returned",
       "beaten",
       "level",
       "fate"
@@ -35109,6 +35110,7 @@
     settleLamp(s);
     restoreStationExits(s);
     settlePlaceRecords(s);
+    installLife(s, (id) => ELYSIUM_MODEL_IDS.includes(id) && elysiumTokenReturned(s, id));
     return s;
   }
   function keep(s, key2, valid) {

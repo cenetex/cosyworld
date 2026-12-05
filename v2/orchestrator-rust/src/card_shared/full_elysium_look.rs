@@ -44,12 +44,41 @@ impl Drop for LookGuard {
 }
 
 pub(super) fn clean(words: &str) -> Option<String> {
-    let look = words.split_whitespace().collect::<Vec<_>>().join(" ");
-    (!look.is_empty()
-        && look.chars().count() <= LIMIT
-        && !words.chars().any(|c| c.is_control() && !c.is_whitespace())
-        && human_message_is_cozy_safe(&look))
-    .then_some(look)
+    let plain: String = words
+        .chars()
+        .map(|c| {
+            if c.is_control() || matches!(c, '*' | '_' | '#' | '`' | '>' | '|' | '•') {
+                ' '
+            } else {
+                c
+            }
+        })
+        .collect();
+    let look = plain
+        .split_whitespace()
+        .filter(|word| *word != "-")
+        .collect::<Vec<_>>()
+        .join(" ");
+    let look = clamp(&look);
+    (!look.is_empty() && human_message_is_cozy_safe(&look)).then_some(look)
+}
+
+fn clamp(look: &str) -> String {
+    if look.chars().count() <= LIMIT {
+        return look.to_owned();
+    }
+    let head: String = look.chars().take(LIMIT).collect();
+    if let Some(end) = head
+        .rfind(['.', '!', '?'])
+        .filter(|end| *end >= head.len() / 2)
+    {
+        return head[..=end].to_owned();
+    }
+    let words = match head.rfind(' ') {
+        Some(space) => &head[..space],
+        None => &head,
+    };
+    words.trim_end_matches([',', ';', ':', ' ']).to_owned()
 }
 
 pub(super) fn save(dir: &Path, look: &str) -> std::io::Result<()> {
@@ -202,9 +231,25 @@ mod tests {
             elysium_look(&state, "elysium-claude").await.as_deref(),
             Some("Dark braided hair, a teal and gold coat.")
         );
-        assert_eq!(clean(&"x".repeat(LIMIT + 1)), None);
+        assert_eq!(clean(&"x".repeat(LIMIT + 1)), Some("x".repeat(LIMIT)));
         assert_eq!(clean("  two\n words "), Some("two words".into()));
+        assert_eq!(clean(" \n**\u{7}** "), None);
+        assert_eq!(clean("See https://example.com"), None);
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn a_long_markdown_reply_is_trimmed_at_a_sentence_and_kept() {
+        let reply = "**Appearance:**\n\n- A tall, slender figure of woven thistle-down and pale silver wire, my face a smooth oval with no features but a faint glow where eyes would be.\n- I wear a long cloak of layered grey feathers that ripple like wind over a field, fastened at the throat with a brass vane shaped like an arrow.\n- My hands are long and jointed like reeds, tipped with tiny seed-pod lanterns.\n- Around my ankles drift loose threads of light, and my bare feet never quite touch the ground beneath me.";
+        assert!(reply.chars().count() > LIMIT);
+        let look = clean(reply).unwrap();
+        assert!(look.chars().count() <= LIMIT);
+        assert!(look.starts_with("Appearance: A tall, slender figure"));
+        assert!(look.ends_with("seed-pod lanterns."));
+        assert!(!look.contains(['*', '\n']));
+        let words = "word ".repeat(120);
+        let cut = clean(&words).unwrap();
+        assert!(cut.chars().count() <= LIMIT && cut.ends_with("word"));
     }
 
     #[test]
@@ -219,5 +264,22 @@ mod tests {
         finish_at(&id, true, now + RETRY_COOLDOWN);
         assert!(begin_at(&id, now + RETRY_COOLDOWN));
         finish_at(&id, true, now + RETRY_COOLDOWN);
+    }
+
+    #[test]
+    fn failed_portraits_back_off_to_about_once_a_day() {
+        use super::super::{drawing_lease, portrait_backoff, PORTRAIT_RETRY};
+        use std::fs;
+        assert_eq!(portrait_backoff(1), PORTRAIT_RETRY);
+        assert_eq!(portrait_backoff(2), PORTRAIT_RETRY * 2);
+        assert_eq!(portrait_backoff(9), portrait_backoff(40));
+        assert!(portrait_backoff(40) < Duration::from_secs(24 * 3600));
+        let dir = std::env::temp_dir().join(format!("elysium-lease-{}", crate::random_hex(8)));
+        drop(drawing_lease(&dir).unwrap().unwrap());
+        assert!(drawing_lease(&dir).unwrap().is_none());
+        assert_eq!(fs::read_to_string(dir.join(".portrait.lock")).unwrap(), "1");
+        fs::write(dir.join(".portrait.lock"), "7").unwrap();
+        assert!(drawing_lease(&dir).unwrap().is_none());
+        fs::remove_dir_all(dir).unwrap();
     }
 }

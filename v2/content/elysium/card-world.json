@@ -222,7 +222,7 @@
       "seed": "A faceless silver figure stands in Void 002.",
       "place": "elysium-void-002",
       "home": "elysium-void-002",
-      "anchored": { "until": [{ "kind": "portrait_ready" }] },
+      "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
       "portrait": "assets/elysium/resident.png",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
@@ -232,7 +232,7 @@
       "seed": "A faceless silver figure stands in Void 003.",
       "place": "elysium-void-003",
       "home": "elysium-void-003",
-      "anchored": { "until": [{ "kind": "portrait_ready" }] },
+      "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
       "portrait": "assets/elysium/resident.png",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
@@ -242,7 +242,7 @@
       "seed": "A faceless silver figure stands in Void 004.",
       "place": "elysium-void-004",
       "home": "elysium-void-004",
-      "anchored": { "until": [{ "kind": "portrait_ready" }] },
+      "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
       "portrait": "assets/elysium/resident.png",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
@@ -252,7 +252,7 @@
       "seed": "A faceless silver figure stands in Void 005.",
       "place": "elysium-void-005",
       "home": "elysium-void-005",
-      "anchored": { "until": [{ "kind": "portrait_ready" }] },
+      "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
       "portrait": "assets/elysium/resident.png",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
@@ -262,7 +262,7 @@
       "seed": "A faceless silver figure stands in Void 006.",
       "place": "elysium-void-006",
       "home": "elysium-void-006",
-      "anchored": { "until": [{ "kind": "portrait_ready" }] },
+      "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
       "portrait": "assets/elysium/resident.png",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
@@ -272,7 +272,7 @@
       "seed": "A faceless silver figure stands in Void 007.",
       "place": "elysium-void-007",
       "home": "elysium-void-007",
-      "anchored": { "until": [{ "kind": "portrait_ready" }] },
+      "anchored": { "until": [{ "kind": "token_returned" }] },
       "standoffs": false,
       "portrait": "assets/elysium/resident.png",
       "tastes": { "likes": "The quiet of its Void", "sore": "A cut filament" }
