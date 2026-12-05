@@ -604,6 +604,7 @@ export function sceneStaging(
   return {
     layout: mirror ? "foreground-right" : "foreground-left",
     focalId: focal || null,
+    paintedResident: painted || null,
     floorItems,
     actors: order.map((id, index) => {
       // Combatants watch the latest exchange, whoever speaks.

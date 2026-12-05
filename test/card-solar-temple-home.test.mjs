@@ -61,10 +61,12 @@ it.each(homes)("%s has one revealed home figure and an ordinary roaming portrait
   const actors = () => sceneStaging(world, { cast }).actors.map(({ id }) => id);
   expect(currentScene(world).background).toBe(home);
   expect(actors()).not.toContain(angel);
+  expect(sceneStaging(world, { cast }).paintedResident).toBe(angel);
   expect(currentScene(world, null, { covered: (id) => id === angel }).background).toBe(empty);
   world.actors[angel].sleeping = { since: 0, until: 1, place: room };
   expect(currentScene(world).background).toBe(empty);
   expect(actors()).toContain(angel);
+  expect(sceneStaging(world, { cast }).paintedResident).toBeNull();
   delete world.actors[angel].sleeping;
   world.actors[angel].place = "solar-sun-gate";
   expect(currentScene(world).background).toBe(empty);

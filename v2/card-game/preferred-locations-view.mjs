@@ -5,11 +5,14 @@ export function createPreferredLocationsView(stage, art, cast) {
   let frame = 0;
   let originalFocus = "0.5";
   let authoredFocus = false;
+  let paintedResident = null;
   const dialogue = document.querySelector(".dialogue");
   function draw() {
     frame = 0;
     const stageBox = stage.getBoundingClientRect();
     const closeUp = stageBox.width < 701 && spots.size <= 3;
+    // A phone crops the painting tightly around its resident. Keep visitors at the sides.
+    const homePortrait = paintedResident && stageBox.width < 701 && stageBox.height > stageBox.width;
     let artBox = art.getBoundingClientRect();
     if (!authoredFocus && spots.size && stageBox.width < 701 && artBox.width > stageBox.width) {
       const middle =
@@ -45,6 +48,7 @@ export function createPreferredLocationsView(stage, art, cast) {
       const maxHeight = Math.max(
         1,
         Math.min(
+          homePortrait ? stageBox.width * 0.72 : Infinity,
           (stageBox.width * 1.5) /
             (stageBox.width < 701
               ? closeUp
@@ -112,7 +116,8 @@ export function createPreferredLocationsView(stage, art, cast) {
   observer.observe(cast);
   observer.observe(document.querySelector(".play-dock"));
   if (dialogue) observer.observe(dialogue);
-  return (actors, focus = null) => {
+  return (actors, focus = null, resident = null) => {
+    paintedResident = resident;
     // Re-clamp portraits as their animated height changes.
     for (const figure of watched) {
       if (figure.parentElement === cast) continue;
