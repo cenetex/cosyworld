@@ -2949,15 +2949,62 @@
           },
           "greek-eleusis-lower-precinct": {
             name: "Lower Precinct",
+            seed: "A bronze door bars the steps into the underworld. Accepting the Death Curse opens it for everyone.",
             exits: [
               "greek-eleusis",
               "greek-underworld",
               "greek-attic-farm"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+            backdrop: "assets/greek-drama/underworld-door-closed-day.webp",
             backdrops: [
               {
                 backdrop: "assets/greek-drama/repertoire-greek-eleusis-lower-precinct-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  },
+                  {
+                    kind: "any",
+                    conditions: [
+                      {
+                        kind: "holding",
+                        item: "greek-doom-card",
+                        role: "actor"
+                      },
+                      {
+                        kind: "box_opened",
+                        box: "greek-underworld"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "any",
+                    conditions: [
+                      {
+                        kind: "holding",
+                        item: "greek-doom-card",
+                        role: "actor"
+                      },
+                      {
+                        kind: "box_opened",
+                        box: "greek-underworld"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/underworld-door-closed-night.webp",
                 requires: [
                   {
                     kind: "daylight",
@@ -8281,7 +8328,7 @@
             absentReturn: true
           },
           "greek-doom-card": {
-            name: "Doom Card",
+            name: "Death Curse",
             holder: "greek-tiresias",
             seed: "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
             art: "assets/greek-drama/doom-card.webp"
@@ -9878,9 +9925,18 @@
             to: "greek-underworld",
             travelerRequires: [
               {
-                kind: "holding",
-                item: "greek-doom-card",
-                role: "actor"
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "holding",
+                    item: "greek-doom-card",
+                    role: "actor"
+                  },
+                  {
+                    kind: "box_opened",
+                    box: "greek-underworld"
+                  }
+                ]
               }
             ],
             sealed: {
@@ -28586,6 +28642,8 @@
         return Boolean(s.elysiumEncounters?.[actor2]?.returnedAt);
       case "gate_open":
         return isGate(c.from, c.to) ? !gateGuard(s, c.from, c.to) : packRouteOpen(s, c.from, c.to);
+      case "box_opened":
+        return Boolean(s.opened?.[c.box]?.length);
       case "home_door":
         return s.doors?.[c.home] === c.place;
       // The current player carries the thing, unless another carrier is named.
@@ -30392,6 +30450,7 @@
     "chance",
     "upgraded",
     "gate_open",
+    "box_opened",
     "grounded",
     "held",
     "in_hand",
@@ -30968,6 +31027,9 @@
           case "gate_open":
             ok = keysOk(c, ["kind", "from", "to"]) && anyPlace(c.from) && anyPlace(c.to);
             break;
+          case "box_opened":
+            ok = keysOk(c, ["kind", "box"]) && entity(c.box);
+            break;
           // Where this world's seed put a home's door (homecoming.mjs).
           case "home_door":
             ok = keysOk(c, ["kind", "home", "place"]) && owns6(places2, c.home) && anyPlace(c.place);
@@ -31052,6 +31114,7 @@
       "chance",
       "upgraded",
       "gate_open",
+      "box_opened",
       "home_door",
       "academy_open",
       "at_war",

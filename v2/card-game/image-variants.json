@@ -7343,6 +7343,24 @@
       "phone": "assets/optimized/phone/webp/greek-drama/trojan-walls-night.webp",
       "phoneHash": "e1c29442da3f4f42f792d8039ef26c98171ff7cb2f3ea83cbfce96e9fd76af3e"
     },
+    "assets/greek-drama/underworld-door-closed-day.webp": {
+      "sourceHash": "c6f51bb529363078660fc81c9e4a36a433122b23e525e7f6c8d7fe36588fd6b1",
+      "stage": "assets/greek-drama/underworld-door-closed-day.webp",
+      "stageHash": "c6f51bb529363078660fc81c9e4a36a433122b23e525e7f6c8d7fe36588fd6b1",
+      "card": "assets/optimized/card/webp/greek-drama/underworld-door-closed-day.webp",
+      "cardHash": "9960680e644028592582de402e781cc90e271f6848534bd7260191d5084827c5",
+      "phone": "assets/optimized/phone/webp/greek-drama/underworld-door-closed-day.webp",
+      "phoneHash": "68645d3fb1fb0ec0a856730cd86be9080a6f46150b89c8a186522245f0ca345f"
+    },
+    "assets/greek-drama/underworld-door-closed-night.webp": {
+      "sourceHash": "56faad89ffea6c1e7f62aea1131405ca6b247b6b5ebbd57f65e9bc975aac83e9",
+      "stage": "assets/greek-drama/underworld-door-closed-night.webp",
+      "stageHash": "56faad89ffea6c1e7f62aea1131405ca6b247b6b5ebbd57f65e9bc975aac83e9",
+      "card": "assets/optimized/card/webp/greek-drama/underworld-door-closed-night.webp",
+      "cardHash": "487b138d32cc979b261c46b93956a87165df8afb2f37c07e7d08e1c07c65ea01",
+      "phone": "assets/optimized/phone/webp/greek-drama/underworld-door-closed-night.webp",
+      "phoneHash": "928ec8e6bc1a953c6626e9c461e7caee0a3e4bf651ac7ce2411ce1fb5bd213b3"
+    },
     "assets/greek-drama/water-jar.png": {
       "sourceHash": "6d52ae719a61b32c8e6815caa49595b1d6469ddc58bba82f7df614eac1ab9061",
       "stage": "assets/optimized/stage/png/greek-drama/water-jar.webp",

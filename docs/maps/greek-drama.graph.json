@@ -2652,14 +2652,25 @@
           "op": "and",
           "of": [
             {
-              "op": "atom",
-              "atom": "holding(item=greek-doom-card,role=actor)"
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-doom-card,role=actor)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "box_opened(box=greek-underworld)"
+                }
+              ]
             }
           ]
         },
-        "words": "the traveler holds Doom Card",
-        "ids": "the traveler holds greek-doom-card",
-        "latch": [],
+        "words": "(the traveler holds Death Curse or The Underworld Landing has been opened in this world)",
+        "ids": "(the traveler holds greek-doom-card or greek-underworld has been opened in this world)",
+        "latch": [
+          "box_opened(box=greek-underworld)"
+        ],
         "live": [
           "holding(item=greek-doom-card,role=actor)"
         ],
@@ -2669,6 +2680,9 @@
           "target": "greek-doom-card"
         },
         "prerequisites": {
+          "box": [
+            "greek-underworld"
+          ],
           "item": [
             "greek-doom-card"
           ]
@@ -25131,7 +25145,7 @@
       },
       {
         "id": "greek-doom-card",
-        "name": "Doom Card",
+        "name": "Death Curse",
         "holder": "greek-tiresias",
         "consumedBy": [],
         "readBy": [
@@ -28695,6 +28709,7 @@
         "resident:greek-polynices-shade"
       ],
       "route:greek-eleusis-lower-precinct>greek-underworld": [
+        "box:greek-underworld",
         "item:greek-doom-card",
         "resident:undefined"
       ],
@@ -28985,6 +29000,11 @@
       "kind": "at_war",
       "class": "latch",
       "words": "greek-thebans and greek-argives are at war"
+    },
+    "box_opened(box=greek-underworld)": {
+      "kind": "box_opened",
+      "class": "latch",
+      "words": "greek-underworld has been opened in this world"
     },
     "choice_unset(key=greek-acharnae-quay-order)": {
       "kind": "choice_unset",
@@ -30732,6 +30752,7 @@
     "actor_at",
     "at_peace",
     "at_war",
+    "box_opened",
     "choice",
     "choice_unset",
     "clock",
