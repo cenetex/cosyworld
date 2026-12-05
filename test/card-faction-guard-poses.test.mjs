@@ -8,6 +8,7 @@ import {
   castCombatAssets,
   castCombatFacings,
   castCombatStem,
+  spearGuards,
 } from "../v2/card-game/cast-combat-art.mjs";
 
 const roles = ["theban", "attic", "argive", "spartan", "oedipus"];
@@ -25,19 +26,33 @@ describe("faction guards without a held spear", () => {
       expect(identity?.reference).toBe(`assets/greek-drama/guard-${role}.webp`);
       expect(identity?.nativeFacing).toBe("left");
       expect(castCombatStem(actor, identity.reference)).toBe(actor);
+      const spearIdentity = spearGuards.find((entry) => entry.actor === actor);
       expect(
         castCombatStem(actor, `assets/greek-drama/guard-${role}-spear.webp`),
-      ).toBe(`greek-guard-${role}-spear`);
+      ).toBe(spearIdentity.stem);
       for (const pose of poses) {
         const unarmed = `assets/combat/${actor}-${pose}.webp`;
-        const armed = `assets/combat/greek-guard-${role}-spear-${pose}.webp`;
+        const armed = `assets/combat/${spearIdentity.stem}-${pose}.webp`;
         expect(castCombatAssets).toContain(unarmed);
         expect(castCombatFacings("left")).toContain(unarmed);
         expect(castCombatAssets).toContain(armed);
-        expect(castCombatStem(actor, armed)).toBe(`greek-guard-${role}-spear`);
+        expect(castCombatStem(actor, armed)).toBe(spearIdentity.stem);
       }
     },
   );
+
+  it("keeps the corrected Theban spear family through queued pose sources", () => {
+    const theban = spearGuards.find(
+      (entry) => entry.actor === "greek-theban-guard",
+    );
+    expect(theban.stem).toBe("greek-guard-theban-spear-v2");
+    expect(theban.nativeFacing).toBe("left");
+    for (const pose of poses) {
+      const source = `assets/combat/${theban.stem}-${pose}.webp`;
+      expect(castCombatStem(theban.actor, source)).toBe(theban.stem);
+      expect(castCombatFacings("left")).toContain(source);
+    }
+  });
 
   it.each(roles)(
     "ships %s's four transparent paintings with recorded provenance",
