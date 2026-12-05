@@ -8,6 +8,8 @@ import { tiresiasPortraitAssets, tiresiasCombatAssets, tiresiasRoadPortrait } fr
 import { playerShadeAssets } from "./player-fate-art.mjs";
 const groups = {
   right: [
+    "assets/elysium/coordinate-021.webp",
+    "assets/elysium/coordinate-008.webp",
     ...playerShadeAssets,
     ...[
       "greek-story-aeschylus-prometheus-bound-first.png",
@@ -55,6 +57,7 @@ const groups = {
     ),
   ],
   left: [
+    "assets/elysium/coordinate-013.webp",
     ...tiresiasPortraitAssets,
     tiresiasRoadPortrait,
     "assets/greek-drama/oedipus-blind.webp",
@@ -193,9 +196,16 @@ const groups = {
     ].map((name) => `assets/greek-drama/open-door-${name}.webp`),
   ],
   front: [
+    "assets/elysium/coordinate-019.webp",
     "assets/ratiradio/rati.webp",
     "assets/ratiradio/raven.webp",
     "assets/elysium/resident.png",
+    "assets/elysium/resident-002.webp",
+    "assets/elysium/resident-003.webp",
+    "assets/elysium/resident-004.webp",
+    "assets/elysium/resident-005.webp",
+    "assets/elysium/resident-006.webp",
+    "assets/elysium/resident-007.webp",
     "assets/greek-drama/patroclus.png",
     "assets/greek-drama/patroclus-bread.png",
     "assets/sleep/residents/greek-patroclus-sleeping.png",
