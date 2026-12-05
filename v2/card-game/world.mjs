@@ -232,7 +232,7 @@ import {
   wanders,
   inRange,
   rangeTest,
-  walksHome, onDuty,
+  walksHome, onDuty, scheduledVisit,
   keepsHome,
   lifeDataProblems,
   validHome,
@@ -1540,13 +1540,14 @@ function residentRound(s, acted) {
     if (!open) delete a.homeward;
     const goal = wantPlace(s, id), settled = dwelling(s, id), roams = wanders(s, id);
     if (roams && open) settleStay(s, id, home, goal);
-    const target = ashore ||
-      (open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id)
-        ? home
-        : !settled && !held(s, id) && daytime && seeks(s, id) && goal !== here
-          ? goal
-          : null);
-    if (!target) continue;
+    const visit = !a.homeward && scheduledVisit(s, id);
+    const stop = visit && (levelReturnHome(s, id) || visit);
+    let target = ashore || stop;
+    if (!target && open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id))
+      target = home;
+    if (!target && !settled && !held(s, id) && daytime && seeks(s, id))
+      target = goal;
+    if (!target || target === here) continue;
     steps += 1;
     prepareResidentLamp(s, id, target);
     const step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
@@ -2289,10 +2290,11 @@ function wantPlan(s, actor) {
     );
     return answer(friend && find("intercept", (a) => a.target === friend));
   }
+  const visit = scheduledVisit(s, actor);
   const levelHome = levelReturnHome(s, actor);
   if (levelHome) {
     const step =
-      here === levelHome || dwelling(s, actor)
+      here === levelHome || (dwelling(s, actor) && (!visit || attending(s, actor)))
         ? {}
         : stepToward(s, actor, levelHome);
     return { ...step, action: step.action || idle().action };
@@ -2331,6 +2333,11 @@ function wantPlan(s, actor) {
       })(),
   );
   if (meal) return { action: meal };
+  if (visit && !met) {
+    if (here === visit || attending(s, actor)) return idle();
+    const step = stepToward(s, actor, visit);
+    if (step.action?.kind === "move" && !transportPlace(step.action.target)) return step;
+  }
   if (!want) return drift();
   if (want.step?.verb === "call") return homeStep();
   // A meal it can only have somewhere it cannot go is left where it lies.

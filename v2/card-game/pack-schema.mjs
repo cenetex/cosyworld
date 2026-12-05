@@ -675,7 +675,7 @@ export function packProblems(
         "variants",
         "home",
         "prophesies", "doomCard",
-        "homeWhen", "watchItem",
+        "homeWhen", "visits", "watchItem",
         "passWhen",
         "appearsWhen",
         "values",
@@ -1226,6 +1226,13 @@ export function packProblems(
     check(owns(places, a.home) || mountedPlaces.includes(a.home), `avatar ${id} needs a home place in this pack`);
     check(prophesiesOk(a, id, items), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
     requirements(a.appearsWhen, `avatar ${id} appearance`, false);
+    if (a.visits !== undefined) {
+      const visit = a.visits;
+      check(keysOk(visit, ["at", "from", "to"]) &&
+        (owns(places, visit.at) || mountedPlaces.includes(visit.at) || hub.places.includes(visit.at)) &&
+        intOk(visit.from, 0, 47) && intOk(visit.to, 0, 47) && visit.from !== visit.to,
+        `avatar ${id} needs a visit with a known place and clock window`);
+    }
     if (a.homeWhen !== undefined) {
       check(
         keysOk(a.homeWhen, ["place", "requires", "withActor"]) &&
