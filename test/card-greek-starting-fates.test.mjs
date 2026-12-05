@@ -11,6 +11,8 @@ const greek = "greek-drama";
 const cassandra = "greek-story-aeschylus-agamemnon-second";
 const pentheus = "greek-story-euripides-bacchae-second";
 const cadmus = "greek-story-euripides-bacchae-first";
+const deianeira = "greek-story-sophocles-women-of-trachis-first";
+const trachis = "greek-story-sophocles-women-of-trachis-outcome";
 const agamemnon = "greek-story-aeschylus-agamemnon-outcome";
 const bacchae = "greek-story-euripides-bacchae-outcome";
 
@@ -21,6 +23,7 @@ const opened = (s) => {
     ...state.flags,
     "greek-story-aeschylus-agamemnon-heard": true,
     "greek-story-euripides-bacchae-heard": true,
+    "greek-story-sophocles-women-of-trachis-heard": true,
   };
   s.actors.vale.place = "pond";
   return s;
@@ -55,11 +58,20 @@ describe("Act 1 starting fates", () => {
     expect(Object.keys(s.actors).some((id) => fateTraits(s, id).mad)).toBe(false);
   });
 
-  it("Tiresias foresees Cassandra's and Pentheus's deaths before they happen", () => {
+  it("Tiresias foresees Cassandra's, Pentheus's and Deianeira's deaths before they happen", () => {
     const s = world();
     const lines = foresight(s, "greek-tiresias", (id) => id);
     expect(lines).toContain(`I know ${cassandra} will die at home.`);
     expect(lines).toContain(`I know ${pentheus} will die at home.`);
+    expect(lines).toContain(`I know ${deianeira} will die at home.`);
+  });
+
+  it("Deianeira dies at Trachis once Lichas carries the robe away, and lives if she keeps it", () => {
+    const s = settle(choose(world(), trachis, "second"));
+    expect(s.actors[deianeira].fate).toMatchObject({ state: "shade", place: "greek-trachis" });
+    const spared = settle(settle(choose(world(), trachis, "first")));
+    expect(fateOf(spared, deianeira)).toBe("alive");
+    expect(foresight(spared, "greek-tiresias", (id) => id)).toContain(`I know ${deianeira} will die at home.`);
   });
 
   it("Cassandra dies at the palace when the cloth is laid, still unbelieved", () => {
@@ -83,14 +95,14 @@ describe("Act 1 starting fates", () => {
     expect(Object.hasOwn(spared.actors[cadmus], "exile")).toBe(false);
   });
 
-  it("loads a world saved by rules 302 at Greek revision 70", async () => {
+  it("loads a world saved by rules 304 at Greek revision 71", async () => {
     const git = promisify(execFile);
     const prior = (name) =>
-      git("git", ["show", `39de23880:v2/orchestrator-rust/src/card_shared/${name}`], {
+      git("git", ["show", `699de0981:v2/orchestrator-rust/src/card_shared/${name}`], {
         encoding: "utf8",
         maxBuffer: 64 << 20,
       }).then(({ stdout }) => stdout);
-    const [content, source] = await Promise.all([prior("content.json"), prior("engine-v302.js")]);
+    const [content, source] = await Promise.all([prior("content.json"), prior("engine-v304.js")]);
     const runtime = vm.createContext({ cardContent: JSON.parse(content) });
     vm.runInContext(
       source.replace("globalThis.cardShared = (json) => {", "globalThis.local = { createWorld, validateWorld }; globalThis.cardShared = (json) => {"),
@@ -98,12 +110,13 @@ describe("Act 1 starting fates", () => {
     );
     const saved = runtime.local.createWorld({ seed: 7, packScopes: { [greek]: "full" } });
     saved.actors.vale.place = "pond";
-    expect(saved.packs[greek].revision).toBe(70);
+    expect(saved.packs[greek].revision).toBe(71);
     runtime.local.validateWorld(saved);
     const loaded = decodeSave(JSON.stringify(saved));
     expect(loaded.packs[greek].revision).toBe(packDefinition(greek).revision);
     expect(unbelieved(loaded, cassandra)).toBe(true);
     expect(fateOf(loaded, pentheus)).toBe("alive");
+    expect(fateOf(loaded, deianeira)).toBe("alive");
     expect(wait(loaded).actors[cassandra].fate).toBeUndefined();
   });
 });
