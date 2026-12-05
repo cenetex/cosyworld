@@ -39,7 +39,7 @@ const hold = (t, item) => {
 
 describe("a play's object is kept somewhere else", () => {
   it("covers every play that asks for an object", () => {
-    expect(new Set(scenes.map((scene) => scene.item)).size).toBe(20);
+    expect(new Set(scenes.map((scene) => scene.item)).size).toBe(19);
   });
   it.each(scenes)("$item starts away from $at behind a gate", (scene) => {
     const item = pack.items[scene.item],
@@ -100,7 +100,7 @@ describe("a keeper hands the object over", () => {
   it("trusts a traveler who lays what the keeper asked for at the keeper’s place", () => {
     const bow = object("sophocles-philoctetes"),
       andromache = story("euripides-andromache-first"),
-      wine = "greek-unmixed-wine";
+      wine = "greek-wine-skin";
     let t = at("greek-thetis").act("ask", { item: bow });
     expect(t.s.items[bow].holder).toBe(andromache);
     t = hold(t, wine).drop(wine);

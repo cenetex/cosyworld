@@ -61,15 +61,15 @@ describe("the guard's watch", () => {
     30000,
   );
 
-  it("lets a former bearer drink an equivalent Wine before resuming the search", () => {
+  it("lets a former bearer drink the Wine before resuming the search", () => {
     const id = "greek-attic-guard",
-      otherWine = "greek-truce-wine";
+      otherWine = wine;
     const s = visit(id);
     s.items[spear].holder = "vale";
     s.items[spear].watchClaim = id;
     s.actors[id].want = { kind: "item", target: spear, since: 0, refusals: 0 };
-    s.items[wine].holder = "greek-courtyard";
     s.items[otherWine].holder = "vale";
+    s.usedUp = s.usedUp.filter((other) => other !== otherWine);
     const next = act(s, { kind: "give", target: id, item: otherWine });
     expect(next.items[otherWine].holder).toBe(id);
     expect(next.actors[id].want.step?.with).toBe("greek-quay-host");

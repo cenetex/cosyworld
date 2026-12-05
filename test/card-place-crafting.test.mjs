@@ -58,7 +58,7 @@ describe("crafting at a place", () => {
   });
   it.each([
     [OIL, OLIVES, "Olives", "Olive Press"],
-    ["greek-acharnae-wine", "greek-grapes", "Grapes", "Wine Press"],
+    ["greek-wine-skin", "greek-grapes", "Grapes", "Wine Press"],
   ])("previews and completes %s with the ingredient and current place cards", (output, input, ingredient, press) => {
     const state = world(), home = packThings[output].home;
     state.actors.vale.place = home;
@@ -78,13 +78,14 @@ describe("crafting at a place", () => {
     expect(decodeSave(encodeSave(made))).toEqual(made);
   });
   it("keeps an ordinary Put down when Wine stock still exists", () => {
-    const state = world(), input = "greek-grapes", home = packThings["greek-acharnae-wine"].home;
+    const state = world(), input = "greek-grapes", home = packThings["greek-wine-skin"].home;
     state.actors.vale.place = home;
     state.items[input].holder = "vale";
     const { action } = cardPlay(state, [input, home]);
     expect(playLabel(action)).toBe("Put down");
     const after = execute(state, action);
-    expect(usedUp(after, "greek-acharnae-wine")).toBe(true);
+    expect(usedUp(after, "greek-wine-skin")).toBe(false);
+    expect(after.items["greek-wine-skin"]).toEqual(state.items["greek-wine-skin"]);
     expect(after.items[input].holder).toBe(home);
   });
   it("does not press the wrong ingredient or replace Oil already made", () => {

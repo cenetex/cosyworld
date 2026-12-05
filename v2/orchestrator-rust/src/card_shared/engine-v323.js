@@ -13950,7 +13950,7 @@
 
   // v2/card-game/world/press-goals.mjs
   function migratePressGoals(world, revision) {
-    if (!Number.isSafeInteger(revision) || revision < 1 || revision >= 84) return;
+    if (!Number.isSafeInteger(revision) || revision < 1 || revision >= 85) return;
     for (const actor of Object.values(world.actors || {})) {
       const held3 = [actor?.want, ...Array.isArray(actor?.under) ? actor.under : []];
       for (const want of held3) {

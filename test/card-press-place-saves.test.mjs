@@ -7,7 +7,7 @@ import { questFor } from "../v2/card-game/talk-quest.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 
 const PACK = "greek-drama", RETIRED = "greek-press", MARKET = "greek-acharnae";
-const WINE = "greek-acharnae-wine", OIL = "greek-acharnae-oil";
+const WINE = "greek-wine-skin", OIL = "greek-acharnae-oil";
 const ROOMS = ["greek-wine-press", "greek-olive-press"];
 const MAKER = "greek-story-aristophanes-acharnians-first";
 const removed = ["greek-acharnae-press-wine", "greek-acharnae-press-oil", "greek-press-bread-upkeep", "greek-press-figs-upkeep"];
@@ -42,8 +42,8 @@ describe("presses become places without resetting a save", () => {
       expect(world.memories[room]).toBeDefined();
     }
     for (const id of [WINE, OIL]) {
-      expect(world.items[id].holder).toBe(packThings[id].home);
-      expect(world.usedUp).toContain(id);
+      expect(world.items[id].holder).toBe(packThings[id].holder);
+      expect(world.usedUp.includes(id)).toBe(Boolean(packThings[id].startsUsed));
       expect(packThings[id].locked.by).toBe(packThings[id].home);
       expect(packThings[id].locked.consumes).toHaveLength(1);
     }
@@ -69,12 +69,13 @@ describe("presses become places without resetting a save", () => {
   });
   it("removes a used-up Press and rehomes unmade outputs", () => {
     const old = oldSave();
-    old.usedUp = [...new Set([...old.usedUp, RETIRED])].sort();
+    old.usedUp = [...new Set([...old.usedUp, RETIRED, WINE, OIL])].sort();
+    old.items[WINE].holder = MARKET;
     for (const world of loads(old)) {
       expect(world.usedUp).not.toContain(RETIRED);
       for (const id of [WINE, OIL]) {
         expect(world.usedUp).toContain(id);
-        expect(world.items[id].holder).toBe(packThings[id].home);
+        expect(world.items[id].holder).toBe(packThings[id].holder);
       }
       sound(world);
     }
@@ -101,9 +102,9 @@ describe("presses become places without resetting a save", () => {
       sound(world);
     }
   });
-  it("moves the revision83 production want to Wine Press without resetting its progress", () => {
+  it("moves the revision84 production want to Wine Press without resetting its progress", () => {
     const old = createWorld();
-    old.packs[PACK].revision = 83;
+    old.packs[PACK].revision = 84;
     const want = { ...newWant("place", MARKET, old.turn), refusals: 2, step: { verb: "lay", items: ["greek-grapes"] } };
     old.actors[MAKER].want = want;
     for (const world of loads(old)) {
@@ -114,7 +115,7 @@ describe("presses become places without resetting a save", () => {
   });
   it.each(["active", "stacked"])("moves a player's %s production quest copied by Talk", (position) => {
     const old = createWorld();
-    old.packs[PACK].revision = 83;
+    old.packs[PACK].revision = 84;
     const want = { ...newWant("place", MARKET, old.turn), step: { verb: "lay", items: ["greek-grapes"] } };
     old.actors[MAKER].want = want;
     old.actors.vale.want = null;
@@ -135,7 +136,7 @@ describe("presses become places without resetting a save", () => {
     { ...newWant("place", MARKET, 0), step: { verb: "lay", items: ["greek-grapes", "greek-acharnae-olives"] } },
   ])("preserves an unrelated Market want: %j", (want) => {
     const old = createWorld();
-    old.packs[PACK].revision = 83;
+    old.packs[PACK].revision = 84;
     old.actors.vale.want = structuredClone(want);
     delete old.actors.vale.under;
     for (const world of loads(old)) {

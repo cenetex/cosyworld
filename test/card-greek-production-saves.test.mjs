@@ -11,7 +11,8 @@ import {
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 
 const PACK = "greek-drama";
-const NEW = ["greek-grapes", "greek-press", "greek-loom", "greek-acharnae-wine"];
+const NEW = ["greek-grapes", "greek-press", "greek-loom"];
+const WINE = "greek-wine-skin";
 const OIL = "greek-acharnae-oil";
 const LINEN = "greek-trachis-linen";
 
@@ -48,16 +49,16 @@ describe("saves from main before the press and loom", () => {
     for (const world of loaded(before(createWorld()))) {
       expect(world.packs[PACK].revision).toBe(packDefinition(PACK).revision);
       expect(world.items["greek-press"]).toBeUndefined();
+      expect(world.items["greek-acharnae-wine"]).toBeUndefined();
       for (const id of ["greek-wine-press", "greek-olive-press"])
         expect(world.memories[id]).toBeDefined();
       expect(world.items["greek-loom"].holder).toBe("greek-trachis");
       expect(world.items["greek-grapes"].holder).toBe("greek-attic-farm");
-      for (const id of ["greek-acharnae-wine", OIL, LINEN])
-        expect(world.usedUp).toContain(id);
+      for (const id of [OIL, LINEN]) expect(world.usedUp).toContain(id);
       for (const id of ["greek-loom", "greek-grapes"])
         expect(world.usedUp).not.toContain(id);
-      expect(world.items["greek-acharnae-wine"].holder).toBe("greek-wine-press");
       expect(world.items[OIL].holder).toBe("greek-olive-press");
+      expect(world.items[WINE].holder).toBe("greek-courtyard");
       sound(world);
     }
   });
@@ -73,6 +74,19 @@ describe("saves from main before the press and loom", () => {
       expect(world.items[LINEN].holder).toBe("greek-trachis");
       expect(world.usedUp).not.toContain(OIL);
       expect(world.usedUp).not.toContain(LINEN);
+      sound(world);
+    }
+  });
+  it("merges carried Acharnian Wine into the one Wine and retains its selected card", () => {
+    const old = createWorld();
+    old.packs[PACK].revision = 82;
+    old.items["greek-acharnae-wine"] = { holder: "vale", history: [] };
+    old.actors.vale.heldItem = "greek-acharnae-wine";
+    for (const world of loaded(JSON.stringify(old))) {
+      expect(world.items["greek-acharnae-wine"]).toBeUndefined();
+      expect(world.items[WINE].holder).toBe("vale");
+      expect(world.actors.vale.heldItem).toBe(WINE);
+      expect(world.usedUp).not.toContain(WINE);
       sound(world);
     }
   });

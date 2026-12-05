@@ -175,10 +175,9 @@ describe("Greek supplies", () => {
     expect(again.world.packs[PACK].receipts[PRIVATE_SUPPLY]).toBe(turn);
   });
 
-  it("lets the guard take any Wine for his want and carry it to Myrto", () => {
+  it("lets the guard take the one Wine for his want and carry it to Myrto", () => {
     const t = at(traveler(greekStart()), GATE);
-    const truce = "greek-truce-wine";
-    expect(packThings[truce].type).toBe(WINE);
+    const truce = WINE;
     expect(t.s.actors[GUARD].want).toMatchObject({ kind: "item", target: WINE });
     t.s.items[truce].holder = "vale";
     t.give(truce, GUARD);

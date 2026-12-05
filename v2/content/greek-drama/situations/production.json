@@ -40,19 +40,6 @@
         ]
       },
       "absentReturn": true
-    },
-    "greek-acharnae-wine": {
-      "type": "greek-wine-skin",
-      "holder": "greek-wine-press",
-      "home": "greek-wine-press",
-      "startsUsed": true,
-      "locked": {
-        "by": "greek-wine-press",
-        "consumes": [
-          "greek-grapes"
-        ]
-      },
-      "absentReturn": true
     }
   },
   "choices": [

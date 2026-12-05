@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 84,
+  "revision": 85,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -5176,34 +5176,6 @@
         }
       },
       {
-        "id": "item:greek-story-euripides-cyclops-object",
-        "kind": "item",
-        "title": "Wine Skin from the Ship appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-sophocles-philoctetes-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-story-sophocles-philoctetes-heard is set",
-        "ids": "greek-story-sophocles-philoctetes-heard is set",
-        "latch": [
-          "flag(key=greek-story-sophocles-philoctetes-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-sophocles-philoctetes-hear"
-          ],
-          "flag": [
-            "greek-story-sophocles-philoctetes-heard"
-          ]
-        }
-      },
-      {
         "id": "item:greek-story-aristophanes-knights-object",
         "kind": "item",
         "title": "Covered Pantry Basket appears",
@@ -5976,38 +5948,6 @@
         }
       },
       {
-        "id": "item:greek-jocasta-rooms-wine",
-        "kind": "item",
-        "title": "Wine appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-phoenician-women-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-phoenician-women-outcome chosen as first",
-        "ids": "greek-story-euripides-phoenician-women-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-euripides-phoenician-women-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-phoenician-women-first-answer",
-            "greek-story-euripides-phoenician-women-hear"
-          ],
-          "choice": [
-            "greek-story-euripides-phoenician-women-outcome=first"
-          ],
-          "flag": [
-            "greek-story-euripides-phoenician-women-heard"
-          ]
-        }
-      },
-      {
         "id": "item:greek-cithaeron-cheese",
         "kind": "item",
         "title": "Cheese appears",
@@ -6160,41 +6100,6 @@
         }
       },
       {
-        "id": "item:greek-bacchae-libation-cup",
-        "kind": "item",
-        "title": "Wine appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-bacchae-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-bacchae-outcome chosen as first",
-        "ids": "greek-story-euripides-bacchae-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-euripides-bacchae-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-bacchae-first-answer",
-            "greek-story-euripides-bacchae-hear"
-          ],
-          "choice": [
-            "greek-story-euripides-bacchae-outcome=first"
-          ],
-          "flag": [
-            "greek-story-euripides-bacchae-heard"
-          ],
-          "item": [
-            "greek-story-euripides-bacchae-object"
-          ]
-        }
-      },
-      {
         "id": "item:greek-aulis-waiting-tent-water",
         "kind": "item",
         "title": "Water appears",
@@ -6262,20 +6167,17 @@
           "act": [
             "greek-story-euripides-cyclops-first-answer",
             "greek-story-euripides-cyclops-hear",
-            "greek-story-euripides-cyclops-second-answer",
-            "greek-story-sophocles-philoctetes-hear"
+            "greek-story-euripides-cyclops-second-answer"
           ],
           "choice": [
             "greek-story-euripides-cyclops-outcome=first",
             "greek-story-euripides-cyclops-outcome=second"
           ],
           "flag": [
-            "greek-story-euripides-cyclops-heard",
-            "greek-story-sophocles-philoctetes-heard"
+            "greek-story-euripides-cyclops-heard"
           ],
           "item": [
             "greek-grapes",
-            "greek-story-euripides-cyclops-object",
             "greek-wine-skin"
           ]
         }
@@ -6303,30 +6205,6 @@
             "greek-bread",
             "greek-water-jar",
             "greek-wheat"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-acharnae-wine",
-        "kind": "recipe",
-        "title": "Wine is made",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "recipe": {
-          "by": "greek-wine-press",
-          "consumes": [
-            "greek-grapes"
-          ]
-        },
-        "prerequisites": {
-          "item": [
-            "greek-grapes"
           ]
         }
       },
@@ -6406,110 +6284,6 @@
           "item": [
             "greek-olive-sprig",
             "greek-wool-bale"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-argos-palace-wine",
-        "kind": "item",
-        "title": "Wine appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aeschylus-agamemnon-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as aeschylus and greek-story-aeschylus-agamemnon-outcome chosen as first",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-story-aeschylus-agamemnon-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
-          "choice(key=greek-story-aeschylus-agamemnon-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
-            "greek-atreid-aeschylus-hearing",
-            "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
-            "greek-atreid-euripides-hearing",
-            "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
-            "greek-atreid-sophocles-hearing",
-            "greek-atreid-sophocles-refusal",
-            "greek-bury-polynices",
-            "greek-hear-electra-aeschylus",
-            "greek-hear-electra-euripides",
-            "greek-hear-electra-sophocles",
-            "greek-shroud-polynices",
-            "greek-shroud-polynices-woven",
-            "greek-story-aeschylus-agamemnon-first-answer",
-            "greek-story-aeschylus-agamemnon-hear",
-            "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
-            "greek-atreid-response=hearing",
-            "greek-atreid-response=refusal",
-            "greek-story-aeschylus-agamemnon-outcome=first",
-            "greek-story-aeschylus-eumenides-outcome=second"
-          ],
-          "flag": [
-            "greek-atreid-heard-aeschylus",
-            "greek-atreid-heard-euripides",
-            "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
-            "greek-burial-performed",
-            "greek-polynices-anointed",
-            "greek-polynices-veiled",
-            "greek-story-aeschylus-agamemnon-heard",
-            "greek-story-aeschylus-eumenides-heard"
-          ],
-          "item": [
-            "cloth",
-            "greek-agora-cheese",
-            "greek-antigone-grave-honey",
-            "greek-ash-urn",
-            "greek-oil-flask",
-            "greek-olive-branch",
-            "greek-shelter-blanket",
-            "greek-shovel",
-            "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
-          ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
-          "resident": [
-            "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
-            "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
-            "greek-theseus"
-          ],
-          "want": [
-            "greek-antigone",
-            "greek-polynices-shade"
           ]
         }
       },
@@ -17760,7 +17534,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-euripides-cyclops-object,role=actor)"
+              "atom": "holding(item=greek-wine-skin,role=actor)"
             },
             {
               "op": "atom",
@@ -17768,26 +17542,25 @@
             }
           ]
         },
-        "words": "greek-story-euripides-cyclops-heard is set and the traveler holds Wine Skin from the Ship and greek-story-euripides-cyclops-outcome not chosen yet",
-        "ids": "greek-story-euripides-cyclops-heard is set and the traveler holds greek-story-euripides-cyclops-object and greek-story-euripides-cyclops-outcome not chosen yet",
+        "words": "greek-story-euripides-cyclops-heard is set and the traveler holds Wine and greek-story-euripides-cyclops-outcome not chosen yet",
+        "ids": "greek-story-euripides-cyclops-heard is set and the traveler holds greek-wine-skin and greek-story-euripides-cyclops-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-euripides-cyclops-outcome)",
           "flag(key=greek-story-euripides-cyclops-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-euripides-cyclops-object,role=actor)"
+          "holding(item=greek-wine-skin,role=actor)"
         ],
         "prerequisites": {
           "act": [
-            "greek-story-euripides-cyclops-hear",
-            "greek-story-sophocles-philoctetes-hear"
+            "greek-story-euripides-cyclops-hear"
           ],
           "flag": [
-            "greek-story-euripides-cyclops-heard",
-            "greek-story-sophocles-philoctetes-heard"
+            "greek-story-euripides-cyclops-heard"
           ],
           "item": [
-            "greek-story-euripides-cyclops-object"
+            "greek-grapes",
+            "greek-wine-skin"
           ]
         },
         "at": "greek-sicily",
@@ -17800,7 +17573,7 @@
         ],
         "gives": [],
         "retires": [
-          "greek-story-euripides-cyclops-object"
+          "greek-wine-skin"
         ]
       },
       {
@@ -22476,7 +22249,7 @@
         "kind": "place",
         "target": "greek-thetis",
         "items": [
-          "greek-unmixed-wine"
+          "greek-wine-skin"
         ]
       },
       {
@@ -23001,7 +22774,6 @@
           "resident:greek-cilissa",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-areopagus-witness-water",
-          "item:greek-argos-palace-wine",
           "item:greek-antigone-grave-honey",
           "item:greek-argos-palace-honey",
           "item:greek-mycenae-hearing-cup"
@@ -23044,7 +22816,6 @@
           "resident:greek-cilissa",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-areopagus-witness-water",
-          "item:greek-argos-palace-wine",
           "item:greek-argive-jury-cheese",
           "item:greek-mycenae-hearing-cup"
         ],
@@ -23081,7 +22852,6 @@
           "resident:greek-cilissa",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-areopagus-witness-water",
-          "item:greek-argos-palace-wine",
           "item:greek-mycenae-hearing-cup"
         ],
         "acts": [
@@ -23158,7 +22928,6 @@
           "resident:greek-story-aeschylus-agamemnon-second",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-areopagus-witness-water",
-          "item:greek-argos-palace-wine",
           "item:greek-antigone-grave-honey",
           "item:greek-argos-palace-honey",
           "item:greek-argive-jury-cheese",
@@ -23222,7 +22991,6 @@
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-areopagus-witness-water",
-          "item:greek-argos-palace-wine",
           "item:greek-antigone-grave-honey",
           "item:greek-mycenae-hearing-cup"
         ],
@@ -23998,7 +23766,6 @@
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-areopagus-witness-water",
-          "item:greek-argos-palace-wine",
           "item:greek-antigone-grave-honey",
           "item:greek-mycenae-hearing-cup"
         ],
@@ -24074,7 +23841,6 @@
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-areopagus-witness-water",
-          "item:greek-argos-palace-wine",
           "item:greek-antigone-grave-honey",
           "item:greek-mycenae-hearing-cup"
         ],
@@ -24137,8 +23903,7 @@
         "gates": [
           "resident:greek-cilissa",
           "resident:greek-story-aeschylus-agamemnon-second",
-          "item:greek-areopagus-witness-water",
-          "item:greek-argos-palace-wine"
+          "item:greek-areopagus-witness-water"
         ],
         "acts": [
           "act:greek-areopagus-file-atreid-evidence",
@@ -24171,7 +23936,6 @@
           "item:greek-areopagus-witness-water",
           "item:greek-story-aristophanes-wasps-impounded-plate",
           "item:greek-story-aristophanes-wasps-licked-bowl",
-          "item:greek-argos-palace-wine",
           "item:greek-antigone-grave-honey",
           "item:greek-mycenae-hearing-cup"
         ],
@@ -24583,8 +24347,7 @@
         ],
         "gates": [
           "resident:greek-story-euripides-bacchae-second",
-          "item:greek-cithaeron-cheese",
-          "item:greek-bacchae-libation-cup"
+          "item:greek-cithaeron-cheese"
         ],
         "acts": [
           "act:greek-story-euripides-bacchae-first-answer",
@@ -24756,9 +24519,7 @@
           "act:greek-story-euripides-phoenician-women-first-answer",
           "act:greek-story-euripides-phoenician-women-second-answer"
         ],
-        "gates": [
-          "item:greek-jocasta-rooms-wine"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-jocasta-lodge-refugees",
           "act:greek-story-euripides-phoenician-women-first-answer",
@@ -24850,20 +24611,16 @@
         "readBy": [
           "act:greek-story-sophocles-philoctetes-first-answer",
           "act:greek-story-sophocles-philoctetes-second-answer",
-          "item:greek-story-euripides-cyclops-object",
           "resident:greek-story-sophocles-philoctetes-second"
         ],
         "gates": [
           "resident:greek-story-sophocles-philoctetes-second",
-          "item:greek-story-euripides-cyclops-object",
-          "item:greek-cyclops-silenus-cheese",
           "item:greek-lemnos-crew-food",
           "item:greek-lemnos-neoptolemus-water"
         ],
         "acts": [
           "act:greek-story-sophocles-philoctetes-first-answer",
-          "act:greek-story-sophocles-philoctetes-second-answer",
-          "act:greek-story-euripides-cyclops-first-answer"
+          "act:greek-story-sophocles-philoctetes-second-answer"
         ]
       },
       "greek-story-sophocles-women-of-trachis-heard": {
@@ -24977,6 +24734,7 @@
         "consumedBy": [
           "greek-story-aristophanes-acharnians-first-answer",
           "greek-story-aristophanes-acharnians-second-answer",
+          "greek-story-euripides-cyclops-first-answer",
           "greek-story-euripides-cyclops-second-answer"
         ],
         "readBy": [
@@ -24984,6 +24742,7 @@
           "act:greek-myrto-pours-for-guard",
           "act:greek-story-aristophanes-acharnians-first-answer",
           "act:greek-story-aristophanes-acharnians-second-answer",
+          "act:greek-story-euripides-cyclops-first-answer",
           "act:greek-story-euripides-cyclops-second-answer"
         ]
       },
@@ -25296,17 +25055,6 @@
         "readBy": []
       },
       {
-        "id": "greek-story-euripides-cyclops-object",
-        "name": "Wine Skin from the Ship",
-        "holder": "greek-story-sophocles-philoctetes-second",
-        "consumedBy": [
-          "greek-story-euripides-cyclops-first-answer"
-        ],
-        "readBy": [
-          "act:greek-story-euripides-cyclops-first-answer"
-        ]
-      },
-      {
         "id": "greek-story-aristophanes-knights-object",
         "name": "Covered Pantry Basket",
         "holder": "greek-acharnae",
@@ -25522,14 +25270,6 @@
         "readBy": []
       },
       {
-        "id": "greek-truce-wine",
-        "name": "Wine",
-        "holder": "greek-attic-farm",
-        "home": "greek-attic-farm",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-pitch-jar",
         "name": "Jar of Pitch",
         "holder": "greek-marathon",
@@ -25568,14 +25308,6 @@
         "name": "Water",
         "holder": "greek-delphi",
         "home": "greek-delphi",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-unmixed-wine",
-        "name": "Wine",
-        "holder": "greek-trachis",
-        "home": "greek-trachis",
         "consumedBy": [],
         "readBy": []
       },
@@ -25654,14 +25386,6 @@
         "readBy": []
       },
       {
-        "id": "greek-jocasta-rooms-wine",
-        "name": "Wine",
-        "holder": "greek-jocasta-rooms",
-        "home": "greek-jocasta-rooms",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-cithaeron-cheese",
         "name": "Cheese",
         "holder": "greek-cithaeron-shrine",
@@ -25690,14 +25414,6 @@
         "name": "Water",
         "holder": "greek-troy",
         "home": "greek-troy",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-bacchae-libation-cup",
-        "name": "Wine",
-        "holder": "greek-cithaeron-shrine",
-        "home": "greek-cithaeron-shrine",
         "consumedBy": [],
         "readBy": []
       },
@@ -25738,14 +25454,6 @@
         ]
       },
       {
-        "id": "greek-acharnae-wine",
-        "name": "Wine",
-        "holder": "greek-wine-press",
-        "home": "greek-wine-press",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-acharnae-oil",
         "name": "Olive Oil",
         "holder": "greek-olive-press",
@@ -25778,14 +25486,6 @@
         "readBy": []
       },
       {
-        "id": "greek-corinth-amphora",
-        "name": "Wine",
-        "holder": "greek-corinth",
-        "home": "greek-corinth",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-acharnae-barley",
         "name": "Grain",
         "holder": "greek-acharnae",
@@ -25798,14 +25498,6 @@
         "name": "Olives",
         "holder": "greek-acharnae",
         "home": "greek-acharnae",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-argos-palace-wine",
-        "name": "Wine",
-        "holder": "greek-argos-palace",
-        "home": "greek-argos-palace",
         "consumedBy": [],
         "readBy": []
       },
@@ -27174,7 +26866,7 @@
       ],
       "act:greek-story-euripides-cyclops-first-answer": [
         "flag:greek-story-euripides-cyclops-heard",
-        "item:greek-story-euripides-cyclops-object",
+        "item:greek-wine-skin",
         "place:greek-sicily",
         "resident:greek-story-euripides-cyclops-first"
       ],
@@ -28113,10 +27805,6 @@
         "item:greek-agora-olives",
         "resident:greek-olive-press"
       ],
-      "item:greek-acharnae-wine": [
-        "item:greek-grapes",
-        "resident:greek-wine-press"
-      ],
       "item:greek-ajax-cloth": [
         "flag:greek-ajax-open"
       ],
@@ -28142,10 +27830,6 @@
         "choice:greek-atreid-account=aeschylus",
         "flag:greek-atreid-heard-aeschylus"
       ],
-      "item:greek-argos-palace-wine": [
-        "choice:greek-atreid-account=aeschylus",
-        "choice:greek-story-aeschylus-agamemnon-outcome=first"
-      ],
       "item:greek-argos-sanctuary-grain": [
         "choice:greek-story-aeschylus-suppliant-women-outcome=first"
       ],
@@ -28159,9 +27843,6 @@
       ],
       "item:greek-aulis-waiting-tent-water": [
         "choice:greek-story-euripides-iphigenia-at-aulis-outcome=first"
-      ],
-      "item:greek-bacchae-libation-cup": [
-        "choice:greek-story-euripides-bacchae-outcome=first"
       ],
       "item:greek-bread": [
         "item:greek-water-jar",
@@ -28194,9 +27875,6 @@
       ],
       "item:greek-ion-court-honey": [
         "choice:greek-story-euripides-ion-outcome=second"
-      ],
-      "item:greek-jocasta-rooms-wine": [
-        "choice:greek-story-euripides-phoenician-women-outcome=first"
       ],
       "item:greek-lemnos-crew-food": [
         "choice:greek-story-sophocles-philoctetes-outcome=first"
@@ -28269,9 +27947,6 @@
       "item:greek-story-aristophanes-wealth-object": [
         "choice:greek-story-aristophanes-lysistrata-outcome=first",
         "choice:greek-story-aristophanes-lysistrata-outcome=second"
-      ],
-      "item:greek-story-euripides-cyclops-object": [
-        "flag:greek-story-sophocles-philoctetes-heard"
       ],
       "item:greek-story-euripides-hecuba-object": [
         "choice:greek-story-euripides-tauris-outcome=first",
@@ -28758,7 +28433,7 @@
         "resident:greek-story-euripides-alcestis-first"
       ],
       "want:greek-story-euripides-andromache-first": [
-        "item:greek-unmixed-wine",
+        "item:greek-wine-skin",
         "place:greek-thetis",
         "resident:greek-story-euripides-andromache-first"
       ],
@@ -29441,11 +29116,6 @@
       "kind": "choice",
       "class": "latch",
       "words": "greek-story-euripides-orestes-outcome chosen as second"
-    },
-    "choice(key=greek-story-euripides-phoenician-women-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-phoenician-women-outcome chosen as first"
     },
     "choice(key=greek-story-euripides-phoenician-women-outcome,value=second)": {
       "kind": "choice",
@@ -30216,11 +29886,6 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-story-euripides-bacchae-object"
-    },
-    "holding(item=greek-story-euripides-cyclops-object,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-story-euripides-cyclops-object"
     },
     "holding(item=greek-story-euripides-hecuba-object,role=actor)": {
       "kind": "holding",

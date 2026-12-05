@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { cardPlay } from "../v2/card-game/cards.mjs";
-import { entityActive, itemCopies, packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { entityActive, packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { worldLife } from "../v2/card-game/resident-home.mjs";
 import { matchesWantedItem } from "../v2/card-game/want.mjs";
 import {
@@ -14,7 +14,7 @@ import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
 const OIL = "greek-acharnae-oil";
-const WINE = "greek-acharnae-wine";
+const WINE = "greek-wine-skin";
 const LINEN = "greek-trachis-linen";
 const BREAD = "greek-bread";
 const FIGS = "greek-figs";
@@ -135,16 +135,13 @@ describe("two of each rite good are made from a fresh world", () => {
     expect(at(t, LINEN)).toBe(HOUSE);
     expect(used(t, LOOM)).toBe(true);
     saves(t);
-    t.take("unmixed-wine").act("eat", { item: "greek-unmixed-wine" });
     t.give(FIGS, WEAVER);
     expect(receipts(t)["greek-loom-figs-upkeep"]).toBe(t.s.turn);
     back(t, FIGS, SANCTUARY);
     back(t, LOOM, HOUSE);
     t.take(LINEN);
 
-    t.move("corinth").take("corinth-amphora").act("eat", { item: "greek-corinth-amphora" });
-    t.move("attic-farm").take("truce-wine").act("eat", { item: "greek-truce-wine" });
-    t.take(GRAPES).move(WINE_PRESS);
+    t.move("attic-farm").take(GRAPES).move(WINE_PRESS);
     expect(press(GRAPES, WINE)).toBe(true);
     order.push("wine 1");
     back(t, GRAPES, FARM);
@@ -160,7 +157,7 @@ describe("two of each rite good are made from a fresh world", () => {
 
     t.act("eat", { item: BREAD }).take(OIL).move(WINE_PRESS).take(WINE).act("eat", { item: WINE });
     expect(used(t, WINE)).toBe(true);
-    expect(at(t, WINE)).toBe(WINE_PRESS);
+    expect(at(t, WINE)).toBe(pack.items[WINE].holder);
   }, 240_000);
 
   it("weaves the first Linen and presses the first Wine and Oil in their own places", () => {
@@ -260,7 +257,7 @@ describe("a raw good goes back to its source the moment it is used", () => {
     ])
       for (const verb of tool ? ["give", "drop"] : ["drop"]) {
         const t = standAt(place, raw);
-        if (good === WINE) spend(t, ...itemCopies("greek-wine-skin").filter((id) => entityActive(t.s, id)));
+        if (good === WINE) spend(t, WINE);
         if (verb === "give") t.give(raw, maker);
         else t.drop(raw);
         back(t, good, place);
@@ -299,7 +296,9 @@ describe("a raw good goes back to its source the moment it is used", () => {
     const t = standAt(WINE_PRESS, GRAPES).drop(GRAPES);
     expect(at(t, GRAPES)).toBe(WINE_PRESS);
     for (let i = 0; i < 40; i++) t.act("wait");
-    expect(used(t, WINE)).toBe(true);
+    expect(used(t, WINE)).toBe(false);
+    expect(at(t, WINE)).toBe(pack.items[WINE].holder);
+    expect(t.s.log.some((entry) => entry.verb === "craft" && entry.itemId === WINE)).toBe(false);
     expect(used(t, GRAPES)).toBe(false);
   });
 
@@ -313,7 +312,7 @@ describe("a raw good goes back to its source the moment it is used", () => {
 });
 
 describe("the guard's Wine", () => {
-  it("is any Wine, the pressed skin included", () => {
+  it("is the one Wine, made at Wine Press", () => {
     const want = greekStart().actors["greek-guard"].want;
     expect(want).toMatchObject({ kind: "item", target: "greek-wine-skin" });
     expect(matchesWantedItem(want, WINE)).toBe(true);
@@ -331,14 +330,14 @@ describe("the chains are plain pack data", () => {
     expect(item(WINE).locked).toEqual({ by: WINE_PRESS, consumes: [GRAPES] });
     expect(item(LINEN).locked).toEqual({ by: WEAVER, consumes: [WOOL, LOOM] });
     expect(item(OIL).type).toBe("greek-oil-flask");
-    expect(item(WINE).type).toBe("greek-wine-skin");
+    expect(Object.values(pack.items).filter((i) => i.type === WINE)).toEqual([]);
     expect(item(LINEN).type).toBe("greek-shelter-blanket");
     expect(item(LOOM).locked.consumes).toEqual([BREAD]);
     expect(item(OIL).home).toBe(OLIVE_PRESS);
     expect(item(WINE).home).toBe(WINE_PRESS);
     expect(item("greek-press")).toBeUndefined();
     for (const id of [LINEN, LOOM]) expect(item(id).home).toBe(HOUSE);
-    for (const name of ["Grapes", "Loom"])
+    for (const name of ["Grapes", "Loom", "Wine"])
       expect(Object.values(pack.items).filter((i) => i.name === name)).toHaveLength(1);
     expect(item("greek-oil-flask").refuels).toBe("lamp");
   });
