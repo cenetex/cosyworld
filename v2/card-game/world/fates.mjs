@@ -58,7 +58,7 @@ const CURSE_FORMS = {
 };
 const cursesFor = (id) =>
   humanAvatarIds.includes(id)
-    ? CURSES.filter((fate) => !["exile", "mad"].includes(fate))
+    ? CURSES.filter((fate) => !["exile", "mad", "mute"].includes(fate))
     : CURSES.filter((fate) => fate !== "exile" || packPeople[id]);
 export const curseForm = (world, id) => {
   const curse = world?.actors?.[id]?.curse;
