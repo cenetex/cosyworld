@@ -2442,7 +2442,8 @@
     if (!isForm(p)) return true;
     return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place2(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0);
   }
-  var prophesiesOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
+  var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 5);
+  var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
 
   // v2/card-game/world/forms.mjs
   function residentForm(world, id) {
@@ -2775,21 +2776,34 @@
   var shadeOnly = (s, actor, a) => fateOf(s, actor) !== "grave" && fateOf(s, a.target) !== "grave" && !shadeUnseen(s, a.target) && (fateOf(s, actor) !== "shade" || (night(s) ? ["talk", "wait"] : ["wait"]).includes(a.kind)) && (!["attack", "threaten", "intercept"].includes(a.kind) || fateOf(s, a.target) !== "shade");
   var doomable = (s, id, prophet) => id !== prophet && !s.actors[id].fate && !s.actors[id].doom && entityActive(s, id);
   var tierRank = (level) => levelTier(level).rank;
-  var doomDue = (s, id, level) => Boolean(s.actors[id]?.doom) && !s.actors[id].fate && tierRank(level(s, id)) > s.actors[id].doom.tier;
+  function doomDue(s, id, level) {
+    const a = s.actors[id], doom = a?.doom;
+    if (!doom || a.fate) return false;
+    if (doom.card) return level(s, id) > doom.level;
+    if (doom.want) return (a.metTurn ?? -1) > doom.turn;
+    return tierRank(level(s, id)) > doom.tier;
+  }
+  function takeDoomCard(s, id, level) {
+    const card = s.items[packPeople[id]?.doomCard], taker = card && s.actors[card.holder];
+    if (taker && card.holder !== id && !taker.fate && !taker.doom)
+      taker.doom = { by: id, turn: s.turn, tier: tierRank(level(s, card.holder)), level: level(s, card.holder), card: packPeople[id].doomCard };
+  }
   function settleProphecy(s, { level, rank: rank2, home }) {
     for (const [id, a] of Object.entries(s.actors)) {
       const counts = packPeople[id]?.prophesies;
       if (!counts || a.fate) continue;
+      takeDoomCard(s, id, level);
       const now = level(s, id);
       const seen = a.foretold ??= { level: now, made: 0 };
       if (now <= seen.level) continue;
       seen.level = now;
+      if (s.items[packPeople[id].doomCard]) s.items[packPeople[id].doomCard].holder = id;
       const count = counts[seen.made];
       if (count === void 0) continue;
       const doomed = Object.keys(s.actors).filter((other) => doomable(s, other, id)).map((other) => [rank2(`doom:${id}:${seen.made}:${other}`), other]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1])).slice(0, count);
       seen.made++;
       for (const [, other] of doomed)
-        s.actors[other].doom = { by: id, turn: s.turn, tier: tierRank(level(s, other)) };
+        s.actors[other].doom = { by: id, turn: s.turn, tier: tierRank(level(s, other)), want: true };
     }
     for (const [id, a] of Object.entries(s.actors)) {
       if (!doomDue(s, id, level) || a.place !== home(s, id)) continue;
@@ -3812,9 +3826,13 @@
     for (const known of Object.values(world.knowledge?.known || {}))
       for (const memory of Object.values(known))
         if (opening.has(memory.eventSeq)) memory.learnedTurn = world.turn;
-    for (const records of Object.values(world.placeMemory || {}))
-      for (const record9 of records)
-        if (opening.has(record9.seq)) record9.turn = world.turn;
+    for (const memory of Object.values(world.memories))
+      for (const event of memory.events || [])
+        if (opening.has(event.seq)) event.turn = world.turn;
+    for (const memory of Object.values(world.memories))
+      for (const record9 of Object.values(memory.subjects || {}))
+        for (const event of [record9.sight, ...record9.deeds || []])
+          if (event && opening.has(event.seq)) event.turn = world.turn;
     return world;
   }
 
@@ -4620,6 +4638,7 @@
           "home",
           "levelAtHome",
           "prophesies",
+          "doomCard",
           "homeWhen",
           "passWhen",
           "appearsWhen",
@@ -4984,7 +5003,7 @@
         a.levelAtHome === void 0 || a.levelAtHome === true && !humanAvatarIds.includes(id) && owns6(places2, a.home) && places2[a.home].sanctuary === true && a.homeWhen === void 0,
         `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`
       );
-      check(prophesiesOk(a.prophesies), `avatar ${id} prophesies needs 1 to 5 whole counts`);
+      check(prophesiesOk(a, id, items2), `avatar ${id} prophesies needs 1 to 5 whole counts, and its doomCard an item it holds`);
       requirements(a.appearsWhen, `avatar ${id} appearance`, false);
       if (a.homeWhen !== void 0) {
         check(
@@ -6970,10 +6989,7 @@
       delete memory.innerLife;
       delete memory.reflections;
       delete memory.learning;
-    }
-    for (const [place2, records] of Object.entries(view2.placeMemory || {})) {
-      view2.placeMemory[place2] = records.filter((r) => r.witnesses.includes(actor));
-      if (!view2.placeMemory[place2].length) delete view2.placeMemory[place2];
+      delete memory.subjects;
     }
     return view2;
   }
@@ -6983,106 +6999,159 @@
 
   // v2/card-game/memory.mjs
   var profiles = { ...entity_profiles_default, ...packProfiles };
-  var newMemories = () => Object.fromEntries(Object.keys(profiles).map((id) => [id, { text: null, turn: null }]));
-  var PLACE_MEMORY_LIMIT = 24;
-  var RECALL_LIMIT = 6;
-  var MENTION_LIMIT = 24;
-  var WITNESS_LIMIT = 128;
-  var TEXT_LIMIT = 650;
-  var LANDMARK_VERBS = ["give", "trade", "threaten", "attack", "accompany", "choose", "want_met"];
-  var PLACE_MEMORY_KEYS = ["seq", "turn", "verb", "text", "mentions", "witnesses", "landmark", "private"];
-  var savedId = (id) => typeof id === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/.test(id);
-  var isDeed = (entry) => !entry.generated && (entry.consequence || entry.verb === "want_met" || entry.kind === "action" && (entry.verb !== "wait" || !!entry.rest));
-  function witnessesOf(world, entry) {
-    const ids3 = entry.consequence ? entry.witnesses || [] : [entry.actorId, entry.targetId, entry.receiveId, entry.entityId, ...entry.witnesses || [], ...entry.cast || []];
-    return [...new Set(ids3)].filter(
-      (id) => profiles[id]?.kind === "avatar" && (entry.actorId === id || !world.controlledActors?.includes(id) || world.presentActors?.includes(id))
-    ).slice(0, WITNESS_LIMIT);
+  var MEMORY_LIMIT = 16;
+  var newMemories = () => Object.fromEntries(
+    Object.keys(profiles).map((id) => [
+      id,
+      {
+        events: [],
+        landmarks: [],
+        text: null,
+        turn: null,
+        ...profiles[id].kind === "avatar" ? { seen: {}, subjects: {} } : {}
+      }
+    ])
+  );
+  function rememberSightings(world, entry, observers = entry.cast || []) {
+    for (const id of observers) {
+      if (profiles[id]?.kind !== "avatar" || !entry.cast?.includes(id)) continue;
+      const memory = world.memories[id];
+      memory.seen ??= {};
+      for (const other of entry.cast) {
+        if (other === id || profiles[other]?.kind !== "avatar" || (memory.seen[other]?.seq ?? 0) >= entry.seq)
+          continue;
+        memory.seen[other] = {
+          place: entry.locationId,
+          turn: entry.turn,
+          seq: entry.seq
+        };
+      }
+    }
   }
-  function mentionsOf(entry) {
-    const ids3 = [
-      entry.actorId,
-      entry.targetId,
-      entry.itemId,
-      entry.receiveId,
-      entry.ownerId,
-      entry.entityId,
-      entry.fromLocationId,
-      entry.destinationId,
-      ...entry.consequence ? [] : [...entry.cast || [], ...(entry.items || []).map((item) => item.id)]
-    ];
-    return [...new Set(ids3)].filter((id) => profiles[id] && id !== entry.locationId).slice(0, MENTION_LIMIT);
+  function upgradeSightings(world) {
+    if (!world.memories || !Array.isArray(world.log)) return;
+    const missing = Object.keys(world.memories).filter(
+      (id) => profiles[id]?.kind === "avatar" && world.memories[id].seen === void 0
+    );
+    if (!missing.length) return;
+    for (const entry of world.log) rememberSightings(world, entry, missing);
+    for (const id of missing) world.memories[id].seen ??= {};
+  }
+  var SUBJECT_MEMORY_LIMIT = 64;
+  var MEMORY_VERBS = ["talk", "give", "trade", "ask", "accompany", "take", "drop", "read", "want_met"];
+  var subjectId = (id) => typeof id === "string" && Object.hasOwn(profiles, id);
+  var savedId = (id) => subjectId(id) || typeof id === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/.test(id);
+  var subjectRef = (id) => subjectId(id) ? id : null;
+  var subjectRecency = (record9) => Math.max(record9.sight?.seq || 0, ...(record9.deeds || []).map((d) => d.seq));
+  function rememberSubjects(world, actor, entry) {
+    if (profiles[actor]?.kind !== "avatar" || entry.generated || !Number.isSafeInteger(entry.seq) || entry.seq < 1 || !Number.isSafeInteger(entry.turn) || entry.turn < 0) return;
+    const cast = entry.cast || [], present2 = cast.includes(actor);
+    const mine = entry.actorId === actor, theirs = entry.targetId === actor;
+    if (entry.consequence ? !entry.witnesses?.includes(actor) : !(present2 || mine || entry.witnesses?.includes(actor))) return;
+    const subjects = world.memories[actor].subjects ??= {};
+    const record9 = (id) => subjectId(id) && id !== actor ? subjects[id] ??= {} : null;
+    const stamp = { seq: entry.seq, turn: entry.turn };
+    const place2 = subjectRef(entry.locationId);
+    const items2 = (entry.items || []).filter((item) => subjectId(item.id) && profiles[item.id].kind === "item" && (item.holder === entry.locationId || cast.includes(item.holder)));
+    const observe = (id, holder3 = null, company = [], things2 = []) => {
+      const subject = record9(id);
+      if (subject && place2 && (subject.sight?.seq || 0) < entry.seq)
+        subject.sight = { ...stamp, place: place2, holder: holder3, company, things: things2 };
+    };
+    if (place2 && (present2 || mine && !entry.consequence)) {
+      observe(
+        place2,
+        null,
+        [...new Set(cast.filter((id) => id !== actor && profiles[id]?.kind === "avatar"))].slice(0, 4),
+        [...new Set(items2.filter((item) => item.holder === place2).map((item) => item.id))].slice(0, 4)
+      );
+      for (const id of cast)
+        if (profiles[id]?.kind === "avatar") observe(id);
+      for (const item of items2) observe(item.id, subjectRef(item.holder));
+    }
+    if ((mine || theirs) && MEMORY_VERBS.includes(entry.verb)) {
+      const item = entry.itemId || (profiles[entry.targetId]?.kind === "item" ? entry.targetId : null);
+      const deed = {
+        ...stamp,
+        verb: entry.verb,
+        actorId: subjectRef(entry.actorId),
+        targetId: subjectRef(entry.targetId),
+        itemId: subjectRef(item),
+        receiveId: subjectRef(entry.receiveId),
+        ownerId: subjectRef(entry.ownerId),
+        locationId: place2,
+        accepted: typeof entry.accepted === "boolean" ? entry.accepted : null
+      };
+      for (const id of /* @__PURE__ */ new Set([mine ? deed.targetId : deed.actorId, deed.itemId, deed.receiveId, deed.ownerId, place2])) {
+        const subject = record9(id);
+        if (!subject) continue;
+        const previous = subject.deeds || [];
+        if (previous.some((d) => d.seq === deed.seq)) continue;
+        const distinct = previous.filter((d) => !["verb", "actorId", "targetId", "itemId", "receiveId", "ownerId", "accepted"].every((key2) => d[key2] === deed[key2]));
+        subject.deeds = [...distinct, deed].sort((a, b) => b.seq - a.seq).slice(0, 2);
+      }
+    }
+    const ranked2 = Object.entries(subjects).sort(([a, x], [b, y]) => subjectRecency(y) - subjectRecency(x) || (a < b ? -1 : a > b ? 1 : 0));
+    for (const [id] of ranked2.slice(SUBJECT_MEMORY_LIMIT)) delete subjects[id];
+  }
+  function upgradeSubjectMemories(world) {
+    for (const [actor, memory] of Object.entries(world.memories || {})) {
+      if (profiles[actor]?.kind !== "avatar" || memory.subjects !== void 0) continue;
+      memory.subjects = {};
+      const evidence = new Map([...memory.events || [], ...memory.landmarks || []].filter((e) => e.kind === "event").map((e) => [e.seq, e]));
+      for (const entry of world.log || []) {
+        const saved = evidence.get(entry.seq);
+        if (saved?.turn === entry.turn && saved?.text === `${entry.speaker}: ${entry.text}`.slice(0, 650))
+          rememberSubjects(world, actor, entry);
+      }
+    }
+  }
+  function validSubjectRecords(world, actor, records) {
+    if (records === void 0) return true;
+    const object = (v) => v && typeof v === "object" && !Array.isArray(v);
+    const exact = (v, keys) => object(v) && Object.keys(v).length === keys.length && keys.every((key2) => Object.hasOwn(v, key2));
+    const stamp = (v) => Number.isSafeInteger(v.seq) && v.seq > 0 && v.seq <= world.eventSeq && Number.isSafeInteger(v.turn) && v.turn >= 0 && v.turn <= world.turn;
+    const ref = (v) => v === null || savedId(v);
+    const refs = (v) => Array.isArray(v) && v.length <= 4 && v.every(savedId) && new Set(v).size === v.length;
+    return profiles[actor]?.kind === "avatar" && object(records) && Object.keys(records).length <= SUBJECT_MEMORY_LIMIT && Object.entries(records).every(([id, record9]) => savedId(id) && id !== actor && object(record9) && Object.keys(record9).length > 0 && Object.keys(record9).every((key2) => ["sight", "deeds"].includes(key2)) && (!Object.hasOwn(record9, "sight") || exact(record9.sight, ["seq", "turn", "place", "holder", "company", "things"]) && stamp(record9.sight) && savedId(record9.sight.place) && ref(record9.sight.holder) && refs(record9.sight.company) && refs(record9.sight.things)) && (!Object.hasOwn(record9, "deeds") || Array.isArray(record9.deeds) && record9.deeds.length > 0 && record9.deeds.length <= 2 && record9.deeds.every((d, index) => exact(d, ["seq", "turn", "verb", "actorId", "targetId", "itemId", "receiveId", "ownerId", "locationId", "accepted"]) && stamp(d) && MEMORY_VERBS.includes(d.verb) && (d.actorId === actor || d.targetId === actor) && ["actorId", "targetId", "itemId", "receiveId", "ownerId", "locationId"].every((key2) => ref(d[key2])) && (d.accepted === null || typeof d.accepted === "boolean") && (!index || record9.deeds[index - 1].seq > d.seq))));
   }
   function rememberEvent(world, entry) {
-    const place2 = entry.locationId;
-    if (!isDeed(entry) || profiles[place2]?.kind !== "location" || !Number.isSafeInteger(entry.seq) || entry.seq < 1) return;
-    const witnesses = witnessesOf(world, entry);
-    if (!witnesses.length) return;
-    world.placeMemory ??= {};
-    const records = world.placeMemory[place2] ??= [];
-    if (records.some((r) => r.seq === entry.seq)) return;
-    records.push({
-      seq: entry.seq,
-      turn: entry.turn,
-      verb: savedId(entry.verb) ? entry.verb : null,
-      text: `${entry.speaker}: ${entry.text}`.slice(0, TEXT_LIMIT),
-      mentions: mentionsOf(entry),
-      witnesses,
-      landmark: !!entry.consequence || LANDMARK_VERBS.includes(entry.verb),
-      private: !!entry.consequence
-    });
-    trimPlace(records);
-  }
-  var memoryWeight = (r) => r.landmark ? 2 : r.verb === "move" ? 0 : 1;
-  function trimPlace(records) {
-    while (records.length > PLACE_MEMORY_LIMIT) {
-      const lightest = Math.min(...records.map(memoryWeight));
-      records.splice(records.findIndex((r) => memoryWeight(r) === lightest), 1);
-    }
-    return records;
-  }
-  var placeRecords = (world) => Object.entries(world.placeMemory || {}).flatMap(([place2, records]) => records.map((r) => ({ ...r, place: place2 })));
-  var witnessedBy = (world, id) => placeRecords(world).filter((r) => r.witnesses.includes(id));
-  function memoryOf(world, id) {
-    const kind = profiles[id]?.kind;
-    if (kind === "avatar") return witnessedBy(world, id);
-    const open = placeRecords(world).filter((r) => !r.private);
-    if (kind === "location") return open.filter((r) => r.place === id || r.mentions.includes(id));
-    return open.filter((r) => r.mentions.includes(id));
-  }
-  function forgetWitness(world, id) {
-    for (const records of Object.values(world.placeMemory || {}))
-      for (const r of records) r.witnesses = r.witnesses.filter((w) => w !== id);
-    for (const [place2, records] of Object.entries(world.placeMemory || {})) {
-      world.placeMemory[place2] = records.filter((r) => r.witnesses.length);
-      if (!world.placeMemory[place2].length) delete world.placeMemory[place2];
-    }
-  }
-  var validRecord = (world, r) => r && typeof r === "object" && !Array.isArray(r) && Object.keys(r).length === PLACE_MEMORY_KEYS.length && PLACE_MEMORY_KEYS.every((key2) => Object.hasOwn(r, key2)) && Number.isSafeInteger(r.seq) && r.seq > 0 && r.seq <= world.eventSeq && Number.isSafeInteger(r.turn) && r.turn >= 0 && r.turn <= world.turn && typeof r.text === "string" && r.text.trim().length > 0 && r.text.length <= TEXT_LIMIT && !/[\u0000-\u001f\u007f]/u.test(r.text) && Array.isArray(r.mentions) && r.mentions.length <= MENTION_LIMIT && r.mentions.every(savedId) && new Set(r.mentions).size === r.mentions.length && Array.isArray(r.witnesses) && r.witnesses.length > 0 && r.witnesses.length <= WITNESS_LIMIT && r.witnesses.every(savedId) && new Set(r.witnesses).size === r.witnesses.length && (r.verb === null || savedId(r.verb)) && typeof r.landmark === "boolean" && typeof r.private === "boolean";
-  function validPlaceMemory(world) {
-    const memory = world.placeMemory;
-    if (memory === void 0) return true;
-    return memory !== null && typeof memory === "object" && !Array.isArray(memory) && Object.entries(memory).every(([place2, records]) => savedId(place2) && Array.isArray(records) && records.length > 0 && records.length <= PLACE_MEMORY_LIMIT && records.every((r, i) => validRecord(world, r) && (!i || records[i - 1].seq < r.seq)));
-  }
-  var LEGACY_MEMORY_KEYS = ["events", "landmarks", "seen", "subjects"];
-  function upgradePlaceMemory(world) {
-    if (!world?.memories || typeof world.memories !== "object") return;
-    const legacy = Object.values(world.memories).some((m) => m && LEGACY_MEMORY_KEYS.some((key2) => Object.hasOwn(m, key2)));
-    for (const memory of Object.values(world.memories))
-      if (memory && typeof memory === "object")
-        for (const key2 of LEGACY_MEMORY_KEYS) delete memory[key2];
-    if (legacy || world.placeMemory === void 0) {
-      world.placeMemory = {};
-      for (const entry of Array.isArray(world.log) ? world.log : [])
-        if (entry && typeof entry === "object") rememberEvent(world, entry);
-    }
-    if (!world.placeMemory || typeof world.placeMemory !== "object" || Array.isArray(world.placeMemory))
-      world.placeMemory = {};
-    for (const [place2, records] of Object.entries(world.placeMemory)) {
-      const kept = (Array.isArray(records) ? records : []).filter((r) => validRecord(world, r)).sort((a, b) => a.seq - b.seq).filter((r, i, all) => !i || all[i - 1].seq !== r.seq);
-      trimPlace(kept);
-      if (savedId(place2) && kept.length) world.placeMemory[place2] = kept;
-      else delete world.placeMemory[place2];
+    const related2 = new Set(
+      entry.consequence ? entry.witnesses : [
+        entry.locationId,
+        entry.fromLocationId,
+        entry.actorId,
+        entry.entityId,
+        entry.itemId,
+        entry.receiveId,
+        entry.targetId,
+        ...entry.witnesses || [],
+        ...entry.cast || [],
+        ...(entry.items || []).map((item) => item.id)
+      ]
+    );
+    for (const id of related2) {
+      if (!profiles[id]) continue;
+      if (profiles[id].kind === "avatar" && world.controlledActors?.includes(id) && !world.presentActors?.includes(id) && entry.actorId !== id)
+        continue;
+      const memory = world.memories[id];
+      rememberSightings(world, entry, [id]);
+      rememberSubjects(world, id, entry);
+      if (memory.events.some((event) => event.seq === entry.seq)) continue;
+      memory.events.push({
+        seq: entry.seq,
+        turn: entry.turn,
+        kind: entry.generated ? "expression" : "event",
+        text: `${entry.speaker}: ${entry.text}`.slice(0, 650)
+      });
+      memory.events = memory.events.slice(-MEMORY_LIMIT);
+      if (entry.consequence || entry.kind === "action" && ["give", "trade", "threaten", "attack", "accompany", "choose"].includes(
+        entry.verb
+      )) {
+        memory.landmarks ??= [];
+        memory.landmarks.push({ ...memory.events.at(-1) });
+        memory.landmarks = memory.landmarks.slice(-6);
+      }
     }
   }
   function validInnerLife(life, turn) {
@@ -7097,17 +7166,44 @@
     );
   }
   var profileKeys = Object.keys(profiles).sort().join();
+  var SEEN_KEYS = ["place", "turn", "seq"];
+  var EVENT_KINDS = ["event", "expression"];
   function validMemories(world) {
-    if (!world.memories || Object.keys(world.memories).sort().join() !== profileKeys || !validPlaceMemory(world))
+    if (!world.memories || Object.keys(world.memories).sort().join() !== profileKeys)
       return false;
-    return Object.entries(world.memories).every(([id, memory]) => memory && typeof memory === "object" && !Array.isArray(memory) && validInnerLife(memory.innerLife, world.turn) && validLearning(world, id, memory.learning, profiles) && validReflections(world, id, memory.reflections) && (profiles[id].kind === "avatar" || memory.innerLife == null) && (memory.text === null || typeof memory.text === "string" && memory.text.trim() && memory.text.length <= 400) && (memory.turn === null || Number.isSafeInteger(memory.turn) && memory.turn >= 0 && memory.turn <= world.turn) && (memory.model === void 0 || typeof memory.model === "string" && memory.model.length <= 160));
+    return Object.entries(world.memories).every(([id, memory]) => {
+      if (memory?.seen !== void 0 && (!memory.seen || typeof memory.seen !== "object" || Array.isArray(memory.seen) || profiles[id].kind !== "avatar" || Object.entries(memory.seen).some(
+        ([other, seen]) => other === id || profiles[other]?.kind !== "avatar" || !seen || Object.keys(seen).some((key2) => !SEEN_KEYS.includes(key2)) || !profiles[seen.place] || profiles[seen.place].kind === "avatar" || world.items[seen.place] || !Number.isSafeInteger(seen.turn) || seen.turn < 0 || seen.turn > world.turn || !Number.isSafeInteger(seen.seq) || seen.seq < 1 || seen.seq > world.eventSeq
+      )) || !validSubjectRecords(world, id, memory?.subjects) || !validInnerLife(memory?.innerLife, world.turn) || !validLearning(world, id, memory?.learning, profiles) || !validReflections(world, id, memory?.reflections) || profiles[id].kind !== "avatar" && memory?.innerLife != null)
+        return false;
+      if (!memory || !Array.isArray(memory.events) || memory.events.length > MEMORY_LIMIT)
+        return false;
+      if (!Array.isArray(memory.landmarks) || memory.landmarks.length > 6 || memory.landmarks.some(
+        (event, index) => !event || !Number.isSafeInteger(event.seq) || event.seq < 1 || event.seq > world.eventSeq || index && event.seq <= memory.landmarks[index - 1].seq || !Number.isSafeInteger(event.turn) || event.turn < 0 || event.turn > world.turn || event.kind !== "event" || typeof event.text !== "string" || event.text.length > 650
+      ))
+        return false;
+      if (memory.text !== null && (typeof memory.text !== "string" || !memory.text.trim() || memory.text.length > 400))
+        return false;
+      if (memory.turn !== null && (!Number.isSafeInteger(memory.turn) || memory.turn < 0 || memory.turn > world.turn))
+        return false;
+      if (memory.model !== void 0 && (typeof memory.model !== "string" || memory.model.length > 160))
+        return false;
+      return memory.events.every(
+        (event, index) => event && Number.isSafeInteger(event.seq) && event.seq > 0 && event.seq <= world.eventSeq && (!index || event.seq > memory.events[index - 1].seq) && Number.isSafeInteger(event.turn) && event.turn >= 0 && event.turn <= world.turn && EVENT_KINDS.includes(event.kind) && typeof event.text === "string" && event.text.length <= 650
+      );
+    });
   }
   function validReflections(world, id, history) {
     if (history === void 0) return true;
     const text2 = (s, max) => typeof s === "string" && s.trim() && s.length <= max && !/[\u0000-\u001f\u007f]/u.test(s);
     return profiles[id].kind === "avatar" && Array.isArray(history) && history.length <= 4 && (!history.length || world.memories[id].innerLife?.persona === history.at(-1).persona && world.memories[id].innerLife?.thoughts.at(-1)?.text === history.at(-1).thought) && history.every(
       (r, i) => r && Number.isSafeInteger(r.turn) && r.turn > 0 && r.turn <= world.turn && (!i || history[i - 1].turn < r.turn) && (r.previousPersona === null || text2(r.previousPersona, 600)) && text2(r.persona, 600) && text2(r.thought, 400) && (r.dream === null || text2(r.dream, 400)) && Array.isArray(r.sources) && r.sources.length > 0 && r.sources.length <= 6 && r.sources.every(
-        (e, j) => Number.isSafeInteger(e.seq) && e.seq > 0 && e.seq <= world.eventSeq && (!j || r.sources[j - 1].seq < e.seq) && Number.isSafeInteger(e.turn) && e.turn >= 0 && e.turn <= r.turn && text2(e.text, 650) && witnessedBy(world, id).filter((saved) => saved.seq === e.seq).every((saved) => saved.turn === e.turn && saved.text === e.text)
+        (e, j) => Number.isSafeInteger(e.seq) && e.seq > 0 && e.seq <= world.eventSeq && (!j || r.sources[j - 1].seq < e.seq) && Number.isSafeInteger(e.turn) && e.turn >= 0 && e.turn <= r.turn && text2(e.text, 650) && [
+          ...world.memories[id].events,
+          ...world.memories[id].landmarks || []
+        ].filter((saved) => saved.seq === e.seq).every(
+          (saved) => saved.kind === "event" && saved.turn === e.turn && saved.text === e.text
+        )
       ) && r.models && ["thought", "persona"].every((k) => text2(r.models[k], 160)) && Object.entries(r.models).every(
         ([k, v]) => ["thought", "persona", "dream"].includes(k) && text2(v, 160)
       )
@@ -8968,7 +9064,6 @@
       schema: SAVE_SCHEMA,
       ...structuredClone(forest_default.initialState),
       memories: newMemories(),
-      placeMemory: {},
       turn: 0,
       revision: 0,
       eventSeq: 1,
@@ -13219,6 +13314,7 @@
         return Number.isSafeInteger(revision) && revision > 0 && revision < p.revision;
       }).map((p) => p.id)
     );
+    upgradeSightings(s);
     for (const a of Object.values(s.actors || {})) {
       if (a?.offered && !Object.hasOwn(a.offered, "from")) delete a.offered;
       delete a?.companion;
@@ -13251,7 +13347,7 @@
     }
     reconcileContent(s);
     if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
-    upgradePlaceMemory(s);
+    upgradeSubjectMemories(s);
     reconcilePackProgress(s, reworked);
     retargetOldChoosePlays(s);
     refreshAcademyQuest(s);
@@ -13608,7 +13704,7 @@
     const transfer2 = formerFarPorts.has(old.dock) && scylla.docks.includes(old.dock);
     const ship = transfer2 ? scylla : charybdis;
     const dock = old.dock;
-    const recall2 = ship.docks.includes(old.recall) ? old.recall : null;
+    const recall = ship.docks.includes(old.recall) ? old.recall : null;
     const canceled = old.destination !== null && !lanesFrom(ship, dock).includes(old.destination);
     const riders = Object.keys(s.actors).filter(
       (id) => s.actors[id].place === charybdis.place && entityEnabled(s, id, true)
@@ -13627,7 +13723,7 @@
       s.standoffs = s.standoffs.filter((c) => c.location !== charybdis.place);
       for (const item of Object.values(s.items))
         if (item.holder === charybdis.place) item.holder = scylla.place;
-      const transferred = canceled ? stopped(dock, riders) : { ...old, recall: recall2 };
+      const transferred = canceled ? stopped(dock, riders) : { ...old, recall };
       if (!canceled && (old.phase === "docked" || old.phase === "arrived")) {
         transferred.phase = riders.length ? "arrived" : "docked";
         transferred.riders = riders;
@@ -13640,7 +13736,7 @@
     } else if (canceled && ship.docks.includes(dock) && formerFarPorts.has(old.destination)) {
       s.transports["greek-ship"] = stopped(dock, riders);
     } else if (formerFarPorts.has(old.recall)) {
-      old.recall = recall2;
+      old.recall = recall;
     }
   }
   function reconcileContent(s) {
@@ -13947,24 +14043,19 @@
       leaving: entry.fromLocationId === here
     }));
   }
-  function recall(world, id, limit = RECALL_LIMIT) {
-    let chosen = memoryOf(world, id);
-    if (profiles[id]?.kind === "avatar" && world.actors?.[id]) {
-      const here = world.actors[id].place;
-      const keys = new Set([
-        here,
-        ...knownActors(world, here),
-        ...Object.keys(world.items || {}).filter((item) => itemPlace(world, item) === here),
-        world.actors[id].want?.target
-      ].filter((key2) => key2 && key2 !== id));
-      chosen = chosen.filter((r) => keys.has(r.place) || r.mentions.some((m) => keys.has(m)));
-    }
-    return chosen.sort((a, b) => memoryWeight(b) - memoryWeight(a) || b.seq - a.seq).slice(0, limit).sort((a, b) => a.seq - b.seq);
-  }
-  function speechMemories(world, id, { expressions = true } = {}) {
-    const deeds = recall(world, id).map(({ seq, turn, text: text2 }) => ({ seq, turn, kind: "event", text: text2 }));
-    const said = expressions ? (world.log || []).filter((e) => e.generated && e.entityId === id && typeof e.text === "string" && !isLegacyElysiumSpeech(elysiumSpeakers.get(e.speaker), e.text)).slice(-2).map((e) => ({ seq: e.seq, turn: e.turn, kind: "expression", text: `${e.speaker}: ${e.text}`.slice(0, 650) })) : [];
-    return [...deeds, ...said].sort((a, b) => a.seq - b.seq);
+  function speechMemories(memory, { expressions = true } = {}) {
+    const concrete = (e) => e.kind === "event" && !/completes hand|finds a new purpose:| Level \d/u.test(e.text);
+    const recent = memory.events.filter(concrete).slice(-4);
+    const lasting = (memory.landmarks || []).filter(concrete).filter((e) => !recent.some((r) => r.seq === e.seq)).slice(-2);
+    const said = expressions ? memory.events.filter((e) => {
+      if (e.kind !== "expression") return false;
+      const separator = e.text.indexOf(": ");
+      return separator < 0 || !isLegacyElysiumSpeech(
+        elysiumSpeakers.get(e.text.slice(0, separator)),
+        e.text.slice(separator + 2)
+      );
+    }).slice(-2) : [];
+    return [...lasting, ...recent, ...said].sort((a, b) => a.seq - b.seq).map(({ seq, turn, kind, text: text2 }) => ({ seq, turn, kind, text: text2 }));
   }
   function defeatedBy(world, location) {
     const actor = currentActor(world);
@@ -14085,7 +14176,7 @@
       ...cast.dream ? { dream: cast.dream } : {},
       entities: cast.ids.map((id) => ({
         id,
-        memories: speechMemories(world, id, {
+        memories: speechMemories(world.memories[id], {
           expressions: !cast.beforeFirstLight
         })
       }))
@@ -14142,7 +14233,10 @@
   function reflectionSources(world, context, id) {
     const selected = context.entities.find((e) => e.id === id)?.memories || [];
     return selected.filter((e) => e.kind === "event").map((e) => {
-      const saved = witnessedBy(world, id).find(
+      const saved = [
+        ...world.memories[id].events,
+        ...world.memories[id].landmarks || []
+      ].find(
         (m) => e.seq ? m.seq === e.seq : m.turn === e.turn && m.text === e.text
       );
       return saved && { seq: saved.seq, turn: saved.turn, text: saved.text };
@@ -14189,7 +14283,8 @@
       throw new Error("Use the saved scene's character reflections.");
     const dream = rest2 === "long" ? waitedAt(world, resting2, turn, true).dream ?? null : null;
     for (const entry of entries) {
-      const saved = witnessedBy(world, entry.id);
+      const memory = world.memories[entry.id];
+      const saved = memory ? [...memory.events, ...memory.landmarks || []] : [];
       const evidence = entry.reflection?.evidence;
       const sources = Array.isArray(evidence) ? evidence.map(
         (seq) => saved.find((m) => m.seq === seq && m.turn <= turn)
@@ -14230,7 +14325,7 @@
       if (world.actors[entry.id] && !context.entities.some((e) => e.id === entry.id))
         context.entities.push({
           id: entry.id,
-          memories: speechMemories(world, entry.id)
+          memories: speechMemories(world.memories[entry.id])
         });
     if (!Array.isArray(entries) || entries.length > 2 || new Set(entries.map((e) => e.id)).size !== entries.length)
       throw new Error("Use the saved scene's character reflections.");
@@ -14265,7 +14360,6 @@
     for (const other of Object.values(world.actors))
       if (other.trust && Object.hasOwn(other.trust, id)) other.trust[id] = 0;
     world.memories[id] = structuredClone(fresh.memories[id]);
-    forgetWitness(world, id);
     if (world.life?.actors) {
       if (fresh.life?.actors?.[id])
         world.life.actors[id] = structuredClone(fresh.life.actors[id]);

@@ -21,6 +21,8 @@ import { seaRoad, traveler } from "./helpers/open-door.mjs";
 
 const blindOedipus = (t) => {
   Object.assign(t.s.actors["greek-colonus-keeper"], { level: 30, place: "greek-colonus" });
+  Object.assign(t.s.actors["greek-ismene"], { level: 30 });
+  t.s.items["greek-household-token"].holder = "greek-ismene";
   return t;
 };
 

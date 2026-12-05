@@ -28,7 +28,8 @@ const atLevel = (level) => {
   level = Math.max(1, level);
   const world = createWorld({ packScopes: { "greek-drama": "full" } });
   world.turn = world.revision = 80;
-  world.actors["greek-colonus-keeper"].level = rankOf(15);
+  world.actors["greek-ismene"].level = rankOf(6);
+  world.items["greek-household-token"].holder = "greek-ismene";
   Object.assign(world.actors[id], {
     level: rankOf(level),
     xp: rankXp(rankOf(level)),
@@ -66,7 +67,7 @@ describe("Tiresias tier art", () => {
     (tier) => {
       const world = atLevel(tier.minLevel);
       const actor = world.actors[id];
-      if (tier.minLevel >= 11)
+      if (tier.minLevel >= 6)
         expect(residentPose(world, id).senses).toEqual(["blind"]);
       actor.content = true;
       actor.metTurn = world.turn;
