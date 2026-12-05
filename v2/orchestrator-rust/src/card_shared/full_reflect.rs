@@ -34,17 +34,19 @@ fn seats() -> MutexGuard<'static, HashMap<Seat, watch::Sender<u64>>> {
         .unwrap_or_else(|e| e.into_inner())
 }
 fn generation(world: &str, actor: usize) -> watch::Receiver<u64> {
-    seats()
-        .entry((world.to_string(), actor))
+    let mut map = seats();
+    map.retain(|_, tx| tx.receiver_count() > 0);
+    map.entry((world.to_string(), actor))
         .or_insert_with(|| watch::channel(0).0)
         .subscribe()
 }
 /// A seat's newer scene drops its own unfinished reflection, never another's.
 pub(in crate::card_shared) fn replace(world: &str, actor: usize) {
-    seats()
-        .entry((world.to_string(), actor))
-        .or_insert_with(|| watch::channel(0).0)
-        .send_modify(|n| *n += 1);
+    let mut map = seats();
+    if let Some(tx) = map.get(&(world.to_string(), actor)) {
+        tx.send_modify(|n| *n += 1);
+    }
+    map.retain(|_, tx| tx.receiver_count() > 0);
 }
 /// Resolves once the seat has moved past `start`, even if it moved before
 /// this was first polled.
@@ -222,5 +224,8 @@ mod tests {
         assert!(tokio::time::timeout(Duration::from_millis(20), fresh)
             .await
             .is_err());
+        drop((a, next));
+        replace("race", 0);
+        assert!(!seats().contains_key(&("race".to_string(), 0)));
     }
 }
