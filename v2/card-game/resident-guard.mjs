@@ -94,14 +94,14 @@ const guardedWay = (from, to) =>
     : isGuardable(to, from)
       ? [to, from]
       : null;
-// A gate guard bars onward passage; travellers can approach the guard. Frontiers admit outbound travellers
+// A gate guard bars his gate both ways. Frontiers admit outbound travellers
 // and those with standing or the wanted item.
 export function guardOf(s, from, to, traveller = null) {
   guardData();
   const way = guardedWay(from, to);
   if (!way) return null;
   const [post, beyond] = way;
-  if (isGate(post, beyond)) return from === post ? gateGuard(s, from, to, traveller) : null;
+  if (isGate(post, beyond)) return gateGuard(s, from, to, traveller);
   for (const id of guardians) {
     const a = s.actors[id];
     if (

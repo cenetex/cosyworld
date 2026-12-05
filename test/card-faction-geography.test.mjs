@@ -4,7 +4,7 @@ import {
   entityActive,
   packDefinition,
 } from "../v2/card-game/pack-registry.mjs";
-import { guardOf } from "../v2/card-game/resident-guard.mjs";
+import { guardOf, isGate } from "../v2/card-game/resident-guard.mjs";
 import { createWorld, exits } from "../v2/card-game/world.mjs";
 import requested from "./fixtures/greek-factions-requested.json" with { type: "json" };
 import { openGreekGate } from "./helpers/greek-gate.mjs";
@@ -61,7 +61,7 @@ describe("land access around the faction posts", () => {
       if (open) openGreekGate(world);
       const graph = land(world);
       expect(graph.get(gate).includes(field)).toBe(open);
-      expect(graph.get(field)).toContain(gate);
+      expect(graph.get(field).includes(gate)).toBe(open);
       const baseline = starts.map((start) => reachable(graph, start));
       expect(baseline[0].has("greek-athens")).toBe(open);
       for (const id of [
@@ -90,10 +90,12 @@ describe("land access around the faction posts", () => {
             guardOf(world, post.from, post.to, "vale"),
             JSON.stringify(post),
           ).toBeTruthy();
-          expect(guardOf(world, post.to, post.from, "vale")).toBeNull();
+          expect(guardOf(world, post.to, post.from, "vale")).toBe(
+            isGate(post.from, post.to) ? guardOf(world, post.from, post.to, "vale") : null,
+          );
         }
-        // Physical gates still close wherever a guard stands. Compare the
-        // ordinary frontier markers against those same physical positions.
+        // Physical gates close both ways wherever a guard stands, so a
+        // frontier marker beside one can leave a pocket; it never opens land.
         const markers = Object.values(world.actors).map((actor) => [
           actor,
           actor.guarding,
@@ -105,9 +107,9 @@ describe("land access around the faction posts", () => {
         const guarded = land(world);
         for (const start of starts)
           expect(
-            reachable(guarded, start),
+            reachable(physical, start),
             start + " " + JSON.stringify(assignment),
-          ).toEqual(reachable(physical, start));
+          ).toEqual(new Set([...reachable(physical, start), ...reachable(guarded, start)]));
       }
     },
   );

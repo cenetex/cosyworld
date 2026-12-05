@@ -260,6 +260,7 @@ function journey(name) {
   rite(rites[1], 1);
   rite(rites[2], 2);
   mark("buried");
+  t.world.actors[guard].place = g("athens");
   t.walk(harbor);
   mark("leaving");
   t.act("move", { target: ship }).sail(hub);

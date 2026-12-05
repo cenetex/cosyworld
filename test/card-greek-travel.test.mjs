@@ -195,8 +195,10 @@ describe("Greek ports and fixed roads", () => {
     // Athens Harbor has joined Piraeus, whose Long Walls lead to the city.
     expect(entityActive(after, "greek-athens-harbor")).toBe(false);
     expect(entityActive(after, "greek-road-athens-piraeus")).toBe(true);
-    // The Coast Road retired (#2049). The Long Walls are open from the
-    // quay, the sea route to Athens, and the ship home is free.
+    // The Coast Road retired (#2049). The Attic guard on the Long Walls
+    // bars the quay both ways until he leaves, and the ship home is free.
+    expect(exits(after, "greek-piraeus", "vale")).toEqual(["greek-road-saronic"]);
+    after.actors["greek-attic-guard"].place = "greek-athens";
     expect(exits(after, "greek-piraeus", "vale")).toEqual([
       "greek-road-athens-piraeus",
       "greek-road-saronic",

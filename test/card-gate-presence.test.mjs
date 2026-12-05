@@ -36,9 +36,9 @@ describe("physical gate presence", () => {
         const open = backdrop(from, s);
         s.actors[id].place = from;
         expect(guardOf(s, from, to)).toBe(id);
-        expect(guardOf(s, to, from)).toBeNull();
+        expect(guardOf(s, to, from)).toBe(id);
         expect(exits(s, from, "vale")).not.toContain(to);
-        expect(exits(s, to, "vale")).toContain(from);
+        expect(exits(s, to, "vale")).not.toContain(from);
         expect(exits(s, from, id)).toContain(to);
         expect(backdrop(from, s)).not.toBe(open);
         if (!turn) expect(backdrop(from, s)).toBe(`./${packPlaces[from].backdrop}`);
@@ -48,6 +48,17 @@ describe("physical gate presence", () => {
       }
     }
   });
+
+  it.each([[GATE, FIELD], ["greek-north-gate", "greek-city-road-fork"], ["greek-seven-gates", "greek-cadmea-street"]])(
+    "bars a stranger walking into Thebes at %s and back out", (post, beyond) => {
+      for (const [at, to] of [[beyond, post], [post, beyond]]) {
+        const s = fixture(at);
+        s.actors["greek-theban-guard"].place = post;
+        expect(legalActions(s).some((a) => a.kind === "move" && a.target === to)).toBe(false);
+        s.actors["greek-theban-guard"].place = "greek-courtyard";
+        expect(legalActions(s).some((a) => a.kind === "move" && a.target === to)).toBe(true);
+      }
+    });
 
   it("stays shut until the last guard leaves, including a sleeping guard", () => {
     const s = fixture(), other = "greek-theban-guard";

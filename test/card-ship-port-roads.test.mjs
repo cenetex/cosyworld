@@ -684,23 +684,21 @@ describe("the roads home keep the Greek story gates", () => {
     });
 
   for (const stage of ["open door", "ajax"])
-    it(`lets outside travellers approach the City Gate guard: ${stage}`, () => {
+    it(`keeps Thebes shut to outside travellers while its gate guards stand: ${stage}`, () => {
       const s = stages[stage]();
       for (const from of [...OUTSIDE_WALLS, "greek-cithaeron"]) {
-        // The guard bars onward passage from his post. The reverse approach
-        // remains available without a drink or an order.
+        // A gate guard bars his gate both ways, with or without the order.
         const before = reach(s, from, {
           pinned: ["greek-creon-writ", "greek-wine-skin"],
         });
         expect(before.has("greek-battlefield"), from).toBe(true);
-        expect(has(before, THEBES), from).toEqual(THEBES);
-        // Carrying the order does not take away that return route.
+        expect(has(before, THEBES), from).toEqual([]);
         const after = reach(
           holding(structuredClone(s), "greek-creon-writ", "greek-guard"),
           from,
           { pinned: ["greek-creon-writ"] },
         );
-        expect(has(after, THEBES), from).toEqual(THEBES);
+        expect(has(after, THEBES), from).toEqual([]);
       }
     });
 
