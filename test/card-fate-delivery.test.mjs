@@ -13,10 +13,11 @@ const take = (s, kind) => {
   return result.state;
 };
 
-it("deals Cassandra and Skull their distinct starting Fates", () => {
+it("deals the starting Fates to Cassandra, Skull and Whiskerwind", () => {
   const s = fresh();
   expect(s.actors[cassandra].fateCards).toEqual({ raving: 0 });
   expect(s.actors.skull.fateCards).toEqual({ mute: 0 });
+  expect(s.actors.whiskerwind.fateCards).toEqual({ raving: 0 });
 });
 
 it("delivers a landed curse without using an item slot", () => {

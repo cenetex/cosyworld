@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "lonely-forest",
   "packId": "cosyworld.lonely-forest",
-  "revision": 6,
+  "revision": 7,
   "name": "Lonely Forest",
   "description": "Tea beneath the oak. A household task leads through the rain, along a watched path, and home with a story.",
   "tone": "Plain words, useful work, distinct personalities, and gradual discovery of a shared living mind. Warmth comes from the kettle, the hearth and care for returning travelers.",
@@ -79,6 +79,7 @@
       "seed": "Whiskerwind, a spirit of the living oak.",
       "expression": "emoji",
       "portrait": "assets/lonely-forest/whiskerwind.png",
+      "poses": [{"portrait": "assets/lonely-forest/whiskerwind.png", "requires": [{"kind": "level", "actor": "whiskerwind", "min": 0}], "expression": "emoji"}],
       "tastes": {
         "likes": "Rain beads, a clear path and small surprises",
         "sore": "Careless feet on the broad leaves",
