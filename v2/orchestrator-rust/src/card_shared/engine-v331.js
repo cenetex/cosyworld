@@ -1333,17 +1333,6 @@
     ...packDefinitions.flatMap((p) => Object.values(p.factions || {}).map((f) => f.guard).filter(Boolean))
   ])].sort();
   var isGate = (from, to) => (world_life_default.guardable || []).some((g) => g.from === from && g.to === to || g.from === to && g.to === from);
-  function arriveAt(a, from, to) {
-    a.place = to;
-    if (gatePost(to)) a.cameFrom = from;
-    else delete a.cameFrom;
-  }
-  var gatePost = (place2) => (world_life_default.guardable || []).find((g) => g.from === place2) ?? null;
-  function gateHeld(s, place2, to, traveller = null) {
-    const gate = gatePost(place2), back = s.actors[traveller]?.cameFrom;
-    if (!gate || (back === void 0 ? to !== gate.to : to === back)) return null;
-    return gateGuard(s, gate.from, gate.to, traveller);
-  }
   function gateGuard(s, from, to, traveller = null) {
     const gate = (world_life_default.guardable || []).find((g) => g.from === from && g.to === to || g.from === to && g.to === from);
     if (!gate) return null;
@@ -2822,11 +2811,10 @@
     });
   }
   var swapped = (x, from, to) => x === from ? to : x === to ? from : x;
-  function swapIds(v, from, to, seen = /* @__PURE__ */ new WeakSet()) {
-    if (!v || typeof v !== "object" || seen.has(v)) return;
-    seen.add(v);
+  function swapIds(v, from, to) {
+    if (!v || typeof v !== "object") return;
     for (const key2 of Object.keys(v)) {
-      swapIds(v[key2], from, to, seen);
+      swapIds(v[key2], from, to);
       v[key2] = swapped(v[key2], from, to);
     }
     if (Array.isArray(v)) return;
@@ -3645,6 +3633,7 @@
   var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
   var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
   var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
+  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
   var rivalData = { override: null };
   var rivalSource;
   var rivalTable;
@@ -3665,7 +3654,7 @@
     }
   }
   function claimant(s, line) {
-    const head = line.find((id) => alive(s, id));
+    const head = line.find((id) => unburied(s, id));
     return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
   }
   var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
@@ -3676,7 +3665,7 @@
     return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
   }
   var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
-  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]))].filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]);
+  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
   function learnHeirs(s, id) {
     const known = hiddenHeirs(s).map(([of]) => of);
     if (known.length) s.actors[id].foreseen = [.../* @__PURE__ */ new Set([...s.actors[id].foreseen ?? [], ...known])].sort();
@@ -6966,8 +6955,14 @@
       }
       if (e.kind === "choose") state.choices[e.key] = e.value;
       if (e.kind === "set_flag") state.flags[e.key] = e.value;
-      if (e.kind === "bury" && world.actors[e.actor]?.fate?.state === "shade")
-        Object.assign(world.actors[e.actor].fate, { state: "grave", buriedAt: world.turn });
+      if (e.kind === "bury" && world.actors[e.actor] && world.actors[e.actor].fate?.state !== "grave")
+        world.actors[e.actor].fate = {
+          place: world.actors[e.actor].place,
+          turn: world.turn,
+          ...world.actors[e.actor].fate,
+          state: "grave",
+          buriedAt: world.turn
+        };
       if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);
       if (e.kind === "fetch_item") {
         world.items[e.item].holder = choice.at;
@@ -7087,7 +7082,7 @@
         return `pack:${pack.id}:flags`;
       if (!validPeace(pack, state)) return `pack:${pack.id}:peace`;
       for (const [id, actor] of Object.entries(pack.avatars))
-        if ((world.actors[id]?.place !== actor.place || world.actors[id]?.crossed !== 0 || world.actors[id]?.lastTalk !== -9 || owns7(state.met, id)) && !entityEnabled(world, id, true) && !departed(pack, state, id))
+        if ((world.actors[id]?.place !== actor.place || world.actors[id]?.crossed !== 0 || world.actors[id]?.lastTalk !== -9 || owns7(state.met, id)) && !entityEnabled(world, id, true) && !departed(pack, state, id) && world.actors[id]?.fate?.state !== "grave")
           return `pack:${pack.id}:actor:${id}`;
       for (const [id, item] of Object.entries(pack.items || {}))
         if ((world.items[id]?.holder !== item.holder || world.items[id]?.history?.length !== 0 && !restGated(item.requires, id)) && !entityEnabled(world, id, true) && !(waitingAtHome(world, id) && world.items[id].history.length === 0) && !(gone(world, id) && world.items[id]?.holder === restForGood(id)) && !(item.home !== void 0 && world.items[id]?.holder === item.home))
@@ -7255,7 +7250,7 @@
     const way = guardedWay(from, to);
     if (!way) return null;
     const [post, beyond] = way;
-    if (isGate(post, beyond)) return from === post ? gateHeld(s, from, to, traveller) : null;
+    if (isGate(post, beyond)) return from === post ? gateGuard(s, from, to, traveller) : null;
     for (const id of guardians) {
       const a = s.actors[id];
       if (id === traveller || a?.guarding !== beyond || a.place !== post || !entityActive(s, id))
@@ -7287,7 +7282,6 @@
   function validGuard(s, places2) {
     guardData();
     for (const [id, a] of Object.entries(s.actors)) {
-      if (a.cameFrom !== void 0 && !Object.hasOwn(places2, a.cameFrom)) return false;
       if (a.guarding === void 0) continue;
       const posts = humanAvatar(id) ? [] : guardPosts(id);
       const gate = residentGuards.includes(id) && (world_life_default.guardable || []).some((p) => p.from === a.place && p.to === a.guarding);
@@ -8301,7 +8295,7 @@
     const ways2 = [...ordinaryExits(s, place2, actor, previous, withGuide)];
     for (const to of guardedExits(s, place2))
       if (!ways2.includes(to)) ways2.push(to);
-    const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor, to) && personalRouteOpen(s, place2, to, actor || currentActor(s)) && (carriesCurse(s, actor) || !guardOf(s, place2, to, actor) && !gateHeld(s, place2, to, actor));
+    const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor, to) && personalRouteOpen(s, place2, to, actor || currentActor(s)) && (carriesCurse(s, actor) || !guardOf(s, place2, to, actor));
     const admitted = limitedExits(s, place2, ways2.filter(usable));
     const portal = wayfinderExit(s, place2, actor);
     if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
@@ -11346,10 +11340,8 @@
     const watchItem = packPeople[loser]?.watchItem;
     finishWatchDefeat(s, loser);
     const home = homeOf2(loser, s);
-    const gate = gatePost(here) && gateGuardIds().includes(loser) ? gatePost(here) : null;
-    const onward = gate && exits(s, here, loser).filter((next) => next !== s.actors[winner].cameFrom && !isCourse(s, here, next, loser));
-    const post = gate ? { from: here, to: onward.includes(gate.to) ? gate.to : onward[0] } : guardPost(loser, s);
-    const knocked = Boolean(post?.to) && post.from === here && (gate || !wayLifted(s, post.from, post.to)) && entityActive(s, post.to);
+    const post = guardPost(loser, s);
+    const knocked = post?.from === here && !wayLifted(s, post.from, post.to) && entityActive(s, post.to);
     const sentHome = !knocked && lossCount >= DEFEATS_TO_SEND_HOME && Boolean(home) && entityActive(s, home) && (humanHeld(s, loser) || Boolean(routeBetween3(s, here, home, loser)));
     const dropped = sentHome ? ids2.filter((id) => s.items[id].holder === loser) : [c.item && rootHolder(s, c.item) === loser ? c.item : ids2.find((id) => s.items[id].holder === loser && needed(s, winner, id))].filter(Boolean);
     if (watchItem && s.items[watchItem]?.holder === loser && !dropped.includes(watchItem))
@@ -12101,7 +12093,7 @@
       if (own3 && own3.home.id === from && s.items[own3.item.id]?.holder === actor)
         s.items[own3.item.id].holder = from;
       if (through) s.actors[actor].crossed += 1;
-      arriveAt(s.actors[actor], from, destination);
+      s.actors[actor].place = destination;
       if (!controlledByHuman(s, actor) && !transportPlace(destination) && (joined || [wantPlace(s, actor) ?? destination, homeOf2(actor, s)].includes(destination)))
         startDwell2(s, actor);
       for (const id of carried3(s, actor).filter((id2) => entityActive(s, id2)))

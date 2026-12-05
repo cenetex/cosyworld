@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 89,
+        revision: 90,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -11176,6 +11176,10 @@
                 kind: "set_flag",
                 key: "greek-burial-performed",
                 value: true
+              },
+              {
+                kind: "bury",
+                actor: "greek-polynices-shade"
               }
             ],
             on: "give"
@@ -29596,6 +29600,7 @@
   var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
   var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
   var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
+  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
   var rivalData = { override: null };
   var rivalSource;
   var rivalTable;
@@ -29615,7 +29620,7 @@
     }
   }
   function claimant(s, line) {
-    const head = line.find((id) => alive(s, id));
+    const head = line.find((id) => unburied(s, id));
     return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
   }
   var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
@@ -29624,7 +29629,7 @@
     return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
   }
   var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
-  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]))].filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]);
+  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
   var metRank = (a, id) => {
     const met2 = [...Object.keys(a.trust ?? {}).filter((other) => a.trust[other] > 0), ...a.talked ?? []].indexOf(id);
     return met2 < 0 ? Infinity : met2;
@@ -32308,7 +32313,7 @@
         return `pack:${pack.id}:flags`;
       if (!validPeace(pack, state)) return `pack:${pack.id}:peace`;
       for (const [id, actor2] of Object.entries(pack.avatars))
-        if ((world.actors[id]?.place !== actor2.place || world.actors[id]?.crossed !== 0 || world.actors[id]?.lastTalk !== -9 || owns7(state.met, id)) && !entityEnabled(world, id, true) && !departed(pack, state, id))
+        if ((world.actors[id]?.place !== actor2.place || world.actors[id]?.crossed !== 0 || world.actors[id]?.lastTalk !== -9 || owns7(state.met, id)) && !entityEnabled(world, id, true) && !departed(pack, state, id) && world.actors[id]?.fate?.state !== "grave")
           return `pack:${pack.id}:actor:${id}`;
       for (const [id, item] of Object.entries(pack.items || {}))
         if ((world.items[id]?.holder !== item.holder || world.items[id]?.history?.length !== 0 && !restGated(item.requires, id)) && !entityEnabled(world, id, true) && !(waitingAtHome(world, id) && world.items[id].history.length === 0) && !(gone(world, id) && world.items[id]?.holder === restForGood(id)) && !(item.home !== void 0 && world.items[id]?.holder === item.home))

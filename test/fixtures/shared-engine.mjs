@@ -69,6 +69,10 @@ const unform = (pack) => {
     }
   }
   if (!pack.choices) return;
+  for (const c of pack.choices) {
+    const kept = c.effects.filter((e) => e.kind !== "bury");
+    if (kept.length && !formed({ ...c, effects: kept })) c.effects = kept;
+  }
   const gone = new Set(pack.choices.filter(formed).map((c) => c.id));
   pack.choices = pack.choices.filter((c) => !gone.has(c.id));
   if (pack.release?.choices)
