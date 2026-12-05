@@ -63,8 +63,6 @@ describe("lamp oil pours by itself and is spent", () => {
   it("names every fuel from data", () => {
     expect(fuelItems).toEqual([
       "oil",
-      "greek-acharnae-household-bond",
-      "greek-acharnae-oil",
       "greek-oil-flask",
       "greek-test-oil",
     ]);
@@ -242,7 +240,7 @@ describe("a pack item that refuels the lamp", () => {
     return reload(s);
   }
 
-  it("fills the dry lamp when taken and goes back home to Colonus", () => {
+  it("uses the canonical Oil to fill the lamp, then waits for the Olive Press", () => {
     let s = atGreece("greek-courtyard", "greek-oil-flask");
     s = act(s, { kind: "take", item: "greek-oil-flask" });
     expect(s.items.lamp).toMatchObject({ fuel: 12, fuelRooms: 3 });
@@ -254,25 +252,11 @@ describe("a pack item that refuels the lamp", () => {
       locationId: "greek-courtyard",
       text: "Vale empties the Olive Oil into the dry Lamp. The Lamp is full.",
     }]);
-    expect(s.items["greek-oil-flask"].holder).toBe("greek-colonus");
-    expect(usedUp(s, "greek-oil-flask")).toBe(false);
+    expect(s.items["greek-oil-flask"].holder).toBe("greek-courtyard");
+    expect(usedUp(s, "greek-oil-flask")).toBe(true);
+    expect(neverBack(s, "greek-oil-flask")).toBe(false);
+    expect(lockedAt(s, "greek-olive-press")).toContain("greek-oil-flask");
     expect(usedUp(s, "oil")).toBe(false);
-    expect(reload(s)).toEqual(s);
-  });
-
-  it("leaves consumed pressed Oil waiting at the Olive Press", () => {
-    const market = "greek-acharnae";
-    const press = "greek-olive-press";
-    let s = atGreece(market, "greek-acharnae-oil");
-    expect(lockedAt(s, market)).not.toContain("greek-acharnae-oil");
-    s = act(s, { kind: "take", item: "greek-acharnae-oil" });
-    expect(s.items.lamp.fuelRooms).toBe(3);
-    expect(refuels(s)).toMatchObject([{ itemId: "greek-acharnae-oil", actorId: "vale" }]);
-    expect(usedUp(s, "greek-acharnae-oil")).toBe(true);
-    expect(neverBack(s, "greek-acharnae-oil")).toBe(false);
-    expect(s.items["greek-acharnae-oil"].holder).toBe(press);
-    expect(lockedAt(s, press)).toContain("greek-acharnae-oil");
-    expect(lockedAt(s, market)).not.toContain("greek-acharnae-oil");
     expect(reload(s)).toEqual(s);
   });
 

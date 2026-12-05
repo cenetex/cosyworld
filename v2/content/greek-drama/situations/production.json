@@ -5,10 +5,7 @@
       "holder": "greek-attic-farm",
       "home": "greek-attic-farm",
       "art": "assets/greek-drama/grapes.webp",
-      "tags": [
-        "staple"
-      ],
-      "absentReturn": true,
+      "tags": ["staple"],
       "returnsTo": [
         "greek-cithaeron",
         "greek-oeta",
@@ -23,21 +20,18 @@
         "greek-road-saronic",
         "greek-road-thebes",
         "greek-road-troezen-coast"
-      ]
+      ],
+      "absentReturn": true
     },
     "greek-loom": {
       "name": "Loom",
       "holder": "greek-trachis",
       "home": "greek-trachis",
       "art": "assets/greek-drama/loom.webp",
-      "tags": [
-        "staple"
-      ],
+      "tags": ["staple"],
       "locked": {
         "by": "greek-story-sophocles-women-of-trachis-first",
-        "consumes": [
-          "greek-bread"
-        ]
+        "consumes": ["greek-bread"]
       },
       "absentReturn": true
     }
@@ -51,21 +45,11 @@
       "humanOnly": true,
       "repeats": true,
       "requires": [
-        {
-          "kind": "holding",
-          "item": "greek-bread",
-          "role": "actor"
-        }
+        { "kind": "holding", "item": "greek-bread", "role": "actor" }
       ],
       "effects": [
-        {
-          "kind": "retire_item",
-          "item": "greek-bread"
-        },
-        {
-          "kind": "drop_item",
-          "item": "greek-loom"
-        }
+        { "kind": "retire_item", "item": "greek-bread" },
+        { "kind": "drop_item", "item": "greek-loom" }
       ]
     },
     {
@@ -76,21 +60,11 @@
       "humanOnly": true,
       "repeats": true,
       "requires": [
-        {
-          "kind": "holding",
-          "item": "greek-figs",
-          "role": "actor"
-        }
+        { "kind": "holding", "item": "greek-figs", "role": "actor" }
       ],
       "effects": [
-        {
-          "kind": "retire_item",
-          "item": "greek-figs"
-        },
-        {
-          "kind": "drop_item",
-          "item": "greek-loom"
-        }
+        { "kind": "retire_item", "item": "greek-figs" },
+        { "kind": "drop_item", "item": "greek-loom" }
       ]
     },
     {
@@ -99,37 +73,18 @@
       "at": "greek-polynices-hollow",
       "on": "give",
       "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-polynices-anointed",
-          "value": true
-        },
-        {
-          "kind": "holding",
-          "item": "greek-shelter-blanket",
-          "role": "actor"
-        },
+        { "kind": "flag", "key": "greek-polynices-anointed", "value": true },
+        { "kind": "holding", "item": "greek-shelter-blanket", "role": "actor" },
         {
           "kind": "item_near",
           "item": "greek-shovel",
           "place": "greek-polynices-hollow"
         },
-        {
-          "kind": "flag",
-          "key": "greek-polynices-veiled",
-          "value": false
-        }
+        { "kind": "flag", "key": "greek-polynices-veiled", "value": false }
       ],
       "effects": [
-        {
-          "kind": "retire_item",
-          "item": "greek-shelter-blanket"
-        },
-        {
-          "kind": "set_flag",
-          "key": "greek-polynices-veiled",
-          "value": true
-        }
+        { "kind": "retire_item", "item": "greek-shelter-blanket" },
+        { "kind": "set_flag", "key": "greek-polynices-veiled", "value": true }
       ]
     }
   ]

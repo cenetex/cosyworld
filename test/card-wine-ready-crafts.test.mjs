@@ -7,7 +7,7 @@ vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
   const wine = pack.items["greek-wine-skin"];
   pack.items["greek-test-wine-stock"] = {
     type: "greek-wine-skin",
-    name: wine.name,
+    name: "Test Wine stock",
     art: wine.art,
     tags: [...wine.tags],
     holder: "greek-acharnae",

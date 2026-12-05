@@ -1,17 +1,5 @@
 {
   "items": {
-    "greek-acharnae-barley": {
-      "type": "greek-wheat",
-      "holder": "greek-acharnae",
-      "home": "greek-acharnae",
-      "absentReturn": true
-    },
-    "greek-acharnae-olives": {
-      "type": "greek-agora-olives",
-      "holder": "greek-acharnae",
-      "home": "greek-acharnae",
-      "absentReturn": true
-    }
   },
   "choices": [
     {

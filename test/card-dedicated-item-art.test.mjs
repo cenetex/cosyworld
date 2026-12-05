@@ -52,8 +52,8 @@ describe("dedicated item art", () => {
     expect(packThings["greek-ajax-tools"].art).toBe("assets/greek-drama/ajax-tools.png");
     expect(packThings["greek-gold-cup"].art).toBe("assets/greek-drama/libation-cup.png");
     expect(packThings["greek-household-token"].art).toBe("assets/greek-drama/household-token.png");
-    expect(itemCopies("greek-agora-cheese")).toHaveLength(6);
-    expect(itemCopies("greek-agora-olives")).toHaveLength(4);
+    expect(itemCopies("greek-agora-cheese")).toEqual(["greek-agora-cheese"]);
+    expect(itemCopies("greek-agora-olives")).toEqual(["greek-agora-olives"]);
   });
   it.each(["wine", "olive"])("publishes day and night place art for the %s press", (kind) => {
     const place = packPlaces[`greek-${kind}-press`];

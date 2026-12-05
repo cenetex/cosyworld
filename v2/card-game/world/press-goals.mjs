@@ -1,7 +1,7 @@
 import { rememberRoutes } from "../roaming-routes.mjs";
 
 export function migratePressGoals(world, revision) {
-  if (!Number.isSafeInteger(revision) || revision < 1 || revision >= 85) return;
+  if (!Number.isSafeInteger(revision) || revision < 1 || revision >= 86) return;
   for (const [actor, known] of Object.entries(world.routeKnowledge || {})) {
     if (!Array.isArray(known)) continue;
     const replacements = [];

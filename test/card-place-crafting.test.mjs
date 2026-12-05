@@ -8,7 +8,7 @@ import { itemCopies } from "../v2/card-game/pack-registry.mjs";
 import { useUp, usedUp } from "../v2/card-game/item-use.mjs";
 import "./helpers/still-cast.mjs";
 
-const OIL = "greek-acharnae-oil", OLIVES = "greek-acharnae-olives", HOME = packThings[OIL].home;
+const OIL = "greek-oil-flask", OLIVES = "greek-agora-olives", HOME = packThings[OIL].home;
 const box = { kind: "item", at: HOME, id: OIL };
 function definition(by = "workshop", home = "workshop") {
   return {
@@ -24,6 +24,7 @@ function definition(by = "workshop", home = "workshop") {
 }
 function world() {
   const world = createWorld({ seed: 17, packScopes: { "greek-drama": "full" } });
+  useUp(world, OIL, packThings[OIL].holder);
   world.actors.vale.place = HOME;
   world.items[OLIVES].holder = "vale";
   return world;

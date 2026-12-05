@@ -64,7 +64,7 @@ describe("factions at war", () => {
 
   it("makes peace when one leader's bough is carried to the other", () => {
     let s = takeBough(world(), THEBES_ARGOS);
-    expect(s.log.some((e) => e.text?.startsWith("Jocasta puts an Olive Bough in your hands."))).toBe(true);
+    expect(s.log.some((e) => e.text?.startsWith("Jocasta puts a Theban Olive Bough in your hands."))).toBe(true);
     expect(s.items[BOUGH].holder).toBe("vale");
     s = givePeace(s, THEBES_ARGOS);
     expect(s.packs[PACK].peace).toEqual([THEBES_ARGOS]);

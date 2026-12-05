@@ -1367,7 +1367,7 @@
     );
     const wars = Array.isArray(pack.wars) ? pack.wars : [];
     check(
-      Array.isArray(pack.wars) && wars.length >= 1 && wars.length <= 8 && new Set(wars.map((w) => w?.id)).size === wars.length && wars.every((war, i) => only(war, ["id", "factions", "item", "text"]) && idOk(war.id) && sameWar(war, war.factions) && war.factions.every((id) => owns3(factions2, id)) && wars.findIndex((other) => sameWar(other, war.factions)) === i && owns3(pack.items, war.item) && pack.items[war.item].type === void 0 && textOk(pack.items[war.item].name, 80) && (war.text === void 0 || textOk(war.text, 400)) && pack.items[warBough(war)]?.type === war.item && [warOffer(war), warPeace(war)].every((id) => (pack.choices || []).some((c) => c.id === id))),
+      Array.isArray(pack.wars) && wars.length >= 1 && wars.length <= 8 && new Set(wars.map((w) => w?.id)).size === wars.length && wars.every((war, i) => only(war, ["id", "factions", "item", "bough", "text"]) && idOk(war.id) && sameWar(war, war.factions) && war.factions.every((id) => owns3(factions2, id)) && wars.findIndex((other) => sameWar(other, war.factions)) === i && owns3(pack.items, war.item) && pack.items[war.item].type === void 0 && textOk(pack.items[war.item].name, 80) && (war.text === void 0 || textOk(war.text, 400)) && pack.items[warBough(war)]?.type === war.item && (war.bough === void 0 || textOk(war.bough, 40) && pack.items[warBough(war)].name === war.bough) && [warOffer(war), warPeace(war)].every((id) => (pack.choices || []).some((c) => c.id === id))),
       "wars need an id, two factions, a truce item, and their compiled bough and choices"
     );
     return [...problems2, ...factionProblems(pack)];
@@ -1983,8 +1983,6 @@
         return Boolean(s.elysiumEncounters?.[actor]?.returnedAt);
       case "gate_open":
         return isGate(c.from, c.to) ? !gateGuard(s, c.from, c.to) : packRouteOpen(s, c.from, c.to);
-      case "box_opened":
-        return Boolean(s.opened?.[c.box]?.length);
       case "home_door":
         return s.doors?.[c.home] === c.place;
       // The current player carries the thing, unless another carrier is named.
@@ -4608,6 +4606,7 @@
     for (const field of ITEM_IDENTITY_FIELDS) {
       if (thin && !Object.hasOwn(item, field)) continue;
       const value = item[field], expected = canonical[field];
+      if (field === "name" && typeof value === "string" && value.trim() && value.length <= 80) continue;
       if (value === expected || field === "tags" && Array.isArray(value) && Array.isArray(expected) && value.length === expected.length && value.every((tag, i) => tag === expected[i]))
         continue;
       return `item ${id} ${field} must match its type ${type}`;
@@ -4906,7 +4905,6 @@
     "chance",
     "upgraded",
     "gate_open",
-    "box_opened",
     "grounded",
     "held",
     "in_hand",
@@ -5483,9 +5481,6 @@
           case "gate_open":
             ok = keysOk(c, ["kind", "from", "to"]) && anyPlace(c.from) && anyPlace(c.to);
             break;
-          case "box_opened":
-            ok = keysOk(c, ["kind", "box"]) && entity(c.box);
-            break;
           // Where this world's seed put a home's door (homecoming.mjs).
           case "home_door":
             ok = keysOk(c, ["kind", "home", "place"]) && owns6(places2, c.home) && anyPlace(c.place);
@@ -5570,7 +5565,6 @@
       "chance",
       "upgraded",
       "gate_open",
-      "box_opened",
       "home_door",
       "academy_open",
       "at_war",

@@ -81,7 +81,7 @@
       "travel": "downriver in the mended canoe",
       "requires": [
         {
-          "kind": "item_near",
+          "kind": "item_at",
           "item": "willows-paddle",
           "place": "willows-landing"
         },

@@ -1367,7 +1367,7 @@
     );
     const wars = Array.isArray(pack.wars) ? pack.wars : [];
     check(
-      Array.isArray(pack.wars) && wars.length >= 1 && wars.length <= 8 && new Set(wars.map((w) => w?.id)).size === wars.length && wars.every((war, i) => only(war, ["id", "factions", "item", "text"]) && idOk(war.id) && sameWar(war, war.factions) && war.factions.every((id) => owns3(factions2, id)) && wars.findIndex((other) => sameWar(other, war.factions)) === i && owns3(pack.items, war.item) && pack.items[war.item].type === void 0 && textOk(pack.items[war.item].name, 80) && (war.text === void 0 || textOk(war.text, 400)) && pack.items[warBough(war)]?.type === war.item && [warOffer(war), warPeace(war)].every((id) => (pack.choices || []).some((c) => c.id === id))),
+      Array.isArray(pack.wars) && wars.length >= 1 && wars.length <= 8 && new Set(wars.map((w) => w?.id)).size === wars.length && wars.every((war, i) => only(war, ["id", "factions", "item", "bough", "text"]) && idOk(war.id) && sameWar(war, war.factions) && war.factions.every((id) => owns3(factions2, id)) && wars.findIndex((other) => sameWar(other, war.factions)) === i && owns3(pack.items, war.item) && pack.items[war.item].type === void 0 && textOk(pack.items[war.item].name, 80) && (war.text === void 0 || textOk(war.text, 400)) && pack.items[warBough(war)]?.type === war.item && (war.bough === void 0 || textOk(war.bough, 40) && pack.items[warBough(war)].name === war.bough) && [warOffer(war), warPeace(war)].every((id) => (pack.choices || []).some((c) => c.id === id))),
       "wars need an id, two factions, a truce item, and their compiled bough and choices"
     );
     return [...problems2, ...factionProblems(pack)];
@@ -4460,13 +4460,6 @@
     return world;
   }
 
-  // v2/card-game/wine-production.mjs
-  var WINE = "greek-wine-skin";
-  var isWineStock = (id) => itemTypeMatches(WINE, id);
-  var wineProductionReady = (world) => itemCopies(WINE).every(
-    (id) => !world.items?.[id] || usedUp(world, id) || !entityEnabled(world, id)
-  );
-
   // v2/card-game/book-schema.mjs
   var BOOK_KEYS = [
     "author",
@@ -4615,6 +4608,7 @@
     for (const field of ITEM_IDENTITY_FIELDS) {
       if (thin && !Object.hasOwn(item, field)) continue;
       const value = item[field], expected = canonical[field];
+      if (field === "name" && typeof value === "string" && value.trim() && value.length <= 80) continue;
       if (value === expected || field === "tags" && Array.isArray(value) && Array.isArray(expected) && value.length === expected.length && value.every((tag, i) => tag === expected[i]))
         continue;
       return `item ${id} ${field} must match its type ${type}`;
@@ -4693,8 +4687,8 @@
       const lock = i.locked;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).length === 2 && (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
-          `item ${id} locked needs a maker or its home place, and homed things it consumes`
+          record5(lock) && Object.keys(lock).length === 2 && owns5(pack.avatars, lock.by) && owns5(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
+          `item ${id} locked needs a maker of the pack, a home and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
         continue;
@@ -6638,7 +6632,7 @@
           offered,
           (id) => world.items[id]?.holder === actor && !usedUp(world, id)
         )
-      ) : e.kind === "fetch_item" ? world.items[e.item]?.holder === e.from && entityActive(atTurn, e.item) : e.kind === "drop_item" ? (!isWineStock(e.item) || wineProductionReady(world)) && (usedUp(world, e.item) && !gone(world, e.item) || restsAtSource(world, e.item)) : true
+      ) : e.kind === "fetch_item" ? world.items[e.item]?.holder === e.from && entityActive(atTurn, e.item) : e.kind === "drop_item" ? usedUp(world, e.item) && !gone(world, e.item) || restsAtSource(world, e.item) : true
     );
   }
   function hidingPlace(world, choice, actor, placeIds2) {
@@ -6838,7 +6832,7 @@
           useUpForGood(world, id, restForGood(id));
         } else {
           useUp(world, id, thing.holder);
-          if (thing.home && !thing.locked && !isWineStock(id)) {
+          if (thing.home && !thing.locked) {
             bringBack(
               world,
               id,
@@ -7832,7 +7826,7 @@
     return false;
   }
   var restOf2 = (id) => packThings[id].home ?? packThings[id].holder;
-  var rawThing = (id) => Boolean(packThings[id]?.home && !packThings[id].locked && !isWineStock(id));
+  var rawThing = (id) => Boolean(packThings[id]?.home && !packThings[id].locked);
   function consume(s, id) {
     useUp(s, id, packThings[id].holder);
     if (rawThing(id)) tryBack(s, id, returnPlace(s, id));
@@ -7860,10 +7854,9 @@
   }
   function settleCrafting(s, a, nameOf3, log) {
     for (const id of lockedThings) {
-      const { home, locked } = packThings[id], placeMaker = Boolean(packPlaces[locked.by] && locked.by === home), maker = s.actors[locked.by];
-      if (!usedUp(s, id) || !placeMaker && (!maker || maker.place !== home)) continue;
-      if (isWineStock(id) && !wineProductionReady(s)) continue;
-      const handed = (!placeMaker && ["give", "trade"].includes(a.kind) && a.target === locked.by || a.kind === "drop" && a.target === home) && locked.consumes.some((expected) => itemTypeMatches(expected, a.item));
+      const { home, locked } = packThings[id], maker = s.actors[locked.by];
+      if (!usedUp(s, id) || !maker || maker.place !== home) continue;
+      const handed = (["give", "trade"].includes(a.kind) && a.target === locked.by || a.kind === "drop" && a.target === home) && locked.consumes.some((expected) => itemTypeMatches(expected, a.item));
       if (!handed || !entityActive(s, locked.by)) continue;
       const consumedIds = craftSupplies(s, id, a.item).map(
         (slot) => slot.selected
@@ -7872,12 +7865,11 @@
         continue;
       for (const copy of consumedIds) consume(s, copy);
       const used = consumedIds.map((copy) => the(nameOf3(copy)));
-      const performer = placeMaker ? a.actor : locked.by;
       log(
-        `${nameOf3(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf3(home)}` : ""}. ${capital(the(nameOf3(id)))} is ready.`,
+        `${nameOf3(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the(nameOf3(id)))} is ready.`,
         home,
         {
-          actorId: performer,
+          actorId: locked.by,
           itemId: id,
           consumedIds,
           holderId: s.items[id].holder
@@ -7889,7 +7881,6 @@
     for (const id of lockedThings) {
       const { home, locked } = packThings[id];
       if (!usedUp(s, id) || s.actors[locked.by]?.place !== home || !entityActive(s, locked.by)) continue;
-      if (isWineStock(id) && !wineProductionReady(s)) continue;
       const consumedIds = craftSupplies(s, id).map((slot) => slot.selected);
       if (consumedIds.some((copy) => !copy || rootOf3(s, copy) === packThings[copy].home) || !tryBack(s, id, home)) continue;
       for (const copy of consumedIds) consume(s, copy);
@@ -8424,10 +8415,6 @@
     if (!missing.length) return null;
     const selected = new Set(supplies.map((slot) => slot.selected));
     const held3 = missing.flatMap((slot) => slot.copies).find((copy) => !selected.has(copy) && rootHolder(s, copy) === actor);
-    if (packPlaces[by]) {
-      const item = held3 ?? missing[0].copies.find((copy) => !selected.has(copy)) ?? missing[0].expected;
-      return { kind: "place", target: home, step: { verb: "lay", items: [item] } };
-    }
     if (held3)
       return { kind: "item", target: held3, step: { verb: "give", to: by } };
     const { copies, expected } = missing[0];
@@ -13948,32 +13935,6 @@
     }
   }
 
-  // v2/card-game/world/press-goals.mjs
-  function migratePressGoals(world, revision) {
-    if (!Number.isSafeInteger(revision) || revision < 1 || revision >= 85) return;
-    for (const [actor, known] of Object.entries(world.routeKnowledge || {})) {
-      if (!Array.isArray(known)) continue;
-      const replacements = [];
-      const kept = known.filter((edge) => {
-        if (!Array.isArray(edge) || edge.length !== 2 || !["greek-acharnae", "greek-attic-farm"].every((place2) => edge.includes(place2))) return true;
-        replacements.push([edge[0], "greek-wine-press"], ["greek-wine-press", edge[1]]);
-        return false;
-      });
-      if (replacements.length) {
-        world.routeKnowledge[actor] = kept;
-        rememberRoutes(world, actor, replacements);
-      }
-    }
-    for (const actor of Object.values(world.actors || {})) {
-      const held3 = [actor?.want, ...Array.isArray(actor?.under) ? actor.under : []];
-      for (const want of held3) {
-        const step = want?.step;
-        if (want?.kind === "place" && want.target === "greek-acharnae" && step?.verb === "lay" && Array.isArray(step.items) && step.items.length === 1 && step.items[0] === "greek-grapes")
-          want.target = "greek-wine-press";
-      }
-    }
-  }
-
   // v2/card-game/legacy-saves.mjs
   var SAVE_SCHEMA = 8;
   function canBackfillPackResidents(pack, previous) {
@@ -14003,7 +13964,6 @@
       relocateAcademyResidents(s);
     const greekRevision = s.packs?.["greek-drama"]?.revision;
     if (reworked.has("greek-drama")) {
-      migratePressGoals(s, greekRevision);
       const restore = greekRevision < 43 ? releaseGreekStaples(s) : [];
       if (greekRevision < 41) {
         reconcileSingletonStock(s, "greek-bread");

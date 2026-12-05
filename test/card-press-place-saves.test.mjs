@@ -9,7 +9,7 @@ import { questFor } from "../v2/card-game/talk-quest.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 
 const PACK = "greek-drama", RETIRED = "greek-press", MARKET = "greek-acharnae";
-const WINE = "greek-wine-skin", OIL = "greek-acharnae-oil";
+const WINE = "greek-wine-skin", OIL = "greek-oil-flask";
 const ROOMS = ["greek-wine-press", "greek-olive-press"];
 const MAKER = "greek-story-aristophanes-acharnians-first";
 const FARM = "greek-attic-farm", PRESS = ROOMS[0];
@@ -112,9 +112,9 @@ describe("presses become places without resetting a save", () => {
       sound(world);
     }
   });
-  it("moves the revision84 production want to Wine Press without resetting its progress", () => {
+  it("moves the revision85 production want to Wine Press without resetting its progress", () => {
     const old = createWorld();
-    old.packs[PACK].revision = 84;
+    old.packs[PACK].revision = 85;
     const want = { ...newWant("place", MARKET, old.turn), refusals: 2, step: { verb: "lay", items: ["greek-grapes"] } };
     old.actors[MAKER].want = want;
     for (const world of loads(old)) {
@@ -125,7 +125,7 @@ describe("presses become places without resetting a save", () => {
   });
   it.each(["active", "stacked"])("moves a player's %s production quest copied by Talk", (position) => {
     const old = createWorld();
-    old.packs[PACK].revision = 84;
+    old.packs[PACK].revision = 85;
     const want = { ...newWant("place", MARKET, old.turn), step: { verb: "lay", items: ["greek-grapes"] } };
     old.actors[MAKER].want = want;
     old.actors.vale.want = null;
@@ -142,11 +142,11 @@ describe("presses become places without resetting a save", () => {
   });
   it.each([
     newWant("place", MARKET, 0),
-    { ...newWant("place", MARKET, 0), step: { verb: "lay", items: ["greek-acharnae-olives"] } },
-    { ...newWant("place", MARKET, 0), step: { verb: "lay", items: ["greek-grapes", "greek-acharnae-olives"] } },
+    { ...newWant("place", MARKET, 0), step: { verb: "lay", items: ["greek-agora-olives"] } },
+    { ...newWant("place", MARKET, 0), step: { verb: "lay", items: ["greek-grapes", "greek-agora-olives"] } },
   ])("preserves an unrelated Market want: %j", (want) => {
     const old = createWorld();
-    old.packs[PACK].revision = 84;
+    old.packs[PACK].revision = 85;
     old.actors.vale.want = structuredClone(want);
     delete old.actors.vale.under;
     for (const world of loads(old)) {
@@ -160,14 +160,14 @@ describe("presses become places without resetting a save", () => {
     delete world.actors.vale.under;
     expect(decodeSave(encodeSave(world))).toEqual(world);
   });
-  it("loads an actual parent engine322 save with old player and NPC map knowledge", () => {
-    const base = "b55a0b7b4eb44d4a6f82b446d16243bb3136cd1e";
+  it("loads a prior parent engine323 save with old player and NPC map knowledge", () => {
+    const base = "77b74959d32648d823123e77e43e7420d1f200fd";
     const prior = (file) => execFileSync("git", ["show", `${base}:v2/orchestrator-rust/src/card_shared/${file}`], { encoding: "utf8", maxBuffer: 64 << 20 });
     const context = vm.createContext({ structuredClone, cardContent: JSON.parse(prior("content.json")) });
-    vm.runInContext(prior("engine-v322.js").replace("globalThis.cardShared = (json) => {", "globalThis.priorRules = {createWorld, validateWorld}; globalThis.cardShared = (json) => {"), context);
+    vm.runInContext(prior("engine-v323.js").replace("globalThis.cardShared = (json) => {", "globalThis.priorRules = {createWorld, validateWorld}; globalThis.cardShared = (json) => {"), context);
     const old = context.priorRules.createWorld({ seed: 17, packScopes: { [PACK]: "full" } });
     old.routeKnowledge = { vale: [[MARKET, FARM], [FARM, MARKET]], [MAKER]: [[MARKET, FARM], [FARM, MARKET]] };
-    expect(old.packs[PACK].revision).toBe(84);
+    expect(old.packs[PACK].revision).toBe(85);
     expect(() => context.priorRules.validateWorld(old)).not.toThrow();
     for (const world of loads(old)) {
       for (const actor of ["vale", MAKER]) {
@@ -180,7 +180,7 @@ describe("presses become places without resetting a save", () => {
   });
   it.each([[MARKET, FARM], [FARM, MARKET]])("preserves the direction of the old %s → %s route", (from, to) => {
     const old = createWorld();
-    old.packs[PACK].revision = 84;
+    old.packs[PACK].revision = 85;
     old.routeKnowledge.vale = [[from, to]];
     for (const world of loads(old)) {
       expect(world.routeKnowledge.vale).toEqual(ordered([[from, PRESS], [PRESS, to]]));
@@ -189,7 +189,7 @@ describe("presses become places without resetting a save", () => {
   });
   it("deduplicates replacement routes while preserving mixed land, sea and other actor knowledge", () => {
     const old = createWorld(), unrelated = [["station", "pond"], ["sea:pond", "sea:greek-harbor"]];
-    old.packs[PACK].revision = 84;
+    old.packs[PACK].revision = 85;
     old.routeKnowledge.vale = [...unrelated, [MARKET, FARM], [MARKET, PRESS], [PRESS, FARM], [MARKET, FARM]];
     old.routeKnowledge.mara = [["station", "pond"]];
     for (const world of loads(old)) {

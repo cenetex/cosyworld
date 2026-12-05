@@ -19,13 +19,13 @@ const scenes = [
   {
     work: "aeschylus-prometheus-bound",
     place: "greek-scythian-crag",
-    aftermaths: [null, "greek-scythian-crag-water"],
+    aftermaths: [null, null],
     formerlySpent: "first",
   },
   {
     work: "aeschylus-persians",
     place: "greek-susa",
-    aftermaths: ["greek-susa-council-barley", null],
+    aftermaths: [null, null],
     formerlySpent: "first",
   },
   {
@@ -37,7 +37,7 @@ const scenes = [
   {
     work: "sophocles-oedipus-tyrannus",
     place: "greek-oedipus-court",
-    aftermaths: [null, "greek-oedipus-court-cheese"],
+    aftermaths: [null, null],
     formerlySpent: "second",
   },
 ];

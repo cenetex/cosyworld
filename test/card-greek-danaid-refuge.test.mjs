@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { entityActive, packGiveChoice, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
+import { packGiveChoice, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
@@ -38,7 +38,6 @@ it("settles the Danaids' plea when Pelasgus walks to the Jury Yard for the vote"
   expect(offered(t, VOTE)).toBe(true);
   t.act("talk", { target: PELASGUS });
   expect(outcome(t)).toBe("first");
-  expect(entityActive(t.s, "greek-argos-sanctuary-grain")).toBe(true);
   expect(decodeSave(encodeSave(t.s)).packs[PACK].choices[`${STEM}-outcome`]).toBe("first");
 });
 
@@ -137,7 +136,6 @@ it("feeds a traveler bound for Corinth before the Danaids' civic decision", () =
     expect(choices[`${STEM}-outcome`]).toBeUndefined();
     expect(flags[`${STEM}-heard`]).toBeUndefined();
     expect(receipts["greek-danaids-altar-bread-supply"]).toBeUndefined();
-    expect(entityActive(world, "greek-argos-sanctuary-grain")).toBe(false);
     expect(world.items[`${STEM}-object`]).toBeUndefined();
   };
 

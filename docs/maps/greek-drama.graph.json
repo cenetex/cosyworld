@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 85,
+  "revision": 86,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -3167,14 +3167,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -3361,6 +3367,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         }
@@ -3436,6 +3443,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -3478,6 +3486,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -3551,6 +3560,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -3737,16 +3747,19 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-bread",
             "greek-figs",
             "greek-grapes",
+            "greek-loom",
             "greek-oil-flask",
             "greek-provisions",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-water-jar",
             "greek-wheat",
-            "greek-wine-skin"
+            "greek-wine-skin",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-polynices-shade"
@@ -4640,6 +4653,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         }
@@ -4691,6 +4705,30 @@
         "prerequisites": {
           "item": [
             "greek-grapes"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-oil-flask",
+        "kind": "recipe",
+        "title": "Olive Oil is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-olive-press",
+          "consumes": [
+            "greek-agora-olives"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-agora-olives"
           ]
         }
       },
@@ -4810,6 +4848,7 @@
         },
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -4820,37 +4859,38 @@
         }
       },
       {
-        "id": "item:greek-ajax-shield",
-        "kind": "item",
-        "title": "Ajax’s Shield appears",
+        "id": "item:greek-shelter-blanket",
+        "kind": "recipe",
+        "title": "Linen is made",
         "cond": {
           "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-open,value=true)"
-            }
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-sophocles-women-of-trachis-first",
+          "consumes": [
+            "greek-wool-fillets",
+            "greek-loom"
           ]
         },
-        "words": "greek-ajax-open is set",
-        "ids": "greek-ajax-open is set",
-        "latch": [
-          "flag(key=greek-ajax-open,value=true)"
-        ],
-        "live": [],
         "prerequisites": {
-          "act": [
-            "greek-ajax-invitation"
-          ],
-          "flag": [
-            "greek-ajax-open"
+          "item": [
+            "greek-bread",
+            "greek-loom",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         }
       },
       {
-        "id": "item:greek-ajax-cloth",
+        "id": "item:greek-ajax-shield",
         "kind": "item",
-        "title": "Linen appears",
+        "title": "Ajax’s Shield appears",
         "cond": {
           "op": "and",
           "of": [
@@ -4980,13 +5020,19 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -5058,46 +5104,6 @@
         }
       },
       {
-        "id": "item:greek-story-euripides-medea-object",
-        "kind": "item",
-        "title": "Linen appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "choice(key=greek-story-euripides-hippolytus-outcome,value=first)"
-                },
-                {
-                  "op": "atom",
-                  "atom": "choice(key=greek-story-euripides-hippolytus-outcome,value=second)"
-                }
-              ]
-            }
-          ]
-        },
-        "words": "(greek-story-euripides-hippolytus-outcome chosen as first or greek-story-euripides-hippolytus-outcome chosen as second)",
-        "ids": "(greek-story-euripides-hippolytus-outcome chosen as first or greek-story-euripides-hippolytus-outcome chosen as second)",
-        "latch": [
-          "choice(key=greek-story-euripides-hippolytus-outcome,value=first)",
-          "choice(key=greek-story-euripides-hippolytus-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-hippolytus-first-answer",
-            "greek-story-euripides-hippolytus-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-hippolytus-outcome=first",
-            "greek-story-euripides-hippolytus-outcome=second"
-          ]
-        }
-      },
-      {
         "id": "item:greek-story-euripides-hecuba-object",
         "kind": "item",
         "title": "Polydorus’s Gold appears",
@@ -5140,38 +5146,15 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-tauris-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-story-euripides-iphigenia-at-aulis-object",
-        "kind": "item",
-        "title": "Linen appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-euripides-hecuba-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-hecuba-heard is set",
-        "ids": "greek-story-euripides-hecuba-heard is set",
-        "latch": [
-          "flag(key=greek-story-euripides-hecuba-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-hecuba-hear"
-          ],
-          "flag": [
-            "greek-story-euripides-hecuba-heard"
           ]
         }
       },
@@ -5302,34 +5285,6 @@
         }
       },
       {
-        "id": "item:greek-story-aristophanes-frogs-object",
-        "kind": "item",
-        "title": "Obols appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-aristophanes-peace-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-story-aristophanes-peace-heard is set",
-        "ids": "greek-story-aristophanes-peace-heard is set",
-        "latch": [
-          "flag(key=greek-story-aristophanes-peace-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aristophanes-peace-hear"
-          ],
-          "flag": [
-            "greek-story-aristophanes-peace-heard"
-          ]
-        }
-      },
-      {
         "id": "item:greek-story-aristophanes-wealth-object",
         "kind": "item",
         "title": "Wealth's First Coin appears",
@@ -5376,153 +5331,6 @@
           ],
           "resident": [
             "greek-story-aristophanes-lysistrata-first"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-acharnae-household-bond",
-        "kind": "item",
-        "title": "Olive Oil appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-acharnae-household-bond-signed,value=true)"
-            }
-          ]
-        },
-        "words": "greek-acharnae-household-bond-signed is set",
-        "ids": "greek-acharnae-household-bond-signed is set",
-        "latch": [
-          "flag(key=greek-acharnae-household-bond-signed,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-acharnae-sign-household-bond",
-            "greek-story-aristophanes-acharnians-first-answer",
-            "greek-story-aristophanes-acharnians-hear"
-          ],
-          "choice": [
-            "greek-story-aristophanes-acharnians-outcome=first"
-          ],
-          "flag": [
-            "greek-acharnae-household-bond-signed",
-            "greek-story-aristophanes-acharnians-heard"
-          ],
-          "item": [
-            "greek-grapes",
-            "greek-wine-skin"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-areopagus-witness-water",
-        "kind": "item",
-        "title": "Water appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "receipt(choiceId=greek-areopagus-open-witness-bench)"
-            }
-          ]
-        },
-        "words": "greek-areopagus-open-witness-bench has happened",
-        "ids": "greek-areopagus-open-witness-bench has happened",
-        "latch": [
-          "receipt(choiceId=greek-areopagus-open-witness-bench)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-anoint-polynices",
-            "greek-areopagus-file-atreid-evidence",
-            "greek-areopagus-hear-cilissa",
-            "greek-areopagus-open-witness-bench",
-            "greek-atreid-aeschylus",
-            "greek-atreid-aeschylus-hearing",
-            "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
-            "greek-atreid-euripides-hearing",
-            "greek-atreid-euripides-refusal",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
-            "greek-atreid-sophocles-hearing",
-            "greek-atreid-sophocles-refusal",
-            "greek-bury-polynices",
-            "greek-cilissa-agrees-to-testify",
-            "greek-hear-electra-aeschylus",
-            "greek-hear-electra-euripides",
-            "greek-hear-electra-sophocles",
-            "greek-shroud-polynices",
-            "greek-shroud-polynices-woven",
-            "greek-story-aeschylus-agamemnon-first-answer",
-            "greek-story-aeschylus-agamemnon-hear",
-            "greek-story-aeschylus-agamemnon-second-answer",
-            "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
-            "greek-atreid-response=hearing",
-            "greek-atreid-response=refusal",
-            "greek-story-aeschylus-agamemnon-outcome=first",
-            "greek-story-aeschylus-agamemnon-outcome=second",
-            "greek-story-aeschylus-eumenides-outcome=second"
-          ],
-          "flag": [
-            "greek-areopagus-cilissa-agreed",
-            "greek-areopagus-household-evidence-filed",
-            "greek-atreid-heard-aeschylus",
-            "greek-atreid-heard-euripides",
-            "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
-            "greek-burial-performed",
-            "greek-polynices-anointed",
-            "greek-polynices-veiled",
-            "greek-story-aeschylus-agamemnon-heard",
-            "greek-story-aeschylus-eumenides-heard"
-          ],
-          "item": [
-            "cloth",
-            "greek-agora-cheese",
-            "greek-antigone-grave-honey",
-            "greek-ash-urn",
-            "greek-oil-flask",
-            "greek-olive-branch",
-            "greek-shelter-blanket",
-            "greek-shovel",
-            "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
-          ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-palace",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
-          "resident": [
-            "greek-aethra",
-            "greek-cilissa",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
-            "greek-polynices-shade",
-            "greek-story-aeschylus-agamemnon-first",
-            "greek-story-aeschylus-agamemnon-second",
-            "greek-theseus"
-          ],
-          "want": [
-            "greek-antigone",
-            "greek-polynices-shade"
           ]
         }
       },
@@ -5719,470 +5527,6 @@
         }
       },
       {
-        "id": "item:greek-thetis-cheese",
-        "kind": "item",
-        "title": "Cheese appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-andromache-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-andromache-outcome chosen as second",
-        "ids": "greek-story-euripides-andromache-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-euripides-andromache-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-andromache-hear",
-            "greek-story-euripides-andromache-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-andromache-outcome=second"
-          ],
-          "flag": [
-            "greek-story-euripides-andromache-heard"
-          ],
-          "resident": [
-            "greek-story-euripides-andromache-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-ion-court-honey",
-        "kind": "item",
-        "title": "Honey appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-ion-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-ion-outcome chosen as second",
-        "ids": "greek-story-euripides-ion-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-euripides-ion-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-ion-hear",
-            "greek-story-euripides-ion-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-ion-outcome=second"
-          ],
-          "flag": [
-            "greek-story-euripides-ion-heard"
-          ],
-          "item": [
-            "greek-story-euripides-ion-object"
-          ],
-          "resident": [
-            "greek-story-euripides-ion-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-corinth-olives",
-        "kind": "item",
-        "title": "Olives appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-medea-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-medea-outcome chosen as first",
-        "ids": "greek-story-euripides-medea-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-euripides-medea-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-medea-first-answer",
-            "greek-story-euripides-medea-hear"
-          ],
-          "choice": [
-            "greek-story-euripides-medea-outcome=first"
-          ],
-          "flag": [
-            "greek-story-euripides-medea-heard"
-          ],
-          "item": [
-            "greek-shelter-blanket"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-corinth-departure-basket",
-        "kind": "item",
-        "title": "Travel Provisions appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-medea-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-medea-outcome chosen as second",
-        "ids": "greek-story-euripides-medea-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-euripides-medea-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-medea-hear",
-            "greek-story-euripides-medea-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-medea-outcome=second"
-          ],
-          "flag": [
-            "greek-story-euripides-medea-heard"
-          ],
-          "item": [
-            "greek-shelter-blanket"
-          ],
-          "resident": [
-            "greek-story-euripides-medea-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-eleusis-mothers-rite-cloth",
-        "kind": "item",
-        "title": "Linen appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-eleusis-urn-disposition,value=altar)"
-            }
-          ]
-        },
-        "words": "greek-eleusis-urn-disposition chosen as altar",
-        "ids": "greek-eleusis-urn-disposition chosen as altar",
-        "latch": [
-          "choice(key=greek-eleusis-urn-disposition,value=altar)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-eleusis-urn-at-altar"
-          ],
-          "choice": [
-            "greek-eleusis-urn-disposition=altar"
-          ],
-          "item": [
-            "greek-ash-urn",
-            "greek-oil-flask",
-            "greek-olive-branch"
-          ],
-          "resident": [
-            "greek-aethra",
-            "greek-argive-mother",
-            "greek-theseus"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-thrace-libation-cup",
-        "kind": "item",
-        "title": "Libation Cup appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-hecuba-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-hecuba-outcome chosen as first",
-        "ids": "greek-story-euripides-hecuba-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-euripides-hecuba-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-hecuba-first-answer",
-            "greek-story-euripides-hecuba-hear",
-            "greek-story-euripides-tauris-first-answer",
-            "greek-story-euripides-tauris-hear",
-            "greek-story-euripides-tauris-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-hecuba-outcome=first",
-            "greek-story-euripides-tauris-outcome=first",
-            "greek-story-euripides-tauris-outcome=second"
-          ],
-          "flag": [
-            "greek-story-euripides-hecuba-heard",
-            "greek-story-euripides-tauris-heard"
-          ],
-          "item": [
-            "greek-shelter-blanket",
-            "greek-story-euripides-hecuba-object"
-          ],
-          "resident": [
-            "greek-story-euripides-tauris-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-cithaeron-cheese",
-        "kind": "item",
-        "title": "Cheese appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-bacchae-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-bacchae-outcome chosen as second",
-        "ids": "greek-story-euripides-bacchae-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-euripides-bacchae-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-bacchae-hear",
-            "greek-story-euripides-bacchae-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-bacchae-outcome=second"
-          ],
-          "flag": [
-            "greek-story-euripides-bacchae-heard"
-          ],
-          "item": [
-            "greek-story-euripides-bacchae-object"
-          ],
-          "resident": [
-            "greek-story-euripides-bacchae-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-aulis-olives",
-        "kind": "item",
-        "title": "Olives appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-iphigenia-at-aulis-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-iphigenia-at-aulis-outcome chosen as second",
-        "ids": "greek-story-euripides-iphigenia-at-aulis-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-euripides-iphigenia-at-aulis-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-iphigenia-at-aulis-hear",
-            "greek-story-euripides-iphigenia-at-aulis-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-iphigenia-at-aulis-outcome=second"
-          ],
-          "flag": [
-            "greek-story-euripides-iphigenia-at-aulis-heard"
-          ],
-          "item": [
-            "greek-shelter-blanket"
-          ],
-          "resident": [
-            "greek-story-euripides-iphigenia-at-aulis-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-tauris-water",
-        "kind": "item",
-        "title": "Water appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-tauris-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-tauris-outcome chosen as second",
-        "ids": "greek-story-euripides-tauris-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-euripides-tauris-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-tauris-hear",
-            "greek-story-euripides-tauris-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-tauris-outcome=second"
-          ],
-          "flag": [
-            "greek-story-euripides-tauris-heard"
-          ],
-          "item": [
-            "greek-shelter-blanket"
-          ],
-          "resident": [
-            "greek-story-euripides-tauris-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-troy-water",
-        "kind": "item",
-        "title": "Water appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-trojan-women-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-trojan-women-outcome chosen as second",
-        "ids": "greek-story-euripides-trojan-women-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-euripides-trojan-women-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-trojan-women-hear",
-            "greek-story-euripides-trojan-women-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-trojan-women-outcome=second"
-          ],
-          "flag": [
-            "greek-story-euripides-trojan-women-heard"
-          ],
-          "item": [
-            "greek-shelter-blanket"
-          ],
-          "resident": [
-            "greek-story-euripides-trojan-women-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-aulis-waiting-tent-water",
-        "kind": "item",
-        "title": "Water appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-euripides-iphigenia-at-aulis-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-euripides-iphigenia-at-aulis-outcome chosen as first",
-        "ids": "greek-story-euripides-iphigenia-at-aulis-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-euripides-iphigenia-at-aulis-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-iphigenia-at-aulis-first-answer",
-            "greek-story-euripides-iphigenia-at-aulis-hear"
-          ],
-          "choice": [
-            "greek-story-euripides-iphigenia-at-aulis-outcome=first"
-          ],
-          "flag": [
-            "greek-story-euripides-iphigenia-at-aulis-heard"
-          ],
-          "item": [
-            "greek-shelter-blanket"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-cyclops-silenus-cheese",
-        "kind": "item",
-        "title": "Cheese appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "choice(key=greek-story-euripides-cyclops-outcome,value=first)"
-                },
-                {
-                  "op": "atom",
-                  "atom": "choice(key=greek-story-euripides-cyclops-outcome,value=second)"
-                }
-              ]
-            }
-          ]
-        },
-        "words": "(greek-story-euripides-cyclops-outcome chosen as first or greek-story-euripides-cyclops-outcome chosen as second)",
-        "ids": "(greek-story-euripides-cyclops-outcome chosen as first or greek-story-euripides-cyclops-outcome chosen as second)",
-        "latch": [
-          "choice(key=greek-story-euripides-cyclops-outcome,value=first)",
-          "choice(key=greek-story-euripides-cyclops-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-cyclops-first-answer",
-            "greek-story-euripides-cyclops-hear",
-            "greek-story-euripides-cyclops-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-cyclops-outcome=first",
-            "greek-story-euripides-cyclops-outcome=second"
-          ],
-          "flag": [
-            "greek-story-euripides-cyclops-heard"
-          ],
-          "item": [
-            "greek-grapes",
-            "greek-wine-skin"
-          ]
-        }
-      },
-      {
         "id": "item:greek-loom",
         "kind": "recipe",
         "title": "Loom is made",
@@ -6209,59 +5553,6 @@
         }
       },
       {
-        "id": "item:greek-acharnae-oil",
-        "kind": "recipe",
-        "title": "Olive Oil is made",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "recipe": {
-          "by": "greek-olive-press",
-          "consumes": [
-            "greek-agora-olives"
-          ]
-        },
-        "prerequisites": {
-          "item": [
-            "greek-agora-olives"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-trachis-linen",
-        "kind": "recipe",
-        "title": "Linen is made",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "recipe": {
-          "by": "greek-story-sophocles-women-of-trachis-first",
-          "consumes": [
-            "greek-wool-bale",
-            "greek-loom"
-          ]
-        },
-        "prerequisites": {
-          "item": [
-            "greek-bread",
-            "greek-loom",
-            "greek-water-jar",
-            "greek-wheat",
-            "greek-wool-bale"
-          ]
-        }
-      },
-      {
         "id": "item:greek-delphi-wreath",
         "kind": "recipe",
         "title": "Oracle Wreath is made",
@@ -6277,144 +5568,13 @@
           "by": "greek-story-euripides-ion-first",
           "consumes": [
             "greek-olive-sprig",
-            "greek-wool-bale"
+            "greek-wool-fillets"
           ]
         },
         "prerequisites": {
           "item": [
             "greek-olive-sprig",
-            "greek-wool-bale"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-argos-sanctuary-grain",
-        "kind": "item",
-        "title": "Grain appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aeschylus-suppliant-women-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-suppliant-women-outcome chosen as first",
-        "ids": "greek-story-aeschylus-suppliant-women-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-aeschylus-suppliant-women-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-suppliant-women-first-answer",
-            "greek-story-aeschylus-suppliant-women-hear"
-          ],
-          "choice": [
-            "greek-story-aeschylus-suppliant-women-outcome=first"
-          ],
-          "flag": [
-            "greek-story-aeschylus-suppliant-women-heard"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-scythian-crag-water",
-        "kind": "item",
-        "title": "Water appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aeschylus-prometheus-bound-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-prometheus-bound-outcome chosen as second",
-        "ids": "greek-story-aeschylus-prometheus-bound-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-aeschylus-prometheus-bound-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-prometheus-bound-hear",
-            "greek-story-aeschylus-prometheus-bound-second-answer"
-          ],
-          "choice": [
-            "greek-story-aeschylus-prometheus-bound-outcome=second"
-          ],
-          "flag": [
-            "greek-story-aeschylus-prometheus-bound-heard"
-          ],
-          "resident": [
-            "greek-story-aeschylus-prometheus-bound-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-oedipus-court-cheese",
-        "kind": "item",
-        "title": "Cheese appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-sophocles-oedipus-tyrannus-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-sophocles-oedipus-tyrannus-outcome chosen as second",
-        "ids": "greek-story-sophocles-oedipus-tyrannus-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-sophocles-oedipus-tyrannus-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-sophocles-oedipus-tyrannus-hear",
-            "greek-story-sophocles-oedipus-tyrannus-second-answer"
-          ],
-          "choice": [
-            "greek-story-sophocles-oedipus-tyrannus-outcome=second"
-          ],
-          "flag": [
-            "greek-story-sophocles-oedipus-tyrannus-heard"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-susa-council-barley",
-        "kind": "item",
-        "title": "Grain appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-aeschylus-persians-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-aeschylus-persians-outcome chosen as first",
-        "ids": "greek-story-aeschylus-persians-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-aeschylus-persians-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-aeschylus-persians-first-answer",
-            "greek-story-aeschylus-persians-hear"
-          ],
-          "choice": [
-            "greek-story-aeschylus-persians-outcome=first"
-          ],
-          "flag": [
-            "greek-story-aeschylus-persians-heard"
+            "greek-wool-fillets"
           ]
         }
       },
@@ -6438,16 +5598,21 @@
                 },
                 {
                   "op": "atom",
+                  "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
+                },
+                {
+                  "op": "atom",
                   "atom": "choice(key=greek-story-aeschylus-eumenides-outcome,value=second)"
                 }
               ]
             }
           ]
         },
-        "words": "(greek-burial-performed is set or greek-atreid-aeschylus-refusal has happened or greek-story-aeschylus-eumenides-outcome chosen as second)",
-        "ids": "(greek-burial-performed is set or greek-atreid-aeschylus-refusal has happened or greek-story-aeschylus-eumenides-outcome chosen as second)",
+        "words": "(greek-burial-performed is set or greek-atreid-aeschylus-refusal has happened or greek-atreid-heard-aeschylus is set or greek-story-aeschylus-eumenides-outcome chosen as second)",
+        "ids": "(greek-burial-performed is set or greek-atreid-aeschylus-refusal has happened or greek-atreid-heard-aeschylus is set or greek-story-aeschylus-eumenides-outcome chosen as second)",
         "latch": [
           "choice(key=greek-story-aeschylus-eumenides-outcome,value=second)",
+          "flag(key=greek-atreid-heard-aeschylus,value=true)",
           "flag(key=greek-burial-performed,value=true)",
           "receipt(choiceId=greek-atreid-aeschylus-refusal)"
         ],
@@ -6479,10 +5644,16 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argos-tomb"
@@ -6494,308 +5665,6 @@
           "want": [
             "greek-antigone",
             "greek-polynices-shade"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-trachis-guard-ration",
-        "kind": "item",
-        "title": "Travel Provisions appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-sophocles-women-of-trachis-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-sophocles-women-of-trachis-outcome chosen as second",
-        "ids": "greek-story-sophocles-women-of-trachis-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-sophocles-women-of-trachis-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-euripides-andromache-first-answer",
-            "greek-story-euripides-andromache-hear",
-            "greek-story-euripides-andromache-second-answer",
-            "greek-story-sophocles-women-of-trachis-hear",
-            "greek-story-sophocles-women-of-trachis-second-answer"
-          ],
-          "choice": [
-            "greek-story-euripides-andromache-outcome=first",
-            "greek-story-euripides-andromache-outcome=second",
-            "greek-story-sophocles-women-of-trachis-outcome=second"
-          ],
-          "flag": [
-            "greek-story-euripides-andromache-heard",
-            "greek-story-sophocles-women-of-trachis-heard"
-          ],
-          "item": [
-            "greek-story-sophocles-women-of-trachis-object"
-          ],
-          "resident": [
-            "greek-story-euripides-andromache-second",
-            "greek-story-sophocles-women-of-trachis-second"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-argos-palace-honey",
-        "kind": "item",
-        "title": "Honey appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set",
-        "ids": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set",
-        "latch": [
-          "choice(key=greek-atreid-account,value=aeschylus)",
-          "flag(key=greek-atreid-heard-aeschylus,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-aeschylus",
-            "greek-atreid-hear-three-roads",
-            "greek-hear-electra-aeschylus"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus"
-          ],
-          "flag": [
-            "greek-atreid-heard-aeschylus",
-            "greek-atreid-roads-heard"
-          ],
-          "place": [
-            "greek-argos-tomb"
-          ],
-          "resident": [
-            "greek-electra-aeschylus"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-argive-jury-cheese",
-        "kind": "item",
-        "title": "Cheese appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=euripides)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-atreid-heard-euripides,value=true)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as euripides and greek-atreid-heard-euripides is set",
-        "ids": "greek-atreid-account chosen as euripides and greek-atreid-heard-euripides is set",
-        "latch": [
-          "choice(key=greek-atreid-account,value=euripides)",
-          "flag(key=greek-atreid-heard-euripides,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-atreid-euripides",
-            "greek-atreid-hear-three-roads",
-            "greek-hear-electra-euripides"
-          ],
-          "choice": [
-            "greek-atreid-account=euripides"
-          ],
-          "flag": [
-            "greek-atreid-heard-euripides",
-            "greek-atreid-roads-heard"
-          ],
-          "place": [
-            "greek-argive-farm"
-          ],
-          "resident": [
-            "greek-electra-euripides"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-mycenae-hearing-cup",
-        "kind": "item",
-        "title": "Libation Cup appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-account,value=sophocles)"
-            },
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-atreid-response,value=hearing)"
-            }
-          ]
-        },
-        "words": "greek-atreid-account chosen as sophocles and greek-atreid-response chosen as hearing",
-        "ids": "greek-atreid-account chosen as sophocles and greek-atreid-response chosen as hearing",
-        "latch": [
-          "choice(key=greek-atreid-account,value=sophocles)",
-          "choice(key=greek-atreid-response,value=hearing)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-anoint-polynices",
-            "greek-atreid-aeschylus",
-            "greek-atreid-aeschylus-hearing",
-            "greek-atreid-aeschylus-refusal",
-            "greek-atreid-euripides",
-            "greek-atreid-euripides-hearing",
-            "greek-atreid-hear-three-roads",
-            "greek-atreid-sophocles",
-            "greek-atreid-sophocles-hearing",
-            "greek-bury-polynices",
-            "greek-hear-electra-aeschylus",
-            "greek-hear-electra-euripides",
-            "greek-hear-electra-sophocles",
-            "greek-shroud-polynices",
-            "greek-shroud-polynices-woven",
-            "greek-story-aeschylus-eumenides-hear",
-            "greek-story-aeschylus-eumenides-second-answer"
-          ],
-          "choice": [
-            "greek-atreid-account=aeschylus",
-            "greek-atreid-account=euripides",
-            "greek-atreid-account=sophocles",
-            "greek-atreid-response=hearing",
-            "greek-story-aeschylus-eumenides-outcome=second"
-          ],
-          "flag": [
-            "greek-atreid-heard-aeschylus",
-            "greek-atreid-heard-euripides",
-            "greek-atreid-heard-sophocles",
-            "greek-atreid-roads-heard",
-            "greek-burial-performed",
-            "greek-polynices-anointed",
-            "greek-polynices-veiled",
-            "greek-story-aeschylus-eumenides-heard"
-          ],
-          "item": [
-            "cloth",
-            "greek-agora-cheese",
-            "greek-antigone-grave-honey",
-            "greek-ash-urn",
-            "greek-oil-flask",
-            "greek-olive-branch",
-            "greek-shelter-blanket",
-            "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
-          ],
-          "place": [
-            "greek-argive-farm",
-            "greek-argos-tomb",
-            "greek-mycenae-palace"
-          ],
-          "resident": [
-            "greek-aethra",
-            "greek-electra-aeschylus",
-            "greek-electra-euripides",
-            "greek-electra-sophocles",
-            "greek-orestes-aeschylus",
-            "greek-orestes-euripides",
-            "greek-orestes-sophocles",
-            "greek-polynices-shade",
-            "greek-theseus"
-          ],
-          "want": [
-            "greek-antigone",
-            "greek-polynices-shade"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-lemnos-crew-food",
-        "kind": "item",
-        "title": "Travel Provisions appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-sophocles-philoctetes-outcome,value=first)"
-            }
-          ]
-        },
-        "words": "greek-story-sophocles-philoctetes-outcome chosen as first",
-        "ids": "greek-story-sophocles-philoctetes-outcome chosen as first",
-        "latch": [
-          "choice(key=greek-story-sophocles-philoctetes-outcome,value=first)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-sophocles-philoctetes-first-answer",
-            "greek-story-sophocles-philoctetes-hear"
-          ],
-          "choice": [
-            "greek-story-sophocles-philoctetes-outcome=first"
-          ],
-          "flag": [
-            "greek-story-sophocles-philoctetes-heard"
-          ],
-          "item": [
-            "greek-story-sophocles-philoctetes-object"
-          ]
-        }
-      },
-      {
-        "id": "item:greek-lemnos-neoptolemus-water",
-        "kind": "item",
-        "title": "Water appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "choice(key=greek-story-sophocles-philoctetes-outcome,value=second)"
-            }
-          ]
-        },
-        "words": "greek-story-sophocles-philoctetes-outcome chosen as second",
-        "ids": "greek-story-sophocles-philoctetes-outcome chosen as second",
-        "latch": [
-          "choice(key=greek-story-sophocles-philoctetes-outcome,value=second)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-sophocles-philoctetes-hear",
-            "greek-story-sophocles-philoctetes-second-answer"
-          ],
-          "choice": [
-            "greek-story-sophocles-philoctetes-outcome=second"
-          ],
-          "flag": [
-            "greek-story-sophocles-philoctetes-heard"
-          ],
-          "item": [
-            "greek-story-sophocles-philoctetes-object"
-          ],
-          "resident": [
-            "greek-story-sophocles-philoctetes-second"
           ]
         }
       }
@@ -7285,7 +6154,12 @@
             "greek-helen-songs-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-egypt-tomb"
@@ -7481,7 +6355,12 @@
             "greek-helen-songs-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-troy-beach"
@@ -7683,11 +6562,17 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argos-tomb"
@@ -7777,11 +6662,17 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argos-tomb"
@@ -7947,6 +6838,7 @@
             "greek-atreid-roads-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -8024,6 +6916,7 @@
             "greek-atreid-roads-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -9029,17 +7922,17 @@
             },
             {
               "op": "atom",
-              "atom": "item_at(item=greek-ajax-cloth,place=greek-ajax-grave)"
+              "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
             }
           ]
         },
         "words": "greek-ajax-grave-prepared is set and Linen lies at Ajax’s Grave",
-        "ids": "greek-ajax-grave-prepared is set and greek-ajax-cloth lies at greek-ajax-grave",
+        "ids": "greek-ajax-grave-prepared is set and greek-shelter-blanket lies at greek-ajax-grave",
         "latch": [
           "flag(key=greek-ajax-grave-prepared,value=true)"
         ],
         "live": [
-          "item_at(item=greek-ajax-cloth,place=greek-ajax-grave)"
+          "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
         ],
         "prerequisites": {
           "act": [
@@ -9060,9 +7953,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -9115,7 +8013,7 @@
             },
             {
               "op": "atom",
-              "atom": "item_at(item=greek-ajax-cloth,place=greek-ajax-grave)"
+              "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
             },
             {
               "op": "atom",
@@ -9128,7 +8026,7 @@
           ]
         },
         "words": "greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
-        "ids": "greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-ajax-cloth lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
+        "ids": "greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
         "latch": [
           "choice(key=greek-ajax-route,value=public)",
           "flag(key=greek-ajax-buried,value=false)",
@@ -9137,8 +8035,8 @@
           "flag(key=greek-ajax-open,value=true)"
         ],
         "live": [
-          "item_at(item=greek-ajax-cloth,place=greek-ajax-grave)",
-          "item_at(item=greek-ajax-tools,place=greek-ajax-grave)"
+          "item_at(item=greek-ajax-tools,place=greek-ajax-grave)",
+          "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
         ],
         "prerequisites": {
           "act": [
@@ -9165,9 +8063,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -9262,9 +8165,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -9368,9 +8276,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -9426,7 +8339,7 @@
             },
             {
               "op": "atom",
-              "atom": "item_at(item=greek-ajax-cloth,place=greek-ajax-grave)"
+              "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
             },
             {
               "op": "atom",
@@ -9439,7 +8352,7 @@
           ]
         },
         "words": "greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
-        "ids": "greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-ajax-cloth lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
+        "ids": "greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
         "latch": [
           "choice(key=greek-ajax-route,value=household)",
           "flag(key=greek-ajax-buried,value=false)",
@@ -9448,8 +8361,8 @@
           "flag(key=greek-ajax-open,value=true)"
         ],
         "live": [
-          "item_at(item=greek-ajax-cloth,place=greek-ajax-grave)",
-          "item_at(item=greek-ajax-tools,place=greek-ajax-grave)"
+          "item_at(item=greek-ajax-tools,place=greek-ajax-grave)",
+          "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
         ],
         "prerequisites": {
           "act": [
@@ -9476,9 +8389,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -9573,9 +8491,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -9679,9 +8602,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -9737,7 +8665,7 @@
             },
             {
               "op": "atom",
-              "atom": "item_at(item=greek-ajax-cloth,place=greek-ajax-grave)"
+              "atom": "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
             },
             {
               "op": "atom",
@@ -9754,7 +8682,7 @@
           ]
         },
         "words": "greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
-        "ids": "greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-ajax-cloth lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
+        "ids": "greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
         "latch": [
           "choice(key=greek-ajax-route,value=appeal)",
           "flag(key=greek-ajax-appeal-witnessed,value=true)",
@@ -9764,8 +8692,8 @@
           "flag(key=greek-ajax-open,value=true)"
         ],
         "live": [
-          "item_at(item=greek-ajax-cloth,place=greek-ajax-grave)",
-          "item_at(item=greek-ajax-tools,place=greek-ajax-grave)"
+          "item_at(item=greek-ajax-tools,place=greek-ajax-grave)",
+          "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
         ],
         "prerequisites": {
           "act": [
@@ -9794,9 +8722,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -9891,9 +8824,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -9997,9 +8935,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -10083,9 +9026,15 @@
         "prerequisites": {
           "item": [
             "cloth",
+            "greek-agora-olives",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
-            "greek-shovel"
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -10144,9 +9093,15 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
-            "greek-shovel"
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -10203,9 +9158,15 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
-            "greek-shovel"
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -10277,6 +9238,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         },
@@ -10336,6 +9298,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         },
@@ -10392,6 +9355,7 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-shovel"
           ]
@@ -10438,16 +9402,19 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-bread",
             "greek-figs",
             "greek-grapes",
+            "greek-loom",
             "greek-oil-flask",
             "greek-provisions",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-water-jar",
             "greek-wheat",
-            "greek-wine-skin"
+            "greek-wine-skin",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-patroclus",
@@ -10482,6 +9449,7 @@
         "live": [],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -10524,6 +9492,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -10571,6 +9540,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -10624,6 +9594,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -10735,6 +9706,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -10790,6 +9762,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -10850,6 +9823,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -10923,6 +9897,7 @@
             "greek-open-door-quay-provisioned"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -11001,6 +9976,7 @@
             "greek-open-door-colonus-entered"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         },
@@ -11043,6 +10019,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ]
         },
@@ -11087,6 +10064,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -11141,6 +10119,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -11201,7 +10180,12 @@
         ],
         "prerequisites": {
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-marathon",
@@ -11248,7 +10232,12 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-marathon",
@@ -11292,7 +10281,12 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-marathon",
@@ -11338,7 +10332,12 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-marathon",
@@ -11418,6 +10417,7 @@
             "greek-open-door-quay-provisioned"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -11479,6 +10479,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask",
             "greek-olive-branch"
           ],
@@ -11541,6 +10542,7 @@
             "greek-open-door-mothers-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -11622,6 +10624,7 @@
             "greek-open-door-quay-provisioned"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -11685,6 +10688,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -11740,7 +10744,12 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-courtyard",
@@ -11797,6 +10806,7 @@
             "greek-open-door-quay-provisioned"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -11876,6 +10886,7 @@
             "greek-open-door-quay-provisioned"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -11992,14 +11003,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -12219,14 +11236,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -12336,14 +11359,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -13000,7 +12029,12 @@
             "greek-story-euripides-medea-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-corinth",
@@ -13053,7 +12087,12 @@
             "greek-story-euripides-medea-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-medea-second"
@@ -13140,8 +12179,13 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
+            "greek-bread",
+            "greek-loom",
             "greek-shelter-blanket",
-            "greek-story-euripides-hecuba-object"
+            "greek-story-euripides-hecuba-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-tauris-second"
@@ -13205,8 +12249,13 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
+            "greek-bread",
+            "greek-loom",
             "greek-shelter-blanket",
-            "greek-story-euripides-hecuba-object"
+            "greek-story-euripides-hecuba-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-hecuba-second",
@@ -13309,7 +12358,12 @@
             "greek-story-euripides-trojan-women-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-troy",
@@ -13362,7 +12416,12 @@
             "greek-story-euripides-trojan-women-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-trojan-women-second"
@@ -13439,7 +12498,12 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-tauris",
@@ -13490,7 +12554,12 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-tauris-second"
@@ -13875,7 +12944,12 @@
             "greek-story-euripides-iphigenia-at-aulis-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-aulis",
@@ -13928,7 +13002,12 @@
             "greek-story-euripides-iphigenia-at-aulis-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-iphigenia-at-aulis-second"
@@ -15166,6 +14245,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -15230,7 +14310,12 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-marathon",
@@ -15290,7 +14375,12 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-marathon",
@@ -15348,7 +14438,12 @@
             "greek-open-door-marathon-entered"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-road-athens-marathon",
@@ -15552,6 +14647,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-grapes",
             "greek-oil-flask",
             "greek-wine-skin"
@@ -15608,6 +14704,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-grapes",
             "greek-oil-flask",
             "greek-wine-skin"
@@ -15680,6 +14777,7 @@
             "greek-story-aristophanes-acharnians-heard"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-grapes",
             "greek-oil-flask",
             "greek-wine-skin"
@@ -16075,14 +15173,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -16191,14 +15295,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -16313,14 +15423,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -16429,14 +15545,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -17255,6 +16377,7 @@
             "greek-eleusis-urn-disposition=quay"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -17339,6 +16462,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -17386,6 +16510,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-agora-olives",
             "greek-ash-urn",
             "greek-oil-flask",
             "greek-olive-branch"
@@ -17654,7 +16779,12 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-tauris",
@@ -17697,7 +16827,12 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
-            "greek-shelter-blanket"
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-argive-jury",
@@ -18129,8 +17264,13 @@
             "greek-story-euripides-tauris-heard"
           ],
           "item": [
+            "greek-bread",
+            "greek-loom",
             "greek-shelter-blanket",
-            "greek-story-euripides-hecuba-object"
+            "greek-story-euripides-hecuba-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "resident": [
             "greek-story-euripides-hecuba-second",
@@ -18258,13 +17398,19 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -18366,14 +17512,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -18453,9 +17605,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -18522,6 +17679,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -18578,6 +17736,7 @@
             "greek-open-door-colonus-water-set"
           ],
           "item": [
+            "greek-agora-olives",
             "greek-oil-flask"
           ],
           "resident": [
@@ -18706,9 +17865,15 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
-            "greek-shovel"
+            "greek-shovel",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -18961,7 +18126,7 @@
           "of": [
             {
               "op": "atom",
-              "atom": "holding(item=greek-wool-bale,role=actor)"
+              "atom": "holding(item=greek-wool-fillets,role=actor)"
             },
             {
               "op": "atom",
@@ -18970,10 +18135,10 @@
           ]
         },
         "words": "the traveler holds Wool and Loom lies at House at Trachis",
-        "ids": "the traveler holds greek-wool-bale and greek-loom lies at greek-trachis",
+        "ids": "the traveler holds greek-wool-fillets and greek-loom lies at greek-trachis",
         "latch": [],
         "live": [
-          "holding(item=greek-wool-bale,role=actor)",
+          "holding(item=greek-wool-fillets,role=actor)",
           "item_at(item=greek-loom,place=greek-trachis)"
         ],
         "prerequisites": {
@@ -18982,7 +18147,7 @@
             "greek-loom",
             "greek-water-jar",
             "greek-wheat",
-            "greek-wool-bale"
+            "greek-wool-fillets"
           ]
         },
         "at": "greek-trachis",
@@ -18994,7 +18159,7 @@
         "gives": [],
         "retires": [
           "greek-loom",
-          "greek-wool-bale"
+          "greek-wool-fillets"
         ]
       },
       {
@@ -19240,11 +18405,17 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argos-tomb"
@@ -19314,11 +18485,17 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argos-tomb"
@@ -19457,14 +18634,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -19624,14 +18807,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -19760,14 +18949,20 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-story-aeschylus-agamemnon-object",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -19956,7 +19151,7 @@
             }
           ]
         },
-        "words": "greek-thebans and greek-argives are at war and Jocasta holds Olive Bough",
+        "words": "greek-thebans and greek-argives are at war and Jocasta holds Theban Olive Bough",
         "ids": "greek-thebans and greek-argives are at war and greek-story-euripides-phoenician-women-first holds greek-war-thebes-argos-bough",
         "latch": [
           "at_war(factions=greek-thebans|greek-argives)"
@@ -19996,7 +19191,7 @@
             }
           ]
         },
-        "words": "greek-thebans and greek-argives are at war and the traveler holds Olive Bough",
+        "words": "greek-thebans and greek-argives are at war and the traveler holds Theban Olive Bough",
         "ids": "greek-thebans and greek-argives are at war and the traveler holds greek-war-thebes-argos-bough",
         "latch": [
           "at_war(factions=greek-thebans|greek-argives)"
@@ -20042,7 +19237,7 @@
             }
           ]
         },
-        "words": "greek-athenians and greek-spartans are at war and Dicaeopolis holds Olive Bough",
+        "words": "greek-athenians and greek-spartans are at war and Dicaeopolis holds Athenian Olive Bough",
         "ids": "greek-athenians and greek-spartans are at war and greek-story-aristophanes-acharnians-first holds greek-war-athens-sparta-bough",
         "latch": [
           "at_war(factions=greek-athenians|greek-spartans)"
@@ -20082,7 +19277,7 @@
             }
           ]
         },
-        "words": "greek-athenians and greek-spartans are at war and the traveler holds Olive Bough",
+        "words": "greek-athenians and greek-spartans are at war and the traveler holds Athenian Olive Bough",
         "ids": "greek-athenians and greek-spartans are at war and the traveler holds greek-war-athens-sparta-bough",
         "latch": [
           "at_war(factions=greek-athenians|greek-spartans)"
@@ -21317,13 +20512,19 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -21478,9 +20679,14 @@
             "greek-ajax-shield-delivered"
           ],
           "item": [
-            "greek-ajax-cloth",
             "greek-ajax-shield",
-            "greek-ajax-tools"
+            "greek-ajax-tools",
+            "greek-bread",
+            "greek-loom",
+            "greek-shelter-blanket",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-ajax-grave",
@@ -21620,13 +20826,19 @@
           "item": [
             "cloth",
             "greek-agora-cheese",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
             "greek-ash-urn",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-olive-branch",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argive-farm",
@@ -21702,11 +20914,17 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argos-tomb"
@@ -21774,11 +20992,17 @@
           ],
           "item": [
             "cloth",
+            "greek-agora-olives",
             "greek-antigone-grave-honey",
+            "greek-bread",
+            "greek-loom",
             "greek-oil-flask",
             "greek-shelter-blanket",
             "greek-shovel",
-            "greek-story-aeschylus-eumenides-object"
+            "greek-story-aeschylus-eumenides-object",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wool-fillets"
           ],
           "place": [
             "greek-argos-tomb"
@@ -21794,6 +21018,59 @@
         },
         "at": "greek-argos-tomb",
         "subject": "greek-argos-tomb",
+        "on": "wait",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-argos-palace-honey-supply",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "choice(key=greek-atreid-account,value=aeschylus)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-atreid-heard-aeschylus,value=true)"
+            }
+          ]
+        },
+        "words": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set",
+        "ids": "greek-atreid-account chosen as aeschylus and greek-atreid-heard-aeschylus is set",
+        "latch": [
+          "choice(key=greek-atreid-account,value=aeschylus)",
+          "flag(key=greek-atreid-heard-aeschylus,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-atreid-aeschylus",
+            "greek-atreid-hear-three-roads",
+            "greek-hear-electra-aeschylus"
+          ],
+          "choice": [
+            "greek-atreid-account=aeschylus"
+          ],
+          "flag": [
+            "greek-atreid-heard-aeschylus",
+            "greek-atreid-roads-heard"
+          ],
+          "place": [
+            "greek-argos-palace",
+            "greek-argos-tomb"
+          ],
+          "resident": [
+            "greek-electra-aeschylus"
+          ]
+        },
+        "at": "greek-argos-palace",
+        "subject": "greek-argos-palace",
         "on": "wait",
         "sets": [],
         "clears": [],
@@ -22217,7 +21494,7 @@
         "kind": "place",
         "target": "greek-trachis",
         "items": [
-          "greek-wool-bale"
+          "greek-wool-fillets"
         ]
       },
       {
@@ -22229,13 +21506,13 @@
       {
         "avatar": "greek-story-euripides-alcestis-first",
         "kind": "item",
-        "target": "greek-lustral-water",
+        "target": "greek-water-jar",
         "items": []
       },
       {
         "avatar": "greek-story-euripides-medea-first",
         "kind": "item",
-        "target": "greek-trachis-linen",
+        "target": "greek-shelter-blanket",
         "items": []
       },
       {
@@ -22269,7 +21546,7 @@
         "kind": "place",
         "target": "greek-troy",
         "items": [
-          "greek-bordered-cloak"
+          "greek-shelter-blanket"
         ]
       },
       {
@@ -22319,7 +21596,7 @@
       {
         "avatar": "greek-story-aristophanes-frogs-second",
         "kind": "item",
-        "target": "greek-acharnae-oil",
+        "target": "greek-oil-flask",
         "items": []
       },
       {
@@ -22350,12 +21627,8 @@
           "act:greek-acharnae-sign-household-bond"
         ],
         "clearedBy": [],
-        "readBy": [
-          "item:greek-acharnae-household-bond"
-        ],
-        "gates": [
-          "item:greek-acharnae-household-bond"
-        ],
+        "readBy": [],
+        "gates": [],
         "acts": []
       },
       "greek-ajax-account-ready": {
@@ -22504,7 +21777,6 @@
           "act:greek-ajax-learn-shield-tecmessa",
           "act:greek-ajax-learn-shield-teucer",
           "act:greek-ajax-prepare-grave",
-          "item:greek-ajax-cloth",
           "item:greek-ajax-shield",
           "item:greek-ajax-tools",
           "place:greek-ajax-grave",
@@ -22528,7 +21800,6 @@
           "resident:greek-ajax-teucer",
           "resident:greek-ajax-odysseus",
           "item:greek-ajax-shield",
-          "item:greek-ajax-cloth",
           "item:greek-ajax-tools"
         ],
         "acts": [
@@ -22697,9 +21968,7 @@
         "readBy": [
           "act:greek-areopagus-hear-cilissa"
         ],
-        "gates": [
-          "item:greek-areopagus-witness-water"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-areopagus-hear-cilissa",
           "act:greek-areopagus-open-witness-bench",
@@ -22736,8 +22005,7 @@
           "resident:greek-cilissa"
         ],
         "gates": [
-          "resident:greek-cilissa",
-          "item:greek-areopagus-witness-water"
+          "resident:greek-cilissa"
         ],
         "acts": [
           "act:greek-cilissa-agrees-to-testify",
@@ -22766,17 +22034,15 @@
         ],
         "clearedBy": [],
         "readBy": [
+          "act:greek-argos-palace-honey-supply",
           "act:greek-atreid-aeschylus-hearing",
           "act:greek-atreid-aeschylus-refusal",
-          "item:greek-argos-palace-honey"
+          "item:greek-antigone-grave-honey"
         ],
         "gates": [
           "resident:greek-cilissa",
           "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-areopagus-witness-water",
-          "item:greek-antigone-grave-honey",
-          "item:greek-argos-palace-honey",
-          "item:greek-mycenae-hearing-cup"
+          "item:greek-antigone-grave-honey"
         ],
         "acts": [
           "act:greek-atreid-aeschylus-hearing",
@@ -22798,7 +22064,8 @@
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
           "act:greek-antigone-grave-honey-supply",
-          "act:greek-aeschylean-electra-offering-supply"
+          "act:greek-aeschylean-electra-offering-supply",
+          "act:greek-argos-palace-honey-supply"
         ]
       },
       "greek-atreid-heard-euripides": {
@@ -22809,15 +22076,11 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-atreid-euripides-hearing",
-          "act:greek-atreid-euripides-refusal",
-          "item:greek-argive-jury-cheese"
+          "act:greek-atreid-euripides-refusal"
         ],
         "gates": [
           "resident:greek-cilissa",
-          "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-areopagus-witness-water",
-          "item:greek-argive-jury-cheese",
-          "item:greek-mycenae-hearing-cup"
+          "item:greek-story-aeschylus-agamemnon-object"
         ],
         "acts": [
           "act:greek-atreid-euripides-hearing",
@@ -22850,9 +22113,7 @@
         ],
         "gates": [
           "resident:greek-cilissa",
-          "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-areopagus-witness-water",
-          "item:greek-mycenae-hearing-cup"
+          "item:greek-story-aeschylus-agamemnon-object"
         ],
         "acts": [
           "act:greek-atreid-sophocles-hearing",
@@ -22927,11 +22188,7 @@
           "resident:greek-story-aeschylus-agamemnon-first",
           "resident:greek-story-aeschylus-agamemnon-second",
           "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-areopagus-witness-water",
-          "item:greek-antigone-grave-honey",
-          "item:greek-argos-palace-honey",
-          "item:greek-argive-jury-cheese",
-          "item:greek-mycenae-hearing-cup"
+          "item:greek-antigone-grave-honey"
         ],
         "acts": [
           "act:greek-atreid-aeschylus",
@@ -22967,7 +22224,8 @@
           "act:greek-farmhouse-departure-loaf-supply",
           "act:greek-mycenae-electra-watch-bread-supply",
           "act:greek-antigone-grave-honey-supply",
-          "act:greek-aeschylean-electra-offering-supply"
+          "act:greek-aeschylean-electra-offering-supply",
+          "act:greek-argos-palace-honey-supply"
         ]
       },
       "greek-burial-performed": {
@@ -22990,9 +22248,7 @@
           "resident:greek-cilissa",
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-areopagus-witness-water",
-          "item:greek-antigone-grave-honey",
-          "item:greek-mycenae-hearing-cup"
+          "item:greek-antigone-grave-honey"
         ],
         "acts": [
           "act:greek-atreid-aeschylus-hearing",
@@ -23765,9 +23021,7 @@
           "resident:greek-cilissa",
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-areopagus-witness-water",
-          "item:greek-antigone-grave-honey",
-          "item:greek-mycenae-hearing-cup"
+          "item:greek-antigone-grave-honey"
         ],
         "acts": [
           "act:greek-atreid-aeschylus-hearing",
@@ -23840,9 +23094,7 @@
           "resident:greek-cilissa",
           "resident:greek-patroclus",
           "item:greek-story-aeschylus-agamemnon-object",
-          "item:greek-areopagus-witness-water",
-          "item:greek-antigone-grave-honey",
-          "item:greek-mycenae-hearing-cup"
+          "item:greek-antigone-grave-honey"
         ],
         "acts": [
           "act:greek-atreid-aeschylus-hearing",
@@ -23902,8 +23154,7 @@
         ],
         "gates": [
           "resident:greek-cilissa",
-          "resident:greek-story-aeschylus-agamemnon-second",
-          "item:greek-areopagus-witness-water"
+          "resident:greek-story-aeschylus-agamemnon-second"
         ],
         "acts": [
           "act:greek-areopagus-file-atreid-evidence",
@@ -23933,11 +23184,9 @@
           "resident:greek-cilissa",
           "item:greek-story-aeschylus-agamemnon-object",
           "item:greek-story-aristophanes-wasps-object",
-          "item:greek-areopagus-witness-water",
           "item:greek-story-aristophanes-wasps-impounded-plate",
           "item:greek-story-aristophanes-wasps-licked-bowl",
-          "item:greek-antigone-grave-honey",
-          "item:greek-mycenae-hearing-cup"
+          "item:greek-antigone-grave-honey"
         ],
         "acts": [
           "act:greek-atreid-aeschylus-hearing",
@@ -23981,8 +23230,7 @@
           "resident:greek-story-aeschylus-persians-second"
         ],
         "gates": [
-          "resident:greek-story-aeschylus-persians-second",
-          "item:greek-susa-council-barley"
+          "resident:greek-story-aeschylus-persians-second"
         ],
         "acts": [
           "act:greek-susa-read-missing-names",
@@ -24002,8 +23250,7 @@
           "resident:greek-story-aeschylus-prometheus-bound-second"
         ],
         "gates": [
-          "resident:greek-story-aeschylus-prometheus-bound-second",
-          "item:greek-scythian-crag-water"
+          "resident:greek-story-aeschylus-prometheus-bound-second"
         ],
         "acts": [
           "act:greek-story-aeschylus-prometheus-bound-first-answer",
@@ -24042,9 +23289,7 @@
           "act:greek-story-aeschylus-suppliant-women-first-answer",
           "act:greek-story-aeschylus-suppliant-women-second-answer"
         ],
-        "gates": [
-          "item:greek-argos-sanctuary-grain"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-story-aeschylus-suppliant-women-first-answer",
           "act:greek-story-aeschylus-suppliant-women-second-answer",
@@ -24064,8 +23309,7 @@
         ],
         "gates": [
           "resident:greek-story-aristophanes-acharnians-second",
-          "item:greek-story-aristophanes-knights-object",
-          "item:greek-acharnae-household-bond"
+          "item:greek-story-aristophanes-knights-object"
         ],
         "acts": [
           "act:greek-story-aristophanes-acharnians-first-answer",
@@ -24212,12 +23456,10 @@
         "readBy": [
           "act:greek-story-aristophanes-peace-first-answer",
           "act:greek-story-aristophanes-peace-second-answer",
-          "item:greek-story-aristophanes-frogs-object",
           "resident:greek-story-aristophanes-peace-second"
         ],
         "gates": [
           "resident:greek-story-aristophanes-peace-second",
-          "item:greek-story-aristophanes-frogs-object",
           "item:greek-story-aristophanes-peace-rimstone-wedge"
         ],
         "acts": [
@@ -24321,9 +23563,7 @@
         ],
         "gates": [
           "resident:greek-story-euripides-andromache-second",
-          "item:greek-story-sophocles-women-of-trachis-object",
-          "item:greek-thetis-cheese",
-          "item:greek-trachis-guard-ration"
+          "item:greek-story-sophocles-women-of-trachis-object"
         ],
         "acts": [
           "act:greek-story-sophocles-women-of-trachis-first-answer",
@@ -24346,8 +23586,7 @@
           "resident:greek-story-euripides-bacchae-second"
         ],
         "gates": [
-          "resident:greek-story-euripides-bacchae-second",
-          "item:greek-cithaeron-cheese"
+          "resident:greek-story-euripides-bacchae-second"
         ],
         "acts": [
           "act:greek-story-euripides-bacchae-first-answer",
@@ -24364,9 +23603,7 @@
         "readBy": [
           "act:greek-story-euripides-cyclops-first-answer"
         ],
-        "gates": [
-          "item:greek-cyclops-silenus-cheese"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-story-euripides-cyclops-first-answer"
         ]
@@ -24380,13 +23617,10 @@
         "readBy": [
           "act:greek-story-euripides-hecuba-first-answer",
           "act:greek-story-euripides-hecuba-second-answer",
-          "item:greek-story-euripides-iphigenia-at-aulis-object",
           "resident:greek-story-euripides-hecuba-second"
         ],
         "gates": [
-          "resident:greek-story-euripides-hecuba-second",
-          "item:greek-story-euripides-iphigenia-at-aulis-object",
-          "item:greek-thrace-libation-cup"
+          "resident:greek-story-euripides-hecuba-second"
         ],
         "acts": [
           "act:greek-story-euripides-hecuba-first-answer",
@@ -24437,8 +23671,7 @@
           "resident:greek-story-euripides-ion-second"
         ],
         "gates": [
-          "resident:greek-story-euripides-ion-second",
-          "item:greek-ion-court-honey"
+          "resident:greek-story-euripides-ion-second"
         ],
         "acts": [
           "act:greek-story-euripides-ion-first-answer",
@@ -24458,9 +23691,7 @@
           "resident:greek-story-euripides-iphigenia-at-aulis-second"
         ],
         "gates": [
-          "resident:greek-story-euripides-iphigenia-at-aulis-second",
-          "item:greek-aulis-olives",
-          "item:greek-aulis-waiting-tent-water"
+          "resident:greek-story-euripides-iphigenia-at-aulis-second"
         ],
         "acts": [
           "act:greek-story-euripides-iphigenia-at-aulis-first-answer",
@@ -24479,9 +23710,7 @@
           "resident:greek-story-euripides-medea-second"
         ],
         "gates": [
-          "resident:greek-story-euripides-medea-second",
-          "item:greek-corinth-olives",
-          "item:greek-corinth-departure-basket"
+          "resident:greek-story-euripides-medea-second"
         ],
         "acts": [
           "act:greek-story-euripides-medea-first-answer",
@@ -24549,9 +23778,7 @@
         ],
         "gates": [
           "resident:greek-story-euripides-tauris-second",
-          "item:greek-story-euripides-hecuba-object",
-          "item:greek-thrace-libation-cup",
-          "item:greek-tauris-water"
+          "item:greek-story-euripides-hecuba-object"
         ],
         "acts": [
           "act:greek-story-euripides-hecuba-first-answer",
@@ -24575,8 +23802,7 @@
           "resident:greek-story-euripides-trojan-women-second"
         ],
         "gates": [
-          "resident:greek-story-euripides-trojan-women-second",
-          "item:greek-troy-water"
+          "resident:greek-story-euripides-trojan-women-second"
         ],
         "acts": [
           "act:greek-story-euripides-trojan-women-first-answer",
@@ -24593,9 +23819,7 @@
           "act:greek-story-sophocles-oedipus-tyrannus-first-answer",
           "act:greek-story-sophocles-oedipus-tyrannus-second-answer"
         ],
-        "gates": [
-          "item:greek-oedipus-court-cheese"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-oedipus-keep-summons-private",
           "act:greek-story-sophocles-oedipus-tyrannus-first-answer",
@@ -24614,9 +23838,7 @@
           "resident:greek-story-sophocles-philoctetes-second"
         ],
         "gates": [
-          "resident:greek-story-sophocles-philoctetes-second",
-          "item:greek-lemnos-crew-food",
-          "item:greek-lemnos-neoptolemus-water"
+          "resident:greek-story-sophocles-philoctetes-second"
         ],
         "acts": [
           "act:greek-story-sophocles-philoctetes-first-answer",
@@ -24635,8 +23857,7 @@
           "resident:greek-story-sophocles-women-of-trachis-second"
         ],
         "gates": [
-          "resident:greek-story-sophocles-women-of-trachis-second",
-          "item:greek-trachis-guard-ration"
+          "resident:greek-story-sophocles-women-of-trachis-second"
         ],
         "acts": [
           "act:greek-story-sophocles-women-of-trachis-first-answer",
@@ -24750,7 +23971,7 @@
         "id": "greek-oil-flask",
         "name": "Olive Oil",
         "holder": "greek-courtyard",
-        "home": "greek-colonus",
+        "home": "greek-olive-press",
         "consumedBy": [
           "greek-acharnae-accept-private-order",
           "greek-anoint-jocasta",
@@ -24863,7 +24084,7 @@
         "id": "greek-shelter-blanket",
         "name": "Linen",
         "holder": "greek-piraeus",
-        "home": "greek-piraeus",
+        "home": "greek-trachis",
         "consumedBy": [
           "greek-shroud-polynices-woven",
           "greek-story-euripides-iphigenia-at-aulis-first-answer",
@@ -24873,6 +24094,10 @@
           "greek-story-euripides-trojan-women-first-answer"
         ],
         "readBy": [
+          "act:greek-ajax-bury-appeal",
+          "act:greek-ajax-bury-household",
+          "act:greek-ajax-bury-public",
+          "act:greek-ajax-lay-cloth",
           "act:greek-anoint-polynices",
           "act:greek-helen-egypt-shelter",
           "act:greek-helen-troy-shelter",
@@ -24895,18 +24120,6 @@
         "consumedBy": [],
         "readBy": [
           "act:greek-ajax-deliver-shield"
-        ]
-      },
-      {
-        "id": "greek-ajax-cloth",
-        "name": "Linen",
-        "holder": "greek-greek-camp",
-        "consumedBy": [],
-        "readBy": [
-          "act:greek-ajax-bury-appeal",
-          "act:greek-ajax-bury-household",
-          "act:greek-ajax-bury-public",
-          "act:greek-ajax-lay-cloth"
         ]
       },
       {
@@ -24990,13 +24203,6 @@
         ]
       },
       {
-        "id": "greek-story-euripides-medea-object",
-        "name": "Linen",
-        "holder": "greek-troezen",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-story-euripides-hecuba-object",
         "name": "Polydorus’s Gold",
         "holder": "greek-tauris",
@@ -25008,20 +24214,6 @@
           "act:greek-story-euripides-hecuba-first-answer",
           "act:greek-story-euripides-hecuba-second-answer"
         ]
-      },
-      {
-        "id": "greek-story-euripides-trojan-women-object",
-        "name": "Linen",
-        "holder": "greek-story-euripides-rhesus-first",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-story-euripides-tauris-object",
-        "name": "Linen",
-        "holder": "greek-story-aeschylus-prometheus-bound-first",
-        "consumedBy": [],
-        "readBy": []
       },
       {
         "id": "greek-story-euripides-ion-object",
@@ -25046,13 +24238,6 @@
           "act:greek-story-euripides-bacchae-first-answer",
           "act:greek-story-euripides-bacchae-second-answer"
         ]
-      },
-      {
-        "id": "greek-story-euripides-iphigenia-at-aulis-object",
-        "name": "Linen",
-        "holder": "greek-story-euripides-hecuba-second",
-        "consumedBy": [],
-        "readBy": []
       },
       {
         "id": "greek-story-aristophanes-knights-object",
@@ -25114,14 +24299,6 @@
         ]
       },
       {
-        "id": "greek-story-aristophanes-frogs-object",
-        "name": "Obols",
-        "holder": "greek-story-aristophanes-peace-second",
-        "home": "greek-divine-heights",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-story-aristophanes-wealth-object",
         "name": "Wealth's First Coin",
         "holder": "greek-acropolis",
@@ -25133,22 +24310,6 @@
           "act:greek-story-aristophanes-wealth-first-answer",
           "act:greek-story-aristophanes-wealth-second-answer"
         ]
-      },
-      {
-        "id": "greek-acharnae-household-bond",
-        "name": "Olive Oil",
-        "holder": "greek-acharnae",
-        "home": "greek-acharnae",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-areopagus-witness-water",
-        "name": "Water",
-        "holder": "greek-areopagus",
-        "home": "greek-areopagus",
-        "consumedBy": [],
-        "readBy": []
       },
       {
         "id": "greek-agora-cheese",
@@ -25220,8 +24381,12 @@
         "name": "Wool",
         "holder": "greek-cithaeron-shrine",
         "home": "greek-cithaeron-shrine",
-        "consumedBy": [],
-        "readBy": []
+        "consumedBy": [
+          "greek-trachis-weave-linen"
+        ],
+        "readBy": [
+          "act:greek-trachis-weave-linen"
+        ]
       },
       {
         "id": "greek-heralds-wand",
@@ -25292,26 +24457,6 @@
         "readBy": []
       },
       {
-        "id": "greek-wool-bale",
-        "name": "Wool",
-        "holder": "greek-thetis",
-        "home": "greek-thetis",
-        "consumedBy": [
-          "greek-trachis-weave-linen"
-        ],
-        "readBy": [
-          "act:greek-trachis-weave-linen"
-        ]
-      },
-      {
-        "id": "greek-lustral-water",
-        "name": "Water",
-        "holder": "greek-delphi",
-        "home": "greek-delphi",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-healing-earth",
         "name": "Healing Earth",
         "holder": "greek-lemnos",
@@ -25329,107 +24474,6 @@
         "id": "greek-muster-seal",
         "name": "Fleet Muster Seal",
         "holder": "greek-pagasae",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-bordered-cloak",
-        "name": "Linen",
-        "holder": "greek-trojan-camp",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-thetis-cheese",
-        "name": "Cheese",
-        "holder": "greek-thetis",
-        "home": "greek-thetis",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-ion-court-honey",
-        "name": "Honey",
-        "holder": "greek-ion-court",
-        "home": "greek-ion-court",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-corinth-olives",
-        "name": "Olives",
-        "holder": "greek-corinth",
-        "home": "greek-corinth",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-corinth-departure-basket",
-        "name": "Travel Provisions",
-        "holder": "greek-corinth",
-        "home": "greek-corinth",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-eleusis-mothers-rite-cloth",
-        "name": "Linen",
-        "holder": "greek-eleusis",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-thrace-libation-cup",
-        "name": "Libation Cup",
-        "holder": "greek-thrace",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-cithaeron-cheese",
-        "name": "Cheese",
-        "holder": "greek-cithaeron-shrine",
-        "home": "greek-cithaeron-shrine",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-aulis-olives",
-        "name": "Olives",
-        "holder": "greek-aulis",
-        "home": "greek-aulis",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-tauris-water",
-        "name": "Water",
-        "holder": "greek-tauris",
-        "home": "greek-tauris",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-troy-water",
-        "name": "Water",
-        "holder": "greek-troy",
-        "home": "greek-troy",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-aulis-waiting-tent-water",
-        "name": "Water",
-        "holder": "greek-aulis",
-        "home": "greek-aulis",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-cyclops-silenus-cheese",
-        "name": "Cheese",
-        "holder": "greek-sicily",
-        "home": "greek-sicily",
         "consumedBy": [],
         "readBy": []
       },
@@ -25454,82 +24498,10 @@
         ]
       },
       {
-        "id": "greek-acharnae-oil",
-        "name": "Olive Oil",
-        "holder": "greek-olive-press",
-        "home": "greek-olive-press",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-trachis-linen",
-        "name": "Linen",
-        "holder": "greek-trachis",
-        "home": "greek-trachis",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-delphi-wreath",
         "name": "Oracle Wreath",
         "holder": "greek-ion-court",
         "home": "greek-ion-court",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-argive-barley-cakes",
-        "name": "Grain",
-        "holder": "greek-argolid-road",
-        "home": "greek-argolid-road",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-acharnae-barley",
-        "name": "Grain",
-        "holder": "greek-acharnae",
-        "home": "greek-acharnae",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-acharnae-olives",
-        "name": "Olives",
-        "holder": "greek-acharnae",
-        "home": "greek-acharnae",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-argos-sanctuary-grain",
-        "name": "Grain",
-        "holder": "greek-argos-sanctuary",
-        "home": "greek-argos-sanctuary",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-scythian-crag-water",
-        "name": "Water",
-        "holder": "greek-scythian-crag",
-        "home": "greek-scythian-crag",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-oedipus-court-cheese",
-        "name": "Cheese",
-        "holder": "greek-oedipus-court",
-        "home": "greek-oedipus-court",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-susa-council-barley",
-        "name": "Grain",
-        "holder": "greek-susa",
-        "home": "greek-susa",
         "consumedBy": [],
         "readBy": []
       },
@@ -25549,56 +24521,8 @@
         ]
       },
       {
-        "id": "greek-trachis-guard-ration",
-        "name": "Travel Provisions",
-        "holder": "greek-trachis",
-        "home": "greek-trachis",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-argos-palace-honey",
-        "name": "Honey",
-        "holder": "greek-argos-palace",
-        "home": "greek-argos-palace",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-argive-jury-cheese",
-        "name": "Cheese",
-        "holder": "greek-argive-jury",
-        "home": "greek-argive-jury",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-mycenae-hearing-cup",
-        "name": "Libation Cup",
-        "holder": "greek-mycenae-palace",
-        "home": "greek-mycenae-palace",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-lemnos-crew-food",
-        "name": "Travel Provisions",
-        "holder": "greek-lemnos",
-        "home": "greek-lemnos",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
-        "id": "greek-lemnos-neoptolemus-water",
-        "name": "Water",
-        "holder": "greek-lemnos",
-        "home": "greek-lemnos",
-        "consumedBy": [],
-        "readBy": []
-      },
-      {
         "id": "greek-war-thebes-argos-bough",
-        "name": "Olive Bough",
+        "name": "Theban Olive Bough",
         "holder": "greek-story-euripides-phoenician-women-first",
         "home": "greek-jocasta-rooms",
         "consumedBy": [],
@@ -25609,7 +24533,7 @@
       },
       {
         "id": "greek-war-athens-sparta-bough",
-        "name": "Olive Bough",
+        "name": "Athenian Olive Bough",
         "holder": "greek-story-aristophanes-acharnians-first",
         "home": "greek-acharnae",
         "consumedBy": [],
@@ -25703,8 +24627,8 @@
         "flag:greek-ajax-cloth-laid",
         "flag:greek-ajax-grave-prepared",
         "flag:greek-ajax-open",
-        "item:greek-ajax-cloth",
         "item:greek-ajax-tools",
+        "item:greek-shelter-blanket",
         "place:greek-ajax-grave",
         "resident:greek-ajax-grave"
       ],
@@ -25713,8 +24637,8 @@
         "flag:greek-ajax-cloth-laid",
         "flag:greek-ajax-grave-prepared",
         "flag:greek-ajax-open",
-        "item:greek-ajax-cloth",
         "item:greek-ajax-tools",
+        "item:greek-shelter-blanket",
         "place:greek-ajax-grave",
         "resident:greek-ajax-grave"
       ],
@@ -25723,8 +24647,8 @@
         "flag:greek-ajax-cloth-laid",
         "flag:greek-ajax-grave-prepared",
         "flag:greek-ajax-open",
-        "item:greek-ajax-cloth",
         "item:greek-ajax-tools",
+        "item:greek-shelter-blanket",
         "place:greek-ajax-grave",
         "resident:greek-ajax-grave"
       ],
@@ -25782,7 +24706,7 @@
       ],
       "act:greek-ajax-lay-cloth": [
         "flag:greek-ajax-grave-prepared",
-        "item:greek-ajax-cloth",
+        "item:greek-shelter-blanket",
         "place:greek-ajax-grave",
         "resident:greek-ajax-grave"
       ],
@@ -25949,6 +24873,12 @@
         "place:greek-argos-tomb",
         "resident:greek-electra-aeschylus",
         "resident:greek-orestes-aeschylus"
+      ],
+      "act:greek-argos-palace-honey-supply": [
+        "choice:greek-atreid-account=aeschylus",
+        "flag:greek-atreid-heard-aeschylus",
+        "place:greek-argos-palace",
+        "resident:greek-argos-palace"
       ],
       "act:greek-argos-sit-with-cassandra": [
         "choice:greek-story-aeschylus-agamemnon-outcome=second",
@@ -27123,7 +26053,7 @@
       ],
       "act:greek-trachis-weave-linen": [
         "item:greek-loom",
-        "item:greek-wool-bale",
+        "item:greek-wool-fillets",
         "place:greek-trachis",
         "resident:greek-story-sophocles-women-of-trachis-first"
       ],
@@ -27798,16 +26728,6 @@
       "flag:greek-witness-support": [
         "act:greek-gather-witness"
       ],
-      "item:greek-acharnae-household-bond": [
-        "flag:greek-acharnae-household-bond-signed"
-      ],
-      "item:greek-acharnae-oil": [
-        "item:greek-agora-olives",
-        "resident:greek-olive-press"
-      ],
-      "item:greek-ajax-cloth": [
-        "flag:greek-ajax-open"
-      ],
       "item:greek-ajax-shield": [
         "flag:greek-ajax-open"
       ],
@@ -27817,81 +26737,34 @@
       "item:greek-antigone-grave-honey": [
         "act:greek-atreid-aeschylus-refusal",
         "choice:greek-story-aeschylus-eumenides-outcome=second",
+        "flag:greek-atreid-heard-aeschylus",
         "flag:greek-burial-performed"
-      ],
-      "item:greek-areopagus-witness-water": [
-        "act:greek-areopagus-open-witness-bench"
-      ],
-      "item:greek-argive-jury-cheese": [
-        "choice:greek-atreid-account=euripides",
-        "flag:greek-atreid-heard-euripides"
-      ],
-      "item:greek-argos-palace-honey": [
-        "choice:greek-atreid-account=aeschylus",
-        "flag:greek-atreid-heard-aeschylus"
-      ],
-      "item:greek-argos-sanctuary-grain": [
-        "choice:greek-story-aeschylus-suppliant-women-outcome=first"
       ],
       "item:greek-ash-urn": [
         "item:greek-oil-flask",
         "item:greek-olive-branch",
         "resident:greek-aethra"
       ],
-      "item:greek-aulis-olives": [
-        "choice:greek-story-euripides-iphigenia-at-aulis-outcome=second"
-      ],
-      "item:greek-aulis-waiting-tent-water": [
-        "choice:greek-story-euripides-iphigenia-at-aulis-outcome=first"
-      ],
       "item:greek-bread": [
         "item:greek-water-jar",
         "item:greek-wheat",
         "resident:greek-baker"
       ],
-      "item:greek-cithaeron-cheese": [
-        "choice:greek-story-euripides-bacchae-outcome=second"
-      ],
-      "item:greek-corinth-departure-basket": [
-        "choice:greek-story-euripides-medea-outcome=second"
-      ],
-      "item:greek-corinth-olives": [
-        "choice:greek-story-euripides-medea-outcome=first"
-      ],
       "item:greek-creon-writ": [
         "act:greek-creon-grants-writ"
       ],
-      "item:greek-cyclops-silenus-cheese": [
-        "choice:greek-story-euripides-cyclops-outcome=first",
-        "choice:greek-story-euripides-cyclops-outcome=second"
-      ],
       "item:greek-delphi-wreath": [
         "item:greek-olive-sprig",
-        "item:greek-wool-bale",
+        "item:greek-wool-fillets",
         "resident:greek-story-euripides-ion-first"
-      ],
-      "item:greek-eleusis-mothers-rite-cloth": [
-        "choice:greek-eleusis-urn-disposition=altar"
-      ],
-      "item:greek-ion-court-honey": [
-        "choice:greek-story-euripides-ion-outcome=second"
-      ],
-      "item:greek-lemnos-crew-food": [
-        "choice:greek-story-sophocles-philoctetes-outcome=first"
-      ],
-      "item:greek-lemnos-neoptolemus-water": [
-        "choice:greek-story-sophocles-philoctetes-outcome=second"
       ],
       "item:greek-loom": [
         "item:greek-bread",
         "resident:greek-story-sophocles-women-of-trachis-first"
       ],
-      "item:greek-mycenae-hearing-cup": [
-        "choice:greek-atreid-account=sophocles",
-        "choice:greek-atreid-response=hearing"
-      ],
-      "item:greek-oedipus-court-cheese": [
-        "choice:greek-story-sophocles-oedipus-tyrannus-outcome=second"
+      "item:greek-oil-flask": [
+        "item:greek-agora-olives",
+        "resident:greek-olive-press"
       ],
       "item:greek-olive-branch": [
         "item:greek-olive-branch",
@@ -27907,8 +26780,10 @@
         "item:greek-wine-skin",
         "resident:greek-shipmaster"
       ],
-      "item:greek-scythian-crag-water": [
-        "choice:greek-story-aeschylus-prometheus-bound-outcome=second"
+      "item:greek-shelter-blanket": [
+        "item:greek-loom",
+        "item:greek-wool-fillets",
+        "resident:greek-story-sophocles-women-of-trachis-first"
       ],
       "item:greek-story-aeschylus-agamemnon-object": [
         "choice:greek-atreid-account=aeschylus",
@@ -27920,9 +26795,6 @@
       ],
       "item:greek-story-aristophanes-frogs-chorus-staff": [
         "choice:greek-story-aristophanes-frogs-outcome=first"
-      ],
-      "item:greek-story-aristophanes-frogs-object": [
-        "flag:greek-story-aristophanes-peace-heard"
       ],
       "item:greek-story-aristophanes-knights-object": [
         "choice:greek-story-aristophanes-acharnians-outcome=first",
@@ -27952,39 +26824,9 @@
         "choice:greek-story-euripides-tauris-outcome=first",
         "choice:greek-story-euripides-tauris-outcome=second"
       ],
-      "item:greek-story-euripides-iphigenia-at-aulis-object": [
-        "flag:greek-story-euripides-hecuba-heard"
-      ],
-      "item:greek-story-euripides-medea-object": [
-        "choice:greek-story-euripides-hippolytus-outcome=first",
-        "choice:greek-story-euripides-hippolytus-outcome=second"
-      ],
       "item:greek-story-sophocles-women-of-trachis-object": [
         "choice:greek-story-euripides-andromache-outcome=first",
         "choice:greek-story-euripides-andromache-outcome=second"
-      ],
-      "item:greek-susa-council-barley": [
-        "choice:greek-story-aeschylus-persians-outcome=first"
-      ],
-      "item:greek-tauris-water": [
-        "choice:greek-story-euripides-tauris-outcome=second"
-      ],
-      "item:greek-thetis-cheese": [
-        "choice:greek-story-euripides-andromache-outcome=second"
-      ],
-      "item:greek-thrace-libation-cup": [
-        "choice:greek-story-euripides-hecuba-outcome=first"
-      ],
-      "item:greek-trachis-guard-ration": [
-        "choice:greek-story-sophocles-women-of-trachis-outcome=second"
-      ],
-      "item:greek-trachis-linen": [
-        "item:greek-loom",
-        "item:greek-wool-bale",
-        "resident:greek-story-sophocles-women-of-trachis-first"
-      ],
-      "item:greek-troy-water": [
-        "choice:greek-story-euripides-trojan-women-outcome=second"
       ],
       "item:greek-war-athens-sparta-bough": [
         "act:greek-war-athens-sparta-offer"
@@ -28456,7 +27298,7 @@
         "resident:greek-story-euripides-rhesus-first"
       ],
       "want:greek-story-euripides-trojan-women-first": [
-        "item:greek-bordered-cloak",
+        "item:greek-shelter-blanket",
         "place:greek-troy",
         "resident:greek-story-euripides-trojan-women-first"
       ],
@@ -28464,7 +27306,7 @@
         "resident:greek-story-sophocles-philoctetes-second"
       ],
       "want:greek-story-sophocles-women-of-trachis-first": [
-        "item:greek-wool-bale",
+        "item:greek-wool-fillets",
         "place:greek-trachis",
         "resident:greek-story-sophocles-women-of-trachis-first"
       ],
@@ -28837,11 +27679,6 @@
       "class": "latch",
       "words": "greek-atreid-response chosen as refusal"
     },
-    "choice(key=greek-eleusis-urn-disposition,value=altar)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-eleusis-urn-disposition chosen as altar"
-    },
     "choice(key=greek-eleusis-urn-disposition,value=quay)": {
       "kind": "choice",
       "class": "latch",
@@ -28897,11 +27734,6 @@
       "class": "latch",
       "words": "greek-story-aeschylus-eumenides-outcome chosen as second"
     },
-    "choice(key=greek-story-aeschylus-persians-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aeschylus-persians-outcome chosen as first"
-    },
     "choice(key=greek-story-aeschylus-persians-outcome,value=second)": {
       "kind": "choice",
       "class": "latch",
@@ -28912,11 +27744,6 @@
       "class": "latch",
       "words": "greek-story-aeschylus-prometheus-bound-outcome chosen as first"
     },
-    "choice(key=greek-story-aeschylus-prometheus-bound-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aeschylus-prometheus-bound-outcome chosen as second"
-    },
     "choice(key=greek-story-aeschylus-seven-thebes-outcome,value=first)": {
       "kind": "choice",
       "class": "latch",
@@ -28926,11 +27753,6 @@
       "kind": "choice",
       "class": "latch",
       "words": "greek-story-aeschylus-seven-thebes-outcome chosen as second"
-    },
-    "choice(key=greek-story-aeschylus-suppliant-women-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-aeschylus-suppliant-women-outcome chosen as first"
     },
     "choice(key=greek-story-aeschylus-suppliant-women-outcome,value=second)": {
       "kind": "choice",
@@ -29037,21 +27859,6 @@
       "class": "latch",
       "words": "greek-story-euripides-bacchae-outcome chosen as second"
     },
-    "choice(key=greek-story-euripides-cyclops-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-cyclops-outcome chosen as first"
-    },
-    "choice(key=greek-story-euripides-cyclops-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-cyclops-outcome chosen as second"
-    },
-    "choice(key=greek-story-euripides-hecuba-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-hecuba-outcome chosen as first"
-    },
     "choice(key=greek-story-euripides-hecuba-outcome,value=second)": {
       "kind": "choice",
       "class": "latch",
@@ -29072,40 +27879,10 @@
       "class": "latch",
       "words": "greek-story-euripides-hippolytus-outcome chosen as first"
     },
-    "choice(key=greek-story-euripides-hippolytus-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-hippolytus-outcome chosen as second"
-    },
     "choice(key=greek-story-euripides-ion-outcome,value=first)": {
       "kind": "choice",
       "class": "latch",
       "words": "greek-story-euripides-ion-outcome chosen as first"
-    },
-    "choice(key=greek-story-euripides-ion-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-ion-outcome chosen as second"
-    },
-    "choice(key=greek-story-euripides-iphigenia-at-aulis-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-iphigenia-at-aulis-outcome chosen as first"
-    },
-    "choice(key=greek-story-euripides-iphigenia-at-aulis-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-iphigenia-at-aulis-outcome chosen as second"
-    },
-    "choice(key=greek-story-euripides-medea-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-medea-outcome chosen as first"
-    },
-    "choice(key=greek-story-euripides-medea-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-medea-outcome chosen as second"
     },
     "choice(key=greek-story-euripides-orestes-outcome,value=first)": {
       "kind": "choice",
@@ -29132,40 +27909,15 @@
       "class": "latch",
       "words": "greek-story-euripides-tauris-outcome chosen as second"
     },
-    "choice(key=greek-story-euripides-trojan-women-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-euripides-trojan-women-outcome chosen as second"
-    },
     "choice(key=greek-story-sophocles-oedipus-tyrannus-outcome,value=first)": {
       "kind": "choice",
       "class": "latch",
       "words": "greek-story-sophocles-oedipus-tyrannus-outcome chosen as first"
     },
-    "choice(key=greek-story-sophocles-oedipus-tyrannus-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-sophocles-oedipus-tyrannus-outcome chosen as second"
-    },
-    "choice(key=greek-story-sophocles-philoctetes-outcome,value=first)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-sophocles-philoctetes-outcome chosen as first"
-    },
-    "choice(key=greek-story-sophocles-philoctetes-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-sophocles-philoctetes-outcome chosen as second"
-    },
     "choice(key=greek-story-sophocles-women-of-trachis-outcome,value=first)": {
       "kind": "choice",
       "class": "latch",
       "words": "greek-story-sophocles-women-of-trachis-outcome chosen as first"
-    },
-    "choice(key=greek-story-sophocles-women-of-trachis-outcome,value=second)": {
-      "kind": "choice",
-      "class": "latch",
-      "words": "greek-story-sophocles-women-of-trachis-outcome chosen as second"
     },
     "clock(from=0,to=8)": {
       "kind": "clock",
@@ -29191,11 +27943,6 @@
       "kind": "fate",
       "class": "live",
       "words": "greek-story-euripides-phoenician-women-first is a shade"
-    },
-    "flag(key=greek-acharnae-household-bond-signed,value=true)": {
-      "kind": "flag",
-      "class": "latch",
-      "words": "greek-acharnae-household-bond-signed is set"
     },
     "flag(key=greek-ajax-account-ready,value=false)": {
       "kind": "flag",
@@ -29932,20 +28679,15 @@
       "class": "live",
       "words": "the traveler holds greek-wine-skin"
     },
-    "holding(item=greek-wool-bale,role=actor)": {
+    "holding(item=greek-wool-fillets,role=actor)": {
       "kind": "holding",
       "class": "live",
-      "words": "the traveler holds greek-wool-bale"
+      "words": "the traveler holds greek-wool-fillets"
     },
     "in_hand(item=cloth)": {
       "kind": "in_hand",
       "class": "live",
       "words": "cloth is in the traveler's hand"
-    },
-    "item_at(item=greek-ajax-cloth,place=greek-ajax-grave)": {
-      "kind": "item_at",
-      "class": "live",
-      "words": "greek-ajax-cloth lies at greek-ajax-grave"
     },
     "item_at(item=greek-ajax-tools,place=greek-ajax-grave)": {
       "kind": "item_at",
@@ -29976,6 +28718,11 @@
       "kind": "item_at",
       "class": "live",
       "words": "greek-provisions lies at greek-ship"
+    },
+    "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "greek-shelter-blanket lies at greek-ajax-grave"
     },
     "item_at(item=greek-wheat,place=greek-piraeus)": {
       "kind": "item_at",
