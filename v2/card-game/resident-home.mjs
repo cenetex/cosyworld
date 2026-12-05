@@ -76,6 +76,16 @@ export function wayHome(s, id, action, route) {
   if (action?.kind !== "move" || !home || to === home || !entityActive(s, home)) return action || null;
   return !route(s, here, home, id) || route(s, to, home, id) ? action : null;
 }
+// A public visit uses ordinary walking time and never changes the resident's home.
+export function scheduledVisit(s, id) {
+  const visit = packPeople[id]?.visits;
+  if (!visit) return null;
+  const resident = s.actors[id];
+  if (!worldLife.on || resident.fate || resident.exile || resident.lastWalk || !wanders(s, id)) return null;
+  const hour = s.turn % DAY_TURNS;
+  const open = visit.from < visit.to ? hour >= visit.from && hour < visit.to : hour >= visit.from || hour < visit.to;
+  return open && entityActive(s, visit.at) ? visit.at : null;
+}
 export function homeOf(id, world) {
   const walk = world?.actors[id]?.lastWalk;
   if (walk && !world.actors[id].fate && !Object.hasOwn(world.actors[id], "exile") && !levelReady(world.actors[id])) return walk.to;
