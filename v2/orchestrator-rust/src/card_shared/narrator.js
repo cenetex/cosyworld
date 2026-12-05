@@ -27831,71 +27831,6 @@
   }
   var wantHeard = (world, played, id, player2) => id === player2 || played?.verb === "talk" && [played.actorId, played.targetId].includes(id);
 
-  // v2/card-game/world/dwell.mjs
-  var DWELL_TURNS = 24;
-  var DWELL_SPREAD = 6;
-  var MAX_DWELL = DWELL_TURNS + DWELL_SPREAD - 1;
-  var ATTEND_CAP = DWELL_TURNS;
-  var validDwell = (s) => Object.values(s.actors).every(
-    (a) => (a.dwellUntil === void 0 || Number.isSafeInteger(a.dwellUntil) && a.dwellUntil > 0 && a.dwellUntil <= s.turn + MAX_DWELL) && (a.attend === void 0 || Object.keys(a.attend).sort().join() === "since,until" && Number.isSafeInteger(a.attend.since) && Number.isSafeInteger(a.attend.until) && a.attend.since >= 0 && a.attend.since <= s.turn && a.attend.until > a.attend.since && a.attend.until <= a.attend.since + ATTEND_CAP)
-  );
-
-  // v2/card-game/world/company.mjs
-  var coreActors = [.../* @__PURE__ */ new Set([...humanAvatarIds, ...Object.keys(forest_default.people)])];
-  var core = new Set(coreActors);
-  var needsTrust = (id, other) => id !== other && (core.has(id) || core.has(other));
-  function startingTrust(id, actors2) {
-    return Object.fromEntries(
-      (core.has(id) ? actors2 : coreActors).filter((other) => id !== other).map((other) => [other, 0])
-    );
-  }
-  function addTrustLinks(actors2, id) {
-    for (const [other, actor2] of Object.entries(actors2))
-      if (needsTrust(id, other)) actor2.trust[id] ??= 0;
-  }
-  function compactTrust(actors2) {
-    for (const [id, actor2] of Object.entries(actors2))
-      for (const [other, value] of Object.entries(actor2?.trust ?? {}))
-        if (value === 0 && id !== other && Object.hasOwn(actors2, other) && !needsTrust(id, other))
-          delete actor2.trust[other];
-  }
-  function validTrust(actors2, id, trust, actorCount) {
-    if (!trust || typeof trust !== "object" || Array.isArray(trust)) return false;
-    const peers = Object.keys(trust);
-    const complete = core.has(id) ? peers.length === actorCount - 1 : coreActors.every((other) => Object.hasOwn(trust, other));
-    return complete && peers.every(
-      (other) => other !== id && Object.hasOwn(actors2, other) && Number.isInteger(trust[other]) && trust[other] >= 0 && trust[other] <= 3
-    );
-  }
-
-  // v2/card-game/world/rumours.mjs
-  var RUMOURS_HELD = 3;
-  var TELL_FAILS = 2;
-  var KINDS = ["item", "place", "person", "gone"];
-  var FIELDS = "at,day,holder,hops,kind,subject,teller";
-  var dayOf = (s) => Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
-  var keyOf = (kind, target) => `${kind}:${target}`;
-  function rumourWords(s, r, names2) {
-    const name = names2.name(r.subject);
-    const line = r.kind === "gone" ? `${name} is gone for good.` : r.hops === 0 && r.holder ? `${names2.name(r.holder)} has ${name}${r.at && r.at !== r.subject ? ` at ${names2.name(r.at)}` : ""}.` : r.hops <= 1 && r.at && r.at !== r.subject ? `${name} is at ${names2.name(r.at)}.` : r.hops <= 2 && names2.world(r.at ?? r.subject) ? `${name} is somewhere in ${names2.world(r.at ?? r.subject)}.` : names2.legend(r.subject) ?? `People speak of ${name}.`;
-    return r.teller ? `${names2.name(r.teller)} told me: ${line}` : line;
-  }
-  function validRumours(s, id) {
-    const a = s.actors[id], day = dayOf(s), list = a.rumours;
-    const ref = (x) => x === null || typeof x === "string";
-    return (a.heardOn === void 0 || Number.isSafeInteger(a.heardOn) && a.heardOn >= 0 && a.heardOn <= day) && (list === void 0 || Array.isArray(list) && list.length >= 1 && list.length <= RUMOURS_HELD && new Set(list.map((r) => keyOf(r?.kind, r?.subject))).size === list.length && list.every(
-      (r) => r && Object.keys(r).filter((k) => k !== "fails").sort().join() === FIELDS && (r.fails === void 0 || Number.isInteger(r.fails) && r.fails >= 1 && r.fails <= TELL_FAILS) && KINDS.includes(r.kind) && typeof r.subject === "string" && r.subject.length <= 80 && ref(r.at) && ref(r.holder) && ref(r.teller) && [0, 1, 2, 3].includes(r.hops) && Number.isSafeInteger(r.day) && r.day >= 0 && r.day <= day
-    ));
-  }
-
-  // v2/card-game/world/prophecy.mjs
-  var FORESIGHT_LIMIT = 5;
-  var fated = (s, id) => !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
-  function foresight(s, id, nameOf3) {
-    if (!packPeople[id]?.prophesies) return [];
-    return Object.keys(s.actors).filter((other) => other !== id && entityActive(s, other) && (s.actors[other].doom?.by === id && !s.actors[other].fate || fated(s, other))).sort().slice(0, FORESIGHT_LIMIT).map((other) => s.actors[other].doom?.by !== id ? `I know ${nameOf3(other)} will die at home.` : s.actors[other].doom.card ? `I know ${nameOf3(other)} will die at home after rising once more.` : `I know ${nameOf3(other)} will die at home once they have what they want.`);
-  }
-
   // v2/card-game/station-exits.mjs
   var roads = forest_default.places.station.exits;
   var STATION_EXIT_LIMIT = 3;
@@ -28057,8 +27992,8 @@
     return null;
   }
   function factionMood(s, f) {
-    const held = holder(s, f.want), seen = placeOf(s, f.forbids), spots = stands(s, f);
-    const wantHeld = held === null || usedUp(s, f.want) || f.members.includes(held) || !s.actors[held] && (spots.includes(held) || rests(f.want).includes(held) || f.posts.some((post) => post.from === held || post.to === held));
+    const held2 = holder(s, f.want), seen = placeOf(s, f.forbids), spots = stands(s, f);
+    const wantHeld = held2 === null || usedUp(s, f.want) || f.members.includes(held2) || !s.actors[held2] && (spots.includes(held2) || rests(f.want).includes(held2) || f.posts.some((post) => post.from === held2 || post.to === held2));
     const home = f.posts[0] ? [f.posts[0].from, f.posts[0].to] : [];
     const forbiddenAt = seen !== null && (spots.includes(seen) || home.includes(seen)) ? seen : null;
     const troubleAt = troubleSpot(s, f);
@@ -28195,6 +28130,76 @@
     (a) => a.homeward === void 0 || a.homeward === true
   );
 
+  // v2/card-game/world/dwell.mjs
+  var DWELL_TURNS = 24;
+  var DWELL_SPREAD = 6;
+  var MAX_DWELL = DWELL_TURNS + DWELL_SPREAD - 1;
+  var STAY_TURNS = 96;
+  var STAY_SPREAD = 97;
+  var MAX_STAY = STAY_TURNS + STAY_SPREAD - 1;
+  var HOME_STAY_TURNS = 192;
+  var HOME_STAY_SPREAD = 193;
+  var ATTEND_CAP = DWELL_TURNS;
+  var validDwell = (s) => Object.values(s.actors).every(
+    (a) => (a.dwellUntil === void 0 || Number.isSafeInteger(a.dwellUntil) && a.dwellUntil > 0 && a.dwellUntil <= s.turn + MAX_DWELL) && (a.stay === void 0 || Object.keys(a.stay).sort().join() === "at,until" && typeof a.stay.at === "string" && Number.isSafeInteger(a.stay.until) && a.stay.until > 0 && a.stay.until < s.turn + HOME_STAY_TURNS + HOME_STAY_SPREAD) && (a.attend === void 0 || Object.keys(a.attend).sort().join() === "since,until" && Number.isSafeInteger(a.attend.since) && Number.isSafeInteger(a.attend.until) && a.attend.since >= 0 && a.attend.since <= s.turn && a.attend.until > a.attend.since && a.attend.until <= a.attend.since + ATTEND_CAP)
+  );
+
+  // v2/card-game/world/company.mjs
+  var coreActors = [.../* @__PURE__ */ new Set([...humanAvatarIds, ...Object.keys(forest_default.people)])];
+  var core = new Set(coreActors);
+  var needsTrust = (id, other) => id !== other && (core.has(id) || core.has(other));
+  function startingTrust(id, actors2) {
+    return Object.fromEntries(
+      (core.has(id) ? actors2 : coreActors).filter((other) => id !== other).map((other) => [other, 0])
+    );
+  }
+  function addTrustLinks(actors2, id) {
+    for (const [other, actor2] of Object.entries(actors2))
+      if (needsTrust(id, other)) actor2.trust[id] ??= 0;
+  }
+  function compactTrust(actors2) {
+    for (const [id, actor2] of Object.entries(actors2))
+      for (const [other, value] of Object.entries(actor2?.trust ?? {}))
+        if (value === 0 && id !== other && Object.hasOwn(actors2, other) && !needsTrust(id, other))
+          delete actor2.trust[other];
+  }
+  function validTrust(actors2, id, trust, actorCount) {
+    if (!trust || typeof trust !== "object" || Array.isArray(trust)) return false;
+    const peers = Object.keys(trust);
+    const complete = core.has(id) ? peers.length === actorCount - 1 : coreActors.every((other) => Object.hasOwn(trust, other));
+    return complete && peers.every(
+      (other) => other !== id && Object.hasOwn(actors2, other) && Number.isInteger(trust[other]) && trust[other] >= 0 && trust[other] <= 3
+    );
+  }
+
+  // v2/card-game/world/rumours.mjs
+  var RUMOURS_HELD = 3;
+  var TELL_FAILS = 2;
+  var KINDS = ["item", "place", "person", "gone"];
+  var FIELDS = "at,day,holder,hops,kind,subject,teller";
+  var dayOf = (s) => Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
+  var keyOf = (kind, target) => `${kind}:${target}`;
+  function rumourWords(s, r, names2) {
+    const name = names2.name(r.subject);
+    const line = r.kind === "gone" ? `${name} is gone for good.` : r.hops === 0 && r.holder ? `${names2.name(r.holder)} has ${name}${r.at && r.at !== r.subject ? ` at ${names2.name(r.at)}` : ""}.` : r.hops <= 1 && r.at && r.at !== r.subject ? `${name} is at ${names2.name(r.at)}.` : r.hops <= 2 && names2.world(r.at ?? r.subject) ? `${name} is somewhere in ${names2.world(r.at ?? r.subject)}.` : names2.legend(r.subject) ?? `People speak of ${name}.`;
+    return r.teller ? `${names2.name(r.teller)} told me: ${line}` : line;
+  }
+  function validRumours(s, id) {
+    const a = s.actors[id], day = dayOf(s), list = a.rumours;
+    const ref = (x) => x === null || typeof x === "string";
+    return (a.heardOn === void 0 || Number.isSafeInteger(a.heardOn) && a.heardOn >= 0 && a.heardOn <= day) && (list === void 0 || Array.isArray(list) && list.length >= 1 && list.length <= RUMOURS_HELD && new Set(list.map((r) => keyOf(r?.kind, r?.subject))).size === list.length && list.every(
+      (r) => r && Object.keys(r).filter((k) => k !== "fails").sort().join() === FIELDS && (r.fails === void 0 || Number.isInteger(r.fails) && r.fails >= 1 && r.fails <= TELL_FAILS) && KINDS.includes(r.kind) && typeof r.subject === "string" && r.subject.length <= 80 && ref(r.at) && ref(r.holder) && ref(r.teller) && [0, 1, 2, 3].includes(r.hops) && Number.isSafeInteger(r.day) && r.day >= 0 && r.day <= day
+    ));
+  }
+
+  // v2/card-game/world/prophecy.mjs
+  var FORESIGHT_LIMIT = 5;
+  var fated = (s, id) => !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
+  function foresight(s, id, nameOf3) {
+    if (!packPeople[id]?.prophesies) return [];
+    return Object.keys(s.actors).filter((other) => other !== id && entityActive(s, other) && (s.actors[other].doom?.by === id && !s.actors[other].fate || fated(s, other))).sort().slice(0, FORESIGHT_LIMIT).map((other) => s.actors[other].doom?.by !== id ? `I know ${nameOf3(other)} will die at home.` : s.actors[other].doom.card ? `I know ${nameOf3(other)} will die at home after rising once more.` : `I know ${nameOf3(other)} will die at home once they have what they want.`);
+  }
+
   // v2/card-game/want.mjs
   var WANT_KINDS = ["item", "place", "person", "connect"];
   var STEP_VERBS = {
@@ -28239,17 +28244,17 @@
   var LISTENER_FROM = "quest:listener:";
   var fetching = (w) => w.from?.startsWith(LISTENER_FROM) === true;
   var slotsUsed = (a) => {
-    const held = heldOf(a);
-    const fetches = held.filter(fetching).length;
-    return held.length - fetches + (fetches ? 1 : 0) + tarotsHeld(a);
+    const held2 = heldOf(a);
+    const fetches = held2.filter(fetching).length;
+    return held2.length - fetches + (fetches ? 1 : 0) + tarotsHeld(a);
   };
   var questsOf = (s, id) => heldOf(s.actors[id]);
   var closedKey = questTerms;
   var contentOf = (s, id) => Boolean(s.actors[id]?.content && !s.actors[id].want);
   function releaseQuest(a, want) {
-    const held = heldOf(a).filter((w) => w !== want);
-    a.want = held[0] ?? null;
-    if (held.length > 1) a.under = held.slice(1);
+    const held2 = heldOf(a).filter((w) => w !== want);
+    a.want = held2[0] ?? null;
+    if (held2.length > 1) a.under = held2.slice(1);
     else delete a.under;
   }
   var MAX_CLOSED = 64;
@@ -28444,9 +28449,9 @@
   function validUnder(s, id) {
     const a = s.actors[id];
     if (a.under === void 0) return true;
-    const held = heldOf(a);
+    const held2 = heldOf(a);
     return Boolean(
-      humanAvatarIds.includes(id) && Array.isArray(a.under) && a.want && a.under.length >= 1 && slotsUsed(a) <= MAX_HELD && a.under.every((w) => validQuest(s, id, w)) && new Set(held.map(closedKey)).size === held.length
+      humanAvatarIds.includes(id) && Array.isArray(a.under) && a.want && a.under.length >= 1 && slotsUsed(a) <= MAX_HELD && a.under.every((w) => validQuest(s, id, w)) && new Set(held2.map(closedKey)).size === held2.length
     );
   }
   function validClosed(s, a) {
@@ -30802,10 +30807,10 @@
   function checkPlace(place) {
     if (!validPlace(place)) throw new Error("Choose a lamp location.");
   }
-  function burning({ held = false, grounded = false }) {
-    if (typeof held !== "boolean" || typeof grounded !== "boolean" || held && grounded)
+  function burning({ held: held2 = false, grounded = false }) {
+    if (typeof held2 !== "boolean" || typeof grounded !== "boolean" || held2 && grounded)
       throw new Error("Choose one physical lamp position.");
-    return held || grounded;
+    return held2 || grounded;
   }
   function filledLampRoomFuel(place) {
     checkPlace(place);
@@ -30816,10 +30821,10 @@
       throw new Error("Expected released lamp fuel between zero and twelve.");
     return { ...filledLampRoomFuel(place), fuelRooms: Math.ceil(fuel / 4) };
   }
-  function settleLampRoomFuel(state, { place, held = false, grounded = false }) {
+  function settleLampRoomFuel(state, { place, held: held2 = false, grounded = false }) {
     if (!validLampRoomFuel(state)) throw new Error("Invalid lamp room fuel.");
     checkPlace(place);
-    const burns = burning({ held, grounded });
+    const burns = burning({ held: held2, grounded });
     const counted = state.fuelPlace === place && state.fuelVisit;
     const spent = burns && !counted && state.fuelRooms > 0;
     const fuelRooms = state.fuelRooms - Number(spent);
