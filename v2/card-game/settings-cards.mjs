@@ -78,6 +78,7 @@ export const PACKS = [
     "hoppycat-archive/hoppycat-halfway-tea-garden.webp",
   ],
   ["elysium", "Elysium", "elysium/void-001.png"],
+  ["solar", "Solar Temple", "solar-temple/sun-gate.webp"],
 ];
 // The groups in hand order, [card, name, painting, the settings it holds].
 // Privacy is the first thing You holds, and You opens fanned.

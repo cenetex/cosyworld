@@ -717,6 +717,62 @@
         "hit",
         "guard"
       ]
+    },
+    {
+      "stem": "solar-samael",
+      "actorIds": [
+        "solar-samael"
+      ],
+      "name": "Samael",
+      "reference": "assets/solar-temple/samael.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "solar-chamuel",
+      "actorIds": [
+        "solar-chamuel"
+      ],
+      "name": "Chamuel",
+      "reference": "assets/solar-temple/chamuel.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "solar-jophiel",
+      "actorIds": [
+        "solar-jophiel"
+      ],
+      "name": "Jophiel",
+      "reference": "assets/solar-temple/jophiel.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
+    },
+    {
+      "stem": "solar-flit",
+      "actorIds": [
+        "solar-flit"
+      ],
+      "name": "Flit",
+      "reference": "assets/solar-temple/flit.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "hit",
+        "guard"
+      ]
     }
   ]
 }

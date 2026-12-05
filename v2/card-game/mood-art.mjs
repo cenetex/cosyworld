@@ -1,17 +1,20 @@
-// Face art by avatar id, like the sleep portraits: a client-only map. An
-// avatar with no entry here (every shipped avatar today) keeps its portrait.
-// The maker's accepted poses (happy, sad, strike, brace, hit) register here
-// when a private world is opened in the table. A pack avatar may also carry
-// `moods: {happy, sad}`; that field needs the rules bump to pass the schema.
 import { packPeople } from "./rules.mjs";
 import { moodOf } from "./mood.mjs";
 
+// The private-world maker overlays its poses on the shipped mood paintings.
+const solarMoods = Object.fromEntries(
+  ["samael", "chamuel", "jophiel", "flit"].map((name) => [
+    `solar-${name}`,
+    { happy: `assets/solar-temple/${name}-happy.webp`, sad: `assets/solar-temple/${name}-sad.webp` },
+  ]),
+);
+export const residentMoodAssets = Object.values(solarMoods).flatMap(Object.values);
 export const faceArt = {};
 // poses: {happy?, sad?, strike?, brace?, hit?} as paths relative to the table.
 export const registerFaceArt = (id, poses) => {
   faceArt[id] = { ...faceArt[id], ...poses };
 };
-const art = (id) => faceArt[id] || packPeople[id]?.moods || null;
+const art = (id) => faceArt[id] || solarMoods[id] || packPeople[id]?.moods || null;
 
 export function moodPortrait(world, id) {
   const mood = moodOf(world, id);
