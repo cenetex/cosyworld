@@ -52,6 +52,7 @@ import forest from "../forest.json" with { type: "json" };
 import { goalsOf, MOST_GOALS } from "./lock-goals.mjs";
 import { academyRoom } from "./academy-layout.mjs";
 import { rootHolder } from "./items.mjs";
+import { sendsOf } from "./watch.mjs";
 import { exits } from "./geography.mjs";
 import { sensesFor } from "./senses.mjs";
 
@@ -416,9 +417,7 @@ export function goalsFor(s, def, actor) {
   switch (def.kind) {
     case "way": {
       const guard = def.guard && guardOf(s, def.at, def.id, actor);
-      const sends = [...(packPeople[guard]?.homeWhen?.requires || []), ...(packPeople[guard]?.wants || [])
-        .filter((w) => w.want?.step).flatMap((w) => w.when || [])]
-        .filter((c) => c.kind === "holding" && c.actor === guard).map((c) => c.item);
+      const sends = sendsOf(guard);
       const lure = isGate(def.at, def.id) && (sends.find((item) => rootHolder(s, item) === actor) ?? sends[0]);
       if (guard)
         return [

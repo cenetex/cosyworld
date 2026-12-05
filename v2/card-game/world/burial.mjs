@@ -2,12 +2,16 @@ import { itemCopies, packThings } from "../pack-registry.mjs";
 import { usedUp, useUpForGood } from "../item-use.mjs";
 import { consume } from "../pack-items.mjs";
 import { restForGood } from "./for-good.mjs";
-import { itemPlace } from "./items.mjs";
+import { carried, itemPlace } from "./items.mjs";
+import { layCurse } from "./fates.mjs";
+import { king, officePlace, officesOf } from "./office.mjs";
 
 const RITE = {
   spent: [["greek-oil-flask"], ["cloth", "greek-shelter-blanket"]],
   kept: [["greek-shovel"]],
 };
+
+const RITE_ITEMS = new Set([...RITE.spent, ...RITE.kept].flat().flatMap(itemCopies));
 
 const presentAt = (s, place, kinds) =>
   kinds
@@ -41,4 +45,12 @@ export function buryShade(s, id) {
     else useUpForGood(s, item, restForGood(item));
   Object.assign(s.actors[id].fate, { state: "grave", buriedAt: s.turn });
   return true;
+}
+
+export function burialWithheld(s) {
+  for (const id of Object.keys(s.actors)) {
+    if (!king(s, id) || !carried(s, id).some((item) => RITE_ITEMS.has(item))) continue;
+    const shade = officesOf(s, id).flatMap((item) => shadesAt(s, officePlace(item))).find((other) => other !== id);
+    if (shade) layCurse(s, id, shade);
+  }
 }

@@ -338,21 +338,21 @@
       "text": "A jade stone cut with the widest of three rings.",
       "persona": "A broad jade stone cut with the widest ring of the Still Observatory. Left on the ground in a numbered Void, it turns the outer dial to that number.",
       "holder": "elysium-observatory",
-      "art": "assets/elysium/void-007-token.png"
+      "art": "assets/elysium/ring-outer.webp"
     },
     "elysium-ring-middle": {
       "name": "Middle Sighting Stone",
       "text": "An indigo stone cut with the middle ring.",
       "persona": "An indigo stone cut with the middle ring of the Still Observatory. Left on the ground in a numbered Void, it turns the middle dial to that number.",
       "holder": "elysium-gold-spiral",
-      "art": "assets/elysium/void-006-token.png"
+      "art": "assets/elysium/ring-middle.webp"
     },
     "elysium-ring-inner": {
       "name": "Inner Sighting Stone",
       "text": "A pale stone cut with the smallest ring.",
       "persona": "A pale stone cut with the smallest ring of the Still Observatory. Left on the ground in a numbered Void, it turns the inner dial to that number.",
       "holder": "elysium-keystone-ledge",
-      "art": "assets/elysium/void-003-token.png"
+      "art": "assets/elysium/ring-inner.webp"
     },
     "elysium-claude-token": {
       "name": "Amber Leaf",

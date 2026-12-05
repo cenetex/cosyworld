@@ -40,7 +40,7 @@ const wait = (s) => {
 describe("tier fates", () => {
   afterEach(restore);
 
-  it("a mute form speaks only in the emoji voice", () => {
+  it("a raving form speaks only in the emoji voice", () => {
     author({ expression: "emoji" });
     const before = banked();
     expect(voiced(before, resident, people[resident]).expression).toBeUndefined();

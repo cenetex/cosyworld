@@ -10,10 +10,11 @@ import discordFaces from "./assets/discord-faces.json" with { type: "json" };
 import { daylightAssets } from "./daylight.mjs";
 import { stageAmbienceAssets } from "./stage-light.mjs";
 import { rarityPortraitAssets } from "./rarity-portraits.mjs";
-import { tiresiasPortraitAssets } from "./tiresias-art.mjs";
+import { tiresiasPortraitAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
 import { castCombatAssets } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { BENCH, SCENE } from "./settings-cards.mjs";
+import { playerFateArtAssets } from "./player-fate-art.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
@@ -170,6 +171,13 @@ const files = [
   "rarity-portraits.mjs",
   ...rarityPortraitAssets,
   "tiresias-art.mjs",
+  "player-fate-art.mjs",
+  tiresiasRoadPortrait,
+  ...playerFateArtAssets,
+  ...["blind", "death", "mute", "exile", "raving", "mad"].map(
+    (fate) => `assets/fates/${fate}.webp`,
+  ),
+  "assets/greek-drama/ajax-mad.webp",
   "quest-action.mjs",
   "quest-card.mjs",
   "quest-call.mjs",
@@ -206,6 +214,8 @@ const files = [
   "mystery-view.mjs",
   "hand-state.mjs",
   "hand-dock.mjs",
+  "fate-hand.mjs",
+  "fate-hand.css",
   "stage-reveal.mjs",
   "card-level-up.mjs",
   ...[
@@ -368,6 +378,7 @@ const files = [
   "world/geography.mjs",
   "world/routing.mjs",
   "world/social.mjs",
+  "world/standoffs.mjs",
   "world/home.mjs",
   "world/offers.mjs",
   "world/rumours.mjs",
@@ -380,8 +391,10 @@ const files = [
   "world/lanes.mjs",
   "world/talk-knowledge.mjs",
   "world/senses.mjs",
+  "world/fate-cards.mjs",
   "world/fates.mjs",
   "world/forms.mjs",
+  "world/last-walk.mjs",
   "world/prophecy.mjs",
   "world/burial.mjs",
   "world/station.mjs",
@@ -410,6 +423,7 @@ const files = [
   "stage-light.mjs",
   "stage-light.json",
   "stage-light-view.mjs",
+  "stage-scenery.mjs",
   "coordinate-view.mjs",
   "coordinate-view.css",
   "transitions.mjs",

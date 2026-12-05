@@ -1,17 +1,67 @@
-import { conditionsMet, packPeople } from "../pack-registry.mjs";
+import { conditionsMet, dormant, packPeople } from "../pack-registry.mjs";
+import { actorLevel } from "../pack-rules.mjs";
+import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { curseForm, turnForm } from "./fates.mjs";
 
+const tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
+const holds = (world, id, person, pose, index) =>
+  pose.next
+    ? world.actors?.[id]?.primed?.[index] < tierOf(world, id)
+    : conditionsMet(world, person.packId, pose.requires, id);
+
 export function residentForm(world, id) {
   const person = packPeople[id];
-  if (!world?.packs || !person?.poses) return null;
-  return (
-    person.poses.find(
-      (pose) =>
-        isForm(pose) &&
-        conditionsMet(world, person.packId, pose.requires, id),
-    ) || null
-  );
+  if (!world?.packs?.[person?.packId] || !person.poses) return null;
+  return person.poses.find((pose, index) => isForm(pose) && holds(world, id, person, pose, index)) || null;
+}
+
+function prime(s, id, a) {
+  packPeople[id].poses.forEach((pose, index) => {
+    if (pose.next && a.primed?.[index] === undefined && conditionsMet(s, packPeople[id].packId, pose.requires, id))
+      (a.primed ??= {})[index] = tierOf(s, id);
+  });
+}
+
+const swapped = (x, from, to) => (x === from ? to : x === to ? from : x);
+function swapIds(v, from, to) {
+  if (!v || typeof v !== "object") return;
+  for (const key of Object.keys(v)) {
+    swapIds(v[key], from, to);
+    v[key] = swapped(v[key], from, to);
+  }
+  if (Array.isArray(v)) return;
+  const [x, y] = [from, to].map((key) => Object.hasOwn(v, key) && [v[key]]);
+  delete v[from];
+  delete v[to];
+  if (x) v[to] = x[0];
+  if (y) v[from] = y[0];
+}
+
+function swapActors(s, from, to) {
+  swapIds(s, from, to);
+  for (const row of s.conversations || []) row.actors.sort();
+}
+
+function become(s, from, to) {
+  swapActors(s, from, to);
+  s.actors[from].place = packPeople[from].place;
+  for (const item of Object.values(s.items)) if (item.holder === from) item.holder = to;
+  if (s.actors[from].heldItem) s.actors[from].heldItem = null;
+  delete s.actors[to].primed;
+  delete s.actors[to].form;
+  s.became = { ...s.became, [from]: to };
+}
+
+export function unbecome(world) {
+  const s = structuredClone(world);
+  for (const [from, to] of Object.entries(world.became ?? {})) {
+    swapActors(s, from, to);
+    const index = packPeople[from].poses.findIndex((pose) => pose.becomes === to);
+    s.actors[from].primed = { ...s.actors[from].primed, [index]: -1 };
+  }
+  delete s.became;
+  return s;
 }
 export const fateOf = (world, id) => world?.actors?.[id]?.fate?.state ?? "alive";
 export const formHome = (world, id) => {
@@ -20,7 +70,11 @@ export const formHome = (world, id) => {
   return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
 };
 export const homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
-export const fateTraits = (world, id) => ({ ...curseForm(world, id), ...residentForm(world, id) });
+export function fateTraits(world, id) {
+  const traits = { ...curseForm(world, id), ...residentForm(world, id) };
+  if (traits.unbelieved) traits.expression ??= "emoji";
+  return traits;
+}
 export const voiced = (world, id, profile) => {
   const expression = fateTraits(world, id).expression;
   return expression && profile ? { ...profile, expression } : profile;
@@ -29,9 +83,15 @@ export const unbelieved = (world, id) => fateTraits(world, id).unbelieved === tr
 export const formSenses = (world, id) => fateTraits(world, id).senses ?? [];
 
 export function settleForms(s, nextWant) {
+  const changes = [];
   for (const [id, a] of Object.entries(s.actors)) {
-    if (!packPeople[id]?.poses || a.fate) continue;
+    if (!packPeople[id]?.poses || a.fate || dormant(s, id)) continue;
+    prime(s, id, a);
     const form = residentForm(s, id);
+    if (form?.becomes) {
+      if (dormant(s, form.becomes)) changes.push([id, form.becomes]);
+      continue;
+    }
     const index = form ? packPeople[id].poses.indexOf(form) : -1;
     if ((a.form ?? -1) !== index) {
       if (index < 0) delete a.form;
@@ -45,5 +105,5 @@ export function settleForms(s, nextWant) {
       delete a.homeward;
     }
   }
+  for (const [from, to] of changes) become(s, from, to);
 }
-

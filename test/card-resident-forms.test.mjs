@@ -19,8 +19,9 @@ import {
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { newWant, levelFor } from "../v2/card-game/want.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
-import { residentPose } from "../v2/card-game/scene.mjs";
-import { residentForm } from "../v2/card-game/world/forms.mjs";
+import { portrait as scenePortrait, residentPose } from "../v2/card-game/scene.mjs";
+import { residentForm, settleForms } from "../v2/card-game/world/forms.mjs";
+import { rankOf } from "../v2/card-game/level-tiers.mjs";
 
 const resident = "greek-rhapsode",
   pack = packPeople[resident].packId,
@@ -137,4 +138,32 @@ describe("level-tier forms", () => {
     person.poses[1] = { portrait: person.portrait, requires: [{ kind: "level", actor: resident, min: 3, tier: "rare" }] };
     expect(problems().length).toBeGreaterThan(0);
   });
+});
+
+it("shows blind Oedipus only once his form holds, and in exile at Colonus", () => {
+  const oedipus = "greek-colonus-keeper";
+  const at = (s, id, level) => {
+    s.actors[id].level = rankOf(level);
+    settleForms(s, () => {});
+    return s;
+  };
+  let s = at(createWorld({ seed: 17, packScopes: { "greek-drama": "full" } }), oedipus, 7);
+  s.actors.vale.place = "pond";
+  expect(scenePortrait(oedipus, null, s)).toBe(`./${packPeople[oedipus].portrait}`);
+
+  s.items["greek-household-token"].holder = "greek-ismene";
+  at(at(s, "greek-ismene", 4), "greek-ismene", 6);
+  at(s, oedipus, 10);
+  expect(residentForm(s, oedipus)).toBeNull();
+  expect(scenePortrait(oedipus, null, s)).toBe(`./${packPeople[oedipus].portrait}`);
+
+  at(s, oedipus, 11);
+  expect(residentForm(s, oedipus).senses).toEqual(["blind"]);
+  if (s.actors[oedipus].place === "greek-colonus") s.actors[oedipus].place = "greek-oedipus-court";
+  expect(scenePortrait(oedipus, null, s)).toBe("./assets/greek-drama/oedipus-blind.webp");
+
+  s.actors[oedipus].place = "greek-colonus";
+  s = decodeSave(encodeSave(s));
+  expect(scenePortrait(oedipus, null, s)).toBe("./assets/greek-drama/oedipus-exile.webp");
+  expect(residentForm(s, oedipus)).toMatchObject({ home: "greek-colonus", senses: ["blind"] });
 });

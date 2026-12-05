@@ -1,4 +1,4 @@
-import { entityActive, packPeople } from "../pack-registry.mjs";
+import { dormant, entityActive, packPeople } from "../pack-registry.mjs";
 import { humanAvatarIds } from "../human-cast.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
@@ -14,8 +14,8 @@ export const shadeOnly = (s, actor, a) =>
   (fateOf(s, actor) !== "shade" || (night(s) ? ["talk", "wait"] : ["wait"]).includes(a.kind)) &&
   (!["attack", "threaten", "intercept"].includes(a.kind) || fateOf(s, a.target) !== "shade");
 
-const doomable = (s, id, prophet) =>
-  id !== prophet && !s.actors[id].fate && !s.actors[id].doom && entityActive(s, id);
+export const doomable = (s, id, prophet) =>
+  id !== prophet && !s.actors[id].fate && !s.actors[id].doom && !dormant(s, id);
 
 const tierRank = (level) => levelTier(level).rank;
 export function doomDue(s, id, level) {
@@ -32,18 +32,21 @@ function takeDoomCard(s, id, level) {
     taker.doom = { by: id, turn: s.turn, tier: tierRank(level(s, card.holder)), level: level(s, card.holder), card: packPeople[id].doomCard };
 }
 
+export const doomCount = (s, percent) =>
+  Math.max(1, Math.round((Object.keys(s.actors).filter((id) => !dormant(s, id)).length * percent) / 100));
+
 export function settleProphecy(s, { level, rank, home }) {
   for (const [id, a] of Object.entries(s.actors)) {
-    const counts = packPeople[id]?.prophesies;
-    if (!counts || a.fate) continue;
+    const shares = packPeople[id]?.prophesies;
+    if (!shares || a.fate || dormant(s, id)) continue;
     takeDoomCard(s, id, level);
     const now = level(s, id);
     const seen = (a.foretold ??= { level: now, made: 0 });
     if (now <= seen.level) continue;
     seen.level = now;
     if (s.items[packPeople[id].doomCard]) s.items[packPeople[id].doomCard].holder = id;
-    const count = counts[seen.made];
-    if (count === undefined) continue;
+    if (shares[seen.made] === undefined) continue;
+    const count = doomCount(s, shares[seen.made]);
     const doomed = Object.keys(s.actors)
       .filter((other) => doomable(s, other, id))
       .map((other) => [rank(`doom:${id}:${seen.made}:${other}`), other])
@@ -64,16 +67,18 @@ export function settleProphecy(s, { level, rank, home }) {
 const fated = (s, id) =>
   !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
 
+const bereaved = (s, id) => s.actors[id].curse?.fate === "death" && !s.actors[id].fate;
+const wanting = (s, id, prophet) => !s.actors[id].fate && s.actors[id].doom?.by === prophet || bereaved(s, id);
+
 export function foresight(s, id, nameOf) {
   if (!packPeople[id]?.prophesies) return [];
   return Object.keys(s.actors)
-    .filter((other) => other !== id && entityActive(s, other) &&
-      (s.actors[other].doom?.by === id && !s.actors[other].fate || fated(s, other)))
-    .sort()
+    .filter((other) => other !== id && !dormant(s, other) && (wanting(s, other, id) || entityActive(s, other) && fated(s, other)))
+    .sort((x, y) => entityActive(s, y) - entityActive(s, x) || x.localeCompare(y))
     .slice(0, FORESIGHT_LIMIT)
-    .map((other) => s.actors[other].doom?.by !== id
+    .map((other) => !wanting(s, other, id)
       ? `I know ${nameOf(other)} will die at home.`
-      : s.actors[other].doom.card
+      : s.actors[other].doom?.by === id && s.actors[other].doom.card
         ? `I know ${nameOf(other)} will die at home after rising once more.`
         : `I know ${nameOf(other)} will die at home once they have what they want.`);
 }

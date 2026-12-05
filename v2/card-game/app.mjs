@@ -1,8 +1,11 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
+import { playerGraveArt } from "./player-fate-art.mjs";
 import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap, transitionOpenPack } from "./hand-state.mjs";
+import { createFateHand, showResidentFates } from "./fate-hand.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun, packOf, variantOf } from "./rules.mjs";
+import { createStageScenery } from "./stage-scenery.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
 import { pondSignalBeat, pondSignalNote } from "./pond-signal-view.mjs";
@@ -567,8 +570,7 @@ const pickedQuest = () => (questOpen && questEntry(questOpen)?.quest) || null;
 const tarotKeys = () => questEntries().map((entry) => entry.id).filter(isTarotKey);
 const withheldTarot = (cards = levelCards(world)) =>
   listenerCardHeld ? (cards.find((card) => card.turnable) ?? cards.findLast((card) => card.face === "down"))?.index : undefined;
-const cardArt = (id) =>
-  packMedia(id, "art") ||
+const cardArt = (id) => playerGraveArt(world, id) || packMedia(id, "art") ||
   (things[id]?.art ? `./${things[id].art}` : `./assets/${id}-card.png`);
 // A place card shows that place as you would find it there: the same
 // painting the action beat shows, so a destination card shows where you are
@@ -1295,6 +1297,7 @@ const {
   volume: $("music-volume"), settings: $("settings-screen"),
   getWorld: () => world, sharedSession, sharedWorldId, saveKey: SAVE_KEY, voicesEnabled: soundEnabled,
 });
+const showFates = createFateHand($("fate-hand"), $("fate-announcement"), (turn) => sfx.card("settle", turn), reducedMotion);
 let leavingReading = false;
 const leaveReading = () => { leavingReading = true; };
 const narrator = createNarrator({
@@ -2883,7 +2886,7 @@ function updateCardSelection(frame) {
     frame.hidden = places[frame.dataset.holder]
       ? !expandedHolders.has(frame.dataset.holder)
       : !raised && !expandedHolders.has(frame.dataset.holder);
-  if (held.length) {
+  if (held.length || frame.querySelector(".held-fates")) {
     frame.dataset.expanded = String(expandedHolders.has(id));
     button.setAttribute("aria-expanded", String(expandedHolders.has(id)));
   }
@@ -3058,7 +3061,7 @@ function card(id) {
   img.src = imageUrl(
     locked
       ? LOCKED_BACK
-      : type === "item"
+      : type === "item" || type === "grave"
       ? cardArt(id)
       : type === "avatar"
         ? tablePortrait(id)
@@ -3190,17 +3193,16 @@ function card(id) {
     );
   }
   if (!locked && (people[id] || places[id])) {
-    const held = availableCards(world).filter(
-      (item) => tableHolder(world, item) === id,
-    );
-    if (held.length && !hidden) {
+    if (!hidden && id !== currentActor(world)) showResidentFates(frame, world.actors[id]?.fateCards, name);
+    const held = availableCards(world).filter((item) => tableHolder(world, item) === id);
+    if (!hidden && (held.length || frame.querySelector(".held-fates"))) {
       frame.dataset.inventory = String(held.length);
       frame.dataset.expanded = String(expandedHolders.has(id));
       el.setAttribute("aria-expanded", String(expandedHolders.has(id)));
       const named = held.filter((item) => !cardIsClosed(item)).map(nameOf);
       if (named.length < held.length)
         named.push(`${held.length - named.length} covered`);
-      if (!hidden)
+      if (held.length)
         observation.textContent += ` ${places[id] ? "Contains" : "Carries"} ${named.join(", ")}. Select to show these cards.`;
       const item = id === placeHere() ? featuredRoomItem ?? held.find((id) => !isStackedLock(id) && !packTucked(id)) : held[0];
       if (item) {
@@ -3246,7 +3248,7 @@ function shownQuestCaption(quest, includeLevel = true) {
   return elysiumPortrait.text(questCaption(shown, hidden, questVerb(world, quest, hidden), known));
 }
 const drawnPortrait = (id, sleeping = world.actors[id]?.sleeping || sleepView.sleeper === id) =>
-  !cardIsClosed(id) && elysiumPortrait.source(id, sleeping);
+  !["shade", "grave"].includes(world.actors[id]?.fate?.state) && !cardIsClosed(id) && elysiumPortrait.source(id, sleeping);
 const tablePortrait = (id) => drawnPortrait(id) || portrait(id, null, asleepWorld(world), !listenerCardHeld);
 const questArt = {
   url: (src) => imageUrl(src, "card"),
@@ -3439,74 +3441,12 @@ const showPreferredLocations = createPreferredLocationsView(
   $("stage-figures"),
   $("cast"),
 );
-// The stage frames each painting with its measured shape, so a resident
-// anchored to it stands on the same spot at every screen size.
-$("backdrop").addEventListener("load", (event) => {
-  const { naturalWidth: width, naturalHeight: height } = event.target;
-  if (width && height)
-    $("stage").style.setProperty("--art-ratio", String(width / height));
+const { renderStage, renderHeldItem, renderFloorItems } = createStageScenery({
+  stage: $("stage"), backdrop: $("backdrop"), figures: $("stage-figures"),
+  floor: $("floor-items"), reducedMotion, startingPip, coveredCards,
+  stageReveals, elysiumPortrait, getWorld: () => world, node,
+  cardIsCovered, cardIsClosed, drawnPortrait, displayName, knownName, cardArt,
 });
-function renderStage(locationId) {
-  const pack = packOf(locationId);
-  const stage = stageOf(world, locationId);
-  // A place painted in its own light or dark (state backdrops) dims only in
-  // the darkest phase of the saved clock, so its paintings aren't darkened twice.
-  const lamp =
-    (!places[locationId]?.backdrops || isNight(world)) && stage.lamp
-      ? stage.lamp
-      : null;
-  const view = $("stage");
-  document.body.dataset.world = pack?.id || "shore";
-  document.body.dataset.place = locationId;
-  document.body.dataset.dim = String(Boolean(lamp));
-  document.body.dataset.lamplit = String(lampLitHere(world, locationId));
-  // A world's name waits, like the place's, for its card to be uncovered.
-  const worldName = coveredCards.has(locationId)
-    ? null
-    : pack?.name || "The reflected shore";
-  const brandName = document.querySelector(".brand span");
-  brandName.textContent = worldName || "…";
-  brandName.toggleAttribute("data-covered", !worldName);
-  const site = startingPip || document.querySelector(".brand [data-logo]");
-  const brand = site ? "Lonely Forest" : "CosyWorld"; // the toolbar's name
-  document.title = worldName && !startingPip ? `${brand} · ${worldName}` : brand;
-  const fraction = (value, fallback) => String((value ?? fallback) / 100);
-  view.style.setProperty("--focus-x", fraction(stage.focus?.x, 50));
-  view.style.setProperty("--focus-y", fraction(stage.focus?.y, 50));
-  const sprite = stage.sprite;
-  for (const [name, value] of [
-    ["--figure-left", sprite && sprite.left - sprite.width / 2],
-    ["--figure-right", sprite && sprite.left + sprite.width / 2],
-    ["--figure-top", sprite?.top],
-    ["--figure-width", sprite?.width],
-  ])
-    if (sprite) view.style.setProperty(name, fraction(value, 0));
-    else view.style.removeProperty(name);
-  const figures = $("stage-figures");
-  let figure = figures.querySelector(".stage-figure");
-  if (!stage.resident || cardIsCovered(stage.resident)) {
-    figure?.remove();
-    return;
-  }
-  if (figure?.dataset.resident !== stage.resident) {
-    figure?.remove();
-    figure = node("img", undefined, "stage-figure");
-    figure.dataset.resident = stage.resident;
-    figure.decoding = "async";
-    figure.fetchPriority = "high";
-    figures.append(figure);
-  }
-  figure.style.setProperty("--sprite-left", `${sprite.left}%`);
-  figure.style.setProperty("--sprite-top", `${sprite.top}%`);
-  figure.style.setProperty("--sprite-width", `${sprite.width}%`);
-  const mood = variantOf(world, stage.resident);
-  const source = imageUrl(drawnPortrait(stage.resident) || portrait(stage.resident, null, world));
-  if (figure.getAttribute("src") !== source) figure.src = source;
-  figure.dataset.state = mood?.name || "present";
-  figure.alt = coveredCards.has(stage.resident)
-    ? "Someone"
-    : elysiumPortrait.text(mood?.alt) || displayName(stage.resident);
-}
 function dropFigure(figure) {
   // An image let go after it left the page is never freed (card-ghost.mjs).
   releaseImages(figure);
@@ -3549,90 +3489,6 @@ function returnToLive() {
   renderScene();
   if (!$("dialogue-advance").hidden) $("dialogue-advance").focus();
 }
-function renderHeldItem(figure, actor, itemId) {
-  let preview = figure.querySelector(".portrait-held-item");
-  figure.setAttribute(
-    "aria-label",
-    itemId
-      ? `${knownName(actor.id, "Someone")} holds ${knownName(itemId, "a covered card")}`
-      : knownName(actor.id, "Someone"),
-  );
-  if (!itemId) {
-    preview?.remove();
-    return;
-  }
-  if (!preview) {
-    preview = node("span", undefined, "portrait-held-item");
-    preview.setAttribute("aria-hidden", "true");
-    figure.querySelector(".portrait-body").append(preview);
-  }
-  const item = world.items[itemId];
-  const covering = Object.keys(world.items).find(
-    (id) => world.items[id].holder === itemId,
-  );
-  const cover = revealedCover(covering, cardIsClosed), key = JSON.stringify([itemId, cover]);
-  if (preview.dataset.key !== key) {
-    const images = [itemId, cover].filter(Boolean).map((id, index) => {
-      const image = node("img", undefined, index ? "object-cover" : "");
-      image.decoding = "async";
-      image.src = imageUrl(cardArt(id), "card");
-      image.alt = "";
-      image.draggable = false;
-      return image;
-    });
-    preview.replaceChildren(...images);
-    preview.dataset.key = key;
-  }
-  preview.dataset.item = itemId;
-  preview.dataset.lit = String(item.lit ?? "");
-  preview.dataset.covered = String(Boolean(covering));
-  preview.dataset.ringing = String(item.ringing > 0 && !covering);
-}
-
-// Floor cutouts are scenery. The hand cards own their plays.
-function renderFloorItems(items) {
-  const floor = $("floor-items");
-  const existing = new Map(
-    [...floor.children].map((el) => [el.dataset.item, el]),
-  );
-  floor.dataset.count = String(items.length);
-  floor.replaceChildren(
-    ...items.map(({ id, cover, lit, ringing, spots }) => {
-      let prop = existing.get(id);
-      if (!prop) {
-        prop = node("span", undefined, "floor-item");
-        prop.dataset.item = id;
-        if (stageReveals.delete(id))
-          fadeInRevealed(prop, { reduced: reducedMotion.matches });
-      }
-      const exposed = revealedCover(cover, cardIsClosed), key = JSON.stringify([id, exposed]);
-      if (prop.dataset.key !== key) {
-        prop.dataset.key = key;
-        prop.replaceChildren(
-          ...[id, exposed].filter(Boolean).map((art, index) => {
-            const image = node("img", undefined, index ? "object-cover" : "");
-            image.decoding = "async";
-            image.src = imageUrl(cardArt(art), "card");
-            image.alt = "";
-            image.draggable = false;
-            return image;
-          }),
-        );
-      }
-      for (const [layout, spot] of Object.entries(spots)) {
-        prop.dataset[layout] = String(Boolean(spot));
-        if (!spot) continue;
-        prop.style.setProperty(`--${layout}-x`, `${spot.x}%`);
-        prop.style.setProperty(`--${layout}-lift`, String(spot.lift));
-      }
-      prop.dataset.lit = lit === undefined ? "" : String(lit);
-      prop.dataset.covered = String(Boolean(cover));
-      prop.dataset.ringing = String(Boolean(ringing));
-      return prop;
-    }),
-  );
-}
-
 function renderScene() {
   elysiumPortrait.sync(world);
   if (covering) return;
@@ -4295,14 +4151,14 @@ function fillPortrait(face, id) {
   image.alt = "";
   image.decoding = "async";
   image.src = source;
-  face.dataset.kind = people[id] ? "avatar" : "scene";
-  if (people[id]) frameFigure(image);
+  face.dataset.kind = people[id] && !playerGraveArt(world, id) ? "avatar" : "scene";
+  if (face.dataset.kind === "avatar") frameFigure(image);
   face.append(image);
 }
 function beatPortrait(id) {
   if (!id || cardIsCovered(id)) return "";
   return imageUrl(
-    people[id]
+    people[id] && !playerGraveArt(world, id)
       ? tablePortrait(id)
       : places[id]
         ? placeArt(id)
@@ -4624,6 +4480,7 @@ function render() {
   ringHeard();
   music.setRadio(radioAudible(world, currentActor(world)));
   if (covering) return;
+  showFates(world, currentActor(world), renderedHandPlace === null);
   sleepView.observe(world, currentActor(world));
   readView.observe(world, currentActor(world));
   music.setRoom(
@@ -4635,9 +4492,7 @@ function render() {
   const focused = document.activeElement?.dataset.card,
     scroll = $("hand").scrollLeft;
   $("hand").dataset.presentedRevision = String(world.revision);
-  $("place-title").textContent = knownName(
-    world.actors[currentActor(world)].place,
-  );
+  $("place-title").textContent = knownName(placeHere());
   if (rowCollapsed) expandedHolders.clear();
   else
     for (const id of selected) {

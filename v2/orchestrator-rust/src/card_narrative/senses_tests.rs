@@ -86,6 +86,21 @@ fn only_known_senses_on_avatars_are_valid() {
 }
 
 #[test]
+fn a_fated_avatar_uses_its_new_expression() {
+    let mut c = scene(false);
+    for (voice, mode) in [
+        ("movement", expression::Mode::Movement),
+        ("emoji", expression::Mode::Emoji),
+    ] {
+        c.entities[0].expression = Some(voice.into());
+        assert!(senses::valid(&c.entities[0]));
+        assert_eq!(expression::of(&c.entities[0]), mode);
+    }
+    c.entities[1].expression = Some("movement".into());
+    assert!(!senses::valid(&c.entities[1]));
+}
+
+#[test]
 fn a_form_seed_replaces_the_profile_seed() {
     let mut c = scene(false);
     let before = messages(&c, &c.entities[0], Part::Line).system;
@@ -168,4 +183,20 @@ fn a_blind_prophet_still_names_the_doomed() {
     );
     assert_eq!(heard.matches("Pip").count(), 1, "{heard}");
     assert!(!heard.contains("Bell"), "{heard}");
+}
+
+#[test]
+fn one_who_became_tiresias_is_named_and_gendered_as_him() {
+    let mut c = scene(false);
+    if let Some(outcome) = c.outcome.as_mut() {
+        outcome.avatars.push(
+            serde_json::from_value(
+                json!({"id":"greek-tiresias","location":"station","holding":[],"travel":null}),
+            )
+            .unwrap(),
+        );
+    }
+    let heard = prompt(&c);
+    assert!(heard.contains("Tiresias by he/him"), "{heard}");
+    assert!(!heard.contains("Ismene"), "{heard}");
 }

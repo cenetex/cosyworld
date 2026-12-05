@@ -1,6 +1,7 @@
 import { STARTER, currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, unlockedOf, homeOf } from "./rules.mjs";
 import { foolInscription } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
+import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
@@ -33,6 +34,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     return { ...face(id), state: slot.face === "reward" ? "reward" : "active" };
   });
   const resolve = standoffFor(world, actor)?.resolve[actor];
+  const shade = playerShadeArt(world, actor), grave = playerGraveArt(world, actor);
   const label = (id, hidden) => id && known(id) ? caption(nameOf(id)) : hidden;
   const tables = tableQuests(world, actor, availableCards(world).filter(known))
     .filter(({ quest }) => quest && !quest.completed);
@@ -40,10 +42,11 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     ...notBehindOwners(questCards(world, actor), () => tables), ...tables.map(({ quest }) => quest)];
   return {
     actor, name: nameOf(actor), title: humanAvatar(actor)?.title || "",
-    portrait: avatarImage(world, actor), level, tier: levelTier(level),
+    portrait: grave || shade || avatarImage(world, actor), level, tier: levelTier(level),
     place: label(person.place, "Somewhere unfamiliar"),
     home: label(homeOf(actor, world), "Undiscovered"),
-    condition: resolve !== undefined ? `Resolve ${resolve} of ${MAX_RESOLVE}`
+    condition: grave ? "Buried" : shade ? "Shade"
+      : resolve !== undefined ? `Resolve ${resolve} of ${MAX_RESOLVE}`
       : person.sleeping || person.awake === false ? "Resting" : "Awake",
     visited: new Set((person.visited || []).filter(known)).size,
     items: carried(world, actor).map((id) => label(id, "An unrevealed item")),
@@ -82,7 +85,7 @@ export function characterSheetSection(sheet, { viewCard, persona }) {
   root.setAttribute("aria-label", `${sheet.name}'s character sheet`);
   const hero = element("div", "sheet-identity");
   const portrait = element("img", "sheet-portrait");
-  portrait.src = imageUrl(`./${sheet.portrait}`, "card");
+  portrait.src = imageUrl(sheet.portrait, "card");
   portrait.alt = "";
   const identity = element("div");
   const level = element("p", "sheet-level", `Level ${sheet.level ? romanLevel(sheet.level) : "0"} · ${sheet.tier.label}`);
@@ -159,6 +162,11 @@ export function characterSheetSection(sheet, { viewCard, persona }) {
       const summary = [story.era, story.place, story.account, story.personal, story.settled ? "World decision recorded" : ""].filter(Boolean).join(" · ");
       if (summary) row.append(element("p", "", summary));
       if (story.next) row.append(element("p", "", story.next));
+      if (story.illustration) {
+        row.dataset.illustrated = "true";
+        row.style.setProperty("--story-illustration", `url("${imageUrl(`./${story.illustration.art}`, "card")}")`);
+        row.setAttribute("aria-description", story.illustration.alt);
+      }
       journal.append(row);
     }
     root.append(journal);

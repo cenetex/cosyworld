@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 67,
+  "revision": 73,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1583,6 +1583,7 @@
       },
       "levelAtHome": true,
       "poses": [
+        {"portrait": "assets/greek-drama/tiresias-common-neutral.png", "requires": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}], "next": true, "becomes": "greek-tiresias"},
         {
           "portrait": "assets/greek-drama/chthonic-ismene.png",
           "requires": [
@@ -3034,8 +3035,9 @@
       },
       "poses": [
         {
-          "portrait": "assets/greek-drama/open-door-grove-keeper.webp",
-          "requires": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}, {"kind": "level", "actor": "greek-ismene", "tier": "uncommon"}, {"kind": "level", "actor": "greek-colonus-keeper", "tier": "uncommon"}],
+          "portrait": "assets/greek-drama/oedipus-blind.webp",
+          "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}],
+          "next": true,
           "home": "greek-colonus",
           "seed": "Oedipus, once king of Thebes, exiled from the city; Antigone's father.",
           "senses": [
@@ -3051,6 +3053,11 @@
               ]
             }
           }
+        },
+        {
+          "portrait": "assets/greek-drama/oedipus-exile.webp",
+          "at": "greek-colonus",
+          "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}]
         }
       ]
     },
@@ -3059,15 +3066,13 @@
       "place": "greek-sanctuary",
       "home": "greek-sanctuary",
       "levelAtHome": true,
-      "startLevel": 6,
       "values": {},
       "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
       "portrait": "assets/greek-drama/tiresias-common-neutral.png",
       "tastes": {"likes": "a guiding hand and a question asked plainly", "sore": "kings who pay for a hearing and then refuse it"},
-      "prophesies": [1, 2, 4],
+      "prophesies": [10, 20, 40],
       "doomCard": "greek-doom-card",
-      "appearsWhen": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}, {"kind": "level", "actor": "greek-ismene", "tier": "uncommon"}],
-      "poses": [{"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
+      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "mythic"}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "mad": true, "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
       "wants": [
         {"want": {"kind": "person", "target": "greek-creon"}},
         {"want": {"kind": "person", "target": "greek-colonus-keeper"}},
@@ -3572,6 +3577,7 @@
         ]
       },
       "standoffs": false,
+      "poses": [{"portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-second.png", "requires": [{"kind": "choice", "key": "greek-story-aeschylus-agamemnon-outcome", "value": "first"}], "home": "greek-argos-palace", "fate": "shade", "unbelieved": true}, {"portrait": "assets/greek-drama/repertoire-greek-story-aeschylus-agamemnon-second.png", "requires": [{"kind": "level", "actor": "greek-story-aeschylus-agamemnon-second", "tier": "common"}], "unbelieved": true}],
       "seed": "Cassandra has a stake in the dispute at Argive Palace Threshold.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -3661,6 +3667,7 @@
         ]
       },
       "standoffs": false,
+      "poses": [{"portrait": "assets/greek-drama/repertoire-greek-story-sophocles-women-of-trachis-first.png", "requires": [{"kind": "choice", "key": "greek-story-sophocles-women-of-trachis-outcome", "value": "second"}], "home": "greek-trachis", "fate": "shade"}],
       "seed": "Deianeira asks for help with the dispute at House at Trachis.",
       "text": "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
       "values": {
@@ -4382,6 +4389,7 @@
         ]
       },
       "standoffs": false,
+      "poses": [{"portrait": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-first.png", "requires": [{"kind": "fate", "actor": "greek-story-euripides-bacchae-second", "state": "shade"}], "exile": true}],
       "seed": "Cadmus asks for help with the dispute at The Hillside Sanctuary of Cithaeron.",
       "text": "I wear the ivy because Dionysus has come to claim his mother’s city. My grandson Pentheus demands our staff before he goes looking for the women on the mountain, and our offerings stand uncovered here in the sanctuary.",
       "tastes": {
@@ -4406,6 +4414,7 @@
         ]
       },
       "standoffs": false,
+      "poses": [{"portrait": "assets/greek-drama/repertoire-greek-story-euripides-bacchae-second.png", "requires": [{"kind": "choice", "key": "greek-story-euripides-bacchae-outcome", "value": "second"}], "home": "greek-cithaeron-shrine", "fate": "shade"}],
       "seed": "Pentheus has a stake in the dispute at The Hillside Sanctuary of Cithaeron.",
       "tastes": {
         "likes": "a traveler who hears both sides",
@@ -5309,7 +5318,7 @@
       "name": "Doom Card",
       "holder": "greek-tiresias",
       "seed": "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
-      "art": "assets/greek-drama/household-token.png"
+      "art": "assets/greek-drama/doom-card.webp"
     },
     "greek-household-token": {
       "name": "Household Token",
@@ -5409,6 +5418,7 @@
       "name": "Creon's Writ",
       "seed": "Creon’s written leave for the household to bury the brother.",
       "holder": "greek-creon",
+      "office": "greek-palace",
       "art": "assets/greek-drama/creon-writ.webp",
       "author": "greek-creon",
       "claims": [

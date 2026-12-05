@@ -13,6 +13,8 @@ import {
   packDefinition,
   packOf,
   packPeople,
+  becameOf,
+  followBecome,
 } from "./pack-registry.mjs";
 import forest from "./forest.json" with { type: "json" };
 import { DAYLIGHT_TURNS, packDiscovered, runHash } from "./pack-rules.mjs";
@@ -28,6 +30,8 @@ import { LEVEL_CAP, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fates.mjs";
+import { rivalCurse } from "./world/office.mjs";
+import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf } from "./resident-home.mjs";
 import {
   arcanaLevel,
@@ -96,7 +100,7 @@ export const levelReturnHome = (s, id) =>
   packPeople[id]?.levelAtHome && !s.actors[id].fate && levelFor(s.actors[id].xp) > rankAt(s, id)
     ? formHome(s, id) ?? packPeople[id].home
     : doomDue(s, id, levelOf) && !humanAvatarIds.includes(id) ? homeOf(id, s) : null;
-export function settleHomeLevels(s) {
+export function settleHomeLevels(s, exits) {
   for (const id of Object.keys(s.actors)) {
     const home = levelReturnHome(s, id);
     if (
@@ -109,6 +113,7 @@ export function settleHomeLevels(s) {
   }
   settleForms(s, (a, id) => setWant(a, stagedNext(s, id)));
   settleProphecy(s, { level: levelOf, rank: (key) => mixed(runHash(s, key)), home: (w, id) => homeOf(id, w) });
+  settleLastWalk(s, levelOf, exits);
   settleCurses(s, levelOf);
 }
 export const rankXp = (r) => (r * (r - 1)) / 2;
@@ -263,7 +268,7 @@ const validTarget = (s, kind, target) =>
   kind === "item"
     ? Object.hasOwn(s.items, target)
     : kind === "person"
-      ? Object.hasOwn(s.actors, target)
+      ? Object.hasOwn(s.actors, becameOf(s, target))
       : kind === "connect"
         ? target === CONNECT_TARGET
         : true;
@@ -286,11 +291,14 @@ export function lostOf(s, w) {
   ].find((id) => typeof id === "string" && neverBack(s, id));
 }
 
-const heldWant = (s, w) => ({
-  ...newWant(w.kind, w.target, s.turn),
-  ...(w.kind === "item" && typeof w.lit === "boolean" ? { lit: w.lit } : {}),
-  ...(w.step ? { step: { ...w.step } } : {}),
-});
+const heldWant = (s, authored) => {
+  const w = followBecome(s, authored);
+  return {
+    ...newWant(w.kind, w.target, s.turn),
+    ...(w.kind === "item" && typeof w.lit === "boolean" ? { lit: w.lit } : {}),
+    ...(w.step ? { step: { ...w.step } } : {}),
+  };
+};
 
 // A resident's staged wants (rules 133): of the entries of its `wants` list
 // that can be taken now, the one with the lowest seeded hash of (resident,
@@ -767,6 +775,7 @@ function commitMet(s, id, api, met, held = null) {
   if (!traveler) a.level ??= levelFor(a.xp);
   a.xp += xp;
   a.metTurn = s.turn;
+  rivalCurse(s, id, want);
   met.push({ actorId: id, want });
   api.log(id, want, owner);
   if (traveler && owner !== id && api.kindOf(owner) === "person")

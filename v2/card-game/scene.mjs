@@ -1,11 +1,13 @@
-import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, expressionOf, nativeDisclosure, sceneChanges, listenerDeal, listenerOffer, isLegacyElysiumLine } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, sceneChanges, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
+import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodPortrait } from "./mood-art.mjs";
 import { moodOf } from "./mood.mjs";
-import { hasTierArt, tiresiasArt } from "./tiresias-art.mjs";
+import { isForm } from "./pack-schema-forms.mjs";
+import { hasTierArt, tiresiasArt, tiresiasRoadPortrait, tiresiasTravels } from "./tiresias-art.mjs";
 import { residentPortrait } from "./resident-portrait.mjs";
 import { rarityForm } from "./rarity-portraits.mjs";
 import { flipStagePortrait, nativePortraitFacing } from "./portrait-facing.mjs";
@@ -66,8 +68,11 @@ export function placeBackdrop(world, id) {
   );
 }
 export function portrait(id, facing = null, world = null, listenerOffering = true) {
+  const shade = playerShadeArt(world, id);
+  if (shade) return shade;
   const sleeping = sleepingPortrait(world, id);
   if (sleeping) return `./${sleeping}`;
+  if (tiresiasTravels(world, id) && !standoffFor(world, id)) return `./${tiresiasRoadPortrait}`;
   const tierArt = hasTierArt(id) && tiresiasArt(
     id, world ? levelOf(world, id) : 0, moodOf(world, id) || "neutral",
   );
@@ -95,9 +100,8 @@ export function portrait(id, facing = null, world = null, listenerOffering = tru
   return `./assets/${id === "keeper" && facing === "right" ? "keeper-right" : id}.png`;
 }
 
-// A resident's pose is the first authored pose whose place and saved
-// conditions hold. It reads committed state only, so local and shared tables
-// show the same sprite; portrait() returns that sprite's path.
+// A resident uses the first matching pose. A pose authored for the current
+// place can change the art of an active form without changing its rules.
 export function residentPose(world, id, listenerOffering = true) {
   const resident = packPeople[id] ?? people[id];
   const place = world?.actors?.[id]?.place;
@@ -109,11 +113,14 @@ export function residentPose(world, id, listenerOffering = true) {
       : requires.every((c) => id === "listener" && c.kind === "arcana_selling"
         ? listenerOffering && Boolean(listenerOffer(world, currentActor(world)))
         : conditionMet(world, c, null));
-  return (
-    resident.poses.find(
-      (pose) => (!pose.at || pose.at === place) && (!pose.fate || world.actors[id].fate) && holds(pose.requires),
-    ) || null
+  const match = resident.poses.find(
+    (pose) => (!pose.at || pose.at === place) && (!pose.fate || world.actors[id].fate) &&
+      (pose.next ? residentForm(world, id) === pose : holds(pose.requires)),
   );
+  if (!isForm(match) || match.fate) return match ?? null;
+  return resident.poses.find(
+    (pose) => pose.at === place && !isForm(pose) && holds(pose.requires),
+  ) ?? match;
 }
 
 // Resolve selection against current custody, including items on a carried
@@ -251,6 +258,9 @@ export function movementCaption(world) {
   ].join(" ");
 }
 
+const showsOnStage = (world, id) =>
+  !playerGraveArt(world, id) && (id === currentActor(world) || !shadeUnseen(world, id));
+
 // Seats follow the cast, so a reply never pushes another character off stage.
 export function sceneCast(
   world,
@@ -279,7 +289,7 @@ export function sceneCast(
         entry.kind === "action",
     )?.targetId;
   const priority = [...new Set([traveler, target, reader, ...present])]
-    .filter((id) => present.includes(id) && people[id])
+    .filter((id) => present.includes(id) && people[id] && showsOnStage(world, id))
     .slice(0, world.controlledActors ? 6 : 3);
   const slots = personIds.filter((id) => priority.includes(id));
   while (slots.length < 2) slots.push(null);
@@ -372,6 +382,7 @@ export function sceneStaging(
       (id) =>
         cast.includes(id) &&
         people[id] &&
+        showsOnStage(world, id) &&
         packPeople[id]?.presentation !== "backdrop" &&
         id !== stage.resident &&
         !(stage.player === false && id === currentActor(world)),
@@ -878,6 +889,6 @@ export function isSceneText(entry, shared = false, viewer) {
     entry?.generated && !isSignalEcho(entry) && !isLegacyElysiumLine(entry) &&
       (entry.kind === "dialogue" ||
         (entry.kind === "narration" &&
-          (shared || expressionOf(people[entry.actorId]) === "movement"))),
+          (shared || Boolean(people[entry.actorId])))),
   );
 }

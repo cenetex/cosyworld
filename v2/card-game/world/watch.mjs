@@ -8,6 +8,16 @@ import { sameQuest, setWant, stagedNext } from "../want.mjs";
 import { hops } from "../resident-home.mjs";
 import { itemPlace } from "./items.mjs";
 
+const held = (person, conditions) => (conditions || [])
+  .filter((c) => c.kind === "holding" && c.actor === person).map((c) => c.item);
+export const homeLures = (person) => held(person, packPeople[person]?.homeWhen?.requires);
+export const sendsOf = (person) => [...homeLures(person), ...held(person, (packPeople[person]?.wants || [])
+  .filter((w) => w.want?.step).flatMap((w) => w.when || []))];
+export const keptByOffice = (s, owner, id) =>
+  packPeople[owner]?.watchItem === id && s.items[id]?.holder === owner;
+export const officePrice = (owner, give) =>
+  homeLures(owner).some((lure) => itemCopies(lure).includes(give));
+
 export function changeWatchHolder(s, id, holder, yielded) {
   const item = s.items[id];
   if (yielded && packPeople[item.holder]?.watchItem === id) {

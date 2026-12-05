@@ -26,6 +26,7 @@
       "name": "Oracle Wreath",
       "holder": "greek-ion-court",
       "home": "greek-ion-court",
+      "office": "greek-ion-court",
       "art": "assets/greek-drama/oracle-wreath.webp",
       "seed": "A wreath a traveler wears home from an oracle.",
       "startsUsed": true,

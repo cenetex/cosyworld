@@ -25,13 +25,26 @@ const FORMS_SINCE = 272;
 const PROPHECY_SINCE = 274;
 const DOOM_CARD_SINCE = 280;
 const TOKEN_RETURNED_SINCE = 289;
+const BECOMES_SINCE = 298;
+const LAST_WALK_SINCE = 300;
+const MUTE_MOVEMENT_SINCE = 308;
+const PROPHECY_PERCENT_SINCE = 309;
+const unbecome = (pack) => {
+  const avatars = Object.values(pack.avatars || {});
+  for (const id of avatars.flatMap((a) => (a.poses || []).map((pose) => pose.becomes)).filter(Boolean))
+    pack.avatars[id].appearsWhen = [{ kind: "flag", key: `${id}-formed`, value: true }];
+  for (const a of avatars.filter((a) => a.poses)) {
+    a.poses = a.poses.filter((pose) => !pose.becomes);
+    for (const pose of a.poses) delete pose.next;
+  }
+};
 const formed = (node) => ["level", "fate", "bury"].includes(node?.kind) ||
   (node && typeof node === "object" && Object.values(node).some(formed));
 const unform = (pack) => {
   for (const [id, a] of Object.entries(pack.avatars || {})) {
     if (formed(a.appearsWhen)) a.appearsWhen = [{ kind: "flag", key: `${id}-formed`, value: true }];
     if (a.poses) {
-      a.poses = a.poses.filter((pose) => pose.at !== undefined);
+      a.poses = a.poses.filter((pose) => pose.at !== undefined && !formed(pose.requires));
       if (!a.poses.length) delete a.poses;
     }
   }
@@ -87,10 +100,17 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
           if (stage.when) stage.when = stage.when.filter((c) => c.condition?.kind !== "watch_claim");
       }
     if (version < ANCHORED_SINCE) unanchor(pack.avatars);
+    if (version < BECOMES_SINCE) unbecome(pack);
+    if (version < LAST_WALK_SINCE)
+      for (const a of Object.values(pack.avatars || {})) for (const pose of a.poses || []) delete pose.lastWalk;
     if (version < FORMS_SINCE) unform(pack);
     for (const a of Object.values(pack.avatars || {})) {
       if (version < TOKEN_RETURNED_SINCE && a.anchored?.until?.[0]?.kind === "token_returned")
         a.anchored.until = [{ kind: "portrait_ready" }];
+      if (version < MUTE_MOVEMENT_SINCE)
+        for (const pose of a.poses || []) if (pose.expression === "movement") delete pose.expression;
+      if (version < PROPHECY_PERCENT_SINCE && a.prophesies)
+        a.prophesies = a.prophesies.map((p) => Math.min(5, Math.max(1, Math.round(p / 10))));
       if (version < PROPHECY_SINCE) delete a.prophesies;
       if (version < DOOM_CARD_SINCE) delete a.doomCard;
     }

@@ -1,0 +1,61 @@
+.hand-wrap {
+  --fate-span: min(46vw, calc(var(--fate-count, 0) * var(--card-height) * .22));
+}
+#fate-hand {
+  position: absolute;
+  z-index: 6;
+  inset-inline-start: 0;
+  bottom: 4px;
+  width: var(--fate-span);
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  pointer-events: none;
+  user-select: none;
+}
+#fate-hand[hidden],
+.hand-wrap:has(> #settings-screen[open]) > #fate-hand {
+  display: none;
+}
+#fate-hand img {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  height: auto;
+  aspect-ratio: 1 / 4.5;
+  object-fit: contain;
+  filter: drop-shadow(1px 2px 3px #090608af);
+}
+.hand-wrap:has(> #fate-hand:not([hidden])) > #hand {
+  margin-inline-start: var(--fate-span);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fate-arriving {
+    animation: fate-landing 1050ms cubic-bezier(.19, .7, .25, 1) both;
+  }
+  @keyframes fate-landing {
+    from { opacity: 0; transform: translateY(-62%) rotate(-5deg); }
+    28% { opacity: 1; }
+    84% { transform: translateY(-2%) rotate(.5deg); }
+    to { transform: none; }
+  }
+}
+
+.held-fates {
+  position: absolute;
+  z-index: 4;
+  inset: auto 4% 6%;
+  display: flex;
+  justify-content: end;
+  gap: 1px;
+  pointer-events: none;
+}
+.card-frame:not([data-expanded="true"]) > .held-fates {
+  display: none;
+}
+.held-fates img {
+  max-width: 16%;
+  height: calc(var(--card-height) * .57);
+  object-fit: contain;
+}

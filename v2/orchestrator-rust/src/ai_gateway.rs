@@ -4,6 +4,12 @@ pub(crate) mod image_options;
 #[path = "ai_gateway_chat_response.rs"]
 mod chat_response;
 
+#[path = "ai_gateway_error.rs"]
+mod error;
+
+#[path = "ai_gateway_spend.rs"]
+mod spend;
+
 #[path = "ai_registry.rs"]
 mod registry;
 
@@ -17,6 +23,7 @@ use crate::ai_readiness::{
 use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine as _};
 #[cfg(test)]
 use chat_response::{readable_message_content, readable_reasoning_trace};
+pub(crate) use error::{AiFailureKind, AiGatewayError};
 pub(crate) use registry::{
     CapabilityRegistrySnapshot, ConcreteModelIdentity, DataPolicyMode, ModelAttribution,
     ModelCapability, PinnedModelSelection, RegistryError, AI_CAPABILITY_MODELS_ENV,
@@ -25,12 +32,17 @@ pub(crate) use registry::{
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::{
-    collections::BTreeMap,
-    fmt,
-    sync::{Arc, OnceLock},
-    time::{Duration, SystemTime, UNIX_EPOCH},
+use spend::SERVER_PAID_IMAGE_ESTIMATE_USD;
+pub(crate) use spend::{
+    enforce_server_paid_daily_limit, enforce_server_paid_daily_limit_estimating,
+    SERVER_PAID_VOICE_ESTIMATE_USD,
 };
+#[cfg(test)]
+use spend::{
+    next_utc_day_unix, server_daily_spend_exhausted, server_spend_ledger,
+    uses_server_paid_openrouter,
+};
+use std::{collections::BTreeMap, sync::Arc, time::Duration};
 use tokio::time::{sleep, Instant};
 
 pub(crate) const DEFAULT_OPENROUTER_CHAT_MODEL: &str = "openai/gpt-5.4-nano";
@@ -51,59 +63,7 @@ const OPENROUTER_CURRENT_KEY_ENDPOINT: &str = "key";
 const OPENROUTER_KEY_PROBE_TIMEOUT: Duration = Duration::from_secs(3);
 const OPENROUTER_KEY_RESPONSE_MAX_BYTES: usize = 64 * 1024;
 const OPENROUTER_ROOM_SESSION_PREFIX: &str = "cosyworld-room-";
-const SERVER_PAID_DAILY_LIMIT_USD: f64 = 20.0;
-const SERVER_PAID_USAGE_CACHE_TTL: Duration = Duration::from_secs(15);
-const SERVER_PAID_USAGE_CACHE_HEADROOM_USD: f64 = 1.0;
-// Reservations are held in memory per server key. Estimates are deliberately
-// generous; OpenRouter's `usage_daily` stays authoritative once a call lands.
-const SERVER_PAID_CHAT_ESTIMATE_USD: f64 = 0.02;
-pub(crate) const SERVER_PAID_VOICE_ESTIMATE_USD: f64 = 0.05;
-const SERVER_PAID_IMAGE_ESTIMATE_USD: f64 = 0.25;
 pub(crate) use crate::ai_readiness::shared_http_client;
-static SERVER_PAID_LEDGERS: OnceLock<
-    std::sync::Mutex<std::collections::HashMap<String, Arc<ServerSpendLedger>>>,
-> = OnceLock::new();
-
-#[derive(Clone, Copy)]
-struct CachedDailyUsage {
-    usage_daily: f64,
-    fetched_at: Instant,
-    utc_day: u64,
-}
-
-/// Per-key admission state. `admission` serializes only the usage probe and
-/// the reservation; `reserved_micro_usd` is what admitted, still-running
-/// calls are expected to cost but `usage_daily` does not show yet.
-#[derive(Default)]
-struct ServerSpendLedger {
-    admission: tokio::sync::Mutex<()>,
-    cached_usage: std::sync::Mutex<Option<CachedDailyUsage>>,
-    reserved_micro_usd: std::sync::atomic::AtomicU64,
-}
-
-/// An admitted call's reservation. Dropping it (success, failure or
-/// cancellation) releases the estimate; the next probe sees the real spend.
-pub(crate) struct ServerSpendReservation {
-    ledger: Arc<ServerSpendLedger>,
-    micro_usd: u64,
-}
-
-impl Drop for ServerSpendReservation {
-    fn drop(&mut self) {
-        self.ledger
-            .reserved_micro_usd
-            .fetch_sub(self.micro_usd, std::sync::atomic::Ordering::SeqCst);
-    }
-}
-
-fn server_spend_ledger(config: &AiConfig) -> Arc<ServerSpendLedger> {
-    let key = format!("{}\0{}", config.base_url, config.api_key);
-    let mut ledgers = SERVER_PAID_LEDGERS
-        .get_or_init(Default::default)
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    Arc::clone(ledgers.entry(key).or_default())
-}
 // Bound model residents are the models they represent, including when that
 // model reasons before it speaks. Keep the published speech bounded in the
 // deterministic voice gate, but let the provider manage the private reasoning
@@ -445,178 +405,6 @@ fn parse_capability_models(
             }
         })
         .collect()
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum AiFailureKind {
-    Registry,
-    Capability,
-    Alias,
-    Client,
-    Timeout,
-    Transport,
-    ProviderHttp {
-        status: u16,
-        retry_after_secs: Option<u64>,
-    },
-    Readiness {
-        reason_code: &'static str,
-        retry_at_unix: Option<u64>,
-        terminal: bool,
-    },
-    InvalidResponse,
-    InvalidChatResponse(chat_response::Problem),
-}
-
-impl AiFailureKind {
-    pub(crate) fn code(self) -> &'static str {
-        match self {
-            Self::Registry => "inference_registry_error",
-            Self::Capability => "inference_capability_mismatch",
-            Self::Alias => "inference_alias_unresolved",
-            Self::Client => "inference_client_error",
-            Self::Timeout => "inference_timeout",
-            Self::Transport => "inference_transport_error",
-            Self::ProviderHttp { .. } => "inference_provider_error",
-            Self::Readiness { reason_code, .. } => reason_code,
-            Self::InvalidResponse | Self::InvalidChatResponse(_) => "inference_invalid_response",
-        }
-    }
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct AiGatewayError {
-    kind: AiFailureKind,
-    message: String,
-    pub(crate) attempts: u8,
-    pub(crate) latency: Duration,
-}
-
-impl AiGatewayError {
-    fn daily_spend_exhausted(feature: &str, retry_at_unix: u64) -> Self {
-        Self {
-            kind: AiFailureKind::Readiness {
-                reason_code: "inference_daily_spend_exhausted",
-                retry_at_unix: Some(retry_at_unix),
-                terminal: true,
-            },
-            message: format!(
-                "AI {feature} is paused because the ${SERVER_PAID_DAILY_LIMIT_USD:.0} UTC daily server budget is exhausted"
-            ),
-            attempts: 0,
-            latency: Duration::ZERO,
-        }
-    }
-
-    fn daily_spend_check_unavailable(feature: &str) -> Self {
-        Self {
-            kind: AiFailureKind::Readiness {
-                reason_code: "inference_daily_spend_check_unavailable",
-                retry_at_unix: Some(current_unix_secs().saturating_add(60)),
-                terminal: false,
-            },
-            message: format!("AI {feature} paused because server spend could not be verified"),
-            attempts: 0,
-            latency: Duration::ZERO,
-        }
-    }
-
-    fn registry(feature: &str, error: RegistryError) -> Self {
-        let kind = match error.code() {
-            "inference_capability_mismatch" => AiFailureKind::Capability,
-            "inference_alias_unresolved" => AiFailureKind::Alias,
-            _ => AiFailureKind::Registry,
-        };
-        Self {
-            kind,
-            message: format!("AI {feature} registry rejected the request: {error}"),
-            attempts: 0,
-            latency: Duration::ZERO,
-        }
-    }
-
-    pub(crate) fn readiness(feature: &str, gate: AiReadinessGate) -> Self {
-        let reason_code = gate.reason_code().unwrap_or("ai_route_unavailable");
-        Self {
-            kind: AiFailureKind::Readiness {
-                reason_code,
-                retry_at_unix: gate.retry_at_unix(),
-                terminal: gate.is_terminal_block(),
-            },
-            message: format!("AI {feature} exact route is not ready ({reason_code})"),
-            attempts: 0,
-            latency: Duration::ZERO,
-        }
-    }
-
-    fn provider_http(
-        feature: &str,
-        status: reqwest::StatusCode,
-        retry_after: Option<Duration>,
-        detail: Option<&str>,
-        attempts: u8,
-        latency: Duration,
-    ) -> Self {
-        Self {
-            kind: AiFailureKind::ProviderHttp {
-                status: status.as_u16(),
-                retry_after_secs: retry_after.map(|duration| duration.as_secs()),
-            },
-            message: format!(
-                "{feature} provider returned HTTP {status}{}",
-                detail
-                    .map(|detail| format!(": {detail}"))
-                    .unwrap_or_default()
-            ),
-            attempts,
-            latency,
-        }
-    }
-
-    pub(crate) fn code(&self) -> &'static str {
-        self.kind.code()
-    }
-
-    pub(crate) fn response_detail(&self) -> Option<&'static str> {
-        match self.kind {
-            AiFailureKind::InvalidChatResponse(problem) => Some(problem.label()),
-            _ => None,
-        }
-    }
-
-    pub(crate) fn retryable_chat_response(&self) -> bool {
-        matches!(self.kind, AiFailureKind::InvalidChatResponse(problem) if problem.retryable())
-    }
-
-    pub(crate) fn provider_http_status(&self) -> Option<u16> {
-        match self.kind {
-            AiFailureKind::ProviderHttp { status, .. } => Some(status),
-            _ => None,
-        }
-    }
-
-    pub(crate) fn retry_after(&self) -> Option<Duration> {
-        match self.kind {
-            AiFailureKind::ProviderHttp {
-                retry_after_secs: Some(seconds),
-                ..
-            } => Some(Duration::from_secs(seconds)),
-            _ => None,
-        }
-    }
-}
-
-impl fmt::Display for AiGatewayError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            formatter,
-            "{} (code={}, attempts={}, latency_ms={})",
-            self.message,
-            self.code(),
-            self.attempts,
-            self.latency.as_millis()
-        )
-    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -1733,112 +1521,6 @@ fn add_openrouter_room_session(config: &AiConfig, payload: &mut Value, room_id: 
         return;
     };
     payload["session_id"] = json!(format!("{OPENROUTER_ROOM_SESSION_PREFIX}{room_id}"));
-}
-
-fn current_unix_secs() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs()
-}
-
-fn next_utc_day_unix(now: u64) -> u64 {
-    (now / 86_400).saturating_add(1).saturating_mul(86_400)
-}
-
-fn server_daily_spend_exhausted(usage_daily: f64) -> bool {
-    usage_daily >= SERVER_PAID_DAILY_LIMIT_USD
-}
-
-fn uses_server_paid_openrouter(config: &AiConfig) -> bool {
-    config.server_paid && ai_provider_name(Some(config)) == "openrouter"
-}
-
-pub(crate) async fn enforce_server_paid_daily_limit(
-    config: &AiConfig,
-    feature: &str,
-) -> Result<Option<ServerSpendReservation>, AiGatewayError> {
-    enforce_server_paid_daily_limit_estimating(config, feature, SERVER_PAID_CHAT_ESTIMATE_USD).await
-}
-
-/// Admit one server-paid call under the UTC daily budget. Only the usage
-/// probe and the reservation are serialized; the returned reservation is held
-/// by the caller through the provider request without blocking other calls.
-/// OpenRouter's `usage_daily` is authoritative for the key; reservations of
-/// calls still in flight are added so concurrent calls cannot all observe the
-/// same just-below-limit balance.
-pub(crate) async fn enforce_server_paid_daily_limit_estimating(
-    config: &AiConfig,
-    feature: &str,
-    estimate_usd: f64,
-) -> Result<Option<ServerSpendReservation>, AiGatewayError> {
-    if !uses_server_paid_openrouter(config) {
-        return Ok(None);
-    }
-    let ledger = server_spend_ledger(config);
-    let admission = ledger.admission.lock().await;
-    let today = current_unix_secs() / 86_400;
-    let reserved_micro = ledger
-        .reserved_micro_usd
-        .load(std::sync::atomic::Ordering::SeqCst);
-    let reserved_usd = reserved_micro as f64 / 1_000_000.0;
-    let cached = ledger
-        .cached_usage
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .filter(|entry| {
-            entry.utc_day == today
-                && entry.fetched_at.elapsed() < SERVER_PAID_USAGE_CACHE_TTL
-                && entry.usage_daily + reserved_usd + estimate_usd.max(0.0)
-                    < SERVER_PAID_DAILY_LIMIT_USD - SERVER_PAID_USAGE_CACHE_HEADROOM_USD
-        })
-        .map(|entry| entry.usage_daily);
-    let usage_daily = match cached {
-        Some(usage_daily) => usage_daily,
-        None => {
-            let usage_daily = crate::ai_readiness::probe_openrouter_usage_daily(
-                &config.base_url,
-                &config.api_key,
-                OPENROUTER_APP_REFERER,
-                OPENROUTER_APP_TITLE,
-                OPENROUTER_KEY_PROBE_TIMEOUT,
-                OPENROUTER_KEY_RESPONSE_MAX_BYTES,
-            )
-            .await
-            .ok_or_else(|| AiGatewayError::daily_spend_check_unavailable(feature))?;
-            *ledger
-                .cached_usage
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(CachedDailyUsage {
-                usage_daily,
-                fetched_at: Instant::now(),
-                utc_day: today,
-            });
-            usage_daily
-        }
-    };
-    let reserved_micro = ledger
-        .reserved_micro_usd
-        .load(std::sync::atomic::Ordering::SeqCst);
-    if server_daily_spend_exhausted(usage_daily + reserved_micro as f64 / 1_000_000.0) {
-        return Err(AiGatewayError::daily_spend_exhausted(
-            feature,
-            next_utc_day_unix(current_unix_secs()),
-        ));
-    }
-    let micro_usd = (estimate_usd.max(0.0) * 1_000_000.0).round() as u64;
-    ledger
-        .reserved_micro_usd
-        .fetch_add(micro_usd, std::sync::atomic::Ordering::SeqCst);
-    tracing::debug!(
-        feature,
-        usage_daily_usd = usage_daily,
-        reserved_usd = reserved_micro as f64 / 1_000_000.0,
-        daily_limit_usd = SERVER_PAID_DAILY_LIMIT_USD,
-        "admitted server-paid inference under the UTC daily budget"
-    );
-    drop(admission);
-    Ok(Some(ServerSpendReservation { ledger, micro_usd }))
 }
 
 async fn provider_error_detail(mut response: reqwest::Response) -> Option<String> {

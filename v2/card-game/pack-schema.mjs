@@ -764,7 +764,7 @@ export function packProblems(
             a.poses.every(
               (p) =>
                 keysOk(p, ["portrait", "at", "requires", "scale", ...FORM_KEYS]) &&
-                poseFormOk(p, { place: (h) => owns(places, h), seed: (t) => textOk(t, 120), want: (w) => wantOk(w, id) }) &&
+                poseFormOk(p, { place: (h) => owns(places, h), seed: (t) => textOk(t, 120), want: (w) => wantOk(w, id), avatar: (x) => x !== id && owns(avatars, x) }) &&
                 mediaPathOk(pack.id, p.portrait) &&
                 (p.at !== undefined || p.requires !== undefined) &&
                 (p.at === undefined || owns(places, p.at)) &&
@@ -1222,7 +1222,7 @@ export function packProblems(
           a.homeWhen === undefined),
       `avatar ${id} levelAtHome needs a fixed sanctuary home for a resident`,
     );
-    check(prophesiesOk(a, id, items), `avatar ${id} prophesies needs 1 to 5 whole counts, and its doomCard an item it holds`);
+    check(prophesiesOk(a, id, items), `avatar ${id} prophesies needs 1 to 5 whole percents of the population, and its doomCard an item it holds`);
     requirements(a.appearsWhen, `avatar ${id} appearance`, false);
     if (a.homeWhen !== undefined) {
       check(
@@ -1275,7 +1275,7 @@ export function packProblems(
         "reservedUntil",
         "recoverTo",
         "scatterOutside",
-        "legend", "refuels", "combatProfile",
+        "legend", "refuels", "combatProfile", "office",
       ]) &&
         (i.combatProfile === undefined || i.combatProfile === "spear") &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
@@ -1324,6 +1324,7 @@ export function packProblems(
         (Array.isArray(i.reservedUntil) && i.reservedUntil.length > 0),
       `item ${id} reservedUntil needs a condition`,
     );
+    check(i.office === undefined || owns(places, i.office), `item ${id} office needs a place of the pack`);
     check(
       i.recoverTo === undefined || ((r) => r.length && r.every(anyPlace) && new Set(r).size === r.length)([i.recoverTo].flat()),
       `item ${id} recoverTo needs a known place`,
