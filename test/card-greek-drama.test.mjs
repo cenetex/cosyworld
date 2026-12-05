@@ -7,6 +7,7 @@ import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { ajaxTalk } from "./helpers/greek-ajax.mjs";
 import {
   knowsLane,
+  learnLane,
   summonTransport,
   transportPlace,
 } from "../v2/card-game/pack-transport.mjs";
@@ -174,6 +175,7 @@ function reachHelen(world, destination, evidence) {
     if (!legalActions(world).some((a) => a.kind === "talk" && a.target === "greek-pagasae-pilot"))
       world = act(world, "wait");
     world = ajaxTalk(world, `lane:${PAGASAE}>${LEMNOS}`, { target: "greek-pagasae-pilot" });
+    learnLane(world, "vale", LEMNOS, "greek-thrace");
   }
   return sailTo(move(world, SCYLLA), destination);
 }

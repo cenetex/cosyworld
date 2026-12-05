@@ -2445,7 +2445,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 84,
+        revision: 85,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3259,7 +3259,7 @@
               "greek-pherae"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-pagasae.webp",
-            seed: "At the Scylla\u2019s home berth, Philon tells travelers from Pherae how to reach Aulis, Lemnos and Sicily."
+            seed: "At the Scylla\u2019s home berth, Philon tells travelers from Pherae how to reach Lemnos and Sicily."
           },
           "greek-thetis": {
             name: "Thetis\u2019s Altar in Phthia",
@@ -3372,7 +3372,7 @@
           },
           "greek-troy-beach": {
             name: "The Homecoming Beach",
-            seed: "The Scylla calls here from Lemnos. The same course leads back to the island.",
+            seed: "The Scylla calls here from Thrace. The same course leads back to the Thracian shore.",
             exits: [],
             backdrop: "assets/greek-drama/homecoming-beach-day.webp",
             requires: [
@@ -9401,7 +9401,7 @@
             at: "greek-well",
             humanOnly: true,
             on: "talk",
-            text: "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course before sailing on to Homecoming Beach.",
+            text: "The Elder sings Helen home from Troy, with no phantom in her place. He sends you to the Scylla at Pagasae to ask Philon for the Lemnos course, then to sail on by Thrace to Homecoming Beach.",
             requires: [
               {
                 kind: "choice_unset",
@@ -19710,7 +19710,7 @@
           {
             id: "greek-troy-beach-ship",
             from: "greek-troy-beach",
-            to: "greek-lemnos",
+            to: "greek-thrace",
             travelers: "any",
             travel: "aboard the Scylla",
             requires: [],
@@ -19831,7 +19831,7 @@
           {
             id: "greek-aulis-ship",
             from: "greek-aulis",
-            to: "greek-pagasae",
+            to: "greek-tauris",
             travelers: "any",
             travel: "aboard the Scylla",
             requires: [],
@@ -19960,7 +19960,7 @@
                 to: "greek-ajax-landing"
               },
               {
-                from: "greek-lemnos",
+                from: "greek-thrace",
                 to: "greek-troy-beach"
               },
               {
@@ -19972,7 +19972,7 @@
                 to: "greek-egypt-tomb"
               },
               {
-                from: "greek-pagasae",
+                from: "greek-tauris",
                 to: "greek-aulis"
               }
             ],
@@ -35336,6 +35336,7 @@
         }
         settleWatchWants(s);
       }
+      if (greekRevision < 85) reconcileScyllaLanes(s);
     }
     forgetPlaceCards(s, leftHome);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -35535,6 +35536,34 @@
     forgetRouteEdges(s, /* @__PURE__ */ new Set(["greek-aulis>greek-gate", "greek-gate>greek-aulis"]));
     for (const [id, actor2] of Object.entries(s.actors))
       if (actor2.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-pagasae");
+  }
+  var movedScyllaLanes = [
+    [["greek-pagasae", "greek-aulis"], ["greek-tauris", "greek-aulis"]],
+    [["greek-lemnos", "greek-troy-beach"], ["greek-thrace", "greek-troy-beach"]]
+  ];
+  function reconcileScyllaLanes(s) {
+    const scylla = transports["greek-scylla"];
+    for (const [[a, b], [c, d]] of movedScyllaLanes) {
+      const old = new Set([seaEdge(a, b), seaEdge(b, a)].map((e) => e.join(">")));
+      const knew = Object.entries(s.routeKnowledge || {}).filter(([, edges]) => Array.isArray(edges) && edges.some((e) => Array.isArray(e) && old.has(e.join(">")))).map(([actor2]) => actor2);
+      forgetRouteEdges(s, old);
+      for (const actor2 of knew) learnLane(s, actor2, c, d);
+    }
+    for (const [id, actor2] of Object.entries(s.actors))
+      if (actor2.place === "greek-aulis") learnLane(s, id, "greek-aulis", "greek-tauris");
+    const ship = s.transports?.["greek-scylla"];
+    if (!scylla || ship?.version !== TRANSPORT_VERSION || ship.destination === null || lanesFrom(scylla, ship.dock).includes(ship.destination))
+      return;
+    const riders = Object.keys(s.actors).filter((id) => s.actors[id].place === scylla.place && entityEnabled(s, id, true)).sort();
+    s.transports["greek-scylla"] = {
+      version: TRANSPORT_VERSION,
+      phase: riders.length ? "arrived" : "docked",
+      dock: ship.dock,
+      destination: null,
+      riders,
+      since: s.turn,
+      recall: null
+    };
   }
   function reconcileMarathonRoad(s) {
     const marathon = "greek-marathon";
