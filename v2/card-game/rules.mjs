@@ -132,6 +132,7 @@ export {
   variantOf,
 } from "./pack-rules.mjs";
 export { laneProblems } from "./pack-schema.mjs";
+export { isForm } from "./pack-schema-forms.mjs";
 export { RARITY_WEIGHTS, validSeed } from "./pack-specials.mjs";
 export { groupOn, packToggleBlock } from "./pack-toggle.mjs";
 export { owedPondLamp, returnsPondLamp } from "./pond-lamp-loan.mjs";
