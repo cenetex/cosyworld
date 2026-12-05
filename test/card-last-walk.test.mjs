@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
+import { createWorld, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
 import { hub, packDefinition, packPeople, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { levelFor, newWant } from "../v2/card-game/want.mjs";
@@ -17,7 +17,7 @@ const restore = () => {
   for (const key of Object.keys(packPeople[walker])) delete packPeople[walker][key];
   Object.assign(packPeople[walker], structuredClone(original));
 };
-const lastForm = { senses: ["blind"], expression: "emoji", unbelieved: true, exile: true, lastWalk: true };
+const lastForm = { senses: ["blind"], expression: "emoji", unbelieved: true, exile: true, mad: true, lastWalk: true };
 const world = (seed = 17) => {
   Object.assign(packPeople[walker], {
     home,
@@ -81,7 +81,18 @@ describe("last walk", () => {
     expect(fateTraits(s, walker)).toMatchObject(lastForm);
     const tiresias = packPeople["greek-tiresias"].poses.find((pose) => pose.lastWalk);
     expect(tiresias).toMatchObject({ ...lastForm, requires: [{ kind: "level", tier: "mythic" }] });
-    expect(tiresias.mad).toBeUndefined();
+  });
+
+  it("turns mad on the friend it trusts most and plays on", () => {
+    const friend = "greek-market-neighbor";
+    const before = world();
+    Object.assign(before.actors[walker].trust, { vale: 1, [friend]: 3 });
+    let s = wait(before);
+    expect(s.actors[walker].want).toMatchObject({ kind: "person", target: friend, step: { verb: "attack" } });
+    for (let i = 0; i < 200; i++) {
+      s = wait(s);
+      expect(() => validateWorld(s)).not.toThrow();
+    }
   });
 
   it("checks lastWalk in the pack schema", () => {
