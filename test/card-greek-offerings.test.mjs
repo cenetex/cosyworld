@@ -18,7 +18,7 @@ const COURT = "greek-areopagus";
 const QUAY = "greek-piraeus";
 const TOMB = "greek-argos-tomb";
 const PHERAE = "greek-pherae";
-const COLONUS = "greek-colonus";
+const COURTYARD = "greek-courtyard";
 const URN = "greek-ash-urn";
 const ELECTRA = "greek-electra-aeschylus";
 const REFUSAL = "greek-atreid-aeschylus-refusal";
@@ -164,7 +164,7 @@ describe("Greek Olive Oil", () => {
     expect(talkChoice(t, servant)).toBeUndefined();
   });
 
-  it("uses Iphis’s quay oil locally after laying the crafted urn, leaving ritual Oil in Colonus", () => {
+  it("uses Iphis’s quay oil locally after laying the crafted urn, leaving portable Oil spent", () => {
     const t = landRoad().move("battlefield", "cithaeron", "eleusis");
     t.give(OIL, "aethra").s = endWar(t.s, THEBES_ARGOS);
     t.take("war-thebes-argos-bough")
@@ -176,13 +176,16 @@ describe("Greek Olive Oil", () => {
     t.s.actors["greek-argive-mother"].place = "greek-eleusis";
     t.drop(URN);
     expect(t.s.items[URN].holder).toBe(QUAY);
-    expect(t.s.items[OIL].holder).toBe(COLONUS);
+    expect(t.s.items[OIL].holder).toBe(COURTYARD);
+    expect(t.s.usedUp).toContain(OIL);
+    const spentOil = structuredClone(t.s.items[OIL]);
     t.meetAt(PILOT, QUAY);
     expect(talkChoice(t, PILOT)).toBe("greek-piraeus-tend-iphis-lamp");
     t.talk(PILOT);
     expect(t.s.actors[PILOT].trust.vale).toBeGreaterThanOrEqual(1);
     const saved = reload(t.s);
-    expect(saved.items[OIL].holder).toBe(COLONUS);
+    expect(saved.items[OIL]).toEqual(spentOil);
+    expect(saved.usedUp).toContain(OIL);
     expect(saved.items["greek-piraeus-iphis-quay-oil"]).toBeUndefined();
   });
 });

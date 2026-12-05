@@ -14,6 +14,7 @@ import {
 import { restForGood } from "./world/for-good.mjs";
 import { legacyChoiceText } from "./world/history.mjs";
 import { hasSpaceForItems } from "./world/items.mjs";
+import { isWineStock, wineProductionReady } from "./wine-production.mjs";
 import { makePeace, peaceKeys, validPeace } from "./world/factions.mjs";
 import compiled from "./packs.json" with { type: "json" };
 import forest from "./forest.json" with { type: "json" };
@@ -618,7 +619,7 @@ const PERSON_MODES = ["talk", "give", "meet", "wait"];
 export function choiceAt(world, choice) {
   const person = packPeople[choice.subject];
   if (!person || !PERSON_MODES.includes(choice.on) || choice.at !== person.home ||
-    person.anchored?.while || humanAvatar(choice.subject))
+    (person.anchored?.while && anchored(choice.subject, world)) || humanAvatar(choice.subject))
     return choice.at;
   return world.actors?.[choice.subject]?.place ?? choice.at;
 }
@@ -693,7 +694,8 @@ function choiceFeasible(
         : e.kind === "fetch_item"
           ? world.items[e.item]?.holder === e.from && entityActive(atTurn, e.item)
           : e.kind === "drop_item"
-            ? (usedUp(world, e.item) && !gone(world, e.item)) || restsAtSource(world, e.item)
+            ? (!isWineStock(e.item) || wineProductionReady(world)) &&
+              ((usedUp(world, e.item) && !gone(world, e.item)) || restsAtSource(world, e.item))
             : true,
   );
 }
@@ -989,7 +991,7 @@ export function applyPackChoice(
         useUpForGood(world, id, restForGood(id));
       } else {
         useUp(world, id, thing.holder);
-        if (thing.home && !thing.locked) {
+        if (thing.home && !thing.locked && !isWineStock(id)) {
           bringBack(
             world,
             id,

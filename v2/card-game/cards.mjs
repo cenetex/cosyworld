@@ -5,6 +5,7 @@ import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText } from "./rules.mjs";
 import { fateCardIds, fateCardOf, fateName, shadeUnseen } from "./rules.mjs";
+import { placeCraftOutput } from "./rules.mjs";
 
 // The boxes shut at the player's place: the one list the rules keep (rules
 // 133, world/boxes.mjs). The hand draws each face down and the context
@@ -445,6 +446,11 @@ export function cardActions(world, selected) {
 }
 
 function shownPlay(world, action) {
+  if (placeCraftOutput(world, action)) return {
+    ...action,
+    label: "Press",
+    shown: `${nameOf(action.actor)} presses ${nameOf(action.item)} at ${nameOf(action.target)}.`,
+  };
   if (
     action?.kind === "wait" &&
     !action.guards &&

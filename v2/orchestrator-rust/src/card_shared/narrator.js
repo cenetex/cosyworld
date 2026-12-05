@@ -2445,7 +2445,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 85,
+        revision: 86,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2877,7 +2877,7 @@
             exits: [
               "greek-eleusis-lower-precinct",
               "greek-colonus",
-              "greek-acharnae"
+              "greek-wine-press"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-attic-farm.webp",
             seed: "The conflict of Wealth is unfolding here.",
@@ -2930,11 +2930,51 @@
           "greek-acharnae": {
             name: "Acharnae Market",
             exits: [
-              "greek-attic-farm",
+              "greek-wine-press",
               "greek-bird-wilderness"
             ],
             backdrop: "assets/greek-drama/repertoire-greek-acharnae.webp",
             seed: "An Attic market with a salt trader at the stall rope and a truce backed by Dicaeopolis's household."
+          },
+          "greek-wine-press": {
+            name: "Wine Press",
+            seed: "A timber press waits over a stone basin. Make wine here after the last wine has been consumed.",
+            exits: [
+              "greek-acharnae",
+              "greek-attic-farm",
+              "greek-olive-press"
+            ],
+            backdrop: "assets/greek-drama/wine-press-day.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/wine-press-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
+          },
+          "greek-olive-press": {
+            name: "Olive Press",
+            seed: "An old stone wheel crushes olives beside a timber press. Its channels lead into clay receiving vessels.",
+            exits: [
+              "greek-wine-press"
+            ],
+            backdrop: "assets/greek-drama/olive-press-day.webp",
+            backdrops: [
+              {
+                backdrop: "assets/greek-drama/olive-press-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  }
+                ]
+              }
+            ]
           },
           "greek-colonus": {
             name: "Colonus Grove",
@@ -2958,15 +2998,62 @@
           },
           "greek-eleusis-lower-precinct": {
             name: "Lower Precinct",
+            seed: "A bronze door bars the steps into the underworld. Accepting the Death Curse opens it for everyone.",
             exits: [
               "greek-eleusis",
               "greek-underworld",
               "greek-attic-farm"
             ],
-            backdrop: "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+            backdrop: "assets/greek-drama/underworld-door-closed-day.webp",
             backdrops: [
               {
                 backdrop: "assets/greek-drama/repertoire-greek-eleusis-lower-precinct-night.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "night"
+                  },
+                  {
+                    kind: "any",
+                    conditions: [
+                      {
+                        kind: "holding",
+                        item: "greek-doom-card",
+                        role: "actor"
+                      },
+                      {
+                        kind: "box_opened",
+                        box: "greek-underworld"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+                requires: [
+                  {
+                    kind: "daylight",
+                    phase: "day"
+                  },
+                  {
+                    kind: "any",
+                    conditions: [
+                      {
+                        kind: "holding",
+                        item: "greek-doom-card",
+                        role: "actor"
+                      },
+                      {
+                        kind: "box_opened",
+                        box: "greek-underworld"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                backdrop: "assets/greek-drama/underworld-door-closed-night.webp",
                 requires: [
                   {
                     kind: "daylight",
@@ -7532,7 +7619,7 @@
             },
             want: {
               kind: "place",
-              target: "greek-acharnae",
+              target: "greek-wine-press",
               step: {
                 verb: "lay",
                 items: [
@@ -8245,13 +8332,13 @@
             name: "Wine",
             holder: "greek-courtyard",
             art: "assets/greek-drama/wine-skin.png",
-            home: "greek-acharnae",
+            home: "greek-wine-press",
             tags: [
               "drink",
               "staple"
             ],
             locked: {
-              by: "greek-story-aristophanes-acharnians-first",
+              by: "greek-wine-press",
               consumes: [
                 "greek-grapes"
               ]
@@ -8262,7 +8349,13 @@
             name: "Olive Oil",
             holder: "greek-courtyard",
             art: "assets/greek-drama/oil-lekythos.png",
-            home: "greek-colonus",
+            home: "greek-olive-press",
+            locked: {
+              by: "greek-olive-press",
+              consumes: [
+                "greek-agora-olives"
+              ]
+            },
             tags: [
               "staple"
             ],
@@ -8304,7 +8397,7 @@
             absentReturn: true
           },
           "greek-doom-card": {
-            name: "Doom Card",
+            name: "Death Curse",
             holder: "greek-tiresias",
             seed: "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
             art: "assets/greek-drama/doom-card.webp"
@@ -9168,9 +9261,18 @@
             to: "greek-underworld",
             travelerRequires: [
               {
-                kind: "holding",
-                item: "greek-doom-card",
-                role: "actor"
+                kind: "any",
+                conditions: [
+                  {
+                    kind: "holding",
+                    item: "greek-doom-card",
+                    role: "actor"
+                  },
+                  {
+                    kind: "box_opened",
+                    box: "greek-underworld"
+                  }
+                ]
               }
             ],
             sealed: {
@@ -10876,8 +10978,7 @@
             effects: [
               {
                 kind: "retire_item",
-                item: "greek-oil-flask",
-                waitAtHome: true
+                item: "greek-oil-flask"
               },
               {
                 kind: "set_flag",
@@ -10999,8 +11100,7 @@
             effects: [
               {
                 kind: "retire_item",
-                item: "greek-oil-flask",
-                waitAtHome: true
+                item: "greek-oil-flask"
               },
               {
                 kind: "set_flag",
@@ -18597,6 +18697,8 @@
             "greek-cithaeron-shrine",
             "greek-sicily",
             "greek-acharnae",
+            "greek-wine-press",
+            "greek-olive-press",
             "greek-jury-house",
             "greek-divine-heights",
             "greek-bird-wilderness",
@@ -27636,6 +27738,8 @@
           "greek-civic-avenue",
           "greek-acropolis",
           "greek-acharnae",
+          "greek-wine-press",
+          "greek-olive-press",
           "greek-acharnae-stall",
           "greek-areopagus"
         ],
@@ -28477,6 +28581,8 @@
         return Boolean(s.elysiumEncounters?.[actor2]?.returnedAt);
       case "gate_open":
         return isGate(c.from, c.to) ? !gateGuard(s, c.from, c.to) : packRouteOpen(s, c.from, c.to);
+      case "box_opened":
+        return Boolean(s.opened?.[c.box]?.length);
       case "home_door":
         return s.doors?.[c.home] === c.place;
       // The current player carries the thing, unless another carrier is named.
@@ -29794,6 +29900,10 @@
   // v2/card-game/world/history.mjs
   var legacyChoiceText = (choiceId, name) => choiceId === "greek-guard-asks-for-wine" ? "The guard leans on his spear. \u201CNobody goes out to the dead. Creon\u2019s order.\u201D He wets his dry lips. \u201CA man gets thirsty on this wall. Bring me Wine and I\u2019ll take it down to Myrto at the harbor. She never lets a man drink alone.\u201D" : choiceId === "greek-helen-troy" ? `${name} gives Helen\u2019s Account Tablet to The Chorus Elder at Theban Market Well.` : null;
 
+  // v2/card-game/wine-production.mjs
+  var WINE = "greek-wine-skin";
+  var isWineStock = (id) => itemTypeMatches(WINE, id);
+
   // v2/card-game/book-schema.mjs
   var BOOK_KEYS = [
     "author",
@@ -30054,8 +30164,8 @@
       const lock = i.locked;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).length === 2 && owns5(pack.avatars, lock.by) && owns5(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
-          `item ${id} locked needs a maker of the pack, a home and homed things it consumes`
+          record5(lock) && Object.keys(lock).length === 2 && (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
+          `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
         continue;
@@ -30277,6 +30387,7 @@
     "chance",
     "upgraded",
     "gate_open",
+    "box_opened",
     "grounded",
     "held",
     "in_hand",
@@ -30862,6 +30973,9 @@
           case "gate_open":
             ok = keysOk(c, ["kind", "from", "to"]) && anyPlace(c.from) && anyPlace(c.to);
             break;
+          case "box_opened":
+            ok = keysOk(c, ["kind", "box"]) && entity(c.box);
+            break;
           // Where this world's seed put a home's door (homecoming.mjs).
           case "home_door":
             ok = keysOk(c, ["kind", "home", "place"]) && owns6(places2, c.home) && anyPlace(c.place);
@@ -30946,6 +31060,7 @@
       "chance",
       "upgraded",
       "gate_open",
+      "box_opened",
       "home_door",
       "academy_open",
       "at_war",
@@ -32869,7 +32984,7 @@
     return false;
   }
   var restOf2 = (id) => packThings[id].home ?? packThings[id].holder;
-  var rawThing = (id) => Boolean(packThings[id]?.home && !packThings[id].locked);
+  var rawThing = (id) => Boolean(packThings[id]?.home && !packThings[id].locked && !isWineStock(id));
   var lockedThings = Object.keys(packThings).filter((id) => packThings[id].locked).sort();
   function validCraftEvent(s, event) {
     if (event.verb !== "craft") return event.consumedIds === void 0;
@@ -35246,6 +35361,32 @@
     }
   }
 
+  // v2/card-game/world/press-goals.mjs
+  function migratePressGoals(world, revision) {
+    if (!Number.isSafeInteger(revision) || revision < 1 || revision >= 86) return;
+    for (const [actor2, known] of Object.entries(world.routeKnowledge || {})) {
+      if (!Array.isArray(known)) continue;
+      const replacements = [];
+      const kept = known.filter((edge) => {
+        if (!Array.isArray(edge) || edge.length !== 2 || !["greek-acharnae", "greek-attic-farm"].every((place) => edge.includes(place))) return true;
+        replacements.push([edge[0], "greek-wine-press"], ["greek-wine-press", edge[1]]);
+        return false;
+      });
+      if (replacements.length) {
+        world.routeKnowledge[actor2] = kept;
+        rememberRoutes(world, actor2, replacements);
+      }
+    }
+    for (const actor2 of Object.values(world.actors || {})) {
+      const held3 = [actor2?.want, ...Array.isArray(actor2?.under) ? actor2.under : []];
+      for (const want of held3) {
+        const step = want?.step;
+        if (want?.kind === "place" && want.target === "greek-acharnae" && step?.verb === "lay" && Array.isArray(step.items) && step.items.length === 1 && step.items[0] === "greek-grapes")
+          want.target = "greek-wine-press";
+      }
+    }
+  }
+
   // v2/card-game/legacy-saves.mjs
   var SAVE_SCHEMA = 8;
   function canBackfillPackResidents(pack, previous) {
@@ -35275,6 +35416,7 @@
       relocateAcademyResidents(s);
     const greekRevision = s.packs?.["greek-drama"]?.revision;
     if (reworked.has("greek-drama")) {
+      migratePressGoals(s, greekRevision);
       const restore = greekRevision < 43 ? releaseGreekStaples(s) : [];
       if (greekRevision < 41) {
         reconcileSingletonStock(s, "greek-bread");

@@ -15,11 +15,15 @@ const paintings = (world) =>
 const night = (world) => ({ ...world, turn: DAYLIGHT_TURNS });
 
 describe("alternate place paintings", () => {
-  it("shows today's painting everywhere no alternate condition holds", () => {
+  it("shows the starting world's paintings in each light", () => {
     expect(paintings(createWorld())).toEqual({
       ...mounted(before.day),
+      "greek-wine-press": "./assets/greek-drama/wine-press-day.webp",
+      "greek-olive-press": "./assets/greek-drama/olive-press-day.webp",
       "greek-attic-farm":
         "./assets/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+      "greek-eleusis-lower-precinct":
+        "./assets/greek-drama/underworld-door-closed-day.webp",
       "greek-north-gate":
         "./assets/greek-drama/repertoire-greek-north-gate-closed-day.webp",
       "greek-road-athens-piraeus":
@@ -34,8 +38,12 @@ describe("alternate place paintings", () => {
     });
     expect(paintings(night(createWorld()))).toEqual({
       ...mounted(before.night),
+      "greek-wine-press": "./assets/greek-drama/wine-press-night.webp",
+      "greek-olive-press": "./assets/greek-drama/olive-press-night.webp",
       "greek-attic-farm":
         "./assets/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+      "greek-eleusis-lower-precinct":
+        "./assets/greek-drama/underworld-door-closed-night.webp",
       "greek-north-gate":
         "./assets/greek-drama/repertoire-greek-north-gate-closed-night.webp",
       "greek-road-athens-piraeus":

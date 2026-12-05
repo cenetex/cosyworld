@@ -402,7 +402,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 85,
+      "revision": 86,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -834,7 +834,7 @@
           "exits": [
             "greek-eleusis-lower-precinct",
             "greek-colonus",
-            "greek-acharnae"
+            "greek-wine-press"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-attic-farm.webp",
           "seed": "The conflict of Wealth is unfolding here.",
@@ -887,11 +887,51 @@
         "greek-acharnae": {
           "name": "Acharnae Market",
           "exits": [
-            "greek-attic-farm",
+            "greek-wine-press",
             "greek-bird-wilderness"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-acharnae.webp",
           "seed": "An Attic market with a salt trader at the stall rope and a truce backed by Dicaeopolis's household."
+        },
+        "greek-wine-press": {
+          "name": "Wine Press",
+          "seed": "A timber press waits over a stone basin. Make wine here after the last wine has been consumed.",
+          "exits": [
+            "greek-acharnae",
+            "greek-attic-farm",
+            "greek-olive-press"
+          ],
+          "backdrop": "assets/greek-drama/wine-press-day.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/wine-press-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-olive-press": {
+          "name": "Olive Press",
+          "seed": "An old stone wheel crushes olives beside a timber press. Its channels lead into clay receiving vessels.",
+          "exits": [
+            "greek-wine-press"
+          ],
+          "backdrop": "assets/greek-drama/olive-press-day.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/olive-press-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
         },
         "greek-colonus": {
           "name": "Colonus Grove",
@@ -915,15 +955,62 @@
         },
         "greek-eleusis-lower-precinct": {
           "name": "Lower Precinct",
+          "seed": "A bronze door bars the steps into the underworld. Accepting the Death Curse opens it for everyone.",
           "exits": [
             "greek-eleusis",
             "greek-underworld",
             "greek-attic-farm"
           ],
-          "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+          "backdrop": "assets/greek-drama/underworld-door-closed-day.webp",
           "backdrops": [
             {
               "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                },
+                {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "holding",
+                      "item": "greek-doom-card",
+                      "role": "actor"
+                    },
+                    {
+                      "kind": "box_opened",
+                      "box": "greek-underworld"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "day"
+                },
+                {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "holding",
+                      "item": "greek-doom-card",
+                      "role": "actor"
+                    },
+                    {
+                      "kind": "box_opened",
+                      "box": "greek-underworld"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "backdrop": "assets/greek-drama/underworld-door-closed-night.webp",
               "requires": [
                 {
                   "kind": "daylight",
@@ -5489,7 +5576,7 @@
           },
           "want": {
             "kind": "place",
-            "target": "greek-acharnae",
+            "target": "greek-wine-press",
             "step": {
               "verb": "lay",
               "items": [
@@ -6202,13 +6289,13 @@
           "name": "Wine",
           "holder": "greek-courtyard",
           "art": "assets/greek-drama/wine-skin.png",
-          "home": "greek-acharnae",
+          "home": "greek-wine-press",
           "tags": [
             "drink",
             "staple"
           ],
           "locked": {
-            "by": "greek-story-aristophanes-acharnians-first",
+            "by": "greek-wine-press",
             "consumes": [
               "greek-grapes"
             ]
@@ -6219,7 +6306,13 @@
           "name": "Olive Oil",
           "holder": "greek-courtyard",
           "art": "assets/greek-drama/oil-lekythos.png",
-          "home": "greek-colonus",
+          "home": "greek-olive-press",
+          "locked": {
+            "by": "greek-olive-press",
+            "consumes": [
+              "greek-agora-olives"
+            ]
+          },
           "tags": [
             "staple"
           ],
@@ -6261,7 +6354,7 @@
           "absentReturn": true
         },
         "greek-doom-card": {
-          "name": "Doom Card",
+          "name": "Death Curse",
           "holder": "greek-tiresias",
           "seed": "A card from the hand of Tiresias. Whoever carries it is owed to the dead.",
           "art": "assets/greek-drama/doom-card.webp"
@@ -7125,9 +7218,18 @@
           "to": "greek-underworld",
           "travelerRequires": [
             {
-              "kind": "holding",
-              "item": "greek-doom-card",
-              "role": "actor"
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "holding",
+                  "item": "greek-doom-card",
+                  "role": "actor"
+                },
+                {
+                  "kind": "box_opened",
+                  "box": "greek-underworld"
+                }
+              ]
             }
           ],
           "sealed": {
@@ -8833,8 +8935,7 @@
           "effects": [
             {
               "kind": "retire_item",
-              "item": "greek-oil-flask",
-              "waitAtHome": true
+              "item": "greek-oil-flask"
             },
             {
               "kind": "set_flag",
@@ -8956,8 +9057,7 @@
           "effects": [
             {
               "kind": "retire_item",
-              "item": "greek-oil-flask",
-              "waitAtHome": true
+              "item": "greek-oil-flask"
             },
             {
               "kind": "set_flag",
@@ -16554,6 +16654,8 @@
           "greek-cithaeron-shrine",
           "greek-sicily",
           "greek-acharnae",
+          "greek-wine-press",
+          "greek-olive-press",
           "greek-jury-house",
           "greek-divine-heights",
           "greek-bird-wilderness",

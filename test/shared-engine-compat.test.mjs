@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { contentFor, sharedEngine } from "./fixtures/shared-engine.mjs";
+
+const greek = (content) => content.files["v2/card-game/packs.json"].packs.find((p) => p.id === "greek-drama");
+const door = (pack) => pack.routes.find((r) => r.to === "greek-underworld");
+const hasOpened = (node) => node?.kind === "box_opened" || Boolean(node && typeof node === "object" && Object.values(node).some(hasOpened));
+
+describe("current content in historical shared engines", () => {
+  it("retains the live door condition before rules326 and preserves the new permanent record from326", () => {
+    const source = contentFor(326), pack = greek(source);
+    const holding = { kind: "holding", item: "greek-doom-card", role: "actor" };
+    const opened = { kind: "box_opened", box: "greek-underworld" };
+    door(pack).travelerRequires = [{ kind: "any", conditions: [holding, opened] }];
+    pack.places["greek-eleusis-lower-precinct"].backdrops.push({
+      backdrop: pack.places["greek-eleusis-lower-precinct"].backdrop,
+      requires: [{ kind: "any", conditions: [holding, opened] }],
+    });
+    const old = greek(contentFor(325, structuredClone(source)));
+    const current = greek(contentFor(326, structuredClone(source)));
+    expect(hasOpened(old)).toBe(false);
+    expect(door(old).travelerRequires).toEqual([holding]);
+    expect(old.places["greek-eleusis-lower-precinct"].backdrops.at(-1).requires).toEqual([holding]);
+    expect(door(current).travelerRequires[0].conditions[1]).toEqual(opened);
+    expect(hasOpened(current)).toBe(true);
+  });
+
+  it("preserves main's named war boughs from rules322", () => {
+    const old = greek(contentFor(321)), current = greek(contentFor(322));
+    const named = current.wars.filter((war) => war.bough !== undefined);
+    expect(named.length).toBeGreaterThan(0);
+    for (const war of named) {
+      expect(old.wars.find((w) => w.id === war.id)).not.toHaveProperty("bough");
+      expect(old.items[`${war.id}-bough`].name).toBe(old.items[war.item].name);
+      expect(current.items[`${war.id}-bough`].name).toBe(war.bough);
+    }
+  });
+
+  it("loads the fuel-item engine with current content", () => {
+    expect(typeof sharedEngine(251).cardShared).toBe("function");
+  });
+
+  it("maps canonical Press recipes to their historical maker only before rules326", () => {
+    const source = contentFor(326), pack = greek(source);
+    const recipes = [
+      ["greek-wine-skin", "greek-wine-press", "greek-grapes"],
+      ["greek-oil-flask", "greek-olive-press", "greek-agora-olives"],
+    ];
+    expect(pack.items["greek-acharnae-wine"]).toBeUndefined();
+    expect(pack.items["greek-acharnae-oil"]).toBeUndefined();
+    for (const [id, place, input] of recipes) {
+      pack.items[id].home = place;
+      pack.items[id].locked = { by: place, consumes: [input] };
+    }
+    const old = greek(contentFor(325, structuredClone(source)));
+    const current = greek(contentFor(326, structuredClone(source)));
+    for (const [id] of recipes) {
+      expect(old.items[id].locked.by).toBe("greek-story-aristophanes-acharnians-first");
+      expect(old.items[id].home).toBe(pack.items[id].home);
+      expect(old.items[id].locked.consumes).toEqual(pack.items[id].locked.consumes);
+      expect(current.items[id]).toEqual(pack.items[id]);
+    }
+  });
+
+  it.each([324, 325, 326])("loads and creates a world in released engine %s", (version) => {
+    const engine = sharedEngine(version);
+    const result = JSON.parse(engine.cardShared(JSON.stringify({ op: "create", seed: 17 })));
+    expect(result.ok, result.error).toBe(true);
+    expect(result.world).toBeDefined();
+    const view = JSON.parse(engine.cardShared(JSON.stringify({ op: "view", world: result.world, actor: "vale", claimed: ["vale"], present: ["vale"] })));
+    expect(view.ok, view.error).toBe(true);
+    expect(view.actions.length).toBeGreaterThan(0);
+  });
+});

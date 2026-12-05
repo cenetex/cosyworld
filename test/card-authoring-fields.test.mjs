@@ -93,20 +93,26 @@ it("toggles the ship lane's locked card while preserving cargo alternatives and 
 });
 
 it("uses result-state labels and expected values for a switch", () => {
-  const effects = (c) => c.effects.findIndex((e) => e.waitAtHome),
-    choice = greek.pack.choices.findIndex((c) => effects(c) >= 0),
-    spot = ["choices", choice, "effects", effects(greek.pack.choices[choice])],
-    path = ["pack", ...spot, "waitAtHome"],
-    field = fieldAt(greek, path);
+  const source = structuredClone(greek);
+  const choice = source.pack.choices.findIndex(
+    (c) => c.id === "greek-return-water-jar",
+  );
+  source.pack.choices[choice].effects[0] = {
+    kind: "retire_item",
+    item: "greek-water-jar",
+    waitAtHome: true,
+  };
+  const path = ["pack", "choices", choice, "effects", 0, "waitAtHome"],
+    field = fieldAt(source, path);
   assert.equal(field.action, "Disable return to authored home");
-  const result = apply(greek, field);
+  const result = apply(source, field);
   assert.equal(fieldAt(result.source, path).value, false);
   const next = fieldAt(result.source, path);
   assert.equal(next.action, "Enable return to authored home");
-  assert.deepEqual(apply(result.source, next).source, greek);
+  assert.deepEqual(apply(result.source, next).source, source);
   assert.throws(() => authoringFieldEdit(result.source, field), /changed/);
   assert.throws(
-    () => authoringFieldEdit(greek, field, "false"),
+    () => authoringFieldEdit(source, field, "false"),
     /Enable or Disable/,
   );
 });

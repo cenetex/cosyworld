@@ -24,6 +24,8 @@ function before(world, edit = () => {}) {
     delete old.items[id];
     delete old.memories?.[id];
   }
+  for (const id of ["greek-wine-press", "greek-olive-press"])
+    delete old.memories?.[id];
   old.usedUp = old.usedUp.filter((id) => !NEW.includes(id));
   edit(old);
   return JSON.stringify(old);
@@ -48,6 +50,10 @@ describe("saves from main before the press and loom", () => {
     for (const world of loaded(before(createWorld()))) {
       expect(world.packs[PACK].revision).toBe(packDefinition(PACK).revision);
       expect(world.items["greek-press"]).toBeUndefined();
+      for (const id of ["greek-wine-press", "greek-olive-press"])
+        expect(world.memories[id]).toBeDefined();
+      expect(world.items[OIL].holder).toBe("greek-courtyard");
+      expect(world.usedUp).not.toContain(OIL);
       expect(world.items["greek-loom"].holder).toBe("greek-trachis");
       expect(world.items["greek-grapes"].holder).toBe("greek-attic-farm");
       for (const id of ["greek-loom", "greek-grapes"])
