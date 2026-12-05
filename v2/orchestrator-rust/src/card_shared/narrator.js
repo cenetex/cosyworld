@@ -31226,7 +31226,7 @@
   var WITNESS_LIMIT = 128;
   var TEXT_LIMIT = 650;
   var LANDMARK_VERBS = ["give", "trade", "threaten", "attack", "accompany", "choose", "want_met"];
-  var PLACE_MEMORY_KEYS = ["seq", "turn", "verb", "text", "mentions", "witnesses", "landmark"];
+  var PLACE_MEMORY_KEYS = ["seq", "turn", "verb", "text", "mentions", "witnesses", "landmark", "private"];
   var savedId = (id) => typeof id === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,119}$/.test(id);
   var isDeed = (entry) => !entry.generated && (entry.consequence || entry.verb === "want_met" || entry.kind === "action" && (entry.verb !== "wait" || !!entry.rest));
   function witnessesOf(world, entry) {
@@ -31245,8 +31245,7 @@
       entry.entityId,
       entry.fromLocationId,
       entry.destinationId,
-      ...entry.cast || [],
-      ...(entry.items || []).map((item) => item.id)
+      ...entry.consequence ? [] : [...entry.cast || [], ...(entry.items || []).map((item) => item.id)]
     ];
     return [...new Set(ids3)].filter((id) => profiles[id] && id !== entry.locationId).slice(0, MENTION_LIMIT);
   }
@@ -31265,7 +31264,8 @@
       text: `${entry.speaker}: ${entry.text}`.slice(0, TEXT_LIMIT),
       mentions: mentionsOf(entry),
       witnesses,
-      landmark: !!entry.consequence || LANDMARK_VERBS.includes(entry.verb)
+      landmark: !!entry.consequence || LANDMARK_VERBS.includes(entry.verb),
+      private: !!entry.consequence
     });
     trimPlace(records);
   }
@@ -31282,11 +31282,11 @@
   function memoryOf(world, id) {
     const kind = profiles[id]?.kind;
     if (kind === "avatar") return witnessedBy(world, id);
-    if (kind === "location")
-      return placeRecords(world).filter((r) => r.place === id || r.mentions.includes(id));
-    return placeRecords(world).filter((r) => r.mentions.includes(id));
+    const open = placeRecords(world).filter((r) => !r.private);
+    if (kind === "location") return open.filter((r) => r.place === id || r.mentions.includes(id));
+    return open.filter((r) => r.mentions.includes(id));
   }
-  var validRecord = (world, r) => r && typeof r === "object" && !Array.isArray(r) && Object.keys(r).length === PLACE_MEMORY_KEYS.length && PLACE_MEMORY_KEYS.every((key2) => Object.hasOwn(r, key2)) && Number.isSafeInteger(r.seq) && r.seq > 0 && r.seq <= world.eventSeq && Number.isSafeInteger(r.turn) && r.turn >= 0 && r.turn <= world.turn && typeof r.text === "string" && r.text.trim().length > 0 && r.text.length <= TEXT_LIMIT && !/[\u0000-\u001f\u007f]/u.test(r.text) && Array.isArray(r.mentions) && r.mentions.length <= MENTION_LIMIT && r.mentions.every(savedId) && new Set(r.mentions).size === r.mentions.length && Array.isArray(r.witnesses) && r.witnesses.length > 0 && r.witnesses.length <= WITNESS_LIMIT && r.witnesses.every(savedId) && new Set(r.witnesses).size === r.witnesses.length && (r.verb === null || savedId(r.verb)) && typeof r.landmark === "boolean";
+  var validRecord = (world, r) => r && typeof r === "object" && !Array.isArray(r) && Object.keys(r).length === PLACE_MEMORY_KEYS.length && PLACE_MEMORY_KEYS.every((key2) => Object.hasOwn(r, key2)) && Number.isSafeInteger(r.seq) && r.seq > 0 && r.seq <= world.eventSeq && Number.isSafeInteger(r.turn) && r.turn >= 0 && r.turn <= world.turn && typeof r.text === "string" && r.text.trim().length > 0 && r.text.length <= TEXT_LIMIT && !/[\u0000-\u001f\u007f]/u.test(r.text) && Array.isArray(r.mentions) && r.mentions.length <= MENTION_LIMIT && r.mentions.every(savedId) && new Set(r.mentions).size === r.mentions.length && Array.isArray(r.witnesses) && r.witnesses.length > 0 && r.witnesses.length <= WITNESS_LIMIT && r.witnesses.every(savedId) && new Set(r.witnesses).size === r.witnesses.length && (r.verb === null || savedId(r.verb)) && typeof r.landmark === "boolean" && typeof r.private === "boolean";
   function validPlaceMemory(world) {
     const memory = world.placeMemory;
     if (memory === void 0) return true;
