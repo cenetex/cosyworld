@@ -2940,15 +2940,6 @@
       open: !entry.when?.length || Boolean(person && conditionsMet(world, person.packId, entry.when))
     }));
   }
-  function stagedChoices(world, id) {
-    const entries = stagedWants(world, id);
-    const spear = packPeople[id]?.watchItem;
-    if (!spear) return entries;
-    const armed = world.items[spear]?.holder === id;
-    return entries.filter(
-      ({ want: want2 }) => armed ? want2.target !== spear && want2.step?.verb !== "give" : want2.target === spear
-    );
-  }
   var wantOf = (world, id) => world.actors?.[id]?.want || followBecome(world, authoredWant(id));
   var callWords = (want2, name) => `call the ship: hold ${name("cloth")} at ${name(want2.target)} while ${name("lamp")} burns on the ground there`;
   function met(world, id, want2) {
@@ -3136,23 +3127,14 @@
       ({ open, want: want2 }) => open && want2.step?.verb === "give" && itemCopies(want2.target).some((id) => s.items[id]?.holder === actor) && entityActive(s, want2.step.to)
     )?.want;
   }
-  function watchDrink(s, actor) {
-    return packPeople[actor]?.watchItem && stagedWants(s, actor).find(
-      ({ open, want: want2 }) => open && want2.step?.verb === "eat"
-    )?.want;
-  }
   function watchExchange(s, actor, actions, willing, conflict) {
     const id = packPeople[actor]?.watchItem;
     if (!id) return null;
     const delivery = watchDelivery(s, actor);
     if (delivery) return actions.find((a) => a.kind === "give" && a.target === delivery.step.to && itemCopies(delivery.target).includes(a.item) && willing(s, a));
-    const handoff = packPeople[actor].wants?.find(({ want: want2 }) => want2.step?.verb === "give");
-    const pickup = handoff && actions.find(
-      (a) => a.kind === "take" && itemCopies(handoff.want.target).includes(a.item)
-    );
-    if (pickup) return pickup;
     const item = s.items[id];
-    if (item?.holder === actor && watchDrink(s, actor)) {
+    if (s.actors[actor].want?.step?.verb === "eat") {
+      if (item?.holder !== actor) return null;
       return actions.find(
         (a) => a.kind === "give" && a.item === id && packPeople[a.target]?.watchItem === id && !s.actors[a.target].sleeping && s.peaceUntil[a.target] <= s.turn && !conflict(s, a.target) && willing(s, a)
       );
@@ -3174,7 +3156,7 @@
     const roster = watchRoster();
     return roster.filter(([id, guard]) => {
       const a = s.actors[id], item = s.items[guard.watchItem];
-      return a && item && (watchDelivery(s, id)?.step.to && s.actors[watchDelivery(s, id).step.to]?.place === a.place || item.holder === a.place && item.yieldedBy !== id || item.holder === id && watchDrink(s, id) && roster.some(
+      return a && item && (watchDelivery(s, id)?.step.to && s.actors[watchDelivery(s, id).step.to]?.place === a.place || item.holder === a.place && item.yieldedBy !== id || item.holder === id && a.want?.step?.verb === "eat" && roster.some(
         ([other]) => other !== id && s.actors[other]?.place === a.place
       ));
     }).map(([id]) => id).sort();
@@ -3183,6 +3165,7 @@
     for (const [id, guard] of watchRoster()) {
       const a = s.actors[id];
       if (!a || a.fate) continue;
+      const item = s.items[guard.watchItem];
       const stages = guard.wants ?? [];
       const targets = stages.flatMap((entry) => itemCopies(entry.want.target));
       const drink = stages.find((entry) => entry.want.step?.verb === "eat")?.want.target;
@@ -3192,16 +3175,17 @@
         (key2) => hands?.[key2] === id && s.items[key2]?.holder !== id
       ))
         a.homeward = true;
-      if (hands && a.want && !targets.some(
+      if (hands && !targets.some(
         (key2) => hands[key2] !== (s.actors[s.items[key2]?.holder] ? s.items[key2].holder : void 0)
-      ))
+      ) && !(a.want?.target === guard.watchItem && item?.watchClaim !== id))
         continue;
-      if (hands && !entityActive(s, id)) continue;
-      const eligible = stagedChoices(s, id);
+      if (!entityActive(s, id)) continue;
+      const eligible = stagedWants(s, id);
       if (a.want && eligible.some((entry) => entry.open && sameQuest(a.want, entry.want)))
         continue;
       const next = stagedNext(s, id);
-      setWant(a, next);
+      if (next || eligible.some((entry) => a.want && sameQuest(a.want, entry.want)))
+        setWant(a, next);
     }
   }
   function walkingWatch(s, actor) {
@@ -3212,7 +3196,7 @@
     if (s.items[guard.watchItem]?.watchClaim === actor) return true;
     if (!guard.homeWhen || hops(guard.home, guard.homeWhen.place) <= 3)
       return false;
-    return Boolean(watchDrink(s, actor));
+    return a.homeward || a.want?.step?.verb === "eat" && itemCopies(a.want.target).some((id) => s.items[id]?.holder === actor);
   }
 
   // v2/card-game/faction.mjs
@@ -3488,7 +3472,7 @@
     const next = resident2?.homeWhen;
     if (world && next && conditionsMet(world, resident2.packId, next.requires, id)) {
       const friend = world.actors[next.withActor]?.place;
-      return watchDrink(world, id)?.step.at ?? world.actors[id].want?.step?.at ?? (friend && friend !== resident2.home ? friend : next.place);
+      return world.actors[id].want?.step?.at ?? (friend && friend !== resident2.home ? friend : next.place);
     }
     const court = world && rivalries().find((r) => r.guard === id && !kingOf(world, r))?.place;
     if (court) return court;
@@ -4120,7 +4104,7 @@
     const fallback = crown && !(previous && questTerms(crown) === questTerms(previous)) && !questMet(s, id, crown, null, null) ? crown : null;
     if (!packPeople[id]?.wants && !residentForm(s, id)?.want) return fallback;
     const day = Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
-    const entries = stagedChoices(s, id).filter(
+    const entries = stagedWants(s, id).filter(
       ({ open, want: want2 }) => open && (!want2.minTrust || Object.entries(s.actors[id].trust || {}).some(
         ([who, trust]) => trust >= want2.minTrust && controlledByHuman(s, who)
       )) && validTarget(s, want2.kind, want2.target) && !lostOf(s, want2) && !(previous && questTerms(heldWant(s, want2)) === questTerms(previous)) && !questMet(s, id, heldWant(s, want2), null, null)
@@ -4490,7 +4474,7 @@
     }
     for (const id of Object.keys(s.actors).sort()) {
       const want2 = s.actors[id].want;
-      if (want2 && want2.step?.verb !== "call" && !elysiumResidentAnchored(s, id) && !packPeople[id]?.watchItem && !api.player(id) && !humanAvatarIds.includes(id) && entityActive(s, id) && !accepted(s, id) && s.turn - stallStart(s, id, want2, api) >= STALL_TURNS && !asleep(s, id, want2, api))
+      if (want2 && want2.step?.verb !== "call" && !elysiumResidentAnchored(s, id) && !api.player(id) && !humanAvatarIds.includes(id) && entityActive(s, id) && !accepted(s, id) && s.turn - stallStart(s, id, want2, api) >= STALL_TURNS && !asleep(s, id, want2, api))
         giveUp(s, id, api);
     }
   }
@@ -13148,10 +13132,9 @@
     const exchange = watchExchange(s, actor, acts, expects, standoffFor);
     if (exchange) return { action: exchange };
     if (!met2 && walksHome(s, actor)) return settled ? idle() : homeStep();
-    const mealWant = watchDrink(s, actor) || want2;
     const meal = acts.find(
       (a) => a.kind === "eat" && (() => {
-        const w = mealWant;
+        const w = wantOf2(s, actor);
         return Boolean(
           w?.step?.verb === "eat" && matchesWantedItem(w, a.item) && (w.step.with ?? null) === (a.target ?? null) && (!w.step.at || w.step.at === here)
         );
@@ -13221,7 +13204,6 @@
       (x, y) => valueOf(s, actor, x.item) - valueOf(s, actor, y.item) || x.item.localeCompare(y.item)
     );
     if (!actorIds3.includes(owner2)) {
-      if (s.items[top].yieldedBy === actor) return idle();
       if (stagedWants(s, actor).some((entry) => entry.want.minTrust)) return idle();
       const take = find("take", (a) => a.item === top) || find("take", (a) => a.item === item);
       if (take) return { action: take };
@@ -14133,6 +14115,40 @@
     }
   }
 
+  // card-content:v2/card-game/merged-avatars.json
+  var merged_avatars_default = globalThis.cardContent.files["v2/card-game/merged-avatars.json"];
+
+  // v2/card-game/world/merged-avatars.mjs
+  function rename(value, map, targets) {
+    if (typeof value === "string") return map.get(value) ?? value;
+    if (Array.isArray(value)) {
+      const out2 = value.map((v) => rename(v, map, targets));
+      return out2.filter((v, i) => !targets.has(v) || out2.indexOf(v) === i);
+    }
+    if (!value || typeof value !== "object") return value;
+    const out = {};
+    for (const [key2, v] of Object.entries(value)) {
+      const to = map.get(key2) ?? key2;
+      if (!Object.hasOwn(out, to)) out[to] = rename(v, map, targets);
+    }
+    return out;
+  }
+  function mergeAvatars(s, merges = merged_avatars_default, people2 = packPeople) {
+    const pairs = Object.entries(merges ?? {}).filter(
+      ([old, to]) => old !== to && !people2[old] && people2[to] && s.actors?.[old] && !s.actors[to]
+    );
+    if (!pairs.length) return [];
+    const map = new Map(pairs.sort(([a], [b]) => a < b ? -1 : 1));
+    const targets = new Set(map.values());
+    Object.assign(s, rename({ ...s }, map, targets));
+    for (const to of targets) {
+      const a = s.actors[to];
+      delete a.trust?.[to];
+      if (people2[to].exile && !Object.hasOwn(a, "exile")) a.exile = null;
+    }
+    return [...targets].sort();
+  }
+
   // v2/card-game/world/greek-paperwork.mjs
   var LINEN = "greek-story-euripides-trojan-women-object";
   var HEARD = [
@@ -14259,6 +14275,7 @@
       delete a?.companion;
       delete a?.actedAt;
     }
+    mergeAvatars(s);
     installPacks2(s);
     forgetGoneResidents(s);
     extendPackRecords(s);
@@ -14326,8 +14343,8 @@
             s.actors[friend].trust[id] ??= packEntity(friend).bonds[id];
           }
         }
+        settleWatchWants(s);
       }
-      if (greekRevision < 93) settleWatchWants(s);
       if (greekRevision < 85) reconcileScyllaLanes(s);
     }
     forgetPlaceCards(s, leftHome);
