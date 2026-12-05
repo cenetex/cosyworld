@@ -1,18 +1,34 @@
-import { afterEach, expect, it } from "vitest";
-import "./helpers/still-cast.mjs";
-import { createWorld, plan } from "../v2/card-game/world.mjs";
-import { installWants, stagedNext } from "../v2/card-game/want.mjs";
-import { packDefinitions, packPeople } from "../v2/card-game/pack-registry.mjs";
-import { act, lifeFor, lifeIn } from "./helpers/play.mjs";
+import { afterEach, expect, it, vi } from "vitest";
 
-const R = "greek-ismene",
-  home = "greek-sanctuary",
-  next = "greek-palace",
-  other = "greek-creon",
-  thing = "greek-figs";
+vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
+  const real = await importOriginal();
+  const { companyPacks } = await import("./helpers/company-world.mjs");
+  return {
+    default: {
+      ...real.default,
+      packs: [...real.default.packs, ...companyPacks],
+    },
+  };
+});
+
+await import("./helpers/still-cast.mjs");
+const { createWorld, plan } = await import("../v2/card-game/world.mjs");
+const { installWants, stagedNext } = await import("../v2/card-game/want.mjs");
+const { packDefinitions, packPeople } = await import(
+  "../v2/card-game/pack-registry.mjs"
+);
+const { act, lifeFor, lifeIn } = await import("./helpers/play.mjs");
+
+const PACK = "co-home",
+  R = "co-ann",
+  home = "co-a",
+  next = "co-b",
+  other = "co-bo",
+  thing = "co-key";
 const saved = packPeople[R].wants;
 afterEach(() => {
-  packPeople[R].wants = saved;
+  if (saved === undefined) delete packPeople[R].wants;
+  else packPeople[R].wants = saved;
 });
 lifeIn(false);
 const item = (target, minTrust) => ({
@@ -23,10 +39,11 @@ const place = (target, minTrust) => ({
 });
 const world = (...wants) => {
   packPeople[R].wants = wants;
-  const s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
+  const s = createWorld({ seed: 1 });
   s.actors.vale.place = home;
-  s.packs["greek-drama"].met[R] = 0;
-  s.packs["greek-drama"].met[other] = 0;
+  s.items[thing].holder = home;
+  s.packs[PACK].met[R] = 0;
+  s.packs[PACK].met[other] = 0;
   return s;
 };
 const trust = (s) => s.actors[R].trust.vale;
@@ -125,7 +142,7 @@ it("credits nobody when the want was met before the play", () => {
 });
 
 it("credits the player once when a pack choice takes the gift that lays the thing", () => {
-  const pack = packDefinitions.find((p) => p.id === "greek-drama");
+  const pack = packDefinitions.find((p) => p.id === PACK);
   const choices = pack.choices;
   pack.choices = [
     ...choices,
