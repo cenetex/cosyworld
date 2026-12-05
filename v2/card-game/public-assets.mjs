@@ -174,7 +174,6 @@ const files = [
   ...rarityPortraitAssets,
   "tiresias-art.mjs",
   "oedipus-art.mjs",
-  ...oedipusPoseAssets,
   "player-fate-art.mjs",
   tiresiasRoadPortrait,
   ...playerFateArtAssets,
@@ -565,7 +564,7 @@ const files = [
     "water-jar",
   ].map((id) => `assets/greek-drama/${id}.svg`),
 ];
-for (const file of [...packMediaFiles, ...stageAmbienceAssets, ...tiresiasPortraitAssets])
+for (const file of [...packMediaFiles, ...stageAmbienceAssets, ...tiresiasPortraitAssets, ...oedipusPoseAssets])
   if (!files.includes(file)) files.push(file);
 for (const { art } of arcana.cards)
   if (art && !files.includes(art)) files.push(art);

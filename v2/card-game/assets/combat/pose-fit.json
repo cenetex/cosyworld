@@ -59,6 +59,42 @@
     "drop": 0.021,
     "scale": 1.28
   },
+  "assets/combat/greek-theban-guard-attack.webp": {
+    "drop": -0.013,
+    "scale": 1
+  },
+  "assets/combat/greek-theban-guard-hit.webp": {
+    "drop": -0.016,
+    "scale": 1
+  },
+  "assets/combat/greek-theban-guard-guard.webp": {
+    "drop": -0.018,
+    "scale": 1
+  },
+  "assets/combat/greek-attic-guard-attack.webp": {
+    "drop": -0.014,
+    "scale": 1
+  },
+  "assets/combat/greek-attic-guard-hit.webp": {
+    "drop": -0.01,
+    "scale": 1
+  },
+  "assets/combat/greek-attic-guard-guard.webp": {
+    "drop": -0.025,
+    "scale": 1
+  },
+  "assets/combat/greek-argive-guard-hit.webp": {
+    "drop": -0.01,
+    "scale": 1
+  },
+  "assets/combat/greek-argive-guard-guard.webp": {
+    "drop": -0.01,
+    "scale": 1
+  },
+  "assets/combat/greek-oedipus-guard-attack.webp": {
+    "drop": 0.012,
+    "scale": 1
+  },
   "assets/combat/greek-baker-attack.webp": {
     "drop": 0.034,
     "scale": 1
@@ -233,14 +269,6 @@
   },
   "assets/combat/greek-quay-host-guard.webp": {
     "drop": 0.016,
-    "scale": 1
-  },
-  "assets/combat/greek-colonus-keeper-attack.webp": {
-    "drop": 0.051,
-    "scale": 1
-  },
-  "assets/combat/greek-colonus-keeper-guard.webp": {
-    "drop": 0.033,
     "scale": 1
   },
   "assets/combat/greek-marathon-keeper-attack.webp": {
@@ -558,5 +586,33 @@
   "assets/combat/greek-guard-oedipus-spear-hit.webp": {
     "drop": -0.01,
     "scale": 1.208
+  },
+  "assets/greek-drama/oedipus-king-attack.png": {
+    "drop": -0.043,
+    "scale": 1
+  },
+  "assets/greek-drama/oedipus-king-guard.png": {
+    "drop": -0.033,
+    "scale": 1
+  },
+  "assets/greek-drama/oedipus-king-hit.png": {
+    "drop": -0.017,
+    "scale": 1
+  },
+  "assets/greek-drama/oedipus-blind-attack.png": {
+    "drop": 0.011,
+    "scale": 1
+  },
+  "assets/greek-drama/oedipus-exile-attack.png": {
+    "drop": 0.093,
+    "scale": 1
+  },
+  "assets/greek-drama/oedipus-exile-guard.png": {
+    "drop": 0.011,
+    "scale": 1
+  },
+  "assets/greek-drama/oedipus-exile-hit.png": {
+    "drop": 0.014,
+    "scale": 1
   }
 }
