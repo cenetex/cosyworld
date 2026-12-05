@@ -28925,6 +28925,10 @@
   var loadOf = (s, id) => 1 + (s.items.cloth.holder === id ? 1 : 0);
 
   // v2/card-game/world/watch.mjs
+  var held = (person, conditions) => (conditions || []).filter((c) => c.kind === "holding" && c.actor === person).map((c) => c.item);
+  var homeLures = (person) => held(person, packPeople[person]?.homeWhen?.requires);
+  var keptByOffice = (s, owner2, id) => packPeople[owner2]?.watchItem === id && s.items[id]?.holder === owner2;
+  var officePrice = (owner2, give) => homeLures(owner2).some((lure) => itemCopies(lure).includes(give));
   function watchDestination(s, actor2) {
     const id = packPeople[actor2]?.watchItem;
     if (!id || s.items[id]?.watchClaim !== actor2 || !entityActive(s, id))
@@ -29039,8 +29043,8 @@
     return null;
   }
   function factionMood(s, f) {
-    const held2 = holder(s, f.want), seen = placeOf(s, f.forbids), spots = stands(s, f);
-    const wantHeld = held2 === null || usedUp(s, f.want) || membersOf(s, f).includes(held2) || !s.actors[held2] && (spots.includes(held2) || rests(f.want).includes(held2) || f.posts.some((post) => post.from === held2 || post.to === held2));
+    const held3 = holder(s, f.want), seen = placeOf(s, f.forbids), spots = stands(s, f);
+    const wantHeld = held3 === null || usedUp(s, f.want) || membersOf(s, f).includes(held3) || !s.actors[held3] && (spots.includes(held3) || rests(f.want).includes(held3) || f.posts.some((post) => post.from === held3 || post.to === held3));
     const home = f.posts[0] ? [f.posts[0].from, f.posts[0].to] : [];
     const forbiddenAt = seen !== null && (spots.includes(seen) || home.includes(seen)) ? seen : null;
     const troubleAt = troubleSpot(s, f);
@@ -29302,9 +29306,9 @@
   var LISTENER_FROM = "quest:listener:";
   var fetching = (w) => w.from?.startsWith(LISTENER_FROM) === true;
   var slotsUsed = (a) => {
-    const held2 = heldOf(a);
-    const fetches = held2.filter(fetching).length;
-    return held2.length - fetches + (fetches ? 1 : 0) + tarotsHeld(a);
+    const held3 = heldOf(a);
+    const fetches = held3.filter(fetching).length;
+    return held3.length - fetches + (fetches ? 1 : 0) + tarotsHeld(a);
   };
   var questsOf = (s, id) => heldOf(s.actors[id]);
   var closedKey = questTerms;
@@ -29315,9 +29319,9 @@
     return a.want;
   }
   function releaseQuest(a, want) {
-    const held2 = heldOf(a).filter((w) => w !== want);
-    a.want = held2[0] ?? null;
-    if (held2.length > 1) a.under = held2.slice(1);
+    const held3 = heldOf(a).filter((w) => w !== want);
+    a.want = held3[0] ?? null;
+    if (held3.length > 1) a.under = held3.slice(1);
     else delete a.under;
   }
   var MAX_CLOSED = 64;
@@ -29515,9 +29519,9 @@
   function validUnder(s, id) {
     const a = s.actors[id];
     if (a.under === void 0) return true;
-    const held2 = heldOf(a);
+    const held3 = heldOf(a);
     return Boolean(
-      humanAvatarIds.includes(id) && Array.isArray(a.under) && a.want && a.under.length >= 1 && slotsUsed(a) <= MAX_HELD && a.under.every((w) => validQuest(s, id, w)) && new Set(held2.map(closedKey)).size === held2.length
+      humanAvatarIds.includes(id) && Array.isArray(a.under) && a.want && a.under.length >= 1 && slotsUsed(a) <= MAX_HELD && a.under.every((w) => validQuest(s, id, w)) && new Set(held3.map(closedKey)).size === held3.length
     );
   }
   function validClosed(s, a) {
@@ -31900,10 +31904,10 @@
   function checkPlace(place) {
     if (!validPlace(place)) throw new Error("Choose a lamp location.");
   }
-  function burning({ held: held2 = false, grounded = false }) {
-    if (typeof held2 !== "boolean" || typeof grounded !== "boolean" || held2 && grounded)
+  function burning({ held: held3 = false, grounded = false }) {
+    if (typeof held3 !== "boolean" || typeof grounded !== "boolean" || held3 && grounded)
       throw new Error("Choose one physical lamp position.");
-    return held2 || grounded;
+    return held3 || grounded;
   }
   function filledLampRoomFuel(place) {
     checkPlace(place);
@@ -31914,10 +31918,10 @@
       throw new Error("Expected released lamp fuel between zero and twelve.");
     return { ...filledLampRoomFuel(place), fuelRooms: Math.ceil(fuel / 4) };
   }
-  function settleLampRoomFuel(state, { place, held: held2 = false, grounded = false }) {
+  function settleLampRoomFuel(state, { place, held: held3 = false, grounded = false }) {
     if (!validLampRoomFuel(state)) throw new Error("Invalid lamp room fuel.");
     checkPlace(place);
-    const burns = burning({ held: held2, grounded });
+    const burns = burning({ held: held3, grounded });
     const counted = state.fuelPlace === place && state.fuelVisit;
     const spent = burns && !counted && state.fuelRooms > 0;
     const fuelRooms = state.fuelRooms - Number(spent);
@@ -34183,7 +34187,7 @@
   var needed = (s, actor2, item) => bundle(s, item).some((id) => matchesWantedItem(wantOf2(s, actor2), id));
   var humanHeld = (s, id) => controlledByHuman(s, id) || residentAvatar(s, id) && heldByHuman(s, id);
   function willingToGive(s, owner2, item, recipient = null) {
-    return !humanHeld(s, owner2) && recipient !== null && !keepsElysiumToken(owner2, item) && !resentment(s, owner2, recipient) && !hostile(s, owner2, recipient) && !needed(s, owner2, item) && giftDecision(s, owner2, item, recipient).accepted;
+    return !humanHeld(s, owner2) && recipient !== null && !keepsElysiumToken(owner2, item) && !keptByOffice(s, owner2, item) && !resentment(s, owner2, recipient) && !hostile(s, owner2, recipient) && !needed(s, owner2, item) && giftDecision(s, owner2, item, recipient).accepted;
   }
   function tradePossible(s, actor2, give, receive, known = knownActors) {
     const other = s.items[receive]?.holder;
@@ -34194,6 +34198,8 @@
   }
   function tradeWilling(s, actor2, give, receive) {
     const other = s.items[receive].holder;
+    if (keptByOffice(s, other, receive))
+      return !hostile(s, other, actor2) && officePrice(other, give);
     return !needed(s, other, receive) && !hostile(s, other, actor2) && (needed(s, other, give) || tradeDecision(s, actor2, give, receive).accepted);
   }
   function canTrade(s, actor2, give, receive, known = knownActors) {
@@ -34819,10 +34825,10 @@
       if (!s.actors?.[id] || !dormant(s, id)) continue;
       Object.assign(s.actors[id], { place: person.place, crossed: 0, lastTalk: -9 });
       for (const pack of Object.values(s.packs || {})) delete pack?.met?.[id];
-      for (const [item, held2] of Object.entries(s.items || {})) {
-        if (held2?.holder !== id) continue;
-        if (packThings[item]?.holder === id) held2.history = [];
-        else held2.holder = packThings[item]?.holder ?? person.place;
+      for (const [item, held3] of Object.entries(s.items || {})) {
+        if (held3?.holder !== id) continue;
+        if (packThings[item]?.holder === id) held3.history = [];
+        else held3.holder = packThings[item]?.holder ?? person.place;
       }
     }
   }

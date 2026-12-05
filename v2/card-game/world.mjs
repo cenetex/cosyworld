@@ -78,7 +78,7 @@ import {
   validMotives,
 } from "./motives.mjs";
 import { newMemories, rememberEvent, validMemories } from "./memory.mjs";
-import { changeWatchHolder, finishWatchDefeat, localWatchExchanges, settleWatchWants, validWatchItem, walkingWatch, watchExchange } from "./world/watch.mjs";
+import { changeWatchHolder, finishWatchDefeat, keptByOffice, localWatchExchanges, settleWatchWants, validWatchItem, walkingWatch, watchExchange } from "./world/watch.mjs";
 import { activeWeapon, applyHeldChoice, chooseHeldItem, handSnapshot, settleHeldItems, validHeldItems } from "./held-item.mjs";
 import {
   installKnowledge,
@@ -1216,6 +1216,7 @@ export function legalActions(s, actor = currentActor(s)) {
       actorIds.includes(item.holder) &&
       item.holder !== actor &&
       !keepsElysiumToken(item.holder, id) &&
+      !keptByOffice(s, item.holder, id) &&
       hasSpace(s, actor, id)
     ) {
       const owner = item.holder;
