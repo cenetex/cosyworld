@@ -1074,7 +1074,7 @@ export function legalActions(s, actor = currentActor(s)) {
   const tradePartners = new Set(
     payments.length ? company.filter((other) => !humanHeld(s, other)) : [],
   );
-  const tradeGoods = ids.filter((id) => tradePartners.has(s.items[id].holder));
+  const tradeGoods = ids.filter((id) => tradePartners.has(s.items[id].holder) && entityActive(s, id));
   for (const give of payments)
     for (const receive of tradeGoods) {
       if (!tradePossible(s, actor, give, receive)) continue;

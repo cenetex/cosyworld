@@ -29,6 +29,10 @@ const BECOMES_SINCE = 298;
 const LAST_WALK_SINCE = 300;
 const MUTE_MOVEMENT_SINCE = 308;
 const PROPHECY_PERCENT_SINCE = 309;
+const ACTOR_LISTS_SINCE = 316;
+const RIVALS_SINCE = 317;
+const listed = (node) => Array.isArray(node?.actors) ||
+  (node && typeof node === "object" && Object.values(node).some(listed));
 const unbecome = (pack) => {
   const avatars = Object.values(pack.avatars || {});
   for (const id of avatars.flatMap((a) => (a.poses || []).map((pose) => pose.becomes)).filter(Boolean))
@@ -121,6 +125,9 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
       if (version < DOOM_CARD_SINCE) delete a.doomCard;
     }
     if (version < ROAMING_SINCE && pack.recital) pack.avatars[pack.recital.actor].roamingQuest = "latest-completion";
+    if (version < ACTOR_LISTS_SINCE && pack.routes) pack.routes = pack.routes.filter((r) => !listed(r));
+    if (version < RIVALS_SINCE)
+      for (const faction of Object.values(pack.factions || {})) delete faction.rivals;
     if (version < GUARD_FIELDS_SINCE)
       for (const faction of Object.values(pack.factions || {}))
         for (const key of ["guard", "posts", "want", "forbids"]) delete faction[key];

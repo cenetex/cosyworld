@@ -143,6 +143,7 @@ describe("the temporary ringing path to Forest Clearing", () => {
     // Pip wants the station and carries the ringing bell there.
     s.actors.moth.want = newWant("place", "station", s.turn);
     delete s.actors.moth.metTurn;
+    delete s.actors.moth.dwellUntil;
     const stale = cardPlay(s, ["clearing"]).action;
     s = act(s, "wait");
     expect(s.actors.moth.place).toBe("station");

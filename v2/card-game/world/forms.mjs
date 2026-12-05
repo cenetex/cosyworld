@@ -41,6 +41,11 @@ function swapIds(v, from, to) {
 function swapActors(s, from, to) {
   swapIds(s, from, to);
   for (const row of s.conversations || []) row.actors.sort();
+  for (const e of s.log || []) {
+    if (typeof e.wantKey !== "string") continue;
+    const [actor, kind, target, ...rest] = e.wantKey.split(":");
+    e.wantKey = [swapped(actor, from, to), kind, swapped(target, from, to), ...rest].join(":");
+  }
 }
 
 function become(s, from, to) {

@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 78,
+  "revision": 79,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -2725,6 +2725,10 @@
           "traveler_is(actors=fate-blind|fate-death|fate-mute|fate-exile|fate-raving|fate-mad|greek-tiresias)"
         ],
         "follows": "live",
+        "seal": {
+          "kind": "place",
+          "target": "greek-fates-terrace"
+        },
         "prerequisites": {}
       },
       {

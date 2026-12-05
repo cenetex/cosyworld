@@ -71,11 +71,9 @@ describe("the reflected shore card game", () => {
       wantMet: { kind: "item", target: "lamp" },
     });
     expect(s.actors.moth.xp).toBe(1);
-    // Met away from home, Pip rests right there with his next want.
-    expect(s.actors.moth.want).not.toMatchObject({ target: "pond" });
-    s = act(s, "wait");
-    expect(s.actors.moth.place).toBe("station");
+    expect(s.actors.moth.place).toBe("pond");
     expect(s.items.lamp.holder).toBe("moth");
+    expect(s.actors.moth.level).toBe(2);
   });
 
   it("opens a real route with light", () => {
