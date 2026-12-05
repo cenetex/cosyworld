@@ -46,7 +46,7 @@ import {
   humanPresent,
   controlledByHuman,
 } from "../human-cast.mjs";
-import { guardOf, guardableList, wayLifted } from "../resident-guard.mjs";
+import { guardOf, guardableList, wayLifted, isGate } from "../resident-guard.mjs";
 import { factionLock, factions } from "../faction.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { goalsOf, MOST_GOALS } from "./lock-goals.mjs";
@@ -419,7 +419,7 @@ export function goalsFor(s, def, actor) {
       if (guard)
         return [
           wantOf(s, def, actor) ??
-            factionLock(s, guard, def.guard.post, def.guard.beyond, actor) ?? {
+            (isGate(def.at, def.id) ? null : factionLock(s, guard, def.guard.post, def.guard.beyond, actor)) ?? {
               kind: "person",
               target: guard,
             },

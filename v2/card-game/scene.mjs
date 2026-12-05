@@ -1,4 +1,4 @@
-import { currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, guardOf, isGuardable, locationWeather, expressionOf, nativeDisclosure, sceneChanges, listenerDeal, listenerOffer, isLegacyElysiumLine } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, expressionOf, nativeDisclosure, sceneChanges, listenerDeal, listenerOffer, isLegacyElysiumLine } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
@@ -22,10 +22,6 @@ export const lampLitHere = (world, place) =>
 // A place's state backdrops name saved conditions; the first that holds wins
 // (#1600, #1620). Pack places test them in their own pack, hub places such as
 // the lit or doused attic in the forest rules.
-const unguarded = (world, c) =>
-  c.kind === "gate_open" &&
-  isGuardable(c.from, c.to) &&
-  !guardOf(world, c.from, c.to);
 function stateBackdrop(world, id) {
   const pack = packPlaces[id];
   const place = pack || places[id];
@@ -35,7 +31,7 @@ function stateBackdrop(world, id) {
       ? conditionsMet(
           world,
           pack.packId,
-          b.requires.filter((c) => !unguarded(world, c)),
+          b.requires,
         )
       : b.requires.every((c) => conditionMet(world, c, null)),
   );
@@ -106,6 +102,7 @@ export function residentPose(world, id, listenerOffering = true) {
   const resident = packPeople[id] ?? people[id];
   const place = world?.actors?.[id]?.place;
   if (!resident?.poses || !place) return null;
+  if (resident.watchItem && world.standoffs && standoffFor(world, id) && heldItem(world, id) !== resident.watchItem) return null;
   const holds = (requires) =>
     resident.packId
       ? conditionsMet(world, resident.packId, requires)

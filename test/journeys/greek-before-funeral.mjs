@@ -45,6 +45,7 @@ const errands = [
     { at: "writ" },
     { walk: "gate" },
     { kind: "give", item: "greek-creon-writ", target: "greek-guard" },
+    { waitForWay: "greek-battlefield" },
     { at: "opened" },
 ];
 export const greekBeforeFuneral = {

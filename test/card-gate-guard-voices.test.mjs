@@ -1,6 +1,6 @@
 // Rules 100 and #2238: what the voices at the Theban gate are told about it
 // follows the Guard, from both sides. Guarded, it is shut; with the guard
-// away from his post, or the bar lifted by the decree or writ, it is open.
+// away from his post, it is open.
 // The narrator bundle Rust runs tells the same as the browser narrative.
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
@@ -41,7 +41,7 @@ const SIDES = [
   [GATE, FIELD, "The way to The Exposed Battlefield is"],
   [FIELD, GATE, "The way to Theban City Gate is"],
 ];
-const OPEN = { guarded: false, away: true, lifted: true };
+const OPEN = { guarded: false, away: true, lifted: false };
 
 describe("the voices at the Theban gate", () => {
   for (const [state, open] of Object.entries(OPEN))

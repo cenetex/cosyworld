@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { exits } from "../v2/card-game/world.mjs";
 import { reload } from "./helpers/play.mjs";
 import { openDoorStart, theseusBough, traveler } from "./helpers/open-door.mjs";
@@ -19,6 +20,7 @@ const ends = [
 describe("the Athenian roads", () => {
   it("are open from every end, whatever is carried where", () => {
     const t = traveler(openDoorStart());
+    for (const id of gateGuardIds()) t.s.actors[id].place = "greek-courtyard";
     for (const [from, road] of ends) expect(opens(t.s, from, road)).toBe(true);
     // Ask Theseus for his Olive Bough in the Agora and take it to Piraeus.
     theseusBough(t).move("piraeus");

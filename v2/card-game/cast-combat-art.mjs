@@ -8,15 +8,36 @@ const portraits = roster.identities.filter(
 const stems = new Map(
   portraits.flatMap((i) => i.actorIds.map((id) => [id, i.stem])),
 );
-export const castCombatStem = (id) => stems.get(id) || null;
+export const spearGuards = [
+  "royal",
+  "theban",
+  "argive",
+  "attic",
+  "spartan",
+  "oedipus",
+].map((role) => ({
+  actor: role === "royal" ? "greek-guard" : `greek-${role}-guard`,
+  stem: `greek-guard-${role}-spear`,
+  reference: `assets/greek-drama/guard-${role}-spear.webp`,
+  nativeFacing: "left",
+  poses: ["attack", "guard", "hit"],
+}));
+export function castCombatStem(id, source) {
+  const armed = spearGuards.find(
+    (g) =>
+      g.actor === id &&
+      (source?.endsWith(g.reference) ||
+        source?.includes(`assets/combat/${g.stem}-`)),
+  );
+  return armed?.stem ?? stems.get(id) ?? null;
+}
 // Publish the landscape sources without selecting them as portrait sprites.
-export const castCombatAssets = roster.identities.flatMap((i) =>
-  i.poses.map((pose) => `assets/combat/${i.stem}-${pose}.webp`),
+export const castCombatAssets = [...roster.identities, ...spearGuards].flatMap(
+  (i) => i.poses.map((pose) => `assets/combat/${i.stem}-${pose}.webp`),
 );
 export const castCombatFacings = (facing) =>
-  portraits
-    .flatMap((i) =>
-      i.poses
-        .filter((pose) => (i.poseFacings?.[pose] ?? i.nativeFacing) === facing)
-        .map((pose) => `assets/combat/${i.stem}-${pose}.webp`),
-    );
+  [...portraits, ...spearGuards].flatMap((i) =>
+    i.poses
+      .filter((pose) => (i.poseFacings?.[pose] ?? i.nativeFacing) === facing)
+      .map((pose) => `assets/combat/${i.stem}-${pose}.webp`),
+  );

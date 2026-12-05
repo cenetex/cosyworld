@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import life from "../v2/card-game/world-life.json" with { type: "json" };
 import {
   createWorld,
   exits,
@@ -88,20 +89,19 @@ describe("each resident opens on its own present thing", () => {
       expect(() => validateWorld(s)).not.toThrow();
     });
 
-  it("the Theban gate opens on the writ or the truce in the guard's hands, from both sides", () => {
+  it("the Theban gate follows guard presence, independent of the papers", () => {
     for (const key of ["greek-creon-writ", "greek-olive-branch"])
       for (const [from, to] of [
         ["greek-gate", "greek-battlefield"],
         ["greek-battlefield", "greek-gate"],
       ]) {
-        let s = createWorld();
+        const s = createWorld();
         s.actors.vale.place = from;
-        s = wait(s);
+        put(s, key, "greek-guard");
         expect(exits(s, from, "vale"), `${key} ${from}`).not.toContain(to);
-        s = wait(put(s, key, "greek-guard"));
+        s.actors["greek-guard"].place = far;
         expect(exits(s, from, "vale"), `${key} ${from}`).toContain(to);
-        s.items[key].holder = "greek-courtyard";
-        s = wait(s);
+        s.actors["greek-guard"].place = "greek-gate";
         expect(exits(s, from, "vale"), `${key} ${from}`).not.toContain(to);
       }
   });
@@ -168,7 +168,6 @@ describe("the Open Door checklist, computed from the pack", () => {
       expect(n, key).toBeGreaterThanOrEqual(2);
     expect(readersOf(pack, "greek-olive-branch")).toEqual(
       expect.arrayContaining([
-        "gate:greek-gate>greek-battlefield",
         "recipe:greek-ash-urn",
         "want:greek-adrastus",
       ]),
@@ -275,6 +274,11 @@ describe("no placement of a key seals a resident or a road", () => {
         if (seen.has("greek-gate")) add("greek-battlefield");
         if (seen.has("greek-battlefield")) add("greek-gate");
       }
+      if (fetchable("greek-wine-skin"))
+        for (const gate of life.guardable) {
+          if (seen.has(gate.from)) add(gate.to);
+          if (seen.has(gate.to)) add(gate.from);
+        }
       if (seen.has("greek-battlefield")) add("greek-polynices-hollow");
       if (seen.has("greek-piraeus")) add("greek-harbor");
       if (seen.has("greek-harbor") && fetchable("greek-provisions"))

@@ -330,9 +330,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
         ? location === here
           ? (world.actors[player].sleeping && actions.find((a) => a.sleep)) ||
             wait
-          : // Yourself and a guardable way stands guard (rules 100).
-            actions.find((a) => a.guards === location) ||
-            find("move", null, location)
+          : find("move", null, location)
         : actions.find(
             (a) =>
               a.kind === "accompany" &&
@@ -456,7 +454,7 @@ function shownPlay(world, action) {
 export function playText(action) {
   const who = nameOf(action?.actor),
     other = inSentence(action?.target);
-  if (action?.kind === "attack") return `${who} strikes ${other}.`;
+  if (action?.kind === "attack") return action.label === "Pierce" ? action.text : `${who} strikes ${other}.`;
   if (action?.kind === "guard") return `${who} braces.`;
   if (action?.kind === "intercept") return `${who} covers ${other}.`;
   return [action?.item, action?.target, action?.receive].reduce(

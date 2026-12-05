@@ -14,7 +14,7 @@ const read = (path) =>
 export function currentSharedEngine(transform = (source) => source) {
   return sharedEngine(newest(read("rules.json")), transform);
 }
-export const PACK_ITEM_FIELD_SINCE = { refuels: 251 };
+export const PACK_ITEM_FIELD_SINCE = { refuels: 251, combatProfile: 269 };
 const GUARD_FIELDS_SINCE = 251;
 const HOLDER_ANYWHERE_SINCE = 257;
 const ANCHORED_SINCE = 263;
@@ -72,6 +72,16 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
           !Object.hasOwn(pack.avatars || {}, item.holder) && !packs.hub.places.includes(item.holder))
         item.holder = pack.entry;
     }
+    if (version < PACK_ITEM_FIELD_SINCE.combatProfile)
+      for (const a of Object.values(pack.avatars || {})) {
+        if (!a.watchItem) continue;
+        delete a.watchItem;
+        delete a.homeWhen?.withActor;
+        if (a.passWhen?.some((c) => c.kind === "traveler_is")) delete a.passWhen;
+        a.wants = a.wants.filter((stage) => !stage.when?.some((c) => c.kind === "watch_claim"));
+        for (const stage of a.wants)
+          if (stage.when) stage.when = stage.when.filter((c) => c.condition?.kind !== "watch_claim");
+      }
     if (version < ANCHORED_SINCE) unanchor(pack.avatars);
     if (version < FORMS_SINCE) unform(pack);
     for (const a of Object.values(pack.avatars || {})) {

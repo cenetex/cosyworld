@@ -258,3 +258,15 @@ function fetchPool(s, actor) {
       if (pool.length < 3 && !pool.includes(id)) pool.push(id);
   return pool;
 }
+
+export function offer(kind, actor, item, target, text, cards) {
+  return {
+    kind,
+    actor,
+    item,
+    target,
+    text,
+    cards,
+    key: [kind, actor, item || "", target || ""].join(":"),
+  };
+}

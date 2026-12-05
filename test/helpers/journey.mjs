@@ -10,6 +10,7 @@ import {
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { needsVoyage, sailTo } from "./voyage.mjs";
 import { endStandoff } from "./standoff.mjs";
+import { worldLife } from "../../v2/card-game/resident-home.mjs";
 
 // A test journey is a named list of steps played through the real rules API:
 // legalActions, choose one, play it. See test/journeys/README.md.
@@ -57,6 +58,18 @@ export function playJourney(journey) {
       )) {
         if (needsVoyage(world, actor, target)) world = sailTo(world, target);
         else act(i, { kind: "move", target });
+      }
+    } else if (step.waitForWay) {
+      const life = worldLife.on;
+      worldLife.on = true;
+      try {
+        for (let n = 0; n < 32 && !legalActions(world).some(
+          (a) => a.kind === "move" && a.target === step.waitForWay,
+        ); n++) act(i, { kind: "wait" });
+        if (!legalActions(world).some((a) => a.kind === "move" && a.target === step.waitForWay))
+          fail(i, step, "the guard never left the gate");
+      } finally {
+        worldLife.on = life;
       }
     } else if ("hold" in step) {
       const next = structuredClone(world);

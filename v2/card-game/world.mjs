@@ -82,7 +82,8 @@ import {
   validMotives,
 } from "./motives.mjs";
 import { newMemories, rememberEvent, validMemories } from "./memory.mjs";
-import { applyHeldChoice, chooseHeldItem, handSnapshot, settleHeldItems, validHeldItems } from "./held-item.mjs";
+import { changeWatchHolder, finishWatchDefeat, localWatchExchanges, settleWatchWants, validWatchItem, walkingWatch, watchExchange } from "./world/watch.mjs";
+import { activeWeapon, applyHeldChoice, chooseHeldItem, handSnapshot, settleHeldItems, validHeldItems } from "./held-item.mjs";
 import {
   installKnowledge,
   witnessKnowledge,
@@ -256,7 +257,7 @@ import {
 const dwelling = (s, id) =>
   dwellRule.on &&
   worldLife.on &&
-  (dwellingNow(s, id) ||
+  ((dwellingNow(s, id) && !walkingWatch(s, id)) ||
     (attending(s, id) &&
       Object.keys(s.actors).some(
         (h) =>
@@ -266,7 +267,6 @@ const dwelling = (s, id) =>
       )));
 const startDwell = (s, id) => dwellRule.on && startDwellNow(s, id);
 import {
-  guardableWays,
   guardPost,
   guardOf,
   wayLifted,
@@ -462,7 +462,7 @@ import {
 } from "./world/arcana.mjs";
 import { homeOf, restsAt } from "./world/home.mjs";
 import {
-  boxOffer,
+  offer, boxOffer,
   placeOffer,
   lockedOffer,
   questOffers,
@@ -838,7 +838,8 @@ function remember(s, item, text) {
   s.items[item].history.push(`Turn ${s.turn}: ${text}`);
   s.items[item].history = s.items[item].history.slice(-12);
 }
-function transfer(s, item, holder, text) {
+function transfer(s, item, holder, text, yielded = false) {
+  changeWatchHolder(s, item, holder, yielded);
   s.items[item].holder = holder;
   if (item === "lamp" && holder === "moth" && owedPondLamp(s)) s.pondLampLoan.returnedTurn = s.turn;
   remember(s, item, text);
@@ -879,17 +880,6 @@ export function holdChoice(s, actor, choice) {
   settleGuards(s);
   settleStationExits(s);
   validateWorld(s);
-}
-function offer(kind, actor, item, target, text, cards) {
-  return {
-    kind,
-    actor,
-    item,
-    target,
-    text,
-    cards,
-    key: [kind, actor, item || "", target || ""].join(":"),
-  };
 }
 // A battle holds its whole room. Its combatants are the keys of `resolve`,
 // in the order they joined; rules 84 keeps no sides.
@@ -948,6 +938,8 @@ function defeatInStandoff(s, c, winner, loser, here) {
   delete defeats[winner];
   s.actors[loser].beatenAt = s.turn;
   const lossCount = (defeats[loser] || 0) + 1;
+  const watchItem = packPeople[loser]?.watchItem;
+  finishWatchDefeat(s, loser);
   const home = homeOf(loser, s);
   // A guard beaten at its post is knocked through the way it guards, even
   // a third time: its home is the post (rules 100).
@@ -971,9 +963,10 @@ function defeatInStandoff(s, c, winner, loser, here) {
               (id) => s.items[id].holder === loser && needed(s, winner, id),
             ),
       ].filter(Boolean);
+  if (watchItem && s.items[watchItem]?.holder === loser && !dropped.includes(watchItem)) dropped.push(watchItem);
   let text = "";
   for (const id of dropped)
-    transfer(s, id, here, `${nameOf(loser)} yields ${theName(id)}.`);
+    transfer(s, id, here, `${nameOf(loser)} yields ${theName(id)}.`, true);
   if (dropped.length)
     text += ` ${nameOf(loser)} drops ${dropped.map(theName).join(", ")}.`;
   if (lossCount >= DEFEATS_TO_SEND_HOME) delete defeats[loser];
@@ -1157,28 +1150,6 @@ export function legalActions(s, actor = currentActor(s)) {
     )?.verb === "wait"
   )
     out.push(sleep);
-  // A player may stand guard at a guardable way it could take: a standing
-  // Wait that lasts until its next other play (rules 100).
-  if (
-    !conflict &&
-    !transportPlace(here) &&
-    (actor === currentActor(s) || controlledByHuman(s, actor))
-  ) {
-    const open = exits(s, here, actor);
-    for (const to of guardableWays(here).filter((to) => open.includes(to)))
-      out.push({
-        ...offer(
-          "wait",
-          actor,
-          null,
-          to,
-          `${nameOf(actor)} guards the way to ${nameOf(to)}.`,
-          [actor, to],
-        ),
-        key: `guard-way:${actor}::${to}`,
-        guards: to,
-      });
-  }
   for (const to of exits(s, here, actor)) {
     if (departureWaits(s, actor, to)) continue;
     // A course card aboard a docked ship sets the voyage for everyone aboard.
@@ -1275,17 +1246,13 @@ export function legalActions(s, actor = currentActor(s)) {
         ),
       );
       // A sanctuary allows a threat but never an attack.
-      if (!sanctuaries.includes(here))
-        out.push(
-          offer(
-            "attack",
-            actor,
-            null,
-            other,
-            `${nameOf(actor)} attacks ${nameOf(other)}.`,
-            [other],
-          ),
-        );
+      if (!sanctuaries.includes(here)) {
+        const armed = activeWeapon(s, actor) === "spear";
+        const text = armed ? `${nameOf(actor)} pierces ${nameOf(other)} with the spear.` : `${nameOf(actor)} attacks ${nameOf(other)}.`;
+        const attack = offer("attack", actor, null, other, text, [other]);
+        if (armed) attack.label = "Pierce";
+        out.push(attack);
+      }
     } else if (
       !safeAtHome(s, other) &&
       !avoidsStandoffs(other) &&
@@ -1767,14 +1734,17 @@ function seeks(s, id) {
 }
 const OFFSTAGE_PLAYS = ["talk", "ask", "trade", "give", "take", "drop", "eat"];
 function lightPlays(s, round, acted) {
-  if (!worldLife.on || s.turn % DAYLIGHT_TURNS) return [];
+  if (!worldLife.on) return [];
+  const daylightPlay = s.turn % DAYLIGHT_TURNS === 0;
+  const candidates = daylightPlay ? [...actorIds].sort() : localWatchExchanges(s);
+  if (!candidates.length) return [];
   const seen = new Set(
     actorIds
       .filter((id) => controlledByHuman(s, id) && humanPresent(s, id))
       .map((id) => s.actors[id].place),
   );
   const played = [];
-  for (const id of [...actorIds].sort()) {
+  for (const id of candidates) {
     if (
       acted.includes(id) ||
       controlledByHuman(s, id) ||
@@ -1788,7 +1758,7 @@ function lightPlays(s, round, acted) {
     const seq = s.eventSeq ?? s.log.length;
     offstage = true;
     try {
-      const action = plan(s, id).action;
+      const action = daylightPlay ? plan(s, id).action : watchExchange(s, id, plannedActions(s, id), expects, standoffFor);
       if (!OFFSTAGE_PLAYS.includes(action?.kind)) continue;
       prepareResidentLamp(s, id);
       perform(s, action, round, [id, action.target].filter(Boolean));
@@ -1964,6 +1934,7 @@ function perform(s, a, round = null, settle = []) {
   settlePlaceCards(s, a.actor, wantAPI(s), from);
   settleLost(s, wantAPI(s), a);
   settleInvitedPlaces(s);
+  settleWatchWants(s, hands);
   settleHeldItems(s, hands);
   settleCarriedFuel(s, addLog);
   settleClaims(s);
@@ -2021,7 +1992,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     const asleep = Boolean(s.actors[a.actor].sleeping);
     rest(s, a.actor, here, a.sleep);
     settleCompany(s, entityActive);
-    if (a.guards) s.actors[a.actor].guarding = a.guards;
     const learningStart = beginLearning(s, a);
     if (a.actor === currentActor(s)) calm(s, here);
     // Observing here, awake, may notice one of the place's signs.
@@ -2037,7 +2007,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         verb: "wait",
         witnesses,
         ...(a.sleep ? { sleep: true } : {}),
-        ...(a.guards ? { guards: a.guards } : {}),
       });
       if (learningStart) recordLearning(s, a, learningStart, s.log.at(-1));
     }
@@ -2116,12 +2085,14 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         (id) => id !== a.actor && conflict.covering?.[id] === a.target,
       );
       const hit = guard || a.target;
-      const guarded = conflict.guarding[hit];
+      const pierce = activeWeapon(s, a.actor) === "spear";
+      const guarded = conflict.guarding[hit] && !pierce;
       const damage = Math.max(
         1,
-        strikeDamage(s, a.actor, hit) - Number(guarded),
+        strikeDamage(s, a.actor, hit) + Number(pierce) - Number(guarded),
       );
       const resolveBefore = conflict.resolve[hit];
+      if (pierce && conflict.guarding[hit]) text += " The spear passes through the brace.";
       conflict.guarding[hit] = false;
       conflict.struck[a.actor] = true;
       (conflict.hitBy ??= {})[hit] = a.actor;
@@ -2130,6 +2101,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       combat = {
         ...(guard ? { targetId: guard, coveredId: a.target } : {}),
         damage,
+        ...(pierce ? { weapon: "spear" } : {}),
         guarded,
         resolveBefore,
         resolveAfter: conflict.resolve[hit],
@@ -2666,6 +2638,8 @@ function wantPlan(s, actor) {
     want?.kind === "person" &&
     s.actors[want.target]?.place === here &&
     find("talk", (a) => a.target === want.target);
+  const exchange = watchExchange(s, actor, acts, expects, standoffFor);
+  if (exchange) return { action: exchange };
   if (!met && walksHome(s, actor)) return settled ? idle() : homeStep();
   const meal = acts.find(
     (a) =>
@@ -3369,6 +3343,7 @@ export function validateWorld(s) {
   const itemCounts = Object.create(null);
   for (const [id, item] of Object.entries(s.items)) {
     if (
+      !validWatchItem(s, id, item) ||
       !validBookHolder(id, item.holder) ||
       (!holderIds.has(item.holder) &&
         !(id === "cloth" && (item.holder === "lamp" || item.holder === "bell")))

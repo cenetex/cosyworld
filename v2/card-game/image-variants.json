@@ -1124,6 +1124,33 @@
       "phone": "assets/optimized/phone/webp/combat/greek-ferryman-hit.webp",
       "phoneHash": "551200449e09260e22d8af979a3fddaa24e98488d362ad19fb1f738cbabdd0e0"
     },
+    "assets/combat/greek-guard-argive-spear-attack.webp": {
+      "sourceHash": "5d9a16db0eb4ed50738431b9683b3f913cba841005f98e1cff82d44281e3a790",
+      "stage": "assets/combat/greek-guard-argive-spear-attack.webp",
+      "stageHash": "5d9a16db0eb4ed50738431b9683b3f913cba841005f98e1cff82d44281e3a790",
+      "card": "assets/optimized/card/webp/combat/greek-guard-argive-spear-attack.webp",
+      "cardHash": "f8eb1ec94204d58fcdc7d1996dd62e76ef4fcfd6ab7aad33bf12b96bd3d10500",
+      "phone": "assets/combat/greek-guard-argive-spear-attack.webp",
+      "phoneHash": "5d9a16db0eb4ed50738431b9683b3f913cba841005f98e1cff82d44281e3a790"
+    },
+    "assets/combat/greek-guard-argive-spear-guard.webp": {
+      "sourceHash": "7c2d0be4cb30d3fe33550f93514c63ca2d1a274d90b266dcff287bf1e924d5ed",
+      "stage": "assets/combat/greek-guard-argive-spear-guard.webp",
+      "stageHash": "7c2d0be4cb30d3fe33550f93514c63ca2d1a274d90b266dcff287bf1e924d5ed",
+      "card": "assets/optimized/card/webp/combat/greek-guard-argive-spear-guard.webp",
+      "cardHash": "2b3e98758552b5ba3a16675dafd242ca9272a8758bb4abe7a3e967a0b0130b1c",
+      "phone": "assets/combat/greek-guard-argive-spear-guard.webp",
+      "phoneHash": "7c2d0be4cb30d3fe33550f93514c63ca2d1a274d90b266dcff287bf1e924d5ed"
+    },
+    "assets/combat/greek-guard-argive-spear-hit.webp": {
+      "sourceHash": "22e9ea6eb3ea6c6aa9029b610c975418ddcfaae976ae2b8fa19bc01d5de95bd8",
+      "stage": "assets/combat/greek-guard-argive-spear-hit.webp",
+      "stageHash": "22e9ea6eb3ea6c6aa9029b610c975418ddcfaae976ae2b8fa19bc01d5de95bd8",
+      "card": "assets/optimized/card/webp/combat/greek-guard-argive-spear-hit.webp",
+      "cardHash": "63ec44d3ffc3fb7dd3894e5d26e9234bc6b0b1e842527328069886314588dbbe",
+      "phone": "assets/combat/greek-guard-argive-spear-hit.webp",
+      "phoneHash": "22e9ea6eb3ea6c6aa9029b610c975418ddcfaae976ae2b8fa19bc01d5de95bd8"
+    },
     "assets/combat/greek-guard-attack.webp": {
       "sourceHash": "7e23945906a80179c8e32c6b89d3c94cdb438b592107179846a8e51b2dad7245",
       "stage": "assets/combat/greek-guard-attack.webp",
@@ -1132,6 +1159,33 @@
       "cardHash": "bd260c7c44b0a272c8813d338754294b683b73d90cbae1a505c90ad8767a1c87",
       "phone": "assets/optimized/phone/webp/combat/greek-guard-attack.webp",
       "phoneHash": "105a26e6d0c8b7cc262accffe8eed84ad8bf9aeb84391636aa3c552d5fd28c52"
+    },
+    "assets/combat/greek-guard-attic-spear-attack.webp": {
+      "sourceHash": "7f9a257b3ec82c62ae0ff81ccf6b76d9268e5dd083483e436ef956725155fc7a",
+      "stage": "assets/combat/greek-guard-attic-spear-attack.webp",
+      "stageHash": "7f9a257b3ec82c62ae0ff81ccf6b76d9268e5dd083483e436ef956725155fc7a",
+      "card": "assets/optimized/card/webp/combat/greek-guard-attic-spear-attack.webp",
+      "cardHash": "69021d0b9310c922d7555c4be83c0c0a2665208152ee22644acc32e71944fa86",
+      "phone": "assets/combat/greek-guard-attic-spear-attack.webp",
+      "phoneHash": "7f9a257b3ec82c62ae0ff81ccf6b76d9268e5dd083483e436ef956725155fc7a"
+    },
+    "assets/combat/greek-guard-attic-spear-guard.webp": {
+      "sourceHash": "b771340d6413b5a890c6d0fed510990024dbec5d9d2637eca64516f0fb4db71e",
+      "stage": "assets/combat/greek-guard-attic-spear-guard.webp",
+      "stageHash": "b771340d6413b5a890c6d0fed510990024dbec5d9d2637eca64516f0fb4db71e",
+      "card": "assets/optimized/card/webp/combat/greek-guard-attic-spear-guard.webp",
+      "cardHash": "8f73ee98a7d1447096a6d91957de5f4d0dea4d8a19ca88b01a102a9b82d3ba6d",
+      "phone": "assets/combat/greek-guard-attic-spear-guard.webp",
+      "phoneHash": "b771340d6413b5a890c6d0fed510990024dbec5d9d2637eca64516f0fb4db71e"
+    },
+    "assets/combat/greek-guard-attic-spear-hit.webp": {
+      "sourceHash": "3eae016275fc8170c68de040ac71b218c96bb499ba63a25675f15dbd1785518e",
+      "stage": "assets/combat/greek-guard-attic-spear-hit.webp",
+      "stageHash": "3eae016275fc8170c68de040ac71b218c96bb499ba63a25675f15dbd1785518e",
+      "card": "assets/optimized/card/webp/combat/greek-guard-attic-spear-hit.webp",
+      "cardHash": "5a9e7ced7c87830516e7eb0c43642011e735b46fe8d91f2504ec0c199e94b2a1",
+      "phone": "assets/combat/greek-guard-attic-spear-hit.webp",
+      "phoneHash": "3eae016275fc8170c68de040ac71b218c96bb499ba63a25675f15dbd1785518e"
     },
     "assets/combat/greek-guard-guard.webp": {
       "sourceHash": "17ce2ecd59e5175e736db36cfeb9fa16421e7beabda7e343628ff35432df4156",
@@ -1150,6 +1204,114 @@
       "cardHash": "5508c9707d7394e5ca9c0a79adb853ec05aa79ecd5820b69c99a1170c78374cd",
       "phone": "assets/optimized/phone/webp/combat/greek-guard-hit.webp",
       "phoneHash": "28da9378576250ce4474a099ecdbb604e7935997a7d2201458c035f5eda27b28"
+    },
+    "assets/combat/greek-guard-oedipus-spear-attack.webp": {
+      "sourceHash": "1c96abd545a13197846073cad42be6bd0d4a8ef3bc05a59d4fc9b214922840d1",
+      "stage": "assets/combat/greek-guard-oedipus-spear-attack.webp",
+      "stageHash": "1c96abd545a13197846073cad42be6bd0d4a8ef3bc05a59d4fc9b214922840d1",
+      "card": "assets/optimized/card/webp/combat/greek-guard-oedipus-spear-attack.webp",
+      "cardHash": "4714d6cdf1971fde0a7dd19083c84643ea5392bfaeb9b503ca2dcbbb52c98078",
+      "phone": "assets/combat/greek-guard-oedipus-spear-attack.webp",
+      "phoneHash": "1c96abd545a13197846073cad42be6bd0d4a8ef3bc05a59d4fc9b214922840d1"
+    },
+    "assets/combat/greek-guard-oedipus-spear-guard.webp": {
+      "sourceHash": "9733da5ac4dafc5c8e2af44e1dd32918ddd007c47c66621e3d0972ca2bd1f193",
+      "stage": "assets/combat/greek-guard-oedipus-spear-guard.webp",
+      "stageHash": "9733da5ac4dafc5c8e2af44e1dd32918ddd007c47c66621e3d0972ca2bd1f193",
+      "card": "assets/optimized/card/webp/combat/greek-guard-oedipus-spear-guard.webp",
+      "cardHash": "6ba8071eda3641c63fa78f685c94faf5481f39d8c0adb002ebd517baa2b0de2a",
+      "phone": "assets/combat/greek-guard-oedipus-spear-guard.webp",
+      "phoneHash": "9733da5ac4dafc5c8e2af44e1dd32918ddd007c47c66621e3d0972ca2bd1f193"
+    },
+    "assets/combat/greek-guard-oedipus-spear-hit.webp": {
+      "sourceHash": "81fec03dce12939672672e4da427c1b96ed99ffbb6237845cb0a3072e2cda172",
+      "stage": "assets/combat/greek-guard-oedipus-spear-hit.webp",
+      "stageHash": "81fec03dce12939672672e4da427c1b96ed99ffbb6237845cb0a3072e2cda172",
+      "card": "assets/optimized/card/webp/combat/greek-guard-oedipus-spear-hit.webp",
+      "cardHash": "17370a96f5f9fce964fec51bc482506cd2966159d0949fd0b99972d66cf1a9e9",
+      "phone": "assets/combat/greek-guard-oedipus-spear-hit.webp",
+      "phoneHash": "81fec03dce12939672672e4da427c1b96ed99ffbb6237845cb0a3072e2cda172"
+    },
+    "assets/combat/greek-guard-royal-spear-attack.webp": {
+      "sourceHash": "a3138c486e0d46ebf377e062220a17d11fc200cc666ea40125d0b255b67c7b12",
+      "stage": "assets/combat/greek-guard-royal-spear-attack.webp",
+      "stageHash": "a3138c486e0d46ebf377e062220a17d11fc200cc666ea40125d0b255b67c7b12",
+      "card": "assets/optimized/card/webp/combat/greek-guard-royal-spear-attack.webp",
+      "cardHash": "8c0b8a3e1dfc2135cf0159b952533455aec4336526ae2e22432edf3d046d5c92",
+      "phone": "assets/combat/greek-guard-royal-spear-attack.webp",
+      "phoneHash": "a3138c486e0d46ebf377e062220a17d11fc200cc666ea40125d0b255b67c7b12"
+    },
+    "assets/combat/greek-guard-royal-spear-guard.webp": {
+      "sourceHash": "d34f88a0feea721b2cea1ce2a1a82cc91726491de76bc192fa99fb0bbe97be50",
+      "stage": "assets/combat/greek-guard-royal-spear-guard.webp",
+      "stageHash": "d34f88a0feea721b2cea1ce2a1a82cc91726491de76bc192fa99fb0bbe97be50",
+      "card": "assets/optimized/card/webp/combat/greek-guard-royal-spear-guard.webp",
+      "cardHash": "e16046f10816086b6eed0832a507ba096f1b302bd23ba14b5b78b397087d0ce9",
+      "phone": "assets/combat/greek-guard-royal-spear-guard.webp",
+      "phoneHash": "d34f88a0feea721b2cea1ce2a1a82cc91726491de76bc192fa99fb0bbe97be50"
+    },
+    "assets/combat/greek-guard-royal-spear-hit.webp": {
+      "sourceHash": "7ca4819139469fbdad5e3a6073277f972720fd2028aa1aa528020e350a43cfd6",
+      "stage": "assets/combat/greek-guard-royal-spear-hit.webp",
+      "stageHash": "7ca4819139469fbdad5e3a6073277f972720fd2028aa1aa528020e350a43cfd6",
+      "card": "assets/optimized/card/webp/combat/greek-guard-royal-spear-hit.webp",
+      "cardHash": "60b4aa29dccdf9a7be24943474c92c5e3fbb341907cb187d8e66081045b10d53",
+      "phone": "assets/combat/greek-guard-royal-spear-hit.webp",
+      "phoneHash": "7ca4819139469fbdad5e3a6073277f972720fd2028aa1aa528020e350a43cfd6"
+    },
+    "assets/combat/greek-guard-spartan-spear-attack.webp": {
+      "sourceHash": "b894b2e0b539299f32f3ff337ad122f5c4eb02fbf9f89adf6c2a31c0e476e452",
+      "stage": "assets/combat/greek-guard-spartan-spear-attack.webp",
+      "stageHash": "b894b2e0b539299f32f3ff337ad122f5c4eb02fbf9f89adf6c2a31c0e476e452",
+      "card": "assets/optimized/card/webp/combat/greek-guard-spartan-spear-attack.webp",
+      "cardHash": "1bd8f2f079b797576ad9796ca9b484170bdc5413cb7d02278a2c03be42f7111e",
+      "phone": "assets/combat/greek-guard-spartan-spear-attack.webp",
+      "phoneHash": "b894b2e0b539299f32f3ff337ad122f5c4eb02fbf9f89adf6c2a31c0e476e452"
+    },
+    "assets/combat/greek-guard-spartan-spear-guard.webp": {
+      "sourceHash": "ef81bd641628d974ae0d14276b4ae1b51384a71ec3bb8a29f8542c73f4a533ce",
+      "stage": "assets/combat/greek-guard-spartan-spear-guard.webp",
+      "stageHash": "ef81bd641628d974ae0d14276b4ae1b51384a71ec3bb8a29f8542c73f4a533ce",
+      "card": "assets/optimized/card/webp/combat/greek-guard-spartan-spear-guard.webp",
+      "cardHash": "b0aa68d9e829d533e3f415e28146765d9845ab8c02f9b45b87c1f2682784103e",
+      "phone": "assets/combat/greek-guard-spartan-spear-guard.webp",
+      "phoneHash": "ef81bd641628d974ae0d14276b4ae1b51384a71ec3bb8a29f8542c73f4a533ce"
+    },
+    "assets/combat/greek-guard-spartan-spear-hit.webp": {
+      "sourceHash": "2dec83f11c96a508052beae2eb1af1328bc69177b4f2165d54f275053918c182",
+      "stage": "assets/combat/greek-guard-spartan-spear-hit.webp",
+      "stageHash": "2dec83f11c96a508052beae2eb1af1328bc69177b4f2165d54f275053918c182",
+      "card": "assets/optimized/card/webp/combat/greek-guard-spartan-spear-hit.webp",
+      "cardHash": "3a24ae01d7402b1132a0062bdb15c5ef0c2e27a53a1ca10e62abe8681dd88975",
+      "phone": "assets/combat/greek-guard-spartan-spear-hit.webp",
+      "phoneHash": "2dec83f11c96a508052beae2eb1af1328bc69177b4f2165d54f275053918c182"
+    },
+    "assets/combat/greek-guard-theban-spear-attack.webp": {
+      "sourceHash": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12",
+      "stage": "assets/combat/greek-guard-theban-spear-attack.webp",
+      "stageHash": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12",
+      "card": "assets/optimized/card/webp/combat/greek-guard-theban-spear-attack.webp",
+      "cardHash": "446d6e0d602cffb4158c8be52e3dde00865ec4dd7651101d3bb4086f0e37b7bf",
+      "phone": "assets/combat/greek-guard-theban-spear-attack.webp",
+      "phoneHash": "ba8b3650a42bd6c640066ebcd9d79d044ebcf394278257bf9c8637d55e800b12"
+    },
+    "assets/combat/greek-guard-theban-spear-guard.webp": {
+      "sourceHash": "0a7fcba13acb44231e6fcbe131fa35461fe674330fed008214316cd58ed2c8e7",
+      "stage": "assets/combat/greek-guard-theban-spear-guard.webp",
+      "stageHash": "0a7fcba13acb44231e6fcbe131fa35461fe674330fed008214316cd58ed2c8e7",
+      "card": "assets/optimized/card/webp/combat/greek-guard-theban-spear-guard.webp",
+      "cardHash": "20d7755e82e7b889cfe897e0bd361a35f1512ea6ca997a6b05248bb49f87c7ab",
+      "phone": "assets/combat/greek-guard-theban-spear-guard.webp",
+      "phoneHash": "0a7fcba13acb44231e6fcbe131fa35461fe674330fed008214316cd58ed2c8e7"
+    },
+    "assets/combat/greek-guard-theban-spear-hit.webp": {
+      "sourceHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8",
+      "stage": "assets/combat/greek-guard-theban-spear-hit.webp",
+      "stageHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8",
+      "card": "assets/optimized/card/webp/combat/greek-guard-theban-spear-hit.webp",
+      "cardHash": "554bdedf8ccfa9ca2e16ee1718e462ddfe9cd23a42703b3fbd9c490254dd9742",
+      "phone": "assets/combat/greek-guard-theban-spear-hit.webp",
+      "phoneHash": "82f6dc79ef37d9a69963cad1d1229cd0eac4ade1e3d81edade9818f4439fc5f8"
     },
     "assets/combat/greek-helen-egypt-attack.webp": {
       "sourceHash": "4c53bd21557d13664c2bbfaade3e4ce908ad8e67c5a10ab67d4fb914d95e54d5",
@@ -3401,6 +3563,15 @@
       "phone": "assets/optimized/phone/png/greek-drama/grove-honey.webp",
       "phoneHash": "9918c61e8fbe61c8e31ee0d6366bde746f0f6f4f87a2edfbc0f1f9d976fa41a2"
     },
+    "assets/greek-drama/guard-argive-spear.webp": {
+      "sourceHash": "98bc991a53ca8176dc10a995ce8b0c4019e54cde429e1b854148e23ef7a9c302",
+      "stage": "assets/greek-drama/guard-argive-spear.webp",
+      "stageHash": "98bc991a53ca8176dc10a995ce8b0c4019e54cde429e1b854148e23ef7a9c302",
+      "card": "assets/optimized/card/webp/greek-drama/guard-argive-spear.webp",
+      "cardHash": "fdcca6563b9b69a99a9dc1c2e3dd6aae260fc4a600b790da366b451ca6c58541",
+      "phone": "assets/optimized/phone/webp/greek-drama/guard-argive-spear.webp",
+      "phoneHash": "b817b7e8409168e6bce352d61bdb8fb99f41e3c55efdbbfe3e3e7accf253836a"
+    },
     "assets/greek-drama/guard-argive.webp": {
       "sourceHash": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a",
       "stage": "assets/greek-drama/guard-argive.webp",
@@ -3409,6 +3580,15 @@
       "cardHash": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a",
       "phone": "assets/greek-drama/guard-argive.webp",
       "phoneHash": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a"
+    },
+    "assets/greek-drama/guard-attic-spear.webp": {
+      "sourceHash": "d25e6cb850c780ea86282f6cb7d43d9c52d0e2857ce82152230f933be29c2f7d",
+      "stage": "assets/greek-drama/guard-attic-spear.webp",
+      "stageHash": "d25e6cb850c780ea86282f6cb7d43d9c52d0e2857ce82152230f933be29c2f7d",
+      "card": "assets/optimized/card/webp/greek-drama/guard-attic-spear.webp",
+      "cardHash": "fb6c173767a6505ff5c6f310f0a28025623dfab39f13ce8c3616d97b2da2a6d7",
+      "phone": "assets/optimized/phone/webp/greek-drama/guard-attic-spear.webp",
+      "phoneHash": "dfc1d35360bffb45bc1f00989ea2a5b0e2691f26e20d9e8934e4ab0803984541"
     },
     "assets/greek-drama/guard-attic.webp": {
       "sourceHash": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e",
@@ -3419,6 +3599,15 @@
       "phone": "assets/greek-drama/guard-attic.webp",
       "phoneHash": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e"
     },
+    "assets/greek-drama/guard-oedipus-spear.webp": {
+      "sourceHash": "b2c80b17d5609cf3cd72f9c6c4fec77caf76fe37adfa798b709f3aaf74f0b576",
+      "stage": "assets/greek-drama/guard-oedipus-spear.webp",
+      "stageHash": "b2c80b17d5609cf3cd72f9c6c4fec77caf76fe37adfa798b709f3aaf74f0b576",
+      "card": "assets/optimized/card/webp/greek-drama/guard-oedipus-spear.webp",
+      "cardHash": "d3311c4382a6ee060080a5d70a7553508da7cb8c222e3806c5440b5b175bccc8",
+      "phone": "assets/optimized/phone/webp/greek-drama/guard-oedipus-spear.webp",
+      "phoneHash": "111601cceda142b233d2d6637154f9866cb8ab2b256d960e625e398c1d63520d"
+    },
     "assets/greek-drama/guard-oedipus.webp": {
       "sourceHash": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444",
       "stage": "assets/greek-drama/guard-oedipus.webp",
@@ -3428,6 +3617,15 @@
       "phone": "assets/greek-drama/guard-oedipus.webp",
       "phoneHash": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444"
     },
+    "assets/greek-drama/guard-royal-spear.webp": {
+      "sourceHash": "12c4b452e38fc2ead1f8a4d07bfe675764b4b243e13412a25879447934357dfc",
+      "stage": "assets/greek-drama/guard-royal-spear.webp",
+      "stageHash": "12c4b452e38fc2ead1f8a4d07bfe675764b4b243e13412a25879447934357dfc",
+      "card": "assets/optimized/card/webp/greek-drama/guard-royal-spear.webp",
+      "cardHash": "c88c9ae806fe61e71618f6cc2e9f0c3d35c34e61b4d30aebe7cf2b11408d7ab7",
+      "phone": "assets/optimized/phone/webp/greek-drama/guard-royal-spear.webp",
+      "phoneHash": "a31b89d45a47e86346233d4d1b14c3a29313f6e16d8eee867acd5873c50ea7ed"
+    },
     "assets/greek-drama/guard-royal.webp": {
       "sourceHash": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8",
       "stage": "assets/greek-drama/guard-royal.webp",
@@ -3436,6 +3634,15 @@
       "cardHash": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8",
       "phone": "assets/greek-drama/guard-royal.webp",
       "phoneHash": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8"
+    },
+    "assets/greek-drama/guard-spartan-spear.webp": {
+      "sourceHash": "9cc2df3259bf027a76b1dcb2a56c47a92072e1a50431505b8d1683b903b663ae",
+      "stage": "assets/greek-drama/guard-spartan-spear.webp",
+      "stageHash": "9cc2df3259bf027a76b1dcb2a56c47a92072e1a50431505b8d1683b903b663ae",
+      "card": "assets/optimized/card/webp/greek-drama/guard-spartan-spear.webp",
+      "cardHash": "94bc7f4e833242f5d951ec9c344bd79d18c8844ee57a3cc3fc867e9081656b9b",
+      "phone": "assets/optimized/phone/webp/greek-drama/guard-spartan-spear.webp",
+      "phoneHash": "78161b51dbeb3a593f8f2da6f7fdfb1b297c9dee96670b94c92470dcb47d2853"
     },
     "assets/greek-drama/guard-spartan.webp": {
       "sourceHash": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2",
@@ -3455,6 +3662,15 @@
       "phone": "assets/optimized/phone/webp/greek-drama/guard-tablet.webp",
       "phoneHash": "3123dc89293c62d903c92ce0ba79b07b56e3fcfe7cea681e9488772417e52104"
     },
+    "assets/greek-drama/guard-theban-spear.webp": {
+      "sourceHash": "5b286137b935d161014324a024875b8a218042a1342cc663e02faf050b5a8f20",
+      "stage": "assets/greek-drama/guard-theban-spear.webp",
+      "stageHash": "5b286137b935d161014324a024875b8a218042a1342cc663e02faf050b5a8f20",
+      "card": "assets/optimized/card/webp/greek-drama/guard-theban-spear.webp",
+      "cardHash": "e75e5be0129655d950081c4318f5984952950eae1511201a3c9500bd2130a4d3",
+      "phone": "assets/optimized/phone/webp/greek-drama/guard-theban-spear.webp",
+      "phoneHash": "a28b33213cd2fe1a9580c915f433cd19fdd74f325aa39fecc0b8a5f36fc0d735"
+    },
     "assets/greek-drama/guard-theban.webp": {
       "sourceHash": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741",
       "stage": "assets/greek-drama/guard-theban.webp",
@@ -3463,6 +3679,15 @@
       "cardHash": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741",
       "phone": "assets/greek-drama/guard-theban.webp",
       "phoneHash": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741"
+    },
+    "assets/greek-drama/guards-spear.webp": {
+      "sourceHash": "3186d3681109d7093eb651fc428531f19177f2dfe99da359d18104c89cf1ca4f",
+      "stage": "assets/greek-drama/guards-spear.webp",
+      "stageHash": "3186d3681109d7093eb651fc428531f19177f2dfe99da359d18104c89cf1ca4f",
+      "card": "assets/optimized/card/webp/greek-drama/guards-spear.webp",
+      "cardHash": "670a05d9fc4f0e6a8a24ecc9810dcabbed9aaf023aa4073368d8b496ca794a03",
+      "phone": "assets/optimized/phone/webp/greek-drama/guards-spear.webp",
+      "phoneHash": "709c8974bf229a65295ed0c006c023a0c5b4c70a43a0670126264214fc9a84b6"
     },
     "assets/greek-drama/harbor-day.webp": {
       "sourceHash": "b535244774382afc8a6440e292f1c51698375717d4473f3c70b5c16fff3e4425",
@@ -3580,6 +3805,24 @@
       "cardHash": "1a1c2ed8d0b5d433d3e909027c0360e075b1711e8508481d766fcfd23e1e0b40",
       "phone": "assets/optimized/phone/webp/greek-drama/house-atreus-farmhouse.webp",
       "phoneHash": "9a141ccf6979e6d2b071ff9f4e842e69d5e76c5f305f33ff1124d6d4ee332306"
+    },
+    "assets/greek-drama/house-atreus-mycenae-closed-day.webp": {
+      "sourceHash": "5c9c91c2e3aa4aaa00a11788398f4f8b485c4dd7d5b780774f925452f00ab216",
+      "stage": "assets/greek-drama/house-atreus-mycenae-closed-day.webp",
+      "stageHash": "5c9c91c2e3aa4aaa00a11788398f4f8b485c4dd7d5b780774f925452f00ab216",
+      "card": "assets/optimized/card/webp/greek-drama/house-atreus-mycenae-closed-day.webp",
+      "cardHash": "fb9203868ef5879e75cd569026ed3c776c581604811e6ba6ab0d7c976d5458bb",
+      "phone": "assets/optimized/phone/webp/greek-drama/house-atreus-mycenae-closed-day.webp",
+      "phoneHash": "fc27fef07ea215f89e7d81e101a80820a7a434898457c5f3c2de379d68f84f2a"
+    },
+    "assets/greek-drama/house-atreus-mycenae-closed-night.webp": {
+      "sourceHash": "81f76ca246e998320717e1aa6d26d69b8508dbd2693e0207521839a1c84b8ab8",
+      "stage": "assets/greek-drama/house-atreus-mycenae-closed-night.webp",
+      "stageHash": "81f76ca246e998320717e1aa6d26d69b8508dbd2693e0207521839a1c84b8ab8",
+      "card": "assets/optimized/card/webp/greek-drama/house-atreus-mycenae-closed-night.webp",
+      "cardHash": "d8dbb22a32ecf34b7025f7d58a69b3a7f4979e56938f5f8e9c65266016be0c3f",
+      "phone": "assets/optimized/phone/webp/greek-drama/house-atreus-mycenae-closed-night.webp",
+      "phoneHash": "e6e8592030e10ff8747e32a247307f70a8b2d3f13cb0105b9d3ff63d155cf6df"
     },
     "assets/greek-drama/house-atreus-mycenae-night.webp": {
       "sourceHash": "2bfc5eaae09d6640e42727a62b010f7d7db0348cbaf6f20f89227db2027a5779",
@@ -4274,6 +4517,33 @@
       "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-assembly.webp",
       "phoneHash": "7c184315a90fb1f1cda6a39b5c569b6d5376a46301fec69bc64aa277a6630cc0"
     },
+    "assets/greek-drama/repertoire-greek-attic-farm-closed-night.webp": {
+      "sourceHash": "a8a8fe561ee8a84238c7b231aefb0d69e27e995be28fddf4a749d8ac8440053e",
+      "stage": "assets/greek-drama/repertoire-greek-attic-farm-closed-night.webp",
+      "stageHash": "a8a8fe561ee8a84238c7b231aefb0d69e27e995be28fddf4a749d8ac8440053e",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-attic-farm-closed-night.webp",
+      "cardHash": "910fc5ca853764ee6e3f3abc19084791ef801060937f8553b8c86e6133bf7300",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-attic-farm-closed-night.webp",
+      "phoneHash": "e6e8bf50e68dab313a3c3651b464dbebb12672084aea8cb7a5bf582d8fb5f990"
+    },
+    "assets/greek-drama/repertoire-greek-attic-farm-open-day.webp": {
+      "sourceHash": "7dc2347e047a2ab547176a78329e792718fb39d4b27fed1abe85ba310779f80d",
+      "stage": "assets/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+      "stageHash": "7dc2347e047a2ab547176a78329e792718fb39d4b27fed1abe85ba310779f80d",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+      "cardHash": "71e5e1a5e81bbc9dc387ac89bf47691373c4182543f3aa4eeead59e8bfecfd5b",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-attic-farm-open-day.webp",
+      "phoneHash": "a25e591f5e67469999caeba474d2e089e5b14a2d3fba1ba4ff29f33af903fef6"
+    },
+    "assets/greek-drama/repertoire-greek-attic-farm-open-night.webp": {
+      "sourceHash": "2c6138e185f48a9cbb08fff9e61ff0c04bafe71b7ab1a0d6ee0c046ad7c473be",
+      "stage": "assets/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+      "stageHash": "2c6138e185f48a9cbb08fff9e61ff0c04bafe71b7ab1a0d6ee0c046ad7c473be",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+      "cardHash": "122a7d55e8fbf36956d1e69060019a09beef7233c9f8c3bb85e1df51244ef477",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-attic-farm-open-night.webp",
+      "phoneHash": "c9a641fde1493326f1b4fa155211bcbcad0721995b73a4a97e4e70880f9b7be7"
+    },
     "assets/greek-drama/repertoire-greek-attic-farm.webp": {
       "sourceHash": "ed69cba84238dc284c09b8734d7464f172f004f0e11319e1fdb2e850cf5e87a7",
       "stage": "assets/greek-drama/repertoire-greek-attic-farm.webp",
@@ -4508,6 +4778,33 @@
       "phone": "assets/optimized/phone/png/greek-drama/repertoire-greek-menelaus-troy.webp",
       "phoneHash": "702588b455148144607d1beb387f98bebb9d66e6fb5ee010e5a8dd58590c58f9"
     },
+    "assets/greek-drama/repertoire-greek-north-gate-closed-day.webp": {
+      "sourceHash": "09a4af3f1e243a3bd113f89c82b8f67a827575b4be5dff49241027d6709ea7cb",
+      "stage": "assets/greek-drama/repertoire-greek-north-gate-closed-day.webp",
+      "stageHash": "09a4af3f1e243a3bd113f89c82b8f67a827575b4be5dff49241027d6709ea7cb",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-north-gate-closed-day.webp",
+      "cardHash": "5bae270504da8156eaabe03bddb7445005b899e3f8e01326a6b85031b8a4aa01",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-north-gate-closed-day.webp",
+      "phoneHash": "bcac54b033046ff7f0a2a4ef9cbbb725405104a0ca94f124dfbe0ed414af803c"
+    },
+    "assets/greek-drama/repertoire-greek-north-gate-closed-night.webp": {
+      "sourceHash": "e0f9ddd68400b0d48d6e12a393c7eaa990e9d8fe6467d6a5ff8e7a01fac520ed",
+      "stage": "assets/greek-drama/repertoire-greek-north-gate-closed-night.webp",
+      "stageHash": "e0f9ddd68400b0d48d6e12a393c7eaa990e9d8fe6467d6a5ff8e7a01fac520ed",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-north-gate-closed-night.webp",
+      "cardHash": "2fc06259ecd3742d0734a00b5bced4a89b4fe85fca52855c0127b5834302c596",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-north-gate-closed-night.webp",
+      "phoneHash": "d2f3f486351dd6dce9a5ec3eb66109b4f0556123f98c144b2de17f0b397ece7c"
+    },
+    "assets/greek-drama/repertoire-greek-north-gate-night.webp": {
+      "sourceHash": "a2a0435a5a41111d3fad3e7c9eb864e52c0279086392b8233cc22632b9d59365",
+      "stage": "assets/greek-drama/repertoire-greek-north-gate-night.webp",
+      "stageHash": "a2a0435a5a41111d3fad3e7c9eb864e52c0279086392b8233cc22632b9d59365",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-north-gate-night.webp",
+      "cardHash": "6d8a73cbdddbd1d0f4c19d114a0e1f8bd149cc0f5767cd94f024b56a17af0721",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-north-gate-night.webp",
+      "phoneHash": "b1aefd1db64746740e00e848c5d224a5fc74d44860b9bb22a3511e49c85ed517"
+    },
     "assets/greek-drama/repertoire-greek-north-gate.webp": {
       "sourceHash": "43a87652dfcb9da938442a111ee33a65c174f0af896cc2617e4a64cc633ea0bd",
       "stage": "assets/greek-drama/repertoire-greek-north-gate.webp",
@@ -4616,6 +4913,24 @@
       "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-road-athens-marathon.webp",
       "phoneHash": "f0ce14ec6596ea57907eebf6674a25ea719f0731306b406e87e9285439f167a2"
     },
+    "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp": {
+      "sourceHash": "d82718c9f4211dbf057a513547edbab937fec27e1146292f0fb4f75e05e3c605",
+      "stage": "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp",
+      "stageHash": "d82718c9f4211dbf057a513547edbab937fec27e1146292f0fb4f75e05e3c605",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp",
+      "cardHash": "3aa16182ad0711af3a3790d5b3ce8e1fd52c38235e8fb43df842f8c9f726cd4c",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp",
+      "phoneHash": "037068ede3212d6467e7995c162eb00deca8dea296856274eed27e8082848ac4"
+    },
+    "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp": {
+      "sourceHash": "40ea92bbdb58423ce67e116a294dea4fe40d09da1dbd0c2e2a99889757ed20c2",
+      "stage": "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp",
+      "stageHash": "40ea92bbdb58423ce67e116a294dea4fe40d09da1dbd0c2e2a99889757ed20c2",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp",
+      "cardHash": "fdb640504f544d5c2068ac246a9cdb27ebde0f0551019b637112a6c9b74e095e",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-road-athens-piraeus-closed-night.webp",
+      "phoneHash": "b87b6e35aac34aa79b85005736f70189842e2b6e86d3fa6800e43a131247373d"
+    },
     "assets/greek-drama/repertoire-greek-road-athens-piraeus-night.webp": {
       "sourceHash": "d817c511ce6746d6486740b887b60c6b18da30de2c6553a067fdda8f6151d96c",
       "stage": "assets/greek-drama/repertoire-greek-road-athens-piraeus-night.webp",
@@ -4660,6 +4975,33 @@
       "cardHash": "c967114f27ad298ac469f53931f99ea6e1aa1145a90516f5f66d5462013f9e17",
       "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-road-scythia.webp",
       "phoneHash": "0b04c4ae005a516fe57cc4802613775d4e0b15df68d8cdc991e9962a5582756e"
+    },
+    "assets/greek-drama/repertoire-greek-seven-gates-closed-day.webp": {
+      "sourceHash": "9c5ee6c0477ac9cb455e4a233060e202889b25b62f621134729a98bcf2b38eba",
+      "stage": "assets/greek-drama/repertoire-greek-seven-gates-closed-day.webp",
+      "stageHash": "9c5ee6c0477ac9cb455e4a233060e202889b25b62f621134729a98bcf2b38eba",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-seven-gates-closed-day.webp",
+      "cardHash": "6c1d6dfa4c237f422e342317209f36ee286816e7466caecaf2b1204b53fe4531",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-seven-gates-closed-day.webp",
+      "phoneHash": "f9e44b5ace80381d8b29ee9654c4f4285def1558a51a58892b53f318c0c49178"
+    },
+    "assets/greek-drama/repertoire-greek-seven-gates-closed-night.webp": {
+      "sourceHash": "eedcf6527ff60de54e68421e60d799d7ee2ee4d21274d21cdd4ac94fd091ab27",
+      "stage": "assets/greek-drama/repertoire-greek-seven-gates-closed-night.webp",
+      "stageHash": "eedcf6527ff60de54e68421e60d799d7ee2ee4d21274d21cdd4ac94fd091ab27",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-seven-gates-closed-night.webp",
+      "cardHash": "f13e6661a9f1202b93b9403efd5d8fd17c302e8a1341c1a1ed6c0607eafeddb0",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-seven-gates-closed-night.webp",
+      "phoneHash": "647f6d60339f62b1045fe0ad428aaff23d00e3b37610c06e6603fb743c311eb7"
+    },
+    "assets/greek-drama/repertoire-greek-seven-gates-night.webp": {
+      "sourceHash": "7bbf884514fec3c1ba1d1e357bdbc4baae2786fe96d1dc9451e38f08ad53ab00",
+      "stage": "assets/greek-drama/repertoire-greek-seven-gates-night.webp",
+      "stageHash": "7bbf884514fec3c1ba1d1e357bdbc4baae2786fe96d1dc9451e38f08ad53ab00",
+      "card": "assets/optimized/card/webp/greek-drama/repertoire-greek-seven-gates-night.webp",
+      "cardHash": "67d47b4f824b7f634485b888b3be2fc32f9272cff9f5f492c2bdbcd8bd0412a2",
+      "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-seven-gates-night.webp",
+      "phoneHash": "ad344030a57b939649ba33beb2f82ee03d02eecdd90ea78d9f83b418762b71e1"
     },
     "assets/greek-drama/repertoire-greek-seven-gates.webp": {
       "sourceHash": "f60660ce2421ef0f267042e2b576f122cfec0ba3a6e9bee0a1d2e3486d04b1a1",
@@ -5948,6 +6290,24 @@
       "phone": "assets/optimized/phone/webp/greek-drama/repertoire-greek-underworld.webp",
       "phoneHash": "b1c204ae5cdd45efdd14909d68922cf9e63b096806ebfc4dd09727927e22e71f"
     },
+    "assets/greek-drama/sacred-way-dipylon-closed-day.webp": {
+      "sourceHash": "57e3fdd5b66a4d5fdb230bde3f392cceec79e86d337c5a548b1acbf5bdfa2fcb",
+      "stage": "assets/greek-drama/sacred-way-dipylon-closed-day.webp",
+      "stageHash": "57e3fdd5b66a4d5fdb230bde3f392cceec79e86d337c5a548b1acbf5bdfa2fcb",
+      "card": "assets/optimized/card/webp/greek-drama/sacred-way-dipylon-closed-day.webp",
+      "cardHash": "c697df8d5f136ba9dee96191bbac24179b9cf11eff4747b82f6bcbf46e4613f3",
+      "phone": "assets/optimized/phone/webp/greek-drama/sacred-way-dipylon-closed-day.webp",
+      "phoneHash": "9b0d4b9675dbbd5724a5002947f2aea13f5c57a517ce330f5423c67869635e06"
+    },
+    "assets/greek-drama/sacred-way-dipylon-closed-night.webp": {
+      "sourceHash": "7924684c7176e3b9b1dcccd2a27b43317a309b29d7cacb0411dabdd18dfbfe4a",
+      "stage": "assets/greek-drama/sacred-way-dipylon-closed-night.webp",
+      "stageHash": "7924684c7176e3b9b1dcccd2a27b43317a309b29d7cacb0411dabdd18dfbfe4a",
+      "card": "assets/optimized/card/webp/greek-drama/sacred-way-dipylon-closed-night.webp",
+      "cardHash": "f42822fb267e3fa8a2d7a53467dc975c357238c37a5712d57bc4ddbb658f93e1",
+      "phone": "assets/optimized/phone/webp/greek-drama/sacred-way-dipylon-closed-night.webp",
+      "phoneHash": "3678f16a5ceef70119955b3ab068cb42b335dc25b5f5564dd68c0d02921ce23f"
+    },
     "assets/greek-drama/sacred-way-dipylon-night.webp": {
       "sourceHash": "42976e661c604600f008ab1bd67ddd2781c93a0f19aa156f565f8c483284a76a",
       "stage": "assets/greek-drama/sacred-way-dipylon-night.webp",
@@ -6119,6 +6479,24 @@
       "phone": "assets/optimized/phone/png/greek-drama/shovel.webp",
       "phoneHash": "b99db0102a5cbc54d49d6d8095c3f538dc4ad730abfed6af563f3249652ec8d6"
     },
+    "assets/greek-drama/suppliants-argive-shore-closed-day.webp": {
+      "sourceHash": "11603605714a3ee9ae4e04e6a9d9cd2ec0ed468f56d0315980856929f92d1326",
+      "stage": "assets/greek-drama/suppliants-argive-shore-closed-day.webp",
+      "stageHash": "11603605714a3ee9ae4e04e6a9d9cd2ec0ed468f56d0315980856929f92d1326",
+      "card": "assets/optimized/card/webp/greek-drama/suppliants-argive-shore-closed-day.webp",
+      "cardHash": "be6fde3a274c0ad0ee6cc64399e11023809e2efddbefa05f8dbc61c00790a206",
+      "phone": "assets/optimized/phone/webp/greek-drama/suppliants-argive-shore-closed-day.webp",
+      "phoneHash": "56c86709c4dabe6b45396b3d6759b5abf6394fa11b0d996273481975b5ddda14"
+    },
+    "assets/greek-drama/suppliants-argive-shore-closed-night.webp": {
+      "sourceHash": "a6c16bcce221de019ce30bb6f70f410ec29d65f3d4d4df1c6ec76bec04da79ae",
+      "stage": "assets/greek-drama/suppliants-argive-shore-closed-night.webp",
+      "stageHash": "a6c16bcce221de019ce30bb6f70f410ec29d65f3d4d4df1c6ec76bec04da79ae",
+      "card": "assets/optimized/card/webp/greek-drama/suppliants-argive-shore-closed-night.webp",
+      "cardHash": "ff8cbb639173237338e0b04473233ff4c8b3ed1ed71d406cbfd2ff8a3e4be051",
+      "phone": "assets/optimized/phone/webp/greek-drama/suppliants-argive-shore-closed-night.webp",
+      "phoneHash": "cab0d18ef52c1aaa03f44164056c00f75e579a0f392c4c8ada555c1ef3199702"
+    },
     "assets/greek-drama/suppliants-argive-shore-day.webp": {
       "sourceHash": "eeefe8a71013f2f9fab65cf71b4b153aa4a83ef454e1c87de2487eb42fa1bc60",
       "stage": "assets/greek-drama/suppliants-argive-shore-day.webp",
@@ -6127,6 +6505,15 @@
       "cardHash": "d938a0d1e5a81b8a161fa3b2e9f322de9a12af33f1643cbe861c726e6de17a8a",
       "phone": "assets/optimized/phone/webp/greek-drama/suppliants-argive-shore-day.webp",
       "phoneHash": "cec11376d00f88f15018de30d1178392d1a7f7b87d005deec5a841620a93a965"
+    },
+    "assets/greek-drama/suppliants-argive-shore-night.webp": {
+      "sourceHash": "3a63c3cae0095e1a07de4306ecb3c54c9a58ac240aba6afd681b17d7ce5e7297",
+      "stage": "assets/greek-drama/suppliants-argive-shore-night.webp",
+      "stageHash": "3a63c3cae0095e1a07de4306ecb3c54c9a58ac240aba6afd681b17d7ce5e7297",
+      "card": "assets/optimized/card/webp/greek-drama/suppliants-argive-shore-night.webp",
+      "cardHash": "4e4d4e290025c11874508f71da67df80ee3cd64a655f77f7fd0e56a04c4cde9e",
+      "phone": "assets/optimized/phone/webp/greek-drama/suppliants-argive-shore-night.webp",
+      "phoneHash": "96b525ad7fbe0527b8402735a3643b9afcfb67fc46954132c6c070d9d3484598"
     },
     "assets/greek-drama/tauris-shore-scene.webp": {
       "sourceHash": "57321e6ae138797ca775beac84916d6d6bbe3a8867789f19bd00638b15c16fdc",
@@ -6586,6 +6973,24 @@
       "cardHash": "81911ed2fb632b4c55837fb09fc1464aedd0b854c0c1f7c02f470a741b29dbc8",
       "phone": "assets/optimized/phone/webp/greek-drama/trojan-night-camp-night.webp",
       "phoneHash": "0524ed9dd07768911272365a542100080fb48ce4bd0e84fcab567a7f923ea2eb"
+    },
+    "assets/greek-drama/trojan-walls-closed-day.webp": {
+      "sourceHash": "5b4ed4e06e7d429a82c1d19b8e6c3631827fca3b3a4a391241a0f67febae274d",
+      "stage": "assets/greek-drama/trojan-walls-closed-day.webp",
+      "stageHash": "5b4ed4e06e7d429a82c1d19b8e6c3631827fca3b3a4a391241a0f67febae274d",
+      "card": "assets/optimized/card/webp/greek-drama/trojan-walls-closed-day.webp",
+      "cardHash": "d045da24d21c9ef52d8dde011aaaed9bf300e60377c51a588db3706d21209f77",
+      "phone": "assets/optimized/phone/webp/greek-drama/trojan-walls-closed-day.webp",
+      "phoneHash": "8195885094ac8bee936e1ce54eb79f6c0c5f2016807670e19bf3f20ad9c70791"
+    },
+    "assets/greek-drama/trojan-walls-closed-night.webp": {
+      "sourceHash": "c475b0229b00ea2c979ed42496d6f3e7dc132708d035f18362f57b4ea43d6329",
+      "stage": "assets/greek-drama/trojan-walls-closed-night.webp",
+      "stageHash": "c475b0229b00ea2c979ed42496d6f3e7dc132708d035f18362f57b4ea43d6329",
+      "card": "assets/optimized/card/webp/greek-drama/trojan-walls-closed-night.webp",
+      "cardHash": "66e7bfbaca0f3e1758127e9b81b7626531bfe97684aa3db156059dccf1dcb87d",
+      "phone": "assets/optimized/phone/webp/greek-drama/trojan-walls-closed-night.webp",
+      "phoneHash": "e52b558f8e961d4f808e204699a183cd90ec52e1ab3e25b60e52a89840c4230c"
     },
     "assets/greek-drama/trojan-walls-day.webp": {
       "sourceHash": "63bb4654d9a347f115d52d178686911c19cc71146d59ae6585d8d1ecd9d8304e",

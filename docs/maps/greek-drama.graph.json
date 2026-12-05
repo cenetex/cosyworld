@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 66,
+  "revision": 67,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -1290,7 +1290,7 @@
         "from": "greek-gate",
         "to": "greek-battlefield",
         "kind": "route",
-        "gate": "route:greek-gate>greek-battlefield"
+        "gate": null
       },
       {
         "from": "greek-gate",
@@ -2397,50 +2397,6 @@
           "target": "greek-academy-gallery"
         },
         "prerequisites": {}
-      },
-      {
-        "id": "route:greek-gate>greek-battlefield",
-        "kind": "route",
-        "title": "Theban City Gate to The Exposed Battlefield",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "holding(actor=greek-guard,item=greek-creon-writ)"
-                },
-                {
-                  "op": "atom",
-                  "atom": "holding(actor=greek-guard,item=greek-olive-branch)"
-                }
-              ]
-            }
-          ]
-        },
-        "words": "(The Gate Guard holds Creon's Writ or The Gate Guard holds Olive Bough)",
-        "ids": "(greek-guard holds greek-creon-writ or greek-guard holds greek-olive-branch)",
-        "latch": [],
-        "live": [
-          "holding(actor=greek-guard,item=greek-creon-writ)",
-          "holding(actor=greek-guard,item=greek-olive-branch)"
-        ],
-        "follows": "live",
-        "prerequisites": {
-          "act": [
-            "greek-creon-grants-writ"
-          ],
-          "item": [
-            "greek-creon-writ",
-            "greek-household-token",
-            "greek-olive-branch"
-          ],
-          "resident": [
-            "greek-theseus"
-          ]
-        }
       },
       {
         "id": "route:greek-battlefield>greek-polynices-hollow",
@@ -22224,6 +22180,102 @@
         "items": []
       },
       {
+        "avatar": "greek-theban-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-theban-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-theban-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
+      },
+      {
+        "avatar": "greek-attic-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-attic-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-attic-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
+      },
+      {
+        "avatar": "greek-argive-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-argive-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-argive-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
+      },
+      {
+        "avatar": "greek-spartan-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-spartan-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-spartan-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
+      },
+      {
+        "avatar": "greek-oedipus-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-oedipus-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-oedipus-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
+      },
+      {
+        "avatar": "greek-guard",
+        "kind": "item",
+        "target": "greek-creon-writ",
+        "items": []
+      },
+      {
         "avatar": "greek-guard",
         "kind": "item",
         "target": "greek-wine-skin",
@@ -22239,6 +22291,12 @@
         "avatar": "greek-guard",
         "kind": "item",
         "target": "greek-creon-writ",
+        "items": []
+      },
+      {
+        "avatar": "greek-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
         "items": []
       },
       {
@@ -24960,6 +25018,13 @@
         ]
       },
       {
+        "id": "greek-guards-spear",
+        "name": "Guard’s Spear",
+        "holder": "greek-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
         "id": "greek-shovel",
         "name": "Burial Shovel",
         "holder": "greek-gate",
@@ -25018,8 +25083,7 @@
         "consumedBy": [],
         "readBy": [
           "item:greek-olive-branch",
-          "resident:greek-adrastus",
-          "route:greek-gate>greek-battlefield"
+          "resident:greek-adrastus"
         ]
       },
       {
@@ -25110,8 +25174,7 @@
         "consumedBy": [],
         "readBy": [
           "act:greek-creon-grants-writ",
-          "act:greek-guard-asks-for-wine",
-          "route:greek-gate>greek-battlefield"
+          "act:greek-guard-asks-for-wine"
         ]
       },
       {
@@ -28557,11 +28620,6 @@
         "item:greek-doom-card",
         "resident:undefined"
       ],
-      "route:greek-gate>greek-battlefield": [
-        "item:greek-creon-writ",
-        "item:greek-olive-branch",
-        "resident:greek-guard"
-      ],
       "topic:greek-ajax-account-appeal": [
         "act:greek-ajax-record-appeal",
         "choice:greek-ajax-ending=appeal",
@@ -28621,8 +28679,14 @@
         "place:greek-polynices-hollow",
         "resident:greek-antigone"
       ],
+      "want:greek-argive-guard": [
+        "resident:greek-argive-guard"
+      ],
       "want:greek-argive-mother": [
         "resident:greek-argive-mother"
+      ],
+      "want:greek-attic-guard": [
+        "resident:greek-attic-guard"
       ],
       "want:greek-baker": [
         "item:greek-water-jar",
@@ -28659,6 +28723,9 @@
       "want:greek-market-neighbor": [
         "resident:greek-market-neighbor"
       ],
+      "want:greek-oedipus-guard": [
+        "resident:greek-oedipus-guard"
+      ],
       "want:greek-pagasae-pilot": [
         "resident:greek-pagasae-pilot"
       ],
@@ -28683,6 +28750,9 @@
       ],
       "want:greek-shipmaster": [
         "resident:greek-shipmaster"
+      ],
+      "want:greek-spartan-guard": [
+        "resident:greek-spartan-guard"
       ],
       "want:greek-story-aeschylus-eumenides-first": [
         "item:greek-olive-sprig",
@@ -28764,6 +28834,9 @@
         "item:greek-wool-bale",
         "place:greek-trachis",
         "resident:greek-story-sophocles-women-of-trachis-first"
+      ],
+      "want:greek-theban-guard": [
+        "resident:greek-theban-guard"
       ],
       "want:greek-theseus": [
         "resident:greek-theseus"
@@ -30020,16 +30093,6 @@
       "kind": "holding",
       "class": "live",
       "words": "greek-creon holds greek-creon-writ"
-    },
-    "holding(actor=greek-guard,item=greek-creon-writ)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "greek-guard holds greek-creon-writ"
-    },
-    "holding(actor=greek-guard,item=greek-olive-branch)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "greek-guard holds greek-olive-branch"
     },
     "holding(actor=greek-guard,item=greek-wine-skin)": {
       "kind": "holding",

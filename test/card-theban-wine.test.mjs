@@ -94,7 +94,11 @@ describe("Creon's Writ for Ismene", () => {
     expect(t.s.log.some((e) => /I speak for our house/u.test(e.text ?? ""))).toBe(true);
     expect(t.s.items[WRIT].holder).toBe("vale");
     t.move("gate").give("creon-writ", "guard");
-    expect(out(t)).toBe(true);
+    living(() => {
+      for (let i = 0; i < 8 && !out(t); i++) t.act("wait");
+      expect(t.s.actors[GUARD].place).not.toBe("greek-gate");
+      expect(out(t)).toBe(true);
+    });
   });
 });
 

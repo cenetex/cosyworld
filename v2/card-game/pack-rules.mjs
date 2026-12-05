@@ -16,6 +16,7 @@ import { locationWeather } from "./weather.mjs";
 import { usedUp } from "./item-use.mjs";
 import { calledTravelers, selling } from "./world/arcana-record.mjs";
 import { restForGood } from "./world/for-good.mjs";
+import { gateGuard, isGate } from "./gate-presence.mjs";
 import { academyOpen } from "./world/academy-layout.mjs";
 import { atWar, newPeace, peaceKeys } from "./world/factions.mjs";
 // General rules over world-pack data: crossings and their signals, fixtures
@@ -202,6 +203,10 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
           (g) => g.other === actor && grievanceActive(s, g),
         )
       );
+    case "traveler_is":
+      return actor === c.actor;
+    case "watch_claim":
+      return s.items[c.item]?.watchClaim === c.actor;
     case "holding":
       return Boolean(
         matchingStock(s, c.item, (id) =>
@@ -216,7 +221,7 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
     case "portrait_ready":
       return s.elysiumEncounters?.[actor]?.portraitReady === true;
     case "gate_open":
-      return packRouteOpen(s, c.from, c.to);
+      return isGate(c.from, c.to) ? !gateGuard(s, c.from, c.to) : packRouteOpen(s, c.from, c.to);
     case "home_door":
       return s.doors?.[c.home] === c.place;
     // The current player carries the thing, unless another carrier is named.

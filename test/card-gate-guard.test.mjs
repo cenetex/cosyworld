@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { lockText } from "./helpers/lock-text.mjs";
 import { encodeSave, exits, legalActions, play, questOffers, sealedWays } from "../v2/card-game/world.mjs";
-import { cardActions, playLabel, sealedReason } from "../v2/card-game/cards.mjs";
+import { cardActions, sealedReason } from "../v2/card-game/cards.mjs";
 import { placeBackdrop } from "../v2/card-game/scene.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import {
@@ -38,7 +38,7 @@ describe("the Gate Guard", () => {
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
     expect(exits(s, GATE, "greek-antigone")).not.toContain(FIELD);
     expect(exits(s, GATE, GUARD)).toContain(FIELD);
-    expect(lockText(s, FIELD)).toBe("Give Creon's Writ to the Gate Guard");
+    expect(lockText(s, FIELD)).toBe("Talk with the Gate Guard");
     expect(
       questOffers(s).find((o) => o.id === `quest:box:${FIELD}`),
     ).toBeTruthy();
@@ -47,7 +47,7 @@ describe("the Gate Guard", () => {
     far.actors.vale.visited.push(GATE);
     const field = reload(far);
     expect(exits(field, FIELD, "vale")).not.toContain(GATE);
-    expect(lockText(field, GATE)).toBe("Give Creon's Writ to the Gate Guard");
+    expect(lockText(field, GATE)).toBe("Talk with the Gate Guard");
     expect(exits(field, FIELD, GUARD)).toContain(GATE);
   });
 
@@ -68,7 +68,7 @@ describe("the Gate Guard", () => {
     let s = lifeWorld({ place: GATE });
     s = act(s, "talk", { target: GUARD });
     expect(s.actors[GUARD].guarding).toBe(FIELD);
-    expect(lockText(s, FIELD)).toBe("Give Creon's Writ to the Gate Guard");
+    expect(lockText(s, FIELD)).toBe("Talk with the Gate Guard");
   });
 
   it("is knocked through on defeat, holds a grudge, walks back and bars again", () => {
@@ -89,102 +89,34 @@ describe("the Gate Guard", () => {
     expect(s.actors[GUARD].guarding).toBe(FIELD);
     s = act(s, "move", { target: GATE });
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
-    expect(lockText(s, FIELD)).toBe("Give Creon's Writ to the Gate Guard");
+    expect(lockText(s, FIELD)).toBe("Talk with the Gate Guard");
   });
 
-  it("stands aside while he holds Creon's writ, wherever he stands", () => {
-    let s = lifeWorld({ place: "greek-courtyard" });
-    s.actors[GUARD].place = "greek-courtyard";
-    s.actors[GUARD].homeward = true;
+  it("keeps the gate locked while he holds the writ at his post", () => {
+    const s = lifeWorld({ place: GATE });
     s.items["greek-creon-writ"].holder = GUARD;
-    s = wait(reload(s));
-    for (let i = 0; i < 4 && s.actors[GUARD].place !== GATE; i++) s = wait(s);
-    expect(s.actors[GUARD].place).toBe(GATE);
-    expect(s.actors[GUARD].guarding).toBeUndefined();
-    s = act(s, "move", { target: GATE });
+    settleGuards(s);
+    expect(s.actors[GUARD].guarding).toBe(FIELD);
+    expect(exits(s, GATE, "vale")).not.toContain(FIELD);
+    s.actors[GUARD].place = "greek-courtyard";
     expect(exits(s, GATE, "vale")).toContain(FIELD);
-    expect(sealedReason(s, FIELD)).toBe(null);
   });
 });
 
-describe("a player's guard", () => {
-  const opened = () => {
+describe("players at an open gate", () => {
+  it("offers Move without a guard action in a shared world", () => {
     const s = lifeWorld({ place: GATE });
-    s.items["greek-creon-writ"].holder = GUARD;
-    return wait(reload(s));
-  };
-  it("stands as a Wait on a guardable way and bars residents only", () => {
-    let s = opened();
-    const { actions } = cardActions(s, ["vale", FIELD]);
-    expect(actions).toHaveLength(1);
-    expect(cardActions(s, [FIELD]).actions.map((a) => a.kind)).toEqual([
-      "move",
-    ]);
-    const [guard] = actions;
-    expect(guard).toMatchObject({ kind: "wait", cards: ["vale", FIELD] });
-    expect(playLabel(guard)).toBe("Wait");
-    const done = play(s, guard, s.revision);
-    expect(done.ok, done.error).toBe(true);
-    s = done.state;
-    expect(s.actors.vale.guarding).toBe(FIELD);
-    expect(
-      s.log.findLast((e) => e.actorId === "vale" && e.verb === "wait"),
-    ).toMatchObject({ guards: FIELD });
-    expect(exits(s, GATE, "greek-antigone")).not.toContain(FIELD);
-    expect(exits(s, GATE, "vale")).toContain(FIELD);
-    // Guard again keeps it; any other play ends it.
-    const again = legalActions(s).find((a) => a.guards === FIELD);
-    s = play(s, again, s.revision).state;
-    expect(s.actors.vale.guarding).toBe(FIELD);
-    s = wait(s);
-    expect(s.actors.vale.guarding).toBeUndefined();
-    expect(exits(s, GATE, "greek-antigone")).toContain(FIELD);
-  });
-
-  it("never bars another player in a shared world and lapses when its player leaves", () => {
+    s.actors[GUARD].place = "greek-courtyard";
     const seats = { claimed: ["vale", "mara"], present: ["vale", "mara"] };
-    let world = dispatchShared({
-      op: "create",
-      seed: 7,
-      save: encodeSave(opened()),
-    }).world;
-    const view = (actor, present = seats.present) =>
-      dispatchShared({ op: "view", world, actor, ...seats, present });
-    world = dispatchShared({
-      op: "join",
-      world,
-      actor: "mara",
-      ...seats,
-    }).world;
+    let world = dispatchShared({ op: "create", seed: 7, save: encodeSave(s) }).world;
+    world = dispatchShared({ op: "join", world, actor: "mara", ...seats }).world;
     world.actors.mara.place = GATE;
-    world = dispatchShared({
-      op: "validate",
-      world,
-      actor: "mara",
-      ...seats,
-    }).world;
-    const guard = view("vale").actions.find((a) => a.guards === FIELD);
-    world = dispatchShared({
-      op: "play",
-      world,
-      actor: "vale",
-      action: guard,
-      ...seats,
-    }).world;
-    expect(world.actors.vale.guarding).toBe(FIELD);
-    expect(view("mara").exits).toContain(FIELD);
-    // Vale leaves: the guard lapses at the next play.
-    world = dispatchShared({
-      op: "play",
-      world,
-      actor: "mara",
-      action: view("mara", ["mara"]).actions.find(
-        (a) => a.kind === "wait" && !a.sleep && !a.guards,
-      ),
-      claimed: seats.claimed,
-      present: ["mara"],
-    }).world;
-    expect(world.actors.vale.guarding).toBeUndefined();
+    for (const actor of seats.present) {
+      const view = dispatchShared({ op: "view", world, actor, ...seats });
+      expect(view.actions.some((a) => a.guards)).toBe(false);
+      expect(view.exits).toContain(FIELD);
+      expect(cardActions({ ...world, playerActorId: actor }, [actor, FIELD]).actions[0]).toMatchObject({ kind: "move", target: FIELD });
+    }
   });
 });
 
@@ -202,10 +134,10 @@ describe("the Exposed Battlefield", () => {
   it("keeps the road open while the City Gate and Hollow keep their gates", () => {
     let s = lifeWorld({ place: FIELD });
     expect(waysOut(s)).toEqual([ROAD, GATE, "greek-polynices-hollow"]);
-    expect(lockText(s, GATE)).toBe("Give Creon's Writ to the Gate Guard");
+    expect(lockText(s, GATE)).toBe("Talk with the Gate Guard");
     expect(sealedReason(s, ROAD)).toBe(null);
-    // The writ lifts the City Gate bar on both sides; the road stays open.
-    s.items["greek-creon-writ"].holder = GUARD;
+    // The guard leaves the City Gate; the road stays open.
+    s.actors[GUARD].place = "greek-courtyard";
     s = settleGate(reload(s));
     expect(exits(s, FIELD, "vale").sort()).toEqual([
       ROAD,

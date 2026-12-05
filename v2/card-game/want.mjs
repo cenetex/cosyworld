@@ -453,7 +453,7 @@ export function wantCandidates(
 export function nextWant(s, actor, api, previous = null) {
   if (wantless(actor) || elysiumResidentAnchored(s, actor)) return null;
   const staged = stagedNext(s, actor, previous);
-  if (staged) return staged;
+  if (staged || packPeople[actor]?.watchItem) return staged;
   const thick = previous?.from === HEARD_FROM && authoredWant(actor);
   if (thick && validTarget(s, thick.kind, thick.target) && !lostOf(s, thick))
     return heldWant(s, thick);
