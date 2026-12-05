@@ -393,7 +393,7 @@
     "solar-return-bell": {
       "name": "Temple Bell",
       "seed": "An indigo cord is knotted through its bronze crown. The loop fits the eastern bracket in the Solar Temple’s Bell Court.",
-      "holder": "solar-sun-gate",
+      "holder": "pond",
       "art": "assets/solar-temple/return-bell.webp",
       "scatterOutside": [
         "pond",
@@ -401,7 +401,8 @@
         "forest-cottage",
         "greek-harbor",
         "willows-landing"
-      ]
+      ],
+      "recoverTo": "pond"
     }
   },
   "routes": [],

@@ -35,6 +35,13 @@
         ],
         "reachedBy": "shore"
       },
+      "solar": {
+        "name": "Solar Temple",
+        "packs": [
+          "solar-temple"
+        ],
+        "reachedBy": "shore"
+      },
       "radio": {
         "name": "Night Shift at RatiRadio",
         "packs": [
@@ -171,6 +178,14 @@
           "at": "station",
           "arrive": "elysium-void-002",
           "via": "elysium-void-002-station"
+        }
+      ],
+      "solar-temple": [
+        {
+          "joins": "hub",
+          "at": "behind-station",
+          "arrive": "solar-sun-gate",
+          "via": "behind-station-solar-sun-gate"
         }
       ]
     }
@@ -25205,6 +25220,444 @@
           "cloth": 1
         }
       }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "solar-temple",
+      "packId": "cosyworld.solar-temple",
+      "revision": 1,
+      "name": "Solar Temple",
+      "description": "Four angels share five sunlit terraces above the clouds. A smaller bronze bell is missing from the Bell Court.",
+      "entry": "solar-sun-gate",
+      "places": {
+        "solar-sun-gate": {
+          "name": "Sun Gate",
+          "text": "The sundial catches the first light. Below the arch, broad steps descend to the lane behind Empty station.",
+          "persona": "Three pale steps lead past a bronze sundial. From the gate the desk lies under the left arcade. The sunlit training court opens on the right.",
+          "exits": [
+            "solar-ledger-arcade",
+            "solar-practice-court"
+          ],
+          "backdrop": "assets/solar-temple/sun-gate.webp"
+        },
+        "solar-ledger-arcade": {
+          "name": "Ledger Arcade",
+          "text": "A violet awning shades an open ledger. A ribbon holds the page for the noon bell.",
+          "persona": "The writing desk stands beneath the sandstone arcade. Two columns frame the cloud sea. The Sun Gate and Bell Court both open off this walk.",
+          "exits": [
+            "solar-sun-gate",
+            "solar-bell-court"
+          ],
+          "backdrop": "assets/solar-temple/ledger-arcade.webp",
+          "homeScene": {
+            "actor": "solar-chamuel",
+            "backdrop": "assets/solar-temple/ledger-arcade-home.webp"
+          }
+        },
+        "solar-practice-court": {
+          "name": "Practice Court",
+          "text": "Three rings are worn into the terrace. The outer circle opens toward the landing.",
+          "persona": "Wide stone pavers mark out a training ground under the sky. A clear path runs back to the Sun Gate, out to Cloud Landing and up to the bells.",
+          "exits": [
+            "solar-sun-gate",
+            "solar-cloud-landing",
+            "solar-bell-court"
+          ],
+          "backdrop": "assets/solar-temple/practice-court.webp",
+          "homeScene": {
+            "actor": "solar-jophiel",
+            "backdrop": "assets/solar-temple/practice-court-home.webp"
+          }
+        },
+        "solar-cloud-landing": {
+          "name": "Cloud Landing",
+          "text": "A purple streamer snaps above the rail. Far below, a gap in the clouds opens on the sea.",
+          "persona": "A narrow platform projects beyond the temple wall. A low parapet catches the wind. One flight of steps leads down to the practice rings.",
+          "exits": [
+            "solar-practice-court"
+          ],
+          "backdrop": "assets/solar-temple/cloud-landing.webp",
+          "homeScene": {
+            "actor": "solar-flit",
+            "backdrop": "assets/solar-temple/cloud-landing-home.webp"
+          }
+        },
+        "solar-bell-court": {
+          "name": "Bell Court",
+          "text": "Two arches open onto the clouds. An indigo cord marks the eastern bracket where the smaller temple bell belongs.",
+          "persona": "A low bench stands in the shade of the bell arches. From its seat both the ledger walk and practice rings are visible.",
+          "exits": [
+            "solar-ledger-arcade",
+            "solar-practice-court"
+          ],
+          "backdrop": "assets/solar-temple/bell-court.webp",
+          "homeScene": {
+            "actor": "solar-samael",
+            "backdrop": "assets/solar-temple/bell-court-home.webp"
+          },
+          "backdrops": [
+            {
+              "requires": [
+                {
+                  "kind": "item_at",
+                  "item": "solar-return-bell",
+                  "place": "solar-bell-court"
+                }
+              ],
+              "backdrop": "assets/solar-temple/bell-court-returned.webp",
+              "homeBackdrop": "assets/solar-temple/bell-court-returned-home.webp"
+            }
+          ]
+        }
+      },
+      "avatars": {
+        "solar-samael": {
+          "name": "Samael",
+          "place": "solar-bell-court",
+          "home": "solar-bell-court",
+          "seed": "Samael, the purple-winged first angel of the Solar Temple.",
+          "text": "Samael keeps the noon bell. He would like to ask the Keeper how the hours sound out in the forest.",
+          "portrait": "assets/solar-temple/samael.webp",
+          "tastes": {
+            "likes": "testimony given in a witness’s own words",
+            "sore": "a verdict written before the witnesses speak"
+          },
+          "wants": [
+            {
+              "id": "conversation",
+              "want": {
+                "kind": "person",
+                "target": "keeper",
+                "step": {
+                  "verb": "talk"
+                }
+              },
+              "when": [
+                {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "not",
+                      "condition": {
+                        "kind": "talked",
+                        "actor": "solar-samael",
+                        "person": "keeper"
+                      }
+                    },
+                    {
+                      "kind": "item_at",
+                      "item": "solar-return-bell",
+                      "place": "solar-bell-court"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "return-bell",
+              "want": {
+                "kind": "place",
+                "target": "solar-bell-court",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "solar-return-bell"
+                  ]
+                }
+              },
+              "when": [
+                {
+                  "kind": "talked",
+                  "actor": "solar-samael",
+                  "person": "keeper"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "item_at",
+                    "item": "solar-return-bell",
+                    "place": "solar-bell-court"
+                  }
+                }
+              ]
+            }
+          ],
+          "values": {
+            "solar-return-bell": 3
+          }
+        },
+        "solar-chamuel": {
+          "name": "Chamuel",
+          "place": "solar-ledger-arcade",
+          "home": "solar-ledger-arcade",
+          "seed": "Chamuel, a grey-winged page with a ruled ledger.",
+          "text": "Chamuel has a question for Samael that he would rather ask in person. He closes the ledger and slips a pencil behind his ear.",
+          "portrait": "assets/solar-temple/chamuel.webp",
+          "tastes": {
+            "likes": "a dated entry and a sharpened pencil",
+            "sore": "a guess written down as a fact"
+          },
+          "wants": [
+            {
+              "id": "conversation",
+              "want": {
+                "kind": "person",
+                "target": "solar-samael",
+                "step": {
+                  "verb": "talk"
+                }
+              },
+              "when": [
+                {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "not",
+                      "condition": {
+                        "kind": "talked",
+                        "actor": "solar-chamuel",
+                        "person": "solar-samael"
+                      }
+                    },
+                    {
+                      "kind": "item_at",
+                      "item": "solar-return-bell",
+                      "place": "solar-bell-court"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "return-bell",
+              "want": {
+                "kind": "place",
+                "target": "solar-bell-court",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "solar-return-bell"
+                  ]
+                }
+              },
+              "when": [
+                {
+                  "kind": "talked",
+                  "actor": "solar-chamuel",
+                  "person": "solar-samael"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "item_at",
+                    "item": "solar-return-bell",
+                    "place": "solar-bell-court"
+                  }
+                }
+              ]
+            }
+          ],
+          "values": {
+            "solar-return-bell": 3
+          }
+        },
+        "solar-jophiel": {
+          "name": "Jophiel",
+          "place": "solar-practice-court",
+          "home": "solar-practice-court",
+          "seed": "Jophiel, a golden-winged athlete who counts prayers in sets.",
+          "text": "Jophiel wants to see Chamuel. The page promised to try a lap with him and Jophiel has been saving the inside ring.",
+          "portrait": "assets/solar-temple/jophiel.webp",
+          "tastes": {
+            "likes": "company on the last lap",
+            "sore": "skipping the way back"
+          },
+          "wants": [
+            {
+              "id": "conversation",
+              "want": {
+                "kind": "person",
+                "target": "solar-chamuel",
+                "step": {
+                  "verb": "talk"
+                }
+              },
+              "when": [
+                {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "not",
+                      "condition": {
+                        "kind": "talked",
+                        "actor": "solar-jophiel",
+                        "person": "solar-chamuel"
+                      }
+                    },
+                    {
+                      "kind": "item_at",
+                      "item": "solar-return-bell",
+                      "place": "solar-bell-court"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "return-bell",
+              "want": {
+                "kind": "place",
+                "target": "solar-bell-court",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "solar-return-bell"
+                  ]
+                }
+              },
+              "when": [
+                {
+                  "kind": "talked",
+                  "actor": "solar-jophiel",
+                  "person": "solar-chamuel"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "item_at",
+                    "item": "solar-return-bell",
+                    "place": "solar-bell-court"
+                  }
+                }
+              ]
+            }
+          ],
+          "values": {
+            "solar-return-bell": 3
+          }
+        },
+        "solar-flit": {
+          "name": "Flit",
+          "place": "solar-cloud-landing",
+          "home": "solar-cloud-landing",
+          "seed": "Flit, a bright-winged lookout who lands feet first and rarely quietly.",
+          "text": "Flit wants to tell Jophiel which current lifts a flyer clear of the landing wall. She has tried it twice today.",
+          "portrait": "assets/solar-temple/flit.webp",
+          "tastes": {
+            "likes": "a clear view and a fresh wind",
+            "sore": "a warning waved aside"
+          },
+          "wants": [
+            {
+              "id": "conversation",
+              "want": {
+                "kind": "person",
+                "target": "solar-jophiel",
+                "step": {
+                  "verb": "talk"
+                }
+              },
+              "when": [
+                {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "not",
+                      "condition": {
+                        "kind": "talked",
+                        "actor": "solar-flit",
+                        "person": "solar-jophiel"
+                      }
+                    },
+                    {
+                      "kind": "item_at",
+                      "item": "solar-return-bell",
+                      "place": "solar-bell-court"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "return-bell",
+              "want": {
+                "kind": "place",
+                "target": "solar-bell-court",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "solar-return-bell"
+                  ]
+                }
+              },
+              "when": [
+                {
+                  "kind": "talked",
+                  "actor": "solar-flit",
+                  "person": "solar-jophiel"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "item_at",
+                    "item": "solar-return-bell",
+                    "place": "solar-bell-court"
+                  }
+                }
+              ]
+            }
+          ],
+          "values": {
+            "solar-return-bell": 3
+          }
+        }
+      },
+      "items": {
+        "solar-return-bell": {
+          "name": "Temple Bell",
+          "seed": "An indigo cord is knotted through its bronze crown. The loop fits the eastern bracket in the Solar Temple’s Bell Court.",
+          "holder": "pond",
+          "art": "assets/solar-temple/return-bell.webp",
+          "scatterOutside": [
+            "pond",
+            "clearing",
+            "forest-cottage",
+            "greek-harbor",
+            "willows-landing"
+          ],
+          "recoverTo": "pond"
+        }
+      },
+      "routes": [],
+      "choices": [],
+      "bridge": {
+        "id": "shore-solar-temple",
+        "description": "The sun stair joins the lane behind Empty station to the open temple gate. Travelers can walk it in either direction."
+      },
+      "crossings": [
+        {
+          "id": "behind-station-solar-sun-gate",
+          "from": "behind-station",
+          "to": "solar-sun-gate",
+          "travelers": "any",
+          "travel": "up the sun stair",
+          "requires": [],
+          "scenery": {
+            "open": "Sunlight falls across a stair to the Solar Temple."
+          }
+        },
+        {
+          "id": "solar-sun-gate-behind-station",
+          "from": "solar-sun-gate",
+          "to": "behind-station",
+          "travelers": "any",
+          "travel": "down the sun stair",
+          "requires": [],
+          "scenery": {
+            "open": "The sun stair descends to the lane behind Empty station."
+          }
+        }
+      ]
     }
   ]
 }
