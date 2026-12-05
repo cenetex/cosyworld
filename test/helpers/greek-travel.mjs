@@ -2,23 +2,22 @@ import {
   localRoadEnds,
   packDefinition,
   packPlaces,
-  packRouteOpen,
   transports,
 } from "../../v2/card-game/pack-registry.mjs";
 import { knowsLaneFrom } from "../../v2/card-game/pack-transport.mjs";
 import { currentActor, exits } from "../../v2/card-game/world.mjs";
 
 export function greekTravelTargets(from, to, world = null) {
+  if (world) {
+    const live = walk(from, to, { world, sail: true });
+    if (live) return live;
+  }
   if (packPlaces[from]?.exits.includes(to)) return [to];
   if (from === "greek-harbor" && to === "greek-piraeus")
     return ["greek-ship", to];
   if (from === "greek-piraeus" && to === "greek-harbor")
     return ["greek-ship", to];
   if (routes.some((r) => r.from === from && r.to === to)) return [to];
-  if (world) {
-    const live = walk(from, to, { world, sail: true });
-    if (live) return live;
-  }
   return walk(from, to) || [to];
 }
 
@@ -46,15 +45,11 @@ const voyageLegs = Object.entries(transports).flatMap(
       }),
 );
 const nextSteps = (here, { world, sail }) => [
-  ...(packPlaces[here]?.exits || []).map((next) => [next]),
-  ...routes
-    .filter(
-      (r) =>
-        r.from === here &&
-        (!world ||
-          packRouteOpen(world, r.from, r.to) ||
-          exits(world, r.from, currentActor(world)).includes(r.to)),
-    )
+  ...(world
+    ? exits(world, here, currentActor(world))
+    : packPlaces[here]?.exits || []).map((next) => [next]),
+  ...(world ? [] : routes)
+    .filter((r) => r.from === here)
     .map((r) => [r.to]),
   ...(sail
     ? voyageLegs

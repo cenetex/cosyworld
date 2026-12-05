@@ -40,6 +40,8 @@ import {
 } from "./helpers/open-door.mjs";
 import { settleGate } from "./helpers/world-life.mjs";
 import { settleGuards } from "../v2/card-game/resident-guard.mjs";
+import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
+import { homeOf } from "../v2/card-game/resident-home.mjs";
 
 const pack = packDefinition("greek-drama");
 const ships = new Set(Object.values(transports).map((t) => t.place));
@@ -51,7 +53,7 @@ const discovered = (world) => {
   world.crossings["pond-greek-harbor"].discovered = true;
   return world;
 };
-// Fresh, City Gate keys in always-open Attica, Ajax opening, and old full-scope worlds.
+// Fresh, open-door, Ajax-opening and old full-scope worlds.
 const stages = {
   opening: () => discovered(createWorld()),
   "open door": () => discovered(createWorld()),
@@ -100,6 +102,8 @@ const keysIn = (conditions = []) =>
   ]);
 const KEYS = [
   ...new Set([
+    "greek-wine-skin",
+    "greek-creon-writ",
     ...packDefinitions.flatMap((p) =>
       (p.routes || []).flatMap((r) => keysIn(r.requires)),
     ),
@@ -172,7 +176,8 @@ function callable(world, dock) {
 // whose cargo conditions can be met and whose dock can call the empty ship.
 // Every key not `pinned` that lies in a place already reached can be carried
 // to any reached place, set down there, laid on deck, or handed to a
-// resident there; each hand-over opens a gate only while it holds, as play does.
+// resident there. Reachable Wine or the Writ can send a guard away; an item
+// never bypasses a guard who is still standing at a physical gate.
 // Keys come by trade and by making too (rules 102): a resident in a reached
 // place who wants a thing the traveler can bring hands over what it holds,
 // and a maker at home with each of its makings to hand makes its locked
@@ -186,6 +191,7 @@ function reach(
 ) {
   const s = structuredClone(world);
   const seen = new Set([from]);
+  const departed = new Set();
   const keep = (to) =>
     !ships.has(to) && (!local || to.startsWith("greek-")) && !seen.has(to);
   const wanted = (id) =>
@@ -285,6 +291,25 @@ function reach(
         const was = s.actors.vale.place;
         s.actors.vale.place = place;
         if (item) s.items[item].holder = holder;
+        // This generous search counts the guard's resulting journey, not
+        // a key-based opening. Model each possible departure once; the
+        // temporary item placements must not shuttle a guard forever.
+        for (const id of gateGuardIds()) {
+          const actor = s.actors[id];
+          if (departed.has(id) || actor?.place !== place) continue;
+          const destination =
+            s.items["greek-wine-skin"]?.holder === id
+              ? homeOf(id, s)
+              : id === "greek-guard" &&
+                  s.items["greek-creon-writ"]?.holder === id
+                ? s.actors["greek-creon"].place
+                : null;
+          if (destination && destination !== place) {
+            actor.place = destination;
+            departed.add(id);
+            grew = true;
+          }
+        }
         settleGuards(s);
         const found = exits(s, place, "vale").filter(keep);
         for (const to of lanes(place)) {
@@ -317,6 +342,14 @@ function worstCase(world) {
   for (const id of KEYS) if (s.items[id]) s.items[id].holder = "greek-ship";
   return s;
 }
+const guardsAway = (world) => {
+  for (const id of gateGuardIds()) {
+    world.actors[id].place = "greek-courtyard";
+    world.actors[id].want = null;
+    world.packs["greek-drama"].met[id] = 0;
+  }
+  return settleGate(world);
+};
 // Piraeus lies outside the Theban walls.
 const OUTSIDE_WALLS = ["greek-piraeus"];
 
@@ -337,8 +370,8 @@ describe("ports reachable on foot or by a free leg home", () => {
       false,
     );
     // Carried aboard, the provisions open nothing: they must lie on deck
-    // (rules 102). The City Gate's keys stay out of reach, so the land road
-    // to Piraeus is shut too.
+    // (rules 102). Keep Wine and the Writ out of reach too, so the guard
+    // cannot leave and turn this cargo check into an overland journey.
     const carried = structuredClone(s);
     carried.items["greek-provisions"].holder = "vale";
     carried.actors.vale.place = "greek-ship";
@@ -347,6 +380,7 @@ describe("ports reachable on foot or by a free leg home", () => {
         pinned: [
           "greek-provisions",
           "greek-creon-writ",
+          "greek-wine-skin",
           "greek-olive-branch",
         ],
         ship: true,
@@ -513,7 +547,7 @@ describe("ports reachable on foot or by a free leg home", () => {
   });
 
   it("walks the land route home from Piraeus along the open Long Walls", () => {
-    let s = openDoorStart();
+    let s = guardsAway(openDoorStart());
     s = holding(s, "greek-creon-writ", "greek-guard");
     s.actors["greek-adrastus"].trust.vale = 1;
     for (const a of Object.values(s.actors))
@@ -531,7 +565,7 @@ describe("ports reachable on foot or by a free leg home", () => {
     callTransport(s, "greek-harbor");
     stowProvisions(s, "greek-harbor");
     expect(s.transports["greek-ship"].dock).toBe("greek-harbor");
-    // The Long Walls are open from the start; no truce opens them.
+    // These fixed-road steps run while the physical gate guards are away.
     expect(exits(s, "greek-piraeus", "vale")).toEqual([
       "greek-road-athens-piraeus",
       "greek-road-saronic",
@@ -595,7 +629,7 @@ const CITY = [
 const holding = (world, item, holder) => {
   world.items[item].holder = holder;
   if (item === "greek-creon-writ" && holder === "greek-guard") {
-    // An open-gate fixture supplies the writ and personal trust.
+    // The Writ prompts a journey back to Creon; trust alone opens no gate.
     world.actors[holder].trust.vale = 1;
   }
   return settleGate(world);
@@ -608,16 +642,30 @@ describe("the roads home keep the Greek story gates", () => {
       const s = stages[stage]();
       const starts = ["greek-harbor"];
       for (const from of starts) {
-        // Keep the Writ out of reach.
-        // Carrying, trading and making other goods cannot open his gate.
+        // Neither a drink nor the order can send the guard away while both
+        // are out of reach.
         const before = reach(s, from, {
-          pinned: ["greek-creon-writ"],
+          pinned: ["greek-creon-writ", "greek-wine-skin"],
         });
         expect(has(before, BATTLEFIELD), from).toEqual([]);
-        // With the writ, the guard admits this trusted traveller.
+        expect(
+          reach(s, from, { pinned: ["greek-creon-writ"] }).has(
+            "greek-battlefield",
+          ),
+        ).toBe(true);
+        const instructed = holding(
+          structuredClone(s),
+          "greek-creon-writ",
+          "greek-guard",
+        );
+        expect(exits(instructed, "greek-gate", "vale")).not.toContain(
+          "greek-battlefield",
+        );
+        // The order then sends him back to Creon, clearing the actual gate.
         const after = reach(
-          holding(structuredClone(s), "greek-creon-writ", "greek-guard"),
+          instructed,
           from,
+          { pinned: ["greek-wine-skin"] },
         );
         expect(after.has("greek-battlefield"), from).toBe(true);
         expect(has(after, [...AJAX_PLACES, "greek-troy"]), from).toEqual([]);
@@ -628,22 +676,25 @@ describe("the roads home keep the Greek story gates", () => {
       const escorted = structuredClone(s);
       escorted.actors["greek-ismene"].place = "greek-palace";
       escorted.items["greek-household-token"].holder = "greek-ismene";
-      expect(reach(escorted, "greek-harbor").has("greek-battlefield")).toBe(true);
+      expect(
+        reach(escorted, "greek-harbor", {
+          pinned: ["greek-wine-skin"],
+        }).has("greek-battlefield"),
+      ).toBe(true);
     });
 
   for (const stage of ["open door", "ajax"])
-    it(`keeps Thebes behind the City Gate from outside the walls: ${stage}`, () => {
+    it(`lets outside travellers approach the City Gate guard: ${stage}`, () => {
       const s = stages[stage]();
       for (const from of [...OUTSIDE_WALLS, "greek-cithaeron"]) {
-        // Without the guard holding Creon's writ, a walker from Attica
-        // reaches the battlefield but never the city: the guard bars his
-        // gate both ways.
+        // The guard bars onward passage from his post. The reverse approach
+        // remains available without a drink or an order.
         const before = reach(s, from, {
-          pinned: ["greek-creon-writ"],
+          pinned: ["greek-creon-writ", "greek-wine-skin"],
         });
         expect(before.has("greek-battlefield"), from).toBe(true);
-        expect(has(before, THEBES), from).toEqual([]);
-        // The writ and personal trust open the city to the land route.
+        expect(has(before, THEBES), from).toEqual(THEBES);
+        // Carrying the order does not take away that return route.
         const after = reach(
           holding(structuredClone(s), "greek-creon-writ", "greek-guard"),
           from,
@@ -661,8 +712,8 @@ describe("the roads home keep the Greek story gates", () => {
       for (const from of starts) {
         const before = reach(s, from, { pinned: outcomes });
         expect(before.has("greek-battlefield")).toBe(true);
-        // The Battlefield–Cithaeron road, the countryside, the Sacred Way and
-        // the Long Walls are plain roads, whatever the Theban outcome.
+        // Ordinary roads remain connected. Reachable Wine can also draw a
+        // guard away from any physical gate along the route.
         expect(has(before, COUNTRYSIDE), from).toEqual(COUNTRYSIDE);
         expect(has(before, CITY), from).toEqual(CITY);
         expect(before.has("greek-piraeus"), from).toBe(true);
@@ -681,8 +732,8 @@ describe("the roads home keep the Greek story gates", () => {
         "greek-olive-branch",
         "greek-provisions",
       ];
-      // On foot, with no bough or provisions: the Sacred Way and
-      // the Long Walls need nothing.
+      // Boughs and provisions are not gate keys. The reachable Wine lets
+      // the traveller wait for any physical guard to leave.
       const walked = reach(s, "greek-harbor", { pinned: keys });
       expect(has(walked, CITY)).toEqual(CITY);
       expect(walked.has("greek-piraeus")).toBe(true);

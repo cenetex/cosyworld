@@ -30,11 +30,11 @@ function land(world) {
   return graph;
 }
 
-function reachable(graph, start, world) {
+function reachable(graph, start) {
   const seen = new Set([start]);
   for (const from of seen)
     for (const to of graph.get(from))
-      if (!world || !guardOf(world, from, to, "vale")) seen.add(to);
+      seen.add(to);
   return seen;
 }
 
@@ -55,13 +55,13 @@ afterEach(() => {
 
 describe("land access around the faction posts", () => {
   it.each([false, true])(
-    "preserves every reachable place with the Theban gate open = %s",
+    "ordinary faction posts preserve routes beside physical gates, initially open = %s",
     (open) => {
       const world = createWorld();
       if (open) openGreekGate(world);
       const graph = land(world);
       expect(graph.get(gate).includes(field)).toBe(open);
-      expect(graph.get(field).includes(gate)).toBe(open);
+      expect(graph.get(field)).toContain(gate);
       const baseline = starts.map((start) => reachable(graph, start));
       expect(baseline[0].has("greek-athens")).toBe(open);
       for (const id of [
@@ -74,9 +74,11 @@ describe("land access around the faction posts", () => {
 
       factionData.override = factions;
       expect(assignments).toHaveLength(125);
+      const homes = factions.map(({ guard }) => world.actors[guard].place);
       for (const assignment of assignments) {
         for (const [index, post] of assignment.entries()) {
           const actor = world.actors[factions[index].guard];
+          actor.place = homes[index];
           delete actor.guarding;
           if (!post || (post.from === gate && open)) continue;
           actor.place = post.from;
@@ -90,11 +92,22 @@ describe("land access around the faction posts", () => {
           ).toBeTruthy();
           expect(guardOf(world, post.to, post.from, "vale")).toBeNull();
         }
-        for (const [index, start] of starts.entries())
+        // Physical gates still close wherever a guard stands. Compare the
+        // ordinary frontier markers against those same physical positions.
+        const markers = Object.values(world.actors).map((actor) => [
+          actor,
+          actor.guarding,
+        ]);
+        for (const [actor] of markers) delete actor.guarding;
+        const physical = land(world);
+        for (const [actor, guarding] of markers)
+          if (guarding !== undefined) actor.guarding = guarding;
+        const guarded = land(world);
+        for (const start of starts)
           expect(
-            reachable(graph, start, world),
+            reachable(guarded, start),
             start + " " + JSON.stringify(assignment),
-          ).toEqual(baseline[index]);
+          ).toEqual(reachable(physical, start));
       }
     },
   );

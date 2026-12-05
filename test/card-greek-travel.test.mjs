@@ -2,6 +2,9 @@ import "./helpers/no-dwell.mjs"; // ships and roads, not residents walking: the 
 import { atticOpening } from "./fixtures/card-attic-opening.mjs";
 import { describe, it, expect } from "vitest";
 import { openGreekGate } from "./helpers/greek-gate.mjs";
+import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
+import { settleGuards } from "../v2/card-game/resident-guard.mjs";
+import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import {
   createWorld,
   decodeSave,
@@ -27,9 +30,8 @@ const docks = ["pond", "greek-harbor", "greek-piraeus"];
 const players = ["vale", "mara"];
 const pack = packDefinition("greek-drama");
 function shared(dock, seas = false, ajax = false) {
-  // After the plea at the Agora the Suppliant Bough and the Olive Bough rest
-  // there, so both Athenian gates stand open. Ajax's roads open with his
-  // story.
+  // These journeys cover ships and road ordering with the gate guards away.
+  // Ajax's roads still open only with his story.
   const local = ajax
     ? ajaxCamp()
     : seas
@@ -69,6 +71,11 @@ function shared(dock, seas = false, ajax = false) {
   world.items["hoppycat-red-thread-spool"].holder = "greek-ship";
   // The gate stands open for this journey; it never gains a lasting latch.
   if (ajax) openGreekGate(world);
+  for (const id of gateGuardIds()) {
+    world.actors[id].place = "greek-courtyard";
+    world.packs["greek-drama"].met[id] = 0;
+  }
+  settleGuards(world);
   return world;
 }
 const ask = (world, actor, extra = {}) =>
@@ -106,6 +113,31 @@ const deckExits = (w, actor) =>
   ask(w, actor).exits.filter((d) => d !== "willows-landing");
 
 describe("Greek ports and fixed roads", () => {
+  it("plans a live detour around a physically guarded direct exit", () => {
+    const w = shared("greek-road-athens-piraeus");
+    w.items["greek-provisions"].holder = "vale";
+    w.actors["greek-attic-guard"].place = "greek-road-athens-piraeus";
+    settleGuards(w);
+    expect(pack.places["greek-road-athens-piraeus"].exits).toContain(
+      "greek-piraeus",
+    );
+    expect(exits(w, "greek-road-athens-piraeus", "vale")).not.toContain(
+      "greek-piraeus",
+    );
+    const path = greekTravelTargets(
+      "greek-road-athens-piraeus",
+      "greek-piraeus",
+      w,
+    );
+    expect(path.length).toBeGreaterThan(1);
+    let from = "greek-road-athens-piraeus";
+    for (const to of path) {
+      expect(exits(w, from, "vale"), `${from} → ${to}`).toContain(to);
+      from = to;
+    }
+    expect(from).toBe("greek-piraeus");
+  });
+
   it.each(
     docks.flatMap((from) =>
       docks.filter((to) => to !== from).map((to) => [from, to]),
