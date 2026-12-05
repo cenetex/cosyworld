@@ -262,7 +262,6 @@ describe("the guard's watch", () => {
           `./assets/combat/${stem}-${pose}.webp`,
         );
 
-      // Owning the spear still permits a free hand or a different held card.
       s.items[wine].holder = actor;
       for (const held of [null, wine]) {
         chooseHeldItem(s, actor, held);
