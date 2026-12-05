@@ -739,12 +739,12 @@ function helped(s, owner, api, action, met, card) {
   )
     return;
   if (api.player(helper)) credit(s, owner, helper, api, met, card);
-  if (!own && api.player(helper) && !humanAvatarIds.includes(helper)) {
+  if (!own && api.player(helper) && !humanAvatarIds.includes(helper) && !h.fate) {
     h.level ??= levelFor(h.xp);
     h.xp += 1;
   }
   const o = s.actors[owner];
-  if (!own && api.player(helper) && humanAvatarIds.includes(helper) && !humanAvatarIds.includes(owner)) {
+  if (!own && api.player(helper) && humanAvatarIds.includes(helper) && !humanAvatarIds.includes(owner) && !o.fate) {
     const rank = levelFor(Math.max(0, o.xp - 1));
     if (rank < rankOf(LEVEL_CAP)) o.xp = Math.max(o.xp, rankXp(rank + 1));
     if (!packPeople[owner]?.levelAtHome)
@@ -771,7 +771,7 @@ function commitMet(s, id, api, met, held = null) {
     want = held ?? a.want,
     owner = ownerOf(id, want),
     traveler = humanAvatarIds.includes(id);
-  const xp = traveler || want.from?.startsWith("quest:box:") ? 0 : 1;
+  const xp = traveler || a.fate || want.from?.startsWith("quest:box:") ? 0 : 1;
   if (!traveler) a.level ??= levelFor(a.xp);
   a.xp += xp;
   a.metTurn = s.turn;
@@ -918,7 +918,7 @@ function sawLost(s, id, lost, action, api) {
 export function fillWants(s, api, now = false) {
   for (const [id, a] of Object.entries(s.actors)) {
     if (a.want) delete a.content;
-    if (api.player(id) || wantless(id) || a.completedQuest) continue;
+    if (api.player(id) || wantless(id) || a.completedQuest || a.fate) continue;
     if (
       !a.want &&
       entityActive(s, id) &&
@@ -930,7 +930,7 @@ export function fillWants(s, api, now = false) {
 // Waking from Sleep ends a resident's contentment and can draw the next want.
 export function renewWant(s, id, api) {
   const a = s.actors[id];
-  if (!a?.content || api.player(id) || a.completedQuest) return;
+  if (!a?.content || api.player(id) || a.completedQuest || a.fate) return;
   delete a.content;
   if (!a.want) setWant(a, nextWant(s, id, api));
 }
