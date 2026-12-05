@@ -12,6 +12,7 @@ import { daylightAssets } from "./daylight.mjs";
 import { stageAmbienceAssets } from "./stage-light.mjs";
 import { rarityPortraitAssets } from "./rarity-portraits.mjs";
 import { tiresiasPortraitAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
+import { oedipusPoseAssets } from "./oedipus-art.mjs";
 import { castCombatAssets } from "./cast-combat-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { BENCH, SCENE } from "./settings-cards.mjs";
@@ -172,6 +173,8 @@ const files = [
   "rarity-portraits.mjs",
   ...rarityPortraitAssets,
   "tiresias-art.mjs",
+  "oedipus-art.mjs",
+  ...oedipusPoseAssets,
   "player-fate-art.mjs",
   tiresiasRoadPortrait,
   ...playerFateArtAssets,

@@ -40,7 +40,7 @@ function atNight(id) {
 describe("sleep display follows committed state", () => {
   it.each([
     ["greek-academy-plato", null],
-    ["greek-attic-guard", null],
+    ["greek-attic-guard", "assets/sleep/residents/greek-attic-guard-sleeping.webp"],
     ["greek-ismene", "assets/sleep/residents/greek-ismene-sleeping.webp"],
   ])("stages naturally sleeping %s until its committed wake", (id, sleepArt) => {
     let { world, awakeArt } = atNight(id);

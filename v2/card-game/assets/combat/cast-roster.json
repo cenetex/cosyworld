@@ -387,20 +387,6 @@
       ]
     },
     {
-      "stem": "greek-colonus-keeper",
-      "actorIds": [
-        "greek-colonus-keeper"
-      ],
-      "name": "The Grove Keeper",
-      "reference": "assets/greek-drama/open-door-grove-keeper.webp",
-      "nativeFacing": "left",
-      "poses": [
-        "attack",
-        "hit",
-        "guard"
-      ]
-    },
-    {
       "stem": "greek-marathon-keeper",
       "actorIds": [
         "greek-marathon-keeper"
