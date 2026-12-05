@@ -250,19 +250,23 @@ for (const [width, motion] of [
   await shot("1-closed");
 
   // 2. Tap the pack: the hand rises, the cards rise face down, one button.
-  const inspection = await page.locator("#hand").evaluateHandle((hand) => ({
-    opened: new Promise((resolve) => hand.addEventListener("click", () => {
+  const inspection = await page.locator("#hand").evaluateHandle((hand) => {
+    const sample = {};
+    hand.addEventListener("click", () => {
       const eligible = hand.querySelector(
         '[data-pack="open"]:not([hidden]) > .card:enabled[data-unrevealed="true"]:not([data-locked="true"])',
       );
       const cues = hand.getAnimations({ subtree: true }).filter((a) => a.id === "pack-inspect");
-      resolve(cues.map((cue) => ({
+      sample.opened = cues.map((cue) => ({
         first: eligible?.contains(cue.effect.target),
         iterations: cue.effect.getTiming().iterations,
-      })));
-    }, { once: true })),
-  }));
-  await tapCard(page.locator('#hand [data-pack="closed"]:not([hidden]) > .card'));
+      }));
+    }, { once: true });
+    return sample;
+  });
+  const stack = page.locator('#hand [data-pack="closed"]:not([hidden]) > .card');
+  if (motion === "reduce") await stack.press("Enter");
+  else await tapCard(stack);
   await page.waitForFunction(() => document.querySelectorAll('#hand [data-pack="open"]').length > 1);
   assert.equal(await page.locator("body").getAttribute("data-hand-expanded"), "true");
   assert.deepEqual(await inspection.evaluate((sample) => sample.opened),
