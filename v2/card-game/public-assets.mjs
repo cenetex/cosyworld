@@ -189,6 +189,7 @@ const files = [
   "card-descriptor.mjs",
   "card-reveal.mjs",
   "pack-opening.mjs",
+  "pack-table.mjs",
   "card-sfx.mjs",
   ...Object.values(CHIME_FILES),
   "voice-tone.mjs",
