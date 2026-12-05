@@ -1280,7 +1280,8 @@ async fn request_completion(
     }
     if let Some(response_format) = response_format {
         payload["response_format"] = response_format.clone();
-        if response_format.get("type").and_then(Value::as_str) == Some("json_schema")
+        if (response_format.get("type").and_then(Value::as_str) == Some("json_schema")
+            || model == OPENROUTER_FREE_MODEL)
             && config.base_url.contains("openrouter.ai")
         {
             payload["provider"] = json!({ "require_parameters": true });
@@ -2088,6 +2089,36 @@ mod tests {
             .expect("legacy local development stays compatible");
     }
 
+    #[test]
+    fn both_deployments_boot_with_their_registry_and_capability_models() {
+        let field = |file: &'static str, name: &str| {
+            file.lines()
+                .find_map(|line| line.trim().strip_prefix(name)?.strip_prefix(" = '"))
+                .and_then(|value| value.strip_suffix('\''))
+                .unwrap()
+        };
+        for file in [
+            include_str!("../../../fly.toml"),
+            include_str!("../../../fly.lonelyforest.toml"),
+        ] {
+            let registry =
+                CapabilityRegistrySnapshot::from_json(field(file, AI_REGISTRY_ENV)).unwrap();
+            let models =
+                parse_capability_models(Some(field(file, AI_CAPABILITY_MODELS_ENV))).unwrap();
+            validate_ai_routing_configuration(&registry, &models, DataPolicyMode::Production)
+                .unwrap();
+        }
+        let dev = include_str!("../../../fly.toml");
+        let models = parse_capability_models(Some(field(dev, AI_CAPABILITY_MODELS_ENV))).unwrap();
+        for capability in [
+            ModelCapability::Voice,
+            ModelCapability::IntentJson,
+            ModelCapability::WorldContent,
+        ] {
+            assert_eq!(models[&capability], OPENROUTER_FREE_MODEL);
+        }
+    }
+
     #[tokio::test]
     async fn gateway_retries_transient_provider_failures_once() {
         let attempts = Arc::new(AtomicUsize::new(0));
@@ -2768,6 +2799,75 @@ mod tests {
         assert!(!uses_server_paid_openrouter(
             &server.for_transient_openrouter("sk-or-player".to_string())
         ));
+    }
+
+    #[tokio::test]
+    async fn free_router_json_asks_only_providers_that_honour_the_format() {
+        use std::sync::Mutex;
+
+        let bodies = Arc::new(Mutex::new(Vec::<Value>::new()));
+        let captured = Arc::clone(&bodies);
+        let inner = Router::new().route(
+            "/chat/completions",
+            post(move |Json(body): Json<Value>| {
+                let captured = Arc::clone(&captured);
+                async move {
+                    captured.lock().unwrap().push(body);
+                    Json(json!({
+                        "model": "example/resolved-free-model:free",
+                        "choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}],
+                        "usage": {"total_tokens": 3}
+                    }))
+                }
+            }),
+        );
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let app = Router::new().nest("/openrouter.ai", inner);
+        let server = tokio::spawn(async move {
+            let _ = axum::serve(listener, app).await;
+        });
+        let config = AiConfig {
+            api_key: "test".to_string(),
+            base_url: format!("http://{address}/openrouter.ai"),
+            data_policy_mode: DataPolicyMode::Development,
+            ..AiConfig::default()
+        };
+        let object = json!({"type": "json_object"});
+        for (model, format) in [
+            (OPENROUTER_FREE_MODEL, Some(&object)),
+            ("openrouter/auto", Some(&object)),
+            (OPENROUTER_FREE_MODEL, None),
+        ] {
+            request_routed_chat_completion(
+                &config,
+                model,
+                ChatCompletionRequest {
+                    feature: "free_json_test",
+                    prompt_version: "free-json-test-v1",
+                    capability: ModelCapability::IntentJson,
+                    system: "Answer in JSON.",
+                    user: "{}",
+                    temperature: 0.0,
+                    max_tokens: 64,
+                    timeout: Duration::from_secs(2),
+                    max_attempts: 1,
+                    referer: "http://127.0.0.1",
+                    response_format: format,
+                    room_id: None,
+                },
+            )
+            .await
+            .unwrap();
+        }
+        let required: Vec<_> = bodies
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|body| body["provider"]["require_parameters"].as_bool())
+            .collect();
+        assert_eq!(required, [Some(true), None, None]);
+        server.abort();
     }
 
     #[tokio::test]
