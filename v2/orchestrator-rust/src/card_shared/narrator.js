@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 90,
+        revision: 91,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -9533,7 +9533,7 @@
             id: "greek-creon-grants-writ",
             subject: "greek-creon",
             at: "greek-palace",
-            text: "Ismene holds up the token. \u201CI speak for our house, and I ask for our brother.\u201D Creon hears her out and hands you his writ. \u201CGive this to the guard. Let the household bury him, and let the city see it done.\u201D",
+            text: "Ismene holds up the token. \u201CI speak for our house, and I ask for our brother.\u201D Creon hears her out and hands you his writ. \u201CTake it, and my guards stand down. Let the household bury him, and let the city see it done.\u201D",
             fullHandsText: "Creon holds out his writ, but your hands are full.",
             humanOnly: true,
             requires: [
@@ -29492,6 +29492,68 @@
     );
   }
 
+  // v2/card-game/world/office.mjs
+  var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
+  var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
+  var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
+  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
+  var rivalData = { override: null };
+  var rivalSource;
+  var rivalTable;
+  function rivalries() {
+    const from = rivalData.override ?? packDefinitions;
+    if (rivalSource !== from)
+      rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.rivals && packThings[f.want]?.office).map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
+    rivalSource = from;
+    return rivalTable;
+  }
+  function heirOf(s, id) {
+    const ids5 = Object.keys(s.actors).sort(), seen = /* @__PURE__ */ new Set([id]);
+    for (let heir = id; ; ) {
+      heir = seeded(s, `heir:${heir}`, ids5.filter((other) => !seen.has(other)));
+      if (!heir || alive(s, heir)) return heir;
+      seen.add(heir);
+    }
+  }
+  function claimant(s, line) {
+    const head = line.find((id) => unburied(s, id));
+    return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
+  }
+  var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
+  function kingOf(s, r) {
+    const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
+    return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
+  }
+  var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
+  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
+  var metRank = (a, id) => {
+    const met2 = [...Object.keys(a.trust ?? {}).filter((other) => a.trust[other] > 0), ...a.talked ?? []].indexOf(id);
+    return met2 < 0 ? Infinity : met2;
+  };
+  function crownFor(s, id, r) {
+    const a = s.actors[id];
+    return r.rivals.map((line) => {
+      const c = claimant(s, line), knows = !c.hidden || Boolean(a.foreseen?.includes(line.at(-1)));
+      const ids5 = knows && c.id ? [...line, c.id] : line;
+      return {
+        to: knows ? c.id : null,
+        trust: Math.max(...ids5.map((other) => a.trust?.[other] ?? 0)),
+        met: Math.min(...ids5.map((other) => metRank(a, other)))
+      };
+    }).filter((line) => line.met < Infinity).sort((x, y) => y.trust - x.trust || x.met - y.met)[0] ?? null;
+  }
+  function crownWant(s, id) {
+    if (!alive(s, id)) return null;
+    for (const r of rivalries()) {
+      if (!r.members.some((m) => becameOf(s, m) === id) || id === r.guard || claimants(s, r).includes(id) || !officeOpen(s, r))
+        continue;
+      const pick2 = crownFor(s, id, r);
+      if (pick2 && (pick2.to || rootHolder(s, r.office) !== id))
+        return { kind: "item", target: r.office, since: s.turn, refusals: 0, ...pick2.to && { step: { verb: "give", to: pick2.to } } };
+    }
+    return null;
+  }
+
   // v2/card-game/resident-home.mjs
   var DAY_TURNS = DAYLIGHT_TURNS * 2;
   var own = (o, k) => Boolean(o) && Object.hasOwn(o, k);
@@ -29528,6 +29590,8 @@
       const friend = world.actors[next.withActor]?.place;
       return world.actors[id].want?.step?.at ?? (friend && friend !== resident2.home ? friend : next.place);
     }
+    const court = world && rivalries().find((r) => r.guard === id && !kingOf(world, r))?.place;
+    if (court) return court;
     const seeking = world && watchDestination(world, id);
     if (seeking) return seeking;
     if (lifeField(id, "guards")) return resident2.home;
@@ -29595,68 +29659,6 @@
     return (a.heardOn === void 0 || Number.isSafeInteger(a.heardOn) && a.heardOn >= 0 && a.heardOn <= day) && (list === void 0 || Array.isArray(list) && list.length >= 1 && list.length <= RUMOURS_HELD && new Set(list.map((r) => keyOf(r?.kind, r?.subject))).size === list.length && list.every(
       (r) => r && Object.keys(r).filter((k) => k !== "fails").sort().join() === FIELDS && (r.fails === void 0 || Number.isInteger(r.fails) && r.fails >= 1 && r.fails <= TELL_FAILS) && KINDS.includes(r.kind) && typeof r.subject === "string" && r.subject.length <= 80 && ref(r.at) && ref(r.holder) && ref(r.teller) && [0, 1, 2, 3].includes(r.hops) && Number.isSafeInteger(r.day) && r.day >= 0 && r.day <= day
     ));
-  }
-
-  // v2/card-game/world/office.mjs
-  var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
-  var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
-  var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
-  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
-  var rivalData = { override: null };
-  var rivalSource;
-  var rivalTable;
-  function rivalries() {
-    const from = rivalData.override ?? packDefinitions;
-    if (rivalSource !== from)
-      rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.rivals && packThings[f.want]?.office).map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
-    rivalSource = from;
-    return rivalTable;
-  }
-  function heirOf(s, id) {
-    const ids5 = Object.keys(s.actors).sort(), seen = /* @__PURE__ */ new Set([id]);
-    for (let heir = id; ; ) {
-      heir = seeded(s, `heir:${heir}`, ids5.filter((other) => !seen.has(other)));
-      if (!heir || alive(s, heir)) return heir;
-      seen.add(heir);
-    }
-  }
-  function claimant(s, line) {
-    const head = line.find((id) => unburied(s, id));
-    return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
-  }
-  var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
-  function kingOf(s, r) {
-    const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
-    return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
-  }
-  var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
-  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
-  var metRank = (a, id) => {
-    const met2 = [...Object.keys(a.trust ?? {}).filter((other) => a.trust[other] > 0), ...a.talked ?? []].indexOf(id);
-    return met2 < 0 ? Infinity : met2;
-  };
-  function crownFor(s, id, r) {
-    const a = s.actors[id];
-    return r.rivals.map((line) => {
-      const c = claimant(s, line), knows = !c.hidden || Boolean(a.foreseen?.includes(line.at(-1)));
-      const ids5 = knows && c.id ? [...line, c.id] : line;
-      return {
-        to: knows ? c.id : null,
-        trust: Math.max(...ids5.map((other) => a.trust?.[other] ?? 0)),
-        met: Math.min(...ids5.map((other) => metRank(a, other)))
-      };
-    }).filter((line) => line.met < Infinity).sort((x, y) => y.trust - x.trust || x.met - y.met)[0] ?? null;
-  }
-  function crownWant(s, id) {
-    if (!alive(s, id)) return null;
-    for (const r of rivalries()) {
-      if (!r.members.some((m) => becameOf(s, m) === id) || id === r.guard || claimants(s, r).includes(id) || !officeOpen(s, r))
-        continue;
-      const pick2 = crownFor(s, id, r);
-      if (pick2 && (pick2.to || rootHolder(s, r.office) !== id))
-        return { kind: "item", target: r.office, since: s.turn, refusals: 0, ...pick2.to && { step: { verb: "give", to: pick2.to } } };
-    }
-    return null;
   }
 
   // v2/card-game/world/prophecy.mjs

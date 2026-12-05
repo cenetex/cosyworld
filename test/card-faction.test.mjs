@@ -546,7 +546,7 @@ describe("agreement with the Theban gate", () => {
     expect(guardPost(GUARD, s)).toEqual({ from: GATE, to: FIELD });
     settleGuards(s);
     expect(s.actors[GUARD].guarding).toBe(FIELD);
-    expect(homeOf(GUARD, s)).toBe(GATE);
+    expect(homeOf(GUARD, s)).toBe("greek-palace");
 
     hold(s, WRIT, GUARD);
     expect(homeOf(GUARD, s)).toBe("greek-attic-farm");
