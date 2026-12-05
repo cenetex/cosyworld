@@ -16,11 +16,5 @@
       "reason": "Lonely Forest's scarves are put on at the Cosy Cottage where they lie: dressing, not an errand."
     }
   ],
-  "wants": [
-    {
-      "at": "willows-thicket",
-      "itemPrefix": "willows-pipe",
-      "reason": "The vodník stands over the Swede's Pipe on his own road and leaves it there for the traveller to trade him (minTrust); the Swede wants it too."
-    }
-  ]
+  "wants": []
 }
