@@ -25,6 +25,13 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const base = process.argv[2] || "origin/main";
 const git = (...args) =>
   execFileSync("git", args, { cwd: root, encoding: "utf8" });
+if (!process.argv[2] && process.env.COSYWORLD_OFFLINE !== "1") {
+  try {
+    git("fetch", "--quiet", "origin", "main");
+  } catch {
+    console.error("[next-shared-rules] offline: using local origin/main");
+  }
+}
 const read = (path) => readFileSync(new URL(path, `file://${root}`), "utf8");
 const write = (path, text) =>
   writeFileSync(new URL(path, `file://${root}`), text);
@@ -99,8 +106,12 @@ edit("test/card-released-rules.test.mjs", (t) =>
     `$1  ${live}: "${sha(read(livePath))}",\n$2`,
   ),
 );
-write(`${dir}/engine-v${live + 1}.js`, built);
-await pin(new URL(`${dir}/engine-v${live + 1}.js`, `file://${root}`), built);
+const nextPath = `${dir}/engine-v${live + 1}.js`;
+if (git("ls-tree", "--name-only", base, nextPath).trim()) {
+  throw new Error(`${nextPath} already exists on ${base}; refusing to overwrite a released engine.`);
+}
+write(nextPath, built);
+await pin(new URL(nextPath, `file://${root}`), built);
 console.log(
   `Rules ${live} stay live and pinned; this branch now builds rules ${live + 1}.` +
     "\nRebuild card assets, bump the release version and commit the generated files.",
