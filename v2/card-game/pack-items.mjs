@@ -28,6 +28,7 @@ import {
   packIdOf,
   hub,
   packThings,
+  returnPlace,
   transports,
 } from "./pack-registry.mjs";
 import { laneBetween } from "./pack-transport.mjs";
@@ -83,8 +84,8 @@ export const restOf = (id) => packThings[id].home ?? packThings[id].holder;
 export const rawThing = (id) =>
   Boolean(packThings[id]?.home && !packThings[id].locked);
 export function consume(s, id) {
-  useUp(s, id, restOf(id));
-  if (rawThing(id)) tryBack(s, id, packThings[id].home);
+  useUp(s, id, packThings[id].holder);
+  if (rawThing(id)) tryBack(s, id, returnPlace(s, id));
 }
 const lockedThings = Object.keys(packThings)
   .filter((id) => packThings[id].locked)
@@ -160,6 +161,23 @@ export function settleCrafting(s, a, nameOf, log) {
         consumedIds,
         holderId: s.items[id].holder,
       },
+    );
+  }
+}
+
+export function settleReadyCrafts(s, nameOf, log) {
+  for (const id of lockedThings) {
+    const { home, locked } = packThings[id];
+    if (!usedUp(s, id) || s.actors[locked.by]?.place !== home ||
+        !entityActive(s, locked.by)) continue;
+    const consumedIds = craftSupplies(s, id).map((slot) => slot.selected);
+    if (consumedIds.some((copy) => !copy || rootOf(s, copy) === packThings[copy].home) ||
+        !tryBack(s, id, home)) continue;
+    for (const copy of consumedIds) consume(s, copy);
+    const used = consumedIds.map((copy) => the(nameOf(copy)));
+    log(
+      `${nameOf(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the(nameOf(id)))} is ready.`,
+      home,
     );
   }
 }
@@ -317,6 +335,7 @@ export function returnRawHome(s) {
 }
 
 export function settleItemCycle(s, nameOf, log) {
+  settleReadyCrafts(s, nameOf, log);
   for (const id of returnRawHome(s)) {
     const { home } = packThings[id];
     log(`${capital(the(nameOf(home)))} has ${the(nameOf(id))} again.`, home);

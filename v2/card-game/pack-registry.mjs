@@ -32,7 +32,7 @@ import {
   observationProblems,
   packCompositionProblems,
 } from "./pack-schema.mjs";
-import { conditionMet as evaluateCondition } from "./pack-rules.mjs";
+import { conditionMet as evaluateCondition, runHash } from "./pack-rules.mjs";
 import { coordinateEntityActive, coordinateRouteDiscovered } from "./world/elysium-coordinates.mjs";
 const owns = (o, key) =>
   typeof key === "string" && !!o && Object.hasOwn(o, key);
@@ -469,6 +469,12 @@ function entityLive(world, id, lockView) {
   return entityEnabled(world, id, false, lockView);
 }
 export const entityActive = (world, id) => entityLive(world, id, false);
+export function returnPlace(world, id) {
+  const places = (packThings[id]?.returnsTo || []).filter((p) => entityActive(world, p));
+  return places.length
+    ? places[runHash(world, `returns:${id}:${world.turn}`) % places.length]
+    : packThings[id].home;
+}
 // The card may lie shut on the table: it exists and is not retired, used up,
 // off or unmounted, but its own conditions may not hold yet.
 export const entityShown = (world, id) => entityLive(world, id, true);
@@ -986,9 +992,11 @@ export function applyPackChoice(
           bringBack(
             world,
             id,
-            e.waitAtHome || entityActive(world, thing.home)
+            e.waitAtHome
               ? thing.home
-              : thing.holder,
+              : entityActive(world, thing.home)
+                ? returnPlace(world, id)
+                : thing.holder,
           );
           if (!e.waitAtHome && !entityEnabled(world, id))
             useUp(world, id, thing.holder);

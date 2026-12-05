@@ -175,10 +175,9 @@ describe("Greek supplies", () => {
     expect(again.world.packs[PACK].receipts[PRIVATE_SUPPLY]).toBe(turn);
   });
 
-  it("lets the guard take any Wine for his want and carry it to Myrto", () => {
+  it("lets the guard take the one Wine for his want and carry it to Myrto", () => {
     const t = at(traveler(greekStart()), GATE);
-    const truce = "greek-truce-wine";
-    expect(packThings[truce].type).toBe(WINE);
+    const truce = WINE;
     expect(t.s.actors[GUARD].want).toMatchObject({ kind: "item", target: WINE });
     t.s.items[truce].holder = "vale";
     t.give(truce, GUARD);
@@ -217,6 +216,7 @@ describe("Greek supplies", () => {
 
     at(t, HARBOR);
     t.s.items[FIGS].holder = MYRTO;
+    t.s.usedUp = t.s.usedUp.filter((id) => id !== WINE);
     t.s.items[WINE].holder = MYRTO;
     expect(t.s.usedUp).toContain(PROVISIONS);
     t.drop(BREAD);
@@ -308,6 +308,7 @@ describe("Greek supplies", () => {
     t.s.usedUp = t.s.usedUp.filter((id) => id !== BREAD);
     t.s.items[BREAD].holder = "vale";
     t.s.items[FIGS].holder = MYRTO;
+    t.s.usedUp = t.s.usedUp.filter((id) => id !== WINE);
     t.s.items[WINE].holder = MYRTO;
     t.drop(BREAD);
     const old = revision40(t.s);

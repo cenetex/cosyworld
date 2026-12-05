@@ -48,8 +48,7 @@ describe("saves from main before the press and loom", () => {
       expect(world.items["greek-press"].holder).toBe("greek-acharnae");
       expect(world.items["greek-loom"].holder).toBe("greek-trachis");
       expect(world.items["greek-grapes"].holder).toBe("greek-attic-farm");
-      for (const id of ["greek-acharnae-wine", OIL, LINEN])
-        expect(world.usedUp).toContain(id);
+      for (const id of [OIL, LINEN]) expect(world.usedUp).toContain(id);
       for (const id of ["greek-press", "greek-loom", "greek-grapes"])
         expect(world.usedUp).not.toContain(id);
       sound(world);

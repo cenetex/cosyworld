@@ -134,14 +134,15 @@ it("shows the eligible Acharnae Give decisions and lets the later bond scene tak
   const stem = "greek-story-aristophanes-acharnians";
   const first = `${stem}-first`;
   const second = `${stem}-second`;
-  const item = "greek-truce-wine";
-  const t = landRoad(traveler(greekStart()))
+  const item = "greek-wine-skin";
+  const walked = landRoad(traveler(greekStart()))
     .move("battlefield")
     .drop("shovel")
     .drop("oil-flask")
-    .move("cithaeron", "eleusis", "attic-farm")
-    .take(item)
-    .move("acharnae");
+    .move("cithaeron", "eleusis", "attic-farm");
+  walked.s.items[item].holder = "vale";
+  walked.s.usedUp = walked.s.usedUp.filter((id) => id !== item);
+  const t = walked.move("acharnae");
   t.talk(first).s = endWar(t.s, ATHENS_SPARTA);
   for (const [branch, target] of [
     ["first", first],

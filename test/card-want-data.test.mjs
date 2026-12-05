@@ -75,6 +75,11 @@ describe("want data", () => {
         target: "greek-courtyard",
         step: { verb: "lay", items: ["greek-water-jar"] },
       },
+      "greek-story-aristophanes-acharnians-first": {
+        kind: "place",
+        target: "greek-acharnae",
+        step: { verb: "lay", items: ["greek-grapes"] },
+      },
       // Myrto makes the provisions and wants to eat them at Piraeus.
       "greek-shipmaster": {
         kind: "item",
@@ -113,6 +118,10 @@ describe("want data", () => {
         target: "greek-olive-branch",
       },
       "greek-theseus": { kind: "person", target: "greek-aethra" },
+      "greek-story-sophocles-philoctetes-second": {
+        kind: "item",
+        target: "greek-spare-oar",
+      },
       "greek-story-aeschylus-seven-thebes-first": {
         kind: "place",
         target: "greek-seven-gates",

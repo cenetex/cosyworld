@@ -2430,7 +2430,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 81,
+        revision: 83,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -4448,8 +4448,7 @@
             },
             values: {
               "greek-wine-skin": 4,
-              "greek-guards-spear": 3,
-              "greek-truce-wine": 4
+              "greek-guards-spear": 3
             },
             bonds: {
               "greek-shipmaster": 2
@@ -4559,8 +4558,7 @@
             },
             values: {
               "greek-wine-skin": 4,
-              "greek-guards-spear": 3,
-              "greek-truce-wine": 4
+              "greek-guards-spear": 3
             },
             bonds: {
               "greek-quay-host": 2
@@ -4670,8 +4668,7 @@
             },
             values: {
               "greek-wine-skin": 4,
-              "greek-guards-spear": 3,
-              "greek-truce-wine": 4
+              "greek-guards-spear": 3
             },
             bonds: {
               "greek-story-aeschylus-suppliant-women-first": 2
@@ -4781,8 +4778,7 @@
             },
             values: {
               "greek-wine-skin": 4,
-              "greek-guards-spear": 3,
-              "greek-truce-wine": 4
+              "greek-guards-spear": 3
             },
             bonds: {
               "greek-story-euripides-bacchae-first": 2
@@ -4892,8 +4888,7 @@
             },
             values: {
               "greek-wine-skin": 4,
-              "greek-guards-spear": 3,
-              "greek-truce-wine": 4
+              "greek-guards-spear": 3
             },
             bonds: {
               "greek-story-sophocles-oedipus-tyrannus-first": 2
@@ -4987,8 +4982,7 @@
               "greek-wine-skin": 4,
               "greek-creon-writ": 7,
               "greek-olive-branch": 6,
-              "greek-guards-spear": 3,
-              "greek-truce-wine": 4
+              "greek-guards-spear": 3
             },
             seed: "Creon\u2019s Gate Guard wears royal gold and carries a bronze sun on his shield.",
             portrait: "assets/greek-drama/guard-royal.webp",
@@ -6675,7 +6669,7 @@
             standoffs: false,
             seed: "Odysseus has a stake in the dispute at The Lemnian Cave.",
             values: {
-              "greek-story-euripides-cyclops-object": 5,
+              "greek-wine-skin": 5,
               "greek-spare-oar": 6
             },
             want: {
@@ -6877,7 +6871,7 @@
               step: {
                 verb: "lay",
                 items: [
-                  "greek-unmixed-wine"
+                  "greek-wine-skin"
                 ]
               }
             },
@@ -7478,7 +7472,7 @@
             },
             standoffs: false,
             seed: "Silenus asks for help with the dispute at Sicilian Cave of Polyphemus.",
-            text: "I\u2019ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
+            text: "I\u2019ll trade a cheese for Wine from the press. My master will give the satyrs a rest if you bring him some.",
             tastes: {
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
@@ -7518,6 +7512,19 @@
               ]
             },
             standoffs: false,
+            values: {
+              "greek-grapes": 3
+            },
+            want: {
+              kind: "place",
+              target: "greek-acharnae",
+              step: {
+                verb: "lay",
+                items: [
+                  "greek-grapes"
+                ]
+              }
+            },
             seed: "Dicaeopolis asks for help with the dispute at Acharnae Market.",
             text: "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
             tastes: {
@@ -8223,11 +8230,17 @@
             name: "Wine",
             holder: "greek-courtyard",
             art: "assets/greek-drama/wine-skin.png",
-            home: "greek-courtyard",
+            home: "greek-acharnae",
             tags: [
               "drink",
               "staple"
             ],
+            locked: {
+              by: "greek-story-aristophanes-acharnians-first",
+              consumes: [
+                "greek-grapes"
+              ]
+            },
             absentReturn: true
           },
           "greek-oil-flask": {
@@ -8567,19 +8580,6 @@
             name: "Linen",
             art: "assets/greek-drama/funeral-cloth.png"
           },
-          "greek-story-euripides-cyclops-object": {
-            name: "Wine Skin from the Ship",
-            holder: "greek-story-sophocles-philoctetes-second",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-story-sophocles-philoctetes-heard",
-                value: true
-              }
-            ],
-            art: "assets/greek-drama/wine-skin.png",
-            seed: "The object Silenus asks you to bring to the dispute."
-          },
           "greek-story-aristophanes-knights-object": {
             name: "Covered Pantry Basket",
             holder: "greek-acharnae",
@@ -8870,17 +8870,6 @@
             art: "assets/greek-drama/honey-cake.webp",
             seed: "A honey cake, still warm."
           },
-          "greek-truce-wine": {
-            type: "greek-wine-skin",
-            holder: "greek-attic-farm",
-            home: "greek-attic-farm",
-            name: "Wine",
-            art: "assets/greek-drama/wine-skin.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
           "greek-pitch-jar": {
             name: "Jar of Pitch",
             holder: "greek-marathon",
@@ -8914,17 +8903,6 @@
             home: "greek-delphi",
             name: "Water",
             art: "assets/greek-drama/water-jar.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
-          "greek-unmixed-wine": {
-            type: "greek-wine-skin",
-            holder: "greek-trachis",
-            home: "greek-trachis",
-            name: "Wine",
-            art: "assets/greek-drama/wine-skin.png",
             tags: [
               "drink",
               "staple"
@@ -9052,24 +9030,6 @@
             name: "Libation Cup",
             art: "assets/greek-drama/libation-cup.png"
           },
-          "greek-jocasta-rooms-wine": {
-            type: "greek-wine-skin",
-            holder: "greek-jocasta-rooms",
-            home: "greek-jocasta-rooms",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-phoenician-women-outcome",
-                value: "first"
-              }
-            ],
-            name: "Wine",
-            art: "assets/greek-drama/wine-skin.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
           "greek-cithaeron-cheese": {
             type: "greek-agora-cheese",
             holder: "greek-cithaeron-shrine",
@@ -9142,24 +9102,6 @@
               "staple"
             ]
           },
-          "greek-bacchae-libation-cup": {
-            type: "greek-wine-skin",
-            holder: "greek-cithaeron-shrine",
-            home: "greek-cithaeron-shrine",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-story-euripides-bacchae-outcome",
-                value: "first"
-              }
-            ],
-            name: "Wine",
-            art: "assets/greek-drama/wine-skin.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
           "greek-aulis-waiting-tent-water": {
             type: "greek-water-jar",
             holder: "greek-aulis",
@@ -9214,6 +9156,21 @@
             tags: [
               "staple"
             ],
+            returnsTo: [
+              "greek-cithaeron",
+              "greek-oeta",
+              "greek-road-athens-eleusis",
+              "greek-road-athens-marathon",
+              "greek-road-athens-piraeus",
+              "greek-road-cithaeron-eleusis",
+              "greek-road-isthmian-grove",
+              "greek-road-oeta-pass",
+              "greek-road-royal",
+              "greek-road-sacred-way",
+              "greek-road-saronic",
+              "greek-road-thebes",
+              "greek-road-troezen-coast"
+            ],
             absentReturn: true
           },
           "greek-press": {
@@ -9247,26 +9204,6 @@
               ]
             },
             absentReturn: true
-          },
-          "greek-acharnae-wine": {
-            type: "greek-wine-skin",
-            holder: "greek-acharnae",
-            home: "greek-acharnae",
-            startsUsed: true,
-            locked: {
-              by: "greek-story-aristophanes-acharnians-first",
-              consumes: [
-                "greek-grapes",
-                "greek-press"
-              ]
-            },
-            absentReturn: true,
-            name: "Wine",
-            art: "assets/greek-drama/wine-skin.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
           },
           "greek-acharnae-oil": {
             type: "greek-oil-flask",
@@ -9331,18 +9268,6 @@
               "staple"
             ]
           },
-          "greek-corinth-amphora": {
-            type: "greek-wine-skin",
-            holder: "greek-corinth",
-            home: "greek-corinth",
-            absentReturn: true,
-            name: "Wine",
-            art: "assets/greek-drama/wine-skin.png",
-            tags: [
-              "drink",
-              "staple"
-            ]
-          },
           "greek-acharnae-barley": {
             type: "greek-wheat",
             holder: "greek-acharnae",
@@ -9363,29 +9288,6 @@
             art: "assets/greek-drama/agora-olives.webp",
             tags: [
               "food",
-              "staple"
-            ]
-          },
-          "greek-argos-palace-wine": {
-            type: "greek-wine-skin",
-            holder: "greek-argos-palace",
-            home: "greek-argos-palace",
-            requires: [
-              {
-                kind: "choice",
-                key: "greek-atreid-account",
-                value: "aeschylus"
-              },
-              {
-                kind: "choice",
-                key: "greek-story-aeschylus-agamemnon-outcome",
-                value: "first"
-              }
-            ],
-            name: "Wine",
-            art: "assets/greek-drama/wine-skin.png",
-            tags: [
-              "drink",
               "staple"
             ]
           },
@@ -15898,7 +15800,7 @@
             subject: "greek-story-euripides-cyclops-first",
             at: "greek-sicily",
             on: "talk",
-            text: "I\u2019ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
+            text: "I\u2019ll trade a cheese for Wine from the press. My master will give the satyrs a rest if you bring him some.",
             requires: [],
             effects: [
               {
@@ -15930,7 +15832,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-euripides-cyclops-object",
+                item: "greek-wine-skin",
                 role: "actor"
               },
               {
@@ -15946,8 +15848,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-euripides-cyclops-object",
-                forGood: true
+                item: "greek-wine-skin"
               }
             ]
           },
@@ -16426,40 +16327,6 @@
               {
                 kind: "trust",
                 level: 2
-              }
-            ]
-          },
-          {
-            id: "greek-acharnae-press-wine",
-            subject: "greek-story-aristophanes-acharnians-first",
-            at: "greek-acharnae",
-            on: "give",
-            humanOnly: true,
-            repeats: true,
-            requires: [
-              {
-                kind: "holding",
-                item: "greek-grapes",
-                role: "actor"
-              },
-              {
-                kind: "item_at",
-                item: "greek-press",
-                place: "greek-acharnae"
-              }
-            ],
-            effects: [
-              {
-                kind: "retire_item",
-                item: "greek-grapes"
-              },
-              {
-                kind: "retire_item",
-                item: "greek-press"
-              },
-              {
-                kind: "drop_item",
-                item: "greek-acharnae-wine"
               }
             ]
           },
@@ -19550,7 +19417,6 @@
             "greek-story-euripides-ion-object",
             "greek-story-euripides-bacchae-object",
             "greek-story-euripides-iphigenia-at-aulis-object",
-            "greek-story-euripides-cyclops-object",
             "greek-story-aristophanes-knights-object",
             "greek-story-aristophanes-wasps-object",
             "greek-story-aristophanes-peace-object",
@@ -19573,13 +19439,11 @@
             "greek-hearth-charcoal",
             "greek-jurors-pay",
             "greek-honey-cake",
-            "greek-truce-wine",
             "greek-pitch-jar",
             "greek-gold-cup",
             "greek-olive-sprig",
             "greek-wool-bale",
             "greek-lustral-water",
-            "greek-unmixed-wine",
             "greek-healing-earth",
             "greek-spare-oar",
             "greek-muster-seal",
@@ -19590,26 +19454,21 @@
             "greek-corinth-departure-basket",
             "greek-eleusis-mothers-rite-cloth",
             "greek-thrace-libation-cup",
-            "greek-jocasta-rooms-wine",
             "greek-cithaeron-cheese",
             "greek-aulis-olives",
             "greek-tauris-water",
             "greek-troy-water",
-            "greek-bacchae-libation-cup",
             "greek-aulis-waiting-tent-water",
             "greek-cyclops-silenus-cheese",
             "greek-grapes",
             "greek-press",
             "greek-loom",
-            "greek-acharnae-wine",
             "greek-acharnae-oil",
             "greek-trachis-linen",
             "greek-delphi-wreath",
             "greek-argive-barley-cakes",
-            "greek-corinth-amphora",
             "greek-acharnae-barley",
             "greek-acharnae-olives",
-            "greek-argos-palace-wine",
             "greek-argos-sanctuary-grain",
             "greek-scythian-crag-water",
             "greek-oedipus-court-cheese",
@@ -19867,7 +19726,6 @@
             "greek-ajax-household-receives-traveler",
             "greek-colonus-welcome-at-watch",
             "greek-colonus-welcome-in-house",
-            "greek-acharnae-press-wine",
             "greek-press-bread-upkeep",
             "greek-press-figs-upkeep",
             "greek-loom-bread-upkeep",
@@ -30153,6 +30011,10 @@
         `item ${id} scatterOutside must be true or list distinct places outside its pack`
       );
       check(
+        i.returnsTo === void 0 || Array.isArray(i.returnsTo) && i.returnsTo.length > 0 && i.returnsTo.every((p) => owns5(places2, p)) && new Set(i.returnsTo).size === i.returnsTo.length && i.home !== void 0 && i.locked === void 0,
+        `item ${id} returnsTo needs distinct places of the pack and a raw thing with a home`
+      );
+      check(
         !["food", "drink"].some((tag) => i.tags?.includes(tag)) || owns5(places2, i.home),
         `item ${id} is food or drink, so it needs a home to go back to`
       );
@@ -31161,6 +31023,7 @@
           "sealed",
           "reservedUntil",
           "recoverTo",
+          "returnsTo",
           "scatterOutside",
           "legend",
           "refuels",
@@ -33253,11 +33116,16 @@
 
   // v2/card-game/merged-items.json
   var merged_items_default = {
+    "greek-acharnae-wine": "greek-wine-skin",
+    "greek-argos-palace-wine": "greek-wine-skin",
+    "greek-bacchae-libation-cup": "greek-wine-skin",
     "greek-barley-sack": "greek-wheat",
     "greek-cithaeron-basket": "greek-provisions",
+    "greek-corinth-amphora": "greek-wine-skin",
     "greek-cyclops-chorus-milk": "greek-cyclops-silenus-cheese",
     "greek-farm-testimony": "greek-argive-jury-cheese",
     "greek-helen-egypt-shelter-bedroll": "greek-shelter-blanket",
+    "greek-jocasta-rooms-wine": "greek-wine-skin",
     "greek-little-oil-flask": "greek-acharnae-oil",
     "greek-oracle-wreath": "greek-delphi-wreath",
     "greek-quay-stores": "greek-provisions",
@@ -33265,8 +33133,11 @@
     "greek-story-aristophanes-acharnians-object": "greek-wine-skin",
     "greek-story-aristophanes-clouds-object": "greek-jurors-pay",
     "greek-story-aristophanes-wealth-sowing-seed": "greek-wheat",
+    "greek-story-euripides-cyclops-object": "greek-wine-skin",
     "greek-tomb-testimony": "greek-argos-palace-honey",
     "greek-travel-cloaks": "greek-trachis-linen",
+    "greek-truce-wine": "greek-wine-skin",
+    "greek-unmixed-wine": "greek-wine-skin",
     "hoppycat-draft-page": "hoppycat-sketch",
     "hoppycat-provenance-card": "hoppycat-name-tag"
   };

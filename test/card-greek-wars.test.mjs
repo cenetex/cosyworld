@@ -122,7 +122,7 @@ describe("Athens and Sparta", () => {
     expect(lockWords(s, "greek-acharnae-stall", () => true)).toMatch(
       /Olive Bough/u,
     );
-    s = hold(s, "greek-truce-wine");
+    s = hold(s, "greek-wine-skin");
     expect(offered(s, `${ACHARNIANS}-second-answer`)).toBe(false);
     s = takeBough(s, ATHENS_SPARTA);
     expect(said(s)).toContain("Dicaeopolis puts an Olive Bough in your hands.");
@@ -131,7 +131,7 @@ describe("Athens and Sparta", () => {
     expect(packRouteOpen(s, "greek-acharnae", "greek-acharnae-stall")).toBe(
       true,
     );
-    s = give(s, "greek-truce-wine", MEGARIAN);
+    s = give(s, "greek-wine-skin", MEGARIAN);
     expect(s.packs[PACK].choices[`${ACHARNIANS}-outcome`]).toBe("second");
   });
 

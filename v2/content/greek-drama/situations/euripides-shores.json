@@ -11,18 +11,6 @@
         }
       ]
     },
-    "greek-jocasta-rooms-wine": {
-      "type": "greek-wine-skin",
-      "holder": "greek-jocasta-rooms",
-      "home": "greek-jocasta-rooms",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-euripides-phoenician-women-outcome",
-          "value": "first"
-        }
-      ]
-    },
     "greek-cithaeron-cheese": {
       "type": "greek-agora-cheese",
       "holder": "greek-cithaeron-shrine",
@@ -68,18 +56,6 @@
           "kind": "choice",
           "key": "greek-story-euripides-trojan-women-outcome",
           "value": "second"
-        }
-      ]
-    },
-    "greek-bacchae-libation-cup": {
-      "type": "greek-wine-skin",
-      "holder": "greek-cithaeron-shrine",
-      "home": "greek-cithaeron-shrine",
-      "requires": [
-        {
-          "kind": "choice",
-          "key": "greek-story-euripides-bacchae-outcome",
-          "value": "first"
         }
       ]
     },
@@ -191,7 +167,7 @@
       "subject": "greek-story-euripides-cyclops-first",
       "at": "greek-sicily",
       "on": "talk",
-      "text": "I’ll trade a cheese for the wineskin from the ship. My master will give the satyrs a rest if you bring him Wine.",
+      "text": "I’ll trade a cheese for Wine from the press. My master will give the satyrs a rest if you bring him some.",
       "requires": [],
       "effects": [{ "kind": "set_flag", "key": "greek-story-euripides-cyclops-heard", "value": true }],
       "recap": {
@@ -208,12 +184,12 @@
       "text": "Silenus slips a cheese into the strangers’ sack and stuffs the wine skin into his bedding before Polyphemus can count the stock.",
       "requires": [
         { "kind": "flag", "key": "greek-story-euripides-cyclops-heard", "value": true },
-        { "kind": "holding", "item": "greek-story-euripides-cyclops-object", "role": "actor" },
+        { "kind": "holding", "item": "greek-wine-skin", "role": "actor" },
         { "kind": "choice_unset", "key": "greek-story-euripides-cyclops-outcome" }
       ],
       "effects": [
         { "kind": "choose", "key": "greek-story-euripides-cyclops-outcome", "value": "first" },
-        { "kind": "retire_item", "item": "greek-story-euripides-cyclops-object", "forGood": true }
+        { "kind": "retire_item", "item": "greek-wine-skin" }
       ]
     },
     {

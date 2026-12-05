@@ -56,7 +56,7 @@ describe("the guard's Wine", () => {
       for (let i = 0; i < 4 && t.s.items[WINE].holder === GUARD; i++)
         t.act("wait");
       expect(t.s.log.some((e) => e.text === "The Gate Guard drinks the Wine with Myrto the Shipmaster.")).toBe(true);
-      expect(t.s.items[WINE].holder).toBe("greek-courtyard");
+      expect(t.s.items[WINE].holder).not.toBe(GUARD);
       expect(homeOf(GUARD, t.s)).toBe("greek-gate");
       t.s.actors[GUARD].place = "greek-gate";
       t.move("gate");
