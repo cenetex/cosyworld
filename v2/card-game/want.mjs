@@ -797,6 +797,7 @@ function commitMet(s, id, api, met, held = null) {
   if (!traveler) a.level ??= levelFor(a.xp);
   a.xp += xp;
   a.metTurn = s.turn;
+  if (want.step?.verb === "give" && s.actors[want.step.to]) a.gift = want.step.to;
   rivalCurse(s, id, want);
   met.push({ actorId: id, want });
   api.log(id, want, owner);
@@ -1057,6 +1058,7 @@ export function validWant(s, id) {
         whole(a.gaveUp.turn))) &&
     list(a.talked, s.actors) &&
     (a.foreseen === undefined || list(a.foreseen, s.actors)) &&
+    (a.gift === undefined || (Object.hasOwn(s.actors, a.gift) && a.gift !== id)) &&
     a.heard === undefined &&
     validTold(s, id) &&
     validRumours(s, id) &&
