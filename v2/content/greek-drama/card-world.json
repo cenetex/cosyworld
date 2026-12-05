@@ -397,7 +397,7 @@
     },
     "greek-wine-press": {
       "name": "Wine Press",
-      "seed": "A stone basin and a wooden beam stand beneath the olive trees. Grapes can be pressed here once the last wine has been consumed.",
+      "seed": "A timber press waits over a stone basin. Make wine here after the last wine has been consumed.",
       "exits": ["greek-acharnae"],
       "backdrop": "assets/greek-drama/wine-press-day.webp",
       "backdrops": [{"backdrop": "assets/greek-drama/wine-press-night.webp", "requires": [{"kind": "daylight", "phase": "night"}]}]
