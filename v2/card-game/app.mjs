@@ -139,7 +139,7 @@ import {
 } from "./quest-card.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
 import { actionScene, questScreen } from "./quest-screen.mjs";
-import { besideOwners, notBehindOwners, syncTableFold, tableBack, tableOwner, tableQuest, tableQuests } from "./quest-hand.mjs";
+import { besideOwners, notBehindOwners, questStack, syncTableFold, tableBack, tableOwner, tableQuest, tableQuests } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
@@ -564,6 +564,7 @@ const questEntries = () => {
 const questEntry = (id) => questEntries().find((entry) => entry.id === id);
 const pickedQuest = () => (questOpen && questEntry(questOpen)?.quest) || null;
 const tarotKeys = () => questEntries().map((entry) => entry.id).filter(isTarotKey);
+const ownQuestIds = () => questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id) && !pack.has(id));
 const withheldTarot = (cards = levelCards(world)) =>
   listenerCardHeld ? (cards.find((card) => card.turnable) ?? cards.findLast((card) => card.face === "down"))?.index : undefined;
 const cardArt = (id) => (fateCardOf(world, id) ? `./assets/fates/${fateCardOf(world, id).fate}.webp` : null) || playerGraveArt(world, id) || packMedia(id, "art") ||
@@ -1515,16 +1516,10 @@ function avatarStack(id) {
         expandedHolders.has(tableOwner(id, world, actor)),
     };
   if (isQuestId(id) || isTarotKey(id))
-    return {
-      kind: "quest",
-      chosen: questOpen === id,
-      open: false,
-      top: true,
-      under: isQuestId(id)
-        ? Math.max(0, visibleQuests().filter((q) => q.kind !== "arcanum").length - 1)
-        : 0,
-      shown: expandedHolders.has(actor),
-    };
+    return questStack(ownQuestIds(), id, {
+      open: avatarFan === "quests", chosen: questOpen === id, expanded: expandedHolders.has(actor),
+      extra: Math.max(0, visibleQuests().filter((q) => q.kind !== "arcanum").length - 1),
+    });
   if (!(things[id] && rootHolder(world, id) === actor)) return null;
   const chosen = selected.includes(id),
     rest = availableCards(world).filter(
@@ -3238,7 +3233,10 @@ function questFrame({ id, quest }) {
     if (questOpen === id && shownPhase === "choosing") {
       questOpen = false;
       render();
-    } else openQuest(id);
+    } else {
+      if (avatarStack(id)?.under && !isResidentOffer(id)) avatarFan = "quests";
+      openQuest(id);
+    }
   });
   const frame = node("div", undefined, "card-frame want-frame");
   frame.dataset.want = quest.kind;
