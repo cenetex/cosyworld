@@ -144,6 +144,8 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
     const thing = items[id];
     if (!thing || seen.has(id)) return false;
     if (thing.home) return true;
+    if (owns(items, thing.locked?.by))
+      return thing.locked.consumes.every((c) => renews(c, new Set([...seen, id])));
     return drops(id).some(
       (c) =>
         c.repeats &&
@@ -189,9 +191,11 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
       check(
         record(lock) &&
           Object.keys(lock).length === 2 &&
-          (owns(pack.avatars, lock.by) ||
-            (owns(places, lock.by) && lock.by === i.home)) &&
-          owns(places, i.home) &&
+          (owns(items, lock.by) && lock.by !== id && !items[lock.by].locked
+            ? i.home === undefined && owns(places, i.holder)
+            : (owns(pack.avatars, lock.by) ||
+                (owns(places, lock.by) && lock.by === i.home)) &&
+              owns(places, i.home)) &&
           Array.isArray(lock.consumes) &&
           lock.consumes.length >= 1 &&
           lock.consumes.length <= 3 &&

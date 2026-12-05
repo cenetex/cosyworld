@@ -120,6 +120,7 @@
     },
     "euripides-alcestis": {
       "at": "greek-pherae",
+      "item": "greek-shelter-blanket",
       "opening": "I keep watch beside Alcestis, who died in Admetus’s place. Heracles takes supper without knowing whom we mourn, and the children can hear him singing. Her mourning cloth is gone from the bier.",
       "outcomes": [
         {
@@ -195,7 +196,8 @@
           "spend": true
         },
         {
-          "text": "Talthybius takes the linen down to the river. He washes the boy, wraps him and digs his grave below the walls, and Andromache sails knowing where he lies."
+          "text": "Talthybius takes the linen down to the river. He washes the boy, wraps him and digs his grave below the walls, and Andromache sails knowing where he lies.",
+          "spend": true
         }
       ]
     },

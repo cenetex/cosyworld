@@ -115,10 +115,10 @@ describe("Earth Beside the Ships", () => {
       });
       for (const [item, holder] of Object.entries({
         "greek-ajax-shield": "greek-ajax-household",
-        "greek-shelter-blanket": "greek-ajax-grave",
         "greek-ajax-tools": "greek-ajax-grave",
       }))
         expect(world.items[item].holder).toBe(holder);
+      expect(world.usedUp).toContain("greek-shelter-blanket");
       for (const choice of [
         "deliver-shield",
         "deliver-plea",

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 88,
+  "revision": 89,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3809,7 +3809,7 @@
       "seed": "Deianeira asks for help with the dispute at House at Trachis.",
       "text": "Lichas brings Iole here as a captive, and Heracles means to bring her into our house. I shut a robe in a chest with the charm Nessus promised would win him back. Lichas wants to take it before Heracles makes his offering.",
       "values": {
-        "greek-story-euripides-alcestis-object": 5
+        "greek-wool-fillets": 5
       },
       "want": {
         "kind": "place",
@@ -5543,14 +5543,12 @@
     "greek-shelter-blanket": {
       "name": "Linen",
       "holder": "greek-piraeus",
-      "home": "greek-trachis",
       "art": "assets/greek-drama/funeral-cloth.png",
       "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak.",
       "locked": {
-        "by": "greek-story-sophocles-women-of-trachis-first",
-        "consumes": ["greek-wool-fillets", "greek-loom"]
-      },
-      "absentReturn": true
+        "by": "greek-loom",
+        "consumes": ["greek-wool-fillets"]
+      }
     },
     "greek-ajax-shield": {
       "name": "Ajax’s Shield",
@@ -5656,12 +5654,6 @@
       "holder": "greek-story-euripides-andromache-first",
       "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
       "seed": "The object Philoctetes asks you to bring to the dispute."
-    },
-    "greek-story-euripides-alcestis-object": {
-      "name": "Alcestis’s mourning cloth",
-      "holder": "greek-story-sophocles-women-of-trachis-first",
-      "art": "assets/greek-drama/repertoire-greek-story-euripides-alcestis-object.webp",
-      "seed": "The object The Servant of Alcestis asks you to bring to the dispute."
     },
     "greek-story-euripides-hecuba-object": {
       "name": "Polydorus’s Gold",
@@ -7301,6 +7293,10 @@
       ],
       "effects": [
         {
+          "kind": "retire_item",
+          "item": "greek-shelter-blanket"
+        },
+        {
           "kind": "set_flag",
           "key": "greek-ajax-buried",
           "value": true
@@ -7427,6 +7423,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "retire_item",
+          "item": "greek-shelter-blanket"
+        },
         {
           "kind": "set_flag",
           "key": "greek-ajax-buried",
@@ -7559,6 +7559,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "retire_item",
+          "item": "greek-shelter-blanket"
+        },
         {
           "kind": "set_flag",
           "key": "greek-ajax-buried",
@@ -7837,7 +7841,7 @@
         },
         {
           "kind": "holding",
-          "item": "cloth",
+          "item": "greek-shelter-blanket",
           "role": "actor"
         },
         {
@@ -7849,7 +7853,7 @@
       "effects": [
         {
           "kind": "retire_item",
-          "item": "cloth"
+          "item": "greek-shelter-blanket"
         },
         {
           "kind": "set_flag",
@@ -9989,7 +9993,6 @@
       "greek-story-aeschylus-eumenides-object",
       "greek-story-sophocles-women-of-trachis-object",
       "greek-story-sophocles-philoctetes-object",
-      "greek-story-euripides-alcestis-object",
       "greek-story-euripides-hecuba-object",
       "greek-story-euripides-ion-object",
       "greek-story-euripides-bacchae-object",
