@@ -519,7 +519,7 @@ describe("agreement with the Theban gate", () => {
     settleGuards(s);
     expect(s.actors[GUARD].guarding).toBe(FIELD);
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
-    expect(exits(s, FIELD, "vale")).not.toContain(GATE);
+    expect(exits(s, FIELD, "vale")).toContain(GATE);
 
     s.actors[GUARD].place = "greek-palace";
     settleGuards(s);
@@ -531,7 +531,7 @@ describe("agreement with the Theban gate", () => {
     s.actors[GUARD].place = GATE;
     settleGuards(s);
     expect(exits(s, GATE, "vale")).not.toContain(FIELD);
-    expect(exits(s, FIELD, "vale")).not.toContain(GATE);
+    expect(exits(s, FIELD, "vale")).toContain(GATE);
   });
 
   it("keeps the declared post despite faction trouble and returns there after the writ delivery", () => {

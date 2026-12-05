@@ -37,102 +37,84 @@
   "places": {
     "greek-academy": {
       "name": "The Academy",
-      "exits": ["greek-colonus"],
+      "exits": [
+        "greek-colonus"
+      ],
       "backdrop": "assets/greek-drama/academy-entrance.webp",
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/academy-entrance-night.webp",
-          "requires": [
-            {
-              "kind": "daylight",
-              "phase": "night"
-            }
-          ]
+          "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ],
       "seed": "Beyond the grove, a stone portico leads to the Academy. The first door asks what you can do with another traveler."
     },
     "greek-academy-porch": {
       "name": "Socrates’ Porch",
-      "exits": ["greek-academy"],
+      "exits": [
+        "greek-academy"
+      ],
       "backdrop": "assets/greek-drama/academy-porch.webp",
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/academy-porch-night.webp",
-          "requires": [
-            {
-              "kind": "daylight",
-              "phase": "night"
-            }
-          ]
+          "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ],
       "seed": "A stone bench faces the road. Socrates has worn a smooth spot into the step with his bare feet."
     },
     "greek-academy-court": {
       "name": "Plato’s Court",
-      "exits": ["greek-academy-porch"],
+      "exits": [
+        "greek-academy-porch"
+      ],
       "backdrop": "assets/greek-drama/academy-court.webp",
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/academy-court-night.webp",
-          "requires": [
-            {
-              "kind": "daylight",
-              "phase": "night"
-            }
-          ]
+          "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ],
       "seed": "Light falls from the open roof onto a wall marked with circles. Plato sits where the sun reaches the floor."
     },
     "greek-academy-walk": {
       "name": "Aristotle’s Walk",
-      "exits": ["greek-academy-court"],
+      "exits": [
+        "greek-academy-court"
+      ],
       "backdrop": "assets/greek-drama/academy-walk.webp",
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/academy-walk-night.webp",
-          "requires": [
-            {
-              "kind": "daylight",
-              "phase": "night"
-            }
-          ]
+          "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ],
       "seed": "A covered walk borders a garden. Aristotle stops here to watch what grows along the edge of the path."
     },
     "greek-academy-workshop": {
       "name": "Wittgenstein’s Workshop",
-      "exits": ["greek-academy-walk"],
+      "exits": [
+        "greek-academy-walk"
+      ],
       "backdrop": "assets/greek-drama/academy-workshop.webp",
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/academy-workshop-night.webp",
-          "requires": [
-            {
-              "kind": "daylight",
-              "phase": "night"
-            }
-          ]
+          "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ],
       "seed": "A low workbench stands beside the door. Wittgenstein has put a chair near it for whoever comes in."
     },
     "greek-academy-gallery": {
       "name": "Baudrillard’s Gallery",
-      "exits": ["greek-academy-workshop"],
+      "exits": [
+        "greek-academy-workshop"
+      ],
       "backdrop": "assets/greek-drama/academy-gallery.webp",
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/academy-gallery-night.webp",
-          "requires": [
-            {
-              "kind": "daylight",
-              "phase": "night"
-            }
-          ]
+          "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ],
       "seed": "Rectangles of light cross the floor where pictures used to hang. Baudrillard watches the empty wall."
@@ -161,7 +143,9 @@
     "greek-gate": {
       "name": "Theban City Gate",
       "seed": "Guards lock the battlefield gate. Wine draws them away; the Writ sends the Gate Guard back to Creon.",
-      "exits": ["greek-courtyard"],
+      "exits": [
+        "greek-courtyard"
+      ],
       "backdrop": "assets/greek-drama/city-gate-closed-day.webp",
       "backdrops": [
         {
@@ -235,20 +219,12 @@
     },
     "greek-athens": {
       "name": "Athenian Agora",
-      "exits": [
-        "greek-acropolis",
-        "greek-road-athens-eleusis",
-        "greek-civic-avenue"
-      ],
+      "exits": ["greek-acropolis", "greek-road-athens-eleusis", "greek-civic-avenue"],
       "backdrop": "assets/greek-drama/athens-grand-agora.webp"
     },
     "greek-civic-avenue": {
       "name": "Civic Avenue",
-      "exits": [
-        "greek-athens",
-        "greek-road-sacred-way",
-        "greek-city-road-fork"
-      ],
+      "exits": ["greek-athens", "greek-road-sacred-way", "greek-city-road-fork"],
       "backdrop": "assets/greek-drama/open-door-agora.webp"
     },
     "greek-city-road-fork": {
@@ -393,7 +369,13 @@
             }
           ]
         }
-      ]
+      ],
+      "stage": {
+        "focus": {
+          "x": 30,
+          "y": 50
+        }
+      }
     },
     "greek-acharnae": {
       "name": "Acharnae Market",
@@ -403,11 +385,7 @@
     },
     "greek-colonus": {
       "name": "Colonus Grove",
-      "exits": [
-        "greek-attic-farm",
-        "greek-academy",
-        "greek-road-isthmian-grove"
-      ],
+      "exits": ["greek-attic-farm", "greek-academy", "greek-road-isthmian-grove"],
       "backdrop": "assets/greek-drama/open-door-colonus.webp",
       "seed": "Before the brothers die at Thebes, the exiled Oedipus asks to stay in the sacred grove."
     },
@@ -428,12 +406,7 @@
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct-night.webp",
-          "requires": [
-            {
-              "kind": "daylight",
-              "phase": "night"
-            }
-          ]
+          "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ]
     },
@@ -450,7 +423,11 @@
     },
     "greek-argos-sanctuary": {
       "name": "Argive Shore Altar",
-      "exits": ["greek-argolid-road", "greek-argive-jury", "greek-corinth"],
+      "exits": [
+        "greek-argolid-road",
+        "greek-argive-jury",
+        "greek-corinth"
+      ],
       "backdrop": "assets/greek-drama/suppliants-argive-shore-closed-day.webp",
       "seed": "The conflict of Suppliant Women is unfolding here.",
       "backdrops": [
@@ -491,7 +468,13 @@
             }
           ]
         }
-      ]
+      ],
+      "stage": {
+        "focus": {
+          "x": 65,
+          "y": 50
+        }
+      }
     },
     "greek-argos-palace": {
       "name": "Argive Palace Threshold",
@@ -640,11 +623,7 @@
     },
     "greek-corinth": {
       "name": "Medea’s House in Corinth",
-      "exits": [
-        "greek-argos-sanctuary",
-        "greek-troezen",
-        "greek-road-isthmian-grove"
-      ],
+      "exits": ["greek-argos-sanctuary", "greek-troezen", "greek-road-isthmian-grove"],
       "backdrop": "assets/greek-drama/repertoire-greek-corinth.webp",
       "seed": "The conflict of Medea is unfolding here."
     },
@@ -692,7 +671,11 @@
     },
     "greek-troy": {
       "name": "Boarding Shore Below Troy",
-      "exits": ["greek-greek-camp", "greek-trojan-camp", "greek-road-royal"],
+      "exits": [
+        "greek-greek-camp",
+        "greek-trojan-camp",
+        "greek-road-royal"
+      ],
       "backdrop": "assets/greek-drama/trojan-walls-closed-day.webp",
       "seed": "The conflict of Trojan Women is unfolding here.",
       "backdrops": [
@@ -749,21 +732,10 @@
       "backdrops": [
         {
           "backdrop": "assets/greek-drama/repertoire-greek-trojan-camp-lane-night.webp",
-          "requires": [
-            {
-              "kind": "daylight",
-              "phase": "night"
-            }
-          ]
+          "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ],
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-ajax-open",
-          "value": true
-        }
-      ]
+      "requires": [{ "kind": "flag", "key": "greek-ajax-open", "value": true }]
     },
     "greek-trojan-camp": {
       "name": "Trojan Night Camp",
@@ -936,8 +908,14 @@
     "greek-road-athens-piraeus": {
       "name": "The Long Walls",
       "seed": "The walls run from Piraeus Quays to the City Road Fork in Athens.",
-      "exits": ["greek-piraeus", "greek-city-road-fork"],
-      "road": ["greek-piraeus", "greek-city-road-fork"],
+      "exits": [
+        "greek-piraeus",
+        "greek-city-road-fork"
+      ],
+      "road": [
+        "greek-piraeus",
+        "greek-city-road-fork"
+      ],
       "backdrop": "assets/greek-drama/repertoire-greek-road-athens-piraeus-closed-day.webp",
       "backdrops": [
         {
@@ -988,8 +966,14 @@
     },
     "greek-road-athens-eleusis": {
       "name": "The Sacred Way",
-      "exits": ["greek-athens", "greek-eleusis"],
-      "road": ["greek-athens", "greek-eleusis"],
+      "exits": [
+        "greek-athens",
+        "greek-eleusis"
+      ],
+      "road": [
+        "greek-athens",
+        "greek-eleusis"
+      ],
       "backdrop": "assets/greek-drama/sacred-way-dipylon-closed-day.webp",
       "backdrops": [
         {
@@ -1029,7 +1013,13 @@
             }
           ]
         }
-      ]
+      ],
+      "stage": {
+        "focus": {
+          "x": 67,
+          "y": 50
+        }
+      }
     },
     "greek-road-athens-marathon": {
       "name": "Marathon Road",
@@ -1361,11 +1351,7 @@
     },
     "greek-cithaeron-shrine": {
       "name": "The Hillside Sanctuary of Cithaeron",
-      "exits": [
-        "greek-cithaeron",
-        "greek-seven-gates",
-        "greek-road-cithaeron-eleusis"
-      ],
+      "exits": ["greek-cithaeron", "greek-seven-gates", "greek-road-cithaeron-eleusis"],
       "backdrop": "assets/greek-drama/repertoire-greek-cithaeron-shrine.webp",
       "seed": "On Cithaeron the new rites have reached Pentheus’s Thebes."
     },
@@ -1458,7 +1444,11 @@
             "target": "greek-polynices-hollow",
             "step": {
               "verb": "lay",
-              "items": ["greek-oil-flask", "cloth", "greek-shovel"],
+              "items": [
+                "greek-oil-flask",
+                "cloth",
+                "greek-shovel"
+              ],
               "finish": "greek-burial-performed"
             }
           }
@@ -2395,7 +2385,9 @@
         "target": "greek-courtyard",
         "step": {
           "verb": "lay",
-          "items": ["greek-water-jar"]
+          "items": [
+            "greek-water-jar"
+          ]
         }
       },
       "tastes": {
@@ -2695,10 +2687,7 @@
       ],
       "wants": [
         {
-          "want": {
-            "kind": "place",
-            "target": "greek-areopagus"
-          },
+          "want": { "kind": "place", "target": "greek-areopagus" },
           "when": [
             {
               "kind": "receipt",
@@ -3034,32 +3023,20 @@
       "poses": [
         {
           "portrait": "assets/greek-drama/open-door-grove-keeper.webp",
-          "requires": [
-            {
-              "kind": "holding",
-              "item": "greek-household-token",
-              "actor": "greek-ismene"
-            },
-            {
-              "kind": "level",
-              "actor": "greek-ismene",
-              "tier": "uncommon"
-            },
-            {
-              "kind": "level",
-              "actor": "greek-colonus-keeper",
-              "tier": "uncommon"
-            }
-          ],
+          "requires": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}, {"kind": "level", "actor": "greek-ismene", "tier": "uncommon"}, {"kind": "level", "actor": "greek-colonus-keeper", "tier": "uncommon"}],
           "home": "greek-colonus",
           "seed": "Oedipus, once king of Thebes, exiled from the city; Antigone's father.",
-          "senses": ["blind"],
+          "senses": [
+            "blind"
+          ],
           "want": {
             "kind": "place",
             "target": "greek-colonus",
             "step": {
               "verb": "lay",
-              "items": ["greek-oil-flask"]
+              "items": [
+                "greek-oil-flask"
+              ]
             }
           }
         }
@@ -3074,60 +3051,15 @@
       "values": {},
       "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
       "portrait": "assets/greek-drama/tiresias-common-neutral.png",
-      "tastes": {
-        "likes": "a guiding hand and a question asked plainly",
-        "sore": "kings who pay for a hearing and then refuse it"
-      },
+      "tastes": {"likes": "a guiding hand and a question asked plainly", "sore": "kings who pay for a hearing and then refuse it"},
       "prophesies": [1, 2, 4],
       "doomCard": "greek-doom-card",
-      "appearsWhen": [
-        {
-          "kind": "holding",
-          "item": "greek-household-token",
-          "actor": "greek-ismene"
-        },
-        {
-          "kind": "level",
-          "actor": "greek-ismene",
-          "tier": "uncommon"
-        }
-      ],
-      "poses": [
-        {
-          "portrait": "assets/greek-drama/tiresias-uncommon-neutral.png",
-          "requires": [
-            {
-              "kind": "level",
-              "actor": "greek-tiresias",
-              "tier": "uncommon"
-            }
-          ],
-          "senses": ["blind"]
-        }
-      ],
+      "appearsWhen": [{"kind": "holding", "item": "greek-household-token", "actor": "greek-ismene"}, {"kind": "level", "actor": "greek-ismene", "tier": "uncommon"}],
+      "poses": [{"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
       "wants": [
-        {
-          "want": {
-            "kind": "person",
-            "target": "greek-creon"
-          }
-        },
-        {
-          "want": {
-            "kind": "person",
-            "target": "greek-colonus-keeper"
-          }
-        },
-        {
-          "want": {
-            "kind": "place",
-            "target": "greek-sanctuary",
-            "step": {
-              "verb": "lay",
-              "items": ["greek-olive-branch"]
-            }
-          }
-        }
+        {"want": {"kind": "person", "target": "greek-creon"}},
+        {"want": {"kind": "person", "target": "greek-colonus-keeper"}},
+        {"want": {"kind": "place", "target": "greek-sanctuary", "step": {"verb": "lay", "items": ["greek-olive-branch"]}}}
       ]
     },
     "greek-marathon-keeper": {
@@ -3489,10 +3421,7 @@
       },
       "wants": [
         {
-          "want": {
-            "kind": "place",
-            "target": "greek-argive-jury"
-          },
+          "want": { "kind": "place", "target": "greek-argive-jury" },
           "when": [
             {
               "kind": "receipt",
@@ -4963,15 +4892,8 @@
         {
           "kind": "any",
           "conditions": [
-            {
-              "kind": "daylight",
-              "phase": "day"
-            },
-            {
-              "kind": "receipt",
-              "choiceId": "greek-acropolis-lampito-shares-bread",
-              "within": 8
-            },
+            { "kind": "daylight", "phase": "day" },
+            { "kind": "receipt", "choiceId": "greek-acropolis-lampito-shares-bread", "within": 8 },
             {
               "kind": "holding",
               "item": "greek-story-aristophanes-lysistrata-object",
@@ -5278,9 +5200,7 @@
       "want": {
         "kind": "item",
         "target": "greek-agora-cheese",
-        "step": {
-          "verb": "eat"
-        }
+        "step": { "verb": "eat" }
       },
       "tastes": {
         "likes": "travelers who ask how to get home",
@@ -5331,7 +5251,10 @@
       "holder": "greek-courtyard",
       "art": "assets/greek-drama/wine-skin.png",
       "home": "greek-courtyard",
-      "tags": ["drink", "staple"],
+      "tags": [
+        "drink",
+        "staple"
+      ],
       "absentReturn": true
     },
     "greek-oil-flask": {
@@ -5977,19 +5900,8 @@
     {
       "from": "greek-eleusis-lower-precinct",
       "to": "greek-underworld",
-      "travelerRequires": [
-        {
-          "kind": "holding",
-          "item": "greek-doom-card",
-          "role": "actor"
-        }
-      ],
-      "sealed": {
-        "quest": {
-          "kind": "item",
-          "target": "greek-doom-card"
-        }
-      }
+      "travelerRequires": [{"kind": "holding", "item": "greek-doom-card", "role": "actor"}],
+      "sealed": {"quest": {"kind": "item", "target": "greek-doom-card"}}
     }
   ],
   "choices": [
@@ -8214,10 +8126,7 @@
           "key": "greek-open-door-marathon-entered",
           "value": true
         },
-        {
-          "kind": "trust",
-          "level": 1
-        }
+        { "kind": "trust", "level": 1 }
       ],
       "workId": "euripides-children-of-heracles",
       "on": "talk",
@@ -8245,10 +8154,7 @@
           "key": "greek-open-door-marathon-blanket-set",
           "value": true
         },
-        {
-          "kind": "trust",
-          "level": 1
-        }
+        { "kind": "trust", "level": 1 }
       ],
       "workId": "euripides-children-of-heracles",
       "on": "give",
@@ -9192,10 +9098,7 @@
       "placeIds": ["greek-eleusis"],
       "premise": "Bereaved mothers seek help recovering their sons' remains from a defeated expedition.",
       "status": "branching-episode",
-      "hookChoiceIds": [
-        "greek-eleusis-urn-at-altar",
-        "greek-eleusis-urn-at-quay"
-      ],
+      "hookChoiceIds": ["greek-eleusis-urn-at-altar", "greek-eleusis-urn-at-quay"],
       "source": {
         "catalogue": "https://greekdrama.johnhboyer.com/",
         "author": "Euripides",
@@ -10594,7 +10497,11 @@
     "greek-creons-thebes": {
       "name": "Creon’s Thebes",
       "leader": "greek-creon",
-      "members": ["greek-creon", "greek-guard", "greek-elder"],
+      "members": [
+        "greek-creon",
+        "greek-guard",
+        "greek-elder"
+      ],
       "guard": "greek-guard",
       "posts": [
         {
@@ -10620,7 +10527,11 @@
     "greek-house-of-oedipus": {
       "name": "the House of Oedipus",
       "leader": "greek-antigone",
-      "members": ["greek-antigone", "greek-ismene", "greek-oedipus-guard"],
+      "members": [
+        "greek-antigone",
+        "greek-ismene",
+        "greek-oedipus-guard"
+      ],
       "guard": "greek-oedipus-guard",
       "posts": [],
       "want": "greek-household-token",

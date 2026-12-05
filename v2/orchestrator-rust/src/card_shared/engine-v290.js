@@ -6720,7 +6720,7 @@
     const way = guardedWay(from, to);
     if (!way) return null;
     const [post, beyond] = way;
-    if (isGate(post, beyond)) return gateGuard(s, from, to, traveller);
+    if (isGate(post, beyond)) return from === post ? gateGuard(s, from, to, traveller) : null;
     for (const id of guardians) {
       const a = s.actors[id];
       if (id === traveller || a?.guarding !== beyond || a.place !== post || !entityActive(s, id))

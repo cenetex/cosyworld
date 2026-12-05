@@ -98,11 +98,11 @@ describe("each resident opens on its own present thing", () => {
         const s = createWorld();
         s.actors.vale.place = from;
         put(s, key, "greek-guard");
-        expect(exits(s, from, "vale"), `${key} ${from}`).not.toContain(to);
+        expect(exits(s, from, "vale").includes(to), `${key} ${from}`).toBe(from !== "greek-gate");
         s.actors["greek-guard"].place = far;
         expect(exits(s, from, "vale"), `${key} ${from}`).toContain(to);
         s.actors["greek-guard"].place = "greek-gate";
-        expect(exits(s, from, "vale"), `${key} ${from}`).not.toContain(to);
+        expect(exits(s, from, "vale").includes(to), `${key} ${from}`).toBe(from !== "greek-gate");
       }
   });
 
@@ -274,8 +274,8 @@ describe("no placement of a key seals a resident or a road", () => {
         if (seen.has("greek-gate")) add("greek-battlefield");
         if (seen.has("greek-battlefield")) add("greek-gate");
       }
-      if (fetchable("greek-wine-skin"))
-        for (const gate of life.guardable) {
+      for (const gate of life.guardable)
+        if (seen.has(gate.from) || fetchable("greek-wine-skin")) {
           if (seen.has(gate.from)) add(gate.to);
           if (seen.has(gate.to)) add(gate.from);
         }

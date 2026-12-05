@@ -46,8 +46,8 @@ describe("the Gate Guard", () => {
     far.actors.vale.place = FIELD;
     far.actors.vale.visited.push(GATE);
     const field = reload(far);
-    expect(exits(field, FIELD, "vale")).not.toContain(GATE);
-    expect(lockText(field, GATE)).toBe("Talk with the Gate Guard");
+    expect(exits(field, FIELD, "vale")).toContain(GATE);
+    expect(lockText(field, GATE)).toBeNull();
     expect(exits(field, FIELD, GUARD)).toContain(GATE);
   });
 
@@ -134,7 +134,7 @@ describe("the Exposed Battlefield", () => {
   it("keeps the road open while the City Gate and Hollow keep their gates", () => {
     let s = lifeWorld({ place: FIELD });
     expect(waysOut(s)).toEqual([ROAD, GATE, "greek-polynices-hollow"]);
-    expect(lockText(s, GATE)).toBe("Talk with the Gate Guard");
+    expect(lockText(s, GATE)).toBeNull();
     expect(sealedReason(s, ROAD)).toBe(null);
     // The guard leaves the City Gate; the road stays open.
     s.actors[GUARD].place = "greek-courtyard";

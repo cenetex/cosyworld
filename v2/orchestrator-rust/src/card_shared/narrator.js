@@ -2817,7 +2817,13 @@
                   }
                 ]
               }
-            ]
+            ],
+            stage: {
+              focus: {
+                x: 30,
+                y: 50
+              }
+            }
           },
           "greek-acharnae": {
             name: "Acharnae Market",
@@ -2931,7 +2937,13 @@
                   }
                 ]
               }
-            ]
+            ],
+            stage: {
+              focus: {
+                x: 65,
+                y: 50
+              }
+            }
           },
           "greek-argos-palace": {
             name: "Argive Palace Threshold",
@@ -3553,7 +3565,13 @@
                   }
                 ]
               }
-            ]
+            ],
+            stage: {
+              focus: {
+                x: 67,
+                y: 50
+              }
+            }
           },
           "greek-road-athens-marathon": {
             name: "Marathon Road",
@@ -27689,66 +27707,22 @@
   // v2/card-game/world-life.json
   var world_life_default = {
     defaults: {
-      sleep: {
-        from: 32,
-        to: 0
-      }
+      sleep: { from: 32, to: 0 }
     },
     packs: {
-      "greek-drama": {
-        sleep: {
-          from: 30,
-          to: 47
-        }
-      }
+      "greek-drama": { sleep: { from: 30, to: 47 } }
     },
     residents: {
-      "greek-polynices-shade": {
-        sleep: null
-      },
-      moth: {
-        sleep: {
-          from: 0,
-          to: 20
-        }
-      },
-      keeper: {
-        sleep: {
-          from: 35,
-          to: 2
-        }
-      },
-      badger: {
-        sleep: {
-          from: 28,
-          to: 46
-        }
-      },
-      "hoppycat-nix-fermata": {
-        sleep: {
-          from: 46,
-          to: 22
-        }
-      },
-      "greek-guard": {
-        sleep: null,
-        guards: "greek-battlefield"
-      },
-      "willows-vodnik": {
-        sleep: null
-      },
-      "greek-shipmaster": {
-        sleep: {
-          from: 30,
-          to: 45
-        }
-      },
-      "greek-rhapsode": {
-        sleep: null
-      },
-      boardyai: {
-        sleep: null
-      }
+      "greek-polynices-shade": { sleep: null },
+      moth: { sleep: { from: 0, to: 20 } },
+      keeper: { sleep: { from: 35, to: 2 } },
+      badger: { sleep: { from: 28, to: 46 } },
+      "hoppycat-nix-fermata": { sleep: { from: 46, to: 22 } },
+      "greek-guard": { sleep: null, guards: "greek-battlefield" },
+      "willows-vodnik": { sleep: null },
+      "greek-shipmaster": { sleep: { from: 30, to: 45 } },
+      "greek-rhapsode": { sleep: null },
+      boardyai: { sleep: null }
     },
     guardable: [
       {
@@ -31924,7 +31898,7 @@
     const way = guardedWay(from, to);
     if (!way) return null;
     const [post, beyond] = way;
-    if (isGate(post, beyond)) return gateGuard(s, from, to, traveller);
+    if (isGate(post, beyond)) return from === post ? gateGuard(s, from, to, traveller) : null;
     for (const id of guardians) {
       const a = s.actors[id];
       if (id === traveller || a?.guarding !== beyond || a.place !== post || !entityActive(s, id))

@@ -39,11 +39,13 @@ const errands = [
   ["ask", { item: writ, target: g("creon") }],
   ["talk", { target: g("creon") }],
   ["walk", gate],
-  ["give", { item: writ, target: guard }],
   ["take", { item: g("shovel") }],
   ["walk", g("courtyard")],
   ["take", { item: g("oil-flask") }],
-  ["walk", field],
+  ["walk", gate],
+  ["give", { item: writ, target: guard }],
+  ["take", { item: "cloth" }],
+  ["accompany", { target: mourner, destination: field }],
   ["talk", { target: shade }],
 ];
 const rites = [
@@ -58,6 +60,10 @@ const secondRoad = [
   ["move", { target: hub }],
   ["move", { target: ship }],
   ["sail", harbor],
+  ["walk", g("courtyard")],
+  ["take", { item: g("wine-skin") }],
+  ["walk", gate],
+  ["give", { item: g("wine-skin"), target: guard }],
   ["walk", grave],
 ];
 const upgrade = "scarf";
@@ -221,7 +227,8 @@ function journey(name) {
   if (journeys[name]) return journeys[name];
   const engine = name === "shared" ? shared() : local();
   const start = greekStart();
-  start.items.cloth.holder = "vale";
+  start.items.cloth.holder = gate;
+  start.actors[mourner].trust.vale = 2;
   const t = traveler(engine, engine.start(start));
   const at = {},
     riteAction = {};
@@ -253,6 +260,8 @@ function journey(name) {
   mark("hub");
   t.act("move", { target: inland }).act("move", { target: hub });
   t.act("move", { target: ship }).sail(harbor);
+  t.walk(g("courtyard")).act("take", { item: g("wine-skin") });
+  t.walk(gate).act("give", { item: g("wine-skin"), target: guard });
   t.walk(grave);
   mark("returned");
   return (journeys[name] = { engine, at, riteAction, plays: t.plays });

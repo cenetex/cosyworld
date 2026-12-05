@@ -44,8 +44,9 @@ const SIDES = [
 const OPEN = { guarded: false, away: true, lifted: false };
 
 describe("the voices at the Theban gate", () => {
-  for (const [state, open] of Object.entries(OPEN))
-    for (const [place, beyond, line] of SIDES)
+  for (const [state, guardedOpen] of Object.entries(OPEN))
+    for (const [place, beyond, line] of SIDES) {
+      const open = guardedOpen || place === FIELD;
       it(`hear it ${open ? "open" : "shut"} at ${place} when ${state}`, () => {
         const s = scene(state, place);
         expect(exits(s, place, "vale").includes(beyond)).toBe(open);
@@ -75,4 +76,5 @@ describe("the voices at the Theban gate", () => {
           }),
         );
       });
+    }
 });

@@ -847,7 +847,13 @@
                 }
               ]
             }
-          ]
+          ],
+          "stage": {
+            "focus": {
+              "x": 30,
+              "y": 50
+            }
+          }
         },
         "greek-acharnae": {
           "name": "Acharnae Market",
@@ -961,7 +967,13 @@
                 }
               ]
             }
-          ]
+          ],
+          "stage": {
+            "focus": {
+              "x": 65,
+              "y": 50
+            }
+          }
         },
         "greek-argos-palace": {
           "name": "Argive Palace Threshold",
@@ -1583,7 +1595,13 @@
                 }
               ]
             }
-          ]
+          ],
+          "stage": {
+            "focus": {
+              "x": 67,
+              "y": 50
+            }
+          }
         },
         "greek-road-athens-marathon": {
           "name": "Marathon Road",

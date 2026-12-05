@@ -36,9 +36,9 @@ describe("physical gate presence", () => {
         const open = backdrop(from, s);
         s.actors[id].place = from;
         expect(guardOf(s, from, to)).toBe(id);
-        expect(guardOf(s, to, from)).toBe(id);
+        expect(guardOf(s, to, from)).toBeNull();
         expect(exits(s, from, "vale")).not.toContain(to);
-        expect(exits(s, to, "vale")).not.toContain(from);
+        expect(exits(s, to, "vale")).toContain(from);
         expect(exits(s, from, id)).toContain(to);
         expect(backdrop(from, s)).not.toBe(open);
         if (!turn) expect(backdrop(from, s)).toBe(`./${packPlaces[from].backdrop}`);
