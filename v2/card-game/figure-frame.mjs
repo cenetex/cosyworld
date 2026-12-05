@@ -1,4 +1,6 @@
 // Alpha framing belongs to the live image, including retained card nodes.
+import { stripRetryParam } from "./image-retry.mjs";
+
 export function createFigureFramer(createCanvas) {
   const figures = new Map();
   const framed = new WeakMap();
@@ -20,7 +22,7 @@ export function createFigureFramer(createCanvas) {
     };
     const measure = () => {
       if (!img.complete || !img.naturalWidth || !img.naturalHeight) return;
-      const source = img.src;
+      const source = stripRetryParam(img.src);
       let framing = figures.get(source);
       if (!framing) {
         const w = 48,

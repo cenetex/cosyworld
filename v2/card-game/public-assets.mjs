@@ -36,6 +36,7 @@ const files = [
   "assets/authoring-guide/dino-poses.png",
   "build-info.mjs",
   "media.mjs",
+  "image-retry.mjs",
   "images.mjs",
   "image-variants.json",
   "media-manifest.json",

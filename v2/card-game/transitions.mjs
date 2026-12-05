@@ -1,4 +1,9 @@
 import variants from "./image-variants.json" with { type: "json" };
+import {
+  isBrokenImage,
+  retryBrokenImage,
+  sameImageSource,
+} from "./image-retry.mjs";
 
 // Presentation-only scene transitions. They read what the renderer already
 // drew from the committed world and never touch rules, saves or the journal,
@@ -26,10 +31,11 @@ export function crossfadeImage(img, source, { duration = CROSSFADE_MS } = {}) {
   const outgoing = fading.get(img);
   if (!duration) {
     discardBackdrop(img, outgoing);
-    if (current !== source) img.src = source;
+    if (isBrokenImage(img)) retryBrokenImage(img, source);
+    else if (!sameImageSource(current, source)) img.src = source;
     return;
   }
-  if (current === source) return;
+  if (sameImageSource(current, source) && !isBrokenImage(img)) return;
   let ghost = outgoing?.ghost;
   if (current && img.complete && img.naturalWidth) {
     discardBackdrop(img, outgoing);
