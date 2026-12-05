@@ -5,6 +5,7 @@ export function setStyle(style, name, value) {
   } else if (style.getPropertyValue(name) !== value)
     style.setProperty(name, value);
 }
+const fateFrame = (frame) => Boolean(frame?.querySelector(":scope > .card.fate-card"));
 
 export function createHandDock({
   hand,
@@ -46,9 +47,10 @@ export function createHandDock({
   // The fan: each shown card leans by its distance from the row's middle.
   function fanHand() {
     const shown = [...hand.children].filter((frame) => !frame.hidden);
-    shown.forEach((frame, i) =>
-      setStyle(frame.style, "--fan-at", String(i - (shown.length - 1) / 2)),
-    );
+    shown.forEach((frame, i) => {
+      setStyle(frame.style, "--fan-at", String(i - (shown.length - 1) / 2));
+      setStyle(frame.style, "--frame-overlap", fateFrame(frame) || fateFrame(shown[i - 1]) ? "0px" : null);
+    });
   }
   // A resting hand on a wide screen is as wide as its fanned cards, so none
   // is cut at the screen edge (#2017). Past the dialogue's room the cards
@@ -65,7 +67,7 @@ export function createHandDock({
       padding =
         parseFloat(handStyle.paddingLeft) + parseFloat(handStyle.paddingRight),
       cards = shown.reduce((sum, frame) => sum + frame.offsetWidth, 0),
-      gaps = shown.length - 1,
+      gaps = shown.slice(1).filter((frame, i) => !fateFrame(frame) && !fateFrame(shown[i])).length,
       overlap = shown[0].offsetHeight * 0.14,
       room = Math.max(innerWidth - 540, shown[0].offsetWidth * 2),
       natural = cards - gaps * overlap + padding + 14,

@@ -2922,7 +2922,7 @@ function card(id) {
   const raised =
     selected.includes(id) || Boolean(places[id] && expandedHolders.has(id));
   const chosen = raised ? cardPlay(world, selected) : null;
-  const el = node("button", undefined, `card ${type}`);
+  const el = node("button", undefined, `card ${type}${fateCardOf(world, id) ? " fate-card" : ""}`);
   const level = hidden ? 1 : cardLevel(world, id),
     tier = levelTier(level),
     levelWords = blankLevel(id, level) ? "" : `, level ${level}`;
