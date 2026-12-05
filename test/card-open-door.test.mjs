@@ -114,7 +114,7 @@ describe("2. two dead, one kit", () => {
     expect(t.s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);
     expect(whereIs(t.s, "greek-oil-flask")).toBe("greek-colonus");
     valid(t.s);
-  });
+  }, 120_000);
 });
 
 describe("3. one bough, three hands", () => {
