@@ -314,7 +314,7 @@ mod tests {
                 .as_array()
                 .unwrap()
                 .iter()
-                .find(|a| a["target"] == "greek-guard");
+                .find(|a| a["kind"] == "talk" && a["target"] == "greek-guard");
             let play = json!({"op":"play","actor":"vale","action":talk.unwrap()});
             table = full_store::commit(&c, "world", &mut w, play, turn).unwrap();
         }

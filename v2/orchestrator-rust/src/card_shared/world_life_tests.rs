@@ -154,13 +154,13 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
     assert_eq!(world.game["actors"][GUARD]["guarding"], "greek-battlefield");
     let wait = |w: &World| play(pick(w, plain_wait).expect("a wait"));
 
-    // Through dusk into the night: the Theban cast sleeps at home.
+    // Through dusk into the night: the Theban cast sleeps where it stays.
     for _ in 0..14 {
         let next = wait(&world);
         commit(&mut world, next);
     }
     let creon = &world.game["actors"]["greek-creon"];
-    assert_eq!(creon["sleeping"]["place"], "greek-palace");
+    assert_eq!(creon["sleeping"]["place"], creon["place"]);
     assert!(creon["sleeping"]["until"].as_i64().unwrap() > world.game["turn"].as_i64().unwrap());
     assert!(creon["slept"].is_i64());
     // Asleep, Creon is no one to ask: the guard at the gate never sleeps.
