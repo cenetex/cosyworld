@@ -40,6 +40,8 @@
     "greek-festival": {"spots":[[44,87,0.55],[56,87,0.55],[35,90,0.48],[65,90,0.48],[40,83,0.48],[60,83,0.48]],"avatars":{"greek-story-aristophanes-thesmophoria-first":0,"greek-story-aristophanes-thesmophoria-second":1}},
     "greek-attic-farm": {"spots":[[44,85,0.55],[56,85,0.55],[35,88,0.48],[65,88,0.48],[40,81,0.48],[60,81,0.48]],"avatars":{"greek-story-aristophanes-wealth-first":0,"greek-story-aristophanes-wealth-second":1}},
     "greek-acharnae": {"spots":[[44,87,0.55],[56,87,0.55],[35,90,0.48],[65,90,0.48],[40,83,0.48],[60,83,0.48]],"avatars":{"greek-story-aristophanes-acharnians-first":0,"greek-story-aristophanes-acharnians-second":1}},
+    "greek-wine-press": {"spots":[[44,89,0.55],[58,89,0.55],[32,94,0.55],[70,94,0.55],[38,81,0.48],[64,81,0.48]]},
+    "greek-olive-press": {"spots":[[46,89,0.55],[60,89,0.55],[34,94,0.55],[72,94,0.55],[40,81,0.48],[66,81,0.48]]},
     "greek-academy": {"spots": [[44,84,1],[60,84,1],[32,88,1],[73,88,1],[48,78,0.9],[60,78,0.9]]},
     "greek-academy-porch": {"spots": [[44,83,1],[62,83,1],[30,88,1],[75,88,1],[48,77,0.9],[61,77,0.9]],"avatars": {"greek-academy-socrates": 0}},
     "greek-academy-court": {"spots": [[43,82,1],[59,82,1],[31,86,1],[72,86,1],[46,76,0.9],[59,76,0.9]],"avatars": {"greek-academy-plato": 0}},
