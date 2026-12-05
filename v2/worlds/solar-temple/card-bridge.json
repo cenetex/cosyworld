@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "shore-solar-temple",
+  "pack": "solar-temple",
+  "description": "The sun stair joins Empty station to the open temple gate. Travelers can walk it in either direction.",
+  "entries": [
+    {
+      "joins": "hub",
+      "at": "station",
+      "arrive": "solar-sun-gate",
+      "via": "station-solar-sun-gate"
+    }
+  ],
+  "crossings": [
+    {
+      "id": "station-solar-sun-gate",
+      "from": "station",
+      "to": "solar-sun-gate",
+      "travelers": "any",
+      "travel": "up the sun stair",
+      "requires": [],
+      "scenery": {
+        "open": "Sunlight falls across a stair to the Solar Temple."
+      }
+    },
+    {
+      "id": "solar-sun-gate-station",
+      "from": "solar-sun-gate",
+      "to": "station",
+      "travelers": "any",
+      "travel": "down the sun stair",
+      "requires": [],
+      "scenery": {
+        "open": "The sun stair descends to Empty station."
+      }
+    }
+  ]
+}

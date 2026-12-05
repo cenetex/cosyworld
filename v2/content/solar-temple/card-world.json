@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "solar-temple",
+  "packId": "cosyworld.solar-temple",
+  "revision": 1,
+  "name": "Solar Temple",
+  "description": "Above the clouds, four angels tend the sunset-colored stone terraces and keep the hour for one missing bell.",
+  "entry": "solar-sun-gate",
+  "places": {
+    "solar-sun-gate": {
+      "name": "Sun Gate",
+      "text": "The sundial catches the first light. Below the arch, broad steps descend to Empty station.",
+      "persona": "Three pale steps lead past a bronze sundial. From the gate the desk lies under the left arcade. The sunlit training court opens on the right.",
+      "exits": [
+        "solar-ledger-arcade",
+        "solar-practice-court"
+      ],
+      "backdrop": "assets/solar-temple/sun-gate.webp"
+    },
+    "solar-ledger-arcade": {
+      "name": "Ledger Arcade",
+      "text": "A violet awning shades an open ledger. A ribbon holds the page for the noon bell.",
+      "persona": "The writing desk stands beneath the sandstone arcade. Two columns frame the cloud sea. The Sun Gate and Bell Court both open off this walk.",
+      "exits": [
+        "solar-sun-gate",
+        "solar-bell-court"
+      ],
+      "backdrop": "assets/solar-temple/ledger-arcade.webp",
+      "homeScene": {
+        "actor": "solar-chamuel",
+        "backdrop": "assets/solar-temple/ledger-arcade-home.webp"
+      }
+    },
+    "solar-practice-court": {
+      "name": "Practice Court",
+      "text": "Three rings are worn into the terrace. The outer circle opens toward the landing.",
+      "persona": "Wide stone pavers mark out a training ground under the sky. A clear path runs back to the Sun Gate, out to Cloud Landing and up to the bells.",
+      "exits": [
+        "solar-sun-gate",
+        "solar-cloud-landing",
+        "solar-bell-court"
+      ],
+      "backdrop": "assets/solar-temple/practice-court.webp",
+      "homeScene": {
+        "actor": "solar-jophiel",
+        "backdrop": "assets/solar-temple/practice-court-home.webp"
+      }
+    },
+    "solar-cloud-landing": {
+      "name": "Cloud Landing",
+      "text": "A purple streamer snaps above the rail. Far below, a gap in the clouds opens on the sea.",
+      "persona": "A narrow platform projects beyond the temple wall. A low parapet catches the wind. One flight of steps leads down to the practice rings.",
+      "exits": [
+        "solar-practice-court"
+      ],
+      "backdrop": "assets/solar-temple/cloud-landing.webp",
+      "homeScene": {
+        "actor": "solar-flit",
+        "backdrop": "assets/solar-temple/cloud-landing-home.webp"
+      }
+    },
+    "solar-bell-court": {
+      "name": "Bell Court",
+      "text": "A bronze bell hangs from the western arch. The eastern bracket holds a short length of rope.",
+      "persona": "A low bench stands in the shade of the bell arches. From its seat both the ledger walk and practice rings are visible.",
+      "exits": [
+        "solar-ledger-arcade",
+        "solar-practice-court"
+      ],
+      "backdrop": "assets/solar-temple/bell-court.webp",
+      "homeScene": {
+        "actor": "solar-samael",
+        "backdrop": "assets/solar-temple/bell-court-home.webp"
+      }
+    }
+  },
+  "avatars": {},
+  "items": {},
+  "routes": [],
+  "choices": []
+}

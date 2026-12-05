@@ -36,6 +36,11 @@
         ],
         "reachedBy": "shore"
       },
+      "solar": {
+        "name": "Solar Temple",
+        "packs": ["solar-temple"],
+        "reachedBy": "shore"
+      },
       "radio": {
         "name": "Night Shift at RatiRadio",
         "packs": [
@@ -119,6 +124,7 @@
     "willows",
     "lonely-forest",
     "ratiradio",
-    "elysium"
+    "elysium",
+    "solar-temple"
   ]
 }
