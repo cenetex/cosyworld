@@ -255,7 +255,7 @@ it("keeps old Rhesus choices and direct action history as report receipts, and f
   }
 });
 
-it("preserves an old Polyphemus bargain made with the ship’s wineskin", async () => {
+it("preserves an old Polyphemus bargain made with the ship’s wineskin, now the one Wine", async () => {
   const prior = await releasedRules("0c5f4f1d683f33061a500ec64aebf4e8ce14df51", 232);
   const stem = "greek-story-euripides-cyclops";
   const vesselWine = `${stem}-object`;
@@ -273,7 +273,9 @@ it("preserves an old Polyphemus bargain made with the ship’s wineskin", async 
   const upgraded = decodeSave(JSON.stringify(world));
   expect(upgraded.packs[greek].receipts[answer]).toBe(world.packs[greek].receipts[answer]);
   expect(upgraded.packs[greek].choices[`${stem}-outcome`]).toBe("second");
-  expect(upgraded.gone).toContain(vesselWine);
+  expect(upgraded.items[vesselWine]).toBeUndefined();
+  expect(upgraded.gone ?? []).not.toContain(vesselWine);
+  expect(upgraded.gone ?? []).not.toContain("greek-wine-skin");
   expect(upgraded.items["greek-wine-skin"].holder).toBe("greek-courtyard");
   expect(upgraded.knowledge.facts[fact]).toBeUndefined();
   expect(upgraded.knowledge.known.vale[fact]).toBeUndefined();

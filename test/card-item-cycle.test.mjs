@@ -70,7 +70,7 @@ const outside = [
   "greek-ash-urn",
   "greek-delphi-wreath",
   "greek-acharnae-oil",
-  "greek-acharnae-wine",
+  "greek-wine-skin",
   "greek-trachis-linen",
 ];
 const inLoop = (used) =>
