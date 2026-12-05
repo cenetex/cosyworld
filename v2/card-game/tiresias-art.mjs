@@ -24,6 +24,7 @@ export const tiresiasCombatAssets = Object.values(art).flatMap((poses) =>
   Object.values(fight).map((role) => poses[role]),
 );
 
+export const hasTierArt = (id) => id === actor;
 export const tiresiasArt = (id, level = 0, role = "neutral") =>
   id === actor ? (art[levelTier(level).id]?.[role] ?? null) : null;
 
