@@ -2,11 +2,19 @@ import { describe, expect, it } from "vitest";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { legalActions, validateWorld } from "../v2/card-game/world.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
-import { beginHistory } from "../v2/card-game/world/history.mjs";
+import { beginHistory, historyOf } from "../v2/card-game/world/history.mjs";
+import { levelOf } from "../v2/card-game/want.mjs";
+import { packDefinition } from "../v2/card-game/pack-registry.mjs";
+import recorded from "../v2/card-game/world-history.json" with { type: "json" };
 import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
 import { changes, refusal, startWorld } from "../v2/scripts/world-history.mjs";
 
 const RESIDENT = "whiskerwind";
+const thebes = Object.keys(packDefinition("greek-drama").avatars);
+const authored = (s, id) => {
+  const { place, want, trust } = s.actors[id];
+  return { place, want, trust };
+};
 const CREON = "greek-creon";
 const lived = (start, edit) => {
   const end = structuredClone(start);
@@ -58,7 +66,7 @@ describe("a new world begins with history", () => {
       s.actors["greek-guard"].trust["greek-antigone"] = 3;
     });
     const world = beginHistory(structuredClone(start), changes(start, end, new Set()));
-    expect(world.actors[CREON]).toEqual(start.actors[CREON]);
+    expect(authored(world, CREON)).toEqual(authored(start, CREON));
     expect(world.actors["greek-guard"].trust).toEqual(start.actors["greek-guard"].trust);
     expect(
       refusal(start, lived(start, (s) => (s.actors[RESIDENT].trust[CREON] = 2)), new Set()),
@@ -92,5 +100,43 @@ describe("a new world begins with history", () => {
     expect(world.log.map((e) => e.text)).toEqual(fresh.log.map((e) => e.text));
     const keys = (s) => legalActions(s, "vale").map((a) => a.key).sort();
     expect(keys(world)).toEqual(keys(fresh));
+  });
+
+  it("moves Thebes tiers and fates but keeps its authored wants, places and trust", () => {
+    const start = startWorld(5);
+    const id = thebes.find((k) => start.actors[k] && levelOf(start, k) < 6);
+    const friend = thebes.find((k) => k !== id && start.actors[k]);
+    const doom = { by: friend, turn: 30, tier: 0, want: true };
+    const end = lived(start, (s) => {
+      Object.assign(s.actors[id], { xp: 60, level: 11, doom, exile: null, form: 0 });
+      s.actors[id].place = "forest-garden";
+      s.actors[id].want = null;
+      s.actors[id].trust = { ...s.actors[id].trust, [friend]: 4 };
+    });
+    const world = beginHistory(structuredClone(start), changes(start, end, new Set()));
+    expect(world.actors[id]).toMatchObject({ xp: 60, level: 11, doom, exile: null, form: 0 });
+    expect(levelOf(world, id)).toBeGreaterThan(levelOf(start, id));
+    expect(authored(world, id)).toEqual(authored(start, id));
+  });
+
+  it("picks one history per seed, so a seed always begins the same way", () => {
+    const worlds = [{ turns: 1 }, { turns: 2 }, { turns: 3 }];
+    expect(historyOf({ run: { seed: 7 } }, worlds)).toBe(worlds[1]);
+    expect(historyOf({}, worlds)).toBe(worlds[0]);
+    expect(historyOf({ run: { seed: 7 } }, [])).toBe(null);
+    const create = () => dispatchShared({ op: "create", seed: 4243, history: true }).world;
+    expect(create()).toEqual(create());
+  });
+
+  it("lets worlds open at different tiers while Thebes starts as authored", () => {
+    expect(new Set(recorded.worlds.map((w) => w.turns)).size).toBeGreaterThan(1);
+    const longest = recorded.worlds.indexOf(recorded.worlds.reduce((a, b) => (b.turns > a.turns ? b : a)));
+    const seed = recorded.worlds.length * 100 + longest;
+    const fresh = dispatchShared({ op: "create", seed }).world;
+    const world = dispatchShared({ op: "create", seed, history: true }).world;
+    expect(world.turn).toBe(recorded.worlds[longest].turns);
+    const cast = thebes.filter((id) => fresh.actors[id]);
+    expect(cast.some((id) => levelOf(world, id) > levelOf(fresh, id))).toBe(true);
+    for (const id of cast) expect(authored(world, id)).toEqual(authored(fresh, id));
   });
 });

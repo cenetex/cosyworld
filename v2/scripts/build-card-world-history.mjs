@@ -8,7 +8,7 @@ const history = makeHistory({
 });
 const text = `${JSON.stringify(history)}\n`;
 console.log(
-  `[history] kept seed ${history.seed} score ${history.score}, ${history.changes.length} changes, ${text.length} bytes, ${Math.round(performance.now() - started)} ms`,
+  `[history] kept ${history.worlds.length} histories, ${text.length} bytes, ${Math.round(performance.now() - started)} ms`,
 );
 if (process.argv.includes("--check")) {
   if ((await readFile(output, "utf8")) !== text)

@@ -44,9 +44,9 @@ The browser follows a bounded, hashed chain of changes to that player's view. Th
 
 Fresh Vale openings are created from authored content with optional run seeds, resident history, hidden and absent visitors, and homecoming. A fresh world's seed chooses its home doors, pack specials, cross-world keepsakes, and Wayfinder landing from the mounted data. The seed stage applies these choices before resident history.
 
-A new shared world is created with `history: true`. The rules then apply the checked-in patch in `v2/card-game/world-history.json`.
+A new shared world is created with `history: true`. The rules then apply one of the checked-in patches in `v2/card-game/world-history.json`, picked by the world's seed.
 
-That patch is produced by `v2/scripts/world-history.mjs`, which plays resident life forward from a fixed seed and keeps a result only when `refusal` is empty. The run is refused if it changes the opening cast, their trust toward protected people, items near the opening, which boxes are open, or the first legal cards. Residents may already have wants, trust among themselves, and memories. The player's first hand stays the hand a fresh world would deal.
+The patches are produced by `v2/scripts/world-history.mjs`, which plays resident life forward from a few fixed seeds for 10, 30 and 60 days and keeps each result only when `refusal` is empty. The run is refused if it changes the opening cast, their trust toward protected people, items near the opening, which boxes are open, or the first legal cards. Residents may already have wants, trust among themselves, and memories. The Thebes cast keeps its authored wants, places and trust; history may only move its levels and the fates they bring (form, doom, death, exile). The player's first hand stays the hand a fresh world would deal.
 
 ## Wants, trust, and residents
 

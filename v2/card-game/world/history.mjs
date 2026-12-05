@@ -5,7 +5,10 @@ export const legacyChoiceText = (choiceId, name) =>
   choiceId === "greek-guard-asks-for-wine" ? "The guard leans on his spear. “Nobody goes out to the dead. Creon’s order.” He wets his dry lips. “A man gets thirsty on this wall. Bring me Wine and I’ll take it down to Myrto at the harbor. She never lets a man drink alone.”" :
   choiceId === "greek-helen-troy" ? `${name} gives Helen’s Account Tablet to The Chorus Elder at Theban Market Well.` : null;
 
-export function beginHistory(world, changes = history.changes) {
+export const historyOf = (world, worlds = history.worlds) =>
+  worlds.length ? worlds[Math.abs(world.run?.seed ?? 0) % worlds.length] : null;
+
+export function beginHistory(world, changes = historyOf(world)?.changes ?? []) {
   if (!changes.length) return world;
   for (const [path, ...value] of changes) {
     let at = world;
