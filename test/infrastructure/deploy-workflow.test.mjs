@@ -181,11 +181,12 @@ describe("deploy workflow", () => {
 
   it("checks main beside the .dev build, without holding the rollout", () => {
     const checks = job("dev-checks", "dev-image");
-    expect(checks).toContain("needs: [dev-plan, dev-checks-base]\n    if: needs.dev-plan.outputs.deploy == 'true'");
-    expect(checks).toContain("cancel-in-progress: true");
+    expect(checks).toContain("needs: [dev-plan, dev-checks-base]\n    if: needs.dev-plan.result == 'success'");
+    expect(checks).toContain("cancel-in-progress: false");
     expect(checks).toContain("uses: ./.github/workflows/fast-check.yml");
     expect(checks).toContain("base: ${{ needs.dev-checks-base.outputs.base }}");
     const base = job("dev-checks-base", "dev-checks");
+    expect(base).toContain("if: needs.dev-plan.result == 'success'");
     expect(base).toContain("base: ${{ steps.checked.outputs.base || needs.dev-plan.outputs.base }}");
     expect(base).toContain("node scripts/last-dev-rollout.mjs --checked");
     expect(job("dev-plan", "dev-checks-base")).not.toContain("--checked");
@@ -236,7 +237,7 @@ describe("deploy workflow", () => {
 
     expect(dev).toContain(`if: >-\n      ${train}`);
     expect(dev).toContain(
-      "needs: dev-plan\n    if: needs.dev-plan.outputs.deploy == 'true'",
+      "needs: dev-plan\n    if: needs.dev-plan.result == 'success'",
     );
     expect(dev).toContain("needs: [dev-plan, dev-image]");
     expect(impact).toContain(

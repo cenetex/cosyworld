@@ -89,10 +89,10 @@ describe("exactly one actor owns the release lever", () => {
     expect(deployWorkflow).toMatch(/permissions:\s*\n(?:\s*contents: read\n)?\s*issues: write/);
   });
 
-  it("the deploy workflow cancels only older .dev checks and builds", () => {
+  it("the deploy workflow cancels only older .dev image builds", () => {
     // deploy-workflow.test.mjs checks which jobs cancel.
     expect(deployWorkflow.match(/cancel-in-progress: \S+/g)).toEqual([
-      "cancel-in-progress: true",
+      "cancel-in-progress: false",
       "cancel-in-progress: true",
       "cancel-in-progress: false",
     ]);
