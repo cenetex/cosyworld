@@ -66,8 +66,8 @@ function fileEvidence(t) {
     .give("household-token", "ismene")
     .creonWrit()
     .move("gate")
-    .waitFor("guard")
-    .give("creon-writ", "guard").waitForDeparture("guard", "gate")
+    .waitForDeparture("guard", "gate")
+    .drop("creon-writ")
     .move(COURT)
     .act("talk", { target: "greek-story-aeschylus-eumenides-first" });
 }
