@@ -13,9 +13,10 @@ vi.mock("../v2/card-game/shared-cast.json", async (importOriginal) => {
   return { default: cast };
 });
 
-const { createWorld, decodeSave, encodeSave, legalActions, play, settleStationExits } = await import("../v2/card-game/world.mjs");
-const { GROUPS } = await import("../v2/card-game/pack-registry.mjs");
-const { fateKeeper, layFate } = await import("../v2/card-game/world/fate-cards.mjs");
+const { createWorld, decodeSave, encodeSave, exits, legalActions, play, settleStationExits, wantAPI } = await import("../v2/card-game/world.mjs");
+const { GROUPS, packPeople } = await import("../v2/card-game/pack-registry.mjs");
+const { armFates, fateKeeper, layFate } = await import("../v2/card-game/world/fate-cards.mjs");
+const { doomCount } = await import("../v2/card-game/world/prophecy.mjs");
 
 const seer = "co-seer", target = "co-cy", next = "co-ann", fate = "fate-blind";
 const world = () => {
@@ -52,5 +53,48 @@ describe("a Fate's errand", () => {
       if (seen.includes("delivered") && a.fateStack[0]?.for === next && a.want?.target === next) seen.push("back");
     }
     expect(seen).toEqual(["carry", "delivered", "back"]);
+  });
+
+  it("passes a locked way only while it carries a curse card", () => {
+    const s = world();
+    s.actors[fate].place = "co-b";
+    expect(exits(s, "co-b", fate)).not.toContain("co-yard");
+    s.actors[fate].fateStack = [{ fate: "blind", for: target, by: seer, turn: s.turn }];
+    expect(exits(s, "co-b", fate)).toContain("co-yard");
+    expect(exits(s, "co-b", next)).not.toContain("co-yard");
+  });
+
+  it("is handed a curse for a target behind a locked way", () => {
+    const s = world();
+    for (const id of [fate, seer]) s.actors[id].place = "co-b";
+    s.actors[target].place = "co-yard";
+    expect(layFate(s, target, seer, "blind")).toBe(true);
+    armFates(s, wantAPI(s).reachable);
+    expect(s.actors[fate].fateStack.map((card) => card.for)).toEqual([target]);
+  });
+
+  it("loses every undelivered curse when the seer dies, carried ones too", () => {
+    const s = world();
+    layFate(s, target, seer, "blind");
+    layFate(s, next, seer, "blind");
+    s.actors[fate].place = s.actors[seer].place;
+    armFates(s, wantAPI(s).reachable);
+    expect(s.actors[fate].want).toMatchObject({ kind: "person", target });
+    s.actors[seer].fate = { state: "shade", place: s.actors[seer].place, turn: s.turn };
+    armFates(s, wantAPI(s).reachable);
+    expect(s.actors[seer].fateQueue).toBeUndefined();
+    expect(s.actors[fate].fateStack).toEqual([]);
+    expect(s.actors[fate].want).toBeNull();
+    delete s.actors[seer].fate;
+    expect(layFate(s, target, seer, "blind")).toBe(true);
+    expect(s.actors[seer].fateQueue.map((card) => card.for)).toEqual([target]);
+  });
+});
+
+describe("the Greek prophet's dooms", () => {
+  it("lay a handful of curses per tier in a world of about 170", () => {
+    const population = { actors: Object.fromEntries([...Array(170).keys()].map((i) => [`a${i}`, {}])) };
+    const prophet = Object.keys(packPeople).find((id) => id.startsWith("greek-") && packPeople[id].prophesies);
+    expect(packPeople[prophet].prophesies.map((p) => doomCount(population, p))).toEqual([3, 3, 5]);
   });
 });

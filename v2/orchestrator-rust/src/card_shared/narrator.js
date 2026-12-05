@@ -1041,6 +1041,7 @@
   var lamplessPlaces = shared_cast_default.lampless;
   var humanAvatarIds = humanAvatars.map((a) => a.id);
   var fateAvatars = shared_cast_default.fates;
+  var carriesCurse = (world, id) => fateAvatars.some((a) => a.id === id) && world.actors?.[id]?.fateStack?.length > 0;
   var avatarById = /* @__PURE__ */ new Map();
   for (const a of humanAvatars)
     if (!avatarById.has(a.id)) avatarById.set(a.id, a);
@@ -2445,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 86,
+        revision: 87,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -5955,9 +5956,9 @@
               sore: "kings who pay for a hearing and then refuse it"
             },
             prophesies: [
-              10,
-              20,
-              40
+              2,
+              2,
+              3
             ],
             doomCard: "greek-doom-card",
             poses: [
@@ -32071,19 +32072,19 @@
     const routes2 = packDefinitions.flatMap(
       (pack) => (pack.routes || []).filter((r) => r.from === from && r.to === to).map((route) => ({ pack: pack.id, route }))
     );
-    return !routes2.some(({ route }) => route.travelerRequires?.length) || routes2.some(
+    return carriesCurse(world, actor2) || !routes2.some(({ route }) => route.travelerRequires?.length) || routes2.some(
       ({ pack, route }) => routeOpen(world, pack, route) && conditionsMet(world, pack, route.travelerRequires, actor2)
     );
   }
   function packExits(world, place, actor2 = null) {
     const routes2 = packDefinitions.flatMap(
       (pack) => (pack.routes || []).filter(
-        (r) => r.from === place && routeOpen(world, pack.id, r) && conditionsMet(
+        (r) => r.from === place && (carriesCurse(world, actor2) || routeOpen(world, pack.id, r) && conditionsMet(
           world,
           pack.id,
           r.travelerRequires,
           actor2 || currentActor(world)
-        )
+        ))
       ).map((r) => r.to)
     );
     return routes2.filter((to) => entityActive(world, to));
@@ -33161,7 +33162,7 @@
     const ways2 = [...ordinaryExits(s, place, actor2, previous, withGuide)];
     for (const to of guardedExits(s, place))
       if (!ways2.includes(to)) ways2.push(to);
-    const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor2, to) && personalRouteOpen(s, place, to, actor2 || currentActor(s)) && !guardOf(s, place, to, actor2);
+    const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor2, to) && personalRouteOpen(s, place, to, actor2 || currentActor(s)) && (carriesCurse(s, actor2) || !guardOf(s, place, to, actor2));
     const admitted = limitedExits(s, place, ways2.filter(usable));
     const portal = wayfinderExit(s, place, actor2);
     if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
