@@ -24,6 +24,7 @@ import {
   packDefinitions,
   packEntity,
   packPeople,
+  packPlaces,
   packThings,
   sealedRouteCanOpen,
   transports,
@@ -350,6 +351,10 @@ function craftedGoal(s, id, actor) {
   const held = missing
     .flatMap((slot) => slot.copies)
     .find((copy) => !selected.has(copy) && rootHolder(s, copy) === actor);
+  if (packPlaces[by]) {
+    const item = held ?? missing[0].copies.find((copy) => !selected.has(copy)) ?? missing[0].expected;
+    return { kind: "place", target: home, step: { verb: "lay", items: [item] } };
+  }
   if (held)
     return { kind: "item", target: held, step: { verb: "give", to: by } };
   const { copies, expected } = missing[0];
