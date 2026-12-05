@@ -224,3 +224,7 @@ ImageGen painted matching day and night views of three mainland roads. A cairn m
 ## Guard’s Spear
 
 The single item and six carrying portraits share a nicked bronze point and a black linen tie. Each guard’s carrying portrait was the reference for a three-pose combat sheet generated with ImageGen on 2026-12-04. The cutouts in `assets/combat/greek-guard-*-spear-*.webp` preserve the faction shields in the attack, brace and hit poses.
+
+## Tiresias at the Sanctuary
+
+The owner supplied this painting on 2026-12-05 as a 1536×1024 WebP. The item card uses a 768×1024 portrait crop from x 224, which keeps the seer and three of the six Fates.

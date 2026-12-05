@@ -7199,6 +7199,15 @@
       "phone": "assets/optimized/phone/png/greek-drama/tiresias-rare-strike.webp",
       "phoneHash": "1775eb0ad8bb7906b0e85da845f62b3abf55adf2fe0070ff40f94ba3e21f4ede"
     },
+    "assets/greek-drama/tiresias-sanctuary-painting.webp": {
+      "sourceHash": "8796921c39ae3f70b4f461e8b2b4d2f6fcc333e59dc7b44b772f03176d52e750",
+      "stage": "assets/greek-drama/tiresias-sanctuary-painting.webp",
+      "stageHash": "8796921c39ae3f70b4f461e8b2b4d2f6fcc333e59dc7b44b772f03176d52e750",
+      "card": "assets/optimized/card/webp/greek-drama/tiresias-sanctuary-painting.webp",
+      "cardHash": "908da30edf34e73611992bd6257c5c9350a73f0891640ee305dd73ae8e20d683",
+      "phone": "assets/optimized/phone/webp/greek-drama/tiresias-sanctuary-painting.webp",
+      "phoneHash": "302ea6bb720ef747d9c371d779c861bbe4d9ec144b64b418ccb4c122fd0c0eb9"
+    },
     "assets/greek-drama/tiresias-uncommon-brace.png": {
       "sourceHash": "d8cc353c973c702601adcc2bcb5b06a2baf7657aed1f66e2eda93156eebd200b",
       "stage": "assets/optimized/stage/png/greek-drama/tiresias-uncommon-brace.webp",

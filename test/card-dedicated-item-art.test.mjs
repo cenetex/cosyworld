@@ -19,6 +19,7 @@ const art = {
   "greek-loom": "greek-drama/loom.webp",
   "greek-muster-seal": "greek-drama/muster-seal.webp",
   "greek-olive-sprig": "greek-drama/olive-sprig.webp",
+  "greek-painting-tiresias": "greek-drama/tiresias-sanctuary-painting.webp",
   "greek-pitch-jar": "greek-drama/pitch-jar.webp",
   "greek-press": "greek-drama/press.webp",
   "greek-spare-oar": "greek-drama/spare-oar.webp",
