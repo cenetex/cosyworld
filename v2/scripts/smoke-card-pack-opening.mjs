@@ -511,36 +511,14 @@ for (const width of [390, 1440])
   await page.close();
 }
 
-function chooseHandover() {
-  for (const place of Object.keys(places)) {
-    try {
-      const world = createWorld({ opening: false, seed: 7 });
-      world.actors.vale.place = place;
-      const here = availableCards(world).filter(
-        (id) => id !== "vale" && !id.startsWith("quest:"),
-      );
-      if (here.length < 3) continue;
-      for (const take of legalActions(world).filter((a) => a.kind === "take")) {
-        if (world.items[take.item].holder !== place || isLockedBox(world, take.item)) continue;
-        const taken = play(world, take);
-        if (!taken.ok) continue;
-        const give = legalActions(taken.state)
-          .filter((a) => a.kind === "give" && a.item === take.item && here.includes(a.target))
-          .find((a) => {
-            const given = play(taken.state, a);
-            return given.ok && given.state.items[a.item].holder === a.target;
-          });
-        if (give) return { place, here, item: take.item, resident: give.target };
-      }
-    } catch {
-      continue;
-    }
-  }
-  return null;
-}
-const handover = chooseHandover();
-assert.ok(handover, "a place has a loose thing to take and a resident to give it to");
-console.log(`handover: ${handover.item} at ${handover.place}, then to ${handover.resident}`);
+const handoverWorld = createWorld({ opening: false, seed: 7 });
+const item = "oil", resident = "keeper", place = "station";
+handoverWorld.actors.vale.place = place;
+handoverWorld.actors[resident].place = place;
+handoverWorld.items[item].holder = place;
+const handoverCards = availableCards(handoverWorld).filter(
+  (id) => id !== "vale" && !id.startsWith("quest:"),
+);
 
 const besideHolder = (page, item, holder) =>
   page.evaluate(
@@ -611,11 +589,10 @@ for (const [width, motion] of [
   [390, "reduce"],
 ]) {
   const label = `${width}px ${motion} handover`;
-  const { item, resident, place, here } = handover;
   const { page, errors } = await openTable(width, motion, {
-    covered: here,
+    covered: handoverCards,
     tag: `pack-handover-${width}-${motion}`,
-    place,
+    world: handoverWorld,
   });
   await page.waitForFunction(() => document.querySelectorAll('#hand [data-pack="closed"]').length > 1);
   await tapCard(page.locator('#hand [data-pack="closed"]:not([hidden]) > .card'));
