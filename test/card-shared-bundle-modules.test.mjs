@@ -105,6 +105,7 @@ const RULES = [
   "world/rumours.mjs",
   "world/for-good.mjs",
   "world/burial.mjs",
+  "world/fates.mjs",
   "world/forms.mjs",
   "world/prophecy.mjs",
   "world/gone-residents.mjs",
