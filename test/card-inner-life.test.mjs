@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { learningFacts } from "../v2/card-game/learning.mjs";
-import { inCharacter, innerLifeChain, subjectMemories } from "../v2/card-game/inner-life.mjs";
+import { inCharacter, innerLifeChain, placeMemories } from "../v2/card-game/inner-life.mjs";
+import { rememberEvent } from "../v2/card-game/memory.mjs";
 
 function reflective() {
   const world = createWorld();
@@ -37,7 +38,7 @@ describe("inner life panel", () => {
     expect(chain.name).toBe("Vale");
     expect(chain.description).toContain("A traveller");
     expect(chain.persona).toBe("I turn the unlit lamp in my hand and study the empty mirror.");
-    expect(chain.memories.some((m) => m.kind === "location")).toBe(true);
+    expect(chain.memories).toEqual([]);
   });
 
   it("keeps measured attempts out of the panel", () => {
@@ -78,56 +79,37 @@ describe("inner life panel", () => {
     expect(chain.dreams).toEqual(["I dream of the Bell under water."]);
   });
 
-  it("summarizes witnessed items, places and people without repeating the transcript", () => {
+  it("lists what the avatar saw by place, newest first, naming its people and things", () => {
     const world = reflective();
-    const entry = { seq: 10, turn: 3, kind: "action", verb: "give", actorId: "moth",
-      targetId: "vale", itemId: "cloth", accepted: true, locationId: "station",
-      cast: ["vale", "moth"], items: [{ id: "cloth", holder: "vale" }],
-      speaker: "World", text: "A raw journal sentence that must not appear." };
-    world.log = [entry, { ...entry, seq: 11, turn: 4, generated: true,
-      text: "A private generated aside." }, { ...entry, seq: 12, turn: 5,
-      actorId: "mara", targetId: "keeper", cast: ["mara", "keeper"], itemId: "oil",
-      items: [{ id: "oil", holder: "keeper" }] }];
-    world.memories.vale.events = [{ seq: 10, turn: 3, kind: "event", text: `World: ${entry.text}` }];
-    world.memories.vale.landmarks = [...world.memories.vale.events];
-    const found = subjectMemories(world, "vale");
-    const by = (id) => found.find((m) => m.id === id);
-    const gift = "Received Black cloth from Pip at Empty station.";
-    expect(by("cloth").summary).toContain(gift);
-    expect(by("moth").summary).toContain(gift);
-    expect(by("station").kind).toBe("location");
-    expect(found.filter((m) => m.id === "cloth")).toHaveLength(1);
-    expect(JSON.stringify(found)).not.toMatch(/raw journal|generated aside/u);
-    expect(by("oil")).toBeUndefined();
-    expect(subjectMemories(world, "vale", (id) => id !== "cloth").some((m) =>
-      m.id === "cloth" || m.summary.includes("Black cloth"))).toBe(false);
-    world.memories.vale.events = [{ seq: 10, turn: 3, kind: "event", text: "World: A new incarnation." }];
-    world.memories.vale.landmarks = [];
-    expect(subjectMemories(world, "vale").some((m) => m.summary.includes("Received Black cloth"))).toBe(false);
+    const deed = (seq, fields) => {
+      world.eventSeq = Math.max(world.eventSeq, seq);
+      world.turn = Math.max(world.turn, seq);
+      rememberEvent(world, { seq, turn: seq, speaker: "World", kind: "action", ...fields });
+    };
+    deed(10, { verb: "give", text: "Pip gives the Black cloth to Vale.", actorId: "moth", targetId: "vale",
+      itemId: "cloth", locationId: "station", cast: ["vale", "moth"] });
+    deed(11, { verb: "take", text: "Vale takes the Bell.", actorId: "vale", itemId: "bell",
+      locationId: "pond", cast: ["vale"] });
+    deed(12, { verb: "take", text: "Mara takes the Oil flask.", actorId: "mara", itemId: "oil",
+      locationId: "station", cast: ["mara"] });
+    const places = placeMemories(world, "vale");
+    expect(places.map((p) => p.id)).toEqual(["pond", "station"]);
+    expect(places[1].lines).toEqual([{ text: "Pip gives the Black cloth to Vale.", mentions: ["moth", "cloth"] }]);
+    expect(JSON.stringify(places)).not.toContain("Oil flask");
+    expect(placeMemories(world, "vale", (id) => id !== "cloth")[1].lines[0].mentions).toEqual(["moth"]);
+    expect(placeMemories(world, "vale", (id) => id !== "station").map((p) => p.id)).toEqual(["pond"]);
+    const chain = innerLifeChain(world, "vale");
+    expect(chain.memories[1]).toEqual({ id: "station", name: "Empty station",
+      lines: [{ text: "Pip gives the Black cloth to Vale.", marks: ["Pip", "Black cloth"] }] });
   });
 
-  it("retains saved personal sightings and experiences after the log expires", () => {
+  it("shows the same place memories after saving a legal play, without changing state", () => {
     const world = createWorld();
-    world.actors.vale.visited = ["station", "pond"];
-    world.memories.vale.seen = { moth: { place: "pond", turn: 4, seq: 5 } };
-    world.life.actors.vale.experiences = [{ kind: "gift", other: "moth", item: "cloth", place: "pond", turn: 4 }];
-    world.log = [];
-    world.actors.moth.place = "attic";
-    world.items.cloth.holder = "keeper";
-    const memories = subjectMemories(world, "vale");
-    expect(memories.find((m) => m.id === "moth").summary).toContain("Last seen at Black pond.");
-    expect(memories.find((m) => m.id === "cloth").summary).toContain("Received Black cloth from Pip at Black pond.");
-    expect(memories.find((m) => m.id === "pond").summary).toContain("I have been here.");
-    expect(JSON.stringify(memories)).not.toContain("Last seen at Mirror attic");
-    expect(subjectMemories(world, "mara").some((m) => m.summary.includes("Received Black cloth"))).toBe(false);
-  });
-
-  it("projects the same summaries after saving a legal play, without changing state", () => {
-    const world = createWorld();
-    const action = legalActions(world).find((a) => a.kind === "wait");
+    const action = legalActions(world).find((a) => a.kind === "take");
     const result = play(world, action).state;
     const before = encodeSave(result);
-    expect(subjectMemories(decodeSave(before), "vale")).toEqual(subjectMemories(result, "vale"));
+    expect(placeMemories(result, "vale").length).toBeGreaterThan(0);
+    expect(placeMemories(decodeSave(before), "vale")).toEqual(placeMemories(result, "vale"));
     expect(encodeSave(result)).toBe(before);
   });
 

@@ -50,15 +50,13 @@ pub(super) enum Field {
     Facts = 2,
     Memories = 3,
     Disclosures = 4,
-    Subjects = 5,
 }
-const FIELDS: [Field; 6] = [
+const FIELDS: [Field; 5] = [
     Field::Action,
     Field::Events,
     Field::Facts,
     Field::Memories,
     Field::Disclosures,
-    Field::Subjects,
 ];
 
 /// The work a request has left.
@@ -245,14 +243,7 @@ fn catalog() -> &'static Catalog {
         .expect("authored text catalog");
         assert_eq!(
             source.kinds,
-            [
-                "action",
-                "events",
-                "facts",
-                "memories",
-                "disclosures",
-                "subjects"
-            ],
+            ["action", "events", "facts", "memories", "disclosures"],
             "authored text kinds"
         );
         let mut lower_names: HashMap<u8, Vec<String>> = HashMap::new();

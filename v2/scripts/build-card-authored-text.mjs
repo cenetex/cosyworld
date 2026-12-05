@@ -26,8 +26,8 @@ const EXCLUDED_SOURCES = new Set(["v2/card-game/speech.json"]);
 // Modules that write rules sentences without calling addLog: an action's
 // `text` becomes its log entry.
 const LOG = { calls: ["addLog", "note"], property: "text" };
-const KINDS = ["action", "events", "facts", "memories", "disclosures", "subjects"];
-const SCENE_KINDS = KINDS.slice(0, -1);
+const KINDS = ["action", "events", "facts", "memories", "disclosures"];
+const SCENE_KINDS = KINDS;
 const SCENE_MASK = (1 << SCENE_KINDS.length) - 1;
 // Roots: [module, top-level name, property path inside it or null].
 const ROOTS = {
@@ -37,7 +37,6 @@ const ROOTS = {
   memories: [["v2/card-game/scene-cast.mjs", "speechMemories", null]],
   // A disclosed fact is a witnessed log entry, a pack topic or a lane.
   disclosures: [["v2/card-game/knowledge.mjs", "*", null]],
-  subjects: [[INNER_LIFE, "subjectMemories", null]],
 };
 // Fields built from the log: an action is a log entry, and an event memory,
 // a witnessed fact and a disclosure quote one.
@@ -469,8 +468,7 @@ KINDS.forEach((kind, bit) => {
           )
         : [`${input}#${name}`],
   );
-  // Subject observations supply their own wording and use catalog names.
-  const keys = kind === "subjects" ? new Set(roots) : closure(roots);
+  const keys = closure(roots);
   if (FROM_LOG.has(kind)) for (const key of logUnits) keys.add(key);
   for (const key of keys) {
     const { literals, templates } = units.get(key);
@@ -480,7 +478,7 @@ KINDS.forEach((kind, bit) => {
         (catalog.literals.get(text) ?? 0) | (1 << bit),
       );
     for (const [parts, shape] of templates) {
-      const slots = kind === "subjects" ? "n".repeat(shape.length) : shape;
+      const slots = shape;
       const id = JSON.stringify([parts, slots]);
       const [, mask = 0] = catalog.templates.get(id) ?? [];
       catalog.templates.set(id, [parts, mask | (1 << bit), slots]);

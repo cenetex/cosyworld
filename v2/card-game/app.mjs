@@ -171,7 +171,7 @@ import { settle } from "./figure-settle.mjs";
 import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
-import { createMemorySummaries, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
+import { memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, characterSheetSection } from "./character-sheet.mjs";
 import { combatBeats, lastSeq, theName } from "./combat-beats.mjs";
 import {
@@ -4738,11 +4738,9 @@ document.addEventListener("keydown", (event) => {
   });
 }
 let renderedMemory = "";
-const memorySummaries = createMemorySummaries({ storage: localStorage, key: `${SAVE_KEY}.memory-summaries`, update: renderLog });
 function renderLog(open = $("history-dialog").open) {
   const box = $("messages"), actor = currentActor(world);
   if (!open) {
-    memorySummaries.close();
     releaseImages(box);
     box.replaceChildren();
     renderedMemory = "";
@@ -4751,7 +4749,6 @@ function renderLog(open = $("history-dialog").open) {
   const visibleText = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered));
   const sheet = characterSheet(world, { known: (id) => !cardIsCovered(id), withheldTarot: withheldTarot(), caption: elysiumPortrait.text });
   const inner = innerLifeChain(world, actor, visibleText, (id) => !cardIsCovered(id));
-  inner.memories = memorySummaries.show(world.run?.seed, actor, inner.memories, visibleText);
   const key = JSON.stringify([sheet, inner]);
   if (key === renderedMemory) return;
   renderedMemory = key;
