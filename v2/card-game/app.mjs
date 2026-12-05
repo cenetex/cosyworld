@@ -3610,7 +3610,7 @@ function renderScene() {
       });
     }
   });
-  showPreferredLocations(staging.actors, stageOf(world, placeHere()).focus);
+  showPreferredLocations(staging.actors, stageOf(world, placeHere()).focus, staging.paintedResident);
   renderStageLight($("stage"), {
     turn: sleepLight.turn,
     strength: gradeStrength({
