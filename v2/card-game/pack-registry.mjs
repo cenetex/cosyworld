@@ -333,6 +333,7 @@ export const packMediaFiles = [
     packDefinitions.flatMap((pack) => [
       ...Object.values(pack.places).flatMap((p) => [
         p.backdrop,
+        p.homeScene?.backdrop,
         p.art,
         ...(p.backdrops || []).map((b) => b.backdrop),
       ]),

@@ -455,6 +455,7 @@ export function packProblems(
         "exits",
         "backdrop",
         "backdrops",
+        "homeScene",
         "art",
         "music",
         "musicMode",
@@ -488,6 +489,14 @@ export function packProblems(
       `place ${id} exits must name other places in this pack`,
     );
     media(p.backdrop, `place ${id} backdrop`);
+    if (p.homeScene !== undefined) {
+      const scene = p.homeScene;
+      check(
+        keysOk(scene, ["actor", "backdrop"]) && owns(avatars, scene.actor) &&
+          avatars[scene.actor].home === id && mediaPathOk(pack.id, scene.backdrop),
+        `place ${id} homeScene needs its own resident and a painting in this pack`,
+      );
+    }
     // State backdrops: the first entry whose saved conditions hold replaces
     // the backdrop, like a resident's poses. They change presentation only.
     if (p.backdrops !== undefined)
