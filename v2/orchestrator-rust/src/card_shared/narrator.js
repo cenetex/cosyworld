@@ -29178,9 +29178,11 @@
   // v2/card-game/world/prophecy.mjs
   var FORESIGHT_LIMIT = 5;
   var fated = (s, id) => !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
+  var bereaved = (s, id) => s.actors[id].curse?.fate === "death" && !s.actors[id].fate;
+  var wanting = (s, id, prophet) => !s.actors[id].fate && s.actors[id].doom?.by === prophet || bereaved(s, id);
   function foresight(s, id, nameOf3) {
     if (!packPeople[id]?.prophesies) return [];
-    return Object.keys(s.actors).filter((other) => other !== id && entityActive(s, other) && (s.actors[other].doom?.by === id && !s.actors[other].fate || fated(s, other))).sort().slice(0, FORESIGHT_LIMIT).map((other) => s.actors[other].doom?.by !== id ? `I know ${nameOf3(other)} will die at home.` : s.actors[other].doom.card ? `I know ${nameOf3(other)} will die at home after rising once more.` : `I know ${nameOf3(other)} will die at home once they have what they want.`);
+    return Object.keys(s.actors).filter((other) => other !== id && entityActive(s, other) && (wanting(s, other, id) || fated(s, other))).sort().slice(0, FORESIGHT_LIMIT).map((other) => !wanting(s, other, id) ? `I know ${nameOf3(other)} will die at home.` : s.actors[other].doom?.by === id && s.actors[other].doom.card ? `I know ${nameOf3(other)} will die at home after rising once more.` : `I know ${nameOf3(other)} will die at home once they have what they want.`);
   }
 
   // v2/card-game/want.mjs

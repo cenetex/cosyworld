@@ -64,16 +64,18 @@ export function settleProphecy(s, { level, rank, home }) {
 const fated = (s, id) =>
   !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
 
+const bereaved = (s, id) => s.actors[id].curse?.fate === "death" && !s.actors[id].fate;
+const wanting = (s, id, prophet) => !s.actors[id].fate && s.actors[id].doom?.by === prophet || bereaved(s, id);
+
 export function foresight(s, id, nameOf) {
   if (!packPeople[id]?.prophesies) return [];
   return Object.keys(s.actors)
-    .filter((other) => other !== id && entityActive(s, other) &&
-      (s.actors[other].doom?.by === id && !s.actors[other].fate || fated(s, other)))
+    .filter((other) => other !== id && entityActive(s, other) && (wanting(s, other, id) || fated(s, other)))
     .sort()
     .slice(0, FORESIGHT_LIMIT)
-    .map((other) => s.actors[other].doom?.by !== id
+    .map((other) => !wanting(s, other, id)
       ? `I know ${nameOf(other)} will die at home.`
-      : s.actors[other].doom.card
+      : s.actors[other].doom?.by === id && s.actors[other].doom.card
         ? `I know ${nameOf(other)} will die at home after rising once more.`
         : `I know ${nameOf(other)} will die at home once they have what they want.`);
 }

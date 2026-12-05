@@ -4,7 +4,8 @@ import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { people } from "../v2/card-game/world/catalog.mjs";
 import { voiced } from "../v2/card-game/world/forms.mjs";
 import { CURSES } from "../v2/card-game/world/fates.mjs";
-import { packPlaces } from "../v2/card-game/pack-registry.mjs";
+import { packPeople, packPlaces } from "../v2/card-game/pack-registry.mjs";
+import { foresight } from "../v2/card-game/world/prophecy.mjs";
 
 const dead = "greek-rhapsode",
   friend = "greek-market-neighbor",
@@ -59,6 +60,22 @@ describe("bereaved fate", () => {
     s.actors[friend].metTurn = s.turn;
     s = wait(s);
     expect(s.actors[friend].doom).toMatchObject({ by: dead, want: true });
+  });
+
+  it("a death curse shows in a prophet's foresight, before and after it lands", () => {
+    const prophet = Object.keys(packPeople).find((id) => packPeople[id].prophesies);
+    const line = `I know ${friend} will die at home once they have what they want.`;
+    let s = dying();
+    s.actors[friend].curse.fate = "mute";
+    expect(foresight(s, prophet, (id) => id)).not.toContain(line);
+    s.actors[friend].curse.fate = "death";
+    expect(foresight(s, prophet, (id) => id)).toContain(line);
+    expect(foresight(s, friend, (id) => id)).toEqual([]);
+    s = wait(s);
+    s.actors[friend].metTurn = s.turn;
+    s = wait(s);
+    expect(s.actors[friend].doom).toMatchObject({ by: dead });
+    expect(foresight(s, prophet, (id) => id)).toContain(line);
   });
 
   it("is seeded and repeatable, and breaks ties by seed", () => {
