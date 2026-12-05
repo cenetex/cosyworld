@@ -25,10 +25,11 @@ function prime(s, id, a) {
 }
 
 const swapped = (x, from, to) => (x === from ? to : x === to ? from : x);
-function swapIds(v, from, to) {
-  if (!v || typeof v !== "object") return;
+function swapIds(v, from, to, seen = new WeakSet()) {
+  if (!v || typeof v !== "object" || seen.has(v)) return;
+  seen.add(v);
   for (const key of Object.keys(v)) {
-    swapIds(v[key], from, to);
+    swapIds(v[key], from, to, seen);
     v[key] = swapped(v[key], from, to);
   }
   if (Array.isArray(v)) return;

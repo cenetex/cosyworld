@@ -9,8 +9,8 @@ import {
   humanAvatarIds,
 } from "./human-cast.mjs";
 import { life, lifeField, homeOf } from "./resident-home.mjs";
-import { gateGuard, gateGuardIds, isGate } from "./gate-presence.mjs";
-export { isGate };
+import { arriveAt, gateGuardIds, gateHeld, isGate } from "./gate-presence.mjs";
+export { arriveAt, isGate };
 import {
   factionLets,
   factionPost,
@@ -94,14 +94,14 @@ const guardedWay = (from, to) =>
     : isGuardable(to, from)
       ? [to, from]
       : null;
-// A gate guard bars onward passage; travellers can approach the guard. Frontiers admit outbound travellers
+// A gate guard lets a traveller at his gate only go back the way they came. Frontiers admit outbound travellers
 // and those with standing or the wanted item.
 export function guardOf(s, from, to, traveller = null) {
   guardData();
   const way = guardedWay(from, to);
   if (!way) return null;
   const [post, beyond] = way;
-  if (isGate(post, beyond)) return from === post ? gateGuard(s, from, to, traveller) : null;
+  if (isGate(post, beyond)) return from === post ? gateHeld(s, from, to, traveller) : null;
   for (const id of guardians) {
     const a = s.actors[id];
     if (
@@ -158,6 +158,7 @@ export function settleGuards(s) {
 export function validGuard(s, places) {
   guardData();
   for (const [id, a] of Object.entries(s.actors)) {
+    if (a.cameFrom !== undefined && !Object.hasOwn(places, a.cameFrom)) return false;
     if (a.guarding === undefined) continue;
     const posts = humanAvatar(id) ? [] : guardPosts(id);
     const gate = residentGuards.includes(id) &&

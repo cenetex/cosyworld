@@ -265,7 +265,7 @@ const startDwell = (s, id) => dwellRule.on && startDwellNow(s, id);
 import {
   guardPost,
   guardOf,
-  wayLifted,
+  wayLifted, arriveAt,
   settleGuards,
   validGuard,
   staysByRole,
@@ -1199,7 +1199,7 @@ function travelParty(s, actors, destination) {
     if (own && own.home.id === from && s.items[own.item.id]?.holder === actor)
       s.items[own.item.id].holder = from;
     if (through) s.actors[actor].crossed += 1;
-    s.actors[actor].place = destination;
+    arriveAt(s.actors[actor], from, destination);
     // A resident that arrives stays a while (rules 133).
     if (!controlledByHuman(s, actor) && !transportPlace(destination) &&
       (joined || [wantPlace(s, actor) ?? destination, homeOf(actor, s)].includes(destination)))

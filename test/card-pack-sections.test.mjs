@@ -20,6 +20,7 @@ import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { sectionAllows } from "../v2/card-game/pack-sections.mjs";
 import { greekErrands } from "./helpers/greek-opening.mjs";
 import { act as playOne } from "./helpers/play.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 
 const pack = packDefinition("greek-drama");
 const section = () => ({
@@ -57,7 +58,7 @@ const act = (world, kind, fields = {}) => {
       )
         world = act(world, "wait");
   }
-  return playOne(world, { kind, ...fields });
+  return playOne(standAside(world, kind, fields), { kind, ...fields });
 };
 
 describe("permanent pack sections", () => {

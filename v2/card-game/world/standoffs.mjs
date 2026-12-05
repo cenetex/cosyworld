@@ -5,6 +5,7 @@ import { avoidsStandoffs, entityActive, packActorIds, packPeople } from "../pack
 import { markCrossed, runHash } from "../pack-rules.mjs";
 import { isCourse, moveTransport } from "../pack-transport.mjs";
 import { guardPost, wayLifted } from "../resident-guard.mjs";
+import { gateGuardIds, gatePost } from "../gate-presence.mjs";
 import { rangeOf } from "../resident-home.mjs";
 import { levelOf } from "../want.mjs";
 import { nameOf, theName, things } from "./catalog.mjs";
@@ -73,9 +74,11 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
   const home = homeOf(loser, s);
   // A guard beaten at its post is knocked through the way it guards, even
   // a third time: its home is the post (rules 100).
-  const post = guardPost(loser, s);
-  const knocked =
-    post?.from === here && !wayLifted(s, post.from, post.to) && entityActive(s, post.to);
+  const gate = gatePost(here) && gateGuardIds().includes(loser) ? gatePost(here) : null;
+  const onward = gate && exits(s, here, loser).filter((next) => next !== s.actors[winner].cameFrom && !isCourse(s, here, next, loser));
+  const post = gate ? { from: here, to: onward.includes(gate.to) ? gate.to : onward[0] } : guardPost(loser, s);
+  const knocked = Boolean(post?.to) &&
+    post.from === here && (gate || !wayLifted(s, post.from, post.to)) && entityActive(s, post.to);
   const sentHome =
     !knocked && lossCount >= DEFEATS_TO_SEND_HOME && Boolean(home) && entityActive(s, home) &&
     (humanHeld(s, loser) || Boolean(routeBetween(s, here, home, loser)));

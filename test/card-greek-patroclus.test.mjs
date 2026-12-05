@@ -10,6 +10,7 @@ import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { act } from "./helpers/play.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 
 const PATROCLUS = "greek-patroclus";
 const SHIP = "greek-ship";
@@ -17,7 +18,7 @@ const pack = packDefinition("greek-drama");
 
 const walk = (world, place) =>
   greekTravelTargets(world.actors.vale.place, `greek-${place}`).reduce(
-    (state, target) => act(state, { kind: "move", target }),
+    (state, target) => act(standAside(state, "move", { target }), { kind: "move", target }),
     world,
   );
 const trust = (world) => world.actors[PATROCLUS].trust?.vale || 0;

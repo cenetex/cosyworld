@@ -28108,6 +28108,12 @@
     ...packDefinitions.flatMap((p) => Object.values(p.factions || {}).map((f) => f.guard).filter(Boolean))
   ])].sort();
   var isGate = (from, to) => (world_life_default.guardable || []).some((g) => g.from === from && g.to === to || g.from === to && g.to === from);
+  var gatePost = (place) => (world_life_default.guardable || []).find((g) => g.from === place) ?? null;
+  function gateHeld(s, place, to, traveller = null) {
+    const gate = gatePost(place), back = s.actors[traveller]?.cameFrom;
+    if (!gate || (back === void 0 ? to !== gate.to : to === back)) return null;
+    return gateGuard(s, gate.from, gate.to, traveller);
+  }
   function gateGuard(s, from, to, traveller = null) {
     const gate = (world_life_default.guardable || []).find((g) => g.from === from && g.to === to || g.from === to && g.to === from);
     if (!gate) return null;
@@ -32456,7 +32462,7 @@
     const way = guardedWay(from, to);
     if (!way) return null;
     const [post, beyond] = way;
-    if (isGate(post, beyond)) return from === post ? gateGuard(s, from, to, traveller) : null;
+    if (isGate(post, beyond)) return from === post ? gateHeld(s, from, to, traveller) : null;
     for (const id of guardians) {
       const a = s.actors[id];
       if (id === traveller || a?.guarding !== beyond || a.place !== post || !entityActive(s, id))
@@ -32489,6 +32495,7 @@
   function validGuard(s, places2) {
     guardData();
     for (const [id, a] of Object.entries(s.actors)) {
+      if (a.cameFrom !== void 0 && !Object.hasOwn(places2, a.cameFrom)) return false;
       if (a.guarding === void 0) continue;
       const posts = humanAvatar(id) ? [] : guardPosts(id);
       const gate = residentGuards.includes(id) && (world_life_default.guardable || []).some((p) => p.from === a.place && p.to === a.guarding);
@@ -33213,7 +33220,7 @@
     const ways2 = [...ordinaryExits(s, place, actor2, previous, withGuide)];
     for (const to of guardedExits(s, place))
       if (!ways2.includes(to)) ways2.push(to);
-    const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor2, to) && personalRouteOpen(s, place, to, actor2 || currentActor(s)) && (carriesCurse(s, actor2) || !guardOf(s, place, to, actor2));
+    const usable = (to) => entityActive(s, to) && humanRoomAvailable(s, actor2, to) && personalRouteOpen(s, place, to, actor2 || currentActor(s)) && (carriesCurse(s, actor2) || !guardOf(s, place, to, actor2) && !gateHeld(s, place, to, actor2));
     const admitted = limitedExits(s, place, ways2.filter(usable));
     const portal = wayfinderExit(s, place, actor2);
     if (portal && usable(portal) && !admitted.includes(portal)) admitted.push(portal);
@@ -33227,12 +33234,13 @@
     const here2 = s.actors[actor2]?.place, ways2 = [
       ...sealedRoutes.filter((r) => r.from === here2),
       // A guard bars his way from both sides (rules 100).
-      ...guardedFrom(here2).map((to) => ({ from: here2, to }))
+      ...guardedFrom(here2).map((to) => ({ from: here2, to })),
+      ...gatePost(here2) ? ordinaryExits(s, here2, actor2).map((to) => ({ from: here2, to })) : []
     ].filter((r) => entityShown(s, r.to) && entityActive(s, here2));
     if (!ways2.length) return [];
     const open = exits(s, here2, actor2), seen = /* @__PURE__ */ new Set();
     return ways2.filter((r) => !open.includes(r.to)).flatMap((r) => {
-      const guard = guardOf(s, here2, r.to, actor2);
+      const guard = guardOf(s, here2, r.to, actor2) ?? gateHeld(s, here2, r.to, actor2);
       if (!guard)
         return r.sealed && sealedRouteCanOpen(s, packIdOf(r.from), r) ? [r] : [];
       return [{ ...r, sealed: {}, guardedBy: guard }];

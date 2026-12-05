@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { encodeSave, exits, legalActions, play } from "../v2/card-game/world.mjs";
 import { reload } from "./helpers/play.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 import {
   entityActive,
   packDefinition,
@@ -340,6 +341,7 @@ describe("shared Ajax testimony", () => {
           Object.entries(fields).every(([k, v]) => a[k] === v),
       );
     const act = (actor, kind, fields = {}) => {
+      standAside(world, kind, fields, actor);
       const action = available(actor, kind, fields);
       expect(action, `${actor} ${kind} ${JSON.stringify(fields)}`).toBeTruthy();
       return request("play", actor, { action });
