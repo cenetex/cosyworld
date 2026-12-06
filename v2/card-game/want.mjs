@@ -206,10 +206,10 @@ export function settleWeavingWants(s) {
       if (!next) releaseQuest(a, current);
       else if (!sameQuest(current, next)) {
         const previous = a.under?.[0];
-        if (sameQuest(previous, next)) releaseQuest(a, previous);
+        if (previous && sameQuest(previous, next)) releaseQuest(a, previous);
         setWant(a, next);
       }
-    } else if (sameQuest(current, next)) {
+    } else if (current && next && sameQuest(current, next)) {
       setWant(a, next);
     } else if (next) {
       holdQuest(s, id, next);
@@ -1130,7 +1130,7 @@ function validUnder(s, id) {
   if (a.under === undefined) return true;
   const held = heldOf(a);
   const parkedWeaverGoal = weavingActors().includes(id) && weavingWant(a.want) &&
-    a.under.length === 1 && !weavingWant(a.under[0]);
+    Array.isArray(a.under) && a.under.length === 1 && !weavingWant(a.under[0]);
   return Boolean(
     (humanAvatarIds.includes(id) || parkedWeaverGoal) &&
       Array.isArray(a.under) &&
