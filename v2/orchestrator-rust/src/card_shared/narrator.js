@@ -42158,6 +42158,9 @@
   var stems = new Map(
     portraits.flatMap((i) => i.actorIds.map((id) => [id, i.stem]))
   );
+  var portraitStems = new Map(
+    [...stems].filter(([id]) => packPeople[id]?.portrait).map(([id, stem]) => [packPeople[id].portrait, stem])
+  );
   var spearGuards = [
     "royal",
     "theban",
