@@ -290,8 +290,10 @@ describe("the chains are plain pack data", () => {
     for (const c of chain)
       for (const field of ["label", "text", "textTemplate", "summary"])
         expect(c[field], `${c.id} ${field}`).toBeUndefined();
-    for (const id of [GRAPES, LOOM, WINE])
+    for (const id of [GRAPES, WINE])
       expect(pack.items[id].seed, id).toBeUndefined();
+    for (const maker of [JOCASTA, PENELOPE, DEIANEIRA])
+      expect(pack.items[LOOM].seed).toContain(pack.avatars[maker].name);
   });
 
   it("uses up the one Linen at every burial but Polynices's Black cloth shroud", () => {
