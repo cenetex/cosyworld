@@ -1,0 +1,432 @@
+import coreLocations from "./assets/staging/core.json" with { type: "json" };
+import greekLocations from "./assets/staging/greek.json" with { type: "json" };
+import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
+import { transformPortrait } from "./card-level-up.mjs";
+import { renderStandingResolve } from "./combat-view.mjs";
+import { renderCoordinateReadout } from "./coordinate-view.mjs";
+import { isNight } from "./daylight.mjs";
+import { waitForScene } from "./dialogue.mjs";
+import { imageUrl } from "./images.mjs";
+import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
+import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
+import { crossedPortraitTier } from "./rarity-portraits.mjs";
+import { cardLevel } from "./rarity.mjs";
+import { currentActor, heldItem, nameOf, placeText } from "./rules.mjs";
+import { lampLitHere, sceneCast, sceneStaging, stageOf } from "./scene.mjs";
+import { solarForm } from "./solar-forms.mjs";
+import { renderStageLight } from "./stage-light-view.mjs";
+import {
+  UNPAINTED_NIGHT_TINT,
+  gradeStrength,
+  placeLight,
+} from "./stage-light.mjs";
+import { fadeInRevealed, revealedStage } from "./stage-reveal.mjs";
+import { createStageScenery } from "./stage-scenery.mjs";
+import {
+  CHANGE_FADE_MS,
+  CROSSFADE_MS,
+  crossfadeImage,
+  fadeLayer,
+  hauntScene,
+} from "./transitions.mjs";
+import { renderWeather } from "./weather-view.mjs";
+
+export function createStageView({
+  stage,
+  backdrop,
+  figures,
+  floor,
+  cast,
+  keystoneCoordinates,
+  travelVeil,
+  reducedMotion,
+  startingPip,
+  coveredCards,
+  stageReveals,
+  entrances,
+  exits,
+  elysiumPortrait,
+  sleepView,
+  sharedSession,
+  node,
+  frameFigure,
+  releaseImages,
+  getWorld,
+  getTrip,
+  getTravelShown,
+  getFeaturedRoomItem,
+  getListenerCardHeld,
+  cardIsCovered,
+  cardIsClosed,
+  drawnPortrait,
+  displayName,
+  knownName,
+  cardArt,
+  placeHere,
+}) {
+  let renderedCast = "";
+  const shownStageLevels = new Map();
+  const showPreferredLocations = createPreferredLocationsView(
+    stage,
+    figures,
+    cast,
+  );
+  const { renderStage, renderHeldItem, renderFloorItems } = createStageScenery({
+    stage,
+    backdrop,
+    figures,
+    floor,
+    reducedMotion,
+    startingPip,
+    coveredCards,
+    stageReveals,
+    elysiumPortrait,
+    getWorld,
+    node,
+    cardIsCovered,
+    cardIsClosed,
+    drawnPortrait,
+    displayName,
+    knownName,
+    cardArt,
+  });
+
+  async function prepareStage() {
+    await getTravelShown();
+    await waitForScene(
+      [
+        ...[
+          backdrop,
+          ...stage.querySelectorAll(".stage-figure, #cast img"),
+        ].map((image) => image.decode()),
+        ...entrances.values(),
+        ...exits.values(),
+      ],
+      10000,
+    );
+  }
+
+  function dropFigure(figure) {
+    // An image let go after it left the page is never freed (card-ghost.mjs).
+    releaseImages(figure);
+    figure.remove();
+  }
+
+  function leaveFigure(figure, remove = false) {
+    if (exits.has(figure) || figure.dataset.settling) return;
+    if (remove) figure.dataset.removing = "true";
+    figure.setAttribute("aria-hidden", "true");
+    if (reducedMotion.matches || travelVeil.classList.contains("travelling")) {
+      if (remove) dropFigure(figure);
+      return;
+    }
+    const animation = figure.animate(
+      [
+        { opacity: 1, translate: "0 0" },
+        {
+          opacity: 0,
+          translate: `${figure.style.getPropertyValue("--exit-x")} 0`,
+        },
+      ],
+      { duration: 850, easing: "ease-in-out", fill: "forwards" },
+    );
+    const task = animation.finished
+      .catch(() => {})
+      .then(() => {
+        if (exits.get(figure) !== task) return;
+        if (remove) dropFigure(figure);
+        animation.cancel();
+        exits.delete(figure);
+      });
+    exits.set(figure, task);
+  }
+
+  function renderStageScene({ view, scene, resolvedBeat, reviewing }) {
+    const world = getWorld();
+    const trip = getTrip();
+    renderStage(scene.locationId);
+    renderCoordinateReadout(
+      keystoneCoordinates,
+      world,
+      currentActor(world),
+      !reviewing && scene.locationId === placeHere() && !cardIsCovered(scene.locationId),
+    );
+    scene.slots = revealedStage({ cast: sceneCast(world) }, cardIsCovered).cast;
+    stage.dataset.placeCovered = String(cardIsCovered(scene.locationId));
+    stage.dataset.presentedRevision = String(world.revision);
+    const img = backdrop;
+    const background = imageUrl(scene.background);
+    const stayed = img.dataset.place === scene.locationId;
+    const phase = scene.daylight?.phase || "day";
+    const nightfall = stayed && img.dataset.phase !== phase;
+    img.dataset.place = scene.locationId;
+    img.dataset.phase = phase;
+    img.dataset.source = scene.background;
+    stage.dataset.settled = String(stayed);
+    const sleepLight = sleepView.light(view.turn);
+    if (!sleepLight.hold)
+      crossfadeImage(img, background, {
+        duration:
+          !stayed || sleepLight.cut || reducedMotion.matches
+            ? 0
+            : nightfall
+              ? CROSSFADE_MS
+              : CHANGE_FADE_MS,
+      });
+    img.alt = coveredCards.has(scene.locationId)
+      ? ""
+      : stageOf(world, scene.locationId).alt ||
+        placeText(world, scene.locationId) ||
+        nameOf(scene.locationId);
+    if (scene.weather) img.alt += ` Weather: ${scene.weather.condition}.`;
+    if (scene.daylight) img.alt += ` ${scene.daylight.description}`;
+    img.dataset.locationVariant = scene.variant;
+    stage.dataset.timeOfDay = scene.daylight?.phase || "day";
+    // A painted night already carries its own dark; stage-light.json gives a
+    // place its own share and lights, such as the attic's lamp. A place with
+    // no night painting takes the full night grade, cooled.
+    const authored = placeLight(scene.locationId);
+    renderWeather(stage, scene.weather, {
+      ease: stayed,
+      ambience: sleepLight.hold ? null : authored.ambience,
+    });
+    let overlay = document.getElementById("location-overlay");
+    if (scene.overlay && !overlay) {
+      overlay = node("img", undefined, "backdrop location-overlay");
+      overlay.id = "location-overlay";
+      overlay.hidden = true;
+      overlay.style.pointerEvents = "none";
+      img.after(overlay);
+    }
+    if (overlay) {
+      const overlaySource = imageUrl(scene.overlay);
+      if (scene.overlay && overlay.getAttribute("src") !== overlaySource)
+        overlay.src = overlaySource;
+      fadeLayer(overlay, Boolean(scene.overlay), {
+        duration: !stayed || reducedMotion.matches ? 0 : CHANGE_FADE_MS,
+      });
+      overlay.alt = scene.overlay
+        ? placeText(world, scene.locationId) || nameOf(scene.locationId)
+        : "";
+    }
+    const staging = sceneStaging(view, {
+      through: view.log.length - 1,
+      cast: scene.slots,
+      line: resolvedBeat ? null : scene.line,
+      activeSpeaker: resolvedBeat ? null : scene.activeSpeaker,
+      review: true,
+      currentState: true,
+      floorCovered: cardIsClosed,
+      floorLead: getFeaturedRoomItem(),
+      listenerOffering: !getListenerCardHeld(),
+      sharedPlays: sharedSession?.state.history,
+      preferredCatalog: {
+        ...coreLocations.places,
+        ...greekLocations.places,
+        ...worldLocations.places,
+      },
+    });
+    renderFloorItems(staging.floorItems);
+    cast.dataset.layout = staging.layout;
+    cast.dataset.count = String(staging.actors.length);
+    cast.dataset.shared = String(Boolean(sharedSession));
+    cast.style.setProperty("--cast-count", String(staging.actors.length));
+    const castKey = JSON.stringify(staging.actors.map(({ id }) => id));
+    if (castKey !== renderedCast) {
+      renderedCast = castKey;
+      const existing = new Map(
+        [...cast.children].map((el) => [el.dataset.avatar, el]),
+      );
+      const removed = [...existing.values()].filter(
+        (figure) =>
+          !staging.actors.some(({ id }) => id === figure.dataset.avatar),
+      );
+      cast.replaceChildren(
+        ...staging.actors.map(({ id }) => {
+          if (existing.has(id)) return existing.get(id);
+          const figure = node("div", undefined, "portrait");
+          figure.dataset.avatar = id;
+          if (stageReveals.delete(id))
+            fadeInRevealed(figure, { reduced: reducedMotion.matches });
+          const body = node("div", undefined, "portrait-body");
+          const image = node("img");
+          image.alt = "";
+          image.draggable = false;
+          body.append(image);
+          figure.append(body);
+          return figure;
+        }),
+        ...removed,
+      );
+      for (const figure of removed) leaveFigure(figure, true);
+    }
+    staging.actors.forEach((actor, index) => {
+      const { id } = actor;
+      const sleeping = actor.pose === "sleep";
+      const figure = cast.children[index];
+      figure.setAttribute("aria-label", displayName(id));
+      if (
+        figure.dataset.removing ||
+        (exits.has(figure) && actor.presence !== "departed")
+      ) {
+        // A returning actor keeps this figure after its earlier farewell.
+        exits.delete(figure);
+        delete figure.dataset.removing;
+        delete figure.dataset.settling;
+        for (const animation of figure.getAnimations()) animation.cancel();
+      }
+      figure.dataset.depth = actor.depth;
+      figure.dataset.framing = portraitFraming(actor.cutout);
+      figure.dataset.facing = actor.facing;
+      figure.dataset.gaze = actor.gazeTargetId || "";
+      figure.dataset.pose = actor.pose;
+      figure.style.setProperty("--stage-x", `${actor.x}%`);
+      figure.style.setProperty("--stage-size", `${actor.scale * 100}%`);
+      figure.style.setProperty("--stage-floor", `${actor.floor}%`);
+      figure.style.setProperty("--exit-x", actor.x < 50 ? "-28px" : "28px");
+      figure.style.setProperty(
+        "--lean",
+        actor.facing === "right" ? ".35deg" : "-.35deg",
+      );
+      const image = figure.querySelector("img"),
+        drawn = drawnPortrait(id, sleeping),
+        source = drawn || imageUrl(actor.cutout),
+        previous = image.getAttribute("src"),
+        from = shownStageLevels.get(id);
+      const level = cardLevel(view, id);
+      shownStageLevels.set(id, level);
+      image.decoding = "async";
+      image.fetchPriority = "high";
+      if (sleeping) frameFigure(image);
+      if (previous !== source) image.src = source;
+      if (
+        previous !== source &&
+        !reviewing &&
+        (drawn || crossedPortraitTier(id, from, level))
+      )
+        void transformPortrait(image, previous, {
+          reduced: reducedMotion.matches,
+        });
+      const threshold = solarForm(view, id)?.threshold;
+      if (threshold && !figure.dataset.solarThreshold && !sleeping && !reviewing)
+        void transformPortrait(image, imageUrl(`./${threshold}`), {
+          reduced: reducedMotion.matches,
+        });
+      if (threshold) figure.dataset.solarThreshold = "true";
+      else delete figure.dataset.solarThreshold;
+      image.dataset.source = actor.cutout;
+      image.dataset.flip = String(flipStagePortrait(actor.cutout, actor.facing));
+      figure.dataset.flip = image.dataset.flip;
+      // Everyone sees the same saved prop; target selection is presentation.
+      const held = heldItem(world, id);
+      renderHeldItem(
+        figure,
+        actor,
+        sleeping || cardIsCovered(held) ? null : held,
+      );
+      figure.classList.toggle(
+        "active",
+        !sleeping && scene.activeSpeaker === id && !resolvedBeat,
+      );
+      const left = actor.presence === "departed";
+      const wasLeft = figure.classList.contains("departed");
+      figure.classList.toggle("departed", left);
+      if (left && !wasLeft && !reviewing) leaveFigure(figure);
+      figure.setAttribute("aria-hidden", String(left));
+      const arrivalKey =
+        actor.movement?.kind === "arrive"
+          ? `${trip}:${world.turn}:${scene.locationId}`
+          : "";
+      const entering =
+        arrivalKey && figure.dataset.arrival !== arrivalKey && !reviewing;
+      figure.dataset.arrival = arrivalKey;
+      if (!arrivalKey) figure.classList.remove("entering");
+      if (entering) {
+        figure.classList.add("entering");
+        const version = trip;
+        const task = waitForScene([getTravelShown(), image.decode()]).then(
+          async () => {
+            if (
+              version !== trip ||
+              !figure.isConnected ||
+              figure.dataset.arrival !== arrivalKey
+            )
+              return;
+            figure.classList.remove("entering");
+            if (!reducedMotion.matches) {
+              await figure
+                .querySelector(".portrait-body")
+                .animate(
+                  [
+                    {
+                      opacity: 0,
+                      translate: actor.x < 50 ? "-24px 0" : "24px 0",
+                    },
+                    { opacity: 1, translate: "0 0" },
+                  ],
+                  {
+                    duration: 850,
+                    delay:
+                      id !== currentActor(world) &&
+                      !actor.movement.companions.includes(currentActor(world))
+                        ? index * 420
+                        : 0,
+                    fill: "backwards",
+                    easing: "ease-out",
+                  },
+                )
+                .finished.catch(() => {});
+            }
+          },
+        );
+        entrances.set(figure, task);
+        void task.finally(() => {
+          if (entrances.get(figure) === task) entrances.delete(figure);
+        });
+      }
+    });
+    showPreferredLocations(
+      staging.actors,
+      stageOf(world, placeHere()).focus,
+      staging.paintedResident,
+    );
+    renderStageLight(stage, {
+      turn: sleepLight.turn,
+      strength: gradeStrength({
+        grade: authored.grade,
+        painted: Boolean(scene.daylight),
+        night: isNight({ turn: sleepLight.turn }),
+      }),
+      tint: scene.daylight ? null : UNPAINTED_NIGHT_TINT,
+      lamp: lampLitHere(view, scene.locationId),
+      pools: (authored.lights || [])
+        .filter((pool) => pool.item !== "lamp")
+        .map((pool) => ({
+          ...pool,
+          on: !pool.item || lampLitHere(view, scene.locationId),
+        })),
+      sky: authored,
+      ease: stayed && !sleepLight.cut,
+    });
+
+    // A reveal off stage (a place card, someone elsewhere) fades nothing later.
+    stageReveals.clear();
+    hauntScene(stage, scene.locationId, {
+      reduced: reducedMotion.matches,
+      url: (source) => imageUrl(source),
+    });
+    renderStandingResolve(cast, world, scene.locationId);
+  }
+
+  return {
+    prepareStage,
+    dropFigure,
+    renderStageScene,
+    clearRenderedCast() {
+      renderedCast = "";
+    },
+    clearShownStageLevels() {
+      shownStageLevels.clear();
+    },
+  };
+}
