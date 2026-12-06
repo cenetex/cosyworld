@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 101,
+  "revision": 102,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -5081,6 +5081,33 @@
         },
         "prerequisites": {
           "item": [
+            "greek-wool-fillets"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-strung-bow",
+        "kind": "recipe",
+        "title": "Strung Bow is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-odysseus",
+          "consumes": [
+            "greek-story-sophocles-philoctetes-object",
+            "greek-bowstring"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bowstring",
+            "greek-story-sophocles-philoctetes-object",
             "greek-wool-fillets"
           ]
         }
@@ -23932,6 +23959,13 @@
         "readBy": []
       },
       {
+        "id": "greek-strung-bow",
+        "name": "Strung Bow",
+        "holder": "greek-lemnos",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
         "id": "greek-story-euripides-hecuba-object",
         "name": "Polydorus’s Gold",
         "holder": "greek-tauris",
@@ -26557,6 +26591,11 @@
       "item:greek-story-sophocles-women-of-trachis-object": [
         "choice:greek-story-euripides-andromache-outcome=first",
         "choice:greek-story-euripides-andromache-outcome=second"
+      ],
+      "item:greek-strung-bow": [
+        "item:greek-bowstring",
+        "item:greek-story-sophocles-philoctetes-object",
+        "resident:greek-odysseus"
       ],
       "item:greek-war-athens-sparta-bough": [
         "act:greek-war-athens-sparta-offer"

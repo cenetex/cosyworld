@@ -470,6 +470,7 @@ import { canSacrifice, giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { shadeOnly } from "./world/prophecy.mjs";
 import { buryOffers, buryShade, burialWithheld } from "./world/burial.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
+import { arrowDeath, strikeWords } from "./world/bow.mjs";
 import { settleStops, unmetAt } from "./world/stops.mjs";
 const keepsForGood = (id) => forest.people[id]?.keepsForGood === true;
 export { boxOffer, lockedOffer, placeOffer, questOffers, residentOffer, residentOffers };
@@ -920,10 +921,9 @@ export function legalActions(s, actor = currentActor(s)) {
       );
       // A sanctuary allows a threat but never an attack.
       if (!sanctuaries.includes(here)) {
-        const armed = activeWeapon(s, actor) === "spear";
-        const text = armed ? `${nameOf(actor)} pierces ${nameOf(other)} with the spear.` : `${nameOf(actor)} attacks ${nameOf(other)}.`;
+        const { text, label } = strikeWords(activeWeapon(s, actor), nameOf(actor), nameOf(other));
         const attack = offer("attack", actor, null, other, text, [other]);
-        if (armed) attack.label = "Pierce";
+        if (label) attack.label = label;
         out.push(attack);
       }
     } else if (
@@ -1754,19 +1754,19 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     case "attack": {
       // A combatant guarding the target takes the hit, with its own brace.
-      const guard = fightersOf(conflict).find(
+      const weapon = activeWeapon(s, a.actor), bow = weapon === "bow";
+      const guard = !bow && fightersOf(conflict).find(
         (id) => id !== a.actor && conflict.covering?.[id] === a.target,
       );
       const hit = guard || a.target;
       guestHarmed(s, a.actor, hit, here);
-      const pierce = activeWeapon(s, a.actor) === "spear";
-      const guarded = conflict.guarding[hit] && !pierce;
+      const pierce = weapon === "spear";
+      const guarded = conflict.guarding[hit] && !bow;
       const damage = Math.max(
         1,
         strikeDamage(s, a.actor, hit) + Number(pierce) - Number(guarded),
       );
       const resolveBefore = conflict.resolve[hit];
-      if (pierce && conflict.guarding[hit]) text += " The spear passes through the brace.";
       conflict.guarding[hit] = false;
       conflict.struck[a.actor] = true;
       (conflict.hitBy ??= {})[hit] = a.actor;
@@ -1775,7 +1775,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       combat = {
         ...(guard ? { targetId: guard, coveredId: a.target } : {}),
         damage,
-        ...(pierce ? { weapon: "spear" } : {}),
+        ...(weapon ? { weapon } : {}),
         guarded,
         resolveBefore,
         resolveAfter: conflict.resolve[hit],
@@ -1783,7 +1783,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         lossCount: s.defeats?.[hit] || 0,
       };
       if (conflict.resolve[hit] === 0) {
-        const defeat = defeatInStandoff(s, conflict, a.actor, hit, here);
+        const defeat = (bow && arrowDeath(s, conflict, a.actor, hit, nameOf)) || defeatInStandoff(s, conflict, a.actor, hit, here);
         text += defeat.text;
         Object.assign(combat, {
           outcome: defeat.outcome,

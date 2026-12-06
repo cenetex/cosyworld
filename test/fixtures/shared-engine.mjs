@@ -39,6 +39,7 @@ const ITEM_MAKERS_SINCE = 329;
 export const FORM_CURSES_SINCE = 339;
 export const WEAVERS_SINCE = 340;
 const HEIRLOOMS_SINCE = 333;
+const BOW_SINCE = 347;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",
@@ -179,6 +180,11 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
         item.locked.by = PRESS_MAKERS[item.locked.by];
       if (version < ITEM_MAKERS_SINCE && item.locked?.by === "greek-loom")
         Object.assign(item, { home: "greek-trachis" }).locked.by = "greek-story-sophocles-women-of-trachis-first";
+      if (version < BOW_SINCE && item.combatProfile === "bow") delete item.combatProfile;
+      if (version < BOW_SINCE && pack.avatars?.[item.locked?.by] && item.home === undefined && !item.locked.tool) {
+        delete item.locked;
+        delete item.startsUsed;
+      }
       if (version < RECOVER_LIST_SINCE && Array.isArray(item.recoverTo)) item.recoverTo = item.recoverTo[0];
       if (version < HOLDER_ANYWHERE_SINCE && !Object.hasOwn(pack.places, item.holder) &&
           !Object.hasOwn(pack.avatars || {}, item.holder) && !packs.hub.places.includes(item.holder))

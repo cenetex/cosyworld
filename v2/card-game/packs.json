@@ -402,7 +402,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 101,
+      "revision": 102,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6645,6 +6645,26 @@
             ]
           },
           "scattersAboard": true
+        },
+        "greek-strung-bow": {
+          "name": "Strung Bow",
+          "holder": "greek-lemnos",
+          "startsUsed": true,
+          "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
+          "seed": "The Bow of Heracles, strung by the one hand that can bend it. Only Odysseus and Heracles can Shoot it.",
+          "combatProfile": "bow",
+          "wielders": [
+            "greek-odysseus",
+            "greek-story-euripides-alcestis-second"
+          ],
+          "scattersAboard": true,
+          "locked": {
+            "by": "greek-odysseus",
+            "consumes": [
+              "greek-story-sophocles-philoctetes-object",
+              "greek-bowstring"
+            ]
+          }
         },
         "greek-story-euripides-hecuba-object": {
           "name": "Polydorus’s Gold",
@@ -16908,6 +16928,7 @@
           "greek-story-sophocles-women-of-trachis-object",
           "greek-story-sophocles-philoctetes-object",
           "greek-bowstring",
+          "greek-strung-bow",
           "greek-story-euripides-hecuba-object",
           "greek-story-euripides-ion-object",
           "greek-story-euripides-bacchae-object",

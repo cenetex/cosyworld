@@ -184,8 +184,8 @@ describe("the guard's watch", () => {
       expect(hit).toMatchObject({
         targetId: "moth",
         coveredId: royal,
-        guarded: held !== spear,
-        damage: held === spear ? roll + 1 : Math.max(1, roll - 1),
+        guarded: true,
+        damage: Math.max(1, roll + (held === spear) - 1),
       });
     }
     packThings[spear].wielders = wielders;
@@ -198,7 +198,7 @@ describe("the guard's watch", () => {
     const back = act(s, target).log.find(
       (e) => e.seq > s.eventSeq && e.verb === "attack" && e.actorId === royal,
     );
-    expect(back).toMatchObject({ weapon: "spear", guarded: false });
+    expect(back).toMatchObject({ weapon: "spear" });
   });
 
   it("ends a defeated former bearer's pursuit while another actor keeps the spear", () => {
