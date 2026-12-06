@@ -770,5 +770,21 @@
   "assets/combat/greek-antigone-epic-guard.webp": {
     "drop": -0.013,
     "scale": 1
+  },
+  "assets/combat/greek-heracles-bow-attack.webp": {
+    "drop": -0.053,
+    "scale": 1
+  },
+  "assets/combat/greek-heracles-bow-guard.webp": {
+    "drop": -0.042,
+    "scale": 1
+  },
+  "assets/combat/greek-heracles-bow-hit.webp": {
+    "drop": -0.048,
+    "scale": 1
+  },
+  "assets/combat/greek-odysseus-bow-guard.webp": {
+    "drop": -0.011,
+    "scale": 1
   }
 }
