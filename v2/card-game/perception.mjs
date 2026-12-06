@@ -72,7 +72,11 @@ function arrival(world, id, present, here) {
   const last = world.log.findLast(
     (e) => e.seq < arrived.seq && e.locationId === here && e.cast?.includes(id),
   );
-  if (!last) return world.log[0]?.seq === 1 ? { first: true } : null;
+  if (!last) {
+    // A first visit is news on arrival. A later Talk may follow several
+    // local actions even if nobody has spoken here yet.
+    return arrived.turn === world.turn && world.log[0]?.seq === 1 ? { first: true } : null;
+  }
   const ground = (items) =>
     items.filter((item) => item.holder === here).map((item) => item.id);
   const then = [...last.cast, ...ground(last.items || [])];
