@@ -37,6 +37,7 @@ import {
   agoraView,
   crowdedAgoraWorld,
 } from "./helpers/greek-capacity.mjs";
+import { standAside } from "./helpers/greek-gate.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
 import { learnLane } from "../v2/card-game/pack-transport.mjs";
 
@@ -61,6 +62,7 @@ describe("roads around a full Agora", () => {
         from = to;
       }
       for (const next of expanded) {
+        standAside(world, "move", { target: next });
         for (
           let n = 0;
           n < 32 &&
@@ -114,7 +116,7 @@ describe("roads around a full Agora", () => {
         const action = view.actions.find(
           (a) => a.kind === "move" && a.target === next,
         );
-        expect(action).toBeDefined();
+        expect(action, `move from ${world.actors.vale.place} to ${next}`).toBeDefined();
         const moved = dispatchShared({
           op: "play",
           world,
