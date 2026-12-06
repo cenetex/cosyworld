@@ -13,8 +13,6 @@ const untouched = (s, id) =>
   !gone(s, id) && !s.items[id].history.length &&
   (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
 
-// Both ropes were already in every old world. A player's chosen rope wins,
-// then a carried rope, then one deliberately moved from its starting place.
 function ropePriority(s, id, start) {
   if (gone(s, id) || usedUp(s, id)) return -1;
   const owner = rootHolder(s, id);
