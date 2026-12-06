@@ -402,7 +402,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 95,
+      "revision": 96,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2351,7 +2351,7 @@
             "likes": "A well-chosen comparison",
             "sore": "Taking a familiar appearance for an explanation"
           },
-          "portrait": "assets/greek-drama/academy-plato.webp"
+          "portrait": "assets/greek-drama/greek-academy-plato-neutral.webp"
         },
         "greek-academy-aristotle": {
           "name": "Aristotle",
@@ -2363,7 +2363,7 @@
             "likes": "Careful observations of the particular case",
             "sore": "A rule based on just one example"
           },
-          "portrait": "assets/greek-drama/academy-aristotle.webp"
+          "portrait": "assets/greek-drama/greek-academy-aristotle-neutral.webp"
         },
         "greek-antigone": {
           "name": "Antigone",
@@ -24499,7 +24499,7 @@
       "schemaVersion": 1,
       "id": "solar-temple",
       "packId": "cosyworld.solar-temple",
-      "revision": 1,
+      "revision": 2,
       "name": "Solar Temple",
       "description": "Four angels share five sunlit terraces above the clouds. A smaller bronze bell is missing from the Bell Court.",
       "entry": "solar-cloud-landing",
@@ -24929,7 +24929,7 @@
           "name": "Temple Bell",
           "seed": "An indigo cord is knotted through its bronze crown. The loop fits the eastern bracket in the Solar Temple’s Bell Court.",
           "holder": "clearing",
-          "art": "assets/solar-temple/return-bell.webp",
+          "art": "assets/solar-temple/return-bell-cutout.webp",
           "scatterOutside": [
             "clearing",
             "forest-cottage",

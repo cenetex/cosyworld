@@ -1,0 +1,51 @@
+import { conditionsMet, packPeople, residentForm } from "./rules.mjs";
+import variants from "./image-variants.json" with { type: "json" };
+
+const actor = "greek-colonus-keeper";
+const roles = ["sleep", "attack", "guard", "hit"];
+const families = [
+  ["king", "repertoire-greek-story-sophocles-oedipus-tyrannus-second.png"],
+  ["blind", "oedipus-blind.webp"],
+  ["exile", "oedipus-exile.webp"],
+].map(([id, reference]) => ({
+  id,
+  reference: `assets/greek-drama/${reference}`,
+  files: Object.fromEntries(roles.map((role) => [
+    role, `assets/greek-drama/oedipus-${id}-${role}.png`,
+  ])),
+}));
+const sources = new Map(families.flatMap((family) =>
+  [family.reference, ...Object.values(family.files)].map((file) => [file, family]),
+));
+const clean = (source) => source?.replace(/^\.\//u, "");
+const available = (family, role) =>
+  variants.images[family.files[role]]?.stage ? family.files[role] : family.reference;
+
+export const oedipusPoseAssets = families.flatMap((family) => Object.values(family.files));
+export const oedipusCombatIdentities = families.map((family) => ({
+  id: family.id,
+  stem: `oedipus-${family.id}`,
+  actorIds: [actor],
+  reference: family.reference,
+  nativeFacing: "left",
+  poses: ["attack", "guard", "hit"],
+  files: Object.fromEntries(["attack", "guard", "hit"].map((pose) => [pose, family.files[pose]])),
+}));
+
+export function oedipusSleepArt(world, id) {
+  const person = world?.actors?.[id];
+  if (id !== actor || !person?.sleeping) return null;
+  const resident = packPeople[id];
+  const form = residentForm(world, id);
+  const placed = resident.poses.find((pose) =>
+    pose.at === person.place && conditionsMet(world, resident.packId, pose.requires, id),
+  );
+  const family = sources.get(placed?.portrait ?? form?.portrait ?? resident.portrait);
+  return family ? available(family, "sleep") : null;
+}
+
+export function oedipusCombatArt(id, pose, source) {
+  if (id !== actor || !["attack", "guard", "hit"].includes(pose)) return null;
+  const family = sources.get(clean(source));
+  return family ? available(family, pose) : null;
+}
