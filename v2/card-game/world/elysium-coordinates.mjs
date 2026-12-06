@@ -72,11 +72,11 @@ export function coordinateEntityActive(world, id) {
   return number === null || voidRoomOpen(world, number);
 }
 
-export const isCoordinateRoute = (from, to) =>
-  coordinates().some((route) => route.from === from && route.room === to);
-
-export const coordinateRouteDiscovered = (world, from, to) =>
-  Boolean(world.elysiumCoordinates?.[to]) && isCoordinateRoute(from, to);
+export function coordinateRouteState(world, from, to) {
+  if (!to.startsWith("elysium-void-") ||
+      !coordinates().some((route) => route.from === from && route.room === to)) return null;
+  return Boolean(world.elysiumCoordinates?.[to]);
+}
 
 const surroundings = [
   "Thin lines of frost follow the edges of the stone.",

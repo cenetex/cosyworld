@@ -2054,8 +2054,10 @@
     const number = voidNumber(coordinateEntityRoom(id));
     return number === null || voidRoomOpen(world, number);
   }
-  var isCoordinateRoute = (from, to) => coordinates().some((route) => route.from === from && route.room === to);
-  var coordinateRouteDiscovered = (world, from, to) => Boolean(world.elysiumCoordinates?.[to]) && isCoordinateRoute(from, to);
+  function coordinateRouteState(world, from, to) {
+    if (!to.startsWith("elysium-void-") || !coordinates().some((route) => route.from === from && route.room === to)) return null;
+    return Boolean(world.elysiumCoordinates?.[to]);
+  }
   var surroundings = [
     "Thin lines of frost follow the edges of the stone.",
     "Drifts of gold dust hang in place above the floor.",
@@ -34613,7 +34615,7 @@
       return entityEnabled(world, world.actors[id].place, saved, lockView);
     return pack.release.places.includes(id) || pack.release.avatars.includes(id) || pack.release.items.includes(id);
   }
-  var routeOpen = (world, packId, r) => packId === "elysium" && isCoordinateRoute(r.from, r.to) ? coordinateRouteDiscovered(world, r.from, r.to) : conditionsMet(world, packId, r.requires);
+  var routeOpen = (world, packId, r) => coordinateRouteState(world, r.from, r.to) ?? conditionsMet(world, packId, r.requires);
   var committedChoiceKeys = /* @__PURE__ */ new Map();
   function isChoiceCommitment(packId, key2) {
     const id = `${packId}:${key2}`;
