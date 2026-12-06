@@ -1,12 +1,24 @@
-import { dormant, entityActive, packPeople, wasOf } from "../pack-registry.mjs";
-import { controlledByHuman, fateAvatars, humanAvatarIds, humanAvatars } from "../human-cast.mjs";
+import { dormant, entityActive, packPeople, packPlaces, wasOf } from "../pack-registry.mjs";
+import { controlledByHuman, fateAvatars, humanAvatarIds } from "../human-cast.mjs";
 import { cappedRank, levelTier, maddened } from "../level-tiers.mjs";
 import { aimMad, canonicalFate, CURSE_FORMS, CURSES, madWant, seeded, turnForm } from "./fates.mjs";
 import { releaseQuest } from "../want.mjs";
 import { residentForm } from "./forms.mjs";
+import { dayOf } from "./rumours.mjs";
 
-const DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
+const SHEARS = "shears", WOOL = "greek-wool-fillets";
 const FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
+const FATE_IDS = new Set(Object.values(FATE_AVATAR));
+const shearsRoot = (s) => {
+  let h = s.items?.[SHEARS]?.holder;
+  while (s.items?.[h]) h = s.items[h].holder;
+  return h ?? null;
+};
+const shearsPlace = (s) => {
+  const h = shearsRoot(s);
+  return s.actors?.[h]?.place ?? h;
+};
+const shearsActive = (s) => Boolean(s.items?.[SHEARS]) && entityActive(s, SHEARS);
 let keepers = null;
 export const fateKeeper = (s) =>
   (keepers ??= Object.keys(packPeople).filter((id) => packPeople[id].prophesies).sort()).find((id) => s.actors?.[id]) ?? null;
@@ -86,8 +98,11 @@ export const bearers = (s) => Object.keys(s.actors).filter((id) => Array.isArray
 export const heldFate = (s, id, fate) =>
   activeFates(s, id).includes(fate) || Object.hasOwn(s.actors[id].fateCards ?? {}, fate);
 export const fateComing = (s, id, fate) =>
-  [...bearers(s).map((bearer) => s.actors[bearer].fateStack), s.actors[fateKeeper(s)]?.fateQueue ?? []]
-    .some((cards) => cards.some((card) => card.for === id && card.fate === fate));
+  [
+    ...bearers(s).map((bearer) => s.actors[bearer].fateStack),
+    s.actors[fateKeeper(s)]?.fateQueue ?? [],
+    shearsActive(s) ? s.items[SHEARS].fateStack ?? [] : [],
+  ].some((cards) => cards.some((card) => card.for === id && card.fate === fate));
 export const holdsFate = (s, id, fate) => heldFate(s, id, fate) || fateComing(s, id, fate);
 
 export const fateAvatarOf = (s, fate) =>
@@ -132,33 +147,62 @@ export function handOver(s, card, level) {
   else turnForm(s, id, a, CURSE_FORMS[card.fate]);
 }
 
-function drawFate(s, bearer) {
+function drawShearsFate(s) {
+  const shears = s.items?.[SHEARS];
+  if (!shears) return;
+  const holder = shearsRoot(s);
   const open = Object.keys(s.actors)
-    .filter((id) => id !== bearer && !s.actors[id].fate && !dormant(s, id))
+    .filter((id) => id !== holder && !s.actors[id].fate && !dormant(s, id))
     .flatMap((id) => CURSES.filter((fate) => id !== FATE_AVATAR[fate] && !holdsFate(s, id, fate)).map((fate) => `${fate}:${id}`));
-  const drawn = seeded(s, `fated:${bearer}:${s.turn}:${s.actors[bearer].fateStack.length}`, open);
+  shears.fateDay = dayOf(s);
+  const drawn = seeded(s, `fated:${SHEARS}:${shears.fateDay}:${s.turn}`, open);
   if (!drawn) return;
   const [fate, id] = drawn.split(":");
-  s.actors[bearer].fateStack.push({ fate, for: id, by: bearer, turn: s.turn });
+  shears.fateStack = [{ fate, for: id, by: SHEARS, turn: s.turn }];
 }
 
 export function passFateCards(s, level) {
   for (const bearer of bearers(s)) {
     const b = s.actors[bearer];
     if (!dormant(s, bearer) && entityActive(s, bearer)) {
-      let passed = 0;
       b.fateStack = b.fateStack.filter((card) => {
         const a = s.actors[card.for];
         if (!a || a.fate || heldFate(s, card.for, card.fate)) return false;
         if (a.place !== b.place || dormant(s, card.for) || !entityActive(s, card.for)) return true;
         handOver(s, card, level);
-        passed++;
         return false;
       });
-      if (DRAWERS.includes(bearer)) for (let i = 0; i < passed; i++) drawFate(s, bearer);
     }
-    if (DRAWERS.includes(bearer) && !b.fateStack.length) drawFate(s, bearer);
   }
+  if (!shearsActive(s)) return;
+  const shears = s.items[SHEARS], at = shearsPlace(s);
+  shears.fateStack ??= [];
+  shears.fateStack = shears.fateStack.filter((card) => {
+    const a = s.actors[card.for];
+    if (!a || a.fate || heldFate(s, card.for, card.fate)) return false;
+    if (a.place !== at || dormant(s, card.for) || !entityActive(s, card.for)) return true;
+    handOver(s, card, level);
+    shears.fateDay = dayOf(s);
+    return false;
+  });
+  if (!shears.fateStack.length && (shears.fateDay === undefined || dayOf(s) > shears.fateDay))
+    drawShearsFate(s);
+}
+
+export function settleShearsWool(s) {
+  if (!shearsActive(s)) return;
+  const shears = s.items[SHEARS], wool = s.items?.[WOOL];
+  if (!wool || !entityActive(s, WOOL)) return;
+  const holder = shearsRoot(s), actor = s.actors?.[holder];
+  if (!actor || actor.fate || dormant(s, holder) || !entityActive(s, holder)) return;
+  const place = actor.place, road = packPlaces[place];
+  if (!road?.road || wool.holder === place || wool.holder === holder) return;
+  const day = dayOf(s);
+  if (shears.woolDay?.[holder] === day) return;
+  if (s.actors[wool.holder]?.heldItem === WOOL) delete s.actors[wool.holder].heldItem;
+  wool.holder = place;
+  wool.history = [...(wool.history ?? []), `The shears drew Wool to ${road.name}.`].slice(-12);
+  (shears.woolDay ??= {})[holder] = day;
 }
 
 export function settleMadness(s) {
@@ -185,12 +229,15 @@ export function settleCurses(s, level, reach) {
   for (const [id, a] of Object.entries(s.actors))
     if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
   passFateCards(s, level);
+  settleShearsWool(s);
   settleMadness(s);
   armFates(s, reach);
 }
 
 export function installFates(s) {
-  for (const id of [...DRAWERS, ...Object.values(FATE_AVATAR)]) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
+  for (const [id, a] of Object.entries(s.actors ?? {}))
+    if (a.fateStack && !FATE_IDS.has(id)) delete a.fateStack;
+  for (const id of Object.values(FATE_AVATAR)) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
   for (const [id, a] of Object.entries(s.actors ?? {})) {
     const curse = a.curse;
     if (!curse) continue;
@@ -200,7 +247,11 @@ export function installFates(s) {
     else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate) && fateKeeper(s))
       (s.actors[fateKeeper(s)].fateQueue ??= []).push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
   }
-  for (const id of DRAWERS) if (s.actors?.[id]?.fateStack?.length === 0) drawFate(s, id);
+  if (s.items?.[SHEARS]) {
+    const shears = s.items[SHEARS];
+    shears.fateStack ??= [];
+    if (!shears.fateStack.length && shears.fateDay === undefined) drawShearsFate(s);
+  }
 }
 
 export function settleFateCards(world, before) {
@@ -221,15 +272,32 @@ export function settleFateCards(world, before) {
 const turnOk = (world, turn) => Number.isSafeInteger(turn) && turn >= 0 && turn <= world.turn;
 const plain = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
+const cardOk = (world, card) =>
+  plain(card) && CURSES.includes(card.fate) && Object.hasOwn(world.actors, card.for) &&
+  typeof card.by === "string" && turnOk(world, card.turn);
+const dayOk = (world, day) => Number.isSafeInteger(day) && day >= 0 && day <= dayOf(world);
+
+export function validShears(world) {
+  const shears = world.items?.[SHEARS];
+  if (!shears) return true;
+  if (shears.fateStack !== undefined && (!Array.isArray(shears.fateStack) || shears.fateStack.length > 1 ||
+      shears.fateStack.some((card) => !cardOk(world, card))))
+    return false;
+  if (shears.fateDay !== undefined && !dayOk(world, shears.fateDay)) return false;
+  if (shears.woolDay !== undefined && (!plain(shears.woolDay) || Object.entries(shears.woolDay).some(([id, day]) =>
+      !Object.hasOwn(world.actors, id) || !dayOk(world, day))))
+    return false;
+  return true;
+}
+
 export function validFateCards(world, id) {
   const actor = world.actors[id];
   if (actor.curse !== undefined) return false;
   if (actor.curses !== undefined && (!plain(actor.curses) || Object.entries(actor.curses).some(([fate, c]) =>
     !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
     return false;
-  if (["fateStack", "fateQueue"].some((key) => actor[key] !== undefined && (!Array.isArray(actor[key]) || actor[key].some((card) =>
-    !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) ||
-    typeof card.by !== "string" || !turnOk(world, card.turn)))))
+  if (["fateStack", "fateQueue"].some((key) => actor[key] !== undefined && (!Array.isArray(actor[key]) ||
+      actor[key].some((card) => !cardOk(world, card)))))
     return false;
   const cards = actor.fateCards;
   if (cards === undefined) return true;
@@ -247,22 +315,31 @@ export const fateName = (fate) => FATE_NAMES[fate] ?? null;
 
 export function fateCardIds(world, holder) {
   const a = world.actors?.[holder];
-  if (!a) return [];
-  const kept = Object.entries(a.fateCards ?? {})
-    .filter(([fate]) => FATE_NAMES[fate])
-    .sort(([x, tx], [y, ty]) => tx - ty || x.localeCompare(y))
-    .map(([fate]) => `fate:${holder}:${fate}`);
-  const carried = (a.fateStack ?? []).map((card, i) => `fate:${holder}:${card.fate}:${i}`);
-  return [...kept, ...carried];
+  const kept = a
+    ? Object.entries(a.fateCards ?? {})
+        .filter(([fate]) => FATE_NAMES[fate])
+        .sort(([x, tx], [y, ty]) => tx - ty || x.localeCompare(y))
+        .map(([fate]) => `fate:${holder}:${fate}`)
+    : [];
+  const carried = (a?.fateStack ?? []).map((card, i) => `fate:${holder}:${card.fate}:${i}`);
+  const shears = shearsActive(world) && shearsRoot(world) === holder
+    ? (world.items[SHEARS].fateStack ?? []).map((card, i) => `fate:${SHEARS}:${card.fate}:${i}`)
+    : [];
+  return [...kept, ...carried, ...shears];
 }
 
 export function fateCardOf(world, id) {
   if (typeof id !== "string" || !id.startsWith("fate:")) return null;
-  const [, holder, fate, index] = id.split(":");
-  const a = world?.actors?.[holder];
-  if (!a || !FATE_NAMES[fate]) return null;
-  if (index === undefined) return Object.hasOwn(a.fateCards ?? {}, fate) ? { holder, fate, carried: false } : null;
-  return a.fateStack?.[Number(index)]?.fate === fate ? { holder, fate, carried: true } : null;
+  const [, source, fate, index] = id.split(":");
+  if (!FATE_NAMES[fate]) return null;
+  if (source === SHEARS)
+    return shearsActive(world) && world.items[SHEARS].fateStack?.[Number(index)]?.fate === fate
+      ? { holder: shearsRoot(world), source: SHEARS, fate, carried: true }
+      : null;
+  const a = world?.actors?.[source];
+  if (!a) return null;
+  if (index === undefined) return Object.hasOwn(a.fateCards ?? {}, fate) ? { holder: source, fate, carried: false } : null;
+  return a.fateStack?.[Number(index)]?.fate === fate ? { holder: source, fate, carried: true } : null;
 }
 
 export function madStrikes(s, actor, played, legal, perform) {

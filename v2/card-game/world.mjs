@@ -319,7 +319,7 @@ export function knownActors(world, place) {
   if (!reads) return readKnownActors(world);
   return (reads.knownActors ??= readKnownActors(world)).slice();
 }
-import { madStrikes, settleFateCards, validFateCards } from "./world/fate-cards.mjs";
+import { madStrikes, settleFateCards, validFateCards, validShears } from "./world/fate-cards.mjs";
 import { createWorld, seedRun } from "./world/create.mjs";
 import { settleAcademy, validAcademy } from "./world/academy.mjs";
 import { hostile } from "./world/factions.mjs";
@@ -3058,7 +3058,7 @@ export function validateWorld(s) {
     const count = itemCounts[actor] ?? 0;
     if (count > (allowance || itemCapacity(s, actor)) || (allowance && allowance !== count)) fail(`actor:${actor}:carried`);
   }
-  if (!validRadioItem(s)) fail("radio");
+  if (!validRadioItem(s) || !validShears(s)) fail(!validRadioItem(s) ? "radio" : "shears");
   const lamp = s.items.lamp,
     oil = s.items.oil,
     bell = s.items.bell;

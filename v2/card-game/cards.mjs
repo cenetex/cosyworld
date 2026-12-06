@@ -91,6 +91,7 @@ export function availableCards(world) {
     ...(road && destinations.includes(road[0]) ? [road[0]] : []),
     here,
     ...after(here),
+    ...fateCardIds(world, here),
     ...destinations.filter((id) => !road || id !== road[0]),
     ...new Set(sealed),
   ];
@@ -227,9 +228,11 @@ export const fateReason = (world, id) => {
   const card = fateCardOf(world, id);
   if (!card) return null;
   const curse = { blind: "blindness", mute: "muteness", mad: "madness" }[card.fate] ?? fateName(card.fate).toLowerCase();
-  return card.carried
-    ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
-    : `${nameOf(card.holder)} is cursed with ${curse}.`;
+  return card.source === "shears"
+    ? `The ${nameOf(card.source)} carry the ${fateName(card.fate)} Curse.`
+    : card.carried
+      ? `${nameOf(card.holder)} holds the ${fateName(card.fate)} Curse.`
+      : `${nameOf(card.holder)} is cursed with ${curse}.`;
 };
 function playFromHand(world, cards, available) {
   const fated = cards.find((id) => fateCardOf(world, id));

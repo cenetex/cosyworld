@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fateAvatars, humanAvatars } from "../v2/card-game/human-cast.mjs";
+import { fateAvatars } from "../v2/card-game/human-cast.mjs";
 import { layFate, passFateCards, settleMadness } from "../v2/card-game/world/fate-cards.mjs";
 import { holdQuest, MAX_HELD, slotsUsed, wantMet } from "../v2/card-game/want.mjs";
 import { levelReady } from "../v2/card-game/level-tiers.mjs";
@@ -16,7 +16,6 @@ const synthetic = () => {
     "test-c": { place: "test-there", xp: 0 },
   };
   for (const { id } of fateAvatars) actors[id] = { place: "test-loft", visited: [], fateStack: [] };
-  for (const { id } of humanAvatars.filter((a) => a.carriesFates)) actors[id] = { place: "test-loft", fateStack: [] };
   actors[keeper] = { place: "test-tower" };
   return { turn: 4, run: { seed: 9 }, sharedVersion: 1, packs: { "shared-homes": { revision: 2, met: {} } }, actors };
 };
