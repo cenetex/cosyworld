@@ -1724,6 +1724,7 @@ export function play(
     talkQuest(next, actor, exact.target, wantAPI(next));
   const seenPlaces = new Set(humanAvatarIds.filter((id) => humanPresent(next, id)).map((id) => next.actors[id].place));
   settleHomeLevels(next, exits, wantAPI(next).reachable, (e) => logResidentDream(next, (p) => seenPlaces.has(p), e));
+  settleFateCards(next, s);
   officesFall(next);
   burialWithheld(next);
   settleCrowns(next);
@@ -1755,7 +1756,6 @@ export function play(
   settleQuests(next);
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
-  settleFateCards(next, s);
   settleGuardService(next, s, actor);
   validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.

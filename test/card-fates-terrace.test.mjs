@@ -36,6 +36,12 @@ describe("the Fates' Terrace", () => {
     for (const id of fates) expect(s.actors[id].place).toBe(terrace);
   });
 
+  it("stays shut to visitors before Ismene becomes Tiresias", () => {
+    const s = world(0);
+    expect(open(s)).toBe(false);
+    expect(open(s, fates[0])).toBe(true);
+  });
+
   it("opens to a visitor from 06:00 to 10:00 while Tiresias is home", () => {
     const s = withTiresias(world(0));
     s.actors[tiresias].place = terrace;

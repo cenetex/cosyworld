@@ -6,7 +6,7 @@ import { nameOf } from "../v2/card-game/world/catalog.mjs";
 import { residentForm, settleForms, unbecome } from "../v2/card-game/world/forms.mjs";
 import { beginHistory } from "../v2/card-game/world/history.mjs";
 import { changes } from "../v2/scripts/world-history.mjs";
-import { settleWants, stagedNext } from "../v2/card-game/want.mjs";
+import { settleWants, stagedNext, rankXp } from "../v2/card-game/want.mjs";
 import { cardsFor } from "./fixtures/fate-stacks.mjs";
 import { stagedWants } from "../v2/card-game/want-talk.mjs";
 import { factionPass, factions, factionTable, membersOf } from "../v2/card-game/faction.mjs";
@@ -82,6 +82,22 @@ describe("a form that becomes another person", () => {
     expect(residentForm(s, oedipus)).toBeNull();
     at(s, oedipus, 11);
     expect(residentForm(s, oedipus).senses).toEqual(["blind"]);
+  });
+
+  it("costs Oedipus the Household Token when his blind form lands at home", () => {
+    const s = at(world(), oedipus, 7);
+    s.items[token].holder = ismene;
+    at(at(s, ismene, 4), ismene, 6);
+    at(s, oedipus, 10);
+    s.actors[tiresias].fateQueue = [];
+    s.items[token].holder = oedipus;
+    s.actors[oedipus].place = "greek-oedipus-court";
+    s.actors[oedipus].xp = rankXp(rankOf(11));
+    const next = play(s, legalActions(s).find((a) => a.kind === "wait"));
+    expect(next.ok, next.error).toBe(true);
+    expect(residentForm(next.state, oedipus).senses).toEqual(["blind"]);
+    expect(next.state.actors[oedipus].fateCards?.blind).toBe(next.state.turn);
+    expect(next.state.items[token].holder).not.toBe(oedipus);
   });
 
   it("puts the painting of Tiresias in the Bard's hands once Ismene has changed", () => {

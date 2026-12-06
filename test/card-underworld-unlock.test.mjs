@@ -62,6 +62,14 @@ describe("the Underworld door opens once for the whole world", () => {
     for (const id of ["vale", "mara"]) expect(canEnter(s, id)).toBe(true);
   });
 
+  it("does not offer the Death Curse or a door quest before Ismene becomes Tiresias", () => {
+    const s = createWorld({ opening: false, seed: 17, packScopes: { "greek-drama": "full" } });
+    s.actors.vale.place = precinct;
+    expect(questOffers(s)).toEqual([]);
+    expect(legalActions(s).filter((a) => a.kind === "accept" && a.box === beyond)).toEqual([]);
+    expect(cardPlay(s, [beyond]).action).toBeUndefined();
+  });
+
   it("offers the Death Curse on the door itself, with Tiresias far away", () => {
     const s = world();
     s.actors[prophet].place = "greek-fates-terrace";

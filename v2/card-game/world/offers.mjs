@@ -60,7 +60,7 @@ export function boxOffer(s, source, actor = currentActor(s)) {
   if (!a || !isPlayer(s, actor)) return null;
   const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source);
   const goal = box && !ownDoor(box, actor) && boxWant(s, box, actor);
-  const want = goal && boxQuest(s, goal);
+  const want = goal && !doomGoal(s, goal) && boxQuest(s, goal);
   if (!stands(s, actor, "box", source, want)) return null;
   return { id: offerId("box", source), kind: "box", source, want, full: slotsUsed(a) >= MAX_HELD };
 }
@@ -160,7 +160,7 @@ export function questOffers(s, actor = currentActor(s)) {
       );
     else {
       const goal = boxWant(s, box, actor);
-      if (goal && !curseOf(s, goal)) add("box", box.id, boxQuest(s, goal));
+      if (goal && !doomGoal(s, goal)) add("box", box.id, boxQuest(s, goal));
     }
   }
   if (
@@ -178,10 +178,14 @@ export function questOffers(s, actor = currentActor(s)) {
   return out;
 }
 
-const curseOf = (s, goal) =>
+const doomGoal = (s, goal) =>
   goal?.kind === "item" && !goal.step && packPeople[s.items[goal.target]?.holder]?.doomCard === goal.target
     ? goal.target
     : null;
+const curseOf = (s, goal) => {
+  const card = doomGoal(s, goal);
+  return card && entityActive(s, card) ? card : null;
+};
 export function curseOffer(s, actor, source) {
   const a = s.actors[actor];
   if (!a || !isPlayer(s, actor)) return null;
