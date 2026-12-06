@@ -156,10 +156,19 @@ describe("remembered dialogue", () => {
   it("discards client-supplied conversation records when a local save enters a shared world", async () => {
     const { dispatchShared } = await import("../v2/card-game/shared-world.mjs");
     const world = createWorld();
+    addLog(world, "World", "Vale gives the lamp to Pip.", {
+      kind: "action", verb: "give", actorId: "vale", locationId: "station", witnesses: ["vale"],
+    });
     say(world, "moth", "The lamp washed ashore.");
     world.placeDialogue.pond[0].text = "A different claim.";
+    const unrelated = Object.keys(world.knowledge.facts)[0];
+    expect(unrelated).toBeTruthy();
+    world.placeDialogue.pond[0].disclosedFactId = unrelated;
+    world.log.at(-1).disclosedFactId = unrelated;
     const imported = dispatchShared({ op: "create", save: encodeSave(world) }).world;
-    expect(witnessedDialogue(imported, "vale")).toMatchObject([{ text: "The lamp washed ashore." }]);
+    const [heard] = witnessedDialogue(imported, "vale");
+    expect(heard.text).toBe("The lamp washed ashore.");
+    expect(heard).not.toHaveProperty("disclosedFactId");
   });
 });
 

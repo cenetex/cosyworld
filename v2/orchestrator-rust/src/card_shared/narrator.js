@@ -32687,6 +32687,16 @@
     ];
     return [...new Set(ids5)].filter((id) => profiles[id] && id !== entry.locationId).slice(0, MENTION_LIMIT);
   }
+  function disclosureOf(world, entry, audience) {
+    const id = entry.disclosedFactId;
+    const fact = safeId(id) && world.knowledge?.facts?.[id];
+    if (!fact) return null;
+    if (!entry.generated) return fact.text === entry.text ? id : null;
+    return audience.some((actor2) => {
+      const memory = world.knowledge.known?.[actor2]?.[id];
+      return memory?.kind === "heard" && memory.teller === entry.actorId && memory.learnedTurn === entry.turn;
+    }) ? id : null;
+  }
   function rememberDialogue(world, entry, places2, recoverShared = false) {
     if (entry?.kind !== "dialogue" || entry.silent || entry.migration || !entry.generated && !nativeDisclosure(entry) || profiles[entry.locationId]?.kind !== "location" || isLegacyElysiumLine(entry) || entry.generated && dreamAt(world, entry.actorId, entry.turn)?.card) return;
     const audience = entry.witnesses ?? entry.cast;
@@ -32705,6 +32715,8 @@
       generated: !!entry.generated,
       witnesses: [...new Set(hearers)].slice(0, WITNESS_LIMIT)
     };
+    const factId = disclosureOf(world, entry, line.witnesses);
+    if (factId) line.disclosedFactId = factId;
     if (!validDialogue(world, line)) return;
     const records = places2[entry.locationId] ??= [];
     if (records.some((r) => r.seq === entry.seq)) return;
@@ -32718,7 +32730,7 @@
     return places2;
   }
   function validDialogue(world, line) {
-    return line && typeof line === "object" && Object.keys(line).length === 6 && profiles[line.actorId]?.kind === "avatar" && typeof line.generated === "boolean" && Number.isSafeInteger(line.seq) && line.seq > 0 && line.seq <= world.eventSeq && Number.isSafeInteger(line.turn) && line.turn >= 0 && line.turn <= world.turn && typeof line.text === "string" && !!line.text.trim() && line.text.length <= 600 && !/[\u0000-\u001f\u007f]/u.test(line.text) && !/^(?:…|\.{3})$/u.test(line.text.trim()) && Array.isArray(line.witnesses) && line.witnesses.length > 0 && line.witnesses.length <= WITNESS_LIMIT && new Set(line.witnesses).size === line.witnesses.length && line.witnesses.every((id) => profiles[id]?.kind === "avatar");
+    return line && typeof line === "object" && Object.keys(line).length === (line.disclosedFactId === void 0 ? 6 : 7) && (line.disclosedFactId === void 0 || safeId(line.disclosedFactId)) && profiles[line.actorId]?.kind === "avatar" && typeof line.generated === "boolean" && Number.isSafeInteger(line.seq) && line.seq > 0 && line.seq <= world.eventSeq && Number.isSafeInteger(line.turn) && line.turn >= 0 && line.turn <= world.turn && typeof line.text === "string" && !!line.text.trim() && line.text.length <= 600 && !/[\u0000-\u001f\u007f]/u.test(line.text) && !/^(?:…|\.{3})$/u.test(line.text.trim()) && Array.isArray(line.witnesses) && line.witnesses.length > 0 && line.witnesses.length <= WITNESS_LIMIT && new Set(line.witnesses).size === line.witnesses.length && line.witnesses.every((id) => profiles[id]?.kind === "avatar");
   }
   function rememberDeed(world, entry) {
     const place = entry.locationId;
