@@ -98,16 +98,13 @@ export function questFor(s, them, want) {
 // The avatar whose want a held Talk quest serves, or null: the escort or
 // meeting a traveler took on from them. A quest reads two ways round: "bring
 // them to Q" (they want Q) or, for one who cannot travel, "bring Q to them".
-export function askerOf(s, w) {
+export function askerOf(s, w, heldWant = (id) => s.actors[id]?.want) {
   if (!w?.step || w.quest || w.story) return null;
   const them = talkQuestFrom(w);
-  if (them && s.actors[them] && askerWants(s.actors[them].want, served(w)))
-    return them;
-  if (w.kind === "person" && w.step.verb === "bring" && w.step.to) {
-    const asker = s.actors[w.step.to];
-    if (asker && askerWants(asker.want, { kind: "person", target: w.target }))
-      return w.step.to;
-  }
+  if (them && askerWants(heldWant(them), served(w))) return them;
+  if (w.kind === "person" && w.step.verb === "bring" && w.step.to &&
+    askerWants(heldWant(w.step.to), { kind: "person", target: w.target }))
+    return w.step.to;
   return null;
 }
 const askerWants = (want, wanted) =>

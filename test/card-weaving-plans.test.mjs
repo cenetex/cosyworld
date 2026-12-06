@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { usedUp, useUp } from "../v2/card-game/item-use.mjs";
 import { packThings } from "../v2/card-game/pack-registry.mjs";
-import { settleWeavingWants } from "../v2/card-game/want.mjs";
+import { holdQuest, settleWeavingWants } from "../v2/card-game/want.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, plan, play } from "../v2/card-game/world.mjs";
 import { weavingWant } from "../v2/card-game/world/weaving-work.mjs";
 import { expects } from "../v2/card-game/world/social.mjs";
@@ -62,6 +62,21 @@ describe("resident weaving plans", () => {
     settleWeavingWants(s);
     expect(s.actors[maker].want).toMatchObject({ kind: "item", target: WOOL });
     expect(s.actors[maker].under).toMatchObject([{ kind: "item", target: "greek-heralds-wand" }]);
+  });
+
+  it("keeps a player's accepted story errand with the Loom already at the maker", () => {
+    let s = start();
+    const rope = "willows-rope", maker = packThings[rope].locked.by;
+    const wand = "greek-heralds-wand", from = `quest:from:${maker}`;
+    holdQuest(s, "vale", {
+      kind: "item", target: wand, since: s.turn, refusals: 0, step: { verb: "give", to: maker },
+    }, from);
+    useUp(s, rope, packThings[rope].holder);
+    s.items[LOOM].holder = maker;
+    s = wait(s);
+    expect(s.actors[maker].want).toMatchObject({ kind: "item", target: wand });
+    expect(s.actors.vale.want).toMatchObject({ kind: "item", target: wand, from });
+    expect(s.actors[maker].under).toBeUndefined();
   });
 
   it("leaves untouched Wool for a human at a working Loom", () => {

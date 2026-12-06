@@ -125,7 +125,7 @@ import {
   settleCrowns,
   settleWeavingWants,
 } from "./want.mjs";
-import { pruneTalkQuests, questFor, talkQuest } from "./talk-quest.mjs";
+import { askerOf, pruneTalkQuests, questFor, talkQuest } from "./talk-quest.mjs";
 import {
   TRUST_LOSS,
   addTrustLinks,
@@ -2588,7 +2588,7 @@ export function play(
   ];
   scatterElysiumToken(next, actor);
   const respondent = perform(next, exact, round, residents);
-  settleWeavingWants(next);
+  settleWeavingWants(next, askerOf);
   madStrikes(next, actor, exact, (id) => legalActions(next, id), (a) => perform(next, a, round, residents));
   if (
     dwellRule.on &&
@@ -2630,7 +2630,7 @@ export function play(
     next.items.bell.ringing = Math.max(0, next.items.bell.ringing - 1);
   const cast = [actor, respondent, ...residents].filter(Boolean);
   const offstage = lightPlays(next, round, cast);
-  if (offstage.length) settleWeavingWants(next);
+  if (offstage.length) settleWeavingWants(next, askerOf);
   residentRound(next, [...cast, ...offstage]);
   const stops = () => settleStops(next, {
     arrive: (id, to) =>
@@ -2684,7 +2684,7 @@ export function play(
   if (stops() && unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
   // Regrowth and kits follow the light and long rests.
   settleItemCycle(next, nameOf, worldLine);
-  settleWeavingWants(next);
+  settleWeavingWants(next, askerOf);
   reviseStalledWants(
     next,
     wantActors(next, residents).filter(
