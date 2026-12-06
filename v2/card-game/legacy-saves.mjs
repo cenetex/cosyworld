@@ -167,6 +167,8 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       if (!item.locked && usedUp(s, id)) bringBack(s, id, item.holder);
     }
   }
+  if (reworked.has("willows") && s.packs.willows.revision < 11)
+    upgradeWillowsBank(s);
   reconcileContent(s);
   if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
   upgradePlaceMemory(s);
@@ -240,6 +242,42 @@ function retargetOldChoosePlays(s) {
       ?.choices?.find(({ id }) => id === entry.choiceId);
     if (choice) entry.targetId = choice.subject;
   }
+}
+
+function upgradeWillowsBank(s) {
+  const bank = "willows-bank", camp = "willows-camp";
+  const paddle = s.items?.["willows-paddle"], rope = s.items?.["willows-rope"];
+  if (!paddle || !rope) return;
+  const laid = rope.holder === bank && !usedUp(s, "willows-rope") &&
+    (s.packs.willows.revision >= 9 || rope.history.length > 0);
+  const freed = laid || paddle.holder !== bank || paddle.history.length > 0 ||
+    Boolean(s.opened?.["willows-paddle"]?.length);
+  if (!freed) useUp(s, "willows-paddle", bank);
+  else if (usedUp(s, "willows-paddle") && !gone(s, "willows-paddle"))
+    bringBack(s, "willows-paddle", paddle.holder);
+  if (laid) useUp(s, "willows-rope", camp);
+  else if (rope.holder === "willows-swede" && !rope.history.length)
+    rope.holder = camp;
+}
+
+function retainRopeHistory(s) {
+  const old = "greek-story-aristophanes-peace-object", rope = "willows-rope";
+  if (!s.items?.[old]) return;
+  for (const entry of s.log || []) {
+    for (const field of ["itemId", "receiveId", "entityId", "targetId", "wantId"])
+      if (entry[field] === old) entry[field] = rope;
+    if (entry.wantMet?.target === old) entry.wantMet.target = rope;
+    if (!Array.isArray(entry.items)) continue;
+    const hasRope = entry.items.some((item) => item.id === rope);
+    if (hasRope) entry.items = entry.items.filter((item) => item.id !== old);
+    for (const item of entry.items) {
+      if (item.id === old) item.id = rope;
+      if (item.holder === old) item.holder = rope;
+    }
+  }
+  for (const actor of Object.values(s.actors || {}))
+    for (const rumour of actor.rumours || [])
+      if (rumour.subject === old) rumour.subject = rope;
 }
 
 // Recover staples surrendered before the rule that protects their renewal.
@@ -711,6 +749,7 @@ export function reconcileContent(s) {
       if (s.memories) s.memories[id] ??= fresh[id];
       added.push(id);
     }
+  retainRopeHistory(s);
   mergeItems(s);
   const root = (id) => {
     let holder = s.items[id]?.holder;

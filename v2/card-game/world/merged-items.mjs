@@ -13,6 +13,23 @@ const untouched = (s, id) =>
   !gone(s, id) && !s.items[id].history.length &&
   (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
 
+// Both ropes were already in every old world. A player's chosen rope wins,
+// then a carried rope, then one deliberately moved from its starting place.
+function ropePriority(s, id, start) {
+  if (gone(s, id) || usedUp(s, id)) return -1;
+  const owner = rootHolder(s, id);
+  if (humanAvatarIds.includes(owner)) return s.actors[owner].heldItem === id ? 3 : 2;
+  return s.items[id].history.length || s.items[id].holder !== start ? 1 : 0;
+}
+
+function transferCustody(s, old, to) {
+  if (old === "greek-story-aristophanes-peace-object" && to === "willows-rope") {
+    const from = ropePriority(s, old, "greek-piraeus-pilot");
+    return from > 0 && from > ropePriority(s, to, "willows-camp");
+  }
+  return moved(s, old) && untouched(s, to);
+}
+
 function enabledWhenMade(s, id) {
   if (!usedUp(s, id)) return entityEnabled(s, id);
   const was = s.usedUp;
@@ -64,7 +81,7 @@ export function mergeItems(s, merges = merged) {
   const taken = new Set(), placed = new Map();
   for (const [old, to] of [...pairs].sort((a, b) => human(a[0]) - human(b[0]))) {
     const item = s.items[old];
-    if (moved(s, old) && !taken.has(to) && untouched(s, to) && enabledWhenMade(s, to)) {
+    if (!taken.has(to) && transferCustody(s, old, to) && enabledWhenMade(s, to)) {
       if (usedUp(s, to)) s.usedUp = s.usedUp.filter((id) => id !== to);
       Object.assign(s.items[to], { holder: item.holder, history: item.history });
       taken.add(to);

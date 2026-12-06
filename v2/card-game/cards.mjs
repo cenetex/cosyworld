@@ -448,7 +448,13 @@ export function cardActions(world, selected) {
 }
 
 function shownPlay(world, action) {
-  if (placeCraftOutput(world, action)) return {
+  const output = placeCraftOutput(world, action);
+  if (output === "willows-paddle") return {
+    ...action,
+    label: "Lay",
+    shown: `${nameOf(action.actor)} lowers the Rope over the Crumbling Bank.`,
+  };
+  if (output) return {
     ...action,
     label: "Press",
     shown: `${nameOf(action.actor)} presses ${nameOf(action.item)} at ${nameOf(action.target)}.`,
