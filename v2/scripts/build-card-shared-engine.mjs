@@ -17,6 +17,8 @@ const result = await build({
   platform: "neutral",
   format: "iife",
   target: "es2022",
+  minifyWhitespace: true,
+  minifySyntax: true,
   legalComments: "none",
   plugins: [sharedContentInput(root)],
   banner: {
