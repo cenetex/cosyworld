@@ -1,10 +1,30 @@
+const voidStandingSources = {
+  "assets/elysium/void-003.png": "elysium-void-003",
+  "assets/elysium/void-008.webp": "elysium-void-008",
+  "assets/elysium/void-013.webp": "elysium-void-013",
+  "assets/elysium/void-019.webp": "elysium-void-019",
+  "assets/elysium/void-021.webp": "elysium-void-021",
+};
+
+export function standingEntry(place, backdrop, catalog) {
+  const file = backdrop?.replace(/^\.\//, "");
+  const entry = catalog[place];
+  if (entry) {
+    const variant = entry.backdrops?.[file];
+    return {
+      spots: variant?.spots || entry.spots,
+      avatars: variant?.avatars || entry.avatars,
+    };
+  }
+  if (!/^elysium-void-\d{3}$/u.test(place)) return null;
+  const source = catalog[voidStandingSources[file]];
+  // Reuse the painting's floor coordinates without borrowing its cast assignments.
+  return source ? { spots: source.backdrops?.[file]?.spots || source.spots } : null;
+}
+
 // Spots use full painting percentages: x, feet y, and portrait size multiplier.
 export function preferredLocations(place, backdrop, ids, catalog = {}) {
-  const entry = catalog[place];
-  if (!entry) return {};
-  const variant = entry.backdrops?.[backdrop.replace(/^\.\//, "")];
-  const spots = variant?.spots || entry.spots;
-  const avatars = variant?.avatars || entry.avatars || {};
+  const { spots, avatars = {} } = standingEntry(place, backdrop, catalog) ?? {};
   if (!Array.isArray(spots) || spots.length < ids.length) return {};
   const available = new Set(spots.map((_, index) => index));
   const result = {};
