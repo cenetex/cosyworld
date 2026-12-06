@@ -36,6 +36,7 @@ const PLACE_CRAFTING_SINCE = 326;
 const SOLAR_TEMPLE_SINCE = 324;
 const ITEM_MAKERS_SINCE = 329;
 export const FORM_CURSES_SINCE = 339;
+export const WEAVERS_SINCE = 340;
 const HEIRLOOMS_SINCE = 333;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
@@ -128,6 +129,13 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
   for (const pack of packs.packs) {
     for (const item of Object.values(pack.items || {})) {
+      if (version < WEAVERS_SINCE && item.locked?.tool) {
+        if (item.name === "Linen") item.locked = { by: item.locked.tool, consumes: item.locked.consumes };
+        else {
+          delete item.locked;
+          delete item.startsUsed;
+        }
+      }
       for (const [field, since] of Object.entries(PACK_ITEM_FIELD_SINCE))
         if (version < since) delete item[field];
       if (version < PLACE_CRAFTING_SINCE && PRESS_MAKERS[item.locked?.by])

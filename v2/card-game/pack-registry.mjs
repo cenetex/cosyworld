@@ -989,7 +989,7 @@ export function applyPackChoice(
         [action.actor, choice.at].includes(rootOf(world, id)),
       );
       if (!id) continue;
-      const thing = pack.items[id];
+      const thing = packThings[id];
       if (!thing || e.forGood) {
         useUpForGood(world, id, restForGood(id));
       } else {

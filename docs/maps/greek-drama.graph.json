@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 97,
+  "revision": 98,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -4810,7 +4810,7 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-loom",
+          "by": "greek-story-sophocles-women-of-trachis-first",
           "consumes": [
             "greek-wool-fillets"
           ]
@@ -5030,6 +5030,30 @@
           ],
           "resident": [
             "greek-story-euripides-andromache-second"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-bowstring",
+        "kind": "recipe",
+        "title": "Bowstring is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-euripides-phoenician-women-first",
+          "consumes": [
+            "greek-wool-fillets"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-wool-fillets"
           ]
         }
       },
@@ -26396,6 +26420,10 @@
         "item:greek-olive-branch",
         "resident:greek-aethra"
       ],
+      "item:greek-bowstring": [
+        "item:greek-wool-fillets",
+        "resident:greek-story-euripides-phoenician-women-first"
+      ],
       "item:greek-bread": [
         "item:greek-water-jar",
         "item:greek-wheat",
@@ -26432,7 +26460,7 @@
       ],
       "item:greek-shelter-blanket": [
         "item:greek-wool-fillets",
-        "resident:greek-loom"
+        "resident:greek-story-sophocles-women-of-trachis-first"
       ],
       "item:greek-story-aeschylus-agamemnon-object": [
         "choice:greek-atreid-account=aeschylus",

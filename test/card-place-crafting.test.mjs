@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { itemCycleProblems } from "../v2/card-game/pack-items-schema.mjs";
+import { itemCycleProblems, mountedItemCycleProblems } from "../v2/card-game/pack-items-schema.mjs";
 import { packThings } from "../v2/card-game/pack-registry.mjs";
 import { createWorld, encodeSave, decodeSave, play } from "../v2/card-game/world.mjs";
 import { boxWant } from "../v2/card-game/world/boxes.mjs";
@@ -40,6 +40,29 @@ describe("crafting at a place", () => {
     expect(itemCycleProblems(definition())).toEqual([]);
     expect(itemCycleProblems(definition("maker"))).toEqual([]);
   });
+  it("resolves mounted tools and raw stock without spending the tool", () => {
+    const workshop = definition(), foreign = { id: "pasture", items: { wool: { home: "pasture" }, loom: {} } };
+    workshop.items.made = { holder: "workshop", locked: { by: "maker", tool: "loom", consumes: ["wool"] } };
+    const schema = () => itemCycleProblems(workshop, [], [], Object.keys(foreign.items));
+    expect(schema()).toEqual([]);
+    expect(mountedItemCycleProblems([workshop, foreign])).toEqual([]);
+    delete foreign.items.wool.home;
+    expect(mountedItemCycleProblems([workshop, foreign])).toHaveLength(1);
+    workshop.items.made.locked.consumes = ["loom"];
+    expect(schema()).not.toEqual([]);
+  });
+
+  it("allows only renewable mounted Give supplies and movable mounted placements", () => {
+    const pack = definition(), mounted = { id: "field", items: { straw: {} } };
+    pack.choices = [{ id: "offer", effects: [{ kind: "retire_item", item: "straw" }] }];
+    expect(mountedItemCycleProblems([pack, mounted])).toHaveLength(1);
+    mounted.items.straw.home = "field";
+    expect(mountedItemCycleProblems([pack, mounted])).toEqual([]);
+    pack.choices[0].effects[0].kind = "place_item";
+    mounted.items.straw.lifecycle = "fixed";
+    expect(mountedItemCycleProblems([pack, mounted])).toHaveLength(1);
+  });
+
   it("rejects a place recipe made away from its home or by an unknown maker", () => {
     expect(itemCycleProblems(definition("elsewhere"))).not.toEqual([]);
     expect(itemCycleProblems(definition("unknown"))).not.toEqual([]);
