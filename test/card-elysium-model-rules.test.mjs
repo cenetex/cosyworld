@@ -27,8 +27,9 @@ const rear = "behind-station";
 const ordinary = (place) => Object.hasOwn(places, place) && packIdOf(place) !== "elysium";
 
 
-function approach(seed = 17) {
+function approach(seed = 17, oldPassage = false) {
   const s = createWorld({ seed });
+  if (oldPassage) s.elysiumLegacyPassage = 7;
   s.turn = s.revision = DAYLIGHT_TURNS;
   s.actors.vale.place = "station";
   for (const item of Object.values(s.items))
@@ -64,7 +65,7 @@ it("scatters each resident's own token on arrival and records first Talk separat
   for (const [i, resident] of ELYSIUM_MODEL_IDS.entries()) {
     const item = elysiumModelToken(resident);
     const route = [study, ...routes[i]];
-    let s = approach();
+    let s = approach(17, true);
     for (const place of route.slice(0, -1)) s = act(s, { kind: "move", target: place });
     expect(s.elysiumEncounters?.[resident]).toBeUndefined();
     expect(s.actors[resident].want).toBeNull();
@@ -106,10 +107,10 @@ it("keeps a legacy first-Talk encounter and its token location on reload", () =>
 });
 
 it("scatters a full tour into a different world each and repeats the same placements on replay", () => {
-  const first = landings(tour(approach()));
+  const first = landings(tour(approach(17, true)));
   expect(first.every(ordinary)).toBe(true);
   expect(new Set(first.map(packIdOf)).size).toBe(first.length);
-  expect(landings(tour(approach()))).toEqual(first);
+  expect(landings(tour(approach(17, true)))).toEqual(first);
 });
 
 it("lands in a world without a token, then in its emptiest room", () => {

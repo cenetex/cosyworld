@@ -429,21 +429,139 @@
   // card-content:v2/card-game/elysium-coordinate-models.json
   var elysium_coordinate_models_default = globalThis.cardContent.files["v2/card-game/elysium-coordinate-models.json"];
 
+  // v2/card-game/world/elysium-frontier.mjs
+  var OBSERVATORY = "elysium-observatory";
+  var MAX_FRONTIER_ROOM = 99;
+  var sightingStones = ["outer", "middle", "inner"].map(
+    (ring) => `elysium-ring-${ring}`
+  );
+  var voidRoom = (number) => `elysium-void-${String(number).padStart(3, "0")}`;
+  function voidNumber(place2) {
+    const match = /^elysium-void-(\d{3})$/u.exec(place2);
+    return match ? Number(match[1]) : null;
+  }
+  function prime(number) {
+    if (number < 2) return false;
+    for (let factor = 2; factor * factor <= number; factor++)
+      if (number % factor === 0) return false;
+    return true;
+  }
+  var socketNumber = (number) => Number.isSafeInteger(number) && number <= 999 && (number === 1 || prime(number));
+  function sightingProduct(address) {
+    return Array.isArray(address) && address.length === sightingStones.length && address.every(socketNumber) ? address.reduce((product, number) => product * number, 1) : null;
+  }
+  function companionPrime(product, limit) {
+    if (product === 4 || product === 6) return product + 1;
+    if (product < 10) return null;
+    for (let next = product + 1; next <= limit; next++)
+      if (prime(next)) return next;
+    return null;
+  }
+  function frontierGraph() {
+    const numbers2 = /* @__PURE__ */ new Set(), primes = /* @__PURE__ */ new Set([2, 3, 5, 7]);
+    const products2 = [], primeParents = /* @__PURE__ */ new Map();
+    for (let number = 10; number <= MAX_FRONTIER_ROOM; number++) {
+      let remainder = number, factors = 0;
+      for (const prime3 of primes) {
+        while (remainder % prime3 === 0) {
+          remainder /= prime3;
+          factors++;
+        }
+      }
+      if (remainder !== 1 || factors < 2 || factors > 3) continue;
+      numbers2.add(number);
+      products2.push(number);
+      const nextPrime = companionPrime(number, MAX_FRONTIER_ROOM);
+      if (nextPrime !== null) {
+        primes.add(nextPrime);
+        numbers2.add(nextPrime);
+        if (!primeParents.has(nextPrime)) primeParents.set(nextPrime, number);
+      }
+    }
+    return { numbers: numbers2, products: products2, primeParents };
+  }
+  var frontierLayout = frontierGraph();
+  var { numbers, products } = frontierLayout;
+  function previousFrontierProduct(number) {
+    const index = products.indexOf(number);
+    return index === -1 ? null : products[index - 1] ?? 9;
+  }
+  function frontierEntityRoom(id) {
+    const match = /^elysium-(?:void|frontier-resident|frontier-relic)-(\d{3})$/u.exec(id);
+    return match && numbers.has(Number(match[1])) ? voidRoom(Number(match[1])) : null;
+  }
+  var discovery = (world, number) => world.elysiumFrontier?.[voidRoom(number)];
+  var previousDiscovery = (world, number) => world.elysiumCoordinates?.[voidRoom(number)];
+  function voidRoomOpen(world, number, before = Infinity) {
+    return number > 0 && (number <= (world.elysiumLegacyPassage ?? 3) || (discovery(world, number)?.openedAt ?? Infinity) < before || (previousDiscovery(world, number)?.openedAt ?? Infinity) < before);
+  }
+  function canOpenProduct(world, address, progression2, before = Infinity) {
+    const product = sightingProduct(address);
+    if (product === null || socketNumber(product) || product > progression2.limit || !address.every((number) => voidRoomOpen(world, number, before)))
+      return false;
+    if (product === 4) return true;
+    const previous = { 6: 4, 8: 6, 9: 8 }[product] ?? progression2.previous(product);
+    return voidRoomOpen(world, previous, before) && (product !== 21 || voidRoomOpen(world, 13, before));
+  }
+  function validElysiumFrontier(world, progression2, places2, coordinateRooms) {
+    const { limit } = progression2;
+    if (world.elysiumLegacyPassage !== void 0 && ![5, 7].includes(world.elysiumLegacyPassage)) return false;
+    const records = world.elysiumFrontier;
+    if (records === void 0) return true;
+    if (!records || typeof records !== "object" || Array.isArray(records)) return false;
+    return Object.entries(records).every(([room, record9]) => {
+      const number = voidNumber(room);
+      if (!number || number > limit || !Object.hasOwn(places2, room) || !record9 || Object.keys(record9).sort().join() !== "address,openedAt")
+        return false;
+      const { address, openedAt } = record9;
+      if (!Number.isSafeInteger(openedAt) || openedAt <= 1 || openedAt > world.eventSeq || !canOpenProduct(world, address, progression2, openedAt) || voidRoomOpen(world, number, openedAt) || coordinateRooms.has(room) && previousDiscovery(world, number)?.openedAt !== openedAt)
+        return false;
+      const product = sightingProduct(address);
+      const paired = companionPrime(product, limit);
+      if (number !== product && number !== paired) return false;
+      for (const other of [product, paired]) {
+        if (other === null || !Object.hasOwn(places2, voidRoom(other)) || voidRoomOpen(world, other, openedAt)) continue;
+        const shared = discovery(world, other);
+        if (shared?.openedAt !== openedAt || !Array.isArray(shared.address) || !address.every((value, index) => shared.address[index] === value)) return false;
+      }
+      const event = world.log.find((entry) => entry.seq === openedAt);
+      return event ? event.kind === "action" && event.verb === "drop" && address[sightingStones.indexOf(event.itemId)] === voidNumber(event.locationId) : openedAt < world.log[0]?.seq;
+    });
+  }
+  function migrateElysiumFrontier(world, humans, encounteredHomes) {
+    const visited = [
+      ...encounteredHomes,
+      ...humans.flatMap((id) => [
+        world.actors[id]?.place,
+        ...world.actors[id]?.visited || [],
+        ...(world.routeKnowledge?.[id] || []).map(([from]) => from)
+      ]),
+      ...sightingStones.map((id) => world.items[id]?.holder)
+    ].map(voidNumber);
+    if (visited.includes(6) || visited.includes(7) || Object.keys(world.elysiumCoordinates || {}).length)
+      world.elysiumLegacyPassage = 7;
+    else if (visited.includes(4) || visited.includes(5)) world.elysiumLegacyPassage = 5;
+    const previous = [OBSERVATORY, "elysium-gold-spiral", "elysium-keystone-ledge"];
+    const starts = [voidRoom(2), "elysium-keystone-ledge", voidRoom(1)];
+    sightingStones.forEach((id, index) => {
+      const item = world.items[id];
+      if (item?.holder === previous[index] && item.history?.length === 0)
+        item.holder = starts[index];
+    });
+  }
+
   // v2/card-game/world/elysium-coordinates.mjs
-  var rings = ["outer", "middle", "inner"];
-  var stones = rings.map((ring) => `elysium-ring-${ring}`);
-  var coreVoids = 7;
-  var numberOf = (place2) => {
-    const match2 = /^elysium-void-(\d{3})$/u.exec(place2);
-    return match2 ? Number(match2[1]) : null;
-  };
+  var progression = { limit: MAX_FRONTIER_ROOM, previous: previousFrontierProduct };
   var coordinateRoom = (resident2) => typeof resident2 === "string" && resident2.startsWith("elysium-coordinate-") ? resident2.replace("coordinate", "void") : null;
-  var isCoordinateResident = (id) => numberOf(coordinateRoom(id)) > coreVoids;
-  var coordinateEntityRoom = (id) => isCoordinateResident(id) ? coordinateRoom(id) : numberOf(id) > coreVoids ? id : null;
+  var isCoordinateResident = (id) => voidNumber(coordinateRoom(id)) > 7;
+  function coordinateEntityRoom(id) {
+    if (typeof id !== "string" || !id.startsWith("elysium-")) return null;
+    return frontierEntityRoom(id) ?? (voidNumber(id) ? id : packDefinition("elysium").avatars[id]?.home);
+  }
   var routes;
   function coordinates() {
     routes ??= (packDefinition("elysium")?.routes || []).filter(
-      ({ requires }) => stones.every(
+      ({ requires }) => sightingStones.every(
         (item) => requires?.some(
           (condition) => condition.kind === "item_at" && condition.item === item
         )
@@ -451,8 +569,8 @@
     ).map(({ from, to, requires }) => ({
       from,
       room: to,
-      address: stones.map(
-        (item) => numberOf(
+      address: sightingStones.map(
+        (item) => voidNumber(
           requires?.find(
             (condition) => condition.kind === "item_at" && condition.item === item
           )?.place
@@ -461,14 +579,15 @@
     }));
     return routes;
   }
-  var positions = (world) => stones.map((id) => numberOf(world.items?.[id]?.holder));
-  var match = (address, other) => address.every((number, index) => number === other[index]);
-  var alignedRoom = (world, address = positions(world)) => address.every((number) => number > 0) ? coordinates().find((route) => match(address, route.address)) : null;
+  var positions = (world) => sightingStones.map((id) => voidNumber(world.items?.[id]?.holder));
   function coordinateEntityActive(world, id) {
-    const room = coordinateEntityRoom(id);
-    return !room || Boolean(world.elysiumCoordinates?.[room]);
+    const number = voidNumber(coordinateEntityRoom(id));
+    return number === null || voidRoomOpen(world, number);
   }
-  var coordinateRouteDiscovered = (world, from, to) => Boolean(world.elysiumCoordinates?.[to]) && coordinates().some((route) => route.from === from && route.room === to);
+  function coordinateRouteState(world, from, to) {
+    if (!to.startsWith("elysium-void-") || !coordinates().some((route) => route.from === from && route.room === to)) return null;
+    return Boolean(world.elysiumCoordinates?.[to]);
+  }
   var surroundings = [
     "Thin lines of frost follow the edges of the stone.",
     "Drifts of gold dust hang in place above the floor.",
@@ -490,18 +609,32 @@
     };
   };
   function discoverCoordinate(world, event) {
-    if (event.verb !== "drop" || !stones.includes(event.itemId)) return;
-    const route = alignedRoom(world);
-    if (!route || world.elysiumCoordinates?.[route.room] || !coordinateEntityActive(world, route.from))
-      return;
-    (world.elysiumCoordinates ??= {})[route.room] = {
-      ...draw(world, route.address),
-      openedAt: event.seq
-    };
+    if (event.verb !== "drop" || !sightingStones.includes(event.itemId)) return;
+    const address = positions(world);
+    if (!canOpenProduct(world, address, progression)) return;
+    const product = sightingProduct(address);
     const places2 = packDefinition("elysium").places;
-    event.text += ` A filament opens from ${places2[route.from].name} to ${places2[route.room].name}.`;
+    if (!places2[voidRoom(product)] || voidRoomOpen(world, product)) return;
+    const opened = [];
+    for (const number of [product, companionPrime(product, MAX_FRONTIER_ROOM)]) {
+      if (number === null || voidRoomOpen(world, number)) continue;
+      const room = voidRoom(number);
+      if (!places2[room]) continue;
+      (world.elysiumFrontier ??= {})[room] = { address, openedAt: event.seq };
+      const route = coordinates().find((entry) => entry.room === room);
+      if (route)
+        (world.elysiumCoordinates ??= {})[room] = {
+          ...draw(world, route.address),
+          openedAt: event.seq
+        };
+      opened.push(places2[room].name);
+    }
+    event.text += ` A gold filament opens to ${opened.join(" and ")}.`;
   }
   function validElysiumCoordinates(world) {
+    const places2 = packDefinition("elysium").places;
+    const rooms = new Set(coordinates().map(({ room }) => room));
+    if (!validElysiumFrontier(world, progression, places2, rooms)) return false;
     const records = world.elysiumCoordinates;
     if (records === void 0) return true;
     if (!records || typeof records !== "object" || Array.isArray(records))
@@ -515,7 +648,7 @@
       const seeded3 = draw(world, address);
       const event = world.log.find((entry) => entry.seq === openedAt);
       const parentOpened = records[route.from]?.openedAt ?? 0;
-      return model === seeded3.model && scenery === seeded3.scenery && temperament === seeded3.temperament && Number.isSafeInteger(openedAt) && openedAt > 1 && openedAt > parentOpened && openedAt <= world.eventSeq && (event ? event.kind === "action" && event.verb === "drop" && address[stones.indexOf(event.itemId)] === numberOf(event.locationId) : openedAt < world.log[0]?.seq);
+      return model === seeded3.model && scenery === seeded3.scenery && temperament === seeded3.temperament && Number.isSafeInteger(openedAt) && openedAt > 1 && openedAt > parentOpened && openedAt <= world.eventSeq && (world.elysiumFrontier?.[room]?.openedAt === openedAt || (event ? event.kind === "action" && event.verb === "drop" && address[sightingStones.indexOf(event.itemId)] === voidNumber(event.locationId) : openedAt < world.log[0]?.seq));
     });
   }
 
@@ -3623,7 +3756,7 @@
     if (!world?.packs?.[person?.packId] || !person.poses) return null;
     return person.poses.find((pose, index) => isForm(pose) && holds(world, id, person, pose, index)) || null;
   }
-  function prime(s, id, a) {
+  function prime2(s, id, a) {
     packPeople[id].poses.forEach((pose, index) => {
       if (pose.next && a.primed?.[index] === void 0 && conditionsMet(s, packPeople[id].packId, pose.requires, id))
         (a.primed ??= {})[index] = tierOf(s, id);
@@ -3700,7 +3833,7 @@
     const changes = [];
     for (const [id, a] of Object.entries(s.actors)) {
       if (!packPeople[id]?.poses || a.fate || dormant(s, id)) continue;
-      prime(s, id, a);
+      prime2(s, id, a);
       const form = residentForm(s, id);
       if (form?.becomes) {
         if (dormant(s, form.becomes)) changes.push([id, form.becomes, form.lays]);
@@ -7014,7 +7147,7 @@
       return entityEnabled(world, world.actors[id].place, saved, lockView);
     return pack.release.places.includes(id) || pack.release.avatars.includes(id) || pack.release.items.includes(id);
   }
-  var routeOpen = (world, packId, r) => coordinateRouteDiscovered(world, r.from, r.to) || conditionsMet(world, packId, r.requires);
+  var routeOpen = (world, packId, r) => coordinateRouteState(world, r.from, r.to) ?? conditionsMet(world, packId, r.requires);
   var committedChoiceKeys = /* @__PURE__ */ new Map();
   function isChoiceCommitment(packId, key2) {
     const id = `${packId}:${key2}`;
@@ -8134,7 +8267,6 @@
   }
   function privateView(world, actor) {
     const view2 = structuredClone(world);
-    delete view2.offstageSchedule;
     for (const [id, memory] of Object.entries(view2.memories)) {
       if (id === actor) continue;
       delete memory.innerLife;
@@ -10055,31 +10187,6 @@
     );
   }
 
-  // v2/card-game/world/offstage.mjs
-  var OFFSTAGE_TURNS = 6;
-  function dueOffstageResidents(world, collect2) {
-    const slot = world.turn % DAYLIGHT_TURNS;
-    if (slot === 0) world.offstageSchedule = { at: world.turn, ids: collect2() };
-    const schedule = world.offstageSchedule;
-    const current = slot < OFFSTAGE_TURNS && schedule?.at === world.turn - slot;
-    const due = current ? schedule.ids.filter((_, index) => index % OFFSTAGE_TURNS === slot) : [];
-    if (!current || !schedule.ids.length || slot === OFFSTAGE_TURNS - 1)
-      delete world.offstageSchedule;
-    return due;
-  }
-  function restoreOffstageSchedule(world) {
-    const age = world.turn - world.offstageSchedule?.at;
-    if (!Number.isSafeInteger(age) || age < 0 || age >= OFFSTAGE_TURNS - 1 || !validOffstageSchedule(world))
-      delete world.offstageSchedule;
-  }
-  function validOffstageSchedule(world) {
-    const schedule = world.offstageSchedule;
-    if (schedule === void 0) return true;
-    return Boolean(
-      schedule && !Array.isArray(schedule) && Object.keys(schedule).length === 2 && Number.isSafeInteger(schedule.at) && schedule.at > 0 && schedule.at % DAYLIGHT_TURNS === 0 && Array.isArray(schedule.ids) && schedule.ids.length > 0 && schedule.ids.length <= Object.keys(world.actors).length && new Set(schedule.ids).size === schedule.ids.length && schedule.ids.every((id) => typeof id === "string" && Object.hasOwn(world.actors, id))
-    );
-  }
-
   // v2/card-game/pond-lamp-loan.mjs
   var owedPondLamp = (world) => world.pondLampLoan?.returnedTurn === void 0 ? world.pondLampLoan : void 0;
   function canBorrowPondLamp(world, actor, item, owner2) {
@@ -10855,7 +10962,7 @@
     if (!e) return packOn(s, packIdOf(id));
     const pack = packDefinition(e.packId);
     const release = pack?.release;
-    return packOn(s, e.packId) && specialsAllow(s.packs?.[e.packId], pack, id) && !e.requires?.length && !e.appearsWhen?.length && !e.sealed && (!release || [release.places, release.avatars, release.items].some(
+    return packOn(s, e.packId) && coordinateEntityActive(s, id) && specialsAllow(s.packs?.[e.packId], pack, id) && !e.requires?.length && !e.appearsWhen?.length && !e.sealed && (!release || [release.places, release.avatars, release.items].some(
       (list) => list.includes(id)
     ));
   }
@@ -10936,8 +11043,8 @@
       return event.offer === "spread" && entry.verb === "give" && entry.accepted === true && Array.isArray(entry.gone) && entry.gone.includes(entry.itemId);
     return event.kind === "handover" && entry.verb === "accept" && entry.consequence === true;
   }
-  var numberOf2 = (id) => cardOf(id)?.number;
-  var isMiddle = (id) => Boolean(cardOf(id)) && id !== STARTER && numberOf2(id) !== WORLD;
+  var numberOf = (id) => cardOf(id)?.number;
+  var isMiddle = (id) => Boolean(cardOf(id)) && id !== STARTER && numberOf(id) !== WORLD;
   var numbered = (n) => deck.cards.find((card) => card.number === n)?.id;
   var sorted = (ids5) => [...new Set(ids5)].sort();
   var collect = (actor, ids5) => actor.upgrades = sorted([...actor.upgrades || [], ...ids5]);
@@ -11673,7 +11780,7 @@
         ([id, a]) => !humanAvatar(id) && a.want?.kind === "item" && (!active || entityActive(s, id))
       ).map(([, a]) => a.want.target)
     );
-    const fits2 = (id) => Object.hasOwn(s.items, id) && !neverBack(s, id) && !usedUp(s, id) && ![actor, LISTENER].includes(rootHolder(s, id));
+    const fits2 = (id) => Object.hasOwn(s.items, id) && coordinateEntityActive(s, id) && !neverBack(s, id) && !usedUp(s, id) && ![actor, LISTENER].includes(rootHolder(s, id));
     const near = wanted(true), far = wanted(false);
     const ids5 = Object.keys(s.items);
     const tiers2 = [
@@ -12693,10 +12800,10 @@
   function matchingActions(s, selected, actor = currentActor(s)) {
     const all = [...new Set(selected)];
     const set2 = all.filter((id) => id !== actor);
-    const match2 = (cards) => (a) => Array.isArray(a.cards) && a.cards.length === cards.length && cards.every((id) => a.cards.includes(id));
+    const match = (cards) => (a) => Array.isArray(a.cards) && a.cards.length === cards.length && cards.every((id) => a.cards.includes(id));
     const actions = legalActions(s, actor);
-    const exact = all.length > set2.length ? actions.filter(match2(all)) : [];
-    return exact.length || !set2.length ? exact : actions.filter(match2(set2));
+    const exact = all.length > set2.length ? actions.filter(match(all)) : [];
+    return exact.length || !set2.length ? exact : actions.filter(match(set2));
   }
   function travelParty(s, actors2, destination) {
     const from = s.actors[actors2[0]].place;
@@ -12869,23 +12976,21 @@
   }
   var OFFSTAGE_PLAYS = ["talk", "ask", "trade", "give", "take", "drop", "eat"];
   function lightPlays(s, round2, acted) {
-    if (!worldLife.on) {
-      delete s.offstageSchedule;
-      return [];
-    }
-    const seen = new Set(humanAvatarIds.filter((id) => humanPresent(s, id)).map((id) => s.actors[id].place));
-    const eligible = (id) => !acted.includes(id) && !controlledByHuman(s, id) && (isPackActor(id) || unplayedAvatar(s, id)) && entityActive(s, id) && !seen.has(s.actors[id].place) && !residentAsleep(s, id) && !standoffFor(s, id);
-    const boundary = s.turn % DAYLIGHT_TURNS === 0;
-    const watch = new Set(localWatchExchanges(s));
-    const due = new Set(dueOffstageResidents(s, () => actorIds3.filter((id) => !watch.has(id) && eligible(id)).sort()));
+    if (!worldLife.on) return [];
+    const daylightPlay = s.turn % DAYLIGHT_TURNS === 0;
+    const candidates2 = daylightPlay ? [...actorIds3].sort() : localWatchExchanges(s);
+    if (!candidates2.length) return [];
+    const seen = new Set(
+      actorIds3.filter((id) => controlledByHuman(s, id) && humanPresent(s, id)).map((id) => s.actors[id].place)
+    );
     const played = [];
-    for (const id of [.../* @__PURE__ */ new Set([...due, ...watch])].sort()) {
-      if (!eligible(id)) continue;
+    for (const id of candidates2) {
+      if (acted.includes(id) || controlledByHuman(s, id) || !(isPackActor(id) || unplayedAvatar(s, id)) || !entityActive(s, id) || seen.has(s.actors[id].place) || residentAsleep(s, id) || standoffFor(s, id))
+        continue;
       const seq = s.eventSeq ?? s.log.length;
       offstage = true;
       try {
-        const exchange = !boundary && watch.has(id) ? watchExchange(s, id, plannedActions(s, id), expects, standoffFor) : null;
-        const action = exchange ?? (boundary || due.has(id) ? plan(s, id).action : null);
+        const action = daylightPlay ? plan(s, id).action : watchExchange(s, id, plannedActions(s, id), expects, standoffFor);
         if (!OFFSTAGE_PLAYS.includes(action?.kind)) continue;
         prepareResidentLamp(s, id);
         perform(s, action, round2, [id, action.target].filter(Boolean));
@@ -13841,10 +13946,10 @@
       const read2 = residentRead(next, id, controlledByHuman, () => legalActions(next, id));
       perform(next, read2 ?? plan(next, id).action, round2, residents2);
     }
-    const rings2 = next.log.filter(
+    const rings = next.log.filter(
       (entry) => entry.turn === next.turn && entry.verb === "ring" && entry.itemId === "bell" && !entry.generated
     );
-    if (!rings2.length)
+    if (!rings.length)
       next.items.bell.ringing = Math.max(0, next.items.bell.ringing - 1);
     const cast = [actor, respondent, ...residents2].filter(Boolean);
     residentRound(next, [...cast, ...lightPlays(next, round2, cast)]);
@@ -13967,7 +14072,6 @@
     };
     if (!s || s.schema !== SAVE_SCHEMA || !Number.isSafeInteger(s.turn) || s.turn < 0 || !Number.isSafeInteger(s.revision) || s.revision < s.turn || s.began !== void 0 && (!Number.isSafeInteger(s.began) || s.began < 0 || s.began > s.turn))
       fail("turn");
-    if (!validOffstageSchedule(s)) fail("offstage-schedule");
     if (!validStationExitOrder(s, stationTargets)) fail("station-exits");
     if (!validGuardShields(s)) fail("guard-shields");
     if (!validPondLampLoan(s)) fail("pond-lamp-loan");
@@ -14790,6 +14894,7 @@
     if (!s || s.schema !== SAVE_SCHEMA)
       throw new Error("This save needs a fresh start.");
     const savedGreekRevision = s.packs?.["greek-drama"]?.revision;
+    const savedElysiumRevision = s.packs?.elysium?.revision;
     const reworked = new Set(
       packDefinitions.filter((p) => {
         const revision = s.packs?.[p.id]?.revision;
@@ -14876,6 +14981,12 @@
     }
     forgetPlaceCards(s, leftHome);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);
+    if (savedElysiumRevision < 8)
+      migrateElysiumFrontier(
+        s,
+        humanAvatarIds,
+        Object.keys(s.elysiumEncounters || {}).map((id) => packEntity(id)?.home)
+      );
     for (const [id, fact] of Object.entries(s?.knowledge?.facts || {})) {
       if (fact?.source?.kind !== "lane") continue;
       const text2 = laneText(id);
@@ -15551,7 +15662,6 @@
   function upgradeLoaded(s, installPacks2) {
     upgradeSave(s, { installPacks: installPacks2, laneText: laneFactText });
     delete s.journeyProgress;
-    restoreOffstageSchedule(s);
     installConversations(s);
     settleGuards(s);
     settleHeldItems(s);
@@ -16187,7 +16297,6 @@
       throw new Error("Choose a saved world.");
     for (const key2 of [
       "placeDialogue",
-      "offstageSchedule",
       "sharedMigration",
       "playerActorId",
       "controlledActors",

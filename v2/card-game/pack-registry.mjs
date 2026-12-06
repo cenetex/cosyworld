@@ -35,7 +35,7 @@ import {
   packCompositionProblems,
 } from "./pack-schema.mjs";
 import { conditionMet as evaluateCondition, runHash } from "./pack-rules.mjs";
-import { coordinateEntityActive, coordinateRouteDiscovered } from "./world/elysium-coordinates.mjs";
+import { coordinateEntityActive, coordinateRouteState } from "./world/elysium-coordinates.mjs";
 const owns = (o, key) =>
   typeof key === "string" && !!o && Object.hasOwn(o, key);
 const record = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -531,8 +531,7 @@ export function entityEnabled(world, id, saved = false, lockView = false, ignore
   );
 }
 const routeOpen = (world, packId, r) =>
-  coordinateRouteDiscovered(world, r.from, r.to) ||
-  conditionsMet(world, packId, r.requires);
+  coordinateRouteState(world, r.from, r.to) ?? conditionsMet(world, packId, r.requires);
 
 const committedChoiceKeys = new Map();
 function isChoiceCommitment(packId, key) {

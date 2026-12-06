@@ -1897,21 +1897,139 @@
     }
   };
 
+  // v2/card-game/world/elysium-frontier.mjs
+  var OBSERVATORY = "elysium-observatory";
+  var MAX_FRONTIER_ROOM = 99;
+  var sightingStones = ["outer", "middle", "inner"].map(
+    (ring) => `elysium-ring-${ring}`
+  );
+  var voidRoom = (number) => `elysium-void-${String(number).padStart(3, "0")}`;
+  function voidNumber(place) {
+    const match = /^elysium-void-(\d{3})$/u.exec(place);
+    return match ? Number(match[1]) : null;
+  }
+  function prime(number) {
+    if (number < 2) return false;
+    for (let factor = 2; factor * factor <= number; factor++)
+      if (number % factor === 0) return false;
+    return true;
+  }
+  var socketNumber = (number) => Number.isSafeInteger(number) && number <= 999 && (number === 1 || prime(number));
+  function sightingProduct(address) {
+    return Array.isArray(address) && address.length === sightingStones.length && address.every(socketNumber) ? address.reduce((product, number) => product * number, 1) : null;
+  }
+  function companionPrime(product, limit) {
+    if (product === 4 || product === 6) return product + 1;
+    if (product < 10) return null;
+    for (let next = product + 1; next <= limit; next++)
+      if (prime(next)) return next;
+    return null;
+  }
+  function frontierGraph() {
+    const numbers2 = /* @__PURE__ */ new Set(), primes = /* @__PURE__ */ new Set([2, 3, 5, 7]);
+    const products2 = [], primeParents = /* @__PURE__ */ new Map();
+    for (let number = 10; number <= MAX_FRONTIER_ROOM; number++) {
+      let remainder = number, factors = 0;
+      for (const prime2 of primes) {
+        while (remainder % prime2 === 0) {
+          remainder /= prime2;
+          factors++;
+        }
+      }
+      if (remainder !== 1 || factors < 2 || factors > 3) continue;
+      numbers2.add(number);
+      products2.push(number);
+      const nextPrime = companionPrime(number, MAX_FRONTIER_ROOM);
+      if (nextPrime !== null) {
+        primes.add(nextPrime);
+        numbers2.add(nextPrime);
+        if (!primeParents.has(nextPrime)) primeParents.set(nextPrime, number);
+      }
+    }
+    return { numbers: numbers2, products: products2, primeParents };
+  }
+  var frontierLayout = frontierGraph();
+  var { numbers, products } = frontierLayout;
+  function previousFrontierProduct(number) {
+    const index = products.indexOf(number);
+    return index === -1 ? null : products[index - 1] ?? 9;
+  }
+  function frontierEntityRoom(id) {
+    const match = /^elysium-(?:void|frontier-resident|frontier-relic)-(\d{3})$/u.exec(id);
+    return match && numbers.has(Number(match[1])) ? voidRoom(Number(match[1])) : null;
+  }
+  var discovery = (world, number) => world.elysiumFrontier?.[voidRoom(number)];
+  var previousDiscovery = (world, number) => world.elysiumCoordinates?.[voidRoom(number)];
+  function voidRoomOpen(world, number, before = Infinity) {
+    return number > 0 && (number <= (world.elysiumLegacyPassage ?? 3) || (discovery(world, number)?.openedAt ?? Infinity) < before || (previousDiscovery(world, number)?.openedAt ?? Infinity) < before);
+  }
+  function canOpenProduct(world, address, progression2, before = Infinity) {
+    const product = sightingProduct(address);
+    if (product === null || socketNumber(product) || product > progression2.limit || !address.every((number) => voidRoomOpen(world, number, before)))
+      return false;
+    if (product === 4) return true;
+    const previous = { 6: 4, 8: 6, 9: 8 }[product] ?? progression2.previous(product);
+    return voidRoomOpen(world, previous, before) && (product !== 21 || voidRoomOpen(world, 13, before));
+  }
+  function validElysiumFrontier(world, progression2, places2, coordinateRooms) {
+    const { limit } = progression2;
+    if (world.elysiumLegacyPassage !== void 0 && ![5, 7].includes(world.elysiumLegacyPassage)) return false;
+    const records = world.elysiumFrontier;
+    if (records === void 0) return true;
+    if (!records || typeof records !== "object" || Array.isArray(records)) return false;
+    return Object.entries(records).every(([room, record9]) => {
+      const number = voidNumber(room);
+      if (!number || number > limit || !Object.hasOwn(places2, room) || !record9 || Object.keys(record9).sort().join() !== "address,openedAt")
+        return false;
+      const { address, openedAt } = record9;
+      if (!Number.isSafeInteger(openedAt) || openedAt <= 1 || openedAt > world.eventSeq || !canOpenProduct(world, address, progression2, openedAt) || voidRoomOpen(world, number, openedAt) || coordinateRooms.has(room) && previousDiscovery(world, number)?.openedAt !== openedAt)
+        return false;
+      const product = sightingProduct(address);
+      const paired = companionPrime(product, limit);
+      if (number !== product && number !== paired) return false;
+      for (const other of [product, paired]) {
+        if (other === null || !Object.hasOwn(places2, voidRoom(other)) || voidRoomOpen(world, other, openedAt)) continue;
+        const shared = discovery(world, other);
+        if (shared?.openedAt !== openedAt || !Array.isArray(shared.address) || !address.every((value, index) => shared.address[index] === value)) return false;
+      }
+      const event = world.log.find((entry) => entry.seq === openedAt);
+      return event ? event.kind === "action" && event.verb === "drop" && address[sightingStones.indexOf(event.itemId)] === voidNumber(event.locationId) : openedAt < world.log[0]?.seq;
+    });
+  }
+  function migrateElysiumFrontier(world, humans, encounteredHomes) {
+    const visited = [
+      ...encounteredHomes,
+      ...humans.flatMap((id) => [
+        world.actors[id]?.place,
+        ...world.actors[id]?.visited || [],
+        ...(world.routeKnowledge?.[id] || []).map(([from]) => from)
+      ]),
+      ...sightingStones.map((id) => world.items[id]?.holder)
+    ].map(voidNumber);
+    if (visited.includes(6) || visited.includes(7) || Object.keys(world.elysiumCoordinates || {}).length)
+      world.elysiumLegacyPassage = 7;
+    else if (visited.includes(4) || visited.includes(5)) world.elysiumLegacyPassage = 5;
+    const previous = [OBSERVATORY, "elysium-gold-spiral", "elysium-keystone-ledge"];
+    const starts = [voidRoom(2), "elysium-keystone-ledge", voidRoom(1)];
+    sightingStones.forEach((id, index) => {
+      const item = world.items[id];
+      if (item?.holder === previous[index] && item.history?.length === 0)
+        item.holder = starts[index];
+    });
+  }
+
   // v2/card-game/world/elysium-coordinates.mjs
-  var rings = ["outer", "middle", "inner"];
-  var stones = rings.map((ring) => `elysium-ring-${ring}`);
-  var coreVoids = 7;
-  var numberOf = (place) => {
-    const match2 = /^elysium-void-(\d{3})$/u.exec(place);
-    return match2 ? Number(match2[1]) : null;
-  };
+  var progression = { limit: MAX_FRONTIER_ROOM, previous: previousFrontierProduct };
   var coordinateRoom = (resident2) => typeof resident2 === "string" && resident2.startsWith("elysium-coordinate-") ? resident2.replace("coordinate", "void") : null;
-  var isCoordinateResident = (id) => numberOf(coordinateRoom(id)) > coreVoids;
-  var coordinateEntityRoom = (id) => isCoordinateResident(id) ? coordinateRoom(id) : numberOf(id) > coreVoids ? id : null;
+  var isCoordinateResident = (id) => voidNumber(coordinateRoom(id)) > 7;
+  function coordinateEntityRoom(id) {
+    if (typeof id !== "string" || !id.startsWith("elysium-")) return null;
+    return frontierEntityRoom(id) ?? (voidNumber(id) ? id : packDefinition("elysium").avatars[id]?.home);
+  }
   var routes;
   function coordinates() {
     routes ??= (packDefinition("elysium")?.routes || []).filter(
-      ({ requires }) => stones.every(
+      ({ requires }) => sightingStones.every(
         (item) => requires?.some(
           (condition) => condition.kind === "item_at" && condition.item === item
         )
@@ -1919,8 +2037,8 @@
     ).map(({ from, to, requires }) => ({
       from,
       room: to,
-      address: stones.map(
-        (item) => numberOf(
+      address: sightingStones.map(
+        (item) => voidNumber(
           requires?.find(
             (condition) => condition.kind === "item_at" && condition.item === item
           )?.place
@@ -1929,14 +2047,15 @@
     }));
     return routes;
   }
-  var positions = (world) => stones.map((id) => numberOf(world.items?.[id]?.holder));
-  var match = (address, other) => address.every((number, index) => number === other[index]);
-  var alignedRoom = (world, address = positions(world)) => address.every((number) => number > 0) ? coordinates().find((route) => match(address, route.address)) : null;
+  var positions = (world) => sightingStones.map((id) => voidNumber(world.items?.[id]?.holder));
   function coordinateEntityActive(world, id) {
-    const room = coordinateEntityRoom(id);
-    return !room || Boolean(world.elysiumCoordinates?.[room]);
+    const number = voidNumber(coordinateEntityRoom(id));
+    return number === null || voidRoomOpen(world, number);
   }
-  var coordinateRouteDiscovered = (world, from, to) => Boolean(world.elysiumCoordinates?.[to]) && coordinates().some((route) => route.from === from && route.room === to);
+  function coordinateRouteState(world, from, to) {
+    if (!to.startsWith("elysium-void-") || !coordinates().some((route) => route.from === from && route.room === to)) return null;
+    return Boolean(world.elysiumCoordinates?.[to]);
+  }
   var surroundings = [
     "Thin lines of frost follow the edges of the stone.",
     "Drifts of gold dust hang in place above the floor.",
@@ -1958,18 +2077,32 @@
     };
   };
   function discoverCoordinate(world, event) {
-    if (event.verb !== "drop" || !stones.includes(event.itemId)) return;
-    const route = alignedRoom(world);
-    if (!route || world.elysiumCoordinates?.[route.room] || !coordinateEntityActive(world, route.from))
-      return;
-    (world.elysiumCoordinates ??= {})[route.room] = {
-      ...draw(world, route.address),
-      openedAt: event.seq
-    };
+    if (event.verb !== "drop" || !sightingStones.includes(event.itemId)) return;
+    const address = positions(world);
+    if (!canOpenProduct(world, address, progression)) return;
+    const product = sightingProduct(address);
     const places2 = packDefinition("elysium").places;
-    event.text += ` A filament opens from ${places2[route.from].name} to ${places2[route.room].name}.`;
+    if (!places2[voidRoom(product)] || voidRoomOpen(world, product)) return;
+    const opened = [];
+    for (const number of [product, companionPrime(product, MAX_FRONTIER_ROOM)]) {
+      if (number === null || voidRoomOpen(world, number)) continue;
+      const room = voidRoom(number);
+      if (!places2[room]) continue;
+      (world.elysiumFrontier ??= {})[room] = { address, openedAt: event.seq };
+      const route = coordinates().find((entry) => entry.room === room);
+      if (route)
+        (world.elysiumCoordinates ??= {})[room] = {
+          ...draw(world, route.address),
+          openedAt: event.seq
+        };
+      opened.push(places2[room].name);
+    }
+    event.text += ` A gold filament opens to ${opened.join(" and ")}.`;
   }
   function validElysiumCoordinates(world) {
+    const places2 = packDefinition("elysium").places;
+    const rooms = new Set(coordinates().map(({ room }) => room));
+    if (!validElysiumFrontier(world, progression, places2, rooms)) return false;
     const records = world.elysiumCoordinates;
     if (records === void 0) return true;
     if (!records || typeof records !== "object" || Array.isArray(records))
@@ -1983,7 +2116,7 @@
       const seeded3 = draw(world, address);
       const event = world.log.find((entry) => entry.seq === openedAt);
       const parentOpened = records[route.from]?.openedAt ?? 0;
-      return model === seeded3.model && scenery === seeded3.scenery && temperament === seeded3.temperament && Number.isSafeInteger(openedAt) && openedAt > 1 && openedAt > parentOpened && openedAt <= world.eventSeq && (event ? event.kind === "action" && event.verb === "drop" && address[stones.indexOf(event.itemId)] === numberOf(event.locationId) : openedAt < world.log[0]?.seq);
+      return model === seeded3.model && scenery === seeded3.scenery && temperament === seeded3.temperament && Number.isSafeInteger(openedAt) && openedAt > 1 && openedAt > parentOpened && openedAt <= world.eventSeq && (world.elysiumFrontier?.[room]?.openedAt === openedAt || (event ? event.kind === "action" && event.verb === "drop" && address[sightingStones.indexOf(event.itemId)] === voidNumber(event.locationId) : openedAt < world.log[0]?.seq));
     });
   }
   var coordinateScenery = (world, room) => surroundings[world.elysiumCoordinates?.[room]?.scenery];
@@ -25692,7 +25825,7 @@
         schemaVersion: 1,
         id: "elysium",
         packId: "cosyworld.elysium",
-        revision: 7,
+        revision: 8,
         name: "Elysium",
         description: "Gold in the void. Filaments join stone islands, where silver figures keep strange tokens. Beyond the Gold Spiral an unlit passage leads to an old observatory.",
         entry: "elysium-void-001",
@@ -25790,7 +25923,7 @@
               }
             ],
             name: "Still Observatory",
-            persona: "Two immense bronze rings sight along a single star. Around the rim, three dials turn for the outer, middle, and inner rings, each counting the Void where its sighting stone rests. One groove leads to the Gold Spiral and another traces a near-invisible path down to Keystone Ledge. A third groove stops at the rim, waiting for the first address.",
+            persona: "Two immense bronze rings sight along a single star. Three dials around the rim multiply the numbers of the Voids where their sighting stones rest. The dial faces mark the primes in gold. A single gold point marks one. Filaments run to the Gold Spiral and down to Keystone Ledge.",
             exits: [
               "elysium-gold-spiral",
               "elysium-keystone-ledge"
@@ -25848,7 +25981,7 @@
               }
             ],
             name: "Void 004",
-            persona: "Teal and gold threads pass through a stone loom that reaches from floor to ceiling. A narrow channel runs the length of its unfinished weave. Beyond it, both gold filaments stay bright enough to follow.",
+            persona: "Teal and gold threads pass through a stone loom that reaches from floor to ceiling. A narrow channel runs the length of its unfinished weave. Gold filaments leave through gaps in the weave.",
             exits: [
               "elysium-void-003",
               "elysium-void-007"
@@ -25867,7 +26000,7 @@
               }
             ],
             name: "Void 005",
-            persona: "Copper tethers bind an overhanging cliff to spires in the dark. Brief flashes travel the wires and light a fork-shaped notch in the rail. The two gold paths hang clear of the tethers.",
+            persona: "Copper tethers bind an overhanging cliff to spires in the dark. Brief flashes travel the wires and light a fork-shaped notch in the rail. Beside the notch someone etched two times three times one.",
             exits: [
               "elysium-void-003",
               "elysium-void-006"
@@ -25905,10 +26038,11 @@
               }
             ],
             name: "Void 007",
-            persona: "Steep jade terraces fold around a coil of pale cloud. Thin ridges run through each step like the creases of a sheet. Gold filaments leave from opposite ends of the lowest terrace.",
+            persona: "Steep jade terraces fold around a coil of pale cloud. Thin ridges run through each step like the creases of a sheet. At the lowest terrace, a bronze seal of the Still Observatory bears three twos.",
             exits: [
               "elysium-void-006",
-              "elysium-void-004"
+              "elysium-void-004",
+              "elysium-void-009"
             ],
             backdrop: "assets/elysium/void-007.png"
           },
@@ -25924,11 +26058,30 @@
               }
             ],
             name: "Void 008",
-            persona: "In the Sum Gallery, gold strands pass through a tall stone loom. Three and five are picked out on separate bronze combs. Eight threads emerge over the open terrace. On either side of the loom is a groove for a new filament. One filament leads back to the Still Observatory.",
+            persona: "In the Sum Gallery, gold strands pass through a tall stone loom. Three bronze combs divide the threads in two at each pass. Eight threads emerge over the open terrace. A filament leads back to the Still Observatory.",
             exits: [
               "elysium-observatory"
             ],
             backdrop: "assets/elysium/void-008.webp"
+          },
+          "elysium-void-009": {
+            music: [
+              {
+                file: "elysium-sum-gallery-1.mp3",
+                title: "Elysium \u2014 Sum Gallery"
+              },
+              {
+                file: "elysium-sum-gallery-2.mp3",
+                title: "Elysium \u2014 Sum Gallery II"
+              }
+            ],
+            name: "Void 009",
+            persona: "At the Ninefold, two banks of silver mirrors catch the same star. Three points reflected three times hang like pinholes above the terrace. A gold filament returns to the jade steps of Void 007. A groove marked ten points deeper into the dark.",
+            exits: [
+              "elysium-void-007",
+              "elysium-void-010"
+            ],
+            backdrop: "assets/elysium/void-003.png"
           },
           "elysium-void-013": {
             music: [
@@ -25942,7 +26095,7 @@
               }
             ],
             name: "Void 013",
-            persona: "In the Thirteenfold, two pale mirrors send a star back and forth over basalt steps. The near rail is engraved with five marks and the far one with eight. Thirteen pinpoints hang between them. One filament returns to the Sum Gallery. A narrow groove climbs away between the mirrors.",
+            persona: "In the Thirteenfold, two pale mirrors send a star back and forth over basalt steps. Twelve pinpoints hang over the near rail. A thirteenth burns on its own between the mirrors. One filament returns to the Sum Gallery. A narrow groove climbs away between the mirrors.",
             exits: [
               "elysium-void-008"
             ],
@@ -25978,11 +26131,690 @@
               }
             ],
             name: "Void 021",
-            persona: "In the Convergence, eight jade steps rise to meet thirteen on the opposite side of a low cloud. Where the two runs join, a fixed star throws a long shadow across the stone. From the outermost terrace, a gold filament descends to the Thirteenfold.",
+            persona: "In the Convergence, two flights of jade steps meet above a low cloud. A fixed star throws a long shadow across the landing. From the outermost terrace, a gold filament descends to the Thirteenfold.",
             exits: [
               "elysium-void-013"
             ],
             backdrop: "assets/elysium/void-021.webp"
+          },
+          "elysium-void-010": {
+            name: "Void 010",
+            text: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 12.",
+            persona: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 12.",
+            backdrop: "assets/elysium/void-021.webp",
+            exits: [
+              "elysium-void-009",
+              "elysium-void-012",
+              "elysium-void-011"
+            ]
+          },
+          "elysium-void-011": {
+            name: "Void 011",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-010"
+            ]
+          },
+          "elysium-void-012": {
+            name: "Void 012",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 14.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 14.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-010",
+              "elysium-void-014"
+            ]
+          },
+          "elysium-void-014": {
+            name: "Void 014",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 15.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 15.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-012",
+              "elysium-void-015",
+              "elysium-void-017"
+            ]
+          },
+          "elysium-void-015": {
+            name: "Void 015",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 18.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 18.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-014",
+              "elysium-void-018"
+            ]
+          },
+          "elysium-void-017": {
+            name: "Void 017",
+            text: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces.",
+            persona: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces.",
+            backdrop: "assets/elysium/void-021.webp",
+            exits: [
+              "elysium-void-014"
+            ]
+          },
+          "elysium-void-018": {
+            name: "Void 018",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 20.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 20.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-015",
+              "elysium-void-020"
+            ]
+          },
+          "elysium-void-020": {
+            name: "Void 020",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 21.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 21.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-018",
+              "elysium-void-022",
+              "elysium-void-023"
+            ]
+          },
+          "elysium-void-022": {
+            name: "Void 022",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 25.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 25.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-020",
+              "elysium-void-025"
+            ]
+          },
+          "elysium-void-023": {
+            name: "Void 023",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-020"
+            ]
+          },
+          "elysium-void-025": {
+            name: "Void 025",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 26.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 26.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-022",
+              "elysium-void-026",
+              "elysium-void-029"
+            ]
+          },
+          "elysium-void-026": {
+            name: "Void 026",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 27.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 27.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-025",
+              "elysium-void-027"
+            ]
+          },
+          "elysium-void-027": {
+            name: "Void 027",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 28.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 28.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-026",
+              "elysium-void-028"
+            ]
+          },
+          "elysium-void-028": {
+            name: "Void 028",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 30.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 30.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-027",
+              "elysium-void-030"
+            ]
+          },
+          "elysium-void-029": {
+            name: "Void 029",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-025"
+            ]
+          },
+          "elysium-void-030": {
+            name: "Void 030",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 33.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 33.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-028",
+              "elysium-void-033",
+              "elysium-void-031"
+            ]
+          },
+          "elysium-void-031": {
+            name: "Void 031",
+            text: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces.",
+            persona: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces.",
+            backdrop: "assets/elysium/void-021.webp",
+            exits: [
+              "elysium-void-030"
+            ]
+          },
+          "elysium-void-033": {
+            name: "Void 033",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 34.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 34.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-030",
+              "elysium-void-034",
+              "elysium-void-037"
+            ]
+          },
+          "elysium-void-034": {
+            name: "Void 034",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 35.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 35.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-033",
+              "elysium-void-035"
+            ]
+          },
+          "elysium-void-035": {
+            name: "Void 035",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 38.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 38.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-034",
+              "elysium-void-038"
+            ]
+          },
+          "elysium-void-037": {
+            name: "Void 037",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-033"
+            ]
+          },
+          "elysium-void-038": {
+            name: "Void 038",
+            text: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 39.",
+            persona: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 39.",
+            backdrop: "assets/elysium/void-021.webp",
+            exits: [
+              "elysium-void-035",
+              "elysium-void-039",
+              "elysium-void-041"
+            ]
+          },
+          "elysium-void-039": {
+            name: "Void 039",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 42.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 42.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-038",
+              "elysium-void-042"
+            ]
+          },
+          "elysium-void-041": {
+            name: "Void 041",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-038"
+            ]
+          },
+          "elysium-void-042": {
+            name: "Void 042",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 44.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 44.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-039",
+              "elysium-void-044",
+              "elysium-void-043"
+            ]
+          },
+          "elysium-void-043": {
+            name: "Void 043",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-042"
+            ]
+          },
+          "elysium-void-044": {
+            name: "Void 044",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 45.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 45.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-042",
+              "elysium-void-045",
+              "elysium-void-047"
+            ]
+          },
+          "elysium-void-045": {
+            name: "Void 045",
+            text: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 46.",
+            persona: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 46.",
+            backdrop: "assets/elysium/void-021.webp",
+            exits: [
+              "elysium-void-044",
+              "elysium-void-046"
+            ]
+          },
+          "elysium-void-046": {
+            name: "Void 046",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 49.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 49.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-045",
+              "elysium-void-049"
+            ]
+          },
+          "elysium-void-047": {
+            name: "Void 047",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-044"
+            ]
+          },
+          "elysium-void-049": {
+            name: "Void 049",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 50.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 50.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-046",
+              "elysium-void-050",
+              "elysium-void-053"
+            ]
+          },
+          "elysium-void-050": {
+            name: "Void 050",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 51.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 51.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-049",
+              "elysium-void-051"
+            ]
+          },
+          "elysium-void-051": {
+            name: "Void 051",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 52.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 52.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-050",
+              "elysium-void-052"
+            ]
+          },
+          "elysium-void-052": {
+            name: "Void 052",
+            text: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 55.",
+            persona: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 55.",
+            backdrop: "assets/elysium/void-021.webp",
+            exits: [
+              "elysium-void-051",
+              "elysium-void-055"
+            ]
+          },
+          "elysium-void-053": {
+            name: "Void 053",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-049"
+            ]
+          },
+          "elysium-void-055": {
+            name: "Void 055",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 57.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 57.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-052",
+              "elysium-void-057",
+              "elysium-void-059"
+            ]
+          },
+          "elysium-void-057": {
+            name: "Void 057",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 58.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 58.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-055",
+              "elysium-void-058"
+            ]
+          },
+          "elysium-void-058": {
+            name: "Void 058",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 62.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 62.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-057",
+              "elysium-void-062"
+            ]
+          },
+          "elysium-void-059": {
+            name: "Void 059",
+            text: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces.",
+            persona: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces.",
+            backdrop: "assets/elysium/void-021.webp",
+            exits: [
+              "elysium-void-055"
+            ]
+          },
+          "elysium-void-062": {
+            name: "Void 062",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 63.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 63.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-058",
+              "elysium-void-063",
+              "elysium-void-067"
+            ]
+          },
+          "elysium-void-063": {
+            name: "Void 063",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 65.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 65.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-062",
+              "elysium-void-065"
+            ]
+          },
+          "elysium-void-065": {
+            name: "Void 065",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 66.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 66.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-063",
+              "elysium-void-066"
+            ]
+          },
+          "elysium-void-066": {
+            name: "Void 066",
+            text: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 68.",
+            persona: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 68.",
+            backdrop: "assets/elysium/void-021.webp",
+            exits: [
+              "elysium-void-065",
+              "elysium-void-068"
+            ]
+          },
+          "elysium-void-067": {
+            name: "Void 067",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-062"
+            ]
+          },
+          "elysium-void-068": {
+            name: "Void 068",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 69.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 69.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-066",
+              "elysium-void-069",
+              "elysium-void-071"
+            ]
+          },
+          "elysium-void-069": {
+            name: "Void 069",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 70.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 70.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-068",
+              "elysium-void-070"
+            ]
+          },
+          "elysium-void-070": {
+            name: "Void 070",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 74.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 74.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-069",
+              "elysium-void-074"
+            ]
+          },
+          "elysium-void-071": {
+            name: "Void 071",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-068"
+            ]
+          },
+          "elysium-void-074": {
+            name: "Void 074",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 75.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 75.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-070",
+              "elysium-void-075",
+              "elysium-void-079"
+            ]
+          },
+          "elysium-void-075": {
+            name: "Void 075",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 76.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 76.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-074",
+              "elysium-void-076"
+            ]
+          },
+          "elysium-void-076": {
+            name: "Void 076",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 77.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 77.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-075",
+              "elysium-void-077"
+            ]
+          },
+          "elysium-void-077": {
+            name: "Void 077",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 78.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 78.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-076",
+              "elysium-void-078"
+            ]
+          },
+          "elysium-void-078": {
+            name: "Void 078",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 82.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 82.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-077",
+              "elysium-void-082"
+            ]
+          },
+          "elysium-void-079": {
+            name: "Void 079",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-074"
+            ]
+          },
+          "elysium-void-082": {
+            name: "Void 082",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 85.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 85.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-078",
+              "elysium-void-085",
+              "elysium-void-083"
+            ]
+          },
+          "elysium-void-083": {
+            name: "Void 083",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-082"
+            ]
+          },
+          "elysium-void-085": {
+            name: "Void 085",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 86.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 86.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-082",
+              "elysium-void-086",
+              "elysium-void-089"
+            ]
+          },
+          "elysium-void-086": {
+            name: "Void 086",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 87.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 87.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-085",
+              "elysium-void-087"
+            ]
+          },
+          "elysium-void-087": {
+            name: "Void 087",
+            text: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 91.",
+            persona: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 91.",
+            backdrop: "assets/elysium/void-021.webp",
+            exits: [
+              "elysium-void-086",
+              "elysium-void-091"
+            ]
+          },
+          "elysium-void-089": {
+            name: "Void 089",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-085"
+            ]
+          },
+          "elysium-void-091": {
+            name: "Void 091",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 92.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 92.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-087",
+              "elysium-void-092",
+              "elysium-void-097"
+            ]
+          },
+          "elysium-void-092": {
+            name: "Void 092",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 93.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out. The next groove bears the number 93.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-091",
+              "elysium-void-093"
+            ]
+          },
+          "elysium-void-093": {
+            name: "Void 093",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 94.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo. The next groove bears the number 94.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-092",
+              "elysium-void-094"
+            ]
+          },
+          "elysium-void-094": {
+            name: "Void 094",
+            text: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 95.",
+            persona: "Jade steps meet above a low bank of still cloud. A gold filament stretches taut between the two terraces. The next groove bears the number 95.",
+            backdrop: "assets/elysium/void-021.webp",
+            exits: [
+              "elysium-void-093",
+              "elysium-void-095"
+            ]
+          },
+          "elysium-void-095": {
+            name: "Void 095",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 98.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 98.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-094",
+              "elysium-void-098"
+            ]
+          },
+          "elysium-void-097": {
+            name: "Void 097",
+            text: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            persona: "A ring of lamps traces the stair around a deep well. The stone answers each step with a low echo.",
+            backdrop: "assets/elysium/void-019.webp",
+            exits: [
+              "elysium-void-091"
+            ]
+          },
+          "elysium-void-098": {
+            name: "Void 098",
+            text: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 99.",
+            persona: "Threads of gold pass through a loom cut from dark stone. A newly lit filament moves through the loose ends. The next groove bears the number 99.",
+            backdrop: "assets/elysium/void-008.webp",
+            exits: [
+              "elysium-void-095",
+              "elysium-void-099"
+            ]
+          },
+          "elysium-void-099": {
+            name: "Void 099",
+            text: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            persona: "Mirrors throw the light of one star across narrow steps. Each reflection lingers after the first one goes out.",
+            backdrop: "assets/elysium/void-013.webp",
+            exits: [
+              "elysium-void-098"
+            ]
           }
         },
         avatars: {
@@ -26194,6 +27026,890 @@
               likes: "Two paths meeting exactly",
               sore: "A measurement made in haste"
             }
+          },
+          "elysium-frontier-resident-010": {
+            name: "Resident of Void 010",
+            seed: "In Void 010 lives a silver surveyor who measures the gap between jade terraces.",
+            place: "elysium-void-010",
+            home: "elysium-void-010",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-007.webp",
+            tastes: {
+              likes: "A true measurement",
+              sore: "A survey abandoned halfway"
+            }
+          },
+          "elysium-frontier-resident-011": {
+            name: "Resident of Void 011",
+            seed: "In Void 011 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-011",
+            home: "elysium-void-011",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-012": {
+            name: "Resident of Void 012",
+            seed: "In Void 012 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-012",
+            home: "elysium-void-012",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-014": {
+            name: "Resident of Void 014",
+            seed: "In Void 014 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-014",
+            home: "elysium-void-014",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-015": {
+            name: "Resident of Void 015",
+            seed: "In Void 015 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-015",
+            home: "elysium-void-015",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-017": {
+            name: "Resident of Void 017",
+            seed: "In Void 017 lives a silver surveyor who measures the gap between jade terraces.",
+            place: "elysium-void-017",
+            home: "elysium-void-017",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-007.webp",
+            tastes: {
+              likes: "A true measurement",
+              sore: "A survey abandoned halfway"
+            }
+          },
+          "elysium-frontier-resident-018": {
+            name: "Resident of Void 018",
+            seed: "In Void 018 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-018",
+            home: "elysium-void-018",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-020": {
+            name: "Resident of Void 020",
+            seed: "In Void 020 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-020",
+            home: "elysium-void-020",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-022": {
+            name: "Resident of Void 022",
+            seed: "In Void 022 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-022",
+            home: "elysium-void-022",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-023": {
+            name: "Resident of Void 023",
+            seed: "In Void 023 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-023",
+            home: "elysium-void-023",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-025": {
+            name: "Resident of Void 025",
+            seed: "In Void 025 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-025",
+            home: "elysium-void-025",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-026": {
+            name: "Resident of Void 026",
+            seed: "In Void 026 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-026",
+            home: "elysium-void-026",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-027": {
+            name: "Resident of Void 027",
+            seed: "In Void 027 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-027",
+            home: "elysium-void-027",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-028": {
+            name: "Resident of Void 028",
+            seed: "In Void 028 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-028",
+            home: "elysium-void-028",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-029": {
+            name: "Resident of Void 029",
+            seed: "In Void 029 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-029",
+            home: "elysium-void-029",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-030": {
+            name: "Resident of Void 030",
+            seed: "In Void 030 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-030",
+            home: "elysium-void-030",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-031": {
+            name: "Resident of Void 031",
+            seed: "In Void 031 lives a silver surveyor who measures the gap between jade terraces.",
+            place: "elysium-void-031",
+            home: "elysium-void-031",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-007.webp",
+            tastes: {
+              likes: "A true measurement",
+              sore: "A survey abandoned halfway"
+            }
+          },
+          "elysium-frontier-resident-033": {
+            name: "Resident of Void 033",
+            seed: "In Void 033 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-033",
+            home: "elysium-void-033",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-034": {
+            name: "Resident of Void 034",
+            seed: "In Void 034 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-034",
+            home: "elysium-void-034",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-035": {
+            name: "Resident of Void 035",
+            seed: "In Void 035 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-035",
+            home: "elysium-void-035",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-037": {
+            name: "Resident of Void 037",
+            seed: "In Void 037 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-037",
+            home: "elysium-void-037",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-038": {
+            name: "Resident of Void 038",
+            seed: "In Void 038 lives a silver surveyor who measures the gap between jade terraces.",
+            place: "elysium-void-038",
+            home: "elysium-void-038",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-007.webp",
+            tastes: {
+              likes: "A true measurement",
+              sore: "A survey abandoned halfway"
+            }
+          },
+          "elysium-frontier-resident-039": {
+            name: "Resident of Void 039",
+            seed: "In Void 039 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-039",
+            home: "elysium-void-039",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-041": {
+            name: "Resident of Void 041",
+            seed: "In Void 041 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-041",
+            home: "elysium-void-041",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-042": {
+            name: "Resident of Void 042",
+            seed: "In Void 042 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-042",
+            home: "elysium-void-042",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-043": {
+            name: "Resident of Void 043",
+            seed: "In Void 043 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-043",
+            home: "elysium-void-043",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-044": {
+            name: "Resident of Void 044",
+            seed: "In Void 044 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-044",
+            home: "elysium-void-044",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-045": {
+            name: "Resident of Void 045",
+            seed: "In Void 045 lives a silver surveyor who measures the gap between jade terraces.",
+            place: "elysium-void-045",
+            home: "elysium-void-045",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-007.webp",
+            tastes: {
+              likes: "A true measurement",
+              sore: "A survey abandoned halfway"
+            }
+          },
+          "elysium-frontier-resident-046": {
+            name: "Resident of Void 046",
+            seed: "In Void 046 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-046",
+            home: "elysium-void-046",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-047": {
+            name: "Resident of Void 047",
+            seed: "In Void 047 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-047",
+            home: "elysium-void-047",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-049": {
+            name: "Resident of Void 049",
+            seed: "In Void 049 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-049",
+            home: "elysium-void-049",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-050": {
+            name: "Resident of Void 050",
+            seed: "In Void 050 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-050",
+            home: "elysium-void-050",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-051": {
+            name: "Resident of Void 051",
+            seed: "In Void 051 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-051",
+            home: "elysium-void-051",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-052": {
+            name: "Resident of Void 052",
+            seed: "In Void 052 lives a silver surveyor who measures the gap between jade terraces.",
+            place: "elysium-void-052",
+            home: "elysium-void-052",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-007.webp",
+            tastes: {
+              likes: "A true measurement",
+              sore: "A survey abandoned halfway"
+            }
+          },
+          "elysium-frontier-resident-053": {
+            name: "Resident of Void 053",
+            seed: "In Void 053 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-053",
+            home: "elysium-void-053",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-055": {
+            name: "Resident of Void 055",
+            seed: "In Void 055 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-055",
+            home: "elysium-void-055",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-057": {
+            name: "Resident of Void 057",
+            seed: "In Void 057 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-057",
+            home: "elysium-void-057",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-058": {
+            name: "Resident of Void 058",
+            seed: "In Void 058 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-058",
+            home: "elysium-void-058",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-059": {
+            name: "Resident of Void 059",
+            seed: "In Void 059 lives a silver surveyor who measures the gap between jade terraces.",
+            place: "elysium-void-059",
+            home: "elysium-void-059",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-007.webp",
+            tastes: {
+              likes: "A true measurement",
+              sore: "A survey abandoned halfway"
+            }
+          },
+          "elysium-frontier-resident-062": {
+            name: "Resident of Void 062",
+            seed: "In Void 062 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-062",
+            home: "elysium-void-062",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-063": {
+            name: "Resident of Void 063",
+            seed: "In Void 063 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-063",
+            home: "elysium-void-063",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-065": {
+            name: "Resident of Void 065",
+            seed: "In Void 065 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-065",
+            home: "elysium-void-065",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-066": {
+            name: "Resident of Void 066",
+            seed: "In Void 066 lives a silver surveyor who measures the gap between jade terraces.",
+            place: "elysium-void-066",
+            home: "elysium-void-066",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-007.webp",
+            tastes: {
+              likes: "A true measurement",
+              sore: "A survey abandoned halfway"
+            }
+          },
+          "elysium-frontier-resident-067": {
+            name: "Resident of Void 067",
+            seed: "In Void 067 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-067",
+            home: "elysium-void-067",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-068": {
+            name: "Resident of Void 068",
+            seed: "In Void 068 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-068",
+            home: "elysium-void-068",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-069": {
+            name: "Resident of Void 069",
+            seed: "In Void 069 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-069",
+            home: "elysium-void-069",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-070": {
+            name: "Resident of Void 070",
+            seed: "In Void 070 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-070",
+            home: "elysium-void-070",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-071": {
+            name: "Resident of Void 071",
+            seed: "In Void 071 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-071",
+            home: "elysium-void-071",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-074": {
+            name: "Resident of Void 074",
+            seed: "In Void 074 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-074",
+            home: "elysium-void-074",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-075": {
+            name: "Resident of Void 075",
+            seed: "In Void 075 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-075",
+            home: "elysium-void-075",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-076": {
+            name: "Resident of Void 076",
+            seed: "In Void 076 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-076",
+            home: "elysium-void-076",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-077": {
+            name: "Resident of Void 077",
+            seed: "In Void 077 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-077",
+            home: "elysium-void-077",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-078": {
+            name: "Resident of Void 078",
+            seed: "In Void 078 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-078",
+            home: "elysium-void-078",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-079": {
+            name: "Resident of Void 079",
+            seed: "In Void 079 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-079",
+            home: "elysium-void-079",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-082": {
+            name: "Resident of Void 082",
+            seed: "In Void 082 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-082",
+            home: "elysium-void-082",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-083": {
+            name: "Resident of Void 083",
+            seed: "In Void 083 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-083",
+            home: "elysium-void-083",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-085": {
+            name: "Resident of Void 085",
+            seed: "In Void 085 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-085",
+            home: "elysium-void-085",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-086": {
+            name: "Resident of Void 086",
+            seed: "In Void 086 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-086",
+            home: "elysium-void-086",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-087": {
+            name: "Resident of Void 087",
+            seed: "In Void 087 lives a silver surveyor who measures the gap between jade terraces.",
+            place: "elysium-void-087",
+            home: "elysium-void-087",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-007.webp",
+            tastes: {
+              likes: "A true measurement",
+              sore: "A survey abandoned halfway"
+            }
+          },
+          "elysium-frontier-resident-089": {
+            name: "Resident of Void 089",
+            seed: "In Void 089 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-089",
+            home: "elysium-void-089",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-091": {
+            name: "Resident of Void 091",
+            seed: "In Void 091 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-091",
+            home: "elysium-void-091",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-092": {
+            name: "Resident of Void 092",
+            seed: "In Void 092 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-092",
+            home: "elysium-void-092",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
+          },
+          "elysium-frontier-resident-093": {
+            name: "Resident of Void 093",
+            seed: "In Void 093 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-093",
+            home: "elysium-void-093",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-094": {
+            name: "Resident of Void 094",
+            seed: "In Void 094 lives a silver surveyor who measures the gap between jade terraces.",
+            place: "elysium-void-094",
+            home: "elysium-void-094",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-007.webp",
+            tastes: {
+              likes: "A true measurement",
+              sore: "A survey abandoned halfway"
+            }
+          },
+          "elysium-frontier-resident-095": {
+            name: "Resident of Void 095",
+            seed: "In Void 095 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-095",
+            home: "elysium-void-095",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-097": {
+            name: "Resident of Void 097",
+            seed: "In Void 097 lives a silver listener who counts echoes on the steps of a well.",
+            place: "elysium-void-097",
+            home: "elysium-void-097",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-006.webp",
+            tastes: {
+              likes: "An echo heard to its end",
+              sore: "A note cut short"
+            }
+          },
+          "elysium-frontier-resident-098": {
+            name: "Resident of Void 098",
+            seed: "In Void 098 lives a silver weaver who keeps loose gold threads from tangling.",
+            place: "elysium-void-098",
+            home: "elysium-void-098",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-004.webp",
+            tastes: {
+              likes: "A thread tucked back into the weave",
+              sore: "A loose end pulled too far"
+            }
+          },
+          "elysium-frontier-resident-099": {
+            name: "Resident of Void 099",
+            seed: "In Void 099 lives a silver reader who follows one star through a row of mirrors.",
+            place: "elysium-void-099",
+            home: "elysium-void-099",
+            anchored: true,
+            standoffs: false,
+            portrait: "assets/elysium/resident-003.webp",
+            tastes: {
+              likes: "A clean reflection",
+              sore: "A mirror turned to the stone"
+            }
           }
         },
         items: {
@@ -26218,22 +27934,22 @@
           "elysium-ring-outer": {
             name: "Outer Sighting Stone",
             text: "A jade stone cut with the widest of three rings.",
-            persona: "A broad jade stone cut with the widest ring of the Still Observatory. Left on the ground in a numbered Void, it turns the outer dial to that number.",
-            holder: "elysium-observatory",
+            persona: "A broad jade stone cut with the widest ring of the Still Observatory. Set it down in Void 001 or a prime-numbered Void. Its room number multiplies the readings of the other two stones.",
+            holder: "elysium-void-002",
             art: "assets/elysium/ring-outer.webp"
           },
           "elysium-ring-middle": {
             name: "Middle Sighting Stone",
             text: "An indigo stone cut with the middle ring.",
-            persona: "An indigo stone cut with the middle ring of the Still Observatory. Left on the ground in a numbered Void, it turns the middle dial to that number.",
-            holder: "elysium-gold-spiral",
+            persona: "An indigo stone cut with the middle ring of the Still Observatory. Set it down in Void 001 or a prime-numbered Void. Its room number multiplies the readings of the other two stones.",
+            holder: "elysium-keystone-ledge",
             art: "assets/elysium/ring-middle.webp"
           },
           "elysium-ring-inner": {
             name: "Inner Sighting Stone",
             text: "A pale stone cut with the smallest ring.",
-            persona: "A pale stone cut with the smallest ring of the Still Observatory. Left on the ground in a numbered Void, it turns the inner dial to that number.",
-            holder: "elysium-keystone-ledge",
+            persona: "A pale stone cut with the smallest ring of the Still Observatory. Set it down in Void 001 or a prime-numbered Void. Its room number multiplies the readings of the other two stones.",
+            holder: "elysium-void-001",
             art: "assets/elysium/ring-inner.webp"
           },
           "elysium-claude-token": {
@@ -26277,6 +27993,482 @@
             holder: "elysium-qwen",
             home: "elysium-void-007",
             art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-010": {
+            name: "Jade Fold 010",
+            text: "A thin jade sheet creased into a little stair.",
+            persona: "A thin jade sheet creased into a little stair.",
+            holder: "elysium-void-010",
+            art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-011": {
+            name: "Loom Shuttle 011",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-011",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-012": {
+            name: "Twin Lens 012",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-012",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-014": {
+            name: "Loom Shuttle 014",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-014",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-015": {
+            name: "Twin Lens 015",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-015",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-017": {
+            name: "Jade Fold 017",
+            text: "A thin jade sheet creased into a little stair.",
+            persona: "A thin jade sheet creased into a little stair.",
+            holder: "elysium-void-017",
+            art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-018": {
+            name: "Loom Shuttle 018",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-018",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-020": {
+            name: "Sounding Ring 020",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-020",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-022": {
+            name: "Twin Lens 022",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-022",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-023": {
+            name: "Sounding Ring 023",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-023",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-025": {
+            name: "Loom Shuttle 025",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-025",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-026": {
+            name: "Twin Lens 026",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-026",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-027": {
+            name: "Sounding Ring 027",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-027",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-028": {
+            name: "Loom Shuttle 028",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-028",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-029": {
+            name: "Twin Lens 029",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-029",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-030": {
+            name: "Sounding Ring 030",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-030",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-031": {
+            name: "Jade Fold 031",
+            text: "A thin jade sheet creased into a little stair.",
+            persona: "A thin jade sheet creased into a little stair.",
+            holder: "elysium-void-031",
+            art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-033": {
+            name: "Twin Lens 033",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-033",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-034": {
+            name: "Sounding Ring 034",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-034",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-035": {
+            name: "Loom Shuttle 035",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-035",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-037": {
+            name: "Sounding Ring 037",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-037",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-038": {
+            name: "Jade Fold 038",
+            text: "A thin jade sheet creased into a little stair.",
+            persona: "A thin jade sheet creased into a little stair.",
+            holder: "elysium-void-038",
+            art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-039": {
+            name: "Loom Shuttle 039",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-039",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-041": {
+            name: "Sounding Ring 041",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-041",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-042": {
+            name: "Loom Shuttle 042",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-042",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-043": {
+            name: "Twin Lens 043",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-043",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-044": {
+            name: "Sounding Ring 044",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-044",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-045": {
+            name: "Jade Fold 045",
+            text: "A thin jade sheet creased into a little stair.",
+            persona: "A thin jade sheet creased into a little stair.",
+            holder: "elysium-void-045",
+            art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-046": {
+            name: "Loom Shuttle 046",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-046",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-047": {
+            name: "Twin Lens 047",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-047",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-049": {
+            name: "Loom Shuttle 049",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-049",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-050": {
+            name: "Twin Lens 050",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-050",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-051": {
+            name: "Sounding Ring 051",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-051",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-052": {
+            name: "Jade Fold 052",
+            text: "A thin jade sheet creased into a little stair.",
+            persona: "A thin jade sheet creased into a little stair.",
+            holder: "elysium-void-052",
+            art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-053": {
+            name: "Loom Shuttle 053",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-053",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-055": {
+            name: "Sounding Ring 055",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-055",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-057": {
+            name: "Twin Lens 057",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-057",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-058": {
+            name: "Sounding Ring 058",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-058",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-059": {
+            name: "Jade Fold 059",
+            text: "A thin jade sheet creased into a little stair.",
+            persona: "A thin jade sheet creased into a little stair.",
+            holder: "elysium-void-059",
+            art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-062": {
+            name: "Sounding Ring 062",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-062",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-063": {
+            name: "Loom Shuttle 063",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-063",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-065": {
+            name: "Sounding Ring 065",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-065",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-066": {
+            name: "Jade Fold 066",
+            text: "A thin jade sheet creased into a little stair.",
+            persona: "A thin jade sheet creased into a little stair.",
+            holder: "elysium-void-066",
+            art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-067": {
+            name: "Loom Shuttle 067",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-067",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-068": {
+            name: "Twin Lens 068",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-068",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-069": {
+            name: "Sounding Ring 069",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-069",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-070": {
+            name: "Loom Shuttle 070",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-070",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-071": {
+            name: "Twin Lens 071",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-071",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-074": {
+            name: "Loom Shuttle 074",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-074",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-075": {
+            name: "Twin Lens 075",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-075",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-076": {
+            name: "Sounding Ring 076",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-076",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-077": {
+            name: "Loom Shuttle 077",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-077",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-078": {
+            name: "Twin Lens 078",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-078",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-079": {
+            name: "Sounding Ring 079",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-079",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-082": {
+            name: "Twin Lens 082",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-082",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-083": {
+            name: "Sounding Ring 083",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-083",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-085": {
+            name: "Twin Lens 085",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-085",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-086": {
+            name: "Sounding Ring 086",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-086",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-087": {
+            name: "Jade Fold 087",
+            text: "A thin jade sheet creased into a little stair.",
+            persona: "A thin jade sheet creased into a little stair.",
+            holder: "elysium-void-087",
+            art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-089": {
+            name: "Twin Lens 089",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-089",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-091": {
+            name: "Loom Shuttle 091",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-091",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-092": {
+            name: "Twin Lens 092",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-092",
+            art: "assets/elysium/void-003-token.png"
+          },
+          "elysium-frontier-relic-093": {
+            name: "Sounding Ring 093",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-093",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-094": {
+            name: "Jade Fold 094",
+            text: "A thin jade sheet creased into a little stair.",
+            persona: "A thin jade sheet creased into a little stair.",
+            holder: "elysium-void-094",
+            art: "assets/elysium/void-007-token.png"
+          },
+          "elysium-frontier-relic-095": {
+            name: "Loom Shuttle 095",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-095",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-097": {
+            name: "Sounding Ring 097",
+            text: "A small indigo ring that answers a tap with a single low note.",
+            persona: "A small indigo ring that answers a tap with a single low note.",
+            holder: "elysium-void-097",
+            art: "assets/elysium/void-006-token.png"
+          },
+          "elysium-frontier-relic-098": {
+            name: "Loom Shuttle 098",
+            text: "A dark shuttle with a length of green thread wound around it.",
+            persona: "A dark shuttle with a length of green thread wound around it.",
+            holder: "elysium-void-098",
+            art: "assets/elysium/void-004-token.png"
+          },
+          "elysium-frontier-relic-099": {
+            name: "Twin Lens 099",
+            text: "Two silver lenses share a rim. Only one of them catches the light.",
+            persona: "Two silver lenses share a rim. Only one of them catches the light.",
+            holder: "elysium-void-099",
+            art: "assets/elysium/void-003-token.png"
           }
         },
         routes: [
@@ -26445,7 +28637,7 @@
             id: "elysium-first-address-at-void",
             subject: "elysium-resident",
             at: "elysium-void-001",
-            text: "The Silver Resident looks along the gold lines at last. \u201CThe rings in the observatory read outer, middle, inner. Each counts the Void where its stone lies on the ground. Rest the outer stone in Void 005, the middle in Void 003, and the inner here in Void 001. Once a filament opens, it stays lit.\u201D",
+            text: "The Silver Resident looks along the gold lines at last. \u201CLeave the stones on the ground in prime-numbered Voids. One also answers. The rings multiply their three numbers. One keeps the count steady. Leave two stones in Void 002 and one here to open Four. Five opens with it. Once a filament opens, it stays lit.\u201D",
             requires: [
               {
                 kind: "item_at",
@@ -26471,7 +28663,7 @@
             id: "elysium-first-address-at-spiral",
             subject: "elysium-resident",
             at: "elysium-gold-spiral",
-            text: "The Silver Resident watches the gold wind toward the observatory. \u201CThe rings in the observatory read outer, middle, inner. Each counts the Void where its stone lies on the ground. Rest the outer stone in Void 005, the middle in Void 003, and the inner in Void 001. Once a filament opens, it stays lit.\u201D",
+            text: "The Silver Resident watches the gold wind toward the observatory. \u201CLeave the stones on the ground in prime-numbered Voids. One also answers. The rings multiply their three numbers. One keeps the count steady. Leave two stones in Void 002 and one in Void 001 to open Four. Five opens with it. Once a filament opens, it stays lit.\u201D",
             requires: [
               {
                 kind: "item_at",
@@ -26497,7 +28689,7 @@
             id: "elysium-sum-address",
             subject: "elysium-coordinate-008",
             at: "elysium-void-008",
-            text: "The Sumkeeper draws a thread of three and a thread of five through the comb, and eight come out. \u201CLeave the outer stone in Void 005 and the middle in Void 003, and rest the inner here. The next filament leaves from this gallery.\u201D",
+            text: "The Sumkeeper lifts three threads from the first comb. \u201CTo find Nine, let Void 003 speak twice. Leave two stones there and one in Void 001. Look for the new filament on the jade steps of Void 007.\u201D",
             requires: [
               {
                 kind: "flag",
@@ -26518,7 +28710,7 @@
             id: "elysium-prime-spur",
             subject: "elysium-coordinate-008",
             at: "elysium-void-008",
-            text: "The Sumkeeper taps the comb below the sum. \u201CThis gallery has a second setting: thirty-two, six thousand five hundred and sixty-one, and five. Count the twos in the first for the outer stone, the threes in the second for the middle, and the fives in the last for the inner.\u201D",
+            text: "The Sumkeeper taps the empty groove beside the loom. \u201CPast Nine, start with ten. Follow the products in order. Each can light the next prime, where a stone can rest.\u201D",
             requires: [
               {
                 kind: "flag",
@@ -26544,7 +28736,7 @@
             id: "elysium-mirror-address",
             subject: "elysium-coordinate-013",
             at: "elysium-void-013",
-            text: "The Mirror Reader keeps both rails in view as the star crosses between them. \u201CFive and eight led here, and eight and thirteen lead on. Leave the outer stone in Void 005 and the inner in Void 008, and rest the middle here.\u201D",
+            text: "The Mirror Reader keeps both rails in view as the star crosses between them. \u201CThree times seven reaches the far stairs. Let Void 001 keep the third reading steady.\u201D",
             requires: [
               {
                 kind: "flag",
@@ -32421,7 +34613,7 @@
       return entityEnabled(world, world.actors[id].place, saved, lockView);
     return pack.release.places.includes(id) || pack.release.avatars.includes(id) || pack.release.items.includes(id);
   }
-  var routeOpen = (world, packId, r) => coordinateRouteDiscovered(world, r.from, r.to) || conditionsMet(world, packId, r.requires);
+  var routeOpen = (world, packId, r) => coordinateRouteState(world, r.from, r.to) ?? conditionsMet(world, packId, r.requires);
   var committedChoiceKeys = /* @__PURE__ */ new Map();
   function isChoiceCommitment(packId, key2) {
     const id = `${packId}:${key2}`;
@@ -34764,7 +36956,7 @@
     if (!e) return packOn(s, packIdOf(id));
     const pack = packDefinition(e.packId);
     const release = pack?.release;
-    return packOn(s, e.packId) && specialsAllow(s.packs?.[e.packId], pack, id) && !e.requires?.length && !e.appearsWhen?.length && !e.sealed && (!release || [release.places, release.avatars, release.items].some(
+    return packOn(s, e.packId) && coordinateEntityActive(s, id) && specialsAllow(s.packs?.[e.packId], pack, id) && !e.requires?.length && !e.appearsWhen?.length && !e.sealed && (!release || [release.places, release.avatars, release.items].some(
       (list) => list.includes(id)
     ));
   }
@@ -34840,8 +37032,8 @@
       return event.offer === "spread" && entry.verb === "give" && entry.accepted === true && Array.isArray(entry.gone) && entry.gone.includes(entry.itemId);
     return event.kind === "handover" && entry.verb === "accept" && entry.consequence === true;
   }
-  var numberOf2 = (id) => cardOf(id)?.number;
-  var isMiddle = (id) => Boolean(cardOf(id)) && id !== STARTER && numberOf2(id) !== WORLD;
+  var numberOf = (id) => cardOf(id)?.number;
+  var isMiddle = (id) => Boolean(cardOf(id)) && id !== STARTER && numberOf(id) !== WORLD;
   var numbered = (n) => deck.cards.find((card) => card.number === n)?.id;
   var sorted = (ids5) => [...new Set(ids5)].sort();
   var collect = (actor2, ids5) => actor2.upgrades = sorted([...actor2.upgrades || [], ...ids5]);
@@ -36019,6 +38211,7 @@
     if (!s || s.schema !== SAVE_SCHEMA)
       throw new Error("This save needs a fresh start.");
     const savedGreekRevision = s.packs?.["greek-drama"]?.revision;
+    const savedElysiumRevision = s.packs?.elysium?.revision;
     const reworked = new Set(
       packDefinitions.filter((p) => {
         const revision = s.packs?.[p.id]?.revision;
@@ -36105,6 +38298,12 @@
     }
     forgetPlaceCards(s, leftHome);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);
+    if (savedElysiumRevision < 8)
+      migrateElysiumFrontier(
+        s,
+        humanAvatarIds,
+        Object.keys(s.elysiumEncounters || {}).map((id) => packEntity(id)?.home)
+      );
     for (const [id, fact] of Object.entries(s?.knowledge?.facts || {})) {
       if (fact?.source?.kind !== "lane") continue;
       const text2 = laneText(id);
@@ -39974,6 +42173,9 @@
   var stems = new Map(
     portraits.flatMap((i) => i.actorIds.map((id) => [id, i.stem]))
   );
+  var portraitStems = new Map(
+    [...stems].filter(([id]) => packPeople[id]?.portrait).map(([id, stem]) => [packPeople[id].portrait, stem])
+  );
   var spearGuards = [
     "royal",
     "theban",
@@ -40318,14 +42520,14 @@
     const pack = packPlaces[id];
     const place = pack || places[id];
     if (!place?.backdrops || !(pack ? world?.packs : world?.actors)) return null;
-    const match2 = place.backdrops.find(
+    const match = place.backdrops.find(
       (b) => pack ? conditionsMet(
         world,
         pack.packId,
         b.requires
       ) : b.requires.every((c) => conditionMet(world, c, null))
     );
-    return match2 || null;
+    return match || null;
   }
   var baseBackdrop = (world, id) => packPlaces[id]?.backdrop || world?.actors && places[id]?.backdrop || null;
   function occupiedHomeScene(world, place, covered) {

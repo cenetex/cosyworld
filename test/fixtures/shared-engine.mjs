@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { newest } from "../../v2/scripts/rules-pins.mjs";
@@ -40,6 +41,7 @@ export const FORM_CURSES_SINCE = 339;
 export const WEAVERS_SINCE = 340;
 const HEIRLOOMS_SINCE = 333;
 const GUARD_SHIELDS_SINCE = 351;
+const PRIME_FRONTIER_SINCE = 353;
 const BOW_SINCE = 348;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
@@ -176,8 +178,19 @@ function separateRopes(content, packs) {
   delete content.files["v2/card-game/merged-items.json"]?.[old];
 }
 
+let historicalElysium;
+function restoreHistoricalElysium(packs) {
+  const index = packs.findIndex((pack) => pack.id === "elysium" && pack.revision > 7);
+  if (index < 0) return;
+  historicalElysium ??= JSON.parse(execFileSync("git", [
+    "show", "5d7bc9868059f62456f7c09a21fd697a735816bf:v2/card-game/packs.json",
+  ], { encoding: "utf8", maxBuffer: 64 << 20 })).packs.find((pack) => pack.id === "elysium");
+  packs[index] = structuredClone(historicalElysium);
+}
+
 export function contentFor(version, content = JSON.parse(read("content.json"))) {
   const packs = content.files["v2/card-game/packs.json"];
+  if (version < PRIME_FRONTIER_SINCE) restoreHistoricalElysium(packs.packs);
   if (version < 341) separateRopes(content, packs.packs);
   if (version < SOLAR_TEMPLE_SINCE) {
     packs.packs = packs.packs.filter((pack) => pack.id !== "solar-temple");

@@ -80,6 +80,7 @@ const files = [
   "merged-items.json",
   "merged-avatars.json",
   "world/elysium-coordinates.mjs",
+  "world/elysium-frontier.mjs",
   "authoring-account-tools.mjs",
   "authoring-seed-tools.mjs",
   "authoring-github-source.mjs",

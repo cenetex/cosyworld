@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { admitStore } from "./card-store-admission.mjs";
 import { compilePackSituations } from "./card-pack-situations.mjs";
+import { frontierPackContent } from "../card-game/world/elysium-frontier-content.mjs";
 import {
   packProblems,
   packWarnings,
@@ -56,7 +57,7 @@ const packs = sources.map(([id, source, bridge]) => {
   if (unknown.length)
     problems.push(`${id}: bridge has unknown fields ${unknown.join(", ")}`);
   return {
-    ...source,
+    ...(id === "elysium" ? frontierPackContent(source) : source),
     bridge: { id: bridgeId, description },
     ...joins,
   };

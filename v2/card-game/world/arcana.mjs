@@ -21,6 +21,7 @@ import {
 } from "../pack-registry.mjs";
 import { conditionMet, runHash } from "../pack-rules.mjs";
 import { specialsAllow } from "../pack-specials.mjs";
+import { coordinateEntityActive } from "./elysium-coordinates.mjs";
 import { nameOf, places, sanctuaries } from "./catalog.mjs";
 import {
   arcanaLevel,
@@ -177,6 +178,7 @@ function plain(s, id) {
   const release = pack?.release;
   return (
     packOn(s, e.packId) &&
+    coordinateEntityActive(s, id) &&
     specialsAllow(s.packs?.[e.packId], pack, id) &&
     !e.requires?.length &&
     !e.appearsWhen?.length &&

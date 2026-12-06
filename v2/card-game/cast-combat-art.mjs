@@ -1,12 +1,17 @@
 // Painted combat poses for the wider cast. Account aliases share their
 // identity's paintings; Oak's backdrop edits are not portrait sprites.
 import roster from "./assets/combat/cast-roster.json" with { type: "json" };
+import { packPeople } from "./rules.mjs";
 
 const portraits = roster.identities.filter(
   (i) => i.presentation !== "backdrop",
 );
 const stems = new Map(
   portraits.flatMap((i) => i.actorIds.map((id) => [id, i.stem])),
+);
+const portraitStems = new Map(
+  [...stems].filter(([id]) => packPeople[id]?.portrait)
+    .map(([id, stem]) => [packPeople[id].portrait, stem]),
 );
 export const spearGuards = [
   "royal",
@@ -30,7 +35,7 @@ export function castCombatStem(id, source) {
       (source?.endsWith(g.reference) ||
         source?.includes(`assets/combat/${g.stem}-`)),
   );
-  return armed?.stem ?? stems.get(id) ?? null;
+  return armed?.stem ?? stems.get(id) ?? portraitStems.get(packPeople[id]?.portrait) ?? null;
 }
 // Publish the landscape sources without selecting them as portrait sprites.
 export const castCombatAssets = [...roster.identities, ...spearGuards].flatMap(
