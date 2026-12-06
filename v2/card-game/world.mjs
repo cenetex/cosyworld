@@ -470,6 +470,7 @@ import { canSacrifice, giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { shadeOnly } from "./world/prophecy.mjs";
 import { buryOffers, buryShade, burialWithheld } from "./world/burial.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
+import { settleGuardShields, validGuardShields } from "./guard-shields.mjs";
 import { settleStops, unmetAt } from "./world/stops.mjs";
 const keepsForGood = (id) => forest.people[id]?.keepsForGood === true;
 export { boxOffer, lockedOffer, placeOffer, questOffers, residentOffer, residentOffers };
@@ -769,6 +770,8 @@ export function holdChoice(s, actor, choice) {
   settleGuards(s);
   settleStationExits(s);
   settleFateCards(s, before);
+  settleGuardShields(s, before);
+  settleGuards(s);
   validateWorld(s);
 }
 import {
@@ -2501,6 +2504,8 @@ export function play(
     settleAcademy(s, next);
     settleQuests(next);
     settleFateCards(next, s);
+    settleGuardShields(next, s);
+    settleGuards(next);
     validateWorld(next);
     return { ok: true, state: next };
   }
@@ -2527,6 +2532,8 @@ export function play(
     }
     next.revision += 1;
     settleFateCards(next, s);
+    settleGuardShields(next, s);
+    settleGuards(next);
     validateWorld(next);
     return { ok: true, state: next };
   }
@@ -2714,6 +2721,8 @@ export function play(
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
   settleFateCards(next, s);
+  settleGuardShields(next, s);
+  settleGuards(next);
   validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;
@@ -2751,6 +2760,7 @@ export function validateWorld(s) {
   )
     fail("turn");
   if (!validStationExitOrder(s, stationTargets)) fail("station-exits");
+  if (!validGuardShields(s)) fail("guard-shields");
   if (!validPondLampLoan(s)) fail("pond-lamp-loan");
   if (!validAcademy(s)) fail("academy");
   if (
@@ -3325,6 +3335,8 @@ export function decodeSave(text) {
          lamp.fuel !== lamp.fuelRooms * 4))
       throw new Error("Invalid saved lamp room fuel.");
     upgradeLoaded(s, installPacks);
+    settleGuardShields(s);
+    settleGuards(s);
     validateWorld(s);
   } catch (error) {
     // A save that cannot be read starts fresh; it never surfaces a crash.

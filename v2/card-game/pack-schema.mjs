@@ -53,6 +53,7 @@ export const SIGNAL_VERBS = [
 ];
 export const CONDITION_KINDS = [
   "academy_open",
+  "guard_ready",
   "sound",
   "light",
   "not",
@@ -877,6 +878,9 @@ export function packProblems(
       switch (c.kind) {
         case "academy_open":
           ok = keysOk(c, ["kind", "place"]) && owns(places, c.place) && academyRoom(c.place);
+          break;
+        case "guard_ready":
+          ok = keysOk(c, ["kind", "actor"]) && owns(avatars, c.actor);
           break;
         case "at_war": case "at_peace": ok = warConditionOk(pack, c); break;
         case "held":
