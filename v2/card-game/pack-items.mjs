@@ -205,6 +205,11 @@ export function settleCrafting(s, a, nameOf, log) {
 const weaving = lockedThings.filter((id) => packThings[id].locked.tool);
 const readyWeavers = (s) => weaving.filter((id) =>
   usedUp(s, id) && !gone(s, id) && entityActive(s, packThings[id].locked.by) && toolReady(s, id));
+export function wantsWeavingSupply(s, recipient, item) {
+  return weaving.some((id) => packThings[id].locked.by === recipient && usedUp(s, id) &&
+    !gone(s, id) && toolReady(s, id) &&
+    packThings[id].locked.consumes.some((expected) => itemTypeMatches(expected, item)));
+}
 function ambiguousWeave(s, id, weavers) {
   const lock = packThings[id].locked;
   return weavers.some((other) => other !== id && craftPlace(s, other) === craftPlace(s, id) &&

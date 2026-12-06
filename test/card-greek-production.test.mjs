@@ -80,7 +80,8 @@ describe("one Oil and one Linen", () => {
     t.act("wait");
     expect(at(t, WOOL)).toBe("vale");
     t.give(WOOL, DEIANEIRA);
-    back(t, LINEN, AWAY);
+    expect(used(t, LINEN)).toBe(false);
+    expect(t.s.log.findLast((e) => e.verb === "craft")).toMatchObject({ itemId: LINEN, locationId: AWAY, holderId: AWAY });
     back(t, WOOL, WOOL_HOME);
     expect(pack.items[WOOL].returnsTo).not.toContain(AWAY);
     expect(at(t, LOOM)).toBe("vale");
