@@ -1,6 +1,6 @@
 import { createWorld, legalActions, play, seedRun, validateWorld } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
-import { humanAvatarIds } from "../card-game/human-cast.mjs";
+import { fateAvatars, humanAvatarIds } from "../card-game/human-cast.mjs";
 import { levelOf } from "../card-game/want.mjs";
 import { levelTier } from "../card-game/level-tiers.mjs";
 import { residentForm } from "../card-game/world/forms.mjs";
@@ -20,7 +20,7 @@ const humans = new Set(humanAvatarIds);
 const openingCast = new Set([...humans, ...Object.keys(forest.initialState.actors)]);
 const openingItems = new Set([...Object.keys(forest.initialState.items), ...Object.keys(forest.opening.items)]);
 const thebes = packDefinition("greek-drama");
-const protectedIds = new Set([...openingCast, ...openingItems,
+const protectedIds = new Set([...openingCast, ...openingItems, ...fateAvatars.map((a) => a.id),
   ...[thebes.avatars, thebes.items || {}, thebes.places].flatMap(Object.keys)]);
 const thebesCast = Object.keys(thebes.avatars).filter((id) => !openingCast.has(id)).sort();
 const FATED = ["xp", "level", "form", "primed", "doom", "curses", "fateCards", "foretold", "exile"];
