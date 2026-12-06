@@ -151,11 +151,6 @@ impl Request {
 
     fn payload(&self) -> Value {
         let profile = &profiles()[&self.actor];
-        let avatar = crate::card_shared::cast()["avatars"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .find(|avatar| avatar["id"] == self.actor);
         let places: Vec<_> = self
             .places
             .iter()
@@ -172,7 +167,6 @@ impl Request {
                 "name": name(&self.actor),
                 "voice": profile["voice"],
                 "idiolect": profile["idiolect"],
-                "temperament": avatar.map(|entry| &entry["text"]),
             },
             "places": places,
         })
@@ -370,6 +364,7 @@ mod tests {
         assert_eq!(calls.len(), 1);
         let payload: Value = serde_json::from_str(&turn_of(&calls[0], "user")).unwrap();
         assert_eq!(payload["character"]["name"], "Vale");
+        assert!(!payload.to_string().contains("empty pockets"));
         assert_eq!(
             payload["places"],
             json!([{
