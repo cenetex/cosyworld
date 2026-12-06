@@ -1,4 +1,4 @@
-import { usedUp } from "../item-use.mjs";
+import { gone, usedUp } from "../item-use.mjs";
 import { weavingRecipes, weavingWorkOpen } from "./weaving-registry.mjs";
 import { entityActive, itemCopies, packThings } from "../pack-registry.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
@@ -20,7 +20,7 @@ const holds = (s, actor, item) =>
   itemCopies(item).some((id) => activeItem(s, id) && rootHolder(s, id) === actor);
 
 function bowWork(s) {
-  return s.actors[ODYSSEUS] && usedUp(s, STRUNG_BOW) &&
+  return s.actors[ODYSSEUS] && usedUp(s, STRUNG_BOW) && !gone(s, STRUNG_BOW) &&
     holds(s, ODYSSEUS, BOW);
 }
 
@@ -40,8 +40,7 @@ export function weavingGoal(s, actor) {
     if (input && (here === where || (weavingWant(previous) && previous.target === input)))
       return goal(s, "item", input);
     if (here === where) return null;
-    const carrier = rootHolder(s, tool);
-    return s.actors[carrier] ? goal(s, "person", carrier) : goal(s, "place", where);
+    return goal(s, "item", tool);
   }
   if (actor !== ODYSSEUS || !bowWork(s)) return null;
   if (activeItem(s, BOWSTRING))
@@ -59,9 +58,32 @@ export function weavingDelivery(s, actor, target, item) {
   return item === tool || consumes.some((input) => itemCopies(input).includes(item));
 }
 
+export function weavingOffer(s, actor, actions, expects) {
+  if (actor !== ODYSSEUS) return null;
+  const { tool } = packThings[BOWSTRING].locked;
+  const allows = (a) => a.kind === "give" && weavingDelivery(s, actor, a.target, a.item) && expects(s, a);
+  return actions.find((a) => a.item === tool && allows(a)) ?? actions.find(allows);
+}
+
 export function keepsWeavingInput(s, actor, id) {
   const output = makerOutputs().get(actor);
   if (!output || !weavingWorkOpen(s, output)) return false;
   const { tool, consumes } = packThings[output].locked;
   return tool === id || consumes.some((input) => itemCopies(input).includes(id));
+}
+
+// Only consider a new offstage plan when a work exchange is possible in this
+// room. Give mobile makers a regular chance between general world-life plays.
+export function localWeavingExchanges(s) {
+  return weavingActors().filter((id, slot) => {
+    const actor = s.actors[id], want = actor?.want;
+    if (s.turn % 6 !== slot || !weavingWant(want)) return false;
+    if (want.kind === "item" && weavingGoal(s, id)?.target === want.target)
+      return itemCopies(want.target).some((item) => activeItem(s, item) &&
+        rootHolder(s, item) !== id && itemPlace(s, item) === actor.place);
+    if (id !== ODYSSEUS || want.kind !== "person" || s.actors[want.target]?.place !== actor.place)
+      return false;
+    const { tool, consumes } = packThings[BOWSTRING].locked;
+    return [tool, ...consumes].some((item) => holds(s, id, item));
+  });
 }

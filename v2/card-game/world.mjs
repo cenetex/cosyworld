@@ -242,7 +242,7 @@ import {
   worldLife,
 } from "./resident-home.mjs";
 import { bedtime, residentAsleep, validSleep } from "./resident-sleep.mjs";
-import { keepsWeavingInput, weavingDelivery } from "./world/weaving-work.mjs";
+import { keepsWeavingInput, localWeavingExchanges, weavingOffer, weavingWant } from "./world/weaving-work.mjs";
 import {
   attending,
   dwellRule,
@@ -1419,7 +1419,8 @@ const OFFSTAGE_PLAYS = ["talk", "ask", "trade", "give", "take", "drop", "eat"];
 function lightPlays(s, round, acted) {
   if (!worldLife.on) return [];
   const daylightPlay = s.turn % DAYLIGHT_TURNS === 0;
-  const candidates = daylightPlay ? [...actorIds].sort() : localWatchExchanges(s);
+  const work = daylightPlay ? [] : localWeavingExchanges(s);
+  const candidates = daylightPlay ? [...actorIds].sort() : [...new Set([...localWatchExchanges(s), ...work])];
   if (!candidates.length) return [];
   const seen = new Set(
     actorIds
@@ -1441,7 +1442,7 @@ function lightPlays(s, round, acted) {
     const seq = s.eventSeq ?? s.log.length;
     offstage = true;
     try {
-      const action = daylightPlay ? plan(s, id).action : watchExchange(s, id, plannedActions(s, id), expects, standoffFor);
+      const action = daylightPlay || work.includes(id) ? plan(s, id).action : watchExchange(s, id, plannedActions(s, id), expects, standoffFor);
       if (!OFFSTAGE_PLAYS.includes(action?.kind)) continue;
       prepareResidentLamp(s, id);
       perform(s, action, round, [id, action.target].filter(Boolean));
@@ -1545,7 +1546,7 @@ function residentRound(s, acted) {
       open = Boolean(home) && entityActive(s, home);
     const sailsHome = transportPlace(here) && open && walksHome(s, id) && Boolean(homeRoute(s, here, home, id));
     const ashore = transportPlace(here) && !sailsHome && exits(s, here, id).find((p) => !transportPlace(p));
-    if (transportPlace(here) && !ashore && !sailsHome) continue;
+    if (transportPlace(here) && !ashore && !sailsHome && !weavingWant(a.want)) continue;
     if (!open) delete a.homeward;
     const goal = wantPlace(s, id), settled = dwelling(s, id), roams = wanders(s, id);
     if (roams && open) settleStay(s, id, home, goal);
@@ -1554,14 +1555,18 @@ function residentRound(s, acted) {
     let target = ashore || stop;
     if (!target && open && (!settled || bedtime(s, id)) && here !== home && walksHome(s, id))
       target = home;
-    if (!target && !settled && !held(s, id) && daytime && seeks(s, id))
+    if (!target && !settled && (weavingWant(a.want) || !held(s, id)) && daytime && seeks(s, id))
       target = goal;
     if (!target || target === here) continue;
     steps += 1;
     prepareResidentLamp(s, id, target);
     const step = (target === home ? sailingHome(() => stepToward(s, id, target, null)) : stepToward(s, id, target)).action;
+    if (step?.kind === "course" && weavingWant(a.want)) {
+      setCourse(s, here, step.target);
+      continue;
+    }
     const to = step?.kind === "move" ? step.target : null;
-    if (!to || (transportPlace(to) && target !== home)) { if (!to && roams) delete a.homeward; continue; }
+    if (!to || (transportPlace(to) && target !== home && !weavingWant(a.want))) { if (!to && roams) delete a.homeward; continue; }
     travel(s, id, to);
     if (to === home) delete a.homeward;
     if (roams && (to === goal || to === home)) startStay(s, id, to === home);
@@ -2301,7 +2306,7 @@ function wantPlan(s, actor) {
   }
   const exchange = watchExchange(s, actor, acts, expects, standoffFor);
   if (exchange) return { action: exchange };
-  const delivery = find("give", (a) => weavingDelivery(s, actor, a.target, a.item) && expects(s, a));
+  const delivery = weavingOffer(s, actor, acts, expects);
   if (delivery) return { action: delivery };
   const met = (want?.kind === "person" && want.step?.verb !== "attack" && s.actors[want.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want.target)) ||
     (want?.kind === "item" && want.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want)) === actor && s.actors[want.step.to]?.place === here && find("give", (a) => matchesWantedItem(want, a.item) && a.target === want.step.to && expects(s, a)));
@@ -2357,11 +2362,11 @@ function wantPlan(s, actor) {
   // A maker leaves what it makes for others to carry.
   if (want.kind === "item" && makerChoice(actor, want.target)) return idle();
   const go = (place) => {
-    if (settled || held(s, actor)) return idle();
+    if (settled || (!weavingWant(want) && held(s, actor))) return idle();
     if ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
       return drift();
     const step = stepToward(s, actor, place);
-    if (wanders(s, actor) && s.actors[actor].exile !== null && step.action?.kind === "move" && transportPlace(step.action.target))
+    if (!weavingWant(want) && wanders(s, actor) && s.actors[actor].exile !== null && step.action?.kind === "move" && transportPlace(step.action.target))
       return drift();
     const open = exits(s, here, actor).length;
     const key =
@@ -2624,7 +2629,9 @@ export function play(
   if (!rings.length)
     next.items.bell.ringing = Math.max(0, next.items.bell.ringing - 1);
   const cast = [actor, respondent, ...residents].filter(Boolean);
-  residentRound(next, [...cast, ...lightPlays(next, round, cast)]);
+  const offstage = lightPlays(next, round, cast);
+  if (offstage.length) settleWeavingWants(next);
+  residentRound(next, [...cast, ...offstage]);
   const stops = () => settleStops(next, {
     arrive: (id, to) =>
       addLog(next, "World", `${nameOf(id)} arrives.`, {
