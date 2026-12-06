@@ -81,6 +81,7 @@ const NO_INVITE = {
   "greek-polynices-shade": "The Shade is a night apparition at the Hollow.",
   "greek-helen-troy": "Troy Beach has no road out; Helen leaves it only by the ship to Lemnos.",
   "greek-menelaus-troy": "Troy Beach has no road out; Menelaus leaves it only by the ship to Lemnos.",
+  "greek-odysseus": "Lemnos has no road out; Odysseus leaves it only by ship.",
   "greek-colonus-keeper":
     "Oedipus awaits the daughters and Theseus at Colonus.",
   "greek-colonus-theseus": "Theseus receives the daughters at the grove.",
@@ -261,7 +262,6 @@ const FREED = {
   "greek-iphis": "ajax",
   "greek-ajax-tecmessa": "ajax",
   "greek-ajax-teucer": "ajax",
-  "greek-ajax-odysseus": "ajax",
 };
 const built = (make) => () => {
   lifeFor(false);

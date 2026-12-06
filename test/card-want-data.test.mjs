@@ -118,10 +118,6 @@ describe("want data", () => {
         target: "greek-olive-branch",
       },
       "greek-theseus": { kind: "person", target: "greek-aethra" },
-      "greek-story-sophocles-philoctetes-second": {
-        kind: "item",
-        target: "greek-spare-oar",
-      },
       "greek-story-sophocles-women-of-trachis-first": {
         kind: "place",
         target: "greek-trachis",
