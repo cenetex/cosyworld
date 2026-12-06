@@ -6,8 +6,6 @@ const FIRST_FRONTIER_ROOM = 10;
 function frontierGraph() {
   const numbers = new Set(), primes = new Set([2, 3, 5, 7]);
   const products = [], primeParents = new Map();
-  // Every prime factor of a composite is smaller than the composite, so a
-  // single ascending pass finds every chamber the stones can open.
   for (let number = FIRST_FRONTIER_ROOM; number <= MAX_FRONTIER_ROOM; number++) {
     let remainder = number, factors = 0;
     for (const prime of primes) {
@@ -88,8 +86,6 @@ const templates = [
 ];
 const art = (file) => `assets/elysium/${file}`;
 
-// Both the browser and the narrative service get the same stable card IDs.
-// The expedition unlocks these cards and their links through ordinary play.
 export function frontierPackContent(pack) {
   const places = { ...pack.places }, avatars = { ...pack.avatars }, items = { ...pack.items };
   for (const number of [...numbers].sort((a, b) => a - b)) {
@@ -131,8 +127,6 @@ export function frontierPackContent(pack) {
     places[a] = { ...places[a], exits: [...new Set([...places[a].exits, b])] };
     places[b] = { ...places[b], exits: [...new Set([...places[b].exits, a])] };
   }
-  // A composite can have two neighbors on the main path and one prime spur.
-  // The authored path through the Observatory still leads to 013, 019 and 021.
   let previous = 9;
   for (const product of products) {
     if (Object.hasOwn(pack.places, voidRoom(product))) continue;

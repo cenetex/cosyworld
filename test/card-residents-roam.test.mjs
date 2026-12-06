@@ -44,10 +44,8 @@ const COORDINATE_RESIDENTS = [
   "elysium-coordinate-019",
   "elysium-coordinate-021",
 ];
-const deepResidents = [
-  ...COORDINATE_RESIDENTS,
-  ...Object.keys(packPeople).filter((id) => id.startsWith("elysium-frontier-resident-")),
-];
+const generatedResidents = Object.keys(packPeople).filter((id) => id.startsWith("elysium-frontier-resident-"));
+const deepResidents = [...COORDINATE_RESIDENTS, ...generatedResidents];
 const voidResidents = [...ELYSIUM_MODEL_IDS, ...deepResidents];
 
 // Residents who are not offered Invite (Oak and the Badger because they stay
@@ -97,7 +95,7 @@ const NO_INVITE = {
       "The resident stays in its Void until its portrait is ready.",
     ]),
   ),
-  ...Object.fromEntries(deepResidents.map((id) => [id, "The resident keeps its chamber."])),
+  ...Object.fromEntries(generatedResidents.map((id) => [id, "The resident keeps its chamber."])),
   boardyai: "Boardy's parlour has no way out; he visits by his own calls.",
   listener: "The Listener never leaves its box; it rolls between its stops alone.",
 };

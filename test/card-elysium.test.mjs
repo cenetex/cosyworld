@@ -90,8 +90,10 @@ it("opens Void 001 only to the traveler with the Wayfinder in hand at night", ()
   expect(s.actors.vale.place).toBe(voidNode);
   expect(s.turn).toBe(DAYLIGHT_TURNS * 2);
   expect(moves(s)).not.toContain("pond");
-  for (const number of [2, 3, 4, 7, 6, 5, 3, 2])
-    s = act(s, "move", id(`void-00${number}`));
+  s = act(act(s, "move", exitNode), "move", id("void-003"));
+  for (const number of [4, 5, 6, 7])
+    expect(moves(s)).not.toContain(id(`void-00${number}`));
+  expect(act(s, "move", exitNode).actors.vale.place).toBe(exitNode);
 });
 
 it("uses a night crossing from the Pond without reopening its retired filament", () => {
