@@ -3,7 +3,7 @@ import { createPreferredLocationsView } from "../v2/card-game/preferred-location
 
 afterEach(() => vi.unstubAllGlobals());
 it("reclamps an expanding awake portrait and releases departed figures", () => {
-  let pending, resize;
+  let pending, resize, loaded;
   const observed = new Set();
   vi.stubGlobal("requestAnimationFrame", (fn) => {
     pending = fn;
@@ -33,6 +33,7 @@ it("reclamps an expanding awake portrait and releases departed figures", () => {
   };
   const element = (rect) => ({
     style: { setProperty() {}, getPropertyValue: () => "0.5" },
+    addEventListener: (name, fn) => { if (name === "load") loaded = fn; },
     getBoundingClientRect: () => rect,
   });
   const stage = element(box),
@@ -116,6 +117,35 @@ it("reclamps an expanding awake portrait and releases departed figures", () => {
   resize();
   pending();
   headsClear();
+  box.width = box.right = 844;
+  box.height = box.bottom = 390;
+  dockBox.top = dialogueBox.top = 255;
+  height = 310;
+  let opaqueTop = 0;
+  figure.dataset.pose = "sleep";
+  figure.querySelector = () => ({
+    naturalWidth: 1024, naturalHeight: 1536,
+    style: { getPropertyValue: () => String(opaqueTop) },
+  });
+  cast.children = [figure];
+  const sleepSpot = () => show([{ id: figure.dataset.avatar, paintedSpot: [50, 98, 1] }]);
+  sleepSpot();
+  pending();
+  expect(box.bottom - parseFloat(figure.style.bottom)).toBeGreaterThan(dialogueBox.top);
+  opaqueTop = 0.39;
+  loaded();
+  pending();
+  const canvasTop = box.bottom - parseFloat(figure.style.bottom) - height;
+  expect(canvasTop).toBeLessThan(0);
+  expect(canvasTop + opaqueTop * height).toBeGreaterThanOrEqual(box.top);
+  expect(box.bottom - parseFloat(figure.style.bottom)).toBeLessThan(dialogueBox.top);
+  const fullMax = parseFloat(figure.style.maxHeight), fullMin = parseFloat(figure.style.minHeight);
+  figure.dataset.avatar = "fate-blind";
+  height /= 2;
+  sleepSpot();
+  pending();
+  expect(parseFloat(figure.style.maxHeight)).toBe(fullMax / 2);
+  expect(parseFloat(figure.style.minHeight)).toBe(fullMin / 2);
   figure.parentElement = null;
   cast.children = [];
   show([]);
@@ -134,7 +164,7 @@ it("keeps an authored landmark in view while still centering unframed cast", () 
     getBoundingClientRect: () => rect,
   };
   const art = { getBoundingClientRect: () => ({ ...rect, width: 1500 }) };
-  const cast = { children: [], getBoundingClientRect: () => rect };
+  const cast = { children: [], addEventListener() {}, getBoundingClientRect: () => rect };
   const show = createPreferredLocationsView(stage, art, cast);
   const actors = [{ id: "vale", paintedSpot: [30, 80, 1] }];
   show(actors, { x: 70, y: 50 });

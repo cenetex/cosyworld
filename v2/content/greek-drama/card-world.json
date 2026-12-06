@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 94,
+  "revision": 95,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1573,7 +1573,7 @@
         "likes": "A well-chosen comparison",
         "sore": "Taking a familiar appearance for an explanation"
       },
-      "portrait": "assets/greek-drama/academy-plato.webp"
+      "portrait": "assets/greek-drama/greek-academy-plato-neutral.webp"
     },
     "greek-academy-aristotle": {
       "name": "Aristotle",
@@ -1585,7 +1585,7 @@
         "likes": "Careful observations of the particular case",
         "sore": "A rule based on just one example"
       },
-      "portrait": "assets/greek-drama/academy-aristotle.webp"
+      "portrait": "assets/greek-drama/greek-academy-aristotle-neutral.webp"
     },
     "greek-antigone": {
       "name": "Antigone",

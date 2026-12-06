@@ -21,6 +21,7 @@ const painted = new Set([
   "moth",
   "keeper",
   "greek-tiresias",
+  "greek-colonus-keeper",
   ...roster.identities
     .filter((identity) => identity.presentation !== "backdrop")
     .flatMap((identity) => identity.actorIds),
@@ -80,8 +81,8 @@ describe("combat art on the current stage", () => {
             existsSync(new URL(`../v2/card-game/${stage}`, import.meta.url)),
           ).toBe(true);
           const native = nativePortraitFacing(result);
-          expect(native).toMatch(/^(left|right)$/u);
-          expect(flipStagePortrait(result, facing)).toBe(native !== facing);
+          expect(native).toMatch(/^(left|right|front)$/u);
+          expect(flipStagePortrait(result, facing)).toBe(native !== "front" && native !== facing);
           expect(portraitFraming(result)).toBe("wide");
         }
   });
@@ -114,36 +115,16 @@ describe("combat art on the current stage", () => {
     expect(combatPortrait("vale", "walk", "vale.png", "right")).toBeNull();
   });
   it.each(["rati", "raven"])(
-    "keeps RatiRadio %s on its approved portrait through unpainted combat poses",
+    "selects RatiRadio %s's own painted combat poses",
     async (name) => {
       const id = `ratiradio-${name}`;
       const source = `./assets/ratiradio/${name}.webp`;
-      const image = {
-        src: source,
-        dataset: { source, flip: "false" },
-        getAttribute: () => source,
-        style: { removeProperty() {} },
-      };
-      const figure = {
-        dataset: {
-          facing: "left",
-          flip: "false",
-          pose: "idle",
-          framing: "standard",
-        },
-        querySelector: () => image,
-      };
-      const portraits = createCombatPortraits(() => figure);
-      await portraits.prepare([{ actorId: id, targetId: id, kind: "attack" }]);
-      for (const pose of ["attack", "hit", "guard", "beaten"]) {
-        portraits.pose(id, pose);
-        expect(image.src).toBe(source);
-        expect(image.dataset.source).toBe(source);
-        expect(image.dataset.flip).toBe("false");
-        expect(figure.dataset.combatArt).toBeUndefined();
+      for (const pose of ["attack", "hit", "guard"]) {
+        const file = `./assets/combat/${id}-${pose}.webp`;
+        expect(combatPortrait(id, pose, source, "left")).toBe(file);
+        expect(combatPortrait(id, pose, file, "right")).toBe(file);
+        expect(variants.images[file.slice(2)].stage).toBeTruthy();
       }
-      portraits.restore();
-      expect(image.src).toBe(source);
     },
   );
   it("keeps the original portrait when a registered stage image is missing", () => {

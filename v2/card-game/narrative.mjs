@@ -10,7 +10,6 @@ import {
 import { betweenUs } from "./between-us.mjs";
 import { perception } from "./perception.mjs";
 import { battleEvents, battleFacts } from "./battle-context.mjs";
-import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodFact } from "./mood.mjs";
 
 const SENSES = ["blind"];
@@ -32,7 +31,7 @@ function refusalFact(played) {
 
 // Capture the resolved turn separately from wishes and remembered speech.
 export function turnOutcome(world) {
-  const hand = (id) => sleepingPortrait(world, id) ? null : heldItem(world, id);
+  const hand = (id) => world.actors[id]?.sleeping ? null : heldItem(world, id);
   const events = world.log.filter(
     (entry) => entry.turn === world.turn && !entry.generated,
   );
@@ -192,7 +191,7 @@ function visibleItem(world, observer, item, location) {
   const here = world.actors[observer]?.place ?? location;
   const owner = rootHolder(world, item);
   return itemPlace(world, item) === here && (owner === observer || owner === here ||
-    (!sleepingPortrait(world, owner) && world.items[item].holder === owner && heldItem(world, owner) === item));
+    (!world.actors[owner]?.sleeping && world.items[item].holder === owner && heldItem(world, owner) === item));
 }
 
 // A resident knows its own answer, not someone else's private inventory.
@@ -203,7 +202,7 @@ function exchangeFacts(world, speaker, played) {
     !world.actors[partner] || partner === speaker ||
     world.actors[partner].place !== here ||
     controlledByHuman(world, speaker) || residentAvatar(world, speaker) ||
-    sleepingPortrait(world, speaker) || sleepingPortrait(world, partner)
+    world.actors[speaker]?.sleeping || world.actors[partner]?.sleeping
   ) return [];
   const owned = carried(world, speaker).filter(
     (item) => world.items[item].holder === speaker && entityActive(world, item),
