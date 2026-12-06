@@ -79,7 +79,7 @@ it("relieves the Danaid at a retired road post and keeps her relationships", asy
   expect(loaded.routeKnowledge[rhapsode]).not.toContainEqual(formerSpur);
   expect(loaded.actors[danaid].trust.vale).toBe(2);
   expect(loaded.actors[danaid].guarding).toBeUndefined();
-  expect(loaded.actors["greek-argive-guard"].place).toBe("greek-argolid-road");
+  expect(loaded.actors["greek-argive-guard"].place).toBe("greek-argos-sanctuary");
   expect(loaded.actors["greek-argive-guard"].guarding).toBeUndefined();
   for (const { guard } of Object.values(packDefinition(greek).factions))
     expect(loaded.actors[guard]).toBeDefined();
