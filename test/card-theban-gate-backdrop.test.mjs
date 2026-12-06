@@ -85,7 +85,7 @@ describe("the Theban City Gate backdrop", () => {
     }
   });
 
-  it("recognizes authored lighting without revealing an unseen night sign", () => {
+  it("recognizes authored lighting while an item condition hides a night painting", () => {
     const place = packPlaces["willows-thicket"];
     const previous = place.backdrops;
     try {
@@ -94,7 +94,7 @@ describe("the Theban City Gate backdrop", () => {
           backdrop: "assets/willows/thicket-night.webp",
           requires: [
             { kind: "any", conditions: [{ kind: "daylight", phase: "night" }] },
-            { kind: "flag", key: "willows-shapes-seen", value: true },
+            { kind: "item_at", item: "willows-rope", place: "willows-thicket" },
           ],
         },
       ];
@@ -106,7 +106,7 @@ describe("the Theban City Gate backdrop", () => {
       expect(backdrop("willows-thicket", s)).toBe(
         "./assets/willows/thicket.webp",
       );
-      s.packs.willows.flags["willows-shapes-seen"] = true;
+      s.items["willows-rope"].holder = "willows-thicket";
       expect(backdrop("willows-thicket", s)).toBe(
         "./assets/willows/thicket-night.webp",
       );

@@ -79,6 +79,7 @@
       "to": "pond",
       "travelers": "any",
       "travel": "downriver in the mended canoe",
+      "sealed": {},
       "requires": [
         {
           "kind": "item_at",

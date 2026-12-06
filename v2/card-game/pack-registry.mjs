@@ -1125,11 +1125,11 @@ export function packNarration(world, id) {
   const pack = packDefinition(e.packId),
     state = packState(world, e.packId);
   if (!state || pack.places?.[id]?.voice === undefined) return [];
-  const count = (pack.choices || []).filter(
-    (c) =>
-      owns(state.receipts, c.id) &&
-      c.effects.every((effect) => effect.kind === "set_flag"),
-  ).length;
+  const discoveries = (pack.choices || []).filter((c) =>
+    c.effects.length && c.effects.every((effect) => effect.kind === "set_flag"),
+  );
+  if (!discoveries.length) return [];
+  const count = discoveries.filter((c) => owns(state.receipts, c.id)).length;
   return [`Discoveries recorded so far: ${count}.`];
 }
 export function packSceneFacts(world, location, known = () => true) {
