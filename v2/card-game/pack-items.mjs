@@ -90,17 +90,26 @@ export function consume(s, id) {
 const lockedThings = Object.keys(packThings)
   .filter((id) => packThings[id].locked)
   .sort();
+export const craftPlace = (s, id) => {
+  const thing = packThings[id];
+  return thing.locked?.tool ? s.actors[thing.locked.by]?.place : thing.home;
+};
+const placeOf = (s, id) => s.actors[rootOf(s, id)]?.place ?? rootOf(s, id);
+export const toolReady = (s, id) => {
+  const tool = packThings[id].locked.tool;
+  return !tool || (s.items[tool] && entityActive(s, tool) && placeOf(s, tool) === craftPlace(s, id));
+};
 // A crafted thing still locked at its home, waiting for its maker.
 export const lockedAt = (s, place) =>
   lockedThings.filter(
     (id) =>
       usedUp(s, id) &&
-      packThings[id].home === place &&
+      craftPlace(s, id) === place &&
       entityActive(s, packThings[id].locked.by),
   );
 
 export function craftSupplies(s, id, offered) {
-  const { home, locked } = packThings[id];
+  const { locked } = packThings[id], home = craftPlace(s, id);
   const slots = locked.consumes.map((expected) => {
     const copies = itemCopies(expected).filter(
       (copy) =>
@@ -150,8 +159,9 @@ export function placeCraftOutput(world, action) {
 // At its home, a recipe consumes the final offered input once all supplies
 // are ready. An NPC accepts gifts or Drops; a place recipe requires a Drop.
 export function settleCrafting(s, a, nameOf, log) {
+  const weavers = readyWeavers(s);
   for (const id of lockedThings) {
-    const { home, locked } = packThings[id],
+    const { locked } = packThings[id], home = craftPlace(s, id),
       placeMaker = Boolean(packPlaces[locked.by] && locked.by === home),
       maker = s.actors[locked.by];
     if (!usedUp(s, id) || (!placeMaker && (!maker || maker.place !== home))) continue;
@@ -160,7 +170,8 @@ export function settleCrafting(s, a, nameOf, log) {
       ((!placeMaker && ["give", "trade"].includes(a.kind) && a.target === locked.by) ||
         (a.kind === "drop" && a.target === home)) &&
       locked.consumes.some((expected) => itemTypeMatches(expected, a.item));
-    if (!handed || !entityActive(s, locked.by)) continue;
+    if (!handed || !entityActive(s, locked.by) || !toolReady(s, id)) continue;
+    if (locked.tool && a.kind === "drop" && ambiguousWeave(s, id, weavers)) continue;
     const consumedIds = craftSupplies(s, id, a.item).map(
       (slot) => slot.selected,
     );
@@ -173,8 +184,13 @@ export function settleCrafting(s, a, nameOf, log) {
     for (const copy of consumedIds) consume(s, copy);
     const used = consumedIds.map((copy) => the(nameOf(copy)));
     const performer = placeMaker ? a.actor : locked.by;
+    const words = locked.tool
+      ? `${nameOf(performer)} weaves ${the(nameOf(id))} on ${the(nameOf(locked.tool))}.`
+      : id === "willows-paddle"
+        ? `${nameOf(performer)} frees ${the(nameOf(id))} with ${used[0]}.`
+        : `${nameOf(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf(home)}` : ""}. ${capital(the(nameOf(id)))} is ready.`;
     log(
-      `${nameOf(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf(home)}` : ""}. ${capital(the(nameOf(id)))} is ready.`,
+      words,
       home,
       {
         actorId: performer,
@@ -186,19 +202,32 @@ export function settleCrafting(s, a, nameOf, log) {
   }
 }
 
+const weaving = lockedThings.filter((id) => packThings[id].locked.tool);
+const readyWeavers = (s) => weaving.filter((id) =>
+  usedUp(s, id) && !gone(s, id) && entityActive(s, packThings[id].locked.by) && toolReady(s, id));
+function ambiguousWeave(s, id, weavers) {
+  const lock = packThings[id].locked;
+  return weavers.some((other) => other !== id && craftPlace(s, other) === craftPlace(s, id) &&
+    packThings[other].locked.consumes.some((item) => lock.consumes.includes(item)));
+}
+
 export function settleReadyCrafts(s, nameOf, log) {
+  const weavers = readyWeavers(s);
   for (const id of lockedThings) {
-    const { home, locked } = packThings[id];
+    const { locked } = packThings[id], home = craftPlace(s, id);
     if (!home || !usedUp(s, id) || s.actors[locked.by]?.place !== home ||
         !entityActive(s, locked.by)) continue;
     if (isWineStock(id) && !wineProductionReady(s)) continue;
     const consumedIds = craftSupplies(s, id).map((slot) => slot.selected);
+    if (locked.tool && (!weavers.includes(id) || (ambiguousWeave(s, id, weavers) &&
+      !consumedIds.every((copy) => copy && rootOf(s, copy) === locked.by)))) continue;
     if (consumedIds.some((copy) => !copy || rootOf(s, copy) === packThings[copy].home) ||
         !tryBack(s, id, home)) continue;
     for (const copy of consumedIds) consume(s, copy);
     const used = consumedIds.map((copy) => the(nameOf(copy)));
     log(
-      `${nameOf(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the(nameOf(id)))} is ready.`,
+      locked.tool ? `${nameOf(locked.by)} weaves ${the(nameOf(id))} on ${the(nameOf(locked.tool))}.` :
+        `${nameOf(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the(nameOf(id)))} is ready.`,
       home,
     );
   }
@@ -357,7 +386,6 @@ export function returnRawHome(s) {
   return back;
 }
 
-const placeOf = (s, id) => s.actors[rootOf(s, id)]?.place ?? rootOf(s, id);
 export function settleItemMakers(s, nameOf, log) {
   for (const id of lockedThings) {
     const { by, consumes } = packThings[id].locked;

@@ -127,6 +127,10 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
   for (const pack of packs.packs) {
     for (const item of Object.values(pack.items || {})) {
+      if (version < 339 && item.locked?.tool) {
+        if (item.name === "Linen") item.locked = { by: item.locked.tool, consumes: item.locked.consumes };
+        else delete item.locked;
+      }
       for (const [field, since] of Object.entries(PACK_ITEM_FIELD_SINCE))
         if (version < since) delete item[field];
       if (version < PLACE_CRAFTING_SINCE && PRESS_MAKERS[item.locked?.by])

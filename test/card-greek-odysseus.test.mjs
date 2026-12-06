@@ -43,7 +43,7 @@ describe("Odysseus, the exiled heir", () => {
 });
 
 describe("the sea scatters his heirloom", () => {
-  it("takes each piece off the deck, and the scattered Loom still weaves Linen where it lands", () => {
+  it("scatters the Loom and lets Deianeira weave where it lands", () => {
     const s = greekStart();
     for (const id of [LOOM, BOW, STRING]) s.items[id].holder = SCYLLA;
     const t = traveler(reload(s)).act("wait");
@@ -56,6 +56,9 @@ describe("the sea scatters his heirloom", () => {
     t.s.items[WOOL].holder = landed;
     t.s.usedUp = [...new Set([...t.s.usedUp, LINEN])].sort();
     t.s = reload(t.s);
+    t.act("wait");
+    expect(t.s.usedUp).toContain(LINEN);
+    t.s.actors["greek-story-sophocles-women-of-trachis-first"].place = landed;
     t.act("wait");
     expect(t.s.usedUp).not.toContain(LINEN);
     expect(t.s.items[LINEN].holder).toBe(landed);

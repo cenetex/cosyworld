@@ -984,7 +984,7 @@ export function packProblems(
         case "holding":
           ok =
             keysOk(c, ["kind", "item", "actor", "role"]) &&
-            (owns(items, c.item) || hub.items.includes(c.item)) &&
+            (owns(items, c.item) || hub.items.includes(c.item) || mountedItems.includes(c.item)) &&
             (c.role === undefined
               ? c.actor === hub.player || owns(avatars, c.actor)
               : c.role === "actor" && c.actor === undefined);
@@ -1456,7 +1456,7 @@ export function packProblems(
         flags.add(e.key);
       }
       if (["place_item", "fetch_item"].includes(e.kind))
-        valid = itemPlacementEffect(items, places, avatars, hub.player, c, e);
+        valid = itemPlacementEffect(items, places, avatars, hub.player, c, e, mountedItems);
       // A meeting hides one of the pack's things somewhere in the world.
       if (e.kind === "hide_item")
         valid =
@@ -1484,7 +1484,7 @@ export function packProblems(
       if (e.kind === "retire_item")
         valid =
           keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) &&
-          (owns(items, e.item) || hub.items.includes(e.item)) &&
+          (owns(items, e.item) || hub.items.includes(e.item) || (c.on === "give" && mountedItems.includes(e.item))) &&
           (e.forGood === undefined ||
             (e.forGood === true &&
               e.waitAtHome === undefined &&
@@ -2025,7 +2025,7 @@ export function packProblems(
   for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
     requirements(kit?.requires, `kit ${kit?.id} requires`);
   checkedConditions.forEach(verifyRefs);
-  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || []), ...bookProblems(pack));
+  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || [], mountedItems), ...bookProblems(pack));
   return problems;
 }
 
