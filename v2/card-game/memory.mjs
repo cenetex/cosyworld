@@ -1,4 +1,7 @@
+import { isLegacyElysiumLine } from "./elysium-models.mjs";
+import { nativeDisclosure, safeId } from "./knowledge.mjs";
 import { validLearning } from "./learning.mjs";
+import { isArcanum } from "./world/arcana-record.mjs";
 import baseProfiles from "./entity-profiles.json" with { type: "json" };
 import { packProfiles } from "./pack-registry.mjs";
 
@@ -7,6 +10,8 @@ export const newMemories = () =>
   Object.fromEntries(Object.keys(profiles).map((id) => [id, { text: null, turn: null }]));
 
 export const PLACE_MEMORY_LIMIT = 24;
+export const RECENT_PLACE_DEEDS = 8;
+const PLACE_DIALOGUE_LIMIT = 16;
 export const RECALL_LIMIT = 6;
 const MENTION_LIMIT = 24;
 const WITNESS_LIMIT = 128;
@@ -36,7 +41,83 @@ function mentionsOf(entry) {
   return [...new Set(ids)].filter((id) => profiles[id] && id !== entry.locationId).slice(0, MENTION_LIMIT);
 }
 
+// A saved marker can name a clue only when the recorded fact supports it.
+function disclosureOf(world, entry, audience) {
+  const id = entry.disclosedFactId;
+  const fact = safeId(id) && world.knowledge?.facts?.[id];
+  if (!fact) return null;
+  if (!entry.generated) return fact.text === entry.text ? id : null;
+  return audience.some((actor) => {
+    const memory = world.knowledge.known?.[actor]?.[id];
+    return memory?.kind === "heard" && memory.teller === entry.actorId && memory.learnedTurn === entry.turn;
+  }) ? id : null;
+}
+
+// Keep the audience at the time words were spoken. A disclosure can be
+// private even when other characters appear in the room's cast.
+function rememberDialogue(world, entry, places, recoverShared = false) {
+  if (entry?.kind !== "dialogue" || entry.silent || entry.migration ||
+    (!entry.generated && !nativeDisclosure(entry)) ||
+    profiles[entry.locationId]?.kind !== "location" || isLegacyElysiumLine(entry) ||
+    (entry.generated && dreamAt(world, entry.actorId, entry.turn)?.card)) return;
+  const audience = entry.witnesses ?? entry.cast;
+  if (!Array.isArray(audience)) return;
+  let hearers = audience.filter((id) => profiles[id]?.kind === "avatar");
+  if (recoverShared) {
+    // A released seat can have old log lines but no lived memory of that
+    // turn. Its surviving witness record confirms the avatar still knows it.
+    const records = world.placeMemory?.[entry.locationId];
+    if (!Array.isArray(records)) return;
+    hearers = hearers.filter((id) => records.some((r) => r?.turn === entry.turn && Array.isArray(r.witnesses) && r.witnesses.includes(id)));
+  }
+  const line = {
+    seq: entry.seq, turn: entry.turn, actorId: entry.actorId, text: entry.text,
+    generated: !!entry.generated, witnesses: [...new Set(hearers)].slice(0, WITNESS_LIMIT),
+  };
+  const factId = disclosureOf(world, entry, line.witnesses);
+  if (factId) line.disclosedFactId = factId;
+  if (!validDialogue(world, line)) return;
+  const records = (places[entry.locationId] ??= []);
+  if (records.some((r) => r.seq === entry.seq)) return;
+  records.push(line);
+  if (records.length > PLACE_DIALOGUE_LIMIT) records.shift();
+}
+
+function dialogueFromLog(world) {
+  const places = {};
+  for (const entry of Array.isArray(world.log) ? world.log : [])
+    rememberDialogue(world, entry, places, world.sharedVersion === 1);
+  return places;
+}
+
+export function witnessedDialogue(world, actor) {
+  // Older shared projections may still expose just the committed log.
+  const places = world.placeDialogue ?? dialogueFromLog(world);
+  return Object.entries(places).flatMap(([place, records]) =>
+    records.filter((line) => line.witnesses.includes(actor))
+      .map((line) => ({ ...line, place, kind: "dialogue", witnesses: [actor] })));
+}
+
+function validDialogue(world, line) {
+  return line && typeof line === "object" &&
+    Object.keys(line).length === (line.disclosedFactId === undefined ? 6 : 7) &&
+    (line.disclosedFactId === undefined || safeId(line.disclosedFactId)) &&
+    profiles[line.actorId]?.kind === "avatar" && typeof line.generated === "boolean" &&
+    Number.isSafeInteger(line.seq) && line.seq > 0 && line.seq <= world.eventSeq &&
+    Number.isSafeInteger(line.turn) && line.turn >= 0 && line.turn <= world.turn &&
+    typeof line.text === "string" && !!line.text.trim() && line.text.length <= 600 &&
+    !/[\u0000-\u001f\u007f]/u.test(line.text) && !/^(?:…|\.{3})$/u.test(line.text.trim()) &&
+    Array.isArray(line.witnesses) && line.witnesses.length > 0 && line.witnesses.length <= WITNESS_LIMIT &&
+    new Set(line.witnesses).size === line.witnesses.length &&
+    line.witnesses.every((id) => profiles[id]?.kind === "avatar");
+}
+
 export function rememberEvent(world, entry) {
+  if (entry.kind === "dialogue") rememberDialogue(world, entry, world.placeDialogue ??= {});
+  rememberDeed(world, entry);
+}
+
+function rememberDeed(world, entry) {
   const place = entry.locationId;
   if (!isDeed(entry) || profiles[place]?.kind !== "location" ||
     !Number.isSafeInteger(entry.seq) || entry.seq < 1) return;
@@ -61,8 +142,9 @@ export function rememberEvent(world, entry) {
 export const memoryWeight = (r) => (r.landmark ? 2 : r.verb === "move" ? 0 : 1);
 export function trimPlace(records) {
   while (records.length > PLACE_MEMORY_LIMIT) {
-    const lightest = Math.min(...records.map(memoryWeight));
-    records.splice(records.findIndex((r) => memoryWeight(r) === lightest), 1);
+    const older = records.slice(0, -RECENT_PLACE_DEEDS);
+    const lightest = Math.min(...older.map(memoryWeight));
+    records.splice(older.findIndex((r) => memoryWeight(r) === lightest), 1);
   }
   return records;
 }
@@ -81,11 +163,12 @@ export function memoryOf(world, id) {
 }
 
 export function forgetWitness(world, id) {
-  for (const records of Object.values(world.placeMemory || {}))
-    for (const r of records) r.witnesses = r.witnesses.filter((w) => w !== id);
-  for (const [place, records] of Object.entries(world.placeMemory || {})) {
-    world.placeMemory[place] = records.filter((r) => r.witnesses.length);
-    if (!world.placeMemory[place].length) delete world.placeMemory[place];
+  for (const places of [world.placeMemory, world.placeDialogue]) {
+    for (const [place, records] of Object.entries(places || {})) {
+      for (const r of records) r.witnesses = r.witnesses.filter((w) => w !== id);
+      places[place] = records.filter((r) => r.witnesses.length);
+      if (!places[place].length) delete places[place];
+    }
   }
 }
 
@@ -104,6 +187,12 @@ const validRecord = (world, r) =>
   typeof r.landmark === "boolean" && typeof r.private === "boolean";
 
 export function validPlaceMemory(world) {
+  const spoken = world.placeDialogue;
+  if (spoken !== undefined && (!spoken || typeof spoken !== "object" || Array.isArray(spoken) ||
+    !Object.entries(spoken).every(([place, lines]) =>
+      profiles[place]?.kind === "location" && Array.isArray(lines) && lines.length > 0 &&
+      lines.length <= PLACE_DIALOGUE_LIMIT && lines.every((line, i) =>
+        validDialogue(world, line) && (!i || lines[i - 1].seq < line.seq))))) return false;
   const memory = world.placeMemory;
   if (memory === undefined) return true;
   return memory !== null && typeof memory === "object" && !Array.isArray(memory) &&
@@ -121,10 +210,22 @@ export function upgradePlaceMemory(world) {
   for (const memory of Object.values(world.memories))
     if (memory && typeof memory === "object")
       for (const key of LEGACY_MEMORY_KEYS) delete memory[key];
+  // Backfill once. A released seat must never regain its old memories from
+  // the still-retained scene log on the next load.
+  if (world.placeDialogue === undefined) world.placeDialogue = dialogueFromLog(world);
+  else if (!world.placeDialogue || typeof world.placeDialogue !== "object" || Array.isArray(world.placeDialogue))
+    world.placeDialogue = {};
+  for (const [place, lines] of Object.entries(world.placeDialogue)) {
+    const kept = (Array.isArray(lines) ? lines : []).filter((line) => validDialogue(world, line))
+      .sort((a, b) => a.seq - b.seq).filter((line, i, all) => !i || line.seq !== all[i - 1].seq)
+      .slice(-PLACE_DIALOGUE_LIMIT);
+    if (profiles[place]?.kind === "location" && kept.length) world.placeDialogue[place] = kept;
+    else delete world.placeDialogue[place];
+  }
   if (legacy || world.placeMemory === undefined) {
     world.placeMemory = {};
     for (const entry of Array.isArray(world.log) ? world.log : [])
-      if (entry && typeof entry === "object") rememberEvent(world, entry);
+      if (entry && typeof entry === "object") rememberDeed(world, entry);
   }
   if (!world.placeMemory || typeof world.placeMemory !== "object" || Array.isArray(world.placeMemory))
     world.placeMemory = {};
@@ -137,6 +238,19 @@ export function upgradePlaceMemory(world) {
     if (savedId(place) && kept.length) world.placeMemory[place] = kept;
     else delete world.placeMemory[place];
   }
+}
+
+export const dreamAt = (world, id, turn) =>
+  world?.memories?.[id]?.innerLife?.dreams?.find((dream) => dream.turn === turn);
+
+export function storeDream(world, id, turn, dream) {
+  const memory = world.memories[id];
+  memory.innerLife ??= { persona: null, thoughts: [], dreams: [] };
+  const dreams = memory.innerLife.dreams;
+  memory.innerLife.dreams = [
+    ...dreams.filter((entry) => entry.turn !== turn),
+    { turn, ...dreamAt(world, id, turn), ...dream },
+  ].sort((a, b) => a.turn - b.turn).slice(-4);
 }
 
 export function validInnerLife(life, turn) {
@@ -163,7 +277,10 @@ export function validInnerLife(life, turn) {
             Number.isSafeInteger(m.turn) &&
             m.turn >= 0 &&
             m.turn <= turn &&
-            text(m.text, 400) &&
+            (moments === life.dreams
+              ? (m.card === undefined || isArcanum(m.card)) &&
+                (text(m.text, 400) || (m.card !== undefined && m.text === null))
+              : text(m.text, 400)) &&
             (index === 0 || moments[index - 1].turn < m.turn),
         ),
     )

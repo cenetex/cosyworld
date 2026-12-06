@@ -10,9 +10,9 @@ const packageScripts = JSON.parse(
 ).scripts;
 
 describe("PR check workflow", () => {
-  it("runs on pull requests targeting main with per-PR concurrency", () => {
-    expect(prWorkflow).toMatch(/^on:\n {2}pull_request:\n {4}branches: \[main\]/m);
-    expect(prWorkflow).toContain("group: pr-check-${{ github.event.pull_request.number }}");
+  it("runs on manual dispatch rather than every pull request so expensive tests run on main", () => {
+    expect(prWorkflow).toMatch(/^on:\n {2}workflow_dispatch:/m);
+    expect(prWorkflow).toContain("group: pr-check-${{ github.event.pull_request.number || github.ref }}");
     expect(prWorkflow).toContain("cancel-in-progress: true");
   });
 

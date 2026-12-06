@@ -299,7 +299,7 @@
       "speed": 1.12,
       "reference_sha256": "48ed5242ff9b3172d5fe34e66b8de7f2c932ddf72c51f3b30edb4cbe4fd04c8e"
     },
-    "greek-ajax-odysseus": {
+    "greek-odysseus": {
       "name": "Odysseus",
       "file": "assets/voices/greek-ajax-odysseus.mp3",
       "transcript": "The fires are low and the talk has stopped. A good hour for plain words. Tell me what he asks, and who saw it. I will speak for him, rival or not.",

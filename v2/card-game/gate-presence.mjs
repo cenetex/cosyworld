@@ -1,7 +1,9 @@
 import life from "./world-life.json" with { type: "json" };
 import { packDefinitions, entityActive } from "./pack-registry.mjs";
+import { shieldlessGuardId } from "./guard-shields.mjs";
 
 export const gateGuardIds = () => [...new Set([
+  shieldlessGuardId,
   ...Object.entries(life.residents || {}).filter(([, r]) => r.guards).map(([id]) => id),
   ...packDefinitions.flatMap((p) => Object.values(p.factions || {}).map((f) => f.guard).filter(Boolean)),
 ])].sort();

@@ -7,6 +7,7 @@ import { staysByRole } from "./resident-guard.mjs";
 import { learnTold } from "./quest-learn.mjs";
 import { knowsFact, questFactId } from "./knowledge.mjs";
 import { ownerWant } from "./quest-call.mjs";
+import { rootHolder } from "./world/items.mjs";
 
 // A resident who cannot leave its place (the Oak, Badger, a guard at his
 // post) is never asked to be escorted: its quest is to bring the other
@@ -42,6 +43,20 @@ export function questFor(s, them, want) {
       ...base,
       step: { verb: "eat", at: want.step.at },
     };
+  if (want.kind === "item" && want.step?.verb === "give") {
+    if (rootHolder(s, want.target) === them)
+      return fixedResident(s, them)
+        ? { kind: "item", target: want.target, ...base, step: { verb: "give", to: want.step.to } }
+        : { kind: "person", target: them, ...base, step: { verb: "bring", to: want.step.to } };
+    return { kind: "item", target: want.target, ...base, step: { verb: "give", to: them } };
+  }
+  if (want.kind === "item" && want.step?.verb === "bring" && want.step.at) {
+    if (rootHolder(s, want.target) === them)
+      return fixedResident(s, them)
+        ? null
+        : { kind: "person", target: them, ...base, step: { verb: "bring", at: want.step.at } };
+    return { kind: "item", target: want.target, ...base, step: { verb: "give", to: them } };
+  }
   if (want.kind === "item")
     return {
       kind: "item",
@@ -96,7 +111,9 @@ export function askerOf(s, w) {
   return null;
 }
 const askerWants = (want, wanted) =>
-  want?.kind === wanted.kind && want.target === wanted.target;
+  (want?.kind === wanted.kind && want.target === wanted.target) ||
+  (want?.kind === "item" && wanted.kind === "person" && want.step?.verb === "give" && want.step.to === wanted.target) ||
+  (want?.kind === "item" && wanted.kind === "place" && want.step?.verb === "bring" && want.step.at === wanted.target);
 // A player's Talk with `them`: the want of theirs that Talk reveals is
 // learned as their quest fact. The quest it would be is `questFor`.
 export function talkQuest(s, actor, them, api) {

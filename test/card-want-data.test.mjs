@@ -88,6 +88,7 @@ describe("want data", () => {
       },
       // Patroclus wants bread, and tells it once he trusts the traveler.
       "greek-patroclus": { kind: "item", target: "greek-bread", minTrust: 1 },
+      "greek-piraeus-pilot": { kind: "item", target: "greek-pitch-jar" },
       "greek-pagasae-pilot": {
         kind: "item",
         target: "greek-agora-cheese",
@@ -118,10 +119,6 @@ describe("want data", () => {
         target: "greek-olive-branch",
       },
       "greek-theseus": { kind: "person", target: "greek-aethra" },
-      "greek-story-sophocles-philoctetes-second": {
-        kind: "item",
-        target: "greek-spare-oar",
-      },
       "greek-story-sophocles-women-of-trachis-first": {
         kind: "place",
         target: "greek-trachis",

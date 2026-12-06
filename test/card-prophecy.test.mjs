@@ -105,7 +105,7 @@ describe("prophecy", () => {
     let s = rise(rise(rise(wait(world()))));
     const one = doomed(s).find((id) => entityActive(s, id));
     const lines = foresight(s, prophet, (id) => id);
-    expect(lines).toContain(`I know ${one} will die at home once they have what they want.`);
+    expect(lines).toContain(`I know ${one} will go home to die at the next dawn, or sooner if they get what they want.`);
     expect(foresight(s, "moth", (id) => id)).toEqual([]);
     expect(s.knowledge?.facts ? Object.values(s.knowledge.facts).some((f) => f.text.includes(one)) : false).toBe(false);
   });
@@ -117,8 +117,8 @@ describe("prophecy", () => {
     s.actors[unfound].doom = { by: prophet, turn: s.turn, tier: 0, want: true };
     s.actors[fateAvatarFor("death")].fateStack.push({ fate: "death", for: other, by: "moth", turn: s.turn });
     const lines = foresight(s, prophet, (id) => id);
-    expect(lines).toContain(`I know ${unfound} will die at home once they have what they want.`);
-    expect(lines).toContain(`I know ${other} will die at home once they have what they want.`);
+    expect(lines).toContain(`I know ${unfound} will go home to die at the next dawn, or sooner if they get what they want.`);
+    expect(lines).toContain(`I know ${other} will go home to die at the next dawn, or sooner if they get what they want.`);
   });
 
   it("kills a doomed resident at home after its next tier, leaving a shade", () => {
@@ -142,6 +142,19 @@ describe("prophecy", () => {
     expect(s.actors[id].fate).toBeUndefined();
     Object.assign(s.actors[id], { metTurn: s.turn, place: homeOf(id, s) });
     s = wait(s);
+    expect(s.actors[id].fate).toMatchObject({ state: "shade", place: homeOf(id, s) });
+  });
+
+  it("kills a foretold resident who never gets what they want at home after the next dawn", () => {
+    let s = world();
+    const id = "moth", dawn = (Math.floor(s.turn / 48) + 1) * 48;
+    s.actors[id].doom = { by: prophet, turn: s.turn, tier: 5, want: true };
+    s.actors[id].place = homeOf(id, s);
+    while (s.turn < dawn + 24 && !s.actors[id].fate) {
+      s = wait(s);
+      delete s.actors[id].metTurn;
+    }
+    expect(s.actors[id].fate.turn).toBeGreaterThanOrEqual(dawn);
     expect(s.actors[id].fate).toMatchObject({ state: "shade", place: homeOf(id, s) });
   });
 

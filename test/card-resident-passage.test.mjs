@@ -23,11 +23,16 @@ afterEach(() => {
 });
 const frontier = () => {
   const s = lifeWorld({ place: gate });
+  s.packs["greek-drama"].met["greek-adrastus"] = 0;
+  s.packs["greek-drama"].met[guard] = 0;
+  s.items["greek-argive-shield"].holder = guard;
   const owner = "greek-story-euripides-medea-first";
   s.actors[owner].place = beyond;
   s.items["greek-shovel"].holder = owner;
   s.actors[guard].place = gate;
   // The forbidden Writ keeps faction standing from masking passWhen.
+  s.packs["greek-drama"].receipts["greek-creon-grants-writ"] = 1;
+  s.guardLoans = { "greek-creon-writ": "vale" };
   s.items["greek-creon-writ"].holder = "vale";
   return settleGuards(s);
 };

@@ -1,4 +1,4 @@
-import { learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, signalEcho, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
+import { dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, signalEcho, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
 import { locationDaylight } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -8,9 +8,9 @@ import {
   knowsPackChoice,
 } from "./speech-knowledge.mjs";
 import { betweenUs } from "./between-us.mjs";
-import { perception } from "./perception.mjs";
+import { listenerOf, perception } from "./perception.mjs";
+import { placeEvidence } from "./place-evidence.mjs";
 import { battleEvents, battleFacts } from "./battle-context.mjs";
-import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodFact } from "./mood.mjs";
 
 const SENSES = ["blind"];
@@ -32,7 +32,7 @@ function refusalFact(played) {
 
 // Capture the resolved turn separately from wishes and remembered speech.
 export function turnOutcome(world) {
-  const hand = (id) => sleepingPortrait(world, id) ? null : heldItem(world, id);
+  const hand = (id) => world.actors[id]?.sleeping ? null : heldItem(world, id);
   const events = world.log.filter(
     (entry) => entry.turn === world.turn && !entry.generated,
   );
@@ -131,18 +131,44 @@ export function turnOutcome(world) {
   };
 }
 
+function relevantToDialogue(world, listener, played, desire) {
+  const subjects = new Set([listener, played.itemId, played.receiveId,
+    ...desire.items, ...desire.avatars, desire.location].filter(Boolean));
+  const events = new Map(world.log.map((entry) => [entry.seq, entry]));
+  return (fact) => {
+    const source = fact.source;
+    if (source.kind === "quest") {
+      const owner = source.actorId;
+      const want = world.actors[owner]?.want;
+      const placeCard = world.placeCard?.[owner];
+      const target = placeCard || want?.target;
+      if (!target || (owner !== listener && !subjects.has(target))) return false;
+      if (placeCard) return fact.id === placeFactId(owner, placeCard);
+      // A multi-step quest can retain its id while its requirement changes.
+      return fact.id === questFactId(owner, want) && fact.text === questText(world, owner, want);
+    }
+    if (source.kind === "claim")
+      return [source.about, source.book, source.author].some((id) => subjects.has(id));
+    const event = source.kind === "event" || source.kind === "repair"
+      ? events.get(source.eventSeq) : null;
+    return [source.actorId, event?.targetId, event?.itemId, event?.receiveId]
+      .some((id) => subjects.has(id));
+  };
+}
+
 // An avatar does not retell its own earlier deed ("I threatened the Keeper
 // over the Bell") unless this Talk tells it (#1850). A fact "Between us"
 // retells in the speaker's own words is not said twice either.
-function pastDeedsAside(world, id, telling, retold = []) {
+function pastDeedsAside(world, id, telling, retold = [], relevant) {
   const known = world.knowledge?.known?.[id];
   if (!known) return world;
   const keep = Object.fromEntries(
     Object.entries(known).filter(([factId]) => {
-      const source = world.knowledge.facts[factId]?.source;
+      const fact = world.knowledge.facts[factId];
+      const source = fact?.source;
       return (
         telling.includes(factId) ||
-        (!retold.includes(factId) &&
+        (!retold.includes(factId) && (!relevant || (fact && relevant(fact))) &&
           (source?.kind !== "event" ||
             source.actorId !== id ||
             source.turn >= world.turn))
@@ -159,9 +185,13 @@ function pastDeedsAside(world, id, telling, retold = []) {
 // A persona that names an item its avatar was never near stays out.
 function groundedLife(world, id) {
   const life = world.memories[id].innerLife;
-  if (!life?.persona || groundedInner(world, id, life.persona))
-    return life || null;
-  return { ...life, persona: null };
+  if (!life) return null;
+  return {
+    ...life,
+    persona: life.persona && groundedInner(world, id, life.persona) ? life.persona : null,
+    dreams: life.dreams.filter(({ text }) => text !== null)
+      .map(({ turn, text, signed }) => ({ turn, text, ...(signed ? { signed } : {}) })),
+  };
 }
 
 function wayFacts(world, place) {
@@ -192,7 +222,7 @@ function visibleItem(world, observer, item, location) {
   const here = world.actors[observer]?.place ?? location;
   const owner = rootHolder(world, item);
   return itemPlace(world, item) === here && (owner === observer || owner === here ||
-    (!sleepingPortrait(world, owner) && world.items[item].holder === owner && heldItem(world, owner) === item));
+    (!world.actors[owner]?.sleeping && world.items[item].holder === owner && heldItem(world, owner) === item));
 }
 
 // A resident knows its own answer, not someone else's private inventory.
@@ -203,7 +233,7 @@ function exchangeFacts(world, speaker, played) {
     !world.actors[partner] || partner === speaker ||
     world.actors[partner].place !== here ||
     controlledByHuman(world, speaker) || residentAvatar(world, speaker) ||
-    sleepingPortrait(world, speaker) || sleepingPortrait(world, partner)
+    world.actors[speaker]?.sleeping || world.actors[partner]?.sleeping
   ) return [];
   const owned = carried(world, speaker).filter(
     (item) => world.items[item].holder === speaker && entityActive(world, item),
@@ -279,8 +309,8 @@ function favourFact(world, id, among = null) {
     ? `Owes a favour to ${helpers.join(" and ")}; willing to share a spare or take a detour with them.`
     : null;
 }
-export const talkKnowledge = (world, id, telling, retold, limit, scene) =>
-  knowledgeFacts(pastDeedsAside(world, id, telling, retold), id, nameOf, telling, limit, scene);
+export const talkKnowledge = (world, id, telling, retold, limit, scene, relevant) =>
+  knowledgeFacts(pastDeedsAside(world, id, telling, retold, relevant), id, nameOf, telling, limit, scene);
 export function residentKnowledge(world, id) {
   const place = world.actors[id].place;
   const scene = [
@@ -460,12 +490,10 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           ? wantFact(world, id, nameOf, currentActor(world))
           : null;
       const cause = want && world.actors[id]?.rumours?.find((r) => r.subject === wantOf(world, id)?.target);
-      // Halfway there, the dream shows one part of the coming quest.
-      const glimpse = world.actors[id]?.glimpse;
-      const glimpsed =
-        cast.dream === "glimpse" && id === resting && glimpse
-          ? `In a dream, a glimpse: ${glimpse.kind === "verb" ? glimpse.id : nameOf(glimpse.id)}.`
-          : null;
+      const dreamCard = cast.dream === "glimpse" && id === resting
+        ? dreamAt(world, id, cast.dreamTurn)?.card ?? world.actors[id]?.glimpse?.id
+        : null;
+      const glimpsed = dreamCard ? `In a dream, a glimpse: ${nameOf(dreamCard)}.` : null;
       const between = beforeFirstLight
         ? { entries: [], retold: [] }
         : betweenUs(world, id, speakers, nameOf);
@@ -655,10 +683,13 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         `At the dialogue scene: ${present.map(nameOf).join(", ")}. Items here: ${localItems.filter((item) => visibleItem(world, id, item, location)).map(nameOf).join(", ") || "none"}.`,
       );
       const scene = [location, ...present, ...localItems];
+      const listener = listenerOf(speakers, id, currentActor(world));
+      const relevant = played && listener && !resting
+        ? relevantToDialogue(world, listener, played, desire) : null;
       facts.splice(
         facts.indexOf(null),
         1,
-        ...talkKnowledge(world, id, told(id), between.retold, Math.max(2, 17 - facts.length), scene),
+        ...talkKnowledge(world, id, told(id), between.retold, Math.max(2, 17 - facts.length), scene, relevant),
       );
       return {
         id,
@@ -682,6 +713,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         ...(between.entries.length ? { between: between.entries } : {}),
         ...(kind === "avatar" && speakers.includes(id)
           ? {
+              placeEvidence: isCovered?.(location) ? [] :
+                placeEvidence(world, id, location, { talking: played?.verb === "talk" ? played.seq : null }),
               perception: perception(world, id, {
                 speakers,
                 entries: eventEntries,

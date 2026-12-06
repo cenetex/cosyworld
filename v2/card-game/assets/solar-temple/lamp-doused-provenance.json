@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "key": "lamp-card-doused",
+  "generator": "Built-in image_gen",
+  "prompt": "Use case: lighting-weather.\nAsset type: production game item sprite, square768×768 transparentPNG, exact matching unlit variant of the supplied Lamp cutout.\nInput image1: EDIT TARGET. Preserve the exact complete lantern silhouette, camera, canvas, object size and placement, thin arched carrying handle, upper vent cap, side tubes, crossed metal glass guards, lower oil tank, fill cap, wick burner, weathered bronze-black metal and detailed painterly texture. The same single recognizable lamp.\nPrimary request: remove the flame entirely. This lantern is extinguished and cool, with a small dark unlit wick. Remove all internally emitted yellow-orange light, bright flame reflections, burning glow and halo from the glass and metal. Preserve the natural aged warm bronze material under neutral soft ambient illumination. Clear neutral glass allows the dark unlit burner to be seen; no smoke plume or addedobject.\nConstraints: change only the flame and its illumination. No new geometry, shapes, props, labels, frame, ground, shadowplate or backdrop. All lamp parts remain complete and inside frame. Genuine alpha0 background outside the lamp, inside the carryinghandle, through other physical gaps; preserve delicateglass andmetal edges. No people, text, logos or UI.",
+  "references": [
+    "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/item-pose-art/v2/card-game/assets/lamp-card.png"
+  ],
+  "sourcePNG": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-14cdf794-e3f8-4d54-b852-d0120c5a7093.png",
+  "outputHint": "Generated images are saved to /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de as /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-14cdf794-e3f8-4d54-b852-d0120c5a7093.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+  "generationSourceId": "exec-14cdf794-e3f8-4d54-b852-d0120c5a7093",
+  "referenceFiles": [
+    {
+      "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/item-pose-art/v2/card-game/assets/lamp-card.png",
+      "sha256": "efb35f0a22872c049ef88e9afabced379fffff42db7f8d2f197ad69fb52a7934",
+      "width": 768,
+      "height": 768,
+      "hasAlpha": true,
+      "alpha": {
+        "min": 0,
+        "max": 255,
+        "sum": 42291158,
+        "squaresSum": 10616722240,
+        "mean": 71.7013176812066,
+        "stdev": 113.39645829731762,
+        "minX": 0,
+        "minY": 0,
+        "maxX": 366,
+        "maxY": 9
+      }
+    }
+  ],
+  "png": {
+    "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/item-pose-audit/item-art/lamp-card-doused.png",
+    "sha256": "493f4ee6c12e1d428159ffed1002a9bcf85e7888b3f55b21f3b9266e99a5a6d8",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": true,
+    "alpha": {
+      "min": 0,
+      "max": 255,
+      "sum": 109036362,
+      "squaresSum": 26585380644,
+      "mean": 69.33879337316759,
+      "stdev": 109.99277153001566,
+      "minX": 0,
+      "minY": 32,
+      "maxX": 811,
+      "maxY": 164
+    }
+  },
+  "webp": {
+    "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/item-pose-audit/item-art/lamp-card-doused.webp",
+    "sha256": "b907a61fb23dd83c435adfcc4fd19823875e5cdf3af90a63299bf93bffe04a77",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": true,
+    "alpha": {
+      "min": 0,
+      "max": 255,
+      "sum": 109036362,
+      "squaresSum": 26585380644,
+      "mean": 69.33879337316759,
+      "stdev": 109.99277153001566,
+      "minX": 0,
+      "minY": 16,
+      "maxX": 664,
+      "maxY": 16
+    }
+  },
+  "webpQuality": 90,
+  "originalPNGUnchanged": true,
+  "visualReview": {
+    "status": "pass",
+    "notes": "Same weathered lantern, fullarchedhandle andfiller preserved, wickblackunlit, noflame/innerglow, transparentoutsideandphysicalgaps, fullsilhouettewithnoclip."
+  }
+}

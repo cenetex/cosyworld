@@ -1,6 +1,6 @@
 import { dormant, entityActive, packPeople, wasOf } from "../pack-registry.mjs";
-import { fateAvatars, humanAvatarIds, humanAvatars } from "../human-cast.mjs";
-import { levelFor, levelTier } from "../level-tiers.mjs";
+import { controlledByHuman, fateAvatars, humanAvatarIds, humanAvatars } from "../human-cast.mjs";
+import { levelFor, levelTier, maddened } from "../level-tiers.mjs";
 import { aimMad, canonicalFate, CURSE_FORMS, CURSES, madWant, seeded, turnForm } from "./fates.mjs";
 import { releaseQuest } from "../want.mjs";
 import { residentForm } from "./forms.mjs";
@@ -69,7 +69,6 @@ function formFates(form) {
   if (form.expression === "movement") fates.push("mute");
   if (form.exile) fates.push("exile");
   if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
-  if (form.mad) fates.push("mad");
   return fates;
 }
 
@@ -129,6 +128,7 @@ export function handOver(s, card, level) {
   (a.fateCards ??= {})[card.fate] = s.turn;
   if (card.fate === "death")
     a.doom ??= { by: card.by, turn: s.turn, tier: levelTier(level(s, id)).rank, want: true };
+  else if (card.fate === "mad") aimMad(s, id, a);
   else turnForm(s, id, a, CURSE_FORMS[card.fate]);
 }
 
@@ -263,4 +263,15 @@ export function fateCardOf(world, id) {
   if (!a || !FATE_NAMES[fate]) return null;
   if (index === undefined) return Object.hasOwn(a.fateCards ?? {}, fate) ? { holder, fate, carried: false } : null;
   return a.fateStack?.[Number(index)]?.fate === fate ? { holder, fate, carried: true } : null;
+}
+
+export function madStrikes(s, actor, played, legal, perform) {
+  for (const id of humanAvatarIds) {
+    const mad = s.actors[id], target = mad?.want?.target;
+    if (!maddened(mad) || mad.want.step?.verb !== "attack" || !controlledByHuman(s, id) ||
+        s.actors[target]?.place !== mad.place || (id === actor && played.target === target)) continue;
+    const acts = legal(id).filter((x) => x.target === target);
+    const strike = acts.find((x) => x.kind === "attack") ?? acts.find((x) => x.kind === "threaten");
+    if (strike) perform(strike);
+  }
 }

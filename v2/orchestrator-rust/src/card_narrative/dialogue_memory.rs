@@ -1,0 +1,281 @@
+use super::{
+    conversation, kind, memory_summaries, named_spans, senses, AiConfig, Context, Entity, Part,
+    VoiceSettings,
+};
+use std::collections::BTreeMap;
+use tokio::time::{timeout, Instant};
+
+pub(super) async fn prepare(
+    config: &AiConfig,
+    models: &BTreeMap<String, String>,
+    settings: &VoiceSettings,
+    deadline: Instant,
+    context: &Context,
+    entity: &Entity,
+    part: Part,
+) -> Option<Entity> {
+    let deeds = entity.place_evidence.as_ref()?;
+    if deeds.is_empty()
+        || !kind(&entity.id, "avatar")
+        || !conversation::applies(context, entity, part)
+    {
+        return None;
+    }
+    let hidden = |id: &String| context.covered.contains(id) || context.concealed.contains(id);
+    if hidden(&context.location) || hidden(&entity.id) {
+        return None;
+    }
+    let witnessed: Vec<_> = deeds
+        .iter()
+        .filter(|deed| {
+            named_spans(deed)
+                .iter()
+                .all(|(_, id)| !hidden(id) && !senses::hidden(context, entity, id))
+        })
+        .cloned()
+        .collect();
+    if witnessed.is_empty() {
+        return None;
+    }
+    let budget =
+        (deadline.saturating_duration_since(Instant::now()) / 3).min(settings.call_timeout);
+    let model = settings
+        .reflection_model
+        .as_deref()
+        .or_else(|| models.get(&entity.id).map(String::as_str));
+    let text = timeout(
+        budget,
+        memory_summaries::for_dialogue(
+            config,
+            model,
+            budget,
+            &entity.id,
+            &context.location,
+            &witnessed,
+        ),
+    )
+    .await
+    .ok()??;
+    let mut speaker = entity.clone();
+    speaker.place_memory = Some(text);
+    Some(speaker)
+}
+
+pub(super) fn observations(context: &Context, entity: &Entity) -> Vec<String> {
+    let Some(outcome) = context
+        .outcome
+        .as_ref()
+        .filter(|_| entity.place_evidence.is_some())
+    else {
+        return Vec::new();
+    };
+    let here = |id: &str| {
+        outcome
+            .avatars
+            .iter()
+            .find(|a| a.id == id && a.location == context.location)
+    };
+    let visible = |id: &String| {
+        !context.covered.contains(id)
+            && !context.concealed.contains(id)
+            && !senses::hidden(context, entity, id)
+    };
+    if here(&entity.id).is_none() || !visible(&context.location) {
+        return Vec::new();
+    }
+    let mut lines = Vec::new();
+    if let Some(other) = super::listener(context, &entity.id)
+        .as_deref()
+        .and_then(here)
+    {
+        let obscured = context
+            .covered
+            .iter()
+            .chain(&context.concealed)
+            .any(|id| kind(id, "item"));
+        if !obscured && visible(&other.id) && other.holding.is_empty() && other.held_item.is_none()
+        {
+            lines.push(format!("{} has empty hands.", super::name(&other.id)));
+        }
+    }
+    let memory = entity.place_memory.as_deref().unwrap_or_default();
+    let on_ground: Vec<_> = outcome
+        .items
+        .iter()
+        .filter(|item| {
+            item.holder == context.location
+                && item.location == context.location
+                && visible(&item.id)
+        })
+        .filter(|item| {
+            super::mentions(memory, &super::name(&item.id))
+                || entity
+                    .desire
+                    .as_ref()
+                    .is_some_and(|want| want.items.contains(&item.id))
+        })
+        .take(3)
+        .map(|item| super::person::the(&super::name(&item.id)))
+        .collect();
+    if !on_ground.is_empty() {
+        let verb = if on_ground.len() == 1 { "is" } else { "are" };
+        lines.push(super::sentence(format!(
+            "{} {verb} on the ground here.",
+            super::person::list(&on_ground)
+        )));
+    }
+    lines
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{
+        complete_selected, shared_lines,
+        tests::{plain_provider, serve, test_config, turn_of},
+        untrusted, valid,
+    };
+    use super::*;
+    use serde_json::{json, Value};
+    use std::sync::{Arc, Mutex};
+
+    const PLACE: &str = "greek-polynices-hollow";
+    const ISMENE: &str = "greek-ismene";
+    const TOKEN: &str = "greek-household-token";
+    const TOKEN_WISH: &str = "I want the Household Token given to someone I haven't met yet. I would be glad of your help.";
+    const TOKEN_RECEIPT: &str = "I witnessed this long ago at The Hillside Sanctuary: Vale gives the Household Token to Ismene. Things may have changed since.";
+    const MEMORY: &str = "I put down the Olive Oil and the Black cloth here.";
+    const OPENER: &str = "Will you stay beside me, Ismene?";
+
+    fn hollow() -> Context {
+        let oil = "Vale puts the Olive Oil in Polynices' Hollow.";
+        let cloth = "Vale puts the Black cloth in Polynices' Hollow.";
+        serde_json::from_value(json!({
+            "revision":54,"turn":54,"location":PLACE,"scenery":false,"speakers":["vale",ISMENE],
+            "entities":[
+                {"id":PLACE,"facts":[],"memories":[]},
+                {"id":"vale","facts":[],"memories":[],"desire":{"items":[],"avatars":[]},"perception":{},"placeEvidence":[oil,cloth]},
+                {"id":ISMENE,"facts":[TOKEN_WISH,TOKEN_RECEIPT],"memories":[],"desire":{"items":[TOKEN],"avatars":[]},"perception":{},"placeEvidence":[cloth]}
+            ],
+            "outcome":{"card":{"kind":"talk","target":ISMENE},"avatars":[
+                {"id":"vale","location":PLACE,"holding":[]},{"id":ISMENE,"location":PLACE,"holding":[TOKEN],"heldItem":TOKEN}
+            ],"items":[{"id":TOKEN,"location":PLACE,"holder":ISMENE},{"id":"greek-oil-flask","location":PLACE,"holder":PLACE},{"id":"cloth","location":PLACE,"holder":PLACE}]}
+        })).unwrap()
+    }
+
+    #[tokio::test]
+    async fn local_and_shared_talk_use_each_witnesses_recollection_before_present_custody() {
+        let requests = Arc::new(Mutex::new(Vec::new()));
+        let provider = plain_provider(requests.clone(), |body, stem| {
+            let user = turn_of(body, "user");
+            if let Ok(evidence) = serde_json::from_str::<Value>(&user) {
+                let vale = evidence["character"]["name"] == "Vale";
+                assert_eq!(
+                    evidence["places"][0]["evidence"]
+                        .as_str()
+                        .unwrap()
+                        .contains("Olive Oil"),
+                    vale
+                );
+                let memory = if vale {
+                    MEMORY
+                } else {
+                    "I watched Vale put down the Black cloth."
+                };
+                return json!({PLACE: memory}).to_string();
+            }
+            if stem == "Vale:" {
+                OPENER.into()
+            } else {
+                "I can stay a little longer.".into()
+            }
+        });
+        let (address, server) = serve(provider).await;
+        let config = test_config(address);
+        let raw = hollow();
+        assert!(valid(&raw));
+        let scene = serde_json::to_value(&raw).unwrap();
+        let c = untrusted::trusted(raw).unwrap();
+        let ids = &c.speakers;
+        let models = BTreeMap::new();
+        complete_selected(
+            &config,
+            &c,
+            &models,
+            &VoiceSettings::hosted(),
+            ids,
+            false,
+            None,
+        )
+        .await
+        .unwrap();
+        shared_lines(&config, &scene, "vale", ids, &models)
+            .await
+            .unwrap();
+        let requests = requests.lock().unwrap();
+        assert_eq!(requests.len(), 8);
+        for calls in requests.chunks_exact(4) {
+            let vale = turn_of(&calls[1], "assistant");
+            let ismene = turn_of(&calls[3], "assistant");
+            assert!(vale.find(MEMORY).unwrap() < vale.find("I'm carrying nothing.").unwrap());
+            assert!(vale.contains("on the ground here."));
+            assert!(ismene.contains("I watched Vale put down the Black cloth."));
+            assert!(ismene
+                .contains("Vale gave me the Household Token long ago at The Hillside Sanctuary."));
+            assert!(ismene.contains("I still have the Household Token to pass on. I want someone I haven't met yet to receive it. I would be glad of your help."));
+            assert!(!ismene.contains("Oedipus"));
+            assert!(ismene.contains("Vale has empty hands."));
+            assert!(!ismene.contains("Olive Oil"));
+            assert!(turn_of(&calls[3], "user").contains(OPENER));
+        }
+        server.abort();
+    }
+
+    #[test]
+    fn a_wish_only_says_i_have_the_item_when_custody_confirms_it() {
+        let mut scene = hollow();
+        let wish = |scene: &Context| {
+            let ismene = scene.entities.iter().find(|e| e.id == ISMENE).unwrap();
+            super::super::custody::prompt_fact(scene, ismene, TOKEN_WISH).unwrap()
+        };
+        let without_custody = "I want someone I haven't met yet to receive the Household Token. I would be glad of your help.";
+        scene
+            .outcome
+            .as_mut()
+            .unwrap()
+            .items
+            .iter_mut()
+            .find(|item| item.id == TOKEN)
+            .unwrap()
+            .holder = "vale".into();
+        assert_eq!(wish(&scene), without_custody);
+        scene.outcome = None;
+        assert_eq!(wish(&scene), without_custody);
+    }
+
+    #[tokio::test]
+    async fn hidden_deeds_and_unavailable_memory_leave_only_current_state() {
+        let requests = Arc::new(Mutex::new(Vec::new()));
+        let (address, server) = serve(plain_provider(requests.clone(), |_, _| "{}".into())).await;
+        let mut c = hollow();
+        c.covered.push("greek-oil-flask".into());
+        let speaker = super::super::entity(&c, "vale");
+        let remembered = prepare(
+            &test_config(address),
+            &BTreeMap::new(),
+            &VoiceSettings::hosted(),
+            Instant::now() + std::time::Duration::from_secs(4),
+            &c,
+            speaker,
+            Part::Line,
+        )
+        .await;
+        assert!(remembered.is_none());
+        let prompt = super::super::messages(&c, speaker, Part::Line);
+        assert!(!prompt.assistant.contains("What I remember here"));
+        assert!(!prompt.assistant.contains("has empty hands"));
+        let requests = requests.lock().unwrap();
+        assert_eq!(requests.len(), 1);
+        assert!(!turn_of(&requests[0], "user").contains("Olive Oil"));
+        server.abort();
+    }
+}

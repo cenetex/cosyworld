@@ -13,6 +13,7 @@ import {
 } from "../v2/card-game/world/want-words.mjs";
 import { inSentence } from "../v2/card-game/combat-beats.mjs";
 import { factions } from "../v2/card-game/faction.mjs";
+import { settleGuardShields } from "../v2/card-game/guard-shields.mjs";
 import { guardOf, isGate } from "../v2/card-game/resident-guard.mjs";
 import { boxDefs, goalsFor } from "../v2/card-game/world/boxes.mjs";
 import { lockWords } from "../v2/card-game/cards.mjs";
@@ -537,6 +538,7 @@ describe("a lock in a real world shows only what the traveler knows", () => {
       if (def.kind === "way" && academyRoom(def.id)) continue;
       if (def.route?.travelerRequires?.some((c) => c.kind === "traveler_is" && !c.actors.includes("vale"))) continue;
       if (def.guard && !def.route && !guardOf(s, def.at, def.id, "vale")) continue;
+      if (def.kind === "resident" && entityActive(s, def.id)) continue;
       const goalsOfBox = goalsFor(s, def, "vale").slice(0, MOST_GOALS);
       if (!goalsOfBox.length) empty.push(`${def.kind}:${def.at}>${def.id}`);
       for (const goal of goalsOfBox) {
@@ -557,6 +559,9 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     expect(posts).toHaveLength(4);
     for (const { from, to, faction } of posts) {
       const s = world(), { guard, want, forbids } = faction;
+      s.packs["greek-drama"].met["greek-adrastus"] = 0;
+      s.items["greek-household-token"].holder = "greek-colonus-keeper";
+      settleGuardShields(s);
       s.actors.vale.place = from;
       expect(lockWords(s, to, all), `${from}>${to} vacant`).toBeNull();
 
@@ -569,6 +574,10 @@ describe("a lock in a real world shows only what the traveler knows", () => {
       s.actors.vale.place = to;
       expect(lockWords(s, from, all), `${to}>${from} leaving`).toBeNull();
       s.actors.vale.place = from;
+      if (want === "greek-creon-writ") {
+        s.packs["greek-drama"].receipts["greek-creon-grants-writ"] = 1;
+        s.guardLoans = { [want]: "vale" };
+      }
       s.items[want].holder = "vale";
       expect(lockWords(s, to, all)).toBeNull();
 
@@ -583,6 +592,9 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     const guards = factions().map((f) => f.guard);
     for (const guard of guards) {
       const s = world();
+      s.packs["greek-drama"].met["greek-adrastus"] = 0;
+      s.items["greek-household-token"].holder = "greek-colonus-keeper";
+      settleGuardShields(s);
       for (const id of guards) s.actors[id].place = "greek-courtyard";
       s.actors.vale.place = s.actors[guard].place = "greek-gate";
       const wine = packPeople[guard].homeWhen.requires.find((c) => c.kind === "holding").item;

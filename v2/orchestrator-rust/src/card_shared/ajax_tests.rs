@@ -96,7 +96,8 @@ fn fixture() -> (std::path::PathBuf, rusqlite::Connection, String, World) {
              import { learnLane } from './v2/card-game/pack-transport.mjs';\
              import { startDwell } from './v2/card-game/world/dwell.mjs';\
              let world = ajaxGrave('appeal', false);\
-             startDwell(world, 'greek-ajax-odysseus');\
+             world.actors['greek-odysseus'].place = 'greek-greek-camp';\
+             startDwell(world, 'greek-odysseus');\
              while (world.turn % DAYLIGHT_TURNS) world = playGreek(world, 'wait');\
              startDwell(world, 'greek-ajax-teucer');\
              const dione = world.actors['greek-baker'];\
@@ -149,7 +150,7 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         &id,
         &mut world,
         0,
-        &[("kind", "talk"), ("target", "greek-ajax-odysseus")],
+        &[("kind", "talk"), ("target", "greek-odysseus")],
     );
     for actor in [0, 1] {
         for target in ["greek-trojan-camp-lane", "greek-ajax-grave"] {

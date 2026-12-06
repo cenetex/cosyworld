@@ -111,3 +111,27 @@ fn loading_the_rules_from_bytecode_beats_parsing_them() {
         );
     }
 }
+
+#[test]
+fn warm_pool_reuses_runtimes_evicts_on_fault_and_matches_cold() {
+    const REUSE: &str = "let n = 0; globalThis.reuseTest = () => String(++n);";
+    const DIRTY: &str = "let d = false; globalThis.dirtyTest = (x) => { if (d) return 'LEAK'; if (x === 'hang') { d = true; while (true) {} } if (x === 'err') { d = true; throw new Error('x'); } return 'ok'; };";
+    let run = |s, e, i: &str, t| sandbox::call(s, None, e, i.into(), t);
+    let seen: Vec<_> = (0..8)
+        .map(|_| run(REUSE, "reuseTest", "", None).unwrap())
+        .collect();
+    assert!(seen.iter().any(|c| c == "2"), "expected reuse: {seen:?}");
+    let hit = run(DIRTY, "dirtyTest", "hang", Some(Duration::from_millis(10)));
+    assert!(matches!(hit, Err(sandbox::CallError::Deadline)));
+    let err = run(DIRTY, "dirtyTest", "err", None);
+    assert!(matches!(err, Err(sandbox::CallError::Js(false, _))));
+    assert!((0..8).all(|_| run(DIRTY, "dirtyTest", "ok", None).unwrap() == "ok"));
+    let w = engine::reduce(json!({"op":"create","seed":7})).unwrap()["world"].clone();
+    let req = json!({"op":"view","world":w,"actor":"vale","claimed":["vale"],"present":["vale"]});
+    let v = engine::version();
+    let src = engine::source(v).unwrap();
+    let (pack, input) = (content::text(content::current()).unwrap(), req.to_string());
+    let cold = sandbox::plain(|| engine::call_rules(v, src, &pack, &input)).unwrap();
+    let _ = engine::call_rules(v, src, &pack, &input).unwrap();
+    assert_eq!(engine::call_rules(v, src, &pack, &input).unwrap(), cold);
+}

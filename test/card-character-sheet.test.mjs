@@ -6,7 +6,7 @@ import { createPipWorld } from "../v2/card-game/pip-landing.mjs";
 describe("character sheet", () => {
   it("keeps initial collection distinct from the Fool's later quest", () => {
     let s = createPipWorld(5);
-    s.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+    s.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
     const talk = legalActions(s).find((a) => a.kind === "talk" && a.target === "listener");
     s = play(s, talk, s.revision).state;
     expect(characterSheet(s).slots[0]).toEqual({ state: "unknown" });
@@ -21,6 +21,8 @@ describe("character sheet", () => {
     const revealed = characterSheet(s, { known: (id) => id === "tarot:vale:arcanum-0" });
     expect(revealed.slots[0]).toMatchObject({ state: "reward", name: "The Fool" });
     expect(revealed.cards).toEqual([]);
+    expect(revealed.quests[0].picture.art).toBe(revealed.slots[0].art);
+    expect(characterSheet(s).quests[0].picture.art).toBe("./assets/arcana/tarot-back.png");
     expect(characterSheet(s).quests[0].words).not.toContain("The Fool");
     const action = legalActions(s).find((a) => a.label === "Collect");
     s = play(s, action, s.revision).state;
@@ -91,6 +93,9 @@ describe("character sheet", () => {
     s = play(s, talk, s.revision).state;
     expect(characterSheet(s, { known: () => true }).quests)
       .toContainEqual(expect.objectContaining({ heading: "Pip", words: expect.stringMatching(/Lamp/u) }));
+    const request = (known) => characterSheet(s, { known }).quests.find((quest) => quest.heading === "Pip");
+    expect(request((id) => id !== "lamp").picture).toMatchObject({ covered: true, to: "moth", toCovered: false });
+    expect(request(() => true).picture).toMatchObject({ target: "lamp", covered: false });
     expect(characterSheet(s).quests.some((quest) => quest.heading === "Pip")).toBe(false);
   });
 });

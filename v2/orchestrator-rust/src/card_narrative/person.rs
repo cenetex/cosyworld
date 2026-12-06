@@ -198,6 +198,17 @@ pub(super) fn shift(text: &str, own: &str) -> String {
     out
 }
 
+fn received_gift(text: &str, own: &str) -> Option<String> {
+    let (when, deed) = text.strip_prefix("I witnessed this ")?.split_once(": ")?;
+    let event = deed
+        .strip_suffix(" Things may have changed since.")
+        .unwrap_or(deed);
+    let (giver, item) = event
+        .strip_suffix(&format!(" to {own}."))?
+        .split_once(" gives ")?;
+    (named(giver).as_deref() == Some(giver)).then(|| format!("{giver} gave me {item} {when}."))
+}
+
 /// A browser fact as the speaker knows it, or `None` when the prompt says
 /// it already: where I am and who is here (`scene`), the scene list, and
 /// the want's restatements ("Wants Lamp, currently with Vale."), which the
@@ -210,6 +221,9 @@ pub(super) fn fact(text: &str, id: &str, scene: bool) -> Option<String> {
         || (scene && text.starts_with("Location now: "))
     {
         return None;
+    }
+    if let Some(receipt) = received_gift(text, &own) {
+        return Some(receipt);
     }
     if let Some(held) = text.strip_prefix("Holding: ") {
         let held = held.trim_end_matches('.');

@@ -2,7 +2,7 @@ import { legalActions, play } from "../../v2/card-game/world.mjs";
 import { greekStart, playGreek as playOpenDoor } from "./open-door.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
 import { packDefinition } from "../../v2/card-game/pack-registry.mjs";
-import { MAX_DWELL } from "../../v2/card-game/world/dwell.mjs";
+import { MAX_DWELL, startDwell } from "../../v2/card-game/world/dwell.mjs";
 import { DAY_TURNS, homeOf } from "../../v2/card-game/resident-home.mjs";
 import { openGreekGate } from "./greek-gate.mjs";
 import { beside, findPerson, RETURN_TURNS } from "./find-person.mjs";
@@ -10,6 +10,14 @@ import { beside, findPerson, RETURN_TURNS } from "./find-person.mjs";
 export const AJAX_RESIDENT_WAIT = Math.max(4 * (MAX_DWELL + DAY_TURNS / 2), RETURN_TURNS);
 
 export const ajaxState = (world) => world.packs["greek-drama"];
+export const ODYSSEUS = "greek-odysseus";
+export function bringOdysseus(world, actor = "vale") {
+  const next = structuredClone(world);
+  next.actors[ODYSSEUS].place = next.actors[actor].place;
+  delete next.actors[ODYSSEUS].sleeping;
+  startDwell(next, ODYSSEUS);
+  return next;
+}
 export function ajaxChoice(world, id) {
   const choiceId = `greek-ajax-${id}`;
   const {
@@ -21,6 +29,7 @@ export function ajaxChoice(world, id) {
     on === "give" ? requires.find((c) => c.kind === "holding").item : null;
   const fields =
     on === "give" ? { item, target } : on === "talk" ? { target } : {};
+  if (target === ODYSSEUS) world = bringOdysseus(world);
   if (on === "give" || on === "talk") {
     const canAct = () => legalActions(world).some((action) =>
       action.kind === on && !action.guards &&
@@ -55,6 +64,7 @@ export function ajaxTalk(
   topicId,
   { actor = "vale", target = "greek-ajax-teucer" } = {},
 ) {
+  if (target === ODYSSEUS) world = bringOdysseus(world, actor);
   if (world.actors[target] && !beside(world, target, actor))
     world =
       homeOf(target, world) === world.actors[actor].place
@@ -139,7 +149,14 @@ export function ajaxGrave(route = "public", witness = true) {
   for (const item of ["greek-ajax-tools", AJAX_LINEN])
     world = playOpenDoor(world, "drop", { item, target: "greek-ajax-grave" });
   world = ajaxChoice(world, "prepare-grave");
-  return ajaxChoice(world, "lay-cloth");
+  return ajaxDead(ajaxChoice(world, "lay-cloth"));
+}
+
+export function ajaxDead(world) {
+  const next = structuredClone(world), ajax = next.actors["greek-ajax"];
+  ajax.fate = { state: "shade", place: ajax.place, turn: next.turn };
+  ajax.want = null;
+  return next;
 }
 
 export function ajaxBuried(route = "public") {

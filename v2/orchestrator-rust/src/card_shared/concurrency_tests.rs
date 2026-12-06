@@ -259,3 +259,33 @@ fn concurrent_writes_to_one_world_never_hit_the_lock_and_keep_each_play_once() {
     drop(c);
     let _ = std::fs::remove_file(path);
 }
+
+#[test]
+fn unchanged_view_reads_without_waiting_for_the_world_writer() {
+    let name = format!("shared-view-ro-{}.sqlite", crate::random_hex(12));
+    let path = std::env::temp_dir().join(name);
+    let c = store::open(&path).unwrap();
+    c.pragma_update(None, "journal_mode", "WAL").unwrap();
+    full_store::schema(&c).unwrap();
+    let id = "d".repeat(48);
+    store::create(&c, &id, "owner", now()).unwrap();
+    full_store::seed(&c, &id, &World::create(None).unwrap(), "test-create", now()).unwrap();
+    let claim: full::Command =
+        serde_json::from_value(json!({"op":"claim","avatar":"vale"})).unwrap();
+    full::run(&c, &id, "user0", &claim, now()).unwrap();
+    let app = crate::test_app_state(Some(path.clone()));
+    let first = full::view_as(&app, &id, "user0", Some("snapshot")).unwrap();
+    let h = &first["sync"]["head"];
+    let cursor = format!(
+        "{}:{}:{}",
+        h["stream"].as_str().unwrap(),
+        h["sequence"],
+        h["hash"].as_str().unwrap()
+    );
+    let res =
+        full::in_write_turn(&app, || full::view_as(&app, &id, "user0", Some(&cursor))).unwrap();
+    assert_eq!(res["sync"]["kind"], "events");
+    assert_eq!(res["events"], json!([]));
+    drop((c, app));
+    let _ = std::fs::remove_file(path);
+}

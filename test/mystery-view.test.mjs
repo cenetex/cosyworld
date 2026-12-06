@@ -2,21 +2,27 @@ import { describe, expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { availableCards } from "../v2/card-game/cards.mjs";
 import { tableHolder, tableType } from "../v2/card-game/mystery-view.mjs";
-import { greekErrands } from "./helpers/greek-opening.mjs";
 
 const raven = "ratiradio-raven";
 const room = "ratiradio-listening-room";
 
 describe("location mystery projection", () => {
   it("puts a sealed destination in the location stack without changing custody", () => {
-    const world = structuredClone(greekErrands().decree);
-    world.actors.vale.place = "greek-gate";
+    const world = createWorld();
+    world.actors.vale.place = "willows-landing";
     const before = JSON.stringify(world);
-    expect(availableCards(world)).toContain("greek-battlefield");
-    expect(tableHolder(world, "greek-battlefield")).toBe("greek-gate");
-    expect(tableType(world, "greek-battlefield")).toBe("item");
-    expect(world.items["greek-battlefield"]).toBeUndefined();
+    expect(availableCards(world)).toContain("pond");
+    expect(tableHolder(world, "pond")).toBe("willows-landing");
+    expect(tableType(world, "pond")).toBe("item");
+    expect(world.items.pond).toBeUndefined();
     expect(JSON.stringify(world)).toBe(before);
+  });
+  it("keeps a guarded exit out of the location stack", () => {
+    const world = createWorld();
+    world.actors.vale.place = "greek-gate";
+    expect(availableCards(world)).toContain("greek-battlefield");
+    expect(tableHolder(world, "greek-battlefield")).toBeNull();
+    expect(tableType(world, "greek-battlefield")).toBe("item");
   });
   it("moves a revealed resident out of the item stack and reboxes if locked again", () => {
     const world = createWorld();

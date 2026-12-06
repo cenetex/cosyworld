@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cardPlay } from "../v2/card-game/cards.mjs";
-import { entityActive, packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { entityActive, packDefinition, returnPlace } from "../v2/card-game/pack-registry.mjs";
+import { boxesAt } from "../v2/card-game/world/boxes.mjs";
 import { matchesWantedItem } from "../v2/card-game/want.mjs";
 import { worldLife } from "../v2/card-game/resident-home.mjs";
 import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
@@ -21,6 +22,9 @@ const WOOL_HOME = "greek-cithaeron-shrine";
 const WINE_PRESS = "greek-wine-press";
 const OLIVE_PRESS = "greek-olive-press";
 const LOOM = "greek-loom";
+const DEIANEIRA = "greek-story-sophocles-women-of-trachis-first";
+const JOCASTA = "greek-story-euripides-phoenician-women-first";
+const STRING = "greek-bowstring";
 const MARKET = "greek-acharnae";
 const FARM = "greek-attic-farm";
 const HOUSE = "greek-trachis";
@@ -67,16 +71,77 @@ describe("one Oil and one Linen", () => {
     }
   });
 
-  it("weaves the Linen again wherever the Loom meets Wool, only once it is used", () => {
+  it("weaves spent Linen with Deianeira and the portable Loom, using offered Wool", () => {
     const t = standAt(AWAY, WOOL, LOOM).act("wait");
     expect(at(t, LINEN)).toBe("greek-piraeus");
     expect(at(t, WOOL)).toBe("vale");
     spend(t, LINEN).act("wait");
-    back(t, LINEN, AWAY);
+    expect(used(t, LINEN)).toBe(true);
+    t.s.actors[DEIANEIRA].place = AWAY;
+    t.act("wait");
+    expect(at(t, WOOL)).toBe("vale");
+    t.give(WOOL, DEIANEIRA);
+    expect(used(t, LINEN)).toBe(false);
+    expect(t.s.log.findLast((e) => e.verb === "craft")).toMatchObject({ itemId: LINEN, locationId: AWAY, holderId: AWAY });
     back(t, WOOL, WOOL_HOME);
     expect(pack.items[WOOL].returnsTo).not.toContain(AWAY);
     expect(at(t, LOOM)).toBe("vale");
     expect(used(t, LOOM)).toBe(false);
+    saves(t);
+  });
+
+  it("makes the first Bowstring in Jocasta’s rooms from fresh stock", () => {
+    const t = traveler(greekStart());
+    expect(used(t, STRING)).toBe(true);
+    t.move(HOUSE).take(LOOM).move(WOOL_HOME).take(WOOL);
+    t.move("greek-jocasta-rooms").give(WOOL, JOCASTA);
+    expect(used(t, STRING)).toBe(false);
+    expect(t.s.log.findLast((e) => e.verb === "craft")).toMatchObject({
+      actorId: JOCASTA, itemId: STRING, holderId: "greek-jocasta-rooms", consumedIds: [WOOL],
+    });
+    expect(at(t, LOOM)).toBe("vale");
+    saves(t);
+  });
+
+  it("moves the closed card with Jocasta and shows which handover opens it", () => {
+    const t = spend(standAt(HOUSE, WOOL), STRING);
+    t.s.actors[JOCASTA].place = AWAY;
+    const box = () => boxesAt(t.s, AWAY).find((b) => b.id === STRING);
+    expect(box().want).toMatchObject({ target: LOOM, step: { verb: "bring", at: AWAY } });
+    t.s.items[LOOM].holder = AWAY;
+    expect(box().want).toMatchObject({ target: WOOL, step: { verb: "give", to: JOCASTA } });
+    expect(boxesAt(t.s, HOUSE).find((b) => b.id === STRING)).toBeUndefined();
+  });
+
+  it("leaves a fresh supply of Wool alone when it returns beside two weavers", () => {
+    const start = greekStart(), field = returnPlace({ ...start, turn: start.turn + 1 }, WOOL);
+    const t = standAt(field, WOOL, LOOM);
+    for (const maker of [JOCASTA, DEIANEIRA]) t.s.actors[maker].place = field;
+    spend(t, LINEN).give(WOOL, JOCASTA);
+    expect(at(t, WOOL)).toBe(field);
+    expect(used(t, STRING)).toBe(false);
+    expect(used(t, LINEN)).toBe(true);
+    t.act("wait");
+    expect(at(t, WOOL)).toBe(field);
+    expect(used(t, LINEN)).toBe(true);
+    t.take(WOOL).drop(WOOL);
+    expect(used(t, LINEN)).toBe(false);
+    saves(t);
+  });
+
+  it("lets the player choose the weaver when two can work at the same loom", () => {
+    const t = standAt(HOUSE, WOOL);
+    t.s.actors[JOCASTA].place = HOUSE;
+    spend(t, LINEN, STRING).drop(WOOL);
+    expect(used(t, LINEN)).toBe(true);
+    expect(used(t, STRING)).toBe(true);
+    t.take(WOOL).give(WOOL, JOCASTA);
+    back(t, STRING, HOUSE);
+    expect(used(t, LINEN)).toBe(true);
+    expect(at(t, LOOM)).toBe(HOUSE);
+    expect(t.s.log.findLast((e) => e.verb === "craft")).toMatchObject({
+      actorId: JOCASTA, itemId: STRING, consumedIds: [WOOL],
+    });
     saves(t);
   });
 });
@@ -133,7 +198,7 @@ it("uses the starter Oil and Linen in the rite, then makes replacements from raw
   t.move("attic-farm").take(GRAPES).move(WINE_PRESS).drop(GRAPES);
   back(t, WINE, WINE_PRESS);
   back(t, GRAPES, FARM);
-  t.move(WOOL_HOME).take(WOOL).move(HOUSE);
+  t.move(WOOL_HOME).take(WOOL).move(HOUSE).drop(WOOL);
   back(t, LINEN, HOUSE);
   back(t, WOOL, WOOL_HOME);
   expect(used(t, LOOM)).toBe(false);
@@ -190,7 +255,8 @@ describe("the chains are plain pack data", () => {
     expect(item(OIL).locked).toEqual({ by: OLIVE_PRESS, consumes: [OLIVES] });
     expect(item(OIL).home).toBe(OLIVE_PRESS);
     expect(item(WINE).locked).toEqual({ by: WINE_PRESS, consumes: [GRAPES] });
-    expect(item(LINEN).locked).toEqual({ by: LOOM, consumes: [WOOL] });
+    expect(item(LINEN).locked).toEqual({ by: DEIANEIRA, tool: LOOM, consumes: [WOOL] });
+    expect(item(STRING).locked).toEqual({ by: JOCASTA, tool: LOOM, consumes: [WOOL] });
     expect(Object.values(pack.items).filter((i) => i.type === WINE)).toEqual([]);
     expect(item(LOOM).locked).toBeUndefined();
     expect(item(WINE).home).toBe(WINE_PRESS);

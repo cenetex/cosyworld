@@ -35,6 +35,8 @@ describe("unrelated quests never gate each other (#3851)", () => {
     const s = lifeWorld({ place: GATE });
     expect(s.actors[GUARD].place).toBe(GATE);
     expect(lockText(s, FIELD)).toBe("Give Wine to the Gate Guard");
+    s.packs["greek-drama"].receipts["greek-creon-grants-writ"] = 0;
+    s.guardLoans = { [WRIT]: "vale" };
     s.items[WRIT].holder = "vale";
     settleGate(s);
     expect(lockText(s, FIELD)).toBe("Give Creon's Writ to the Gate Guard");

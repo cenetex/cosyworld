@@ -136,11 +136,18 @@ try {
         /card-back-locked/,
       );
       await selectCard(page, "pond");
+      const canAccept = legalActions(s).some(
+        (a) => a.kind === "accept" && a.box === "pond" && !a.curse,
+      );
       assert.match(
         await page
-          .locator("#card-actions button", { hasText: "Locked" })
+          .locator(
+            canAccept
+              ? '#card-actions [data-action="accept"]'
+              : '#card-actions [data-blocked="gate"]',
+          )
           .getAttribute("aria-label"),
-        /^Locked\. /,
+        canAccept ? /^Accept quest\. Hold the dark Lamp$/u : /^(Locked|Quest accepted|Quest slots full)\. /u,
       );
       await selectCard(page, "pond");
     };

@@ -11,18 +11,19 @@ const idOk = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
 
 export const ITEM_IDENTITY_FIELDS = ["name", "art", "tags", "startLevel"];
 
-export function itemPlacementEffect(items, places, avatars, player, choice, effect) {
+export function itemPlacementEffect(items, places, avatars, player, choice, effect, mountedItems = []) {
   const fromGround = effect.kind === "fetch_item";
-  if (!owns(items, effect.item) || Object.keys(effect).length !== 3) return false;
+  const local = owns(items, effect.item);
+  if ((!local && !mountedItems.includes(effect.item)) || Object.keys(effect).length !== 3) return false;
   if (fromGround)
-    return choice.on === "talk" && choice.humanOnly === true &&
+    return local && choice.on === "talk" && choice.humanOnly === true &&
       owns(places, effect.from) && effect.from !== choice.at &&
       items[effect.item].lifecycle !== "fixed" &&
       choice.requires?.some((r) =>
         r.kind === "item_at" && r.item === effect.item && r.place === effect.from,
       );
   const localPlace = effect.place === choice.at;
-  const giveRecipient = choice.on === "give" && choice.humanOnly === true &&
+  const giveRecipient = local && choice.on === "give" && choice.humanOnly === true &&
     effect.holder === choice.subject && owns(avatars, effect.holder) &&
     items[effect.item].lifecycle !== "fixed";
   return (localPlace || giveRecipient) && choice.requires?.some((r) =>
@@ -124,7 +125,32 @@ export function forGoodWarnings(pack) {
   );
 }
 
-export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
+export function mountedItemCycleProblems(packs) {
+  const items = Object.assign({}, ...packs.map((p) => p?.items));
+  const problems = [];
+  for (const pack of packs) {
+    for (const [id, thing] of Object.entries(pack?.items ?? {})) {
+      const inputs = thing.locked?.consumes;
+      if (!thing.locked?.tool || !Array.isArray(inputs)) continue;
+      for (const input of inputs)
+        if (!owns(pack.items, input) && !items[input]?.home)
+          problems.push(`${pack.id}: item ${id} needs a renewable mounted supply ${input} with a home`);
+    }
+    for (const choice of pack?.choices ?? []) {
+      for (const effect of choice?.effects ?? []) {
+        const item = items[effect.item];
+        if (!item || owns(pack.items, effect.item)) continue;
+        if (effect.kind === "retire_item" && !item.home && !item.locked?.tool)
+          problems.push(`${pack.id}: choice ${choice.id} can only use a renewable mounted item`);
+        if (effect.kind === "place_item" && item.lifecycle === "fixed")
+          problems.push(`${pack.id}: choice ${choice.id} cannot move a fixed mounted item`);
+      }
+    }
+  }
+  return problems;
+}
+
+export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = []) {
   const problems = [];
   const check = (ok, message) => {
     if (!ok) problems.push(`${pack.id}: ${message}`);
@@ -144,8 +170,9 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
     const thing = items[id];
     if (!thing || seen.has(id)) return false;
     if (thing.home) return true;
-    if (owns(items, thing.locked?.by))
-      return thing.locked.consumes.every((c) => renews(c, new Set([...seen, id])));
+    if (thing.locked?.tool || owns(items, thing.locked?.by))
+      return Array.isArray(thing.locked.consumes) && thing.locked.consumes.every((c) =>
+        owns(items, c) ? renews(c, new Set([...seen, id])) : mountedItems.includes(c));
     return drops(id).some(
       (c) =>
         c.repeats &&
@@ -186,21 +213,28 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
         (i.refuels === "lamp" && i.type === undefined && owns(places, i.home)),
       `item ${id} refuels must name the lamp, and needs a home to go back to`,
     );
-    const lock = i.locked;
+    const lock = i.locked, inHand = owns(pack.avatars, lock?.by) && i.home === undefined;
     if (lock !== undefined)
       check(
         record(lock) &&
-          Object.keys(lock).length === 2 &&
-          (owns(items, lock.by) && lock.by !== id && !items[lock.by].locked
+          Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) &&
+          (lock.tool !== undefined
+            ? owns(pack.avatars, lock.by) && !i.home && owns(places, i.holder) &&
+              lock.tool !== id && (owns(items, lock.tool) || mountedItems.includes(lock.tool)) &&
+              Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool)
+            : owns(items, lock.by) && lock.by !== id && !items[lock.by].locked
             ? i.home === undefined && owns(places, i.holder)
-            : (owns(pack.avatars, lock.by) ||
+            : inHand ? owns(places, i.holder) : (owns(pack.avatars, lock.by) ||
                 (owns(places, lock.by) && lock.by === i.home)) &&
               owns(places, i.home)) &&
           Array.isArray(lock.consumes) &&
           lock.consumes.length >= 1 &&
           lock.consumes.length <= 3 &&
           new Set(lock.consumes).size === lock.consumes.length &&
-          lock.consumes.every((c) => c !== id && owns(places, items[c]?.home)),
+          lock.consumes.every((c) => c !== id && (owns(places, items[c]?.home) ||
+            (items[c]?.locked?.tool && renews(c)) ||
+            (lock.tool && !owns(items, c) && mountedItems.includes(c)) ||
+            (inHand && !lock.tool && owns(items, c)))),
         `item ${id} locked needs a maker or its home place, and homed things it consumes`,
       );
     if (

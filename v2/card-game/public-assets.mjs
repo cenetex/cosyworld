@@ -12,14 +12,25 @@ import { daylightAssets } from "./daylight.mjs";
 import { stageAmbienceAssets } from "./stage-light.mjs";
 import { rarityPortraitAssets } from "./rarity-portraits.mjs";
 import { tiresiasPortraitAssets, tiresiasRoadPortrait } from "./tiresias-art.mjs";
+import { oedipusPoseAssets } from "./oedipus-art.mjs";
+import { antigoneEpicAssets } from "./antigone-art.mjs";
 import { castCombatAssets } from "./cast-combat-art.mjs";
 import { residentMoodAssets } from "./mood-art.mjs";
 import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { BENCH, SCENE } from "./settings-cards.mjs";
 import { playerFateArtAssets } from "./player-fate-art.mjs";
+import { itemStateAssets } from "./item-art.mjs";
+import { bowPortraitAssets } from "./bow-art.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
+  "bow-art.mjs",
+  ...bowPortraitAssets,
+  "kite-art.mjs",
+  "embedded-props.mjs",
+  "guard-shields.mjs",
+  "antigone-art.mjs",
+  ...antigoneEpicAssets.filter((file) => !file.includes("/sleep/")),
   "rules.mjs",
   "handover.mjs",
   "battle-context.mjs",
@@ -52,6 +63,7 @@ const files = [
   "world/moved-homes.mjs",
   "world/merged-items.mjs",
   "world/merged-avatars.mjs",
+  "world/bow.mjs",
   "world/greek-roads.mjs",
   "world/read-quests.mjs",
   "world/theban-wine.mjs",
@@ -108,6 +120,7 @@ const files = [
   "world-names.json",
   "world-history.json",
   "inner-life.mjs",
+  "place-evidence.mjs",
   "character-sheet.mjs",
   "greek-journal.mjs",
   "character-sheet.css",
@@ -178,7 +191,12 @@ const files = [
   "rarity-portraits.mjs",
   ...rarityPortraitAssets,
   "tiresias-art.mjs",
+  "oedipus-art.mjs",
   "player-fate-art.mjs",
+  "fate-art.mjs",
+  "assets/sleep/audited-portraits.json",
+  "item-art.mjs",
+  ...itemStateAssets,
   tiresiasRoadPortrait,
   ...playerFateArtAssets,
   "assets/fates/avatars/neutral.json",
@@ -395,6 +413,7 @@ const files = [
   "world/found.mjs",
   "world/history.mjs",
   "world/office.mjs",
+  "world/office-authority.mjs",
   "world/heirloom.mjs",
   "world/items.mjs",
   "world/watch.mjs",
@@ -570,7 +589,7 @@ const files = [
     "water-jar",
   ].map((id) => `assets/greek-drama/${id}.svg`),
 ];
-for (const file of [...packMediaFiles, ...stageAmbienceAssets, ...tiresiasPortraitAssets])
+for (const file of [...packMediaFiles, ...stageAmbienceAssets, ...tiresiasPortraitAssets, ...oedipusPoseAssets])
   if (!files.includes(file)) files.push(file);
 for (const { art } of arcana.cards)
   if (art && !files.includes(art)) files.push(art);

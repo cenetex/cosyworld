@@ -68,7 +68,7 @@ pub(super) fn sweep(c: &Connection, user: &str, time: i64) -> Result<usize> {
     Ok(n)
 }
 // A retired world takes no more commands or views.
-pub(super) fn open(c: &Connection, id: &str) -> Result<()> {
+pub(in crate::card_shared) fn open(c: &Connection, id: &str) -> Result<()> {
     let retired: Option<i64> = c
         .query_row("SELECT retired_at FROM card_tables WHERE id=?", [id], |r| {
             r.get(0)

@@ -3,7 +3,8 @@ import { actorLevel } from "../pack-rules.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { curseForm, turnForm } from "./fates.mjs";
-import { layFate } from "./fate-cards.mjs";
+import { handOver, heldFate, layFate } from "./fate-cards.mjs";
+import { crownFor, rivalries } from "./office.mjs";
 
 const tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
 const holds = (world, id, person, pose, index) =>
@@ -40,6 +41,12 @@ function swapIds(v, from, to, seen = new WeakSet()) {
   if (y) v[from] = y[0];
 }
 
+const swapJson = (text, from, to) => {
+  const value = JSON.parse(text);
+  swapIds(value, from, to);
+  return JSON.stringify(value);
+};
+
 function swapActors(s, from, to) {
   swapIds(s, from, to);
   for (const row of s.conversations || []) row.actors.sort();
@@ -48,6 +55,19 @@ function swapActors(s, from, to) {
     const [actor, kind, target, ...rest] = e.wantKey.split(":");
     e.wantKey = [swapped(actor, from, to), kind, swapped(target, from, to), ...rest].join(":");
   }
+  for (const m of Object.values(s.memories || {}))
+    for (const l of m?.learning || []) {
+      if (typeof l.key === "string")
+        l.key = l.key.split(":").map((part) => swapped(part, from, to)).join(":");
+      if (typeof l.intent === "string") l.intent = swapJson(l.intent, from, to);
+      for (const field of ["conditions", "afterConditions"]) {
+        if (typeof l[field] !== "string") continue;
+        const parsed = JSON.parse(l[field]);
+        swapIds(parsed, from, to);
+        if (typeof parsed[7] === "string") parsed[7] = swapJson(parsed[7], from, to);
+        l[field] = JSON.stringify(parsed);
+      }
+    }
 }
 
 function become(s, from, to) {
@@ -106,6 +126,8 @@ export function settleForms(s, nextWant) {
       if (form?.want) nextWant(a, id);
       if (form) turnForm(s, id, a, form);
       if (form?.lays && a.gift) layFate(s, a.gift, id, form.lays);
+      for (const fate of form?.curses ?? [])
+        if (!heldFate(s, id, fate)) handOver(s, { fate, for: id, by: id }, (w, x) => actorLevel(w.actors[x]));
     }
     if (form?.fate === "shade" && a.place === form.home) {
       a.fate = { state: "shade", place: a.place, turn: s.turn };
@@ -115,6 +137,8 @@ export function settleForms(s, nextWant) {
   }
   for (const [from, to, lays] of changes) {
     become(s, from, to);
-    if (lays && s.actors[to].gift) layFate(s, s.actors[to].gift, to, lays);
+    const house = lays && !s.actors[to].gift && rivalries().find((r) => r.members.some((m) => m === from || m === to));
+    const target = lays && (s.actors[to].gift || (house && crownFor(s, to, house)?.to));
+    if (target) layFate(s, target, to, lays);
   }
 }

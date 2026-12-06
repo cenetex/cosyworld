@@ -3,6 +3,7 @@ export {
   STARTER,
   firstFoolProgress,
   firstFoolSlot,
+  pathOwed,
   recordOf,
   unlockedOf,
 } from "./world/arcana-record.mjs";
@@ -86,7 +87,7 @@ export {
 } from "./legacy-saves.mjs";
 export { levelTier, tiers, trackLevel } from "./level-tiers.mjs";
 export { lifeFacts, nameIn } from "./life.mjs";
-export { newMemories, profiles, witnessedBy } from "./memory.mjs";
+export { PLACE_MEMORY_LIMIT, RECENT_PLACE_DEEDS, dreamAt, newMemories, profiles, witnessedBy, witnessedDialogue } from "./memory.mjs";
 export {
   enableMotives,
   hasMotives,
@@ -138,7 +139,7 @@ export { RARITY_WEIGHTS, validSeed } from "./pack-specials.mjs";
 export { groupOn, packToggleBlock } from "./pack-toggle.mjs";
 export { owedPondLamp, returnsPondLamp } from "./pond-lamp-loan.mjs";
 export { callTeller, ownerWant } from "./quest-call.mjs";
-export { learnTold } from "./quest-learn.mjs";
+export { learnTold, questText } from "./quest-learn.mjs";
 export { RADIO_ITEM, radioAudible } from "./radio-item.mjs";
 export {
   THOUGHT_GAP,
@@ -186,7 +187,7 @@ export {
 export { locationWeather } from "./weather.mjs";
 export { academyQuestText } from "./world/academy.mjs";
 export { expandWars } from "./pack-wars.mjs";
-export { FOOL_PATHS, foolInscription } from "./world/fool-journey.mjs";
+export { foolInscription } from "./world/fool-journey.mjs";
 export {
   REFUSED_VERBS,
   accompanyDecision,

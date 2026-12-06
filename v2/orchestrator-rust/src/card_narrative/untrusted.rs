@@ -133,6 +133,16 @@ fn check(
     }
 }
 
+pub(super) fn signed_memory_line(proof: &Envelope, actor: &str, turn: u64, text: &str) -> bool {
+    let scene = Scene {
+        turn,
+        revision: proof.claims.seq,
+        now: unix_now(),
+    };
+    proof.claims.turn == turn
+        && matches!(check(Some(proof), &scene, "line", actor, text), Check::Keep)
+}
+
 /// An expression memory is `Name: line`, the speaker's pack name and a
 /// signed line, remembered no earlier than it was spoken.
 fn check_expression(memory: &Memory, scene: &Scene) -> Check {
@@ -173,6 +183,7 @@ fn rules_text(context: &Context) -> impl Iterator<Item = &str> {
             e.facts
                 .iter()
                 .chain(e.between.iter().flat_map(|b| &b.facts))
+                .chain(e.place_evidence.iter().flatten())
                 .map(String::as_str)
                 .chain(
                     e.memories

@@ -1,5 +1,4 @@
 import { lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole } from "./rules.mjs";
-import { FOOL_PATHS } from "./rules.mjs";
 import { gateHeld, gatePost } from "./gate-presence.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
@@ -179,7 +178,7 @@ export function asleepReason(world, selected) {
 // rules own the goals (`box.goals`, world/boxes.mjs); a box with none shows
 // only that it is shut.
 export const LOCKED_BOX = "A locked box.";
-export function lockWords(world, id, known = () => false) {
+export function lockWords(world, id, known = () => false, limit = Infinity) {
   const box = shutBox(world, id);
   if (!box) return null;
   const academy = academyQuestText(world, id);
@@ -188,7 +187,7 @@ export function lockWords(world, id, known = () => false) {
   const text = joinWants(
     (box.goals.length ? box.goals : box.want ? [box.want] : [])
       // The locked card itself cannot explain how to open it.
-      .filter((goal) => goal.target !== id),
+      .filter((goal) => goal.target !== id).slice(0, limit),
     (goal) => {
       const quest = { actor, ...goal };
       return questCaption(quest, false, questVerb(world, quest), known);
@@ -452,8 +451,6 @@ export function cardActions(world, selected) {
   if (cards.length === 1) {
     const id = cards[0];
     if (id === currentActor(world)) {
-      if (world.actors[id].arcana?.foolAt && !world.actors[id].arcana.foolPath)
-        actions.push(...legalActions(world).filter((a) => Object.hasOwn(FOOL_PATHS, a.tarot)));
       hint = "Select a person or place to make a pair.";
     } else if (people[id]) {
       const offers = legalActions(world).filter((a) => a.target === id);
@@ -474,7 +471,13 @@ export function cardActions(world, selected) {
 }
 
 function shownPlay(world, action) {
-  if (placeCraftOutput(world, action)) return {
+  const output = placeCraftOutput(world, action);
+  if (output === "willows-paddle") return {
+    ...action,
+    label: "Lay",
+    shown: `${nameOf(action.actor)} lowers the Rope over the Crumbling Bank.`,
+  };
+  if (output) return {
     ...action,
     label: "Press",
     shown: `${nameOf(action.actor)} presses ${nameOf(action.item)} at ${nameOf(action.target)}.`,

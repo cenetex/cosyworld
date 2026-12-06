@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 93,
+  "revision": 103,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -2901,6 +2901,132 @@
         "prerequisites": {}
       },
       {
+        "id": "resident:greek-theban-guard",
+        "kind": "resident",
+        "title": "Theban Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-theban-guard)"
+            }
+          ]
+        },
+        "words": "Theban Guard is available for duty",
+        "ids": "greek-theban-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-theban-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:greek-attic-guard",
+        "kind": "resident",
+        "title": "Attic Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-attic-guard)"
+            }
+          ]
+        },
+        "words": "Attic Guard is available for duty",
+        "ids": "greek-attic-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-attic-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:greek-argive-guard",
+        "kind": "resident",
+        "title": "Argive Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-argive-guard)"
+            }
+          ]
+        },
+        "words": "Argive Guard is available for duty",
+        "ids": "greek-argive-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-argive-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:greek-spartan-guard",
+        "kind": "resident",
+        "title": "Spartan Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-spartan-guard)"
+            }
+          ]
+        },
+        "words": "Spartan Guard is available for duty",
+        "ids": "greek-spartan-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-spartan-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:greek-oedipus-guard",
+        "kind": "resident",
+        "title": "House Guard of Oedipus appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-oedipus-guard)"
+            }
+          ]
+        },
+        "words": "House Guard of Oedipus is available for duty",
+        "ids": "greek-oedipus-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-oedipus-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:greek-guard",
+        "kind": "resident",
+        "title": "The Gate Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-guard)"
+            }
+          ]
+        },
+        "words": "The Gate Guard is available for duty",
+        "ids": "greek-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
         "id": "resident:greek-helen-egypt",
         "kind": "resident",
         "title": "Helen appears",
@@ -3568,6 +3694,34 @@
         }
       },
       {
+        "id": "resident:greek-ajax",
+        "kind": "resident",
+        "title": "Ajax appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-ajax-open,value=true)"
+            }
+          ]
+        },
+        "words": "greek-ajax-open is set",
+        "ids": "greek-ajax-open is set",
+        "latch": [
+          "flag(key=greek-ajax-open,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-ajax-invitation"
+          ],
+          "flag": [
+            "greek-ajax-open"
+          ]
+        }
+      },
+      {
         "id": "resident:greek-ajax-tecmessa",
         "kind": "resident",
         "title": "Tecmessa appears",
@@ -3599,34 +3753,6 @@
         "id": "resident:greek-ajax-teucer",
         "kind": "resident",
         "title": "Teucer appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-ajax-open,value=true)"
-            }
-          ]
-        },
-        "words": "greek-ajax-open is set",
-        "ids": "greek-ajax-open is set",
-        "latch": [
-          "flag(key=greek-ajax-open,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-ajax-invitation"
-          ],
-          "flag": [
-            "greek-ajax-open"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-ajax-odysseus",
-        "kind": "resident",
-        "title": "Odysseus appears",
         "cond": {
           "op": "and",
           "of": [
@@ -3951,34 +4077,6 @@
           ],
           "flag": [
             "greek-story-sophocles-women-of-trachis-heard"
-          ]
-        }
-      },
-      {
-        "id": "resident:greek-story-sophocles-philoctetes-second",
-        "kind": "resident",
-        "title": "Odysseus appears",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=greek-story-sophocles-philoctetes-heard,value=true)"
-            }
-          ]
-        },
-        "words": "greek-story-sophocles-philoctetes-heard is set",
-        "ids": "greek-story-sophocles-philoctetes-heard is set",
-        "latch": [
-          "flag(key=greek-story-sophocles-philoctetes-heard,value=true)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "greek-story-sophocles-philoctetes-hear"
-          ],
-          "flag": [
-            "greek-story-sophocles-philoctetes-heard"
           ]
         }
       },
@@ -4654,6 +4752,27 @@
         }
       },
       {
+        "id": "resident:greek-shieldless-guard",
+        "kind": "resident",
+        "title": "Shieldless Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-shieldless-guard)"
+            }
+          ]
+        },
+        "words": "Shieldless Guard is available for duty",
+        "ids": "greek-shieldless-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-shieldless-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
         "id": "item:greek-bread",
         "kind": "recipe",
         "title": "Bread is made",
@@ -4866,7 +4985,7 @@
         "latch": [],
         "live": [],
         "recipe": {
-          "by": "greek-loom",
+          "by": "greek-story-sophocles-women-of-trachis-first",
           "consumes": [
             "greek-wool-fillets"
           ]
@@ -4880,7 +4999,7 @@
       {
         "id": "item:greek-ajax-shield",
         "kind": "item",
-        "title": "Ajax’s Shield appears",
+        "title": "Achilles’ Shield appears",
         "cond": {
           "op": "and",
           "of": [
@@ -5086,6 +5205,57 @@
           ],
           "resident": [
             "greek-story-euripides-andromache-second"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-bowstring",
+        "kind": "recipe",
+        "title": "Bowstring is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-story-euripides-phoenician-women-first",
+          "consumes": [
+            "greek-wool-fillets"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-wool-fillets"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-strung-bow",
+        "kind": "recipe",
+        "title": "Strung Bow is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-odysseus",
+          "consumes": [
+            "greek-story-sophocles-philoctetes-object",
+            "greek-bowstring"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bowstring",
+            "greek-story-sophocles-philoctetes-object",
+            "greek-wool-fillets"
           ]
         }
       },
@@ -5468,7 +5638,7 @@
             "greek-story-aristophanes-peace-heard"
           ],
           "item": [
-            "greek-story-aristophanes-peace-object"
+            "willows-rope"
           ]
         }
       },
@@ -5776,7 +5946,11 @@
         "ids": "",
         "latch": [],
         "live": [],
-        "prerequisites": {},
+        "prerequisites": {
+          "resident": [
+            "greek-guard"
+          ]
+        },
         "at": "greek-gate",
         "subject": "greek-guard",
         "on": "meet",
@@ -5819,6 +5993,9 @@
             "greek-creon-writ",
             "greek-guards-spear",
             "greek-household-token"
+          ],
+          "resident": [
+            "greek-guard"
           ]
         },
         "at": "greek-well",
@@ -5857,7 +6034,7 @@
             }
           ]
         },
-        "words": "Creon holds Creon's Writ and not (The Gate Guard holds Wine) and The Gate Guard holds Guard’s Spear",
+        "words": "Creon holds Creon's Writ and not (The Gate Guard holds Wine) and The Gate Guard holds Ash Spear",
         "ids": "greek-creon holds greek-creon-writ and not (greek-guard holds greek-wine-skin) and greek-guard holds greek-guards-spear",
         "latch": [],
         "live": [
@@ -5873,6 +6050,9 @@
             "greek-creon-writ",
             "greek-guards-spear",
             "greek-household-token"
+          ],
+          "resident": [
+            "greek-guard"
           ]
         },
         "at": "greek-gate",
@@ -5953,6 +6133,9 @@
           "item": [
             "greek-grapes",
             "greek-wine-skin"
+          ],
+          "resident": [
+            "greek-guard"
           ]
         },
         "at": "greek-harbor",
@@ -7305,13 +7488,10 @@
           ],
           "flag": [
             "greek-ajax-open"
-          ],
-          "resident": [
-            "greek-ajax-odysseus"
           ]
         },
         "at": "greek-greek-camp",
-        "subject": "greek-ajax-odysseus",
+        "subject": "greek-odysseus",
         "on": "talk",
         "sets": [
           "greek-ajax-shield-keeper-heard"
@@ -7394,7 +7574,7 @@
             }
           ]
         },
-        "words": "greek-ajax-open is set and the traveler holds Ajax’s Shield and the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa",
+        "words": "greek-ajax-open is set and the traveler holds Achilles’ Shield and the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa",
         "ids": "greek-ajax-open is set and the traveler holds greek-ajax-shield and the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa",
         "latch": [
           "flag(key=greek-ajax-open,value=true)",
@@ -7420,7 +7600,6 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -7483,7 +7662,6 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -7553,7 +7731,6 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -7565,7 +7742,7 @@
           ]
         },
         "at": "greek-greek-camp",
-        "subject": "greek-ajax-odysseus",
+        "subject": "greek-odysseus",
         "on": "talk",
         "sets": [
           "greek-ajax-plea-delivered"
@@ -7631,7 +7808,6 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -7643,7 +7819,7 @@
           ]
         },
         "at": "greek-greek-camp",
-        "subject": "greek-ajax-odysseus",
+        "subject": "greek-odysseus",
         "on": "talk",
         "sets": [],
         "clears": [],
@@ -7709,7 +7885,6 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -7787,7 +7962,6 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -7864,7 +8038,6 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -7876,7 +8049,7 @@
           ]
         },
         "at": "greek-greek-camp",
-        "subject": "greek-ajax-odysseus",
+        "subject": "greek-odysseus",
         "on": "talk",
         "sets": [
           "greek-ajax-appeal-witnessed"
@@ -7940,7 +8113,6 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -8015,7 +8187,6 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -8043,6 +8214,10 @@
         "cond": {
           "op": "and",
           "of": [
+            {
+              "op": "atom",
+              "atom": "fate(actor=greek-ajax,state=shade)"
+            },
             {
               "op": "atom",
               "atom": "flag(key=greek-ajax-open,value=true)"
@@ -8073,8 +8248,8 @@
             }
           ]
         },
-        "words": "greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
-        "ids": "greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
+        "words": "Ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
+        "ids": "greek-ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as public and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
         "latch": [
           "choice(key=greek-ajax-route,value=public)",
           "flag(key=greek-ajax-buried,value=false)",
@@ -8083,6 +8258,7 @@
           "flag(key=greek-ajax-open,value=true)"
         ],
         "live": [
+          "fate(actor=greek-ajax,state=shade)",
           "item_at(item=greek-ajax-tools,place=greek-ajax-grave)",
           "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
         ],
@@ -8121,7 +8297,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -8221,7 +8397,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -8328,7 +8504,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -8361,6 +8537,10 @@
           "of": [
             {
               "op": "atom",
+              "atom": "fate(actor=greek-ajax,state=shade)"
+            },
+            {
+              "op": "atom",
               "atom": "flag(key=greek-ajax-open,value=true)"
             },
             {
@@ -8389,8 +8569,8 @@
             }
           ]
         },
-        "words": "greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
-        "ids": "greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
+        "words": "Ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set",
+        "ids": "greek-ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as household and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set",
         "latch": [
           "choice(key=greek-ajax-route,value=household)",
           "flag(key=greek-ajax-buried,value=false)",
@@ -8399,6 +8579,7 @@
           "flag(key=greek-ajax-open,value=true)"
         ],
         "live": [
+          "fate(actor=greek-ajax,state=shade)",
           "item_at(item=greek-ajax-tools,place=greek-ajax-grave)",
           "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
         ],
@@ -8437,7 +8618,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -8537,7 +8718,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -8644,7 +8825,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -8675,6 +8856,10 @@
         "cond": {
           "op": "and",
           "of": [
+            {
+              "op": "atom",
+              "atom": "fate(actor=greek-ajax,state=shade)"
+            },
             {
               "op": "atom",
               "atom": "flag(key=greek-ajax-open,value=true)"
@@ -8709,8 +8894,8 @@
             }
           ]
         },
-        "words": "greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
-        "ids": "greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
+        "words": "Ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and Linen lies at Ajax’s Grave and The Camp’s Grave Tools lies at Ajax’s Grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
+        "ids": "greek-ajax is a shade and greek-ajax-open is set and greek-ajax-route chosen as appeal and greek-ajax-grave-prepared is set and greek-ajax-cloth-laid is set and greek-shelter-blanket lies at greek-ajax-grave and greek-ajax-tools lies at greek-ajax-grave and greek-ajax-buried is not set and greek-ajax-appeal-witnessed is set",
         "latch": [
           "choice(key=greek-ajax-route,value=appeal)",
           "flag(key=greek-ajax-appeal-witnessed,value=true)",
@@ -8720,6 +8905,7 @@
           "flag(key=greek-ajax-open,value=true)"
         ],
         "live": [
+          "fate(actor=greek-ajax,state=shade)",
           "item_at(item=greek-ajax-tools,place=greek-ajax-grave)",
           "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)"
         ],
@@ -8760,7 +8946,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -8860,7 +9046,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -8967,7 +9153,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -11796,13 +11982,10 @@
           ],
           "item": [
             "greek-story-sophocles-philoctetes-object"
-          ],
-          "resident": [
-            "greek-story-sophocles-philoctetes-second"
           ]
         },
         "at": "greek-lemnos",
-        "subject": "greek-story-sophocles-philoctetes-second",
+        "subject": "greek-odysseus",
         "on": "give",
         "sets": [],
         "clears": [],
@@ -11810,9 +11993,7 @@
           "greek-story-sophocles-philoctetes-outcome=second"
         ],
         "gives": [],
-        "retires": [
-          "greek-story-sophocles-philoctetes-object"
-        ]
+        "retires": []
       },
       {
         "id": "act:greek-story-euripides-alcestis-hear",
@@ -13582,7 +13763,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-peace-object,role=actor)"
+              "atom": "holding(item=willows-rope,role=actor)"
             },
             {
               "op": "atom",
@@ -13590,14 +13771,14 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-peace-heard is set and the traveler holds Hauling Rope and greek-story-aristophanes-peace-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-peace-heard is set and the traveler holds greek-story-aristophanes-peace-object and greek-story-aristophanes-peace-outcome not chosen yet",
+        "words": "greek-story-aristophanes-peace-heard is set and the traveler holds Rope and greek-story-aristophanes-peace-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-peace-heard is set and the traveler holds willows-rope and greek-story-aristophanes-peace-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-aristophanes-peace-outcome)",
           "flag(key=greek-story-aristophanes-peace-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-peace-object,role=actor)"
+          "holding(item=willows-rope,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -13607,7 +13788,7 @@
             "greek-story-aristophanes-peace-heard"
           ],
           "item": [
-            "greek-story-aristophanes-peace-object"
+            "willows-rope"
           ]
         },
         "at": "greek-divine-heights",
@@ -13633,7 +13814,7 @@
             },
             {
               "op": "atom",
-              "atom": "holding(item=greek-story-aristophanes-peace-object,role=actor)"
+              "atom": "holding(item=willows-rope,role=actor)"
             },
             {
               "op": "atom",
@@ -13641,14 +13822,14 @@
             }
           ]
         },
-        "words": "greek-story-aristophanes-peace-heard is set and the traveler holds Hauling Rope and greek-story-aristophanes-peace-outcome not chosen yet",
-        "ids": "greek-story-aristophanes-peace-heard is set and the traveler holds greek-story-aristophanes-peace-object and greek-story-aristophanes-peace-outcome not chosen yet",
+        "words": "greek-story-aristophanes-peace-heard is set and the traveler holds Rope and greek-story-aristophanes-peace-outcome not chosen yet",
+        "ids": "greek-story-aristophanes-peace-heard is set and the traveler holds willows-rope and greek-story-aristophanes-peace-outcome not chosen yet",
         "latch": [
           "choice_unset(key=greek-story-aristophanes-peace-outcome)",
           "flag(key=greek-story-aristophanes-peace-heard,value=true)"
         ],
         "live": [
-          "holding(item=greek-story-aristophanes-peace-object,role=actor)"
+          "holding(item=willows-rope,role=actor)"
         ],
         "prerequisites": {
           "act": [
@@ -13658,7 +13839,7 @@
             "greek-story-aristophanes-peace-heard"
           ],
           "item": [
-            "greek-story-aristophanes-peace-object"
+            "willows-rope"
           ],
           "resident": [
             "greek-story-aristophanes-peace-second"
@@ -13674,7 +13855,7 @@
         ],
         "gives": [],
         "retires": [
-          "greek-story-aristophanes-peace-object"
+          "willows-rope"
         ]
       },
       {
@@ -17513,7 +17694,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -20445,7 +20626,7 @@
             "greek-ajax-household"
           ],
           "resident": [
-            "greek-ajax-odysseus",
+            "greek-ajax",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer"
           ],
@@ -21232,12 +21413,6 @@
         ]
       },
       {
-        "avatar": "greek-story-sophocles-philoctetes-second",
-        "kind": "item",
-        "target": "greek-spare-oar",
-        "items": []
-      },
-      {
         "avatar": "greek-story-euripides-alcestis-first",
         "kind": "item",
         "target": "greek-water-jar",
@@ -21361,6 +21536,24 @@
         "avatar": "greek-pagasae-pilot",
         "kind": "item",
         "target": "greek-agora-cheese",
+        "items": []
+      },
+      {
+        "avatar": "greek-shieldless-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-shieldless-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-shieldless-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
         "items": []
       }
     ],
@@ -21527,7 +21720,7 @@
           "place:greek-ajax-household",
           "place:greek-ajax-landing",
           "place:greek-trojan-camp-lane",
-          "resident:greek-ajax-odysseus",
+          "resident:greek-ajax",
           "resident:greek-ajax-tecmessa",
           "resident:greek-ajax-teucer",
           "topic:greek-ajax-plea",
@@ -21540,9 +21733,9 @@
           "place:greek-ajax-landing",
           "place:greek-ajax-household",
           "place:greek-ajax-grave",
+          "resident:greek-ajax",
           "resident:greek-ajax-tecmessa",
           "resident:greek-ajax-teucer",
-          "resident:greek-ajax-odysseus",
           "item:greek-ajax-shield",
           "item:greek-ajax-tools"
         ],
@@ -23581,12 +23774,9 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-story-sophocles-philoctetes-first-answer",
-          "act:greek-story-sophocles-philoctetes-second-answer",
-          "resident:greek-story-sophocles-philoctetes-second"
+          "act:greek-story-sophocles-philoctetes-second-answer"
         ],
-        "gates": [
-          "resident:greek-story-sophocles-philoctetes-second"
-        ],
+        "gates": [],
         "acts": [
           "act:greek-story-sophocles-philoctetes-first-answer",
           "act:greek-story-sophocles-philoctetes-second-answer"
@@ -23729,7 +23919,7 @@
       },
       {
         "id": "greek-guards-spear",
-        "name": "Guard’s Spear",
+        "name": "Ash Spear",
         "holder": "greek-guard",
         "consumedBy": [],
         "readBy": [
@@ -23866,7 +24056,7 @@
       },
       {
         "id": "greek-ajax-shield",
-        "name": "Ajax’s Shield",
+        "name": "Achilles’ Shield",
         "holder": "greek-greek-camp",
         "consumedBy": [],
         "readBy": [
@@ -23933,13 +24123,25 @@
         "id": "greek-story-sophocles-philoctetes-object",
         "name": "Bow of Heracles",
         "holder": "greek-story-euripides-andromache-first",
-        "consumedBy": [
-          "greek-story-sophocles-philoctetes-second-answer"
-        ],
+        "consumedBy": [],
         "readBy": [
           "act:greek-story-sophocles-philoctetes-first-answer",
           "act:greek-story-sophocles-philoctetes-second-answer"
         ]
+      },
+      {
+        "id": "greek-bowstring",
+        "name": "Bowstring",
+        "holder": "greek-piraeus",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-strung-bow",
+        "name": "Strung Bow",
+        "holder": "greek-lemnos",
+        "consumedBy": [],
+        "readBy": []
       },
       {
         "id": "greek-story-euripides-hecuba-object",
@@ -24004,18 +24206,6 @@
         ]
       },
       {
-        "id": "greek-story-aristophanes-peace-object",
-        "name": "Hauling Rope",
-        "holder": "greek-piraeus-pilot",
-        "consumedBy": [
-          "greek-story-aristophanes-peace-second-answer"
-        ],
-        "readBy": [
-          "act:greek-story-aristophanes-peace-first-answer",
-          "act:greek-story-aristophanes-peace-second-answer"
-        ]
-      },
-      {
         "id": "greek-story-aristophanes-lysistrata-object",
         "name": "Treasury Key",
         "holder": "greek-story-aristophanes-knights-first",
@@ -24050,6 +24240,48 @@
           "act:greek-story-aristophanes-wealth-first-answer",
           "act:greek-story-aristophanes-wealth-second-answer"
         ]
+      },
+      {
+        "id": "greek-theban-shield",
+        "name": "Theban Shield",
+        "holder": "greek-theban-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-argive-shield",
+        "name": "Argive Shield",
+        "holder": "greek-argive-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-attic-shield",
+        "name": "Attic Shield",
+        "holder": "greek-attic-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-spartan-shield",
+        "name": "Spartan Shield",
+        "holder": "greek-spartan-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-royal-shield",
+        "name": "Royal Shield",
+        "holder": "greek-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-oedipus-shield",
+        "name": "Oedipus Shield",
+        "holder": "greek-oedipus-guard",
+        "consumedBy": [],
+        "readBy": []
       },
       {
         "id": "greek-agora-cheese",
@@ -24386,6 +24618,7 @@
         "item:greek-ajax-tools",
         "item:greek-shelter-blanket",
         "place:greek-ajax-grave",
+        "resident:greek-ajax",
         "resident:greek-ajax-grave"
       ],
       "act:greek-ajax-bury-household": [
@@ -24396,6 +24629,7 @@
         "item:greek-ajax-tools",
         "item:greek-shelter-blanket",
         "place:greek-ajax-grave",
+        "resident:greek-ajax",
         "resident:greek-ajax-grave"
       ],
       "act:greek-ajax-bury-public": [
@@ -24406,6 +24640,7 @@
         "item:greek-ajax-tools",
         "item:greek-shelter-blanket",
         "place:greek-ajax-grave",
+        "resident:greek-ajax",
         "resident:greek-ajax-grave"
       ],
       "act:greek-ajax-choose-appeal": [
@@ -24426,14 +24661,14 @@
         "flag:greek-ajax-open",
         "flag:greek-ajax-plea-delivered",
         "place:greek-greek-camp",
-        "resident:greek-ajax-odysseus",
+        "resident:greek-odysseus",
         "topic:greek-ajax-plea"
       ],
       "act:greek-ajax-deliver-plea": [
         "flag:greek-ajax-open",
         "flag:greek-ajax-plea-heard",
         "place:greek-greek-camp",
-        "resident:greek-ajax-odysseus",
+        "resident:greek-odysseus",
         "topic:greek-ajax-plea"
       ],
       "act:greek-ajax-deliver-shield": [
@@ -24469,7 +24704,7 @@
       "act:greek-ajax-learn-shield-odysseus": [
         "flag:greek-ajax-open",
         "place:greek-greek-camp",
-        "resident:greek-ajax-odysseus"
+        "resident:greek-odysseus"
       ],
       "act:greek-ajax-learn-shield-tecmessa": [
         "flag:greek-ajax-open",
@@ -24535,8 +24770,8 @@
       "act:greek-ajax-witness-appeal": [
         "choice:greek-ajax-route=appeal",
         "place:greek-greek-camp",
-        "resident:greek-ajax-odysseus",
         "resident:greek-ajax-teucer",
+        "resident:greek-odysseus",
         "topic:greek-ajax-plea"
       ],
       "act:greek-anoint-jocasta": [
@@ -25415,7 +25650,7 @@
       ],
       "act:greek-story-aristophanes-peace-first-answer": [
         "flag:greek-story-aristophanes-peace-heard",
-        "item:greek-story-aristophanes-peace-object",
+        "item:willows-rope",
         "place:greek-divine-heights",
         "resident:greek-story-aristophanes-peace-first"
       ],
@@ -25425,7 +25660,7 @@
       ],
       "act:greek-story-aristophanes-peace-second-answer": [
         "flag:greek-story-aristophanes-peace-heard",
-        "item:greek-story-aristophanes-peace-object",
+        "item:willows-rope",
         "place:greek-divine-heights",
         "resident:greek-story-aristophanes-peace-second"
       ],
@@ -25748,7 +25983,7 @@
         "flag:greek-story-sophocles-philoctetes-heard",
         "item:greek-story-sophocles-philoctetes-object",
         "place:greek-lemnos",
-        "resident:greek-story-sophocles-philoctetes-second"
+        "resident:greek-odysseus"
       ],
       "act:greek-story-sophocles-women-of-trachis-first-answer": [
         "flag:greek-story-sophocles-women-of-trachis-heard",
@@ -26486,6 +26721,10 @@
         "item:greek-olive-branch",
         "resident:greek-aethra"
       ],
+      "item:greek-bowstring": [
+        "item:greek-wool-fillets",
+        "resident:greek-story-euripides-phoenician-women-first"
+      ],
       "item:greek-bread": [
         "item:greek-water-jar",
         "item:greek-wheat",
@@ -26522,7 +26761,7 @@
       ],
       "item:greek-shelter-blanket": [
         "item:greek-wool-fillets",
-        "resident:greek-loom"
+        "resident:greek-story-sophocles-women-of-trachis-first"
       ],
       "item:greek-story-aeschylus-agamemnon-object": [
         "choice:greek-atreid-account=aeschylus",
@@ -26572,6 +26811,11 @@
       "item:greek-story-sophocles-women-of-trachis-object": [
         "choice:greek-story-euripides-andromache-outcome=first",
         "choice:greek-story-euripides-andromache-outcome=second"
+      ],
+      "item:greek-strung-bow": [
+        "item:greek-bowstring",
+        "item:greek-story-sophocles-philoctetes-object",
+        "resident:greek-odysseus"
       ],
       "item:greek-war-athens-sparta-bough": [
         "act:greek-war-athens-sparta-offer"
@@ -26627,7 +26871,7 @@
         "place:greek-eleusis",
         "resident:greek-aethra"
       ],
-      "resident:greek-ajax-odysseus": [
+      "resident:greek-ajax": [
         "flag:greek-ajax-open"
       ],
       "resident:greek-ajax-tecmessa": [
@@ -26778,9 +27022,6 @@
       "resident:greek-story-euripides-trojan-women-second": [
         "flag:greek-story-euripides-trojan-women-heard"
       ],
-      "resident:greek-story-sophocles-philoctetes-second": [
-        "flag:greek-story-sophocles-philoctetes-heard"
-      ],
       "resident:greek-story-sophocles-women-of-trachis-second": [
         "flag:greek-story-sophocles-women-of-trachis-heard"
       ],
@@ -26867,7 +27108,7 @@
         "act:greek-ajax-learn-shield-odysseus",
         "flag:greek-ajax-open",
         "place:greek-greek-camp",
-        "resident:greek-ajax-odysseus"
+        "resident:greek-odysseus"
       ],
       "topic:greek-ajax-shield-tecmessa": [
         "act:greek-ajax-learn-shield-tecmessa",
@@ -26963,6 +27204,9 @@
       "want:greek-rhapsode": [
         "resident:greek-rhapsode"
       ],
+      "want:greek-shieldless-guard": [
+        "resident:greek-shieldless-guard"
+      ],
       "want:greek-shipmaster": [
         "resident:greek-shipmaster"
       ],
@@ -27053,9 +27297,6 @@
         "item:greek-shelter-blanket",
         "place:greek-troy",
         "resident:greek-story-euripides-trojan-women-first"
-      ],
-      "want:greek-story-sophocles-philoctetes-second": [
-        "resident:greek-story-sophocles-philoctetes-second"
       ],
       "want:greek-story-sophocles-women-of-trachis-first": [
         "item:greek-wool-fillets",
@@ -27691,6 +27932,11 @@
       "class": "live",
       "words": "it is night"
     },
+    "fate(actor=greek-ajax,state=shade)": {
+      "kind": "fate",
+      "class": "live",
+      "words": "greek-ajax is a shade"
+    },
     "fate(actor=greek-story-euripides-phoenician-women-first,state=shade)": {
       "kind": "fate",
       "class": "live",
@@ -28226,6 +28472,41 @@
       "class": "live",
       "words": "lamp is on the ground"
     },
+    "guard_ready(actor=greek-argive-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-argive-guard is available for duty"
+    },
+    "guard_ready(actor=greek-attic-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-attic-guard is available for duty"
+    },
+    "guard_ready(actor=greek-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-guard is available for duty"
+    },
+    "guard_ready(actor=greek-oedipus-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-oedipus-guard is available for duty"
+    },
+    "guard_ready(actor=greek-shieldless-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-shieldless-guard is available for duty"
+    },
+    "guard_ready(actor=greek-spartan-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-spartan-guard is available for duty"
+    },
+    "guard_ready(actor=greek-theban-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-theban-guard is available for duty"
+    },
     "holding(actor=greek-argive-mother,item=greek-ash-urn)": {
       "kind": "holding",
       "class": "live",
@@ -28351,11 +28632,6 @@
       "class": "live",
       "words": "the traveler holds greek-story-aristophanes-lysistrata-object"
     },
-    "holding(item=greek-story-aristophanes-peace-object,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds greek-story-aristophanes-peace-object"
-    },
     "holding(item=greek-story-aristophanes-thesmophoria-object,role=actor)": {
       "kind": "holding",
       "class": "live",
@@ -28425,6 +28701,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-wine-skin"
+    },
+    "holding(item=willows-rope,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds willows-rope"
     },
     "in_hand(item=cloth)": {
       "kind": "in_hand",
@@ -28756,6 +29037,7 @@
     "flag",
     "gate_open",
     "grounded",
+    "guard_ready",
     "holding",
     "in_hand",
     "item_at",

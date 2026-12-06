@@ -39,6 +39,16 @@ describe("current content in historical shared engines", () => {
     expect(typeof sharedEngine(251).cardShared).toBe("function");
   });
 
+  it("gives released rules 350 the original guards and rules 351 their shields", () => {
+    const old = greek(contentFor(350)), current = greek(contentFor(351));
+    expect(old.avatars["greek-guard"].requires).toBeUndefined();
+    expect(old.avatars["greek-shieldless-guard"]).toBeUndefined();
+    expect(old.items["greek-royal-shield"]).toBeUndefined();
+    expect(current.avatars["greek-guard"].requires).toContainEqual({ kind: "guard_ready", actor: "greek-guard" });
+    expect(current.items["greek-royal-shield"].holder).toBe("greek-guard");
+    expect(typeof sharedEngine(350).cardShared).toBe("function");
+  });
+
   it("maps canonical Press recipes to their historical maker only before rules326", () => {
     const source = contentFor(326), pack = greek(source);
     const recipes = [
@@ -61,7 +71,16 @@ describe("current content in historical shared engines", () => {
     }
   });
 
-  it.each([324, 325, 326])("loads and creates a world in released engine %s", (version) => {
+  it("keeps the Piraeus starter Bowstring in released rules", () => {
+    const old = greek(contentFor(339)), current = greek(contentFor(340));
+    expect(old.items["greek-bowstring"].holder).toBe("greek-piraeus");
+    expect(old.items["greek-bowstring"]).not.toHaveProperty("startsUsed");
+    expect(old.items["greek-bowstring"]).not.toHaveProperty("locked");
+    expect(current.items["greek-bowstring"].startsUsed).toBe(true);
+    expect(current.items["greek-bowstring"].locked.by).toBe("greek-story-euripides-phoenician-women-first");
+  });
+
+  it.each([324, 325, 326, 339, 340])("loads and creates a world in released engine %s", (version) => {
     const engine = sharedEngine(version);
     const result = JSON.parse(engine.cardShared(JSON.stringify({ op: "create", seed: 17 })));
     expect(result.ok, result.error).toBe(true);

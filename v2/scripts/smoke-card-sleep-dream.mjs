@@ -11,6 +11,8 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { DREAM_FROM } from "../card-game/want.mjs";
+import { arcanaCards } from "../card-game/world/catalog.mjs";
+import { imageUrl } from "../card-game/images.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import {
   readyActionButton,
@@ -336,6 +338,17 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
       );
       assert.notEqual(vale.glimpse.id, "arcanum-0");
       assert.equal(vale.arcana.proved.includes(vale.glimpse.id), false);
+      await page.locator("#toolbar-menu-button").click();
+      await page.locator("#history-button").click();
+      const entry = page.locator("#history-dialog [data-dream-entry]");
+      const card = entry.locator(`.glimpse-card[data-key="arcanum:${vale.glimpse.id}"]`);
+      await card.scrollIntoViewIfNeeded();
+      const art = arcanaCards[vale.glimpse.id];
+      assert.equal(await card.locator("figcaption").textContent(), art.name);
+      assert.equal(await entry.locator("p").textContent(), DREAM);
+      const asset = (url) => url.split("/assets/").at(-1);
+      assert.equal(asset(await card.locator("img").getAttribute("src")), asset(imageUrl(`./${art.art}`, "card")));
+      await card.locator("img").evaluate((image) => image.decode());
     } else {
       assert.match(period, /night/, "a dusk wake opens on night");
       assert.equal(

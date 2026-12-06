@@ -37,6 +37,9 @@ pub(super) fn schema_sqlite(c: &Connection) -> rusqlite::Result<()> {
       CREATE INDEX IF NOT EXISTS card_full_plays_room ON card_full_plays(world,room,status,created);
       CREATE INDEX IF NOT EXISTS card_full_plays_user ON card_full_plays(user,created);
       CREATE INDEX IF NOT EXISTS card_full_plays_created ON card_full_plays(created);
+      CREATE INDEX IF NOT EXISTS card_full_plays_status ON card_full_plays(world,status,created);
+      CREATE INDEX IF NOT EXISTS card_full_plays_actor ON card_full_plays(world,actor,status,created);
+      CREATE TABLE IF NOT EXISTS card_full_sync(world TEXT NOT NULL,user TEXT NOT NULL,chain TEXT NOT NULL,PRIMARY KEY(world,user));
       CREATE TABLE IF NOT EXISTS card_full_scenes(seq INTEGER PRIMARY KEY AUTOINCREMENT,world TEXT NOT NULL,room TEXT NOT NULL,play TEXT NOT NULL UNIQUE,content TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS card_full_scenes_room ON card_full_scenes(world,room,seq);
       CREATE TABLE IF NOT EXISTS card_full_packs(hash TEXT PRIMARY KEY,revision TEXT NOT NULL,content TEXT NOT NULL);
@@ -138,6 +141,42 @@ pub(super) fn replay(
     Ok((seq, state))
 }
 
+pub(super) fn view_readonly(
+    c: &mut Connection,
+    id: &str,
+    u: &str,
+    cursor: Option<&str>,
+    now: i64,
+) -> Result<Option<Value>> {
+    let tx = c.transaction().map_err(sql_error)?;
+    super::full::retire::open(&tx, id)?;
+    store::exists(&tx, id)?;
+    let sql = "SELECT seq,state FROM card_full_checkpoints WHERE world=?";
+    let Some((seq, state)): Option<(i64, String)> = tx
+        .query_row(sql, [id], |r| Ok((r.get(0)?, r.get(1)?)))
+        .optional()
+        .map_err(sql_error)?
+    else {
+        return Ok(None);
+    };
+    let behind: bool = tx
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM card_full_log WHERE world=? AND seq>?)",
+            params![id, seq],
+            |r| r.get(0),
+        )
+        .map_err(sql_error)?;
+    let w: World = serde_json::from_str(&state).map_err(sql_error)?;
+    if behind || w.version != engine::version() || w.pack.as_deref() != Some(content::current()) {
+        return Ok(None);
+    }
+    if expire_due(&tx, id, &w, now)? || super::full::guild::idle_due(&tx, id, u, now)? {
+        return Ok(None);
+    }
+    let snap = snapshot_world(&tx, id, u, &w, now)?;
+    super::sync::respond(&tx, id, u, snap, cursor, true)
+}
+
 pub(super) fn world(c: &Connection, id: &str, now: i64) -> Result<World> {
     store::exists(c, id)?;
     if floor::below(c, id)? {
@@ -198,19 +237,28 @@ pub(super) fn commit(
     command: Value,
     now: i64,
 ) -> Result<Value> {
-    commit_with_reveal(c, id, w, command, None, now)
+    let (mut result, scene) = commit_play(c, id, w, command, None, now)?;
+    if let Some(scene) = scene {
+        match super::narrator::context(&scene) {
+            Ok(context) => result["context"] = context,
+            Err(error) => {
+                tracing::error!(error = %error, "the narrator could not describe a committed play")
+            }
+        }
+    }
+    Ok(result)
 }
 
-pub(super) fn commit_with_reveal(
+pub(super) fn commit_play(
     c: &Connection,
     id: &str,
     w: &mut World,
     mut command: Value,
     revealed: Option<Value>,
     now: i64,
-) -> Result<Value> {
+) -> Result<(Value, Option<Value>)> {
     let surface = take_surface(&mut command);
-    let mut result = w.apply(&command)?;
+    let result = w.apply(&command)?;
     if let Some(surface) = surface {
         command["surface"] = surface;
     }
@@ -222,9 +270,10 @@ pub(super) fn commit_with_reveal(
     let seq = c.last_insert_rowid();
     checkpoint(c, id, w, seq)?;
     // The play is already journaled, so narrator work must not return an error here.
+    let mut scene_req = None;
     if command["op"] == "play" {
         let Ok(a) = actor_index(command["actor"].as_str().unwrap_or_default()) else {
-            return Ok(result);
+            return Ok((result, None));
         };
         // Passkeys retain all upgrades from a play, including gifts or trades to other travelers (#1873).
         for seat in 0..8 {
@@ -243,14 +292,34 @@ pub(super) fn commit_with_reveal(
         if let Some(revealed) = revealed {
             scene["revealed"] = revealed;
         }
-        match super::narrator::context(&scene) {
-            Ok(context) => result["context"] = context,
-            Err(error) => {
-                tracing::error!(error = %error, "the narrator could not describe a committed play")
-            }
+        scene_req = Some(scene);
+    }
+    Ok((result, scene_req))
+}
+
+pub(super) fn trim_narrative(scene: &Value, room: &str, failed: bool) -> String {
+    let mut kept = serde_json::Map::new();
+    if room == "elysium-void-001" {
+        if let Some(events) = scene.get("events") {
+            kept.insert("events".into(), events.clone());
         }
     }
-    Ok(result)
+    if !failed {
+        if let Some(actor) = scene.get("actor") {
+            kept.insert("actor".into(), actor.clone());
+        }
+        if scene["opening"] == true {
+            kept.insert("opening".into(), json!(true));
+        }
+        let mini: serde_json::Map<String, Value> = ["resting", "speakers", "scenery"]
+            .into_iter()
+            .filter_map(|k| scene["context"].get(k).map(|v| (k.into(), v.clone())))
+            .collect();
+        if !mini.is_empty() {
+            kept.insert("context".into(), Value::Object(mini));
+        }
+    }
+    Value::Object(kept).to_string()
 }
 // Meeting unlocks the avatar for the talker's passkey. Its world hides the next when space opens (#1936).
 fn unlock(c: &Connection, id: &str, result: &Value, seq: i64, now: i64) {
@@ -273,6 +342,30 @@ fn unlock(c: &Connection, id: &str, result: &Value, seq: i64, now: i64) {
         }
     }
 }
+fn expire_due(c: &Connection, id: &str, w: &World, now: i64) -> Result<bool> {
+    let mut q = c
+        .prepare("SELECT actor FROM card_members WHERE world=? AND seen<?")
+        .map_err(sql_error)?;
+    let stale: Vec<usize> = q
+        .query_map(params![id, now - 60_000], |r| r.get(0))
+        .map_err(sql_error)?
+        .collect::<std::result::Result<_, _>>()
+        .map_err(sql_error)?;
+    let pending = "SELECT EXISTS(SELECT 1 FROM card_full_plays WHERE world=? AND actor=? AND status IN ('waiting','retry'))";
+    for a in stale {
+        if a >= 8
+            || w.present[a] == 1
+            || c.query_row(pending, params![id, a], |r| r.get::<_, bool>(0))
+                .map_err(sql_error)?
+        {
+            return Ok(true);
+        }
+    }
+    let due = "SELECT EXISTS(SELECT 1 FROM card_full_plays WHERE world=? AND status='working' AND until_at<?) OR EXISTS(SELECT 1 FROM card_full_plays WHERE world=? AND status='playing' AND until_at<=?)";
+    c.query_row(due, params![id, now, id, now], |r| r.get(0))
+        .map_err(sql_error)
+}
+
 pub(super) fn expire(c: &Connection, id: &str, w: &mut World, now: i64) -> Result<()> {
     let mut q = c
         .prepare("SELECT actor FROM card_members WHERE world=? AND seen<?")
@@ -289,7 +382,7 @@ pub(super) fn expire(c: &Connection, id: &str, w: &mut World, now: i64) -> Resul
         if w.present[a] == 1 {
             commit(c, id, w, json!({"op":"leave","actor":actor_id(a)}), now)?;
         }
-        c.execute("UPDATE card_full_plays SET status='cancelled' WHERE world=? AND actor=? AND status IN ('waiting','retry')",params![id,a]).map_err(sql_error)?;
+        c.execute("UPDATE card_full_plays SET status='cancelled',narrative=CASE WHEN json_extract(narrative,'$.opening')=1 THEN narrative ELSE '{}' END WHERE world=? AND actor=? AND status IN ('waiting','retry')",params![id,a]).map_err(sql_error)?;
     }
     silence_working(c, id, None, now)?;
     c.execute("UPDATE card_full_plays SET status='done' WHERE world=? AND status='playing' AND until_at<=?",params![id,now]).map_err(sql_error)?;
@@ -329,6 +422,7 @@ pub(super) fn silence_working(
         }) {
             scene["after"] = json!(seq);
         }
+        let kept = trim_narrative(&scene, &room, true);
         for key in ["context", "profiles", "events"] {
             scene
                 .as_object_mut()
@@ -348,8 +442,8 @@ pub(super) fn silence_working(
         )
         .map_err(sql_error)?;
         c.execute(
-            "UPDATE card_full_plays SET status='done',result=? WHERE id=?",
-            params![scene.to_string(), play],
+            "UPDATE card_full_plays SET status='done',result=?,narrative=? WHERE id=?",
+            params![scene.to_string(), kept, play],
         )
         .map_err(sql_error)?;
         // Late words for this play are dropped; its voices show "…".
@@ -363,8 +457,18 @@ pub(super) fn silence_working(
     }
     Ok(())
 }
+#[cfg(test)]
 pub(super) fn snapshot(c: &Connection, id: &str, user: &str, now: i64) -> Result<Value> {
     let w = world(c, id, now)?;
+    snapshot_world(c, id, user, &w, now)
+}
+pub(super) fn snapshot_world(
+    c: &Connection,
+    id: &str,
+    user: &str,
+    w: &World,
+    now: i64,
+) -> Result<Value> {
     let actor = store::member(c, id, user)?;
     // An owner can free even a released bound avatar (#1825). `holders` omits account IDs.
     let bound = super::bindings::bound(c, id)?;
@@ -598,5 +702,26 @@ mod tests {
         assert_eq!(opened("full-card-world/x", None).unwrap_err(), closed);
         assert_eq!(opened("other-world/999", None).unwrap_err(), closed);
         assert!(opened(engine::version(), None).is_ok());
+    }
+
+    #[test]
+    fn plays_indexes_exist_and_trimmed_narrative_drops_bloat() {
+        let path = std::env::temp_dir().join(format!("card-idx-{}.sqlite", crate::random_hex(12)));
+        let c = store::open(&path).unwrap();
+        schema(&c).unwrap();
+        let sql = "SELECT count(*) FROM sqlite_master WHERE type='index' AND name=?";
+        for idx in ["card_full_plays_status", "card_full_plays_actor"] {
+            assert_eq!(c.query_row(sql, [idx], |r| r.get::<_, i64>(0)).unwrap(), 1);
+        }
+        let scene = json!({"actor":"vale","opening":true,"profiles":{"huge":"x"},"events":[{"verb":"drop"}],"context":{"resting":"vale","speakers":[],"scenery":false,"entities":[1,2,3]}});
+        let kept: Value = serde_json::from_str(&trim_narrative(&scene, "pond", false)).unwrap();
+        let want = json!({"actor":"vale","opening":true,"context":{"resting":"vale","speakers":[],"scenery":false}});
+        assert_eq!(kept, want);
+        assert_eq!(trim_narrative(&scene, "pond", true), "{}");
+        let void: Value =
+            serde_json::from_str(&trim_narrative(&scene, "elysium-void-001", true)).unwrap();
+        assert_eq!(void, json!({"events":[{"verb":"drop"}]}));
+        drop(c);
+        let _ = std::fs::remove_file(path);
     }
 }

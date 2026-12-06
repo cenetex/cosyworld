@@ -6,6 +6,7 @@ import {
   hub,
   packDefinitions,
   packPlaces,
+  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { greekErrands } from "./helpers/greek-opening.mjs";
 
@@ -24,6 +25,8 @@ describe("the Theban City Gate backdrop", () => {
     expect(gate(s)).toBe(art("city-gate-closed-day"));
     expect(gate(night(s))).toBe(art("city-gate-closed-night"));
     // Vale carrying the writ to the gate is not enough.
+    s.packs["greek-drama"].receipts["greek-creon-grants-writ"] = 0;
+    s.guardLoans = { "greek-creon-writ": "vale" };
     s.items["greek-creon-writ"].holder = "vale";
     s.actors.vale.place = "greek-gate";
     expect(gate(s)).toBe(art("city-gate-closed-day"));
@@ -45,7 +48,7 @@ describe("the Theban City Gate backdrop", () => {
     const pack = structuredClone(
       packDefinitions.find((p) => p.id === "greek-drama"),
     );
-    expect(packProblems(pack, hub, mounted)).toEqual([]);
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toEqual([]);
     pack.places["greek-gate"].backdrops[0].requires = [
       {
         kind: "any",
@@ -55,9 +58,9 @@ describe("the Theban City Gate backdrop", () => {
         ],
       },
     ];
-    expect(packProblems(pack, hub, mounted)).toEqual([]);
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toEqual([]);
     pack.places["greek-gate"].backdrops = [{ backdrop: "elsewhere.webp" }];
-    expect(packProblems(pack, hub, mounted).join(" ")).toMatch(
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings)).join(" ")).toMatch(
       /greek-gate backdrops need/,
     );
   });
@@ -85,7 +88,7 @@ describe("the Theban City Gate backdrop", () => {
     }
   });
 
-  it("recognizes authored lighting without revealing an unseen night sign", () => {
+  it("recognizes authored lighting while an item condition hides a night painting", () => {
     const place = packPlaces["willows-thicket"];
     const previous = place.backdrops;
     try {
@@ -94,7 +97,7 @@ describe("the Theban City Gate backdrop", () => {
           backdrop: "assets/willows/thicket-night.webp",
           requires: [
             { kind: "any", conditions: [{ kind: "daylight", phase: "night" }] },
-            { kind: "flag", key: "willows-shapes-seen", value: true },
+            { kind: "item_at", item: "willows-rope", place: "willows-thicket" },
           ],
         },
       ];
@@ -106,7 +109,7 @@ describe("the Theban City Gate backdrop", () => {
       expect(backdrop("willows-thicket", s)).toBe(
         "./assets/willows/thicket.webp",
       );
-      s.packs.willows.flags["willows-shapes-seen"] = true;
+      s.items["willows-rope"].holder = "willows-thicket";
       expect(backdrop("willows-thicket", s)).toBe(
         "./assets/willows/thicket-night.webp",
       );

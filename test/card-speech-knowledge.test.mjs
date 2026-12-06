@@ -1,3 +1,4 @@
+import { witnessedDialogue } from "../v2/card-game/memory.mjs";
 import { describe, expect, it } from "vitest";
 import { createWorld, legalActions, nameOf, play } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
@@ -15,6 +16,7 @@ import {
   markWaking,
   UNKNOWN_PERSON,
 } from "../v2/card-game/speech-knowledge.mjs";
+import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { ajaxCamp } from "./helpers/greek-ajax.mjs";
 import { findPerson } from "./helpers/find-person.mjs";
 
@@ -104,6 +106,10 @@ describe("speech knows only uncovered cards (#1575)", () => {
     expect((disclosures || []).filter((d) => d.listener === "vale")).toEqual([]);
     expect(clue).toMatchObject({ actorId: speaker, targetId: "vale", witnesses: [speaker, "vale"] });
     expect(clue.text).toContain("Tecmessa");
+    const remembered = witnessedDialogue(world, "vale").find((line) => line.seq === clue.seq);
+    expect(remembered.disclosedFactId).toBe(clue.disclosedFactId);
+    expect(coveredTextReader(world, covered)(remembered.text, remembered)).toContain("Tecmessa");
+
     expect(JSON.stringify(limited)).not.toContain("Tecmessa");
 
     const text = "Tecmessa cares for Eurysaces while Mara waits.";
@@ -209,6 +215,51 @@ describe("speech names only what its speaker has found (#1850)", () => {
       },
     };
     expect(JSON.stringify(narrativeContext(s))).not.toContain(text);
+  });
+
+  it("keeps the request Vale actually learned from the person he is addressing", () => {
+    const world = createWorld();
+    world.actors.moth.place = world.actors.vale.place;
+    world.actors.moth.want = { kind: "item", target: "greek-oil-flask", since: 0, refusals: 0 };
+    const talk = legalActions(world).find((a) => a.kind === "talk" && a.target === "moth");
+    const result = play(world, talk);
+    expect(result.ok).toBe(true);
+    const facts = vale(narrativeContext(result.state, talk)).facts;
+    expect(facts).toContain("Pip told me this just now at Empty station: Pip wants the Olive Oil.");
+  });
+
+  it("uses the current burial step in conversation after Vale puts the supplies down", () => {
+    let world = funeralJourney().beforeAnoint;
+    const ismene = "greek-ismene";
+    world.actors[ismene].place = world.actors.vale.place;
+    world.actors[ismene].dwellUntil = world.turn + 24;
+    const act = (kind, fields) => {
+      const action = legalActions(world).find((a) => a.kind === kind &&
+        Object.entries(fields).every(([key, value]) => a[key] === value));
+      const result = play(world, action);
+      expect(result.ok).toBe(true);
+      world = result.state;
+      return action;
+    };
+    for (const item of ["greek-shovel", "greek-oil-flask", "cloth"]) act("drop", { item });
+    const talk = act("talk", { target: ismene });
+    const context = narrativeContext(world, talk);
+    const oldRequests = Object.keys(world.knowledge.known.vale)
+      .map((id) => world.knowledge.facts[id])
+      .filter((fact) => fact.source.kind === "quest" && fact.text.includes("Black cloth"));
+    expect(oldRequests).toHaveLength(2);
+    const facts = vale(context).facts;
+    expect(facts).toContain("I want the Olive Oil given to Antigone.");
+    expect(facts).toContain("Holding: empty hands.");
+    for (const fact of oldRequests) expect(facts.join(" ")).not.toContain(fact.text);
+    expect(facts.join(" ")).not.toContain("The Gate Guard reads");
+    expect(vale(context).perception.arrival).toBeNull();
+    // The reserved news and the shared history of Vale's gift both concern
+    // Ismene's reply; neither belongs in Vale's opening.
+    const reply = context.entities.find((entity) => entity.id === ismene).facts.join(" ");
+    expect(context.disclosures[0].speaker).toBe(ismene);
+    expect(reply).toContain(context.disclosures[0].text);
+    expect(reply).toContain("Vale gives the Household Token to Ismene");
   });
 
   it("drops a persona naming an item the speaker has never been near", () => {

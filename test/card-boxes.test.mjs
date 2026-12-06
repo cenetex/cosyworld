@@ -33,6 +33,7 @@ import {
   validatePackDefinition,
 } from "../v2/card-game/pack-registry.mjs";
 import { places } from "../v2/card-game/world/catalog.mjs";
+import { humanHomeGates } from "../v2/card-game/human-cast.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { greekErrands } from "./helpers/greek-opening.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
@@ -412,12 +413,12 @@ describe("a box shut for a shared world", () => {
   const solo = () => createWorld();
   const shared = () => dispatchShared({ op: "create", seed: 9 }).world;
   const allPlaces = () => Object.keys(places);
+  const homeDoor = (box) =>
+    box.kind === "crossing" && Object.hasOwn(humanHomeGates, box.id);
   it("draws no home door in a single-player world", () => {
     const world = solo();
     for (const place of allPlaces(world))
-      expect(
-        boxesAt(world, place).filter((b) => b.kind === "crossing"),
-      ).toEqual([]);
+      expect(boxesAt(world, place).filter(homeDoor)).toEqual([]);
   });
   it("draws each home's door only where this world put it", () => {
     const world = shared();
@@ -425,9 +426,7 @@ describe("a box shut for a shared world", () => {
     expect(doors).toHaveLength(7);
     const seen = {};
     for (const place of allPlaces(world))
-      for (const box of boxesAt(world, place, "mara").filter(
-        (b) => b.kind === "crossing",
-      )) {
+      for (const box of boxesAt(world, place, "mara").filter(homeDoor)) {
         (seen[box.id] ??= []).push(place);
         expect(box.open).toBe(false);
         expect(box.goals).toEqual([

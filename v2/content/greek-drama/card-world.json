@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 93,
+  "revision": 103,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -1573,7 +1573,7 @@
         "likes": "A well-chosen comparison",
         "sore": "Taking a familiar appearance for an explanation"
       },
-      "portrait": "assets/greek-drama/academy-plato.webp"
+      "portrait": "assets/greek-drama/greek-academy-plato-neutral.webp"
     },
     "greek-academy-aristotle": {
       "name": "Aristotle",
@@ -1585,7 +1585,7 @@
         "likes": "Careful observations of the particular case",
         "sore": "A rule based on just one example"
       },
-      "portrait": "assets/greek-drama/academy-aristotle.webp"
+      "portrait": "assets/greek-drama/greek-academy-aristotle-neutral.webp"
     },
     "greek-antigone": {
       "name": "Antigone",
@@ -1890,7 +1890,16 @@
             }
           ]
         }
-      ]
+      ],
+      "requires": [
+        {
+          "kind": "guard_ready",
+          "actor": "greek-theban-guard"
+        }
+      ],
+      "sealed": {
+        "at": "greek-seven-gates"
+      }
     },
     "greek-attic-guard": {
       "name": "Attic Guard",
@@ -1992,7 +2001,16 @@
             }
           ]
         }
-      ]
+      ],
+      "requires": [
+        {
+          "kind": "guard_ready",
+          "actor": "greek-attic-guard"
+        }
+      ],
+      "sealed": {
+        "at": "greek-academy-court"
+      }
     },
     "greek-argive-guard": {
       "name": "Argive Guard",
@@ -2094,7 +2112,16 @@
             }
           ]
         }
-      ]
+      ],
+      "requires": [
+        {
+          "kind": "guard_ready",
+          "actor": "greek-argive-guard"
+        }
+      ],
+      "sealed": {
+        "at": "greek-argos-sanctuary"
+      }
     },
     "greek-spartan-guard": {
       "name": "Spartan Guard",
@@ -2196,7 +2223,16 @@
             }
           ]
         }
-      ]
+      ],
+      "requires": [
+        {
+          "kind": "guard_ready",
+          "actor": "greek-spartan-guard"
+        }
+      ],
+      "sealed": {
+        "at": "greek-cithaeron-shrine"
+      }
     },
     "greek-oedipus-guard": {
       "name": "House Guard of Oedipus",
@@ -2298,7 +2334,16 @@
             }
           ]
         }
-      ]
+      ],
+      "requires": [
+        {
+          "kind": "guard_ready",
+          "actor": "greek-oedipus-guard"
+        }
+      ],
+      "sealed": {
+        "at": "greek-oedipus-court"
+      }
     },
     "greek-guard": {
       "name": "The Gate Guard",
@@ -2424,7 +2469,16 @@
           ]
         }
       ],
-      "anchored": true
+      "anchored": true,
+      "requires": [
+        {
+          "kind": "guard_ready",
+          "actor": "greek-guard"
+        }
+      ],
+      "sealed": {
+        "at": "greek-palace"
+      }
     },
     "greek-baker": {
       "name": "Dione the Baker",
@@ -2508,7 +2562,8 @@
       },
       "bonds": {
         "greek-guard": 2,
-        "greek-theban-guard": 2
+        "greek-theban-guard": 2,
+        "greek-shieldless-guard": 2
       }
     },
     "greek-rhapsode": {
@@ -3116,7 +3171,7 @@
       "tastes": {"likes": "a guiding hand and a question asked plainly", "sore": "kings who pay for a hearing and then refuse it"},
       "prophesies": [2, 2, 3],
       "doomCard": "greek-doom-card",
-      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "min": 9}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "mad": true, "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
+      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "min": 9}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "curses": ["mad"], "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
       "wants": [
         {"want": {"kind": "person", "target": "greek-creon"}},
         {"want": {"kind": "person", "target": "greek-colonus-keeper"}},
@@ -3170,6 +3225,50 @@
         "target": "greek-piraeus"
       }
     },
+    "greek-ajax": {
+      "name": "Ajax",
+      "startLevel": 11,
+      "place": "greek-ajax-household",
+      "home": "greek-ajax-household",
+      "values": {},
+      "canonicalPerson": "ajax",
+      "seed": "Ajax, son of Telamon, the wall of the Greeks at Troy.",
+      "portrait": "assets/greek-drama/ajax-mad.webp",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-ajax-open",
+          "value": true
+        }
+      ],
+      "tastes": {
+        "likes": "honour paid in front of the army",
+        "sore": "a prize given to a smoother talker"
+      },
+      "sealed": {
+        "at": "greek-ajax-household"
+      },
+      "bonds": {
+        "greek-ajax-teucer": 3,
+        "greek-ajax-tecmessa": 2
+      },
+      "poses": [
+        {
+          "portrait": "assets/greek-drama/ajax-mad.webp",
+          "requires": [
+            {
+              "kind": "level",
+              "actor": "greek-ajax",
+              "tier": "epic"
+            }
+          ],
+          "curses": [
+            "mad",
+            "death"
+          ]
+        }
+      ]
+    },
     "greek-ajax-tecmessa": {
       "name": "Tecmessa",
       "place": "greek-ajax-household",
@@ -3222,28 +3321,37 @@
         "greek-ajax-tecmessa": 2
       }
     },
-    "greek-ajax-odysseus": {
+    "greek-odysseus": {
       "name": "Odysseus",
       "startLevel": 15,
-      "place": "greek-greek-camp",
-      "home": "greek-greek-camp",
+      "place": "greek-lemnos",
+      "home": "greek-lemnos",
       "values": {},
       "canonicalPerson": "odysseus",
-      "seed": "Odysseus, King of Ithaca.",
+      "seed": "Odysseus of Ithaca, who left Penelope at her loom.",
       "portrait": "assets/greek-drama/ajax-odysseus.png",
-      "requires": [
-        {
-          "kind": "flag",
-          "key": "greek-ajax-open",
-          "value": true
-        }
-      ],
+      "exile": true,
+      "heirloom": ["greek-loom", "greek-story-sophocles-philoctetes-object", "greek-bowstring"],
       "tastes": {
         "likes": "a deed carried through with its witnesses",
         "sore": "a promise called a finished burial"
+      }
+    },
+    "greek-eteocles": {
+      "name": "Eteocles",
+      "startLevel": 15,
+      "place": "greek-jocasta-rooms",
+      "home": "greek-jocasta-rooms",
+      "values": {},
+      "canonicalPerson": "eteocles",
+      "seed": "Eteocles, son of Oedipus, rules Thebes and will not give the throne to his brother.",
+      "portrait": "assets/greek-drama/creon.svg",
+      "tastes": {
+        "likes": "a city that keeps its walls and its word",
+        "sore": "talk of sharing the throne by turns"
       },
-      "sealed": {
-        "at": "greek-greek-camp"
+      "bonds": {
+        "greek-story-euripides-phoenician-women-first": 2
       }
     },
     "greek-polynices-shade": {
@@ -3804,41 +3912,6 @@
         "likes": "a traveler who hears both sides",
         "sore": "a promise without a deed"
       }
-    },
-    "greek-story-sophocles-philoctetes-second": {
-      "name": "Odysseus",
-      "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-second.png",
-      "place": "greek-lemnos",
-      "home": "greek-lemnos",
-      "anchored": {
-        "while": [
-          {
-            "kind": "choice_unset",
-            "key": "greek-story-sophocles-philoctetes-outcome"
-          }
-        ]
-      },
-      "standoffs": false,
-      "seed": "Odysseus has a stake in the dispute at The Lemnian Cave.",
-      "values": {
-        "greek-wine-skin": 5,
-        "greek-spare-oar": 6
-      },
-      "want": {
-        "kind": "item",
-        "target": "greek-spare-oar"
-      },
-      "tastes": {
-        "likes": "a traveler who hears both sides",
-        "sore": "a promise without a deed"
-      },
-      "appearsWhen": [
-        {
-          "kind": "flag",
-          "key": "greek-story-sophocles-philoctetes-heard",
-          "value": true
-        }
-      ]
     },
     "greek-story-euripides-alcestis-first": {
       "name": "The Servant of Alcestis",
@@ -4505,6 +4578,8 @@
     },
     "greek-story-euripides-iphigenia-at-aulis-second": {
       "name": "Achilles",
+      "heirloom": ["greek-guards-spear", "greek-ajax-shield"],
+      "heirloomKin": ["greek-story-euripides-andromache-second"],
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-second.png",
       "place": "greek-aulis",
       "home": "greek-aulis",
@@ -5266,7 +5341,6 @@
       "standoffs": false,
       "seed": "Nausicrates knows the Charybdis passages and directs travelers for the farther shores to Pagasae by way of Pherae.",
       "values": {
-        "greek-story-aristophanes-peace-object": 5,
         "greek-pitch-jar": 6
       },
       "want": {
@@ -5294,6 +5368,116 @@
         "likes": "travelers who ask how to get home",
         "sore": "charts laid down where the tide can reach them"
       }
+    },
+    "greek-shieldless-guard": {
+      "name": "Shieldless Guard",
+      "place": "greek-eleusis-lower-precinct",
+      "home": "greek-eleusis-lower-precinct",
+      "requires": [
+        {
+          "kind": "guard_ready",
+          "actor": "greek-shieldless-guard"
+        }
+      ],
+      "sealed": {
+        "at": "greek-eleusis-lower-precinct"
+      },
+      "portrait": "assets/greek-drama/guard-shieldless.webp",
+      "seed": "A guard without a faction shield, wandering while one or more shieldbearers cannot serve.",
+      "tastes": {
+        "likes": "An ordinary welcome and a safe road",
+        "sore": "Being given orders in a dead ruler’s name"
+      },
+      "watchItem": "greek-guards-spear",
+      "values": {
+        "greek-wine-skin": 4,
+        "greek-guards-spear": 3
+      },
+      "poses": [
+        {
+          "portrait": "assets/greek-drama/guard-shieldless-spear.webp",
+          "requires": [
+            {
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-shieldless-guard"
+            }
+          ]
+        }
+      ],
+      "bonds": {
+        "greek-shipmaster": 2
+      },
+      "homeWhen": {
+        "place": "greek-harbor",
+        "withActor": "greek-shipmaster",
+        "requires": [
+          {
+            "kind": "holding",
+            "item": "greek-wine-skin",
+            "actor": "greek-shieldless-guard"
+          }
+        ]
+      },
+      "wants": [
+        {
+          "id": "wine",
+          "want": {
+            "kind": "item",
+            "target": "greek-wine-skin"
+          },
+          "when": [
+            {
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-shieldless-guard"
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "holding",
+                "item": "greek-wine-skin",
+                "actor": "greek-shieldless-guard"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "want": {
+            "kind": "item",
+            "target": "greek-wine-skin",
+            "step": {
+              "verb": "eat",
+              "with": "greek-shipmaster"
+            }
+          },
+          "when": [
+            {
+              "kind": "holding",
+              "item": "greek-wine-skin",
+              "actor": "greek-shieldless-guard"
+            }
+          ]
+        },
+        {
+          "id": "recover",
+          "want": {
+            "kind": "item",
+            "target": "greek-guards-spear"
+          },
+          "when": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "holding",
+                "item": "greek-guards-spear",
+                "actor": "greek-shieldless-guard"
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "items": {
@@ -5365,11 +5549,16 @@
       "absentReturn": true
     },
     "greek-guards-spear": {
-      "name": "Guard’s Spear",
+      "name": "Ash Spear",
       "holder": "greek-guard",
       "art": "assets/greek-drama/guards-spear.webp",
       "combatProfile": "spear",
-      "seed": "Black linen binds the nicked bronze head. Select it to use Pierce. The hit deals one extra damage and ignores Brace."
+      "wielders": [
+        "greek-guard", "greek-theban-guard", "greek-attic-guard", "greek-argive-guard", "greek-spartan-guard", "greek-oedipus-guard",
+        "greek-story-euripides-iphigenia-at-aulis-second", "greek-story-euripides-andromache-second",
+        "greek-theseus", "greek-story-euripides-hippolytus-second", "greek-colonus-theseus"
+      ],
+      "seed": "Pelops’s ash spear, then Peleus’s and Achilles’; only guards, Achilles’ kin and Theseus can Pierce with it."
     },
     "greek-shovel": {
       "name": "Burial Shovel",
@@ -5462,15 +5651,17 @@
       "art": "assets/greek-drama/funeral-cloth.png",
       "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak.",
       "locked": {
-        "by": "greek-loom",
+        "by": "greek-story-sophocles-women-of-trachis-first",
+        "tool": "greek-loom",
         "consumes": ["greek-wool-fillets"]
       }
     },
     "greek-ajax-shield": {
-      "name": "Ajax’s Shield",
+      "name": "Achilles’ Shield",
       "startLevel": 11,
       "holder": "greek-greek-camp",
       "art": "assets/greek-drama/ajax-shield.png",
+      "seed": "The shield of Achilles, the arms that Ajax and Odysseus quarrelled over.",
       "requires": [
         {
           "kind": "flag",
@@ -5569,7 +5760,35 @@
       "name": "Bow of Heracles",
       "holder": "greek-story-euripides-andromache-first",
       "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
-      "seed": "The object Philoctetes asks you to bring to the dispute."
+      "seed": "The object Philoctetes asks you to bring to the dispute.",
+      "scattersAboard": true
+    },
+    "greek-bowstring": {
+      "name": "Bowstring",
+      "startsUsed": true,
+      "holder": "greek-piraeus",
+      "art": "assets/greek-drama/wool.webp",
+      "seed": "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.",
+      "locked": {
+        "by": "greek-story-euripides-phoenician-women-first",
+        "tool": "greek-loom",
+        "consumes": ["greek-wool-fillets"]
+      },
+      "scattersAboard": true
+    },
+    "greek-strung-bow": {
+      "name": "Strung Bow",
+      "holder": "greek-lemnos",
+      "startsUsed": true,
+      "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
+      "seed": "The Bow of Heracles, strung by the one hand that can bend it. Only Odysseus and Heracles can Shoot it.",
+      "combatProfile": "bow",
+      "wielders": ["greek-odysseus", "greek-story-euripides-alcestis-second"],
+      "scattersAboard": true,
+      "locked": {
+        "by": "greek-odysseus",
+        "consumes": ["greek-story-sophocles-philoctetes-object", "greek-bowstring"]
+      }
     },
     "greek-story-euripides-hecuba-object": {
       "name": "Polydorus’s Gold",
@@ -5662,12 +5881,6 @@
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-object.webp",
       "seed": "The object Philocleon asks you to bring to the dispute."
     },
-    "greek-story-aristophanes-peace-object": {
-      "name": "Hauling Rope",
-      "holder": "greek-piraeus-pilot",
-      "art": "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
-      "seed": "The object Trygaeus asks you to bring to the dispute."
-    },
     "greek-story-aristophanes-lysistrata-object": {
       "name": "Treasury Key",
       "holder": "greek-story-aristophanes-knights-first",
@@ -5710,6 +5923,42 @@
       ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-object.webp",
       "seed": "The object Chremylus asks you to bring to the dispute."
+    },
+    "greek-theban-shield": {
+      "name": "Theban Shield",
+      "holder": "greek-theban-guard",
+      "art": "assets/greek-drama/shield-theban.webp",
+      "seed": "Return this shield to The Seventh Gate of Thebes to restore its guard."
+    },
+    "greek-argive-shield": {
+      "name": "Argive Shield",
+      "holder": "greek-argive-guard",
+      "art": "assets/greek-drama/shield-argive.webp",
+      "seed": "Return this shield to Argive Shore Altar to restore its guard."
+    },
+    "greek-attic-shield": {
+      "name": "Attic Shield",
+      "holder": "greek-attic-guard",
+      "art": "assets/greek-drama/shield-attic.webp",
+      "seed": "Return this shield to Plato’s Court to restore its guard."
+    },
+    "greek-spartan-shield": {
+      "name": "Spartan Shield",
+      "holder": "greek-spartan-guard",
+      "art": "assets/greek-drama/shield-spartan.webp",
+      "seed": "Return this shield to The Hillside Sanctuary of Cithaeron to restore its guard."
+    },
+    "greek-royal-shield": {
+      "name": "Royal Shield",
+      "holder": "greek-guard",
+      "art": "assets/greek-drama/shield-royal.webp",
+      "seed": "Return this shield to Theban Palace Forecourt to restore its guard."
+    },
+    "greek-oedipus-shield": {
+      "name": "Oedipus Shield",
+      "holder": "greek-oedipus-guard",
+      "art": "assets/greek-drama/shield-oedipus.webp",
+      "seed": "Return this shield to Oedipus’s Palace Forecourt to restore its guard."
     }
   },
   "routes": [
@@ -6829,7 +7078,7 @@
     },
     {
       "id": "greek-ajax-learn-shield-odysseus",
-      "subject": "greek-ajax-odysseus",
+      "subject": "greek-odysseus",
       "at": "greek-greek-camp",
       "requires": [
         {
@@ -6957,7 +7206,7 @@
     },
     {
       "id": "greek-ajax-deliver-plea",
-      "subject": "greek-ajax-odysseus",
+      "subject": "greek-odysseus",
       "at": "greek-greek-camp",
       "requires": [
         {
@@ -6988,7 +7237,7 @@
     },
     {
       "id": "greek-ajax-choose-public",
-      "subject": "greek-ajax-odysseus",
+      "subject": "greek-odysseus",
       "at": "greek-greek-camp",
       "requires": [
         {
@@ -7093,7 +7342,7 @@
     },
     {
       "id": "greek-ajax-witness-appeal",
-      "subject": "greek-ajax-odysseus",
+      "subject": "greek-odysseus",
       "at": "greek-greek-camp",
       "requires": [
         {
@@ -7184,6 +7433,11 @@
       "at": "greek-ajax-grave",
       "requires": [
         {
+          "kind": "fate",
+          "actor": "greek-ajax",
+          "state": "shade"
+        },
+        {
           "kind": "flag",
           "key": "greek-ajax-open",
           "value": true
@@ -7220,6 +7474,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "bury",
+          "actor": "greek-ajax"
+        },
         {
           "kind": "retire_item",
           "item": "greek-shelter-blanket"
@@ -7315,6 +7573,11 @@
       "at": "greek-ajax-grave",
       "requires": [
         {
+          "kind": "fate",
+          "actor": "greek-ajax",
+          "state": "shade"
+        },
+        {
           "kind": "flag",
           "key": "greek-ajax-open",
           "value": true
@@ -7351,6 +7614,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "bury",
+          "actor": "greek-ajax"
+        },
         {
           "kind": "retire_item",
           "item": "greek-shelter-blanket"
@@ -7446,6 +7713,11 @@
       "at": "greek-ajax-grave",
       "requires": [
         {
+          "kind": "fate",
+          "actor": "greek-ajax",
+          "state": "shade"
+        },
+        {
           "kind": "flag",
           "key": "greek-ajax-open",
           "value": true
@@ -7487,6 +7759,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "bury",
+          "actor": "greek-ajax"
+        },
         {
           "kind": "retire_item",
           "item": "greek-shelter-blanket"
@@ -9828,7 +10104,7 @@
       "greek-marathon-keeper",
       "greek-ajax-tecmessa",
       "greek-ajax-teucer",
-      "greek-ajax-odysseus",
+      "greek-odysseus",
       "greek-story-aeschylus-persians-first",
       "greek-story-aeschylus-persians-second",
       "greek-story-aeschylus-seven-thebes-first",
@@ -9845,7 +10121,6 @@
       "greek-story-sophocles-women-of-trachis-second",
       "greek-story-sophocles-oedipus-tyrannus-first",
       "greek-story-sophocles-philoctetes-first",
-      "greek-story-sophocles-philoctetes-second",
       "greek-story-euripides-alcestis-first",
       "greek-story-euripides-alcestis-second",
       "greek-story-euripides-medea-first",
@@ -9900,7 +10175,8 @@
       "greek-colonus-theseus",
       "greek-marathon-alcmene",
       "greek-piraeus-pilot",
-      "greek-pagasae-pilot"
+      "greek-pagasae-pilot",
+      "greek-shieldless-guard"
     ],
     "items": [
       "greek-water-jar",
@@ -9925,15 +10201,22 @@
       "greek-story-aeschylus-eumenides-object",
       "greek-story-sophocles-women-of-trachis-object",
       "greek-story-sophocles-philoctetes-object",
+      "greek-bowstring",
+      "greek-strung-bow",
       "greek-story-euripides-hecuba-object",
       "greek-story-euripides-ion-object",
       "greek-story-euripides-bacchae-object",
       "greek-story-aristophanes-knights-object",
       "greek-story-aristophanes-wasps-object",
-      "greek-story-aristophanes-peace-object",
       "greek-story-aristophanes-lysistrata-object",
       "greek-story-aristophanes-thesmophoria-object",
-      "greek-story-aristophanes-wealth-object"
+      "greek-story-aristophanes-wealth-object",
+      "greek-theban-shield",
+      "greek-argive-shield",
+      "greek-attic-shield",
+      "greek-spartan-shield",
+      "greek-royal-shield",
+      "greek-oedipus-shield"
     ],
     "choices": [
       "greek-return-water-jar",
@@ -10429,7 +10712,7 @@
     },
     {
       "id": "greek-ajax-shield-odysseus",
-      "speaker": "greek-ajax-odysseus",
+      "speaker": "greek-odysseus",
       "at": "greek-greek-camp",
       "text": "Odysseus says the shield should go to Eurysaces, the son Ajax left in Tecmessa’s care at the household tent.",
       "requires": [
@@ -10474,12 +10757,19 @@
         "greek-story-euripides-phoenician-women-first",
         "greek-story-aeschylus-seven-thebes-first",
         "greek-story-aeschylus-seven-thebes-second",
+        "greek-eteocles",
         "greek-theban-guard"
+      ],
+      "rivals": [
+        "greek-eteocles",
+        "greek-polynices-shade"
       ],
       "guard": "greek-theban-guard",
       "posts": [],
       "want": "greek-olive-branch",
-      "forbids": "greek-shovel"
+      "forbids": "greek-shovel",
+      "shield": "greek-theban-shield",
+      "shieldHome": "greek-seven-gates"
     },
     "greek-argives": {
       "name": "the Argives",
@@ -10492,7 +10782,10 @@
         "greek-story-aeschylus-suppliant-women-second",
         "greek-argive-guard"
       ],
-      "rivals": ["greek-adrastus", "greek-polynices-shade"],
+      "rivals": [
+        "greek-adrastus",
+        "greek-polynices-shade"
+      ],
       "guard": "greek-argive-guard",
       "posts": [
         {
@@ -10509,7 +10802,9 @@
         }
       ],
       "want": "greek-shovel",
-      "forbids": "greek-creon-writ"
+      "forbids": "greek-creon-writ",
+      "shield": "greek-argive-shield",
+      "shieldHome": "greek-argos-sanctuary"
     },
     "greek-athenians": {
       "name": "the Athenians",
@@ -10543,7 +10838,9 @@
         }
       ],
       "want": "greek-oil-flask",
-      "forbids": "greek-creon-writ"
+      "forbids": "greek-creon-writ",
+      "shield": "greek-attic-shield",
+      "shieldHome": "greek-academy-court"
     },
     "greek-spartans": {
       "name": "the Spartans",
@@ -10556,7 +10853,9 @@
       "guard": "greek-spartan-guard",
       "posts": [],
       "want": "greek-provisions",
-      "forbids": "greek-oil-flask"
+      "forbids": "greek-oil-flask",
+      "shield": "greek-spartan-shield",
+      "shieldHome": "greek-cithaeron-shrine"
     },
     "greek-creons-thebes": {
       "name": "Creon’s Thebes",
@@ -10566,7 +10865,10 @@
         "greek-guard",
         "greek-elder"
       ],
-      "rivals": ["greek-creon", "greek-polynices-shade"],
+      "rivals": [
+        "greek-creon",
+        "greek-polynices-shade"
+      ],
       "guard": "greek-guard",
       "posts": [
         {
@@ -10587,7 +10889,9 @@
         }
       ],
       "want": "greek-creon-writ",
-      "forbids": "greek-shovel"
+      "forbids": "greek-shovel",
+      "shield": "greek-royal-shield",
+      "shieldHome": "greek-palace"
     },
     "greek-house-of-oedipus": {
       "name": "the House of Oedipus",
@@ -10598,11 +10902,19 @@
         "greek-oedipus-guard",
         "greek-baker"
       ],
-      "rivals": [["greek-colonus-keeper", "greek-polynices-shade"], "greek-creon"],
+      "rivals": [
+        [
+          "greek-colonus-keeper",
+          "greek-polynices-shade"
+        ],
+        "greek-creon"
+      ],
       "guard": "greek-oedipus-guard",
       "posts": [],
       "want": "greek-household-token",
-      "forbids": "greek-creon-writ"
+      "forbids": "greek-creon-writ",
+      "shield": "greek-oedipus-shield",
+      "shieldHome": "greek-oedipus-court"
     }
   },
   "wars": [

@@ -95,6 +95,10 @@ export function applyTalkDisclosure(world, marker, line) {
   if (!heard) return null;
   const { factId, listener, turn } = heard;
   line.disclosedFactId = factId;
+  // Generated words may already have been published by the streaming path.
+  // Native lines receive their marker here before addLog records them.
+  const remembered = world.placeDialogue?.[location]?.find((r) => r.seq === line.seq);
+  if (remembered) remembered.disclosedFactId = factId;
   const { kind, topic } = world.knowledge.facts[factId].source;
   if (kind === "lane")
     learnLane(world, listener, ...factId.slice(5).split(">"));

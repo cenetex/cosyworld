@@ -5,10 +5,9 @@
 //! worlds always upgrade on load. See
 //! docs/design/pack-content-outside-the-engine.md.
 use super::{
-    sandbox::{self, Sandbox},
+    sandbox::{self, CallError},
     store::Result,
 };
-use rquickjs::Function;
 use serde_json::Value;
 
 const MAX_BYTES: usize = 4 * 1024 * 1024;
@@ -33,22 +32,16 @@ fn describe(request: &Value) -> Result<Value> {
     if input.len() > MAX_BYTES {
         return Err("This saved world is too large to share.".into());
     }
-    let sandbox = Sandbox::new().map_err(host_error)?;
-    let output = sandbox.context.with(|ctx| -> Result<String> {
-        let source = cosyworld_orchestrator::card_assets::text("card_shared/narrator.js");
-        sandbox::run(&ctx, source).map_err(|error| {
-            tracing::error!(error=%error, exception=?ctx.catch(), "shared narrator failed to load");
-            "The shared world is taking a moment. Try again.".to_string()
-        })?;
-        let entry: Function = ctx.globals().get("cardNarrator").map_err(host_error)?;
-        entry.call((input.as_str(),)).map_err(|error| {
-            if sandbox.interrupted() {
-                tracing::warn!("shared narrator reached the interpreter deadline");
-            } else {
-                tracing::warn!(error=%error, exception=?ctx.catch(), "shared narrator failed");
+    let source = cosyworld_orchestrator::card_assets::text("card_shared/narrator.js");
+    let output = sandbox::call(source, None, "cardNarrator", input, None).map_err(|err| {
+        match err {
+            CallError::Deadline => tracing::warn!(cause = "narrator_deadline", "narrator deadline"),
+            CallError::Js(true, d) => tracing::error!(cause = "narrator_load", %d, "narrator load"),
+            CallError::Js(false, d) | CallError::Host(d) => {
+                tracing::warn!(cause = "narrator_fault", %d, "narrator fail")
             }
-            "The shared world is taking a moment. Try again.".to_string()
-        })
+        }
+        "The shared world is taking a moment. Try again.".to_string()
     })?;
     let value: Value = serde_json::from_str(&output)
         .map_err(|_| "The shared world is taking a moment. Try again.".to_string())?;
@@ -57,10 +50,6 @@ fn describe(request: &Value) -> Result<Value> {
         return Err("The shared world is taking a moment. Try again.".into());
     }
     Ok(value)
-}
-fn host_error(error: impl std::fmt::Display) -> String {
-    tracing::warn!(error=%error, "shared narrator interpreter error");
-    "The shared world is taking a moment. Try again.".into()
 }
 
 #[cfg(test)]
