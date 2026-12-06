@@ -9,6 +9,7 @@ import {
   play,
 } from "../v2/card-game/world.mjs";
 import { availableCards, lockWords } from "../v2/card-game/cards.mjs";
+import { inspectClosedCards, lockCaption } from "../v2/card-game/locked-box.mjs";
 import { offerCard, questCaption } from "../v2/card-game/quest-card.mjs";
 import { heldOf } from "../v2/card-game/want.mjs";
 import {
@@ -52,6 +53,8 @@ it("shows an uncalled ship as a shut box at the near end of its crossing", () =>
   expect(lockWords(s, SHIP, all)).toBe(
     "Lay the lit Lamp in Black pond and hold Black cloth",
   );
+  expect(lockCaption(s, SHIP, all)).toBe("Lay the lit Lamp in Black pond");
+  expect(inspectClosedCards(s, [SHIP], null, all, all).acceptText).toBe("Lay the lit Lamp in Black pond");
   expect(lockWords(s, SHIP, (id) => id !== "cloth")).toBe(
     "Lay the lit Lamp in Black pond and find something",
   );
