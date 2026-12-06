@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 96,
+  "revision": 97,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3116,7 +3116,7 @@
       "tastes": {"likes": "a guiding hand and a question asked plainly", "sore": "kings who pay for a hearing and then refuse it"},
       "prophesies": [2, 2, 3],
       "doomCard": "greek-doom-card",
-      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "min": 9}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "mad": true, "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
+      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "min": 9}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "curses": ["mad"], "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
       "wants": [
         {"want": {"kind": "person", "target": "greek-creon"}},
         {"want": {"kind": "person", "target": "greek-colonus-keeper"}},
