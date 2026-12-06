@@ -17828,6 +17828,27 @@
         "retires": []
       },
       {
+        "id": "act:greek-penelope-introduction",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "prerequisites": {},
+        "at": "greek-pagasae",
+        "subject": "greek-penelope",
+        "on": "talk",
+        "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-shroud-polynices-woven",
         "kind": "act",
         "cond": {
@@ -25363,6 +25384,10 @@
         "flag:greek-open-door-quay-heard",
         "place:greek-piraeus",
         "resident:greek-quay-host"
+      ],
+      "act:greek-penelope-introduction": [
+        "place:greek-pagasae",
+        "resident:greek-penelope"
       ],
       "act:greek-pherae-guest-loaf-supply": [
         "choice:greek-story-euripides-alcestis-outcome=second",

@@ -7302,7 +7302,7 @@
           "holder": "greek-trachis",
           "home": "greek-trachis",
           "art": "assets/greek-drama/loom.webp",
-          "persona": "A portable loom shared by Jocasta, Penelope and Deianeira.",
+          "seed": "A portable loom shared by Jocasta, Penelope and Deianeira.",
           "tags": [
             "staple"
           ],
@@ -14234,6 +14234,16 @@
           ]
         },
         {
+          "id": "greek-penelope-introduction",
+          "subject": "greek-penelope",
+          "at": "greek-pagasae",
+          "on": "talk",
+          "humanOnly": true,
+          "text": "I keep the Loom with Jocasta and Deianeira. Bring it to me with Wool. I can weave a string for Odysseus's bow.",
+          "requires": [],
+          "effects": []
+        },
+        {
           "id": "greek-shroud-polynices-woven",
           "subject": "greek-antigone",
           "at": "greek-polynices-hollow",
@@ -17216,6 +17226,7 @@
           "greek-war-athens-sparta-bough"
         ],
         "choices": [
+          "greek-penelope-introduction",
           "greek-return-water-jar",
           "greek-hear-decree",
           "greek-gather-witness",

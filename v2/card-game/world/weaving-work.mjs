@@ -4,7 +4,8 @@ import { weavingRecipes, weavingWorkOpen } from "./weaving-registry.mjs";
 import { entityActive, itemCopies, packThings } from "../pack-registry.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
 
-export const WEAVING_WANT = "quest:weaving";
+// Saved provenance uses the shared importer's existing quest and craft tokens.
+export const WEAVING_WANT = "quest:craft";
 const ODYSSEUS = "greek-odysseus";
 const STRUNG_BOW = "greek-strung-bow";
 const BOW = "greek-story-sophocles-philoctetes-object";

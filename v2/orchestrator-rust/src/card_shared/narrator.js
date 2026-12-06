@@ -9388,7 +9388,7 @@
             holder: "greek-trachis",
             home: "greek-trachis",
             art: "assets/greek-drama/loom.webp",
-            persona: "A portable loom shared by Jocasta, Penelope and Deianeira.",
+            seed: "A portable loom shared by Jocasta, Penelope and Deianeira.",
             tags: [
               "staple"
             ],
@@ -16320,6 +16320,16 @@
             ]
           },
           {
+            id: "greek-penelope-introduction",
+            subject: "greek-penelope",
+            at: "greek-pagasae",
+            on: "talk",
+            humanOnly: true,
+            text: "I keep the Loom with Jocasta and Deianeira. Bring it to me with Wool. I can weave a string for Odysseus's bow.",
+            requires: [],
+            effects: []
+          },
+          {
             id: "greek-shroud-polynices-woven",
             subject: "greek-antigone",
             at: "greek-polynices-hollow",
@@ -19302,6 +19312,7 @@
             "greek-war-athens-sparta-bough"
           ],
           choices: [
+            "greek-penelope-introduction",
             "greek-return-water-jar",
             "greek-hear-decree",
             "greek-gather-witness",
@@ -29175,9 +29186,9 @@
   }
   function goalsFrom(world, conditions, depth = 0, seen = []) {
     const out = [];
-    const push = (goal2) => {
-      if (goal2 && !out.some((g) => JSON.stringify(g) === JSON.stringify(goal2)))
-        out.push(goal2);
+    const push = (goal) => {
+      if (goal && !out.some((g) => JSON.stringify(g) === JSON.stringify(goal)))
+        out.push(goal);
     };
     for (const condition of conditions || []) {
       if (world.met(condition)) continue;
@@ -30018,10 +30029,8 @@
   }
 
   // v2/card-game/world/weaving-work.mjs
-  var WEAVING_WANT = "quest:weaving";
+  var WEAVING_WANT = "quest:craft";
   var ODYSSEUS = "greek-odysseus";
-  var STRUNG_BOW = "greek-strung-bow";
-  var BOW = "greek-story-sophocles-philoctetes-object";
   var BOWSTRING = "greek-bowstring";
   var byMaker;
   var actors;
@@ -30030,30 +30039,12 @@
   }
   var weavingActors = () => actors ??= [...makerOutputs().keys(), ODYSSEUS];
   var weavingWant = (want2) => want2?.from === WEAVING_WANT;
-  var activeItem = (s, id) => Boolean(s.items[id] && entityActive(s, id));
-  var holds2 = (s, actor2, item) => itemCopies(item).some((id) => activeItem(s, id) && rootHolder(s, id) === actor2);
-  function bowWork(s) {
-    return s.actors[ODYSSEUS] && usedUp(s, STRUNG_BOW) && holds2(s, ODYSSEUS, BOW);
-  }
-  var goal = (s, kind, target) => ({ kind, target, since: s.turn, refusals: 0, from: WEAVING_WANT });
-  function weavingGoal(s, actor2) {
-    const output = makerOutputs().get(actor2);
-    if (output && weavingWorkOpen(s, output)) {
-      const { tool, consumes } = packThings[output].locked;
-      if (!activeItem(s, tool)) return null;
-      const where = itemPlace(s, tool), previous = s.actors[actor2].want;
-      const here2 = s.actors[actor2].place;
-      const input = consumes.find((id) => !holds2(s, actor2, id));
-      if (input && (here2 === where || weavingWant(previous) && previous.target === input))
-        return goal(s, "item", input);
-      if (here2 === where) return null;
-      const carrier = rootHolder(s, tool);
-      return s.actors[carrier] ? goal(s, "person", carrier) : goal(s, "place", where);
-    }
-    if (actor2 !== ODYSSEUS || !bowWork(s)) return null;
-    if (activeItem(s, BOWSTRING))
-      return holds2(s, actor2, BOWSTRING) ? null : goal(s, "item", BOWSTRING);
-    return weavingWorkOpen(s, BOWSTRING) ? goal(s, "person", packThings[BOWSTRING].locked.by) : null;
+  function validWeavingWant(actor2, want2) {
+    if (want2.step || want2.lit !== void 0 || want2.story) return false;
+    if (actor2 === ODYSSEUS)
+      return want2.kind === "item" && want2.target === BOWSTRING || want2.kind === "person" && want2.target === packThings[BOWSTRING].locked.by;
+    const recipe = packThings[makerOutputs().get(actor2)]?.locked;
+    return want2.kind === "item" && Boolean(recipe && (want2.target === recipe.tool || recipe.consumes.includes(want2.target)));
   }
   function keepsWeavingInput(s, actor2, id) {
     const output = makerOutputs().get(actor2);
@@ -30116,24 +30107,6 @@
     if (a.want) delete a.content;
     return a.want;
   }
-  function holdQuest(s, actor2, want2, from) {
-    const a = s.actors[actor2];
-    if (!a || maddened(a)) return null;
-    const choice = from?.startsWith(LISTENER_FROM) === true;
-    const fetches = heldOf(a).filter(fetching).length;
-    if (choice && fetches >= 3) return null;
-    if (choice && !fetches)
-      while (slotsUsed(a) >= MAX_HELD && heldOf(a).some((w) => !fetching(w)))
-        releaseQuest(
-          a,
-          heldOf(a).findLast((w) => !fetching(w) && w.from !== DREAM_FROM) ?? heldOf(a).findLast((w) => !fetching(w))
-        );
-    if (slotsUsed(a) >= MAX_HELD && !(choice && fetches)) return null;
-    if (a.want) a.under = [a.want, ...a.under || []];
-    a.want = { ...want2, ...from ? { from } : {} };
-    delete a.content;
-    return a.want;
-  }
   function releaseQuest(a, want2) {
     const held3 = heldOf(a).filter((w) => w !== want2);
     a.want = held3[0] ?? null;
@@ -30141,20 +30114,6 @@
     else delete a.under;
   }
   var MAX_CLOSED = 64;
-  function settleWeavingWants(s) {
-    for (const id of weavingActors()) {
-      const a = s.actors[id];
-      if (!a || controlledByHuman(s, id)) continue;
-      const current = a.want, next = weavingGoal(s, id);
-      if (weavingWant(current)) {
-        if (!next) releaseQuest(a, current);
-        else if (!sameQuest(current, next)) setWant(a, next);
-      } else if (next) {
-        holdQuest(s, id, next);
-      }
-    }
-  }
-  var DREAM_FROM = "quest:dream";
   var newWant = (kind, target, turn) => ({
     kind,
     target,
@@ -30353,8 +30312,9 @@
     const a = s.actors[id];
     if (a.under === void 0) return true;
     const held3 = heldOf(a);
+    const parkedWeaverGoal = weavingActors().includes(id) && weavingWant(a.want) && Array.isArray(a.under) && a.under.length === 1 && !weavingWant(a.under[0]);
     return Boolean(
-      humanAvatarIds.includes(id) && Array.isArray(a.under) && a.want && a.under.length >= 1 && slotsUsed(a) <= MAX_HELD && a.under.every((w) => validQuest(s, id, w)) && new Set(held3.map(closedKey)).size === held3.length
+      (humanAvatarIds.includes(id) || parkedWeaverGoal) && Array.isArray(a.under) && a.want && a.under.length >= 1 && slotsUsed(a) <= MAX_HELD && a.under.every((w) => validQuest(s, id, w)) && new Set(held3.map(closedKey)).size === held3.length
     );
   }
   function validClosed(s, a) {
@@ -30370,7 +30330,7 @@
   function validQuest(s, id, w) {
     const whole6 = (n) => Number.isSafeInteger(n) && n >= 0 && n <= s.turn;
     return Boolean(
-      w && typeof w === "object" && Object.keys(w).length === 4 + (w.step === void 0 ? 0 : 1) + (w.lit === void 0 ? 0 : 1) + (w.story === void 0 ? 0 : 1) + (w.from === void 0 ? 0 : 1) && (w.from === void 0 || typeof w.from === "string" && OFFER_FROM.test(w.from)) && (w.step === void 0 || validStep(s, w, id)) && (w.lit === void 0 || w.kind === "item" && typeof w.lit === "boolean" || w.step?.verb === "lay" && w.lit === true) && w.quest === void 0 && (w.story === void 0 || w.story === true) && WANT_KINDS.includes(w.kind) && typeof w.target === "string" && validTarget(s, w.kind, w.target) && !(w.kind === "person" && w.target === id) && whole6(w.since) && Number.isInteger(w.refusals) && w.refusals >= 0 && w.refusals <= REFUSAL_LIMIT
+      w && typeof w === "object" && Object.keys(w).length === 4 + (w.step === void 0 ? 0 : 1) + (w.lit === void 0 ? 0 : 1) + (w.story === void 0 ? 0 : 1) + (w.from === void 0 ? 0 : 1) && (w.from === void 0 || typeof w.from === "string" && OFFER_FROM.test(w.from) && (!weavingWant(w) || validWeavingWant(id, w))) && (w.step === void 0 || validStep(s, w, id)) && (w.lit === void 0 || w.kind === "item" && typeof w.lit === "boolean" || w.step?.verb === "lay" && w.lit === true) && w.quest === void 0 && (w.story === void 0 || w.story === true) && WANT_KINDS.includes(w.kind) && typeof w.target === "string" && validTarget(s, w.kind, w.target) && !(w.kind === "person" && w.target === id) && whole6(w.since) && Number.isInteger(w.refusals) && w.refusals >= 0 && w.refusals <= REFUSAL_LIMIT
     );
   }
 
@@ -30960,7 +30920,8 @@
   var mediaPathOk = (pack, path) => typeof path === "string" && (new RegExp(`^assets/${pack}/[a-z0-9-]+\\.(?:png|svg|webp)$`).test(path) || /^assets\/(?:shared\/(?:characters|places|items)|fates\/avatars)\/[a-z0-9-]+\.(png|webp)$/.test(
     path
   ));
-  function packProblems(pack, hub2, mountedPlaces = [], mountedItems = [], warnings = [], mountedAvatars = []) {
+  function packProblems(pack, hub2, mountedPlaces = [], mountedItems = [], options = {}) {
+    const warnings = Array.isArray(options) ? options : options.warnings ?? [];
     const problems2 = [];
     const check = (ok, message) => {
       if (!ok) problems2.push(`${pack?.id || "pack"}: ${message}`);
@@ -32208,10 +32169,7 @@
     for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
       requirements(kit?.requires, `kit ${kit?.id} requires`);
     checkedConditions.forEach(verifyRefs);
-    problems2.push(
-      ...itemCycleProblems(pack, mountedPlaces, hub2?.places || [], mountedItems, mountedAvatars),
-      ...bookProblems(pack)
-    );
+    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || [], mountedItems, options.mountedAvatars), ...bookProblems(pack));
     return problems2;
   }
 
@@ -32224,8 +32182,7 @@
       packs_default.hub,
       packs_default.packs.flatMap((p) => Object.keys(p.places)),
       packs_default.packs.flatMap((p) => Object.keys(p.items || {})),
-      void 0,
-      packs_default.packs.flatMap((p) => Object.keys(p.avatars || {}))
+      { mountedAvatars: packs_default.packs.flatMap((p) => Object.keys(p.avatars || {})) }
     );
     if (problems2.length)
       throw new Error(
@@ -32239,8 +32196,7 @@
       packs_default.hub,
       packs_default.packs.flatMap((p) => Object.keys(p.places)),
       packs_default.packs.flatMap((p) => Object.keys(p.items || {})),
-      void 0,
-      packs_default.packs.flatMap((p) => Object.keys(p.avatars || {}))
+      { mountedAvatars: packs_default.packs.flatMap((p) => Object.keys(p.avatars || {})) }
     )
   ) : ["packs.json needs schemaVersion 1 and a pack list"];
   if (problems.length)
@@ -33090,17 +33046,17 @@
   function outcomeReward(before, after) {
     return 20 * (Number(after.met) - Number(before.met)) + 2 * (after.trust - before.trust + before.strain - after.strain) - 4 * (before.held - after.held) - 1;
   }
-  function related(action, goal2) {
+  function related(action, goal) {
     if (action.kind === "wait") return true;
-    if (action.target !== goal2.target) return false;
+    if (action.target !== goal.target) return false;
     if (["talk", "give"].includes(action.kind)) return true;
-    if (goal2.kind === "ask")
-      return action.kind === "ask" && action.item === goal2.item || action.kind === "trade" && action.receive === goal2.item;
-    return action.kind === "accompany" && action.destination === goal2.destination;
+    if (goal.kind === "ask")
+      return action.kind === "ask" && action.item === goal.item || action.kind === "trade" && action.receive === goal.item;
+    return action.kind === "accompany" && action.destination === goal.destination;
   }
-  function trialsFor(world, actor2, goal2) {
+  function trialsFor(world, actor2, goal) {
     return (world.memories[actor2]?.learning || []).filter(
-      (l) => l.version === 2 && goalKey(l.goal) === goalKey(goal2)
+      (l) => l.version === 2 && goalKey(l.goal) === goalKey(goal)
     );
   }
   function sequence(trials, index) {
@@ -33120,8 +33076,8 @@
       0
     );
   }
-  function actionEstimate(world, actor2, goal2, conditions, action) {
-    const trials = trialsFor(world, actor2, goal2);
+  function actionEstimate(world, actor2, goal, conditions, action) {
+    const trials = trialsFor(world, actor2, goal);
     let sum = 0, weight = 0, samples = 0, local = 0;
     for (const [index, trial] of trials.entries()) {
       if (actionKey(trial.action) !== actionKey(action)) continue;
@@ -33141,11 +33097,11 @@
   function trialFacts(world, actor2, nameOf3) {
     const trial = world.memories[actor2]?.learning?.at(-1);
     if (trial?.version !== 2) return null;
-    const goal2 = trial.goal;
-    const purpose = goal2.kind === "ask" ? nameOf3(goal2.item) : nameOf3(goal2.destination);
+    const goal = trial.goal;
+    const purpose = goal.kind === "ask" ? nameOf3(goal.item) : nameOf3(goal.destination);
     const result = trial.after.met ? "That reached my goal." : trial.reward > 0 ? "That improved our relationship." : "My goal is still open.";
     const earlier = trial.expected.samples ? `I had ${trial.expected.samples} earlier ${trial.expected.samples === 1 ? "attempt" : "attempts"} at ${approach(trial.action.kind)} to compare.` : "This was my first measured try at that approach.";
-    const trials = trialsFor(world, actor2, goal2);
+    const trials = trialsFor(world, actor2, goal);
     const keys = new Map(trials.map((t) => [actionKey(t.action), t.action]));
     const describe = (a) => {
       if (a.kind === "ask")
@@ -33162,7 +33118,7 @@
     return [
       `I tried ${describe(trial.action)} while seeking ${purpose}. ${result} ${earlier}`,
       ...[...keys.values()].slice(-4).map((a) => {
-        const estimate = actionEstimate(world, actor2, goal2, trial.conditions, a);
+        const estimate = actionEstimate(world, actor2, goal, trial.conditions, a);
         const reached = trials.filter(
           (t, i) => actionKey(t.action) === actionKey(a) && sequence(trials, i).some((t2) => t2.after.met)
         ).length;
@@ -33179,16 +33135,16 @@
     return Object.keys(o).sort().join() === sortedNames.get(names2);
   };
   var validObservation = (o) => fields2(o, "met trust strain held") && typeof o.met === "boolean" && Number.isInteger(o.held) && o.held >= 0 && o.held <= 3 && [o.trust, o.strain].every((n) => Number.isInteger(n) && n >= 0 && n <= 3);
-  function validAction(action, goal2) {
-    if (!related(action, goal2)) return false;
+  function validAction(action, goal) {
+    if (!related(action, goal)) return false;
     const empty = (...names2) => names2.every((name) => action[name] === null);
     switch (action.kind) {
       case "ask":
-        return action.item === goal2.item && empty("receive", "destination");
+        return action.item === goal.item && empty("receive", "destination");
       case "trade":
-        return Boolean(action.item) && action.receive === goal2.item && action.item !== action.receive && empty("destination");
+        return Boolean(action.item) && action.receive === goal.item && action.item !== action.receive && empty("destination");
       case "accompany":
-        return action.destination === goal2.destination && empty("item", "receive");
+        return action.destination === goal.destination && empty("item", "receive");
       case "give":
         return Boolean(action.item) && empty("receive", "destination");
       case "talk":
@@ -33199,7 +33155,7 @@
         return false;
     }
   }
-  function matchesObservation(text2, observed, actor2, goal2) {
+  function matchesObservation(text2, observed, actor2, goal) {
     try {
       const parts = JSON.parse(text2);
       if (!Array.isArray(parts) || parts.length !== 8 || parts[1] !== observed.trust || !Array.isArray(parts[2]) || !Array.isArray(parts[5]))
@@ -33212,13 +33168,13 @@
       const items2 = new Map(parts[5].map(([id, owner2]) => [id, owner2]));
       if ([...items2.values()].filter((id) => id === actor2).length !== observed.held)
         return false;
-      let root3 = goal2.item;
+      let root3 = goal.item;
       const visited = /* @__PURE__ */ new Set();
       while (items2.has(root3) && !visited.has(root3)) {
         visited.add(root3);
         root3 = items2.get(root3);
       }
-      const met2 = goal2.kind === "ask" ? root3 === actor2 : parts[0] === goal2.destination && parts[6] === goal2.destination;
+      const met2 = goal.kind === "ask" ? root3 === actor2 : parts[0] === goal.destination && parts[6] === goal.destination;
       return met2 === observed.met;
     } catch {
       return false;
@@ -33231,12 +33187,12 @@
     ))
       return false;
     if (trial.version !== 2) return false;
-    const { goal: goal2, action, expected } = trial;
-    if (!fields2(goal2, "kind target item destination") || !["ask", "accompany"].includes(goal2.kind) || !world.actors[goal2.target] || goal2.target === actor2 || (goal2.kind === "ask" ? !world.items[goal2.item] || goal2.destination !== null : goal2.item !== null || profiles2[goal2.destination]?.kind !== "location") || !fields2(action, "kind target item receive destination") || !validAction(action, goal2) || action.kind === "wait" && action.target !== null && profiles2[action.target]?.kind !== "location" || [action.item, action.receive].some(
+    const { goal, action, expected } = trial;
+    if (!fields2(goal, "kind target item destination") || !["ask", "accompany"].includes(goal.kind) || !world.actors[goal.target] || goal.target === actor2 || (goal.kind === "ask" ? !world.items[goal.item] || goal.destination !== null : goal.item !== null || profiles2[goal.destination]?.kind !== "location") || !fields2(action, "kind target item receive destination") || !validAction(action, goal) || action.kind === "wait" && action.target !== null && profiles2[action.target]?.kind !== "location" || [action.item, action.receive].some(
       (id) => id !== null && !world.items[id]
     ) || action.destination !== null && profiles2[action.destination]?.kind !== "location" || !validObservation(trial.before) || !validObservation(trial.after) || trial.before.met || trial.reward !== outcomeReward(trial.before, trial.after) || !fields2(expected, "value samples local") || !Number.isInteger(expected.samples) || expected.samples < 0 || expected.samples > TRIAL_LIMIT || !Number.isInteger(expected.local) || expected.local < 0 || expected.local > expected.samples || (expected.samples === 0 ? expected.value !== null : !Number.isFinite(expected.value) || Math.abs(expected.value) > 100) || typeof trial.conditions !== "string" || trial.conditions.length > 16e3 || typeof trial.afterConditions !== "string" || trial.afterConditions.length > 16e3 || typeof trial.intent !== "string" || trial.intent.length > 2e3 || typeof trial.evidence !== "string" || !trial.evidence.length || trial.evidence.length > 650)
       return false;
-    if (!matchesObservation(trial.conditions, trial.before, actor2, goal2) || !matchesObservation(trial.afterConditions, trial.after, actor2, goal2))
+    if (!matchesObservation(trial.conditions, trial.before, actor2, goal) || !matchesObservation(trial.afterConditions, trial.after, actor2, goal))
       return false;
     if (JSON.parse(trial.conditions)[7] !== trial.intent) return false;
     const source4 = world.log.find((e) => e.seq === trial.seq);
@@ -35407,7 +35363,6 @@
     installLife(s, travels);
     installRouteKnowledge(s);
     installWants(s);
-    settleWeavingWants(s);
   }
   function installRouteKnowledge(s) {
     s.routeKnowledge ??= {};
@@ -36222,9 +36177,19 @@
         }
       }
       if (greekRevision < 93) settleWatchWants(s);
+      if (greekRevision < 104) {
+        const heir = s.actors["greek-odysseus"], want2 = heir?.want;
+        if (want2?.kind === "item" && !want2.from && want2.target === "greek-loom" && (!want2.step || want2.story && want2.step.verb === "bring")) heir.want = null;
+      }
       if (greekRevision < 85) reconcileScyllaLanes(s);
     }
     forgetPlaceCards(s, leftHome);
+    const changedWeavers = /* @__PURE__ */ new Map();
+    if (reworked.has("greek-drama") && greekRevision < 104)
+      changedWeavers.set("quest:box:greek-bowstring", ["greek-bowstring", "greek-story-euripides-phoenician-women-first"]);
+    if (reworked.has("willows") && s.packs.willows.revision < 12)
+      changedWeavers.set("quest:box:willows-rope", ["willows-rope", "willows-swede"]);
+    if (changedWeavers.size) reassignWeavers(s, changedWeavers);
     if (reworked.has("elysium")) settleStrandedWayfinder(s);
     for (const [id, fact] of Object.entries(s?.knowledge?.facts || {})) {
       if (fact?.source?.kind !== "lane") continue;
@@ -36241,6 +36206,24 @@
     if (Number.isSafeInteger(savedGreekRevision) && savedGreekRevision < s.packs["greek-drama"].revision)
       compactTrust(s.actors);
     return s;
+  }
+  function reassignWeavers(s, changes2) {
+    for (const actor2 of Object.values(s.actors)) {
+      const moved3 = [];
+      for (const want2 of heldOf(actor2)) {
+        if (!changes2.has(want2.from)) continue;
+        const [output, before] = changes2.get(want2.from);
+        const { by, tool, consumes } = packEntity(output).locked;
+        if (want2.step?.verb === "give" && want2.step.to === before && consumes.includes(want2.target))
+          want2.step = { ...want2.step, to: by };
+        else if (want2.step?.verb === "bring" && want2.target === tool && s.actors[by])
+          want2.step = { ...want2.step, at: s.actors[by].place };
+        else continue;
+        moved3.push(want2);
+      }
+      for (const want2 of moved3)
+        if (heldOf(actor2).some((other) => other !== want2 && sameQuest(want2, other))) releaseQuest(actor2, want2);
+    }
   }
   function retargetOldChoosePlays(s) {
     for (const entry of Array.isArray(s.log) ? s.log : []) {
@@ -36713,13 +36696,13 @@
           [pack.id]: { ...state, choices, flags, receipts: kept }
         }
       };
-      const holds3 = (requires) => progressionRequirementsMet(projection, pack.id, requires);
+      const holds2 = (requires) => progressionRequirementsMet(projection, pack.id, requires);
       const receipts = Object.entries(state.receipts).sort((a, b) => a[1] - b[1]);
       for (const [id, turn] of receipts) {
         const c = pack.choices.find((choice) => choice.id === id);
         if (!c?.effects.length || // A step the release no longer holds (a rumoured place's story) is
         // forgotten, and so is whatever followed from it.
-        pack.release && state.scope !== "full" && !pack.release.choices.includes(id) || !holds3(c.requires) || !holds3(pack.places[c.at]?.requires) || !holds3(packEntity(c.subject)?.requires) || !sectionAllows(projection, pack, c.at, conditionsMet) || !sectionAllows(projection, pack, c.subject, conditionsMet) || c.effects.some(
+        pack.release && state.scope !== "full" && !pack.release.choices.includes(id) || !holds2(c.requires) || !holds2(pack.places[c.at]?.requires) || !holds2(packEntity(c.subject)?.requires) || !sectionAllows(projection, pack, c.at, conditionsMet) || !sectionAllows(projection, pack, c.subject, conditionsMet) || c.effects.some(
           (e) => e.kind === "choose" && Object.hasOwn(choices, e.key)
         ))
           continue;
@@ -37440,7 +37423,7 @@
     }) ?? text2;
   }
   function questTargets(world, id) {
-    const goal2 = world.memories[id]?.learning?.at(-1)?.goal;
+    const goal = world.memories[id]?.learning?.at(-1)?.goal;
     return [
       ...questsOf(world, id).flatMap(({ target, step }) => [
         target,
@@ -37450,8 +37433,8 @@
         ...step?.items || []
       ]),
       world.actors[id].glimpse?.id,
-      goal2?.item,
-      goal2?.destination
+      goal?.item,
+      goal?.destination
     ].filter((t) => t !== id && (world.items[t] || world.actors[t] || places[t]));
   }
   function unfoundBlur(world, id, scene = [], isCovered = () => false) {
