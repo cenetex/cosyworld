@@ -64,6 +64,20 @@ describe("resident weaving plans", () => {
     expect(s.actors[maker].under).toMatchObject([{ kind: "item", target: "greek-heralds-wand" }]);
   });
 
+  it("leaves untouched Wool for a human at a working Loom", () => {
+    let s = start();
+    const field = "greek-cithaeron-shrine";
+    s.actors.vale.place = field;
+    s.actors[PENELOPE].place = field;
+    s.items[LOOM].holder = field;
+    s.items[WOOL].holder = field;
+    s.items[WOOL].history = [];
+    for (let turn = 0; turn < 2; turn++) s = wait(s);
+    expect(s.items[WOOL].holder).toBe(field);
+    expect(usedUp(s, STRING)).toBe(true);
+    expect(legalActions(s, "vale")).toContainEqual(expect.objectContaining({ kind: "take", item: WOOL }));
+  });
+
   it("lets the mobile weaver fetch Wool offstage and return to a Loom", () => {
     const previous = dwellRule.on;
     dwellRule.on = false;
