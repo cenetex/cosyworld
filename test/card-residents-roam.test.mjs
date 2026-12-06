@@ -19,7 +19,6 @@ import {
   packDefinitions,
   packEntity,
   packPeople,
-  packOf,
   transports,
 } from "../v2/card-game/pack-registry.mjs";
 import {
@@ -32,7 +31,6 @@ import { learnLane, summonTransport } from "../v2/card-game/pack-transport.mjs";
 import { residentAsleep } from "../v2/card-game/resident-sleep.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { ELYSIUM_MODEL_IDS } from "../v2/card-game/elysium-models.mjs";
-import { discoverCoordinate } from "../v2/card-game/world/elysium-coordinates.mjs";
 import { selectLamp } from "./fixtures/card-attic-opening.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import { endStandoff } from "./helpers/standoff.mjs";
@@ -46,8 +44,9 @@ const COORDINATE_RESIDENTS = [
   "elysium-coordinate-019",
   "elysium-coordinate-021",
 ];
-const coordinateRooms = COORDINATE_RESIDENTS.map((id) => packPeople[id].home);
-const voidResidents = [...ELYSIUM_MODEL_IDS, ...COORDINATE_RESIDENTS];
+const generatedResidents = Object.keys(packPeople).filter((id) => id.startsWith("elysium-frontier-resident-"));
+const deepResidents = [...COORDINATE_RESIDENTS, ...generatedResidents];
+const voidResidents = [...ELYSIUM_MODEL_IDS, ...deepResidents];
 
 // Residents who are not offered Invite (Oak and the Badger because they stay
 // in one place by design; the rest because their place is structural).
@@ -96,6 +95,7 @@ const NO_INVITE = {
       "The resident stays in its Void until its portrait is ready.",
     ]),
   ),
+  ...Object.fromEntries(generatedResidents.map((id) => [id, "The resident keeps its chamber."])),
   boardyai: "Boardy's parlour has no way out; he visits by his own calls.",
   listener: "The Listener never leaves its box; it rolls between its stops alone.",
 };
@@ -131,22 +131,6 @@ const scopes = Object.fromEntries(
 );
 
 const restore = [];
-function openCoordinateRoom(s, resident) {
-  const routes = packOf(resident).routes.filter((route) =>
-    coordinateRooms.includes(route.to),
-  );
-  for (const [index, route] of routes.entries()) {
-    for (const { item, place } of route.requires) s.items[item].holder = place;
-    discoverCoordinate(s, {
-      verb: "drop",
-      itemId: route.requires.at(-1).item,
-      seq: s.eventSeq + index + 1,
-      text: "",
-    });
-    if (route.to === s.actors[resident].place) break;
-  }
-}
-
 let castWorld;
 function beside(id) {
   const s = structuredClone(castWorld);
@@ -154,7 +138,6 @@ function beside(id) {
   const pack = packPeople[id]?.packId;
   if (pack && s.packs[pack].met) s.packs[pack].met[id] = 0;
   if (id === "listener") s.actors.vale.arcana = { proved: [], did: [], calls: 3 };
-  if (COORDINATE_RESIDENTS.includes(id)) openCoordinateRoom(s, id);
   s.actors.vale.place = here;
   // At Proteus's tomb, Invite needs the chosen account and a known way aboard.
   if (here === "greek-egypt-tomb") {
@@ -190,6 +173,10 @@ describe("who can be invited along and threatened", () => {
       a.appearsWhen = [];
     }
     castWorld = createWorld({ seed: 7, packScopes: scopes });
+    castWorld.elysiumLegacyPassage = 7;
+    castWorld.elysiumFrontier = Object.fromEntries(
+      deepResidents.map((id) => [packPeople[id].home, { openedAt: 0 }]),
+    );
     for (const state of Object.values(castWorld.crossings)) state.discovered = true;
     castWorld.packs["greek-drama"].flags["greek-ajax-open"] = true;
   });
@@ -217,7 +204,7 @@ describe("who can be invited along and threatened", () => {
   it("keeps the allow-list honest: nobody on it is offered Invite", () => {
     for (const id of Object.keys(NO_INVITE))
       expect(offered(id, "accompany"), id).toBe(false);
-    for (const id of COORDINATE_RESIDENTS)
+    for (const id of deepResidents)
       expect(offered(id, "talk"), id).toBe(true);
   });
 

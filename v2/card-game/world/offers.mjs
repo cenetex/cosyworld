@@ -20,6 +20,7 @@ import {
 import { questFor, toldWant } from "../talk-quest.mjs";
 import { revealed } from "../want-talk.mjs";
 import { boxWant, creditOpened, shutBoxesAt } from "./boxes.mjs";
+import { coordinateEntityActive } from "./elysium-coordinates.mjs";
 import { nameOf, people, places, theName, things } from "./catalog.mjs";
 
 export const OFFER_KINDS = ["box", "resident", "home", "listener", "place"];
@@ -278,6 +279,7 @@ function fetchPool(s, actor) {
     );
   const fits = (id) =>
     Object.hasOwn(s.items, id) &&
+    coordinateEntityActive(s, id) &&
     !neverBack(s, id) &&
     !usedUp(s, id) &&
     ![actor, LISTENER].includes(rootHolder(s, id));

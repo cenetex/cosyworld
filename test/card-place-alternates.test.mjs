@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createWorld, places } from "../v2/card-game/world.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
+import { frontierEntityRoom } from "../v2/card-game/world/elysium-frontier.mjs";
 import before from "./fixtures/place-backdrops.json" with { type: "json" };
 
 const mounted = (catalog) =>
@@ -9,9 +10,15 @@ const mounted = (catalog) =>
 const paintings = (world) =>
   Object.fromEntries(
     Object.keys(places)
+      .filter((id) => !frontierEntityRoom(id) || Object.hasOwn(authoredDeep, id))
       .sort()
       .map((id) => [id, backdrop(id, world)]),
   );
+const authoredDeep = {
+  "elysium-void-013": "./assets/elysium/void-013.webp",
+  "elysium-void-019": "./assets/elysium/void-019.webp",
+  "elysium-void-021": "./assets/elysium/void-021.webp",
+};
 const night = (world) => ({ ...world, turn: DAYLIGHT_TURNS });
 
 describe("alternate place paintings", () => {
@@ -20,9 +27,8 @@ describe("alternate place paintings", () => {
       ...mounted(before.day),
       "behind-station": "./assets/ratiradio/behind-station-staff-open.webp",
       "elysium-void-008": "./assets/elysium/void-008.webp",
-      "elysium-void-013": "./assets/elysium/void-013.webp",
-      "elysium-void-019": "./assets/elysium/void-019.webp",
-      "elysium-void-021": "./assets/elysium/void-021.webp",
+      "elysium-void-009": "./assets/elysium/void-003.png",
+      ...authoredDeep,
       "greek-fates-terrace": "./assets/greek-drama/fates-terrace-day.webp",
       "greek-wine-press": "./assets/greek-drama/wine-press-day.webp",
       "greek-olive-press": "./assets/greek-drama/olive-press-day.webp",
@@ -48,9 +54,8 @@ describe("alternate place paintings", () => {
       "greek-sicily": "./assets/greek-drama/repertoire-greek-sicily-night.webp",
       "behind-station": "./assets/ratiradio/behind-station-staff-open.webp",
       "elysium-void-008": "./assets/elysium/void-008.webp",
-      "elysium-void-013": "./assets/elysium/void-013.webp",
-      "elysium-void-019": "./assets/elysium/void-019.webp",
-      "elysium-void-021": "./assets/elysium/void-021.webp",
+      "elysium-void-009": "./assets/elysium/void-003.png",
+      ...authoredDeep,
       "greek-fates-terrace": "./assets/greek-drama/fates-terrace-night.webp",
       "greek-argolid-road": "./assets/greek-drama/repertoire-greek-argolid-road-night.webp",
       "greek-city-road-fork": "./assets/greek-drama/repertoire-greek-city-road-fork-night.webp",
