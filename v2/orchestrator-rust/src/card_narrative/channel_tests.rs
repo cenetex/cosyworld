@@ -1049,6 +1049,7 @@ async fn the_thirty_first_call_in_a_minute_is_refused() {
 
 fn slots() -> TextState {
     TextState {
+        memory_summaries: Arc::default(),
         background: Arc::new(super::super::reflections::Queue::new(1)),
         ai: Arc::new(None),
         character_models: Arc::new(Ok(BTreeMap::new())),
