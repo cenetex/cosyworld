@@ -3,12 +3,13 @@
 // and a boxed destination is not a traversable exit. Only already-authored
 // locks count; absence, disabled packs and personal avatar discovery do not.
 import { isLockedBox } from "./locked-box.mjs";
-import { cardType } from "./cards.mjs";
+import { cardType, gateBoxLabel } from "./cards.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { lockedStackProjection } from "./presentation.mjs";
 import { currentActor, fateCardOf, rootHolder, things } from "./rules.mjs";
 
 export function tableHolder(world, id) {
+  if (gateBoxLabel(world, id)) return null;
   if (isLockedBox(world, id)) return world.actors[currentActor(world)].place;
   return things[id] ? rootHolder(world, id) : fateCardOf(world, id)?.holder ?? null;
 }
