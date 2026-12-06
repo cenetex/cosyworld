@@ -51,7 +51,7 @@ describe("the two former ropes in an older world", () => {
     for (const next of upgrades(s)) expect(next.items[rope]).toEqual(s.items[rope]);
   });
 
-  it("lets the Swede reweave an old sacrificed rope without issuing a free replacement", () => {
+  it("keeps an old sacrificed Rope recoverable without issuing a free replacement", () => {
     const s = old();
     s.usedUp = [...s.usedUp, rope].sort();
     s.gone = [rope];
