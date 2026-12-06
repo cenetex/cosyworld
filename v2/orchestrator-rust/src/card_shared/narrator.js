@@ -37378,9 +37378,12 @@
   }
   function groundedLife(world, id) {
     const life = world.memories[id].innerLife;
-    if (!life?.persona || groundedInner(world, id, life.persona))
-      return life || null;
-    return { ...life, persona: null };
+    if (!life) return null;
+    return {
+      ...life,
+      persona: life.persona && groundedInner(world, id, life.persona) ? life.persona : null,
+      dreams: life.dreams.filter(({ text: text2 }) => text2 !== null).map(({ turn, text: text2, signed }) => ({ turn, text: text2, ...signed ? { signed } : {} }))
+    };
   }
   function wayFacts(world, place) {
     const actor2 = currentActor(world);
