@@ -63,14 +63,18 @@ const packs = sources.map(([id, source, bridge]) => {
 });
 
 const seen = new Map();
+const mountedPlaces = packs.flatMap((pack) => Object.keys(pack.places));
+const mountedItems = packs.flatMap((pack) => Object.keys(pack.items || {}));
+const mountedAvatars = packs.flatMap((pack) => Object.keys(pack.avatars || {}));
 problems.push(...packCompositionProblems(packs));
 const observationIds = new Set((table.hub.observations || []).map((d) => d.id));
 for (const pack of packs) {
   for (const note of packWarnings(
     pack,
     table.hub,
-    packs.flatMap((p) => Object.keys(p.places)),
-    packs.flatMap((p) => Object.keys(p.items || {})),
+    mountedPlaces,
+    mountedItems,
+    mountedAvatars,
   ))
     console.warn(`warning: ${note}`);
   for (const d of pack.observations || []) {
@@ -82,8 +86,10 @@ for (const pack of packs) {
     ...packProblems(
       pack,
       table.hub,
-      packs.flatMap((p) => Object.keys(p.places)),
-      packs.flatMap((p) => Object.keys(p.items || {})),
+      mountedPlaces,
+      mountedItems,
+      undefined,
+      mountedAvatars,
     ),
   );
   for (const id of [

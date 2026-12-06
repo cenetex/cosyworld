@@ -28,9 +28,9 @@
       "holder": "greek-trachis",
       "home": "greek-trachis",
       "art": "assets/greek-drama/loom.webp",
+      "persona": "A portable loom shared by Jocasta, Penelope and Deianeira.",
       "tags": ["staple"],
-      "absentReturn": true,
-      "scattersAboard": true
+      "absentReturn": true
     }
   },
   "choices": [

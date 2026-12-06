@@ -150,7 +150,7 @@ export function mountedItemCycleProblems(packs) {
   return problems;
 }
 
-export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = []) {
+export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = [], mountedAvatars = []) {
   const problems = [];
   const check = (ok, message) => {
     if (!ok) problems.push(`${pack.id}: ${message}`);
@@ -219,7 +219,8 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
         record(lock) &&
           Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) &&
           (lock.tool !== undefined
-            ? owns(pack.avatars, lock.by) && !i.home && owns(places, i.holder) &&
+            ? (owns(pack.avatars, lock.by) || mountedAvatars.includes(lock.by)) &&
+              !i.home && owns(places, i.holder) &&
               lock.tool !== id && (owns(items, lock.tool) || mountedItems.includes(lock.tool)) &&
               Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool)
             : owns(items, lock.by) && lock.by !== id && !items[lock.by].locked

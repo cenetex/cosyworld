@@ -239,6 +239,7 @@ export function packProblems(
   mountedPlaces = [],
   mountedItems = [],
   warnings = [],
+  mountedAvatars = [],
 ) {
   const problems = [];
   const check = (ok, message) => {
@@ -2029,7 +2030,10 @@ export function packProblems(
   for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
     requirements(kit?.requires, `kit ${kit?.id} requires`);
   checkedConditions.forEach(verifyRefs);
-  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || [], mountedItems), ...bookProblems(pack));
+  problems.push(
+    ...itemCycleProblems(pack, mountedPlaces, hub?.places || [], mountedItems, mountedAvatars),
+    ...bookProblems(pack),
+  );
   return problems;
 }
 
@@ -2037,9 +2041,9 @@ export function packProblems(
 // raises the giver's trust by a plain Give; a pack `on: "give"` choice for the
 // same resident and item takes the Give first, so no trust is raised. Author
 // a `trust` effect on that choice, or drop the choice.
-export function packWarnings(pack, hub, mountedPlaces, mountedItems) {
+export function packWarnings(pack, hub, mountedPlaces, mountedItems, mountedAvatars) {
   const warnings = [];
-  if (hub) packProblems(pack, hub, mountedPlaces, mountedItems, warnings);
+  if (hub) packProblems(pack, hub, mountedPlaces, mountedItems, warnings, mountedAvatars);
   for (const [id, a] of Object.entries(pack?.avatars || {})) {
     const wanted = new Set(
       (Array.isArray(a?.wants) ? a.wants : [])
