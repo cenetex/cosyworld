@@ -80,7 +80,9 @@ mod person;
 mod promise;
 #[path = "card_narrative/prompt.rs"]
 mod prompt;
-use prompt::{cue, idiolect, messages, own_view, prose, system_voice, Prompt};
+use prompt::{
+    cue, idiolect, messages, own_view, prose, sentence, system_voice, transcript, Prompt,
+};
 #[path = "card_narrative/recall.rs"]
 mod recall;
 #[path = "card_narrative/recital.rs"]
@@ -330,7 +332,14 @@ struct Entity {
     between: Vec<between::Between>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     perception: Option<perception::Perception>,
-    /// What this speaker remembers of the one it faces (P4).
+    #[serde(
+        default,
+        rename = "placeEvidence",
+        skip_serializing_if = "Option::is_none"
+    )]
+    place_evidence: Option<Vec<String>>,
+    #[serde(skip)]
+    place_memory: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     recall: Option<recall::Recall>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -510,6 +519,12 @@ fn valid(context: &Context) -> bool {
                 && recital::valid(&e.id, e.poem.as_ref(), context.turn)
                 && e.facts.len() <= 16
                 && e.facts.iter().all(|s| bounded(s, 240))
+                && e.place_evidence.as_ref().is_none_or(|deeds| {
+                    kind(&e.id, "avatar")
+                        && deeds.len() <= 8
+                        && deeds.iter().all(|d| bounded(d, 400))
+                        && deeds.join("\n").chars().count() <= 1200
+                })
                 && between::valid(context, e)
                 && senses::valid(e)
                 && senses::seed_valid(e)
@@ -1204,24 +1219,6 @@ fn known(context: &Context, entity: &Entity) -> BTreeSet<String> {
     }
     ids.retain(|id| !context.concealed.contains(id));
     ids
-}
-
-/// The call's transcript: a character's own first-person view of this
-/// moment, with no instructions, or a place's caption frame. Other
-/// characters' private memories never appear here.
-fn transcript(context: &Context, entity: &Entity, part: Part) -> String {
-    transcript_sections(context, entity, part)
-        .iter()
-        .map(|(_, line)| line.as_str())
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
-fn sentence(text: String) -> String {
-    let mut chars = text.chars();
-    chars
-        .next()
-        .map_or(text.clone(), |c| c.to_uppercase().chain(chars).collect())
 }
 
 /// The transcript's lines, each tagged with the prompt section it belongs to
