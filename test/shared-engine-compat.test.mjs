@@ -39,6 +39,16 @@ describe("current content in historical shared engines", () => {
     expect(typeof sharedEngine(251).cardShared).toBe("function");
   });
 
+  it("gives released rules 337 the original guards and rules 338 their shields", () => {
+    const old = greek(contentFor(337)), current = greek(contentFor(338));
+    expect(old.avatars["greek-guard"].requires).toBeUndefined();
+    expect(old.avatars["greek-shieldless-guard"]).toBeUndefined();
+    expect(old.items["greek-royal-shield"]).toBeUndefined();
+    expect(current.avatars["greek-guard"].requires).toContainEqual({ kind: "guard_ready", actor: "greek-guard" });
+    expect(current.items["greek-royal-shield"].holder).toBe("greek-guard");
+    expect(typeof sharedEngine(337).cardShared).toBe("function");
+  });
+
   it("maps canonical Press recipes to their historical maker only before rules326", () => {
     const source = contentFor(326), pack = greek(source);
     const recipes = [

@@ -56,6 +56,7 @@ const RULES = [
   "radio-item.mjs",
   "reflections.mjs",
   "gate-presence.mjs", // rules 290: physical gate presence shared by art and passage
+  "guard-shields.mjs", // rules 338: physical shield custody and guard service
   "resident-guard.mjs",
   "resident-home.mjs",
   "resident-sleep.mjs",
@@ -116,6 +117,7 @@ const RULES = [
   "world/forms.mjs",
   "world/last-walk.mjs",
   "world/office.mjs",
+  "world/office-authority.mjs", // rules 338: authority independent of guard service
   "world/heirloom.mjs",
   "world/prophecy.mjs",
   "world/gone-residents.mjs",

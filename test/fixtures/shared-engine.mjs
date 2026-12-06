@@ -36,6 +36,7 @@ const PLACE_CRAFTING_SINCE = 326;
 const SOLAR_TEMPLE_SINCE = 324;
 const ITEM_MAKERS_SINCE = 329;
 const HEIRLOOMS_SINCE = 333;
+const GUARD_SHIELDS_SINCE = 338;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",
@@ -114,6 +115,28 @@ const unanchor = (people) => {
       a.stayUntil = anchored.until;
   }
 };
+function withoutGuardShields(pack) {
+  const removed = new Set();
+  for (const faction of Object.values(pack.factions || {})) {
+    if (!faction.shield) continue;
+    removed.add(faction.shield);
+    delete pack.items[faction.shield];
+    delete faction.shield;
+    delete faction.shieldHome;
+    const guard = pack.avatars[faction.guard];
+    guard.requires = guard.requires.filter((condition) => condition.kind !== "guard_ready");
+    if (!guard.requires.length) delete guard.requires;
+    delete guard.sealed;
+  }
+  const generic = "greek-shieldless-guard";
+  if (!pack.avatars?.[generic]) return;
+  delete pack.avatars[generic];
+  for (const avatar of Object.values(pack.avatars)) if (avatar.bonds) delete avatar.bonds[generic];
+  if (pack.release) {
+    pack.release.avatars = pack.release.avatars.filter((id) => id !== generic);
+    pack.release.items = pack.release.items.filter((id) => !removed.has(id));
+  }
+}
 export function contentFor(version, content = JSON.parse(read("content.json"))) {
   const packs = content.files["v2/card-game/packs.json"];
   if (version < SOLAR_TEMPLE_SINCE) {
@@ -126,6 +149,7 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   if (version < BOX_OPENED_SINCE) unopened(packs);
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
   for (const pack of packs.packs) {
+    if (version < GUARD_SHIELDS_SINCE) withoutGuardShields(pack);
     for (const item of Object.values(pack.items || {})) {
       for (const [field, since] of Object.entries(PACK_ITEM_FIELD_SINCE))
         if (version < since) delete item[field];
