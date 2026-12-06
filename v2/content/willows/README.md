@@ -7,5 +7,5 @@ Project Gutenberg lists the original story as public domain in the USA.
 The pack draws on the original English text and uses new art. The exact
 source is in `source-text.txt`. The island turns on a bargain. The Vodník
 keeps the Swede's map and wants his pipe. The Swede has the tent rope that
-can free the paddle. Leaving it at River Landing opens the way to Black
+can free the paddle. Laying the paddle at River Landing opens the way to Black
 Pond while the Swede holds his map.

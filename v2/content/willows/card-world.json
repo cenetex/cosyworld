@@ -16,7 +16,7 @@
     "willows-landing": {
       "name": "River Landing",
       "text": "A canoe rests above the backwater. From here the river runs down to Black Pond. A sandy path leads up to the Swede's camp.",
-      "persona": "I am the sand spit where the canoe comes ashore. The canoe needs its paddle here and the Swede needs his map to guide it downriver.",
+      "persona": "I am the sand spit where the canoe comes ashore. Once its paddle lies here and the Swede has his map back, anyone can paddle downriver.",
       "exits": ["willows-camp"],
       "backdrop": "assets/willows/landing.webp",
       "voice": "Speak as the landing in the first person. Describe the canoe, the water or what lies on the sand using the current scene.",
@@ -86,7 +86,7 @@
     "willows-thicket": {
       "name": "Willow Thicket",
       "text": "The track narrows between wet willow stems. This is where the water-man comes at night to bargain for what the river takes. The track beyond him leads to the Crumbling Bank.",
-      "persona": "We are the low willows along the track from the tents to the bank. Our roots keep impressions in the wet sand. At night the Vodník can be met here.",
+      "persona": "We are the low willows along the track from the tent to the bank. Our roots leave hollows in the wet sand. The Vodník keeps this stretch of river.",
       "exits": ["willows-camp"],
       "backdrop": "assets/willows/thicket.webp",
       "backdrops": [
@@ -122,6 +122,10 @@
               "phase": "day"
             }
           ]
+        },
+        {
+          "backdrop": "assets/willows/bank-night.webp",
+          "requires": [{ "kind": "daylight", "phase": "night" }]
         }
       ],
       "voice": "Speak as the bank in the first person. Describe the roots, the drop to the water and the gear at hand."

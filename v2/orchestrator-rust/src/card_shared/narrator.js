@@ -22576,26 +22576,26 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 9,
+        revision: 10,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
-        tone: "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the paddle at the landing and the map in the Swede's hands.",
+        tone: "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
         entry: "willows-landing",
         continuity: {
           startingEra: "willows-island",
-          policy: "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodn\xEDk keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it. The Swede leaves the island only while he holds his pipe, with River Camp his home.",
+          policy: "The traveller joins the Swede on the island. The Vodn\xEDk keeps the lost map and wants the Swede's pipe. Tent Rope laid at the Crumbling Bank frees the Worn Paddle. Anyone can take the canoe downriver while the paddle lies at River Landing and the Swede holds the map. The Swede himself needs his pipe to leave.",
           groups: []
         },
         places: {
           "willows-landing": {
             name: "River Landing",
-            text: "An upturned canoe rests above the backwater, a fine slit along its hull. Beyond the low willows, the Danube carries whole pieces of bank downstream.",
-            persona: "A sand spit above the backwater where the upturned canoe lies, with the flooded Danube racing past beyond the low willows. I am the landing and speak in the first person, as the traveller who keeps noticing things and keeps finding reasons for them. The canoe is fixed scenery; it is mended only while the paddle lies here and the Swede holds his map. The Greek ship is reached through river mist beside the backwater.",
+            text: "A canoe rests above the backwater. From here the river runs down to Black Pond. A sandy path leads up to the Swede's camp.",
+            persona: "I am the sand spit where the canoe comes ashore. Once its paddle lies here and the Swede has his map back, anyone can paddle downriver.",
             exits: [
               "willows-camp"
             ],
             backdrop: "assets/willows/landing.webp",
-            voice: "Speak as the landing in the first person, in one to three very short sentences. Notice one small change in the reeds, the light, or the things left by the water, using details from the scene. Explain it calmly at first. As discoveries accumulate, let the same ordinary habits of thought sound less convincing. Eventually leave the detail without an explanation.",
+            voice: "Speak as the landing in the first person. Describe the canoe, the water or what lies on the sand using the current scene.",
             backdrops: [
               {
                 backdrop: "assets/willows/landing-boatman.webp",
@@ -22631,14 +22631,14 @@
           },
           "willows-camp": {
             name: "River Camp",
-            text: "A canvas tent stands on a sandy rise beside a low fire, an iron stew pot and a long wooden spoon by the embers. The Swede watches the willow tops. Through one gap lies the canoe; through the willows, the crumbling bank.",
-            persona: "A canvas tent beside a low fire, ringed by willows on a sandy rise. An iron stew pot and a wooden spoon sit by the embers; scratched inside the pot lid: There is no bread. I am the camp and speak in the first person, as the traveller who measures, counts and explains. The Swede is the one resident. Paced distances follow recorded discoveries.",
+            text: "A canvas tent stands beside a low fire. Beyond the embers one path goes down to the landing. The other runs through the willows to the bank.",
+            persona: "I am the camp on the sandy rise. The Swede sleeps here. An iron stew pot and a long wooden spoon sit by the embers.",
             exits: [
               "willows-landing",
               "willows-thicket"
             ],
             backdrop: "assets/willows/camp.webp",
-            voice: "Speak as the camp in the first person, in one to three very short sentences. Attend to the fire, the sand, and the distance to the nearest willow. When a measurement is known, count in walked paces and use the recorded number. As discoveries accumulate, let a practical explanation give way to a recheck or a halted count. In the last stage leave the discrepancy unresolved.",
+            voice: "Speak as the camp in the first person. Attend to the fire, the canvas and the gear the travellers have brought here.",
             stage: {
               focus: {
                 x: 82,
@@ -22650,23 +22650,9 @@
                 backdrop: "assets/willows/camp-tent-pressure.webp",
                 requires: [
                   {
-                    kind: "flag",
-                    key: "willows-patterings-heard",
-                    value: true
-                  },
-                  {
-                    kind: "daylight",
-                    phase: "night"
-                  }
-                ]
-              },
-              {
-                backdrop: "assets/willows/camp-closer.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-willows-nearer",
-                    value: true
+                    kind: "item_at",
+                    item: "willows-rope",
+                    place: "willows-bank"
                   },
                   {
                     kind: "daylight",
@@ -22678,41 +22664,13 @@
           },
           "willows-thicket": {
             name: "Willow Thicket",
-            text: "Low willow branches crowd a narrow track. Smooth little hollows mark the sand between their roots. The camp shows through one gap; the riverbank lies beyond another.",
-            persona: "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. By night the water-man stands on our track. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
+            text: "The track narrows between wet willow stems. This is where the water-man comes at night to bargain for what the river takes. The track beyond him leads to the Crumbling Bank.",
+            persona: "We are the low willows along the track from the tent to the bank. Our roots leave hollows in the wet sand. The Vodn\xEDk keeps this stretch of river.",
             exits: [
               "willows-camp"
             ],
             backdrop: "assets/willows/thicket.webp",
             backdrops: [
-              {
-                backdrop: "assets/willows/thicket-bronze.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-shapes-seen",
-                    value: true
-                  },
-                  {
-                    kind: "daylight",
-                    phase: "night"
-                  }
-                ]
-              },
-              {
-                backdrop: "assets/willows/thicket-hollows.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-hollows-seen",
-                    value: true
-                  },
-                  {
-                    kind: "daylight",
-                    phase: "day"
-                  }
-                ]
-              },
               {
                 backdrop: "assets/willows/thicket-night.webp",
                 requires: [
@@ -22723,52 +22681,24 @@
                 ]
               }
             ],
-            voice: "Speak as the willows together, using we, us and our in one to three very short sentences. Use terse fragments and the rhythm of a count repeated. Draw on the number of travellers, the recorded paces, or the leaves in the current scene. Let leaning, rustling, or a change in distance carry the unease. Give no reasons."
+            voice: "Speak as the willows together, using we, us and our. Notice who passes between our stems and what they carry."
           },
           "willows-bank": {
             name: "Crumbling Bank",
-            text: "Bare roots hang over the flood. Loose sand drops into the current. Across the water, willows cover every island to the horizon.",
-            persona: "Bare roots over the flood, loose sand dropping into the current, and willows on every island to the horizon. I am the bank and speak in the first person, as the traveller who listens and explains what he hears. The distant humming and what lies below the roots belong to their recorded discoveries. Give each discovery its own moment.",
+            text: "Loose sand slips between the bare roots into the flood. The water is too far below the lip to reach by hand. A rope dropped from here would reach it.",
+            persona: "I am the crumbling bank. The flood catches driftwood under my roots, beyond a traveller's reach from above.",
             exits: [
               "willows-thicket"
             ],
             backdrop: "assets/willows/bank.webp",
             backdrops: [
               {
-                backdrop: "assets/willows/bank-drowned.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-mark-seen",
-                    value: true
-                  },
-                  {
-                    kind: "daylight",
-                    phase: "night"
-                  }
-                ]
-              },
-              {
                 backdrop: "assets/willows/bank-roots.webp",
                 requires: [
                   {
-                    kind: "flag",
-                    key: "willows-mark-seen",
-                    value: true
-                  },
-                  {
-                    kind: "daylight",
-                    phase: "day"
-                  }
-                ]
-              },
-              {
-                backdrop: "assets/willows/bank-humming.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-humming-heard",
-                    value: true
+                    kind: "item_at",
+                    item: "willows-rope",
+                    place: "willows-bank"
                   },
                   {
                     kind: "daylight",
@@ -22786,7 +22716,7 @@
                 ]
               }
             ],
-            voice: "Speak as the bank in the first person, in one to three very short sentences. Listen for what carries across the water and attend to any recorded disturbance below the roots. At first assign an ordinary source to an unfamiliar sound or shape. As discoveries accumulate, let those explanations falter and finally give way to a bare observation. Keep separate discoveries for separate moments."
+            voice: "Speak as the bank in the first person. Describe the roots, the drop to the water and the gear at hand."
           }
         },
         avatars: {
@@ -22830,21 +22760,20 @@
               },
               {
                 portrait: "assets/willows/swede-worried.webp",
+                at: "willows-camp",
                 requires: [
                   {
-                    kind: "flag",
-                    key: "willows-signs-shared",
-                    value: true
-                  }
-                ]
-              },
-              {
-                portrait: "assets/willows/swede-listening.webp",
-                requires: [
+                    kind: "holding",
+                    item: "willows-map",
+                    actor: "willows-swede"
+                  },
                   {
-                    kind: "flag",
-                    key: "willows-humming-heard",
-                    value: true
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "willows-paddle",
+                      place: "willows-landing"
+                    }
                   }
                 ]
               },
@@ -22926,36 +22855,6 @@
                       item: "willows-map",
                       actor: "willows-vodnik"
                     }
-                  }
-                ]
-              },
-              {
-                portrait: "assets/willows/vodnik-worried.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-mark-seen",
-                    value: true
-                  }
-                ]
-              },
-              {
-                portrait: "assets/willows/vodnik-listening.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-humming-heard",
-                    value: true
-                  }
-                ]
-              },
-              {
-                portrait: "assets/willows/vodnik-seated.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-hollows-seen",
-                    value: true
                   }
                 ]
               }
@@ -23052,7 +22951,7 @@
             name: "The Swede's Map",
             startLevel: 11,
             text: "The Swede's Danube map, soft with river water, his way home traced along the folds.",
-            persona: "The Swede's map of the flooded Danube. The river took it from him, and the vodn\xEDk keeps it now. In the Swede's hands it holds his calm.",
+            persona: "The Swede's river map, with his way home traced along its folds. The Vodn\xEDk recovered it from the flood.",
             holder: "willows-vodnik",
             art: "assets/willows/map.png"
           },
@@ -23096,220 +22995,6 @@
         ],
         choices: [
           {
-            id: "willows-examine-hull",
-            subject: "willows-landing",
-            at: "willows-landing",
-            text: "A fine slit runs the length of the canoe, as though a snag had eaten down her. The steering paddle is gone. A snag. It must have been a snag.",
-            summary: "The canoe has a fine slit in its hull. The steering paddle is missing, and the remaining paddle is scraped thin.",
-            requires: [],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-hull-seen",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-examine-hollows",
-            subject: "willows-thicket",
-            at: "willows-thicket",
-            text: "Hollows in the sand between our roots, smooth and round, cup to bowl. Pressed from above. We count them. We count them again.",
-            summary: "Smooth round hollows were found in the sand between the willow roots.",
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "daylight",
-                    phase: "day"
-                  },
-                  {
-                    kind: "holding",
-                    item: "lamp",
-                    role: "actor"
-                  }
-                ]
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-hollows-seen",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-hear-humming",
-            subject: "willows-bank",
-            at: "willows-bank",
-            text: "A humming across the water, like a gong hung far up in the sky. A steamer, far off. There are no steamers here.",
-            summary: "A metallic humming was heard across the river and through the sand beneath the bank.",
-            requires: [],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-humming-heard",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-look-beneath-roots",
-            subject: "willows-bank",
-            at: "willows-bank",
-            text: "Something turns below my roots. A drowned man. The current swings him round, and his skin is marked with small smooth hollows, like the sand.",
-            summary: "A drowned man caught below the roots bears hollows like those found in the sand.",
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "daylight",
-                    phase: "day"
-                  },
-                  {
-                    kind: "holding",
-                    item: "lamp",
-                    role: "actor"
-                  }
-                ]
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-mark-seen",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-pace-willows",
-            subject: "willows-camp",
-            at: "willows-camp",
-            text: "Eleven paces over the warm sand, from the tent door to the nearest willow. I count them aloud.",
-            summary: "Paced by day: eleven paces from the tent door to the nearest willow.",
-            requires: [
-              {
-                kind: "daylight",
-                phase: "day"
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-willows-paced",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-pace-again",
-            subject: "willows-camp",
-            at: "willows-camp",
-            text: "Nine paces from the tent door to the nearest willow. I counted twice. The sand between is smooth.",
-            summary: "Paced again at night: nine paces from the tent door to the nearest willow, where by day there were eleven.",
-            requires: [
-              {
-                kind: "flag",
-                key: "willows-willows-paced",
-                value: true
-              },
-              {
-                kind: "daylight",
-                phase: "night"
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-willows-nearer",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-listen-tent",
-            subject: "willows-camp",
-            at: "willows-camp",
-            text: "Little patterings come and go around the tent, multitudinous. The canvas sags inward, as if a weight pressed on it from above. Rain. The leaves dripping.",
-            summary: "At night, little patterings circled the tent and a weight pressed the canvas from above.",
-            requires: [
-              {
-                kind: "daylight",
-                phase: "night"
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-patterings-heard",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-look-up-willows",
-            subject: "willows-thicket",
-            at: "willows-thicket",
-            text: "Shapes pour upward through our tops in a slow bending column, dull bronze, into the dark. Their faces never show. We lean. We count.",
-            summary: "At night, shapes poured upward through the willow tops in a bronze column; no faces showed.",
-            requires: [
-              {
-                kind: "daylight",
-                phase: "night"
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-shapes-seen",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-compare-signs",
-            subject: "willows-swede",
-            at: "willows-camp",
-            text: "The Swede hears out the slit hull and the marks beneath the roots. He lays his hands flat on his knees. The fire crackles between us.",
-            summary: "The Swede and the traveller compared the canoe damage and the marks beneath the roots.",
-            requires: [
-              {
-                kind: "met",
-                actor: "willows-swede"
-              },
-              {
-                kind: "flag",
-                key: "willows-hull-seen",
-                value: true
-              },
-              {
-                kind: "flag",
-                key: "willows-mark-seen",
-                value: true
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-signs-shared",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
             id: "willows-light-pipe",
             subject: "willows-swede",
             at: "willows-camp",
@@ -23341,7 +23026,7 @@
           {
             url: "https://www.gutenberg.org/ebooks/11438",
             name: "Algernon Blackwood, The Willows (1907)",
-            use: "The signs, the Swede's few words and the kit are drawn from its passages. The exact downloaded source is kept in source-text.txt."
+            use: "The island, damaged canoe and traveller's kit draw on the story. The original text is kept in source-text.txt."
           }
         ],
         hiding: {
@@ -23428,6 +23113,7 @@
             to: "pond",
             travelers: "any",
             travel: "downriver in the mended canoe",
+            sealed: {},
             requires: [
               {
                 kind: "item_at",
@@ -32226,9 +31912,11 @@
     if (!e) return [];
     const pack = packDefinition(e.packId), state = packState(world, e.packId);
     if (!state || pack.places?.[id]?.voice === void 0) return [];
-    const count = (pack.choices || []).filter(
-      (c) => owns7(state.receipts, c.id) && c.effects.every((effect) => effect.kind === "set_flag")
-    ).length;
+    const discoveries = (pack.choices || []).filter(
+      (c) => c.effects.length && c.effects.every((effect) => effect.kind === "set_flag")
+    );
+    if (!discoveries.length) return [];
+    const count = discoveries.filter((c) => owns7(state.receipts, c.id)).length;
     return [`Discoveries recorded so far: ${count}.`];
   }
   function packSceneFacts(world, location, known = () => true) {
