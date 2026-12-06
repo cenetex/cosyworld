@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { learningFacts } from "../v2/card-game/learning.mjs";
 import { inCharacter, innerLifeChain, placeMemories } from "../v2/card-game/inner-life.mjs";
-import { rememberEvent } from "../v2/card-game/memory.mjs";
+import { rememberEvent, storeDream } from "../v2/card-game/memory.mjs";
 
 function reflective() {
   const world = createWorld();
@@ -34,11 +34,24 @@ describe("inner life panel", () => {
     expect(chain.becoming).toEqual([
       "Hm. The Lamp's already mine, and the mirror's still empty.",
     ]);
-    expect(chain.dreams).toEqual(["A vast void. I wake. An echo."]);
+    expect(chain.dreams).toEqual([{ text: "A vast void. I wake. An echo." }]);
     expect(chain.name).toBe("Vale");
     expect(chain.description).toContain("A traveller");
     expect(chain.persona).toBe("I turn the unlit lamp in my hand and study the empty mirror.");
     expect(chain.memories).toEqual([]);
+  });
+
+  it("keeps the card from each dream across save and reload", () => {
+    const world = createWorld();
+    world.turn = world.revision = 9;
+    storeDream(world, "vale", 3, { card: "arcanum-1", text: null });
+    storeDream(world, "vale", 8, { card: "arcanum-2", text: null });
+    storeDream(world, "vale", 3, { text: "I saw a torch in the rain." });
+    const saved = decodeSave(encodeSave(world));
+    expect(innerLifeChain(saved, "vale").dreams).toEqual([
+      { card: "arcanum-2", text: "" },
+      { card: "arcanum-1", text: "I saw a torch in the rain." },
+    ]);
   });
 
   it("keeps measured attempts out of the panel", () => {
@@ -76,7 +89,7 @@ describe("inner life panel", () => {
     expect(chain.becoming).toEqual([
       "I am becoming a lamplighter who listens.",
     ]);
-    expect(chain.dreams).toEqual(["I dream of the Bell under water."]);
+    expect(chain.dreams).toEqual([{ text: "I dream of the Bell under water." }]);
   });
 
   it("lists what the avatar saw by place, newest first, naming its people and things", () => {

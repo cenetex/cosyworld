@@ -1,4 +1,4 @@
-import { learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, signalEcho, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
+import { dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, signalEcho, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
 import { locationDaylight } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -10,7 +10,6 @@ import {
 import { betweenUs } from "./between-us.mjs";
 import { perception } from "./perception.mjs";
 import { battleEvents, battleFacts } from "./battle-context.mjs";
-import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodFact } from "./mood.mjs";
 
 const SENSES = ["blind"];
@@ -32,7 +31,7 @@ function refusalFact(played) {
 
 // Capture the resolved turn separately from wishes and remembered speech.
 export function turnOutcome(world) {
-  const hand = (id) => sleepingPortrait(world, id) ? null : heldItem(world, id);
+  const hand = (id) => world.actors[id]?.sleeping ? null : heldItem(world, id);
   const events = world.log.filter(
     (entry) => entry.turn === world.turn && !entry.generated,
   );
@@ -159,9 +158,13 @@ function pastDeedsAside(world, id, telling, retold = []) {
 // A persona that names an item its avatar was never near stays out.
 function groundedLife(world, id) {
   const life = world.memories[id].innerLife;
-  if (!life?.persona || groundedInner(world, id, life.persona))
-    return life || null;
-  return { ...life, persona: null };
+  if (!life) return null;
+  return {
+    ...life,
+    persona: life.persona && groundedInner(world, id, life.persona) ? life.persona : null,
+    dreams: life.dreams.filter(({ text }) => text !== null)
+      .map(({ turn, text, signed }) => ({ turn, text, ...(signed ? { signed } : {}) })),
+  };
 }
 
 function wayFacts(world, place) {
@@ -192,7 +195,7 @@ function visibleItem(world, observer, item, location) {
   const here = world.actors[observer]?.place ?? location;
   const owner = rootHolder(world, item);
   return itemPlace(world, item) === here && (owner === observer || owner === here ||
-    (!sleepingPortrait(world, owner) && world.items[item].holder === owner && heldItem(world, owner) === item));
+    (!world.actors[owner]?.sleeping && world.items[item].holder === owner && heldItem(world, owner) === item));
 }
 
 // A resident knows its own answer, not someone else's private inventory.
@@ -203,7 +206,7 @@ function exchangeFacts(world, speaker, played) {
     !world.actors[partner] || partner === speaker ||
     world.actors[partner].place !== here ||
     controlledByHuman(world, speaker) || residentAvatar(world, speaker) ||
-    sleepingPortrait(world, speaker) || sleepingPortrait(world, partner)
+    world.actors[speaker]?.sleeping || world.actors[partner]?.sleeping
   ) return [];
   const owned = carried(world, speaker).filter(
     (item) => world.items[item].holder === speaker && entityActive(world, item),
@@ -460,12 +463,10 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           ? wantFact(world, id, nameOf, currentActor(world))
           : null;
       const cause = want && world.actors[id]?.rumours?.find((r) => r.subject === wantOf(world, id)?.target);
-      // Halfway there, the dream shows one part of the coming quest.
-      const glimpse = world.actors[id]?.glimpse;
-      const glimpsed =
-        cast.dream === "glimpse" && id === resting && glimpse
-          ? `In a dream, a glimpse: ${glimpse.kind === "verb" ? glimpse.id : nameOf(glimpse.id)}.`
-          : null;
+      const dreamCard = cast.dream === "glimpse" && id === resting
+        ? dreamAt(world, id, cast.dreamTurn)?.card ?? world.actors[id]?.glimpse?.id
+        : null;
+      const glimpsed = dreamCard ? `In a dream, a glimpse: ${nameOf(dreamCard)}.` : null;
       const between = beforeFirstLight
         ? { entries: [], retold: [] }
         : betweenUs(world, id, speakers, nameOf);

@@ -2560,7 +2560,7 @@
   // v2/card-game/pack-schema-forms.mjs
   var castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
   var castListOk = (ids5, known) => Array.isArray(ids5) && ids5.length >= 1 && ids5.length <= 8 && new Set(ids5).size === ids5.length && ids5.every((id) => known(id) || castIds.includes(id));
-  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "curses", "next", "becomes", "lastWalk", "lays"];
+  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk", "lays"];
   var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
@@ -2573,7 +2573,7 @@
   }
   function poseFormOk(p, { place: place2, seed, want: want2, avatar }) {
     if (!isForm(p)) return true;
-    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place2(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want2(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && (p.curses === void 0 || Array.isArray(p.curses) && p.curses.length > 0 && new Set(p.curses).size === p.curses.length && p.curses.every((fate) => LAID.includes(fate))) && ["exile", "unbelieved"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place2(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want2(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
   }
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
@@ -2639,6 +2639,7 @@
     if (form.expression === "movement") fates.push("mute");
     if (form.exile) fates.push("exile");
     if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
+    if (form.mad) fates.push("mad");
     return fates;
   }
   var walked = (actor) => Boolean(actor?.lastWalk) && Object.hasOwn(actor, "exile");
@@ -2683,7 +2684,6 @@
     (a.fateCards ??= {})[card.fate] = s.turn;
     if (card.fate === "death")
       a.doom ??= { by: card.by, turn: s.turn, tier: levelTier(level(s, id)).rank, want: true };
-    else if (card.fate === "mad") aimMad(s, id, a);
     else turnForm(s, id, a, CURSE_FORMS[card.fate]);
   }
   function drawFate(s, bearer) {
@@ -2816,6 +2816,7 @@
   };
   function turnForm(s, id, a, form) {
     if (form.exile && !form.lastWalk && !Object.hasOwn(a, "exile")) a.exile = exileHome(s, id);
+    if (form.mad) aimMad(s, id, a);
   }
   var CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
   var canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
@@ -2825,7 +2826,7 @@
     mute: { expression: "movement" },
     exile: { exile: true },
     raving: { expression: "emoji", unbelieved: true },
-    mad: {}
+    mad: { mad: true }
   };
   var curseForm = (world, id) => {
     const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
@@ -2912,8 +2913,6 @@
         if (form?.want) nextWant2(a, id);
         if (form) turnForm(s, id, a, form);
         if (form?.lays && a.gift) layFate(s, a.gift, id, form.lays);
-        for (const fate of form?.curses ?? [])
-          if (!heldFate(s, id, fate)) handOver(s, { fate, for: id, by: id }, (w, x) => actorLevel(w.actors[x]));
       }
       if (form?.fate === "shade" && a.place === form.home) {
         a.fate = { state: "shade", place: a.place, turn: s.turn };
@@ -7977,6 +7976,16 @@
       else delete world.placeMemory[place2];
     }
   }
+  var dreamAt = (world, id, turn) => world?.memories?.[id]?.innerLife?.dreams?.find((dream) => dream.turn === turn);
+  function storeDream(world, id, turn, dream) {
+    const memory = world.memories[id];
+    memory.innerLife ??= { persona: null, thoughts: [], dreams: [] };
+    const dreams = memory.innerLife.dreams;
+    memory.innerLife.dreams = [
+      ...dreams.filter((entry) => entry.turn !== turn),
+      { turn, ...dreamAt(world, id, turn), ...dream }
+    ].sort((a, b) => a.turn - b.turn).slice(-4);
+  }
   function validInnerLife(life, turn) {
     if (life === void 0 || life === null) return true;
     const text2 = (value, limit) => typeof value === "string" && value.trim().length > 0 && value.length <= limit && !/[\u0000-\u001f\u007f]/u.test(value);
@@ -7984,7 +7993,7 @@
       (key2) => ["persona", "thoughts", "dreams"].includes(key2)
     ) && (life.persona === null || text2(life.persona, 600)) && [life.thoughts, life.dreams].every(
       (moments) => Array.isArray(moments) && moments.length <= 4 && moments.every(
-        (m, index) => m && Number.isSafeInteger(m.turn) && m.turn >= 0 && m.turn <= turn && text2(m.text, 400) && (index === 0 || moments[index - 1].turn < m.turn)
+        (m, index) => m && Number.isSafeInteger(m.turn) && m.turn >= 0 && m.turn <= turn && (moments === life.dreams ? (m.card === void 0 || isArcanum(m.card)) && (text2(m.text, 400) || m.card !== void 0 && m.text === null) : text2(m.text, 400)) && (index === 0 || moments[index - 1].turn < m.turn)
       )
     );
   }
@@ -12313,12 +12322,13 @@
   var DREAMS = ["glimpse"];
   var LONG_SLEEP_TURNS = DAYLIGHT_TURNS / 2;
   function wakeUp(s, id, woke, text2) {
-    const z = s.actors[id].sleeping, here = s.actors[id].place;
-    delete s.actors[id].sleeping;
+    const actor = s.actors[id], z = actor.sleeping, here = actor.place;
+    delete actor.sleeping;
     const sanctuary = here === z.place && restsAt(id, here), long = sanctuary && s.turn - z.since >= LONG_SLEEP_TURNS;
     if (sanctuary && s.defeats?.[id]) delete s.defeats[id];
     renewWant(s, id, wantAPI(s));
     const dream = long ? wake(s, id, wantAPI(s)) : null;
+    if (dream === "glimpse") storeDream(s, id, s.turn, { card: actor.glimpse.id, text: null });
     addLog(s, "World", text2, {
       kind: "action",
       actorId: id,
@@ -15174,7 +15184,7 @@
     const rested = speakers[0] === currentActor(world) && restingWake(world.log, currentActor(world), world.turn)?.rest === "long";
     const resting2 = waited || rested ? currentActor(world) : null;
     const rest2 = waited?.rest === "long" || rested ? "long" : null;
-    const dream = rest2 ? ((waited?.rest === "long" ? waited : null) || restingWake(world.log, currentActor(world), world.turn))?.dream ?? null : null;
+    const wake2 = rest2 && (waited?.rest === "long" ? waited : restingWake(world.log, currentActor(world), world.turn));
     return {
       location,
       beforeFirstLight,
@@ -15191,7 +15201,8 @@
       ids: ids5,
       resting: resting2,
       rest: rest2,
-      dream
+      dream: wake2?.dream ?? null,
+      dreamTurn: wake2?.dream ? wake2.turn : null
     };
   }
 
@@ -15295,8 +15306,13 @@
     memory.innerLife = {
       persona: r.persona,
       thoughts: [...previous.thoughts, { turn, text: r.thought }].slice(-4),
-      dreams: r.dream ? [...previous.dreams, { turn, text: r.dream }].slice(-4) : previous.dreams
+      dreams: previous.dreams
     };
+    if (r.dream) {
+      const wakeTurn = waitedAt(world, entry.id, turn, true)?.turn;
+      const moment = dreamAt(world, entry.id, wakeTurn);
+      storeDream(world, entry.id, moment?.turn ?? turn, { text: r.dream });
+    }
   }
   var waitedAt = (world, actor, turn, long) => world.log.findLast(
     (e) => e.verb === "wait" && e.actorId === actor && e.turn === turn && (!long || e.rest === "long")
@@ -15307,7 +15323,7 @@
     const rest2 = request.rest ?? null;
     if (!Number.isInteger(turn) || turn < 1 || turn > world.turn || rest2 !== null && rest2 !== "long" || rest2 === "long" && resting2 === null || resting2 !== null && (resting2 !== request.actor || !waitedAt(world, resting2, turn, rest2 === "long")) || !Array.isArray(entries) || !entries.length || entries.length > 2 || new Set(entries.map((e) => e?.id)).size !== entries.length)
       throw new Error("Use the saved scene's character reflections.");
-    const dream = rest2 === "long" ? waitedAt(world, resting2, turn, true).dream ?? null : null;
+    const dream = rest2 === "long" ? waitedAt(world, resting2, turn, true).dream : null;
     for (const entry of entries) {
       const saved = witnessedBy(world, entry.id);
       const evidence = entry.reflection?.evidence;

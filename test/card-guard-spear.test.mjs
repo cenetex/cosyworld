@@ -270,7 +270,7 @@ describe("the guard's watch", () => {
       expect(base).toContain("-spear.webp");
       for (const pose of ["attack", "guard", "hit"]) {
         expect(combatPortrait(id, pose, base, "left")).toBe(
-          `./assets/combat/greek-${g.poses[0].portrait.split("/").at(-1).replace(".webp", "")}-${pose}.webp`,
+          `./assets/combat/greek-${g.poses[0].portrait.split("/").at(-1).replace(".webp", "")}${id === "greek-theban-guard" ? "-v2" : ""}-${pose}.webp`,
         );
         expect(
           combatPortrait(id, pose, g.portrait, "left") || "",

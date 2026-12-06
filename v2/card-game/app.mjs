@@ -1,6 +1,7 @@
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
+import { itemStateArt } from "./item-art.mjs";
 import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
@@ -171,7 +172,7 @@ import { settle } from "./figure-settle.mjs";
 import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
-import { memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
+import { createMemoryProse, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, characterSheetSection } from "./character-sheet.mjs";
 import { combatBeats, lastSeq, theName } from "./combat-beats.mjs";
 import {
@@ -567,7 +568,7 @@ const tarotKeys = () => questEntries().map((entry) => entry.id).filter(isTarotKe
 const ownQuestIds = () => questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id) && !pack.has(id));
 const withheldTarot = (cards = levelCards(world)) =>
   listenerCardHeld ? (cards.find((card) => card.turnable) ?? cards.findLast((card) => card.face === "down"))?.index : undefined;
-const cardArt = (id) => (fateCardOf(world, id) ? `./assets/fates/${fateCardOf(world, id).fate}.webp` : null) || playerGraveArt(world, id) || packMedia(id, "art") ||
+const cardArt = (id) => (fateCardOf(world, id) ? `./assets/fates/${fateCardOf(world, id).fate}.webp` : null) || playerGraveArt(world, id) || itemStateArt(world, id) || packMedia(id, "art") ||
   (things[id]?.art ? `./${things[id].art}` : `./assets/${id}-card.png`);
 // A place card shows that place as you would find it there: the same
 // painting the action beat shows, so a destination card shows where you are
@@ -3532,6 +3533,7 @@ function renderScene() {
     shownStageLevels.set(id, level);
     image.decoding = "async";
     image.fetchPriority = "high";
+    if (sleeping) frameFigure(image);
     if (previous !== source) image.src = source;
     if (previous !== source && !reviewing && (drawn || crossedPortraitTier(id, from, level)))
       void transformPortrait(image, previous, {
@@ -4310,27 +4312,26 @@ document.addEventListener("keydown", (event) => {
     if (moved && event.cancelable) event.preventDefault();
   });
 }
-let renderedMemory = "";
+const memoryProse = createMemoryProse(renderLog);
 function renderLog(open = $("history-dialog").open) {
   const box = $("messages"), actor = currentActor(world);
   if (!open) {
     releaseImages(box);
     box.replaceChildren();
-    renderedMemory = "";
+    memoryProse.close();
     return;
   }
   const visibleText = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered));
   const sheet = characterSheet(world, { known: (id) => !cardIsCovered(id), withheldTarot: withheldTarot(), caption: elysiumPortrait.text });
   const inner = innerLifeChain(world, actor, visibleText, (id) => !cardIsCovered(id));
-  const key = JSON.stringify([sheet, inner]);
-  if (key === renderedMemory) return;
-  renderedMemory = key;
+  const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText);
+  if (!memoryProse.changed(JSON.stringify([sheet, inner, paragraphs]))) return;
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.tarot;
   const scroll = box.scrollTop;
   box.replaceChildren(
     characterSheetSection(sheet, { viewCard: showItemView, persona: personaSection(inner) }),
     innerLifeSection(inner),
-    memoriesSection(inner),
+    memoriesSection(inner, paragraphs),
   );
   box.scrollTop = scroll;
   if (focused) box.querySelector(`[data-tarot="${focused}"]`)?.focus({ preventScroll: true });

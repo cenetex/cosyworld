@@ -1,4 +1,5 @@
 import { projectPaintedSpot } from "./preferred-locations.mjs";
+import { fatePortraitScale } from "./fate-art.mjs";
 
 export function createPreferredLocationsView(stage, art, cast) {
   let spots = new Map();
@@ -45,6 +46,7 @@ export function createPreferredLocationsView(stage, art, cast) {
         figure.style.removeProperty("min-height");
         continue;
       }
+      const scale = fatePortraitScale(figure.dataset.avatar);
       const maxHeight = Math.max(
         1,
         Math.min(
@@ -56,20 +58,27 @@ export function createPreferredLocationsView(stage, art, cast) {
                 : Math.min(spots.size, 3)
               : Math.max(1, spots.size)),
           floor - stageBox.top,
-        ),
+        ) * scale,
       );
       figure.style.maxHeight = `${maxHeight}px`;
-      figure.style.minHeight = `${Math.min(maxHeight, stageBox.height * 0.4, 140)}px`;
+      figure.style.minHeight = `${Math.min(maxHeight, stageBox.height * 0.4 * scale, 140 * scale)}px`;
       const { width, height } = figure.getBoundingClientRect();
+      const image = figure.dataset.pose === "sleep"
+        ? figure.querySelector(".portrait-body > img") : null;
+      const imageHeight = image?.naturalWidth
+        ? Math.min(height, width * image.naturalHeight / image.naturalWidth) : height;
+      const emptyTop = figure.dataset.pose === "sleep"
+        ? height - imageHeight + imageHeight * (Number.parseFloat(image?.style.getPropertyValue("--figure-top")) || 0) : 0;
+      const topLimit = castBox.bottom - stageBox.top - height + emptyTop;
       const point = projectPaintedSpot(spot, artBox, castBox, stageBox, floor);
       point.bottom = Math.min(
         point.bottom,
-        castBox.bottom - stageBox.top - height,
+        topLimit,
       );
       const half = width / 2;
       const min = stageBox.left - castBox.left + half;
       const max = stageBox.right - castBox.left - half;
-      placed.push({ figure, point, min, max, width, height });
+      placed.push({ figure, point, min, max, width, height, topLimit });
     }
     placed.sort((a, b) => a.point.left - b.point.left);
     const gap =
@@ -90,17 +99,18 @@ export function createPreferredLocationsView(stage, art, cast) {
         Math.min(placed[i].left, placed[i + 1].left - gap),
       );
     }
-    for (const { figure, point, left, width, height } of placed) {
+    for (const { figure, point, left, width, height, topLimit } of placed) {
       const center = castBox.left + left;
       for (const obstruction of obstructions)
         if (center + width / 2 > obstruction.left && center - width / 2 < obstruction.right)
           point.bottom = Math.max(
             point.bottom,
-            castBox.bottom - obstruction.top + 12 - height * (closeUp ? 0.25 : 0.7),
+            castBox.bottom - obstruction.top + 12 - height *
+              (figure.dataset.pose === "sleep" ? 0 : closeUp ? 0.25 : 0.7),
           );
       point.bottom = Math.min(
         point.bottom,
-        castBox.bottom - stageBox.top - height,
+        topLimit,
       );
       figure.style.left = `${left}px`;
       figure.style.bottom = `${point.bottom}px`;
@@ -110,6 +120,7 @@ export function createPreferredLocationsView(stage, art, cast) {
     if (!frame) frame = requestAnimationFrame(draw);
   }
   const observer = new ResizeObserver(schedule);
+  cast.addEventListener("load", schedule, true);
   const watched = new Set();
   observer.observe(stage);
   observer.observe(art);

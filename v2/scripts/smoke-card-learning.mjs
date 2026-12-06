@@ -8,7 +8,6 @@ import {
   legalActions,
   play,
   encodeSave,
-  nameOf,
 } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
 import { settleGuards } from "../card-game/resident-guard.mjs";
@@ -111,12 +110,26 @@ try {
     await page.addInitScript(
       (save) => {
         const key = "cosyworld.reflected-shore.v1.learning";
-        if (!localStorage.getItem(key)) localStorage.setItem(key, save);
+        if (!localStorage.getItem(key)) {
+          localStorage.setItem(key, save);
+          localStorage.setItem(`${key}.seen`, JSON.stringify(["vale", "attic", "station", "keeper", "oil"]));
+        }
       },
       encodeSave(world),
     );
     const [latest] = placeMemories(world, "vale");
     assert(latest, "Vale remembers a place");
+    const recollection = "I asked for the Oil flask. The keeper held on to it.";
+    await page.route("**/card-game/memory-summaries", async (route) => {
+      const request = route.request().postDataJSON();
+      assert.equal(request.actor, "vale");
+      const station = request.places.find(({ id }) => id === "station");
+      assert.doesNotMatch(JSON.stringify(request), /The shore feels quiet|private sentinel/u);
+      if (station) assert.match(station.evidence, /asks .+ for the Oil flask/u);
+      await route.fulfill({ json: {
+        summaries: station ? [{ id: "station", text: recollection }] : [],
+      } });
+    });
     await page.route("**/card-game/text", async (route) => {
       const scene = route.request().postDataJSON();
       await route.fulfill({
@@ -185,8 +198,14 @@ try {
       await memories.getByRole("heading", { name: "Memories", exact: true }).waitFor();
       await memories.getByRole("heading", { name: latest.name, exact: true }).first().waitFor();
       await memories.getByText(latest.lines[0].text).first().waitFor();
-      if (latest.lines.some((line) => line.mentions.some((id) => line.text.includes(nameOf(id)))))
-        assert((await memories.locator("p strong").count()) > 0, "names in a memory are marked");
+      const written = memories.locator("p").filter({ hasText: recollection });
+      await written.waitFor();
+      assert.equal(await written.locator("strong").filter({ hasText: "Oil flask" }).count(), 1);
+      assert.equal(
+        await dreams.locator(`.glimpse-card[data-key="arcanum:${world.actors.vale.glimpse.id}"] img`)
+          .evaluate((image) => image.decode().then(() => image.naturalWidth > 0)),
+        true,
+      );
       assert.doesNotMatch(await memories.innerText(), /The shore feels quiet|private sentinel/u);
       assert.match(await persona.innerText(), /A traveller/u);
       assert.match(await persona.innerText(), /learning to listen/u);
