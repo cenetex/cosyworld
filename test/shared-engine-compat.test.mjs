@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { contentFor, sharedEngine } from "./fixtures/shared-engine.mjs";
 
-const greek = (content) => content.files["v2/card-game/packs.json"].packs.find((p) => p.id === "greek-drama");
+const packFrom = (content, id) => content.files["v2/card-game/packs.json"].packs.find((p) => p.id === id);
+const greek = (content) => packFrom(content, "greek-drama");
 const door = (pack) => pack.routes.find((r) => r.to === "greek-underworld");
 const hasOpened = (node) => node?.kind === "box_opened" || Boolean(node && typeof node === "object" && Object.values(node).some(hasOpened));
 
@@ -80,7 +81,34 @@ describe("current content in historical shared engines", () => {
     expect(current.items["greek-bowstring"].locked.by).toBe("greek-story-euripides-phoenician-women-first");
   });
 
-  it.each([324, 325, 326, 339, 340])("loads and creates a world in released engine %s", (version) => {
+  it("keeps the former weavers and heirloom on rules 351 and reveals the shared Loom on rules 352", () => {
+    const oldContent = contentFor(351), newContent = contentFor(352);
+    const old = greek(oldContent), current = greek(newContent);
+    const loom = "greek-loom", bow = "greek-story-sophocles-philoctetes-object", string = "greek-bowstring";
+    expect(old.revision).toBe(103);
+    expect(packFrom(oldContent, "willows").revision).toBe(11);
+    expect(old.avatars["greek-penelope"]).toBeUndefined();
+    expect(old.choices.some((choice) => choice.subject === "greek-penelope")).toBe(false);
+    expect(old.avatars["greek-odysseus"].heirloom).toEqual([loom, bow, string]);
+    expect(old.items[loom].scattersAboard).toBe(true);
+    expect(old.items[string]).toMatchObject({
+      scattersAboard: true,
+      locked: { by: "greek-story-euripides-phoenician-women-first", tool: loom },
+    });
+    expect(old.items[string].locked.requires).toBeUndefined();
+    expect(packFrom(oldContent, "willows").items["willows-rope"].locked.by).toBe("willows-swede");
+    expect(current.avatars["greek-penelope"].place).toBe("greek-pagasae");
+    expect(current.choices.some((choice) => choice.subject === "greek-penelope" && choice.on === "talk")).toBe(true);
+    expect(current.avatars["greek-odysseus"].heirloom).toEqual([bow, "greek-strung-bow"]);
+    expect(current.items[loom].scattersAboard).toBeUndefined();
+    expect(current.items[string].locked).toMatchObject({
+      by: "greek-penelope",
+      requires: [{ kind: "item_used_up", item: "greek-strung-bow" }],
+    });
+    expect(packFrom(newContent, "willows").items["willows-rope"].locked.by).toBe("greek-story-euripides-phoenician-women-first");
+  });
+
+  it.each([324, 325, 326, 339, 340, 351])("loads and creates a world in released engine %s", (version) => {
     const engine = sharedEngine(version);
     const result = JSON.parse(engine.cardShared(JSON.stringify({ op: "create", seed: 17 })));
     expect(result.ok, result.error).toBe(true);
