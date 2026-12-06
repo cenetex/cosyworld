@@ -1,18 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
+import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { holdQuest, newWant } from "../v2/card-game/want.mjs";
 import { sharedEngine } from "./fixtures/shared-engine.mjs";
 
 const hauling = "greek-story-aristophanes-peace-object", rope = "willows-rope";
 const paddle = "willows-paddle", camp = "willows-camp", bank = "willows-bank";
-function old() {
-  const s = createWorld();
-  s.packs.willows.revision = 10;
-  s.items[hauling] = { holder: "greek-piraeus-pilot", history: [] };
-  s.items[rope] = { holder: "willows-swede", history: [] };
-  s.usedUp = s.usedUp.filter((id) => id !== paddle);
-  return s;
+function old(version = 340) {
+  const engine = sharedEngine(version);
+  return JSON.parse(engine.cardShared(JSON.stringify({ op: "create", seed: 7 }))).world;
 }
 const upgrades = (s) => {
   const save = JSON.stringify(s);
@@ -21,22 +17,15 @@ const upgrades = (s) => {
 
 describe("the two former ropes in an older world", () => {
   it.each([339, 340])("upgrades an actual two-rope shared world from rules %i", (version) => {
-    const oldEngine = sharedEngine(version);
-    const { world } = JSON.parse(oldEngine.cardShared(JSON.stringify({ op: "create", seed: 7 })));
+    const world = old(version);
     expect(world.items[hauling].holder).toBe("greek-piraeus-pilot");
     expect(world.items[rope].holder).toBe("willows-swede");
-    const next = dispatchShared({ op: "upgrade", from: `full-card-world/${version}`, world }).world;
-    expect(next.items[hauling]).toBeUndefined();
-    expect(next.items[rope].holder).toBe(camp);
-    expect(next.usedUp).toContain(paddle);
-  });
-
-  it("moves untouched stock to camp and keeps the paddle locked on reload", () => {
-    for (const s of upgrades(old())) {
-      expect(s.items[hauling]).toBeUndefined();
-      expect(s.items[rope].holder).toBe(camp);
-      expect(s.usedUp).toContain(paddle);
-      expect(decodeSave(encodeSave(s)).items[rope]).toEqual(s.items[rope]);
+    const shared = dispatchShared({ op: "upgrade", from: `full-card-world/${version}`, world }).world;
+    for (const next of [shared, ...upgrades(world)]) {
+      expect(next.items[hauling]).toBeUndefined();
+      expect(next.items[rope].holder).toBe(camp);
+      expect(next.usedUp).toContain(paddle);
+      expect(decodeSave(encodeSave(next)).items[rope]).toEqual(next.items[rope]);
     }
   });
 

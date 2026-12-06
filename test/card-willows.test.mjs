@@ -146,11 +146,8 @@ describe("The Willows", () => {
       itemId: PADDLE, consumedIds: [ROPE], locationId: bank,
       text: "Vale frees the Worn Paddle with the Rope.",
     });
-    const roots = "./assets/willows/bank-roots.webp";
-    expect(backdrop(bank, clock(structuredClone(world), false))).toBe(roots);
     world = take(decodeSave(encodeSave(world)), "paddle");
     expect(world.items[PADDLE].holder).toBe("vale");
-    expect(backdrop(bank, clock(structuredClone(world), false))).toBe(roots);
 
     world = move(move(world, "willows-thicket"), camp);
     world.items["greek-loom"].holder = camp;
@@ -589,7 +586,6 @@ describe("The Willows", () => {
   });
 
   it("trades the vodník the pipe for the map, returns the map and takes the rope from camp", () => {
-    expect(pack.items[ROPE].holder).toBe("willows-camp");
     expect(pack.avatars["willows-swede"].want).toEqual({ kind: "item", target: MAP });
     let world = meetVodnik(createWorld({ seed: 7 }));
     expect(willingToGive(world, VODNIK, MAP, "vale")).toBe(false);

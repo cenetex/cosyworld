@@ -15,7 +15,6 @@ import {
   packDefinitions,
   packExits,
   validatePackStates,
-  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { sectionAllows } from "../v2/card-game/pack-sections.mjs";
@@ -200,7 +199,7 @@ describe("permanent pack sections", () => {
         candidate,
         hub,
         packDefinitions.flatMap((p) => Object.keys(p.places)),
-        Object.keys(packThings),
+        packDefinitions.flatMap((p) => Object.keys(p.items)),
       );
     expect(validate(pack)).toEqual([]);
     const cases = [

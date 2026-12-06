@@ -31,7 +31,6 @@ import {
   neverBack,
   packDefinition,
   packDefinitions,
-  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
@@ -42,7 +41,7 @@ const problems = (change = () => {}) => {
   const p = pack();
   change(p);
   const places = packDefinitions.flatMap((d) => Object.keys(d.places));
-  return packProblems(p, hub, places, Object.keys(packThings)).join(" ");
+  return packProblems(p, hub, places, packDefinitions.flatMap((p) => Object.keys(p.items))).join(" ");
 };
 function atCourtyard() {
   const s = createWorld();
