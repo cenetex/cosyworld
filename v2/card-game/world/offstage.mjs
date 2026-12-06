@@ -6,12 +6,18 @@ export function dueOffstageResidents(world, collect) {
   const slot = world.turn % DAYLIGHT_TURNS;
   if (slot === 0) world.offstageSchedule = { at: world.turn, ids: collect() };
   const schedule = world.offstageSchedule;
-  const due = slot < OFFSTAGE_TURNS && schedule?.at === world.turn - slot
-    ? schedule.ids.filter((_, index) => index % OFFSTAGE_TURNS === slot)
-    : [];
-  if (!schedule?.ids.length || slot >= OFFSTAGE_TURNS - 1)
+  const current = slot < OFFSTAGE_TURNS && schedule?.at === world.turn - slot;
+  const due = current ? schedule.ids.filter((_, index) => index % OFFSTAGE_TURNS === slot) : [];
+  if (!current || !schedule.ids.length || slot === OFFSTAGE_TURNS - 1)
     delete world.offstageSchedule;
   return due;
+}
+
+export function restoreOffstageSchedule(world) {
+  const age = world.turn - world.offstageSchedule?.at;
+  if (!Number.isSafeInteger(age) || age < 0 || age >= OFFSTAGE_TURNS - 1 ||
+      !validOffstageSchedule(world))
+    delete world.offstageSchedule;
 }
 
 export function validOffstageSchedule(world) {
@@ -24,15 +30,10 @@ export function validOffstageSchedule(world) {
     Number.isSafeInteger(schedule.at) &&
     schedule.at > 0 &&
     schedule.at % DAYLIGHT_TURNS === 0 &&
-    schedule.at <= world.turn &&
-    world.turn - schedule.at < OFFSTAGE_TURNS - 1 &&
     Array.isArray(schedule.ids) &&
     schedule.ids.length > 0 &&
     schedule.ids.length <= Object.keys(world.actors).length &&
-    schedule.ids.every((id, index) =>
-      typeof id === "string" &&
-      Object.hasOwn(world.actors, id) &&
-      (index === 0 || schedule.ids[index - 1] < id),
-    ),
+    new Set(schedule.ids).size === schedule.ids.length &&
+    schedule.ids.every((id) => typeof id === "string" && Object.hasOwn(world.actors, id)),
   );
 }

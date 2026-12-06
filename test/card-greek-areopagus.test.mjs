@@ -27,15 +27,10 @@ const hasFileAction = (t) =>
 
 function goToCourt(t = traveler(greekStart())) {
   return t
-    .move("courtyard", "well")
-    .take("water-jar")
     .move("courtyard")
-    .give("water-jar", "baker")
-    .act("ask", { item: "greek-household-token" })
-    .move("sanctuary")
-    .give("household-token", "ismene")
-    .creonWrit()
+    .take("wine-skin")
     .move("gate")
+    .give("wine-skin", "guard")
     .waitForDeparture("guard", "gate")
     .move("battlefield", "cithaeron", "eleusis", "athens", "acropolis", place);
 }

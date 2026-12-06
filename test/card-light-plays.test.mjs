@@ -122,6 +122,16 @@ describe("residents play after dawn and dusk where no player is", () => {
     expect(wait(boundary).items["greek-creon-writ"].holder).toBe("greek-creon");
   });
 
+  it("preserves slot order after a form change and drops an expired schedule on reload", () => {
+    const s = wait(unmetPair(7));
+    const ids = s.offstageSchedule.ids;
+    [ids[0], ids[1]] = [ids[1], ids[0]];
+    expect(reload(s).offstageSchedule.ids).toEqual(ids);
+    s.turn += OFFSTAGE_TURNS;
+    s.revision += OFFSTAGE_TURNS;
+    expect(reload(s).offstageSchedule).toBeUndefined();
+  });
+
   it("gives the same world from the same seed and plays", () => {
     const run = () => wait(unmetPair(11), DAY_TURNS + 2);
     expect(run()).toEqual(run());

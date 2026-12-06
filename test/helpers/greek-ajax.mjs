@@ -118,14 +118,20 @@ export function ajaxShieldKeeper(world) {
   return ajaxTalk(world, "greek-ajax-shield-teucer");
 }
 
-export function ajaxPlea(route = "public") {
+function deliverPlea() {
   let world = ajaxShieldKeeper(ajaxCamp());
   world = playOpenDoor(world, "take", { item: "greek-ajax-shield" });
   world = ajaxMove(world, "greek-ajax-household");
   world = ajaxChoice(world, "deliver-shield");
   world = ajaxMove(world, "greek-greek-camp");
   world = ajaxTalk(world, "greek-ajax-plea");
-  world = ajaxChoice(world, "deliver-plea");
+  return ajaxChoice(world, "deliver-plea");
+}
+
+let deliveredPlea;
+export function ajaxPlea(route = "public") {
+  deliveredPlea ||= deliverPlea();
+  let world = structuredClone(deliveredPlea);
   if (route === "household") world = ajaxMove(world, "greek-ajax-household");
   world = ajaxChoice(world, `choose-${route}`);
   if (route !== "household") return world;
