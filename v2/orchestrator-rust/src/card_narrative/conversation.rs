@@ -752,6 +752,52 @@ mod tests {
             .collect()
     }
 
+    #[tokio::test]
+    async fn empty_hands_never_reach_the_listener_as_a_claim_to_hold_oil_and_cloth() {
+        use super::super::tests::{plain_provider, turn_of};
+        let scene = serde_json::to_string(&talk())
+            .unwrap()
+            .replace("\"moth\"", "\"greek-ismene\"")
+            .replace("\"station\"", "\"greek-polynices-hollow\"");
+        let c: Context = serde_json::from_str(&scene).unwrap();
+        assert!(valid(&c));
+        let opener = "I stand here, Vale, with the oil and the cloth in my hands.";
+        let reply = "Vale. I see the oil and cloth in your hands. Good.";
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let provider = plain_provider(seen.clone(), move |_, stem| {
+            if stem == "Vale:" {
+                opener.into()
+            } else {
+                reply.into()
+            }
+        });
+        let (address, server) = serve(provider).await;
+        let published = Mutex::new(Vec::new());
+        let emit = |line: &str| {
+            published.lock().unwrap().push(line.to_owned());
+            true
+        };
+        let result = complete_selected(
+            &test_config(address),
+            &c,
+            &BTreeMap::new(),
+            &quick(),
+            &c.speakers,
+            false,
+            Some(&emit),
+        )
+        .await;
+        assert!(result.is_err());
+        assert!(published.lock().unwrap().is_empty());
+        let requests = seen.lock().unwrap();
+        assert_eq!(requests.len(), 2);
+        assert!(requests.iter().any(|r| stem_of(r) == "Ismene:"));
+        assert!(requests
+            .iter()
+            .all(|r| !turn_of(r, "user").contains(opener)));
+        server.abort();
+    }
+
     /// A slow actor beside a bystander that never answers still leaves the
     /// Talk target time to reply: it starts once the actor's line is in.
     #[tokio::test]
