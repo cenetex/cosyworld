@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 100,
+        revision: 101,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6085,6 +6085,50 @@
               kind: "place",
               target: "greek-piraeus"
             }
+          },
+          "greek-ajax": {
+            name: "Ajax",
+            startLevel: 11,
+            place: "greek-ajax-household",
+            home: "greek-ajax-household",
+            values: {},
+            canonicalPerson: "ajax",
+            seed: "Ajax, son of Telamon, the wall of the Greeks at Troy.",
+            portrait: "assets/greek-drama/ajax-mad.webp",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-ajax-open",
+                value: true
+              }
+            ],
+            tastes: {
+              likes: "honour paid in front of the army",
+              sore: "a prize given to a smoother talker"
+            },
+            sealed: {
+              at: "greek-ajax-household"
+            },
+            bonds: {
+              "greek-ajax-teucer": 3,
+              "greek-ajax-tecmessa": 2
+            },
+            poses: [
+              {
+                portrait: "assets/greek-drama/ajax-mad.webp",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "greek-ajax",
+                    tier: "epic"
+                  }
+                ],
+                curses: [
+                  "mad",
+                  "death"
+                ]
+              }
+            ]
           },
           "greek-ajax-tecmessa": {
             name: "Tecmessa",
@@ -10663,6 +10707,11 @@
             at: "greek-ajax-grave",
             requires: [
               {
+                kind: "fate",
+                actor: "greek-ajax",
+                state: "shade"
+              },
+              {
                 kind: "flag",
                 key: "greek-ajax-open",
                 value: true
@@ -10699,6 +10748,10 @@
               }
             ],
             effects: [
+              {
+                kind: "bury",
+                actor: "greek-ajax"
+              },
               {
                 kind: "retire_item",
                 item: "greek-shelter-blanket"
@@ -10794,6 +10847,11 @@
             at: "greek-ajax-grave",
             requires: [
               {
+                kind: "fate",
+                actor: "greek-ajax",
+                state: "shade"
+              },
+              {
                 kind: "flag",
                 key: "greek-ajax-open",
                 value: true
@@ -10830,6 +10888,10 @@
               }
             ],
             effects: [
+              {
+                kind: "bury",
+                actor: "greek-ajax"
+              },
               {
                 kind: "retire_item",
                 item: "greek-shelter-blanket"
@@ -10925,6 +10987,11 @@
             at: "greek-ajax-grave",
             requires: [
               {
+                kind: "fate",
+                actor: "greek-ajax",
+                state: "shade"
+              },
+              {
                 kind: "flag",
                 key: "greek-ajax-open",
                 value: true
@@ -10966,6 +11033,10 @@
               }
             ],
             effects: [
+              {
+                kind: "bury",
+                actor: "greek-ajax"
+              },
               {
                 kind: "retire_item",
                 item: "greek-shelter-blanket"
@@ -39344,6 +39415,7 @@
       ...sleepPortraitAssets.filter((file) => file.includes("/shared/")),
       ...castCombatFacings("right"),
       ...rarityPortraitAssets.filter((file) => file.startsWith("assets/combat/")),
+      "assets/greek-drama/ajax-mad.webp",
       "assets/greek-drama/academy-socrates.webp",
       "assets/greek-drama/academy-plato.webp",
       "assets/greek-drama/academy-aristotle.webp",

@@ -74,6 +74,7 @@ const unform = (pack) => {
   }
   if (!pack.choices) return;
   for (const c of pack.choices) {
+    if (c.requires?.some((r) => r.kind !== "fate")) c.requires = c.requires.filter((r) => r.kind !== "fate");
     const kept = c.effects.filter((e) => e.kind !== "bury");
     if (kept.length && !formed({ ...c, effects: kept })) c.effects = kept;
   }
