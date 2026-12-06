@@ -17,7 +17,7 @@ use serde_json::Value;
 
 /// The oldest rules a world may run on. Raise it only as
 /// docs/design/rules-version-retention.md says.
-pub(super) const FLOOR: u32 = 187;
+pub(super) const FLOOR: u32 = 210;
 pub(super) const CLOSED: &str = "This world has closed.";
 
 /// Rules older than the floor. A version this server cannot read counts as old.

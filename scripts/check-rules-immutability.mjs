@@ -10,7 +10,8 @@ const FLOOR_PATH = `${RULES_DIR}/full_floor.rs`;
 const BUNDLE_RE = /^engine-v(\d+)\.js$/u;
 
 export function parseFloor(source) {
-  const match = /pub\s+const\s+FLOOR:\s*u32\s*=\s*(\d+)\s*;/u.exec(source);
+  const match =
+    /pub(?:\([^)]*\))?\s+const\s+FLOOR:\s*u32\s*=\s*(\d+)\s*;/u.exec(source);
   return match ? Number(match[1]) : 0;
 }
 
