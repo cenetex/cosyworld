@@ -25,7 +25,7 @@
   {"id": "greek-household-witness", "name": "Myrine of Argos", "ref": "assets/greek-drama/myrine.webp", "ids": ["greek-household-witness"]},
   {"id": "greek-ajax-tecmessa", "name": "Tecmessa", "ref": "assets/greek-drama/ajax-tecmessa.png", "ids": ["greek-ajax-tecmessa"]},
   {"id": "greek-ajax-teucer", "name": "Teucer", "ref": "assets/greek-drama/ajax-teucer.png", "ids": ["greek-ajax-teucer"]},
-  {"id": "greek-ajax-odysseus", "name": "Odysseus", "ref": "assets/greek-drama/ajax-odysseus.png", "ids": ["greek-ajax-odysseus"]},
+  {"id": "greek-ajax-odysseus", "name": "Odysseus", "ref": "assets/greek-drama/ajax-odysseus.png", "ids": ["greek-odysseus"]},
   {"id": "hoppycat-tapi-lilt", "name": "Tapi Lilt", "ref": "assets/hoppycat-archive/hoppycat-tapi-lilt-cutout.png", "ids": ["hoppycat-tapi-lilt"]},
   {"id": "hoppycat-penny-vellum", "name": "Penny Vellum", "ref": "assets/hoppycat-archive/hoppycat-penny-vellum-cutout.png", "ids": ["hoppycat-penny-vellum"]},
   {"id": "hoppycat-rill-current", "name": "Rill Current", "ref": "assets/hoppycat-archive/hoppycat-rill-current-cutout.png", "ids": ["hoppycat-rill-current"]},

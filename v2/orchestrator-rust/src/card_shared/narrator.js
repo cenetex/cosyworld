@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 93,
+        revision: 94,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6136,28 +6136,24 @@
               "greek-ajax-tecmessa": 2
             }
           },
-          "greek-ajax-odysseus": {
+          "greek-odysseus": {
             name: "Odysseus",
             startLevel: 15,
-            place: "greek-greek-camp",
-            home: "greek-greek-camp",
+            place: "greek-lemnos",
+            home: "greek-lemnos",
             values: {},
             canonicalPerson: "odysseus",
-            seed: "Odysseus, King of Ithaca.",
+            seed: "Odysseus of Ithaca, who left Penelope at her loom.",
             portrait: "assets/greek-drama/ajax-odysseus.png",
-            requires: [
-              {
-                kind: "flag",
-                key: "greek-ajax-open",
-                value: true
-              }
+            exile: true,
+            heirloom: [
+              "greek-loom",
+              "greek-story-sophocles-philoctetes-object",
+              "greek-bowstring"
             ],
             tastes: {
               likes: "a deed carried through with its witnesses",
               sore: "a promise called a finished burial"
-            },
-            sealed: {
-              at: "greek-greek-camp"
             }
           },
           "greek-polynices-shade": {
@@ -6771,41 +6767,6 @@
               likes: "a traveler who hears both sides",
               sore: "a promise without a deed"
             }
-          },
-          "greek-story-sophocles-philoctetes-second": {
-            name: "Odysseus",
-            portrait: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-second.png",
-            place: "greek-lemnos",
-            home: "greek-lemnos",
-            anchored: {
-              while: [
-                {
-                  kind: "choice_unset",
-                  key: "greek-story-sophocles-philoctetes-outcome"
-                }
-              ]
-            },
-            standoffs: false,
-            seed: "Odysseus has a stake in the dispute at The Lemnian Cave.",
-            values: {
-              "greek-wine-skin": 5,
-              "greek-spare-oar": 6
-            },
-            want: {
-              kind: "item",
-              target: "greek-spare-oar"
-            },
-            tastes: {
-              likes: "a traveler who hears both sides",
-              sore: "a promise without a deed"
-            },
-            appearsWhen: [
-              {
-                kind: "flag",
-                key: "greek-story-sophocles-philoctetes-heard",
-                value: true
-              }
-            ]
           },
           "greek-story-euripides-alcestis-first": {
             name: "The Servant of Alcestis",
@@ -8627,7 +8588,15 @@
             name: "Bow of Heracles",
             holder: "greek-story-euripides-andromache-first",
             art: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
-            seed: "The object Philoctetes asks you to bring to the dispute."
+            seed: "The object Philoctetes asks you to bring to the dispute.",
+            scattersAboard: true
+          },
+          "greek-bowstring": {
+            name: "Bowstring",
+            holder: "greek-piraeus",
+            art: "assets/greek-drama/wool.webp",
+            seed: "A twisted gut string, cut to the length of a great bow.",
+            scattersAboard: true
           },
           "greek-story-euripides-hecuba-object": {
             name: "Polydorus\u2019s Gold",
@@ -9033,7 +9002,8 @@
             tags: [
               "staple"
             ],
-            absentReturn: true
+            absentReturn: true,
+            scattersAboard: true
           },
           "greek-delphi-wreath": {
             name: "Oracle Wreath",
@@ -10296,7 +10266,7 @@
           },
           {
             id: "greek-ajax-learn-shield-odysseus",
-            subject: "greek-ajax-odysseus",
+            subject: "greek-odysseus",
             at: "greek-greek-camp",
             requires: [
               {
@@ -10424,7 +10394,7 @@
           },
           {
             id: "greek-ajax-deliver-plea",
-            subject: "greek-ajax-odysseus",
+            subject: "greek-odysseus",
             at: "greek-greek-camp",
             requires: [
               {
@@ -10455,7 +10425,7 @@
           },
           {
             id: "greek-ajax-choose-public",
-            subject: "greek-ajax-odysseus",
+            subject: "greek-odysseus",
             at: "greek-greek-camp",
             requires: [
               {
@@ -10560,7 +10530,7 @@
           },
           {
             id: "greek-ajax-witness-appeal",
-            subject: "greek-ajax-odysseus",
+            subject: "greek-odysseus",
             at: "greek-greek-camp",
             requires: [
               {
@@ -12496,12 +12466,12 @@
           },
           {
             id: "greek-story-sophocles-philoctetes-second-answer",
-            subject: "greek-story-sophocles-philoctetes-second",
+            subject: "greek-odysseus",
             at: "greek-lemnos",
             workId: "sophocles-philoctetes",
             on: "give",
             humanOnly: true,
-            text: "Odysseus sends the bow aboard with his crew. Philoctetes refuses the offered berth and tells Neoptolemus to leave him enough water to last the night.",
+            text: "Odysseus lays the bow on the shingle for his crew to carry to the ships. Philoctetes refuses the offered berth and tells Neoptolemus to leave him enough water to last the night.",
             requires: [
               {
                 kind: "flag",
@@ -12525,9 +12495,9 @@
                 value: "second"
               },
               {
-                kind: "retire_item",
+                kind: "place_item",
                 item: "greek-story-sophocles-philoctetes-object",
-                forGood: true
+                place: "greek-lemnos"
               }
             ]
           },
@@ -18773,7 +18743,7 @@
             "greek-marathon-keeper",
             "greek-ajax-tecmessa",
             "greek-ajax-teucer",
-            "greek-ajax-odysseus",
+            "greek-odysseus",
             "greek-story-aeschylus-persians-first",
             "greek-story-aeschylus-persians-second",
             "greek-story-aeschylus-seven-thebes-first",
@@ -18790,7 +18760,6 @@
             "greek-story-sophocles-women-of-trachis-second",
             "greek-story-sophocles-oedipus-tyrannus-first",
             "greek-story-sophocles-philoctetes-first",
-            "greek-story-sophocles-philoctetes-second",
             "greek-story-euripides-alcestis-first",
             "greek-story-euripides-alcestis-second",
             "greek-story-euripides-medea-first",
@@ -18870,6 +18839,7 @@
             "greek-story-aeschylus-eumenides-object",
             "greek-story-sophocles-women-of-trachis-object",
             "greek-story-sophocles-philoctetes-object",
+            "greek-bowstring",
             "greek-story-euripides-hecuba-object",
             "greek-story-euripides-ion-object",
             "greek-story-euripides-bacchae-object",
@@ -19517,7 +19487,7 @@
           },
           {
             id: "greek-ajax-shield-odysseus",
-            speaker: "greek-ajax-odysseus",
+            speaker: "greek-odysseus",
             at: "greek-greek-camp",
             text: "Odysseus says the shield should go to Eurysaces, the son Ajax left in Tecmessa\u2019s care at the household tent.",
             requires: [
@@ -37381,7 +37351,6 @@
     "greek-household-witness",
     "greek-ajax-tecmessa",
     "greek-ajax-teucer",
-    "greek-ajax-odysseus",
     "hoppycat-tapi-lilt",
     "hoppycat-penny-vellum",
     "hoppycat-rill-current",
@@ -37420,6 +37389,7 @@
     "greek-antigone": "assets/sleep/residents/greek-antigone-sleeping.png",
     "greek-baker": "assets/sleep/greek-baker-sleeping.png",
     "greek-patroclus": "assets/sleep/residents/greek-patroclus-sleeping.png",
+    "greek-odysseus": residentSleepPath("greek-ajax-odysseus"),
     listener: "assets/listener/listener-sleeping.webp",
     wittgenstein: "assets/wittgenstein/wittgenstein-sleeping.webp",
     baudrillard: "assets/baudrillard/baudrillard-sleeping.webp"
@@ -38430,7 +38400,7 @@
       {
         stem: "greek-ajax-odysseus",
         actorIds: [
-          "greek-ajax-odysseus"
+          "greek-odysseus"
         ],
         name: "Odysseus",
         reference: "assets/greek-drama/ajax-odysseus.png",
@@ -38965,7 +38935,6 @@
         "greek-story-euripides-trojan-women-second.png",
         "greek-story-sophocles-oedipus-tyrannus-first.png",
         "greek-story-sophocles-oedipus-tyrannus-second.png",
-        "greek-story-sophocles-philoctetes-second.png",
         "greek-story-sophocles-women-of-trachis-first.png",
         "greek-story-sophocles-women-of-trachis-second.png"
       ].map((file) => `assets/greek-drama/repertoire-${file}`),

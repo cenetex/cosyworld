@@ -168,7 +168,9 @@ describe("comedy aftermath cards", () => {
     expect(packGiveChoice(before.s, {
       kind: "give", actor: "vale", item: grain, target,
     })).toBeNull();
-    const settled = settle(stem, "first").meetAt(target, at);
+    const answered = settle(stem, "first");
+    answered.s.actors[target].place = at;
+    const settled = answered.meetAt(target, at);
     settled.s = handOver(settled.s, grain);
     const { action } = cardPlay(settled.s, [grain, target]);
     expect(action).toMatchObject({ kind: "give", item: grain, target });
