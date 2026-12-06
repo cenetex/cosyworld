@@ -472,7 +472,7 @@ describe("the quest card", () => {
 
   const dealtFool = () => {
     const s = createPipWorld(5);
-    s.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+    s.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
     const talk = legalActions(s, "vale").find((a) => a.kind === "talk" && a.target === "listener");
     const offered = play(s, talk, s.revision, "vale").state;
     const accept = legalActions(offered, "vale").find((a) => a.label === "Accept card");

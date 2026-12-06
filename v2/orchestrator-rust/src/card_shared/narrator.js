@@ -1211,26 +1211,33 @@
       spread: record9?.spread || [],
       ...record9?.offer ? { offer: record9.offer } : {},
       sale: record9?.sale === true,
-      paid: record9?.paid === true
+      paid: record9?.paid === true,
+      ...record9?.dreamt ? { dreamt: true } : {}
     };
   }
   var arcanaLevel = (s, id) => {
     const record9 = recordOf(s, id);
     return Math.min(LEVEL_CAP, record9.level ?? record9.proved.length);
   };
-  var tarotsHeld = (actor2) => actor2?.arcana?.spread?.length ?? 0;
+  var choosing = (actor2) => Boolean(actor2?.arcana?.spread?.some((slot) => slot.choice));
+  var tarotsHeld = (actor2) => (actor2?.arcana?.spread || []).filter((slot) => !slot.choice).length + (choosing(actor2) ? 1 : 0);
   var unlockedOf = (s, traveler) => [...new Set((s.actors?.[traveler]?.upgrades || []).filter(isArcanum))].sort();
   var rewardPending = (s, traveler) => recordOf(s, traveler).spread.some((slot) => slot.face === "reward");
   function firstFoolSlot(s, traveler, record9 = recordOf(s, traveler)) {
     if ((record9.level ?? record9.proved.length) > 0 || !record9.need.includes(STARTER)) return null;
     return record9.spread.find((entry) => entry.card === STARTER && ["down", "reward"].includes(entry.face)) ?? null;
   }
+  function pathOwed(s, traveler) {
+    const record9 = s.actors?.[traveler]?.arcana;
+    return Boolean(record9?.foolAt) && !record9.foolPath && arcanaLevel(s, traveler) === 1 && !record9.need?.length && !record9.paid && !record9.offer && !choosing(s.actors[traveler]);
+  }
   function called(s, traveler) {
     if (!humanPresent(s, traveler) || rewardPending(s, traveler)) return false;
     const record9 = recordOf(s, traveler);
     if (record9.offer) return record9.offer === s.actors[traveler].place;
-    return !record9.paid && (record9.sale || record9.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP && !firstFoolSlot(s, traveler, record9));
+    return Boolean(record9.dreamt) && levelDue(s, traveler, record9);
   }
+  var levelDue = (s, traveler, record9 = recordOf(s, traveler)) => !record9.paid && !record9.offer && !rewardPending(s, traveler) && (record9.sale || pathOwed(s, traveler) || record9.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP && !firstFoolSlot(s, traveler, record9));
   var calledTravelers = (s) => Object.keys(s.actors || {}).sort().filter((id) => called(s, id));
   var selling = (s, traveler) => humanPresent(s, traveler) && !rewardPending(s, traveler) && !recordOf(s, traveler).paid && recordOf(s, traveler).sale;
 
@@ -34235,14 +34242,11 @@
   })();
 
   // v2/card-game/world/fool-journey.mjs
-  var FOOL_PATHS = {
-    "arcanum-1": "The Magician \xB7 Open a locked box",
-    "arcanum-2": "The High Priestess \xB7 Hear three residents\u2019 wants"
-  };
+  var FOOL_PATHS = ["arcanum-1", "arcanum-2"];
   function validJourney(world, record9) {
     const favor = record9.firstFavor;
     if (favor !== void 0 && (!favor || !Object.hasOwn(world.actors, favor.resident) || Object.keys(favor).some((key2) => !["resident", "item"].includes(key2)) || favor.item !== void 0 && !Object.hasOwn(world.items, favor.item))) return false;
-    return (record9.foolAt === void 0 || record9.foolAt === null || Object.hasOwn(places, record9.foolAt)) && (record9.foolPath === void 0 || Boolean(record9.foolAt) && Object.hasOwn(FOOL_PATHS, record9.foolPath));
+    return (record9.foolAt === void 0 || record9.foolAt === null || Object.hasOwn(places, record9.foolAt)) && (record9.foolPath === void 0 || Boolean(record9.foolAt) && FOOL_PATHS.includes(record9.foolPath));
   }
 
   // v2/card-game/world/arcana.mjs
@@ -34537,8 +34541,8 @@
     if (!plainObject(slot)) return false;
     const card = cardOf(slot.card);
     if (!card || !Object.keys(slot).every(
-      (key2) => ["base", "bind", "bonus", "card", "done", "face", "scale"].includes(key2)
-    ) || !["up", "down", "locked", "reward"].includes(slot.face) || slot.bonus !== void 0 && !(slot.bonus === true && ["up", "reward"].includes(slot.face)) || slot.done !== void 0 && !(slot.done === true && ["down", "reward"].includes(slot.face)) || slot.scale !== void 0 && ![2, 3].includes(slot.scale))
+      (key2) => ["base", "bind", "bonus", "card", "choice", "done", "face", "scale"].includes(key2)
+    ) || !["up", "down", "locked", "reward"].includes(slot.face) || slot.bonus !== void 0 && !(slot.bonus === true && ["up", "reward"].includes(slot.face)) || slot.choice !== void 0 && !(slot.choice === true && slot.face === "up" && !slot.bonus && FOOL_PATHS.includes(slot.card)) || slot.done !== void 0 && !(slot.done === true && ["down", "reward"].includes(slot.face)) || slot.scale !== void 0 && ![2, 3].includes(slot.scale))
       return false;
     const roles3 = (card.roles || []).map((role) => role.name).sort();
     if (roles3.length ? !plainObject(slot.bind) || Object.keys(slot.bind).sort().join() !== roles3.join() || !Object.values(slot.bind).every((id) => typeof id === "string" && id) : slot.bind !== void 0)
@@ -34585,12 +34589,12 @@
             record9.done = record9.done.filter((id) => id !== slot.card);
             if (!record9.done.length) delete record9.done;
           }
-        } else if (slot.face === "up" && !needed2.includes(slot.card))
+        } else if (slot.face === "up" && !slot.choice && !needed2.includes(slot.card))
           slot.bonus = true;
       }
       if (record9.spread !== void 0 && !validSpread(record9.spread))
         delete record9.spread;
-      const revealed2 = (record9.spread || []).filter((slot) => slot.face === "up").map((slot) => slot.card);
+      const revealed2 = (record9.spread || []).filter((slot) => slot.face === "up" && !slot.choice).map((slot) => slot.card);
       if (revealed2.length) collect(actor2, revealed2);
       if (record9.need !== void 0 && !validNeed(record9.need))
         delete record9.need;
@@ -34598,6 +34602,7 @@
         delete record9.done;
       if (record9.sale !== void 0 && record9.sale !== true) delete record9.sale;
       if (record9.paid !== void 0 && record9.paid !== true) delete record9.paid;
+      if (record9.dreamt !== void 0 && record9.dreamt !== true) delete record9.dreamt;
       if (!validOffer(record9)) delete record9.offer;
       if (record9.paid && !record9.offer && places[s.actors[LISTENER]?.place])
         record9.offer = s.actors[LISTENER].place;
@@ -34619,6 +34624,7 @@
           "calls",
           "did",
           "done",
+          "dreamt",
           "level",
           "need",
           "offer",
@@ -34627,7 +34633,7 @@
           "sale",
           "spread"
         ].includes(key2)
-      ) && (record9.calls === void 0 || Number.isSafeInteger(record9.calls) && record9.calls >= 1 && record9.calls <= CALLS) && (record9.callers === void 0 || validList(record9.callers) && record9.callers.length >= 1 && record9.callers.length <= (record9.calls ?? 0)) && (record9.sale === void 0 || record9.sale === true) && (record9.paid === void 0 || record9.paid === true) && (record9.level === void 0 || validLevel(record9.level)) && (record9.spread === void 0 || validSpread(record9.spread)) && (record9.need === void 0 || validNeed(record9.need)) && (record9.done === void 0 || validDone(record9.done)) && validJourney(s, record9) && validOffer(record9) && validList(record9.did) && validList(record9.proved);
+      ) && (record9.calls === void 0 || Number.isSafeInteger(record9.calls) && record9.calls >= 1 && record9.calls <= CALLS) && (record9.callers === void 0 || validList(record9.callers) && record9.callers.length >= 1 && record9.callers.length <= (record9.calls ?? 0)) && (record9.sale === void 0 || record9.sale === true) && (record9.paid === void 0 || record9.paid === true) && (record9.dreamt === void 0 || record9.dreamt === true) && (record9.level === void 0 || validLevel(record9.level)) && (record9.spread === void 0 || validSpread(record9.spread)) && (record9.need === void 0 || validNeed(record9.need)) && (record9.done === void 0 || validDone(record9.done)) && validJourney(s, record9) && validOffer(record9) && validList(record9.did) && validList(record9.proved);
     });
   }
   var validOffer = (record9) => record9.offer === void 0 || typeof record9.offer === "string" && Object.hasOwn(places, record9.offer) && (record9.paid === true || (record9.level ?? record9.proved?.length) === 0 && !(Array.isArray(record9.spread) && record9.spread.some((slot) => slot.card === STARTER)));

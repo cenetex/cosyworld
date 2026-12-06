@@ -6,7 +6,7 @@ import { createPipWorld } from "../v2/card-game/pip-landing.mjs";
 describe("character sheet", () => {
   it("keeps initial collection distinct from the Fool's later quest", () => {
     let s = createPipWorld(5);
-    s.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+    s.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
     const talk = legalActions(s).find((a) => a.kind === "talk" && a.target === "listener");
     s = play(s, talk, s.revision).state;
     expect(characterSheet(s).slots[0]).toEqual({ state: "unknown" });

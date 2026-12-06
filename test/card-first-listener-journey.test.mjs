@@ -11,7 +11,7 @@ import {
   listenerOffer,
   recordOf,
 } from "../v2/card-game/world/arcana.mjs";
-import { firstFoolProgress } from "../v2/card-game/world/arcana-record.mjs";
+import { called, firstFoolProgress, pathOwed } from "../v2/card-game/world/arcana-record.mjs";
 import {
   decodeSave,
   encodeSave,
@@ -157,6 +157,13 @@ it.each(["solo", "shared"])(
     move("behind-station");
     move("station");
     move("pond");
+    Object.assign(table.world.items.lamp, { holder: "pond", lit: true, fuel: 12, fuelRooms: 3, fuelPlace: "pond" });
+    move("attic");
+    for (let i = 0; i < 40 && !table.world.log.some((e) => e.rest === "long"); i++) {
+      const rest = actions().find((a) => a.sleep) ?? actions().find((a) => a.kind === "wait");
+      act(rest.kind, { key: rest.key });
+    }
+    expect(table.world.log.findLast((e) => e.rest === "long")).toMatchObject({ locationId: "attic", dream: "glimpse" });
     expect(mayCollect()).toBe(false);
     expect(listenerOffer(table.world, VALE)).toBeFalsy();
     talk("listener");
@@ -178,7 +185,7 @@ it.each(["solo", "shared"])(
     const readingTurn = table.world.turn;
     expect(listenerOffer(table.world, VALE)).toMatchObject({
       actorId: "listener",
-      locationId: "pond",
+      locationId: "attic",
       kind: "fool",
       ready: true,
     });
@@ -206,7 +213,8 @@ it.each(["solo", "shared"])(
     expect(mayCollect()).toBe(false);
     const arcana = () => table.world.actors.vale.arcana;
     expect(arcana().foolAt).toBeNull();
-    drop("bell", "pond");
+    drop("bell", "attic");
+    move("pond");
     move("station");
     expect(table.world.items[wayfinder].holder).toBe("behind-station");
     table.world.items[wayfinder].holder = "station";
@@ -226,14 +234,10 @@ it.each(["solo", "shared"])(
     reload();
     expect(arcana().proved).toContain(FOOL);
     expect(characterSheet(table.world).cards[0].inscription).toBe("Vale entered Void 003 empty-handed.");
-    const branches = () => cardActions(table.world, [VALE]).actions.filter((a) =>
-      ["arcanum-1", "arcanum-2"].includes(a.tarot));
-    expect(branches().map((a) => a.tarot)).toEqual(["arcanum-1", "arcanum-2"]);
-    const path = mode === "solo" ? "arcanum-1" : "arcanum-2";
-    act("accept", { tarot: path });
-    reload();
-    expect(arcana()).toMatchObject({ foolAt: "elysium-void-003", foolPath: path, need: [path] });
-    expect(arcana().spread).toMatchObject([{ card: path, face: "up" }]);
-    expect(branches()).toEqual([]);
+    expect(cardActions(table.world, [VALE]).actions.map((a) => a.kind)).toEqual(["wait"]);
+    expect(actions().filter((a) => a.tarot !== undefined)).toEqual([]);
+    expect(pathOwed(table.world, VALE)).toBe(true);
+    expect(called(table.world, VALE)).toBe(false);
   },
+  90000,
 );

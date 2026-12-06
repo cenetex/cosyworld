@@ -217,14 +217,16 @@
       spread: record9?.spread || [],
       ...record9?.offer ? { offer: record9.offer } : {},
       sale: record9?.sale === true,
-      paid: record9?.paid === true
+      paid: record9?.paid === true,
+      ...record9?.dreamt ? { dreamt: true } : {}
     };
   }
   var arcanaLevel = (s, id) => {
     const record9 = recordOf(s, id);
     return Math.min(LEVEL_CAP, record9.level ?? record9.proved.length);
   };
-  var tarotsHeld = (actor) => actor?.arcana?.spread?.length ?? 0;
+  var choosing = (actor) => Boolean(actor?.arcana?.spread?.some((slot) => slot.choice));
+  var tarotsHeld = (actor) => (actor?.arcana?.spread || []).filter((slot) => !slot.choice).length + (choosing(actor) ? 1 : 0);
   var unlockedOf = (s, traveler) => [...new Set((s.actors?.[traveler]?.upgrades || []).filter(isArcanum))].sort();
   var rewardPending = (s, traveler) => recordOf(s, traveler).spread.some((slot) => slot.face === "reward");
   function firstFoolSlot(s, traveler, record9 = recordOf(s, traveler)) {
@@ -239,16 +241,21 @@
     record9.callers = [...callers, resident2].sort();
     record9.calls = (record9.calls ?? 0) + 1;
   }
+  function pathOwed(s, traveler) {
+    const record9 = s.actors?.[traveler]?.arcana;
+    return Boolean(record9?.foolAt) && !record9.foolPath && arcanaLevel(s, traveler) === 1 && !record9.need?.length && !record9.paid && !record9.offer && !choosing(s.actors[traveler]);
+  }
   function called(s, traveler) {
     if (!humanPresent(s, traveler) || rewardPending(s, traveler)) return false;
     const record9 = recordOf(s, traveler);
     if (record9.offer) return record9.offer === s.actors[traveler].place;
-    return !record9.paid && (record9.sale || record9.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP && !firstFoolSlot(s, traveler, record9));
+    return Boolean(record9.dreamt) && levelDue(s, traveler, record9);
   }
+  var levelDue = (s, traveler, record9 = recordOf(s, traveler)) => !record9.paid && !record9.offer && !rewardPending(s, traveler) && (record9.sale || pathOwed(s, traveler) || record9.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP && !firstFoolSlot(s, traveler, record9));
   var calledTravelers = (s) => Object.keys(s.actors || {}).sort().filter((id) => called(s, id));
   var selling = (s, traveler) => humanPresent(s, traveler) && !rewardPending(s, traveler) && !recordOf(s, traveler).paid && recordOf(s, traveler).sale;
   var owesGiving = (s, traveler) => recordOf(s, traveler).spread.some(
-    (slot) => ["up", "locked"].includes(slot.face) && givingUp.has(slot.card)
+    (slot) => ["up", "locked"].includes(slot.face) && !slot.choice && givingUp.has(slot.card)
   );
 
   // card-content:v2/card-game/forest.json
@@ -3874,14 +3881,12 @@
     return table2;
   }
   var the = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
-  var capital = (text2) => text2[0].toUpperCase() + text2.slice(1);
   var inPlay2 = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
   var alive2 = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
   var his = (s, heir, item) => {
     const home = homeOf2(heir, s);
     return home ? itemPlace(s, item) === home : rootHolder(s, item) === heir;
   };
-  var strung = (s, heir, item) => Object.entries(packThings).some(([id, t]) => t.locked?.consumes?.includes(item) && !t.home && !t.locked.tool && inPlay2(s, id) && rootHolder(s, id) === heir);
   var claimsHeirloom = (s, id, item) => heirloomTable().heirs.some((h) => becameOf(s, h.heir) === id && h.pieces.includes(item));
   var want = (s, target, step) => ({ kind: "item", target, since: s.turn, refusals: 0, ...step && { step } });
   function heirloomWant(s, id) {
@@ -3889,7 +3894,7 @@
     for (const h of heirloomTable().heirs) {
       const heir = becameOf(s, h.heir);
       if (!alive2(s, heir) || heir !== id && !h.members.some((m) => becameOf(s, m) === id)) continue;
-      const missing = h.pieces.filter((item) => strung(s, heir, item) ? false : inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
+      const missing = h.pieces.filter((item) => inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
       if (heir === id) {
         const home = homeOf2(heir, s);
         if (missing.length) return { ...want(s, missing[0], home && { verb: "bring", at: home }), ...home && { story: true } };
@@ -3908,14 +3913,9 @@
       if (!ships2.includes(ship)) continue;
       const to = seeded(s, `scatter:${item}:${s.turn}`, places2.filter((p) => entityActive(s, p)));
       if (!to) continue;
-      const [first, ...rest2] = packPeople[packThings[item]?.locked?.by] && !packThings[item].home && !packThings[item].locked.tool ? packThings[item].locked.consumes : [item];
-      if (first !== item) {
-        useUp(s, item, packThings[item].holder);
-        bringBack(s, first, ship);
-      }
-      s.items[first].holder = to;
-      s.items[first].history = [...s.items[first].history ?? [], `Turn ${s.turn}: The sea took it to ${nameOf3(to)}.`].slice(-12);
-      log(`The sea takes ${the(nameOf3(item))}.${rest2.map((id) => ` ${capital(the(nameOf3(id)))} is lost.`).join("")}`, ship);
+      s.items[item].holder = to;
+      s.items[item].history = [...s.items[item].history ?? [], `Turn ${s.turn}: The sea took it to ${nameOf3(to)}.`].slice(-12);
+      log(`The sea takes ${the(nameOf3(item))}.`, ship);
     }
   }
 
@@ -4100,12 +4100,13 @@
       a.level ??= levelFor(a.xp);
       return null;
     }
+    if (api.home(actor) !== a.place) return null;
+    if (levelDue(s, actor)) (a.arcana ??= { proved: [], did: [] }).dreamt = true;
     const w = heldOf(a).find(
       (q) => q.from === DREAM_FROM && q.step?.verb === "rest" && q.target === a.place
     );
-    if (!w || api.home(actor) !== a.place) return null;
-    commitMet(s, actor, api, [], w);
-    const id = api.dreamCard?.(actor);
+    if (w) commitMet(s, actor, api, [], w);
+    const id = (w || a.arcana?.dreamt) && api.dreamCard?.(actor);
     if (!id) return null;
     a.glimpse = {
       level: Math.min(LEVEL_CAP, arcanaLevel(s, actor) + 2),
@@ -4920,10 +4921,10 @@
         i.refuels === void 0 || i.refuels === "lamp" && i.type === void 0 && owns5(places2, i.home),
         `item ${id} refuels must name the lamp, and needs a home to go back to`
       );
-      const lock = i.locked, inHand = owns5(pack.avatars, lock?.by) && i.home === void 0;
+      const lock = i.locked;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) && (lock.tool !== void 0 ? owns5(pack.avatars, lock.by) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : inHand ? owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c) || inHand && !lock.tool && owns5(items2, c))),
+          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) && (lock.tool !== void 0 ? owns5(pack.avatars, lock.by) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c))),
           `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
@@ -5956,7 +5957,7 @@
           "wielders",
           "office",
           "scattersAboard"
-        ]) && [void 0, "spear", "bow"].includes(i.combatProfile) && (i.wielders === void 0 || i.combatProfile && idListOk(i.wielders, 12, (a) => owns6(avatars, a))) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
+        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.wielders === void 0 || i.combatProfile && idListOk(i.wielders, 12, (a) => owns6(avatars, a))) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
         )) && (anyPlace(i.holder) || owns6(avatars, i.holder)),
         `item ${id} is invalid`
@@ -8162,7 +8163,7 @@
     return holder3;
   }
   var the2 = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
-  var capital2 = (text2) => text2[0].toUpperCase() + text2.slice(1);
+  var capital = (text2) => text2[0].toUpperCase() + text2.slice(1);
   var note = (s, id, text2) => {
     s.items[id].history = [
       ...s.items[id].history,
@@ -8231,7 +8232,7 @@
       for (const copy of consumedIds) consume(s, copy);
       const used = consumedIds.map((copy) => the2(nameOf3(copy)));
       const performer = placeMaker ? a.actor : locked.by;
-      const words = locked.tool ? `${nameOf3(performer)} weaves ${the2(nameOf3(id))} on ${the2(nameOf3(locked.tool))}.` : id === "willows-paddle" ? `${nameOf3(performer)} frees ${the2(nameOf3(id))} with ${used[0]}.` : `${nameOf3(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf3(home)}` : ""}. ${capital2(the2(nameOf3(id)))} is ready.`;
+      const words = locked.tool ? `${nameOf3(performer)} weaves ${the2(nameOf3(id))} on ${the2(nameOf3(locked.tool))}.` : id === "willows-paddle" ? `${nameOf3(performer)} frees ${the2(nameOf3(id))} with ${used[0]}.` : `${nameOf3(performer)} ${placeMaker ? "presses" : "uses"} ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}${placeMaker ? ` at ${nameOf3(home)}` : ""}. ${capital(the2(nameOf3(id)))} is ready.`;
       log(
         words,
         home,
@@ -8266,7 +8267,7 @@
       for (const copy of consumedIds) consume(s, copy);
       const used = consumedIds.map((copy) => the2(nameOf3(copy)));
       log(
-        locked.tool ? `${nameOf3(locked.by)} weaves ${the2(nameOf3(id))} on ${the2(nameOf3(locked.tool))}.` : `${nameOf3(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital2(the2(nameOf3(id)))} is ready.`,
+        locked.tool ? `${nameOf3(locked.by)} weaves ${the2(nameOf3(id))} on ${the2(nameOf3(locked.tool))}.` : `${nameOf3(locked.by)} uses ${used.slice(0, -1).join(", ")}${used.length > 1 ? " and " : ""}${used.at(-1)}. ${capital(the2(nameOf3(id)))} is ready.`,
         home
       );
     }
@@ -8281,7 +8282,7 @@
       const where = s.actors[root2]?.place ?? root2;
       sendHome(s, id, rest2);
       log(
-        `${capital2(the2(nameOf3(id)))} goes back to ${the2(nameOf3(rest2))} and is sealed again.`,
+        `${capital(the2(nameOf3(id)))} goes back to ${the2(nameOf3(rest2))} and is sealed again.`,
         where
       );
     }
@@ -8344,7 +8345,7 @@
       if (v.kind === "sail" && returnVoyage(t, v.from, v.to)) {
         for (const id of homed)
           if (!usedUp(s, id) && s.items[id].holder === t.place) {
-            const text2 = `${capital2(the2(nameOf3(t.place)))} leaves ${the2(nameOf3(id))} at ${nameOf3(v.from)}.`;
+            const text2 = `${capital(the2(nameOf3(t.place)))} leaves ${the2(nameOf3(id))} at ${nameOf3(v.from)}.`;
             s.items[id].holder = v.from;
             note(s, id, text2);
             log(text2, v.from);
@@ -8371,14 +8372,13 @@
   function settleItemMakers(s, nameOf3, log) {
     for (const id of lockedThings) {
       const { by, consumes } = packThings[id].locked;
-      const tool = Boolean(packThings[by]), where = tool ? placeOf3 : rootOf3;
-      if (!(tool || s.actors[by] && !packThings[id].home && !packThings[id].locked.tool) || !usedUp(s, id) || !entityActive(s, by)) continue;
-      const at = tool ? placeOf3(s, by) : by;
-      const inputs = consumes.map((kind) => itemCopies(kind).find((copy) => s.items[copy] && itemTypeMatches(kind, copy) && entityActive(s, copy) && where(s, copy) === at));
+      if (!packThings[by] || !usedUp(s, id) || !entityActive(s, by)) continue;
+      const at = placeOf3(s, by);
+      const inputs = consumes.map((kind) => itemCopies(kind).find((copy) => s.items[copy] && itemTypeMatches(kind, copy) && entityActive(s, copy) && placeOf3(s, copy) === at));
       if (inputs.some((copy) => !copy) || !tryBack(s, id, at)) continue;
       for (const copy of inputs) consume(s, copy);
       const used = inputs.map((copy) => the2(nameOf3(copy)));
-      log(`${tool ? capital2(the2(nameOf3(by))) : nameOf3(by)} turns ${used.join(" and ")} into ${the2(nameOf3(id))}.`, tool ? at : s.actors[by].place);
+      log(`${capital(the2(nameOf3(by)))} turns ${used.join(" and ")} into ${the2(nameOf3(id))}.`, at);
     }
   }
   function settleItemCycle(s, nameOf3, log) {
@@ -8386,7 +8386,7 @@
     settleItemMakers(s, nameOf3, log);
     for (const id of returnRawHome(s)) {
       const { home } = packThings[id];
-      log(`${capital2(the2(nameOf3(home)))} has ${the2(nameOf3(id))} again.`, home);
+      log(`${capital(the2(nameOf3(home)))} has ${the2(nameOf3(id))} again.`, home);
     }
     const events = itemEvents(s);
     if (!events.length) return;
@@ -8400,7 +8400,7 @@
         if (places2.includes(holder3) || !absent && present2 && entityActive(s, holder3)) continue;
         const to = places2[runHash(s, `recover:${id}:${s.turn}`) % places2.length];
         s.items[id].holder = to;
-        const text2 = `${capital2(the2(nameOf3(to)))} has ${the2(nameOf3(id))} back.`;
+        const text2 = `${capital(the2(nameOf3(to)))} has ${the2(nameOf3(id))} back.`;
         note(s, id, text2);
         log(text2, to);
       }
@@ -8408,7 +8408,7 @@
         const home = packThings[id].home;
         if (usedUp(s, id) || !entityActive(s, home) || !heldByAbsent(s, id))
           continue;
-        const text2 = `${capital2(the2(nameOf3(home)))} has ${the2(nameOf3(id))} back.`;
+        const text2 = `${capital(the2(nameOf3(home)))} has ${the2(nameOf3(id))} back.`;
         s.items[id].holder = home;
         note(s, id, text2);
         log(text2, home);
@@ -8432,7 +8432,7 @@
       if (!choices.length) continue;
       const to = choices[runHash(s, `kit:${kit.id}:${count}:${s.turn}:${id}`) % choices.length];
       left = left.filter((p) => p !== to);
-      const text2 = `${capital2(the2(nameOf3(home)))} no longer has ${the2(nameOf3(id))}.`;
+      const text2 = `${capital(the2(nameOf3(home)))} no longer has ${the2(nameOf3(id))}.`;
       s.items[id].holder = to;
       note(s, id, text2);
       log(text2, home);
@@ -9910,7 +9910,7 @@
     }
     actor.place = to;
   }
-  function settleStops(s, { distance, arrive: arrive2 }) {
+  function settleStops(s, { arrive: arrive2, home = (id) => homeOf2(id, s) }) {
     const present2 = Object.keys(s.actors).sort().filter((id) => humanPresent(s, id));
     const seen = new Set(present2.map((id) => s.actors[id].place));
     const caller = calledTravelers(s)[0];
@@ -9922,17 +9922,12 @@
       );
       if (!stopsOf(id) || !a || !entityActive(s, id) || a.sleeping || seen.has(a.place) || waiting || (s.standoffs || []).some((c) => Object.hasOwn(c.resolve || {}, id)))
         continue;
-      let to = null, best = Infinity;
-      for (const stop of stopsOf(id)) {
-        if (!entityActive(s, stop)) continue;
-        const moves = distance(caller, stop) ?? Infinity;
-        if (to === null || moves < best) [to, best] = [stop, moves];
-      }
-      to ??= "pond";
+      const to = entityActive(s, home(caller)) && home(caller) || "pond";
       if (to === a.place) continue;
       relocateActor(s, id, to);
       if (seen.has(to)) arrive2(id, to);
     }
+    return seen.has(s.actors.listener?.place);
   }
 
   // v2/card-game/pack-toggle.mjs
@@ -10412,28 +10407,6 @@
     }
     return found;
   })();
-  function movesTo(world, actor, to) {
-    const from = world.actors[actor].place;
-    const steps = /* @__PURE__ */ new Map([[from, 0]]), came = /* @__PURE__ */ new Map(), queue = [from];
-    for (let i = 0; i < queue.length; i++) {
-      const here = queue[i];
-      if (here === to) return steps.get(here);
-      const projected = {
-        ...world,
-        actors: {
-          ...world.actors,
-          [actor]: { ...world.actors[actor], place: here }
-        }
-      };
-      for (const next of exits(projected, here, actor, came.get(here) ?? null))
-        if (!steps.has(next)) {
-          steps.set(next, steps.get(here) + 1);
-          came.set(next, here);
-          queue.push(next);
-        }
-    }
-    return null;
-  }
   function reachable(s, actor, within = null) {
     const from = s.actors[actor].place, seen = /* @__PURE__ */ new Set([from]), queue = [from], sails = controlledByHuman(s, actor) || !wanders(s, actor) || homeless(s, actor);
     for (let i = 0; i < queue.length; i++)
@@ -10520,10 +10493,7 @@
 
   // v2/card-game/world/fool-journey.mjs
   var FOOL_INVITATION = "Enter a place new to you with empty hands.";
-  var FOOL_PATHS = {
-    "arcanum-1": "The Magician \xB7 Open a locked box",
-    "arcanum-2": "The High Priestess \xB7 Hear three residents\u2019 wants"
-  };
+  var FOOL_PATHS = ["arcanum-1", "arcanum-2"];
   function emptyCrossing(before, after, traveler, entry) {
     if (!entry || entry.generated || entry.kind !== "action" || entry.actorId !== traveler) return false;
     const to = entry.verb === "move" ? entry.targetId : entry.verb === "accompany" && entry.accepted ? entry.destinationId : null;
@@ -10550,7 +10520,7 @@
   function validJourney(world, record9) {
     const favor = record9.firstFavor;
     if (favor !== void 0 && (!favor || !Object.hasOwn(world.actors, favor.resident) || Object.keys(favor).some((key2) => !["resident", "item"].includes(key2)) || favor.item !== void 0 && !Object.hasOwn(world.items, favor.item))) return false;
-    return (record9.foolAt === void 0 || record9.foolAt === null || Object.hasOwn(places, record9.foolAt)) && (record9.foolPath === void 0 || Boolean(record9.foolAt) && Object.hasOwn(FOOL_PATHS, record9.foolPath));
+    return (record9.foolAt === void 0 || record9.foolAt === null || Object.hasOwn(places, record9.foolAt)) && (record9.foolPath === void 0 || Boolean(record9.foolAt) && FOOL_PATHS.includes(record9.foolPath));
   }
 
   // v2/card-game/world/home.mjs
@@ -10926,15 +10896,16 @@
       consequence: true,
       ...detail
     });
-    if (Object.hasOwn(FOOL_PATHS, index)) {
-      if (!pathChoices(s, traveler).includes(index)) return false;
-      const next = place(s, traveler, makeSlot(s, traveler, index, "up"));
-      record9.spread = [...record9.spread || [], next];
-      record9.need = [index];
-      record9.foolPath = index;
+    if (slot?.choice) {
+      const id2 = slot.card;
+      const next = makeSlot(s, traveler, id2, "up");
+      if (!next) return false;
+      record9.spread = [...record9.spread.filter((other) => !other.choice), place(s, traveler, next)];
+      record9.need = [id2];
+      record9.foolPath = id2;
       delete record9.sale;
-      collect(a, [index]);
-      act(`${nameOf2(traveler)} follows ${nameOf2(index)}.`);
+      collect(a, [id2]);
+      act(`${nameOf2(traveler)} takes ${nameOf2(id2)}.`);
       return true;
     }
     if (index === "offer") {
@@ -10968,6 +10939,17 @@
   function leave(record9, slot) {
     record9.spread = record9.spread.filter((other) => other !== slot);
     if (!record9.spread.length) delete record9.spread;
+  }
+  function laySpread(s, traveler, tell2) {
+    const record9 = recordFor(s, traveler);
+    const choices = pathChoices(s, traveler).map((id) => makeSlot(s, traveler, id, "up")).filter(Boolean);
+    if (!choices.length || (record9.spread || []).length + choices.length > MAX_HELD) return false;
+    record9.spread = [
+      ...record9.spread || [],
+      ...choices.map((slot) => ({ ...place(s, traveler, slot), choice: true }))
+    ];
+    tell2(`${nameOf2(LISTENER)} lays out a spread for ${nameOf2(traveler)}.`);
+    return true;
   }
   function visit(s, traveler, talk, tell2) {
     const record9 = recordFor(s, traveler);
@@ -11046,16 +11028,22 @@
       face: slot.face,
       ...slot === first && slot.face === "down" ? { turnable: true } : {},
       ...slot.bonus ? { bonus: true } : {},
+      ...slot.choice ? { choice: true } : {},
       binding: slotBinding(s, slot, traveler)
     }));
   }
   function pathChoices(s, actor) {
-    const person = s.actors[actor], record9 = person.arcana;
-    if (!record9?.foolAt || record9.foolPath || record9.paid || record9.offer || record9.need?.length || slotsUsed(person) >= MAX_HELD || arcanaLevel(s, actor) !== 1) return [];
-    return Object.keys(FOOL_PATHS).filter((id) => cardOf(id) && dealable(s, cardOf(id), actor));
+    const person = s.actors[actor];
+    if (!pathOwed(s, actor) || slotsUsed(person) >= MAX_HELD) return [];
+    return FOOL_PATHS.filter((id) => cardOf(id) && dealable(s, cardOf(id), actor));
   }
   function tarotActions(s, actor, offer2) {
-    const actions = spreadOf(s, actor).map(({ card, face, index, turnable }) => {
+    const actions = spreadOf(s, actor).map(({ card, face, index, turnable, choice }) => {
+      if (choice) {
+        const text3 = `${nameOf2(actor)} takes ${nameOf2(card)}.`;
+        const action2 = offer2("accept", actor, null, null, text3, []);
+        return { ...action2, tarot: index, take: true, label: `Take ${nameOf2(card)}`, key: `${action2.key}:tarot:${index}:take` };
+      }
       if (turnable) {
         const text3 = `${nameOf2(actor)} turns over the face-down card.`;
         const action2 = offer2("accept", actor, null, null, text3, []);
@@ -11071,11 +11059,6 @@
         key: `${action.key}:tarot:${index}:${card}`
       };
     });
-    for (const card of pathChoices(s, actor)) {
-      const text2 = `${nameOf2(actor)} follows ${nameOf2(card)}.`;
-      const choice = offer2("accept", actor, null, null, text2, [actor]);
-      actions.push({ ...choice, tarot: card, label: FOOL_PATHS[card], key: `${choice.key}:tarot:${card}` });
-    }
     const pending = listenerOffer(s, actor);
     if (pending?.ready) {
       const text2 = listenerAcceptLine(actor, pending.kind);
@@ -11088,7 +11071,7 @@
   function discardTarot(s, traveler, index) {
     const record9 = s.actors[traveler]?.arcana;
     const slot = record9?.spread?.[index];
-    if (!slot || slot.face === "reward" || slot === firstFoolSlot(s, traveler)) return;
+    if (!slot || slot.face === "reward" || slot.choice || slot === firstFoolSlot(s, traveler)) return;
     leave(record9, slot);
     if (slot.card === record9.foolPath && record9.level === 1 && record9.need?.includes(slot.card)) {
       delete record9.need;
@@ -11105,7 +11088,7 @@
   function settleSlots(s, traveler) {
     const record9 = s.actors[traveler].arcana;
     for (const slot of [...record9?.spread || []]) {
-      if (["down", "reward"].includes(slot.face)) continue;
+      if (["down", "reward"].includes(slot.face) || slot.choice) continue;
       const binding = slotBinding(s, slot, traveler);
       if (!binding) {
         leave(record9, slot);
@@ -11147,7 +11130,7 @@
           });
         }
         for (const slot of record9?.spread || []) {
-          if (["down", "reward"].includes(slot.face)) continue;
+          if (["down", "reward"].includes(slot.face) || slot.choice) continue;
           const binding = slotBinding(s, slot, traveler);
           if (!binding) continue;
           for (const c of resolve(slotCard(slot).proof.flatMap(didsIn), binding))
@@ -11171,7 +11154,7 @@
         events.price.listenerEvent = { kind: "offer", offer: "spread" };
       }
       const person = s.actors[traveler], record9 = person.arcana;
-      if (record9?.foolAt && !record9.foolPath && record9.level === 1 && !record9.sale && !record9.need && slotsUsed(person) < MAX_HELD && !pathChoices(s, traveler).length && nextSpread(s, traveler).length)
+      if (record9?.foolAt && !record9.foolPath && record9.level === 1 && !record9.sale && !record9.need && !choosing(person) && slotsUsed(person) < MAX_HELD && !pathChoices(s, traveler).length && nextSpread(s, traveler).length)
         record9.sale = true;
       settleSlots(s, traveler);
       const tell2 = (text2, detail) => say?.(text2, {
@@ -11183,8 +11166,10 @@
         ...detail
       });
       if (unlocks(s, traveler)) turnOver(s, traveler);
+      else if (events?.visit && called(s, traveler) && pathChoices(s, traveler).length) laySpread(s, traveler, tell2);
       else if (events?.visit && called(s, traveler))
         visit(s, traveler, events.visit, tell2);
+      if (record9?.dreamt && !levelDue(s, traveler)) delete record9.dreamt;
     }
     return s;
   }
@@ -11196,8 +11181,8 @@
     if (!plainObject(slot)) return false;
     const card = cardOf(slot.card);
     if (!card || !Object.keys(slot).every(
-      (key2) => ["base", "bind", "bonus", "card", "done", "face", "scale"].includes(key2)
-    ) || !["up", "down", "locked", "reward"].includes(slot.face) || slot.bonus !== void 0 && !(slot.bonus === true && ["up", "reward"].includes(slot.face)) || slot.done !== void 0 && !(slot.done === true && ["down", "reward"].includes(slot.face)) || slot.scale !== void 0 && ![2, 3].includes(slot.scale))
+      (key2) => ["base", "bind", "bonus", "card", "choice", "done", "face", "scale"].includes(key2)
+    ) || !["up", "down", "locked", "reward"].includes(slot.face) || slot.bonus !== void 0 && !(slot.bonus === true && ["up", "reward"].includes(slot.face)) || slot.choice !== void 0 && !(slot.choice === true && slot.face === "up" && !slot.bonus && FOOL_PATHS.includes(slot.card)) || slot.done !== void 0 && !(slot.done === true && ["down", "reward"].includes(slot.face)) || slot.scale !== void 0 && ![2, 3].includes(slot.scale))
       return false;
     const roles = (card.roles || []).map((role) => role.name).sort();
     if (roles.length ? !plainObject(slot.bind) || Object.keys(slot.bind).sort().join() !== roles.join() || !Object.values(slot.bind).every((id) => typeof id === "string" && id) : slot.bind !== void 0)
@@ -11244,12 +11229,12 @@
             record9.done = record9.done.filter((id) => id !== slot.card);
             if (!record9.done.length) delete record9.done;
           }
-        } else if (slot.face === "up" && !needed2.includes(slot.card))
+        } else if (slot.face === "up" && !slot.choice && !needed2.includes(slot.card))
           slot.bonus = true;
       }
       if (record9.spread !== void 0 && !validSpread(record9.spread))
         delete record9.spread;
-      const revealed2 = (record9.spread || []).filter((slot) => slot.face === "up").map((slot) => slot.card);
+      const revealed2 = (record9.spread || []).filter((slot) => slot.face === "up" && !slot.choice).map((slot) => slot.card);
       if (revealed2.length) collect(actor, revealed2);
       if (record9.need !== void 0 && !validNeed(record9.need))
         delete record9.need;
@@ -11257,6 +11242,7 @@
         delete record9.done;
       if (record9.sale !== void 0 && record9.sale !== true) delete record9.sale;
       if (record9.paid !== void 0 && record9.paid !== true) delete record9.paid;
+      if (record9.dreamt !== void 0 && record9.dreamt !== true) delete record9.dreamt;
       if (!validOffer(record9)) delete record9.offer;
       if (record9.paid && !record9.offer && places[s.actors[LISTENER]?.place])
         record9.offer = s.actors[LISTENER].place;
@@ -11278,6 +11264,7 @@
           "calls",
           "did",
           "done",
+          "dreamt",
           "level",
           "need",
           "offer",
@@ -11286,7 +11273,7 @@
           "sale",
           "spread"
         ].includes(key2)
-      ) && (record9.calls === void 0 || Number.isSafeInteger(record9.calls) && record9.calls >= 1 && record9.calls <= CALLS) && (record9.callers === void 0 || validList(record9.callers) && record9.callers.length >= 1 && record9.callers.length <= (record9.calls ?? 0)) && (record9.sale === void 0 || record9.sale === true) && (record9.paid === void 0 || record9.paid === true) && (record9.level === void 0 || validLevel(record9.level)) && (record9.spread === void 0 || validSpread(record9.spread)) && (record9.need === void 0 || validNeed(record9.need)) && (record9.done === void 0 || validDone(record9.done)) && validJourney(s, record9) && validOffer(record9) && validList(record9.did) && validList(record9.proved);
+      ) && (record9.calls === void 0 || Number.isSafeInteger(record9.calls) && record9.calls >= 1 && record9.calls <= CALLS) && (record9.callers === void 0 || validList(record9.callers) && record9.callers.length >= 1 && record9.callers.length <= (record9.calls ?? 0)) && (record9.sale === void 0 || record9.sale === true) && (record9.paid === void 0 || record9.paid === true) && (record9.dreamt === void 0 || record9.dreamt === true) && (record9.level === void 0 || validLevel(record9.level)) && (record9.spread === void 0 || validSpread(record9.spread)) && (record9.need === void 0 || validNeed(record9.need)) && (record9.done === void 0 || validDone(record9.done)) && validJourney(s, record9) && validOffer(record9) && validList(record9.did) && validList(record9.proved);
     });
   }
   var validOffer = (record9) => record9.offer === void 0 || typeof record9.offer === "string" && Object.hasOwn(places, record9.offer) && (record9.paid === true || (record9.level ?? record9.proved?.length) === 0 && !(Array.isArray(record9.spread) && record9.spread.some((slot) => slot.card === STARTER)));
@@ -11666,12 +11653,6 @@
         if (key2 === id || value === id) delete map[key2];
     s.peaceUntil[id] = s.turn + 3;
   }
-  function leaveStandoff(s, c, id) {
-    leaveBattle(s, c, id);
-    const over = fightersOf(c).length < 2;
-    if (over) closeStandoff(s, c);
-    return over;
-  }
   var fightsHere = (s, c, id) => [c.challenger, c.defender].includes(id) || !avoidsStandoffs(id) && !safeAtHome(s, id);
   var DEFEATS_TO_SEND_HOME = 3;
   function defeatInStandoff(s, c, winner, loser, here, { transfer: transfer2, remember: remember4, routeBetween: routeBetween3 = routeBetween }) {
@@ -11743,38 +11724,6 @@
         );
       }
     }
-  }
-
-  // v2/card-game/world/bow.mjs
-  var the4 = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
-  var capital3 = (text2) => text2[0].toUpperCase() + text2.slice(1);
-  function strikeWords(weapon, actor, other) {
-    if (weapon === "spear") return { text: `${actor} pierces ${other} with the spear.`, label: "Pierce" };
-    if (weapon === "bow") return { text: `${actor} looses an arrow at ${other}.`, label: "Shoot" };
-    return { text: `${actor} attacks ${other}.` };
-  }
-  function unstring(s, id, to) {
-    const [bow] = packThings[id].locked?.consumes ?? [];
-    useUp(s, id, packThings[id].holder);
-    if (bow) bringBack(s, bow, to);
-    return packThings[id].locked?.consumes.slice(1) ?? [];
-  }
-  function arrowDeath(s, c, actor, hit, nameOf3) {
-    const a = s.actors[hit], strung2 = heldItem(s, actor);
-    if (!a || a.fate || holdsFate(s, hit, "death")) return null;
-    const level = levelOf(s, hit);
-    (a.curses ??= {}).death = { by: actor, turn: s.turn };
-    (a.fateCards ??= {}).death = s.turn;
-    a.doom = { by: actor, turn: s.turn, tier: levelTier(level).rank, level, card: strung2 };
-    const snapped = unstring(s, strung2, actor).map((id) => ` ${capital3(the4(nameOf3(id)))} snaps.`).join("");
-    const ends = leaveStandoff(s, c, hit) ? " The battle ends." : "";
-    return {
-      text: ` The arrow finds its mark. Death is owed.${snapped}${ends}`,
-      outcome: "yield",
-      lossCount: s.defeats?.[hit] || 0,
-      droppedItemIds: [],
-      to: null
-    };
   }
 
   // v2/card-game/world.mjs
@@ -12228,9 +12177,10 @@
           )
         );
         if (!sanctuaries.includes(here)) {
-          const { text: text2, label } = strikeWords(activeWeapon(s, actor), nameOf2(actor), nameOf2(other));
+          const armed = activeWeapon(s, actor) === "spear";
+          const text2 = armed ? `${nameOf2(actor)} pierces ${nameOf2(other)} with the spear.` : `${nameOf2(actor)} attacks ${nameOf2(other)}.`;
           const attack = offer("attack", actor, null, other, text2, [other]);
-          if (label) attack.label = label;
+          if (armed) attack.label = "Pierce";
           out.push(attack);
         }
       } else if (!safeAtHome(s, other) && !avoidsStandoffs(other) && !conflict && !standoffFor(s, other) && s.peaceUntil[actor] <= s.turn && s.peaceUntil[other] <= s.turn) {
@@ -12911,19 +12861,19 @@
         (conflict.covering ??= {})[a.actor] = a.target;
         break;
       case "attack": {
-        const weapon = activeWeapon(s, a.actor), bow = weapon === "bow";
-        const guard = !bow && fightersOf(conflict).find(
+        const guard = fightersOf(conflict).find(
           (id) => id !== a.actor && conflict.covering?.[id] === a.target
         );
         const hit = guard || a.target;
         guestHarmed(s, a.actor, hit, here);
-        const pierce = weapon === "spear";
-        const guarded = conflict.guarding[hit] && !bow;
+        const pierce = activeWeapon(s, a.actor) === "spear";
+        const guarded = conflict.guarding[hit] && !pierce;
         const damage = Math.max(
           1,
           strikeDamage(s, a.actor, hit) + Number(pierce) - Number(guarded)
         );
         const resolveBefore = conflict.resolve[hit];
+        if (pierce && conflict.guarding[hit]) text2 += " The spear passes through the brace.";
         conflict.guarding[hit] = false;
         conflict.struck[a.actor] = true;
         (conflict.hitBy ??= {})[hit] = a.actor;
@@ -12932,7 +12882,7 @@
         combat = {
           ...guard ? { targetId: guard, coveredId: a.target } : {},
           damage,
-          ...weapon ? { weapon } : {},
+          ...pierce ? { weapon: "spear" } : {},
           guarded,
           resolveBefore,
           resolveAfter: conflict.resolve[hit],
@@ -12940,7 +12890,7 @@
           lossCount: s.defeats?.[hit] || 0
         };
         if (conflict.resolve[hit] === 0) {
-          const defeat = bow && arrowDeath(s, conflict, a.actor, hit, nameOf2) || defeatInStandoff2(s, conflict, a.actor, hit, here);
+          const defeat = defeatInStandoff2(s, conflict, a.actor, hit, here);
           text2 += defeat.text;
           Object.assign(combat, {
             outcome: defeat.outcome,
@@ -13600,14 +13550,14 @@
       next.items.bell.ringing = Math.max(0, next.items.bell.ringing - 1);
     const cast = [actor, respondent, ...residents2].filter(Boolean);
     residentRound(next, [...cast, ...lightPlays(next, round2, cast)]);
-    settleStops(next, {
-      distance: (traveler, to) => movesTo(next, traveler, to),
+    const stops = () => settleStops(next, {
       arrive: (id, to) => addLog(next, "World", `${nameOf2(id)} arrives.`, {
         kind: "narration",
         actorId: id,
         locationId: to
       })
     });
+    stops();
     if (unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
     const worldLine = (text2, locationId) => addLog(next, "World", text2, { kind: "narration", locationId });
     if (exact.kind === "wait" && !exact.sleep)
@@ -13641,6 +13591,7 @@
         { locationId: reflectionSource }
       );
     wakeSleepers(next, s, voyages);
+    if (stops() && unmetAt(next, next.actors[currentActor(next)]?.place)) meetCast(next);
     settleItemCycle(next, nameOf2, worldLine);
     reviseStalledWants(
       next,

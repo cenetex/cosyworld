@@ -39,7 +39,7 @@ const ITEM_MAKERS_SINCE = 329;
 export const FORM_CURSES_SINCE = 339;
 export const WEAVERS_SINCE = 340;
 const HEIRLOOMS_SINCE = 333;
-const BOW_SINCE = 347;
+const BOW_SINCE = 348;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
   "greek-olive-press": "greek-story-aristophanes-acharnians-first",
