@@ -1,4 +1,5 @@
 export const OBSERVATORY = "elysium-observatory";
+export const MAX_FRONTIER_ROOM = 99;
 export const sightingStones = ["outer", "middle", "inner"].map(
   (ring) => `elysium-ring-${ring}`,
 );
@@ -34,6 +35,43 @@ export function companionPrime(product, limit) {
   for (let next = product + 1; next <= limit; next++)
     if (prime(next)) return next;
   return null;
+}
+
+function frontierGraph() {
+  const numbers = new Set(), primes = new Set([2, 3, 5, 7]);
+  const products = [], primeParents = new Map();
+  for (let number = 10; number <= MAX_FRONTIER_ROOM; number++) {
+    let remainder = number, factors = 0;
+    for (const prime of primes) {
+      while (remainder % prime === 0) {
+        remainder /= prime;
+        factors++;
+      }
+    }
+    if (remainder !== 1 || factors < 2 || factors > 3) continue;
+    numbers.add(number);
+    products.push(number);
+    const nextPrime = companionPrime(number, MAX_FRONTIER_ROOM);
+    if (nextPrime !== null) {
+      primes.add(nextPrime);
+      numbers.add(nextPrime);
+      if (!primeParents.has(nextPrime)) primeParents.set(nextPrime, number);
+    }
+  }
+  return { numbers, products, primeParents };
+}
+
+export const frontierLayout = frontierGraph();
+const { numbers, products } = frontierLayout;
+
+export function previousFrontierProduct(number) {
+  const index = products.indexOf(number);
+  return index === -1 ? null : (products[index - 1] ?? 9);
+}
+
+export function frontierEntityRoom(id) {
+  const match = /^elysium-(?:void|frontier-resident|frontier-relic)-(\d{3})$/u.exec(id);
+  return match && numbers.has(Number(match[1])) ? voidRoom(Number(match[1])) : null;
 }
 
 const discovery = (world, number) => world.elysiumFrontier?.[voidRoom(number)];

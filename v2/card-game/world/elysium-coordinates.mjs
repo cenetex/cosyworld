@@ -1,9 +1,9 @@
 import models from "../elysium-coordinate-models.json" with { type: "json" };
 import { packDefinition } from "../pack-registry.mjs";
 import { runHash } from "../pack-rules.mjs";
-import { MAX_FRONTIER_ROOM, frontierEntityRoom, previousFrontierProduct } from "./elysium-frontier-content.mjs";
 import {
-  OBSERVATORY, canOpenProduct, companionPrime, sightingProduct,
+  MAX_FRONTIER_ROOM, OBSERVATORY, canOpenProduct, companionPrime,
+  frontierEntityRoom, previousFrontierProduct, sightingProduct,
   sightingStones as stones, validElysiumFrontier, voidNumber as numberOf,
   voidRoom, voidRoomOpen,
 } from "./elysium-frontier.mjs";

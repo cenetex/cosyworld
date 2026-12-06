@@ -22,6 +22,7 @@ const painted = new Set([
   "keeper",
   "greek-tiresias",
   "greek-colonus-keeper",
+  ...Object.keys(packPeople).filter((id) => id.startsWith("elysium-frontier-resident-")),
   ...roster.identities
     .filter((identity) => identity.presentation !== "backdrop")
     .flatMap((identity) => identity.actorIds),

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createWorld, places } from "../v2/card-game/world.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
-import { frontierEntityRoom } from "../v2/card-game/world/elysium-frontier-content.mjs";
+import { frontierEntityRoom } from "../v2/card-game/world/elysium-frontier.mjs";
 import before from "./fixtures/place-backdrops.json" with { type: "json" };
 
 const mounted = (catalog) =>
