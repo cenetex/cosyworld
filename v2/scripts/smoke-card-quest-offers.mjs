@@ -364,7 +364,7 @@ try {
 
     {
       let called = decodeSave(encodeSave(journey.met));
-      called.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+      called.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
       called = play(
         called,
         legalActions(called).find((a) => a.kind === "wait" && !a.sleep && !a.guards),
