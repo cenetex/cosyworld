@@ -13,6 +13,8 @@ const auditedFacing = (facing) => Object.entries(audited.facings ?? {})
   .filter(([, value]) => value === facing).map(([file]) => file);
 const groups = {
   right: [
+    "assets/elysium/coordinate-021.webp",
+    "assets/elysium/coordinate-008.webp",
     ...auditedFacing("right"),
     ...playerShadeAssets,
     ...[
@@ -61,6 +63,7 @@ const groups = {
     ),
   ],
   left: [
+    "assets/elysium/coordinate-013.webp",
     ...auditedFacing("left"),
     ...antigoneEpicAssets,
     ...oedipusPoseAssets,
@@ -208,6 +211,7 @@ const groups = {
     ].map((name) => `assets/greek-drama/open-door-${name}.webp`),
   ],
   front: [
+    "assets/elysium/coordinate-019.webp",
     ...auditedFacing("front"),
     ...castCombatFacings("front"),
     "assets/fates/avatars/blind.webp",
@@ -219,6 +223,12 @@ const groups = {
     "assets/ratiradio/rati.webp",
     "assets/ratiradio/raven.webp",
     "assets/elysium/resident.png",
+    "assets/elysium/resident-002.webp",
+    "assets/elysium/resident-003.webp",
+    "assets/elysium/resident-004.webp",
+    "assets/elysium/resident-005.webp",
+    "assets/elysium/resident-006.webp",
+    "assets/elysium/resident-007.webp",
     "assets/greek-drama/patroclus.png",
     "assets/greek-drama/patroclus-bread.png",
     "assets/sleep/residents/greek-patroclus-sleeping.png",
