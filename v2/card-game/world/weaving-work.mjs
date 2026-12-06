@@ -27,6 +27,24 @@ function bowWork(s) {
 const goal = (s, kind, target) =>
   ({ kind, target, since: s.turn, refusals: 0, from: WEAVING_WANT });
 
+export function isWeavingTool(actor, item) {
+  return packThings[makerOutputs().get(actor)]?.locked.tool === item;
+}
+
+export function wantsWeavingTool(s, actor, item) {
+  return isWeavingTool(actor, item) && weavingWorkOpen(s, makerOutputs().get(actor));
+}
+
+export function validWeavingWant(actor, want) {
+  if (want.step || want.lit !== undefined || want.story) return false;
+  if (actor === ODYSSEUS)
+    return (want.kind === "item" && want.target === BOWSTRING) ||
+      (want.kind === "person" && want.target === packThings[BOWSTRING].locked.by);
+  const recipe = packThings[makerOutputs().get(actor)]?.locked;
+  return want.kind === "item" && Boolean(recipe &&
+    (want.target === recipe.tool || recipe.consumes.includes(want.target)));
+}
+
 export function weavingGoal(s, actor) {
   const output = makerOutputs().get(actor);
   if (output && weavingWorkOpen(s, output)) {

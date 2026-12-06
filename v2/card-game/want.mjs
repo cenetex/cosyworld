@@ -34,9 +34,9 @@ import { settleCurses } from "./world/fate-cards.mjs";
 import { crownWant, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
 import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
-import { weavingActors, weavingGoal, weavingWant } from "./world/weaving-work.mjs";
+import { isWeavingTool, validWeavingWant, weavingActors, weavingGoal, weavingWant } from "./world/weaving-work.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
-import { homeOf } from "./resident-home.mjs";
+import { homeOf, keepsHome } from "./resident-home.mjs";
 import {
   arcanaLevel,
   countResidentQuest,
@@ -202,6 +202,13 @@ export function settleWeavingWants(s) {
     const a = s.actors[id];
     if (!a || controlledByHuman(s, id)) continue;
     const current = a.want, next = weavingGoal(s, id);
+    const ordinary = weavingWant(current) ? a.under?.[0] : current;
+    const authored = ordinary && authoredWant(id);
+    if (next && authored && isWeavingTool(id, next.target) && keepsHome(s, id) &&
+      sameQuest(heldWant(s, authored), ordinary)) {
+      if (weavingWant(current)) releaseQuest(a, current);
+      continue;
+    }
     if (weavingWant(current)) {
       if (!next) releaseQuest(a, current);
       else if (!sameQuest(current, next)) {
@@ -1178,7 +1185,7 @@ function validQuest(s, id, w) {
           (w.from === undefined ? 0 : 1) &&
       (w.from === undefined ||
         (typeof w.from === "string" && OFFER_FROM.test(w.from) &&
-          (!weavingWant(w) || weavingActors().includes(id)))) &&
+          (!weavingWant(w) || validWeavingWant(id, w)))) &&
       (w.step === undefined || validStep(s, w, id)) &&
       (w.lit === undefined ||
         (w.kind === "item" && typeof w.lit === "boolean") ||

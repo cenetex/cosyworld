@@ -19,7 +19,7 @@ import { routeBetween as routeBetweenDefault } from "./routing.mjs";
 import { keptByOffice, officePrice } from "./watch.mjs";
 import { claimsOffice } from "./office.mjs";
 import { claimsHeirloom } from "./heirloom.mjs";
-import { keepsWeavingInput, weavingDelivery } from "./weaving-work.mjs";
+import { keepsWeavingInput, wantsWeavingTool, weavingDelivery } from "./weaving-work.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -97,7 +97,7 @@ export function canTrade(s, actor, give, receive, known = readKnownActors) {
 function giftWilling(s, item, recipient) {
   return (
     controlledByHuman(s, recipient) ||
-    needed(s, recipient, item) || wantsWeavingSupply(s, recipient, item) ||
+    needed(s, recipient, item) || wantsWeavingSupply(s, recipient, item) || wantsWeavingTool(s, recipient, item) ||
     claimsOffice(s, recipient, item) ||
     claimsHeirloom(s, recipient, item) ||
     valueOf(s, recipient, item) >= 2

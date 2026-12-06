@@ -4,6 +4,7 @@ import { packThings } from "../v2/card-game/pack-registry.mjs";
 import { settleWeavingWants } from "../v2/card-game/want.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, plan, play } from "../v2/card-game/world.mjs";
 import { weavingWant } from "../v2/card-game/world/weaving-work.mjs";
+import { expects } from "../v2/card-game/world/social.mjs";
 import { dwellRule } from "../v2/card-game/world/dwell.mjs";
 
 const LOOM = "greek-loom", WOOL = "greek-wool-fillets", STRING = "greek-bowstring";
@@ -32,6 +33,7 @@ describe("resident weaving plans", () => {
       s.items[LOOM].holder = "vale";
       s.items[WOOL].holder = PHERAE;
       s.actors[maker].place = PAGASAE;
+      s.actors[maker].want = null;
       settleWeavingWants(s);
       expect(s.actors[maker].want).toMatchObject({ kind: "item", target: LOOM });
       s.actors.vale.place = PAGASAE;
@@ -48,6 +50,19 @@ describe("resident weaving plans", () => {
       expect(weavingWant(s.actors[maker].want)).toBe(false);
     },
   );
+
+  it("keeps an anchored maker's story want while accepting delivery of the Loom", () => {
+    const s = start(), rope = "willows-rope", maker = packThings[rope].locked.by;
+    useUp(s, rope, packThings[rope].holder);
+    settleWeavingWants(s);
+    expect(s.actors[maker].want).toMatchObject({ kind: "item", target: "greek-heralds-wand" });
+    expect(s.actors[maker].under).toBeUndefined();
+    expect(expects(s, { kind: "give", actor: "vale", target: maker, item: LOOM })).toBe(true);
+    s.items[LOOM].holder = maker;
+    settleWeavingWants(s);
+    expect(s.actors[maker].want).toMatchObject({ kind: "item", target: WOOL });
+    expect(s.actors[maker].under).toMatchObject([{ kind: "item", target: "greek-heralds-wand" }]);
+  });
 
   it("lets the mobile weaver fetch Wool offstage and return to a Loom", () => {
     const previous = dwellRule.on;
