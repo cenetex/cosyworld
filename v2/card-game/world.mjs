@@ -2140,13 +2140,14 @@ function readPlan(s, actor) {
     );
   if (landing) return { action: landing };
   if (awayAvatar(s, actor) && !standoffFor(s, actor)) return awayPlan(s, actor);
-  const selected = wantPlan(s, actor);
+  const actions = plannedActions(s, actor);
+  const selected = wantPlan(s, actor, actions);
   if (levelReturnHome(s, actor)) return selected;
   return reconsiderPlan(
     s,
     actor,
     selected,
-    plannedActions(s, actor).filter(
+    actions.filter(
       (a) =>
         a.key === selected.action.key ||
         !["trade", "give"].includes(a.kind) ||
@@ -2263,8 +2264,7 @@ function stepToward(s, actor, target, reads = planningReadsFor(s)) {
   };
 }
 // Pursue the want with the fixed verbs: go there, then ask, trade, threaten.
-function wantPlan(s, actor) {
-  const acts = plannedActions(s, actor);
+function wantPlan(s, actor, acts = plannedActions(s, actor)) {
   const find = (kind, test = () => true) =>
     acts.find((a) => a.kind === kind && test(a));
   const idle = () => ({ action: find("wait") || acts[0] });

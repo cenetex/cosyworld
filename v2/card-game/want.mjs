@@ -422,20 +422,24 @@ export function wantCandidates(
   const afield = (place) =>
     place !== a.place &&
     (roams ? within(place) : !world || api.worldOf(place) === world);
-  const sought = Object.entries(s.actors)
-    .filter(([id, other]) => id !== actor && !api.player?.(id) && other.want?.kind === "item")
-    .map(([, other]) => other.want);
+  const sought = new Set(
+    Object.entries(s.actors).flatMap(([id, other]) =>
+      id !== actor && other.want?.kind === "item" && !api.player?.(id)
+        ? wantedItems(other.want)
+        : [],
+    ),
+  );
   const free = Object.keys(s.items).filter((id) => {
     const owner = api.rootHolder(id);
     const person = Object.hasOwn(s.actors, owner);
     return (
-      entityActive(s, id) &&
       owner !== actor &&
       person &&
-      entityActive(s, owner) &&
       afield(s.actors[owner].place) &&
+      !sought.has(id) &&
+      entityActive(s, id) &&
+      entityActive(s, owner) &&
       !matchesWantedItem(s.actors[owner].want, id) &&
-      !sought.some((want) => matchesWantedItem(want, id)) &&
       api.valueOf(actor, id) > floor &&
       (wide || !api.obtainable || api.obtainable(actor, id))
     );
@@ -447,7 +451,7 @@ export function wantCandidates(
   const items = gated.length ? gated : free;
   // A place is wanted only while a route to it is open.
   const places = reach.filter((id) => wide || !a.visited.includes(id));
-  const known = new Set(knownActors(s));
+  const known = new Set(knownActors(s, !wide && !reach.length ? a.place : undefined));
   // A distant guide can become a mystery once someone outside the temple has met them.
   const people = Object.keys(s.actors).filter((id) => {
     const place = s.actors[id].place;
@@ -881,19 +885,20 @@ export function reviseStalledWants(s, actors, api, before = s) {
   for (const id of actors) {
     const want = wantOf(s, id);
     if (
+      want &&
+      (want.kind === "place" || want.kind === "person") &&
+      want.step?.verb !== "call" &&
       !api.player(id) &&
+      s.turn - stallStart(s, id, want, api) >= STALL_TURNS &&
       !accepted(s, id) &&
-      want?.step?.verb !== "call" &&
       (travels(id, s) || api.wanders?.(id)) &&
-      (want?.kind === "place"
+      (want.kind === "place"
         ? want.target !== s.actors[id].place &&
           !api.reachable(id).includes(want.target)
-        : want?.kind === "person" &&
-          (!entityActive(s, want.target) ||
-            (humanAvatarIds.includes(id) &&
-              s.actors[want.target].place !== s.actors[id].place &&
-              !api.reachable(id).includes(s.actors[want.target].place)))) &&
-      s.turn - stallStart(s, id, want, api) >= STALL_TURNS &&
+        : !entityActive(s, want.target) ||
+          (humanAvatarIds.includes(id) &&
+            s.actors[want.target].place !== s.actors[id].place &&
+            !api.reachable(id).includes(s.actors[want.target].place))) &&
       !asleep(s, id, want, api)
     )
       giveUp(s, id, api);
@@ -907,9 +912,9 @@ export function reviseStalledWants(s, actors, api, before = s) {
       !packPeople[id]?.watchItem &&
       !api.player(id) &&
       !humanAvatarIds.includes(id) &&
+      s.turn - stallStart(s, id, want, api) >= STALL_TURNS &&
       entityActive(s, id) &&
       !accepted(s, id) &&
-      s.turn - stallStart(s, id, want, api) >= STALL_TURNS &&
       !asleep(s, id, want, api)
     )
       giveUp(s, id, api);
