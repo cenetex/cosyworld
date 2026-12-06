@@ -15,7 +15,7 @@ import {
 
 function fixture(id) {
   const world = createWorld({ opening: false, packScopes: { "greek-drama": "full" } });
-  if (!world.actors[id]) world.actors[id] = structuredClone(world.actors["greek-ajax-odysseus"]);
+  if (!world.actors[id]) world.actors[id] = structuredClone(world.actors["greek-odysseus"]);
   world.items[heroBowItem].holder = id;
   chooseHeldItem(world, id, heroBowItem);
   return world;
@@ -78,7 +78,7 @@ describe("held hero bow art", () => {
   });
 
   it.each(bowIdentities)("stages $id's bow only until the item is released, preserving sleep", (identity) => {
-    const id = identity.actorIds[0], world = fixture(id);
+    const id = identity.actorIds.at(-1), world = fixture(id);
     expect(portrait(id, null, world)).toBe(`./${identity.reference}`);
     for (const pose of identity.poses)
       expect(combatPortrait(id, pose, portrait(id, null, world), "left")).toBe(`./${identity.files[pose]}`);
