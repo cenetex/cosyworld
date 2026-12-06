@@ -2286,6 +2286,11 @@ function wantPlan(s, actor) {
     );
     return answer(friend && find("intercept", (a) => a.target === friend));
   }
+  const exchange = watchExchange(s, actor, acts, expects, standoffFor);
+  if (exchange) return { action: exchange };
+  const met = (want?.kind === "person" && want.step?.verb !== "attack" && s.actors[want.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want.target)) ||
+    (want?.kind === "item" && want.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want)) === actor && s.actors[want.step.to]?.place === here && find("give", (a) => matchesWantedItem(want, a.item) && a.target === want.step.to && expects(s, a)));
+  if (met) return { action: met };
   const visit = scheduledVisit(s, actor);
   const levelHome = levelReturnHome(s, actor);
   if (levelHome) {
@@ -2308,13 +2313,7 @@ function wantPlan(s, actor) {
   const settled = dwelling(s, actor);
   const drift = () =>
     ranged && worldLife.on && !settled ? homeStep() : idle();
-  const met =
-    want?.kind === "person" &&
-    s.actors[want.target]?.place === here &&
-    find("talk", (a) => a.target === want.target);
-  const exchange = watchExchange(s, actor, acts, expects, standoffFor);
-  if (exchange) return { action: exchange };
-  if (!met && walksHome(s, actor)) return settled ? idle() : homeStep();
+  if (walksHome(s, actor)) return settled ? idle() : homeStep();
   const mealWant = watchDrink(s, actor) || want;
   const meal = acts.find((a) =>
     a.kind === "eat" &&
@@ -2324,7 +2323,7 @@ function wantPlan(s, actor) {
     (!mealWant.step.at || mealWant.step.at === here),
   );
   if (meal) return { action: meal };
-  if (visit && !met) {
+  if (visit) {
     if (here === visit || attending(s, actor)) return idle();
     const step = stepToward(s, actor, visit);
     if (step.action?.kind === "move" && !transportPlace(step.action.target)) return step;
@@ -2394,13 +2393,11 @@ function wantPlan(s, actor) {
   const item = nearbyWantedItem(s, actor, want),
     owner = rootHolder(s, item);
   if (owner === actor) {
-    if (want.step?.verb === "eat" && want.step.at && want.step.at !== here)
-      return go(want.step.at);
+    if (want.step?.verb === "give") return go(s.actors[want.step.to]?.place);
+    if (["eat", "bring"].includes(want.step?.verb) && want.step.at && want.step.at !== here) return go(want.step.at);
     if (want.lit === undefined) return idle();
     const cover = ids.find((id) => s.items[id].holder === item);
-    const fix = cover
-      ? find("take", (a) => a.item === cover)
-      : null;
+    const fix = cover ? find("take", (a) => a.item === cover) : null;
     return fix ? { action: fix } : idle();
   }
   if (itemPlace(s, item) !== here) return go(itemPlace(s, item));
@@ -2584,12 +2581,12 @@ export function play(
     startAttend(next, exact.target);
   // A box this play opened pays one XP, once per avatar per box (rules 133).
   creditOpened(s, next, actor);
+  const arrivedToAct = (id) => {
+    const w = next.actors[id]?.want;
+    return exact.kind === "accompany" && w && ((w.kind === "person" && w.step?.verb === "talk" && next.actors[w.target]?.place === next.actors[id].place) || (w.kind === "item" && w.step?.verb === "give" && rootHolder(next, nearbyWantedItem(next, id, w)) === id && next.actors[w.step.to]?.place === next.actors[id].place));
+  };
   for (const id of residents) {
-    if (
-      id === respondent || !active.includes(id) || controlledByHuman(next, id) ||
-      !entityActive(next, id)
-    )
-      continue;
+    if ((id === respondent && !arrivedToAct(id)) || !active.includes(id) || controlledByHuman(next, id) || !entityActive(next, id)) continue;
     // A sleeper makes no play unless a fight wakes it (rules 100).
     if (residentAsleep(next, id) && !standoffFor(next, id)) continue;
     wakeResident(next, id);

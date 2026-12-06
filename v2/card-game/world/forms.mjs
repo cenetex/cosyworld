@@ -4,6 +4,7 @@ import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { curseForm, turnForm } from "./fates.mjs";
 import { layFate } from "./fate-cards.mjs";
+import { crownFor, rivalries } from "./office.mjs";
 
 const tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
 const holds = (world, id, person, pose, index) =>
@@ -115,6 +116,8 @@ export function settleForms(s, nextWant) {
   }
   for (const [from, to, lays] of changes) {
     become(s, from, to);
-    if (lays && s.actors[to].gift) layFate(s, s.actors[to].gift, to, lays);
+    const house = lays && !s.actors[to].gift && rivalries().find((r) => r.members.some((m) => m === from || m === to));
+    const target = lays && (s.actors[to].gift || (house && crownFor(s, to, house)?.to));
+    if (target) layFate(s, target, to, lays);
   }
 }

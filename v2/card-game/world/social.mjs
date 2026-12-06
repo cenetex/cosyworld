@@ -16,6 +16,8 @@ import { homeOf } from "./home.mjs";
 import { carried as carriedItems, itemPlace, loadOf, rootHolder } from "./items.mjs";
 import { routeBetween as routeBetweenDefault } from "./routing.mjs";
 import { keptByOffice, officePrice } from "./watch.mjs";
+import { claimsOffice } from "./office.mjs";
+import { claimsHeirloom } from "./heirloom.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -92,6 +94,8 @@ function giftWilling(s, item, recipient) {
   return (
     controlledByHuman(s, recipient) ||
     needed(s, recipient, item) ||
+    claimsOffice(s, recipient, item) ||
+    claimsHeirloom(s, recipient, item) ||
     valueOf(s, recipient, item) >= 2
   );
 }
