@@ -1,5 +1,6 @@
-use super::{image_options::*, *};
+use super::{image::IMAGE_GENERATION_MAX_BYTES, image_options::*, *};
 use axum::{routing::post, Json, Router};
+use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine as _};
 use std::sync::Mutex;
 use tokio::net::TcpListener;
 
@@ -161,4 +162,89 @@ async fn invalid_image_options_and_references_fail_before_network() {
     .unwrap_err();
     assert_eq!(error.kind, AiFailureKind::Client);
     assert_eq!(error.attempts, 0);
+}
+
+#[tokio::test]
+async fn keyed_image_request_uses_the_registered_image_generation_capability() {
+    const PNG_1X1: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    let request_body = Arc::new(Mutex::new(None::<Value>));
+    let captured = Arc::clone(&request_body);
+    let app = Router::new().route(
+        "/images",
+        post(move |Json(body): Json<Value>| {
+            let captured = Arc::clone(&captured);
+            async move {
+                *captured.lock().expect("capture keyed image request") = Some(body);
+                Json(json!({
+                    "model": "provider/journal-painter-v1",
+                    "data": [{ "b64_json": PNG_1X1 }]
+                }))
+            }
+        }),
+    );
+    let listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind keyed image gateway test server");
+    let address = listener.local_addr().expect("keyed image gateway address");
+    let server = tokio::spawn(async move {
+        let _ = axum::serve(listener, app).await;
+    });
+    let registry = CapabilityRegistrySnapshot::from_json(
+        r#"{
+          "schema_version": 1,
+          "snapshot_version": "journal-image-1",
+          "declared": [{
+            "requested_model_id": "provider/journal-painter-v1",
+            "provider": "test-provider",
+            "mutable_alias": false,
+            "input_modalities": ["text"],
+            "output_modalities": ["image"],
+            "supported_parameters": {"seed": true},
+            "data_policy": {"retention": "none", "training": "prohibited"},
+            "prompt_adapter": {"id": "image-generation", "version": "1"},
+            "sampling": {},
+            "capabilities": ["image_generation"]
+          }]
+        }"#,
+    )
+    .expect("valid Journal image registry");
+    let config = AiConfig {
+        api_key: "test".to_string(),
+        base_url: format!("http://{address}"),
+        registry: Some(Arc::new(registry)),
+        capability_models: BTreeMap::from([(
+            ModelCapability::ImageGeneration,
+            "provider/journal-painter-v1".to_string(),
+        )]),
+        data_policy_mode: DataPolicyMode::Development,
+        ..AiConfig::default()
+    };
+
+    let generated = request_image_generation_for_key(
+        &config,
+        ImageGenerationRequest {
+            options: Default::default(),
+            feature: "journal_image_test",
+            prompt_version: "journal-image-test-v1",
+            prompt: "one painted journal page",
+            reference: None,
+            timeout: Duration::from_secs(2),
+            max_attempts: 1,
+            referer: "http://127.0.0.1",
+        },
+        "avatar:5000:day:20600",
+    )
+    .await
+    .expect("keyed image request");
+
+    let body = request_body
+        .lock()
+        .expect("read keyed image request")
+        .clone()
+        .expect("keyed image request captured");
+    assert_eq!(body["model"], "provider/journal-painter-v1");
+    assert_eq!(body["prompt"], "one painted journal page");
+    assert!(body.get("input_references").is_none());
+    assert_eq!(generated.content_type, "image/png");
+    server.abort();
 }
