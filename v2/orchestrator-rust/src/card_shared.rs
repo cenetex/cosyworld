@@ -260,15 +260,22 @@ pub(crate) fn witnessed_dialogue(
     let user = user(state, headers, false)?;
     let seat = full_world::actor_index(actor)?;
     let c = db(state)?;
-    let records: String = c
+    let (legacy, records): (bool, String) = c
         .query_row(
-            "SELECT coalesce(json_extract(c.state, '$.game.placeDialogue'), '{}')
-         FROM card_full_checkpoints c JOIN card_members m ON m.world=c.world
-         WHERE c.world=?1 AND m.user=?2 AND m.actor=?3",
+            "SELECT json_type(c.state, '$.game.placeDialogue') IS NULL,
+                    coalesce(json_extract(c.state, '$.game.placeDialogue'), c.state)
+             FROM card_full_checkpoints c JOIN card_members m ON m.world=c.world
+             WHERE c.world=?1 AND m.user=?2 AND m.actor=?3",
             rusqlite::params![world, user, seat],
-            |row| row.get(0),
+            |row| Ok((row.get(0)?, row.get(1)?)),
         )
         .map_err(sql_error)?;
+    if legacy {
+        // Run the current reader on a copy. The pinned journal keeps its original rules.
+        let checkpoint: full_world::World = serde_json::from_str(&records).map_err(sql_error)?;
+        let mut view = engine::reduce(checkpoint.request("view", seat))?;
+        return Ok(view["world"]["placeDialogue"].take());
+    }
     serde_json::from_str(&records).map_err(sql_error)
 }
 
