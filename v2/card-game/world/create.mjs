@@ -14,6 +14,7 @@ import { seedCallLead } from "../quest-call.mjs";
 import { installFates, settleFateCards } from "./fate-cards.mjs";
 import { scatterWayfinder } from "./elysium-travel.mjs";
 import { homesMoved } from "./moved-homes.mjs";
+import { settleGuardShields } from "../guard-shields.mjs";
 import {
   installPacks,
   installRouteKnowledge,
@@ -70,6 +71,8 @@ export function createWorld({ opening = false, packScopes = {}, seed } = {}) {
   settleStationExits(world);
   installFates(world);
   settleFateCards(world);
+  settleGuardShields(world);
+  settleGuards(world);
   return world;
 }
 
