@@ -338,6 +338,7 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
       );
       assert.notEqual(vale.glimpse.id, "arcanum-0");
       assert.equal(vale.arcana.proved.includes(vale.glimpse.id), false);
+      await page.locator("#toolbar-menu-button").click();
       await page.locator("#history-button").click();
       const entry = page.locator("#history-dialog [data-dream-entry]");
       const card = entry.locator(`.glimpse-card[data-key="arcanum:${vale.glimpse.id}"]`);

@@ -1247,6 +1247,9 @@ describe("saved character inner lives", () => {
   it("saves separate model attribution, dreams and evolving personas and recalls them after reload", () => {
     const world = rest(act(createWorld(), { kind: "take", item: "lamp" }), { dream: true });
     const context = narrativeContext(world);
+    const card = world.actors.vale.glimpse.id;
+    expect(world.memories.vale.innerLife.dreams).toEqual([{ turn: world.turn, card, text: null }]);
+    expect(context.entities.find((e) => e.id === "vale").inner_life.dreams).toEqual([]);
     const generated = response(context);
     const vale = generated.entries.find((entry) => entry.id === "vale");
     vale.model = "vale-specific-model";
@@ -1262,13 +1265,16 @@ describe("saved character inner lives", () => {
       "gifts make me more patient",
     );
     expect(restored.memories.vale.innerLife.dreams).toEqual([
-      { turn: world.turn, text: vale.reflection.dream },
+      { turn: world.turn, card, text: vale.reflection.dream },
     ]);
     expect(restored.memories.keeper.innerLife).toBeUndefined();
     const recalled = narrativeContext(restored).entities.find(
       (e) => e.id === "vale",
     );
-    expect(recalled.inner_life).toEqual(restored.memories.vale.innerLife);
+    expect(recalled.inner_life).toEqual({
+      ...restored.memories.vale.innerLife,
+      dreams: [{ turn: world.turn, text: vale.reflection.dream }],
+    });
     expect(
       memoryOf(restored, "vale").some((event) =>
         event.text.includes("tiny sun"),

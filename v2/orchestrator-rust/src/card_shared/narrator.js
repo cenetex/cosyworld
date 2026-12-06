@@ -33013,6 +33013,7 @@
       else delete world.placeMemory[place];
     }
   }
+  var dreamAt = (world, id, turn) => world?.memories?.[id]?.innerLife?.dreams?.find((dream) => dream.turn === turn);
   function validInnerLife(life, turn) {
     if (life === void 0 || life === null) return true;
     const text2 = (value, limit) => typeof value === "string" && value.trim().length > 0 && value.length <= limit && !/[\u0000-\u001f\u007f]/u.test(value);
@@ -33020,7 +33021,7 @@
       (key2) => ["persona", "thoughts", "dreams"].includes(key2)
     ) && (life.persona === null || text2(life.persona, 600)) && [life.thoughts, life.dreams].every(
       (moments) => Array.isArray(moments) && moments.length <= 4 && moments.every(
-        (m, index) => m && Number.isSafeInteger(m.turn) && m.turn >= 0 && m.turn <= turn && text2(m.text, 400) && (index === 0 || moments[index - 1].turn < m.turn)
+        (m, index) => m && Number.isSafeInteger(m.turn) && m.turn >= 0 && m.turn <= turn && (moments === life.dreams ? (m.card === void 0 || isArcanum(m.card)) && (text2(m.text, 400) || m.card !== void 0 && m.text === null) : text2(m.text, 400)) && (index === 0 || moments[index - 1].turn < m.turn)
       )
     );
   }
@@ -36417,7 +36418,7 @@
     const rested = speakers[0] === currentActor(world) && restingWake(world.log, currentActor(world), world.turn)?.rest === "long";
     const resting2 = waited || rested ? currentActor(world) : null;
     const rest = waited?.rest === "long" || rested ? "long" : null;
-    const dream = rest ? ((waited?.rest === "long" ? waited : null) || restingWake(world.log, currentActor(world), world.turn))?.dream ?? null : null;
+    const wake2 = rest && (waited?.rest === "long" ? waited : restingWake(world.log, currentActor(world), world.turn));
     return {
       location,
       beforeFirstLight,
@@ -36434,7 +36435,8 @@
       ids: ids5,
       resting: resting2,
       rest,
-      dream
+      dream: wake2?.dream ?? null,
+      dreamTurn: wake2?.dream ? wake2.turn : null
     };
   }
 
@@ -37569,8 +37571,8 @@
         const continuity = !isCovered?.(location) && (kind === "location" || id === currentActor(world)) ? packSceneFacts(world, location, knownChoice) : [];
         const want2 = kind === "avatar" && world.actors[id]?.want !== null && wantHeard(world, played, id, currentActor(world)) ? wantFact(world, id, nameOf2, currentActor(world)) : null;
         const cause = want2 && world.actors[id]?.rumours?.find((r) => r.subject === wantOf2(world, id)?.target);
-        const glimpse = world.actors[id]?.glimpse;
-        const glimpsed = cast.dream === "glimpse" && id === resting2 && glimpse ? `In a dream, a glimpse: ${glimpse.kind === "verb" ? glimpse.id : nameOf2(glimpse.id)}.` : null;
+        const dreamCard2 = cast.dream === "glimpse" && id === resting2 ? dreamAt(world, id, cast.dreamTurn)?.card ?? world.actors[id]?.glimpse?.id : null;
+        const glimpsed = dreamCard2 ? `In a dream, a glimpse: ${nameOf2(dreamCard2)}.` : null;
         const between = beforeFirstLight ? { entries: [], retold: [] } : betweenUs(world, id, speakers, nameOf2);
         const temperament = coordinateTemperament(world, id);
         const facts = [

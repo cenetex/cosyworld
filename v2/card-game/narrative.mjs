@@ -159,9 +159,13 @@ function pastDeedsAside(world, id, telling, retold = []) {
 // A persona that names an item its avatar was never near stays out.
 function groundedLife(world, id) {
   const life = world.memories[id].innerLife;
-  if (!life?.persona || groundedInner(world, id, life.persona))
-    return life || null;
-  return { ...life, persona: null };
+  if (!life) return null;
+  return {
+    ...life,
+    persona: life.persona && groundedInner(world, id, life.persona) ? life.persona : null,
+    dreams: life.dreams.filter(({ text }) => text !== null)
+      .map(({ turn, text, signed }) => ({ turn, text, ...(signed ? { signed } : {}) })),
+  };
 }
 
 function wayFacts(world, place) {
