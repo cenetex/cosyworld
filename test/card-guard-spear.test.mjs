@@ -9,6 +9,7 @@ import {
 } from "../v2/card-game/world.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
+import { guardShields } from "../v2/card-game/guard-shields.mjs";
 import { toldWant } from "../v2/card-game/talk-quest.mjs";
 import { watchDestination } from "../v2/card-game/world/watch.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -21,15 +22,20 @@ import { act, legal, lifeFor } from "./helpers/play.mjs";
 const spear = "greek-guards-spear",
   wine = "greek-wine-skin",
   royal = "greek-guard";
-const guards = Object.entries(packPeople).filter(
-  ([, a]) => a.watchItem === spear,
-);
+const guards = guardShields().map(({ guard }) => [guard, packPeople[guard]]);
 function visit(id) {
   const s = createWorld({ seed: 13 });
   s.crossings["pond-greek-harbor"].discovered = true;
+  s.packs["greek-drama"].met["greek-adrastus"] = 0;
+  s.items["greek-household-token"].holder = "greek-colonus-keeper";
+  for (const { guard, shield } of guardShields()) {
+    s.items[shield].holder = guard;
+    s.actors[guard].place = packPeople[guard].place;
+    s.packs["greek-drama"].met[guard] = 0;
+  }
   s.actors.vale.place = s.actors[id].place;
   s.items[wine].holder = "vale";
-  return s;
+  return decodeSave(encodeSave(s));
 }
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards);
 describe("the guard's watch", () => {
@@ -83,8 +89,11 @@ describe("the guard's watch", () => {
         false,
         post,
       ]);
-      expect(s.items[spear].holder).toBe(bearer);
-      expect(s.actors[id].want?.target).toBe(bearer === id ? wine : spear);
+      const currentBearer = s.items[spear].holder;
+      expect(packPeople[currentBearer]?.watchItem).toBe(spear);
+      if (currentBearer !== bearer)
+        expect(s.items[spear].history.some((line) => line.includes(`${guard.name} gives`))).toBe(true);
+      expect(s.actors[id].want?.target).toBe(currentBearer === id ? wine : spear);
     },
     30000,
   );

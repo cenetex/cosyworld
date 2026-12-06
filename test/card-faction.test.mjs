@@ -24,13 +24,14 @@ import {
   factionProblems,
 } from "../v2/card-game/faction-schema.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
-import { packDefinition, packPlaces } from "../v2/card-game/pack-registry.mjs";
+import { packDefinition, packPeople, packPlaces } from "../v2/card-game/pack-registry.mjs";
+import { guardShields } from "../v2/card-game/guard-shields.mjs";
 import { guardOf, guardPost, isGate, settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { homeOf, onDuty, worldLife } from "../v2/card-game/resident-home.mjs";
 import { makePeace } from "../v2/card-game/world/factions.mjs";
 import { authoredRouteEdges } from "../v2/card-game/roaming-routes.mjs";
 import { lockText } from "./helpers/lock-text.mjs";
-import { act, lifeWorld, reload, wait } from "./helpers/world-life.mjs";
+import { act, lifeWorld as unstaffedWorld, reload, wait } from "./helpers/world-life.mjs";
 
 const GUARD = "greek-guard",
   GATE = "greek-gate",
@@ -62,6 +63,17 @@ function hold(s, item, holder) {
     if (a.heldItem === item) a.heldItem = null;
   s.items[item].holder = holder;
   return s;
+}
+function lifeWorld(options) {
+  const s = unstaffedWorld(options);
+  s.packs["greek-drama"].met["greek-adrastus"] = 0;
+  hold(s, "greek-household-token", "greek-colonus-keeper");
+  for (const { guard, shield } of guardShields()) {
+    hold(s, shield, guard);
+    s.actors[guard].place = packPeople[guard].place;
+    s.packs["greek-drama"].met[guard] = 0;
+  }
+  return reload(s);
 }
 beforeEach(() => {
   worldLife.on = true;
@@ -237,7 +249,7 @@ describe("at ease or aroused, read from where things are", () => {
       ["greek-athenians", true, "greek-road-athens-piraeus", "greek-piraeus", null],
       ["greek-spartans", true, "greek-road-cithaeron-eleusis", null, null],
       ["greek-creons-thebes", false, GATE, FIELD, FIELD],
-      ["greek-house-of-oedipus", true, "greek-cadmea-street", null, null],
+      ["greek-house-of-oedipus", false, "greek-cadmea-street", null, null],
     ]);
     expect(row(s, "greek-creons-thebes").forbiddenAt).toBe(GATE);
     expect(placeText(s, ALTAR)).not.toMatch(/guards the way/u);
@@ -510,6 +522,8 @@ describe("contested sites", () => {
 describe("agreement with the Theban gate", () => {
   it("locks for faction members and pass holders until the guard physically leaves", () => {
     const s = lifeWorld({ place: GATE });
+    s.packs["greek-drama"].receipts["greek-creon-grants-writ"] = 0;
+    s.guardLoans = { [WRIT]: "vale" };
     const thebes = faction("greek-creons-thebes");
     expect(thebes.posts[0]).toEqual({ from: GATE, to: FIELD });
     hold(s, WRIT, "vale");
@@ -538,6 +552,8 @@ describe("agreement with the Theban gate", () => {
 
   it("keeps the declared post despite faction trouble and returns there after the writ delivery", () => {
     const s = lifeWorld({ place: "greek-piraeus" });
+    s.packs["greek-drama"].receipts["greek-creon-grants-writ"] = 0;
+    s.guardLoans = { [WRIT]: "vale" };
     hold(s, WRIT, "vale");
     hold(s, SHOVEL, "greek-elder");
     s.actors["greek-elder"].place = "greek-colonus";
