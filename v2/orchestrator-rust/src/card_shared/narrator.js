@@ -732,7 +732,8 @@
     return tier.minRank + Math.ceil((capped - tier.minLevel) * tier.per);
   }
   var levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
-  var levelReady = (a) => Boolean(a) && !a.fate && levelFor(a.xp || 0) > (a.level ?? levelFor(a.xp || 0));
+  var maddened = (a) => Object.hasOwn(a?.curses ?? {}, "mad");
+  var levelReady = (a) => Boolean(a) && !a.fate && !maddened(a) && levelFor(a.xp || 0) > (a.level ?? levelFor(a.xp || 0));
 
   // v2/card-game/shared-cast.json
   var shared_cast_default = {
@@ -29574,6 +29575,7 @@
   var slotsUsed = (a) => {
     const held3 = heldOf(a);
     const fetches = held3.filter(fetching).length;
+    if (maddened(a)) return MAX_HELD;
     return held3.length - fetches + (fetches ? 1 : 0) + tarotsHeld(a);
   };
   var questsOf = (s, id) => heldOf(s.actors[id]);

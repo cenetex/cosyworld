@@ -317,7 +317,7 @@ export function knownActors(world, place) {
   if (!reads) return readKnownActors(world);
   return (reads.knownActors ??= readKnownActors(world)).slice();
 }
-import { settleFateCards, validFateCards } from "./world/fate-cards.mjs";
+import { madStrikes, settleFateCards, validFateCards } from "./world/fate-cards.mjs";
 import { createWorld, seedRun } from "./world/create.mjs";
 import { settleAcademy, validAcademy } from "./world/academy.mjs";
 import { hostile } from "./world/factions.mjs";
@@ -2563,10 +2563,9 @@ export function play(
       ),
     ]),
   ];
-  // A save from before arrival scatter can already have a player in a Void.
   scatterElysiumToken(next, actor);
   const respondent = perform(next, exact, round, residents);
-  // An exchange briefly holds the resident in the room.
+  madStrikes(next, actor, exact, (id) => legalActions(next, id), (a) => perform(next, a, round, residents));
   if (
     dwellRule.on &&
     controlledByHuman(next, actor) &&

@@ -27,7 +27,7 @@ import { elysiumResidentAnchored } from "./elysium-models.mjs";
 import { knowsFact, questFactId, questTerms } from "./knowledge.mjs";
 import { gainTrust } from "./world/company.mjs";
 import { HEARD_FROM, heardWant, validRumours } from "./world/rumours.mjs";
-import { LEVEL_CAP, levelFor, levelReady, rankOf, trackLevel } from "./level-tiers.mjs";
+import { LEVEL_CAP, levelFor, levelReady, maddened, rankOf, trackLevel } from "./level-tiers.mjs";
 import { formHome, residentForm, settleForms } from "./world/forms.mjs";
 import { doomDue, settleProphecy } from "./world/prophecy.mjs";
 import { settleCurses } from "./world/fate-cards.mjs";
@@ -154,6 +154,7 @@ const fetching = (w) => w.from?.startsWith(LISTENER_FROM) === true;
 export const slotsUsed = (a) => {
   const held = heldOf(a);
   const fetches = held.filter(fetching).length;
+  if (maddened(a)) return MAX_HELD;
   return held.length - fetches + (fetches ? 1 : 0) + tarotsHeld(a);
 };
 export const questsOf = (s, id) => heldOf(s.actors[id]);
@@ -171,7 +172,7 @@ export function setWant(a, want) {
 }
 export function holdQuest(s, actor, want, from) {
   const a = s.actors[actor];
-  if (!a) return null;
+  if (!a || maddened(a)) return null;
   const choice = from?.startsWith(LISTENER_FROM) === true;
   const fetches = heldOf(a).filter(fetching).length;
   if (choice && fetches >= 3) return null;

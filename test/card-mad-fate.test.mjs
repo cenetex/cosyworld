@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { fateAvatars, humanAvatars } from "../v2/card-game/human-cast.mjs";
 import { layFate, passFateCards, settleMadness } from "../v2/card-game/world/fate-cards.mjs";
-import { wantMet } from "../v2/card-game/want.mjs";
+import { holdQuest, MAX_HELD, slotsUsed, wantMet } from "../v2/card-game/want.mjs";
+import { levelReady } from "../v2/card-game/level-tiers.mjs";
+import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
+import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { fateAvatarFor } from "./fixtures/fate-stacks.mjs";
 
 const keeper = "greek-tiresias";
@@ -70,5 +73,44 @@ describe("Mad fate", () => {
     deliver(alone, "test-a", "mad");
     expect(alone.actors["test-a"].curses.mad).toBeUndefined();
     expect(alone.actors["test-a"].want ?? null).toBeNull();
+  });
+});
+
+describe("Mad and blocked", () => {
+  it("fills every quest slot and stops levelling until the target carries Death", () => {
+    const s = synthetic();
+    deliver(s, "test-a", "mad");
+    const a = s.actors["test-a"];
+    Object.assign(a, { xp: 10, level: 1 });
+    expect(slotsUsed(a)).toBe(MAX_HELD);
+    expect(holdQuest(s, "test-a", { kind: "place", target: "test-there", since: s.turn })).toBeNull();
+    expect(levelReady(a)).toBe(false);
+    s.turn++;
+    deliver(s, "test-b", "death");
+    expect(slotsUsed(a)).toBe(0);
+    expect(levelReady(a)).toBe(true);
+    expect(holdQuest(s, "test-a", { kind: "place", target: "test-there", since: s.turn })).toMatchObject({ target: "test-there" });
+  });
+
+  it("makes a mad player threaten, then strike, its target whenever they share a room", () => {
+    let s = createWorld({ seed: 17 });
+    const friend = "greek-baker", here = "greek-well";
+    Object.assign(s.actors.vale, {
+      place: here,
+      curses: { mad: { by: "test", turn: s.turn } },
+      want: { kind: "person", target: friend, since: s.turn, refusals: 0, step: { verb: "attack" } },
+    });
+    s.actors[friend].place = here;
+    s.packs[packPeople[friend].packId].met[friend] = s.turn;
+    const verbs = [];
+    for (let i = 0; i < 2; i++) {
+      const turn = s.turn + 1;
+      const result = play(s, legalActions(s).find((x) => x.kind === "wait"));
+      expect(result.ok, result.error).toBe(true);
+      s = result.state;
+      verbs.push(...s.log.filter((e) => e.turn === turn && e.actorId === "vale" && e.targetId === friend).map((e) => e.verb));
+    }
+    expect(verbs.slice(0, 2)).toEqual(["threaten", "attack"]);
+    expect(s.actors[friend].doom).toBeUndefined();
   });
 });
