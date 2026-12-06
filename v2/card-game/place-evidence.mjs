@@ -1,5 +1,4 @@
-import { PLACE_MEMORY_LIMIT, RECENT_PLACE_DEEDS } from "./memory.mjs";
-import { nameOf, profiles } from "./rules.mjs";
+import { PLACE_MEMORY_LIMIT, RECENT_PLACE_DEEDS, nameOf, profiles } from "./rules.mjs";
 
 export function placeEvidence(world, speaker, place, { talking, read = (text) => text } = {}) {
   const stored = world.placeMemory?.[place] || [];
