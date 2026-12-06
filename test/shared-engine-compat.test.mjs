@@ -6,6 +6,18 @@ const door = (pack) => pack.routes.find((r) => r.to === "greek-underworld");
 const hasOpened = (node) => node?.kind === "box_opened" || Boolean(node && typeof node === "object" && Object.values(node).some(hasOpened));
 
 describe("current content in historical shared engines", () => {
+  it("keeps the original Void catalog for rules 351 and opens the frontier under 352", () => {
+    const elysium = (version) => contentFor(version).files["v2/card-game/packs.json"].packs
+      .find((pack) => pack.id === "elysium");
+    const older = elysium(351), latest = elysium(352);
+    expect(older.revision).toBe(7);
+    expect(older.items["elysium-ring-outer"].holder).toBe("elysium-observatory");
+    expect(older.places["elysium-void-009"]).toBeUndefined();
+    expect(older.avatars["elysium-frontier-resident-010"]).toBeUndefined();
+    expect(latest.revision).toBe(8);
+    expect(latest.places["elysium-void-009"]).toBeDefined();
+  });
+
   it("retains the live door condition before rules326 and preserves the new permanent record from326", () => {
     const source = contentFor(326), pack = greek(source);
     const holding = { kind: "holding", item: "greek-doom-card", role: "actor" };
