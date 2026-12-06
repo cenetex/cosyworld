@@ -2998,10 +2998,7 @@ function card(id) {
   if (hidden) observation.textContent = "";
   el.append(
     graphic,
-    setCardLabel(
-      node("span", undefined, "name"),
-      gateLabel || (hidden ? "" : name),
-    ),
+    setCardLabel(node("span", undefined, "name"), gateLabel || (hidden ? "" : name)),
     observation,
   );
   // One faint numeral shows a selected person's or thing's level. Places

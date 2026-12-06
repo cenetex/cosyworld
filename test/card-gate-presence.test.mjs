@@ -4,6 +4,7 @@ import { life, homeOf } from "../v2/card-game/resident-home.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { guardOf, settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
+import { tableHolder } from "../v2/card-game/mystery-view.mjs";
 import { watchDelivery } from "../v2/card-game/world/watch.mjs";
 import { packDefinition, packPlaces } from "../v2/card-game/pack-registry.mjs";
 import { availableCards, cardActions, cardPlay, gateBoxLabel } from "../v2/card-game/cards.mjs";
@@ -81,6 +82,7 @@ describe("physical gate presence", () => {
       s = step(s, { kind: "move", target: GATE });
       expect(availableCards(s)).toEqual(expect.arrayContaining([approach, destination]));
       expect(gateBoxLabel(s, destination)).toBe("Defeat the guard");
+      expect(tableHolder(s, destination)).toBeNull();
       expect(cardPlay(s, [destination]).action).toBeFalsy();
       expect(gateBoxLabel(s, approach)).toBeNull();
       expect(cardPlay(s, [approach]).action).toMatchObject({ kind: "move", target: approach });
