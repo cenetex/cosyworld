@@ -88,8 +88,7 @@ for (const pack of packs) {
       table.hub,
       mountedPlaces,
       mountedItems,
-      undefined,
-      mountedAvatars,
+      { mountedAvatars },
     ),
   );
   for (const id of [
