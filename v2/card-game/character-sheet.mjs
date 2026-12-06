@@ -4,13 +4,13 @@ import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
-import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
-import { levelCards, questCards, questCaption, questHeading } from "./quest-card.mjs";
+import { TAROT_BACK, TAROT_LOCKED_BACK, isLockedBox } from "./locked-box.mjs";
+import { levelCards, questCards, questCaption, questHeading, tarotBack } from "./quest-card.mjs";
 import { MAX_RESOLVE } from "./combat-beats.mjs";
 import { imageUrl } from "./images.mjs";
 import { availableCards } from "./cards.mjs";
 import { notBehindOwners, tableQuests } from "./quest-hand.mjs";
-import { greekJournal } from "./greek-journal.mjs";
+import { questCardView, questSceneView, questScreen } from "./quest-screen.mjs";
 
 export function characterSheet(world, { known = () => false, withheldTarot, caption = (text) => text } = {}) {
   const actor = currentActor(world), person = world.actors[actor];
@@ -40,6 +40,8 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     .filter(({ quest }) => quest && !quest.completed);
   const quests = [...levelCards(world, actor).filter((card) => card.index !== withheldTarot),
     ...notBehindOwners(questCards(world, actor), () => tables), ...tables.map(({ quest }) => quest)];
+  const visible = (id) => known(id) && !isLockedBox(world, id);
+  const scene = (quest) => questSceneView(world, quest, visible);
   return {
     actor, name: nameOf(actor), title: humanAvatar(actor)?.title || "",
     portrait: grave || shade || avatarImage(world, actor), level, tier: levelTier(level),
@@ -52,12 +54,14 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     items: carried(world, actor).map((id) => label(id, "An unrevealed item")),
     total: slots.length,
     cards, slots,
-    greek: greekJournal(world, actor, known),
     progress: withheldTarot === undefined && record.need.length
       ? `${record.done.filter((id) => record.need.includes(id)).length} of ${record.need.length} required cards collected`
       : "",
     quests: quests.map((quest) => ({
       key: quest.key,
+      picture: quest.kind === "arcanum" && !known(quest.key) && !owned.has(quest.target)
+        ? { kind: "arcanum", art: tarotBack(quest.face) }
+        : questCardView(quest, scene, visible),
       heading: quest.offer ? label(quest.offer, "A request")
         : quest.turnable ? "Turn over a tarot card"
         : quest.face === "down" ? "Unlock a tarot card"
@@ -79,7 +83,7 @@ function element(tag, className, text) {
   return node;
 }
 
-export function characterSheetSection(sheet, { viewCard, persona }) {
+export function characterSheetSection(sheet, { viewCard, questArt, persona }) {
   const root = element("section", "character-sheet");
   root.dataset.actor = sheet.actor;
   root.setAttribute("aria-label", `${sheet.name}'s character sheet`);
@@ -141,36 +145,23 @@ export function characterSheetSection(sheet, { viewCard, persona }) {
   quests.append(element("h3", "", "Current quests"));
   if (sheet.progress) quests.append(element("p", "sheet-note", sheet.progress));
   if (!sheet.quests.length) quests.append(element("p", "sheet-note", "No active quests."));
-  for (const quest of sheet.quests) {
-    const row = element("div", "sheet-quest");
-    row.append(element("h4", "", quest.heading));
-    if (quest.words) row.append(element("p", "", quest.words));
-    quests.append(row);
+  if (sheet.quests.length) {
+    const grid = element("ul", "sheet-quests");
+    for (const quest of sheet.quests) {
+      const card = element("li", "sheet-quest");
+      const picture = questScreen(quest.picture, questArt);
+      picture.setAttribute("aria-hidden", "true");
+      card.append(picture, element("h4", "", quest.heading));
+      if (quest.words) card.append(element("p", "", quest.words));
+      grid.append(card);
+    }
+    quests.append(grid);
   }
   const items = element("section", "sheet-section");
   items.append(element("h3", "", "Carrying"),
     element("p", "sheet-note", sheet.items.length ? sheet.items.join(" · ") : "Empty hands."));
   root.append(hero);
   if (persona) root.append(persona);
-  root.append(facts, tarot, quests);
-  if (sheet.greek?.length) {
-    const journal = element("section", "sheet-section");
-    journal.append(element("h3", "", "Greek plays"));
-    for (const story of sheet.greek) {
-      const row = element("div", "sheet-quest");
-      row.append(element("h4", "", `${story.title} · ${story.author}`));
-      const summary = [story.era, story.place, story.account, story.personal, story.settled ? "World decision recorded" : ""].filter(Boolean).join(" · ");
-      if (summary) row.append(element("p", "", summary));
-      if (story.next) row.append(element("p", "", story.next));
-      if (story.illustration) {
-        row.dataset.illustrated = "true";
-        row.style.setProperty("--story-illustration", `url("${imageUrl(`./${story.illustration.art}`, "card")}")`);
-        row.setAttribute("aria-description", story.illustration.alt);
-      }
-      journal.append(row);
-    }
-    root.append(journal);
-  }
-  root.append(items);
+  root.append(facts, tarot, quests, items);
   return root;
 }
