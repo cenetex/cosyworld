@@ -97,14 +97,27 @@ pub(super) fn response(
     c: &Connection,
     id: &str,
     user: &str,
-    mut state: Value,
+    state: Value,
     cursor: Option<&str>,
 ) -> Result<Value> {
+    respond(c, id, user, state, cursor, false)?
+        .ok_or_else(|| "The sync chain needs attention.".into())
+}
+pub(super) fn respond(
+    c: &Connection,
+    id: &str,
+    user: &str,
+    mut state: Value,
+    cursor: Option<&str>,
+    readonly: bool,
+) -> Result<Option<Value>> {
     let Some(cursor) = cursor.filter(|_| state["actor"].is_string()) else {
-        return Ok(state);
+        return Ok(Some(state));
     };
-    c.execute_batch("CREATE TABLE IF NOT EXISTS card_full_sync(world TEXT NOT NULL,user TEXT NOT NULL,chain TEXT NOT NULL,PRIMARY KEY(world,user));")
-        .map_err(sql_error)?;
+    if !readonly {
+        c.execute_batch("CREATE TABLE IF NOT EXISTS card_full_sync(world TEXT NOT NULL,user TEXT NOT NULL,chain TEXT NOT NULL,PRIMARY KEY(world,user));")
+            .map_err(sql_error)?;
+    }
     let time = state
         .as_object_mut()
         .ok_or("The shared view needs attention.")?
@@ -124,6 +137,9 @@ pub(super) fn response(
     let reset = chain.as_ref().is_none_or(|chain| {
         chain.state["actor"] != state["actor"] || chain.state["version"] != state["version"]
     });
+    if readonly && (reset || chain.as_ref().is_some_and(|chain| chain.state != state)) {
+        return Ok(None);
+    }
     if reset {
         let stream = crate::random_hex(16);
         let digest = hash(&stream, 0, "", &state.to_string());
@@ -174,14 +190,16 @@ pub(super) fn response(
     };
     let sync = json!({"stream":chain.stream,"sequence":chain.sequence,"hash":chain.hash});
     if let Some(base) = base {
-        Ok(
+        Ok(Some(
             json!({"sync": {"kind":"events","head":sync,"from":cursor},"now":time,
             "events":chain.events.iter().filter(|e| e.sequence > base).collect::<Vec<_>>()}),
-        )
+        ))
     } else {
         let mut snapshot = chain.state;
         snapshot["now"] = time;
-        Ok(json!({"sync":{"kind":"snapshot","head":sync},"state":snapshot}))
+        Ok(Some(
+            json!({"sync":{"kind":"snapshot","head":sync},"state":snapshot}),
+        ))
     }
 }
 
