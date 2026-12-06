@@ -3,6 +3,7 @@ import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, r
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
+import { bowPortrait } from "./bow-art.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { moodPortrait } from "./mood-art.mjs";
 import { moodOf } from "./mood.mjs";
@@ -88,6 +89,8 @@ export function portrait(id, facing = null, world = null, listenerOffering = tru
   if (shade) return shade;
   const sleeping = sleepingPortrait(world, id);
   if (sleeping) return `./${sleeping}`;
+  const bow = bowPortrait(world, id);
+  if (bow) return `./${bow}`;
   if (tiresiasTravels(world, id) && !standoffFor(world, id)) return `./${tiresiasRoadPortrait}`;
   const tierArt = hasTierArt(id) && tiresiasArt(
     id, world ? levelOf(world, id) : 0, moodOf(world, id) || "neutral",
