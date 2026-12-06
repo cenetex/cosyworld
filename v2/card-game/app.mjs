@@ -260,6 +260,7 @@ import {
   cardObservation,
   TOO_MANY_ITEMS,
   sealedReason,
+  gateBoxLabel,
   asleepReason,
   settledChoice,
   invitationPartner,
@@ -576,7 +577,7 @@ const pipPrelude = () => startingPip && !world.opening;
 // Pip and the Lamp, so both are known cards from the first look.
 const PIP_KNOWN = ["moth", "lamp"];
 const cardIsCovered = (id) => {
-  if (fateCardOf(world, id)) return false;
+  if (fateCardOf(world, id) || gateBoxLabel(world, id)) return false;
   const artSeen = isTarotKey(id) ? tarotArtSeen(world, id, encountered) : null;
   if (artSeen !== null) return !artSeen;
   return unmet(world, id) || (pipPrelude()
@@ -2905,6 +2906,7 @@ function card(id) {
     name = crossingFace?.name ?? displayName(id),
     clue = lockCaption(world, id, known),
     locked = clue !== null,
+    gateLabel = locked && gateBoxLabel(world, id),
     hidden = cardIsCovered(id) || locked;
   const raised =
     selected.includes(id) || Boolean(places[id] && expandedHolders.has(id));
@@ -2988,10 +2990,7 @@ function card(id) {
   if (hidden) observation.textContent = "";
   el.append(
     graphic,
-    setCardLabel(
-      node("span", undefined, "name"),
-      locked ? clue : hidden ? "" : name,
-    ),
+    setCardLabel(node("span", undefined, "name"), locked ? clue : hidden ? "" : name),
     observation,
   );
   // One faint numeral shows a selected person's or thing's level. Places
@@ -3096,6 +3095,7 @@ function card(id) {
   if (!hidden && foldQuest()?.actor === id) frame.prepend(questFold());
   else if (!hidden && !pipPrelude() && tableQuest(world, currentActor(world), id)) frame.prepend(questFold(id));
   el.dataset.locked = String(locked);
+  if (gateLabel) el.dataset.gateLock = "true";
   el.dataset.unrevealed = String(cardIsCovered(id) && !locked);
   const back = node("img", undefined, "card-back");
   back.src = imageUrl(cardBack(id), "card");
@@ -3103,7 +3103,7 @@ function card(id) {
   back.draggable = false;
   el.append(back);
   if (hidden) {
-    el.setAttribute("aria-label", locked ? "Locked box" : "Closed box. Select to inspect.");
+    el.setAttribute("aria-label", gateLabel || (locked ? "Locked box" : "Closed box. Select to inspect."));
     el.removeAttribute("aria-describedby");
   }
   syncHandStack(frame, id);
@@ -4411,7 +4411,7 @@ function render() {
       encountered.delete(id);
   const dealt = availableCards(world).filter((id) => !unmet(world, id)), plays = legalActions(world);
   const shut = new Set(shutBoxes(world).map((box) => box.id));
-  roomLocks = dealt.filter((id) => shut.has(id));
+  roomLocks = dealt.filter((id) => shut.has(id) && !gateBoxLabel(world, id));
   if (roomFan === "locks" && roomLocks.length < 2) roomFan = null;
   if (seenAt?.place === placeHere()) for (const id of metSince(world, seenAt.turn)) encountered.delete(id);
   seenAt = { place: placeHere(), turn: world.turn };
