@@ -34,9 +34,11 @@ mod between;
 pub(crate) mod channel;
 #[path = "card_narrative/conversation.rs"]
 mod conversation;
-use conversation::SpokenLine;
+use conversation::{listener, SpokenLine};
 #[path = "card_narrative/custody.rs"]
 mod custody;
+#[path = "card_narrative/dialogue_memory.rs"]
+mod dialogue_memory;
 #[path = "card_narrative/dream.rs"]
 mod dream;
 #[path = "card_narrative/elysium.rs"]
@@ -1198,6 +1200,7 @@ fn known(context: &Context, entity: &Entity) -> BTreeSet<String> {
             .flat_map(|e| &e.between)
             .flat_map(|b| &b.facts),
     )
+    .chain(entity.place_memory.iter())
     .chain(context.disclosures.iter().map(|d| &d.text))
     .chain(
         context
@@ -1532,24 +1535,6 @@ fn recent_own_lines(context: &Context, entity: &Entity) -> Vec<String> {
     lines.split_off(start)
 }
 
-/// Who a speaker addresses: Vale answers the first other speaker; everyone
-/// else answers Vale when Vale speaks, or the first other speaker.
-fn listener(context: &Context, id: &str) -> Option<String> {
-    if !context.speakers.iter().any(|s| s == id) {
-        return None;
-    }
-    let others: Vec<_> = context.speakers.iter().filter(|s| *s != id).collect();
-    let actor = grounding::acting_avatar(context);
-    if id != actor && others.iter().any(|s| *s == actor) {
-        Some(actor.to_string())
-    } else {
-        others
-            .first()
-            .map(|s| s.to_string())
-            .or_else(|| answered(context, entity(context, id)).map(|line| line.actor_id.clone()))
-    }
-}
-
 fn leaving(context: &Context, id: &str) -> bool {
     context.outcome.as_ref().is_some_and(|o| {
         o.avatars.iter().any(|a| {
@@ -1574,9 +1559,23 @@ async fn speak(
     let prompt_context = elysium::prompt_context(context);
     let prompt_context = prompt_context.as_ref().unwrap_or(context);
     let prompt_entity = entity(prompt_context, id);
-    let entity = entity(context, id);
+    let remembered = dialogue_memory::prepare(
+        config,
+        character_models,
+        settings,
+        deadline,
+        prompt_context,
+        prompt_entity,
+        part,
+    )
+    .await;
+    let prompt_entity = remembered.as_ref().unwrap_or(prompt_entity);
     let system = waking::system(prompt_context, prompt_entity, part);
-    let mut check = Check::new(context, entity, part);
+    let mut check = Check::new(
+        context,
+        remembered.as_ref().unwrap_or_else(|| entity(context, id)),
+        part,
+    );
     if part == Part::Line {
         check.limit = settings.line_limit;
         if kind(id, "location") {
@@ -1616,7 +1615,7 @@ async fn speak(
             async move {
                 let request = ChatCompletionRequest {
                     feature: "card_voice",
-                    prompt_version: "card-voice-v6",
+                    prompt_version: "card-voice-v7",
                     capability: link.capability,
                     system: &prompt.system,
                     user: &prompt.user,

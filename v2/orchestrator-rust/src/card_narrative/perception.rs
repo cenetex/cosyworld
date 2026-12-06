@@ -46,7 +46,7 @@ pub(super) fn append_blocks(
     p: &Perception,
 ) {
     let id = entity.id.as_str();
-    let memory = match &entity.place_evidence {
+    let memory: Vec<_> = match &entity.place_evidence {
         Some(_) => entity
             .place_memory
             .iter()
@@ -59,10 +59,11 @@ pub(super) fn append_blocks(
             .map(|text| (Section::Memories, text))
             .collect(),
     };
-    let present = custody::carrying(context, entity)
+    let present: Vec<_> = custody::carrying(context, entity)
         .into_iter()
         .chain(custody::hand(context, id))
         .chain(custody::facts(context, id))
+        .chain(super::dialogue_memory::observations(context, entity))
         .map(|line| (Section::Directions, line))
         .chain(lines(context, entity, p))
         .collect();
