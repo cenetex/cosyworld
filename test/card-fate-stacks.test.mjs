@@ -1,22 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
-import { fateAvatars, humanAvatars } from "../v2/card-game/human-cast.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
+import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
+import { fateAvatars } from "../v2/card-game/human-cast.mjs";
 import { CURSES } from "../v2/card-game/world/fates.mjs";
 import {
-  fateCardIds, fateCardOf, holdsFate, installFates, layCurse, layFate, passFateCards, settleCurses,
+  fateCardIds, fateCardOf, holdsFate, installFates, layCurse, layFate, passFateCards, settleCurses, settleShearsWool,
 } from "../v2/card-game/world/fate-cards.mjs";
 import { cardObservation } from "../v2/card-game/cards.mjs";
 import { fateAvatarFor } from "./fixtures/fate-stacks.mjs";
 
-const drawer = humanAvatars.find((a) => a.carriesFates).id;
 const keeper = "greek-tiresias";
 const level = () => 1;
 const synthetic = () => {
   const actors = { "test-a": { place: "test-here" }, "test-b": { place: "test-there" }, "test-c": { place: "test-there" } };
   for (const { id } of fateAvatars) actors[id] = { place: "test-loft", visited: [], fateStack: [] };
-  actors[drawer] = { place: "test-loft", fateStack: [] };
+  actors.ada = { place: "test-loft" };
   actors[keeper] = { place: "test-tower" };
-  return { turn: 4, run: { seed: 9 }, sharedVersion: 1, packs: { "shared-homes": { revision: 2, met: {} } }, actors };
+  const items = { shears: { holder: "ada", history: [] } };
+  return { turn: 4, run: { seed: 9 }, sharedVersion: 1, packs: { "shared-homes": { revision: 2, met: {} } }, actors, items };
 };
 const stackOf = (s, fate) => s.actors[fateAvatarFor(fate)].fateStack;
 const queued = (s, fate) => (s.actors[keeper].fateQueue ?? []).filter((card) => card.fate === fate);
@@ -26,14 +27,14 @@ const carry = (s, fate) => {
 };
 
 describe("Fate stacks", () => {
-  it("queues a curse with Tiresias, not the Fate or the cursed, and never with the drawer", () => {
+  it("queues a curse with Tiresias, not the Fate or the cursed, and never on Sage", () => {
     const s = synthetic();
     expect(layFate(s, "test-a", "test-b", "blind")).toBe(true);
     expect(queued(s, "blind")).toEqual([{ fate: "blind", for: "test-a", by: "test-b", turn: 4 }]);
     expect(stackOf(s, "blind")).toEqual([]);
     expect(s.actors["test-a"].curses).toBeUndefined();
     expect(s.actors["test-a"].fateCards).toBeUndefined();
-    expect(s.actors[drawer].fateStack).toEqual([]);
+    expect(s.actors.ada.fateStack).toBeUndefined();
     expect(layCurse(s, "test-c", "test-b")).toBe(true);
     const laid = s.actors[keeper].fateQueue.filter((card) => card.for === "test-c");
     expect(laid).toHaveLength(1);
@@ -79,24 +80,63 @@ describe("Fate stacks", () => {
     expect(layCurse(s, "test-a", "test-c")).toBe(false);
   });
 
-  it("keeps the drawer's stack full: a new card the moment one passes", () => {
+  it("arms the Shears with one world-seeded curse, passes it where it lies or is held, and redraws at dawn", () => {
     const s = synthetic();
     passFateCards(s, level);
-    const [first] = s.actors[drawer].fateStack;
-    expect(s.actors[drawer].fateStack).toHaveLength(1);
-    expect(first.by).toBe(drawer);
-    expect(first.for).not.toBe(drawer);
+    const [first] = s.items.shears.fateStack;
+    expect(s.actors.ada.fateStack).toBeUndefined();
+    expect(s.items.shears.fateStack).toHaveLength(1);
+    expect(first.by).toBe("shears");
+    expect(first.for).not.toBe("ada");
     expect(CURSES).toContain(first.fate);
     expect(holdsFate(s, first.for, first.fate)).toBe(true);
-    s.actors[first.for].place = "test-loft";
+    const cardIds = fateCardIds(s, "ada");
+    expect(cardIds).toEqual([`fate:shears:${first.fate}:0`]);
+    expect(fateCardOf(s, cardIds[0])).toEqual({ holder: "ada", source: "shears", fate: first.fate, carried: true });
+    s.items.shears.holder = "test-here";
+    expect(fateCardIds(s, "test-here")).toEqual([`fate:shears:${first.fate}:0`]);
+    s.actors[first.for].place = "test-here";
     s.turn++;
     passFateCards(s, level);
-    expect(s.actors[first.for].curses[first.fate]).toEqual({ by: drawer, turn: 5 });
-    expect(s.actors[drawer].fateStack).toHaveLength(1);
-    expect(s.actors[drawer].fateStack[0]).not.toEqual(first);
+    expect(s.actors[first.for].curses[first.fate]).toEqual({ by: "shears", turn: 5 });
+    expect(s.items.shears.fateStack).toEqual([]);
+    s.turn = DAYLIGHT_TURNS + 1;
+    passFateCards(s, level);
+    expect(s.items.shears.fateStack).toEqual([]);
+    s.turn = 2 * DAYLIGHT_TURNS;
+    passFateCards(s, level);
+    expect(s.items.shears.fateStack).toHaveLength(1);
+    expect(s.items.shears.fateStack[0]).not.toEqual(first);
     const again = synthetic();
     passFateCards(again, level);
-    expect(again.actors[drawer].fateStack).toEqual([first]);
+    expect(again.items.shears.fateStack).toEqual([first]);
+  });
+
+  it("moves unique Wool onto a road when Shears are held there, at most once a day per holder", () => {
+    let s = createWorld({ seed: 11 });
+    s.sharedVersion = 1;
+    s.items.cloth.holder = "station";
+    const roadA = "greek-road-thebes", roadB = "greek-road-sacred-way", wool = "greek-wool-fillets";
+    s.items.shears.holder = roadA;
+    settleShearsWool(s);
+    expect(s.items[wool].holder).not.toBe(roadA);
+    s.actors.vale.place = roadA;
+    s.items.shears.holder = "vale";
+    s = play(s, legalActions(s).find((a) => a.kind === "wait" && !a.sleep)).state;
+    expect(s.items[wool].holder).toBe(roadA);
+    expect(decodeSave(encodeSave(s)).items.shears.woolDay).toEqual({ vale: 0 });
+    s.actors.vale.place = roadB;
+    s = play(s, legalActions(s).find((a) => a.kind === "wait" && !a.sleep)).state;
+    expect(s.items[wool].holder).toBe(roadA);
+    s.actors.ada.place = roadB;
+    s.items.shears.holder = "ada";
+    settleShearsWool(s);
+    expect(s.items[wool].holder).toBe(roadB);
+    s.turn = 2 * DAYLIGHT_TURNS;
+    s.actors.vale.place = roadA;
+    s.items.shears.holder = "vale";
+    settleShearsWool(s);
+    expect(s.items[wool].holder).toBe(roadA);
   });
 
   it("shows carried cards by their fate only, never their target", () => {
@@ -122,16 +162,18 @@ describe("Fate stacks", () => {
     expect(s.actors["test-c"].curses).toBeUndefined();
   });
 
-  it("queues an old save's laid curse with Tiresias and keeps a landed one", () => {
+  it("queues an old save's laid curse with Tiresias, clears Sage's stack, and arms the Shears", () => {
     const s = synthetic();
     for (const id of Object.keys(s.actors)) delete s.actors[id].fateStack;
+    s.actors.ada.fateStack = [{ fate: "blind", for: "test-b", by: "ada", turn: 1 }];
     s.actors["test-a"].curse = { fate: "unbelieved", by: "test-b", turn: 2 };
     s.actors["test-c"].curse = { fate: "blind", by: "test-b", turn: 1, landed: 3 };
     installFates(s);
     expect(s.actors["test-a"].curse).toBeUndefined();
     expect(queued(s, "raving")).toEqual([{ fate: "raving", for: "test-a", by: "test-b", turn: 2 }]);
     expect(s.actors["test-c"].curses).toEqual({ blind: { by: "test-b", turn: 3 } });
-    expect(s.actors[drawer].fateStack).toHaveLength(1);
+    expect(s.actors.ada.fateStack).toBeUndefined();
+    expect(s.items.shears.fateStack).toHaveLength(1);
   });
 
   it("loads an old save with a laid curse", () => {
