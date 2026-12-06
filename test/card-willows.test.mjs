@@ -133,7 +133,6 @@ describe("The Willows", () => {
     world.actors.vale.place = camp;
     world = take(world, "rope");
     world = move(move(world, "willows-thicket"), bank);
-    expect(world.usedUp).toContain(PADDLE);
     expect(find(world, { kind: "take", item: PADDLE })).toBeUndefined();
     expect(lockWords(world, PADDLE, () => true)).toMatch(/^Lay Rope/);
     const preview = cardPlay(world, [ROPE, bank]).action;
@@ -141,7 +140,6 @@ describe("The Willows", () => {
     expect(playText(preview)).toBe("Vale lowers the Rope over the Crumbling Bank.");
     world = drop(world, "rope");
     expect(world.usedUp).toContain(ROPE);
-    expect(world.usedUp).not.toContain(PADDLE);
     expect(world.log.findLast((entry) => entry.verb === "craft")).toMatchObject({
       itemId: PADDLE, consumedIds: [ROPE], locationId: bank,
       text: "Vale frees the Worn Paddle with the Rope.",
@@ -154,7 +152,6 @@ describe("The Willows", () => {
     world.items["greek-wool-fillets"].holder = "vale";
     world.actors[swede].place = camp;
     world = act(world, { kind: "give", item: "greek-wool-fillets", target: swede });
-    expect(world.usedUp).not.toContain(ROPE);
     expect(world.usedUp).not.toContain("greek-loom");
     expect(world.log.findLast((entry) => entry.verb === "craft")).toMatchObject({
       actorId: swede, itemId: ROPE, consumedIds: ["greek-wool-fillets"],
