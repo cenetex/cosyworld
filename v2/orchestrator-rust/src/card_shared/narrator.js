@@ -28777,111 +28777,6 @@
     return curses.length ? Object.assign({}, ...curses.map((fate) => CURSE_FORMS[canonicalFate(fate)])) : null;
   };
 
-  // v2/card-game/world/forms.mjs
-  var tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
-  var holds = (world, id, person, pose, index) => pose.next ? world.actors?.[id]?.primed?.[index] < tierOf(world, id) : conditionsMet(world, person.packId, pose.requires, id);
-  function residentForm(world, id) {
-    const person = packPeople[id];
-    if (!world?.packs?.[person?.packId] || !person.poses) return null;
-    return person.poses.find((pose, index) => isForm(pose) && holds(world, id, person, pose, index)) || null;
-  }
-  var formHome = (world, id) => {
-    const a = world?.actors?.[id];
-    if (a?.fate?.place) return a.fate.place;
-    return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
-  };
-  var homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
-  function fateTraits(world, id) {
-    const traits = { ...curseForm(world, id), ...residentForm(world, id) };
-    if (traits.unbelieved) traits.expression ??= "emoji";
-    return traits;
-  }
-
-  // v2/card-game/want-talk.mjs
-  var authoredWant = (id) => forest_default.people[id]?.want || packPeople[id]?.want || null;
-  function stagedWants(world, id) {
-    const person = packPeople[id], form = residentForm(world, id);
-    const list = form?.want ? [{ want: form.want }] : person?.wants ?? [
-      ...authoredWant(id) ? [{ want: authoredWant(id) }] : []
-    ];
-    return list.map((entry, index) => ({
-      index,
-      want: followBecome(world, entry.want),
-      when: entry.when ?? [],
-      open: !entry.when?.length || Boolean(person && conditionsMet(world, person.packId, entry.when))
-    }));
-  }
-  function stagedChoices(world, id) {
-    const entries = stagedWants(world, id);
-    const spear = packPeople[id]?.watchItem;
-    if (!spear) return entries;
-    const armed = world.items[spear]?.holder === id;
-    return entries.filter(
-      ({ want: want2 }) => armed ? want2.target !== spear && want2.step?.verb !== "give" : want2.target === spear
-    );
-  }
-  var wantOf = (world, id) => world.actors?.[id]?.want || followBecome(world, authoredWant(id));
-  var article = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
-  var callWords = (want2, name) => `call the ship: hold ${name("cloth")} at ${name(want2.target)} while ${name("lamp")} burns on the ground there`;
-  function met(world, id, want2) {
-    if (want2.kind === "connect" || want2.step?.verb === "talk") return false;
-    if (want2.step?.verb === "call") return false;
-    const here2 = world.actors[id].place;
-    if (want2.kind === "item")
-      return want2.step?.verb !== "eat" && holdsAsWanted(world, id, want2);
-    if (want2.step?.verb === "lay") return layMet(world, want2);
-    if (want2.kind === "place") return here2 === want2.target;
-    return world.actors[want2.target]?.place === here2;
-  }
-  function trustedEnough(world, id, want2, listener) {
-    if (!listener) return true;
-    const same2 = stagedWants(world, id).filter(
-      (entry) => entry.want.kind === want2.kind && entry.want.target === want2.target
-    );
-    const authored2 = same2.find((entry) => questTerms(entry.want) === questTerms(want2))?.want ?? same2[0]?.want;
-    if (!authored2?.minTrust) return true;
-    return (world.actors[id].trust?.[listener] || 0) >= authored2.minTrust;
-  }
-  function revealed(world, id, want2, listener) {
-    return Boolean(
-      want2 && world.actors?.[id] && // A made thing still locked is wanted all the same (rules 102), and a
-      // sealed one (rules 133).
-      (entityActive(world, want2.target) || wantedItems(want2).some((id2) => id2 !== want2.target && entityActive(world, id2)) || Boolean(packThings[want2.target]?.locked) || Boolean(packThings[want2.target]?.sealed)) && !(want2.kind === "item" && !world.items[want2.target]) && !(want2.kind === "person" && !world.actors[want2.target]) && !lostOf(world, want2) && !met(world, id, want2) && trustedEnough(world, id, want2, listener)
-    );
-  }
-  function wantFact(world, id, nameOf3, listener) {
-    const done = world.actors?.[id]?.completedQuest;
-    if (done && !world.actors[id].want) return `${nameOf3(done.by)} called the ship for me.`;
-    const want2 = wantOf(world, id);
-    if (want2?.kind === "connect" && world.actors?.[id])
-      return "I want to introduce you to someone.";
-    const making = want2?.kind === "item" && world.actors?.[id] && makerChoice(id, want2.target);
-    if (making) {
-      const set = heldSlots(making.requires).map(
-        (slot) => slot.map((item) => article(nameOf3(item))).join(" or ")
-      );
-      return `I want ${article(nameOf3(want2.target))}: ${set.slice(0, -1).join(", ")}${set.length > 1 ? " and " : ""}${set.at(-1)}.`;
-    }
-    if (!revealed(world, id, want2, listener)) return null;
-    const said = stepGoal(world, want2, listener ?? id);
-    const name = nameOf3(said.target);
-    const help = listener && offerFrom(world, listener) === id ? " I would be glad of your help." : "";
-    if (said.step?.verb === "talk") return `I want to talk with ${name}.${help}`;
-    if (said.step?.verb === "lay")
-      return `I want ${said.step.items.map((item) => article(nameOf3(item))).join(", ")} laid in ${name}.${help}`;
-    if (said.step?.verb === "call") return `I want you to ${callWords(said, nameOf3)}.${help}`;
-    return (said.kind === "item" ? said.step?.verb === "eat" ? `I want to ${consumable(said.target) === "drink" ? "drink" : "eat"} ${article(name)}${said.step.at ? ` at ${nameOf3(said.step.at)}` : ""}.` : said.step?.verb === "bring" && said.step.at ? `I want ${article(name)} brought to ${nameOf3(said.step.at)}.` : said.step?.verb === "give" && said.step.to !== id ? `I want ${article(name)} given to ${nameOf3(said.step.to)}.` : `I want ${article(name)}.` : said.kind === "place" ? `I want to be at ${name}.` : `I want to see ${name}.`) + help;
-  }
-  function refusalWhy(entry, nameOf3) {
-    const who = nameOf3(entry.targetId), id = entry.wantId;
-    if (entry.reason === "grudge") return `${who} holds a grudge.`;
-    if (entry.reason === "needs-it") return `${who} needs it.`;
-    if (!id) return `${who} wants something else.`;
-    const name = nameOf3(id);
-    return forest_default.people[id] || packPeople[id] ? `${who} wants to see ${name}.` : forest_default.places[id] || packPlaces[id] ? `${who} wants to be at ${name}.` : `${who} wants ${article(name)}.`;
-  }
-  var wantHeard = (world, played, id, player2) => id === player2 || played?.verb === "talk" && [played.actorId, played.targetId].includes(id);
-
   // v2/card-game/station-exits.mjs
   var roads = forest_default.places.station.exits;
   var STATION_EXIT_LIMIT = 3;
@@ -29178,68 +29073,6 @@
     );
   }
 
-  // v2/card-game/world/office.mjs
-  var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
-  var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
-  var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
-  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
-  var rivalData = { override: null };
-  var rivalSource;
-  var rivalTable;
-  function rivalries() {
-    const from = rivalData.override ?? packDefinitions;
-    if (rivalSource !== from)
-      rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.rivals && packThings[f.want]?.office).map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
-    rivalSource = from;
-    return rivalTable;
-  }
-  function heirOf(s, id) {
-    const ids5 = Object.keys(s.actors).sort(), seen = /* @__PURE__ */ new Set([id]);
-    for (let heir = id; ; ) {
-      heir = seeded(s, `heir:${heir}`, ids5.filter((other) => !seen.has(other)));
-      if (!heir || alive(s, heir)) return heir;
-      seen.add(heir);
-    }
-  }
-  function claimant(s, line) {
-    const head = line.find((id) => unburied(s, id));
-    return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
-  }
-  var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
-  function kingOf(s, r) {
-    const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
-    return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
-  }
-  var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
-  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
-  var metRank = (a, id) => {
-    const met2 = [...Object.keys(a.trust ?? {}).filter((other) => a.trust[other] > 0), ...a.talked ?? []].indexOf(id);
-    return met2 < 0 ? Infinity : met2;
-  };
-  function crownFor(s, id, r) {
-    const a = s.actors[id];
-    return r.rivals.map((line) => {
-      const c = claimant(s, line), knows = !c.hidden || Boolean(a.foreseen?.includes(line.at(-1)));
-      const ids5 = knows && c.id ? [...line, c.id] : line;
-      return {
-        to: knows ? c.id : null,
-        trust: Math.max(...ids5.map((other) => a.trust?.[other] ?? 0)),
-        met: Math.min(...ids5.map((other) => metRank(a, other)))
-      };
-    }).filter((line) => line.met < Infinity).sort((x, y) => y.trust - x.trust || x.met - y.met)[0] ?? null;
-  }
-  function crownWant(s, id) {
-    if (!alive(s, id)) return null;
-    for (const r of rivalries()) {
-      if (!r.members.some((m) => becameOf(s, m) === id) || id === r.guard || claimants(s, r).includes(id) || !officeOpen(s, r))
-        continue;
-      const pick2 = crownFor(s, id, r);
-      if (pick2 && (pick2.to || rootHolder(s, r.office) !== id))
-        return { kind: "item", target: r.office, since: s.turn, refusals: 0, ...pick2.to && { step: { verb: "give", to: pick2.to } } };
-    }
-    return null;
-  }
-
   // v2/card-game/resident-home.mjs
   var DAY_TURNS = DAYLIGHT_TURNS * 2;
   var own = (o, k) => Boolean(o) && Object.hasOwn(o, k);
@@ -29312,6 +29145,173 @@
   var validHome = (s) => Object.values(s.actors).every(
     (a) => a.homeward === void 0 || a.homeward === true
   );
+
+  // v2/card-game/world/office.mjs
+  var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
+  var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
+  var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
+  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
+  var rivalData = { override: null };
+  var rivalSource;
+  var rivalTable;
+  function rivalries() {
+    const from = rivalData.override ?? packDefinitions;
+    if (rivalSource !== from)
+      rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.rivals && packThings[f.want]?.office).map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
+    rivalSource = from;
+    return rivalTable;
+  }
+  function heirOf(s, id) {
+    const ids5 = Object.keys(s.actors).sort(), seen = /* @__PURE__ */ new Set([id]);
+    for (let heir = id; ; ) {
+      heir = seeded(s, `heir:${heir}`, ids5.filter((other) => !seen.has(other)));
+      if (!heir || alive(s, heir)) return heir;
+      seen.add(heir);
+    }
+  }
+  function claimant(s, line) {
+    const head = line.find((id) => unburied(s, id));
+    return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
+  }
+  var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
+  function kingOf(s, r) {
+    const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
+    return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
+  }
+  var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
+  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
+  var metRank = (a, id) => {
+    const met2 = [...Object.keys(a.trust ?? {}).filter((other) => a.trust[other] > 0), ...a.talked ?? []].indexOf(id);
+    return met2 < 0 ? Infinity : met2;
+  };
+  function crownFor(s, id, r) {
+    const a = s.actors[id];
+    return r.rivals.map((line) => {
+      const c = claimant(s, line), knows = !c.hidden || Boolean(a.foreseen?.includes(line.at(-1)));
+      const ids5 = knows && c.id ? [...line, c.id] : line;
+      return {
+        to: knows ? c.id : null,
+        trust: Math.max(...ids5.map((other) => a.trust?.[other] ?? 0)),
+        met: Math.min(...ids5.map((other) => metRank(a, other)))
+      };
+    }).filter((line) => line.met < Infinity).sort((x, y) => y.trust - x.trust || x.met - y.met)[0] ?? null;
+  }
+  function crownWant(s, id) {
+    if (!alive(s, id)) return null;
+    for (const r of rivalries()) {
+      if (!r.members.some((m) => becameOf(s, m) === id) || id === r.guard || claimants(s, r).includes(id) || !officeOpen(s, r))
+        continue;
+      const pick2 = crownFor(s, id, r);
+      if (pick2 && (pick2.to || rootHolder(s, r.office) !== id))
+        return { kind: "item", target: r.office, since: s.turn, refusals: 0, ...pick2.to && { step: { verb: "give", to: pick2.to } } };
+    }
+    return null;
+  }
+
+  // v2/card-game/world/forms.mjs
+  var tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
+  var holds = (world, id, person, pose, index) => pose.next ? world.actors?.[id]?.primed?.[index] < tierOf(world, id) : conditionsMet(world, person.packId, pose.requires, id);
+  function residentForm(world, id) {
+    const person = packPeople[id];
+    if (!world?.packs?.[person?.packId] || !person.poses) return null;
+    return person.poses.find((pose, index) => isForm(pose) && holds(world, id, person, pose, index)) || null;
+  }
+  var formHome = (world, id) => {
+    const a = world?.actors?.[id];
+    if (a?.fate?.place) return a.fate.place;
+    return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
+  };
+  var homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
+  function fateTraits(world, id) {
+    const traits = { ...curseForm(world, id), ...residentForm(world, id) };
+    if (traits.unbelieved) traits.expression ??= "emoji";
+    return traits;
+  }
+
+  // v2/card-game/want-talk.mjs
+  var authoredWant = (id) => forest_default.people[id]?.want || packPeople[id]?.want || null;
+  function stagedWants(world, id) {
+    const person = packPeople[id], form = residentForm(world, id);
+    const list = form?.want ? [{ want: form.want }] : person?.wants ?? [
+      ...authoredWant(id) ? [{ want: authoredWant(id) }] : []
+    ];
+    return list.map((entry, index) => ({
+      index,
+      want: followBecome(world, entry.want),
+      when: entry.when ?? [],
+      open: !entry.when?.length || Boolean(person && conditionsMet(world, person.packId, entry.when))
+    }));
+  }
+  function stagedChoices(world, id) {
+    const entries = stagedWants(world, id);
+    const spear = packPeople[id]?.watchItem;
+    if (!spear) return entries;
+    const armed = world.items[spear]?.holder === id;
+    return entries.filter(
+      ({ want: want2 }) => armed ? want2.target !== spear && want2.step?.verb !== "give" : want2.target === spear
+    );
+  }
+  var wantOf = (world, id) => world.actors?.[id]?.want || followBecome(world, authoredWant(id));
+  var article = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
+  var callWords = (want2, name) => `call the ship: hold ${name("cloth")} at ${name(want2.target)} while ${name("lamp")} burns on the ground there`;
+  function met(world, id, want2) {
+    if (want2.kind === "connect" || want2.step?.verb === "talk") return false;
+    if (want2.step?.verb === "call") return false;
+    const here2 = world.actors[id].place;
+    if (want2.kind === "item")
+      return !["eat", "give", "bring"].includes(want2.step?.verb) && holdsAsWanted(world, id, want2);
+    if (want2.step?.verb === "lay") return layMet(world, want2);
+    if (want2.kind === "place") return here2 === want2.target;
+    return world.actors[want2.target]?.place === here2;
+  }
+  function trustedEnough(world, id, want2, listener) {
+    if (!listener) return true;
+    const same2 = stagedWants(world, id).filter(
+      (entry) => entry.want.kind === want2.kind && entry.want.target === want2.target
+    );
+    const authored2 = same2.find((entry) => questTerms(entry.want) === questTerms(want2))?.want ?? same2[0]?.want;
+    if (!authored2?.minTrust) return true;
+    return (world.actors[id].trust?.[listener] || 0) >= authored2.minTrust;
+  }
+  function revealed(world, id, want2, listener) {
+    return Boolean(
+      want2 && world.actors?.[id] && // A made thing still locked is wanted all the same (rules 102), and a
+      // sealed one (rules 133).
+      (entityActive(world, want2.target) || wantedItems(want2).some((id2) => id2 !== want2.target && entityActive(world, id2)) || Boolean(packThings[want2.target]?.locked) || Boolean(packThings[want2.target]?.sealed)) && !(want2.kind === "item" && !world.items[want2.target]) && !(want2.kind === "person" && !world.actors[want2.target]) && !lostOf(world, want2) && !met(world, id, want2) && trustedEnough(world, id, want2, listener)
+    );
+  }
+  function wantFact(world, id, nameOf3, listener) {
+    const done = world.actors?.[id]?.completedQuest;
+    if (done && !world.actors[id].want) return `${nameOf3(done.by)} called the ship for me.`;
+    const want2 = wantOf(world, id);
+    if (want2?.kind === "connect" && world.actors?.[id])
+      return "I want to introduce you to someone.";
+    const making = want2?.kind === "item" && world.actors?.[id] && makerChoice(id, want2.target);
+    if (making) {
+      const set = heldSlots(making.requires).map(
+        (slot) => slot.map((item) => article(nameOf3(item))).join(" or ")
+      );
+      return `I want ${article(nameOf3(want2.target))}: ${set.slice(0, -1).join(", ")}${set.length > 1 ? " and " : ""}${set.at(-1)}.`;
+    }
+    if (!revealed(world, id, want2, listener)) return null;
+    const said = stepGoal(world, want2, listener ?? id);
+    const name = nameOf3(said.target);
+    const help = listener && offerFrom(world, listener) === id ? " I would be glad of your help." : "";
+    if (said.step?.verb === "talk") return `I want to talk with ${name}.${help}`;
+    if (said.step?.verb === "lay")
+      return `I want ${said.step.items.map((item) => article(nameOf3(item))).join(", ")} laid in ${name}.${help}`;
+    if (said.step?.verb === "call") return `I want you to ${callWords(said, nameOf3)}.${help}`;
+    return (said.kind === "item" ? said.step?.verb === "eat" ? `I want to ${consumable(said.target) === "drink" ? "drink" : "eat"} ${article(name)}${said.step.at ? ` at ${nameOf3(said.step.at)}` : ""}.` : said.step?.verb === "bring" && said.step.at ? `I want ${article(name)} brought to ${nameOf3(said.step.at)}.` : said.step?.verb === "give" && said.step.to !== id ? `I want ${article(name)} given to ${nameOf3(said.step.to)}.` : `I want ${article(name)}.` : said.kind === "place" ? `I want to be at ${name}.` : `I want to see ${name}.`) + help;
+  }
+  function refusalWhy(entry, nameOf3) {
+    const who = nameOf3(entry.targetId), id = entry.wantId;
+    if (entry.reason === "grudge") return `${who} holds a grudge.`;
+    if (entry.reason === "needs-it") return `${who} needs it.`;
+    if (!id) return `${who} wants something else.`;
+    const name = nameOf3(id);
+    return forest_default.people[id] || packPeople[id] ? `${who} wants to see ${name}.` : forest_default.places[id] || packPlaces[id] ? `${who} wants to be at ${name}.` : `${who} wants ${article(name)}.`;
+  }
+  var wantHeard = (world, played, id, player2) => id === player2 || played?.verb === "talk" && [played.actorId, played.targetId].includes(id);
 
   // v2/card-game/world/dwell.mjs
   var DWELL_TURNS = 24;
