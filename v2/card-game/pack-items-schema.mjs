@@ -213,7 +213,7 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
         (i.refuels === "lamp" && i.type === undefined && owns(places, i.home)),
       `item ${id} refuels must name the lamp, and needs a home to go back to`,
     );
-    const lock = i.locked;
+    const lock = i.locked, inHand = owns(pack.avatars, lock?.by) && i.home === undefined;
     if (lock !== undefined)
       check(
         record(lock) &&
@@ -224,7 +224,7 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
               Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool)
             : owns(items, lock.by) && lock.by !== id && !items[lock.by].locked
             ? i.home === undefined && owns(places, i.holder)
-            : (owns(pack.avatars, lock.by) ||
+            : inHand ? owns(places, i.holder) : (owns(pack.avatars, lock.by) ||
                 (owns(places, lock.by) && lock.by === i.home)) &&
               owns(places, i.home)) &&
           Array.isArray(lock.consumes) &&
@@ -233,7 +233,8 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
           new Set(lock.consumes).size === lock.consumes.length &&
           lock.consumes.every((c) => c !== id && (owns(places, items[c]?.home) ||
             (items[c]?.locked?.tool && renews(c)) ||
-            (lock.tool && !owns(items, c) && mountedItems.includes(c)))),
+            (lock.tool && !owns(items, c) && mountedItems.includes(c)) ||
+            (inHand && !lock.tool && owns(items, c)))),
         `item ${id} locked needs a maker or its home place, and homed things it consumes`,
       );
     if (

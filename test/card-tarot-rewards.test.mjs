@@ -124,7 +124,7 @@ describe("earned tarot rewards", () => {
     let s = createWorld({ seed: 5 });
     s.actors.vale.upgrades = [FOOL, "arcanum-13"];
     s.actors.vale.arcana = {
-      proved: [], did: [], level: 2, sale: true,
+      proved: [], did: [], level: 2, sale: true, dreamt: true,
       spread: [{ card: "arcanum-13", face: "up", bonus: true }],
     };
     s.actors.listener.place = s.actors.vale.place;

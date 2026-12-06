@@ -23,7 +23,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
-    sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak},
+    sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError},
     time::{Duration, Instant},
 };
 #[path = "full_continue.rs"]
@@ -101,23 +101,11 @@ async fn blocking(f: impl FnOnce() -> Result<Value> + Send + 'static) -> Result<
 // turns here first, so they wait in line in this process instead of racing
 // each other on the five-second busy timeout ("database is locked", #1364).
 fn writer(state: &AppState) -> Arc<Mutex<()>> {
-    static WRITERS: OnceLock<Mutex<HashMap<std::path::PathBuf, Weak<Mutex<()>>>>> = OnceLock::new();
     let path = state
         .event_store_path
         .as_deref()
-        .cloned()
-        .unwrap_or_default();
-    let mut writers = WRITERS
-        .get_or_init(Default::default)
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner);
-    if let Some(gate) = writers.get(&path).and_then(Weak::upgrade) {
-        return gate;
-    }
-    writers.retain(|_, gate| gate.strong_count() > 0);
-    let gate = Arc::new(Mutex::new(()));
-    writers.insert(path, Arc::downgrade(&gate));
-    gate
+        .map(std::path::PathBuf::as_path);
+    crate::canonical_journal::sqlite_write_gate(path.unwrap_or_else(|| std::path::Path::new("")))
 }
 fn turn(gate: &Mutex<()>) -> MutexGuard<'_, ()> {
     gate.lock().unwrap_or_else(PoisonError::into_inner)

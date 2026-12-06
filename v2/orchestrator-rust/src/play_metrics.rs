@@ -180,6 +180,8 @@ fn with_store<T: Send + 'static>(
     let path = state.event_store_path.clone()?;
     let shared = state.event_store_writer.clone();
     Some(tokio::task::spawn_blocking(move || {
+        let gate = crate::canonical_journal::sqlite_write_gate(Path::new(path.as_ref()));
+        let _turn = gate.lock().unwrap_or_else(|e| e.into_inner());
         let mut conn = event_store_writer(shared.as_deref(), Path::new(path.as_ref())).ok()?;
         work(&mut conn).ok()
     }))

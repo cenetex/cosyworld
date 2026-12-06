@@ -10,7 +10,7 @@ import { curseOf, cursed, deliver, queueOf, setFate } from "./fixtures/fate-stac
 
 const dead = "greek-rhapsode",
   friend = "greek-market-neighbor",
-  other = "greek-oedipus-guard";
+  other = "greek-theban-guard";
 const wait = (s) => {
   const result = play(s, legalActions(s).find((a) => a.kind === "wait"));
   expect(result.ok, result.error).toBe(true);
@@ -65,7 +65,7 @@ describe("bereaved fate", () => {
 
   it("a death card shows in a prophet's foresight, before and after it passes", () => {
     const prophet = Object.keys(packPeople).find((id) => packPeople[id].prophesies);
-    const line = `I know ${friend} will die at home once they have what they want.`;
+    const line = `I know ${friend} will go home to die at the next dawn, or sooner if they get what they want.`;
     const s = dying();
     setFate(s, friend, "mute");
     expect(foresight(s, prophet, (id) => id)).not.toContain(line);

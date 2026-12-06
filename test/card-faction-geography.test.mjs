@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { factionData } from "../v2/card-game/faction.mjs";
+import { settleGuardShields } from "../v2/card-game/guard-shields.mjs";
 import {
   entityActive,
   packDefinition,
@@ -58,6 +59,8 @@ describe("land access around the faction posts", () => {
     "ordinary faction posts preserve routes beside physical gates, initially open = %s",
     (open) => {
       const world = createWorld();
+      world.packs["greek-drama"].met["greek-adrastus"] = 0;
+      settleGuardShields(world);
       if (open) openGreekGate(world);
       const graph = land(world);
       expect(graph.get(gate).includes(field)).toBe(open);

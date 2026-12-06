@@ -95,10 +95,24 @@ pub(crate) fn lookup_session(
         .optional()?;
     if let Some((_, last_seen)) = &session {
         if now.saturating_sub(*last_seen) >= 60 {
-            conn.execute(
-                "UPDATE auth_sessions SET last_seen_at_unix = ?2 WHERE token_hash = ?1",
-                params![token_hash, now],
-            )?;
+            let gate = conn
+                .path()
+                .filter(|p| !p.is_empty())
+                .map(|p| crate::canonical_journal::sqlite_write_gate(p.as_ref()));
+            let lock = gate.as_ref().map(|g| g.try_lock());
+            if !matches!(lock, Some(Err(std::sync::TryLockError::WouldBlock))) {
+                let res = conn.execute(
+                    "UPDATE auth_sessions SET last_seen_at_unix = ?2 WHERE token_hash = ?1",
+                    params![token_hash, now],
+                );
+                if let Err(rusqlite::Error::SqliteFailure(f, _)) = &res {
+                    use rusqlite::ErrorCode::{DatabaseBusy, DatabaseLocked};
+                    if matches!(f.code, DatabaseBusy | DatabaseLocked) {
+                        return Ok(session.map(|(record, _)| record));
+                    }
+                }
+                res?;
+            }
         }
     }
     Ok(session.map(|(record, _)| record))
@@ -239,5 +253,30 @@ mod tests {
             )
             .unwrap();
         assert_eq!(last_seen, 160);
+    }
+
+    #[test]
+    fn lookup_session_skips_last_seen_write_when_locked_or_busy() {
+        let p = std::env::temp_dir().join(format!("pk-{}.sqlite", crate::random_hex(8)));
+        let c = rusqlite::Connection::open(&p).unwrap();
+        c.pragma_update(None, "journal_mode", "WAL").unwrap();
+        c.execute_batch("CREATE TABLE auth_users(id TEXT PRIMARY KEY,username TEXT,display_name TEXT,status TEXT); CREATE TABLE auth_sessions(token_hash TEXT PRIMARY KEY,user_id TEXT,created_at_unix INT,verified_at_unix INT,last_seen_at_unix INT,expires_at_unix INT,revoked_at_unix INT); INSERT INTO auth_users VALUES('u1','a','A','active'); INSERT INTO auth_sessions VALUES('t','u1',100,100,100,500,NULL);").unwrap();
+        let uid = |c| lookup_session(c, "t", 160).unwrap().unwrap().user_id;
+        let gate = crate::canonical_journal::sqlite_write_gate(&p);
+        let guard = gate.lock().unwrap();
+        assert_eq!(uid(&c), "u1");
+        let q = "SELECT last_seen_at_unix FROM auth_sessions WHERE token_hash='t'";
+        assert_eq!(c.query_row(q, [], |r| r.get::<_, i64>(0)).unwrap(), 100);
+        drop(guard);
+        {
+            let mut w = rusqlite::Connection::open(&p).unwrap();
+            let _tx = w
+                .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+                .unwrap();
+            c.busy_timeout(std::time::Duration::from_millis(1)).unwrap();
+            assert_eq!(uid(&c), "u1");
+        }
+        drop(c);
+        let _ = std::fs::remove_file(&p);
     }
 }

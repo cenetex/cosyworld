@@ -43,7 +43,10 @@ const middle = data.cards
   .map((card) => card.id)
   .sort();
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards);
-const talk = (s) => act(s, (a) => a.kind === "talk" && a.target === "listener");
+const talk = (s) => {
+  if (s.actors.vale.arcana) s.actors.vale.arcana.dreamt = true;
+  return act(s, (a) => a.kind === "talk" && a.target === "listener");
+};
 const acceptOffer = (s) => act(s, (a) => a.tarot === "offer");
 const give = (s, item) =>
   act(
@@ -89,12 +92,12 @@ const firstVisit = () => {
   );
   s = errands(s, 2);
   expect(recordOf(s, "vale").calls).toBe(3);
-  expect(entityActive(s, "listener")).toBe(true);
+  expect(entityActive(s, "listener")).toBe(false);
   return talk(s);
 };
 const level = (s, n, unlocked = [], extra = {}) => {
   s.actors.vale.upgrades = [...unlocked].sort();
-  s.actors.vale.arcana = { proved: [], did: [], level: n, ...extra };
+  s.actors.vale.arcana = { proved: [], did: [], level: n, ...(extra.sale ? { dreamt: true } : {}), ...extra };
   return s;
 };
 
@@ -168,7 +171,7 @@ describe("the Listener's first visit", () => {
     const s = createWorld({ seed: 5 });
     s.actors.vale.place = "pond";
     s.actors.vale.visited.push("pond");
-    s.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+    s.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
     const { world } = dispatchShared({ op: "create", save: encodeSave(s) });
     const request = (world, op, extra) => dispatchShared({
       world, op, actor: "vale", claimed: ["vale"], present: ["vale"], ...extra,
@@ -235,7 +238,7 @@ describe("the Listener's first visit", () => {
       calls: 3,
       callers: ["badger", "keeper", "moth"],
     });
-    expect(entityActive(s, "listener")).toBe(true);
+    expect(entityActive(s, "listener")).toBe(false);
     expect(firstFoolProgress(s, "vale")).toEqual({ count: 3, target: 3, phase: "called" });
     s = talk(s);
     expect(recordOf(s, "vale")).toMatchObject({ calls: 0, callers: [] });
@@ -250,7 +253,7 @@ describe("the Listener's first visit", () => {
       calls: 3,
       callers: ["keeper"],
     });
-    expect(entityActive(back, "listener")).toBe(true);
+    expect(entityActive(back, "listener")).toBe(false);
   });
 
   it("makes room for the Fool by letting the bottom quest go", () => {
@@ -262,7 +265,7 @@ describe("the Listener's first visit", () => {
         newWant("place", place, s.turn),
         `quest:box:${place}`,
       );
-    s.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+    s.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
     s = talk(s);
     expect(heldOf(s.actors.vale)).toHaveLength(3);
     s = acceptOffer(s);
@@ -448,6 +451,7 @@ describe("a redraw and a card given up", () => {
     let s = createPipWorld(5);
     level(s, 12, [FOOL, "arcanum-12"], {
       calls: 3,
+      dreamt: true,
       need: ["arcanum-13"],
       spread: [{ card: "arcanum-13", face: "locked" }],
     });

@@ -1990,7 +1990,7 @@ body[data-hand-expanded="true"] .hand {
 body[data-hand-expanded="false"]
   .play-dock:not([data-selected="true"])
   .hand
-  .card:not(:focus-visible)
+  .card:not(:focus-visible, [data-gate-lock])
   .name,
 .stage[data-combat="true"] ~ .play-dock .hand .card .name {
   opacity: 0;

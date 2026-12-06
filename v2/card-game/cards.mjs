@@ -1,5 +1,5 @@
-import { lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole } from "./rules.mjs";
-import { FOOL_PATHS } from "./rules.mjs";
+import { lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, exits, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole } from "./rules.mjs";
+import { gateHeld, gatePost } from "./gate-presence.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -10,9 +10,34 @@ import { curseOffer, placeCraftOutput } from "./rules.mjs";
 // The boxes shut at the player's place: the one list the rules keep (rules
 // 133, world/boxes.mjs). The hand draws each face down and the context
 // button gives its reason.
+const gateDestinations = (world, player, here) =>
+  gatePost(here)
+    ? sealedWays(world, player)
+        .filter(({ to }) => gateHeld(world, here, to, player))
+        .map(({ to }) => to)
+    : [];
+
+export function gateBoxLabel(world, id) {
+  if (!places[id]) return null;
+  const player = currentActor(world);
+  const here = world.actors[player]?.place;
+  return gateHeld(world, here, id, player) &&
+    gateDestinations(world, player, here).includes(id)
+    ? "Defeat the guard"
+    : null;
+}
+
 export const shutBoxes = (world) => {
   const player = currentActor(world);
-  return shutBoxesAt(world, world.actors[player]?.place, player);
+  const at = world.actors[player]?.place;
+  const boxes = shutBoxesAt(world, at, player);
+  const present = new Set(boxes.map(({ id }) => id));
+  return [
+    ...boxes,
+    ...gateDestinations(world, player, at)
+      .filter((id) => !present.has(id))
+      .map((id) => ({ id, kind: "way", at, open: false, want: null, goals: [] })),
+  ];
 };
 const shutBox = (world, id) => shutBoxes(world).find((box) => box.id === id);
 // An undiscovered resident can wait as an existing locked card, without
@@ -168,7 +193,7 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
       return questCaption(quest, false, questVerb(world, quest), known);
     },
   );
-  return text || LOCKED_BOX;
+  return text || gateBoxLabel(world, id) || LOCKED_BOX;
 }
 export const sealedReason = lockWords;
 function invitationTarget(world, selected) {
@@ -426,8 +451,6 @@ export function cardActions(world, selected) {
   if (cards.length === 1) {
     const id = cards[0];
     if (id === currentActor(world)) {
-      if (world.actors[id].arcana?.foolAt && !world.actors[id].arcana.foolPath)
-        actions.push(...legalActions(world).filter((a) => Object.hasOwn(FOOL_PATHS, a.tarot)));
       hint = "Select a person or place to make a pair.";
     } else if (people[id]) {
       const offers = legalActions(world).filter((a) => a.target === id);

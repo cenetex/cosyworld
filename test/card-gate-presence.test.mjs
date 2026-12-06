@@ -2,21 +2,26 @@ import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, exits, legalActions, play } from "../v2/card-game/world.mjs";
 import { life, homeOf } from "../v2/card-game/resident-home.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
+import { guardShields, settleGuardShields, shieldlessGuardId } from "../v2/card-game/guard-shields.mjs";
 import { guardOf, settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
+import { tableHolder } from "../v2/card-game/mystery-view.mjs";
 import { watchDelivery } from "../v2/card-game/world/watch.mjs";
 import { packDefinition, packPlaces } from "../v2/card-game/pack-registry.mjs";
-import { cardActions } from "../v2/card-game/cards.mjs";
+import { availableCards, cardActions, cardPlay, gateBoxLabel } from "../v2/card-game/cards.mjs";
 import { act, lifeFor } from "./helpers/play.mjs";
 import { argosPaintingWorld } from "./helpers/b-painted.mjs";
 
 const ROYAL = "greek-guard", WRIT = "greek-creon-writ", GATE = "greek-gate";
-const FIELD = "greek-battlefield", CREON = "greek-creon", WINE = "greek-wine-skin";
+const FIELD = "greek-battlefield", COURTYARD = "greek-courtyard", CREON = "greek-creon", WINE = "greek-wine-skin";
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards);
 function fixture(place = GATE) {
   const s = place === "greek-mycenae-palace"
     ? argosPaintingWorld(place, "sophocles", false)
     : createWorld({ seed: 13, packScopes: { "greek-drama": "full" } });
+  s.packs["greek-drama"].met["greek-adrastus"] = 0;
+  s.items["greek-household-token"].holder = "greek-colonus-keeper";
+  settleGuardShields(s);
   for (const id of gateGuardIds()) {
     s.actors[id].place = "greek-courtyard";
     delete s.actors[id].guarding;
@@ -29,8 +34,12 @@ function fixture(place = GATE) {
 describe("physical gate presence", () => {
   it.each(life.guardable)("locks $from in either direction for every guard role", ({ from, to }) => {
     lifeFor(false);
-    const s = fixture(from);
     for (const id of gateGuardIds()) {
+      const s = fixture(from);
+      if (id === shieldlessGuardId) {
+        const { shield } = guardShields().find((f) => f.guard === ROYAL);
+        s.items[shield].holder = "greek-harbor";
+      }
       expect(exits(s, from, "vale")).toContain(to);
       for (const turn of [0, 24]) {
         s.turn = turn;
@@ -71,6 +80,26 @@ describe("physical gate presence", () => {
       expect(exits(s, from, "greek-theban-guard")).toEqual(expect.arrayContaining(sides));
     }
   });
+
+  it.each([[FIELD, COURTYARD], [COURTYARD, FIELD]])(
+    "labels the blocked destination from %s and lets the traveler return",
+    (approach, destination) => {
+      lifeFor(false);
+      let s = fixture(approach);
+      s.actors[ROYAL].place = GATE;
+      s = step(s, { kind: "move", target: GATE });
+      expect(availableCards(s)).toEqual(expect.arrayContaining([approach, destination]));
+      expect(gateBoxLabel(s, destination)).toBe("Defeat the guard");
+      expect(tableHolder(s, destination)).toBeNull();
+      expect(cardPlay(s, [destination]).action).toBeFalsy();
+      expect(gateBoxLabel(s, approach)).toBeNull();
+      expect(cardPlay(s, [approach]).action).toMatchObject({ kind: "move", target: approach });
+      expect(legalActions(s).some((action) => action.kind === "move" && action.target === destination)).toBe(false);
+      s.actors[ROYAL].place = COURTYARD;
+      expect(gateBoxLabel(s, destination)).toBeNull();
+      expect(cardPlay(s, [destination]).action).toMatchObject({ kind: "move", target: destination });
+    },
+  );
 
   it("opens every way at the gate when Wine sends the guard off", () => {
     lifeFor(true);
@@ -144,6 +173,11 @@ describe("physical gate presence", () => {
     s.actors[CREON].place = "greek-attic-farm";
     s.items["greek-shovel"].holder = CREON;
     s.items[WRIT].holder = "vale";
+    const granted = packDefinition("greek-drama").choices.find((c) => c.id === "greek-creon-grants-writ");
+    s.turn = s.revision = 1;
+    s.packs["greek-drama"].receipts[granted.id] = 1;
+    s.items[WRIT].history = [granted.text];
+    settleGuardShields(s);
     if (wine) s.items[WINE].holder = ROYAL;
     s = act(s, { kind: "give", item: WRIT, target: ROYAL });
     let saved = false, left = false, delivered = false, returned = false;

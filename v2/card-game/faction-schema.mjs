@@ -36,6 +36,10 @@ export function factionProblems(pack, hub = null, guardable = life.guardable || 
     !guardable.some((w) => w.from === a && w.to === b);
   for (const [id, f] of guarded) {
     const bad = (message) => problems.push(`${pack.id}: faction ${id} ${message}`);
+    if (f.shield !== undefined && (!owns(pack.items, f.shield) || !owns(pack.places, f.shieldHome)))
+      bad("shield needs its own item and a shield home in the pack");
+    if (f.shieldHome !== undefined && f.shield === undefined)
+      bad("shield home needs a shield");
     if (!FACTION_GUARD_KEYS.every((k) => owns(f, k))) {
       bad("needs a guard, posts, a want and a forbidden thing together");
       continue;

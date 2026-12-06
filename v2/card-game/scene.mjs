@@ -5,6 +5,7 @@ import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { fatePortraitScale } from "./fate-art.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
+import { bowPortrait } from "./bow-art.mjs";
 import { moodPortrait } from "./mood-art.mjs";
 import { moodOf } from "./mood.mjs";
 import { hasTierArt, tiresiasArt, tiresiasRoadPortrait, tiresiasTravels } from "./tiresias-art.mjs";
@@ -89,6 +90,8 @@ export function portrait(id, facing = null, world = null, listenerOffering = tru
   if (shade) return shade;
   const sleeping = sleepingPortrait(world, id);
   if (sleeping) return `./${sleeping}`;
+  const bow = bowPortrait(world, id);
+  if (bow) return `./${bow}`;
   if (tiresiasTravels(world, id) && !standoffFor(world, id)) return `./${tiresiasRoadPortrait}`;
   const tierArt = hasTierArt(id) && tiresiasArt(
     id, world ? levelOf(world, id) : 0, moodOf(world, id) || "neutral",

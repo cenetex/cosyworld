@@ -16,7 +16,7 @@ function playTarot(world, label) {
 export function tarotRewardImport(collect = true) {
   const s = createWorld({ seed: 23 });
   s.actors.vale.place = s.actors.listener.place;
-  s.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+  s.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
   const offered = playTarot(s, "Talk");
   assert.equal(offered.actors.vale.arcana.spread, undefined);
   const dealt = playTarot(offered, "Accept card");
