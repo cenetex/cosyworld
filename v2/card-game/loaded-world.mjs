@@ -6,6 +6,7 @@ import { restoreStationExits } from "./world/station.mjs";
 import { laneFactText } from "./world/lanes.mjs";
 import { SAVE_SCHEMA, upgradeSave } from "./legacy-saves.mjs";
 import { installFates } from "./world/fate-cards.mjs";
+import { validOffstageSchedule } from "./world/offstage.mjs";
 import { validPlaceMet } from "./world/offers.mjs";
 import { validPlaceCard } from "./quest-deck.mjs";
 import { installLife } from "./life.mjs";
@@ -14,6 +15,7 @@ import { ELYSIUM_MODEL_IDS, elysiumTokenReturned } from "./elysium-models.mjs";
 export function upgradeLoaded(s, installPacks) {
   upgradeSave(s, { installPacks, laneText: laneFactText });
   delete s.journeyProgress;
+  if (!validOffstageSchedule(s)) delete s.offstageSchedule;
   installConversations(s);
   settleGuards(s);
   settleHeldItems(s);

@@ -173,6 +173,15 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
     for _ in 0..14 {
         let next = wait(&world);
         commit(&mut world, next);
+        if world.game["turn"] == 121 {
+            assert_eq!(world.game["offstageSchedule"]["at"], 120);
+            assert!(world.project(0).unwrap()["world"]
+                .get("offstageSchedule")
+                .is_none());
+            c.execute("DELETE FROM card_full_checkpoints WHERE world=?", [&id])
+                .unwrap();
+            assert_eq!(full_store::world(&c, &id, now()).unwrap(), world);
+        }
     }
     let creon = &world.game["actors"]["greek-creon"];
     assert_eq!(creon["sleeping"]["place"], creon["place"]);

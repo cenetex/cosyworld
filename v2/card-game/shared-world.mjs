@@ -166,6 +166,7 @@ function importClientSave(save) {
   // vouch for retained shared dialogue, migration evidence and account presence.
   for (const key of [
     "placeDialogue",
+    "offstageSchedule",
     "sharedMigration",
     "playerActorId",
     "controlledActors",

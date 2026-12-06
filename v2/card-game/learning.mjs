@@ -143,6 +143,7 @@ export function validLearning(world, actor, lessons, profiles) {
 // Cards retain public character text. Private inner life stays with its player or the simulation.
 export function privateView(world, actor) {
   const view = structuredClone(world);
+  delete view.offstageSchedule;
   for (const [id, memory] of Object.entries(view.memories)) {
     if (id === actor) continue;
     delete memory.innerLife;
