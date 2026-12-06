@@ -1,29 +1,26 @@
 import models from "../elysium-coordinate-models.json" with { type: "json" };
 import { packDefinition } from "../pack-registry.mjs";
 import { runHash } from "../pack-rules.mjs";
+import { MAX_FRONTIER_ROOM, frontierEntityRoom, previousFrontierProduct } from "./elysium-frontier-content.mjs";
+import {
+  OBSERVATORY, canOpenProduct, companionPrime, sightingProduct,
+  sightingStones as stones, validElysiumFrontier, voidNumber as numberOf,
+  voidRoom, voidRoomOpen,
+} from "./elysium-frontier.mjs";
 
-export const OBSERVATORY = "elysium-observatory";
-const rings = ["outer", "middle", "inner"];
-const stones = rings.map((ring) => `elysium-ring-${ring}`);
-const coreVoids = 7;
-const numberOf = (place) => {
-  const match = /^elysium-void-(\d{3})$/u.exec(place);
-  return match ? Number(match[1]) : null;
-};
+export { OBSERVATORY };
+const progression = { limit: MAX_FRONTIER_ROOM, previous: previousFrontierProduct };
 const coordinateRoom = (resident) =>
   typeof resident === "string" && resident.startsWith("elysium-coordinate-")
     ? resident.replace("coordinate", "void")
     : null;
 export const isCoordinateResident = (id) =>
-  numberOf(coordinateRoom(id)) > coreVoids;
+  numberOf(coordinateRoom(id)) > 7;
 const coordinateEntityRoom = (id) =>
-  isCoordinateResident(id)
-    ? coordinateRoom(id)
-    : numberOf(id) > coreVoids
-      ? id
-      : null;
+  frontierEntityRoom(id) ??
+  (isCoordinateResident(id) ? coordinateRoom(id) : numberOf(id) ? id : null);
 
-// Ring positions use the same item-at requirements as travel.
+// Authored residents keep the same ordered identity as their earliest saves.
 let routes;
 function coordinates() {
   routes ??= (packDefinition("elysium")?.routes || [])
@@ -52,12 +49,6 @@ function coordinates() {
 
 const positions = (world) =>
   stones.map((id) => numberOf(world.items?.[id]?.holder));
-const match = (address, other) =>
-  address.every((number, index) => number === other[index]);
-const alignedRoom = (world, address = positions(world)) =>
-  address.every((number) => number > 0)
-    ? coordinates().find((route) => match(address, route.address))
-    : null;
 
 export function observatoryCoordinates(world, actor) {
   const place = world.actors?.[actor]?.place;
@@ -71,18 +62,20 @@ export function observatoryCoordinates(world, actor) {
     outer: address[0],
     middle: address[1],
     inner: address[2],
-    aligned: alignedRoom(world, address)?.from === place,
+    aligned: canOpenProduct(world, address, progression),
   };
 }
 
 export function coordinateEntityActive(world, id) {
   const room = coordinateEntityRoom(id);
-  return !room || Boolean(world.elysiumCoordinates?.[room]);
+  return !room || voidRoomOpen(world, numberOf(room));
 }
 
-export const coordinateRouteDiscovered = (world, from, to) =>
-  Boolean(world.elysiumCoordinates?.[to]) &&
+export const isCoordinateRoute = (from, to) =>
   coordinates().some((route) => route.from === from && route.room === to);
+
+export const coordinateRouteDiscovered = (world, from, to) =>
+  Boolean(world.elysiumCoordinates?.[to]) && isCoordinateRoute(from, to);
 
 const surroundings = [
   "Thin lines of frost follow the edges of the stone.",
@@ -111,22 +104,32 @@ const draw = (world, address) => {
 
 export function discoverCoordinate(world, event) {
   if (event.verb !== "drop" || !stones.includes(event.itemId)) return;
-  const route = alignedRoom(world);
-  if (
-    !route ||
-    world.elysiumCoordinates?.[route.room] ||
-    !coordinateEntityActive(world, route.from)
-  )
-    return;
-  (world.elysiumCoordinates ??= {})[route.room] = {
-    ...draw(world, route.address),
-    openedAt: event.seq,
-  };
+  const address = positions(world);
+  if (!canOpenProduct(world, address, progression)) return;
+  const product = sightingProduct(address);
   const places = packDefinition("elysium").places;
-  event.text += ` A filament opens from ${places[route.from].name} to ${places[route.room].name}.`;
+  if (!places[voidRoom(product)] || voidRoomOpen(world, product)) return;
+  const opened = [];
+  for (const number of [product, companionPrime(product, MAX_FRONTIER_ROOM)]) {
+    if (number === null || voidRoomOpen(world, number)) continue;
+    const room = voidRoom(number);
+    if (!places[room]) continue;
+    (world.elysiumFrontier ??= {})[room] = { address, openedAt: event.seq };
+    const route = coordinates().find((entry) => entry.room === room);
+    if (route)
+      (world.elysiumCoordinates ??= {})[room] = {
+        ...draw(world, route.address),
+        openedAt: event.seq,
+      };
+    opened.push(places[room].name);
+  }
+  event.text += ` A gold filament opens to ${opened.join(" and ")}.`;
 }
 
 export function validElysiumCoordinates(world) {
+  const places = packDefinition("elysium").places;
+  const rooms = new Set(coordinates().map(({ room }) => room));
+  if (!validElysiumFrontier(world, progression, places, rooms)) return false;
   const records = world.elysiumCoordinates;
   if (records === undefined) return true;
   if (!records || typeof records !== "object" || Array.isArray(records))
@@ -153,11 +156,11 @@ export function validElysiumCoordinates(world) {
       openedAt > 1 &&
       openedAt > parentOpened &&
       openedAt <= world.eventSeq &&
-      (event
+      (world.elysiumFrontier?.[room]?.openedAt === openedAt || (event
         ? event.kind === "action" &&
           event.verb === "drop" &&
           address[stones.indexOf(event.itemId)] === numberOf(event.locationId)
-        : openedAt < world.log[0]?.seq)
+        : openedAt < world.log[0]?.seq))
     );
   });
 }

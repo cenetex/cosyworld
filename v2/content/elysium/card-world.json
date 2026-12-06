@@ -131,7 +131,7 @@
       ],
       "name": "Void 007",
       "persona": "Steep jade terraces fold around a coil of pale cloud. Thin ridges run through each step like the creases of a sheet. At the lowest terrace, a bronze seal of the Still Observatory bears three twos.",
-      "exits": ["elysium-void-006", "elysium-void-004"],
+      "exits": ["elysium-void-006", "elysium-void-004", "elysium-void-009"],
       "backdrop": "assets/elysium/void-007.png"
     },
     "elysium-void-008": {
@@ -141,7 +141,7 @@
       ],
       "name": "Void 008",
       "persona": "In the Sum Gallery, gold strands pass through a tall stone loom. Three bronze combs divide the threads in two at each pass. Eight threads emerge over the open terrace. A filament leads back to the Still Observatory.",
-      "exits": ["elysium-observatory", "elysium-void-009"],
+      "exits": ["elysium-observatory"],
       "backdrop": "assets/elysium/void-008.webp"
     },
     "elysium-void-009": {
@@ -150,8 +150,8 @@
         {"file": "elysium-sum-gallery-2.mp3", "title": "Elysium — Sum Gallery II"}
       ],
       "name": "Void 009",
-      "persona": "At the Ninefold, two banks of silver mirrors catch the same star. Three points reflected three times hang like pinholes above the terrace. A low gold filament leads back to the Sum Gallery. Empty grooves along the rail point out into the dark.",
-      "exits": ["elysium-void-008"],
+      "persona": "At the Ninefold, two banks of silver mirrors catch the same star. Three points reflected three times hang like pinholes above the terrace. A gold filament returns to the jade steps of Void 007. A groove marked ten points deeper into the dark.",
+      "exits": ["elysium-void-007"],
       "backdrop": "assets/elysium/void-003.png"
     },
     "elysium-void-013": {
@@ -548,7 +548,7 @@
       "id": "elysium-sum-address",
       "subject": "elysium-coordinate-008",
       "at": "elysium-void-008",
-      "text": "The Sumkeeper lifts three threads from the first comb. “To find Nine, let Void 003 speak twice. Leave two stones there and one in Void 001. The next filament leaves from this gallery.”",
+      "text": "The Sumkeeper lifts three threads from the first comb. “To find Nine, let Void 003 speak twice. Leave two stones there and one in Void 001. Look for the new filament on the jade steps of Void 007.”",
       "requires": [
         { "kind": "flag", "key": "elysium-sum-address-heard", "value": false }
       ],
@@ -561,7 +561,7 @@
       "id": "elysium-prime-spur",
       "subject": "elysium-coordinate-008",
       "at": "elysium-void-008",
-      "text": "The Sumkeeper taps the empty groove beside the loom. “Past Nine, watch for two filaments. When the stones make ten or more, the next prime lights alongside the chamber they opened.”",
+      "text": "The Sumkeeper taps the empty groove beside the loom. “Past Nine, start with ten. Follow the products in order. Each can light the next prime, where a stone can rest.”",
       "requires": [
         { "kind": "flag", "key": "elysium-sum-address-heard", "value": true },
         { "kind": "flag", "key": "elysium-prime-spur-heard", "value": false }

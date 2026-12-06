@@ -23,6 +23,7 @@ import { savedClaim } from "./claims.mjs";
 import { installQuestFacts } from "./quest-learn.mjs";
 import { compactTrust } from "./world/company.mjs";
 import { settleStrandedWayfinder, spreadVoidTokens } from "./world/elysium-travel.mjs";
+import { migrateElysiumFrontier } from "./world/elysium-frontier.mjs";
 import { leftHome, moveHomes } from "./world/moved-homes.mjs";
 import { reconcileThebanRoads } from "./world/greek-roads.mjs";
 import {
@@ -122,6 +123,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   if (!s || s.schema !== SAVE_SCHEMA)
     throw new Error("This save needs a fresh start.");
   const savedGreekRevision = s.packs?.["greek-drama"]?.revision;
+  const savedElysiumRevision = s.packs?.elysium?.revision;
   const reworked = new Set(
     packDefinitions
       .filter((p) => {
@@ -215,6 +217,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
+  if (savedElysiumRevision < 8) migrateElysiumFrontier(s, humanAvatarIds);
   // A told lane keeps its id; its words follow the lane's current conditions.
   // A lane the ship no longer sails is forgotten (Greek revision 16).
   for (const [id, fact] of Object.entries(s?.knowledge?.facts || {})) {
