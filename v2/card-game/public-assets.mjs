@@ -1,3 +1,4 @@
+import { solarFormAssets } from "./solar-forms.mjs";
 import fateAvatars from "./assets/fates/avatars/neutral.json" with { type: "json" };
 import arcana from "./arcana.json" with { type: "json" };
 import musicStreams from "./music-streams.json" with { type: "json" };
@@ -152,6 +153,8 @@ const files = [
   "assets/rest/long-rest.webp",
   "mood-art.mjs",
   ...residentMoodAssets,
+  "solar-forms.mjs",
+  ...solarFormAssets,
   "mood.mjs",
   "sleep-portraits.mjs",
   ...sleepPortraitAssets,

@@ -1,3 +1,4 @@
+import { solarForm } from "./solar-forms.mjs";
 import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, sceneChanges, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
@@ -88,6 +89,12 @@ export function placeBackdrop(world, id, covered) {
 export function portrait(id, facing = null, world = null, listenerOffering = true) {
   const shade = playerShadeArt(world, id);
   if (shade) return shade;
+  const solar = solarForm(world, id);
+  if (solar) {
+    const mood = moodOf(world, id);
+    const role = world.actors[id].sleeping ? "sleep" : mood === "happy" || mood === "sad" ? mood : null;
+    return `./${solar.art}${role ? `-${role}` : ""}.webp`;
+  }
   const sleeping = sleepingPortrait(world, id);
   if (sleeping) return `./${sleeping}`;
   const bow = bowPortrait(world, id);

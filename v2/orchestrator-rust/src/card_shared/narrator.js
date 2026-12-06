@@ -32085,10 +32085,10 @@
   var FIELDS = "at,day,holder,hops,kind,subject,teller";
   var dayOf = (s) => Math.floor(s.turn / (2 * DAYLIGHT_TURNS));
   var keyOf = (kind, target) => `${kind}:${target}`;
-  function rumourWords(s, r, names2) {
-    const name = names2.name(r.subject);
-    const line = r.kind === "gone" ? `${name} is gone for good.` : r.hops === 0 && r.holder ? `${names2.name(r.holder)} has ${name}${r.at && r.at !== r.subject ? ` at ${names2.name(r.at)}` : ""}.` : r.hops <= 1 && r.at && r.at !== r.subject ? `${name} is at ${names2.name(r.at)}.` : r.hops <= 2 && names2.world(r.at ?? r.subject) ? `${name} is somewhere in ${names2.world(r.at ?? r.subject)}.` : names2.legend(r.subject) ?? `People speak of ${name}.`;
-    return r.teller ? `${names2.name(r.teller)} told me: ${line}` : line;
+  function rumourWords(s, r, names3) {
+    const name = names3.name(r.subject);
+    const line = r.kind === "gone" ? `${name} is gone for good.` : r.hops === 0 && r.holder ? `${names3.name(r.holder)} has ${name}${r.at && r.at !== r.subject ? ` at ${names3.name(r.at)}` : ""}.` : r.hops <= 1 && r.at && r.at !== r.subject ? `${name} is at ${names3.name(r.at)}.` : r.hops <= 2 && names3.world(r.at ?? r.subject) ? `${name} is somewhere in ${names3.world(r.at ?? r.subject)}.` : names3.legend(r.subject) ?? `People speak of ${name}.`;
+    return r.teller ? `${names3.name(r.teller)} told me: ${line}` : line;
   }
   function validRumours(s, id) {
     const a = s.actors[id], day = dayOf(s), list = a.rumours;
@@ -32996,8 +32996,8 @@
   }
   var keysOk = (o, allowed) => record6(o) && Object.keys(o).every((k) => allowed.includes(k));
   var pointOk = (o) => keysOk(o, ["x", "y"]) && intOk(o.x, 0, 100) && intOk(o.y, 0, 100);
-  var templateOk = (v, max, names2) => textOk2(v, max) && !/[{}]/.test(
-    v.replace(/\{([a-z]+)\}/g, (m, name) => names2.includes(name) ? "" : m)
+  var templateOk = (v, max, names3) => textOk2(v, max) && !/[{}]/.test(
+    v.replace(/\{([a-z]+)\}/g, (m, name) => names3.includes(name) ? "" : m)
   );
   function observationProblems(definitions, catalog) {
     if (definitions === void 0) return [];
@@ -35228,16 +35228,16 @@
     ];
   }
   var sortedNames = /* @__PURE__ */ new Map();
-  var fields2 = (o, names2) => {
+  var fields2 = (o, names3) => {
     if (!o || typeof o !== "object") return o && false;
-    if (!sortedNames.has(names2))
-      sortedNames.set(names2, names2.split(" ").sort().join());
-    return Object.keys(o).sort().join() === sortedNames.get(names2);
+    if (!sortedNames.has(names3))
+      sortedNames.set(names3, names3.split(" ").sort().join());
+    return Object.keys(o).sort().join() === sortedNames.get(names3);
   };
   var validObservation = (o) => fields2(o, "met trust strain held") && typeof o.met === "boolean" && Number.isInteger(o.held) && o.held >= 0 && o.held <= 3 && [o.trust, o.strain].every((n) => Number.isInteger(n) && n >= 0 && n <= 3);
   function validAction(action, goal) {
     if (!related(action, goal)) return false;
-    const empty = (...names2) => names2.every((name) => action[name] === null);
+    const empty = (...names3) => names3.every((name) => action[name] === null);
     switch (action.kind) {
       case "ask":
         return action.item === goal.item && empty("receive", "destination");
@@ -37194,8 +37194,8 @@
       (key2) => ["base", "bind", "bonus", "card", "choice", "done", "face", "scale"].includes(key2)
     ) || !["up", "down", "locked", "reward"].includes(slot.face) || slot.bonus !== void 0 && !(slot.bonus === true && ["up", "reward"].includes(slot.face)) || slot.choice !== void 0 && !(slot.choice === true && slot.face === "up" && !slot.bonus && FOOL_PATHS.includes(slot.card)) || slot.done !== void 0 && !(slot.done === true && ["down", "reward"].includes(slot.face)) || slot.scale !== void 0 && ![2, 3].includes(slot.scale))
       return false;
-    const roles3 = (card.roles || []).map((role) => role.name).sort();
-    if (roles3.length ? !plainObject(slot.bind) || Object.keys(slot.bind).sort().join() !== roles3.join() || !Object.values(slot.bind).every((id) => typeof id === "string" && id) : slot.bind !== void 0)
+    const roles4 = (card.roles || []).map((role) => role.name).sort();
+    if (roles4.length ? !plainObject(slot.bind) || Object.keys(slot.bind).sort().join() !== roles4.join() || !Object.values(slot.bind).every((id) => typeof id === "string" && id) : slot.bind !== void 0)
       return false;
     const rising = [...new Set(risingIn(card).map((c) => c.of))].sort();
     if (card.id === STARTER && !rising.length && plainObject(slot.base) && Object.keys(slot.base).length === 1 && Number.isSafeInteger(slot.base.visited) && slot.base.visited >= 0) return true;
@@ -38165,10 +38165,10 @@
     carryOldBough(s);
     const state = s.packs?.["greek-drama"];
     if (!state?.receipts || !state.choices) return;
-    for (const { peace, stem, also } of ENDED) {
+    for (const { peace, stem: stem2, also } of ENDED) {
       if (Object.hasOwn(state.receipts, peace)) continue;
-      if (!Object.hasOwn(state.choices, `${stem}-outcome`) && !also(s)) continue;
-      const answered = [`${stem}-first-answer`, `${stem}-second-answer`].map((id) => state.receipts[id]).filter(Number.isSafeInteger);
+      if (!Object.hasOwn(state.choices, `${stem2}-outcome`) && !also(s)) continue;
+      const answered = [`${stem2}-first-answer`, `${stem2}-second-answer`].map((id) => state.receipts[id]).filter(Number.isSafeInteger);
       const turn = freeTurn(state.receipts, answered.length ? Math.min(...answered) - 1 : s.turn) ?? freeTurn(state.receipts, s.turn);
       if (turn !== null) state.receipts[peace] = turn;
     }
@@ -38578,23 +38578,23 @@
     ]));
   }
   function reconcileRhesusReports(state) {
-    const stem = "greek-story-euripides-rhesus";
-    const key2 = `${stem}-outcome`;
+    const stem2 = "greek-story-euripides-rhesus";
+    const key2 = `${stem2}-outcome`;
     const outcome = state.choices?.[key2];
     if (!["first", "second"].includes(outcome)) return;
-    if (!Object.hasOwn(state.receipts ?? {}, `${stem}-${outcome}-answer`)) return;
+    if (!Object.hasOwn(state.receipts ?? {}, `${stem2}-${outcome}-answer`)) return;
     const flag = outcome === "first" ? "greek-rhesus-bedside-posted" : "greek-rhesus-stable-count-posted";
     state.flags[flag] = true;
     delete state.choices[key2];
   }
   function restoreLysistrataKey(s) {
-    const stem = "greek-story-aristophanes-lysistrata";
-    const key2 = `${stem}-object`;
+    const stem2 = "greek-story-aristophanes-lysistrata";
+    const key2 = `${stem2}-object`;
     const state = s.packs["greek-drama"];
-    if (!gone(s, key2) || state.choices[`${stem}-outcome`] !== "first" || !Object.hasOwn(state.receipts, `${stem}-first-answer`)) return;
+    if (!gone(s, key2) || state.choices[`${stem2}-outcome`] !== "first" || !Object.hasOwn(state.receipts, `${stem2}-first-answer`)) return;
     s.gone = s.gone.filter((id) => id !== key2);
     if (!s.gone.length) delete s.gone;
-    bringBack(s, key2, `${stem}-first`);
+    bringBack(s, key2, `${stem2}-first`);
   }
   var greekJunctionPaths = [
     ["athens", "civic-avenue", "city-road-fork", "north-gate", "assembly"],
@@ -38920,7 +38920,7 @@
   function forgetRetiredThings(s, retired) {
     if (!retired.size) return;
     forgetPlaceCards(s, (_place, item) => retired.has(item));
-    const names2 = (lesson) => [
+    const names3 = (lesson) => [
       lesson?.item,
       lesson?.goal?.item,
       lesson?.action?.item,
@@ -38928,7 +38928,7 @@
     ].some((id) => retired.has(id));
     for (const memory of Object.values(s.memories || {}))
       if (Array.isArray(memory?.learning))
-        memory.learning = memory.learning.filter((lesson) => !names2(lesson));
+        memory.learning = memory.learning.filter((lesson) => !names3(lesson));
     for (const life of Object.values(s.life?.actors || {})) {
       for (const id of retired) delete life?.attachments?.[id];
       for (const e of Array.isArray(life?.experiences) ? life.experiences : [])
@@ -39228,7 +39228,7 @@
     const conflict = standoffFor(world, actor2);
     const closedNow = (id) => world.peaceUntil?.[id] === world.turn + 3;
     const fighters = conflict ? fightersOf(conflict) : closedNow(actor2) ? Object.keys(world.actors).filter(closedNow) : [];
-    const roles3 = {
+    const roles4 = {
       actor: [actor2],
       target: [target],
       host: cast.defeat ? [cast.speakers[0]] : [],
@@ -39259,8 +39259,8 @@
       threatened: verb === "threaten" && Boolean(target),
       battle_wait: waited && fighters.length > 0,
       companion: verb === "accompany" && played.accepted === true,
-      first_meeting: roles3.newcomer.length > 0,
-      want_met: roles3.met.length > 0,
+      first_meeting: roles4.newcomer.length > 0,
+      want_met: roles4.met.length > 0,
       long_rest: waited && cast.rest === "long",
       first_wait: verb === "wait" && !played.sleep && !played.guards && visitSpeech(world, actor2).turn === world.turn,
       signal_echo: Boolean(echo),
@@ -39283,7 +39283,7 @@
     const occasions = meets.defeat ? ["defeat"] : SPEECH_OCCASIONS.filter((name) => meets[name]);
     const named2 = occasions.flatMap((name) => speech_default[name] || []);
     const voices = [
-      ...new Set(named2.flatMap((role) => roles3[role] || []))
+      ...new Set(named2.flatMap((role) => roles4[role] || []))
     ].filter(
       (id) => id && cast.ids.includes(id) && profiles[id]?.kind === "avatar"
     );
@@ -39331,6 +39331,28 @@
       if (error instanceof TypeError) return validateWorld(null);
       throw error;
     }
+  }
+
+  // v2/card-game/solar-forms.mjs
+  var names2 = {
+    "solar-samael": "Hermia",
+    "solar-chamuel": "Demetrius",
+    "solar-jophiel": "Lysander",
+    "solar-flit": "Helen"
+  };
+  var roles = ["happy", "sad", "strike", "brace", "hit", "sleep"];
+  var stem = (name) => `assets/solar-temple/midsummer/${name.toLowerCase()}`;
+  var solarFormAssets = [...Object.keys(names2).map((id) => id.slice(6)), ...Object.values(names2)].flatMap((name) => [`${stem(name)}.webp`, ...roles.map((role) => `${stem(name)}-${role}.webp`)]);
+  function solarForm(world, id) {
+    const name = names2[id], place = world?.actors?.[id]?.place;
+    if (!name || !place) return null;
+    const mortal = !place.startsWith("solar-");
+    const art3 = stem(mortal ? name : id.slice(6));
+    return {
+      name: mortal ? name : null,
+      art: art3,
+      threshold: place === "greek-divine-heights" ? `${stem(id.slice(6))}.webp` : null
+    };
   }
 
   // v2/card-game/daylight.mjs
@@ -39507,9 +39529,9 @@
   var opensSentence = (text2, at) => /(?:^|[.!?…])[\s"'“”‘’(]*$/.test(text2.slice(0, at));
   function blurrer(unknown, shown = [], short = /* @__PURE__ */ new Map()) {
     if (!unknown.size) return (text2) => text2;
-    const names2 = [...unknown.keys(), ...short.keys(), ...shown].sort((a, b) => b.length - a.length).map(escape);
+    const names3 = [...unknown.keys(), ...short.keys(), ...shown].sort((a, b) => b.length - a.length).map(escape);
     const pattern = new RegExp(
-      `\\b(?:(?:the|an?) )??(${names2.join("|")})\\b`,
+      `\\b(?:(?:the|an?) )??(${names3.join("|")})\\b`,
       "gi"
     );
     return (text2, clue) => text2?.replace(pattern, (word, name, at, whole6) => {
@@ -40043,7 +40065,11 @@
     const senses2 = fateTraits(world, id).senses ?? packPeople[id]?.senses ?? [];
     return senses2.filter((sense) => SENSES.includes(sense));
   }
-  var seedOf = (world, id) => residentForm(world, id)?.seed ?? null;
+  var seedOf = (world, id) => {
+    const form = solarForm(world, id);
+    if (form?.name) return `In this mortal form I am ${form.name === "Helen" ? "Helen of Troy, also called Helena" : form.name}.`;
+    return residentForm(world, id)?.seed ?? null;
+  };
   function refusalFact(played) {
     const asked = played.verb === "ask" ? `request for ${nameOf2(played.itemId)}` : played.verb === "accompany" ? `invitation to ${nameOf2(played.destinationId)}` : `offer of ${nameOf2(played.itemId)}`;
     return `${nameOf2(played.targetId)} refused ${nameOf2(played.actorId)}'s ${asked} (refusal: ${played.reason || "wants-something-else"}). ${refusalWhy(played, nameOf2)} Nothing changed.`;
@@ -40656,13 +40682,13 @@
   var fateSleepAssets = [...avatars].map(fateSleepArt);
 
   // v2/card-game/tiresias-art.mjs
-  var roles = ["neutral", "happy", "sad", "strike", "brace", "hit", "sleep"];
+  var roles2 = ["neutral", "happy", "sad", "strike", "brace", "hit", "sleep"];
   var fight = { attack: "strike", guard: "brace", hit: "hit" };
   var root2 = "assets/greek-drama/tiresias-";
   var art2 = Object.fromEntries(
     tiers.map(({ id }) => [
       id,
-      Object.fromEntries(roles.map((role) => [role, `${root2}${id}-${role}.png`]))
+      Object.fromEntries(roles2.map((role) => [role, `${root2}${id}-${role}.png`]))
     ])
   );
   var sources = new Map(
@@ -40681,7 +40707,7 @@
 
   // v2/card-game/oedipus-art.mjs
   var actor = "greek-colonus-keeper";
-  var roles2 = ["sleep", "attack", "guard", "hit"];
+  var roles3 = ["sleep", "attack", "guard", "hit"];
   var families = [
     ["king", "repertoire-greek-story-sophocles-oedipus-tyrannus-second.png"],
     ["blind", "oedipus-blind.webp"],
@@ -40689,7 +40715,7 @@
   ].map(([id, reference]) => ({
     id,
     reference: `assets/greek-drama/${reference}`,
-    files: Object.fromEntries(roles2.map((role) => [
+    files: Object.fromEntries(roles3.map((role) => [
       role,
       `assets/greek-drama/oedipus-${id}-${role}.png`
     ]))
@@ -42174,7 +42200,7 @@
     portraits.flatMap((i) => i.actorIds.map((id) => [id, i.stem]))
   );
   var portraitStems = new Map(
-    [...stems].filter(([id]) => packPeople[id]?.portrait).map(([id, stem]) => [packPeople[id].portrait, stem])
+    [...stems].filter(([id]) => packPeople[id]?.portrait).map(([id, stem2]) => [packPeople[id].portrait, stem2])
   );
   var spearGuards = [
     "royal",

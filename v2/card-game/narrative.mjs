@@ -1,3 +1,4 @@
+import { solarForm } from "./solar-forms.mjs";
 import { dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, signalEcho, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight } from "./rules.mjs";
 import { locationDaylight } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
@@ -18,7 +19,11 @@ export function sensesOf(world, id) {
   const senses = fateTraits(world, id).senses ?? packPeople[id]?.senses ?? [];
   return senses.filter((sense) => SENSES.includes(sense));
 }
-export const seedOf = (world, id) => residentForm(world, id)?.seed ?? null;
+export const seedOf = (world, id) => {
+  const form = solarForm(world, id);
+  if (form?.name) return `In this mortal form I am ${form.name === "Helen" ? "Helen of Troy, also called Helena" : form.name}.`;
+  return residentForm(world, id)?.seed ?? null;
+};
 
 function refusalFact(played) {
   const asked =
