@@ -86,7 +86,7 @@ export {
 } from "./legacy-saves.mjs";
 export { levelTier, tiers, trackLevel } from "./level-tiers.mjs";
 export { lifeFacts, nameIn } from "./life.mjs";
-export { dreamAt, newMemories, profiles, witnessedBy, witnessedDialogue } from "./memory.mjs";
+export { PLACE_MEMORY_LIMIT, RECENT_PLACE_DEEDS, dreamAt, newMemories, profiles, witnessedBy, witnessedDialogue } from "./memory.mjs";
 export {
   enableMotives,
   hasMotives,
@@ -138,7 +138,7 @@ export { RARITY_WEIGHTS, validSeed } from "./pack-specials.mjs";
 export { groupOn, packToggleBlock } from "./pack-toggle.mjs";
 export { owedPondLamp, returnsPondLamp } from "./pond-lamp-loan.mjs";
 export { callTeller, ownerWant } from "./quest-call.mjs";
-export { learnTold } from "./quest-learn.mjs";
+export { learnTold, questText } from "./quest-learn.mjs";
 export { RADIO_ITEM, radioAudible } from "./radio-item.mjs";
 export {
   THOUGHT_GAP,

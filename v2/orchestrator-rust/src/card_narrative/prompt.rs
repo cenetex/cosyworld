@@ -1,6 +1,6 @@
 use super::{
     atmosphere, conversation, expression, kind, knowledge, name, named_spans, own_i_am, profiles,
-    senses, transcript, waking, Context, Entity, Part,
+    senses, transcript_sections, waking, Context, Entity, Part,
 };
 
 /// The entity's own first-person words, with the persona its reflections grew.
@@ -92,6 +92,24 @@ pub(super) struct Prompt {
     pub(super) lead: String,
     pub(super) assistant: String,
     pub(super) user: String,
+}
+
+/// The call's transcript: a character's own first-person view of this
+/// moment, with no instructions, or a place's caption frame. Other
+/// characters' private memories never appear here.
+pub(super) fn transcript(context: &Context, entity: &Entity, part: Part) -> String {
+    transcript_sections(context, entity, part)
+        .iter()
+        .map(|(_, line)| line.as_str())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+pub(super) fn sentence(text: String) -> String {
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map_or(text.clone(), |c| c.to_uppercase().chain(chars).collect())
 }
 
 /// My view as it is sent: short prose, a paragraph per part rather than a

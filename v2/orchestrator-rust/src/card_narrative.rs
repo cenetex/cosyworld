@@ -34,9 +34,11 @@ mod between;
 pub(crate) mod channel;
 #[path = "card_narrative/conversation.rs"]
 mod conversation;
-use conversation::SpokenLine;
+use conversation::{listener, SpokenLine};
 #[path = "card_narrative/custody.rs"]
 mod custody;
+#[path = "card_narrative/dialogue_memory.rs"]
+mod dialogue_memory;
 #[path = "card_narrative/dream.rs"]
 mod dream;
 #[path = "card_narrative/elysium.rs"]
@@ -80,7 +82,9 @@ mod person;
 mod promise;
 #[path = "card_narrative/prompt.rs"]
 mod prompt;
-use prompt::{cue, idiolect, messages, own_view, prose, system_voice, Prompt};
+use prompt::{
+    cue, idiolect, messages, own_view, prose, sentence, system_voice, transcript, Prompt,
+};
 #[path = "card_narrative/recall.rs"]
 mod recall;
 #[path = "card_narrative/recital.rs"]
@@ -330,7 +334,14 @@ struct Entity {
     between: Vec<between::Between>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     perception: Option<perception::Perception>,
-    /// What this speaker remembers of the one it faces (P4).
+    #[serde(
+        default,
+        rename = "placeEvidence",
+        skip_serializing_if = "Option::is_none"
+    )]
+    place_evidence: Option<Vec<String>>,
+    #[serde(skip)]
+    place_memory: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     recall: Option<recall::Recall>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -510,6 +521,12 @@ fn valid(context: &Context) -> bool {
                 && recital::valid(&e.id, e.poem.as_ref(), context.turn)
                 && e.facts.len() <= 16
                 && e.facts.iter().all(|s| bounded(s, 240))
+                && e.place_evidence.as_ref().is_none_or(|deeds| {
+                    kind(&e.id, "avatar")
+                        && deeds.len() <= 8
+                        && deeds.iter().all(|d| bounded(d, 400))
+                        && deeds.join("\n").chars().count() <= 1200
+                })
                 && between::valid(context, e)
                 && senses::valid(e)
                 && senses::seed_valid(e)
@@ -1183,6 +1200,7 @@ fn known(context: &Context, entity: &Entity) -> BTreeSet<String> {
             .flat_map(|e| &e.between)
             .flat_map(|b| &b.facts),
     )
+    .chain(entity.place_memory.iter())
     .chain(context.disclosures.iter().map(|d| &d.text))
     .chain(
         context
@@ -1204,24 +1222,6 @@ fn known(context: &Context, entity: &Entity) -> BTreeSet<String> {
     }
     ids.retain(|id| !context.concealed.contains(id));
     ids
-}
-
-/// The call's transcript: a character's own first-person view of this
-/// moment, with no instructions, or a place's caption frame. Other
-/// characters' private memories never appear here.
-fn transcript(context: &Context, entity: &Entity, part: Part) -> String {
-    transcript_sections(context, entity, part)
-        .iter()
-        .map(|(_, line)| line.as_str())
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
-fn sentence(text: String) -> String {
-    let mut chars = text.chars();
-    chars
-        .next()
-        .map_or(text.clone(), |c| c.to_uppercase().chain(chars).collect())
 }
 
 /// The transcript's lines, each tagged with the prompt section it belongs to
@@ -1535,24 +1535,6 @@ fn recent_own_lines(context: &Context, entity: &Entity) -> Vec<String> {
     lines.split_off(start)
 }
 
-/// Who a speaker addresses: Vale answers the first other speaker; everyone
-/// else answers Vale when Vale speaks, or the first other speaker.
-fn listener(context: &Context, id: &str) -> Option<String> {
-    if !context.speakers.iter().any(|s| s == id) {
-        return None;
-    }
-    let others: Vec<_> = context.speakers.iter().filter(|s| *s != id).collect();
-    let actor = grounding::acting_avatar(context);
-    if id != actor && others.iter().any(|s| *s == actor) {
-        Some(actor.to_string())
-    } else {
-        others
-            .first()
-            .map(|s| s.to_string())
-            .or_else(|| answered(context, entity(context, id)).map(|line| line.actor_id.clone()))
-    }
-}
-
 fn leaving(context: &Context, id: &str) -> bool {
     context.outcome.as_ref().is_some_and(|o| {
         o.avatars.iter().any(|a| {
@@ -1577,9 +1559,23 @@ async fn speak(
     let prompt_context = elysium::prompt_context(context);
     let prompt_context = prompt_context.as_ref().unwrap_or(context);
     let prompt_entity = entity(prompt_context, id);
-    let entity = entity(context, id);
+    let remembered = dialogue_memory::prepare(
+        config,
+        character_models,
+        settings,
+        deadline,
+        prompt_context,
+        prompt_entity,
+        part,
+    )
+    .await;
+    let prompt_entity = remembered.as_ref().unwrap_or(prompt_entity);
     let system = waking::system(prompt_context, prompt_entity, part);
-    let mut check = Check::new(context, entity, part);
+    let mut check = Check::new(
+        context,
+        remembered.as_ref().unwrap_or_else(|| entity(context, id)),
+        part,
+    );
     if part == Part::Line {
         check.limit = settings.line_limit;
         if kind(id, "location") {
@@ -1619,7 +1615,7 @@ async fn speak(
             async move {
                 let request = ChatCompletionRequest {
                     feature: "card_voice",
-                    prompt_version: "card-voice-v6",
+                    prompt_version: "card-voice-v7",
                     capability: link.capability,
                     system: &prompt.system,
                     user: &prompt.user,

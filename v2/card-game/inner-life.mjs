@@ -1,5 +1,6 @@
 import { currentActor, nameOf, profiles, humanAvatar, witnessedBy, witnessedDialogue } from "./rules.mjs";
 import { signedMemoryLine } from "./signed-words.mjs";
+import { placeEvidence } from "./place-evidence.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
 import { glimpseCompanion, paintGlimpse } from "./glimpse-card.mjs";
 
@@ -151,6 +152,7 @@ export function innerLifeChain(world, actor = currentActor(world), read = (text)
     memories: placeMemories(world, actor, known).map((place) => ({
       id: place.id,
       name: read(place.name),
+      evidence: placeEvidence(world, actor, place.id, { journal: true, read: (text) => read(blur(text)) }).join("\n"),
       ...(place.dialogue && { dialogue: place.dialogue.flatMap((line) => visibleUtterance(line, read)) }),
       lines: place.lines.map((line) => ({
         text: read(blur(line.text)),
@@ -329,8 +331,7 @@ export function createMemoryProse(update, request = requestMemoryProse) {
       const pending = [];
       const encoder = new TextEncoder();
       let bytes = encoder.encode(JSON.stringify({ actor, world: sharedWorld, places: [] })).length;
-      const paragraphs = places.map(({ id, name, lines, dialogue = [] }) => {
-        const evidence = memoryEvidence(lines);
+      const paragraphs = places.map(({ id, name, lines, dialogue = [], evidence = memoryEvidence(lines) }) => {
         const heard = memoryDialogue(dialogue, sharedWorld);
         const place = { id, evidence, ...(heard.length && { dialogue: heard }) };
         const key = JSON.stringify(place);
@@ -338,7 +339,7 @@ export function createMemoryProse(update, request = requestMemoryProse) {
         const marks = [...new Set([...lines.flatMap((line) => line.marks),
           ...heard.filter((line) => line.actorId !== actor).map((line) => read(nameOf(line.actorId)))])];
         if (saved?.key === key) return { id, name, marks, text: read(saved.text), state: "ready" };
-        if (!lines.length && !dialogue.length) return { id, name, marks, text: "", state: "passed" };
+        if (!evidence && !lines.length && !dialogue.length) return { id, name, marks, text: "", state: "passed" };
         const canRequest = (evidence || heard.length) && !paused && attempted.get(id) !== key &&
           (attempted.has(id) || attempted.size + pending.length < MEMORIES_PER_OPEN);
         if (canRequest && pending.length < MEMORY_BATCH) {
