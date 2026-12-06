@@ -294,6 +294,23 @@ pub(super) const THINK: &str = "What do you think to yourself? One short sentenc
 pub(super) const FACE: &str = "What do you say?";
 pub(super) const NOTICE: &str = "In one short sentence, what do you notice here?";
 
+/// Who a speaker addresses: Vale answers the first other speaker; everyone
+/// else answers Vale when Vale speaks, or the first other speaker.
+pub(super) fn listener(context: &Context, id: &str) -> Option<String> {
+    if !context.speakers.iter().any(|s| s == id) {
+        return None;
+    }
+    let others: Vec<_> = context.speakers.iter().filter(|s| *s != id).collect();
+    let actor = super::grounding::acting_avatar(context);
+    if id != actor && others.iter().any(|s| *s == actor) {
+        Some(actor.to_string())
+    } else {
+        others.first().map(|s| s.to_string()).or_else(|| {
+            answered(context, super::entity(context, id)).map(|line| line.actor_id.clone())
+        })
+    }
+}
+
 fn facing(context: &Context, entity: &Entity) -> Option<String> {
     match super::listener(context, &entity.id) {
         Some(listener) => (entity.perception.is_some() || custody::exchange(context, &entity.id))

@@ -29,7 +29,7 @@ import {
   sealedRouteCanOpen,
   transports,
 } from "../pack-registry.mjs";
-import { craftSupplies } from "../pack-items.mjs";
+import { craftPlace, craftSupplies, toolReady } from "../pack-items.mjs";
 import { conditionMet } from "../pack-rules.mjs";
 import {
   knowsLane,
@@ -177,17 +177,17 @@ const hubDefs = () =>
     .map((route) => ({ kind: "hub", at: route.from, id: route.to, route }));
 
 /** Every box the content can lock, with the facts that lock it. */
-export const boxDefs = () => [
+export const boxDefs = (s) => [
   ...wayDefs().values(),
-  ...itemDefs(),
+  ...itemDefs().map((d) => s && packThings[d.id].locked?.tool ? { ...d, at: craftPlace(s, d.id) } : d),
   ...residentDefs(),
   ...laneDefs(),
   ...crossingDefs(),
   ...hubDefs(),
   ...shipDefs(),
 ];
-const defOf = (box) =>
-  boxDefs().find(
+const defOf = (s, box) =>
+  boxDefs(s).find(
     (d) => d.kind === box.kind && d.at === box.at && d.id === box.id,
   );
 
@@ -278,11 +278,11 @@ function present(s, def) {
 
 /** Whether the box stands open to this actor now, as the hand shows it. */
 export const boxIdOpen = (s, id, actor) =>
-  boxDefs().some(
+  boxDefs(s).some(
     (def) => def.id === id && present(s, def) && boxOpen(s, def, actor),
   );
 export function boxOpen(s, box, actor = currentActor(s)) {
-  const def = defOf(box);
+  const def = defOf(s, box);
   if (!def) return true;
   switch (def.kind) {
     // A way is open when the traveller can walk it: a gate, a door or the mirror.
@@ -345,10 +345,15 @@ function conditionGoal(s, packId, conditions, actor) {
   return null;
 }
 function craftedGoal(s, id, actor) {
-  const { by } = packThings[id].locked,
-    home = packThings[id].home;
+  const { by, tool } = packThings[id].locked,
+    home = craftPlace(s, id);
+  if (tool && !toolReady(s, id)) return { kind: "item", target: tool, step: { verb: "bring", at: home } };
   const supplies = craftSupplies(s, id);
   const missing = supplies.filter((slot) => !slot.selected);
+  if (tool) {
+    const supply = missing[0] ?? supplies.find((slot) => rootHolder(s, slot.selected) !== by);
+    return supply ? { kind: "item", target: supply.expected, step: { verb: "give", to: by } } : null;
+  }
   if (!missing.length) return null;
   const selected = new Set(supplies.map((slot) => slot.selected));
   const held = missing
@@ -500,7 +505,7 @@ export function goalsFor(s, def, actor) {
  * the lock shows.
  */
 export function boxWant(s, box, actor = currentActor(s)) {
-  const def = defOf(box);
+  const def = defOf(s, box);
   return def ? wantOf(s, def, actor) : null;
 }
 
@@ -533,7 +538,7 @@ export function boxesAt(s, place, actor = currentActor(s)) {
     seen.add(k);
     out.push(boxFor(s, def, actor, open));
   };
-  const here = boxDefs().filter((d) => d.at === place);
+  const here = boxDefs(s).filter((d) => d.at === place);
   for (const def of here) {
     if (!present(s, def)) continue;
     switch (def.kind) {

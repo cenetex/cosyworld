@@ -34,7 +34,6 @@ import { blankLevel, cardLevel, levelTier, romanLevel, shownLevel } from "./rari
 import { finishCardReveal, revealCard, tellCard } from "./card-reveal.mjs";
 import {
   PACK_REVEAL_ONE,
-  PACK_TEXT,
   turnPlan,
 } from "./pack-opening.mjs";
 import { setCardLabel } from "./card-label.mjs";
@@ -93,10 +92,10 @@ import {
 import {
   LOCKED_BACK,
   TAROT_LOCKED_BACK,
-  LOCKED_BOX,
+  inspectClosedCards,
+  lockCaption,
   createLockedBoxes,
   isLockedBox,
-  lockedQuest,
 } from "./locked-box.mjs";
 import { fadeInRevealed, revealedCover, revealedStage } from "./stage-reveal.mjs";
 import {
@@ -126,8 +125,6 @@ import {
   questCaption,
   questHeading,
   questLabel as questCardLabel,
-  questBox,
-  questGround,
   handWithQuest,
   questId,
   questNear,
@@ -139,7 +136,7 @@ import {
   questVerb,
 } from "./quest-card.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
-import { actionScene, questScreen } from "./quest-screen.mjs";
+import { actionScene, questCardView, questSceneView, questScreen } from "./quest-screen.mjs";
 import { besideOwners, notBehindOwners, questStack, syncTableFold, tableBack, tableOwner, tableQuest, tableQuests } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
@@ -172,7 +169,7 @@ import { settle } from "./figure-settle.mjs";
 import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
-import { memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
+import { createMemoryProse, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, characterSheetSection } from "./character-sheet.mjs";
 import { combatBeats, lastSeq, theName } from "./combat-beats.mjs";
 import {
@@ -1604,7 +1601,7 @@ function uncover(
   id,
   { flip = true, lid = null, fade = true, batch = false, announce = true } = {},
 ) {
-  if (!cardIsCovered(id) || unmet(world, id)) return;
+  if (!cardIsCovered(id) || unmet(world, id) || isLockedBox(world, id)) return;
   const tarot = isTarotKey(id) && questEntry(id)?.quest;
   const art = tarot && ["up", "reward"].includes(tarot.face) && tarot.target;
   encountered.add(id);
@@ -1641,7 +1638,7 @@ const {
   hand: $("hand"), announcement: $("discovery-announcement"), reducedMotion, sfx,
   getWorld: () => world, getSelected: () => selected, isQuestOpen: () => Boolean(questOpen),
   isSaveBlocked: () => saveBlocked, isPipPrelude: pipPrelude, isTitleShowing: titleShowing,
-  placeHere, questEntry, isResidentOffer, isStackedLock, cardIsCovered,
+  placeHere, questEntry, isResidentOffer, cardIsCovered,
   shownHeld, stackEdges, handCard, rememberCards, render, uncover,
   revealHandCard: (id) => revealHandCard(id),
   onOpenPack(next) {
@@ -2401,10 +2398,9 @@ function renderActions() {
       : null;
   const closed = chosen.some(cardIsClosed) || Boolean(coveredPick);
   const sealed = !rested && closed;
-  const openingBox = sealed
-    ? selected.find((id) => !isStackedLock(id) && cardIsCovered(id)) ?? coveredPick
-    : null;
-  const actions = rested || closed ? [] : ready;
+  const lockShown = sealed ? inspectClosedCards(world, chosen, coveredPick, cardIsCovered, known) : null;
+  const openingBox = lockShown?.reveal;
+  const actions = lockShown?.accept ? [lockShown.accept] : rested || closed ? [] : ready;
   const clientText = packAsk
       ? packAsk.text
       : !rested &&
@@ -2440,13 +2436,6 @@ function renderActions() {
     // The chosen quest card names itself, as a play does.
     questShown =
       !selected.length && !rested && !coveredPick ? pickedQuest() : null,
-    lockShown =
-      !rested && closed
-        ? openingBox
-          ? { text: PACK_TEXT.one, cards: [] }
-          : (selected.length === 1 && lockedQuest(world, selected[0], known)) ||
-            { text: LOCKED_BOX, cards: [] }
-        : null,
     sentence = lockShown
       ? lockShown.text
       : questShown
@@ -2485,7 +2474,7 @@ function renderActions() {
     lockShown
       ? coveredPick
         ? { kind: "arcanum", art: tarotBack(pickedQuest()?.face) }
-        : { kind: "place", target: selected.find(cardIsClosed), covered: true }
+        : { kind: "place", target: lockShown.id, covered: true }
       : packAsk
         ? // The pack is the carved back, as any unknown card is.
           { kind: "place", target: pack.ids[0], covered: true }
@@ -2524,7 +2513,7 @@ function renderActions() {
         refused,
         disabled: !refused && selectionBlocked(),
         label: elysiumPortrait.text(refused ? refusalLabel(refused) : playLabel(action, world)),
-        title: elysiumPortrait.text(refused || playText(action)),
+        title: elysiumPortrait.text(refused || lockShown?.acceptText || playText(action)),
       };
     }),
     elysiumPortrait.text(sentence),
@@ -2595,9 +2584,8 @@ function renderActions() {
     look.onclick = () => showItemView(viewed);
     row.append(look);
   }
-  // The context button keeps a closed box's contents concealed.
-  if (sealed) {
-    const why = node("button", openingBox ? PACK_REVEAL_ONE : "Locked", "card-action");
+  if (sealed && !lockShown.accept) {
+    const why = node("button", openingBox ? PACK_REVEAL_ONE : lockShown.status, "card-action");
     why.type = "button";
     why.disabled = Boolean(openingBox) && selectionBlocked();
     why.title = lockShown.text;
@@ -2616,10 +2604,10 @@ function renderActions() {
       };
     } else {
       blockPlay(why, "gate");
-      why.setAttribute("aria-label", `Locked. ${lockShown.text}`);
+      why.setAttribute("aria-label", `${lockShown.status}. ${lockShown.text}`);
     }
     row.append(why);
-    cardTapHint(why, openingBox ? PACK_REVEAL_ONE : "Locked");
+    cardTapHint(why, openingBox ? PACK_REVEAL_ONE : lockShown.status);
   }
   for (const [reason, kind] of [
     [asleep, "asleep"],
@@ -2638,7 +2626,7 @@ function renderActions() {
   if (
     sentence &&
     row.childElementCount === 1 &&
-    !row.firstElementChild.dataset.blocked &&
+    !row.firstElementChild.dataset.blocked && !lockShown?.accept &&
     (only || packAsk || openingBox || row.firstElementChild.dataset.look)
   ) {
     const button = row.firstElementChild,
@@ -2657,6 +2645,8 @@ function renderActions() {
     );
     message = button;
     heading.hidden = true;
+  } else if (lockShown?.accept) {
+    cardTapHint(row.firstElementChild, "Accept quest", `Accept quest. ${lockShown.acceptText}`);
   } else if (questShown && row.childElementCount === 1) {
     cardTapHint(
       row.firstElementChild,
@@ -2913,7 +2903,8 @@ function card(id) {
   const type = tableType(world, id),
     crossingFace = type === "location" ? travelCard(world, id, cardIsCovered) : null,
     name = crossingFace?.name ?? displayName(id),
-    locked = isLockedBox(world, id),
+    clue = lockCaption(world, id, known),
+    locked = clue !== null,
     hidden = cardIsCovered(id) || locked;
   const raised =
     selected.includes(id) || Boolean(places[id] && expandedHolders.has(id));
@@ -2995,12 +2986,11 @@ function card(id) {
   observation.id = `card-detail-${id}`;
   if (raised && label) observation.textContent += ` ${label}.`;
   if (hidden) observation.textContent = "";
-  // Every closed lid stays nameless until it opens.
   el.append(
     graphic,
     setCardLabel(
       node("span", undefined, "name"),
-      hidden ? "" : name,
+      locked ? clue : hidden ? "" : name,
     ),
     observation,
   );
@@ -3142,33 +3132,10 @@ const questArt = {
   place: placeArt,
   back: cardBack,
 };
-function questView(quest) {
-  if (quest.kind === "arcanum")
-    return { kind: quest.kind, art: quest.art ?? tarotBack(quest.face) };
-  const covered = questCovered(quest);
-  return {
-    verb: questVerb(world, quest, covered),
-    actor: quest.actor,
-    kind: quest.kind,
-    target: quest.target,
-    covered,
-    here: questGround(world, quest, covered, known),
-    hereCovered: Boolean(quest.step?.at && !known(quest.step.at)),
-    to: quest.step?.to,
-    toCovered: Boolean(quest.step?.to && !known(quest.step.to)),
-    atCovered: questBox(quest, known),
-    at: quest.step?.at,
-  };
-}
+const questView = (quest) => questSceneView(world, quest, known, questCovered(quest));
 const questLabel = (quest, near) => questCardLabel(quest, near, shownQuestCaption(quest, false), known);
 function questFace(quest, verb) {
-  const rite = quest.kind !== "arcanum" && quest.art
-    ? { ...questView({ ...quest, ...quest.goal }), here: quest.target }
-    : null;
-  const screen = questScreen(
-    rite ? { ...rite, actor: quest.goal ? rite.actor : null } : questView(quest),
-    rite ? { ...questArt, place: () => quest.art } : questArt,
-  );
+  const screen = questScreen(questCardView(quest, questView, known), questArt);
   if (quest.face === "down") return [screen];
   const head = node("span", undefined, "quest-head");
   head.append(
@@ -4312,27 +4279,26 @@ document.addEventListener("keydown", (event) => {
     if (moved && event.cancelable) event.preventDefault();
   });
 }
-let renderedMemory = "";
+const memoryProse = createMemoryProse(renderLog);
 function renderLog(open = $("history-dialog").open) {
   const box = $("messages"), actor = currentActor(world);
   if (!open) {
     releaseImages(box);
     box.replaceChildren();
-    renderedMemory = "";
+    memoryProse.close();
     return;
   }
   const visibleText = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered));
   const sheet = characterSheet(world, { known: (id) => !cardIsCovered(id), withheldTarot: withheldTarot(), caption: elysiumPortrait.text });
   const inner = innerLifeChain(world, actor, visibleText, (id) => !cardIsCovered(id));
-  const key = JSON.stringify([sheet, inner]);
-  if (key === renderedMemory) return;
-  renderedMemory = key;
+  const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText, sharedSession ? sharedWorldId : undefined);
+  if (!memoryProse.changed(JSON.stringify([sheet, inner, paragraphs]))) return;
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.tarot;
   const scroll = box.scrollTop;
   box.replaceChildren(
-    characterSheetSection(sheet, { viewCard: showItemView, persona: personaSection(inner) }),
+    characterSheetSection(sheet, { viewCard: showItemView, questArt, persona: personaSection(inner) }),
     innerLifeSection(inner),
-    memoriesSection(inner),
+    memoriesSection(inner, paragraphs, () => { memoryProse.close(); renderLog(); }),
   );
   box.scrollTop = scroll;
   if (focused) box.querySelector(`[data-tarot="${focused}"]`)?.focus({ preventScroll: true });
@@ -4449,7 +4415,7 @@ function render() {
   if (roomFan === "locks" && roomLocks.length < 2) roomFan = null;
   if (seenAt?.place === placeHere()) for (const id of metSince(world, seenAt.turn)) encountered.delete(id);
   seenAt = { place: placeHere(), turn: world.turn };
-  packSync([...dealt, ...tarotKeys()]);
+  packSync([...dealt, ...tarotKeys()], shut);
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed);

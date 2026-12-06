@@ -12,17 +12,22 @@ export function crowdedAgoraWorld() {
   const start = openDoorStart();
   // Isolate crowd capacity from physical gate occupancy. Mark the guards
   // met so importing and reloading this fixture keeps them away.
-  for (const id of gateGuardIds()) {
-    start.actors[id].place = "greek-courtyard";
-    start.actors[id].want = null;
-    start.packs["greek-drama"].met[id] = 0;
-  }
-  settleGuards(start);
+  guardsAside(start);
   start.actors["greek-adrastus"].trust.vale = 1;
   const solo = openDoorWalk(start, "harbor", "athens", "eleusis");
-  const world = dispatchShared({ op: "create", save: encodeSave(solo) }).world;
+  const world = guardsAside(dispatchShared({ op: "create", save: encodeSave(solo) }).world);
   for (const id of agoraVisitors.slice(1))
     world.actors[id].place = "greek-athens";
+  return world;
+}
+
+function guardsAside(world) {
+  for (const id of gateGuardIds()) {
+    world.actors[id].place = "greek-courtyard";
+    world.actors[id].want = null;
+    world.packs["greek-drama"].met[id] = 0;
+  }
+  settleGuards(world);
   return world;
 }
 

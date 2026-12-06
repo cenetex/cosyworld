@@ -14,6 +14,8 @@ const auditedFacing = (facing) => Object.entries(audited.facings ?? {})
   .filter(([, value]) => value === facing).map(([file]) => file);
 const groups = {
   right: [
+    "assets/elysium/coordinate-021.webp",
+    "assets/elysium/coordinate-008.webp",
     ...auditedFacing("right"),
     ...playerShadeAssets,
     ...[
@@ -34,6 +36,7 @@ const groups = {
     ...sleepPortraitAssets.filter((file) => file.includes("/shared/")),
     ...castCombatFacings("right"),
     ...rarityPortraitAssets.filter((file) => file.startsWith("assets/combat/")),
+    "assets/greek-drama/ajax-mad.webp",
     "assets/greek-drama/academy-socrates.webp",
     "assets/greek-drama/academy-plato.webp",
     "assets/greek-drama/academy-aristotle.webp",
@@ -63,6 +66,7 @@ const groups = {
   ],
   left: [
     ...bowPortraitAssets,
+    "assets/elysium/coordinate-013.webp",
     ...auditedFacing("left"),
     ...antigoneEpicAssets,
     ...oedipusPoseAssets,
@@ -77,6 +81,7 @@ const groups = {
     ...tiresiasPortraitAssets,
     tiresiasRoadPortrait,
     "assets/greek-drama/oedipus-blind.webp",
+    "assets/greek-drama/creon.svg",
     "assets/greek-drama/oedipus-exile.webp",
     ...spearGuards.map((g) => g.reference),
     ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(
@@ -211,6 +216,7 @@ const groups = {
     ].map((name) => `assets/greek-drama/open-door-${name}.webp`),
   ],
   front: [
+    "assets/elysium/coordinate-019.webp",
     ...auditedFacing("front"),
     ...castCombatFacings("front"),
     "assets/fates/avatars/blind.webp",
@@ -222,6 +228,12 @@ const groups = {
     "assets/ratiradio/rati.webp",
     "assets/ratiradio/raven.webp",
     "assets/elysium/resident.png",
+    "assets/elysium/resident-002.webp",
+    "assets/elysium/resident-003.webp",
+    "assets/elysium/resident-004.webp",
+    "assets/elysium/resident-005.webp",
+    "assets/elysium/resident-006.webp",
+    "assets/elysium/resident-007.webp",
     "assets/greek-drama/patroclus.png",
     "assets/greek-drama/patroclus-bread.png",
     "assets/sleep/residents/greek-patroclus-sleeping.png",

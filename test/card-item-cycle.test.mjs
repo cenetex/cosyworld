@@ -46,6 +46,7 @@ import {
   packDefinition,
   packDefinitions,
   hub,
+  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { usedUp } from "../v2/card-game/item-use.mjs";
@@ -72,6 +73,8 @@ const outside = [
   "greek-story-euripides-ion-object",
   "greek-wine-skin",
   "greek-shelter-blanket",
+  "greek-bowstring",
+  "greek-strung-bow",
 ];
 const inLoop = (used) =>
   used.filter((id) => !outside.includes(id) && !unmade(id));
@@ -120,11 +123,11 @@ describe("rules 95 item cycle", () => {
   it("accepts the loop and rejects data that could strand it", () => {
     const pack = packDefinition("greek-drama");
     const places = packDefinitions.flatMap((p) => Object.keys(p.places));
-    expect(packProblems(pack, hub, places)).toEqual([]);
+    expect(packProblems(pack, hub, places, Object.keys(packThings))).toEqual([]);
     const broken = (edit) => {
       const copy = structuredClone(pack);
       edit(copy);
-      return packProblems(copy, hub, places).join("; ");
+      return packProblems(copy, hub, places, Object.keys(packThings)).join("; ");
     };
     for (const edit of [
       (p) => delete p.items["greek-oil-flask"].home,

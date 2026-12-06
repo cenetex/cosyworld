@@ -2,10 +2,7 @@ import { nameOf, theName, places } from "./catalog.mjs";
 import { carried } from "./items.mjs";
 
 export const FOOL_INVITATION = "Enter a place new to you with empty hands.";
-export const FOOL_PATHS = {
-  "arcanum-1": "The Magician · Open a locked box",
-  "arcanum-2": "The High Priestess · Hear three residents’ wants",
-};
+export const FOOL_PATHS = ["arcanum-1", "arcanum-2"];
 
 export function emptyCrossing(before, after, traveler, entry) {
   if (!entry || entry.generated || entry.kind !== "action" || entry.actorId !== traveler) return false;
@@ -46,5 +43,5 @@ export function validJourney(world, record) {
     Object.keys(favor).some((key) => !["resident", "item"].includes(key)) ||
     (favor.item !== undefined && !Object.hasOwn(world.items, favor.item)))) return false;
   return (record.foolAt === undefined || record.foolAt === null || Object.hasOwn(places, record.foolAt)) &&
-    (record.foolPath === undefined || (Boolean(record.foolAt) && Object.hasOwn(FOOL_PATHS, record.foolPath)));
+    (record.foolPath === undefined || (Boolean(record.foolAt) && FOOL_PATHS.includes(record.foolPath)));
 }

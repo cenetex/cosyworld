@@ -4,6 +4,7 @@ import {
   forgetSigned,
   rememberSigned,
   signedRequest,
+  signedMemoryLine,
   withSignatures,
 } from "../v2/card-game/signed-words.mjs";
 
@@ -99,9 +100,19 @@ describe("signed words", () => {
     expect(vale.inner_life.thoughts).toEqual([
       { turn: 2, text: "Pip was kind.", signed: envelope(3) },
     ]);
-    // A reload reads the kept envelopes back.
     forgetSigned();
     expect(withSignatures(scene(), storage).conversation).toHaveLength(1);
+  });
+
+  it("retains the original proof when a speaker repeats a line on another turn", () => {
+    const text = "Wait by the pond.", actorId = "moth";
+    const proof = (turn) => ({ claims: { turn }, sig: String(turn) });
+    for (const turn of [2, 9])
+      rememberSigned({ entries: [{ id: actorId, text, signed: proof(turn) }] }, storage);
+    forgetSigned();
+    for (const turn of [2, 9])
+      expect(signedMemoryLine({ actorId, text, turn }, storage)).toEqual(proof(turn));
+    expect(signedMemoryLine({ actorId, text, turn: 3 }, storage)).toBeUndefined();
   });
 
   it("leaves unsigned words out, as an older save's are", () => {
@@ -113,7 +124,6 @@ describe("signed words", () => {
       persona: null,
       thoughts: [],
     });
-    // Rules facts and events are sent as they are; the service checks them.
     expect(sent.entities[0].facts).toEqual(["Holding: Lamp."]);
   });
 

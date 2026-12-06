@@ -29,6 +29,7 @@ export function createWorld({ opening = false, packScopes = {}, seed } = {}) {
     ...structuredClone(forest.initialState),
     memories: newMemories(),
     placeMemory: {},
+    placeDialogue: {},
     turn: 0,
     revision: 0,
     eventSeq: 1,

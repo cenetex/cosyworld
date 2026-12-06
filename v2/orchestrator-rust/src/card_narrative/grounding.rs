@@ -60,6 +60,11 @@ pub(super) fn named(label: &serde_json::Value, span: &str) -> bool {
 }
 
 pub(super) fn invents_item(text: &str, known: &BTreeSet<String>) -> bool {
+    invents_unheard_item(text, known, "")
+}
+
+fn invents_unheard_item(text: &str, known: &BTreeSet<String>, evidence: &str) -> bool {
+    let heard = evidence.to_lowercase();
     let lower = text.to_lowercase();
     let mut nouns: BTreeMap<String, bool> = BTreeMap::new();
     for (id, profile) in profiles().as_object().expect("profiles") {
@@ -75,7 +80,11 @@ pub(super) fn invents_item(text: &str, known: &BTreeSet<String>) -> bool {
         }
     }
     nouns.iter().any(|(noun, seen)| {
-        !seen && (mentions(&lower, noun) || mentions(&lower, &format!("{noun}s")))
+        let plural = format!("{noun}s");
+        !seen
+            && (mentions(&lower, noun) || mentions(&lower, &plural))
+            && !mentions(&heard, noun)
+            && !mentions(&heard, &plural)
     })
 }
 
@@ -97,9 +106,13 @@ pub(super) fn acting_avatar(context: &Context) -> &str {
 /// item kind the scene does not know, so a retired or invented thing in an
 /// old save does not return.
 pub(super) fn grounded(text: &str, known: &BTreeSet<String>) -> bool {
+    grounded_in_evidence(text, known, "")
+}
+
+pub(super) fn grounded_in_evidence(text: &str, known: &BTreeSet<String>, evidence: &str) -> bool {
     let norm = text.replace('\u{2019}', "'");
     let lower = norm.to_lowercase();
-    !invents_item(&norm, known)
+    !invents_unheard_item(&norm, known, evidence)
         && profiles()
             .as_object()
             .expect("profiles")

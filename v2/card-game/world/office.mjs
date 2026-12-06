@@ -6,6 +6,10 @@ import { layCurse } from "./fate-cards.mjs";
 import { rootHolder } from "./items.mjs";
 import { OFFICES, inPlay, king, alive, rivalries, claimant, claimants, officesOf, officeOpen, hiddenHeirs, officePlace } from "./office-authority.mjs";
 export { officePlace, king, rivalData, rivalries, heirOf, claimant, officesOf, kingOf, officeOpen, hiddenHeirs } from "./office-authority.mjs";
+export const claimsOffice = (s, id, item) => {
+  const r = rivalries().find((entry) => entry.office === item);
+  return Boolean(r) && claimants(s, r).includes(id);
+};
 
 export function learnHeirs(s, id) {
   const known = hiddenHeirs(s).map(([of]) => of);

@@ -3,19 +3,19 @@ import { BOOK_KEYS, bookProblems, knowledgeAuthor } from "./book-schema.mjs";
 import { EXPRESSION_TYPES } from "./expression.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import { RARITY_WEIGHTS } from "./pack-specials.mjs";
-import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect } from "./pack-items-schema.mjs";
+import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect, mountedItemCycleProblems } from "./pack-items-schema.mjs";
 import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, validChoiceReceipt } from "./pack-choice-schema.mjs";
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
 import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
-import { FORM_KEYS, castListOk, formConditionOk, heirloomOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
+import { FORM_KEYS, castListOk, formConditionOk, heirloomOk, idListOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
 
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
 export const PACK_SCHEMA_VERSION = 1;
 export const AUTHORED_TOPIC_LIMIT = 128;
 export function packCompositionProblems(packs) {
-  const problems = [],
+  const problems = mountedItemCycleProblems(packs),
     seen = new Map(),
     families = new Map();
   let count = 0;
@@ -684,7 +684,7 @@ export function packProblems(
         "want",
         "wants",
         "requires",
-        "canonicalPerson", "sealed", "heirloom", "exile",
+        "canonicalPerson", "sealed", "heirloom", "heirloomKin", "exile",
       ]),
       `avatar ${id} has an unknown field`,
     );
@@ -988,7 +988,7 @@ export function packProblems(
         case "holding":
           ok =
             keysOk(c, ["kind", "item", "actor", "role"]) &&
-            (owns(items, c.item) || hub.items.includes(c.item)) &&
+            (owns(items, c.item) || hub.items.includes(c.item) || mountedItems.includes(c.item)) &&
             (c.role === undefined
               ? c.actor === hub.player || owns(avatars, c.actor)
               : c.role === "actor" && c.actor === undefined);
@@ -1221,7 +1221,7 @@ export function packProblems(
     );
     for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
       requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
-    check(heirloomOk(a, (item) => owns(items, item)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, and exile may only be true`);
+    check(heirloomOk(a, (item) => owns(items, item), (kin) => kin !== id && owns(avatars, kin)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, heirloomKin 1 to 5 other avatars, and exile may only be true`);
     if (a.canonicalPerson !== undefined)
       check(
         idOk(a.canonicalPerson),
@@ -1288,9 +1288,9 @@ export function packProblems(
         "reservedUntil",
         "recoverTo", "returnsTo",
         "scatterOutside",
-        "legend", "refuels", "combatProfile", "office", "scattersAboard",
+        "legend", "refuels", "combatProfile", "wielders", "office", "scattersAboard",
       ]) &&
-        (i.combatProfile === undefined || i.combatProfile === "spear") &&
+        [undefined, "spear", "bow"].includes(i.combatProfile) && (i.wielders === undefined || (i.combatProfile && idListOk(i.wielders, 12, (a) => owns(avatars, a)))) &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
         (i.tags === undefined ||
           (Array.isArray(i.tags) &&
@@ -1460,7 +1460,7 @@ export function packProblems(
         flags.add(e.key);
       }
       if (["place_item", "fetch_item"].includes(e.kind))
-        valid = itemPlacementEffect(items, places, avatars, hub.player, c, e);
+        valid = itemPlacementEffect(items, places, avatars, hub.player, c, e, mountedItems);
       // A meeting hides one of the pack's things somewhere in the world.
       if (e.kind === "hide_item")
         valid =
@@ -1488,7 +1488,7 @@ export function packProblems(
       if (e.kind === "retire_item")
         valid =
           keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) &&
-          (owns(items, e.item) || hub.items.includes(e.item)) &&
+          (owns(items, e.item) || hub.items.includes(e.item) || (c.on === "give" && mountedItems.includes(e.item))) &&
           (e.forGood === undefined ||
             (e.forGood === true &&
               e.waitAtHome === undefined &&
@@ -2029,7 +2029,7 @@ export function packProblems(
   for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
     requirements(kit?.requires, `kit ${kit?.id} requires`);
   checkedConditions.forEach(verifyRefs);
-  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || []), ...bookProblems(pack));
+  problems.push(...itemCycleProblems(pack, mountedPlaces, hub?.places || [], mountedItems), ...bookProblems(pack));
   return problems;
 }
 

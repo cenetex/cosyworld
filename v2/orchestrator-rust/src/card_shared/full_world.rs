@@ -25,7 +25,7 @@ pub(super) fn actor_index(id: &str) -> Result<usize> {
         .find(|a| actor_id(*a) == id)
         .ok_or_else(|| "Choose one of the eight avatars.".into())
 }
-const CHECKPOINTED: [&str; 9] = [
+const CHECKPOINTED: [&str; 10] = [
     "join_state",
     "reset",
     "hold",
@@ -35,6 +35,7 @@ const CHECKPOINTED: [&str; 9] = [
     "reflect",
     "presence",
     "view",
+    "context",
 ];
 pub(super) fn run_seed(id: &str) -> u32 {
     let d = Sha256::digest(id.as_bytes());
@@ -324,9 +325,8 @@ mod tests {
         let command = json!({"op":"play","actor":"vale","action":wait,"trusted":false});
         world.apply_with(&command, &mut reduce).unwrap();
         assert_eq!(sent[0]["trusted"], true);
-        for op in ["upgrade", "context"] {
-            assert!(world.request(op, 0).get("trusted").is_none(), "{op}");
-        }
+        assert_eq!(world.request("context", 0)["trusted"], true);
+        assert!(world.request("upgrade", 0).get("trusted").is_none());
         let mut older = world.clone();
         older.version = "full-card-world/235".into();
         assert!(older.request("play", 0).get("trusted").is_none());

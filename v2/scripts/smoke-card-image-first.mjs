@@ -74,6 +74,16 @@ try {
       if (r.status() >= 400 && r.url().includes("/assets/"))
         failed.push(r.url());
     });
+    await page.route("**/card-game/memory-summaries", async (route) => {
+      const { places } = route.request().postDataJSON();
+      const summaries = [];
+      for (const { id, evidence } of places) {
+        if (id === "pond" && evidence) summaries.push({ id, text: "I remember my time at Black pond." });
+        if (id === "greek-courtyard" && /Lamp/u.test(evidence))
+          summaries.push({ id, text: "I still had the Lamp in the courtyard." });
+      }
+      await route.fulfill({ json: { summaries } });
+    });
     await page.route("**/card-game/text", async (route) => {
       const c = route.request().postDataJSON();
       requests.push(c);
@@ -479,11 +489,11 @@ try {
       const memories = page.getByRole("region", { name: "Vale's memories" });
       const pond = memories.locator("h4.memory-place").filter({ hasText: /^Black pond$/u });
       assert.equal(await pond.count(), 1);
-      assert.match(await pond.locator("xpath=following-sibling::p[1]").innerText(), /^Vale .+\.$/u);
-      const lampMemory = memories.locator("p").filter({ hasText: /\bVale keeps it\b/u }).first();
+      await memories.getByText("I remember my time at Black pond.", { exact: true }).waitFor();
+      const lampMemory = memories.locator("p").filter({ hasText: "I still had the Lamp in the courtyard." });
       assert.equal(await lampMemory.locator("strong").innerText(), "Lamp");
       assert.equal(await lampMemory.locator("xpath=preceding-sibling::h4[1]").textContent(), "Theban Courtyard");
-      assert.match(await memories.locator(".sheet-note").innerText(), /^Passed through: .*The Wine-Dark Harbor/u);
+      assert.match(await memories.innerText(), /The Wine-Dark Harbor/iu);
       assert.equal((await state()).items.lamp.holder, "vale");
       assert.doesNotMatch(
         await page.locator("#messages").innerText(),

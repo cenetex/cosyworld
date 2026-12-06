@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 96,
+  "revision": 103,
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -3171,7 +3171,7 @@
       "tastes": {"likes": "a guiding hand and a question asked plainly", "sore": "kings who pay for a hearing and then refuse it"},
       "prophesies": [2, 2, 3],
       "doomCard": "greek-doom-card",
-      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "min": 9}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "mad": true, "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
+      "poses": [{"portrait": "assets/greek-drama/tiresias-mythic-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "min": 9}], "senses": ["blind"], "expression": "emoji", "unbelieved": true, "exile": true, "curses": ["mad"], "lastWalk": true}, {"portrait": "assets/greek-drama/tiresias-uncommon-neutral.png", "requires": [{"kind": "level", "actor": "greek-tiresias", "tier": "uncommon"}], "senses": ["blind"]}],
       "wants": [
         {"want": {"kind": "person", "target": "greek-creon"}},
         {"want": {"kind": "person", "target": "greek-colonus-keeper"}},
@@ -3224,6 +3224,50 @@
         "kind": "place",
         "target": "greek-piraeus"
       }
+    },
+    "greek-ajax": {
+      "name": "Ajax",
+      "startLevel": 11,
+      "place": "greek-ajax-household",
+      "home": "greek-ajax-household",
+      "values": {},
+      "canonicalPerson": "ajax",
+      "seed": "Ajax, son of Telamon, the wall of the Greeks at Troy.",
+      "portrait": "assets/greek-drama/ajax-mad.webp",
+      "requires": [
+        {
+          "kind": "flag",
+          "key": "greek-ajax-open",
+          "value": true
+        }
+      ],
+      "tastes": {
+        "likes": "honour paid in front of the army",
+        "sore": "a prize given to a smoother talker"
+      },
+      "sealed": {
+        "at": "greek-ajax-household"
+      },
+      "bonds": {
+        "greek-ajax-teucer": 3,
+        "greek-ajax-tecmessa": 2
+      },
+      "poses": [
+        {
+          "portrait": "assets/greek-drama/ajax-mad.webp",
+          "requires": [
+            {
+              "kind": "level",
+              "actor": "greek-ajax",
+              "tier": "epic"
+            }
+          ],
+          "curses": [
+            "mad",
+            "death"
+          ]
+        }
+      ]
     },
     "greek-ajax-tecmessa": {
       "name": "Tecmessa",
@@ -3291,6 +3335,23 @@
       "tastes": {
         "likes": "a deed carried through with its witnesses",
         "sore": "a promise called a finished burial"
+      }
+    },
+    "greek-eteocles": {
+      "name": "Eteocles",
+      "startLevel": 15,
+      "place": "greek-jocasta-rooms",
+      "home": "greek-jocasta-rooms",
+      "values": {},
+      "canonicalPerson": "eteocles",
+      "seed": "Eteocles, son of Oedipus, rules Thebes and will not give the throne to his brother.",
+      "portrait": "assets/greek-drama/creon.svg",
+      "tastes": {
+        "likes": "a city that keeps its walls and its word",
+        "sore": "talk of sharing the throne by turns"
+      },
+      "bonds": {
+        "greek-story-euripides-phoenician-women-first": 2
       }
     },
     "greek-polynices-shade": {
@@ -4517,6 +4578,8 @@
     },
     "greek-story-euripides-iphigenia-at-aulis-second": {
       "name": "Achilles",
+      "heirloom": ["greek-guards-spear", "greek-ajax-shield"],
+      "heirloomKin": ["greek-story-euripides-andromache-second"],
       "portrait": "assets/greek-drama/repertoire-greek-story-euripides-iphigenia-at-aulis-second.png",
       "place": "greek-aulis",
       "home": "greek-aulis",
@@ -5278,7 +5341,6 @@
       "standoffs": false,
       "seed": "Nausicrates knows the Charybdis passages and directs travelers for the farther shores to Pagasae by way of Pherae.",
       "values": {
-        "greek-story-aristophanes-peace-object": 5,
         "greek-pitch-jar": 6
       },
       "want": {
@@ -5487,11 +5549,16 @@
       "absentReturn": true
     },
     "greek-guards-spear": {
-      "name": "Guard’s Spear",
+      "name": "Ash Spear",
       "holder": "greek-guard",
       "art": "assets/greek-drama/guards-spear.webp",
       "combatProfile": "spear",
-      "seed": "Black linen binds the nicked bronze head. Select it to use Pierce. The hit deals one extra damage and ignores Brace."
+      "wielders": [
+        "greek-guard", "greek-theban-guard", "greek-attic-guard", "greek-argive-guard", "greek-spartan-guard", "greek-oedipus-guard",
+        "greek-story-euripides-iphigenia-at-aulis-second", "greek-story-euripides-andromache-second",
+        "greek-theseus", "greek-story-euripides-hippolytus-second", "greek-colonus-theseus"
+      ],
+      "seed": "Pelops’s ash spear, then Peleus’s and Achilles’; only guards, Achilles’ kin and Theseus can Pierce with it."
     },
     "greek-shovel": {
       "name": "Burial Shovel",
@@ -5584,15 +5651,17 @@
       "art": "assets/greek-drama/funeral-cloth.png",
       "seed": "A length of plain linen, woven for a blanket, a shroud or a cloak.",
       "locked": {
-        "by": "greek-loom",
+        "by": "greek-story-sophocles-women-of-trachis-first",
+        "tool": "greek-loom",
         "consumes": ["greek-wool-fillets"]
       }
     },
     "greek-ajax-shield": {
-      "name": "Ajax’s Shield",
+      "name": "Achilles’ Shield",
       "startLevel": 11,
       "holder": "greek-greek-camp",
       "art": "assets/greek-drama/ajax-shield.png",
+      "seed": "The shield of Achilles, the arms that Ajax and Odysseus quarrelled over.",
       "requires": [
         {
           "kind": "flag",
@@ -5696,10 +5765,30 @@
     },
     "greek-bowstring": {
       "name": "Bowstring",
+      "startsUsed": true,
       "holder": "greek-piraeus",
       "art": "assets/greek-drama/wool.webp",
-      "seed": "A twisted gut string, cut to the length of a great bow.",
+      "seed": "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.",
+      "locked": {
+        "by": "greek-story-euripides-phoenician-women-first",
+        "tool": "greek-loom",
+        "consumes": ["greek-wool-fillets"]
+      },
       "scattersAboard": true
+    },
+    "greek-strung-bow": {
+      "name": "Strung Bow",
+      "holder": "greek-lemnos",
+      "startsUsed": true,
+      "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
+      "seed": "The Bow of Heracles, strung by the one hand that can bend it. Only Odysseus and Heracles can Shoot it.",
+      "combatProfile": "bow",
+      "wielders": ["greek-odysseus", "greek-story-euripides-alcestis-second"],
+      "scattersAboard": true,
+      "locked": {
+        "by": "greek-odysseus",
+        "consumes": ["greek-story-sophocles-philoctetes-object", "greek-bowstring"]
+      }
     },
     "greek-story-euripides-hecuba-object": {
       "name": "Polydorus’s Gold",
@@ -5791,12 +5880,6 @@
       ],
       "art": "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-object.webp",
       "seed": "The object Philocleon asks you to bring to the dispute."
-    },
-    "greek-story-aristophanes-peace-object": {
-      "name": "Hauling Rope",
-      "holder": "greek-piraeus-pilot",
-      "art": "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
-      "seed": "The object Trygaeus asks you to bring to the dispute."
     },
     "greek-story-aristophanes-lysistrata-object": {
       "name": "Treasury Key",
@@ -7350,6 +7433,11 @@
       "at": "greek-ajax-grave",
       "requires": [
         {
+          "kind": "fate",
+          "actor": "greek-ajax",
+          "state": "shade"
+        },
+        {
           "kind": "flag",
           "key": "greek-ajax-open",
           "value": true
@@ -7386,6 +7474,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "bury",
+          "actor": "greek-ajax"
+        },
         {
           "kind": "retire_item",
           "item": "greek-shelter-blanket"
@@ -7481,6 +7573,11 @@
       "at": "greek-ajax-grave",
       "requires": [
         {
+          "kind": "fate",
+          "actor": "greek-ajax",
+          "state": "shade"
+        },
+        {
           "kind": "flag",
           "key": "greek-ajax-open",
           "value": true
@@ -7517,6 +7614,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "bury",
+          "actor": "greek-ajax"
+        },
         {
           "kind": "retire_item",
           "item": "greek-shelter-blanket"
@@ -7612,6 +7713,11 @@
       "at": "greek-ajax-grave",
       "requires": [
         {
+          "kind": "fate",
+          "actor": "greek-ajax",
+          "state": "shade"
+        },
+        {
           "kind": "flag",
           "key": "greek-ajax-open",
           "value": true
@@ -7653,6 +7759,10 @@
         }
       ],
       "effects": [
+        {
+          "kind": "bury",
+          "actor": "greek-ajax"
+        },
         {
           "kind": "retire_item",
           "item": "greek-shelter-blanket"
@@ -10092,12 +10202,12 @@
       "greek-story-sophocles-women-of-trachis-object",
       "greek-story-sophocles-philoctetes-object",
       "greek-bowstring",
+      "greek-strung-bow",
       "greek-story-euripides-hecuba-object",
       "greek-story-euripides-ion-object",
       "greek-story-euripides-bacchae-object",
       "greek-story-aristophanes-knights-object",
       "greek-story-aristophanes-wasps-object",
-      "greek-story-aristophanes-peace-object",
       "greek-story-aristophanes-lysistrata-object",
       "greek-story-aristophanes-thesmophoria-object",
       "greek-story-aristophanes-wealth-object",
@@ -10647,7 +10757,12 @@
         "greek-story-euripides-phoenician-women-first",
         "greek-story-aeschylus-seven-thebes-first",
         "greek-story-aeschylus-seven-thebes-second",
+        "greek-eteocles",
         "greek-theban-guard"
+      ],
+      "rivals": [
+        "greek-eteocles",
+        "greek-polynices-shade"
       ],
       "guard": "greek-theban-guard",
       "posts": [],

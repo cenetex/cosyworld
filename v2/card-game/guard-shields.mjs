@@ -1,8 +1,7 @@
 import { authorityActive, becameOf, dormant, packDefinition, packDefinitions, packOn, packPeople, packPlaces } from "./pack-registry.mjs";
 import { usedUp } from "./item-use.mjs";
-import { kingOf, rivalries } from "./world/office-authority.mjs";
+import { kingOf, rivalries, seeded } from "./world/office-authority.mjs";
 import { rootHolder } from "./world/items.mjs";
-import { seeded } from "./world/fates.mjs";
 
 export const shieldlessGuardId = "greek-shieldless-guard";
 export const guardShieldData = { override: null };

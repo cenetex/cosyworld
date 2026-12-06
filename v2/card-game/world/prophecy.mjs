@@ -8,6 +8,7 @@ import { hiddenHeirs } from "./office.mjs";
 
 const FORESIGHT_LIMIT = 5;
 const fateOf = (s, id) => s.actors[id]?.fate?.state;
+const day = (turn) => Math.floor(turn / (2 * DAYLIGHT_TURNS));
 const night = (s) => Math.floor((s.turn ?? 0) / DAYLIGHT_TURNS) % 2 === 1;
 export const shadeUnseen = (s, id) => fateOf(s, id) === "shade" && !night(s);
 export const shadeOnly = (s, actor, a) =>
@@ -23,7 +24,7 @@ export function doomDue(s, id, level) {
   const a = s.actors[id], doom = a?.doom;
   if (!doom || a.fate) return false;
   if (doom.card) return level(s, id) > doom.level;
-  if (doom.want) return (a.metTurn ?? -1) > doom.turn;
+  if (doom.want) return (a.metTurn ?? -1) > doom.turn || day(s.turn) > day(doom.turn);
   return tierRank(level(s, id)) > doom.tier;
 }
 
@@ -81,6 +82,6 @@ export function foresight(s, id, nameOf) {
       ? `I know ${nameOf(other)} will die at home.`
       : s.actors[other].doom?.by === id && s.actors[other].doom.card
         ? `I know ${nameOf(other)} will die at home after rising once more.`
-        : `I know ${nameOf(other)} will die at home once they have what they want.`)
+        : `I know ${nameOf(other)} will go home to die at the next dawn, or sooner if they get what they want.`)
     .concat(hiddenHeirs(s).map(([of, heir]) => `I know ${nameOf(heir)} is the heir of ${nameOf(of)}.`));
 }

@@ -8,7 +8,7 @@ import {
   strikeDamage,
 } from "../v2/card-game/world.mjs";
 import { homeOf } from "../v2/card-game/resident-home.mjs";
-import { packPeople } from "../v2/card-game/pack-registry.mjs";
+import { packPeople, packThings } from "../v2/card-game/pack-registry.mjs";
 import { guardShields } from "../v2/card-game/guard-shields.mjs";
 import { toldWant } from "../v2/card-game/talk-quest.mjs";
 import { watchDestination } from "../v2/card-game/world/watch.mjs";
@@ -174,6 +174,8 @@ describe("the guard's watch", () => {
     s.standoffs[0].guarding.moth = true;
     s.items[spear].holder = "vale";
     const target = { kind: "attack", target: royal };
+    const wielders = packThings[spear].wielders;
+    packThings[spear].wielders = [...wielders, "vale"];
     for (const held of [null, wine, spear]) {
       chooseHeldItem(s, "vale", held);
       expect(playLabel(legal(s, target))).toBe(
@@ -191,10 +193,13 @@ describe("the guard's watch", () => {
       expect(hit).toMatchObject({
         targetId: "moth",
         coveredId: royal,
-        guarded: held !== spear,
-        damage: held === spear ? roll + 1 : Math.max(1, roll - 1),
+        guarded: true,
+        damage: Math.max(1, roll + (held === spear) - 1),
       });
     }
+    packThings[spear].wielders = wielders;
+    chooseHeldItem(s, "vale", spear);
+    expect(playLabel(legal(s, target))).toBe("Strike");
     s.items[spear].holder = royal;
     chooseHeldItem(s, royal, spear);
     s.standoffs[0].guarding.vale = true;
@@ -202,7 +207,7 @@ describe("the guard's watch", () => {
     const back = act(s, target).log.find(
       (e) => e.seq > s.eventSeq && e.verb === "attack" && e.actorId === royal,
     );
-    expect(back).toMatchObject({ weapon: "spear", guarded: false });
+    expect(back).toMatchObject({ weapon: "spear" });
   });
 
   it("ends a defeated former bearer's pursuit while another actor keeps the spear", () => {

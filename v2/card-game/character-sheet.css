@@ -54,23 +54,49 @@ button.sheet-tarot:hover img { border-color: var(--gold); }
   .sheet-deck { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 .sheet-tarot:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
-.sheet-quest { margin-top: 10px; padding: 10px 12px; border-left: 2px solid #a8997666; background: #ffffff04; }
-.sheet-quest h4 { margin: 0 0 3px; color: var(--gold); font: 600 11px/1.5 system-ui, sans-serif; }
-.sheet-quest p { margin: 0; font-size: 13px; }
-.sheet-quest[data-illustrated="true"] {
-  min-height: 7.5rem;
-  padding-inline-end: 5.5rem;
-  background-image: var(--story-illustration);
-  background-repeat: no-repeat;
-  background-position: right .5rem center;
-  background-size: 4.5rem auto;
+.sheet-quests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
 }
+.sheet-quest {
+  min-width: 0;
+  overflow: hidden;
+  padding-bottom: 10px;
+  border: 1px solid #b6a27766;
+  border-radius: 6px;
+  background: #181c23;
+}
+.sheet-quest :is(.quest-screen, .art) {
+  position: relative;
+  display: block;
+  inset: auto;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-bottom: 1px solid #a8997633;
+  background: radial-gradient(ellipse at bottom, #414048, #1a1b21 75%);
+}
+.sheet-quest .art img { display: block; width: 100%; height: 100%; }
+.sheet-quest h4 { margin: 9px 10px 3px; color: var(--gold); font: 600 14px/1.3 Georgia, serif; }
+.sheet-quest p { margin: 0 10px; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 #history-dialog .inner-life { margin-top: 20px; padding-top: 16px; border-top: 1px solid #a8997633; }
 #history-dialog .inner-life h3 {
   margin: 0 0 8px; color: var(--gold); font: normal 21px/1.3 Georgia, serif;
 }
 #history-dialog .character-sheet .inner-life { margin: 12px 0 0; padding: 0; border: 0; }
 #history-dialog .inner-life .inner-life-persona { color: var(--ink); font-style: italic; }
+#history-dialog [data-dream-entry] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+#history-dialog [data-dream-entry] .glimpse-card { position: static; animation: none; }
 #history-dialog .memory-place { margin-top: 18px; }
 @media (min-width: 600px) {
   #history-dialog { padding: 24px; }

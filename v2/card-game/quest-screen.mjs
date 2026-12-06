@@ -1,12 +1,10 @@
-// The quest card's screen: a small 4:3 picture of the player doing the
-// quest's verb with its target, drawn from the images the stage already
-// uses. Presentation only; the rules own the want (want.mjs).
+// Compose quest cards from the same portraits and scenery as the stage.
+import { questBox, questGround, questVerb, tarotBack } from "./quest-card.mjs";
 import { combatPortrait } from "./combat-portraits.mjs";
 import { flipStagePortrait } from "./portrait-facing.mjs";
 import { people, places, things } from "./rules.mjs";
 
 const BACK = "./assets/card-back.webp";
-// Poses for verbs that have them; others use the speaking portraits.
 const POSES = { Strike: ["attack", "guard"], Threaten: ["attack", null] };
 const ACTION_POSES = { attack: "Strike", threaten: "Threaten" };
 
@@ -36,6 +34,31 @@ export function actionScene(event, visible) {
     items,
     to: items.length ? other : null,
   };
+}
+
+export function questSceneView(world, quest, known, covered = !quest.target || !known(quest.target)) {
+  if (quest.kind === "arcanum")
+    return { kind: quest.kind, art: quest.art ?? tarotBack(quest.face) };
+  return {
+    verb: questVerb(world, quest, covered),
+    actor: quest.actor,
+    kind: quest.kind,
+    target: quest.target,
+    covered,
+    here: questGround(world, quest, covered, known),
+    hereCovered: Boolean(quest.step?.at && !known(quest.step.at)),
+    to: quest.step?.to,
+    toCovered: Boolean(quest.step?.to && !known(quest.step.to)),
+    atCovered: questBox(quest, known),
+    at: quest.step?.at,
+  };
+}
+
+// The burial card paints the rite at its current stage.
+export function questCardView(quest, scene, known) {
+  if (quest.kind === "arcanum" || !quest.art || !known(quest.target)) return scene(quest);
+  const rite = scene({ ...quest, ...quest.goal });
+  return { ...rite, actor: quest.goal ? rite.actor : null, here: quest.target, groundArt: quest.art };
 }
 
 const picture = (src, className, url, entity) => {
@@ -83,7 +106,7 @@ export function questScreen(view, art, asScene = false) {
   if (asScene && hiddenPlace)
     screen.append(picture(back(view.atCovered ? view.at : ground), "quest-ground", art.url));
   else if (ground)
-    screen.append(picture(art.place(ground), "quest-ground", art.url, ground));
+    screen.append(picture(view.groundArt || art.place(ground), "quest-ground", art.url, ground));
   const [ownPose, theirPose] = POSES[verb] || [];
   const figure = (id, pose, facing, slot) => {
     const base = art.portrait(id),

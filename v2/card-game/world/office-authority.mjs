@@ -1,7 +1,10 @@
 import { authorityActive, dormant, packDefinitions, packThings } from "../pack-registry.mjs";
 import { usedUp } from "../item-use.mjs";
-import { seeded } from "./fates.mjs";
+import { runHash } from "../pack-rules.mjs";
 import { rootHolder } from "./items.mjs";
+
+export const seeded = (s, key, ids) =>
+  ids.map((id) => [runHash(s, `${key}:${id}`), id]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
 
 let offices;
 export const OFFICES = () => (offices ??= Object.keys(packThings).filter((id) => packThings[id].office).sort());

@@ -41,6 +41,18 @@ pub(super) fn unbind(c: &Connection, id: &str, w: &World, a: usize) -> Result<()
     bindings::free(c, id, a)
 }
 
+pub(in crate::card_shared) fn idle_due(c: &Connection, id: &str, u: &str, t: i64) -> Result<bool> {
+    if !owned(c, id)? {
+        return Ok(false);
+    }
+    c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM card_members WHERE world=? AND user<>? AND seen<?)",
+        params![id, u, t - IDLE_MS],
+        |r| r.get(0),
+    )
+    .map_err(sql_error)
+}
+
 pub(super) fn free_idle(
     c: &Connection,
     id: &str,

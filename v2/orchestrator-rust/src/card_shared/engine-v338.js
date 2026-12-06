@@ -1177,8 +1177,8 @@
         delete c.company;
   }
   function companySource(s, c) {
-    const source4 = s.log.find((e) => e.seq === c.company);
-    return !source4 || source4.kind === "action" && source4.verb === "talk" && !source4.generated && [source4.actorId, source4.targetId].sort().join() === c.actors.join();
+    const source3 = s.log.find((e) => e.seq === c.company);
+    return !source3 || source3.kind === "action" && source3.verb === "talk" && !source3.generated && [source3.actorId, source3.targetId].sort().join() === c.actors.join();
   }
 
   // v2/card-game/world/company.mjs
@@ -1327,590 +1327,8 @@
   // card-content:v2/card-game/world-life.json
   var world_life_default = globalThis.cardContent.files["v2/card-game/world-life.json"];
 
-  // v2/card-game/pack-schema-forms.mjs
-  var castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
-  var castListOk = (ids5, known) => Array.isArray(ids5) && ids5.length >= 1 && ids5.length <= 8 && new Set(ids5).size === ids5.length && ids5.every((id) => known(id) || castIds.includes(id));
-  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk", "lays"];
-  var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
-  var FATES = ["alive", "shade", "grave"];
-  var FORM_SENSES = ["blind"];
-  var heirloomOk = (a, item) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || Array.isArray(a.heirloom) && a.heirloom.length >= 1 && a.heirloom.length <= 5 && new Set(a.heirloom).size === a.heirloom.length && a.heirloom.every(item));
-  var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
-  function formConditionOk(c, keysOk2, actorOk) {
-    if (c.kind === "fate")
-      return keysOk2(c, ["kind", "actor", "state"]) && actorOk(c.actor) && FATES.includes(c.state);
-    return keysOk2(c, ["kind", "actor", "min", "tier"]) && actorOk(c.actor) && c.min === void 0 !== (c.tier === void 0) && (c.min === void 0 || Number.isInteger(c.min) && c.min >= 0 && c.min <= LEVEL_CAP) && (c.tier === void 0 || tiers.some((tier) => tier.id === c.tier));
-  }
-  function poseFormOk(p, { place: place2, seed, want: want2, avatar }) {
-    if (!isForm(p)) return true;
-    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place2(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want2(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
-  }
-  var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100);
-  var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
-
-  // v2/card-game/world/forms.mjs
-  var tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
-  var holds = (world, id, person, pose, index) => pose.next ? world.actors?.[id]?.primed?.[index] < tierOf(world, id) : conditionsMet(world, person.packId, pose.requires, id);
-  function residentForm(world, id) {
-    const person = packPeople[id];
-    if (!world?.packs?.[person?.packId] || !person.poses) return null;
-    return person.poses.find((pose, index) => isForm(pose) && holds(world, id, person, pose, index)) || null;
-  }
-  function prime(s, id, a) {
-    packPeople[id].poses.forEach((pose, index) => {
-      if (pose.next && a.primed?.[index] === void 0 && conditionsMet(s, packPeople[id].packId, pose.requires, id))
-        (a.primed ??= {})[index] = tierOf(s, id);
-    });
-  }
-  var swapped = (x, from, to) => x === from ? to : x === to ? from : x;
-  function swapIds(v, from, to, seen = /* @__PURE__ */ new WeakSet()) {
-    if (!v || typeof v !== "object" || seen.has(v)) return;
-    seen.add(v);
-    for (const key2 of Object.keys(v)) {
-      swapIds(v[key2], from, to, seen);
-      v[key2] = swapped(v[key2], from, to);
-    }
-    if (Array.isArray(v)) return;
-    const [x, y] = [from, to].map((key2) => Object.hasOwn(v, key2) && [v[key2]]);
-    delete v[from];
-    delete v[to];
-    if (x) v[to] = x[0];
-    if (y) v[from] = y[0];
-  }
-  function swapActors(s, from, to) {
-    swapIds(s, from, to);
-    for (const row of s.conversations || []) row.actors.sort();
-    for (const e of s.log || []) {
-      if (typeof e.wantKey !== "string") continue;
-      const [actor, kind, target, ...rest2] = e.wantKey.split(":");
-      e.wantKey = [swapped(actor, from, to), kind, swapped(target, from, to), ...rest2].join(":");
-    }
-  }
-  function become(s, from, to) {
-    swapActors(s, from, to);
-    s.actors[from].place = packPeople[from].place;
-    for (const item of Object.values(s.items)) if (item.holder === from) item.holder = to;
-    if (s.actors[from].heldItem) s.actors[from].heldItem = null;
-    delete s.actors[to].primed;
-    delete s.actors[to].form;
-    s.became = { ...s.became, [from]: to };
-  }
-  var formHome = (world, id) => {
-    const a = world?.actors?.[id];
-    if (a?.fate?.place) return a.fate.place;
-    return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
-  };
-  var homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
-  function fateTraits(world, id) {
-    const traits = { ...curseForm(world, id), ...residentForm(world, id) };
-    if (traits.unbelieved) traits.expression ??= "emoji";
-    return traits;
-  }
-  var voiced = (world, id, profile) => {
-    const expression = fateTraits(world, id).expression;
-    return expression && profile ? { ...profile, expression } : profile;
-  };
-  var unbelieved = (world, id) => fateTraits(world, id).unbelieved === true;
-  function settleForms(s, nextWant2) {
-    const changes = [];
-    for (const [id, a] of Object.entries(s.actors)) {
-      if (!packPeople[id]?.poses || a.fate || dormant(s, id)) continue;
-      prime(s, id, a);
-      const form = residentForm(s, id);
-      if (form?.becomes) {
-        if (dormant(s, form.becomes)) changes.push([id, form.becomes, form.lays]);
-        continue;
-      }
-      const index = form ? packPeople[id].poses.indexOf(form) : -1;
-      if ((a.form ?? -1) !== index) {
-        if (index < 0) delete a.form;
-        else a.form = index;
-        if (form?.want) nextWant2(a, id);
-        if (form) turnForm(s, id, a, form);
-        if (form?.lays && a.gift) layFate(s, a.gift, id, form.lays);
-      }
-      if (form?.fate === "shade" && a.place === form.home) {
-        a.fate = { state: "shade", place: a.place, turn: s.turn };
-        a.want = null;
-        delete a.homeward;
-      }
-    }
-    for (const [from, to, lays] of changes) {
-      become(s, from, to);
-      if (lays && s.actors[to].gift) layFate(s, s.actors[to].gift, to, lays);
-    }
-  }
-
-  // v2/card-game/world/fate-cards.mjs
-  var DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
-  var FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
-  var keepers = null;
-  var fateKeeper = (s) => (keepers ??= Object.keys(packPeople).filter((id) => packPeople[id].prophesies).sort()).find((id) => s.actors?.[id]) ?? null;
-  var carriable = (s, card) => {
-    const a = s.actors[card.for];
-    return Boolean(a) && !a.fate && !heldFate(s, card.for, card.fate);
-  };
-  var keeperHere = (s, keeper) => !dormant(s, keeper) && entityActive(s, keeper) && !s.actors[keeper].fate;
-  function armFates(s, reach) {
-    const keeper = fateKeeper(s);
-    if (!keeper) return;
-    const k = s.actors[keeper];
-    for (const [from, to] of Object.entries(s.became ?? {}))
-      if (to === keeper && s.actors[from]?.fateQueue) {
-        k.fateQueue = [...k.fateQueue ?? [], ...s.actors[from].fateQueue];
-        delete s.actors[from].fateQueue;
-      }
-    if (k.fate) {
-      delete k.fateQueue;
-      for (const id of Object.values(FATE_AVATAR)) {
-        const a = s.actors[id];
-        if (a?.want?.kind === "person" && [keeper, a.fateStack?.[0]?.for].includes(a.want.target)) a.want = null;
-        if (a?.fateStack?.length) a.fateStack = [];
-      }
-      return;
-    }
-    k.fateQueue = (k.fateQueue ?? []).filter((card) => carriable(s, card));
-    for (const [fate, id] of Object.entries(FATE_AVATAR)) {
-      const a = s.actors[id];
-      if (!a || a.fate || dormant(s, id) || !entityActive(s, id)) continue;
-      const errand = (target) => {
-        if (a.want?.kind === "person" && a.want.target === target) return;
-        a.want = { kind: "person", target, since: s.turn, refusals: 0 };
-        delete a.content;
-      };
-      if (a.fateStack?.length) {
-        errand(a.fateStack[0].for);
-        continue;
-      }
-      if (!keeperHere(s, keeper)) continue;
-      const kind = k.fateQueue.filter((card) => card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for));
-      if (!kind.length) continue;
-      a.fateStack = kind.slice(0, 1);
-      const near = /* @__PURE__ */ new Set([a.place, ...reach(id)]);
-      a.fateStack = [];
-      const next = k.fateQueue.indexOf(kind.find((card) => near.has(s.actors[card.for].place)));
-      if (next < 0) continue;
-      if (a.place === k.place) a.fateStack = k.fateQueue.splice(next, 1);
-      errand(a.fateStack.length ? a.fateStack[0].for : keeper);
-    }
-  }
-  function formFates(form) {
-    if (!form) return [];
-    const fates = [];
-    if (form.senses?.includes("blind")) fates.push("blind");
-    if (form.fate === "shade" || form.lastWalk) fates.push("death");
-    if (form.expression === "movement") fates.push("mute");
-    if (form.exile) fates.push("exile");
-    if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
-    if (form.mad) fates.push("mad");
-    return fates;
-  }
-  var walked = (actor) => Boolean(actor?.lastWalk) && Object.hasOwn(actor, "exile");
-  function activeFates(world, id) {
-    const actor = world.actors[id];
-    const fates = formFates(residentForm(world, id)).filter((fate) => fate !== "death" || !walked(actor));
-    fates.push(...Object.keys(actor.curses ?? {}));
-    if (actor.doom || actor.fate) fates.push("death");
-    return fates;
-  }
-  var bearers = (s) => Object.keys(s.actors).filter((id) => Array.isArray(s.actors[id].fateStack)).sort();
-  var heldFate = (s, id, fate) => activeFates(s, id).includes(fate) || Object.hasOwn(s.actors[id].fateCards ?? {}, fate);
-  var fateComing = (s, id, fate) => [...bearers(s).map((bearer) => s.actors[bearer].fateStack), s.actors[fateKeeper(s)]?.fateQueue ?? []].some((cards) => cards.some((card) => card.for === id && card.fate === fate));
-  var holdsFate = (s, id, fate) => heldFate(s, id, fate) || fateComing(s, id, fate);
-  var fateAvatarOf = (s, fate) => Array.isArray(s.actors[FATE_AVATAR[fate]]?.fateStack) ? FATE_AVATAR[fate] : null;
-  var fateFits = (s, id, by, fate) => {
-    const a = s.actors[id], bearer = fateAvatarOf(s, fate);
-    return Boolean(a && bearer && fateKeeper(s)) && id !== by && id !== bearer && !a.fate && !dormant(s, id) && !holdsFate(s, id, fate);
-  };
-  function layFate(s, id, by, fate) {
-    if (!fateFits(s, id, by, fate)) return false;
-    (s.actors[fateKeeper(s)].fateQueue ??= []).push({ fate, for: id, by, turn: s.turn });
-    return true;
-  }
-  function layCurse(s, id, by) {
-    const a = s.actors[id];
-    if (!a || a.fate) return false;
-    const fate = seeded(s, `curse:${by}:${id}`, CURSES.filter((one) => !holdsFate(s, id, one)));
-    return Boolean(fate) && layFate(s, id, by, fate);
-  }
-  function bereave(s, dead) {
-    const mourners = Object.keys(s.actors).filter(
-      (id2) => id2 !== dead && !s.actors[id2].fate && CURSES.some((fate) => !holdsFate(s, id2, fate)) && (s.actors[id2].trust?.[dead] ?? 0) > 0 && entityActive(s, id2)
-    );
-    const most = Math.max(0, ...mourners.map((id2) => s.actors[id2].trust[dead]));
-    const id = seeded(s, `bereaved:${dead}`, mourners.filter((other) => s.actors[other].trust[dead] === most));
-    return id && layCurse(s, id, dead) ? id : null;
-  }
-  function handOver(s, card, level) {
-    const id = card.for, a = s.actors[id];
-    (a.curses ??= {})[card.fate] = { by: card.by, turn: s.turn };
-    (a.fateCards ??= {})[card.fate] = s.turn;
-    if (card.fate === "death")
-      a.doom ??= { by: card.by, turn: s.turn, tier: levelTier(level(s, id)).rank, want: true };
-    else turnForm(s, id, a, CURSE_FORMS[card.fate]);
-  }
-  function drawFate(s, bearer) {
-    const open = Object.keys(s.actors).filter((id2) => id2 !== bearer && !s.actors[id2].fate && !dormant(s, id2)).flatMap((id2) => CURSES.filter((fate2) => id2 !== FATE_AVATAR[fate2] && !holdsFate(s, id2, fate2)).map((fate2) => `${fate2}:${id2}`));
-    const drawn = seeded(s, `fated:${bearer}:${s.turn}:${s.actors[bearer].fateStack.length}`, open);
-    if (!drawn) return;
-    const [fate, id] = drawn.split(":");
-    s.actors[bearer].fateStack.push({ fate, for: id, by: bearer, turn: s.turn });
-  }
-  function passFateCards(s, level) {
-    for (const bearer of bearers(s)) {
-      const b = s.actors[bearer];
-      if (!dormant(s, bearer) && entityActive(s, bearer)) {
-        let passed = 0;
-        b.fateStack = b.fateStack.filter((card) => {
-          const a = s.actors[card.for];
-          if (!a || a.fate || heldFate(s, card.for, card.fate)) return false;
-          if (a.place !== b.place || dormant(s, card.for) || !entityActive(s, card.for)) return true;
-          handOver(s, card, level);
-          passed++;
-          return false;
-        });
-        if (DRAWERS.includes(bearer)) for (let i = 0; i < passed; i++) drawFate(s, bearer);
-      }
-      if (DRAWERS.includes(bearer) && !b.fateStack.length) drawFate(s, bearer);
-    }
-  }
-  function settleMadness(s) {
-    for (const [id, a] of Object.entries(s.actors)) {
-      const aimed = madWant(a.want), cursed = Object.hasOwn(a.curses ?? {}, "mad");
-      if (a.fate || !(aimed || cursed) || aimed && !heldFate(s, a.want.target, "death")) continue;
-      if (!aimed && aimMad(s, id, a)) continue;
-      if (cursed) {
-        delete a.curses.mad;
-        delete a.fateCards?.mad;
-      }
-      if (!aimed) continue;
-      if (!humanAvatarIds.includes(id)) {
-        a.level ??= levelFor(a.xp);
-        a.xp += 1;
-      }
-      a.metTurn = s.turn;
-      releaseQuest(a, a.want);
-      if (!a.want) a.content = true;
-    }
-  }
-  function settleCurses(s, level, reach) {
-    for (const [id, a] of Object.entries(s.actors))
-      if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
-    passFateCards(s, level);
-    settleMadness(s);
-    armFates(s, reach);
-  }
-  function installFates(s) {
-    for (const id of [...DRAWERS, ...Object.values(FATE_AVATAR)]) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
-    for (const [id, a] of Object.entries(s.actors ?? {})) {
-      const curse = a.curse;
-      if (!curse) continue;
-      delete a.curse;
-      const fate = canonicalFate(curse.fate);
-      if (Object.hasOwn(curse, "landed")) (a.curses ??= {})[fate] ??= { by: curse.by, turn: curse.landed };
-      else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate) && fateKeeper(s))
-        (s.actors[fateKeeper(s)].fateQueue ??= []).push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
-    }
-    for (const id of DRAWERS) if (s.actors?.[id]?.fateStack?.length === 0) drawFate(s, id);
-  }
-  function settleFateCards(world, before) {
-    for (const [id, actor] of Object.entries(world.actors)) {
-      if (dormant(world, id) || !packPeople[id]?.poses && !actor.curses && !actor.doom && !actor.fate) continue;
-      const priorId = wasOf(world, id).find((from) => from !== id && !before?.became?.[from]) ?? id;
-      const prior = before?.actors[priorId];
-      if (prior && actor.place !== prior.place) continue;
-      const missing = activeFates(world, id).filter((fate) => !Object.hasOwn(actor.fateCards ?? {}, fate));
-      if (!missing.length) continue;
-      const previous = prior && (actor.metTurn ?? -1) <= (prior.metTurn ?? -1) ? activeFates(before, priorId) : [];
-      for (const fate of missing) {
-        if (!previous.includes(fate)) (actor.fateCards ??= {})[fate] = world.turn;
-      }
-    }
-  }
-  var turnOk = (world, turn) => Number.isSafeInteger(turn) && turn >= 0 && turn <= world.turn;
-  var plain = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
-  function validFateCards(world, id) {
-    const actor = world.actors[id];
-    if (actor.curse !== void 0) return false;
-    if (actor.curses !== void 0 && (!plain(actor.curses) || Object.entries(actor.curses).some(([fate, c]) => !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
-      return false;
-    if (["fateStack", "fateQueue"].some((key2) => actor[key2] !== void 0 && (!Array.isArray(actor[key2]) || actor[key2].some((card) => !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) || typeof card.by !== "string" || !turnOk(world, card.turn)))))
-      return false;
-    const cards = actor.fateCards;
-    if (cards === void 0) return true;
-    if (!plain(cards)) return false;
-    const active = activeFates(world, id);
-    return Object.entries(cards).every(
-      ([fate, turn]) => CURSES.includes(fate) && turnOk(world, turn) && (active.includes(fate) || wasOf(world, id).some(
-        (source4) => packPeople[source4]?.poses?.some((pose) => formFates(pose).includes(fate))
-      ))
-    );
-  }
-
-  // v2/card-game/world/fates.mjs
-  var WELL_TRAVELLED = 6;
-  var seeded = (s, key2, ids5) => ids5.map((id) => [runHash(s, `${key2}:${id}`), id]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
-  var acquainted = (s, id, other) => [[id, other], [other, id]].some(
-    ([a, b]) => (s.actors[a].trust?.[b] ?? 0) > 0 || s.actors[a].talked?.includes(b)
-  );
-  function exileHome(s, id) {
-    const a = s.actors[id], packId = packPeople[id]?.packId ?? packPlaces[a.place]?.packId;
-    if (new Set(a.visited).size >= WELL_TRAVELLED) return null;
-    const strange = Object.keys(packPlaces).filter(
-      (place2) => packPlaces[place2].packId === packId && place2 !== packPeople[id]?.home && !a.visited.includes(place2) && entityActive(s, place2) && !Object.keys(s.actors).some(
-        (other) => other !== id && (s.actors[other].place === place2 || packPeople[other]?.home === place2) && acquainted(s, id, other)
-      )
-    );
-    return seeded(s, `exile:${id}`, strange);
-  }
-  function friendToFight(s, id) {
-    const trust = s.actors[id].trust || {};
-    const friends = Object.keys(trust).filter(
-      (other) => trust[other] > 0 && s.actors[other] && !s.actors[other].fate && entityActive(s, other) && !heldFate(s, other, "death")
-    );
-    const most = Math.max(0, ...friends.map((other) => trust[other]));
-    return seeded(s, `mad:${id}`, friends.filter((other) => trust[other] === most));
-  }
-  var madWant = (w) => w?.kind === "person" && w.step?.verb === "attack";
-  var aimMad = (s, id, a) => {
-    const foe = friendToFight(s, id);
-    if (foe) a.want = { kind: "person", target: foe, since: s.turn, refusals: 0, step: { verb: "attack" } };
-    return foe;
-  };
-  function turnForm(s, id, a, form) {
-    if (form.exile && !form.lastWalk && !Object.hasOwn(a, "exile")) a.exile = exileHome(s, id);
-    if (form.mad) aimMad(s, id, a);
-  }
-  var CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
-  var canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
-  var CURSE_FORMS = {
-    blind: { senses: ["blind"] },
-    death: {},
-    mute: { expression: "movement" },
-    exile: { exile: true },
-    raving: { expression: "emoji", unbelieved: true },
-    mad: { mad: true }
-  };
-  var curseForm = (world, id) => {
-    const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
-    return curses.length ? Object.assign({}, ...curses.map((fate) => CURSE_FORMS[canonicalFate(fate)])) : null;
-  };
-
-  // v2/card-game/world/items.mjs
-  var SHORT_CHAIN = 32;
-  function rootHolder(s, id) {
-    let holder3 = s.items[id].holder;
-    for (let step = 0; step < SHORT_CHAIN; step++) {
-      if (!s.items[holder3]) return holder3;
-      if (holder3 === id) throw new Error("An item holds itself.");
-      holder3 = s.items[holder3].holder;
-    }
-    holder3 = s.items[id].holder;
-    const visited = /* @__PURE__ */ new Set([id]);
-    while (s.items[holder3]) {
-      if (visited.has(holder3)) throw new Error("An item holds itself.");
-      visited.add(holder3);
-      holder3 = s.items[holder3].holder;
-    }
-    return holder3;
-  }
-  function itemPlace(s, id) {
-    const holder3 = rootHolder(s, id);
-    return s.actors[holder3]?.place || holder3;
-  }
-  var carried = (s, actor, itemIds = Object.keys(s.items)) => itemIds.filter((id) => rootHolder(s, id) === actor);
-  var loadOf = (s, id) => 1 + (s.items.cloth.holder === id ? 1 : 0);
-  var itemCapacity = (s, actor) => 3 + Number(wearsShield(s, actor));
-  function hasSpace(s, actor, id, itemIds) {
-    const added = rootHolder(s, id) === actor ? 0 : loadOf(s, id);
-    return carried(s, actor, itemIds).length + added <= itemCapacity(s, actor);
-  }
-  function hasSpaceForItems(s, actor, items2) {
-    if (items2.length === 1) return hasSpace(s, actor, items2[0]);
-    const incoming = new Set(items2);
-    if (incoming.has(s.items.cloth.holder)) incoming.add("cloth");
-    const added = [...incoming].filter((id) => rootHolder(s, id) !== actor);
-    return carried(s, actor).length + added.length <= itemCapacity(s, actor);
-  }
-  var shining = (s) => entityActive(s, "lamp") && s.items.lamp.lit && s.items.lamp.fuel > 0;
-
-  // v2/card-game/world/office-authority.mjs
-  var offices;
-  var OFFICES = () => offices ??= Object.keys(packThings).filter((id) => packThings[id].office).sort();
-  var officePlace = (item) => packThings[item].office;
-  var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
-  var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && authorityActive(s, id) && !dormant(s, id);
-  var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
-  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
-  var rivalData = { override: null };
-  var rivalSource;
-  var rivalTable;
-  function rivalries() {
-    const from = rivalData.override ?? packDefinitions;
-    if (rivalSource !== from)
-      rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.rivals && packThings[f.want]?.office).map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
-    rivalSource = from;
-    return rivalTable;
-  }
-  var rivalryOf = (item) => rivalries().find((r) => r.office === item);
-  function heirOf(s, id) {
-    const ids5 = Object.keys(s.actors).sort(), seen = /* @__PURE__ */ new Set([id]);
-    for (let heir = id; ; ) {
-      heir = seeded(s, `heir:${heir}`, ids5.filter((other) => !seen.has(other)));
-      if (!heir || alive(s, heir)) return heir;
-      seen.add(heir);
-    }
-  }
-  function claimant(s, line) {
-    const head = line.find((id) => unburied(s, id));
-    return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
-  }
-  var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
-  var crowned = (s, item, id) => !rivalryOf(item) || claimants(s, rivalryOf(item)).includes(id);
-  var officesOf = (s, id) => OFFICES().filter((item) => inPlay(s, item) && rootHolder(s, item) === id && crowned(s, item, id));
-  function kingOf(s, r) {
-    const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
-    return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
-  }
-  var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
-  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
-
-  // v2/card-game/guard-shields.mjs
-  var shieldlessGuardId = "greek-shieldless-guard";
-  var guardShieldData = { override: null };
-  var source;
-  var table;
-  function guardShields() {
-    const from = guardShieldData.override ?? packDefinitions;
-    if (source !== from) table = guardShieldData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.shield).map(([id, f]) => ({
-      id,
-      guard: f.guard,
-      shield: f.shield,
-      home: f.shieldHome,
-      leader: f.leader,
-      packId: pack.id,
-      role: f.shield.replace(/^greek-/, "").replace(/-shield$/, "")
-    })));
-    source = from;
-    return table;
-  }
-  function deliveryGrant(f, office) {
-    if (!packPeople[f.guard]?.wants?.some(({ want: want2 }) => want2.target === office.office && want2.step?.verb === "give" && want2.step.to === f.leader)) return null;
-    return packDefinition(f.packId)?.choices.find((choice) => choice.subject === f.leader && choice.effects.some((effect) => effect.kind === "give_item" && effect.item === office.office)) ?? null;
-  }
-  var grantedAt = (s, f, grant) => s.packs[f.packId]?.receipts?.[grant?.id];
-  function delegatedOffice(s, f, office) {
-    const item = s.items[office.office], leader = becameOf(s, f.leader);
-    if (!item || usedUp(s, office.office) || !s.actors[leader] || s.actors[leader].fate || !authorityActive(s, leader))
-      return null;
-    const grant = deliveryGrant(f, office);
-    if (!grant) return null;
-    const holder3 = rootHolder(s, office.office);
-    if (holder3 === f.guard) return leader;
-    const messenger = s.guardLoans?.[office.office];
-    if (!messenger || !Number.isSafeInteger(grantedAt(s, f, grant))) return null;
-    return holder3 === messenger || holder3 === packPeople[f.guard]?.place ? leader : null;
-  }
-  function settleOfficeDelivery(s, before, f) {
-    const office = rivalries().find((r) => r.guard === f.guard);
-    const grant = office && deliveryGrant(f, office);
-    if (!grant || !s.items[office.office]) return;
-    const id = office.office, holder3 = rootHolder(s, id), turn = grantedAt(s, f, grant);
-    if (Number.isSafeInteger(turn) && s.actors[holder3] && holder3 !== f.leader) {
-      const issued = before && turn !== grantedAt(before, f, grant);
-      const history = s.items[id].history ?? [], granted = history.lastIndexOf(grant.text?.slice(0, 400));
-      const legacy = !s.guardLoans && granted >= 0 && history.slice(granted + 1).every((text2) => text2.includes(" carried it to "));
-      if (issued || legacy) (s.guardLoans ??= {})[id] = holder3;
-    }
-    if (s.guardLoans?.[id] && ![s.guardLoans[id], f.guard, packPeople[f.guard]?.place].includes(holder3))
-      delete s.guardLoans[id];
-  }
-  function guardAuthority(s, guard) {
-    const f = guardShields().find((f2) => f2.guard === guard);
-    if (!f) return null;
-    const office = rivalries().find((r) => r.guard === guard);
-    if (office) return kingOf(s, office) ?? delegatedOffice(s, f, office);
-    const id = becameOf(s, f.leader), actor = s.actors[id];
-    return actor && !actor.fate && authorityActive(s, id) ? id : null;
-  }
-  var equipped = (s, f) => Boolean(s.items[f.shield]) && !usedUp(s, f.shield) && s.items[f.shield].holder === f.guard;
-  var wearsShield = (s, id) => guardShields().some((f) => f.guard === id && equipped(s, f));
-  var ready = (s, f) => Boolean(s.actors[f.guard]) && !s.actors[f.guard].fate && !dormant(s, f.guard) && Boolean(guardAuthority(s, f.guard)) && equipped(s, f);
-  function guardReady(s, id) {
-    const records = guardShields();
-    if (id === shieldlessGuardId) return records.some((f2) => !ready(s, f2));
-    const f = records.find((f2) => f2.guard === id);
-    return Boolean(f && ready(s, f));
-  }
-  function scatterShield(s, before, f, ruler, { actor, exits: exits2, closeStandoff: closeStandoff2, announce }) {
-    const previous = guardAuthority(before, f.guard);
-    if (!ruler || previous === ruler || !exits2 || !packOn(before, f.packId) || !rivalries().some((office) => office.guard === f.guard && kingOf(s, office) === ruler)) return;
-    const last = s.guardCrowns?.[f.shield];
-    if (last?.ruler === ruler && last.turn === s.turn) return;
-    const item = s.items[f.shield], oldHolder = item.holder;
-    item.holder = f.home;
-    const nearby = exits2(s, f.home, actor).filter((id) => packPlaces[id]?.packId === f.packId && exits2(s, id, actor, f.home).includes(f.home));
-    const fresh = nearby.filter((id) => id !== before.actors[f.guard]?.place && id !== s.actors[ruler]?.place);
-    const here = s.actors[actor]?.place;
-    const fallback = here !== f.home && packPlaces[here]?.packId === f.packId ? [here] : [];
-    const candidates2 = fresh.length ? fresh : nearby.length ? nearby : fallback;
-    const to = seeded(s, `guard-crown:${f.shield}:${previous ?? "none"}:${ruler}:${s.turn}`, candidates2.sort());
-    if (!to) {
-      item.holder = oldHolder;
-      return;
-    }
-    item.holder = to;
-    for (const fight of s.standoffs || [])
-      if (fight.item === f.shield) closeStandoff2?.(s, fight);
-    (s.guardCrowns ??= {})[f.shield] = { ruler, turn: s.turn };
-    item.history = [...item.history ?? [], `Turn ${s.turn}: Scattered at the coronation.`].slice(-12);
-    announce?.(f.shield, ruler, f.home);
-  }
-  function seal(s, id, home, closeStandoff2) {
-    const a = s.actors[id];
-    if (!a || !home) return;
-    for (const fight of s.standoffs || [])
-      if (Object.hasOwn(fight.resolve, id) || fight.challenger === id || fight.defender === id)
-        closeStandoff2?.(s, fight);
-    for (const item of Object.values(s.items))
-      if (item.holder === id) item.holder = home;
-    if (!a.fate) a.place = home;
-    if (a.heldItem !== void 0) a.heldItem = null;
-    delete a.guarding;
-    delete a.sleeping;
-  }
-  function settleGuardShields(s, before = null, options = {}) {
-    const records = guardShields();
-    for (const f of records) {
-      const item = s.items[f.shield], actor = s.actors[f.guard];
-      if (!item || !actor || !packOn(s, f.packId)) continue;
-      settleOfficeDelivery(s, before, f);
-      const ruler = guardAuthority(s, f.guard);
-      if (!ruler && rootHolder(s, f.shield) === f.guard) item.holder = f.home;
-      if (before) scatterShield(s, before, f, ruler, options);
-      if (ruler && !actor.fate && !dormant(s, f.guard) && !usedUp(s, f.shield) && item.holder === f.home)
-        item.holder = f.guard;
-      if (!ready(s, f)) seal(s, f.guard, f.home, options.closeStandoff);
-    }
-    const generic = packPeople[shieldlessGuardId];
-    if (generic && packOn(s, generic.packId) && !guardReady(s, shieldlessGuardId))
-      seal(s, shieldlessGuardId, generic.sealed?.at, options.closeStandoff);
-    return s;
-  }
-  function validGuardShields(s) {
-    if (s.guardLoans !== void 0 && (!s.guardLoans || typeof s.guardLoans !== "object" || Array.isArray(s.guardLoans) || !Object.entries(s.guardLoans).every(([id, holder3]) => s.actors[holder3] && guardShields().some((f) => {
-      const office = rivalries().find((r) => r.guard === f.guard && r.office === id);
-      return office && Number.isSafeInteger(grantedAt(s, f, deliveryGrant(f, office)));
-    })))) return false;
-    if (s.guardCrowns === void 0) return true;
-    if (!s.guardCrowns || typeof s.guardCrowns !== "object" || Array.isArray(s.guardCrowns)) return false;
-    const shields = new Set(guardShields().map((f) => f.shield));
-    return Object.entries(s.guardCrowns).every(([id, c]) => shields.has(id) && c && Object.keys(c).sort().join() === "ruler,turn" && Boolean(s.actors[c.ruler]) && Number.isSafeInteger(c.turn) && c.turn >= 0 && c.turn <= s.turn);
-  }
-
   // v2/card-game/gate-presence.mjs
   var gateGuardIds = () => [.../* @__PURE__ */ new Set([
-    shieldlessGuardId,
     ...Object.entries(world_life_default.residents || {}).filter(([, r]) => r.guards).map(([id]) => id),
     ...packDefinitions.flatMap((p) => Object.values(p.factions || {}).map((f) => f.guard).filter(Boolean))
   ])].sort();
@@ -1968,10 +1386,6 @@
     const ordered = (a, b) => ways2.some(([from, to, order2]) => order2 && from === a && to === b) && !guardable2.some((w) => w.from === a && w.to === b);
     for (const [id, f] of guarded) {
       const bad = (message) => problems2.push(`${pack.id}: faction ${id} ${message}`);
-      if (f.shield !== void 0 && (!owns2(pack.items, f.shield) || !owns2(pack.places, f.shieldHome)))
-        bad("shield needs its own item and a shield home in the pack");
-      if (f.shieldHome !== void 0 && f.shield === void 0)
-        bad("shield home needs a shield");
       if (!FACTION_GUARD_KEYS.every((k) => owns2(f, k))) {
         bad("needs a guard, posts, a want and a forbidden thing together");
         continue;
@@ -2015,7 +1429,7 @@
     const sides2 = Object.values(record3(factions2) ? factions2 : {});
     const members = sides2.flatMap((f) => Array.isArray(f?.members) ? f.members : []);
     check(
-      record3(factions2) && sides2.length >= 2 && sides2.length <= 16 && Object.entries(factions2).every(([id, f]) => idOk(id) && only(f, ["name", "leader", "members", "rivals", "shield", "shieldHome", ...FACTION_GUARD_KEYS]) && textOk(f.name, 40) && Array.isArray(f.members) && f.members.length >= 1 && f.members.length <= 24 && f.members.every((m) => owns3(pack.avatars, m)) && f.members.includes(f.leader)) && new Set(members).size === members.length,
+      record3(factions2) && sides2.length >= 2 && sides2.length <= 16 && Object.entries(factions2).every(([id, f]) => idOk(id) && only(f, ["name", "leader", "members", "rivals", ...FACTION_GUARD_KEYS]) && textOk(f.name, 40) && Array.isArray(f.members) && f.members.length >= 1 && f.members.length <= 24 && f.members.every((m) => owns3(pack.avatars, m)) && f.members.includes(f.leader)) && new Set(members).size === members.length,
       "factions need a name, a leader among their members, and residents in one faction each"
     );
     check(
@@ -2560,8 +1974,6 @@
     switch (c.kind) {
       case "academy_open":
         return academyOpen(s, c.place);
-      case "guard_ready":
-        return guardReady(s, c.actor);
       case "at_war":
         return atWar(s, packId, c.factions);
       case "at_peace":
@@ -3145,6 +2557,375 @@
     actor
   )[0] || want2;
 
+  // v2/card-game/pack-schema-forms.mjs
+  var castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
+  var castListOk = (ids5, known) => Array.isArray(ids5) && ids5.length >= 1 && ids5.length <= 8 && new Set(ids5).size === ids5.length && ids5.every((id) => known(id) || castIds.includes(id));
+  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk", "lays"];
+  var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
+  var FATES = ["alive", "shade", "grave"];
+  var FORM_SENSES = ["blind"];
+  var heirloomOk = (a, item) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || Array.isArray(a.heirloom) && a.heirloom.length >= 1 && a.heirloom.length <= 5 && new Set(a.heirloom).size === a.heirloom.length && a.heirloom.every(item));
+  var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
+  function formConditionOk(c, keysOk2, actorOk) {
+    if (c.kind === "fate")
+      return keysOk2(c, ["kind", "actor", "state"]) && actorOk(c.actor) && FATES.includes(c.state);
+    return keysOk2(c, ["kind", "actor", "min", "tier"]) && actorOk(c.actor) && c.min === void 0 !== (c.tier === void 0) && (c.min === void 0 || Number.isInteger(c.min) && c.min >= 0 && c.min <= LEVEL_CAP) && (c.tier === void 0 || tiers.some((tier) => tier.id === c.tier));
+  }
+  function poseFormOk(p, { place: place2, seed, want: want2, avatar }) {
+    if (!isForm(p)) return true;
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place2(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want2(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
+  }
+  var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100);
+  var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
+
+  // v2/card-game/world/fate-cards.mjs
+  var DRAWERS = humanAvatars.filter((a) => a.carriesFates).map((a) => a.id);
+  var FATE_AVATAR = Object.fromEntries(fateAvatars.map((a) => [a.fate, a.id]));
+  var keepers = null;
+  var fateKeeper = (s) => (keepers ??= Object.keys(packPeople).filter((id) => packPeople[id].prophesies).sort()).find((id) => s.actors?.[id]) ?? null;
+  var carriable = (s, card) => {
+    const a = s.actors[card.for];
+    return Boolean(a) && !a.fate && !heldFate(s, card.for, card.fate);
+  };
+  var keeperHere = (s, keeper) => !dormant(s, keeper) && entityActive(s, keeper) && !s.actors[keeper].fate;
+  function armFates(s, reach) {
+    const keeper = fateKeeper(s);
+    if (!keeper) return;
+    const k = s.actors[keeper];
+    for (const [from, to] of Object.entries(s.became ?? {}))
+      if (to === keeper && s.actors[from]?.fateQueue) {
+        k.fateQueue = [...k.fateQueue ?? [], ...s.actors[from].fateQueue];
+        delete s.actors[from].fateQueue;
+      }
+    if (k.fate) {
+      delete k.fateQueue;
+      for (const id of Object.values(FATE_AVATAR)) {
+        const a = s.actors[id];
+        if (a?.want?.kind === "person" && [keeper, a.fateStack?.[0]?.for].includes(a.want.target)) a.want = null;
+        if (a?.fateStack?.length) a.fateStack = [];
+      }
+      return;
+    }
+    k.fateQueue = (k.fateQueue ?? []).filter((card) => carriable(s, card));
+    for (const [fate, id] of Object.entries(FATE_AVATAR)) {
+      const a = s.actors[id];
+      if (!a || a.fate || dormant(s, id) || !entityActive(s, id)) continue;
+      const errand = (target) => {
+        if (a.want?.kind === "person" && a.want.target === target) return;
+        a.want = { kind: "person", target, since: s.turn, refusals: 0 };
+        delete a.content;
+      };
+      if (a.fateStack?.length) {
+        errand(a.fateStack[0].for);
+        continue;
+      }
+      if (!keeperHere(s, keeper)) continue;
+      const kind = k.fateQueue.filter((card) => card.fate === fate && !dormant(s, card.for) && entityActive(s, card.for));
+      if (!kind.length) continue;
+      a.fateStack = kind.slice(0, 1);
+      const near = /* @__PURE__ */ new Set([a.place, ...reach(id)]);
+      a.fateStack = [];
+      const next = k.fateQueue.indexOf(kind.find((card) => near.has(s.actors[card.for].place)));
+      if (next < 0) continue;
+      if (a.place === k.place) a.fateStack = k.fateQueue.splice(next, 1);
+      errand(a.fateStack.length ? a.fateStack[0].for : keeper);
+    }
+  }
+  function formFates(form) {
+    if (!form) return [];
+    const fates = [];
+    if (form.senses?.includes("blind")) fates.push("blind");
+    if (form.fate === "shade" || form.lastWalk) fates.push("death");
+    if (form.expression === "movement") fates.push("mute");
+    if (form.exile) fates.push("exile");
+    if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
+    if (form.mad) fates.push("mad");
+    return fates;
+  }
+  var walked = (actor) => Boolean(actor?.lastWalk) && Object.hasOwn(actor, "exile");
+  function activeFates(world, id) {
+    const actor = world.actors[id];
+    const fates = formFates(residentForm(world, id)).filter((fate) => fate !== "death" || !walked(actor));
+    fates.push(...Object.keys(actor.curses ?? {}));
+    if (actor.doom || actor.fate) fates.push("death");
+    return fates;
+  }
+  var bearers = (s) => Object.keys(s.actors).filter((id) => Array.isArray(s.actors[id].fateStack)).sort();
+  var heldFate = (s, id, fate) => activeFates(s, id).includes(fate) || Object.hasOwn(s.actors[id].fateCards ?? {}, fate);
+  var fateComing = (s, id, fate) => [...bearers(s).map((bearer) => s.actors[bearer].fateStack), s.actors[fateKeeper(s)]?.fateQueue ?? []].some((cards) => cards.some((card) => card.for === id && card.fate === fate));
+  var holdsFate = (s, id, fate) => heldFate(s, id, fate) || fateComing(s, id, fate);
+  var fateAvatarOf = (s, fate) => Array.isArray(s.actors[FATE_AVATAR[fate]]?.fateStack) ? FATE_AVATAR[fate] : null;
+  var fateFits = (s, id, by, fate) => {
+    const a = s.actors[id], bearer = fateAvatarOf(s, fate);
+    return Boolean(a && bearer && fateKeeper(s)) && id !== by && id !== bearer && !a.fate && !dormant(s, id) && !holdsFate(s, id, fate);
+  };
+  function layFate(s, id, by, fate) {
+    if (!fateFits(s, id, by, fate)) return false;
+    (s.actors[fateKeeper(s)].fateQueue ??= []).push({ fate, for: id, by, turn: s.turn });
+    return true;
+  }
+  function layCurse(s, id, by) {
+    const a = s.actors[id];
+    if (!a || a.fate) return false;
+    const fate = seeded(s, `curse:${by}:${id}`, CURSES.filter((one) => !holdsFate(s, id, one)));
+    return Boolean(fate) && layFate(s, id, by, fate);
+  }
+  function bereave(s, dead) {
+    const mourners = Object.keys(s.actors).filter(
+      (id2) => id2 !== dead && !s.actors[id2].fate && CURSES.some((fate) => !holdsFate(s, id2, fate)) && (s.actors[id2].trust?.[dead] ?? 0) > 0 && entityActive(s, id2)
+    );
+    const most = Math.max(0, ...mourners.map((id2) => s.actors[id2].trust[dead]));
+    const id = seeded(s, `bereaved:${dead}`, mourners.filter((other) => s.actors[other].trust[dead] === most));
+    return id && layCurse(s, id, dead) ? id : null;
+  }
+  function handOver(s, card, level) {
+    const id = card.for, a = s.actors[id];
+    (a.curses ??= {})[card.fate] = { by: card.by, turn: s.turn };
+    (a.fateCards ??= {})[card.fate] = s.turn;
+    if (card.fate === "death")
+      a.doom ??= { by: card.by, turn: s.turn, tier: levelTier(level(s, id)).rank, want: true };
+    else turnForm(s, id, a, CURSE_FORMS[card.fate]);
+  }
+  function drawFate(s, bearer) {
+    const open = Object.keys(s.actors).filter((id2) => id2 !== bearer && !s.actors[id2].fate && !dormant(s, id2)).flatMap((id2) => CURSES.filter((fate2) => id2 !== FATE_AVATAR[fate2] && !holdsFate(s, id2, fate2)).map((fate2) => `${fate2}:${id2}`));
+    const drawn = seeded(s, `fated:${bearer}:${s.turn}:${s.actors[bearer].fateStack.length}`, open);
+    if (!drawn) return;
+    const [fate, id] = drawn.split(":");
+    s.actors[bearer].fateStack.push({ fate, for: id, by: bearer, turn: s.turn });
+  }
+  function passFateCards(s, level) {
+    for (const bearer of bearers(s)) {
+      const b = s.actors[bearer];
+      if (!dormant(s, bearer) && entityActive(s, bearer)) {
+        let passed = 0;
+        b.fateStack = b.fateStack.filter((card) => {
+          const a = s.actors[card.for];
+          if (!a || a.fate || heldFate(s, card.for, card.fate)) return false;
+          if (a.place !== b.place || dormant(s, card.for) || !entityActive(s, card.for)) return true;
+          handOver(s, card, level);
+          passed++;
+          return false;
+        });
+        if (DRAWERS.includes(bearer)) for (let i = 0; i < passed; i++) drawFate(s, bearer);
+      }
+      if (DRAWERS.includes(bearer) && !b.fateStack.length) drawFate(s, bearer);
+    }
+  }
+  function settleMadness(s) {
+    for (const [id, a] of Object.entries(s.actors)) {
+      const aimed = madWant(a.want), cursed = Object.hasOwn(a.curses ?? {}, "mad");
+      if (a.fate || !(aimed || cursed) || aimed && !heldFate(s, a.want.target, "death")) continue;
+      if (!aimed && aimMad(s, id, a)) continue;
+      if (cursed) {
+        delete a.curses.mad;
+        delete a.fateCards?.mad;
+      }
+      if (!aimed) continue;
+      if (!humanAvatarIds.includes(id)) {
+        a.level ??= levelFor(a.xp);
+        a.xp += 1;
+      }
+      a.metTurn = s.turn;
+      releaseQuest(a, a.want);
+      if (!a.want) a.content = true;
+    }
+  }
+  function settleCurses(s, level, reach) {
+    for (const [id, a] of Object.entries(s.actors))
+      if (a.fate?.turn === s.turn && !Object.hasOwn(a.fate, "mourner")) a.fate.mourner = bereave(s, id);
+    passFateCards(s, level);
+    settleMadness(s);
+    armFates(s, reach);
+  }
+  function installFates(s) {
+    for (const id of [...DRAWERS, ...Object.values(FATE_AVATAR)]) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
+    for (const [id, a] of Object.entries(s.actors ?? {})) {
+      const curse = a.curse;
+      if (!curse) continue;
+      delete a.curse;
+      const fate = canonicalFate(curse.fate);
+      if (Object.hasOwn(curse, "landed")) (a.curses ??= {})[fate] ??= { by: curse.by, turn: curse.landed };
+      else if (!a.fate && !heldFate(s, id, fate) && !fateComing(s, id, fate) && fateAvatarOf(s, fate) && id !== fateAvatarOf(s, fate) && fateKeeper(s))
+        (s.actors[fateKeeper(s)].fateQueue ??= []).push({ fate, for: id, by: curse.by, turn: Math.min(curse.turn, s.turn) });
+    }
+    for (const id of DRAWERS) if (s.actors?.[id]?.fateStack?.length === 0) drawFate(s, id);
+  }
+  function settleFateCards(world, before) {
+    for (const [id, actor] of Object.entries(world.actors)) {
+      if (dormant(world, id) || !packPeople[id]?.poses && !actor.curses && !actor.doom && !actor.fate) continue;
+      const priorId = wasOf(world, id).find((from) => from !== id && !before?.became?.[from]) ?? id;
+      const prior = before?.actors[priorId];
+      if (prior && actor.place !== prior.place) continue;
+      const missing = activeFates(world, id).filter((fate) => !Object.hasOwn(actor.fateCards ?? {}, fate));
+      if (!missing.length) continue;
+      const previous = prior && (actor.metTurn ?? -1) <= (prior.metTurn ?? -1) ? activeFates(before, priorId) : [];
+      for (const fate of missing) {
+        if (!previous.includes(fate)) (actor.fateCards ??= {})[fate] = world.turn;
+      }
+    }
+  }
+  var turnOk = (world, turn) => Number.isSafeInteger(turn) && turn >= 0 && turn <= world.turn;
+  var plain = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+  function validFateCards(world, id) {
+    const actor = world.actors[id];
+    if (actor.curse !== void 0) return false;
+    if (actor.curses !== void 0 && (!plain(actor.curses) || Object.entries(actor.curses).some(([fate, c]) => !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
+      return false;
+    if (["fateStack", "fateQueue"].some((key2) => actor[key2] !== void 0 && (!Array.isArray(actor[key2]) || actor[key2].some((card) => !plain(card) || !CURSES.includes(card.fate) || !Object.hasOwn(world.actors, card.for) || typeof card.by !== "string" || !turnOk(world, card.turn)))))
+      return false;
+    const cards = actor.fateCards;
+    if (cards === void 0) return true;
+    if (!plain(cards)) return false;
+    const active = activeFates(world, id);
+    return Object.entries(cards).every(
+      ([fate, turn]) => CURSES.includes(fate) && turnOk(world, turn) && (active.includes(fate) || wasOf(world, id).some(
+        (source3) => packPeople[source3]?.poses?.some((pose) => formFates(pose).includes(fate))
+      ))
+    );
+  }
+
+  // v2/card-game/world/fates.mjs
+  var WELL_TRAVELLED = 6;
+  var seeded = (s, key2, ids5) => ids5.map((id) => [runHash(s, `${key2}:${id}`), id]).sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1]))[0]?.[1] ?? null;
+  var acquainted = (s, id, other) => [[id, other], [other, id]].some(
+    ([a, b]) => (s.actors[a].trust?.[b] ?? 0) > 0 || s.actors[a].talked?.includes(b)
+  );
+  function exileHome(s, id) {
+    const a = s.actors[id], packId = packPeople[id]?.packId ?? packPlaces[a.place]?.packId;
+    if (new Set(a.visited).size >= WELL_TRAVELLED) return null;
+    const strange = Object.keys(packPlaces).filter(
+      (place2) => packPlaces[place2].packId === packId && place2 !== packPeople[id]?.home && !a.visited.includes(place2) && entityActive(s, place2) && !Object.keys(s.actors).some(
+        (other) => other !== id && (s.actors[other].place === place2 || packPeople[other]?.home === place2) && acquainted(s, id, other)
+      )
+    );
+    return seeded(s, `exile:${id}`, strange);
+  }
+  function friendToFight(s, id) {
+    const trust = s.actors[id].trust || {};
+    const friends = Object.keys(trust).filter(
+      (other) => trust[other] > 0 && s.actors[other] && !s.actors[other].fate && entityActive(s, other) && !heldFate(s, other, "death")
+    );
+    const most = Math.max(0, ...friends.map((other) => trust[other]));
+    return seeded(s, `mad:${id}`, friends.filter((other) => trust[other] === most));
+  }
+  var madWant = (w) => w?.kind === "person" && w.step?.verb === "attack";
+  var aimMad = (s, id, a) => {
+    const foe = friendToFight(s, id);
+    if (foe) a.want = { kind: "person", target: foe, since: s.turn, refusals: 0, step: { verb: "attack" } };
+    return foe;
+  };
+  function turnForm(s, id, a, form) {
+    if (form.exile && !form.lastWalk && !Object.hasOwn(a, "exile")) a.exile = exileHome(s, id);
+    if (form.mad) aimMad(s, id, a);
+  }
+  var CURSES = ["blind", "death", "mute", "exile", "raving", "mad"];
+  var canonicalFate = (id) => id === "unbelieved" ? "raving" : id;
+  var CURSE_FORMS = {
+    blind: { senses: ["blind"] },
+    death: {},
+    mute: { expression: "movement" },
+    exile: { exile: true },
+    raving: { expression: "emoji", unbelieved: true },
+    mad: { mad: true }
+  };
+  var curseForm = (world, id) => {
+    const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
+    return curses.length ? Object.assign({}, ...curses.map((fate) => CURSE_FORMS[canonicalFate(fate)])) : null;
+  };
+
+  // v2/card-game/world/forms.mjs
+  var tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
+  var holds = (world, id, person, pose, index) => pose.next ? world.actors?.[id]?.primed?.[index] < tierOf(world, id) : conditionsMet(world, person.packId, pose.requires, id);
+  function residentForm(world, id) {
+    const person = packPeople[id];
+    if (!world?.packs?.[person?.packId] || !person.poses) return null;
+    return person.poses.find((pose, index) => isForm(pose) && holds(world, id, person, pose, index)) || null;
+  }
+  function prime(s, id, a) {
+    packPeople[id].poses.forEach((pose, index) => {
+      if (pose.next && a.primed?.[index] === void 0 && conditionsMet(s, packPeople[id].packId, pose.requires, id))
+        (a.primed ??= {})[index] = tierOf(s, id);
+    });
+  }
+  var swapped = (x, from, to) => x === from ? to : x === to ? from : x;
+  function swapIds(v, from, to, seen = /* @__PURE__ */ new WeakSet()) {
+    if (!v || typeof v !== "object" || seen.has(v)) return;
+    seen.add(v);
+    for (const key2 of Object.keys(v)) {
+      swapIds(v[key2], from, to, seen);
+      v[key2] = swapped(v[key2], from, to);
+    }
+    if (Array.isArray(v)) return;
+    const [x, y] = [from, to].map((key2) => Object.hasOwn(v, key2) && [v[key2]]);
+    delete v[from];
+    delete v[to];
+    if (x) v[to] = x[0];
+    if (y) v[from] = y[0];
+  }
+  function swapActors(s, from, to) {
+    swapIds(s, from, to);
+    for (const row of s.conversations || []) row.actors.sort();
+    for (const e of s.log || []) {
+      if (typeof e.wantKey !== "string") continue;
+      const [actor, kind, target, ...rest2] = e.wantKey.split(":");
+      e.wantKey = [swapped(actor, from, to), kind, swapped(target, from, to), ...rest2].join(":");
+    }
+  }
+  function become(s, from, to) {
+    swapActors(s, from, to);
+    s.actors[from].place = packPeople[from].place;
+    for (const item of Object.values(s.items)) if (item.holder === from) item.holder = to;
+    if (s.actors[from].heldItem) s.actors[from].heldItem = null;
+    delete s.actors[to].primed;
+    delete s.actors[to].form;
+    s.became = { ...s.became, [from]: to };
+  }
+  var formHome = (world, id) => {
+    const a = world?.actors?.[id];
+    if (a?.fate?.place) return a.fate.place;
+    return a && Object.hasOwn(a, "exile") ? a.exile : residentForm(world, id)?.home ?? null;
+  };
+  var homeless = (world, id) => world?.actors?.[id]?.exile === null && !world.actors[id].fate;
+  function fateTraits(world, id) {
+    const traits = { ...curseForm(world, id), ...residentForm(world, id) };
+    if (traits.unbelieved) traits.expression ??= "emoji";
+    return traits;
+  }
+  var voiced = (world, id, profile) => {
+    const expression = fateTraits(world, id).expression;
+    return expression && profile ? { ...profile, expression } : profile;
+  };
+  var unbelieved = (world, id) => fateTraits(world, id).unbelieved === true;
+  function settleForms(s, nextWant2) {
+    const changes = [];
+    for (const [id, a] of Object.entries(s.actors)) {
+      if (!packPeople[id]?.poses || a.fate || dormant(s, id)) continue;
+      prime(s, id, a);
+      const form = residentForm(s, id);
+      if (form?.becomes) {
+        if (dormant(s, form.becomes)) changes.push([id, form.becomes, form.lays]);
+        continue;
+      }
+      const index = form ? packPeople[id].poses.indexOf(form) : -1;
+      if ((a.form ?? -1) !== index) {
+        if (index < 0) delete a.form;
+        else a.form = index;
+        if (form?.want) nextWant2(a, id);
+        if (form) turnForm(s, id, a, form);
+        if (form?.lays && a.gift) layFate(s, a.gift, id, form.lays);
+      }
+      if (form?.fate === "shade" && a.place === form.home) {
+        a.fate = { state: "shade", place: a.place, turn: s.turn };
+        a.want = null;
+        delete a.homeward;
+      }
+    }
+    for (const [from, to, lays] of changes) {
+      become(s, from, to);
+      if (lays && s.actors[to].gift) layFate(s, s.actors[to].gift, to, lays);
+    }
+  }
+
   // v2/card-game/want-talk.mjs
   var authoredWant = (id) => forest_default.people[id]?.want || packPeople[id]?.want || null;
   function stagedWants(world, id) {
@@ -3284,6 +3065,43 @@
     );
   }
 
+  // v2/card-game/world/items.mjs
+  var SHORT_CHAIN = 32;
+  function rootHolder(s, id) {
+    let holder3 = s.items[id].holder;
+    for (let step = 0; step < SHORT_CHAIN; step++) {
+      if (!s.items[holder3]) return holder3;
+      if (holder3 === id) throw new Error("An item holds itself.");
+      holder3 = s.items[holder3].holder;
+    }
+    holder3 = s.items[id].holder;
+    const visited = /* @__PURE__ */ new Set([id]);
+    while (s.items[holder3]) {
+      if (visited.has(holder3)) throw new Error("An item holds itself.");
+      visited.add(holder3);
+      holder3 = s.items[holder3].holder;
+    }
+    return holder3;
+  }
+  function itemPlace(s, id) {
+    const holder3 = rootHolder(s, id);
+    return s.actors[holder3]?.place || holder3;
+  }
+  var carried = (s, actor, itemIds = Object.keys(s.items)) => itemIds.filter((id) => rootHolder(s, id) === actor);
+  var loadOf = (s, id) => 1 + (s.items.cloth.holder === id ? 1 : 0);
+  function hasSpace(s, actor, id, itemIds) {
+    const added = rootHolder(s, id) === actor ? 0 : loadOf(s, id);
+    return carried(s, actor, itemIds).length + added <= 3;
+  }
+  function hasSpaceForItems(s, actor, items2) {
+    if (items2.length === 1) return hasSpace(s, actor, items2[0]);
+    const incoming = new Set(items2);
+    if (incoming.has(s.items.cloth.holder)) incoming.add("cloth");
+    const added = [...incoming].filter((id) => rootHolder(s, id) !== actor);
+    return carried(s, actor).length + added.length <= 3;
+  }
+  var shining = (s) => entityActive(s, "lamp") && s.items.lamp.lit && s.items.lamp.fuel > 0;
+
   // v2/card-game/world/watch.mjs
   var held = (person, conditions) => (conditions || []).filter((c) => c.kind === "holding" && c.actor === person).map((c) => c.item);
   var homeLures = (person) => held(person, packPeople[person]?.homeWhen?.requires);
@@ -3399,8 +3217,8 @@
 
   // v2/card-game/faction.mjs
   var factionData = { override: null };
-  var source2;
-  var table2 = [];
+  var source;
+  var table = [];
   var guards2 = /* @__PURE__ */ new Map();
   var guardIds = [];
   var authored = () => packDefinitions.flatMap(
@@ -3415,18 +3233,18 @@
   var wayLifted = (s, from, to) => orderedWays().has(`${from}>${to}`) && packRouteOpen(s, from, to);
   function load() {
     const from = factionData.override ?? packDefinitions;
-    if (source2 === from) return;
-    source2 = from;
+    if (source === from) return;
+    source = from;
     const orders2 = orderedWays();
-    table2 = (factionData.override ?? authored()).map((f) => ({
+    table = (factionData.override ?? authored()).map((f) => ({
       ...f,
       gateOrders: f.posts.filter((p) => orders2.has(`${p.from}>${p.to}`)),
       ordered: f.posts.filter((p) => !orders2.has(`${p.from}>${p.to}`))
     }));
-    guards2 = new Map(table2.map((f) => [f.guard, f]));
+    guards2 = new Map(table.map((f) => [f.guard, f]));
     guardIds = [...guards2.keys()].sort();
   }
-  var factions = () => (load(), table2);
+  var factions = () => (load(), table);
   var factionOfGuard = (id) => (load(), guards2.get(id) ?? null);
   var factionPosts = (id) => factionOfGuard(id)?.posts ?? [];
   var holder = (s, item) => s.items?.[item] ? rootHolder(s, item) : null;
@@ -3525,6 +3343,45 @@
   }
 
   // v2/card-game/world/office.mjs
+  var offices;
+  var OFFICES = () => offices ??= Object.keys(packThings).filter((id) => packThings[id].office).sort();
+  var officePlace = (item) => packThings[item].office;
+  var inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
+  var king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
+  var alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
+  var unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
+  var rivalData = { override: null };
+  var rivalSource;
+  var rivalTable;
+  function rivalries() {
+    const from = rivalData.override ?? packDefinitions;
+    if (rivalSource !== from)
+      rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) => Object.entries(pack.factions ?? {}).filter(([, f]) => f.rivals && packThings[f.want]?.office).map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
+    rivalSource = from;
+    return rivalTable;
+  }
+  var rivalryOf = (item) => rivalries().find((r) => r.office === item);
+  function heirOf(s, id) {
+    const ids5 = Object.keys(s.actors).sort(), seen = /* @__PURE__ */ new Set([id]);
+    for (let heir = id; ; ) {
+      heir = seeded(s, `heir:${heir}`, ids5.filter((other) => !seen.has(other)));
+      if (!heir || alive(s, heir)) return heir;
+      seen.add(heir);
+    }
+  }
+  function claimant(s, line) {
+    const head = line.find((id) => unburied(s, id));
+    return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
+  }
+  var claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
+  var crowned = (s, item, id) => !rivalryOf(item) || claimants(s, rivalryOf(item)).includes(id);
+  var officesOf = (s, id) => OFFICES().filter((item) => inPlay(s, item) && rootHolder(s, item) === id && crowned(s, item, id));
+  function kingOf(s, r) {
+    const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
+    return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
+  }
+  var officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
+  var hiddenHeirs = (s) => [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)]).filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
   function learnHeirs(s, id) {
     const known = hiddenHeirs(s).map(([of]) => of);
     if (known.length) s.actors[id].foreseen = [.../* @__PURE__ */ new Set([...s.actors[id].foreseen ?? [], ...known])].sort();
@@ -3648,7 +3505,7 @@
       return id === "vale" || forest_default.people[id].stops ? null : Infinity;
     if (!packPeople[id] || humanAvatar(id) || id === BOARDY) return null;
     if (s?.actors?.[id]?.fate) return 0;
-    const p = packPeople[id], unmet2 = p.requires?.some((c) => !["shared_world", "guard_ready"].includes(c.kind)) && !s?.packs?.[p.packId]?.met?.[id];
+    const p = packPeople[id], unmet2 = p.requires?.some((c) => c.kind !== "shared_world") && !s?.packs?.[p.packId]?.met?.[id];
     return unmet2 || anchored(id, s) ? 0 : Infinity;
   }
   var wanders = (s, id) => Boolean(packPeople[id]) && !humanAvatar(id) && rangeOf(s, id) === Infinity;
@@ -3968,12 +3825,12 @@
 
   // v2/card-game/world/heirloom.mjs
   var heirloomData = { override: null };
-  var source3;
-  var table3;
+  var source2;
+  var table2;
   function heirloomTable() {
     const from = heirloomData.override ?? packDefinitions;
-    if (source3 !== from)
-      table3 = heirloomData.override ?? {
+    if (source2 !== from)
+      table2 = heirloomData.override ?? {
         heirs: packDefinitions.flatMap((pack) => Object.entries(pack.avatars ?? {}).filter(([, a]) => a.heirloom).map(([heir, a]) => ({
           heir,
           pieces: a.heirloom,
@@ -3985,8 +3842,8 @@
           Object.keys(pack.places).filter((p) => !Object.values(transports).some((t) => t.place === p)).sort()
         ])))
       };
-    source3 = from;
-    return table3;
+    source2 = from;
+    return table2;
   }
   var the = (name) => /^(the|a|an) /iu.test(name) ? name : `the ${name}`;
   var inPlay2 = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
@@ -4557,9 +4414,9 @@
     if (action.kind !== "give" || action.chosen) gainTrust(s, owner2, helper);
   }
   function ownerOf(id, want2) {
-    const [, kind, source4] = /^quest:(\w+):(.*)$/su.exec(want2.from ?? "") ?? [];
+    const [, kind, source3] = /^quest:(\w+):(.*)$/su.exec(want2.from ?? "") ?? [];
     if (kind === "home") return want2.target;
-    return kind === "from" || kind === "place" ? source4 : kind ? null : id;
+    return kind === "from" || kind === "place" ? source3 : kind ? null : id;
   }
   function credit(s, owner2, helper, api, met2, want2) {
     const from = `quest:from:${owner2}`, h = s.actors[helper], held3 = heldOf(h).find((w) => w.from === from), card = api.card(owner2, want2), knew = knowsFact(s, helper, questFactId(owner2, want2));
@@ -5195,7 +5052,6 @@
   ];
   var CONDITION_KINDS = [
     "academy_open",
-    "guard_ready",
     "sound",
     "light",
     "not",
@@ -5278,11 +5134,11 @@
       return ["observations must be a list of at most 32 states"];
     const seen = /* @__PURE__ */ new Set();
     return definitions.flatMap((d) => {
-      const source4 = d?.source;
-      const collection = source4?.kind === "actor_flag" ? "avatars" : "items";
+      const source3 = d?.source;
+      const collection = source3?.kind === "actor_flag" ? "avatars" : "items";
       const valid = keysOk(d, ["id", "entity", "subjects", "source", "values", "note"]) && idOk4(d.id) && !seen.has(d.id) && catalog[collection]?.includes(d.entity) && Array.isArray(d.subjects) && d.subjects.length > 0 && d.subjects.length <= 4 && d.subjects.every(
         (s) => typeof s === "string" && /^[a-z]+(?: [a-z]+)*$/.test(s) && s.length <= 80
-      ) && keysOk(source4, ["kind", "field"]) && ["item_flag", "item_positive", "actor_flag"].includes(source4.kind) && idOk4(source4.field) && keysOk(d.values, ["true", "false"]) && ["true", "false"].every((key2) => {
+      ) && keysOk(source3, ["kind", "field"]) && ["item_flag", "item_positive", "actor_flag"].includes(source3.kind) && idOk4(source3.field) && keysOk(d.values, ["true", "false"]) && ["true", "false"].every((key2) => {
         const v = d.values[key2];
         return keysOk(v, ["fact", "claims", "legacyToken"]) && textOk2(v.fact, 240) && Array.isArray(v.claims) && v.claims.length > 0 && v.claims.length <= 16 && v.claims.every(
           (s) => typeof s === "string" && /^[a-z']+(?: [a-z']+)*$/.test(s) && s.length <= 80
@@ -5739,9 +5595,6 @@
           case "academy_open":
             ok = keysOk(c, ["kind", "place"]) && owns6(places2, c.place) && academyRoom(c.place);
             break;
-          case "guard_ready":
-            ok = keysOk(c, ["kind", "actor"]) && owns6(avatars, c.actor);
-            break;
           case "at_war":
           case "at_peace":
             ok = warConditionOk(pack, c);
@@ -5892,7 +5745,6 @@
       "receipt",
       "holding",
       "watch_claim",
-      "guard_ready",
       "item_at",
       "item_used_up",
       "item_near",
@@ -6834,7 +6686,7 @@
     }
     return holder3;
   }
-  function entityLive(world, id, lockView, ignoreGuardReadiness = false) {
+  function entityLive(world, id, lockView) {
     if (world.items?.[id]) {
       const holder3 = rootOf2(world, id);
       if (!coordinateEntityActive(world, holder3)) return false;
@@ -6847,17 +6699,15 @@
     }
     if (humanAvatar(id) && !humanPresent(world, id) && !residentAvatar(world, id))
       return false;
-    return entityEnabled(world, id, false, lockView, ignoreGuardReadiness);
+    return entityEnabled(world, id, false, lockView);
   }
   var entityActive = (world, id) => entityLive(world, id, false);
-  var authorityActive = (world, id) => entityLive(world, id, false, true);
-  var persistentCondition = (c) => !["connected_humans", "humans_at", "guard_ready"].includes(c.kind);
   function returnPlace(world, id) {
     const places2 = (packThings[id]?.returnsTo || []).filter((p) => entityActive(world, p));
     return places2.length ? places2[runHash(world, `returns:${id}:${world.turn}`) % places2.length] : packThings[id].home;
   }
   var entityShown = (world, id) => entityLive(world, id, true);
-  function entityEnabled(world, id, saved = false, lockView = false, ignoreGuardReadiness = false) {
+  function entityEnabled(world, id, saved = false, lockView = false) {
     if (localRoads.has(id) || retiredPlaces.has(id) || usedUp(world, id) || dormant(world, id) || world.actors?.[id]?.fate?.state === "grave" && !humanAvatarIds.includes(id))
       return false;
     if (!saved && !coordinateEntityActive(world, id)) return false;
@@ -6875,7 +6725,9 @@
     if (!state || !lockView && (!conditionsMet(
       world,
       e.packId,
-      saved ? (requires || []).filter(persistentCondition) : ignoreGuardReadiness ? (requires || []).filter((c) => c.kind !== "guard_ready") : requires,
+      saved ? (requires || []).filter(
+        (c) => !["connected_humans", "humans_at"].includes(c.kind)
+      ) : requires,
       currentActor(world)
     ) || !saved && !conditionsMet(world, e.packId, e.appearsWhen) || !sectionAllows(world, pack, id, conditionsMet)) || // Saved custody of an undrawn special stays as it was.
     !saved && !specialsAllow(state, pack, id))
@@ -6939,8 +6791,8 @@
     );
     return routes2.filter((to) => entityActive(world, to));
   }
-  function choiceInput(world, item, offered, ready2) {
-    const available2 = (id) => ready2(id) && (id === item || entityActive(world, id));
+  function choiceInput(world, item, offered, ready) {
+    const available2 = (id) => ready(id) && (id === item || entityActive(world, id));
     if (offered && itemTypeMatches(item, offered) && available2(offered)) return offered;
     return itemCopies(item).find(available2);
   }
@@ -7320,7 +7172,9 @@
         ([id, turn]) => !owns7(pack.avatars, id) || !departed(pack, state, id) && !conditionsMet(
           world,
           pack.id,
-          (pack.avatars[id]?.requires || []).filter(persistentCondition)
+          (pack.avatars[id]?.requires || []).filter(
+            (c) => !["connected_humans", "humans_at"].includes(c.kind)
+          )
         ) || world.opening && !sharedEnabled(world) && world.opening.met?.[id] !== turn || !Number.isSafeInteger(turn) || turn < 0 || turn > world.turn
       ))
         return `pack:${pack.id}:record`;
@@ -7945,8 +7799,8 @@
     if (!matchesObservation(trial.conditions, trial.before, actor, goal) || !matchesObservation(trial.afterConditions, trial.after, actor, goal))
       return false;
     if (JSON.parse(trial.conditions)[7] !== trial.intent) return false;
-    const source4 = world.log.find((e) => e.seq === trial.seq);
-    return !source4 || !source4.generated && source4.kind === "action" && source4.actorId === actor && source4.turn === trial.turn && source4.verb === action.kind && (action.kind === "wait" ? source4.guards || null : source4.targetId || null) === action.target && (source4.itemId || null) === action.item && (source4.receiveId || null) === action.receive && (source4.destinationId || null) === action.destination && source4.text.slice(0, 650) === trial.evidence && (!["ask", "accompany"].includes(action.kind) || source4.accepted === trial.after.met);
+    const source3 = world.log.find((e) => e.seq === trial.seq);
+    return !source3 || !source3.generated && source3.kind === "action" && source3.actorId === actor && source3.turn === trial.turn && source3.verb === action.kind && (action.kind === "wait" ? source3.guards || null : source3.targetId || null) === action.target && (source3.itemId || null) === action.item && (source3.receiveId || null) === action.receive && (source3.destinationId || null) === action.destination && source3.text.slice(0, 650) === trial.evidence && (!["ask", "accompany"].includes(action.kind) || source3.accepted === trial.after.met);
   }
 
   // v2/card-game/learning.mjs
@@ -7995,8 +7849,8 @@
         item: l.item,
         destination: l.destination
       };
-      const source4 = world.log.find((e) => e.seq === l.seq);
-      return (!l.followup || Number.isSafeInteger(l.followup.seq) && l.followup.seq > l.seq && l.followup.seq <= world.eventSeq && Number.isSafeInteger(l.followup.turn) && l.followup.turn >= l.turn && l.followup.turn <= world.turn && ["talk", "trade", "wait"].includes(l.followup.kind)) && Number.isSafeInteger(l.seq) && l.seq > 0 && l.seq <= world.eventSeq && (!i || lessons[i - 1].seq < l.seq) && Number.isSafeInteger(l.turn) && l.turn >= 0 && l.turn <= world.turn && kinds.includes(l.kind) && Boolean(world.actors[l.target]) && l.target !== actor && (l.item === null || Boolean(world.items[l.item])) && (l.destination === null || profiles2[l.destination]?.kind === "location") && (l.kind === "ask" ? l.item !== null && l.destination === null : l.destination !== null && l.item === null) && l.key === keyOf2(action) && typeof l.expected === "boolean" && typeof l.observed === "boolean" && l.strategy === (l.observed ? "continue" : l.kind === "ask" ? "offer_trade" : "give_space") && typeof l.conditions === "string" && l.conditions.length <= 16e3 && typeof l.evidence === "string" && l.evidence.length > 0 && l.evidence.length <= 650 && (!source4 || !source4.generated && source4.actorId === actor && source4.verb === l.kind && source4.targetId === l.target && source4.accepted === l.observed && source4.text.slice(0, 650) === l.evidence);
+      const source3 = world.log.find((e) => e.seq === l.seq);
+      return (!l.followup || Number.isSafeInteger(l.followup.seq) && l.followup.seq > l.seq && l.followup.seq <= world.eventSeq && Number.isSafeInteger(l.followup.turn) && l.followup.turn >= l.turn && l.followup.turn <= world.turn && ["talk", "trade", "wait"].includes(l.followup.kind)) && Number.isSafeInteger(l.seq) && l.seq > 0 && l.seq <= world.eventSeq && (!i || lessons[i - 1].seq < l.seq) && Number.isSafeInteger(l.turn) && l.turn >= 0 && l.turn <= world.turn && kinds.includes(l.kind) && Boolean(world.actors[l.target]) && l.target !== actor && (l.item === null || Boolean(world.items[l.item])) && (l.destination === null || profiles2[l.destination]?.kind === "location") && (l.kind === "ask" ? l.item !== null && l.destination === null : l.destination !== null && l.item === null) && l.key === keyOf2(action) && typeof l.expected === "boolean" && typeof l.observed === "boolean" && l.strategy === (l.observed ? "continue" : l.kind === "ask" ? "offer_trade" : "give_space") && typeof l.conditions === "string" && l.conditions.length <= 16e3 && typeof l.evidence === "string" && l.evidence.length > 0 && l.evidence.length <= 650 && (!source3 || !source3.generated && source3.actorId === actor && source3.verb === l.kind && source3.targetId === l.target && source3.accepted === l.observed && source3.text.slice(0, 650) === l.evidence);
     });
     return valid;
   }
@@ -8122,6 +7976,16 @@
       else delete world.placeMemory[place2];
     }
   }
+  var dreamAt = (world, id, turn) => world?.memories?.[id]?.innerLife?.dreams?.find((dream) => dream.turn === turn);
+  function storeDream(world, id, turn, dream) {
+    const memory = world.memories[id];
+    memory.innerLife ??= { persona: null, thoughts: [], dreams: [] };
+    const dreams = memory.innerLife.dreams;
+    memory.innerLife.dreams = [
+      ...dreams.filter((entry) => entry.turn !== turn),
+      { turn, ...dreamAt(world, id, turn), ...dream }
+    ].sort((a, b) => a.turn - b.turn).slice(-4);
+  }
   function validInnerLife(life, turn) {
     if (life === void 0 || life === null) return true;
     const text2 = (value, limit) => typeof value === "string" && value.trim().length > 0 && value.length <= limit && !/[\u0000-\u001f\u007f]/u.test(value);
@@ -8129,7 +7993,7 @@
       (key2) => ["persona", "thoughts", "dreams"].includes(key2)
     ) && (life.persona === null || text2(life.persona, 600)) && [life.thoughts, life.dreams].every(
       (moments) => Array.isArray(moments) && moments.length <= 4 && moments.every(
-        (m, index) => m && Number.isSafeInteger(m.turn) && m.turn >= 0 && m.turn <= turn && text2(m.text, 400) && (index === 0 || moments[index - 1].turn < m.turn)
+        (m, index) => m && Number.isSafeInteger(m.turn) && m.turn >= 0 && m.turn <= turn && (moments === life.dreams ? (m.card === void 0 || isArcanum(m.card)) && (text2(m.text, 400) || m.card !== void 0 && m.text === null) : text2(m.text, 400)) && (index === 0 || moments[index - 1].turn < m.turn)
       )
     );
   }
@@ -8196,10 +8060,10 @@
       const copies = itemCopies(expected).filter(
         (copy) => s.items[copy] && itemTypeMatches(expected, copy) && entityActive(s, copy)
       );
-      const ready2 = copies.filter(
+      const ready = copies.filter(
         (copy) => [locked.by, home].includes(rootOf3(s, copy))
       );
-      return { expected, copies, ready: ready2 };
+      return { expected, copies, ready };
     });
     const used = /* @__PURE__ */ new Set();
     for (const slot of [...slots].sort(
@@ -8272,8 +8136,8 @@
     const { consumedIds, sourceSeq } = event;
     if (event.kind !== "narration" || event.generated || !Object.hasOwn(s.actors, event.actorId) || !Object.hasOwn(s.items, event.itemId) || !Number.isSafeInteger(event.seq) || !Number.isSafeInteger(event.turn) || event.turn < 0 || event.turn > s.turn || !Number.isSafeInteger(sourceSeq) || sourceSeq < 1 || sourceSeq >= event.seq || !Array.isArray(consumedIds) || consumedIds.length < 1 || consumedIds.length > 3 || consumedIds.some((id, i) => !Object.hasOwn(s.items, id) || id === event.itemId || consumedIds.indexOf(id) !== i) || !Array.isArray(event.witnesses) || !event.witnesses.includes(event.actorId))
       return false;
-    const source4 = s.log.find((entry) => entry.seq === sourceSeq);
-    return !source4 || source4.kind === "action" && source4.turn === event.turn && ["give", "trade", "drop"].includes(source4.verb) && (source4.verb === "drop" || source4.accepted === true) && consumedIds.includes(source4.itemId) && source4.targetId === (source4.verb === "drop" ? event.locationId : event.actorId);
+    const source3 = s.log.find((entry) => entry.seq === sourceSeq);
+    return !source3 || source3.kind === "action" && source3.turn === event.turn && ["give", "trade", "drop"].includes(source3.verb) && (source3.verb === "drop" || source3.accepted === true) && consumedIds.includes(source3.itemId) && source3.targetId === (source3.verb === "drop" ? event.locationId : event.actorId);
   }
   function itemEvents(s) {
     const events = [];
@@ -9192,9 +9056,9 @@
     const k = s.knowledge;
     if (!k?.facts || !k.known || !Array.isArray(k.pending)) return;
     for (const [id, fact] of Object.entries(k.facts)) {
-      const source4 = fact?.source;
-      if (source4?.kind !== "quest" || !Array.isArray(source4.witnesses)) continue;
-      const owner2 = source4.actorId, target = id.slice(`quest:${owner2}:`.length);
+      const source3 = fact?.source;
+      if (source3?.kind !== "quest" || !Array.isArray(source3.witnesses)) continue;
+      const owner2 = source3.actorId, target = id.slice(`quest:${owner2}:`.length);
       if (id !== legacyQuestFactId(owner2, target)) continue;
       const matches2 = authoredQuestStages(owner2, target).filter(({ want: want2 }) => questText(s, owner2, want2) === fact.text);
       if (matches2.length !== 1) continue;
@@ -9203,7 +9067,7 @@
       const readers = Object.keys(k.known).filter((actor) => k.known[actor]?.[id]);
       const confirmed = new Set(readers.filter((actor) => {
         const memory = k.known[actor][id];
-        return memory.eventSeq === source4.eventSeq && memory.learnedTurn === source4.turn && (memory.teller === owner2 || memory.kind === "read");
+        return memory.eventSeq === source3.eventSeq && memory.learnedTurn === source3.turn && (memory.teller === owner2 || memory.kind === "read");
       }));
       if (!confirmed.size) continue;
       if (confirmed.size === readers.length) delete k.facts[id];
@@ -9211,7 +9075,7 @@
       k.facts[next] = {
         ...fact,
         id: next,
-        source: { ...source4, witnesses: source4.witnesses.filter((actor) => confirmed.has(actor)) }
+        source: { ...source3, witnesses: source3.witnesses.filter((actor) => confirmed.has(actor)) }
       };
       for (const actor of confirmed) {
         k.known[actor][next] = k.known[actor][id];
@@ -10101,8 +9965,6 @@
     settleStationExits(world);
     installFates(world);
     settleFateCards(world);
-    settleGuardShields(world);
-    settleGuards(world);
     return world;
   }
   function seedRun(s, seed) {
@@ -11237,7 +11099,7 @@
   var validOffer = (record9) => record9.offer === void 0 || typeof record9.offer === "string" && Object.hasOwn(places, record9.offer) && (record9.paid === true || (record9.level ?? record9.proved?.length) === 0 && !(Array.isArray(record9.spread) && record9.spread.some((slot) => slot.card === STARTER)));
 
   // v2/card-game/world/offers.mjs
-  var offerId = (kind, source4) => kind === "place" ? `${PLACE_FROM}${source4}` : `quest:${kind === "resident" ? "from" : kind}:${source4}`;
+  var offerId = (kind, source3) => kind === "place" ? `${PLACE_FROM}${source3}` : `quest:${kind === "resident" ? "from" : kind}:${source3}`;
   var boxQuest = (s, { kind, target, step, lit }) => ({
     kind,
     target,
@@ -11248,21 +11110,21 @@
     ...lit === void 0 ? {} : { lit }
   });
   var isPlayer = (s, actor) => actor === currentActor(s) || controlledByHuman(s, actor);
-  var stands2 = (s, actor, kind, source4, want2) => {
-    const a = s.actors[actor], id = offerId(kind, source4);
+  var stands2 = (s, actor, kind, source3, want2) => {
+    const a = s.actors[actor], id = offerId(kind, source3);
     return Boolean(
       want2 && !lostOf(s, want2) && !closedBy(a, id, want2) && !closedAny(a, want2) && !heldOf(a).some((held3) => sameQuest(held3, want2))
     );
   };
   var ownDoor = (box, actor) => box.kind === "crossing" && actor !== "vale" && box.id === humanAvatar(actor)?.home?.id;
-  function boxOffer(s, source4, actor = currentActor(s)) {
+  function boxOffer(s, source3, actor = currentActor(s)) {
     const a = s.actors[actor];
     if (!a || !isPlayer(s, actor)) return null;
-    const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source4);
+    const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source3);
     const goal = box && !ownDoor(box, actor) && boxWant(s, box, actor);
     const want2 = goal && boxQuest(s, goal);
-    if (!stands2(s, actor, "box", source4, want2)) return null;
-    return { id: offerId("box", source4), kind: "box", source: source4, want: want2, full: slotsUsed(a) >= MAX_HELD };
+    if (!stands2(s, actor, "box", source3, want2)) return null;
+    return { id: offerId("box", source3), kind: "box", source: source3, want: want2, full: slotsUsed(a) >= MAX_HELD };
   }
   var placeMet = (s, place2) => s.placeMet && Object.hasOwn(s.placeMet, place2) ? s.placeMet[place2] : [];
   function looseThings(s) {
@@ -11314,9 +11176,9 @@
     if (!a || !isPlayer(s, actor)) return [];
     const full = slotsUsed(a) >= MAX_HELD;
     const here = a.place, out = [];
-    const add = (kind, source4, want2) => {
-      if (full && kind !== "listener" || !stands2(s, actor, kind, source4, want2)) return;
-      out.push({ id: offerId(kind, source4), kind, source: source4, want: want2 });
+    const add = (kind, source3, want2) => {
+      if (full && kind !== "listener" || !stands2(s, actor, kind, source3, want2)) return;
+      out.push({ id: offerId(kind, source3), kind, source: source3, want: want2 });
     };
     const home = humanAvatar(actor)?.home;
     for (const box of shutBoxesAt(s, here, actor)) {
@@ -11345,10 +11207,10 @@
     return out;
   }
   var curseOf = (s, goal) => goal?.kind === "item" && !goal.step && packPeople[s.items[goal.target]?.holder]?.doomCard === goal.target ? goal.target : null;
-  function curseOffer(s, actor, source4) {
+  function curseOffer(s, actor, source3) {
     const a = s.actors[actor];
     if (!a || !isPlayer(s, actor)) return null;
-    const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source4);
+    const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source3);
     const card = box && curseOf(s, boxWant(s, box, actor));
     return card ? { card, full: !hasSpace(s, actor, card) } : null;
   }
@@ -12032,25 +11894,10 @@
     settleGuards(s);
     settleStationExits(s);
     settleFateCards(s, before);
-    settleGuardService(s, before, actor);
     validateWorld(s);
   }
   var defeatInStandoff2 = (s, c, winner, loser, here) => defeatInStandoff(s, c, winner, loser, here, { transfer, remember: remember3, routeBetween: routeBetween2 });
   var settleStandoffs2 = (s) => settleStandoffs(s, addLog);
-  function settleGuardService(s, before, actor) {
-    settleGuardShields(s, before, {
-      actor,
-      exits,
-      closeStandoff,
-      announce: (shield, ruler, home) => addLog(
-        s,
-        "World",
-        `${theName2(shield)} scatters as ${nameOf2(ruler)} takes office. Return it to ${nameOf2(home)} to restore the guard.`,
-        { kind: "narration", actorId: ruler, itemId: shield, locationId: home, witnesses: [actor] }
-      )
-    });
-    settleGuards(s);
-  }
   function legalActions(s, actor = currentActor(s)) {
     if (!s.actors[actor] || !entityActive(s, actor))
       return [];
@@ -12475,12 +12322,13 @@
   var DREAMS = ["glimpse"];
   var LONG_SLEEP_TURNS = DAYLIGHT_TURNS / 2;
   function wakeUp(s, id, woke, text2) {
-    const z = s.actors[id].sleeping, here = s.actors[id].place;
-    delete s.actors[id].sleeping;
+    const actor = s.actors[id], z = actor.sleeping, here = actor.place;
+    delete actor.sleeping;
     const sanctuary = here === z.place && restsAt(id, here), long = sanctuary && s.turn - z.since >= LONG_SLEEP_TURNS;
     if (sanctuary && s.defeats?.[id]) delete s.defeats[id];
     renewWant(s, id, wantAPI(s));
     const dream = long ? wake(s, id, wantAPI(s)) : null;
+    if (dream === "glimpse") storeDream(s, id, s.turn, { card: actor.glimpse.id, text: null });
     addLog(s, "World", text2, {
       kind: "action",
       actorId: id,
@@ -13438,7 +13286,6 @@
       settleAcademy(s, next2);
       settleQuests(next2);
       settleFateCards(next2, s);
-      settleGuardService(next2, s, actor);
       validateWorld(next2);
       return { ok: true, state: next2 };
     }
@@ -13461,7 +13308,6 @@
       }
       next.revision += 1;
       settleFateCards(next, s);
-      settleGuardService(next, s, actor);
       validateWorld(next);
       return { ok: true, state: next };
     }
@@ -13608,7 +13454,6 @@
     noteRumours(s, next, wantAPI(next), wantAPI(s));
     if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
     settleFateCards(next, s);
-    settleGuardService(next, s, actor);
     validateWorld(next);
     let slept = next;
     if (!s.actors[actor].sleeping && !sharedEnabled(next))
@@ -13636,7 +13481,6 @@
     if (!s || s.schema !== SAVE_SCHEMA || !Number.isSafeInteger(s.turn) || s.turn < 0 || !Number.isSafeInteger(s.revision) || s.revision < s.turn || s.began !== void 0 && (!Number.isSafeInteger(s.began) || s.began < 0 || s.began > s.turn))
       fail("turn");
     if (!validStationExitOrder(s, stationTargets)) fail("station-exits");
-    if (!validGuardShields(s)) fail("guard-shields");
     if (!validPondLampLoan(s)) fail("pond-lamp-loan");
     if (!validAcademy(s)) fail("academy");
     if (!validKnowledge(
@@ -13769,7 +13613,7 @@
     for (const actor of actorIds3) {
       const allowance = s.sharedMigration?.inventoryAllowances?.[actor];
       const count = itemCounts[actor] ?? 0;
-      if (count > (allowance || itemCapacity(s, actor)) || allowance && allowance !== count) fail(`actor:${actor}:carried`);
+      if (count > (allowance || 3) || allowance && allowance !== count) fail(`actor:${actor}:carried`);
     }
     if (!validRadioItem(s)) fail("radio");
     const lamp = s.items.lamp, oil = s.items.oil, bell = s.items.bell;
@@ -13903,7 +13747,6 @@
       if (hasRoomFuel && (!validLampRoomFuel(lamp) || !Object.hasOwn(places, lamp.fuelPlace) || lamp.fuel !== lamp.fuelRooms * 4))
         throw new Error("Invalid saved lamp room fuel.");
       upgradeLoaded(s, installPacks);
-      settleGuardService(s, null, currentActor(s));
       validateWorld(s);
     } catch (error) {
       if (error instanceof TypeError) return validateWorld(null);
@@ -15341,7 +15184,7 @@
     const rested = speakers[0] === currentActor(world) && restingWake(world.log, currentActor(world), world.turn)?.rest === "long";
     const resting2 = waited || rested ? currentActor(world) : null;
     const rest2 = waited?.rest === "long" || rested ? "long" : null;
-    const dream = rest2 ? ((waited?.rest === "long" ? waited : null) || restingWake(world.log, currentActor(world), world.turn))?.dream ?? null : null;
+    const wake2 = rest2 && (waited?.rest === "long" ? waited : restingWake(world.log, currentActor(world), world.turn));
     return {
       location,
       beforeFirstLight,
@@ -15358,7 +15201,8 @@
       ids: ids5,
       resting: resting2,
       rest: rest2,
-      dream
+      dream: wake2?.dream ?? null,
+      dreamTurn: wake2?.dream ? wake2.turn : null
     };
   }
 
@@ -15462,8 +15306,13 @@
     memory.innerLife = {
       persona: r.persona,
       thoughts: [...previous.thoughts, { turn, text: r.thought }].slice(-4),
-      dreams: r.dream ? [...previous.dreams, { turn, text: r.dream }].slice(-4) : previous.dreams
+      dreams: previous.dreams
     };
+    if (r.dream) {
+      const wakeTurn = waitedAt(world, entry.id, turn, true)?.turn;
+      const moment = dreamAt(world, entry.id, wakeTurn);
+      storeDream(world, entry.id, moment?.turn ?? turn, { text: r.dream });
+    }
   }
   var waitedAt = (world, actor, turn, long) => world.log.findLast(
     (e) => e.verb === "wait" && e.actorId === actor && e.turn === turn && (!long || e.rest === "long")
@@ -15474,7 +15323,7 @@
     const rest2 = request.rest ?? null;
     if (!Number.isInteger(turn) || turn < 1 || turn > world.turn || rest2 !== null && rest2 !== "long" || rest2 === "long" && resting2 === null || resting2 !== null && (resting2 !== request.actor || !waitedAt(world, resting2, turn, rest2 === "long")) || !Array.isArray(entries) || !entries.length || entries.length > 2 || new Set(entries.map((e) => e?.id)).size !== entries.length)
       throw new Error("Use the saved scene's character reflections.");
-    const dream = rest2 === "long" ? waitedAt(world, resting2, turn, true).dream ?? null : null;
+    const dream = rest2 === "long" ? waitedAt(world, resting2, turn, true).dream : null;
     for (const entry of entries) {
       const saved = witnessedBy(world, entry.id);
       const evidence = entry.reflection?.evidence;

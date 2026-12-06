@@ -23,7 +23,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
-    sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak},
+    sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError},
     time::{Duration, Instant},
 };
 #[path = "full_continue.rs"]
@@ -35,13 +35,13 @@ mod elysium;
 #[path = "full_elysium_models.rs"]
 pub(super) mod elysium_models;
 #[path = "full_guild.rs"]
-mod guild;
+pub(super) mod guild;
 #[path = "full_opening.rs"]
 mod opening;
 #[path = "full_reflect.rs"]
 pub(super) mod reflect;
 #[path = "full_retire.rs"]
-mod retire;
+pub(super) mod retire;
 #[cfg(test)]
 #[path = "revision_tests.rs"]
 mod revision_tests;
@@ -101,23 +101,11 @@ async fn blocking(f: impl FnOnce() -> Result<Value> + Send + 'static) -> Result<
 // turns here first, so they wait in line in this process instead of racing
 // each other on the five-second busy timeout ("database is locked", #1364).
 fn writer(state: &AppState) -> Arc<Mutex<()>> {
-    static WRITERS: OnceLock<Mutex<HashMap<std::path::PathBuf, Weak<Mutex<()>>>>> = OnceLock::new();
     let path = state
         .event_store_path
         .as_deref()
-        .cloned()
-        .unwrap_or_default();
-    let mut writers = WRITERS
-        .get_or_init(Default::default)
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner);
-    if let Some(gate) = writers.get(&path).and_then(Weak::upgrade) {
-        return gate;
-    }
-    writers.retain(|_, gate| gate.strong_count() > 0);
-    let gate = Arc::new(Mutex::new(()));
-    writers.insert(path, Arc::downgrade(&gate));
-    gate
+        .map(std::path::PathBuf::as_path);
+    crate::canonical_journal::sqlite_write_gate(path.unwrap_or_else(|| std::path::Path::new("")))
 }
 fn turn(gate: &Mutex<()>) -> MutexGuard<'_, ()> {
     gate.lock().unwrap_or_else(PoisonError::into_inner)
@@ -393,6 +381,9 @@ fn logged(id: &str, f: impl FnOnce() -> Result<Value>) -> Result<Value> {
 pub(super) fn view_as(state: &AppState, id: &str, u: &str, cursor: Option<&str>) -> Result<Value> {
     let mut c = db(state)?;
     store::schema(&c)?;
+    if let Some(value) = store::view_readonly(&mut c, id, u, cursor, now())? {
+        return Ok(value);
+    }
     let gate = writer(state);
     let _turn = turn(&gate);
     let tx = c
@@ -403,7 +394,7 @@ pub(super) fn view_as(state: &AppState, id: &str, u: &str, cursor: Option<&str>)
     let mut w = store::world(&tx, id, time)?;
     store::expire(&tx, id, &mut w, time)?;
     guild::free_idle(&tx, id, &mut w, u, time)?;
-    let value = store::snapshot(&tx, id, u, time)?;
+    let value = store::snapshot_world(&tx, id, u, &w, time)?;
     let value = super::sync::response(&tx, id, u, value, cursor)?;
     tx.commit().map_err(sql_error)?;
     Ok(value)
@@ -463,7 +454,7 @@ fn leave(
     if busy > 0 {
         return Err("Your current play is finishing. Try again in a moment.".into());
     }
-    c.execute("UPDATE card_full_plays SET status='cancelled' WHERE world=? AND actor=? AND status IN ('waiting','retry')",params![id,a]).map_err(sql_error)?;
+    c.execute("UPDATE card_full_plays SET status='cancelled',narrative=CASE WHEN json_extract(narrative,'$.opening')=1 THEN narrative ELSE '{}' END WHERE world=? AND actor=? AND status IN ('waiting','retry')",params![id,a]).map_err(sql_error)?;
     store::commit(c, id, w, json!({"op":op,"actor":actor_id(a)}), time)?;
     if op == "release" {
         c.execute(
@@ -505,8 +496,10 @@ fn reset(
         return Err("Only this world's owner can free an avatar.".into());
     }
     vacate(c, id, w, a, time)?;
-    retire::if_empty(c, id, u, time)?;
-    store::snapshot(c, id, u, time)
+    if retire::if_empty(c, id, u, time)? {
+        *w = store::world(c, id, time)?;
+    }
+    store::snapshot_world(c, id, u, w, time)
 }
 // A seat empties: it starts over for whoever takes that avatar here next,
 // what the avatar held stays where it stood, and its level is recorded.
@@ -521,7 +514,7 @@ fn vacate(c: &rusqlite::Connection, id: &str, w: &mut World, a: usize, time: i64
     if busy > 0 {
         return Err("That avatar's play is finishing. Try again in a moment.".into());
     }
-    c.execute("UPDATE card_full_plays SET status='cancelled' WHERE world=? AND actor=? AND status IN ('waiting','retry')",params![id,a]).map_err(sql_error)?;
+    c.execute("UPDATE card_full_plays SET status='cancelled',narrative=CASE WHEN json_extract(narrative,'$.opening')=1 THEN narrative ELSE '{}' END WHERE world=? AND actor=? AND status IN ('waiting','retry')",params![id,a]).map_err(sql_error)?;
     let holder = bindings::holder(c, id, a)?;
     let progress = bindings::progress_of(&w.game, actor_id(a));
     store::commit(c, id, w, json!({"op":"reset","actor":actor_id(a)}), time)?;
@@ -662,7 +655,9 @@ pub(super) fn run(
                 if guild::owned(c, id)? {
                     guild::unbind(c, id, &w, a)?;
                 }
-                retire::if_empty(c, id, u, time)?;
+                if retire::if_empty(c, id, u, time)? {
+                    w = store::world(c, id, time)?;
+                }
             }
             "hold" => {
                 // A card choice is journaled immediately, without a speech
@@ -715,7 +710,7 @@ pub(super) fn run(
                 .map_err(sql_error)?;
             }
             "cancel" => {
-                c.execute("UPDATE card_full_plays SET status='cancelled' WHERE world=? AND user=? AND id=? AND status IN ('waiting','retry')",params![id,u,b.key]).map_err(sql_error)?;
+                c.execute("UPDATE card_full_plays SET status='cancelled',narrative=CASE WHEN json_extract(narrative,'$.opening')=1 THEN narrative ELSE '{}' END WHERE world=? AND user=? AND id=? AND status IN ('waiting','retry')",params![id,u,b.key]).map_err(sql_error)?;
             }
             "nudge" => {
                 let t = actor_index(b.target.as_deref().ok_or("Choose someone here.")?)?;
@@ -738,7 +733,7 @@ pub(super) fn run(
             _ => return Err("Choose an available action.".into()),
         }
     }
-    store::snapshot(c, id, u, time)
+    store::snapshot_world(c, id, u, &w, time)
 }
 #[derive(Clone)]
 pub(super) struct Work {
@@ -754,7 +749,46 @@ pub(super) fn take_work(state: &AppState, id: &str) -> Result<Option<Work>> {
     let mut c = db(state)?;
     store::schema(&c)?;
     let gate = writer(state);
+    let Some((mut work, retry, prior, scene_req)) = claim_work(state, &mut c, &gate, id)? else {
+        return Ok(None);
+    };
+    if let Some(req) = scene_req {
+        match super::narrator::context(&req) {
+            Ok(narrated) if retry => work.context = continuation::merge(&prior, narrated),
+            Ok(narrated) => work.context["context"] = narrated,
+            Err(error) if retry => {
+                let _turn = turn(&gate);
+                let _ = c.execute("UPDATE card_full_plays SET status='retry',until_at=0 WHERE id=? AND status='working' AND retries=?", params![work.id, work.attempt]);
+                return Err(error);
+            }
+            Err(error) => {
+                tracing::error!(error = %error, "the narrator could not describe a committed play")
+            }
+        }
+    }
     let _turn = turn(&gate);
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(sql_error)?;
+    if !tx.query_row("SELECT EXISTS(SELECT 1 FROM card_full_plays WHERE id=? AND status='working' AND retries=?)", params![work.id, work.attempt], |r| r.get::<_, bool>(0)).map_err(sql_error)? {
+        tx.commit().map_err(sql_error)?;
+        return Ok(None);
+    }
+    // Restored scenes also use the reveal journal after their recent lines age out.
+    elysium_models::mark_known_introduction(&tx, id, &mut work.context, actor_id(work.actor))?;
+    let saved = work.context.to_string();
+    tx.execute("UPDATE card_full_plays SET result=?,narrative=? WHERE id=? AND status='working' AND retries=?", params![saved, saved, work.id, work.attempt]).map_err(sql_error)?;
+    tx.commit().map_err(sql_error)?;
+    Ok(Some(work))
+}
+type Claimed = (Work, bool, Value, Option<Value>);
+fn claim_work(
+    state: &AppState,
+    c: &mut rusqlite::Connection,
+    gate: &Mutex<()>,
+    id: &str,
+) -> Result<Option<Claimed>> {
+    let _turn = turn(gate);
     let tx = c
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(sql_error)?;
@@ -801,7 +835,10 @@ pub(super) fn take_work(state: &AppState, id: &str) -> Result<Option<Work>> {
             {
                 Err("The scene has moved on. Play a card for a fresh exchange.".into())
             } else {
-                Ok(prior.clone())
+                Ok((
+                    prior.clone(),
+                    Some(continuation::request(&tx, &w, &key, a)?),
+                ))
             }
         } else {
             elysium_models::attach_ready_portraits(
@@ -811,13 +848,13 @@ pub(super) fn take_work(state: &AppState, id: &str) -> Result<Option<Work>> {
                 &state.generated_asset_dir,
                 &mut action,
             )
-            .and_then(|()| store::commit_with_reveal(&tx, id, &mut w, action, revealed, time))
+            .and_then(|()| store::commit_play(&tx, id, &mut w, action, revealed, time))
         };
-        let result = match valid {
+        let (result, scene_req) = match valid {
             Ok(v) => v,
             Err(e) => {
                 tx.execute(
-                    "UPDATE card_full_plays SET status='failed',result=? WHERE id=?",
+                    "UPDATE card_full_plays SET status='failed',result=?,narrative='{}' WHERE id=?",
                     params![json!({"error":e}).to_string(), key],
                 )
                 .map_err(sql_error)?;
@@ -826,18 +863,17 @@ pub(super) fn take_work(state: &AppState, id: &str) -> Result<Option<Work>> {
         };
         let destination = w.room(a)?.to_string();
         let mut context = if retry {
-            continuation::context(&tx, &w, &key, a, &prior)?
+            prior.clone()
         } else {
-            json!({"play":key,"actor":actor_id(a),"room":destination,"turn":w.game["turn"],"context":result["context"],"profiles":result["profiles"],"events":result["events"],"lines":[],"starts_at":time,"until_at":time,"error":null})
+            json!({"play":key,"actor":actor_id(a),"room":destination,"turn":w.game["turn"],"context":Value::Null,"profiles":result["profiles"],"events":result["events"],"lines":[],"starts_at":time,"until_at":time,"error":null})
         };
         if !retry {
             elysium_models::record(&tx, id, &mut context, actor_id(a), time)?;
         }
-        // Restored scenes also use the reveal journal after their recent lines age out.
-        elysium_models::mark_known_introduction(&tx, id, &mut context, actor_id(a))?;
+        let saved = context.to_string();
         tx.execute(
             "UPDATE card_full_plays SET status='working',room=?,until_at=?,result=?,narrative=? WHERE id=?",
-            params![destination, time + 60_000, context.to_string(), context.to_string(), key],
+            params![destination, time + 60_000, saved, saved, key],
         )
         .map_err(sql_error)?;
         let revision = crate::account_revision::Revision {
@@ -847,7 +883,7 @@ pub(super) fn take_work(state: &AppState, id: &str) -> Result<Option<Work>> {
         let portrait_eligible =
             elysium::eligible(&w.game) && elysium::returned(&tx, id).unwrap_or(false);
         tx.commit().map_err(sql_error)?;
-        return Ok(Some(Work {
+        let work = Work {
             id: key,
             room: destination,
             actor: a,
@@ -855,7 +891,8 @@ pub(super) fn take_work(state: &AppState, id: &str) -> Result<Option<Work>> {
             portrait_eligible,
             attempt,
             revision,
-        }));
+        };
+        return Ok(Some((work, retry, prior, scene_req)));
     }
     tx.commit().map_err(sql_error)?;
     Ok(None)
@@ -967,12 +1004,7 @@ fn kick(state: AppState, id: String) {
 async fn run_world(state: AppState, id: String, key: WorkerKey) {
     let mut guard = WorkerGuard { key, active: true };
     loop {
-        let Ok(permit) = capacity().clone().acquire_owned().await else {
-            return;
-        };
-        let step = voice_once(&state, &id).await;
-        drop(permit);
-        match step {
+        match voice_once(&state, &id).await {
             Ok(VoiceStep::Done) => continue,
             Ok(VoiceStep::Wait(delay)) => {
                 tokio::time::sleep(delay).await;
@@ -1017,6 +1049,9 @@ async fn voice_once(state: &AppState, id: &str) -> Result<VoiceStep> {
         _ => return Ok(VoiceStep::Idle),
     };
     if work.context["opening"] == true {
+        let Ok(_permit) = capacity().clone().acquire_owned().await else {
+            return Ok(VoiceStep::Idle);
+        };
         voice_work(state, id, work).await?;
         return Ok(VoiceStep::Done);
     }
@@ -1082,7 +1117,7 @@ fn cancel_fenced_work(state: &AppState, work: &Work) -> Result<()> {
     let gate = writer(state);
     let _turn = turn(&gate);
     c.execute(
-        "UPDATE card_full_plays SET status='cancelled' WHERE id=? AND status='working' AND retries=?",
+        "UPDATE card_full_plays SET status='cancelled',narrative=CASE WHEN json_extract(narrative,'$.opening')=1 THEN narrative ELSE '{}' END WHERE id=? AND status='working' AND retries=?",
         params![work.id, work.attempt],
     )
     .map_err(sql_error)?;
@@ -1146,16 +1181,19 @@ pub(super) fn finish_work_with_lock_budget(
 ) -> Result<bool> {
     let started = Instant::now();
     let gate = writer(state);
-    let _turn = turn(&gate);
     loop {
         let remaining = budget.saturating_sub(started.elapsed());
-        match finish_work_attempt(
-            state,
-            id,
-            &work,
-            &lines,
-            remaining.min(Duration::from_millis(100)),
-        ) {
+        let attempt = {
+            let _turn = turn(&gate);
+            finish_work_attempt(
+                state,
+                id,
+                &work,
+                &lines,
+                remaining.min(Duration::from_millis(100)),
+            )
+        };
+        match attempt {
             Ok(result) => return result,
             Err(error) => {
                 let busy = matches!(&error, rusqlite::Error::SqliteFailure(failure, _)
@@ -1284,12 +1322,13 @@ fn finish_work_attempt(
         };
         scene["until_at"] = json!(time + duration);
         tx.execute(
-            "UPDATE card_full_plays SET status=?,until_at=?,result=? WHERE id=?",
+            "UPDATE card_full_plays SET status=?,until_at=?,result=?,narrative=? WHERE id=?",
             params![
                 // Failed words free the seat now; a reading scene holds it.
                 if failed { "done" } else { "playing" },
                 time + duration,
                 scene.to_string(),
+                store::trim_narrative(&work.context, &work.room, failed),
                 work.id
             ],
         )
@@ -1411,8 +1450,6 @@ mod worker_tests {
             capacity().clone().acquire_owned().await.unwrap(),
         );
         kick(state.clone(), world_id.clone());
-        tokio::time::sleep(Duration::from_millis(30)).await;
-        drop(held);
         let deadline = Instant::now() + Duration::from_secs(3);
         loop {
             let status: String = c
@@ -1429,6 +1466,7 @@ mod worker_tests {
             assert!(Instant::now() < deadline, "queued play never woke up");
             tokio::time::sleep(Duration::from_millis(30)).await;
         }
+        drop(held);
         drop((c, state));
         let _ = std::fs::remove_file(path);
     }

@@ -2,7 +2,7 @@
 // thought, persona and dream only when they are due and grounded in the saved
 // scene. Dialogue wording lives in narrative.mjs, outside the shared engine.
 // See docs/design/pack-content-outside-the-engine.md.
-import { profiles, validInnerLife, witnessedBy } from "./memory.mjs";
+import { dreamAt, profiles, storeDream, validInnerLife, witnessedBy } from "./memory.mjs";
 import { dialogueCast, restingWake, speechMemories } from "./scene-cast.mjs";
 
 // The part of a dialogue context that reflections read.
@@ -154,10 +154,13 @@ export function saveReflection(
   memory.innerLife = {
     persona: r.persona,
     thoughts: [...previous.thoughts, { turn, text: r.thought }].slice(-4),
-    dreams: r.dream
-      ? [...previous.dreams, { turn, text: r.dream }].slice(-4)
-      : previous.dreams,
+    dreams: previous.dreams,
   };
+  if (r.dream) {
+    const wakeTurn = waitedAt(world, entry.id, turn, true)?.turn;
+    const moment = dreamAt(world, entry.id, wakeTurn);
+    storeDream(world, entry.id, moment?.turn ?? turn, { text: r.dream });
+  }
 }
 
 // A shared world journals reflections in their own `reflect` op after the
@@ -198,10 +201,9 @@ export function applyLaterReflections(world, request) {
     new Set(entries.map((e) => e?.id)).size !== entries.length
   )
     throw new Error("Use the saved scene's character reflections.");
-  const dream =
-    rest === "long"
-      ? (waitedAt(world, resting, turn, true).dream ?? null)
-      : null;
+  const dream = rest === "long"
+    ? waitedAt(world, resting, turn, true).dream
+    : null;
   for (const entry of entries) {
     const saved = witnessedBy(world, entry.id);
     const evidence = entry.reflection?.evidence;

@@ -118,12 +118,12 @@ export function offerWords(quest, known = () => true) {
   return `${source}: ${questCaption(quest, false, null, known)}`;
 }
 export const isTarotKey = (id) => typeof id === "string" && id.startsWith("tarot:");
-export const discardable = (quest) => quest?.kind === "arcanum" && ["up", "locked"].includes(quest.face);
+export const discardable = (quest) => quest?.kind === "arcanum" && !quest.choice && ["up", "locked"].includes(quest.face);
 export const tarotBack = (face) =>
   ["down", "locked", "offered"].includes(face) ? TAROT_LOCKED_BACK : TAROT_BACK;
 export function levelCards(world, actor = currentActor(world)) {
   const first = firstFoolSlot(world, actor);
-  return spreadOf(world, actor).map(({ index, card, face, bonus, turnable }, _, all) => ({
+  return spreadOf(world, actor).map(({ index, card, face, bonus, turnable, choice }, _, all) => ({
     key:
       face === "down"
         ? `tarot:${actor}:down:${all.slice(0, index).filter((slot) => slot.face === "down").length}`
@@ -135,6 +135,7 @@ export function levelCards(world, actor = currentActor(world)) {
     ...(first?.card === card ? { reading: true } : {}),
     ...(turnable ? { turnable: true } : {}),
     ...(bonus ? { bonus: true } : {}),
+    ...(choice ? { choice: true } : {}),
     target: face === "down" ? null : card,
     level: Math.min(21, arcanaLevel(world, actor) + 1),
     left: 1,
@@ -163,6 +164,16 @@ export function spreadLocks(world, actor = currentActor(world)) {
 }
 export const questCard = (world, actor = currentActor(world)) =>
   questCards(world, actor)[0] ?? null;
+
+// The exposed roots tell the traveller what kind of tool to look for.
+// Learning the item names it on the same quest, wherever it is carried.
+function bankRopeClue(want, known) {
+  if (want.target !== "willows-bank" || want.step?.verb !== "lay" ||
+      want.step.items.length !== 1 || want.step.items[0] !== "willows-rope") return null;
+  const item = known("willows-rope") ? inSentence("willows-rope") : "a rope";
+  const where = known(want.target) ? `at ${theName(want.target)}` : UNKNOWN.place;
+  return `lay ${item} ${where}`;
+}
 
 // A quest in words: the one wording of a want (world/want-words.mjs), with
 // the first letter raised. A card the traveler has not discovered is worded
@@ -193,7 +204,7 @@ export function questCaption(
       ? (conditionWords(quest.conditions, known, { home: quest.home, cards: SPOKEN }) ?? "…")
       : want.step?.verb === "call"
         ? `Hold ${shown("cloth") ? inSentence("cloth") : "something"} at ${shown(want.target) ? inSentence(want.target) : "an unknown place"}; keep ${shown("lamp") ? theName("lamp") : "a light"} burning on the ground`
-        : wantWords(want, shown, {
+        : bankRopeClue(want, shown) ?? wantWords(want, shown, {
           cards: SPOKEN,
           // The accessible goal names the same verb as the place card, including
           // places whose name is known but which this avatar has not visited yet.

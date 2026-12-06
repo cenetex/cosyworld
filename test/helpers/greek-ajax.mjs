@@ -149,7 +149,14 @@ export function ajaxGrave(route = "public", witness = true) {
   for (const item of ["greek-ajax-tools", AJAX_LINEN])
     world = playOpenDoor(world, "drop", { item, target: "greek-ajax-grave" });
   world = ajaxChoice(world, "prepare-grave");
-  return ajaxChoice(world, "lay-cloth");
+  return ajaxDead(ajaxChoice(world, "lay-cloth"));
+}
+
+export function ajaxDead(world) {
+  const next = structuredClone(world), ajax = next.actors["greek-ajax"];
+  ajax.fate = { state: "shade", place: ajax.place, turn: next.turn };
+  ajax.want = null;
+  return next;
 }
 
 export function ajaxBuried(route = "public") {
