@@ -60,3 +60,69 @@ fn a_world_on_newer_rules_is_updating_not_a_conflict() {
     let migration = reply(Err("This world's rules need a saved migration.".into()));
     assert_eq!(migration.status(), StatusCode::CONFLICT);
 }
+
+#[test]
+fn memory_summaries_require_the_signed_in_members_own_shared_avatar() {
+    let path = std::env::temp_dir().join(format!("shared-memory-{}.sqlite", crate::random_hex(8)));
+    let state = crate::test_app_state(Some(path.clone()));
+    let c = super::db(&state).unwrap();
+    super::full_store::schema(&c).unwrap();
+    c.execute("INSERT INTO auth_users(id,username,display_name,status,created_at_unix,updated_at_unix) VALUES('reader','reader','reader','active',0,0)", []).unwrap();
+    let mut headers = axum::http::HeaderMap::new();
+    headers.insert(
+        axum::http::header::COOKIE,
+        state.account_auth.test_session("reader").parse().unwrap(),
+    );
+    let world = "a".repeat(48);
+    let other = "b".repeat(48);
+    let records = serde_json::json!({"pond":[{"actorId":"moth","turn":2,"text":"A word.","witnesses":["vale"]}]});
+    let checkpoint = serde_json::json!({"game":{"placeDialogue":records}});
+    for id in [&world, &other] {
+        c.execute(
+            "INSERT INTO card_full_checkpoints(world,seq,state) VALUES(?,1,?)",
+            rusqlite::params![id, checkpoint.to_string()],
+        )
+        .unwrap();
+    }
+    c.execute(
+        "INSERT INTO card_members(world,actor,user) VALUES(?,?,'reader')",
+        rusqlite::params![world, super::full_world::actor_index("vale").unwrap()],
+    )
+    .unwrap();
+    assert_eq!(
+        super::witnessed_dialogue(&state, &headers, &world, "vale").unwrap(),
+        records
+    );
+    assert!(super::witnessed_dialogue(&state, &headers, &world, "moth").is_err());
+    assert!(super::witnessed_dialogue(&state, &headers, &other, "vale").is_err());
+    assert!(
+        super::witnessed_dialogue(&state, &axum::http::HeaderMap::new(), &world, "vale").is_err()
+    );
+    let mut old = super::full_world::World::create(None).unwrap();
+    old.version = "full-card-world/341".into();
+    old.claimed[0] = 1;
+    old.present[0] = 1;
+    old.game.as_object_mut().unwrap().remove("placeDialogue");
+    old.game["turn"] = serde_json::json!(4);
+    old.game["revision"] = serde_json::json!(4);
+    old.game["eventSeq"] = serde_json::json!(4);
+    old.game["placeMemory"] = serde_json::json!({"pond":[{"seq":2,"turn":4,"verb":"talk",
+        "text":"World: Vale talks with Pip.","mentions":["vale","moth"],"witnesses":["vale","moth"],"landmark":false,"private":false}]});
+    old.game["log"] = serde_json::json!([
+        {"seq":3,"turn":4,"kind":"dialogue","generated":true,"speaker":"Pip","actorId":"moth",
+         "text":"Bring the lamp before morning.","locationId":"pond","cast":["vale","moth"]},
+        {"seq":4,"turn":4,"kind":"dialogue","generated":true,"speaker":"Mara","actorId":"mara",
+         "text":"A private word.","locationId":"pond","cast":["vale","mara"],"witnesses":["mara"]}
+    ]);
+    c.execute(
+        "UPDATE card_full_checkpoints SET state=? WHERE world=?",
+        rusqlite::params![serde_json::to_string(&old).unwrap(), world],
+    )
+    .unwrap();
+    let recovered = super::witnessed_dialogue(&state, &headers, &world, "vale").unwrap();
+    let lines = recovered["pond"].as_array().unwrap();
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0]["text"], "Bring the lamp before morning.");
+    drop(c);
+    std::fs::remove_file(path).unwrap();
+}
