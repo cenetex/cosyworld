@@ -9,6 +9,7 @@ const entries = (pairs) => new Map(pairs);
 describe("rules immutability check", () => {
   it("parses FLOOR from full_floor.rs", () => {
     expect(parseFloor("pub const FLOOR: u32 = 187;\n")).toBe(187);
+    expect(parseFloor("pub(super) const FLOOR: u32 = 210;\n")).toBe(210);
   });
 
   it("passes when no bundles change or a single next version is added", () => {
