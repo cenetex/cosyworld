@@ -1,23 +1,21 @@
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
-import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
+import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
 import { itemStateArt } from "./item-art.mjs";
-import { packTapKind, resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
+import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
 import { createHandDock, setStyle } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
 import { createStageScenery } from "./stage-scenery.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, locationWeather, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, returnsPondLamp, SAVE_SCHEMA, itemCopies, packMedia, currentActor, places, placeText, people, things, nameOf, itemPlace, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { createCombatTravel } from "./combat-travel.mjs";
+import { createHandCards } from "./hand-cards.mjs";
+import { createActionPanel } from "./action-panel.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, seatActors, retiredSave, SAVE_SCHEMA, packMedia, currentActor, places, placeText, people, things, nameOf, rootHolder, fateCardOf, fateName, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
-import { firstFoolBeat, firstFoolNote } from "./first-fool-view.mjs";
-import { pondSignalBeat, pondSignalNote } from "./pond-signal-view.mjs";
+import { firstFoolBeat } from "./first-fool-view.mjs";
+import { pondSignalBeat } from "./pond-signal-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
-import {
-  playButtonLabel,
-  renderCardDescriptor,
-  renderPlayButtons,
-} from "./card-descriptor.mjs";
 import {
   nameTitleWaker,
   onTitleWake,
@@ -31,14 +29,9 @@ import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
-import { blankLevel, cardLevel, levelTier, romanLevel, shownLevel } from "./rarity.mjs";
-import { finishCardReveal, revealCard, tellCard } from "./card-reveal.mjs";
-import {
-  PACK_REVEAL_ONE,
-  turnPlan,
-} from "./pack-opening.mjs";
-import { setCardLabel } from "./card-label.mjs";
-import { showActionBeatNote } from "./action-beat-note.mjs";
+import { cardLevel, levelTier } from "./rarity.mjs";
+import { finishCardReveal, revealCard } from "./card-reveal.mjs";
+import { turnPlan } from "./pack-opening.mjs";
 import {
   fadeGhost,
   fixedGhost,
@@ -56,15 +49,12 @@ import {
 import {
   EXIT_MAX,
   EXIT_MS,
-  cardOf,
   dissolveCards,
   dropCards,
   foldCards,
-  ghostsOver,
   leavingFrames,
 } from "./card-exit.mjs";
 import {
-  TAP_GUARD_MS,
   TRAVEL_EASE,
   TRAVEL_MS,
   closeTiming,
@@ -73,7 +63,6 @@ import {
   receivedGift,
   heldFrom,
   travelFrames,
-  tuckFrames,
 } from "./card-travel.mjs";
 import { keepFrames, morphFrame, syncTier } from "./card-keep.mjs";
 import {
@@ -84,27 +73,19 @@ import {
 } from "./card-swap.mjs";
 import {
   createCardEntries,
-  createQuestEntries,
-  entryDelays,
   questEntryKey,
-  questFaceKey,
   riseIn,
 } from "./card-entry.mjs";
 import {
   LOCKED_BACK,
   TAROT_LOCKED_BACK,
-  inspectClosedCards,
-  lockCaption,
   createLockedBoxes,
   isLockedBox,
 } from "./locked-box.mjs";
-import { fadeInRevealed, revealedCover, revealedStage } from "./stage-reveal.mjs";
+import { fadeInRevealed, revealedStage } from "./stage-reveal.mjs";
 import {
-  actionTapVerb,
   phase,
   isStaleRefusal, isUncertainRefusal,
-  refusalLabel,
-  refusalSentence,
   revealedBeat,
   tapPrompt,
   handFocusId,
@@ -113,32 +94,22 @@ import {
   showPendingSpeech,
   THINKING_GRACE_MS,
 } from "./presentation.mjs";
-import { levelUpCard, transformPortrait } from "./card-level-up.mjs";
+import { transformPortrait } from "./card-level-up.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import {
   isQuestId,
   isTarotKey,
   isTarotArtKey,
   levelCards,
-  offerWords,
   questCards,
   questVisible,
-  questCaption,
-  questHeading,
-  questLabel as questCardLabel,
   handWithQuest,
   questId,
-  questNear,
-  questTier,
-  spreadLocks,
   tarotArtSeen,
   tarotArtKey,
-  tarotBack,
-  questVerb,
 } from "./quest-card.mjs";
-import { pickedQuestAction } from "./quest-action.mjs";
-import { actionScene, questCardView, questSceneView, questScreen } from "./quest-screen.mjs";
-import { besideOwners, notBehindOwners, questStack, syncTableFold, tableBack, tableOwner, tableQuest, tableQuests } from "./quest-hand.mjs";
+import { actionScene, questScreen } from "./quest-screen.mjs";
+import { besideOwners, notBehindOwners, questStack, tableOwner, tableQuests } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { flipStagePortrait, portraitFraming } from "./portrait-facing.mjs";
@@ -166,13 +137,12 @@ import {
 import { installSettingsCards } from "./settings-screen.mjs";
 import { newGameCard, settingsBeat } from "./settings-cards.mjs";
 import { leavePage } from "./page-fade.mjs";
-import { settle } from "./figure-settle.mjs";
 import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
 import { createMemoryProse, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, characterSheetSection } from "./character-sheet.mjs";
-import { combatBeats, lastSeq, theName } from "./combat-beats.mjs";
+import { combatBeats, lastSeq } from "./combat-beats.mjs";
 import {
   beatSummary,
   plainWaitEntry,
@@ -180,7 +150,6 @@ import {
   withPending,
 } from "./beats.mjs";
 import {
-  createCombatView,
   installCombatSpeed,
   renderStandingResolve,
 } from "./combat-view.mjs";
@@ -204,7 +173,7 @@ import { signedRequest } from "./signed-words.mjs";
 import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
 import { coveredText, coveredTextReader, markWaking } from "./speech-knowledge.mjs";
-import { CUE_TRACKS, HUSH, battleMusicDue } from "./music-cues.mjs";
+import { battleMusicDue } from "./music-cues.mjs";
 import { createTableAudio } from "./table-audio.mjs";
 import { recedeBackdrop } from "./combat-backdrop.mjs";
 import { createCharacterSpeech, createVoiceHistory, voicedLine as voicedSceneLine, voiceLineIdentity } from "./character-speech.mjs";
@@ -224,7 +193,6 @@ import {
   createTextReveal,
   createRevealPainter,
   letterSpans,
-  splitLetters,
   createSpeechSounds,
   createExchange,
   createPlayQueue,
@@ -245,24 +213,16 @@ import {
   selectedHandItem,
   portrait,
   placeCardArt,
-  locationOverlay,
   locationVariant,
   stageOf,
-  travelCard,
   lampLitHere,
 } from "./scene.mjs";
 import {
   availableCards,
   cardPlay,
   playLabel,
-  playText,
   restPlays,
-  cardActions,
-  cardObservation,
-  TOO_MANY_ITEMS,
-  sealedReason,
   gateBoxLabel,
-  asleepReason,
   settledChoice,
   invitationPartner,
   sharedMeal,
@@ -344,7 +304,7 @@ function node(tag, text, className) {
   return el;
 }
 // The action beat's state is declared before boot, which can block the save.
-let borrowedBeat = null;
+let actionPanel = null;
 let freshStart = null;
 function blockSave(words) {
   unblockSave();
@@ -353,7 +313,8 @@ function blockSave(words) {
 }
 function unblockSave() {
   saveBlocked = false;
-  if (freshStart && borrowedBeat === freshStart.beat) borrowedBeat = null;
+  if (freshStart && actionPanel?.getBorrowedBeat() === freshStart.beat)
+    actionPanel?.clearBorrowedBeat();
   freshStart = null;
 }
 function freshStartBeat() {
@@ -374,7 +335,7 @@ function freshStartBeat() {
           if (freshStart.armed && now - freshStart.at < 400) return;
           if (freshStart.armed) return resetTable();
           Object.assign(freshStart, { armed: true, at: now, beat: null });
-          borrowedBeat = null;
+          actionPanel?.clearBorrowedBeat();
           renderActions();
         },
       },
@@ -591,6 +552,7 @@ const cardIsClosed = (id) => cardIsCovered(id) || isLockedBox(world, id);
 const handCard = (id) =>
   $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const CARD_BACK = "./assets/card-back.webp";
+const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
 const cardBack = (id) => isLockedBox(world, id) ? LOCKED_BACK : CARD_BACK;
 const visibleText = (text, line) => elysiumPortrait.text(coveredText(world, text, cardIsClosed, line));
 const displayName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
@@ -781,7 +743,7 @@ function shownWorld() {
   return { ...world, log };
 }
 async function prepareStage() {
-  await travelShown;
+  await getTravelShown();
   await waitForScene(
     [
       ...[
@@ -1092,41 +1054,6 @@ const sleepView = createSleepView({
     syncSpeechPlayback();
   },
 });
-let actionMessage;
-const actionReveal = createTextReveal({
-  reduced: () => reducedMotion.matches,
-  frame(value) {
-    actionMessage.frame = value;
-    actionMessage.painter.paint(value);
-    const button = document.querySelector(
-      '#action-beat[data-card-tap] #card-actions button[data-tap-verb]',
-    );
-    if (button) paintActionTap(button, value.complete);
-  },
-});
-function writeActionMessage(root, text, key, name) {
-  if (!text) {
-    actionReveal.cancel();
-    actionMessage = null;
-    delete root.dataset.revealing;
-    root.textContent = "";
-    return;
-  }
-  const frame = actionMessage?.frame;
-  if (actionMessage?.root === root && frame?.key === key) return;
-  const glyphs = letterSpans(text);
-  root.replaceChildren(...glyphs);
-  if (text.startsWith(`${name} `)) {
-    const speaker = node("strong");
-    root.prepend(speaker);
-    speaker.append(...glyphs.slice(0, splitLetters(name).length));
-  }
-  const painter = createRevealPainter(root);
-  painter.start(glyphs);
-  actionMessage = { root, painter, frame };
-  if (frame?.key === key) painter.paint(frame);
-  else actionReveal.show(key, text, currentActor(world));
-}
 const reveal = createPagedReveal({
   paginate: speechText.paginate,
   reduced: () => reducedMotion.matches,
@@ -1190,7 +1117,7 @@ const reveal = createPagedReveal({
 });
 reducedMotion.addEventListener("change", () => {
   if (reducedMotion.matches) {
-    actionReveal.finish();
+    actionPanel?.finishReveal();
     reveal.finish();
     finishInscribing();
     speechSounds.stop();
@@ -1206,19 +1133,9 @@ function syncSpeechPlayback() {
   exchange.pause(paused || reviewing || characterSpeech.busy);
   return paused;
 }
-function syncActionReveal() {
-  const menu = Boolean(document.querySelector(".world-menu:popover-open"));
-  // The Leave message stays in front while its menu is open.
-  const inFront = menu && borrowedBeat?.message;
-  actionReveal.pause(
-    document.hidden ||
-      Boolean(document.querySelector("dialog[open]")) ||
-      (!inFront && (reviewing || menu)),
-  );
-}
 function pauseSpeech() {
   const paused = syncSpeechPlayback();
-  syncActionReveal();
+  actionPanel?.syncActionReveal();
   for (const animation of [
     ...$("cast").getAnimations({ subtree: true }),
     ...$("speech-row").getAnimations(),
@@ -1892,221 +1809,62 @@ $("hand").addEventListener("focusin", (event) => {
 });
 $("card-actions").addEventListener("click", () =>
   queueMicrotask(() => {
-    if (!borrowedBeat && document.activeElement === document.body) restoreHandFocus();
+    if (!actionPanel?.getBorrowedBeat() && document.activeElement === document.body)
+      restoreHandFocus();
   }),
 );
 
-// Standoff beats play over the scene the player saw before the play. The new
-// world is drawn only after the last beat (and any loss screen) is done.
-let combatView = null,
-  combatRun = 0,
-  combatRelease = null;
-const combatHeld = new Set();
-function combatStage() {
-  return (combatView ??= createCombatView({
-    stage: $("stage"),
-    caption: $("combat-caption"),
-    announce: $("combat-announcement"),
-    veil: $("travel"),
-    // The loss screen's full-art cards: the hand's card faces, inert.
-    cardColours,
-    cardFace: (id) => {
-      const face = card(id).querySelector(".card").cloneNode(true);
-      face.disabled = false;
-      face.dataset.selected = "false";
-      return face;
-    },
-    reducedMotion,
-    revealLine: (seq) => {
-      if (combatHeld.delete(seq)) renderLog();
-    },
-    sound: (name, seed) => name && sfx.fight(name, seed),
-  }));
-}
-function endCombat() {
-  combatRun++;
-  delete document.body.dataset.handAway;
-  clearCombatCues();
-  combatView?.cleanup();
-  $("travel").classList.remove("fainting");
-  combatHeld.clear();
-  const release = combatRelease;
-  combatRelease = null;
-  release?.();
-}
-async function presentCombat(beats, land) {
-  if (beats.some((beat) => beat.kind === "defeat" && beat.viewerLost))
-    count("defeat");
-  const mine = ++combatRun;
-  const view = combatStage();
-  for (const beat of beats) combatHeld.add(beat.seq);
-  setCombatCue(true);
-  music.cue("battle");
-  covering = true;
-  travelShown = new Promise((resolve) => {
-    combatRelease = resolve;
-  });
-  updateCardCooldown();
-  await view.play(beats);
-  if (mine !== combatRun) return;
-  const defeat = beats.find(
-    (beat) => beat.kind === "defeat" && beat.viewerLost,
-  );
-  if (defeat) {
-    // The hand stays away until the new place's hand is dealt (render).
-    document.body.dataset.handAway = "true";
-    // The loss screen's song comes in on the black after three beats of
-    // silence (music-cues.mjs). Leaving the loss screen fades it out fully
-    // before the lift onto the next scene and its room song.
-    setLossCue(true);
-    music.cue("battle-loss");
-    await view.defeat(defeat);
-    if (mine !== combatRun) return;
-    music.cue(HUSH);
-    if (music.cueSounding)
-      await new Promise((done) =>
-        setTimeout(done, CUE_TRACKS["battle-loss"].fadeOut * 1000),
-      );
-    setLossCue(false);
-  }
-  if (mine !== combatRun) return;
-  await view.release();
-  if (mine !== combatRun) return;
-  const release = combatRelease;
-  combatRelease = null;
-  combatView.cleanup();
-  combatHeld.clear();
-  covering = false;
-  setCombatCue(false);
-  renderLog();
-  // The black lifts slowly onto wherever the rules put the player; the
-  // travel veil (already down) takes over from it.
-  $("travel").classList.toggle("waking", Boolean(defeat));
-  land(release);
-  $("travel").classList.remove("fainting");
-}
-
-// Moving between places dips the scene to dark with the destination's name,
-// so a change of place is always seen, whatever caused it. The new place is
-// drawn only once the veil is fully down, and the veil lifts only once the new
-// backdrop and portraits have loaded, so the swap is never seen.
-const TRAVEL_HOLD = 700,
-  TRAVEL_WAIT = 4000;
 let covering = false,
-  trip = 0,
-  travelShown = Promise.resolve(),
-  revealTravel = () => {};
-function cancelTravel() {
-  endCombat();
-  trip++;
-  swapFrom = null;
-  covering = false;
-  syncHandDrop();
-  revealTravel();
-  travelShown = Promise.resolve();
-  $("travel").classList.remove("travelling");
-  // Figures mid-entrance or mid-farewell settle rather than cut
-  // (figure-settle.mjs); one leaving the stage fades out, then goes.
-  const reduced = reducedMotion.matches;
-  for (const figure of $("cast").children) {
-    const hidden = figure.classList.contains("entering"),
-      body = figure.querySelector(".portrait-body");
-    figure.classList.remove("entering");
-    if (hidden || body.getAnimations().length)
-      settle(body, { hidden, reduced });
-  }
-  entrances.clear();
-  for (const figure of exits.keys()) {
-    const leaving = Boolean(figure.dataset.removing);
-    if (leaving) figure.dataset.settling = "true";
-    settle(figure, { leaving, reduced }).finished.then(
-      () => {
-        if (leaving && figure.dataset.settling) dropFigure(figure);
-      },
-      () => {},
-    );
-  }
-  exits.clear();
-  renderedCast = "";
-  for (const animation of $("speech-row").getAnimations()) animation.cancel();
-}
-// Cards met at the new place are unveiled once the veil has fully lifted.
-// After a loss the veil is already black and lifts slowly, wordless: the
-// loss screen said where the player comes to.
-async function travel(place, arrive, landed, lost = false) {
-  count("travel");
-  const veil = $("travel");
-  veil.classList.toggle("waking", lost);
-  $("travel-name").textContent = nameOf(place);
-  if (reducedMotion.matches) {
-    arrive();
-    landed();
-    return;
-  }
-  const mine = ++trip;
-  travelShown = new Promise((resolve) => {
-    revealTravel = resolve;
-  });
-  departHand();
-  covering = true;
-  syncHandDrop();
-  veil.classList.add("travelling");
-  // The browser may start a CSS transition on a later frame. Wait for its
-  // completion so each scene change stays covered at every rendering speed.
-  await Promise.allSettled(veil.getAnimations().map((a) => a.finished));
-  if (mine !== trip) return;
-  covering = false;
-  arrive();
-  const images = [
-    $("backdrop"),
-    ...$("stage").querySelectorAll(".stage-figure, #cast img"),
-  ];
-  await Promise.race([
-    Promise.all([
-      new Promise((done) => setTimeout(done, TRAVEL_HOLD)),
-      ...images.map((img) => img.decode().catch(() => {})),
-    ]),
-    new Promise((done) => setTimeout(done, TRAVEL_WAIT)),
-  ]);
-  if (mine !== trip) return;
-  veil.classList.remove("travelling");
-  await Promise.allSettled(veil.getAnimations().map((a) => a.finished));
-  if (mine !== trip) return;
-  revealTravel();
-  landed();
-}
-function showItemView(id, source = `./${things[id].view}`, inscription = "") {
-  const dialog = $("item-view"), image = $("item-view-image"), note = $("item-view-inscription");
-  note.textContent = inscription;
-  note.hidden = !inscription;
-  dialog.dataset.zoomed = "false";
-  $("item-view-zoom").textContent = "Enlarge";
-  dialog.setAttribute("aria-label", nameOf(id));
-  image.src = source;
-  image.alt = nameOf(id);
-  dialog.onclose = () => {
-    image.removeAttribute("src");
-    if ($("history-dialog").open) $("messages").querySelector(`[data-tarot="${id}"]`)?.focus({ preventScroll: true });
-  };
-  dialog.showModal();
-  pauseSpeech();
-}
-$("item-view").addEventListener("click", (event) => {
-  const dialog = $("item-view"),
-    image = $("item-view-image");
-  if (![image, $("item-view-zoom")].includes(event.target))
-    return dialog.close();
-  const zoomed = dialog.dataset.zoomed !== "true",
-    { width, height } = image.getBoundingClientRect(),
-    offsetX = event.target === image ? event.offsetX : width / 2,
-    offsetY = event.target === image ? event.offsetY : height / 2;
-  dialog.dataset.zoomed = String(zoomed);
-  $("item-view-zoom").textContent = zoomed ? "Fit" : "Enlarge";
-  if (zoomed)
-    dialog.scrollTo(
-      (offsetX / width) * image.offsetWidth - dialog.clientWidth / 2,
-      (offsetY / height) * image.offsetHeight - dialog.clientHeight / 2,
-    );
+  trip = 0;
+const {
+  combatHeld,
+  hasCombatRelease,
+  getTravelShown,
+  presentCombat,
+  cancelTravel,
+  travel,
+  showItemView,
+} = createCombatTravel({
+  stage: $("stage"),
+  backdrop: $("backdrop"),
+  cast: $("cast"),
+  speechRow: $("speech-row"),
+  travelVeil: $("travel"),
+  travelName: $("travel-name"),
+  combatCaption: $("combat-caption"),
+  combatAnnounce: $("combat-announcement"),
+  itemView: $("item-view"),
+  itemViewImage: $("item-view-image"),
+  itemViewInscription: $("item-view-inscription"),
+  itemViewZoom: $("item-view-zoom"),
+  historyDialog: $("history-dialog"),
+  messages: $("messages"),
+  reducedMotion,
+  entrances,
+  exits,
+  music,
+  sfx,
+  setCombatCue,
+  setLossCue,
+  clearCombatCues,
+  cardColours,
+  cardFace: (id) => {
+    const face = card(id).querySelector(".card").cloneNode(true);
+    face.disabled = false;
+    face.dataset.selected = "false";
+    return face;
+  },
+  departHand: () => departHand(),
+  dropFigure: (figure) => dropFigure(figure),
+  syncHandDrop,
+  updateCardCooldown,
+  renderLog: () => renderLog(),
+  pauseSpeech,
+  setCovering: (value) => { covering = value; },
+  bumpTrip: () => ++trip,
+  getTrip: () => trip,
+  clearSwapFrom: () => { swapFrom = null; },
+  clearRenderedCast: () => { renderedCast = ""; },
 });
 function queueDiscoveries() {
   const version = trip;
@@ -2129,157 +1887,14 @@ function queueDiscoveries() {
 const { frameFigure, syncFigureFrame } = createFigureFramer(
   () => document.createElement("canvas"),
 );
-// Compose the avatar and selected cards over the scene, as quest cards do.
-function showBeatCards(
-  ids, here, verb, recipe = false, actionView = null, asScene = true,
-) {
-  const cards = document.querySelector(".action-beat-cards"),
-    key = JSON.stringify([
-      recipe,
-      here,
-      verb,
-      ids,
-      ids.map(beatPortraitKey),
-      actionView,
-      asScene,
-    ]);
-  // The memo is a digest, not the key: the key names the cards in play, and
-  // a card the traveler has not discovered must not be named in the page.
-  const digest = Array.from(key).reduce(
-    (hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) | 0,
-    7,
-  );
-  if (cards.dataset.cards === String(digest)) return;
-  cards.dataset.cards = String(digest);
-  releaseImages(cards);
-  if (actionView) {
-    cards.replaceChildren(questScreen(actionView, questArt, asScene));
-    return;
-  }
-  if (recipe) {
-    const scene = questScreen(
-      {
-        kind: "item",
-        actor: ids.at(-2),
-        here: ids.at(-1),
-        target: ids[0],
-        items: ids.slice(0, -2),
-      },
-      questArt,
-    );
-    scene.dataset.recipe = "true";
-    cards.replaceChildren(scene);
-    return;
-  }
-  const [actor, ...others] = ids;
-  const items = others.filter((id) => things[id]);
-  const other = others.find((id) => people[id]);
-  const target = items[0] || other || others.find((id) => places[id]) || here;
-  const kind = items.length ? "item" : other ? "person" : "place";
-  const to = items.length ? other : null;
-  if (!actor) return cards.replaceChildren();
-  cards.replaceChildren(
-    questScreen({ actor, kind, target, here, verb, items, to }, questArt),
-  );
-}
-// Another part of the table, such as the ☰ menu, can borrow the action
-// beat: { avatar, cards: [{ src, level, color, lit, ground }], name, info,
-// message, note, edit?: { key, label, value, onInput }, buttons: [{ label, id, run }] }.
-// The name and its info line read in
-// the middle, then the note; the buttons sit on the right, and a beat may
-// have none. It replaces the play's beat until cleared.
 export function showActionBeat(beat) {
-  borrowedBeat = beat;
-  if (keptBorrowedBeat) keptBorrowedBeat = beat;
-  renderActions();
+  actionPanel.showActionBeat(beat);
 }
-let keptBorrowedBeat = null;
 export function clearActionBeat(beat) {
-  if (beat && beat === keptBorrowedBeat) return;
-  if (!borrowedBeat || (beat && borrowedBeat !== beat)) return;
-  borrowedBeat = null;
-  keptBorrowedBeat = null;
-  syncActionReveal();
-  renderActions();
+  actionPanel.clearActionBeat(beat);
 }
-// The menu light-dismisses on a card tap. Keep its chosen message for the
-// second tap; another card or Back returns to the table.
-$("action-beat").addEventListener("pointerdown", () => {
-  if (borrowedBeat?.avatar) keptBorrowedBeat = borrowedBeat;
-});
-document.addEventListener(
-  "click",
-  (event) => {
-    if (!keptBorrowedBeat || event.target.closest("#action-beat")) return;
-    clearActionBeat();
-    if (event.target.closest(".dialogue")) event.stopPropagation();
-  },
-  true,
-);
-document.addEventListener(
-  "keydown",
-  (event) => {
-    if (!keptBorrowedBeat || !["Escape", "ArrowUp"].includes(event.key)) return;
-    clearActionBeat();
-    event.preventDefault();
-    event.stopPropagation();
-  },
-  true,
-);
-function showBorrowedBeat() {
-  // One button and no text to edit: the whole descriptor is the button, as
-  // a play's is (Settings, the ☰ menu, a seat). An avatar's beat types its
-  // message; the others read at once, as they did.
-  const single = !borrowedBeat.edit && borrowedBeat.buttons.length === 1,
-    combined = single && borrowedBeat.avatar;
-  renderCardDescriptor(borrowedBeat, {
-    placeArt,
-    showNote: showActionBeatNote,
-    showMessage: combined
-      ? (root) =>
-          writeActionMessage(
-            root,
-            borrowedBeat.message ??
-              [borrowedBeat.name, borrowedBeat.info].filter(Boolean).join(" · "),
-            JSON.stringify(borrowedBeat),
-            borrowedBeat.name,
-          )
-      : undefined,
-  });
-  if (!combined) {
-    actionReveal.cancel();
-    actionMessage = null;
-  }
-  const button = single && $("card-actions").firstElementChild;
-  if (button?.disabled) {
-    // A reason is the corner cue in its own words, as Locked is.
-    $("action-beat").dataset.cardTap = "hint";
-    button.removeAttribute("aria-label");
-    for (const key of ["tapVerb", "tapName", "tapHint", "revealing"])
-      delete button.dataset[key];
-  } else if (button) cardTapHint(button);
-  syncActionReveal();
-  syncActionBeat();
-}
-function paintActionTap(button, complete) {
-  const cue = tapPrompt(button.dataset.tapVerb, complete, button.dataset.tapName, (word) => word !== "The" && Object.keys(people).some((id) => nameOf(id).split(" ")[0] === word));
-  const revealing = String(!complete);
-  if (button.dataset.revealing !== revealing) button.dataset.revealing = revealing;
-  if (button.dataset.tapHint !== cue.hint) button.dataset.tapHint = cue.hint;
-  if (button.getAttribute("aria-label") !== cue.label)
-    button.setAttribute("aria-label", cue.label);
-  if ($("action-beat").dataset.cardTap === "hint" && button.textContent !== cue.hint)
-    button.textContent = cue.hint;
-}
-function nameActionTap(button, verb, label = button.textContent) {
-  if (button.dataset.blocked) return;
-  button.dataset.tapVerb = verb;
-  button.dataset.tapName = label;
-  paintActionTap(button, actionReveal.complete);
-}
-function cardTapHint(button, verb = actionTapVerb(null, button.textContent), label) {
-  $("action-beat").dataset.cardTap = "hint";
-  nameActionTap(button, verb, label);
+function renderActions() {
+  actionPanel.renderActions();
 }
 
 const choiceKey = () => `${selected.join("+")}:${questOpen}:${rowCollapsed}`;
@@ -2336,459 +1951,16 @@ function presentPhase() {
   });
 }
 function syncPhase() {
-  if (reviewing && abandonQuest) {
-    abandonQuest = null;
+  if (reviewing && actionPanel.hasAbandonQuest()) {
+    actionPanel.clearAbandonQuest();
     renderActions();
   }
-  syncActionReveal();
+  actionPanel.syncActionReveal();
   if (presentPhase() !== shownPhase) renderActions();
   else syncActionBeat();
 }
-const refusedPlay = (action) =>
-  sharedRefusal?.key === action.key ? sharedRefusal.reason : "";
-let abandonQuest = null,
-  heldAt = -Infinity;
-function cancelAbandon() {
-  abandonQuest = null;
-  renderActions();
-  $("card-actions").querySelector("[data-drop-quest]")?.focus();
-}
-function blockPlay(button, kind) {
-  button.dataset.blocked = kind;
-  button.setAttribute("aria-disabled", "true");
-}
-function renderActions() {
-  if (questOpen && !questEntry(questOpen)) questOpen = false;
-  const row = $("card-actions"),
-    panel = $("action-beat");
-  panel.removeAttribute("data-card-tap");
-  if (freshStart && !borrowedBeat)
-    borrowedBeat = freshStart.beat = freshStartBeat();
-  else if (freshStart && borrowedBeat !== freshStart.beat)
-    freshStart.armed = false;
-  if (
-    sharedRefusal &&
-    (sharedRefusal.choice !== selected.join("+") ||
-      sharedRefusal.revision !== world.revision)
-  )
-    sharedRefusal = null;
-  shownPhase = presentPhase();
-  const prompt = packPrompt();
-  // A folded row lies low even with a choice in it. Settings stands raised.
-  document.querySelector(".play-dock").dataset.selected = String(
-    (selected.length > 0 && !rowCollapsed) || Boolean(prompt),
-  );
-  document.body.dataset.handExpanded = String(
-    dragging.length > 0 || !rowCollapsed || $("settings-screen").open,
-  );
-  syncLayering();
-  if (borrowedBeat) return showBorrowedBeat();
-  const rested = shownPhase !== "choosing";
-  const packAsk = !rested ? prompt : null;
-  const chosen = packAsk ? [] : selected;
-  const { actions: offered, hint } = cardActions(world, chosen);
-  const ready = restPlays(
-    world,
-    offered,
-    lastWait?.key === chosen.join("+") &&
-      lastWait.revision === world.revision,
-    chosen,
-  );
-  const coveredPick =
-    !rested && !selected.length && isTarotKey(questOpen) && cardIsCovered(questOpen)
-      ? questOpen
-      : null;
-  const closed = chosen.some(cardIsClosed) || Boolean(coveredPick);
-  const sealed = !rested && closed;
-  const lockShown = sealed ? inspectClosedCards(world, chosen, coveredPick, cardIsCovered, known) : null;
-  const openingBox = lockShown?.reveal;
-  const actions = lockShown?.accept ? [lockShown.accept] : rested || closed ? [] : ready;
-  const clientText = packAsk
-      ? packAsk.text
-      : !rested &&
-        selected.length === 1 &&
-        things[selected[0]]?.view &&
-        !cardIsClosed(selected[0])
-      ? `Look at ${theName(selected[0])} up close.`
-      : "";
-  // An Ask, Trade or Invite of a sleeping resident says so (rules 100).
-  // Its names go through the same discovery screen as every other word: a
-  // card the traveler has not found is not named (rules 133).
-  const asleepWords =
-    !rested && !closed && !actions.length && asleepReason(world, chosen);
-  const asleep = asleepWords && visibleText(asleepWords);
-  // A Take refused for space says why in the context button (#2018). It
-  // plays nothing; the cards stay as they are.
-  const crowded =
-    !rested && !closed && hint === TOO_MANY_ITEMS && selected.find((id) => things[id]);
-  const crowdedWords =
-    crowded && `You can carry three items. Put one down to take ${theName(crowded).toLowerCase()}.`;
-  const noPlay =
-    !rested && !closed && !questOpen && !rowCollapsed && !actions.length &&
-    !asleep && !crowded && !clientText && selected.length > 0 &&
-    visibleText(hint ?? "");
-  const selectionName = selected.map((id) => cardIsClosed(id) ? "Closed box" : displayName(id)).join(" + ");
-  $("selection-name").textContent = selected.length
-    ? selectionName
-    : "Card actions";
-  // The beat shows the cards being played and says what the play will do.
-  const heading = document.querySelector(".action-beat-heading"),
-    actor = currentActor(world),
-    name = nameOf(actor),
-    // The chosen quest card names itself, as a play does.
-    questShown =
-      !selected.length && !rested && !coveredPick ? pickedQuest() : null,
-    sentence = lockShown
-      ? lockShown.text
-      : questShown
-        ? questShown.offer
-          ? offerWords(questShown, known)
-          : shownQuestCaption(questShown, false)
-        : (
-            (actions[0] && playText(actions[0])) ||
-            clientText ||
-            // A blocked play's reason is the card's own words.
-            asleep ||
-            crowdedWords ||
-            noPlay ||
-            ""
-          ).replace(
-            /\b(the|an?) (?:the|an?) /giu,
-            "$1 ",
-          );
-  heading.hidden = !sentence;
-  // Who acts, then what it acts on: the chosen cards, or the place it
-  // waits in.
-  const others = selected.filter((id) => id !== actor);
-  const here = world.actors[actor].place;
-  const involved = lockShown || packAsk
-    ? []
-    : questShown
-      ? [actor, questShown.target].filter((id) => id && !cardIsCovered(id))
-      : sentence
-        ? [actor, ...(others.length ? others : [here])]
-        : [];
-  showBeatCards(
-    involved,
-    here,
-    playLabel(actions[0], world),
-    lockShown?.recipe,
-    lockShown
-      ? coveredPick
-        ? { kind: "arcanum", art: tarotBack(pickedQuest()?.face) }
-        : { kind: "place", target: lockShown.id, covered: true }
-      : packAsk
-        ? // The pack is the carved back, as any unknown card is.
-          { kind: "place", target: pack.ids[0], covered: true }
-      : questShown
-        ? questView(questShown)
-        : actions[0]
-          ? actionScene(
-            {
-              actorId: actor,
-              verb: actions[0].kind,
-              itemId: actions[0].item,
-              targetId: actions[0].target,
-              receiveId: actions[0].receive,
-              locationId: actions[0].kind === "move" ? actions[0].target : here,
-            },
-              known,
-            )
-          : null,
-    !packAsk && (!lockShown || Boolean(coveredPick)),
-  );
-  // A quest keeps its own tier; other plays take the rarest selected card.
-  const rarest = questShown
-    ? questTier(questShown, world, known)
-    : involved
-        .map((id) => levelTier(cardLevel(world, id)))
-        .reduce((top, tier) => (tier.rank > top.rank ? tier : top), levelTier(0));
-  $("action-beat").dataset.tier = rarest.id;
-  $("action-beat").style.setProperty("--tier-color", rarest.color);
-  const revision = world.revision;
-  renderPlayButtons(
-    row,
-    actions.map((action) => {
-      const refused = refusedPlay(action);
-      return {
-        action,
-        refused,
-        disabled: !refused && selectionBlocked(),
-        label: elysiumPortrait.text(refused ? refusalLabel(refused) : playLabel(action, world)),
-        title: elysiumPortrait.text(refused || lockShown?.acceptText || playText(action)),
-      };
-    }),
-    elysiumPortrait.text(sentence),
-    (action, renderedAt) => commitAction(action, revision, renderedAt),
-  );
-  if (packAsk) {
-    const reveal = node("button", packAsk.label, "card-primary");
-    reveal.type = "button";
-    reveal.disabled = selectionBlocked();
-    reveal.dataset.pack = packAsk.kind;
-    reveal.onclick = () => {
-      // A double tap on Reveal all, or on the last card, must not land on
-      // the button that replaces it.
-      if (packAsk.kind !== "reveal" && performance.now() - packSteppedAt() < 250) return;
-      if (packAsk.kind === "reveal") {
-        openPack();
-        revealAllPack();
-      }
-      else if (packAsk.kind === "finish") skipPack();
-      else foldHand();
-    };
-    row.append(reveal);
-  }
-  const picked = !rested && !coveredPick ? pickedQuest() : null;
-  const questAction = pickedQuestAction(picked, picked ? legalActions(world) : [], revision, abandonQuest);
-  if (abandonQuest !== questAction?.confirmKey) abandonQuest = null;
-  if (questAction) {
-    const { action, label, confirmKey } = questAction;
-    const button = node("button", label, confirmKey ? "card-action" : "card-primary");
-    button.type = "button";
-    if (!confirmKey) button.dataset.action = action.kind;
-    else {
-      button.dataset.dropQuest = String(picked.index);
-      button.dataset.destructive = "";
-    }
-    button.title = questAction.title;
-    button.disabled = selectionBlocked();
-    button.onclick = () => {
-      if (performance.now() - heldAt < TAP_GUARD_MS) return;
-      if (confirmKey && !abandonQuest) {
-        abandonQuest = confirmKey;
-        renderActions();
-        row.lastElementChild?.focus();
-        return;
-      }
-      abandonQuest = null;
-      if (confirmKey) questOpen = false;
-      commitAction(action, revision);
-    };
-    row.append(button);
-  }
-  // An item with its own view offers a client-only Look; it plays nothing.
-  const viewed = selected.length === 1 && selected[0];
-  if (
-    !rested &&
-    !row.children.length &&
-    viewed &&
-    things[viewed]?.view &&
-    !cardIsCovered(viewed) &&
-    !sealedReason(world, viewed) &&
-    !asleepReason(world, selected) &&
-    hint !== TOO_MANY_ITEMS
-  ) {
-    const look = node("button", "Look", "card-action");
-    look.type = "button";
-    look.dataset.look = viewed;
-    look.title = `Look at ${theName(viewed)} up close`;
-    look.onclick = () => showItemView(viewed);
-    row.append(look);
-  }
-  if (sealed && !lockShown.accept) {
-    const why = node("button", openingBox ? PACK_REVEAL_ONE : lockShown.status, "card-action");
-    why.type = "button";
-    why.disabled = Boolean(openingBox) && selectionBlocked();
-    why.title = lockShown.text;
-    if (openingBox) {
-      why.dataset.openBox = openingBox;
-      why.onclick = () => {
-        if (
-          !selectionBlocked() &&
-          (selected.includes(openingBox) || questOpen === openingBox) &&
-          cardIsCovered(openingBox)
-        ) {
-          // The replacement action must not catch a second tap on Open.
-          lastPlayAt = performance.now();
-          uncover(openingBox);
-        }
-      };
-    } else {
-      blockPlay(why, "gate");
-      why.setAttribute("aria-label", `${lockShown.status}. ${lockShown.text}`);
-    }
-    row.append(why);
-    cardTapHint(why, openingBox ? PACK_REVEAL_ONE : lockShown.status);
-  }
-  for (const [reason, kind] of [
-    [asleep, "asleep"],
-    [crowdedWords, "carry"],
-    [!row.childElementCount && noPlay, "hint"],
-  ]) {
-    if (!reason) continue;
-    const blocked = node("button", reason, "card-primary");
-    blocked.type = "button";
-    blockPlay(blocked, kind);
-    row.append(blocked);
-  }
-  let message = heading.lastElementChild,
-    blockedCard = false;
-  const only = actions.length === 1 ? actions[0] : null;
-  if (
-    sentence &&
-    row.childElementCount === 1 &&
-    !row.firstElementChild.dataset.blocked && !lockShown?.accept &&
-    (only || packAsk || openingBox || row.firstElementChild.dataset.look)
-  ) {
-    const button = row.firstElementChild,
-      label = playButtonLabel(button);
-    panel.setAttribute("data-card-tap", "");
-    if (only?.kind === "wait" && !only.label && !only.guards)
-      button.dataset.waitSentence = "";
-    nameActionTap(
-      button,
-      openingBox
-        ? PACK_REVEAL_ONE
-        : packAsk
-          ? packAsk.label
-          : actionTapVerb(only, label),
-      only?.label === "Wake" ? sentence : label,
-    );
-    message = button;
-    heading.hidden = true;
-  } else if (lockShown?.accept) {
-    cardTapHint(row.firstElementChild, "Accept quest", `Accept quest. ${lockShown.acceptText}`);
-  } else if (questShown && row.childElementCount === 1) {
-    cardTapHint(
-      row.firstElementChild,
-      questAction?.tap,
-    );
-  } else if (
-    sentence &&
-    !sealed &&
-    row.childElementCount === 1 &&
-    row.firstElementChild.dataset.blocked
-  ) {
-    // A blocked play is the same full card. Its reason is the card's words;
-    // beside a play or quest named above, the reason is the corner cue.
-    blockedCard = true;
-    if (!lockShown && !questShown && !actions[0] && !clientText) {
-      panel.setAttribute("data-card-tap", "");
-      message = row.firstElementChild;
-      heading.hidden = true;
-    } else panel.dataset.cardTap = "hint";
-  }
-  const note = document.querySelector(".action-beat-note");
-  let noteText = !rested && !packAsk && !lockShown && !picked && !pipPrelude()
-    ? (only?.kind === "give" && returnsPondLamp(world, only) ? "" : pondSignalNote(world, known, selected)) || firstFoolNote(world, known)
-    : "";
-  if (abandonQuest) {
-    panel.dataset.tier = "danger";
-    panel.style.setProperty("--tier-color", "var(--danger)");
-    noteText = `${shownQuestCaption(picked, false)}.`;
-  }
-  showActionBeatNote(note, { note: noteText, profileFor: !rested && !closed && viewed });
-  const text = abandonQuest ? "Discard this quest?" : elysiumPortrait.text(sentence);
-  writeActionMessage(
-    message,
-    text,
-    JSON.stringify([choiceKey(), picked?.key, text]),
-    name,
-  );
-  // A blocked reason ignores the tap that finishes typed words.
-  if (sealed || blockedCard) actionReveal.finish();
-  delete $("action-beat").dataset.avatar;
-  // A refused play whose cards are no longer chosen says so on the status
-  // line, briefly, as its button would.
-  const aside =
-    sharedRefusal && !actions.some((a) => a.key === sharedRefusal.key);
-  if (aside)
-    notice(
-      `Not played: ${sharedRefusal.label}. ${refusalSentence(sharedRefusal.reason)}`,
-      "rejected",
-    );
-  else if ($("play-status").dataset.playStatus === "rejected") notice("");
-  syncActionBeat();
-  // A refused play reads its reason to a screen reader, as its button shows.
-  const readout = (a) =>
-    refusedPlay(a)
-      ? `Not played: ${playLabel(a)}. ${refusedPlay(a)}`
-      : playLabel(a);
-  $("play-readout").textContent = chosen.length
-    ? [selectionName, lockShown?.text || actions.map(readout).join(". ") || crowdedWords || hint]
-        .filter(Boolean)
-        .map(elysiumPortrait.text).join(". ")
-    : picked
-      ? shownQuestCaption(picked, false)
-      : "";
-}
-$("action-beat").addEventListener(
-  "click",
-  (event) => {
-    const button = event.target.closest("button");
-    if (button?.dataset.blocked) return event.stopPropagation();
-    if (
-      !actionMessage || event.target.closest("a[href]") ||
-      (button && !event.currentTarget.hasAttribute("data-card-tap"))
-    )
-      return;
-    if (!actionReveal.complete) {
-      event.stopPropagation();
-      actionReveal.finish();
-      return;
-    }
-    if (!button && event.currentTarget.hasAttribute("data-card-tap"))
-      $("card-actions").querySelector("button:enabled:not([data-blocked])")?.click();
-  },
-  true,
-);
-function updateCardSelection(frame) {
-  if (frame.dataset.want) {
-    const button = frame.querySelector(".card");
-    const picked = questOpen === frame.dataset.questId;
-    frame.dataset.raised = button.dataset.picked = String(picked);
-    if (button.dataset.ready !== "true") button.setAttribute("aria-pressed", String(picked));
-    syncHandStack(frame, frame.dataset.questId);
-    applyPackFrame(frame, frame.dataset.questId);
-    return;
-  }
-  const fold = frame.querySelector(":scope > .quest-fold");
-  if (fold) syncQuestFold(fold);
-  const button = frame.querySelector(".card"),
-    id = button.dataset.card;
-  const raised =
-      selected.includes(id) || Boolean(places[id] && expandedHolders.has(id)),
-    label = raised ? playLabel(cardPlay(world, selected).action) : "",
-    held =
-      people[id] || places[id]
-        ? availableCards(world).filter(
-            (item) => tableHolder(world, item) === id,
-          )
-        : [];
-  frame.dataset.raised = String(raised);
-  button.setAttribute("aria-pressed", String(raised));
-  button.dataset.selected = String(selected.includes(id));
-  button.classList.toggle("new", !cardIsClosed(id) && fresh.has(id));
-  if (frame.dataset.holder)
-    frame.hidden = places[frame.dataset.holder]
-      ? !expandedHolders.has(frame.dataset.holder)
-      : !raised && !expandedHolders.has(frame.dataset.holder);
-  if (held.length) {
-    frame.dataset.expanded = String(expandedHolders.has(id));
-    button.setAttribute("aria-expanded", String(expandedHolders.has(id)));
-  }
-  syncHandStack(frame, id);
-  applyPackFrame(frame, id);
-  if (cardIsClosed(id)) return;
-  button.querySelector(".sr-only").textContent =
-    elysiumPortrait.text(cardObservation(world, id) + (label ? ` ${label}.` : "")) +
-    (held.length
-      ? ` ${places[id] ? "Contains" : "Carries"} ${held.map((item) => cardIsClosed(item) ? "covered" : nameOf(item)).join(", ")}. Select to show these cards.`
-      : "");
-}
 const handMotions = createHandMotions();
-const handEntries = createCardEntries(),
-  questsInView = createQuestEntries();
-// Quests turned face up at least once: only these show their parts' tier
-// while folded.
-const revealedQuests = new Set();
-// The lid that lifts is the one the card lay under (card-reveal.mjs).
-function openingLid(button, lid) {
-  const back = lid && button.querySelector(".card-back");
-  if (back) back.src = lid;
-  return button;
-}
+const handEntries = createCardEntries();
 const entryKey = (frame) =>
   `${frame.querySelector(".card").dataset.card}@${frame.dataset.holder ?? ""}`;
 // Cards leaving the hand fall as ghosts over it (card-exit.mjs). A world
@@ -2801,496 +1973,160 @@ let quietExits = false;
 let renderedScene = null,
   swapFrom = null,
   swapEnd = 0;
-function departHand() {
-  if (document.body.dataset.handAway) return;
-  const row = [...$("hand").children],
-    staying = new Set(availableCards(world)),
-    leaving = row.filter(
-      (frame) =>
-        !frame.hidden &&
-        frame.querySelector(".card[data-card]") &&
-        !staying.has(cardOf(frame)),
-    ),
-    { exits } = swapTiming(leaving.length);
-  swapFrom = {
-    at: performance.now(),
-    left: leaving.length,
-    fallen: leaving.length ? exits.at(-1) + EXIT_MS : 0,
-  };
-  dropCards(
-    nearestFirst(leaving, row, currentActor(world)),
-    handExits(),
-    exits,
-  );
-  for (const frame of leaving) {
-    frame.dataset.gone = "true";
-    frame.style.visibility = "hidden";
-  }
-}
-function motionKey(frame) {
-  const card = frame.querySelector(".card");
-  if (card.dataset.card || !frame.dataset.questId) return card.dataset.card;
-  const kind = card.dataset.want === "arcanum" ? "tarot" : frame.dataset.questId.split(":")[0];
-  return `${kind}:${card.dataset.questEntry}`;
-}
-// Deals the shown hand afresh, 70 ms apart; reduced motion fades it in.
-function dealHand() {
-  const row = [...$("hand").children].filter((f) => !f.hidden);
-  if (reducedMotion.matches)
-    $("hand").animate({ opacity: [0, 1] }, { duration: SWAP_REDUCED_MS });
-  else entryDelays(row.length).forEach((delay, i) => riseIn(row[i], { delay }));
-}
-function handExits() {
-  let layer = $("hand").parentElement.querySelector(":scope > .card-exits");
-  if (!layer) {
-    layer = node("div", undefined, "card-exits");
-    layer.setAttribute("aria-hidden", "true");
-    $("hand").after(layer);
-  }
-  return layer;
-}
-// A quest newly dealt lies face down until it is seen, then turns a beat
-// later. Once turned it stays face up while it stays in the hand, folded or
-// shown. A tap still plays it at once.
-function showQuests(opening) {
-  const card = $("hand").querySelector(
-    `.want-frame[data-quest-id="${questId()}"] > .want-card`,
-  );
-  if (!card) {
-    questsInView.show(null);
-    return;
-  }
-  const key = card.dataset.questFace,
-    seen = !card.closest(".want-frame").hidden;
-  if (card.dataset.face === "down") {
-    questsInView.show(key, seen);
-    questsInView.turned(key);
-  }
-  questsInView.show(key, seen, { opening });
-  const down = questsInView.down(key);
-  setQuestClosed(card, down);
-  if (!down && seen) revealedQuests.add(key);
-}
-function setQuestClosed(card, closed) {
-  card.dataset.unrevealed = String(closed || card.dataset.face === "down");
-  card.dataset.locked = "false";
-  const entry = questEntry(card.dataset.questId);
-  if (entry) {
-    card.dataset.near = String(!closed && questNear(world, entry.quest));
-    card.setAttribute("aria-label", closed ? "Face-down quest" : questLabel(entry.quest, card.dataset.near === "true"));
-  }
-}
-function turnQuest(key) {
-  const card = [
-    ...$("hand").querySelectorAll(".want-frame:not([hidden]) > .want-card"),
-  ].find((el) => el.dataset.questFace === key);
-  // Folded away before its turn, it turns when it is next seen.
-  if (!card) return questsInView.unseen(key);
-  if (!questsInView.turned(key)) return;
-  revealedQuests.add(key);
-  setQuestClosed(card, false);
-  void turnCard(card);
-}
 const moveHandPart = handMotions.move;
-function tuckQuest(frame, from) {
-  frame.hidden = false;
-  const [ghost] = ghostsOver([frame], handExits());
-  frame.hidden = true;
-  const holder = $("hand").querySelector(`[data-card="${frame.dataset.holder}"]`) ?? ghost,
-    { start, end } = tuckFrames(from, holder.getBoundingClientRect(), ghost.getBoundingClientRect());
-  ghost.style.translate = start;
-  fadeGhost(ghost, end, TRAVEL_MS, 0, TRAVEL_EASE);
-}
-function card(id) {
-  const type = tableType(world, id),
-    crossingFace = type === "location" ? travelCard(world, id, cardIsCovered) : null,
-    name = crossingFace?.name ?? displayName(id),
-    clue = lockCaption(world, id, known),
-    locked = clue !== null,
-    gateLabel = locked && gateBoxLabel(world, id),
-    hidden = cardIsCovered(id) || locked;
-  const raised =
-    selected.includes(id) || Boolean(places[id] && expandedHolders.has(id));
-  const chosen = raised ? cardPlay(world, selected) : null;
-  const el = node("button", undefined, `card ${type}${fateCardOf(world, id) ? " fate-card" : ""}`);
-  const level = hidden ? 1 : cardLevel(world, id),
-    tier = levelTier(level),
-    levelWords = blankLevel(id, level) ? "" : `, level ${level}`;
-  el.dataset.level = String(level);
-  el.dataset.tier = tier.id;
-  const tell = packTell(id);
-  if (tell) tellCard(el, tell);
-  el.dataset.selected = String(selected.includes(id));
-  el.style.setProperty("--tier-color", tier.color);
-  el.type = "button";
-  el.classList.toggle("new", !hidden && fresh.has(id));
-  el.dataset.card = id;
-  if (type === "avatar")
-    el.dataset.sleeping = String(Boolean(world.actors[id]?.sleeping));
-  el.disabled = selectionBlocked();
-  el.setAttribute("aria-pressed", String(raised));
-  el.setAttribute(
-    "aria-label",
-    `${name}, ${type}, ${tier.label}${levelWords}`,
-  );
-  el.setAttribute("aria-describedby", `card-detail-${id}`);
-  const graphic = node("span", undefined, "art");
-  const img = node("img");
-  img.decoding = "async";
-  img.fetchPriority = "low";
-  img.src = imageUrl(
-    locked
-      ? LOCKED_BACK
-      : type === "item" || type === "grave"
-      ? cardArt(id)
-      : type === "avatar"
-        ? tablePortrait(id)
-        : placeArt(id),
-    "card",
-  );
-  img.alt = "";
-  img.draggable = false;
-  if (type === "avatar") frameFigure(img);
-  graphic.append(img);
-  if (type === "location") {
-    const focus = stageOf(world, id).focus;
-    if (!locked && focus) img.style.objectPosition = `${focus.x ?? 50}% ${focus.y ?? 50}%`;
-    graphic.dataset.timeOfDay = locationDaylight(world, id)?.phase || "day";
-    renderWeather(graphic, locationWeather(world, id));
-    el.dataset.locationVariant = locationVariant(world, id);
-    const src = locationOverlay(world, id);
-    if (src) {
-      const overlay = node("img", undefined, "location-overlay");
-      overlay.src = imageUrl(src, "card");
-      overlay.alt = "";
-      graphic.append(overlay);
-    }
-  }
-  if (type === "item" && !locked && world.items[id]) {
-    const item = world.items[id];
-    // Observable physical states, never fuel arithmetic or puzzle progress.
-    if (typeof item.lit === "boolean") el.dataset.lit = String(item.lit);
-    if (typeof item.ringing === "number")
-      el.dataset.ringing = String(item.ringing > 0);
-    const covering = Object.keys(world.items).find(
-      (other) => world.items[other].holder === id,
-    );
-    if (covering) el.dataset.covered = "true";
-    if (revealedCover(covering, cardIsClosed)) {
-      const cloth = node("img", undefined, "object-cover");
-      cloth.decoding = "async";
-      cloth.src = imageUrl(cardArt(covering), "card");
-      cloth.alt = "";
-      graphic.append(cloth);
-    }
-  }
-  const label = playLabel(chosen?.action);
-  const observation = node("span", elysiumPortrait.text(cardObservation(world, id)), "sr-only");
-  observation.id = `card-detail-${id}`;
-  if (raised && label) observation.textContent += ` ${label}.`;
-  if (hidden) observation.textContent = "";
-  el.append(
-    graphic,
-    setCardLabel(node("span", undefined, "name"), locked ? clue : hidden ? "" : name),
-    observation,
-  );
-  // One faint numeral shows a selected person's or thing's level. Places
-  // have no level of their own, so they carry none.
-  if (type !== "location") {
-    const numeral = node("span", shownLevel(id, level), "card-level");
-    numeral.setAttribute("aria-hidden", "true");
-    el.append(numeral);
-  }
-  el.addEventListener("click", () => choose(id));
-  el.draggable = !el.disabled && !hidden;
-  el.addEventListener("dragstart", (e) => {
-    if (selectionBlocked() || cardIsClosed(id) ||
-      (selected.includes(id) && selected.some(cardIsClosed))) {
-      e.preventDefault();
-      return;
-    }
-    dragging = selected.includes(id) ? [...selected] : [id];
-    renderActions();
-    selectionRevision = world.revision;
-    e.dataTransfer.setData("text/plain", JSON.stringify(dragging));
-    e.dataTransfer.effectAllowed = "move";
-    $("stage").dataset.play = playLabel(dragPlay(dragging)) || "";
-    $("stage").classList.add("ready");
-  });
-  el.addEventListener("dragend", () => {
-    dragging = [];
-    renderActions();
-    $("stage").classList.remove("ready", "drag-over");
-  });
-  el.addEventListener("dragover", (e) => {
-    if (dragging.length) {
-      e.preventDefault();
-      el.classList.add("drag-over");
-    }
-  });
-  el.addEventListener("dragleave", () => el.classList.remove("drag-over"));
-  el.addEventListener("drop", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (
-      !selectionBlocked() &&
-      !cardIsClosed(id) &&
-      dragging.length &&
-      !dragging.includes(id)
-    ) {
-      dropQueuedPlay();
-      rowCollapsed = false;
-      const withCard = [...dragging, id];
-      selectCards(
-        sharedMeal(world, withCard)
-          ? withCard
-          : places[dragging[0]] && places[id]
-            ? [id]
-            : [dragging[0], id],
-      );
-      selectionRevision = world.revision;
-      render();
-    }
-    dragging = [];
-    $("stage").classList.remove("ready", "drag-over");
-  });
-  const frame = node("div", undefined, "card-frame");
-  frame.dataset.raised = String(raised);
-  frame.append(el);
-  const holder = tableHolder(world, id);
-  if (people[holder] || places[holder]) {
-    frame.dataset.holder = holder;
-    frame.hidden = places[holder]
-      ? !expandedHolders.has(holder)
-      : !raised && !expandedHolders.has(holder);
-    el.setAttribute(
-      "aria-label",
-      `${name}, ${places[holder] ? "at" : "carried by"} ${knownName(holder, "someone")}, ${tier.label}${levelWords}`,
-    );
-  }
-  if (!locked && (people[id] || places[id])) {
-    const held = availableCards(world).filter((item) => tableHolder(world, item) === id);
-    if (held.length && !hidden) {
-      frame.dataset.inventory = String(held.length);
-      frame.dataset.expanded = String(expandedHolders.has(id));
-      el.setAttribute("aria-expanded", String(expandedHolders.has(id)));
-      const named = held.filter((item) => !cardIsClosed(item)).map(displayName);
-      if (named.length < held.length)
-        named.push(`${held.length - named.length} covered`);
-      if (held.length)
-        observation.textContent += ` ${places[id] ? "Contains" : "Carries"} ${named.join(", ")}. Select to show these cards.`;
-      const item = id === placeHere() ? featuredRoomItem ?? held.find((id) => !isStackedLock(id) && !packTucked(id)) : held[0];
-      if (item) {
-        const preview = node("img", undefined, "held-preview");
-        preview.decoding = "async";
-        preview.src = imageUrl(
-          cardIsClosed(item) ? cardBack(item) : cardArt(item),
-          "card",
-        );
-        preview.alt = "";
-        preview.draggable = false;
-        frame.prepend(preview);
-      }
-    }
-  }
-  if (!hidden && foldQuest()?.actor === id) frame.prepend(questFold());
-  else if (!hidden && !pipPrelude() && tableQuest(world, currentActor(world), id)) frame.prepend(questFold(id));
-  el.dataset.locked = String(locked);
-  if (gateLabel) el.dataset.gateLock = "true";
-  el.dataset.unrevealed = String(cardIsCovered(id) && !locked);
-  const back = node("img", undefined, "card-back");
-  back.src = imageUrl(cardBack(id), "card");
-  back.alt = "";
-  back.draggable = false;
-  el.append(back);
-  if (hidden) {
-    el.setAttribute("aria-label", gateLabel || (locked ? "Locked box" : "Closed box. Select to inspect."));
-    el.removeAttribute("aria-describedby");
-  }
-  syncHandStack(frame, id);
-  applyPackFrame(frame, id);
-  return frame;
-}
-const cardBackImage = (src = CARD_BACK) =>
-  `url("${imageUrl(src, "card")}")`;
-// The quest card: a small screen showing the player doing the quest's verb
-// with its target, with only the verb, the level and the tier colour as
-// words. It glows while the target is near, and plays nothing.
-const questCovered = (quest) => !quest.target || (quest.lit === undefined ? !known(quest.target) : cardIsClosed(quest.target));
-const known = (id) => itemCopies(id).some((stock) => !cardIsClosed(stock));
-function shownQuestCaption(quest, includeLevel = true) {
-  const hidden = questCovered(quest);
-  const shown = includeLevel ? quest : { ...quest, level: null };
-  return elysiumPortrait.text(questCaption(shown, hidden, questVerb(world, quest, hidden), known));
-}
-const drawnPortrait = (id, sleeping = world.actors[id]?.sleeping || sleepView.sleeper === id) =>
-  !["shade", "grave"].includes(world.actors[id]?.fate?.state) && !cardIsClosed(id) && elysiumPortrait.source(id, sleeping);
-const tablePortrait = (id) => drawnPortrait(id) || portrait(id, null, asleepWorld(world), !listenerCardHeld);
-const questArt = {
-  url: (src) => imageUrl(src, "card"),
-  portrait: tablePortrait,
-  thing: (id) => cardArt(id),
-  place: placeArt,
-  back: cardBack,
-};
-const questView = (quest) => questSceneView(world, quest, known, questCovered(quest));
-const questLabel = (quest, near) => questCardLabel(quest, near, shownQuestCaption(quest, false), known);
-function questFace(quest, verb) {
-  const screen = questScreen(questCardView(quest, questView, known), questArt);
-  if (quest.face === "down") return [screen];
-  const head = node("span", undefined, "quest-head");
-  head.append(
-    setCardLabel(node("span", undefined, "quest-verb"), questHeading(quest) ?? verb),
-    node("span", questHeading(quest) === "Level Up" ? romanLevel(quest.level) : "", "quest-level"),
-  );
-  return [screen, head];
-}
-function questFrame({ id, quest }) {
-  if (!quest) return tableBack(id, tableView(tableOwner(id, world, currentActor(world))));
-  const picked = questOpen === id,
-    covered = isTarotKey(id) && cardIsCovered(id);
-  const hidden = questCovered(quest),
-    tier = questTier(quest, world, known),
-    verb = questVerb(world, quest, hidden),
-    near = !covered && (quest.ready || quest.turnable || (quest.reading && quest.face === "reward") || (!hidden && questNear(world, quest)));
-  const el = node("button", undefined, "card want-card");
-  el.type = "button";
-  el.disabled = selectionBlocked();
-  el.dataset.questId = id;
-  el.dataset.want = quest.kind;
-  el.dataset.tier = tier.id;
-  el.dataset.near = String(near);
-  el.style.setProperty("--tier-color", tier.color);
-  el.dataset.questKey = quest.key;
-  el.dataset.questEntry = `${quest.offer ? "offer:" : ""}${questEntryKey(quest)}`;
-  el.dataset.questFace = `${quest.offer ? "offer:" : ""}${questFaceKey(quest)}`;
-  if (quest.face) el.dataset.face = quest.face;
-  el.dataset.unrevealed = String(
-    covered || quest.face === "down" || questsInView.down(questFaceKey(quest)),
-  );
-  const tell = packTell(id);
-  if (tell) tellCard(el, tell);
-  el.dataset.picked = String(picked);
-  if (id === LISTENER_CARD) el.dataset.ready = String(quest.ready);
-  if (!quest.ready) el.setAttribute("aria-pressed", String(picked));
-  el.setAttribute("aria-label", covered ? "A face-down card" : questLabel(quest, near));
-  el.append(
-    Object.assign(node("img", undefined, "card-back"), {
-      src: imageUrl(quest.kind === "arcanum" ? tarotBack(quest.face) : CARD_BACK, "card"),
-      alt: "",
-      draggable: false,
-    }),
-    ...(covered ? [] : questFace(quest, verb)),
-  );
-  el.addEventListener("click", () => {
-    if (finishCardReveal(id) || selectionBlocked()) return;
-    const packKind = packTapKind({ packHas: pack.has(id), meeting: meetingCard(id), packState: pack.state, packTop: Boolean(pack.frameFor(id)?.top), packRunning: pack.running });
-    if (packKind) return packKind === "open_pack" ? openPack() : packKind === "skip_pack" ? skipPack() : undefined;
-    if (id === LISTENER_CARD) {
-      const offered = visibleListenerCard();
-      if (!offered) return;
-      if (offered.quest.ready) {
-        const action = legalActions(world).find((offer) => offer.tarot === "offer");
-        if (!action) return;
-        // Taking the offered card can also close the completed shared reply.
-        if (sharedSession && queuedChoice && reveal.complete && !characterSpeech.busy &&
-          !sharedNextLine(readerState(), placeHere(), sharedLineSeq)) advanceFront();
-        commitAction(action, world.revision);
-        return;
-      }
-    }
-    if (questOpen === id && shownPhase === "choosing") {
-      questOpen = false;
-      render();
-    } else {
-      if (avatarStack(id)?.under && !isResidentOffer(id)) avatarFan = "quests";
-      openQuest(id);
-    }
-  });
-  const frame = node("div", undefined, "card-frame want-frame");
-  frame.dataset.want = quest.kind;
-  frame.dataset.questId = id;
-  frame.dataset.raised = String(picked);
-  frame.dataset.holder = isResidentOffer(id) ? tableOwner(id, world, currentActor(world)) : quest.actor;
-  frame.append(el);
-  syncHandStack(frame, id);
-  applyPackFrame(frame, id);
-  return frame;
-}
-function openQuest(id = entryIdOf(foldQuest()), focus = false) {
-  if (selectionBlocked()) return;
-  if (reviewing) returnToLive();
-  queueChoice();
-  dropQueuedPlay();
-  questFresh = false;
-  questOpen = id;
-  restedChoice = null;
-  selected = [];
-  if (roomFan === "locks") roomFan = null;
-  expandedHolders.add(currentActor(world));
-  rowCollapsed = false;
-  render();
-  if (focus) $("hand").querySelector(`.want-card[data-quest-id="${id}"]`)?.focus({ preventScroll: true });
-  const quest = questEntry(id)?.quest;
-  if (quest && questsInView.down(questFaceKey(quest))) turnQuest(questFaceKey(quest));
-}
-const questShown = (quest) =>
-  Boolean(quest) && expandedHolders.has(quest.actor);
-// The folded quest: the card back with a line in its tier colour, which pulses
-// while the quest is new and holds a halo while it is near.
-function syncQuestFold(fold) {
-  const { owner } = fold.dataset;
-  if (owner) return syncTableFold(fold, world, tableQuest(world, currentActor(world), owner), tableView(owner));
-  const quest = foldQuest();
-  fold.hidden = !quest || questShown(quest);
-  if (!quest) return;
-  fold.style.setProperty(
-    "--card-back",
-    cardBackImage(quest.kind === "arcanum" ? tarotBack(quest.face) : CARD_BACK),
-  );
-  fold.style.setProperty(
-    "--tier-color",
-    (revealedQuests.has(questFaceKey(quest))
-      ? questTier(quest, world, known)
-      : questTier(quest)
-    ).color,
-  );
-  fold.dataset.glow = questFresh
-    ? "invite"
-    : !questCovered(quest) && questNear(world, quest)
-      ? "near"
-      : "none";
-  const held = visibleQuests().length;
-  fold.dataset.count = String(held);
-  fold.setAttribute(
-    "aria-label",
-    `Quest: ${shownQuestCaption(quest)}.${held > 1 ? ` ${held - 1} more beneath it.` : ""} Open it.`,
-  );
-}
-function questFold(owner) {
-  const fold = node("button", undefined, "quest-fold");
-  fold.type = "button";
-  fold.style.setProperty("--card-back", cardBackImage());
-  if (owner) fold.dataset.owner = owner;
-  syncQuestFold(fold);
-  fold.addEventListener("click", (event) => {
-    event.stopPropagation();
-    if (owner) tableView(owner).tap();
-    else openQuest(undefined, true);
-  });
-  return fold;
-}
-const tableView = (owner) => ({
-  fanned: questOpen === `offer:${owner}` || expandedHolders.has(owner),
-  art: questArt,
-  covered: questCovered,
+const {
+  updateCardSelection,
+  openingLid,
+  departHand,
+  motionKey,
+  dealHand,
+  handExits,
+  showQuests,
+  tuckQuest,
+  card,
   known,
-  name: knownName,
-  blocked: selectionBlocked(),
-  tap: () => {
-    if (questEntry(`offer:${owner}`)) openQuest(`offer:${owner}`, true);
-    else if (!selectionBlocked() && !selected.includes(owner)) choose(owner);
-  },
+  shownQuestCaption,
+  drawnPortrait,
+  tablePortrait,
+  questArt,
+  questView,
+  questFrame,
+  questShown,
+  syncQuestFold,
+  playLevelUps,
+} = createHandCards({
+  hand: $("hand"),
+  stage: $("stage"),
+  reducedMotion,
+  node,
+  frameFigure,
+  elysiumPortrait,
+  sleepView,
+  expandedHolders,
+  fresh,
+  shownLevels,
+  tarotLocks,
+  pack,
+  sharedSession,
+  readerState,
+  reveal,
+  characterSpeech,
+  getWorld: () => world,
+  getSelected: () => selected,
+  setSelected: (value) => { selected = value; },
+  getDragging: () => dragging,
+  setDragging: (value) => { dragging = value; },
+  getQuestOpen: () => questOpen,
+  setQuestOpen: (value) => { questOpen = value; },
+  getQuestFresh: () => questFresh,
+  setQuestFresh: (value) => { questFresh = value; },
+  setRestedChoice: (value) => { restedChoice = value; },
+  setSelectionRevision: (value) => { selectionRevision = value; },
+  setRowCollapsed: (value) => { rowCollapsed = value; },
+  getRoomFan: () => roomFan,
+  setRoomFan: (value) => { roomFan = value; },
+  setAvatarFan: (value) => { avatarFan = value; },
+  getShownPhase: () => shownPhase,
+  getReviewing: () => reviewing,
+  getQueuedChoice: () => queuedChoice,
+  getFeaturedRoomItem: () => featuredRoomItem,
+  getListenerCardHeld: () => listenerCardHeld,
+  getSharedLineSeq: () => sharedLineSeq,
+  setSwapFrom: (value) => { swapFrom = value; },
+  cardIsCovered,
+  cardIsClosed,
+  cardArt,
+  placeArt,
+  cardBack,
+  displayName,
+  knownName,
+  placeHere,
+  pipPrelude,
+  selectionBlocked,
+  asleepWorld,
+  handCard,
+  isStackedLock,
+  isResidentOffer,
+  visibleQuests,
+  foldQuest,
+  questEntry,
+  entryIdOf,
+  visibleListenerCard,
+  avatarStack,
+  syncHandStack,
+  packTell,
+  packTucked,
+  applyPackFrame,
+  meetingCard,
+  openPack,
+  skipPack,
+  turnCard,
+  choose,
+  dragPlay,
+  selectCards,
+  dropQueuedPlay,
+  queueChoice,
+  returnToLive: () => returnToLive(),
+  advanceFront: () => advanceFront(),
+  commitAction,
+  render: () => render(),
+  renderActions: () => renderActions(),
+});
+actionPanel = createActionPanel({
+  actionBeat: $("action-beat"),
+  cardActionsEl: $("card-actions"),
+  selectionNameEl: $("selection-name"),
+  playStatusEl: $("play-status"),
+  playReadoutEl: $("play-readout"),
+  playDock: document.querySelector(".play-dock"),
+  settingsScreen: $("settings-screen"),
+  reducedMotion,
+  node,
+  elysiumPortrait,
+  pack,
+  getWorld: () => world,
+  getSelected: () => selected,
+  getDragging: () => dragging,
+  getRowCollapsed: () => rowCollapsed,
+  getQuestOpen: () => questOpen,
+  setQuestOpen: (value) => { questOpen = value; },
+  getReviewing: () => reviewing,
+  getFreshStart: () => freshStart,
+  freshStartBeat,
+  getSharedRefusal: () => sharedRefusal,
+  setSharedRefusal: (value) => { sharedRefusal = value; },
+  getLastWait: () => lastWait,
+  setShownPhase: (value) => { shownPhase = value; },
+  setLastPlayAt: (value) => { lastPlayAt = value; },
+  presentPhase,
+  syncLayering,
+  syncActionBeat: () => syncActionBeat(),
+  packPrompt,
+  packSteppedAt,
+  openPack,
+  revealAllPack,
+  skipPack,
+  foldHand: () => foldHand(),
+  questEntry,
+  pickedQuest,
+  shownQuestCaption,
+  questArt,
+  questView,
+  cardIsCovered,
+  cardIsClosed,
+  known,
+  visibleText,
+  displayName,
+  placeArt,
+  beatPortraitKey: (id) => beatPortraitKey(id),
+  releaseImages: (root) => releaseImages(root),
+  pipPrelude,
+  selectionBlocked,
+  commitAction,
+  showItemView,
+  uncover,
+  notice,
+  choiceKey,
 });
 const showPreferredLocations = createPreferredLocationsView(
   $("stage"),
@@ -3544,7 +2380,7 @@ function renderScene() {
     if (entering) {
       figure.classList.add("entering");
       const version = trip;
-      const task = waitForScene([travelShown, image.decode()]).then(
+      const task = waitForScene([getTravelShown(), image.decode()]).then(
         async () => {
           if (
             version !== trip ||
@@ -4044,7 +2880,7 @@ function syncDialogueShown() {
 }
 function choiceInStack() {
   return (
-    !borrowedBeat &&
+    !actionPanel?.getBorrowedBeat() &&
     shownPhase === "choosing" &&
     ($("card-actions").childElementCount > 0 ||
       !document.querySelector(".action-beat-heading").hidden)
@@ -4094,7 +2930,7 @@ function syncActionBeat() {
   const panel = document.querySelector(".action-panel"),
     front = $("speech-row"),
     show =
-      Boolean(borrowedBeat) ||
+      Boolean(actionPanel?.getBorrowedBeat()) ||
       (shownPhase !== "revealing" && !reviewing &&
         (choiceInStack() || !$("play-status").hidden));
   // A notice before the first render (storage refused) only shows the beat.
@@ -4411,7 +3247,7 @@ function render() {
     questFresh = false;
     rowCollapsed = false;
     expandedHolders.add(currentActor(world));
-    heldAt = performance.now();
+    actionPanel.setHeldAt(performance.now());
   }
   if (questShown(foldQuest())) questFresh = false;
   for (const id of encountered)
@@ -4707,27 +3543,6 @@ function render() {
   }
   updateHandEdges();
 }
-function playLevelUps() {
-  for (const button of $("hand").querySelectorAll(".card[data-card]")) {
-    const id = button.dataset.card,
-      level = Number(button.dataset.level),
-      from = shownLevels.get(id);
-    shownLevels.set(id, level);
-    if (
-      from < level &&
-      !cardIsCovered(id) &&
-      !button.closest(".card-frame").hidden
-    )
-      void levelUpCard(button, from, {
-        frame: frameFigure,
-        previousPortrait: crossedPortraitTier(id, from, level)
-          ? imageUrl(portrait(id), "card")
-          : null,
-      });
-  }
-  for (const id of tarotLocks.draw(...spreadLocks(world)))
-    void transformPortrait(handCard(id)?.querySelector(".card-back"), imageUrl(TAROT_LOCKED_BACK, "card"), { reduced: reducedMotion.matches });
-}
 const { revealHandCard, fanHand, updateHandEdges } = createHandDock({
   hand: $("hand"),
   dock: document.querySelector(".play-dock"),
@@ -4761,12 +3576,12 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   const action = resolveEscape({
     hasModal: Boolean(document.querySelector("dialog[open], .world-menu:popover-open")),
-    abandonQuest: Boolean(abandonQuest),
+    abandonQuest: actionPanel.hasAbandonQuest(),
     actionBeatHidden: $("action-beat").hidden,
     thinkingArmed,
     hasOpenHand: Boolean(selected.length || expandedHolders.size || !rowCollapsed || questOpen || avatarFan || roomFan),
   });
-  if (action === "cancel_abandon") return cancelAbandon();
+  if (action === "cancel_abandon") return actionPanel.cancelAbandon();
   if (action === "disarm_thinking") return disarmThinking();
   if (action === "fold_hand") {
     dropQueuedPlay();
@@ -5311,7 +4126,7 @@ function adoptShared(value, { clockOnly = false } = {}) {
     const alreadyOpen = Boolean(sharedWorldKey);
     // A table that is already open shows the standoff beats it receives.
     const beats =
-      alreadyOpen && !combatRelease && next.turn > world.turn
+      alreadyOpen && !hasCombatRelease() && next.turn > world.turn
         ? combatBeats(world, next, {
             viewer: currentActor(world),
             place: from,
@@ -5374,7 +4189,7 @@ function adoptShared(value, { clockOnly = false } = {}) {
       }
     };
     if (beats.length) presentCombat(beats, land);
-    else if (!combatRelease) land();
+    else if (!hasCombatRelease()) land();
     if (alreadyOpen) {
       queueDiscoveries();
     }

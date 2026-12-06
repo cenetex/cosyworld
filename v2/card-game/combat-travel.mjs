@@ -1,0 +1,265 @@
+import { createCombatView } from "./combat-view.mjs";
+import { settle } from "./figure-settle.mjs";
+import { count } from "./metrics.mjs";
+import { CUE_TRACKS, HUSH } from "./music-cues.mjs";
+import { nameOf, things } from "./rules.mjs";
+
+export function createCombatTravel({
+  stage,
+  backdrop,
+  cast,
+  speechRow,
+  travelVeil,
+  travelName,
+  combatCaption,
+  combatAnnounce,
+  itemView,
+  itemViewImage,
+  itemViewInscription,
+  itemViewZoom,
+  historyDialog,
+  messages,
+  reducedMotion,
+  entrances,
+  exits,
+  music,
+  sfx,
+  setCombatCue,
+  setLossCue,
+  clearCombatCues,
+  cardColours,
+  cardFace,
+  departHand,
+  dropFigure,
+  syncHandDrop,
+  updateCardCooldown,
+  renderLog,
+  pauseSpeech,
+  setCovering,
+  bumpTrip,
+  getTrip,
+  clearSwapFrom,
+  clearRenderedCast,
+}) {
+  // Standoff beats play over the scene the player saw before the play. The new
+  // world is drawn only after the last beat (and any loss screen) is done.
+  let combatView = null,
+    combatRun = 0,
+    combatRelease = null;
+  const combatHeld = new Set();
+  function combatStage() {
+    return (combatView ??= createCombatView({
+      stage,
+      caption: combatCaption,
+      announce: combatAnnounce,
+      veil: travelVeil,
+      // The loss screen's full-art cards: the hand's card faces, inert.
+      cardColours,
+      cardFace,
+      reducedMotion,
+      revealLine: (seq) => {
+        if (combatHeld.delete(seq)) renderLog();
+      },
+      sound: (name, seed) => name && sfx.fight(name, seed),
+    }));
+  }
+  function endCombat() {
+    combatRun++;
+    delete document.body.dataset.handAway;
+    clearCombatCues();
+    combatView?.cleanup();
+    travelVeil.classList.remove("fainting");
+    combatHeld.clear();
+    const release = combatRelease;
+    combatRelease = null;
+    release?.();
+  }
+  async function presentCombat(beats, land) {
+    if (beats.some((beat) => beat.kind === "defeat" && beat.viewerLost))
+      count("defeat");
+    const mine = ++combatRun;
+    const view = combatStage();
+    for (const beat of beats) combatHeld.add(beat.seq);
+    setCombatCue(true);
+    music.cue("battle");
+    setCovering(true);
+    travelShown = new Promise((resolve) => {
+      combatRelease = resolve;
+    });
+    updateCardCooldown();
+    await view.play(beats);
+    if (mine !== combatRun) return;
+    const defeat = beats.find(
+      (beat) => beat.kind === "defeat" && beat.viewerLost,
+    );
+    if (defeat) {
+      // The hand stays away until the new place's hand is dealt (render).
+      document.body.dataset.handAway = "true";
+      // The loss screen's song comes in on the black after three beats of
+      // silence (music-cues.mjs). Leaving the loss screen fades it out fully
+      // before the lift onto the next scene and its room song.
+      setLossCue(true);
+      music.cue("battle-loss");
+      await view.defeat(defeat);
+      if (mine !== combatRun) return;
+      music.cue(HUSH);
+      if (music.cueSounding)
+        await new Promise((done) =>
+          setTimeout(done, CUE_TRACKS["battle-loss"].fadeOut * 1000),
+        );
+      setLossCue(false);
+    }
+    if (mine !== combatRun) return;
+    await view.release();
+    if (mine !== combatRun) return;
+    const release = combatRelease;
+    combatRelease = null;
+    combatView.cleanup();
+    combatHeld.clear();
+    setCovering(false);
+    setCombatCue(false);
+    renderLog();
+    // The black lifts slowly onto wherever the rules put the player; the
+    // travel veil (already down) takes over from it.
+    travelVeil.classList.toggle("waking", Boolean(defeat));
+    land(release);
+    travelVeil.classList.remove("fainting");
+  }
+
+  // Moving between places dips the scene to dark with the destination's name,
+  // so a change of place is always seen, whatever caused it. The new place is
+  // drawn only once the veil is fully down, and the veil lifts only once the new
+  // backdrop and portraits have loaded, so the swap is never seen.
+  const TRAVEL_HOLD = 700,
+    TRAVEL_WAIT = 4000;
+  let travelShown = Promise.resolve(),
+    revealTravel = () => {};
+  function cancelTravel() {
+    endCombat();
+    bumpTrip();
+    clearSwapFrom();
+    setCovering(false);
+    syncHandDrop();
+    revealTravel();
+    travelShown = Promise.resolve();
+    travelVeil.classList.remove("travelling");
+    // Figures mid-entrance or mid-farewell settle rather than cut
+    // (figure-settle.mjs); one leaving the stage fades out, then goes.
+    const reduced = reducedMotion.matches;
+    for (const figure of cast.children) {
+      const hidden = figure.classList.contains("entering"),
+        body = figure.querySelector(".portrait-body");
+      figure.classList.remove("entering");
+      if (hidden || body.getAnimations().length)
+        settle(body, { hidden, reduced });
+    }
+    entrances.clear();
+    for (const figure of exits.keys()) {
+      const leaving = Boolean(figure.dataset.removing);
+      if (leaving) figure.dataset.settling = "true";
+      settle(figure, { leaving, reduced }).finished.then(
+        () => {
+          if (leaving && figure.dataset.settling) dropFigure(figure);
+        },
+        () => {},
+      );
+    }
+    exits.clear();
+    clearRenderedCast();
+    for (const animation of speechRow.getAnimations()) animation.cancel();
+  }
+  // Cards met at the new place are unveiled once the veil has fully lifted.
+  // After a loss the veil is already black and lifts slowly, wordless: the
+  // loss screen said where the player comes to.
+  async function travel(place, arrive, landed, lost = false) {
+    count("travel");
+    travelVeil.classList.toggle("waking", lost);
+    travelName.textContent = nameOf(place);
+    if (reducedMotion.matches) {
+      arrive();
+      landed();
+      return;
+    }
+    const mine = bumpTrip();
+    travelShown = new Promise((resolve) => {
+      revealTravel = resolve;
+    });
+    departHand();
+    setCovering(true);
+    syncHandDrop();
+    travelVeil.classList.add("travelling");
+    // The browser may start a CSS transition on a later frame. Wait for its
+    // completion so each scene change stays covered at every rendering speed.
+    await Promise.allSettled(travelVeil.getAnimations().map((a) => a.finished));
+    if (mine !== getTrip()) return;
+    setCovering(false);
+    arrive();
+    const images = [
+      backdrop,
+      ...stage.querySelectorAll(".stage-figure, #cast img"),
+    ];
+    await Promise.race([
+      Promise.all([
+        new Promise((done) => setTimeout(done, TRAVEL_HOLD)),
+        ...images.map((img) => img.decode().catch(() => {})),
+      ]),
+      new Promise((done) => setTimeout(done, TRAVEL_WAIT)),
+    ]);
+    if (mine !== getTrip()) return;
+    travelVeil.classList.remove("travelling");
+    await Promise.allSettled(travelVeil.getAnimations().map((a) => a.finished));
+    if (mine !== getTrip()) return;
+    revealTravel();
+    landed();
+  }
+  function showItemView(
+    id,
+    source = `./${things[id].view}`,
+    inscription = "",
+  ) {
+    itemViewInscription.textContent = inscription;
+    itemViewInscription.hidden = !inscription;
+    itemView.dataset.zoomed = "false";
+    itemViewZoom.textContent = "Enlarge";
+    itemView.setAttribute("aria-label", nameOf(id));
+    itemViewImage.src = source;
+    itemViewImage.alt = nameOf(id);
+    itemView.onclose = () => {
+      itemViewImage.removeAttribute("src");
+      if (historyDialog.open)
+        messages
+          .querySelector(`[data-tarot="${id}"]`)
+          ?.focus({ preventScroll: true });
+    };
+    itemView.showModal();
+    pauseSpeech();
+  }
+  itemView.addEventListener("click", (event) => {
+    if (![itemViewImage, itemViewZoom].includes(event.target))
+      return itemView.close();
+    const zoomed = itemView.dataset.zoomed !== "true",
+      { width, height } = itemViewImage.getBoundingClientRect(),
+      offsetX = event.target === itemViewImage ? event.offsetX : width / 2,
+      offsetY = event.target === itemViewImage ? event.offsetY : height / 2;
+    itemView.dataset.zoomed = String(zoomed);
+    itemViewZoom.textContent = zoomed ? "Fit" : "Enlarge";
+    if (zoomed)
+      itemView.scrollTo(
+        (offsetX / width) * itemViewImage.offsetWidth -
+          itemView.clientWidth / 2,
+        (offsetY / height) * itemViewImage.offsetHeight -
+          itemView.clientHeight / 2,
+      );
+  });
+
+  return {
+    combatHeld,
+    hasCombatRelease: () => Boolean(combatRelease),
+    getTravelShown: () => travelShown,
+    endCombat,
+    presentCombat,
+    cancelTravel,
+    travel,
+    showItemView,
+  };
+}

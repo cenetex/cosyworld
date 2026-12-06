@@ -214,29 +214,32 @@ describe("named card actions", () => {
     expect(cardActions(world, ["oil"]).hint).not.toBe(TOO_MANY_ITEMS);
   });
   it("puts the full-hands reason in the context button, not on cards", () => {
-    const app = readFileSync(
-      new URL("../v2/card-game/app.mjs", import.meta.url),
-      "utf8",
-    );
-    const body = (name) => {
-      const at = app.indexOf(`function ${name}(`);
-      return app.slice(at, app.indexOf("\nfunction ", at + 1));
+    const read = (file) =>
+      readFileSync(new URL(`../v2/card-game/${file}`, import.meta.url), "utf8");
+    const app = read("app.mjs"),
+      actionPanel = read("action-panel.mjs"),
+      handCards = read("hand-cards.mjs");
+    const body = (source, name) => {
+      const match = new RegExp(`^ *function ${name}\\(`, "m").exec(source);
+      const at = match.index;
+      const next = source.slice(at + 1).search(/\n *function /);
+      return next < 0 ? source.slice(at) : source.slice(at, at + 1 + next);
     };
     // The context button names the item and never plays (#2018, #2023).
-    const actions = body("renderActions");
+    const actions = body(actionPanel, "renderActions");
     expect(actions).toContain(
       "`You can carry three items. Put one down to take ${theName(crowded).toLowerCase()}.`",
     );
-    expect(actions).toContain('actions.map(readout).join(". ") || crowdedWords || hint]');
+    expect(actions).toContain('actions.map(readout).join(". ") || crowdedWords || hint');
     expect(actions).toContain("blockPlay(blocked, kind);");
-    expect(body("blockPlay")).toContain('"aria-disabled", "true"');
-    expect(body("updateCardCooldown")).toContain(
+    expect(body(actionPanel, "blockPlay")).toContain('"aria-disabled", "true"');
+    expect(body(app, "updateCardCooldown")).toContain(
       "selectionBlocked() && !button.dataset.blocked",
     );
     // Cards keep their accessible name and tooltip.
     for (const name of ["card", "updateCardSelection"]) {
-      expect(body(name)).not.toContain("TOO_MANY_ITEMS");
-      expect(body(name)).not.toMatch(/\.title\b/u);
+      expect(body(handCards, name)).not.toContain("TOO_MANY_ITEMS");
+      expect(body(handCards, name)).not.toMatch(/\.title\b/u);
     }
   });
   it("places carried and nested items directly after their holders", () => {
