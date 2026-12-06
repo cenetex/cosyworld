@@ -108,6 +108,18 @@ describe("current content in historical shared engines", () => {
     expect(packFrom(newContent, "willows").items["willows-rope"].locked.by).toBe("greek-story-euripides-phoenician-women-first");
   });
 
+  it.each([324, 351, 352])("starts every opening history with the cast for rules %s", (version) => {
+    const engine = sharedEngine(version);
+    const histories = engine.cardContent.files["v2/card-game/world-history.json"].worlds;
+    for (const index of histories.keys()) {
+      const seed = histories.length + index;
+      const { ok, error, world } = JSON.parse(engine.cardShared(JSON.stringify({ op: "create", seed, history: true })));
+      expect(ok, error).toBe(true);
+      expect(world.turn).toBeGreaterThan(0);
+      expect(Object.hasOwn(world.actors, "greek-penelope")).toBe(version >= 352);
+    }
+  });
+
   it.each([324, 325, 326, 339, 340, 351])("loads and creates a world in released engine %s", (version) => {
     const engine = sharedEngine(version);
     const result = JSON.parse(engine.cardShared(JSON.stringify({ op: "create", seed: 17 })));

@@ -218,8 +218,12 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   if (version < 341) separateRopes(content, packs.packs);
   if (version < SOLAR_TEMPLE_SINCE) {
     packs.packs = packs.packs.filter((pack) => pack.id !== "solar-temple");
+  }
+  if (version < SHARED_LOOM_SINCE) {
+    // Opening histories contain actor and custody patches from their own cast.
+    const pin = version < SOLAR_TEMPLE_SINCE ? 321 : 351;
     content.files["v2/card-game/world-history.json"] = JSON.parse(readFileSync(
-      new URL("./card-world-history-rules-321.json", import.meta.url), "utf8",
+      new URL(`./card-world-history-rules-${pin}.json`, import.meta.url), "utf8",
     ));
   }
   if (version < BEATEN_SINCE) unbeaten(packs);

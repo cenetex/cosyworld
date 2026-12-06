@@ -8915,6 +8915,26 @@
             holder: "greek-story-euripides-andromache-first",
             art: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
             seed: "The object Philoctetes asks you to bring to the dispute.",
+            reservedUntil: [
+              {
+                kind: "not",
+                condition: {
+                  kind: "any",
+                  conditions: [
+                    {
+                      kind: "receipt",
+                      choiceId: "greek-story-sophocles-philoctetes-first-answer",
+                      within: 1
+                    },
+                    {
+                      kind: "receipt",
+                      choiceId: "greek-story-sophocles-philoctetes-second-answer",
+                      within: 1
+                    }
+                  ]
+                }
+              }
+            ],
             scattersAboard: true
           },
           "greek-bowstring": {
