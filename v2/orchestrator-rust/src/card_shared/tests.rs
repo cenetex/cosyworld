@@ -90,14 +90,12 @@ fn memory_summaries_require_the_signed_in_members_own_shared_avatar() {
     )
     .unwrap();
     assert_eq!(
-        super::witnessed_dialogue(&state, &headers, &world, "vale").unwrap(),
+        super::memory_evidence(&state, &headers, &world, "vale").unwrap()["placeDialogue"],
         records
     );
-    assert!(super::witnessed_dialogue(&state, &headers, &world, "moth").is_err());
-    assert!(super::witnessed_dialogue(&state, &headers, &other, "vale").is_err());
-    assert!(
-        super::witnessed_dialogue(&state, &axum::http::HeaderMap::new(), &world, "vale").is_err()
-    );
+    assert!(super::memory_evidence(&state, &headers, &world, "moth").is_err());
+    assert!(super::memory_evidence(&state, &headers, &other, "vale").is_err());
+    assert!(super::memory_evidence(&state, &axum::http::HeaderMap::new(), &world, "vale").is_err());
     let mut old = super::full_world::World::create(None).unwrap();
     old.version = "full-card-world/341".into();
     old.claimed[0] = 1;
@@ -119,8 +117,9 @@ fn memory_summaries_require_the_signed_in_members_own_shared_avatar() {
         rusqlite::params![serde_json::to_string(&old).unwrap(), world],
     )
     .unwrap();
-    let recovered = super::witnessed_dialogue(&state, &headers, &world, "vale").unwrap();
-    let lines = recovered["pond"].as_array().unwrap();
+    let recovered = super::memory_evidence(&state, &headers, &world, "vale").unwrap();
+    let lines = recovered["placeDialogue"]["pond"].as_array().unwrap();
+    assert_eq!(recovered["placeMemory"]["pond"][0]["verb"], "talk");
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0]["text"], "Bring the lamp before morning.");
     drop(c);

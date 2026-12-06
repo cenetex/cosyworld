@@ -250,7 +250,7 @@ fn db(state: &AppState) -> Result<rusqlite::Connection> {
     )
 }
 /// Read the held avatar's checkpoint in the same query as its membership.
-pub(crate) fn witnessed_dialogue(
+pub(crate) fn memory_evidence(
     state: &AppState,
     headers: &HeaderMap,
     world: &str,
@@ -263,7 +263,9 @@ pub(crate) fn witnessed_dialogue(
     let (legacy, records): (bool, String) = c
         .query_row(
             "SELECT json_type(c.state, '$.game.placeDialogue') IS NULL,
-                    coalesce(json_extract(c.state, '$.game.placeDialogue'), c.state)
+                    CASE WHEN json_type(c.state, '$.game.placeDialogue') IS NULL THEN c.state
+                         ELSE json_object('placeDialogue', json_extract(c.state, '$.game.placeDialogue'),
+                                          'placeMemory', json_extract(c.state, '$.game.placeMemory')) END
              FROM card_full_checkpoints c JOIN card_members m ON m.world=c.world
              WHERE c.world=?1 AND m.user=?2 AND m.actor=?3",
             rusqlite::params![world, user, seat],
@@ -274,7 +276,10 @@ pub(crate) fn witnessed_dialogue(
         // Run the current reader on a copy. The pinned journal keeps its original rules.
         let checkpoint: full_world::World = serde_json::from_str(&records).map_err(sql_error)?;
         let mut view = engine::reduce(checkpoint.request("view", seat))?;
-        return Ok(view["world"]["placeDialogue"].take());
+        return Ok(
+            json!({"placeDialogue": view["world"]["placeDialogue"].take(),
+                         "placeMemory": view["world"]["placeMemory"].take()}),
+        );
     }
     serde_json::from_str(&records).map_err(sql_error)
 }

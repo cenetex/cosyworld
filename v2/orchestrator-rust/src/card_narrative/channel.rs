@@ -147,7 +147,7 @@ fn authorized(headers: &HeaderMap, expected: Option<&str>) -> bool {
     crate::moderation::moderation_authorized_token(expected, headers)
 }
 
-fn packs() -> &'static Value {
+pub(super) fn packs() -> &'static Value {
     static PACKS: OnceLock<Value> = OnceLock::new();
     PACKS.get_or_init(|| {
         serde_json::from_str(card_assets::text("card-game/packs.json"))
