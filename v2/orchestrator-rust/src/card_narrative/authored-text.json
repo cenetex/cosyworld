@@ -2,6 +2,7 @@
 "generated": "node v2/scripts/build-card-authored-text.mjs",
 "kinds": ["action","events","facts","memories","disclosures"],
 "sources": [
+"v2/card-game/account-reset-storage.mjs",
 "v2/card-game/adaptive-learning.mjs",
 "v2/card-game/arcana.json",
 "v2/card-game/battle-context.mjs",
@@ -85,6 +86,7 @@
 "v2/card-game/scene-cast.mjs",
 "v2/card-game/shared-cast.json",
 "v2/card-game/shared-rules.mjs",
+"v2/card-game/signed-words.mjs",
 "v2/card-game/speech-knowledge.mjs",
 "v2/card-game/speech-occasions.mjs",
 "v2/card-game/station-exits.mjs",

@@ -4291,14 +4291,14 @@ function renderLog(open = $("history-dialog").open) {
   const visibleText = elysiumPortrait.reader(coveredTextReader(world, cardIsCovered));
   const sheet = characterSheet(world, { known: (id) => !cardIsCovered(id), withheldTarot: withheldTarot(), caption: elysiumPortrait.text });
   const inner = innerLifeChain(world, actor, visibleText, (id) => !cardIsCovered(id));
-  const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText);
+  const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText, sharedSession ? sharedWorldId : undefined);
   if (!memoryProse.changed(JSON.stringify([sheet, inner, paragraphs]))) return;
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.tarot;
   const scroll = box.scrollTop;
   box.replaceChildren(
     characterSheetSection(sheet, { viewCard: showItemView, questArt, persona: personaSection(inner) }),
     innerLifeSection(inner),
-    memoriesSection(inner, paragraphs),
+    memoriesSection(inner, paragraphs, () => { memoryProse.close(); renderLog(); }),
   );
   box.scrollTop = scroll;
   if (focused) box.querySelector(`[data-tarot="${focused}"]`)?.focus({ preventScroll: true });

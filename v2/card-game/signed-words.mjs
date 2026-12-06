@@ -70,6 +70,11 @@ export function rememberSigned(response, storage = localStorage) {
   return response;
 }
 
+export function signedMemoryLine({ actorId, text, turn }, storage = localStorage) {
+  const proof = load(storage).get(key("line", actorId, text));
+  return proof?.claims?.turn === turn ? proof : undefined;
+}
+
 export function hasSignedLocalIntroduction(line, revision, storage = localStorage) {
   const map = load(storage);
   const envelope = map.get(key("line", line.actorId, line.text));

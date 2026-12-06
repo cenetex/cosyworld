@@ -124,7 +124,7 @@ try {
       const request = route.request().postDataJSON();
       assert.equal(request.actor, "vale");
       const station = request.places.find(({ id }) => id === "station");
-      assert.doesNotMatch(JSON.stringify(request), /The shore feels quiet|private sentinel/u);
+      assert.doesNotMatch(JSON.stringify(request), /private sentinel/u);
       if (station) assert.match(station.evidence, /asks .+ for the Oil flask/u);
       await route.fulfill({ json: {
         summaries: station ? [{ id: "station", text: recollection }] : [],
@@ -197,7 +197,7 @@ try {
       const memories = dialog.getByRole("region", { name: "Vale's memories" });
       await memories.getByRole("heading", { name: "Memories", exact: true }).waitFor();
       await memories.getByRole("heading", { name: latest.name, exact: true }).first().waitFor();
-      await memories.getByText(latest.lines[0].text).first().waitFor();
+      assert.equal(await memories.getByText(latest.lines[0].text, { exact: true }).count(), 0);
       const written = memories.locator("p").filter({ hasText: recollection });
       await written.waitFor();
       assert.equal(await written.locator("strong").filter({ hasText: "Oil flask" }).count(), 1);
