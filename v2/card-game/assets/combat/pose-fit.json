@@ -667,6 +667,18 @@
     "drop": -0.014,
     "scale": 1
   },
+  "assets/combat/greek-shieldless-guard-attack.webp": {
+    "drop": -0.023,
+    "scale": 1
+  },
+  "assets/combat/greek-shieldless-guard-guard.webp": {
+    "drop": -0.01,
+    "scale": 1
+  },
+  "assets/combat/greek-shieldless-guard-hit.webp": {
+    "drop": -0.038,
+    "scale": 1
+  },
   "assets/combat/greek-guard-royal-spear-attack.webp": {
     "drop": -0.007,
     "scale": 1.204
@@ -738,6 +750,18 @@
   "assets/combat/greek-guard-oedipus-spear-hit.webp": {
     "drop": -0.01,
     "scale": 1.208
+  },
+  "assets/combat/greek-guard-shieldless-spear-attack.webp": {
+    "drop": 0.017,
+    "scale": 1
+  },
+  "assets/combat/greek-guard-shieldless-spear-guard.webp": {
+    "drop": -0.02,
+    "scale": 1
+  },
+  "assets/combat/greek-guard-shieldless-spear-hit.webp": {
+    "drop": -0.011,
+    "scale": 1
   },
   "assets/greek-drama/oedipus-king-attack.png": {
     "drop": -0.043,

@@ -1529,6 +1529,33 @@
       "phone": "assets/combat/greek-guard-royal-spear-hit.webp",
       "phoneHash": "7ca4819139469fbdad5e3a6073277f972720fd2028aa1aa528020e350a43cfd6"
     },
+    "assets/combat/greek-guard-shieldless-spear-attack.webp": {
+      "sourceHash": "abff973df14b9c523754bff1d932478b7539d62dc2feae6659de0e57ca311553",
+      "stage": "assets/combat/greek-guard-shieldless-spear-attack.webp",
+      "stageHash": "abff973df14b9c523754bff1d932478b7539d62dc2feae6659de0e57ca311553",
+      "card": "assets/optimized/card/webp/combat/greek-guard-shieldless-spear-attack.webp",
+      "cardHash": "09356498180c120e037287904e2be84aabafa8db97d95939170fe614d79cc38b",
+      "phone": "assets/optimized/phone/webp/combat/greek-guard-shieldless-spear-attack.webp",
+      "phoneHash": "81d0bf8557711e0ee4fd55b120defe36079581b4a89d523817f6e76ce49b6081"
+    },
+    "assets/combat/greek-guard-shieldless-spear-guard.webp": {
+      "sourceHash": "58827f824687f6ac2069cc4815396030500816da9bc73c330ddcdecd57dea6c4",
+      "stage": "assets/combat/greek-guard-shieldless-spear-guard.webp",
+      "stageHash": "58827f824687f6ac2069cc4815396030500816da9bc73c330ddcdecd57dea6c4",
+      "card": "assets/optimized/card/webp/combat/greek-guard-shieldless-spear-guard.webp",
+      "cardHash": "4eb243a7814eb786305e46e1d2657b5ae6271c614ace889bcd1f0ffb963dac2d",
+      "phone": "assets/optimized/phone/webp/combat/greek-guard-shieldless-spear-guard.webp",
+      "phoneHash": "c1dcfe1f1d78a2ef7b5240329e6e1aed2468a75b5473e99f1c3d78b521faac6d"
+    },
+    "assets/combat/greek-guard-shieldless-spear-hit.webp": {
+      "sourceHash": "d38e278fce128ff62403a122a2265a0c9619115235a93f9a20ba0e2dbd3f6574",
+      "stage": "assets/combat/greek-guard-shieldless-spear-hit.webp",
+      "stageHash": "d38e278fce128ff62403a122a2265a0c9619115235a93f9a20ba0e2dbd3f6574",
+      "card": "assets/optimized/card/webp/combat/greek-guard-shieldless-spear-hit.webp",
+      "cardHash": "27cfafacdf36b99b65b91799ac6ee585e130e940312436902dde5dc1cb943d9e",
+      "phone": "assets/optimized/phone/webp/combat/greek-guard-shieldless-spear-hit.webp",
+      "phoneHash": "96932bcf078d19019d1b923e2839b6f6b0c8bac248937af468ca4af3ded4db0a"
+    },
     "assets/combat/greek-guard-spartan-spear-attack.webp": {
       "sourceHash": "b894b2e0b539299f32f3ff337ad122f5c4eb02fbf9f89adf6c2a31c0e476e452",
       "stage": "assets/combat/greek-guard-spartan-spear-attack.webp",
@@ -2041,6 +2068,33 @@
       "cardHash": "b2a7010aa4ebd9f96bab5cd63df57f6a28079c5cf5baeeef69dffee7f011ff74",
       "phone": "assets/combat/greek-royal-guard-hit.webp",
       "phoneHash": "c3079da57e5217296743fdc57edebb71784011658c4f288e68c8b2bde40b2013"
+    },
+    "assets/combat/greek-shieldless-guard-attack.webp": {
+      "sourceHash": "86cb6fcf503832831650cf588aa00f08bd63f481e3415bc262d67f58b2b0e84d",
+      "stage": "assets/combat/greek-shieldless-guard-attack.webp",
+      "stageHash": "86cb6fcf503832831650cf588aa00f08bd63f481e3415bc262d67f58b2b0e84d",
+      "card": "assets/optimized/card/webp/combat/greek-shieldless-guard-attack.webp",
+      "cardHash": "8ee897f1f92c67587882fad0ff163f2a1419e002db2fe6405c04f62c09cbe7e8",
+      "phone": "assets/optimized/phone/webp/combat/greek-shieldless-guard-attack.webp",
+      "phoneHash": "738a7b910e1ecb5d96da34c2cbe195cadadbee4666ab774a8aac006c75d9a458"
+    },
+    "assets/combat/greek-shieldless-guard-guard.webp": {
+      "sourceHash": "0d55680b133f326b60cdfbef4b1d19bccc98d6a642ba62e9c57c8f82f08bc6c7",
+      "stage": "assets/combat/greek-shieldless-guard-guard.webp",
+      "stageHash": "0d55680b133f326b60cdfbef4b1d19bccc98d6a642ba62e9c57c8f82f08bc6c7",
+      "card": "assets/optimized/card/webp/combat/greek-shieldless-guard-guard.webp",
+      "cardHash": "1579ad68b969bef974de543ddd9b8a65c42f6f2f0a6f97b20e7371994a2cdcbb",
+      "phone": "assets/optimized/phone/webp/combat/greek-shieldless-guard-guard.webp",
+      "phoneHash": "220536825e88ede2907d132f19591c12b21128984363f5e626dbad4e7de9c1ae"
+    },
+    "assets/combat/greek-shieldless-guard-hit.webp": {
+      "sourceHash": "9537dd09b553ab9c264c1594dc793de60c63cdcb6ad96814e726f50706f66f22",
+      "stage": "assets/combat/greek-shieldless-guard-hit.webp",
+      "stageHash": "9537dd09b553ab9c264c1594dc793de60c63cdcb6ad96814e726f50706f66f22",
+      "card": "assets/optimized/card/webp/combat/greek-shieldless-guard-hit.webp",
+      "cardHash": "46d8fec874a3a6641fed3fd592a85e086d2297675f1a5b006e81cd04436effc7",
+      "phone": "assets/optimized/phone/webp/combat/greek-shieldless-guard-hit.webp",
+      "phoneHash": "342c6c351c388d66649b049f071e80a97145dbe76d55ee6ae5d753775175bcb5"
     },
     "assets/combat/greek-shipmaster-attack.webp": {
       "sourceHash": "c342f9175da0b4eb2ec6562e5814f5c1a489a47c8599d63f16e1955d4261770a",
@@ -4606,6 +4660,24 @@
       "cardHash": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8",
       "phone": "assets/greek-drama/guard-royal.webp",
       "phoneHash": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8"
+    },
+    "assets/greek-drama/guard-shieldless-spear.webp": {
+      "sourceHash": "c05712de973480b2565ad8d84938eb817e2e7926753d598b6664ae1b0f2765ca",
+      "stage": "assets/greek-drama/guard-shieldless-spear.webp",
+      "stageHash": "c05712de973480b2565ad8d84938eb817e2e7926753d598b6664ae1b0f2765ca",
+      "card": "assets/optimized/card/webp/greek-drama/guard-shieldless-spear.webp",
+      "cardHash": "07668d48faf16e797fada7bb45ac90263513de9448b569799df19c4d0f4c02d2",
+      "phone": "assets/optimized/phone/webp/greek-drama/guard-shieldless-spear.webp",
+      "phoneHash": "eeba93296c93bce572c237644ecf1eae1279121a8c89c3ead51c258cfa35b3ef"
+    },
+    "assets/greek-drama/guard-shieldless.webp": {
+      "sourceHash": "234704646cbe9695bda043cd1135d57b5f5ff6c87fbe86d05b435c5d519b8701",
+      "stage": "assets/greek-drama/guard-shieldless.webp",
+      "stageHash": "234704646cbe9695bda043cd1135d57b5f5ff6c87fbe86d05b435c5d519b8701",
+      "card": "assets/optimized/card/webp/greek-drama/guard-shieldless.webp",
+      "cardHash": "95c998e52d810497830ce9d57736fbe0da3714678bdaf9f844e01e0d6ea6f6b8",
+      "phone": "assets/optimized/phone/webp/greek-drama/guard-shieldless.webp",
+      "phoneHash": "042e4aee866844d61c8b170c092484620da66e041ae9b8dc717727c93c56e6b9"
     },
     "assets/greek-drama/guard-spartan-spear.webp": {
       "sourceHash": "9cc2df3259bf027a76b1dcb2a56c47a92072e1a50431505b8d1683b903b663ae",
@@ -7648,6 +7720,60 @@
       "cardHash": "b1c6e0b5b307136e7e599bc6cbf462947b55cc8c6eecdf8bd2890920b753bda7",
       "phone": "assets/optimized/phone/webp/greek-drama/scythian-crag-fork.webp",
       "phoneHash": "2d51c0d824d81ef0b79fde4a56f788f0b4d7d3d8f1cad7c999ecbd57443bbfc5"
+    },
+    "assets/greek-drama/shield-argive.webp": {
+      "sourceHash": "d59210bac9fd70b1b9453ccc51359aa6e279e15dace156507c22881e56cc7a80",
+      "stage": "assets/greek-drama/shield-argive.webp",
+      "stageHash": "d59210bac9fd70b1b9453ccc51359aa6e279e15dace156507c22881e56cc7a80",
+      "card": "assets/optimized/card/webp/greek-drama/shield-argive.webp",
+      "cardHash": "3322417615a182a417f287677fa4fc75aa812231790420f1ec091903dfc0fa68",
+      "phone": "assets/optimized/phone/webp/greek-drama/shield-argive.webp",
+      "phoneHash": "31b31f732abcf469b801f55e5ddd5b2ae4296ad57d7c5abfa49555884e52401e"
+    },
+    "assets/greek-drama/shield-attic.webp": {
+      "sourceHash": "e9af55add1f98d0654278b211a86152f5f3f7f3360089561764296999d06edce",
+      "stage": "assets/greek-drama/shield-attic.webp",
+      "stageHash": "e9af55add1f98d0654278b211a86152f5f3f7f3360089561764296999d06edce",
+      "card": "assets/optimized/card/webp/greek-drama/shield-attic.webp",
+      "cardHash": "fab1ec6af0c31e0475152ae278ac80db14fc9aee452ffebf2ff19680a436775a",
+      "phone": "assets/optimized/phone/webp/greek-drama/shield-attic.webp",
+      "phoneHash": "fb9949c5fcf13f6a152170f2c3aca721b4bab7335ee930ab3f9941299a93bb07"
+    },
+    "assets/greek-drama/shield-oedipus.webp": {
+      "sourceHash": "863dcfbacf4cf1284b88cc7c9bfc45148c39493912379e1f2fd0d8f7dc35d25d",
+      "stage": "assets/greek-drama/shield-oedipus.webp",
+      "stageHash": "863dcfbacf4cf1284b88cc7c9bfc45148c39493912379e1f2fd0d8f7dc35d25d",
+      "card": "assets/optimized/card/webp/greek-drama/shield-oedipus.webp",
+      "cardHash": "64ff6b2d69106e4ad1936f226bcfe5ae62b93455abc836fd5266df47dd117d65",
+      "phone": "assets/optimized/phone/webp/greek-drama/shield-oedipus.webp",
+      "phoneHash": "384e6233e46cf0ae65c5cc7649e809ac16f8c3164fc3a6a302583683372d4ea8"
+    },
+    "assets/greek-drama/shield-royal.webp": {
+      "sourceHash": "c1fcdcff1405ae5100e73ac74b560bae776e113cd4a008861ccab9b467b21aae",
+      "stage": "assets/greek-drama/shield-royal.webp",
+      "stageHash": "c1fcdcff1405ae5100e73ac74b560bae776e113cd4a008861ccab9b467b21aae",
+      "card": "assets/optimized/card/webp/greek-drama/shield-royal.webp",
+      "cardHash": "ddeafbe8f8c01c93a7909401c1f1b1fa0b9802fd9945615d1986aa1b21077dc6",
+      "phone": "assets/optimized/phone/webp/greek-drama/shield-royal.webp",
+      "phoneHash": "42a5526651d2d79bcc2007f7c4e222b5601652f0e3cbc775f14a19fef5c04e40"
+    },
+    "assets/greek-drama/shield-spartan.webp": {
+      "sourceHash": "0a60b04e1c1ba3386351ba2afee1b1c7f40f21baf691a5e48f14ee0bada454e6",
+      "stage": "assets/greek-drama/shield-spartan.webp",
+      "stageHash": "0a60b04e1c1ba3386351ba2afee1b1c7f40f21baf691a5e48f14ee0bada454e6",
+      "card": "assets/optimized/card/webp/greek-drama/shield-spartan.webp",
+      "cardHash": "aa454f73bfed00671094986366b1bdc516dd016f9cc0572bcc3ba3db875a652c",
+      "phone": "assets/optimized/phone/webp/greek-drama/shield-spartan.webp",
+      "phoneHash": "70045d0dfca977b525eddd558d7978a7255f59a4c1452a2f4b4001ea076cde81"
+    },
+    "assets/greek-drama/shield-theban.webp": {
+      "sourceHash": "24ed1d240c3f88c7beadaf197e3451e9f40b92042247d62eedb8f4a701825942",
+      "stage": "assets/greek-drama/shield-theban.webp",
+      "stageHash": "24ed1d240c3f88c7beadaf197e3451e9f40b92042247d62eedb8f4a701825942",
+      "card": "assets/optimized/card/webp/greek-drama/shield-theban.webp",
+      "cardHash": "ddc8f88318f7cdfb8a611af1f81e44103a7da3f592f8e189ec2ce6c8739bad1e",
+      "phone": "assets/optimized/phone/webp/greek-drama/shield-theban.webp",
+      "phoneHash": "915699a4abf844fb77b277c2a6aa24544aacd1bd726b40e59de5570ffd6c30d8"
     },
     "assets/greek-drama/ship-card.webp": {
       "sourceHash": "c7789a3163cbd45ac8cc9fccda27591f58d66c23dafb19e768545b68707fcd06",
@@ -10708,6 +10834,15 @@
       "cardHash": "b1bb1a82c7b5c3e1874cd5c44dd2416ca67f613d6d7f51da79543556dbd8a48c",
       "phone": "assets/optimized/phone/webp/sleep/residents/greek-quay-host-sleeping.webp",
       "phoneHash": "d6f92fac7eeac923f7f5521876036fcfe8352b668fa711595f4a948e6bbed5b1"
+    },
+    "assets/sleep/residents/greek-shieldless-guard-sleeping.webp": {
+      "sourceHash": "0473133a44f7b941365528e368c3c0770a470b52983ed32f583f298eb03985d5",
+      "stage": "assets/sleep/residents/greek-shieldless-guard-sleeping.webp",
+      "stageHash": "0473133a44f7b941365528e368c3c0770a470b52983ed32f583f298eb03985d5",
+      "card": "assets/optimized/card/webp/sleep/residents/greek-shieldless-guard-sleeping.webp",
+      "cardHash": "f8aef50abb6278e6085db3b9ad432b7b35e45affb33c94b610c8282bbd10012c",
+      "phone": "assets/optimized/phone/webp/sleep/residents/greek-shieldless-guard-sleeping.webp",
+      "phoneHash": "0da18e2ef1dfb8ac3d1d3cbca4d1c3cffaf88ab46dbbc25a87f7fee8b6b22853"
     },
     "assets/sleep/residents/greek-shipmaster-sleeping.webp": {
       "sourceHash": "c9ef78465269e1cdee946594746a93e3de4e6ec35062df23e9ce232b0aaed790",
