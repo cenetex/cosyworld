@@ -1,5 +1,5 @@
 import { isLegacyElysiumLine } from "./elysium-models.mjs";
-import { nativeDisclosure } from "./knowledge.mjs";
+import { nativeDisclosure, safeId } from "./knowledge.mjs";
 import { validLearning } from "./learning.mjs";
 import { isArcanum } from "./world/arcana-record.mjs";
 import baseProfiles from "./entity-profiles.json" with { type: "json" };
@@ -40,6 +40,18 @@ function mentionsOf(entry) {
   return [...new Set(ids)].filter((id) => profiles[id] && id !== entry.locationId).slice(0, MENTION_LIMIT);
 }
 
+// A saved marker can name a clue only when the recorded fact supports it.
+function disclosureOf(world, entry, audience) {
+  const id = entry.disclosedFactId;
+  const fact = safeId(id) && world.knowledge?.facts?.[id];
+  if (!fact) return null;
+  if (!entry.generated) return fact.text === entry.text ? id : null;
+  return audience.some((actor) => {
+    const memory = world.knowledge.known?.[actor]?.[id];
+    return memory?.kind === "heard" && memory.teller === entry.actorId && memory.learnedTurn === entry.turn;
+  }) ? id : null;
+}
+
 // Keep the audience at the time words were spoken. A disclosure can be
 // private even when other characters appear in the room's cast.
 function rememberDialogue(world, entry, places, recoverShared = false) {
@@ -61,6 +73,8 @@ function rememberDialogue(world, entry, places, recoverShared = false) {
     seq: entry.seq, turn: entry.turn, actorId: entry.actorId, text: entry.text,
     generated: !!entry.generated, witnesses: [...new Set(hearers)].slice(0, WITNESS_LIMIT),
   };
+  const factId = disclosureOf(world, entry, line.witnesses);
+  if (factId) line.disclosedFactId = factId;
   if (!validDialogue(world, line)) return;
   const records = (places[entry.locationId] ??= []);
   if (records.some((r) => r.seq === entry.seq)) return;
@@ -80,12 +94,13 @@ export function witnessedDialogue(world, actor) {
   const places = world.placeDialogue ?? dialogueFromLog(world);
   return Object.entries(places).flatMap(([place, records]) =>
     records.filter((line) => line.witnesses.includes(actor))
-      .map(({ witnesses, ...line }) => ({ ...line, place })));
+      .map((line) => ({ ...line, place, kind: "dialogue", witnesses: [actor] })));
 }
 
 function validDialogue(world, line) {
   return line && typeof line === "object" &&
-    Object.keys(line).length === 6 &&
+    Object.keys(line).length === (line.disclosedFactId === undefined ? 6 : 7) &&
+    (line.disclosedFactId === undefined || safeId(line.disclosedFactId)) &&
     profiles[line.actorId]?.kind === "avatar" && typeof line.generated === "boolean" &&
     Number.isSafeInteger(line.seq) && line.seq > 0 && line.seq <= world.eventSeq &&
     Number.isSafeInteger(line.turn) && line.turn >= 0 && line.turn <= world.turn &&
