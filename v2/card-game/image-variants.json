@@ -3914,6 +3914,15 @@
       "phone": "assets/optimized/phone/webp/greek-drama/ajax-camp-night.webp",
       "phoneHash": "3b2caa4015a2a9276cfaf1625e1a938dd651734f1faad5a00a292711846b4474"
     },
+    "assets/greek-drama/ajax-cloth.png": {
+      "sourceHash": "90f2a1f3f3784ee4735b22fb040c68eb94c98f59e80a190e503400ab1b275243",
+      "stage": "assets/optimized/stage/png/greek-drama/ajax-cloth.webp",
+      "stageHash": "4dc57c0256376f96d5eda4ec695f3d43e53c8257011f640aac236a3af3d6b587",
+      "card": "assets/optimized/card/png/greek-drama/ajax-cloth.webp",
+      "cardHash": "f18289df9ccedc2cad3c7eeb3ac2cd210c676d7532f2eb7f097b48ae57379dd9",
+      "phone": "assets/optimized/phone/png/greek-drama/ajax-cloth.webp",
+      "phoneHash": "cf4f8432265ad0d8b44ed8c7e02ae98247fc8c079c3fdc35b24772b691c73a97"
+    },
     "assets/greek-drama/ajax-landing-ship-at-berth-night.webp": {
       "sourceHash": "0f671427cbde32fc72935975f343c827f8ad90aea4155eeff6a1f556dd5a2a0f",
       "stage": "assets/greek-drama/ajax-landing-ship-at-berth-night.webp",

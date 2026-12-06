@@ -318,7 +318,9 @@ describe("the world of the Greek plays", () => {
     if (PACK_DEF.avatars[second].home !== place) start.actors[second].place = place;
     expect(start.actors[first].place).toBe(place);
     expect(start.actors[second].place).toBe(place);
-    if (item) expect(objectStart(item)).not.toBe(place);
+    const made = item && playObject(item) && PACK_DEF.items[item].locked;
+    if (made) expect(start.usedUp).toContain(item);
+    else if (item) expect(objectStart(item)).not.toBe(place);
     else
       for (const outcome of outcomes)
         expect(canSupply(start, outcome.id)).toBe(false);
@@ -331,7 +333,7 @@ describe("the world of the Greek plays", () => {
       heard = endWar(heard, warOf(factions));
     const prepared = !item
       ? heard
-      : playObject(item)
+      : playObject(item) && !made
         ? playGreek(heard, "take", { item })
         : handOver(structuredClone(heard), item);
     for (const outcome of outcomes) {
@@ -410,7 +412,7 @@ describe("the world of the Greek plays", () => {
       } else if (
         itemEffect.kind === "retire_item" &&
         (!playObject(item) ||
-          PACK_DEF.items[item]?.home ||
+          (PACK_DEF.items[item]?.home && !made) ||
           PACK_DEF.items[item]?.type)
       ) {
         expect(itemEffect.forGood).toBeUndefined();

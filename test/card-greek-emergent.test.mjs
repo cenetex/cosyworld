@@ -14,7 +14,7 @@ import {
 } from "./helpers/open-door.mjs";
 import { greekTravelTargets } from "./helpers/greek-travel.mjs";
 import { findPerson } from "./helpers/find-person.mjs";
-import { clearGreekGates } from "./helpers/greek-gate.mjs";
+import { clearGreekGates, standAside } from "./helpers/greek-gate.mjs";
 import "./helpers/still-cast.mjs";
 
 const PACK = "greek-drama";
@@ -154,6 +154,7 @@ describe("ordinary hospitality across Attica", () => {
     };
     const walk = (actor, to) => {
       for (const target of greekTravelTargets(world.actors[actor].place, to)) {
+        standAside(world, "move", { target }, actor);
         for (let i = 0; i < 48 && !actions(actor).some((a) => a.kind === "move" && a.target === target); i++)
           act(actor, "wait", { sleep: undefined, guards: undefined });
         act(actor, "move", { target });

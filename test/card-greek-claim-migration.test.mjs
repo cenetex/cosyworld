@@ -39,8 +39,10 @@ it.each(migrations)(
     t.s.actors.vale.place = place;
     t.s.actors.vale.visited.push(place);
     t.talk(`${episode}-first`);
-    if (work === "ion")
+    if (work === "ion") {
+      t.s.usedUp = t.s.usedUp.filter((id) => id !== `${episode}-object`);
       t.take(`${episode}-object`).give(`${episode}-object`, `${episode}-${answer}`);
+    }
     else t.act("talk", { target: `${episode}-${answer}` });
     const line = recapLines(t.s, packDefinition(PACK), recap(episode))[0][1];
 

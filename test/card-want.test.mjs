@@ -223,7 +223,7 @@ describe("one want per avatar", () => {
     const api = wantAPI(s);
     const still = Object.keys(packPeople).filter(
       (id) => entityActive(s, id) && !api.wanders(id) && !humanAvatarIds.includes(id) &&
-        api.reachable(id).length === 0,
+        !packPeople[id].watchItem && api.reachable(id).length === 0,
     );
     const holderOf = (c) => api.rootHolder(c.slice("item:".length));
     const wanted = still.flatMap((id) =>
