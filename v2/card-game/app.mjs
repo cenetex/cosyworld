@@ -1,3 +1,4 @@
+import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder, tableType } from "./mystery-view.mjs";
 import { playerGraveArt } from "./player-fate-art.mjs";
@@ -592,7 +593,7 @@ const handCard = (id) =>
 const CARD_BACK = "./assets/card-back.webp";
 const cardBack = (id) => isLockedBox(world, id) ? LOCKED_BACK : CARD_BACK;
 const visibleText = (text, line) => elysiumPortrait.text(coveredText(world, text, cardIsClosed, line));
-const displayName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? nameOf(id);
+const displayName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const voidSpeaker = (id) => id && !cardIsCovered(id) && elysiumPortrait.name(id);
 const cardColours = (ids) =>
   ids.map((id) => ({
@@ -3506,6 +3507,13 @@ function renderScene() {
       void transformPortrait(image, previous, {
         reduced: reducedMotion.matches,
       });
+    const threshold = solarForm(view, id)?.threshold;
+    if (threshold && !figure.dataset.solarThreshold && !sleeping && !reviewing)
+      void transformPortrait(image, imageUrl(`./${threshold}`), {
+        reduced: reducedMotion.matches,
+      });
+    if (threshold) figure.dataset.solarThreshold = "true";
+    else delete figure.dataset.solarThreshold;
     image.dataset.source = actor.cutout;
     image.dataset.flip = String(flipStagePortrait(actor.cutout, actor.facing));
     figure.dataset.flip = image.dataset.flip;

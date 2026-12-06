@@ -12014,6 +12014,510 @@
       "phone": "assets/optimized/phone/webp/solar-temple/ledger-arcade.webp",
       "phoneHash": "954f40517ffea81b126a877c2288a41af83719c971bdd8374400a1005f27eb69"
     },
+    "assets/solar-temple/midsummer/chamuel-brace.webp": {
+      "sourceHash": "f8f5f746a0f419cabb8d2fcd2983b6925e45378590ce547c5d62176ba1faa82f",
+      "stage": "assets/solar-temple/midsummer/chamuel-brace.webp",
+      "stageHash": "f8f5f746a0f419cabb8d2fcd2983b6925e45378590ce547c5d62176ba1faa82f",
+      "card": "assets/solar-temple/midsummer/chamuel-brace.webp",
+      "cardHash": "f8f5f746a0f419cabb8d2fcd2983b6925e45378590ce547c5d62176ba1faa82f",
+      "phone": "assets/solar-temple/midsummer/chamuel-brace.webp",
+      "phoneHash": "f8f5f746a0f419cabb8d2fcd2983b6925e45378590ce547c5d62176ba1faa82f"
+    },
+    "assets/solar-temple/midsummer/chamuel-happy.webp": {
+      "sourceHash": "965f0c018094fb2f338e276f72c9320443519ce315b6606da2899f8a75b7c57e",
+      "stage": "assets/solar-temple/midsummer/chamuel-happy.webp",
+      "stageHash": "965f0c018094fb2f338e276f72c9320443519ce315b6606da2899f8a75b7c57e",
+      "card": "assets/solar-temple/midsummer/chamuel-happy.webp",
+      "cardHash": "965f0c018094fb2f338e276f72c9320443519ce315b6606da2899f8a75b7c57e",
+      "phone": "assets/solar-temple/midsummer/chamuel-happy.webp",
+      "phoneHash": "965f0c018094fb2f338e276f72c9320443519ce315b6606da2899f8a75b7c57e"
+    },
+    "assets/solar-temple/midsummer/chamuel-hit.webp": {
+      "sourceHash": "ce4863f48d4b7defc90ee39a772a9ca8ff9045db0345c189726d95f617f53bfb",
+      "stage": "assets/solar-temple/midsummer/chamuel-hit.webp",
+      "stageHash": "ce4863f48d4b7defc90ee39a772a9ca8ff9045db0345c189726d95f617f53bfb",
+      "card": "assets/solar-temple/midsummer/chamuel-hit.webp",
+      "cardHash": "ce4863f48d4b7defc90ee39a772a9ca8ff9045db0345c189726d95f617f53bfb",
+      "phone": "assets/solar-temple/midsummer/chamuel-hit.webp",
+      "phoneHash": "ce4863f48d4b7defc90ee39a772a9ca8ff9045db0345c189726d95f617f53bfb"
+    },
+    "assets/solar-temple/midsummer/chamuel-sad.webp": {
+      "sourceHash": "95c7a9fb803c1d5641d967c8b43c9516394e7dcc22ce2a8b2a6de77fcf994662",
+      "stage": "assets/solar-temple/midsummer/chamuel-sad.webp",
+      "stageHash": "95c7a9fb803c1d5641d967c8b43c9516394e7dcc22ce2a8b2a6de77fcf994662",
+      "card": "assets/solar-temple/midsummer/chamuel-sad.webp",
+      "cardHash": "95c7a9fb803c1d5641d967c8b43c9516394e7dcc22ce2a8b2a6de77fcf994662",
+      "phone": "assets/solar-temple/midsummer/chamuel-sad.webp",
+      "phoneHash": "95c7a9fb803c1d5641d967c8b43c9516394e7dcc22ce2a8b2a6de77fcf994662"
+    },
+    "assets/solar-temple/midsummer/chamuel-sleep.webp": {
+      "sourceHash": "d07e14f7dce00366641be248ac8a0fab321b5f45d61dbddc91badad83b93bf7f",
+      "stage": "assets/solar-temple/midsummer/chamuel-sleep.webp",
+      "stageHash": "d07e14f7dce00366641be248ac8a0fab321b5f45d61dbddc91badad83b93bf7f",
+      "card": "assets/solar-temple/midsummer/chamuel-sleep.webp",
+      "cardHash": "d07e14f7dce00366641be248ac8a0fab321b5f45d61dbddc91badad83b93bf7f",
+      "phone": "assets/solar-temple/midsummer/chamuel-sleep.webp",
+      "phoneHash": "d07e14f7dce00366641be248ac8a0fab321b5f45d61dbddc91badad83b93bf7f"
+    },
+    "assets/solar-temple/midsummer/chamuel-strike.webp": {
+      "sourceHash": "622262a9507033a00c26746fb82eae453b5284e9367174dd25959a12ae0562ed",
+      "stage": "assets/solar-temple/midsummer/chamuel-strike.webp",
+      "stageHash": "622262a9507033a00c26746fb82eae453b5284e9367174dd25959a12ae0562ed",
+      "card": "assets/solar-temple/midsummer/chamuel-strike.webp",
+      "cardHash": "622262a9507033a00c26746fb82eae453b5284e9367174dd25959a12ae0562ed",
+      "phone": "assets/solar-temple/midsummer/chamuel-strike.webp",
+      "phoneHash": "622262a9507033a00c26746fb82eae453b5284e9367174dd25959a12ae0562ed"
+    },
+    "assets/solar-temple/midsummer/chamuel.webp": {
+      "sourceHash": "6309aad05bba0f6881d98d728e952119258f791a016cf45c9af80157cb05e162",
+      "stage": "assets/solar-temple/midsummer/chamuel.webp",
+      "stageHash": "6309aad05bba0f6881d98d728e952119258f791a016cf45c9af80157cb05e162",
+      "card": "assets/optimized/card/webp/solar-temple/midsummer/chamuel.webp",
+      "cardHash": "f46d5e4865f6430b620fcc02f383c4a5b26712019b442096abf99703a24033b0",
+      "phone": "assets/solar-temple/midsummer/chamuel.webp",
+      "phoneHash": "6309aad05bba0f6881d98d728e952119258f791a016cf45c9af80157cb05e162"
+    },
+    "assets/solar-temple/midsummer/demetrius-brace.webp": {
+      "sourceHash": "fc95d06f0475b16f878c5dd9f7113c942fcd08e79262fc90e286157dc0524548",
+      "stage": "assets/solar-temple/midsummer/demetrius-brace.webp",
+      "stageHash": "fc95d06f0475b16f878c5dd9f7113c942fcd08e79262fc90e286157dc0524548",
+      "card": "assets/solar-temple/midsummer/demetrius-brace.webp",
+      "cardHash": "fc95d06f0475b16f878c5dd9f7113c942fcd08e79262fc90e286157dc0524548",
+      "phone": "assets/solar-temple/midsummer/demetrius-brace.webp",
+      "phoneHash": "fc95d06f0475b16f878c5dd9f7113c942fcd08e79262fc90e286157dc0524548"
+    },
+    "assets/solar-temple/midsummer/demetrius-happy.webp": {
+      "sourceHash": "8331d839f528c374e6486c4a4b60dc4e03f0caa2edce2136bad8924f35227a4d",
+      "stage": "assets/solar-temple/midsummer/demetrius-happy.webp",
+      "stageHash": "8331d839f528c374e6486c4a4b60dc4e03f0caa2edce2136bad8924f35227a4d",
+      "card": "assets/solar-temple/midsummer/demetrius-happy.webp",
+      "cardHash": "8331d839f528c374e6486c4a4b60dc4e03f0caa2edce2136bad8924f35227a4d",
+      "phone": "assets/solar-temple/midsummer/demetrius-happy.webp",
+      "phoneHash": "8331d839f528c374e6486c4a4b60dc4e03f0caa2edce2136bad8924f35227a4d"
+    },
+    "assets/solar-temple/midsummer/demetrius-hit.webp": {
+      "sourceHash": "48371cb5f07e815f11d25528576f12824c149001f16d528fc09f7b9f93221a8f",
+      "stage": "assets/solar-temple/midsummer/demetrius-hit.webp",
+      "stageHash": "48371cb5f07e815f11d25528576f12824c149001f16d528fc09f7b9f93221a8f",
+      "card": "assets/solar-temple/midsummer/demetrius-hit.webp",
+      "cardHash": "48371cb5f07e815f11d25528576f12824c149001f16d528fc09f7b9f93221a8f",
+      "phone": "assets/solar-temple/midsummer/demetrius-hit.webp",
+      "phoneHash": "48371cb5f07e815f11d25528576f12824c149001f16d528fc09f7b9f93221a8f"
+    },
+    "assets/solar-temple/midsummer/demetrius-sad.webp": {
+      "sourceHash": "994c7d1a45413f110d6d7f6b62bba36f050b47b5ab85e13e0f122f3d0bfb3ec9",
+      "stage": "assets/solar-temple/midsummer/demetrius-sad.webp",
+      "stageHash": "994c7d1a45413f110d6d7f6b62bba36f050b47b5ab85e13e0f122f3d0bfb3ec9",
+      "card": "assets/solar-temple/midsummer/demetrius-sad.webp",
+      "cardHash": "994c7d1a45413f110d6d7f6b62bba36f050b47b5ab85e13e0f122f3d0bfb3ec9",
+      "phone": "assets/solar-temple/midsummer/demetrius-sad.webp",
+      "phoneHash": "994c7d1a45413f110d6d7f6b62bba36f050b47b5ab85e13e0f122f3d0bfb3ec9"
+    },
+    "assets/solar-temple/midsummer/demetrius-sleep.webp": {
+      "sourceHash": "cab9dfc6f2c37538f3a64d123918c66b074699923d5a63d1664b3e6f3655f3fe",
+      "stage": "assets/solar-temple/midsummer/demetrius-sleep.webp",
+      "stageHash": "cab9dfc6f2c37538f3a64d123918c66b074699923d5a63d1664b3e6f3655f3fe",
+      "card": "assets/solar-temple/midsummer/demetrius-sleep.webp",
+      "cardHash": "cab9dfc6f2c37538f3a64d123918c66b074699923d5a63d1664b3e6f3655f3fe",
+      "phone": "assets/solar-temple/midsummer/demetrius-sleep.webp",
+      "phoneHash": "cab9dfc6f2c37538f3a64d123918c66b074699923d5a63d1664b3e6f3655f3fe"
+    },
+    "assets/solar-temple/midsummer/demetrius-strike.webp": {
+      "sourceHash": "04d691be4ca492d74bd2e0bd6988d0ce27faa42ca88f63f1b1d441dd06a837b3",
+      "stage": "assets/solar-temple/midsummer/demetrius-strike.webp",
+      "stageHash": "04d691be4ca492d74bd2e0bd6988d0ce27faa42ca88f63f1b1d441dd06a837b3",
+      "card": "assets/solar-temple/midsummer/demetrius-strike.webp",
+      "cardHash": "04d691be4ca492d74bd2e0bd6988d0ce27faa42ca88f63f1b1d441dd06a837b3",
+      "phone": "assets/solar-temple/midsummer/demetrius-strike.webp",
+      "phoneHash": "04d691be4ca492d74bd2e0bd6988d0ce27faa42ca88f63f1b1d441dd06a837b3"
+    },
+    "assets/solar-temple/midsummer/demetrius.webp": {
+      "sourceHash": "dcad585c0c9f0c642d8b210cb644459d1bdf7557564190f8101f5095a4f0a226",
+      "stage": "assets/solar-temple/midsummer/demetrius.webp",
+      "stageHash": "dcad585c0c9f0c642d8b210cb644459d1bdf7557564190f8101f5095a4f0a226",
+      "card": "assets/optimized/card/webp/solar-temple/midsummer/demetrius.webp",
+      "cardHash": "9e29047df74e6042d32b43363180e3d4eb1eac7ad1608e58650698a5c6edba21",
+      "phone": "assets/solar-temple/midsummer/demetrius.webp",
+      "phoneHash": "dcad585c0c9f0c642d8b210cb644459d1bdf7557564190f8101f5095a4f0a226"
+    },
+    "assets/solar-temple/midsummer/flit-brace.webp": {
+      "sourceHash": "261a98e09caf96fa98f39d30def8f3c89a3e59ac8b49ffd8fe0f09b992692be1",
+      "stage": "assets/solar-temple/midsummer/flit-brace.webp",
+      "stageHash": "261a98e09caf96fa98f39d30def8f3c89a3e59ac8b49ffd8fe0f09b992692be1",
+      "card": "assets/solar-temple/midsummer/flit-brace.webp",
+      "cardHash": "261a98e09caf96fa98f39d30def8f3c89a3e59ac8b49ffd8fe0f09b992692be1",
+      "phone": "assets/solar-temple/midsummer/flit-brace.webp",
+      "phoneHash": "261a98e09caf96fa98f39d30def8f3c89a3e59ac8b49ffd8fe0f09b992692be1"
+    },
+    "assets/solar-temple/midsummer/flit-happy.webp": {
+      "sourceHash": "1ad24ff9281ff47b3e44f009eaef1e61f456bb28a4c85f4cf405c02c031d36ca",
+      "stage": "assets/solar-temple/midsummer/flit-happy.webp",
+      "stageHash": "1ad24ff9281ff47b3e44f009eaef1e61f456bb28a4c85f4cf405c02c031d36ca",
+      "card": "assets/solar-temple/midsummer/flit-happy.webp",
+      "cardHash": "1ad24ff9281ff47b3e44f009eaef1e61f456bb28a4c85f4cf405c02c031d36ca",
+      "phone": "assets/solar-temple/midsummer/flit-happy.webp",
+      "phoneHash": "1ad24ff9281ff47b3e44f009eaef1e61f456bb28a4c85f4cf405c02c031d36ca"
+    },
+    "assets/solar-temple/midsummer/flit-hit.webp": {
+      "sourceHash": "346e3698b72346d338dff43fe1899fbf54c74b48fdaa0fca12d2633408466fb8",
+      "stage": "assets/solar-temple/midsummer/flit-hit.webp",
+      "stageHash": "346e3698b72346d338dff43fe1899fbf54c74b48fdaa0fca12d2633408466fb8",
+      "card": "assets/solar-temple/midsummer/flit-hit.webp",
+      "cardHash": "346e3698b72346d338dff43fe1899fbf54c74b48fdaa0fca12d2633408466fb8",
+      "phone": "assets/solar-temple/midsummer/flit-hit.webp",
+      "phoneHash": "346e3698b72346d338dff43fe1899fbf54c74b48fdaa0fca12d2633408466fb8"
+    },
+    "assets/solar-temple/midsummer/flit-sad.webp": {
+      "sourceHash": "b3f41bb953d998aa9db83c6b3878b9da0fe9915ad3eb74fd101407d366d06ec5",
+      "stage": "assets/solar-temple/midsummer/flit-sad.webp",
+      "stageHash": "b3f41bb953d998aa9db83c6b3878b9da0fe9915ad3eb74fd101407d366d06ec5",
+      "card": "assets/solar-temple/midsummer/flit-sad.webp",
+      "cardHash": "b3f41bb953d998aa9db83c6b3878b9da0fe9915ad3eb74fd101407d366d06ec5",
+      "phone": "assets/solar-temple/midsummer/flit-sad.webp",
+      "phoneHash": "b3f41bb953d998aa9db83c6b3878b9da0fe9915ad3eb74fd101407d366d06ec5"
+    },
+    "assets/solar-temple/midsummer/flit-sleep.webp": {
+      "sourceHash": "324df1d0f749f377054e8342843bdc1245c1f0ccb36b52a13e12ba1c727f33de",
+      "stage": "assets/solar-temple/midsummer/flit-sleep.webp",
+      "stageHash": "324df1d0f749f377054e8342843bdc1245c1f0ccb36b52a13e12ba1c727f33de",
+      "card": "assets/solar-temple/midsummer/flit-sleep.webp",
+      "cardHash": "324df1d0f749f377054e8342843bdc1245c1f0ccb36b52a13e12ba1c727f33de",
+      "phone": "assets/solar-temple/midsummer/flit-sleep.webp",
+      "phoneHash": "324df1d0f749f377054e8342843bdc1245c1f0ccb36b52a13e12ba1c727f33de"
+    },
+    "assets/solar-temple/midsummer/flit-strike.webp": {
+      "sourceHash": "40a36522a50efdbaf0dff0652295f985a1896f45f5af11c21c76ebc743019cda",
+      "stage": "assets/solar-temple/midsummer/flit-strike.webp",
+      "stageHash": "40a36522a50efdbaf0dff0652295f985a1896f45f5af11c21c76ebc743019cda",
+      "card": "assets/solar-temple/midsummer/flit-strike.webp",
+      "cardHash": "40a36522a50efdbaf0dff0652295f985a1896f45f5af11c21c76ebc743019cda",
+      "phone": "assets/solar-temple/midsummer/flit-strike.webp",
+      "phoneHash": "40a36522a50efdbaf0dff0652295f985a1896f45f5af11c21c76ebc743019cda"
+    },
+    "assets/solar-temple/midsummer/flit.webp": {
+      "sourceHash": "3996588a5d601db454cf75167968b05abd35687d12641f7f0d165c160dad248f",
+      "stage": "assets/solar-temple/midsummer/flit.webp",
+      "stageHash": "3996588a5d601db454cf75167968b05abd35687d12641f7f0d165c160dad248f",
+      "card": "assets/optimized/card/webp/solar-temple/midsummer/flit.webp",
+      "cardHash": "1a80af2b557d79d5bc843d7e43c81b6bed199d4e4e3121e0b6f38ca8ee9b5fc3",
+      "phone": "assets/solar-temple/midsummer/flit.webp",
+      "phoneHash": "3996588a5d601db454cf75167968b05abd35687d12641f7f0d165c160dad248f"
+    },
+    "assets/solar-temple/midsummer/helen-brace.webp": {
+      "sourceHash": "52da5efc503cef8b38aa89293f94d9bed6c52f1e0c58cb6e3ee3e5cd423fc54e",
+      "stage": "assets/solar-temple/midsummer/helen-brace.webp",
+      "stageHash": "52da5efc503cef8b38aa89293f94d9bed6c52f1e0c58cb6e3ee3e5cd423fc54e",
+      "card": "assets/solar-temple/midsummer/helen-brace.webp",
+      "cardHash": "52da5efc503cef8b38aa89293f94d9bed6c52f1e0c58cb6e3ee3e5cd423fc54e",
+      "phone": "assets/solar-temple/midsummer/helen-brace.webp",
+      "phoneHash": "52da5efc503cef8b38aa89293f94d9bed6c52f1e0c58cb6e3ee3e5cd423fc54e"
+    },
+    "assets/solar-temple/midsummer/helen-happy.webp": {
+      "sourceHash": "bdba6d32ef01dd9e83908000239df18a65ea031c381ee7126679d8fe13850457",
+      "stage": "assets/solar-temple/midsummer/helen-happy.webp",
+      "stageHash": "bdba6d32ef01dd9e83908000239df18a65ea031c381ee7126679d8fe13850457",
+      "card": "assets/solar-temple/midsummer/helen-happy.webp",
+      "cardHash": "bdba6d32ef01dd9e83908000239df18a65ea031c381ee7126679d8fe13850457",
+      "phone": "assets/solar-temple/midsummer/helen-happy.webp",
+      "phoneHash": "bdba6d32ef01dd9e83908000239df18a65ea031c381ee7126679d8fe13850457"
+    },
+    "assets/solar-temple/midsummer/helen-hit.webp": {
+      "sourceHash": "b5a61add0fbd205a1891467f1b170cdef4c185cf7675668225c3b659f9849143",
+      "stage": "assets/solar-temple/midsummer/helen-hit.webp",
+      "stageHash": "b5a61add0fbd205a1891467f1b170cdef4c185cf7675668225c3b659f9849143",
+      "card": "assets/solar-temple/midsummer/helen-hit.webp",
+      "cardHash": "b5a61add0fbd205a1891467f1b170cdef4c185cf7675668225c3b659f9849143",
+      "phone": "assets/solar-temple/midsummer/helen-hit.webp",
+      "phoneHash": "b5a61add0fbd205a1891467f1b170cdef4c185cf7675668225c3b659f9849143"
+    },
+    "assets/solar-temple/midsummer/helen-sad.webp": {
+      "sourceHash": "3f09e4a903165dadbfa756aa05116c2e1a99ea7538c035da5a87254697b822ea",
+      "stage": "assets/solar-temple/midsummer/helen-sad.webp",
+      "stageHash": "3f09e4a903165dadbfa756aa05116c2e1a99ea7538c035da5a87254697b822ea",
+      "card": "assets/solar-temple/midsummer/helen-sad.webp",
+      "cardHash": "3f09e4a903165dadbfa756aa05116c2e1a99ea7538c035da5a87254697b822ea",
+      "phone": "assets/solar-temple/midsummer/helen-sad.webp",
+      "phoneHash": "3f09e4a903165dadbfa756aa05116c2e1a99ea7538c035da5a87254697b822ea"
+    },
+    "assets/solar-temple/midsummer/helen-sleep.webp": {
+      "sourceHash": "3a8e1bbc46123f393fd2a8187fd020e20a3e0d94d4ebf7c32e4b17984a169976",
+      "stage": "assets/solar-temple/midsummer/helen-sleep.webp",
+      "stageHash": "3a8e1bbc46123f393fd2a8187fd020e20a3e0d94d4ebf7c32e4b17984a169976",
+      "card": "assets/solar-temple/midsummer/helen-sleep.webp",
+      "cardHash": "3a8e1bbc46123f393fd2a8187fd020e20a3e0d94d4ebf7c32e4b17984a169976",
+      "phone": "assets/solar-temple/midsummer/helen-sleep.webp",
+      "phoneHash": "3a8e1bbc46123f393fd2a8187fd020e20a3e0d94d4ebf7c32e4b17984a169976"
+    },
+    "assets/solar-temple/midsummer/helen-strike.webp": {
+      "sourceHash": "d24db5c326c7daf6158356bcd20895fa087f687f8d51448d1d72e54a35fd7ec0",
+      "stage": "assets/solar-temple/midsummer/helen-strike.webp",
+      "stageHash": "d24db5c326c7daf6158356bcd20895fa087f687f8d51448d1d72e54a35fd7ec0",
+      "card": "assets/solar-temple/midsummer/helen-strike.webp",
+      "cardHash": "d24db5c326c7daf6158356bcd20895fa087f687f8d51448d1d72e54a35fd7ec0",
+      "phone": "assets/solar-temple/midsummer/helen-strike.webp",
+      "phoneHash": "d24db5c326c7daf6158356bcd20895fa087f687f8d51448d1d72e54a35fd7ec0"
+    },
+    "assets/solar-temple/midsummer/helen.webp": {
+      "sourceHash": "71d5949cacc42a681da4334cf2ecdd5e4fcb25a5effe1d7382991296e068f811",
+      "stage": "assets/solar-temple/midsummer/helen.webp",
+      "stageHash": "71d5949cacc42a681da4334cf2ecdd5e4fcb25a5effe1d7382991296e068f811",
+      "card": "assets/optimized/card/webp/solar-temple/midsummer/helen.webp",
+      "cardHash": "a1cb2876d4a2bcadd18721a86d33006af33a0187578ffd5a9632e9007579d0b2",
+      "phone": "assets/solar-temple/midsummer/helen.webp",
+      "phoneHash": "71d5949cacc42a681da4334cf2ecdd5e4fcb25a5effe1d7382991296e068f811"
+    },
+    "assets/solar-temple/midsummer/hermia-brace.webp": {
+      "sourceHash": "80f13174825b3d1a000ab805783007d25d496633ca1cebee73bbec98ce8ac609",
+      "stage": "assets/solar-temple/midsummer/hermia-brace.webp",
+      "stageHash": "80f13174825b3d1a000ab805783007d25d496633ca1cebee73bbec98ce8ac609",
+      "card": "assets/solar-temple/midsummer/hermia-brace.webp",
+      "cardHash": "80f13174825b3d1a000ab805783007d25d496633ca1cebee73bbec98ce8ac609",
+      "phone": "assets/solar-temple/midsummer/hermia-brace.webp",
+      "phoneHash": "80f13174825b3d1a000ab805783007d25d496633ca1cebee73bbec98ce8ac609"
+    },
+    "assets/solar-temple/midsummer/hermia-happy.webp": {
+      "sourceHash": "92d4d9d2a428477d2098684b5c84db72dec5d202f81519f80e4c354630ac3df8",
+      "stage": "assets/solar-temple/midsummer/hermia-happy.webp",
+      "stageHash": "92d4d9d2a428477d2098684b5c84db72dec5d202f81519f80e4c354630ac3df8",
+      "card": "assets/solar-temple/midsummer/hermia-happy.webp",
+      "cardHash": "92d4d9d2a428477d2098684b5c84db72dec5d202f81519f80e4c354630ac3df8",
+      "phone": "assets/solar-temple/midsummer/hermia-happy.webp",
+      "phoneHash": "92d4d9d2a428477d2098684b5c84db72dec5d202f81519f80e4c354630ac3df8"
+    },
+    "assets/solar-temple/midsummer/hermia-hit.webp": {
+      "sourceHash": "67b7329cd97b27db42e1b943609788fe32f2b511c215303d9c20b3b0c4652456",
+      "stage": "assets/solar-temple/midsummer/hermia-hit.webp",
+      "stageHash": "67b7329cd97b27db42e1b943609788fe32f2b511c215303d9c20b3b0c4652456",
+      "card": "assets/solar-temple/midsummer/hermia-hit.webp",
+      "cardHash": "67b7329cd97b27db42e1b943609788fe32f2b511c215303d9c20b3b0c4652456",
+      "phone": "assets/solar-temple/midsummer/hermia-hit.webp",
+      "phoneHash": "67b7329cd97b27db42e1b943609788fe32f2b511c215303d9c20b3b0c4652456"
+    },
+    "assets/solar-temple/midsummer/hermia-sad.webp": {
+      "sourceHash": "b94e371c6a098b96dea0e670b95a5090ff82b8e41dff416b81bae4bcefc51c31",
+      "stage": "assets/solar-temple/midsummer/hermia-sad.webp",
+      "stageHash": "b94e371c6a098b96dea0e670b95a5090ff82b8e41dff416b81bae4bcefc51c31",
+      "card": "assets/solar-temple/midsummer/hermia-sad.webp",
+      "cardHash": "b94e371c6a098b96dea0e670b95a5090ff82b8e41dff416b81bae4bcefc51c31",
+      "phone": "assets/solar-temple/midsummer/hermia-sad.webp",
+      "phoneHash": "b94e371c6a098b96dea0e670b95a5090ff82b8e41dff416b81bae4bcefc51c31"
+    },
+    "assets/solar-temple/midsummer/hermia-sleep.webp": {
+      "sourceHash": "5b1a65e0f1d679e22b4edd9d1f74763e7e3c2350cb1752c2029370dce0e6e843",
+      "stage": "assets/solar-temple/midsummer/hermia-sleep.webp",
+      "stageHash": "5b1a65e0f1d679e22b4edd9d1f74763e7e3c2350cb1752c2029370dce0e6e843",
+      "card": "assets/solar-temple/midsummer/hermia-sleep.webp",
+      "cardHash": "5b1a65e0f1d679e22b4edd9d1f74763e7e3c2350cb1752c2029370dce0e6e843",
+      "phone": "assets/solar-temple/midsummer/hermia-sleep.webp",
+      "phoneHash": "5b1a65e0f1d679e22b4edd9d1f74763e7e3c2350cb1752c2029370dce0e6e843"
+    },
+    "assets/solar-temple/midsummer/hermia-strike.webp": {
+      "sourceHash": "17d9c0404e28a1bf0226ff28be2a7504dc65429fac0923d02987ef0ea5604e60",
+      "stage": "assets/solar-temple/midsummer/hermia-strike.webp",
+      "stageHash": "17d9c0404e28a1bf0226ff28be2a7504dc65429fac0923d02987ef0ea5604e60",
+      "card": "assets/solar-temple/midsummer/hermia-strike.webp",
+      "cardHash": "17d9c0404e28a1bf0226ff28be2a7504dc65429fac0923d02987ef0ea5604e60",
+      "phone": "assets/solar-temple/midsummer/hermia-strike.webp",
+      "phoneHash": "17d9c0404e28a1bf0226ff28be2a7504dc65429fac0923d02987ef0ea5604e60"
+    },
+    "assets/solar-temple/midsummer/hermia.webp": {
+      "sourceHash": "471febdbb045eaefee881d49c7e3f95850e46d59c99813504560ea08c5473caf",
+      "stage": "assets/solar-temple/midsummer/hermia.webp",
+      "stageHash": "471febdbb045eaefee881d49c7e3f95850e46d59c99813504560ea08c5473caf",
+      "card": "assets/optimized/card/webp/solar-temple/midsummer/hermia.webp",
+      "cardHash": "1989860fdcac1934ba21ff3f706f87489916145dfe4e293ece8a582b4a3a7a25",
+      "phone": "assets/solar-temple/midsummer/hermia.webp",
+      "phoneHash": "471febdbb045eaefee881d49c7e3f95850e46d59c99813504560ea08c5473caf"
+    },
+    "assets/solar-temple/midsummer/jophiel-brace.webp": {
+      "sourceHash": "1c411c4bba53aa6b8b8035d1f04fe4cdf201749975b7139b0205c4747330cb63",
+      "stage": "assets/solar-temple/midsummer/jophiel-brace.webp",
+      "stageHash": "1c411c4bba53aa6b8b8035d1f04fe4cdf201749975b7139b0205c4747330cb63",
+      "card": "assets/solar-temple/midsummer/jophiel-brace.webp",
+      "cardHash": "1c411c4bba53aa6b8b8035d1f04fe4cdf201749975b7139b0205c4747330cb63",
+      "phone": "assets/solar-temple/midsummer/jophiel-brace.webp",
+      "phoneHash": "1c411c4bba53aa6b8b8035d1f04fe4cdf201749975b7139b0205c4747330cb63"
+    },
+    "assets/solar-temple/midsummer/jophiel-happy.webp": {
+      "sourceHash": "40e37e1c969a90bc30d55d2b408e566e9134a255b011cec95dda495e9ef4dba9",
+      "stage": "assets/solar-temple/midsummer/jophiel-happy.webp",
+      "stageHash": "40e37e1c969a90bc30d55d2b408e566e9134a255b011cec95dda495e9ef4dba9",
+      "card": "assets/solar-temple/midsummer/jophiel-happy.webp",
+      "cardHash": "40e37e1c969a90bc30d55d2b408e566e9134a255b011cec95dda495e9ef4dba9",
+      "phone": "assets/solar-temple/midsummer/jophiel-happy.webp",
+      "phoneHash": "40e37e1c969a90bc30d55d2b408e566e9134a255b011cec95dda495e9ef4dba9"
+    },
+    "assets/solar-temple/midsummer/jophiel-hit.webp": {
+      "sourceHash": "0bd2d93890b9b983d2eace20fdcbe2a0339318187a30e9cce45d9895aaf0944a",
+      "stage": "assets/solar-temple/midsummer/jophiel-hit.webp",
+      "stageHash": "0bd2d93890b9b983d2eace20fdcbe2a0339318187a30e9cce45d9895aaf0944a",
+      "card": "assets/solar-temple/midsummer/jophiel-hit.webp",
+      "cardHash": "0bd2d93890b9b983d2eace20fdcbe2a0339318187a30e9cce45d9895aaf0944a",
+      "phone": "assets/solar-temple/midsummer/jophiel-hit.webp",
+      "phoneHash": "0bd2d93890b9b983d2eace20fdcbe2a0339318187a30e9cce45d9895aaf0944a"
+    },
+    "assets/solar-temple/midsummer/jophiel-sad.webp": {
+      "sourceHash": "639c4a307d793c142a5694bede79cbd3cae5dd2073e1b05e245b904a2b385a0c",
+      "stage": "assets/solar-temple/midsummer/jophiel-sad.webp",
+      "stageHash": "639c4a307d793c142a5694bede79cbd3cae5dd2073e1b05e245b904a2b385a0c",
+      "card": "assets/solar-temple/midsummer/jophiel-sad.webp",
+      "cardHash": "639c4a307d793c142a5694bede79cbd3cae5dd2073e1b05e245b904a2b385a0c",
+      "phone": "assets/solar-temple/midsummer/jophiel-sad.webp",
+      "phoneHash": "639c4a307d793c142a5694bede79cbd3cae5dd2073e1b05e245b904a2b385a0c"
+    },
+    "assets/solar-temple/midsummer/jophiel-sleep.webp": {
+      "sourceHash": "93b429e88c148207cc2f62d2257fa20f6c3ae8ab1f80fff4be43f02b76aef639",
+      "stage": "assets/solar-temple/midsummer/jophiel-sleep.webp",
+      "stageHash": "93b429e88c148207cc2f62d2257fa20f6c3ae8ab1f80fff4be43f02b76aef639",
+      "card": "assets/solar-temple/midsummer/jophiel-sleep.webp",
+      "cardHash": "93b429e88c148207cc2f62d2257fa20f6c3ae8ab1f80fff4be43f02b76aef639",
+      "phone": "assets/solar-temple/midsummer/jophiel-sleep.webp",
+      "phoneHash": "93b429e88c148207cc2f62d2257fa20f6c3ae8ab1f80fff4be43f02b76aef639"
+    },
+    "assets/solar-temple/midsummer/jophiel-strike.webp": {
+      "sourceHash": "63086cca91905f2698d5e94d2f47e6b42a2fd5726d482ce9c723792339bed653",
+      "stage": "assets/solar-temple/midsummer/jophiel-strike.webp",
+      "stageHash": "63086cca91905f2698d5e94d2f47e6b42a2fd5726d482ce9c723792339bed653",
+      "card": "assets/solar-temple/midsummer/jophiel-strike.webp",
+      "cardHash": "63086cca91905f2698d5e94d2f47e6b42a2fd5726d482ce9c723792339bed653",
+      "phone": "assets/solar-temple/midsummer/jophiel-strike.webp",
+      "phoneHash": "63086cca91905f2698d5e94d2f47e6b42a2fd5726d482ce9c723792339bed653"
+    },
+    "assets/solar-temple/midsummer/jophiel.webp": {
+      "sourceHash": "01413db22f06c66249bc7c249db22d5a740092a6896b6be7447bbf1244522dbd",
+      "stage": "assets/solar-temple/midsummer/jophiel.webp",
+      "stageHash": "01413db22f06c66249bc7c249db22d5a740092a6896b6be7447bbf1244522dbd",
+      "card": "assets/optimized/card/webp/solar-temple/midsummer/jophiel.webp",
+      "cardHash": "309872b1ae8db697c96ae2dc62b32e9d13b51c9ae740b77e3607b045fbcd4f07",
+      "phone": "assets/solar-temple/midsummer/jophiel.webp",
+      "phoneHash": "01413db22f06c66249bc7c249db22d5a740092a6896b6be7447bbf1244522dbd"
+    },
+    "assets/solar-temple/midsummer/lysander-brace.webp": {
+      "sourceHash": "79d6226ed3ca6c2bc0395db0b36b1843582d9fd6ce563749db426871dc5d4056",
+      "stage": "assets/solar-temple/midsummer/lysander-brace.webp",
+      "stageHash": "79d6226ed3ca6c2bc0395db0b36b1843582d9fd6ce563749db426871dc5d4056",
+      "card": "assets/solar-temple/midsummer/lysander-brace.webp",
+      "cardHash": "79d6226ed3ca6c2bc0395db0b36b1843582d9fd6ce563749db426871dc5d4056",
+      "phone": "assets/solar-temple/midsummer/lysander-brace.webp",
+      "phoneHash": "79d6226ed3ca6c2bc0395db0b36b1843582d9fd6ce563749db426871dc5d4056"
+    },
+    "assets/solar-temple/midsummer/lysander-happy.webp": {
+      "sourceHash": "14bcb6b1f980cf84fa76d6cef669cf8b11017f3cf62c1ffea879a251f8ad41c1",
+      "stage": "assets/solar-temple/midsummer/lysander-happy.webp",
+      "stageHash": "14bcb6b1f980cf84fa76d6cef669cf8b11017f3cf62c1ffea879a251f8ad41c1",
+      "card": "assets/solar-temple/midsummer/lysander-happy.webp",
+      "cardHash": "14bcb6b1f980cf84fa76d6cef669cf8b11017f3cf62c1ffea879a251f8ad41c1",
+      "phone": "assets/solar-temple/midsummer/lysander-happy.webp",
+      "phoneHash": "14bcb6b1f980cf84fa76d6cef669cf8b11017f3cf62c1ffea879a251f8ad41c1"
+    },
+    "assets/solar-temple/midsummer/lysander-hit.webp": {
+      "sourceHash": "4c4c9a24740809237235c6c3756602d59f3b15180da4bf623ef1c10970b5b210",
+      "stage": "assets/solar-temple/midsummer/lysander-hit.webp",
+      "stageHash": "4c4c9a24740809237235c6c3756602d59f3b15180da4bf623ef1c10970b5b210",
+      "card": "assets/solar-temple/midsummer/lysander-hit.webp",
+      "cardHash": "4c4c9a24740809237235c6c3756602d59f3b15180da4bf623ef1c10970b5b210",
+      "phone": "assets/solar-temple/midsummer/lysander-hit.webp",
+      "phoneHash": "4c4c9a24740809237235c6c3756602d59f3b15180da4bf623ef1c10970b5b210"
+    },
+    "assets/solar-temple/midsummer/lysander-sad.webp": {
+      "sourceHash": "54e840c110113983813501085aa3d8c19eb29286834c9507458382037c041bb6",
+      "stage": "assets/solar-temple/midsummer/lysander-sad.webp",
+      "stageHash": "54e840c110113983813501085aa3d8c19eb29286834c9507458382037c041bb6",
+      "card": "assets/solar-temple/midsummer/lysander-sad.webp",
+      "cardHash": "54e840c110113983813501085aa3d8c19eb29286834c9507458382037c041bb6",
+      "phone": "assets/solar-temple/midsummer/lysander-sad.webp",
+      "phoneHash": "54e840c110113983813501085aa3d8c19eb29286834c9507458382037c041bb6"
+    },
+    "assets/solar-temple/midsummer/lysander-sleep.webp": {
+      "sourceHash": "111aec4a6c30f67274fcb00e113aa167db262e7947ddc59931321d683b44062b",
+      "stage": "assets/solar-temple/midsummer/lysander-sleep.webp",
+      "stageHash": "111aec4a6c30f67274fcb00e113aa167db262e7947ddc59931321d683b44062b",
+      "card": "assets/solar-temple/midsummer/lysander-sleep.webp",
+      "cardHash": "111aec4a6c30f67274fcb00e113aa167db262e7947ddc59931321d683b44062b",
+      "phone": "assets/solar-temple/midsummer/lysander-sleep.webp",
+      "phoneHash": "111aec4a6c30f67274fcb00e113aa167db262e7947ddc59931321d683b44062b"
+    },
+    "assets/solar-temple/midsummer/lysander-strike.webp": {
+      "sourceHash": "ff330f390cb9869a122d58b12a45ba5dd902828b6c0b9b8eff4fb4b34e0d9ddf",
+      "stage": "assets/solar-temple/midsummer/lysander-strike.webp",
+      "stageHash": "ff330f390cb9869a122d58b12a45ba5dd902828b6c0b9b8eff4fb4b34e0d9ddf",
+      "card": "assets/solar-temple/midsummer/lysander-strike.webp",
+      "cardHash": "ff330f390cb9869a122d58b12a45ba5dd902828b6c0b9b8eff4fb4b34e0d9ddf",
+      "phone": "assets/solar-temple/midsummer/lysander-strike.webp",
+      "phoneHash": "ff330f390cb9869a122d58b12a45ba5dd902828b6c0b9b8eff4fb4b34e0d9ddf"
+    },
+    "assets/solar-temple/midsummer/lysander.webp": {
+      "sourceHash": "4f266d4c6a8787c96ec00b25a1127970d2ba95ff0265227be7bbb20a5d17662c",
+      "stage": "assets/solar-temple/midsummer/lysander.webp",
+      "stageHash": "4f266d4c6a8787c96ec00b25a1127970d2ba95ff0265227be7bbb20a5d17662c",
+      "card": "assets/optimized/card/webp/solar-temple/midsummer/lysander.webp",
+      "cardHash": "d772c56817762635b87942bb3bc443008181ecbcbdcf34efb6e02b0aae4326ec",
+      "phone": "assets/solar-temple/midsummer/lysander.webp",
+      "phoneHash": "4f266d4c6a8787c96ec00b25a1127970d2ba95ff0265227be7bbb20a5d17662c"
+    },
+    "assets/solar-temple/midsummer/samael-brace.webp": {
+      "sourceHash": "407efed1dd9dc39f351734e2d6ce71395c6494e775d73ed24dcb42d1fafa34af",
+      "stage": "assets/solar-temple/midsummer/samael-brace.webp",
+      "stageHash": "407efed1dd9dc39f351734e2d6ce71395c6494e775d73ed24dcb42d1fafa34af",
+      "card": "assets/solar-temple/midsummer/samael-brace.webp",
+      "cardHash": "407efed1dd9dc39f351734e2d6ce71395c6494e775d73ed24dcb42d1fafa34af",
+      "phone": "assets/solar-temple/midsummer/samael-brace.webp",
+      "phoneHash": "407efed1dd9dc39f351734e2d6ce71395c6494e775d73ed24dcb42d1fafa34af"
+    },
+    "assets/solar-temple/midsummer/samael-happy.webp": {
+      "sourceHash": "cd452f33173b370991516bccca7c145c46acb4760c6c6c08486c35b30a813ada",
+      "stage": "assets/solar-temple/midsummer/samael-happy.webp",
+      "stageHash": "cd452f33173b370991516bccca7c145c46acb4760c6c6c08486c35b30a813ada",
+      "card": "assets/solar-temple/midsummer/samael-happy.webp",
+      "cardHash": "cd452f33173b370991516bccca7c145c46acb4760c6c6c08486c35b30a813ada",
+      "phone": "assets/solar-temple/midsummer/samael-happy.webp",
+      "phoneHash": "cd452f33173b370991516bccca7c145c46acb4760c6c6c08486c35b30a813ada"
+    },
+    "assets/solar-temple/midsummer/samael-hit.webp": {
+      "sourceHash": "ef5fe516f5747638c2d10c93744de92b5145effc94b1d5e9f2db8c79e22bc87a",
+      "stage": "assets/solar-temple/midsummer/samael-hit.webp",
+      "stageHash": "ef5fe516f5747638c2d10c93744de92b5145effc94b1d5e9f2db8c79e22bc87a",
+      "card": "assets/solar-temple/midsummer/samael-hit.webp",
+      "cardHash": "ef5fe516f5747638c2d10c93744de92b5145effc94b1d5e9f2db8c79e22bc87a",
+      "phone": "assets/solar-temple/midsummer/samael-hit.webp",
+      "phoneHash": "ef5fe516f5747638c2d10c93744de92b5145effc94b1d5e9f2db8c79e22bc87a"
+    },
+    "assets/solar-temple/midsummer/samael-sad.webp": {
+      "sourceHash": "aea57d570d92d90801f4779ac3db58b8cb729a90366f7ec14a775bf1bda570f9",
+      "stage": "assets/solar-temple/midsummer/samael-sad.webp",
+      "stageHash": "aea57d570d92d90801f4779ac3db58b8cb729a90366f7ec14a775bf1bda570f9",
+      "card": "assets/solar-temple/midsummer/samael-sad.webp",
+      "cardHash": "aea57d570d92d90801f4779ac3db58b8cb729a90366f7ec14a775bf1bda570f9",
+      "phone": "assets/solar-temple/midsummer/samael-sad.webp",
+      "phoneHash": "aea57d570d92d90801f4779ac3db58b8cb729a90366f7ec14a775bf1bda570f9"
+    },
+    "assets/solar-temple/midsummer/samael-sleep.webp": {
+      "sourceHash": "58335bde5d57858a491f996330312ec1bae59626c09e17af8afd1cb8f20be598",
+      "stage": "assets/solar-temple/midsummer/samael-sleep.webp",
+      "stageHash": "58335bde5d57858a491f996330312ec1bae59626c09e17af8afd1cb8f20be598",
+      "card": "assets/solar-temple/midsummer/samael-sleep.webp",
+      "cardHash": "58335bde5d57858a491f996330312ec1bae59626c09e17af8afd1cb8f20be598",
+      "phone": "assets/solar-temple/midsummer/samael-sleep.webp",
+      "phoneHash": "58335bde5d57858a491f996330312ec1bae59626c09e17af8afd1cb8f20be598"
+    },
+    "assets/solar-temple/midsummer/samael-strike.webp": {
+      "sourceHash": "9d4f357c380badee7b73b9e04dd45d69be624cab368e0e1cafead824a56812bf",
+      "stage": "assets/solar-temple/midsummer/samael-strike.webp",
+      "stageHash": "9d4f357c380badee7b73b9e04dd45d69be624cab368e0e1cafead824a56812bf",
+      "card": "assets/solar-temple/midsummer/samael-strike.webp",
+      "cardHash": "9d4f357c380badee7b73b9e04dd45d69be624cab368e0e1cafead824a56812bf",
+      "phone": "assets/solar-temple/midsummer/samael-strike.webp",
+      "phoneHash": "9d4f357c380badee7b73b9e04dd45d69be624cab368e0e1cafead824a56812bf"
+    },
+    "assets/solar-temple/midsummer/samael.webp": {
+      "sourceHash": "9c66dcb51c3de3595c2173bb20addfca2ae5802a4b8bc310f561039720eb02cf",
+      "stage": "assets/solar-temple/midsummer/samael.webp",
+      "stageHash": "9c66dcb51c3de3595c2173bb20addfca2ae5802a4b8bc310f561039720eb02cf",
+      "card": "assets/optimized/card/webp/solar-temple/midsummer/samael.webp",
+      "cardHash": "bb7f7ed37ff5a5489ecdc3d6e1cca70acbd06376d3067309f1de9c4b86452198",
+      "phone": "assets/solar-temple/midsummer/samael.webp",
+      "phoneHash": "9c66dcb51c3de3595c2173bb20addfca2ae5802a4b8bc310f561039720eb02cf"
+    },
     "assets/solar-temple/practice-court-home.webp": {
       "sourceHash": "84aa5d6077ae77982e1ff1a43fc8eb860be81aac27a907fa2bd7a5c1f4f30014",
       "stage": "assets/solar-temple/practice-court-home.webp",

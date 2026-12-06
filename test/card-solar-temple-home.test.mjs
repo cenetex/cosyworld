@@ -89,3 +89,29 @@ it("keeps the returned bell in the painting when Samael leaves or sleeps", () =>
   world.actors[angel].place = "solar-sun-gate";
   expect(currentScene(world).background).toBe(empty);
 });
+
+it.each([
+  ["solar-samael", "Hermia"],
+  ["solar-chamuel", "Demetrius"],
+  ["solar-jophiel", "Lysander"],
+  ["solar-flit", "Helen"],
+])("%s changes presentation across the threshold without changing identity", async (id, name) => {
+  const { solarForm, solarCombatArt } = await import("../v2/card-game/solar-forms.mjs");
+  const { portrait } = await import("../v2/card-game/scene.mjs");
+  const world = createWorld(), actor = world.actors[id];
+  actor.trust.vale = 3;
+  actor.place = landing;
+  expect(solarForm(world, id).name).toBeNull();
+  const angel = portrait(id, null, world);
+  expect(angel).toContain(`/${id.slice(6)}.webp`);
+  actor.place = heights;
+  expect(solarForm(world, id)).toMatchObject({ name, threshold: angel.slice(2) });
+  const mortal = portrait(id, null, world);
+  expect(mortal).toContain(`/${name.toLowerCase()}.webp`);
+  expect(solarCombatArt(mortal, "strike")).toContain(`/${name.toLowerCase()}-strike.webp`);
+  actor.place = "forest-oak";
+  expect(solarForm(world, id)).toMatchObject({ name, threshold: null });
+  actor.place = landing;
+  expect(portrait(id, null, world)).toBe(angel);
+  expect(world.actors[id].trust.vale).toBe(3);
+});

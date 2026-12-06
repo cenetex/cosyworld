@@ -1,3 +1,4 @@
+import { solarCombatArt } from "./solar-forms.mjs";
 // Combat keeps the wardrobe already on stage while the committed beats play.
 import variants from "./image-variants.json" with { type: "json" };
 import { humanAvatarIds } from "./rules.mjs";
@@ -18,7 +19,7 @@ export function combatPortrait(id, pose, source, facing) {
   if (id === "willows-vodnik" && /vodnik-(?:empty-handed|pipe\.webp)/u.test(source ?? ""))
     return null;
   // Art a maker-made avatar brings for strike, brace and hit comes first.
-  const own = poses.includes(pose) && fightPortrait(id, pose);
+  const own = poses.includes(pose) && (solarCombatArt(source, { attack: "strike", guard: "brace", hit: "hit" }[pose]) ?? fightPortrait(id, pose));
   if (own) return `./${own}`;
   const bow = bowCombatArt(id, pose, source);
   if (bow) return `./${bow}`;
