@@ -483,7 +483,7 @@ try {
       const lampMemory = memories.locator("p").filter({ hasText: /\bVale keeps it\b/u }).first();
       assert.equal(await lampMemory.locator("strong").innerText(), "Lamp");
       assert.equal(await lampMemory.locator("xpath=preceding-sibling::h4[1]").textContent(), "Theban Courtyard");
-      assert.match(await memories.locator(".sheet-note").innerText(), /^Passed through: .*The Wine-Dark Harbor/u);
+      assert.match(await memories.locator(".sheet-note").innerText(), /^I passed through .*The Wine-Dark Harbor/u);
       assert.equal((await state()).items.lamp.holder, "vale");
       assert.doesNotMatch(
         await page.locator("#messages").innerText(),

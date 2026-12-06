@@ -77,7 +77,7 @@ import {
   closeRepaired,
   validMotives,
 } from "./motives.mjs";
-import { newMemories, rememberEvent, validMemories } from "./memory.mjs";
+import { newMemories, rememberEvent, storeDream, validMemories } from "./memory.mjs";
 import { changeWatchHolder, keptByOffice, localWatchExchanges, settleWatchWants, validWatchItem, walkingWatch, watchDrink, watchExchange } from "./world/watch.mjs";
 import { activeWeapon, applyHeldChoice, chooseHeldItem, handSnapshot, settleHeldItems, validHeldItems } from "./held-item.mjs";
 import {
@@ -1312,14 +1312,14 @@ export const LONG_SLEEP_TURNS = DAYLIGHT_TURNS / 2;
 // more in the sanctuary where it fell asleep is a long rest; a shorter one
 // there is a short rest that only clears losses.
 function wakeUp(s, id, woke, text) {
-  const z = s.actors[id].sleeping,
-    here = s.actors[id].place;
-  delete s.actors[id].sleeping;
+  const actor = s.actors[id], z = actor.sleeping, here = actor.place;
+  delete actor.sleeping;
   const sanctuary = here === z.place && restsAt(id, here),
     long = sanctuary && s.turn - z.since >= LONG_SLEEP_TURNS;
   if (sanctuary && s.defeats?.[id]) delete s.defeats[id];
   renewWant(s, id, wantAPI(s));
   const dream = long ? wake(s, id, wantAPI(s)) : null;
+  if (dream === "glimpse") storeDream(s, id, s.turn, { card: actor.glimpse.id, text: null });
   addLog(s, "World", text, {
     kind: "action",
     actorId: id,
