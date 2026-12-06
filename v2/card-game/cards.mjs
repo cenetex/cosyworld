@@ -153,7 +153,7 @@ export function asleepReason(world, selected) {
 // rules own the goals (`box.goals`, world/boxes.mjs); a box with none shows
 // only that it is shut.
 export const LOCKED_BOX = "A locked box.";
-export function lockWords(world, id, known = () => false) {
+export function lockWords(world, id, known = () => false, limit = Infinity) {
   const box = shutBox(world, id);
   if (!box) return null;
   const academy = academyQuestText(world, id);
@@ -162,7 +162,7 @@ export function lockWords(world, id, known = () => false) {
   const text = joinWants(
     (box.goals.length ? box.goals : box.want ? [box.want] : [])
       // The locked card itself cannot explain how to open it.
-      .filter((goal) => goal.target !== id),
+      .filter((goal) => goal.target !== id).slice(0, limit),
     (goal) => {
       const quest = { actor, ...goal };
       return questCaption(quest, false, questVerb(world, quest), known);

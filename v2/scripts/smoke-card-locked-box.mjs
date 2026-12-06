@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { createWorld, encodeSave, legalActions } from "../card-game/world.mjs";
 import { greekErrands } from "../../test/helpers/greek-opening.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import {
@@ -109,15 +109,16 @@ try {
         assert.equal(await field.locator("..").getAttribute("data-holder"), "greek-gate");
         assert.ok(await field.evaluate((el) => el.classList.contains("item")));
         assert.equal(await attr("data-locked"), "true");
-        // A real lock keeps its nameless lid and red edge.
-        assert.equal(await field.locator(".name").textContent(), "");
+        const clue = await field.locator(".name").textContent();
+        assert.ok(clue);
+        assert.doesNotMatch(clue, /battlefield/iu);
         assert.equal(
           await field.evaluate((el) => getComputedStyle(el).borderTopColor),
           "rgb(226, 72, 58)",
         );
         assert.ok(await field.locator(".card-back").isVisible());
         assert.ok(!(await field.locator(".art img").first().isVisible()));
-        assert.equal(await attr("aria-label"), "Locked box");
+        assert.equal(await attr("aria-label"), `Locked box. ${clue}`);
       };
       const open = async () => {
         await revealCard(page, FIELD);
@@ -324,8 +325,12 @@ try {
       assert.equal(await top.getAttribute("aria-pressed"), "true");
       await press(visible.last());
       assert.deepEqual(await visible.evaluateAll((cards) => cards.map((card) => card.getAttribute("aria-pressed"))), ["false", "true"]);
-      assert.equal(await lock.isDisabled(), true);
-      assert.notEqual(await lock.getAttribute("title"), "New card unlocked");
+      const picked = await visible.last().getAttribute("data-card");
+      const canAccept = legalActions(pond).some((a) => a.kind === "accept" && a.box === picked && !a.curse);
+      const action = page.locator("#card-actions button");
+      assert.equal(await action.getAttribute("data-action"), canAccept ? "accept" : null);
+      assert.equal(await action.isDisabled(), !canAccept);
+      assert.notEqual(await action.getAttribute("title"), "New card unlocked");
       const vale = page.locator('#hand [data-card="vale"]');
       await press(vale);
       await tally(1);

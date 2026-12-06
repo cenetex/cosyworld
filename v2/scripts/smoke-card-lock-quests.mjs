@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { createWorld, encodeSave, legalActions } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import { isLockedBox, lockedQuest } from "../card-game/locked-box.mjs";
 import { profiles } from "../card-game/memory.mjs";
@@ -34,11 +34,13 @@ try {
       ["greek-bread", "greek-courtyard"],
       ["greek-battlefield", "greek-gate"],
       ["greek-polynices-hollow", "greek-battlefield"],
+      ["willows-paddle", "willows-bank"],
     ]) {
       const world = createWorld();
       world.packs["greek-drama"].scope = "full";
       world.crossings["pond-greek-harbor"].discovered = true;
       world.actors.vale.place = place;
+      if (id === "willows-paddle") world.items["willows-pipe"].holder = "willows-vodnik";
       if (place === "greek-ship")
         world.transports["greek-ship"].dock = "greek-harbor";
       if (id === "greek-polynices-hollow") world.turn = world.revision = 36;
@@ -52,8 +54,10 @@ try {
           until: sleep.end,
         };
       }
+      const seen = Object.keys(profiles).filter((card) =>
+        id !== "willows-paddle" || !["willows-rope", id].includes(card));
       const encountered = new Set([
-        ...Object.keys(profiles),
+        ...seen,
         ...availableCards(world),
       ]);
       const expected = lockedQuest(
@@ -80,7 +84,7 @@ try {
             JSON.stringify({ enabled: false }),
           );
         },
-        { key, save: encodeSave(world), seen: Object.keys(profiles) },
+        { key, save: encodeSave(world), seen },
       );
       await page.route("**/card-game/text", (r) =>
         r.fulfill({ status: 503, body: "" }),
@@ -135,8 +139,12 @@ try {
         await page.locator(".action-beat-cards [data-recipe]").count(),
         expected.recipe ? 1 : 0,
       );
-      const button = page.locator('#card-actions [data-blocked="gate"]');
-      {
+      const canAccept = legalActions(world).some((a) => a.kind === "accept" && a.box === id && !a.curse);
+      const button = page.locator(canAccept ? '#card-actions [data-action="accept"]' : '#card-actions [data-blocked="gate"]');
+      if (canAccept) {
+        assert(await button.isEnabled());
+        assert.match(await button.getAttribute("aria-label"), /^Accept quest\. /u);
+      } else {
         assert.equal(await button.count(), 1);
         assert.equal(await button.textContent(), "Locked");
         assert(await button.isDisabled());
@@ -218,7 +226,7 @@ try {
           await page.locator('#card-actions [data-blocked="asleep"]').count(),
           0,
         );
-        assert.equal(await text.textContent(), "A locked box.");
+        assert.equal(await text.textContent(), expected.text);
         assert.equal(await images.count(), 1);
         await page.screenshot({
           path: new URL(`paired-${width}-${reducedMotion}.png`, output)
@@ -251,6 +259,14 @@ try {
         before,
         "preview creates no quest or play outcome",
       );
+      if (id === "willows-paddle") {
+        assert.equal(expected.text, "Lay a rope at the Crumbling Bank");
+        await button.click();
+        await page.waitForFunction((key) => {
+          const w = JSON.parse(localStorage.getItem(key));
+          return w.actors.vale.want?.from === "quest:box:willows-paddle";
+        }, key);
+      }
       assert.deepEqual(errors, []);
       await page.close();
     }
