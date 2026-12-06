@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 96,
+        revision: 99,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -5993,7 +5993,9 @@
                 expression: "emoji",
                 unbelieved: true,
                 exile: true,
-                mad: true,
+                curses: [
+                  "mad"
+                ],
                 lastWalk: true
               },
               {
@@ -8261,7 +8263,6 @@
             standoffs: false,
             seed: "Nausicrates knows the Charybdis passages and directs travelers for the farther shores to Pagasae by way of Pherae.",
             values: {
-              "greek-story-aristophanes-peace-object": 5,
               "greek-pitch-jar": 6
             },
             want: {
@@ -8496,7 +8497,8 @@
             art: "assets/greek-drama/funeral-cloth.png",
             seed: "A length of plain linen, woven for a blanket, a shroud or a cloak.",
             locked: {
-              by: "greek-loom",
+              by: "greek-story-sophocles-women-of-trachis-first",
+              tool: "greek-loom",
               consumes: [
                 "greek-wool-fillets"
               ]
@@ -8610,9 +8612,17 @@
           },
           "greek-bowstring": {
             name: "Bowstring",
+            startsUsed: true,
             holder: "greek-piraeus",
             art: "assets/greek-drama/wool.webp",
-            seed: "A twisted gut string, cut to the length of a great bow.",
+            seed: "A tightly plied string, cut to the length of a great bow. Jocasta weaves a fresh one from Wool on the Loom.",
+            locked: {
+              by: "greek-story-euripides-phoenician-women-first",
+              tool: "greek-loom",
+              consumes: [
+                "greek-wool-fillets"
+              ]
+            },
             scattersAboard: true
           },
           "greek-story-euripides-hecuba-object": {
@@ -8709,12 +8719,6 @@
             ],
             art: "assets/greek-drama/repertoire-greek-story-aristophanes-wasps-object.webp",
             seed: "The object Philocleon asks you to bring to the dispute."
-          },
-          "greek-story-aristophanes-peace-object": {
-            name: "Hauling Rope",
-            holder: "greek-piraeus-pilot",
-            art: "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
-            seed: "The object Trygaeus asks you to bring to the dispute."
           },
           "greek-story-aristophanes-lysistrata-object": {
             name: "Treasury Key",
@@ -13810,7 +13814,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-peace-object",
+                item: "willows-rope",
                 role: "actor"
               },
               {
@@ -13826,7 +13830,7 @@
               },
               {
                 kind: "place_item",
-                item: "greek-story-aristophanes-peace-object",
+                item: "willows-rope",
                 place: "greek-divine-heights"
               }
             ]
@@ -13847,7 +13851,7 @@
               },
               {
                 kind: "holding",
-                item: "greek-story-aristophanes-peace-object",
+                item: "willows-rope",
                 role: "actor"
               },
               {
@@ -13863,8 +13867,7 @@
               },
               {
                 kind: "retire_item",
-                item: "greek-story-aristophanes-peace-object",
-                forGood: true
+                item: "willows-rope"
               }
             ]
           },
@@ -18862,7 +18865,6 @@
             "greek-story-euripides-bacchae-object",
             "greek-story-aristophanes-knights-object",
             "greek-story-aristophanes-wasps-object",
-            "greek-story-aristophanes-peace-object",
             "greek-story-aristophanes-lysistrata-object",
             "greek-story-aristophanes-thesmophoria-object",
             "greek-story-aristophanes-wealth-object",
@@ -22598,26 +22600,26 @@
         schemaVersion: 1,
         id: "willows",
         packId: "cosyworld.willows",
-        revision: 9,
+        revision: 11,
         name: "The Willows",
         description: "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
-        tone: "Quiet cosmic horror grounded in ordinary camping work, river sounds and damaged gear. The places narrate in the first person and explain each change away until the reasons run out; the willows speak together and only count. The Swede knows early and says little. Signs come from Observing at a place; leaving comes from the paddle at the landing and the map in the Swede's hands.",
+        tone: "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
         entry: "willows-landing",
         continuity: {
           startingEra: "willows-island",
-          policy: "The traveller joins the Swede on the island. The places tell the landscape's side of the story through the signs found by waiting. The river took the Swede's map, and the vodn\xEDk keeps it on the willow road by night. While the Worn Paddle lies at the landing and the Swede holds his map, the canoe is mended and anyone can leave by it. The Swede leaves the island only while he holds his pipe, with River Camp his home.",
+          policy: "The traveller joins the Swede on the island. The Vodn\xEDk keeps the lost map and wants the Swede's pipe. A coil of Rope lies at River Camp. Lower it at the Crumbling Bank to free the Worn Paddle. The current takes the rope. The Swede can weave another from Wool with the Loom. Anyone can take the canoe downriver while the paddle lies at River Landing and the Swede holds the map. The Swede himself needs his pipe to leave.",
           groups: []
         },
         places: {
           "willows-landing": {
             name: "River Landing",
-            text: "An upturned canoe rests above the backwater, a fine slit along its hull. Beyond the low willows, the Danube carries whole pieces of bank downstream.",
-            persona: "A sand spit above the backwater where the upturned canoe lies, with the flooded Danube racing past beyond the low willows. I am the landing and speak in the first person, as the traveller who keeps noticing things and keeps finding reasons for them. The canoe is fixed scenery; it is mended only while the paddle lies here and the Swede holds his map. The Greek ship is reached through river mist beside the backwater.",
+            text: "A canoe rests above the backwater. From here the river runs down to Black Pond. A sandy path leads up to the Swede's camp.",
+            persona: "I am the sand spit where the canoe comes ashore. Once its paddle lies here and the Swede has his map back, anyone can paddle downriver.",
             exits: [
               "willows-camp"
             ],
             backdrop: "assets/willows/landing.webp",
-            voice: "Speak as the landing in the first person, in one to three very short sentences. Notice one small change in the reeds, the light, or the things left by the water, using details from the scene. Explain it calmly at first. As discoveries accumulate, let the same ordinary habits of thought sound less convincing. Eventually leave the detail without an explanation.",
+            voice: "Speak as the landing in the first person. Describe the canoe, the water or what lies on the sand using the current scene.",
             backdrops: [
               {
                 backdrop: "assets/willows/landing-boatman.webp",
@@ -22653,14 +22655,14 @@
           },
           "willows-camp": {
             name: "River Camp",
-            text: "A canvas tent stands on a sandy rise beside a low fire, an iron stew pot and a long wooden spoon by the embers. The Swede watches the willow tops. Through one gap lies the canoe; through the willows, the crumbling bank.",
-            persona: "A canvas tent beside a low fire, ringed by willows on a sandy rise. An iron stew pot and a wooden spoon sit by the embers; scratched inside the pot lid: There is no bread. I am the camp and speak in the first person, as the traveller who measures, counts and explains. The Swede is the one resident. Paced distances follow recorded discoveries.",
+            text: "A canvas tent stands beside a low fire. Beyond the embers one path goes down to the landing. The other runs through the willows to the bank.",
+            persona: "I am the camp on the sandy rise. The Swede sleeps here. An iron stew pot and a long wooden spoon sit by the embers.",
             exits: [
               "willows-landing",
               "willows-thicket"
             ],
             backdrop: "assets/willows/camp.webp",
-            voice: "Speak as the camp in the first person, in one to three very short sentences. Attend to the fire, the sand, and the distance to the nearest willow. When a measurement is known, count in walked paces and use the recorded number. As discoveries accumulate, let a practical explanation give way to a recheck or a halted count. In the last stage leave the discrepancy unresolved.",
+            voice: "Speak as the camp in the first person. Attend to the fire, the canvas and the gear the travellers have brought here.",
             stage: {
               focus: {
                 x: 82,
@@ -22672,23 +22674,11 @@
                 backdrop: "assets/willows/camp-tent-pressure.webp",
                 requires: [
                   {
-                    kind: "flag",
-                    key: "willows-patterings-heard",
-                    value: true
-                  },
-                  {
-                    kind: "daylight",
-                    phase: "night"
-                  }
-                ]
-              },
-              {
-                backdrop: "assets/willows/camp-closer.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-willows-nearer",
-                    value: true
+                    kind: "not",
+                    condition: {
+                      kind: "item_used_up",
+                      item: "willows-paddle"
+                    }
                   },
                   {
                     kind: "daylight",
@@ -22700,41 +22690,13 @@
           },
           "willows-thicket": {
             name: "Willow Thicket",
-            text: "Low willow branches crowd a narrow track. Smooth little hollows mark the sand between their roots. The camp shows through one gap; the riverbank lies beyond another.",
-            persona: "A narrow track between low willow stems, silver leaf undersides and soft sand pressed into smooth hollows. We are the willows and speak together in the first person plural. We chatter, lean and count the travellers. We give no reasons. By night the water-man stands on our track. The hollows become a known clue when examined; what rises through our tops belongs to its recorded discovery.",
+            text: "The track narrows between wet willow stems. This is where the water-man comes at night to bargain for what the river takes. The track beyond him leads to the Crumbling Bank.",
+            persona: "We are the low willows along the track from the tent to the bank. Our roots leave hollows in the wet sand. The Vodn\xEDk keeps this stretch of river.",
             exits: [
               "willows-camp"
             ],
             backdrop: "assets/willows/thicket.webp",
             backdrops: [
-              {
-                backdrop: "assets/willows/thicket-bronze.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-shapes-seen",
-                    value: true
-                  },
-                  {
-                    kind: "daylight",
-                    phase: "night"
-                  }
-                ]
-              },
-              {
-                backdrop: "assets/willows/thicket-hollows.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-hollows-seen",
-                    value: true
-                  },
-                  {
-                    kind: "daylight",
-                    phase: "day"
-                  }
-                ]
-              },
               {
                 backdrop: "assets/willows/thicket-night.webp",
                 requires: [
@@ -22745,52 +22707,26 @@
                 ]
               }
             ],
-            voice: "Speak as the willows together, using we, us and our in one to three very short sentences. Use terse fragments and the rhythm of a count repeated. Draw on the number of travellers, the recorded paces, or the leaves in the current scene. Let leaning, rustling, or a change in distance carry the unease. Give no reasons."
+            voice: "Speak as the willows together, using we, us and our. Notice who passes between our stems and what they carry."
           },
           "willows-bank": {
             name: "Crumbling Bank",
-            text: "Bare roots hang over the flood. Loose sand drops into the current. Across the water, willows cover every island to the horizon.",
-            persona: "Bare roots over the flood, loose sand dropping into the current, and willows on every island to the horizon. I am the bank and speak in the first person, as the traveller who listens and explains what he hears. The distant humming and what lies below the roots belong to their recorded discoveries. Give each discovery its own moment.",
+            text: "Loose sand slips between the bare roots into the flood. The water is too far below the lip to reach by hand. A rope dropped from here would reach it.",
+            persona: "I am the crumbling bank. The flood catches driftwood under my roots, beyond a traveller's reach from above.",
             exits: [
               "willows-thicket"
             ],
             backdrop: "assets/willows/bank.webp",
             backdrops: [
               {
-                backdrop: "assets/willows/bank-drowned.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-mark-seen",
-                    value: true
-                  },
-                  {
-                    kind: "daylight",
-                    phase: "night"
-                  }
-                ]
-              },
-              {
                 backdrop: "assets/willows/bank-roots.webp",
                 requires: [
                   {
-                    kind: "flag",
-                    key: "willows-mark-seen",
-                    value: true
-                  },
-                  {
-                    kind: "daylight",
-                    phase: "day"
-                  }
-                ]
-              },
-              {
-                backdrop: "assets/willows/bank-humming.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-humming-heard",
-                    value: true
+                    kind: "not",
+                    condition: {
+                      kind: "item_used_up",
+                      item: "willows-paddle"
+                    }
                   },
                   {
                     kind: "daylight",
@@ -22808,7 +22744,7 @@
                 ]
               }
             ],
-            voice: "Speak as the bank in the first person, in one to three very short sentences. Listen for what carries across the water and attend to any recorded disturbance below the roots. At first assign an ordinary source to an unfamiliar sound or shape. As discoveries accumulate, let those explanations falter and finally give way to a bare observation. Keep separate discoveries for separate moments."
+            voice: "Speak as the bank in the first person. Describe the roots, the drop to the water and the gear at hand."
           }
         },
         avatars: {
@@ -22852,21 +22788,20 @@
               },
               {
                 portrait: "assets/willows/swede-worried.webp",
+                at: "willows-camp",
                 requires: [
                   {
-                    kind: "flag",
-                    key: "willows-signs-shared",
-                    value: true
-                  }
-                ]
-              },
-              {
-                portrait: "assets/willows/swede-listening.webp",
-                requires: [
+                    kind: "holding",
+                    item: "willows-map",
+                    actor: "willows-swede"
+                  },
                   {
-                    kind: "flag",
-                    key: "willows-humming-heard",
-                    value: true
+                    kind: "not",
+                    condition: {
+                      kind: "item_at",
+                      item: "willows-paddle",
+                      place: "willows-landing"
+                    }
                   }
                 ]
               },
@@ -22950,36 +22885,6 @@
                     }
                   }
                 ]
-              },
-              {
-                portrait: "assets/willows/vodnik-worried.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-mark-seen",
-                    value: true
-                  }
-                ]
-              },
-              {
-                portrait: "assets/willows/vodnik-listening.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-humming-heard",
-                    value: true
-                  }
-                ]
-              },
-              {
-                portrait: "assets/willows/vodnik-seated.webp",
-                requires: [
-                  {
-                    kind: "flag",
-                    key: "willows-hollows-seen",
-                    value: true
-                  }
-                ]
               }
             ],
             seed: "The vodn\xEDk, the water-man of this reach of the Danube.",
@@ -23040,41 +22945,38 @@
             persona: "A long wooden canoe paddle with a blade scraped strangely thin. The canoe needs it at the landing.",
             holder: "willows-bank",
             art: "assets/willows/paddle.png",
-            sealed: {},
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "item_at",
-                    item: "willows-rope",
-                    place: "willows-bank"
-                  },
-                  {
-                    kind: "not",
-                    condition: {
-                      kind: "item_at",
-                      item: "willows-paddle",
-                      place: "willows-bank"
-                    }
-                  }
-                ]
-              }
-            ]
+            home: "willows-bank",
+            startsUsed: true,
+            locked: {
+              by: "willows-bank",
+              consumes: [
+                "willows-rope"
+              ]
+            }
           },
           "willows-rope": {
-            name: "Tent Rope",
+            name: "Rope",
+            tags: [
+              "staple"
+            ],
             startLevel: 6,
-            text: "A spare coil of hemp rope from the Swede's tent, long enough to reach the water from a high bank.",
-            persona: "A spare coil of sound hemp rope, long enough to lower from a bank to the water. The Swede keeps it by him.",
-            holder: "willows-swede",
+            text: "A long coil of rope, sturdy enough to haul a paddle up the riverbank.",
+            persona: "A long coil of rope. The Swede can weave another from Wool if someone brings him the Loom.",
+            holder: "willows-camp",
+            locked: {
+              by: "willows-swede",
+              tool: "greek-loom",
+              consumes: [
+                "greek-wool-fillets"
+              ]
+            },
             art: "assets/willows/rope.png"
           },
           "willows-map": {
             name: "The Swede's Map",
             startLevel: 11,
             text: "The Swede's Danube map, soft with river water, his way home traced along the folds.",
-            persona: "The Swede's map of the flooded Danube. The river took it from him, and the vodn\xEDk keeps it now. In the Swede's hands it holds his calm.",
+            persona: "The Swede's river map, with his way home traced along its folds. The Vodn\xEDk recovered it from the flood.",
             holder: "willows-vodnik",
             art: "assets/willows/map.png"
           },
@@ -23118,220 +23020,6 @@
         ],
         choices: [
           {
-            id: "willows-examine-hull",
-            subject: "willows-landing",
-            at: "willows-landing",
-            text: "A fine slit runs the length of the canoe, as though a snag had eaten down her. The steering paddle is gone. A snag. It must have been a snag.",
-            summary: "The canoe has a fine slit in its hull. The steering paddle is missing, and the remaining paddle is scraped thin.",
-            requires: [],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-hull-seen",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-examine-hollows",
-            subject: "willows-thicket",
-            at: "willows-thicket",
-            text: "Hollows in the sand between our roots, smooth and round, cup to bowl. Pressed from above. We count them. We count them again.",
-            summary: "Smooth round hollows were found in the sand between the willow roots.",
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "daylight",
-                    phase: "day"
-                  },
-                  {
-                    kind: "holding",
-                    item: "lamp",
-                    role: "actor"
-                  }
-                ]
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-hollows-seen",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-hear-humming",
-            subject: "willows-bank",
-            at: "willows-bank",
-            text: "A humming across the water, like a gong hung far up in the sky. A steamer, far off. There are no steamers here.",
-            summary: "A metallic humming was heard across the river and through the sand beneath the bank.",
-            requires: [],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-humming-heard",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-look-beneath-roots",
-            subject: "willows-bank",
-            at: "willows-bank",
-            text: "Something turns below my roots. A drowned man. The current swings him round, and his skin is marked with small smooth hollows, like the sand.",
-            summary: "A drowned man caught below the roots bears hollows like those found in the sand.",
-            requires: [
-              {
-                kind: "any",
-                conditions: [
-                  {
-                    kind: "daylight",
-                    phase: "day"
-                  },
-                  {
-                    kind: "holding",
-                    item: "lamp",
-                    role: "actor"
-                  }
-                ]
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-mark-seen",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-pace-willows",
-            subject: "willows-camp",
-            at: "willows-camp",
-            text: "Eleven paces over the warm sand, from the tent door to the nearest willow. I count them aloud.",
-            summary: "Paced by day: eleven paces from the tent door to the nearest willow.",
-            requires: [
-              {
-                kind: "daylight",
-                phase: "day"
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-willows-paced",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-pace-again",
-            subject: "willows-camp",
-            at: "willows-camp",
-            text: "Nine paces from the tent door to the nearest willow. I counted twice. The sand between is smooth.",
-            summary: "Paced again at night: nine paces from the tent door to the nearest willow, where by day there were eleven.",
-            requires: [
-              {
-                kind: "flag",
-                key: "willows-willows-paced",
-                value: true
-              },
-              {
-                kind: "daylight",
-                phase: "night"
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-willows-nearer",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-listen-tent",
-            subject: "willows-camp",
-            at: "willows-camp",
-            text: "Little patterings come and go around the tent, multitudinous. The canvas sags inward, as if a weight pressed on it from above. Rain. The leaves dripping.",
-            summary: "At night, little patterings circled the tent and a weight pressed the canvas from above.",
-            requires: [
-              {
-                kind: "daylight",
-                phase: "night"
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-patterings-heard",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-look-up-willows",
-            subject: "willows-thicket",
-            at: "willows-thicket",
-            text: "Shapes pour upward through our tops in a slow bending column, dull bronze, into the dark. Their faces never show. We lean. We count.",
-            summary: "At night, shapes poured upward through the willow tops in a bronze column; no faces showed.",
-            requires: [
-              {
-                kind: "daylight",
-                phase: "night"
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-shapes-seen",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
-            id: "willows-compare-signs",
-            subject: "willows-swede",
-            at: "willows-camp",
-            text: "The Swede hears out the slit hull and the marks beneath the roots. He lays his hands flat on his knees. The fire crackles between us.",
-            summary: "The Swede and the traveller compared the canoe damage and the marks beneath the roots.",
-            requires: [
-              {
-                kind: "met",
-                actor: "willows-swede"
-              },
-              {
-                kind: "flag",
-                key: "willows-hull-seen",
-                value: true
-              },
-              {
-                kind: "flag",
-                key: "willows-mark-seen",
-                value: true
-              }
-            ],
-            effects: [
-              {
-                kind: "set_flag",
-                key: "willows-signs-shared",
-                value: true
-              }
-            ],
-            on: "wait"
-          },
-          {
             id: "willows-light-pipe",
             subject: "willows-swede",
             at: "willows-camp",
@@ -23363,7 +23051,7 @@
           {
             url: "https://www.gutenberg.org/ebooks/11438",
             name: "Algernon Blackwood, The Willows (1907)",
-            use: "The signs, the Swede's few words and the kit are drawn from its passages. The exact downloaded source is kept in source-text.txt."
+            use: "The island, damaged canoe and traveller's kit draw on the story. The original text is kept in source-text.txt."
           }
         ],
         hiding: {
@@ -23450,6 +23138,7 @@
             to: "pond",
             travelers: "any",
             travel: "downriver in the mended canoe",
+            sealed: {},
             requires: [
               {
                 kind: "item_at",
@@ -28985,7 +28674,7 @@
   // v2/card-game/pack-schema-forms.mjs
   var castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
   var castListOk = (ids5, known) => Array.isArray(ids5) && ids5.length >= 1 && ids5.length <= 8 && new Set(ids5).size === ids5.length && ids5.every((id) => known(id) || castIds.includes(id));
-  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk", "lays"];
+  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "curses", "next", "becomes", "lastWalk", "lays"];
   var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
@@ -28998,7 +28687,7 @@
   }
   function poseFormOk(p, { place, seed, want: want2, avatar }) {
     if (!isForm(p)) return true;
-    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want2(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want2(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && (p.curses === void 0 || Array.isArray(p.curses) && p.curses.length > 0 && new Set(p.curses).size === p.curses.length && p.curses.every((fate) => LAID.includes(fate))) && ["exile", "unbelieved"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
   }
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
@@ -29016,7 +28705,6 @@
     if (form.expression === "movement") fates.push("mute");
     if (form.exile) fates.push("exile");
     if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
-    if (form.mad) fates.push("mad");
     return fates;
   }
   var walked = (actor2) => Boolean(actor2?.lastWalk) && Object.hasOwn(actor2, "exile");
@@ -29082,7 +28770,7 @@
     mute: { expression: "movement" },
     exile: { exile: true },
     raving: { expression: "emoji", unbelieved: true },
-    mad: { mad: true }
+    mad: {}
   };
   var curseForm = (world, id) => {
     const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
@@ -29706,7 +29394,7 @@
     for (const h of heirloomTable().heirs) {
       const heir = becameOf(s, h.heir);
       if (!alive2(s, heir) || heir !== id && !h.members.some((m) => becameOf(s, m) === id)) continue;
-      const missing = h.pieces.filter((item) => inPlay2(s, item) && !his(s, heir, item));
+      const missing = h.pieces.filter((item) => inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
       if (heir === id) {
         const home = homeOf2(heir, s);
         if (missing.length) return want(s, missing[0], home && { verb: "bring", at: home });
@@ -30150,15 +29838,16 @@
   var owns5 = (o, key2) => record5(o) && typeof key2 === "string" && Object.hasOwn(o, key2);
   var idOk3 = (v) => typeof v === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(v);
   var ITEM_IDENTITY_FIELDS = ["name", "art", "tags", "startLevel"];
-  function itemPlacementEffect(items2, places2, avatars2, player2, choice, effect) {
+  function itemPlacementEffect(items2, places2, avatars2, player2, choice, effect, mountedItems = []) {
     const fromGround = effect.kind === "fetch_item";
-    if (!owns5(items2, effect.item) || Object.keys(effect).length !== 3) return false;
+    const local = owns5(items2, effect.item);
+    if (!local && !mountedItems.includes(effect.item) || Object.keys(effect).length !== 3) return false;
     if (fromGround)
-      return choice.on === "talk" && choice.humanOnly === true && owns5(places2, effect.from) && effect.from !== choice.at && items2[effect.item].lifecycle !== "fixed" && choice.requires?.some(
+      return local && choice.on === "talk" && choice.humanOnly === true && owns5(places2, effect.from) && effect.from !== choice.at && items2[effect.item].lifecycle !== "fixed" && choice.requires?.some(
         (r) => r.kind === "item_at" && r.item === effect.item && r.place === effect.from
       );
     const localPlace = effect.place === choice.at;
-    const giveRecipient = choice.on === "give" && choice.humanOnly === true && effect.holder === choice.subject && owns5(avatars2, effect.holder) && items2[effect.item].lifecycle !== "fixed";
+    const giveRecipient = local && choice.on === "give" && choice.humanOnly === true && effect.holder === choice.subject && owns5(avatars2, effect.holder) && items2[effect.item].lifecycle !== "fixed";
     return (localPlace || giveRecipient) && choice.requires?.some(
       (r) => r.kind === "holding" && r.item === effect.item && (r.role === "actor" || r.actor === player2)
     );
@@ -30221,7 +29910,31 @@
       }))
     ];
   }
-  function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = []) {
+  function mountedItemCycleProblems(packs) {
+    const items2 = Object.assign({}, ...packs.map((p) => p?.items));
+    const problems2 = [];
+    for (const pack of packs) {
+      for (const [id, thing] of Object.entries(pack?.items ?? {})) {
+        const inputs = thing.locked?.consumes;
+        if (!thing.locked?.tool || !Array.isArray(inputs)) continue;
+        for (const input of inputs)
+          if (!owns5(pack.items, input) && !items2[input]?.home)
+            problems2.push(`${pack.id}: item ${id} needs a renewable mounted supply ${input} with a home`);
+      }
+      for (const choice of pack?.choices ?? []) {
+        for (const effect of choice?.effects ?? []) {
+          const item = items2[effect.item];
+          if (!item || owns5(pack.items, effect.item)) continue;
+          if (effect.kind === "retire_item" && !item.home && !item.locked?.tool)
+            problems2.push(`${pack.id}: choice ${choice.id} can only use a renewable mounted item`);
+          if (effect.kind === "place_item" && item.lifecycle === "fixed")
+            problems2.push(`${pack.id}: choice ${choice.id} cannot move a fixed mounted item`);
+        }
+      }
+    }
+    return problems2;
+  }
+  function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = []) {
     const problems2 = [];
     const check = (ok, message) => {
       if (!ok) problems2.push(`${pack.id}: ${message}`);
@@ -30237,8 +29950,8 @@
       const thing = items2[id];
       if (!thing || seen.has(id)) return false;
       if (thing.home) return true;
-      if (owns5(items2, thing.locked?.by))
-        return thing.locked.consumes.every((c) => renews(c, /* @__PURE__ */ new Set([...seen, id])));
+      if (thing.locked?.tool || owns5(items2, thing.locked?.by))
+        return Array.isArray(thing.locked.consumes) && thing.locked.consumes.every((c) => owns5(items2, c) ? renews(c, /* @__PURE__ */ new Set([...seen, id])) : mountedItems.includes(c));
       return drops(id).some(
         (c) => c.repeats && c.effects.filter((e) => e.kind === "retire_item").every((e) => renews(e.item, /* @__PURE__ */ new Set([...seen, id])))
       );
@@ -30266,7 +29979,7 @@
       const lock = i.locked;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).length === 2 && (owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && owns5(places2, items2[c]?.home)),
+          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) && (lock.tool !== void 0 ? owns5(pack.avatars, lock.by) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c))),
           `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
@@ -30415,7 +30128,7 @@
   var PACK_SCHEMA_VERSION = 1;
   var AUTHORED_TOPIC_LIMIT = 128;
   function packCompositionProblems(packs) {
-    const problems2 = [], seen = /* @__PURE__ */ new Map(), families2 = /* @__PURE__ */ new Map();
+    const problems2 = mountedItemCycleProblems(packs), seen = /* @__PURE__ */ new Map(), families2 = /* @__PURE__ */ new Map();
     let count = 0;
     for (const pack of packs) {
       const stories = Array.isArray(pack?.storyQuests) ? pack.storyQuests : [];
@@ -31065,7 +30778,7 @@
             ok = keysOk(c, ["kind", "actor", "item"]) && owns6(avatars2, c.actor) && owns6(items2, c.item) && avatars2[c.actor].watchItem === c.item;
             break;
           case "holding":
-            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns6(items2, c.item) || hub2.items.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns6(avatars2, c.actor) : c.role === "actor" && c.actor === void 0);
+            ok = keysOk(c, ["kind", "item", "actor", "role"]) && (owns6(items2, c.item) || hub2.items.includes(c.item) || mountedItems.includes(c.item)) && (c.role === void 0 ? c.actor === hub2.player || owns6(avatars2, c.actor) : c.role === "actor" && c.actor === void 0);
             break;
           case "upgraded":
             ok = keysOk(c, ["kind", "upgrade", "role"]) && idOk4(c.upgrade) && c.role === "actor";
@@ -31391,7 +31104,7 @@
           flags.add(e.key);
         }
         if (["place_item", "fetch_item"].includes(e.kind))
-          valid = itemPlacementEffect(items2, places2, avatars2, hub2.player, c, e);
+          valid = itemPlacementEffect(items2, places2, avatars2, hub2.player, c, e, mountedItems);
         if (e.kind === "hide_item")
           valid = keysOk(e, ["kind", "item"]) && owns6(items2, e.item) && c.on === "meet";
         if (e.kind === "trust")
@@ -31402,7 +31115,7 @@
           valid = keysOk(e, ["kind", "upgrade"]) && idOk4(e.upgrade) && c.for !== void 0;
         if (e.kind === "bury") valid = keysOk(e, ["kind", "actor"]) && owns6(avatars2, e.actor);
         if (e.kind === "retire_item")
-          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns6(items2, e.item) || hub2.items.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns6(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
+          valid = keysOk(e, ["kind", "item", "waitAtHome", "forGood"]) && (owns6(items2, e.item) || hub2.items.includes(e.item) || c.on === "give" && mountedItems.includes(e.item)) && (e.forGood === void 0 || e.forGood === true && e.waitAtHome === void 0 && owns6(items2, e.item) && !items2[e.item].tags?.includes("staple")) && (e.waitAtHome === void 0 || e.waitAtHome === true && items2[e.item]?.home && !items2[e.item].locked) && (c.requires || []).flatMap((r) => r.kind === "any" ? r.conditions : [r]).some(
             (r) => r.item === e.item && (r.kind === "holding" && r.role === "actor" || ["item_near", "item_at"].includes(r.kind) && r.place === c.at)
           );
         if (e.kind === "make_peace") valid = makePeaceOk(pack, e);
@@ -31798,7 +31511,7 @@
     for (const kit of Array.isArray(pack.kits) ? pack.kits : [])
       requirements(kit?.requires, `kit ${kit?.id} requires`);
     checkedConditions.forEach(verifyRefs);
-    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || []), ...bookProblems(pack));
+    problems2.push(...itemCycleProblems(pack, mountedPlaces, hub2?.places || [], mountedItems), ...bookProblems(pack));
     return problems2;
   }
 
@@ -32248,9 +31961,11 @@
     if (!e) return [];
     const pack = packDefinition(e.packId), state = packState(world, e.packId);
     if (!state || pack.places?.[id]?.voice === void 0) return [];
-    const count = (pack.choices || []).filter(
-      (c) => owns7(state.receipts, c.id) && c.effects.every((effect) => effect.kind === "set_flag")
-    ).length;
+    const discoveries = (pack.choices || []).filter(
+      (c) => c.effects.length && c.effects.every((effect) => effect.kind === "set_flag")
+    );
+    if (!discoveries.length) return [];
+    const count = discoveries.filter((c) => owns7(state.receipts, c.id)).length;
     return [`Discoveries recorded so far: ${count}.`];
   }
   function packSceneFacts(world, location, known = () => true) {
@@ -33094,6 +32809,11 @@
   var restOf2 = (id) => packThings[id].home ?? packThings[id].holder;
   var rawThing = (id) => Boolean(packThings[id]?.home && !packThings[id].locked && !isWineStock(id));
   var lockedThings = Object.keys(packThings).filter((id) => packThings[id].locked).sort();
+  var craftPlace = (s, id) => {
+    const thing = packThings[id];
+    return thing.locked?.tool ? s.actors[thing.locked.by]?.place : thing.home;
+  };
+  var weaving = lockedThings.filter((id) => packThings[id].locked.tool);
   function validCraftEvent(s, event) {
     if (event.verb !== "craft") return event.consumedIds === void 0;
     const { consumedIds, sourceSeq } = event;
@@ -33375,9 +33095,9 @@
     if (r.sealed !== void 0 && !(Object.keys(r.sealed).length === 0 && r.requires?.length))
       throw new Error(`Reflection ${r.from}>${r.to} sealed card needs a gate.`);
   var hubDefs = () => (forest_default.reflectionRoutes || []).filter((r) => r.sealed).map((route) => ({ kind: "hub", at: route.from, id: route.to, route }));
-  var boxDefs = () => [
+  var boxDefs = (s) => [
     ...wayDefs().values(),
-    ...itemDefs(),
+    ...itemDefs().map((d) => s && packThings[d.id].locked?.tool ? { ...d, at: craftPlace(s, d.id) } : d),
     ...residentDefs(),
     ...laneDefs(),
     ...crossingDefs(),
@@ -33438,6 +33158,7 @@
     "greek-story-aristophanes-acharnians-object": "greek-wine-skin",
     "greek-story-aristophanes-clouds-object": "greek-jurors-pay",
     "greek-story-aristophanes-frogs-object": "greek-jurors-pay",
+    "greek-story-aristophanes-peace-object": "willows-rope",
     "greek-story-aristophanes-wealth-sowing-seed": "greek-wheat",
     "greek-story-euripides-alcestis-object": "greek-shelter-blanket",
     "greek-story-euripides-cyclops-object": "greek-wine-skin",
@@ -33466,6 +33187,36 @@
   var authoredHolder = (id) => packThings[id]?.holder;
   var moved = (s, id) => !usedUp(s, id) && !gone(s, id) && (s.items[id].history.length > 0 || Boolean(s.actors?.[rootHolder(s, id)]));
   var untouched = (s, id) => !gone(s, id) && !s.items[id].history.length && (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
+  function upgradeWillowsBank(s) {
+    const bank = "willows-bank", camp = "willows-camp";
+    const paddle = s.items?.["willows-paddle"], rope = s.items?.["willows-rope"];
+    if (!paddle || !rope) return;
+    if (gone(s, "willows-rope")) {
+      s.gone = s.gone.filter((id) => id !== "willows-rope");
+      if (!s.gone.length) delete s.gone;
+    }
+    const laid = rope.holder === bank && !usedUp(s, "willows-rope") && (s.packs.willows.revision >= 9 || rope.history.length > 0);
+    const freed = laid || paddle.holder !== bank || paddle.history.length > 0 || Boolean(s.opened?.["willows-paddle"]?.length);
+    if (!freed) useUp(s, "willows-paddle", bank);
+    else if (usedUp(s, "willows-paddle") && !gone(s, "willows-paddle"))
+      bringBack(s, "willows-paddle", paddle.holder);
+    if (laid) useUp(s, "willows-rope", camp);
+    else if (rope.holder === "willows-swede" && !rope.history.length)
+      rope.holder = camp;
+  }
+  function ropePriority(s, id, start) {
+    if (gone(s, id) || usedUp(s, id)) return -1;
+    const owner2 = rootHolder(s, id);
+    if (humanAvatarIds.includes(owner2)) return s.actors[owner2].heldItem === id ? 3 : 2;
+    return s.items[id].history.length || s.items[id].holder !== start ? 1 : 0;
+  }
+  function transferCustody(s, old, to) {
+    if (old === "greek-story-aristophanes-peace-object" && to === "willows-rope") {
+      const from = ropePriority(s, old, "greek-piraeus-pilot");
+      return from > 0 && from > ropePriority(s, to, "willows-camp");
+    }
+    return moved(s, old) && untouched(s, to);
+  }
   function enabledWhenMade(s, id) {
     if (!usedUp(s, id)) return entityEnabled(s, id);
     const was = s.usedUp;
@@ -33510,7 +33261,7 @@
     const taken = /* @__PURE__ */ new Set(), placed = /* @__PURE__ */ new Map();
     for (const [old, to] of [...pairs].sort((a, b) => human(a[0]) - human(b[0]))) {
       const item = s.items[old];
-      if (moved(s, old) && !taken.has(to) && untouched(s, to) && enabledWhenMade(s, to)) {
+      if (!taken.has(to) && transferCustody(s, old, to) && enabledWhenMade(s, to)) {
         if (usedUp(s, to)) s.usedUp = s.usedUp.filter((id) => id !== to);
         Object.assign(s.items[to], { holder: item.holder, history: item.history });
         taken.add(to);
@@ -35582,6 +35333,7 @@
         if (!item.locked && usedUp(s, id)) bringBack(s, id, item.holder);
       }
     }
+    if (reworked.has("willows") && s.packs.willows.revision < 11) upgradeWillowsBank(s);
     reconcileContent(s);
     if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
     upgradePlaceMemory(s);
@@ -35651,6 +35403,25 @@
       const choice = packDefinitions.find(({ id }) => id === entry.packId)?.choices?.find(({ id }) => id === entry.choiceId);
       if (choice) entry.targetId = choice.subject;
     }
+  }
+  function retainRopeHistory(s) {
+    const old = "greek-story-aristophanes-peace-object", rope = "willows-rope";
+    if (!s.items?.[old]) return;
+    for (const entry of s.log || []) {
+      for (const field of ["itemId", "receiveId", "entityId", "targetId", "wantId"])
+        if (entry[field] === old) entry[field] = rope;
+      if (entry.wantMet?.target === old) entry.wantMet.target = rope;
+      if (!Array.isArray(entry.items)) continue;
+      const hasRope = entry.items.some((item) => item.id === rope);
+      if (hasRope) entry.items = entry.items.filter((item) => item.id !== old);
+      for (const item of entry.items) {
+        if (item.id === old) item.id = rope;
+        if (item.holder === old) item.holder = rope;
+      }
+    }
+    for (const actor2 of Object.values(s.actors || {}))
+      for (const rumour of actor2.rumours || [])
+        if (rumour.subject === old) rumour.subject = rope;
   }
   function releaseGreekStaples(s) {
     if (!Array.isArray(s.gone)) return [];
@@ -36044,6 +35815,7 @@
         if (s.memories) s.memories[id] ??= fresh[id];
         added.push(id);
       }
+    retainRopeHistory(s);
     mergeItems(s);
     const root3 = (id) => {
       let holder2 = s.items[id]?.holder;

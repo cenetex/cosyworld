@@ -88,6 +88,7 @@ describe("want data", () => {
       },
       // Patroclus wants bread, and tells it once he trusts the traveler.
       "greek-patroclus": { kind: "item", target: "greek-bread", minTrust: 1 },
+      "greek-piraeus-pilot": { kind: "item", target: "greek-pitch-jar" },
       "greek-pagasae-pilot": {
         kind: "item",
         target: "greek-agora-cheese",

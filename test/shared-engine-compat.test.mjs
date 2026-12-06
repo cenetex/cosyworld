@@ -61,7 +61,16 @@ describe("current content in historical shared engines", () => {
     }
   });
 
-  it.each([324, 325, 326])("loads and creates a world in released engine %s", (version) => {
+  it("keeps the Piraeus starter Bowstring in released rules", () => {
+    const old = greek(contentFor(339)), current = greek(contentFor(340));
+    expect(old.items["greek-bowstring"].holder).toBe("greek-piraeus");
+    expect(old.items["greek-bowstring"]).not.toHaveProperty("startsUsed");
+    expect(old.items["greek-bowstring"]).not.toHaveProperty("locked");
+    expect(current.items["greek-bowstring"].startsUsed).toBe(true);
+    expect(current.items["greek-bowstring"].locked.by).toBe("greek-story-euripides-phoenician-women-first");
+  });
+
+  it.each([324, 325, 326, 339, 340])("loads and creates a world in released engine %s", (version) => {
     const engine = sharedEngine(version);
     const result = JSON.parse(engine.cardShared(JSON.stringify({ op: "create", seed: 17 })));
     expect(result.ok, result.error).toBe(true);

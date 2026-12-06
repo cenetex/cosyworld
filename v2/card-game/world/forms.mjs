@@ -3,7 +3,7 @@ import { actorLevel } from "../pack-rules.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { curseForm, turnForm } from "./fates.mjs";
-import { layFate } from "./fate-cards.mjs";
+import { handOver, heldFate, layFate } from "./fate-cards.mjs";
 import { crownFor, rivalries } from "./office.mjs";
 
 const tierOf = (world, id) => levelTier(actorLevel(world.actors[id])).rank;
@@ -107,6 +107,8 @@ export function settleForms(s, nextWant) {
       if (form?.want) nextWant(a, id);
       if (form) turnForm(s, id, a, form);
       if (form?.lays && a.gift) layFate(s, a.gift, id, form.lays);
+      for (const fate of form?.curses ?? [])
+        if (!heldFate(s, id, fate)) handOver(s, { fate, for: id, by: id }, (w, x) => actorLevel(w.actors[x]));
     }
     if (form?.fate === "shade" && a.place === form.home) {
       a.fate = { state: "shade", place: a.place, turn: s.turn };

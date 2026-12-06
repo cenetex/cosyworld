@@ -1,7 +1,7 @@
 {
   "pack": "willows",
   "name": "The Willows",
-  "revision": 9,
+  "revision": 11,
   "entry": "willows-landing",
   "entries": [
     {
@@ -252,6 +252,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-wool-fillets",
             "willows-map",
             "willows-paddle",
             "willows-rope"
@@ -314,365 +315,55 @@
       },
       {
         "id": "item:willows-paddle",
-        "kind": "item",
-        "title": "Worn Paddle appears",
+        "kind": "recipe",
+        "title": "Worn Paddle is made",
         "cond": {
           "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "item_at(item=willows-rope,place=willows-bank)"
-                },
-                {
-                  "op": "not",
-                  "of": [
-                    {
-                      "op": "atom",
-                      "atom": "item_at(item=willows-paddle,place=willows-bank)"
-                    }
-                  ]
-                }
-              ]
-            }
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "willows-bank",
+          "consumes": [
+            "willows-rope"
           ]
         },
-        "words": "(Tent Rope lies at Crumbling Bank or not (Worn Paddle lies at Crumbling Bank))",
-        "ids": "(willows-rope lies at willows-bank or not (willows-paddle lies at willows-bank))",
-        "latch": [],
-        "live": [
-          "item_at(item=willows-paddle,place=willows-bank)",
-          "item_at(item=willows-rope,place=willows-bank)"
-        ],
         "prerequisites": {
           "item": [
+            "greek-wool-fillets",
             "willows-rope"
+          ]
+        }
+      },
+      {
+        "id": "item:willows-rope",
+        "kind": "recipe",
+        "title": "Rope is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "willows-swede",
+          "consumes": [
+            "greek-wool-fillets"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-wool-fillets"
           ]
         }
       }
     ],
     "acts": [
-      {
-        "id": "act:willows-examine-hull",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "prerequisites": {},
-        "at": "willows-landing",
-        "subject": "willows-landing",
-        "on": "wait",
-        "sets": [
-          "willows-hull-seen"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:willows-examine-hollows",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "daylight(phase=day)"
-                },
-                {
-                  "op": "atom",
-                  "atom": "holding(item=lamp,role=actor)"
-                }
-              ]
-            }
-          ]
-        },
-        "words": "(it is day or the traveler holds Lamp)",
-        "ids": "(it is day or the traveler holds lamp)",
-        "latch": [],
-        "live": [
-          "daylight(phase=day)",
-          "holding(item=lamp,role=actor)"
-        ],
-        "prerequisites": {
-          "item": [
-            "lamp"
-          ]
-        },
-        "at": "willows-thicket",
-        "subject": "willows-thicket",
-        "on": "wait",
-        "sets": [
-          "willows-hollows-seen"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:willows-hear-humming",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": []
-        },
-        "words": "",
-        "ids": "",
-        "latch": [],
-        "live": [],
-        "prerequisites": {},
-        "at": "willows-bank",
-        "subject": "willows-bank",
-        "on": "wait",
-        "sets": [
-          "willows-humming-heard"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:willows-look-beneath-roots",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "daylight(phase=day)"
-                },
-                {
-                  "op": "atom",
-                  "atom": "holding(item=lamp,role=actor)"
-                }
-              ]
-            }
-          ]
-        },
-        "words": "(it is day or the traveler holds Lamp)",
-        "ids": "(it is day or the traveler holds lamp)",
-        "latch": [],
-        "live": [
-          "daylight(phase=day)",
-          "holding(item=lamp,role=actor)"
-        ],
-        "prerequisites": {
-          "item": [
-            "lamp"
-          ]
-        },
-        "at": "willows-bank",
-        "subject": "willows-bank",
-        "on": "wait",
-        "sets": [
-          "willows-mark-seen"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:willows-pace-willows",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "daylight(phase=day)"
-            }
-          ]
-        },
-        "words": "it is day",
-        "ids": "it is day",
-        "latch": [],
-        "live": [
-          "daylight(phase=day)"
-        ],
-        "prerequisites": {},
-        "at": "willows-camp",
-        "subject": "willows-camp",
-        "on": "wait",
-        "sets": [
-          "willows-willows-paced"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:willows-pace-again",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "flag(key=willows-willows-paced,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "daylight(phase=night)"
-            }
-          ]
-        },
-        "words": "willows-willows-paced is set and it is night",
-        "ids": "willows-willows-paced is set and it is night",
-        "latch": [
-          "flag(key=willows-willows-paced,value=true)"
-        ],
-        "live": [
-          "daylight(phase=night)"
-        ],
-        "prerequisites": {
-          "act": [
-            "willows-pace-willows"
-          ],
-          "flag": [
-            "willows-willows-paced"
-          ]
-        },
-        "at": "willows-camp",
-        "subject": "willows-camp",
-        "on": "wait",
-        "sets": [
-          "willows-willows-nearer"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:willows-listen-tent",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "daylight(phase=night)"
-            }
-          ]
-        },
-        "words": "it is night",
-        "ids": "it is night",
-        "latch": [],
-        "live": [
-          "daylight(phase=night)"
-        ],
-        "prerequisites": {},
-        "at": "willows-camp",
-        "subject": "willows-camp",
-        "on": "wait",
-        "sets": [
-          "willows-patterings-heard"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:willows-look-up-willows",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "daylight(phase=night)"
-            }
-          ]
-        },
-        "words": "it is night",
-        "ids": "it is night",
-        "latch": [],
-        "live": [
-          "daylight(phase=night)"
-        ],
-        "prerequisites": {},
-        "at": "willows-thicket",
-        "subject": "willows-thicket",
-        "on": "wait",
-        "sets": [
-          "willows-shapes-seen"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
-      {
-        "id": "act:willows-compare-signs",
-        "kind": "act",
-        "cond": {
-          "op": "and",
-          "of": [
-            {
-              "op": "atom",
-              "atom": "met(actor=willows-swede)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=willows-hull-seen,value=true)"
-            },
-            {
-              "op": "atom",
-              "atom": "flag(key=willows-mark-seen,value=true)"
-            }
-          ]
-        },
-        "words": "The Swede has been met and willows-hull-seen is set and willows-mark-seen is set",
-        "ids": "willows-swede has been met and willows-hull-seen is set and willows-mark-seen is set",
-        "latch": [
-          "flag(key=willows-hull-seen,value=true)",
-          "flag(key=willows-mark-seen,value=true)",
-          "met(actor=willows-swede)"
-        ],
-        "live": [],
-        "prerequisites": {
-          "act": [
-            "willows-examine-hull",
-            "willows-look-beneath-roots"
-          ],
-          "flag": [
-            "willows-hull-seen",
-            "willows-mark-seen"
-          ],
-          "item": [
-            "lamp"
-          ]
-        },
-        "at": "willows-camp",
-        "subject": "willows-swede",
-        "on": "wait",
-        "sets": [
-          "willows-signs-shared"
-        ],
-        "clears": [],
-        "chooses": [],
-        "gives": [],
-        "retires": []
-      },
       {
         "id": "act:willows-light-pipe",
         "kind": "act",
@@ -723,64 +414,6 @@
       }
     ],
     "flags": {
-      "willows-hollows-seen": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-examine-hollows"
-        ],
-        "clearedBy": [],
-        "readBy": [],
-        "gates": [],
-        "acts": []
-      },
-      "willows-hull-seen": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-examine-hull"
-        ],
-        "clearedBy": [],
-        "readBy": [
-          "act:willows-compare-signs"
-        ],
-        "gates": [],
-        "acts": [
-          "act:willows-compare-signs"
-        ]
-      },
-      "willows-humming-heard": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-hear-humming"
-        ],
-        "clearedBy": [],
-        "readBy": [],
-        "gates": [],
-        "acts": []
-      },
-      "willows-mark-seen": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-look-beneath-roots"
-        ],
-        "clearedBy": [],
-        "readBy": [
-          "act:willows-compare-signs"
-        ],
-        "gates": [],
-        "acts": [
-          "act:willows-compare-signs"
-        ]
-      },
-      "willows-patterings-heard": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-listen-tent"
-        ],
-        "clearedBy": [],
-        "readBy": [],
-        "gates": [],
-        "acts": []
-      },
       "willows-pipe-lit": {
         "kind": "latch",
         "setBy": [
@@ -790,50 +423,6 @@
         "readBy": [],
         "gates": [],
         "acts": []
-      },
-      "willows-shapes-seen": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-look-up-willows"
-        ],
-        "clearedBy": [],
-        "readBy": [],
-        "gates": [],
-        "acts": []
-      },
-      "willows-signs-shared": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-compare-signs"
-        ],
-        "clearedBy": [],
-        "readBy": [],
-        "gates": [],
-        "acts": []
-      },
-      "willows-willows-nearer": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-pace-again"
-        ],
-        "clearedBy": [],
-        "readBy": [],
-        "gates": [],
-        "acts": []
-      },
-      "willows-willows-paced": {
-        "kind": "latch",
-        "setBy": [
-          "act:willows-pace-willows"
-        ],
-        "clearedBy": [],
-        "readBy": [
-          "act:willows-pace-again"
-        ],
-        "gates": [],
-        "acts": [
-          "act:willows-pace-again"
-        ]
       }
     },
     "items": [
@@ -841,20 +430,18 @@
         "id": "willows-paddle",
         "name": "Worn Paddle",
         "holder": "willows-bank",
+        "home": "willows-bank",
         "consumedBy": [],
         "readBy": [
-          "crossing:willows-landing-pond",
-          "item:willows-paddle"
+          "crossing:willows-landing-pond"
         ]
       },
       {
         "id": "willows-rope",
-        "name": "Tent Rope",
-        "holder": "willows-swede",
+        "name": "Rope",
+        "holder": "willows-camp",
         "consumedBy": [],
-        "readBy": [
-          "item:willows-paddle"
-        ]
+        "readBy": []
       },
       {
         "id": "willows-map",
@@ -878,51 +465,10 @@
       }
     ],
     "needs": {
-      "act:willows-compare-signs": [
-        "flag:willows-hull-seen",
-        "flag:willows-mark-seen",
-        "place:willows-camp",
-        "resident:willows-swede"
-      ],
-      "act:willows-examine-hollows": [
-        "item:lamp",
-        "place:willows-thicket",
-        "resident:willows-thicket"
-      ],
-      "act:willows-examine-hull": [
-        "place:willows-landing",
-        "resident:willows-landing"
-      ],
-      "act:willows-hear-humming": [
-        "place:willows-bank",
-        "resident:willows-bank"
-      ],
       "act:willows-light-pipe": [
         "item:willows-pipe",
         "place:willows-camp",
         "resident:willows-swede"
-      ],
-      "act:willows-listen-tent": [
-        "place:willows-camp",
-        "resident:willows-camp"
-      ],
-      "act:willows-look-beneath-roots": [
-        "item:lamp",
-        "place:willows-bank",
-        "resident:willows-bank"
-      ],
-      "act:willows-look-up-willows": [
-        "place:willows-thicket",
-        "resident:willows-thicket"
-      ],
-      "act:willows-pace-again": [
-        "flag:willows-willows-paced",
-        "place:willows-camp",
-        "resident:willows-camp"
-      ],
-      "act:willows-pace-willows": [
-        "place:willows-camp",
-        "resident:willows-camp"
       ],
       "crossing:willows-landing-pond": [
         "item:willows-map",
@@ -930,39 +476,16 @@
         "place:willows-landing",
         "resident:willows-swede"
       ],
-      "flag:willows-hollows-seen": [
-        "act:willows-examine-hollows"
-      ],
-      "flag:willows-hull-seen": [
-        "act:willows-examine-hull"
-      ],
-      "flag:willows-humming-heard": [
-        "act:willows-hear-humming"
-      ],
-      "flag:willows-mark-seen": [
-        "act:willows-look-beneath-roots"
-      ],
-      "flag:willows-patterings-heard": [
-        "act:willows-listen-tent"
-      ],
       "flag:willows-pipe-lit": [
         "act:willows-light-pipe"
       ],
-      "flag:willows-shapes-seen": [
-        "act:willows-look-up-willows"
-      ],
-      "flag:willows-signs-shared": [
-        "act:willows-compare-signs"
-      ],
-      "flag:willows-willows-nearer": [
-        "act:willows-pace-again"
-      ],
-      "flag:willows-willows-paced": [
-        "act:willows-pace-willows"
-      ],
       "item:willows-paddle": [
         "item:willows-rope",
-        "place:willows-bank"
+        "resident:willows-bank"
+      ],
+      "item:willows-rope": [
+        "item:greek-wool-fillets",
+        "resident:willows-swede"
       ],
       "resident:willows-vodnik": [
         "item:willows-pipe",
@@ -986,30 +509,10 @@
       "class": "live",
       "words": "willows-vodnik was beaten since nightfall"
     },
-    "daylight(phase=day)": {
-      "kind": "daylight",
-      "class": "live",
-      "words": "it is day"
-    },
     "daylight(phase=night)": {
       "kind": "daylight",
       "class": "live",
       "words": "it is night"
-    },
-    "flag(key=willows-hull-seen,value=true)": {
-      "kind": "flag",
-      "class": "latch",
-      "words": "willows-hull-seen is set"
-    },
-    "flag(key=willows-mark-seen,value=true)": {
-      "kind": "flag",
-      "class": "latch",
-      "words": "willows-mark-seen is set"
-    },
-    "flag(key=willows-willows-paced,value=true)": {
-      "kind": "flag",
-      "class": "latch",
-      "words": "willows-willows-paced is set"
     },
     "holding(actor=willows-swede,item=willows-map)": {
       "kind": "holding",
@@ -1026,30 +529,10 @@
       "class": "live",
       "words": "willows-vodnik holds willows-pipe"
     },
-    "holding(item=lamp,role=actor)": {
-      "kind": "holding",
-      "class": "live",
-      "words": "the traveler holds lamp"
-    },
-    "item_at(item=willows-paddle,place=willows-bank)": {
-      "kind": "item_at",
-      "class": "live",
-      "words": "willows-paddle lies at willows-bank"
-    },
     "item_at(item=willows-paddle,place=willows-landing)": {
       "kind": "item_at",
       "class": "live",
       "words": "willows-paddle lies at willows-landing"
-    },
-    "item_at(item=willows-rope,place=willows-bank)": {
-      "kind": "item_at",
-      "class": "live",
-      "words": "willows-rope lies at willows-bank"
-    },
-    "met(actor=willows-swede)": {
-      "kind": "met",
-      "class": "latch",
-      "words": "willows-swede has been met"
     },
     "ship_at(dock=@sea,transport=greek-ship)": {
       "kind": "ship_at",
@@ -1065,10 +548,8 @@
   "conditionKinds": [
     "beaten",
     "daylight",
-    "flag",
     "holding",
     "item_at",
-    "met",
     "ship_at",
     "weather"
   ]

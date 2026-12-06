@@ -1,5 +1,5 @@
-import { becameOf, entityActive, packDefinitions, transports } from "../pack-registry.mjs";
-import { usedUp } from "../item-use.mjs";
+import { becameOf, entityActive, packDefinitions, packThings, transports } from "../pack-registry.mjs";
+import { gone, usedUp } from "../item-use.mjs";
 import { homeOf } from "../resident-home.mjs";
 import { seeded } from "./fates.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
@@ -44,7 +44,9 @@ export function heirloomWant(s, id) {
   for (const h of heirloomTable().heirs) {
     const heir = becameOf(s, h.heir);
     if (!alive(s, heir) || (heir !== id && !h.members.some((m) => becameOf(s, m) === id))) continue;
-    const missing = h.pieces.filter((item) => inPlay(s, item) && !his(s, heir, item));
+    const missing = h.pieces.filter((item) => inPlay(s, item)
+      ? !his(s, heir, item)
+      : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
     if (heir === id) {
       const home = homeOf(heir, s);
       if (missing.length) return want(s, missing[0], home && { verb: "bring", at: home });

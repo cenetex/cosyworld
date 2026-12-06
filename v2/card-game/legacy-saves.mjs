@@ -17,7 +17,7 @@ import { humanAvatarIds } from "./human-cast.mjs";
 import forest from "./forest.json" with { type: "json" };
 import { installItemCycle, returnRawHome } from "./pack-items.mjs";
 import { carried } from "./world/items.mjs";
-import { mergeItems } from "./world/merged-items.mjs";
+import { mergeItems, upgradeWillowsBank } from "./world/merged-items.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "./item-use.mjs";
 import { savedClaim } from "./claims.mjs";
 import { installQuestFacts } from "./quest-learn.mjs";
@@ -167,6 +167,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       if (!item.locked && usedUp(s, id)) bringBack(s, id, item.holder);
     }
   }
+  if (reworked.has("willows") && s.packs.willows.revision < 11) upgradeWillowsBank(s);
   reconcileContent(s);
   if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
   upgradePlaceMemory(s);
@@ -240,6 +241,26 @@ function retargetOldChoosePlays(s) {
       ?.choices?.find(({ id }) => id === entry.choiceId);
     if (choice) entry.targetId = choice.subject;
   }
+}
+
+function retainRopeHistory(s) {
+  const old = "greek-story-aristophanes-peace-object", rope = "willows-rope";
+  if (!s.items?.[old]) return;
+  for (const entry of s.log || []) {
+    for (const field of ["itemId", "receiveId", "entityId", "targetId", "wantId"])
+      if (entry[field] === old) entry[field] = rope;
+    if (entry.wantMet?.target === old) entry.wantMet.target = rope;
+    if (!Array.isArray(entry.items)) continue;
+    const hasRope = entry.items.some((item) => item.id === rope);
+    if (hasRope) entry.items = entry.items.filter((item) => item.id !== old);
+    for (const item of entry.items) {
+      if (item.id === old) item.id = rope;
+      if (item.holder === old) item.holder = rope;
+    }
+  }
+  for (const actor of Object.values(s.actors || {}))
+    for (const rumour of actor.rumours || [])
+      if (rumour.subject === old) rumour.subject = rope;
 }
 
 // Recover staples surrendered before the rule that protects their renewal.
@@ -711,6 +732,7 @@ export function reconcileContent(s) {
       if (s.memories) s.memories[id] ??= fresh[id];
       added.push(id);
     }
+  retainRopeHistory(s);
   mergeItems(s);
   const root = (id) => {
     let holder = s.items[id]?.holder;
