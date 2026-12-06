@@ -53,7 +53,6 @@ describe("the two former ropes in an older world", () => {
 
   it("lets the Swede reweave an old sacrificed rope without issuing a free replacement", () => {
     const s = old();
-    s.items[rope].holder = camp;
     s.usedUp = [...s.usedUp, rope].sort();
     s.gone = [rope];
     for (const next of upgrades(s)) {

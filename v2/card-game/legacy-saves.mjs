@@ -17,7 +17,7 @@ import { humanAvatarIds } from "./human-cast.mjs";
 import forest from "./forest.json" with { type: "json" };
 import { installItemCycle, returnRawHome } from "./pack-items.mjs";
 import { carried } from "./world/items.mjs";
-import { mergeItems } from "./world/merged-items.mjs";
+import { mergeItems, upgradeWillowsBank } from "./world/merged-items.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "./item-use.mjs";
 import { savedClaim } from "./claims.mjs";
 import { installQuestFacts } from "./quest-learn.mjs";
@@ -167,8 +167,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       if (!item.locked && usedUp(s, id)) bringBack(s, id, item.holder);
     }
   }
-  if (reworked.has("willows") && s.packs.willows.revision < 11)
-    upgradeWillowsBank(s);
+  if (reworked.has("willows") && s.packs.willows.revision < 11) upgradeWillowsBank(s);
   reconcileContent(s);
   if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
   upgradePlaceMemory(s);
@@ -242,26 +241,6 @@ function retargetOldChoosePlays(s) {
       ?.choices?.find(({ id }) => id === entry.choiceId);
     if (choice) entry.targetId = choice.subject;
   }
-}
-
-function upgradeWillowsBank(s) {
-  const bank = "willows-bank", camp = "willows-camp";
-  const paddle = s.items?.["willows-paddle"], rope = s.items?.["willows-rope"];
-  if (!paddle || !rope) return;
-  if (gone(s, "willows-rope")) {
-    s.gone = s.gone.filter((id) => id !== "willows-rope");
-    if (!s.gone.length) delete s.gone;
-  }
-  const laid = rope.holder === bank && !usedUp(s, "willows-rope") &&
-    (s.packs.willows.revision >= 9 || rope.history.length > 0);
-  const freed = laid || paddle.holder !== bank || paddle.history.length > 0 ||
-    Boolean(s.opened?.["willows-paddle"]?.length);
-  if (!freed) useUp(s, "willows-paddle", bank);
-  else if (usedUp(s, "willows-paddle") && !gone(s, "willows-paddle"))
-    bringBack(s, "willows-paddle", paddle.holder);
-  if (laid) useUp(s, "willows-rope", camp);
-  else if (rope.holder === "willows-swede" && !rope.history.length)
-    rope.holder = camp;
 }
 
 function retainRopeHistory(s) {
