@@ -1,5 +1,4 @@
-import { factions, factionStanding } from "./faction.mjs";
-import { rootHolder } from "./world/items.mjs";
+import { factions, factionStanding, rootHolder } from "./rules.mjs";
 
 export const kitePalette = {
   "greek-thebans": "theban",

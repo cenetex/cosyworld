@@ -1,6 +1,6 @@
 import { bowEmbeddedProp, bowPortraitAssets } from "./bow-art.mjs";
 import { spearGuards } from "./cast-combat-art.mjs";
-import { shieldEmbeddedProp } from "./guard-shields.mjs";
+import { shieldEmbeddedProp } from "./rules.mjs";
 
 const bows = new Set(bowPortraitAssets);
 const spears = new Set(spearGuards.flatMap((guard) => [

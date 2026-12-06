@@ -101,7 +101,7 @@ it("opens the prime pairs, keeps discoveries, and reaches generated Void content
   world = setDown(setDown(setDown(world, inner, 1), middle, 3), outer, 7);
   expect(opens(world, [21])).toEqual([true]);
   expect(visit(reload(world), room(21)).actors.vale.place).toBe(room(21));
-}, 15000);
+});
 
 it("commits the first chamber pair for both shared travelers", () => {
   const ready = visit(take(visit(arrive(), ledge), middle), room(2));

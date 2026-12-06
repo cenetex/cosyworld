@@ -56,6 +56,9 @@ export {
   expressionOf,
   validExpression,
 } from "./expression.mjs";
+export { factions, factionStanding } from "./faction.mjs";
+export { gateHeld, gatePost } from "./gate-presence.mjs";
+export { shieldEmbeddedProp } from "./guard-shields.mjs";
 export { handSnapshot, heldItem, settleHeldItems } from "./held-item.mjs";
 export {
   controlledByHuman,

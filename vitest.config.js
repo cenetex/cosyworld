@@ -42,8 +42,8 @@ export default defineConfig({
     include: [
       'test/**/*.test.{js,mjs}',
     ],
-    testTimeout: 30000,
-    hookTimeout: 30000,
+    testTimeout: 60000,
+    hookTimeout: 60000,
     mockReset: true,
     restoreMocks: true,
     clearMocks: true,

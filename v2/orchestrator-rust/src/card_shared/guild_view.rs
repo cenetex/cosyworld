@@ -430,7 +430,8 @@ mod tests {
         let mut w = World::create(None).unwrap();
         w.game.as_object_mut().unwrap().remove("opening");
         w.game["actors"]["vale"]["place"] = json!("pond");
-        w.game["actors"]["vale"]["arcana"] = json!({"proved":[], "did":[], "calls":3, "dreamt":true});
+        w.game["actors"]["vale"]["arcana"] =
+            json!({"proved":[], "did":[], "calls":3, "dreamt":true});
         let path = kept(&format!("discord-guild:{GUILD}"), &w);
         assert!(talked(&path, GUILD).unwrap().is_empty());
         let c = store::open(&path).unwrap();
