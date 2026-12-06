@@ -372,6 +372,41 @@ pub(super) fn authored(
     Ok(result)
 }
 
+/// The character sheet uses short covered-card labels alongside the normal speech blurs.
+pub(super) fn authored_memory(
+    text: &str,
+    field: Field,
+    budget: &mut Budget,
+) -> Result<bool, Exceeded> {
+    if authored(text, usize::MAX, field, budget)? {
+        return Ok(true);
+    }
+    if text.contains(MARK) {
+        return Ok(false);
+    }
+    let mut marked = text.to_owned();
+    for label in blurs().iter().map(String::as_str).chain([
+        "something",
+        "someone",
+        "a place",
+        "Something",
+        "Someone",
+        "A place",
+    ]) {
+        marked = marked.replace(label, &MARK.to_string());
+    }
+    if marked == text {
+        return Ok(false);
+    }
+    // The matcher normalizes every covered name into the same hidden-name slot.
+    authored(
+        &marked.replace(MARK, &blurs()[1]),
+        usize::MAX,
+        field,
+        budget,
+    )
+}
+
 /// `authored` without its cache.
 pub(super) fn matched(
     text: &str,

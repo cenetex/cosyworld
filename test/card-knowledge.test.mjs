@@ -1,3 +1,4 @@
+import { witnessedDialogue } from "../v2/card-game/memory.mjs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   newKnowledge,
@@ -606,6 +607,9 @@ describe("Talk publication and learned facts", () => {
     const lines = completed.log.filter((line) => line.generated && line.text === words);
     expect(lines).toHaveLength(1);
     expect(lines[0].disclosedFactId).toBe(offered.factId);
+    const memory = witnessedDialogue(decodeSave(encodeSave(completed)), "vale").filter((r) => r.seq === lines[0].seq);
+    expect(memory).toMatchObject([{ text: words, disclosedFactId: offered.factId, kind: "dialogue" }]);
+
     const replayed = applyGeneratedText(completed, context, finalReply, options);
     expect(replayed.knowledge).toEqual(completed.knowledge);
     expect(replayed.log).toEqual(completed.log);

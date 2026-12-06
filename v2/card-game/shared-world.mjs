@@ -162,8 +162,10 @@ function importClientSave(save) {
     typeof save === "string" ? JSON.parse(save) : structuredClone(save);
   if (!raw || typeof raw !== "object" || Array.isArray(raw))
     throw new Error("Choose a saved world.");
-  // Server migration evidence and account presence are supplied by the host.
+  // Rebuild heard words from the screened import log. Only the host can
+  // vouch for retained shared dialogue, migration evidence and account presence.
   for (const key of [
+    "placeDialogue",
     "sharedMigration",
     "playerActorId",
     "controlledActors",
