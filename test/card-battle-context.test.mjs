@@ -123,7 +123,11 @@ it("reads partial old events by field and bounds facts to this committed play", 
 });
 
 it("keeps committed battle facts equal in the browser and shared narrator", () => {
-  const sandbox = {};
+  const sandbox = {
+    cardContent: JSON.parse(
+      readFileSync("v2/orchestrator-rust/src/card_shared/content.json", "utf8"),
+    ),
+  };
   runInNewContext(
     readFileSync("v2/orchestrator-rust/src/card_shared/narrator.js", "utf8"),
     sandbox,

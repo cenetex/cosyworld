@@ -18,7 +18,16 @@ const source = readFileSync(
   ),
   "utf8",
 );
-const sandbox = {};
+const content = JSON.parse(
+  readFileSync(
+    new URL(
+      "../v2/orchestrator-rust/src/card_shared/content.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+);
+const sandbox = { cardContent: content };
 runInNewContext(source, sandbox);
 const narrate = (request) =>
   JSON.parse(sandbox.cardNarrator(JSON.stringify(request)));
@@ -93,4 +102,10 @@ it("gives a resident its own want in the game's words, and nothing without one",
   ]);
   expect(told.own.keeper).toEqual([wantFact(game, "keeper", nameOf, "vale")]);
   expect(told.own.vale).toEqual([]);
+});
+
+it("reads shared pack data from cardContent instead of baking it into narrator.js", () => {
+  expect(source).toContain('cardContent.files["v2/card-game/packs.json"]');
+  expect(source).not.toContain("upgradeSave");
+  expect(source.length).toBeLessThan(600_000);
 });

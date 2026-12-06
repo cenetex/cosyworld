@@ -5,6 +5,7 @@
 //! worlds always upgrade on load. See
 //! docs/design/pack-content-outside-the-engine.md.
 use super::{
+    content,
     sandbox::{self, CallError},
     store::Result,
 };
@@ -33,7 +34,9 @@ fn describe(request: &Value) -> Result<Value> {
         return Err("This saved world is too large to share.".into());
     }
     let source = cosyworld_orchestrator::card_assets::text("card_shared/narrator.js");
-    let output = sandbox::call(source, None, "cardNarrator", input, None).map_err(|err| {
+    let cur = content::current();
+    let pack = (cur.into(), content::text(cur)?);
+    let output = sandbox::call(source, Some(pack), "cardNarrator", input, None).map_err(|err| {
         match err {
             CallError::Deadline => {
                 super::metrics::record_narrator_timeout();
