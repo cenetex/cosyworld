@@ -22,6 +22,7 @@ const residentSleepArt = [
   "solar-jophiel",
   "solar-flit",
   "greek-ismene",
+  "greek-shieldless-guard",
   "greek-creon",
   "greek-elder",
   "greek-shipmaster",

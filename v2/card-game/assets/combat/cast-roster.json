@@ -773,6 +773,20 @@
         "hit",
         "guard"
       ]
+    },
+    {
+      "stem": "greek-shieldless-guard",
+      "actorIds": [
+        "greek-shieldless-guard"
+      ],
+      "name": "Shieldless Guard",
+      "reference": "assets/greek-drama/guard-shieldless.webp",
+      "nativeFacing": "left",
+      "poses": [
+        "attack",
+        "guard",
+        "hit"
+      ]
     }
   ]
 }
