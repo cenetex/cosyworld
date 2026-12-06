@@ -69,6 +69,8 @@ const groups = {
     ...["theban", "attic", "argive", "spartan", "oedipus"].map(
       (role) => `assets/sleep/residents/greek-${role}-guard-sleeping.webp`,
     ),
+    "assets/greek-drama/guard-shieldless.webp",
+    "assets/sleep/residents/greek-shieldless-guard-sleeping.webp",
     ...["samael", "chamuel", "jophiel", "flit"].flatMap((name) =>
       ["", "-happy", "-sad"].map((pose) => `assets/solar-temple/${name}${pose}.webp`),
     ),

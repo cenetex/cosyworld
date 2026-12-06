@@ -15,6 +15,7 @@ export const spearGuards = [
   "attic",
   "spartan",
   "oedipus",
+  "shieldless",
 ].map((role) => ({
   actor: role === "royal" ? "greek-guard" : `greek-${role}-guard`,
   stem: `greek-guard-${role}-spear${role === "theban" ? "-v2" : ""}`,
