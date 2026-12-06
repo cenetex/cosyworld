@@ -36896,7 +36896,9 @@
     const last = world.log.findLast(
       (e) => e.seq < arrived.seq && e.locationId === here2 && e.cast?.includes(id)
     );
-    if (!last) return world.log[0]?.seq === 1 ? { first: true } : null;
+    if (!last) {
+      return arrived.turn === world.turn && world.log[0]?.seq === 1 ? { first: true } : null;
+    }
     const ground = (items2) => items2.filter((item) => item.holder === here2).map((item) => item.id);
     const then = [...last.cast, ...ground(last.items || [])];
     const now = [
@@ -37189,13 +37191,41 @@
       observations: observableStates(world, [...actorIds4, ...relevantItems])
     };
   }
-  function pastDeedsAside(world, id, telling, retold = []) {
+  function relevantToDialogue(world, listener, played, desire) {
+    const subjects = new Set([
+      listener,
+      played.itemId,
+      played.receiveId,
+      ...desire.items,
+      ...desire.avatars,
+      desire.location
+    ].filter(Boolean));
+    const events = new Map(world.log.map((entry) => [entry.seq, entry]));
+    return (fact) => {
+      const source3 = fact.source;
+      if (source3.kind === "quest") {
+        const owner2 = source3.actorId;
+        const want2 = world.actors[owner2]?.want;
+        const placeCard = world.placeCard?.[owner2];
+        const target = placeCard || want2?.target;
+        if (!target || owner2 !== listener && !subjects.has(target)) return false;
+        if (placeCard) return fact.id === placeFactId(owner2, placeCard);
+        return fact.id === questFactId(owner2, want2) && fact.text === questText(world, owner2, want2);
+      }
+      if (source3.kind === "claim")
+        return [source3.about, source3.book, source3.author].some((id) => subjects.has(id));
+      const event = source3.kind === "event" || source3.kind === "repair" ? events.get(source3.eventSeq) : null;
+      return [source3.actorId, event?.targetId, event?.itemId, event?.receiveId].some((id) => subjects.has(id));
+    };
+  }
+  function pastDeedsAside(world, id, telling, retold = [], relevant) {
     const known = world.knowledge?.known?.[id];
     if (!known) return world;
     const keep2 = Object.fromEntries(
       Object.entries(known).filter(([factId]) => {
-        const source3 = world.knowledge.facts[factId]?.source;
-        return telling.includes(factId) || !retold.includes(factId) && (source3?.kind !== "event" || source3.actorId !== id || source3.turn >= world.turn);
+        const fact = world.knowledge.facts[factId];
+        const source3 = fact?.source;
+        return telling.includes(factId) || !retold.includes(factId) && (!relevant || fact && relevant(fact)) && (source3?.kind !== "event" || source3.actorId !== id || source3.turn >= world.turn);
       })
     );
     const knowledge = {
@@ -37290,7 +37320,7 @@
     const helpers = Object.entries(world.actors[id].trust).filter(([other, n]) => n > 0 && (!among || among.includes(other))).map(([other]) => nameOf2(other));
     return helpers.length ? `Owes a favour to ${helpers.join(" and ")}; willing to share a spare or take a detour with them.` : null;
   }
-  var talkKnowledge2 = (world, id, telling, retold, limit, scene) => knowledgeFacts(pastDeedsAside(world, id, telling, retold), id, nameOf2, telling, limit, scene);
+  var talkKnowledge2 = (world, id, telling, retold, limit, scene, relevant) => knowledgeFacts(pastDeedsAside(world, id, telling, retold, relevant), id, nameOf2, telling, limit, scene);
   function residentKnowledge(world, id) {
     const place = world.actors[id].place;
     const scene = [
@@ -37539,10 +37569,12 @@
           `At the dialogue scene: ${present.map(nameOf2).join(", ")}. Items here: ${localItems.filter((item) => visibleItem(world, id, item, location)).map(nameOf2).join(", ") || "none"}.`
         );
         const scene = [location, ...present, ...localItems];
+        const listener = listenerOf(speakers, id, currentActor(world));
+        const relevant = played && listener && !resting2 ? relevantToDialogue(world, listener, played, desire) : null;
         facts.splice(
           facts.indexOf(null),
           1,
-          ...talkKnowledge2(world, id, told(id), between.retold, Math.max(2, 17 - facts.length), scene)
+          ...talkKnowledge2(world, id, told(id), between.retold, Math.max(2, 17 - facts.length), scene, relevant)
         );
         return {
           id,

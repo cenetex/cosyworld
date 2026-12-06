@@ -132,8 +132,6 @@ export function turnOutcome(world) {
   };
 }
 
-// A remembered fact can concern the person addressed, the current play or
-// the speaker's next goal. A bystander in the old cast is not its subject.
 function relevantToDialogue(world, listener, played, desire) {
   const subjects = new Set([listener, played.itemId, played.receiveId,
     ...desire.items, ...desire.avatars, desire.location].filter(Boolean));
@@ -147,8 +145,7 @@ function relevantToDialogue(world, listener, played, desire) {
       const target = placeCard || want?.target;
       if (!target || (owner !== listener && !subjects.has(target))) return false;
       if (placeCard) return fact.id === placeFactId(owner, placeCard);
-      // A multi-step quest keeps its id as the required action changes. The
-      // current requirement must still match the statement the speaker learned.
+      // A multi-step quest can retain its id while its requirement changes.
       return fact.id === questFactId(owner, want) && fact.text === questText(world, owner, want);
     }
     if (source.kind === "claim")
