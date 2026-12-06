@@ -11,6 +11,12 @@ const PROMPT: &str = "Write one short first-person memory paragraph per place in
     Keep the names from the deeds exactly as given. Do not add dialogue, motives, sensory details, \
     or events. Return a JSON object mapping the supplied place ids to paragraphs.";
 
+const DIALOGUE_PROMPT: &str = "Recall this place in one or two first-person sentences in the avatar's voice. \
+    The witnessed events are in time order, oldest first. Write in the past tense about what happened here. \
+    When an item changed hands or was put down, include how that sequence ended and who did it. \
+    Distinguish requests and promises from completed actions. Leave present possession to the current scene. \
+    Use only the supplied events and names. Return a JSON object mapping the place id to the memory.";
+
 pub(super) struct Queue {
     capacity: Semaphore,
     in_flight: Arc<InFlight>,
@@ -221,6 +227,31 @@ async fn generate(
         .reflection_model
         .as_deref()
         .or_else(|| models.get(&request.actor).map(String::as_str));
+    let summaries = write_memories(
+        ai,
+        model,
+        settings.call_timeout,
+        &request,
+        PROMPT,
+        "card-memory/place-1",
+        1_300,
+    )
+    .await;
+    match summaries {
+        Some(summaries) => private_summaries(summaries),
+        None => StatusCode::BAD_GATEWAY.into_response(),
+    }
+}
+
+async fn write_memories<'a>(
+    ai: &AiConfig,
+    model: Option<&str>,
+    timeout: Duration,
+    request: &'a Request,
+    system: &str,
+    prompt_version: &'static str,
+    max_tokens: u32,
+) -> Option<Vec<Summary<'a>>> {
     let (config, capability) = tier_config(ai, model);
     let format = json!({ "type": "json_object" });
     let json_mode = config.pin_model(capability).is_ok_and(|model| {
@@ -231,13 +262,13 @@ async fn generate(
         &config,
         ChatCompletionRequest {
             feature: "card_memory",
-            prompt_version: "card-memory/place-1",
+            prompt_version,
             capability,
-            system: PROMPT,
+            system,
             user: &request.payload().to_string(),
             temperature: 0.5,
-            max_tokens: 1_300,
-            timeout: settings.call_timeout,
+            max_tokens,
+            timeout,
             max_attempts: 1,
             referer: OPENROUTER_APP_REFERER,
             response_format: json_mode.then_some(&format),
@@ -245,14 +276,56 @@ async fn generate(
         },
     )
     .await;
-    let summaries = completion
+    completion
         .ok()
         .filter(|value| matches!(value.finish_reason.as_str(), "stop" | "end_turn"))
-        .and_then(|value| request.summaries(&value.text));
-    match summaries {
-        Some(summaries) => private_summaries(summaries),
-        None => StatusCode::BAD_GATEWAY.into_response(),
+        .and_then(|value| request.summaries(&value.text))
+}
+
+pub(super) async fn for_dialogue(
+    config: &AiConfig,
+    model: Option<&str>,
+    timeout: Duration,
+    actor: &str,
+    place: &str,
+    deeds: &[String],
+) -> Option<String> {
+    if !(1..=8).contains(&deeds.len()) || deeds.iter().any(|deed| !bounded(deed, DEED_LIMIT)) {
+        return None;
     }
+    let request = Request {
+        actor: actor.into(),
+        places: vec![Place {
+            id: place.into(),
+            evidence: deeds
+                .iter()
+                .map(|deed| deed.strip_prefix("World: ").unwrap_or(deed))
+                .collect::<Vec<_>>()
+                .join("\n"),
+        }],
+    };
+    if !request.valid() {
+        return None;
+    }
+    let request = tokio::task::spawn_blocking(move || request.screen())
+        .await
+        .ok()?
+        .ok()?;
+    if request.places.is_empty() {
+        return None;
+    }
+    write_memories(
+        config,
+        model,
+        timeout,
+        &request,
+        DIALOGUE_PROMPT,
+        "card-memory/dialogue-place-1",
+        240,
+    )
+    .await?
+    .pop()
+    .map(|summary| summary.text)
 }
 
 #[cfg(test)]
