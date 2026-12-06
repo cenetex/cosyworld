@@ -1,9 +1,10 @@
 use rusqlite::Connection;
 use std::{
+    collections::HashMap,
     io,
     ops::{Deref, DerefMut},
-    path::Path,
-    sync::{Mutex, MutexGuard},
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak},
     time::Duration,
 };
 
@@ -32,6 +33,22 @@ impl DerefMut for EventStoreConnection<'_> {
             Self::Owned(connection) => connection,
         }
     }
+}
+
+pub(crate) fn sqlite_write_gate(path: &Path) -> Arc<Mutex<()>> {
+    static GATES: OnceLock<Mutex<HashMap<PathBuf, Weak<Mutex<()>>>>> = OnceLock::new();
+    let key = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let mut m = GATES
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    if let Some(gate) = m.get(&key).and_then(Weak::upgrade) {
+        return gate;
+    }
+    m.retain(|_, gate| gate.strong_count() > 0);
+    let gate = Arc::new(Mutex::new(()));
+    m.insert(key, Arc::downgrade(&gate));
+    gate
 }
 
 /// Reuse the process-lifetime WAL connection for durable commits. Besides

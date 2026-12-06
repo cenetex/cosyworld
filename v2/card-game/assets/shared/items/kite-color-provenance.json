@@ -1,0 +1,1144 @@
+{
+  "schemaVersion": 1,
+  "generator": "Built-in image_gen",
+  "requested": 6,
+  "completed": 6,
+  "webpQuality": 90,
+  "pngPolicy": "Native generated PNG bytes preserved without edits, crops or resizes.",
+  "sourceContent": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/content/greek-drama/card-world.json",
+  "factionEvidence": {
+    "greek-thebans": 10542,
+    "greek-argives": 10556,
+    "greek-athenians": 10586,
+    "greek-spartans": 10620,
+    "greek-creons-thebes": 10633,
+    "greek-house-of-oedipus": 10664
+  },
+  "assets": [
+    {
+      "factionId": "greek-thebans",
+      "shortFaction": "thebans",
+      "guard": "theban",
+      "role": "faction-color-item",
+      "proposedRuntimePath": "assets/shared/items/kite-thebans.webp",
+      "refs": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-theban.webp"
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: production game item cutout, one square1254×1254 transparent PNG, exact faction-color sibling of the existing Kite.\nInput image1 is the EXACT EDIT TARGET. Input image2 is ONLY a palette reference from the existing faction guard; do not include the guard, shield, symbols or background.\nPrimary request: recolor ONLY the original green sail fabric and existing green cloth ribbon tail to this faction palette: Tyrian purple: a deep muted plum-purple matching the Theban guard cloak and shield field.\nPreserve precisely the Kite's current tilted diamond silhouette, asymmetric cream patch arrangement, fine hand stitches, weathered woven fabric, brown wooden cross spars and diagonal brace, tied rope joints, thin attached curved flying string, green-painted wooden reel at lower left, reel's tightly wound cream cord, small brass jingle bell, and long curling cloth ribbon tail. The reel keeps its original weathered green paint and wood; all non-fabric components keep their original colors. Cream sail repair panels stay cream. Preserve the exact placement, angle, proportions, object scale, material shading, existing wear, every ribbon curl and complete composition from image1. This is a color-only edit, not a redesign.\nUse the same detailed warm painterly natural-media style and neutral illumination. No new emblems, symbols, logos, lettering, border, characters, extra props or shadow plate. Do not rotate, crop, enlarge, simplify or change the rigging. Keep the full top tip, left/right spars, reel handles, every cord and entire ribbon tail inside frame with transparent margins.\nGenuine alpha0 background outside every component, through cord loops and open gaps, preserving delicate antialiased edges. No backdrop, opaque frame, floor or cast shadow.",
+      "sourcePNG": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-e05f8826-d79c-44c5-837b-de6e77e25044.png",
+      "outputHint": "Generated images are saved to /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de as /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-e05f8826-d79c-44c5-837b-de6e77e25044.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "generationSourceId": "exec-e05f8826-d79c-44c5-837b-de6e77e25044",
+      "native": {
+        "path": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-e05f8826-d79c-44c5-837b-de6e77e25044.png",
+        "sha256": "93a850e433cc663cb5218d39658ef1a8f38b279e378f430db688560c2c2e80bf",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7082751463260151,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 203,
+          "top": 18,
+          "right": 1131,
+          "bottom": 1238
+        },
+        "visibleMargins": {
+          "left": 203,
+          "top": 18,
+          "right": 122,
+          "bottom": 15
+        }
+      },
+      "png": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-thebans.png",
+        "sha256": "93a850e433cc663cb5218d39658ef1a8f38b279e378f430db688560c2c2e80bf",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7082751463260151,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 203,
+          "top": 18,
+          "right": 1131,
+          "bottom": 1238
+        },
+        "visibleMargins": {
+          "left": 203,
+          "top": 18,
+          "right": 122,
+          "bottom": 15
+        }
+      },
+      "webp": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-thebans.webp",
+        "sha256": "486b9ef9e7ebec409ece64c37bd7d81d992cd34238e397857a6a3d3093207c83",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7082751463260151,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 203,
+          "top": 18,
+          "right": 1131,
+          "bottom": 1238
+        },
+        "visibleMargins": {
+          "left": 203,
+          "top": 18,
+          "right": 122,
+          "bottom": 15
+        }
+      },
+      "references": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+          "sha256": "7874feca2a18a57ff1bfb030f8f89e557aa6b0f5fc9e529e63e7cfd121f0b211",
+          "width": 1254,
+          "height": 1254,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 255,
+            "zeroFraction": 0.710521864324433,
+            "corners": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 204,
+            "top": 23,
+            "right": 1130,
+            "bottom": 1234
+          },
+          "visibleMargins": {
+            "left": 204,
+            "top": 23,
+            "right": 123,
+            "bottom": 19
+          }
+        },
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-theban.webp",
+          "sha256": "12e8b30ad5c1fb33a9419a76877aabb79c948b1a3bcbd3cb83d91428d6c83741",
+          "width": 342,
+          "height": 735,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 254,
+            "zeroFraction": 0.4579424752357083,
+            "corners": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 18,
+            "top": 45,
+            "right": 337,
+            "bottom": 704
+          },
+          "visibleMargins": {
+            "left": 18,
+            "top": 45,
+            "right": 4,
+            "bottom": 30
+          }
+        }
+      ],
+      "originalPNGUnchanged": true,
+      "visualReview": {
+        "status": "passed",
+        "nativeIndividuallyInspected": true,
+        "compositeReview": [
+          "kites-light-review.png",
+          "kites-dark-review.png"
+        ],
+        "checks": [
+          "Matches the existing faction guard palette.",
+          "Same complete diamond sail, cream patches, stitching, wooden frame, reel, cord loops, brass bell and curling ribbons.",
+          "All tips and cord/ribbon ends remain inside frame.",
+          "No extra icon, heraldry, character, ground or opaque background.",
+          "Alpha composites clean on light and dark backgrounds."
+        ],
+        "notes": []
+      },
+      "runtimePath": "assets/shared/items/kite-theban.webp"
+    },
+    {
+      "factionId": "greek-athenians",
+      "shortFaction": "athenians",
+      "guard": "attic",
+      "role": "faction-color-item",
+      "proposedRuntimePath": "assets/shared/items/kite-athenians.webp",
+      "refs": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-attic.webp"
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: production game item cutout, one square1254×1254 transparent PNG, exact faction-color sibling of the existing Kite.\nInput image1 is the EXACT EDIT TARGET. Input image2 is ONLY a palette reference from the existing faction guard; do not include the guard, shield, symbols or background.\nPrimary request: recolor ONLY the original green sail fabric and existing green cloth ribbon tail to this faction palette: Lapis blue: a deep rich lapis/navy-blue matching the Attic guard cloak and shield field.\nPreserve precisely the Kite's current tilted diamond silhouette, asymmetric cream patch arrangement, fine hand stitches, weathered woven fabric, brown wooden cross spars and diagonal brace, tied rope joints, thin attached curved flying string, green-painted wooden reel at lower left, reel's tightly wound cream cord, small brass jingle bell, and long curling cloth ribbon tail. The reel keeps its original weathered green paint and wood; all non-fabric components keep their original colors. Cream sail repair panels stay cream. Preserve the exact placement, angle, proportions, object scale, material shading, existing wear, every ribbon curl and complete composition from image1. This is a color-only edit, not a redesign.\nUse the same detailed warm painterly natural-media style and neutral illumination. No new emblems, symbols, logos, lettering, border, characters, extra props or shadow plate. Do not rotate, crop, enlarge, simplify or change the rigging. Keep the full top tip, left/right spars, reel handles, every cord and entire ribbon tail inside frame with transparent margins.\nGenuine alpha0 background outside every component, through cord loops and open gaps, preserving delicate antialiased edges. No backdrop, opaque frame, floor or cast shadow.",
+      "sourcePNG": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-90e1b17c-4e0a-4c1d-8c24-5ee9c448ad30.png",
+      "outputHint": "Generated images are saved to /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de as /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-90e1b17c-4e0a-4c1d-8c24-5ee9c448ad30.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "generationSourceId": "exec-90e1b17c-4e0a-4c1d-8c24-5ee9c448ad30",
+      "native": {
+        "path": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-90e1b17c-4e0a-4c1d-8c24-5ee9c448ad30.png",
+        "sha256": "73346d22dd900219de4c3da755c9a5f496c7a28f449bf0e671e82a0e10f2d272",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7103469853406897,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 208,
+          "top": 18,
+          "right": 1132,
+          "bottom": 1240
+        },
+        "visibleMargins": {
+          "left": 208,
+          "top": 18,
+          "right": 121,
+          "bottom": 13
+        }
+      },
+      "png": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-athenians.png",
+        "sha256": "73346d22dd900219de4c3da755c9a5f496c7a28f449bf0e671e82a0e10f2d272",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7103469853406897,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 208,
+          "top": 18,
+          "right": 1132,
+          "bottom": 1240
+        },
+        "visibleMargins": {
+          "left": 208,
+          "top": 18,
+          "right": 121,
+          "bottom": 13
+        }
+      },
+      "webp": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-athenians.webp",
+        "sha256": "4cf230c36b73dcf3adf3ce4c2f24c9fa7716631f876523fe1505ff0809fe0ddb",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7103469853406897,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 208,
+          "top": 18,
+          "right": 1132,
+          "bottom": 1240
+        },
+        "visibleMargins": {
+          "left": 208,
+          "top": 18,
+          "right": 121,
+          "bottom": 13
+        }
+      },
+      "references": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+          "sha256": "7874feca2a18a57ff1bfb030f8f89e557aa6b0f5fc9e529e63e7cfd121f0b211",
+          "width": 1254,
+          "height": 1254,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 255,
+            "zeroFraction": 0.710521864324433,
+            "corners": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 204,
+            "top": 23,
+            "right": 1130,
+            "bottom": 1234
+          },
+          "visibleMargins": {
+            "left": 204,
+            "top": 23,
+            "right": 123,
+            "bottom": 19
+          }
+        },
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-attic.webp",
+          "sha256": "12a69c0fbebb7d68f49fe47b81a8567b5d02f5521fb4588982bb19a9e98f247e",
+          "width": 336,
+          "height": 735,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 254,
+            "zeroFraction": 0.4207240038872692,
+            "corners": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 4,
+            "top": 32,
+            "right": 332,
+            "bottom": 703
+          },
+          "visibleMargins": {
+            "left": 4,
+            "top": 32,
+            "right": 3,
+            "bottom": 31
+          }
+        }
+      ],
+      "originalPNGUnchanged": true,
+      "visualReview": {
+        "status": "passed",
+        "nativeIndividuallyInspected": true,
+        "compositeReview": [
+          "kites-light-review.png",
+          "kites-dark-review.png"
+        ],
+        "checks": [
+          "Matches the existing faction guard palette.",
+          "Same complete diamond sail, cream patches, stitching, wooden frame, reel, cord loops, brass bell and curling ribbons.",
+          "All tips and cord/ribbon ends remain inside frame.",
+          "No extra icon, heraldry, character, ground or opaque background.",
+          "Alpha composites clean on light and dark backgrounds."
+        ],
+        "notes": []
+      },
+      "runtimePath": "assets/shared/items/kite-attic.webp"
+    },
+    {
+      "factionId": "greek-argives",
+      "shortFaction": "argives",
+      "guard": "argive",
+      "role": "faction-color-item",
+      "proposedRuntimePath": "assets/shared/items/kite-argives.webp",
+      "refs": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-argive.webp"
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: production game item cutout, one square1254×1254 transparent PNG, exact faction-color sibling of the existing Kite.\nInput image1 is the EXACT EDIT TARGET. Input image2 is ONLY a palette reference from the existing faction guard; do not include the guard, shield, symbols or background.\nPrimary request: recolor ONLY the original green sail fabric and existing green cloth ribbon tail to this faction palette: Argive green: a deep natural forest/olive green matching the Argive guard cloak and shield field.\nPreserve precisely the Kite's current tilted diamond silhouette, asymmetric cream patch arrangement, fine hand stitches, weathered woven fabric, brown wooden cross spars and diagonal brace, tied rope joints, thin attached curved flying string, green-painted wooden reel at lower left, reel's tightly wound cream cord, small brass jingle bell, and long curling cloth ribbon tail. The reel keeps its original weathered green paint and wood; all non-fabric components keep their original colors. Cream sail repair panels stay cream. Preserve the exact placement, angle, proportions, object scale, material shading, existing wear, every ribbon curl and complete composition from image1. This is a color-only edit, not a redesign.\nUse the same detailed warm painterly natural-media style and neutral illumination. No new emblems, symbols, logos, lettering, border, characters, extra props or shadow plate. Do not rotate, crop, enlarge, simplify or change the rigging. Keep the full top tip, left/right spars, reel handles, every cord and entire ribbon tail inside frame with transparent margins.\nGenuine alpha0 background outside every component, through cord loops and open gaps, preserving delicate antialiased edges. No backdrop, opaque frame, floor or cast shadow.",
+      "sourcePNG": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-6f4ac694-aed3-457b-ba2b-f87518baaa2e.png",
+      "outputHint": "Generated images are saved to /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de as /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-6f4ac694-aed3-457b-ba2b-f87518baaa2e.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "generationSourceId": "exec-6f4ac694-aed3-457b-ba2b-f87518baaa2e",
+      "native": {
+        "path": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-6f4ac694-aed3-457b-ba2b-f87518baaa2e.png",
+        "sha256": "44263d1e282dca2e0504b2eb88c4c1d0802f91e1d8d12b00d7efa1292dd6f159",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7012780792055534,
+          "corners": [
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 200,
+          "top": 17,
+          "right": 1131,
+          "bottom": 1237
+        },
+        "visibleMargins": {
+          "left": 200,
+          "top": 17,
+          "right": 122,
+          "bottom": 16
+        }
+      },
+      "png": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-argives.png",
+        "sha256": "44263d1e282dca2e0504b2eb88c4c1d0802f91e1d8d12b00d7efa1292dd6f159",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7012780792055534,
+          "corners": [
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 200,
+          "top": 17,
+          "right": 1131,
+          "bottom": 1237
+        },
+        "visibleMargins": {
+          "left": 200,
+          "top": 17,
+          "right": 122,
+          "bottom": 16
+        }
+      },
+      "webp": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-argives.webp",
+        "sha256": "bb4ca2bfce74e7714144161962aa3ef67aef9b40f06c2d5604ec12aaa516628f",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7012780792055534,
+          "corners": [
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 200,
+          "top": 17,
+          "right": 1131,
+          "bottom": 1237
+        },
+        "visibleMargins": {
+          "left": 200,
+          "top": 17,
+          "right": 122,
+          "bottom": 16
+        }
+      },
+      "references": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+          "sha256": "7874feca2a18a57ff1bfb030f8f89e557aa6b0f5fc9e529e63e7cfd121f0b211",
+          "width": 1254,
+          "height": 1254,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 255,
+            "zeroFraction": 0.710521864324433,
+            "corners": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 204,
+            "top": 23,
+            "right": 1130,
+            "bottom": 1234
+          },
+          "visibleMargins": {
+            "left": 204,
+            "top": 23,
+            "right": 123,
+            "bottom": 19
+          }
+        },
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-argive.webp",
+          "sha256": "7576fa1409ed49e90440659229aa63aae74c7cde6f0a58d1864fb936e074c69a",
+          "width": 346,
+          "height": 735,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 254,
+            "zeroFraction": 0.42815461444693487,
+            "corners": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 2,
+            "top": 33,
+            "right": 335,
+            "bottom": 703
+          },
+          "visibleMargins": {
+            "left": 2,
+            "top": 33,
+            "right": 10,
+            "bottom": 31
+          }
+        }
+      ],
+      "originalPNGUnchanged": true,
+      "visualReview": {
+        "status": "passed",
+        "nativeIndividuallyInspected": true,
+        "compositeReview": [
+          "kites-light-review.png",
+          "kites-dark-review.png"
+        ],
+        "checks": [
+          "Matches the existing faction guard palette.",
+          "Same complete diamond sail, cream patches, stitching, wooden frame, reel, cord loops, brass bell and curling ribbons.",
+          "All tips and cord/ribbon ends remain inside frame.",
+          "No extra icon, heraldry, character, ground or opaque background.",
+          "Alpha composites clean on light and dark backgrounds."
+        ],
+        "notes": [
+          "One corner has alpha 1, visually negligible on both review backgrounds; native pixels preserved."
+        ]
+      },
+      "runtimePath": "assets/shared/items/kite-argive.webp"
+    },
+    {
+      "factionId": "greek-spartans",
+      "shortFaction": "spartans",
+      "guard": "spartan",
+      "role": "faction-color-item",
+      "proposedRuntimePath": "assets/shared/items/kite-spartans.webp",
+      "refs": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-spartan.webp"
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: production game item cutout, one square1254×1254 transparent PNG, exact faction-color sibling of the existing Kite.\nInput image1 is the EXACT EDIT TARGET. Input image2 is ONLY a palette reference from the existing faction guard; do not include the guard, shield, symbols or background.\nPrimary request: recolor ONLY the original green sail fabric and existing green cloth ribbon tail to this faction palette: Scarlet: a warm muted scarlet-red matching the Spartan guard cloak and shield field.\nPreserve precisely the Kite's current tilted diamond silhouette, asymmetric cream patch arrangement, fine hand stitches, weathered woven fabric, brown wooden cross spars and diagonal brace, tied rope joints, thin attached curved flying string, green-painted wooden reel at lower left, reel's tightly wound cream cord, small brass jingle bell, and long curling cloth ribbon tail. The reel keeps its original weathered green paint and wood; all non-fabric components keep their original colors. Cream sail repair panels stay cream. Preserve the exact placement, angle, proportions, object scale, material shading, existing wear, every ribbon curl and complete composition from image1. This is a color-only edit, not a redesign.\nUse the same detailed warm painterly natural-media style and neutral illumination. No new emblems, symbols, logos, lettering, border, characters, extra props or shadow plate. Do not rotate, crop, enlarge, simplify or change the rigging. Keep the full top tip, left/right spars, reel handles, every cord and entire ribbon tail inside frame with transparent margins.\nGenuine alpha0 background outside every component, through cord loops and open gaps, preserving delicate antialiased edges. No backdrop, opaque frame, floor or cast shadow.",
+      "sourcePNG": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-c8fa06d8-98db-422f-99ec-eb2e16877344.png",
+      "outputHint": "Generated images are saved to /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de as /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-c8fa06d8-98db-422f-99ec-eb2e16877344.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "generationSourceId": "exec-c8fa06d8-98db-422f-99ec-eb2e16877344",
+      "native": {
+        "path": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-c8fa06d8-98db-422f-99ec-eb2e16877344.png",
+        "sha256": "b1d2958f058650c2e17a18eb11ec0d6f7632d8259f5a7ee60e51a2d8c326caa8",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7075476497536433,
+          "corners": [
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 203,
+          "top": 18,
+          "right": 1133,
+          "bottom": 1237
+        },
+        "visibleMargins": {
+          "left": 203,
+          "top": 18,
+          "right": 120,
+          "bottom": 16
+        }
+      },
+      "png": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-spartans.png",
+        "sha256": "b1d2958f058650c2e17a18eb11ec0d6f7632d8259f5a7ee60e51a2d8c326caa8",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7075476497536433,
+          "corners": [
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 203,
+          "top": 18,
+          "right": 1133,
+          "bottom": 1237
+        },
+        "visibleMargins": {
+          "left": 203,
+          "top": 18,
+          "right": 120,
+          "bottom": 16
+        }
+      },
+      "webp": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-spartans.webp",
+        "sha256": "2f98f8152b02def80c8fea3cfa81af295300ad09ec445209160e278627e2ecfa",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7075476497536433,
+          "corners": [
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 203,
+          "top": 18,
+          "right": 1133,
+          "bottom": 1237
+        },
+        "visibleMargins": {
+          "left": 203,
+          "top": 18,
+          "right": 120,
+          "bottom": 16
+        }
+      },
+      "references": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+          "sha256": "7874feca2a18a57ff1bfb030f8f89e557aa6b0f5fc9e529e63e7cfd121f0b211",
+          "width": 1254,
+          "height": 1254,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 255,
+            "zeroFraction": 0.710521864324433,
+            "corners": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 204,
+            "top": 23,
+            "right": 1130,
+            "bottom": 1234
+          },
+          "visibleMargins": {
+            "left": 204,
+            "top": 23,
+            "right": 123,
+            "bottom": 19
+          }
+        },
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-spartan.webp",
+          "sha256": "9e943a6415968d2b35218d3ba621d913974989a2a3919e533c18ce4f63c372c2",
+          "width": 342,
+          "height": 735,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 254,
+            "zeroFraction": 0.42767235549190435,
+            "corners": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 19,
+            "top": 22,
+            "right": 335,
+            "bottom": 718
+          },
+          "visibleMargins": {
+            "left": 19,
+            "top": 22,
+            "right": 6,
+            "bottom": 16
+          }
+        }
+      ],
+      "originalPNGUnchanged": true,
+      "visualReview": {
+        "status": "passed",
+        "nativeIndividuallyInspected": true,
+        "compositeReview": [
+          "kites-light-review.png",
+          "kites-dark-review.png"
+        ],
+        "checks": [
+          "Matches the existing faction guard palette.",
+          "Same complete diamond sail, cream patches, stitching, wooden frame, reel, cord loops, brass bell and curling ribbons.",
+          "All tips and cord/ribbon ends remain inside frame.",
+          "No extra icon, heraldry, character, ground or opaque background.",
+          "Alpha composites clean on light and dark backgrounds."
+        ],
+        "notes": [
+          "One corner has alpha 1, visually negligible on both review backgrounds; native pixels preserved."
+        ]
+      },
+      "runtimePath": "assets/shared/items/kite-spartan.webp"
+    },
+    {
+      "factionId": "greek-creons-thebes",
+      "shortFaction": "creons-thebes",
+      "guard": "royal",
+      "role": "faction-color-item",
+      "proposedRuntimePath": "assets/shared/items/kite-creons-thebes.webp",
+      "refs": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-royal.webp"
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: production game item cutout, one square1254×1254 transparent PNG, exact faction-color sibling of the existing Kite.\nInput image1 is the EXACT EDIT TARGET. Input image2 is ONLY a palette reference from the existing faction guard; do not include the guard, shield, symbols or background.\nPrimary request: recolor ONLY the original green sail fabric and existing green cloth ribbon tail to this faction palette: Royal gold: a rich warm golden-ochre cloth matching Creon's royal guard cloak and shield field; it remains dyed textile, not metallic gold.\nPreserve precisely the Kite's current tilted diamond silhouette, asymmetric cream patch arrangement, fine hand stitches, weathered woven fabric, brown wooden cross spars and diagonal brace, tied rope joints, thin attached curved flying string, green-painted wooden reel at lower left, reel's tightly wound cream cord, small brass jingle bell, and long curling cloth ribbon tail. The reel keeps its original weathered green paint and wood; all non-fabric components keep their original colors. Cream sail repair panels stay cream. Preserve the exact placement, angle, proportions, object scale, material shading, existing wear, every ribbon curl and complete composition from image1. This is a color-only edit, not a redesign.\nUse the same detailed warm painterly natural-media style and neutral illumination. No new emblems, symbols, logos, lettering, border, characters, extra props or shadow plate. Do not rotate, crop, enlarge, simplify or change the rigging. Keep the full top tip, left/right spars, reel handles, every cord and entire ribbon tail inside frame with transparent margins.\nGenuine alpha0 background outside every component, through cord loops and open gaps, preserving delicate antialiased edges. No backdrop, opaque frame, floor or cast shadow.",
+      "sourcePNG": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-9131afcd-f087-4cea-ac66-45cd906444e9.png",
+      "outputHint": "Generated images are saved to /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de as /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-9131afcd-f087-4cea-ac66-45cd906444e9.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "generationSourceId": "exec-9131afcd-f087-4cea-ac66-45cd906444e9",
+      "native": {
+        "path": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-9131afcd-f087-4cea-ac66-45cd906444e9.png",
+        "sha256": "0c1c9b5879ddfc9f36e9e0f3ba2ccd1ff0cb2f31e6a9e01af6d388c591fbeb3f",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7049212853796082,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 204,
+          "top": 16,
+          "right": 1131,
+          "bottom": 1236
+        },
+        "visibleMargins": {
+          "left": 204,
+          "top": 16,
+          "right": 122,
+          "bottom": 17
+        }
+      },
+      "png": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-creons-thebes.png",
+        "sha256": "0c1c9b5879ddfc9f36e9e0f3ba2ccd1ff0cb2f31e6a9e01af6d388c591fbeb3f",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7049212853796082,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 204,
+          "top": 16,
+          "right": 1131,
+          "bottom": 1236
+        },
+        "visibleMargins": {
+          "left": 204,
+          "top": 16,
+          "right": 122,
+          "bottom": 17
+        }
+      },
+      "webp": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-creons-thebes.webp",
+        "sha256": "3d38a1f93cad32b4fb116989071e637385d08db99e5785d10c039bd5bd19398c",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7049212853796082,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 204,
+          "top": 16,
+          "right": 1131,
+          "bottom": 1236
+        },
+        "visibleMargins": {
+          "left": 204,
+          "top": 16,
+          "right": 122,
+          "bottom": 17
+        }
+      },
+      "references": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+          "sha256": "7874feca2a18a57ff1bfb030f8f89e557aa6b0f5fc9e529e63e7cfd121f0b211",
+          "width": 1254,
+          "height": 1254,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 255,
+            "zeroFraction": 0.710521864324433,
+            "corners": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 204,
+            "top": 23,
+            "right": 1130,
+            "bottom": 1234
+          },
+          "visibleMargins": {
+            "left": 204,
+            "top": 23,
+            "right": 123,
+            "bottom": 19
+          }
+        },
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-royal.webp",
+          "sha256": "5c1ae41c9b29b1bc2ad4cef944075487734306f749232e872edf0cb010e37ef8",
+          "width": 346,
+          "height": 735,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 254,
+            "zeroFraction": 0.4088356729975227,
+            "corners": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 1,
+            "top": 40,
+            "right": 335,
+            "bottom": 716
+          },
+          "visibleMargins": {
+            "left": 1,
+            "top": 40,
+            "right": 10,
+            "bottom": 18
+          }
+        }
+      ],
+      "originalPNGUnchanged": true,
+      "visualReview": {
+        "status": "passed",
+        "nativeIndividuallyInspected": true,
+        "compositeReview": [
+          "kites-light-review.png",
+          "kites-dark-review.png"
+        ],
+        "checks": [
+          "Matches the existing faction guard palette.",
+          "Same complete diamond sail, cream patches, stitching, wooden frame, reel, cord loops, brass bell and curling ribbons.",
+          "All tips and cord/ribbon ends remain inside frame.",
+          "No extra icon, heraldry, character, ground or opaque background.",
+          "Alpha composites clean on light and dark backgrounds."
+        ],
+        "notes": []
+      },
+      "runtimePath": "assets/shared/items/kite-royal.webp"
+    },
+    {
+      "factionId": "greek-house-of-oedipus",
+      "shortFaction": "house-of-oedipus",
+      "guard": "oedipus",
+      "role": "faction-color-item",
+      "proposedRuntimePath": "assets/shared/items/kite-house-of-oedipus.webp",
+      "refs": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-oedipus.webp"
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: production game item cutout, one square1254×1254 transparent PNG, exact faction-color sibling of the existing Kite.\nInput image1 is the EXACT EDIT TARGET. Input image2 is ONLY a palette reference from the existing faction guard; do not include the guard, shield, symbols or background.\nPrimary request: recolor ONLY the original green sail fabric and existing green cloth ribbon tail to this faction palette: Ivory fabric with indigo trim: warm aged ivory cloth matching the House guard cloak, with a narrow deep indigo binding along the existing outer sail edge and ribbon edges. Preserve the existing cream repair patches, still visible through subtle material and age differences. No added branch symbol.\nPreserve precisely the Kite's current tilted diamond silhouette, asymmetric cream patch arrangement, fine hand stitches, weathered woven fabric, brown wooden cross spars and diagonal brace, tied rope joints, thin attached curved flying string, green-painted wooden reel at lower left, reel's tightly wound cream cord, small brass jingle bell, and long curling cloth ribbon tail. The reel keeps its original weathered green paint and wood; all non-fabric components keep their original colors. Cream sail repair panels stay cream. Preserve the exact placement, angle, proportions, object scale, material shading, existing wear, every ribbon curl and complete composition from image1. This is a color-only edit, not a redesign.\nUse the same detailed warm painterly natural-media style and neutral illumination. No new emblems, symbols, logos, lettering, border, characters, extra props or shadow plate. Do not rotate, crop, enlarge, simplify or change the rigging. Keep the full top tip, left/right spars, reel handles, every cord and entire ribbon tail inside frame with transparent margins.\nGenuine alpha0 background outside every component, through cord loops and open gaps, preserving delicate antialiased edges. No backdrop, opaque frame, floor or cast shadow.",
+      "sourcePNG": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-1af024de-cc68-4c5b-8baa-180055ed7b48.png",
+      "outputHint": "Generated images are saved to /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de as /Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-1af024de-cc68-4c5b-8baa-180055ed7b48.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "generationSourceId": "exec-1af024de-cc68-4c5b-8baa-180055ed7b48",
+      "native": {
+        "path": "/Users/ratimics/.codex/generated_images/01a2432d-3018-7b41-9160-e4d672a9d8de/exec-1af024de-cc68-4c5b-8baa-180055ed7b48.png",
+        "sha256": "2f5bf576340697377899b85b004b5989f1d9bab0ee644639630643625242ab9d",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7035686759308013,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 204,
+          "top": 18,
+          "right": 1131,
+          "bottom": 1236
+        },
+        "visibleMargins": {
+          "left": 204,
+          "top": 18,
+          "right": 122,
+          "bottom": 17
+        }
+      },
+      "png": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-house-of-oedipus.png",
+        "sha256": "2f5bf576340697377899b85b004b5989f1d9bab0ee644639630643625242ab9d",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7035686759308013,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 204,
+          "top": 18,
+          "right": 1131,
+          "bottom": 1236
+        },
+        "visibleMargins": {
+          "left": 204,
+          "top": 18,
+          "right": 122,
+          "bottom": 17
+        }
+      },
+      "webp": {
+        "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/kite-colors/greek-house-of-oedipus.webp",
+        "sha256": "16219b883d9e7408eb4980d0bb6bb053921516afaeec0c50f0bf79f63e7537e0",
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true,
+        "alpha": {
+          "min": 0,
+          "max": 255,
+          "zeroFraction": 0.7035686759308013,
+          "corners": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visibleBoundsAtAlpha9": {
+          "left": 204,
+          "top": 18,
+          "right": 1131,
+          "bottom": 1236
+        },
+        "visibleMargins": {
+          "left": 204,
+          "top": 18,
+          "right": 122,
+          "bottom": 17
+        }
+      },
+      "references": [
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/shared/items/kite.png",
+          "sha256": "7874feca2a18a57ff1bfb030f8f89e557aa6b0f5fc9e529e63e7cfd121f0b211",
+          "width": 1254,
+          "height": 1254,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 255,
+            "zeroFraction": 0.710521864324433,
+            "corners": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 204,
+            "top": 23,
+            "right": 1130,
+            "bottom": 1234
+          },
+          "visibleMargins": {
+            "left": 204,
+            "top": 23,
+            "right": 123,
+            "bottom": 19
+          }
+        },
+        {
+          "path": "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/kite-colors/v2/card-game/assets/greek-drama/guard-oedipus.webp",
+          "sha256": "13e9cf5ea21e08dd356df695f988bf4610d98de963209761c14cc3387a3e8444",
+          "width": 336,
+          "height": 735,
+          "hasAlpha": true,
+          "alpha": {
+            "min": 0,
+            "max": 254,
+            "zeroFraction": 0.3906746031746032,
+            "corners": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "visibleBoundsAtAlpha9": {
+            "left": 0,
+            "top": 47,
+            "right": 324,
+            "bottom": 717
+          },
+          "visibleMargins": {
+            "left": 0,
+            "top": 47,
+            "right": 11,
+            "bottom": 17
+          }
+        }
+      ],
+      "originalPNGUnchanged": true,
+      "visualReview": {
+        "status": "passed",
+        "nativeIndividuallyInspected": true,
+        "compositeReview": [
+          "kites-light-review.png",
+          "kites-dark-review.png"
+        ],
+        "checks": [
+          "Matches the existing faction guard palette.",
+          "Same complete diamond sail, cream patches, stitching, wooden frame, reel, cord loops, brass bell and curling ribbons.",
+          "All tips and cord/ribbon ends remain inside frame.",
+          "No extra icon, heraldry, character, ground or opaque background.",
+          "Alpha composites clean on light and dark backgrounds."
+        ],
+        "notes": []
+      },
+      "runtimePath": "assets/shared/items/kite-oedipus.webp"
+    }
+  ],
+  "review": {
+    "passed": true,
+    "complete": 6,
+    "boards": [
+      "kites-light-review.png",
+      "kites-dark-review.png"
+    ],
+    "uncertainties": [],
+    "note": "Color-only generated edits preserve the design visually; generated pixels are not an exact pixel-for-pixel recolor."
+  },
+  "sourceCommit": "195595379998b9277501fdb85acaebbe117236b1"
+}

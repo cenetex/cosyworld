@@ -16,8 +16,8 @@ import {
   createWorld,
   decodeSave,
   encodeSave,
+  homeOf,
   legalActions,
-  movesTo,
   play,
   questOffers,
   validateWorld,
@@ -30,7 +30,7 @@ import { act, reload } from "./helpers/play.mjs";
 const ID = "listener";
 const fetches = (offer) => offer.kind === "listener";
 const call = (world, extra = {}) => {
-  world.actors.vale.arcana = { proved: [], did: [], calls: 3, ...extra };
+  world.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true, ...extra };
   return world;
 };
 const wait = (world) => act(world, (a) => a.kind === "wait" && !a.sleep);
@@ -39,8 +39,8 @@ const beside = (world) => {
   world.actors.vale.place = world.actors[ID].place;
   return world;
 };
-const settle = (world, moves) =>
-  settleStops(world, { distance: (_, to) => moves[to] ?? null, arrive() {} });
+const settle = (world, home) =>
+  settleStops(world, { home: (id) => home ?? homeOf(id, world), arrive() {} });
 
 describe("the Listener", () => {
   it("is a hub resident that joins a world saved before it", () => {
@@ -79,38 +79,25 @@ describe("the Listener", () => {
     expect(entityActive(world, ID)).toBe(true);
   });
 
-  it("comes to the live stop nearest the one it calls", () => {
-    let world = call(createWorld({ seed: 5 }));
-    world.actors[ID].place = "greek-harbor";
-    expect(movesTo(world, "vale", "pond")).toBe(1);
+  it("comes to the caller's home only after a dream there", () => {
+    let world = createWorld({ seed: 5 });
+    world.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+    world.actors.vale.place = "attic";
     world = wait(world);
     expect(world.actors[ID].place).toBe("pond");
-    const near = call(createWorld({ seed: 5 }));
-    settle(near, { pond: 4, "willows-landing": 1, "greek-harbor": 2 });
-    expect(near.actors[ID].place).toBe("willows-landing");
-    const off = call(createWorld({ seed: 5 }));
-    off.disabledPacks = ["sea", "hoppy"];
-    off.actors[ID].place = "willows-landing";
-    settle(off, { "greek-harbor": 0, "hoppycat-signal-jetty": 0 });
-    expect(off.actors[ID].place).toBe("pond");
-  });
-
-  it("logs its arrival where the caller stands", () => {
-    let world = call(createWorld({ seed: 5 }));
-    world.actors[ID].place = "greek-harbor";
-    world.actors.vale.place = "pond";
-    world = wait(world);
-    expect(world.actors[ID].place).toBe("pond");
-    expect(
-      world.log.some(
-        (line) => line.kind === "narration" && line.actorId === ID,
-      ),
-    ).toBe(true);
+    for (let i = 0; i < 40 && !world.log.some((e) => e.rest === "long"); i++)
+      world = act(world, (a, _, all) => a.sleep || (a.kind === "wait" && !all.some((b) => b.sleep)));
+    const dream = world.log.findIndex((e) => e.actorId === "vale" && e.rest === "long");
+    const arrival = world.log.findIndex((e) => e.actorId === ID && e.locationId === "attic");
+    expect(dream).toBeLessThan(arrival);
+    expect(world.actors[ID].place).toBe("attic");
+    world = act(world, (a) => a.kind === "talk" && a.target === ID);
+    expect(listenerOffer(world, "vale")).toMatchObject({ kind: "fool", ready: true });
   });
 
   it("never moves away from a traveler beside it", () => {
     let world = beside(call(createWorld({ seed: 5 })));
-    settle(world, { "willows-landing": 0 });
+    settle(world);
     expect(world.actors[ID].place).toBe("pond");
     world = wait(world);
     expect(world.actors[ID].place).toBe("pond");
@@ -137,13 +124,13 @@ describe("the Listener", () => {
     delete world.actors.vale.arcana.calls;
     world.actors.vale.place = "station";
     world.actors.mara.place = "willows-landing";
-    world.actors.mara.arcana = { proved: [], did: [], calls: 3 };
+    world.actors.mara.arcana = { proved: [], did: [], calls: 3, dreamt: true };
     world.controlledActors = ["mara", "vale"];
     world.presentActors = ["mara", "vale"];
-    settle(world, { "willows-landing": 0 });
+    settle(world, "willows-landing");
     expect(world.actors[ID].place).toBe("pond");
     world.presentActors = ["mara"];
-    settle(world, { "willows-landing": 0 });
+    settle(world, "willows-landing");
     expect(world.actors[ID].place).toBe("willows-landing");
     expect(world.actors.vale.arcana.offer).toBe("willows-landing");
     expect(listenerOffer(world, "mara")).toBeNull();

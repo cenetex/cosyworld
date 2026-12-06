@@ -20,6 +20,7 @@ import { restForGood } from "./world/for-good.mjs";
 import { gateGuard, isGate } from "./gate-presence.mjs";
 import { academyOpen } from "./world/academy-layout.mjs";
 import { atWar, newPeace, peaceKeys } from "./world/factions.mjs";
+import { guardReady } from "./guard-shields.mjs";
 // General rules over world-pack data: crossings and their signals, fixtures
 // that sound, and residents with a temperament. No rule here names a pack,
 // place, resident or hub object; the compiled packs supply every name.
@@ -133,6 +134,8 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
   switch (c.kind) {
     case "academy_open":
       return academyOpen(s, c.place);
+    case "guard_ready":
+      return guardReady(s, c.actor);
     case "at_war":
       return atWar(s, packId, c.factions);
     case "at_peace":

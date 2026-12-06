@@ -118,12 +118,12 @@ export function offerWords(quest, known = () => true) {
   return `${source}: ${questCaption(quest, false, null, known)}`;
 }
 export const isTarotKey = (id) => typeof id === "string" && id.startsWith("tarot:");
-export const discardable = (quest) => quest?.kind === "arcanum" && ["up", "locked"].includes(quest.face);
+export const discardable = (quest) => quest?.kind === "arcanum" && !quest.choice && ["up", "locked"].includes(quest.face);
 export const tarotBack = (face) =>
   ["down", "locked", "offered"].includes(face) ? TAROT_LOCKED_BACK : TAROT_BACK;
 export function levelCards(world, actor = currentActor(world)) {
   const first = firstFoolSlot(world, actor);
-  return spreadOf(world, actor).map(({ index, card, face, bonus, turnable }, _, all) => ({
+  return spreadOf(world, actor).map(({ index, card, face, bonus, turnable, choice }, _, all) => ({
     key:
       face === "down"
         ? `tarot:${actor}:down:${all.slice(0, index).filter((slot) => slot.face === "down").length}`
@@ -135,6 +135,7 @@ export function levelCards(world, actor = currentActor(world)) {
     ...(first?.card === card ? { reading: true } : {}),
     ...(turnable ? { turnable: true } : {}),
     ...(bonus ? { bonus: true } : {}),
+    ...(choice ? { choice: true } : {}),
     target: face === "down" ? null : card,
     level: Math.min(21, arcanaLevel(world, actor) + 1),
     left: 1,

@@ -74,6 +74,7 @@ const outside = [
   "greek-wine-skin",
   "greek-shelter-blanket",
   "greek-bowstring",
+  "greek-strung-bow",
 ];
 const inLoop = (used) =>
   used.filter((id) => !outside.includes(id) && !unmade(id));
@@ -367,6 +368,10 @@ describe("rules 95 item cycle", () => {
   it("shows a friend the guarded card locked, with no quest, until the guard leaves", () => {
     let s = harbor();
     s.actors.vale.place = "greek-gate";
+    s.turn += 1;
+    s.revision += 1;
+    s.packs["greek-drama"].receipts["greek-creon-grants-writ"] = s.turn;
+    s.guardLoans = { "greek-creon-writ": "vale" };
     s.items["greek-creon-writ"].holder = "vale";
     s.actors["greek-guard"].trust.vale = 1;
     s = reload(s);

@@ -56,6 +56,12 @@ function leaveBattle(s, c, id) {
       if (key === id || value === id) delete map[key];
   s.peaceUntil[id] = s.turn + 3;
 }
+export function leaveStandoff(s, c, id) {
+  leaveBattle(s, c, id);
+  const over = fightersOf(c).length < 2;
+  if (over) closeStandoff(s, c);
+  return over;
+}
 const fightsHere = (s, c, id) =>
   [c.challenger, c.defender].includes(id) || (!avoidsStandoffs(id) && !safeAtHome(s, id));
 // Consecutive defeats per avatar. A win or a rest at a sanctuary clears it;

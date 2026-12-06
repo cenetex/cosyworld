@@ -2,6 +2,7 @@ import forest from "../forest.json" with { type: "json" };
 import { humanPresent } from "../human-cast.mjs";
 import { entityActive, packPeople } from "../pack-registry.mjs";
 import { calledTravelers } from "./arcana-record.mjs";
+import { homeOf } from "../resident-home.mjs";
 
 export const stopsOf = (id) => forest.people[id]?.stops ?? null;
 const unmet = (s, id) => {
@@ -27,7 +28,7 @@ export function relocateActor(s, id, to) {
   actor.place = to;
 }
 
-export function settleStops(s, { distance, arrive }) {
+export function settleStops(s, { arrive, home = (id) => homeOf(id, s) }) {
   const present = Object.keys(s.actors)
     .sort()
     .filter((id) => humanPresent(s, id));
@@ -49,16 +50,10 @@ export function settleStops(s, { distance, arrive }) {
       (s.standoffs || []).some((c) => Object.hasOwn(c.resolve || {}, id))
     )
       continue;
-    let to = null,
-      best = Infinity;
-    for (const stop of stopsOf(id)) {
-      if (!entityActive(s, stop)) continue;
-      const moves = distance(caller, stop) ?? Infinity;
-      if (to === null || moves < best) [to, best] = [stop, moves];
-    }
-    to ??= "pond";
+    const to = (entityActive(s, home(caller)) && home(caller)) || "pond";
     if (to === a.place) continue;
     relocateActor(s, id, to);
     if (seen.has(to)) arrive(id, to);
   }
+  return seen.has(s.actors.listener?.place);
 }

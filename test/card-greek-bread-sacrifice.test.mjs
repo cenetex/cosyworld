@@ -43,7 +43,7 @@ function breadAndListener() {
   t.s = handOver(endWar(t.s, ATHENS_SPARTA), "greek-wine-skin");
   t.give("greek-wine-skin", `${ACHARNIANS}-first`);
 
-  t.s.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+  t.s.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
   const room = t.s.actors[LISTENER].place;
   at(t, room)
     .act("talk", { target: LISTENER })
@@ -51,9 +51,13 @@ function breadAndListener() {
   t.act("drop", { item: BREAD, target: room });
   t.act("accept", { tarot: 0, label: "Turn over" })
     .act("accept", { tarot: 0, label: "Collect" });
-  at(t, "greek-courtyard").move("gate")
-    .act("accept", { tarot: "arcanum-1" })
+  at(t, "greek-courtyard").move("gate");
+  t.s.actors.vale.arcana.dreamt = true;
+  at(t, t.s.actors[LISTENER].place)
+    .act("talk", { target: LISTENER })
+    .act("accept", { label: "Take The Magician" })
     .act("drop", { tarot: 0 });
+  t.s.actors.vale.arcana.dreamt = true;
   at(t, room).take(BREAD);
   expect(takes(t.s, "vale")).toBe(true);
   return t;
