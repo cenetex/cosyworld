@@ -68,7 +68,7 @@ function met(world, id, want) {
   const here = world.actors[id].place;
   // Holding a food it wants to eat is not eating it (rules 102).
   if (want.kind === "item")
-    return want.step?.verb !== "eat" && holdsAsWanted(world, id, want);
+    return !["eat", "give", "bring"].includes(want.step?.verb) && holdsAsWanted(world, id, want);
   if (want.step?.verb === "lay") return layMet(world, want);
   if (want.kind === "place") return here === want.target;
   return world.actors[want.target]?.place === here;
