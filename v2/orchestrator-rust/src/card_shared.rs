@@ -249,6 +249,29 @@ fn db(state: &AppState) -> Result<rusqlite::Connection> {
             .ok_or("Shared worlds need the saved-world service.")?,
     )
 }
+/// Read the held avatar's checkpoint in the same query as its membership.
+pub(crate) fn witnessed_dialogue(
+    state: &AppState,
+    headers: &HeaderMap,
+    world: &str,
+    actor: &str,
+) -> Result<Value> {
+    valid_id(world)?;
+    let user = user(state, headers, false)?;
+    let seat = full_world::actor_index(actor)?;
+    let c = db(state)?;
+    let records: String = c
+        .query_row(
+            "SELECT coalesce(json_extract(c.state, '$.game.placeDialogue'), '{}')
+         FROM card_full_checkpoints c JOIN card_members m ON m.world=c.world
+         WHERE c.world=?1 AND m.user=?2 AND m.actor=?3",
+            rusqlite::params![world, user, seat],
+            |row| row.get(0),
+        )
+        .map_err(sql_error)?;
+    serde_json::from_str(&records).map_err(sql_error)
+}
+
 fn valid_id(id: &str) -> Result<()> {
     if id.len() == 48 && id.bytes().all(|c| c.is_ascii_hexdigit()) {
         Ok(())
