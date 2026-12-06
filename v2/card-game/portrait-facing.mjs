@@ -73,6 +73,7 @@ const groups = {
     ...tiresiasPortraitAssets,
     tiresiasRoadPortrait,
     "assets/greek-drama/oedipus-blind.webp",
+    "assets/greek-drama/creon.svg",
     "assets/greek-drama/oedipus-exile.webp",
     ...spearGuards.map((g) => g.reference),
     ...["theban", "attic", "argive", "spartan", "oedipus", "royal"].map(

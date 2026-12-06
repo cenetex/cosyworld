@@ -9,6 +9,7 @@
 // rules, saves, the journal or sync. The timing is the theatre vocabulary's
 // three tiers (turn gap 200–350 ms, pause 700–1000 ms, silence 1500–2200 ms)
 // with its fades, held black and entrance.
+import { dreamAt } from "./rules.mjs";
 import { isNight } from "./daylight.mjs";
 import { ENTRY_MS } from "./card-entry.mjs";
 
@@ -47,10 +48,10 @@ export function sleepWake(world, viewer, fromTurn = null) {
   // Only the halfway glimpse brings a dream (rules 99): the DREAM card with
   // the one aspect it locked beside it, partly shown. An ordinary rest's
   // reflection is not shown as one.
-  const glimpse =
-    long && entry.dream === "glimpse"
-      ? (world.actors[viewer]?.glimpse ?? null)
-      : null;
+  const card = dreamAt(world, viewer, entry.turn)?.card;
+  const glimpse = long && entry.dream === "glimpse"
+    ? card ? { kind: "arcanum", id: card } : (world.actors[viewer]?.glimpse ?? null)
+    : null;
   return {
     key: `wake:${entry.seq}`,
     seq: entry.seq,
@@ -67,9 +68,7 @@ export function sleepWake(world, viewer, fromTurn = null) {
 }
 
 // The dream this long rest brought, once its words are saved, or null.
-export const dreamText = (world, id, turn) =>
-  world?.memories?.[id]?.innerLife?.dreams?.find((d) => d.turn === turn)
-    ?.text ?? null;
+export const dreamText = (world, id, turn) => dreamAt(world, id, turn)?.text ?? null;
 
 // The beats a wake plays, in order.
 export function sleepPlan(wake) {

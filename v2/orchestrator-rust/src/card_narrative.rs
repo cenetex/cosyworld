@@ -51,6 +51,8 @@ use entity_profiles::{base_profiles, kind, name, names, own_i_am, profiles, seed
 mod expression;
 #[path = "card_narrative/fallback.rs"]
 mod fallback;
+#[path = "card_narrative/memory_summaries.rs"]
+mod memory_summaries;
 #[path = "card_narrative/model_tiers.rs"]
 mod model_tiers;
 use model_tiers::{tier_config, AION_MINI};
@@ -218,6 +220,7 @@ fn bounded(text: &str, limit: usize) -> bool {
 #[derive(Clone)]
 struct TextState {
     background: Arc<reflections::Queue>,
+    memory_summaries: Arc<memory_summaries::Queue>,
     ai: Arc<Option<AiConfig>>,
     character_models: Arc<Result<BTreeMap<String, String>, String>>,
     settings: Arc<Result<VoiceSettings, String>>,
@@ -259,6 +262,7 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
     Router::new()
         .route("/card-game/text", post(generate))
         .merge(reflections::router())
+        .merge(memory_summaries::router())
         .route(
             "/.well-known/cosyworld-signing-keys.json",
             axum::routing::get(crate::routes::signed_envelope::well_known),
@@ -276,6 +280,7 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
             capacity: Arc::new(Semaphore::new(TOTAL_CONCURRENCY)),
             discord_capacity: Arc::new(Semaphore::new(channel::CONCURRENCY)),
             discord_guilds: Arc::new(channel::GuildSlots::default()),
+            memory_summaries: Arc::default(),
             background: Arc::new(reflections::Queue::new(
                 settings
                     .as_ref()
