@@ -100,7 +100,6 @@ describe("signed words", () => {
     expect(vale.inner_life.thoughts).toEqual([
       { turn: 2, text: "Pip was kind.", signed: envelope(3) },
     ]);
-    // A reload reads the kept envelopes back.
     forgetSigned();
     expect(withSignatures(scene(), storage).conversation).toHaveLength(1);
   });
@@ -125,7 +124,6 @@ describe("signed words", () => {
       persona: null,
       thoughts: [],
     });
-    // Rules facts and events are sent as they are; the service checks them.
     expect(sent.entities[0].facts).toEqual(["Holding: Lamp."]);
   });
 

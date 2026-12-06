@@ -66,8 +66,6 @@ world = play(
   world,
   legalActions(world).find((a) => a.kind === "ask" && a.item === "oil"),
 ).state;
-// Thoughts and dreams come only on a Wait (#1427), so Vale rests until a
-// thought and a dream are both due before the reflection is written.
 world = rest(world, { dream: true });
 const context = narrativeContext(world);
 world = applyGeneratedText(world, context, {
@@ -81,7 +79,6 @@ world = applyGeneratedText(world, context, {
           reflection: {
             thought: "I expected an easy gift. A fair offer may help.",
             persona: "I am learning to listen before asking again.",
-            // Inner-life lines are first person (#1850).
             dream: "I dreamt a little boat carried a gift across the pond.",
           },
         }

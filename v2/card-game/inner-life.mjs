@@ -112,8 +112,8 @@ export function placeMemories(world, actor = currentActor(world), known = () => 
     .map(({ seq, ...place }) => place);
 }
 
-function visibleUtterance(line, actor, read) {
-  const visible = read(line.text, { ...line, kind: "dialogue", witnesses: [actor] });
+function visibleUtterance(line, read) {
+  const visible = read(line.text, line);
   if (!visible) return [];
   const { actorId, turn, seq, generated } = line;
   if (visible === line.text) return [{ actorId, turn, seq, text: visible, generated }];
@@ -152,7 +152,7 @@ export function innerLifeChain(world, actor = currentActor(world), read = (text)
     memories: placeMemories(world, actor, known).map((place) => ({
       id: place.id,
       name: read(place.name),
-      ...(place.dialogue && { dialogue: place.dialogue.flatMap((line) => visibleUtterance(line, actor, read)) }),
+      ...(place.dialogue && { dialogue: place.dialogue.flatMap((line) => visibleUtterance(line, read)) }),
       lines: place.lines.map((line) => ({
         text: read(blur(line.text)),
         ...(line.encounter && { encounter: read(blur(line.encounter)) }),
