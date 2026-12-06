@@ -292,7 +292,7 @@ impl Request {
                 && !framing::assistant(text)
                 && !dialogue_tag(text)
                 && (anchors.is_empty() || anchors.iter().any(|label| mentions(text, label)))
-                && grounded(text, &known)
+                && grounding::grounded_in_evidence(text, &known, &evidence)
             {
                 summaries.push(Summary {
                     id: &place.id,
@@ -450,7 +450,7 @@ mod tests {
     async fn writes_private_grounded_paragraphs_from_screened_deeds() {
         let seen = Arc::new(Mutex::new(Vec::new()));
         let provider = super::super::tests::plain_provider(seen.clone(), |_, _| {
-            r#"{ "pond": "I took the Lamp at Black pond. Pip asked me to keep it burning until he returns.", "attic": "I met Myrto the Shipmaster.", "station": "I was here." }"#.into()
+            r#"{ "pond": "I took the Lamp at Black pond. Pip asked me to keep it burning until he returns.", "attic": "I met Myrto the Shipmaster.", "station": "I was here.", "greek-divine-heights": "I remember Trygaeus telling me that Peace lay buried beneath the stones. He asked for help from the farmers and wondered what Hermes would charge." }"#.into()
         });
         let (address, server) = super::super::tests::serve(provider).await;
         let app = router_with_models::<()>(
@@ -497,7 +497,8 @@ mod tests {
         let value: Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(
             value,
-            json!({ "summaries": [{ "id": "pond", "text": "I took the Lamp at Black pond. Pip asked me to keep it burning until he returns." }] })
+            json!({ "summaries": [{ "id": "pond", "text": "I took the Lamp at Black pond. Pip asked me to keep it burning until he returns." },
+                { "id": "greek-divine-heights", "text": "I remember Trygaeus telling me that Peace lay buried beneath the stones. He asked for help from the farmers and wondered what Hermes would charge." }] })
         );
         let calls = seen.lock().unwrap();
         assert_eq!(calls.len(), 1);
