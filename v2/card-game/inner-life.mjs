@@ -1,5 +1,4 @@
-import { currentActor, nameOf, profiles, humanAvatar, witnessedBy } from "./rules.mjs";
-import { witnessedDialogue } from "./memory.mjs";
+import { currentActor, nameOf, profiles, humanAvatar, witnessedBy, witnessedDialogue } from "./rules.mjs";
 import { signedMemoryLine } from "./signed-words.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
 import { glimpseCompanion, paintGlimpse } from "./glimpse-card.mjs";

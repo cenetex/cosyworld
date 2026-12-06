@@ -86,7 +86,7 @@ export {
 } from "./legacy-saves.mjs";
 export { levelTier, tiers, trackLevel } from "./level-tiers.mjs";
 export { lifeFacts, nameIn } from "./life.mjs";
-export { dreamAt, newMemories, profiles, witnessedBy } from "./memory.mjs";
+export { dreamAt, newMemories, profiles, witnessedBy, witnessedDialogue } from "./memory.mjs";
 export {
   enableMotives,
   hasMotives,
