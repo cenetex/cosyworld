@@ -414,7 +414,6 @@ export function installPacks(s) {
   installLife(s, travels);
   installRouteKnowledge(s);
   installWants(s);
-  settleWeavingWants(s);
 }
 // Travellers who learn the roads start from their home region's routes.
 export function installRouteKnowledge(s) {
