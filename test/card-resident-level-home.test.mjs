@@ -10,7 +10,9 @@ import {
 } from "../v2/card-game/world.mjs";
 import { dormant, packPeople, packPlaces } from "../v2/card-game/pack-registry.mjs";
 import { LEVEL_CAP, rankOf } from "../v2/card-game/level-tiers.mjs";
-import { levelOf, levelReturnHome, newWant, rankXp, settleHomeLevels } from "../v2/card-game/want.mjs";
+import { levelOf, levelReturnHome, newWant, rankXp, RESIDENT_DREAM_TURNS, settleHomeLevels } from "../v2/card-game/want.mjs";
+import { residentDreamSpread } from "../v2/card-game/world/arcana-record.mjs";
+import { runHash } from "../v2/card-game/pack-rules.mjs";
 
 const resident = "greek-rhapsode",
   home = "greek-sanctuary";
@@ -78,7 +80,17 @@ describe("resident levels earned at a fixed home", () => {
     expect(plan(s, resident).action.kind).toBe("wait");
     // Two moves, each after a stay: wait for her, not for a count of turns.
     for (let i = 0; i < 200 && s.actors[resident].place !== home; i++) act();
+    expect(s.actors[resident]).toMatchObject({ place: home, level: 1 });
+    expect(s.actors[resident].sleeping).toMatchObject({ place: home });
+    const spread = residentDreamSpread(s, resident, 2, runHash);
+    expect(spread).toHaveLength(3);
+    for (let i = 0; i < RESIDENT_DREAM_TURNS + 2 && s.actors[resident].level < 2; i++) act();
     expect(s.actors[resident]).toMatchObject({ place: home, level: 2 });
+    expect(s.actors[resident].sleeping).toBeUndefined();
+    expect(s.actors[resident].arcana?.proved).toHaveLength(1);
+    expect(spread).toContain(s.actors[resident].arcana.proved[0]);
+    expect(s.actors[resident].glimpse).toMatchObject({ kind: "arcanum", id: s.actors[resident].arcana.proved[0], at: home });
+    expect(s.memories[resident].innerLife?.dreams?.at(-1)?.card).toBe(s.actors[resident].arcana.proved[0]);
     expect(s.actors[resident].xp).toBeGreaterThanOrEqual(1);
     expect(levelReturnHome(s, resident)).toBeNull();
     act();
@@ -119,8 +131,11 @@ describe("resident levels earned at a fixed home", () => {
     delete packPlaces[home].requires;
     for (let i = 0; i < 200 && s.actors[resident].place !== home; i++)
       s = advance(s);
+    for (let i = 0; i < RESIDENT_DREAM_TURNS + 2 && s.actors[resident].level < 2; i++)
+      s = advance(s);
     // Walking two stops meets a want on the way, so xp is 1 or more.
     expect(s.actors[resident]).toMatchObject({ place: home, level: 2 });
+    expect(s.actors[resident].arcana?.proved).toHaveLength(1);
     expect(s.actors[resident].xp).toBeGreaterThanOrEqual(1);
   });
 
@@ -159,14 +174,37 @@ describe("resident levels earned at a fixed home", () => {
     s.actors[resident].xp = rankXp(12);
     expect(levelReturnHome(s, resident)).toBe(home);
     settleHomeLevels(s);
+    expect(s.actors[resident].sleeping).toMatchObject({ place: home });
+    expect(s.actors[resident].level).toBe(10);
+    s.turn += RESIDENT_DREAM_TURNS;
+    s.revision += RESIDENT_DREAM_TURNS;
+    settleHomeLevels(s);
     expect(s.actors[resident].level).toBe(12);
     expect(levelOf(s, resident)).toBe(7);
 
     const capRank = rankOf(LEVEL_CAP);
     s.actors[resident].xp = rankXp(capRank + 15);
     settleHomeLevels(s);
+    s.turn += RESIDENT_DREAM_TURNS;
+    s.revision += RESIDENT_DREAM_TURNS;
+    settleHomeLevels(s);
     expect(s.actors[resident].level).toBe(capRank);
     expect(levelOf(s, resident)).toBe(LEVEL_CAP);
     expect(levelReturnHome(s, resident)).toBeNull();
+  });
+
+  it("plays the Listener dream visibly when a traveler watches the resident wake at home", () => {
+    let s = fixture();
+    s.actors.vale.place = home;
+    s.actors[resident].place = home;
+    s.actors[resident].xp = 1;
+    s.actors[resident].level = 1;
+    s = advance(s);
+    expect(s.actors[resident].sleeping).toMatchObject({ place: home });
+    for (let i = 0; i < RESIDENT_DREAM_TURNS && s.actors[resident].level < 2; i++) s = advance(s);
+    expect(s.actors[resident].level).toBe(2);
+    expect(s.actors[resident].arcana.proved).toHaveLength(1);
+    expect(s.log.some((e) => e.actorId === resident && e.dream === "glimpse" && e.rest === "long")).toBe(true);
+    expect(decodeSave(encodeSave(s)).actors[resident].arcana).toEqual(s.actors[resident].arcana);
   });
 });

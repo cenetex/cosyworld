@@ -36,6 +36,10 @@ const wait = (s) => {
   expect(result.ok, result.error).toBe(true);
   return result.state;
 };
+const wakeLevel = (s, target = 3) => {
+  for (let i = 0; i < 20 && s.actors[walker].level < target; i++) s = wait(s);
+  return s;
+};
 const walk = (s) => {
   const stops = [], away = [];
   for (let i = 0; i < 400 && !Object.hasOwn(s.actors[walker], "exile"); i++) {
@@ -52,7 +56,7 @@ describe("last walk", () => {
   afterEach(restore);
 
   it("sets out for the place farthest from home, picked by seed", () => {
-    const s = wait(world());
+    const s = wakeLevel(world());
     const goal = s.actors[walker].lastWalk.to;
     expect(s.actors[walker]).not.toHaveProperty("exile");
     expect(s.actors[walker].fate).toBeUndefined();
@@ -63,9 +67,9 @@ describe("last walk", () => {
     const far = movesTo(s, walker, goal);
     expect(far).toBeGreaterThan(1);
     for (const place of reachable(s, walker)) expect(movesTo(s, walker, place)).toBeLessThanOrEqual(far);
-    expect(wait(world()).actors[walker].lastWalk.to).toBe(goal);
+    expect(wakeLevel(world()).actors[walker].lastWalk.to).toBe(goal);
     const ties = reachable(s, walker).filter((place) => movesTo(s, walker, place) === far);
-    for (const seed of [1, 2, 3, 4]) expect(ties).toContain(wait(world(seed)).actors[walker].lastWalk.to);
+    for (const seed of [1, 2, 3, 4]) expect(ties).toContain(wakeLevel(world(seed)).actors[walker].lastWalk.to);
   });
 
   it("prophesies a death at each stop and ends alive, an exile a Fate may curse", () => {
@@ -94,7 +98,7 @@ describe("last walk", () => {
   });
 
   it("goes home when a want on the walk readies a level, then walks on and ends an exile", () => {
-    let s = wait(world());
+    let s = wakeLevel(world());
     const goal = s.actors[walker].lastWalk.to;
     let ahead = s;
     for (let i = 0; i < 200 && ahead.actors[walker].place === home; i++) ahead = wait(ahead);
@@ -108,6 +112,7 @@ describe("last walk", () => {
     expect(levelHome(s, walker)).toBe(home);
     for (let i = 0; i < 200 && s.actors[walker].place !== home; i++) s = wait(s);
     expect(s.actors[walker].place).toBe(home);
+    s = wakeLevel(s, level + 1);
     expect(s.actors[walker].level).toBe(level + 1);
     expect(s.actors[walker].fate).toBeUndefined();
     const { s: end } = walk(s);
@@ -122,7 +127,7 @@ describe("last walk", () => {
   });
 
   it("carries every fate that fits together", () => {
-    const s = wait(world());
+    const s = wakeLevel(world());
     expect(fateTraits(s, walker)).toMatchObject(lastForm);
     const tiresias = packPeople["greek-tiresias"].poses.find((pose) => pose.lastWalk);
     expect(tiresias).toMatchObject({ ...lastForm, requires: [{ kind: "level", actor: "greek-tiresias", min: 9 }] });
@@ -132,7 +137,7 @@ describe("last walk", () => {
     const friend = "greek-market-neighbor";
     const before = world();
     Object.assign(before.actors[walker].trust, { vale: 1, [friend]: 3 });
-    let s = wait(before);
+    let s = wakeLevel(before);
     expect(s.actors[walker].want).toMatchObject({ kind: "person", target: friend, step: { verb: "attack" } });
     for (let i = 0; i < 200; i++) {
       s = wait(s);
