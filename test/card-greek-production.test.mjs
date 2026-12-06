@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cardPlay } from "../v2/card-game/cards.mjs";
-import { entityActive, packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { entityActive, packDefinition, returnPlace } from "../v2/card-game/pack-registry.mjs";
 import { boxesAt } from "../v2/card-game/world/boxes.mjs";
 import { matchesWantedItem } from "../v2/card-game/want.mjs";
 import { worldLife } from "../v2/card-game/resident-home.mjs";
@@ -111,6 +111,22 @@ describe("one Oil and one Linen", () => {
     t.s.items[LOOM].holder = AWAY;
     expect(box().want).toMatchObject({ target: WOOL, step: { verb: "give", to: JOCASTA } });
     expect(boxesAt(t.s, HOUSE).find((b) => b.id === STRING)).toBeUndefined();
+  });
+
+  it("leaves a fresh supply of Wool alone when it returns beside two weavers", () => {
+    const start = greekStart(), field = returnPlace({ ...start, turn: start.turn + 1 }, WOOL);
+    const t = standAt(field, WOOL, LOOM);
+    for (const maker of [JOCASTA, DEIANEIRA]) t.s.actors[maker].place = field;
+    spend(t, LINEN).give(WOOL, JOCASTA);
+    expect(at(t, WOOL)).toBe(field);
+    expect(used(t, STRING)).toBe(false);
+    expect(used(t, LINEN)).toBe(true);
+    t.act("wait");
+    expect(at(t, WOOL)).toBe(field);
+    expect(used(t, LINEN)).toBe(true);
+    t.take(WOOL).drop(WOOL);
+    expect(used(t, LINEN)).toBe(false);
+    saves(t);
   });
 
   it("lets the player choose the weaver when two can work at the same loom", () => {

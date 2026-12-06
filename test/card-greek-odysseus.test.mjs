@@ -55,10 +55,12 @@ describe("the sea scatters his heirloom", () => {
       expect(Object.keys(pack.places), id).toContain(t.s.items[id].holder);
     }
     const landed = t.s.items[LOOM].holder;
-    t.s.items[WOOL].holder = landed;
+    t.s.actors.vale.place = landed;
+    t.s.actors.vale.visited.push(landed);
+    t.s.items[WOOL].holder = "vale";
     t.s.usedUp = [...new Set([...t.s.usedUp, LINEN])].sort();
     t.s = reload(t.s);
-    t.act("wait");
+    t.drop(WOOL);
     expect(t.s.usedUp).toContain(LINEN);
     t.s.actors["greek-story-sophocles-women-of-trachis-first"].place = landed;
     t.act("wait");
