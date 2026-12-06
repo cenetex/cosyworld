@@ -1,4 +1,4 @@
-import { authorityActive, becameOf, dormant, packDefinitions, packOn, packPeople, packPlaces } from "./pack-registry.mjs";
+import { authorityActive, becameOf, dormant, packDefinition, packDefinitions, packOn, packPeople, packPlaces } from "./pack-registry.mjs";
 import { usedUp } from "./item-use.mjs";
 import { kingOf, rivalries } from "./world/office-authority.mjs";
 import { rootHolder } from "./world/items.mjs";
@@ -17,11 +17,44 @@ export function guardShields() {
   source = from;
   return table;
 }
+function deliveryGrant(f, office) {
+  if (!packPeople[f.guard]?.wants?.some(({ want }) =>
+    want.target === office.office && want.step?.verb === "give" && want.step.to === f.leader)) return null;
+  return packDefinition(f.packId)?.choices.find((choice) => choice.subject === f.leader &&
+    choice.effects.some((effect) => effect.kind === "give_item" && effect.item === office.office)) ?? null;
+}
+const grantedAt = (s, f, grant) => s.packs[f.packId]?.receipts?.[grant?.id];
+function delegatedOffice(s, f, office) {
+  const item = s.items[office.office], leader = becameOf(s, f.leader);
+  if (!item || usedUp(s, office.office) || !s.actors[leader] || s.actors[leader].fate || !authorityActive(s, leader))
+    return null;
+  const grant = deliveryGrant(f, office);
+  if (!grant) return null;
+  const holder = rootHolder(s, office.office);
+  if (holder === f.guard) return leader;
+  const messenger = s.guardLoans?.[office.office];
+  if (!messenger || !Number.isSafeInteger(grantedAt(s, f, grant))) return null;
+  return holder === messenger || holder === packPeople[f.guard]?.place ? leader : null;
+}
+function settleOfficeDelivery(s, before, f) {
+  const office = rivalries().find((r) => r.guard === f.guard);
+  const grant = office && deliveryGrant(f, office);
+  if (!grant || !s.items[office.office]) return;
+  const id = office.office, holder = rootHolder(s, id), turn = grantedAt(s, f, grant);
+  if (Number.isSafeInteger(turn) && s.actors[holder] && holder !== f.leader) {
+    const issued = before && turn !== grantedAt(before, f, grant);
+    const history = s.items[id].history ?? [], granted = history.lastIndexOf(grant.text?.slice(0, 400));
+    const legacy = !s.guardLoans && granted >= 0 && history.slice(granted + 1).every((text) => text.includes(" carried it to "));
+    if (issued || legacy) (s.guardLoans ??= {})[id] = holder;
+  }
+  if (s.guardLoans?.[id] && ![s.guardLoans[id], f.guard, packPeople[f.guard]?.place].includes(holder))
+    delete s.guardLoans[id];
+}
 export function guardAuthority(s, guard) {
   const f = guardShields().find((f) => f.guard === guard);
   if (!f) return null;
   const office = rivalries().find((r) => r.guard === guard);
-  if (office) return kingOf(s, office);
+  if (office) return kingOf(s, office) ?? delegatedOffice(s, f, office);
   const id = becameOf(s, f.leader), actor = s.actors[id];
   return actor && !actor.fate && authorityActive(s, id) ? id : null;
 }
@@ -37,7 +70,8 @@ export function guardReady(s, id) {
 
 function scatterShield(s, before, f, ruler, { actor, exits, closeStandoff, announce }) {
   const previous = guardAuthority(before, f.guard);
-  if (!ruler || previous === ruler || !exits || !packOn(before, f.packId)) return;
+  if (!ruler || previous === ruler || !exits || !packOn(before, f.packId) ||
+      !rivalries().some((office) => office.guard === f.guard && kingOf(s, office) === ruler)) return;
   const last = s.guardCrowns?.[f.shield];
   if (last?.ruler === ruler && last.turn === s.turn) return;
   const item = s.items[f.shield], oldHolder = item.holder;
@@ -69,6 +103,7 @@ function seal(s, id, home, closeStandoff) {
   for (const item of Object.values(s.items))
     if (item.holder === id) item.holder = home;
   if (!a.fate) a.place = home;
+  if (a.heldItem !== undefined) a.heldItem = null;
   delete a.guarding;
   delete a.sleeping;
 }
@@ -77,6 +112,7 @@ export function settleGuardShields(s, before = null, options = {}) {
   for (const f of records) {
     const item = s.items[f.shield], actor = s.actors[f.guard];
     if (!item || !actor || !packOn(s, f.packId)) continue;
+    settleOfficeDelivery(s, before, f);
     const ruler = guardAuthority(s, f.guard);
     if (!ruler && rootHolder(s, f.shield) === f.guard) item.holder = f.home;
     if (before) scatterShield(s, before, f, ruler, options);
@@ -90,6 +126,11 @@ export function settleGuardShields(s, before = null, options = {}) {
   return s;
 }
 export function validGuardShields(s) {
+  if (s.guardLoans !== undefined && (!s.guardLoans || typeof s.guardLoans !== "object" || Array.isArray(s.guardLoans) ||
+      !Object.entries(s.guardLoans).every(([id, holder]) => s.actors[holder] && guardShields().some((f) => {
+        const office = rivalries().find((r) => r.guard === f.guard && r.office === id);
+        return office && Number.isSafeInteger(grantedAt(s, f, deliveryGrant(f, office)));
+      })))) return false;
   if (s.guardCrowns === undefined) return true;
   if (!s.guardCrowns || typeof s.guardCrowns !== "object" || Array.isArray(s.guardCrowns)) return false;
   const shields = new Set(guardShields().map((f) => f.shield));

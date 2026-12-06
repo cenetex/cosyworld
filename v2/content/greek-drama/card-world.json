@@ -2562,7 +2562,8 @@
       },
       "bonds": {
         "greek-guard": 2,
-        "greek-theban-guard": 2
+        "greek-theban-guard": 2,
+        "greek-shieldless-guard": 2
       }
     },
     "greek-rhapsode": {
@@ -5327,6 +5328,7 @@
       },
       "watchItem": "greek-guards-spear",
       "values": {
+        "greek-wine-skin": 4,
         "greek-guards-spear": 3
       },
       "poses": [
@@ -5337,6 +5339,79 @@
               "kind": "holding",
               "item": "greek-guards-spear",
               "actor": "greek-shieldless-guard"
+            }
+          ]
+        }
+      ],
+      "bonds": {
+        "greek-shipmaster": 2
+      },
+      "homeWhen": {
+        "place": "greek-harbor",
+        "withActor": "greek-shipmaster",
+        "requires": [
+          {
+            "kind": "holding",
+            "item": "greek-wine-skin",
+            "actor": "greek-shieldless-guard"
+          }
+        ]
+      },
+      "wants": [
+        {
+          "id": "wine",
+          "want": {
+            "kind": "item",
+            "target": "greek-wine-skin"
+          },
+          "when": [
+            {
+              "kind": "holding",
+              "item": "greek-guards-spear",
+              "actor": "greek-shieldless-guard"
+            },
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "holding",
+                "item": "greek-wine-skin",
+                "actor": "greek-shieldless-guard"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "want": {
+            "kind": "item",
+            "target": "greek-wine-skin",
+            "step": {
+              "verb": "eat",
+              "with": "greek-shipmaster"
+            }
+          },
+          "when": [
+            {
+              "kind": "holding",
+              "item": "greek-wine-skin",
+              "actor": "greek-shieldless-guard"
+            }
+          ]
+        },
+        {
+          "id": "recover",
+          "want": {
+            "kind": "item",
+            "target": "greek-guards-spear"
+          },
+          "when": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "holding",
+                "item": "greek-guards-spear",
+                "actor": "greek-shieldless-guard"
+              }
             }
           ]
         }

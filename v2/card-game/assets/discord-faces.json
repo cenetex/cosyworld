@@ -19,6 +19,21 @@
   "y": 0,
   "size": 0.51
  },
+ "assets/greek-drama/greek-academy-plato-neutral.webp": {
+  "x": 0.336,
+  "y": 0.016,
+  "size": 0.305
+ },
+ "assets/greek-drama/greek-academy-aristotle-neutral.webp": {
+  "x": 0.35,
+  "y": 0.008,
+  "size": 0.28
+ },
+ "assets/greek-drama/guard-shieldless.webp": {
+  "x": 0.32,
+  "y": 0,
+  "size": 0.29
+ },
  "assets/greek-drama/chthonic-antigone.png": {
   "x": 0.258,
   "y": 0,

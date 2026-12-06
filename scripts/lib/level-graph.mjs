@@ -32,7 +32,7 @@ export const LATCH_KINDS = [
   "token_returned",
 ];
 export const LIVE_KINDS = [
-  "watch_claim", "traveler_is",
+  "watch_claim", "traveler_is", "guard_ready",
   "holding",
   "item_at",
   "item_near",
@@ -91,6 +91,7 @@ const WORDS = {
   choice_unset: (c) => `${c.key} not chosen yet`,
   receipt: (c) => `${c.choiceId} has happened`,
   watch_claim: (c, L) => `${L.who(c.actor)} seeks the return of ${L.item(c.item)}`,
+  guard_ready: (c, L) => `${L.who(c.actor)} is available for duty`,
   traveler_is: (c, L) => `the traveler is ${L.who(c.actor)}`,
   holding: (c, L) =>
     c.role === "actor"

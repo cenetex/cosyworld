@@ -140,7 +140,7 @@ describe("physical faction shields", () => {
 
   it("recognizes an authored seeded heir even when the heir is the guard", () => {
     const s = createWorld({ seed: 152, packScopes: { "greek-drama": "full" } });
-    for (const id of ["greek-creon", "greek-polynices"])
+    for (const id of ["greek-creon", "greek-polynices-shade"])
       s.actors[id].fate = { state: "grave", place: s.actors[id].place, turn: 0 };
     s.items[writ].holder = royal;
     expect(guardAuthority(s, royal)).toBe(royal);
