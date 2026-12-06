@@ -13,7 +13,11 @@ import { lifeWorld, reload, settleGate } from "./helpers/world-life.mjs";
 const GUARD = "greek-guard",
   GATE = "greek-gate",
   FIELD = "greek-battlefield";
-const sandbox = {};
+const sandbox = {
+  cardContent: JSON.parse(
+    readFileSync("v2/orchestrator-rust/src/card_shared/content.json", "utf8"),
+  ),
+};
 runInNewContext(
   readFileSync("v2/orchestrator-rust/src/card_shared/narrator.js", "utf8"),
   sandbox,

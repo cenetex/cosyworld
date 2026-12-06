@@ -60,7 +60,8 @@ describe("regen", () => {
         expect(used, file).toContain(file);
     }
     const order = list.map((s) => s.name);
-    expect(order.indexOf("rules")).toBeLessThan(order.indexOf("narrator"));
+    expect(order.indexOf("rules")).toBeLessThan(order.indexOf("content"));
+    expect(order.indexOf("content")).toBeLessThan(order.indexOf("narrator"));
     expect(order.indexOf("packs")).toBeLessThan(order.indexOf("authored-text"));
     expect(order.indexOf("packs")).toBeLessThan(order.indexOf("journeys"));
   });

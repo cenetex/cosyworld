@@ -62,14 +62,14 @@ export function steps(base = "origin/main") {
       check: node("v2/scripts/build-card-shared-engine.mjs", "--check"),
     },
     {
-      name: "narrator",
-      build: node("v2/scripts/build-card-shared-narrator.mjs"),
-      check: node("v2/scripts/build-card-shared-narrator.mjs", "--check"),
-    },
-    {
       name: "content",
       build: node("v2/scripts/build-card-shared-content.mjs"),
       check: node("v2/scripts/build-card-shared-content.mjs", "--check"),
+    },
+    {
+      name: "narrator",
+      build: node("v2/scripts/build-card-shared-narrator.mjs"),
+      check: node("v2/scripts/build-card-shared-narrator.mjs", "--check"),
     },
     {
       name: "authored-text",
