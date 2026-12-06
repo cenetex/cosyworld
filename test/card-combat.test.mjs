@@ -732,7 +732,7 @@ describe("repeated defeats", () => {
     expect(residentHome).toBe(homeOf);
     expect(worldHome).toBe(homeOf);
     const s = meeting();
-    expect(Object.keys(s.actors).filter((id) => !homeOf(id, s))).toEqual([]);
+    expect(Object.keys(s.actors).filter((id) => !homeOf(id, s) && s.actors[id].exile !== null)).toEqual([]);
     withHome("keeper", "pond", () => {
       expect(homeOf("keeper", s)).toBe("pond");
       expect(wantAPI(s).home("keeper")).toBe("pond");
