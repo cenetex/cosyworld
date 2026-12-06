@@ -1,0 +1,466 @@
+import { isElysiumModelToken } from "../elysium-models.mjs";
+import { settleLamp } from "../lamp-state.mjs";
+import { reconsiderPlan } from "../learning.mjs";
+import { knownRoute } from "../roaming-routes.mjs";
+import {
+  awayAvatar,
+  controlledByHuman,
+  currentActor,
+  humanAvatar,
+  humanPresent,
+} from "../human-cast.mjs";
+import { resentment, valueOf } from "../motives.mjs";
+import { walkingWatch, watchDrink, watchExchange } from "./watch.mjs";
+import { chooseHeldItem } from "../held-item.mjs";
+import {
+  DREAM_FROM,
+  heldOf,
+  layItemCopies,
+  levelReturnHome,
+  matchesWantedItem,
+  missingLayItems,
+  newWant,
+  quietWant,
+  resting,
+  travels,
+  wantOf,
+} from "../want.mjs";
+import { keepReason } from "../life.mjs";
+import {
+  avoidsStandoffs,
+  entityActive,
+  makerChoice,
+  packActorIds,
+} from "../pack-registry.mjs";
+import { stagedWants } from "../want-talk.mjs";
+import { pipWaitsForLamp } from "../pond-lamp-loan.mjs";
+import {
+  VOYAGE,
+  berthOpen,
+  transportArrival,
+  transportPlace,
+} from "../pack-transport.mjs";
+import { reservedItem } from "../pack-items.mjs";
+import forest from "../forest.json" with { type: "json" };
+import { connectedHumans } from "../boardyai.mjs";
+import {
+  keepsHome,
+  rangeOf,
+  scheduledVisit,
+  walksHome,
+  wanders,
+  wayHome,
+  worldLife,
+} from "../resident-home.mjs";
+import {
+  attending,
+  dwellRule,
+  dwelling as dwellingNow,
+  held,
+} from "./dwell.mjs";
+import { things } from "./catalog.mjs";
+import { hasSpace as hasItemSpace, itemPlace, rootHolder } from "./items.mjs";
+import { exits } from "./geography.mjs";
+import {
+  homeRoute,
+  routeBetween as routeBetweenIn,
+  toward as towardIn,
+  voyageAction,
+} from "./routing.mjs";
+import { homeOf } from "./home.mjs";
+import { expects, nearbyWantedItem, needed } from "./social.mjs";
+import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
+import {
+  legalActions,
+  planningReadsFor,
+  withPlanningReads,
+} from "./legal-actions.mjs";
+
+const ids = Object.keys(things);
+const actorIds = [...Object.keys(forest.people), ...packActorIds];
+const hasSpace = (s, actor, id) => hasItemSpace(s, actor, id, ids);
+const ACQUIRE_VERBS = new Set(["take", "steal", "ask", "threaten"]);
+const isProtectedItem = (s, item) =>
+  isElysiumModelToken(item) || reservedItem(s, item);
+
+// Arrivals always record a stay (so a browser and the shared engine agree);
+// story suites hold world life off, and are not held by one.
+export const dwelling = (s, id) =>
+  dwellRule.on &&
+  worldLife.on &&
+  ((dwellingNow(s, id) && !walkingWatch(s, id)) ||
+    (attending(s, id) &&
+      Object.keys(s.actors).some(
+        (h) =>
+          controlledByHuman(s, h) &&
+          humanPresent(s, h) &&
+          s.actors[h].place === s.actors[id].place,
+      )));
+
+export const routeBetween = (s, from, target, actor = null) =>
+  routeBetweenIn(s, from, target, actor, planningReadsFor(s));
+const toward = (s, actor, target, reads = planningReadsFor(s)) =>
+  towardIn(s, actor, target, legalActions, reads);
+
+// A resident may quietly choose its own prop before deciding its next play.
+export function prepareResidentLamp(s, actor, target = null) {
+  if (controlledByHuman(s, actor) || s.items.lamp.holder !== actor) return;
+  const want = wantOf(s, actor), here = s.actors[actor].place;
+  const destination = target || (s.actors[actor].homeward ? homeOf(actor, s) : null) || levelReturnHome(s, actor) || (want?.kind === "place" ? want.target :
+    want?.kind === "person" ? s.actors[want.target]?.place : null);
+  let choice;
+  if (destination && destination !== here && !routeBetween(s, here, destination, actor)) {
+    // Gate.light describes the resource, not the required on/off state.
+    // Probe actual authored routes; never mutate public planning input.
+    for (const heldItem of [null, "lamp"]) {
+      const probe = { ...s,
+        actors: { ...s.actors, [actor]: { ...s.actors[actor], heldItem } },
+        items: { ...s.items, lamp: { ...s.items.lamp } },
+      };
+      settleLamp(probe);
+      if (routeBetween(probe, here, destination, actor)) { choice = heldItem; break; }
+    }
+  } else if (want?.target === "lamp" && typeof want.lit === "boolean")
+    choice = want.lit ? "lamp" : null;
+  if (choice === undefined) return;
+  chooseHeldItem(s, actor, choice);
+  settleLamp(s);
+}
+
+export function plan(s, actor = currentActor(s)) {
+  return withPlanningReads(() => readPlan(s, actor));
+}
+function readPlan(s, actor) {
+  const arrival = transportArrival(s, actor);
+  const landing =
+    arrival &&
+    legalActions(s, actor).find(
+      (a) => a.kind === "move" && a.target === arrival,
+    );
+  if (landing) return { action: landing };
+  if (awayAvatar(s, actor) && !standoffFor(s, actor)) return awayPlan(s, actor);
+  const actions = plannedActions(s, actor);
+  const selected = wantPlan(s, actor, actions);
+  if (levelReturnHome(s, actor)) return selected;
+  return reconsiderPlan(
+    s,
+    actor,
+    selected,
+    actions.filter(
+      (a) =>
+        a.key === selected.action.key ||
+        !["trade", "give"].includes(a.kind) ||
+        (!needed(s, actor, a.item) && !keepReason(s, actor, a.item)),
+    ),
+  );
+}
+const unspent = (actor, a) =>
+  !["threaten", "attack", "accept"].includes(a.kind) &&
+  !(a.kind === "drop" && (a.quest !== undefined || a.tarot !== undefined)) &&
+  !(
+    ["give", "trade", "drop", "eat"].includes(a.kind) &&
+    a.item === humanAvatar(actor).item?.id
+  );
+function awayPlan(s, actor) {
+  const acts = plannedActions(s, actor).filter((a) => unspent(actor, a));
+  const here = s.actors[actor].place,
+    near = (id) => s.actors[id]?.place;
+  const pick = (test) => acts.find((a) => a.kind !== "wait" && test(a)) || null;
+  const go = (place) =>
+    place && place !== here ? as(newWant("place", place, s.turn)) : null;
+  const as = (want) => {
+    const view = { ...s, actors: { ...s.actors, [actor]: { ...s.actors[actor], want } } };
+    const chosen = wantPlan(view, actor).action;
+    return chosen && pick((a) => a.key === chosen.key);
+  };
+  const holding = (item, then) =>
+    rootHolder(s, item) === actor ? then() : as(newWant("item", item, s.turn));
+  const escort = (w, dest) => {
+    if (near(w.target) !== here) return go(near(w.target));
+    const next = go(dest);
+    if (next?.kind !== "move") return next;
+    return pick(
+      (a) => a.kind === "accompany" && a.target === w.target && a.destination === next.target,
+    );
+  };
+  const step = (w) => {
+    const { verb, to, at, finish } = w.step || {};
+    if (!verb || verb === "eat" || verb === "talk") return as(w);
+    const stock = w.kind === "item" ? nearbyWantedItem(s, actor, w) : null;
+    if (verb === "give")
+      return holding(stock, () =>
+        near(to) === here
+          ? pick((a) => a.kind === "give" && matchesWantedItem(w, a.item) && a.target === to)
+          : go(near(to)),
+      );
+    if (verb === "bring" && w.kind === "person") return escort(w, at ?? near(to));
+    if (verb === "bring") return holding(stock, () => go(at) ?? go(near(to)));
+    if (verb === "meet") return at ? escort(w, at) : go(near(w.target));
+    if (verb === "find") return go(itemPlace(s, stock));
+    const item = verb === "lay" && !finish && missingLayItems(s, w)[0];
+    if (!item) return null;
+    const copies = layItemCopies(w, item);
+    return holding(copies.find((id) => rootHolder(s, id) === actor) ?? item, () =>
+      here === w.target ? pick((a) => a.kind === "drop" && copies.includes(a.item)) : go(w.target),
+    );
+  };
+  const quests = heldOf(s.actors[actor]).filter((w) => w.from !== DREAM_FROM).reverse();
+  for (const w of quests) {
+    const action = step(w);
+    if (action) return { action };
+  }
+  const wait = acts.find((a) => a.kind === "wait" && !a.sleep && !a.guards);
+  return { action: (!quests.length && go(homeOf(actor, s))) || wait || acts[0] };
+}
+export function plannedActions(s, actor) {
+  return legalActions(s, actor).filter((a) => controlledByHuman(s, actor) || awayAvatar(s, actor) ||
+    !(actor === "moth" && a.kind === "take" && a.item === "lamp" && pipWaitsForLamp(s)) &&
+    !(ACQUIRE_VERBS.has(a.kind) && isProtectedItem(s, a.item)) &&
+    !(a.kind === "trade" && isProtectedItem(s, a.receive)));
+}
+// One legal step toward a place; a roamer never steps where its way home ends.
+export function stepToward(s, actor, target, reads = planningReadsFor(s)) {
+  const known = s.routeKnowledge?.[actor];
+  if (wanders(s, actor)) return { action: wayHome(s, actor, toward(s, actor, target, reads), homeRoute) };
+  if (!known) return { action: toward(s, actor, target, reads) || null };
+  const here = s.actors[actor].place;
+  const open = (from, to, previous) =>
+    exits(
+      s,
+      from,
+      actor,
+      previous ?? (transportPlace(from) ? VOYAGE : null),
+    ).includes(to);
+  let path =
+    knownRoute(s, actor, here, target, open) ||
+    knownRoute(s, actor, here, target);
+  if (!path) {
+    const frontiers = [...new Set(known.map(([, to]) => to))].filter(
+      (to) =>
+        to !== here &&
+        entityActive(s, to) &&
+        berthOpen(s, to) !== false &&
+        !known.some(([from]) => from === to),
+    );
+    if (!entityActive(s, here)) frontiers.push(...exits(s, here, actor));
+    path = frontiers
+      .map((to) => knownRoute(s, actor, here, to))
+      .filter(Boolean)
+      .sort(
+        (a, b) => a.length - b.length || a.at(-1).localeCompare(b.at(-1)),
+      )[0];
+    if (!path) return { action: null };
+  }
+  const actions = legalActions(s, actor);
+  const action =
+    actions.find((a) => a.kind === "move" && a.target === path[1]) ||
+    voyageAction(s, actor, path[1], actions);
+  // Waiting at a port for the ship calls it one lane closer.
+  return {
+    action: action || null,
+    ...(!action && transportPlace(path[1]) ? { callShip: true } : {}),
+  };
+}
+// Pursue the want with the fixed verbs: go there, then ask, trade, threaten.
+function wantPlan(s, actor, acts = plannedActions(s, actor)) {
+  const find = (kind, test = () => true) =>
+    acts.find((a) => a.kind === kind && test(a));
+  const idle = () => ({ action: find("wait") || acts[0] });
+  const here = s.actors[actor].place;
+  if (s.peaceUntil[actor] > s.turn) return idle();
+  const conflict = standoffFor(s, actor);
+  const want = wantOf(s, actor);
+  // A resident answers plays, not sides: it strikes whoever struck it since
+  // its last play, or holds what it wants, until a human holder plays
+  // anything but a Strike. It braces when low, guards a friend under attack,
+  // and otherwise waits.
+  if (conflict) {
+    const answer = (action) => (action ? { action } : idle());
+    const others = fightersOf(conflict).filter((id) => id !== actor);
+    const striker = others.find((id) => conflict.hitBy?.[actor] === id || (want?.step?.verb === "attack" && want.target === id));
+    const foe =
+      striker ||
+      others.find(
+        (id) =>
+          !(controlledByHuman(s, id) && conflict.steppedBack[id]) &&
+          ids.some(
+            (item) => rootHolder(s, item) === id && needed(s, actor, item),
+          ),
+      );
+    if (foe && conflict.resolve[actor] <= 1)
+      return striker ? answer(find("guard")) : idle();
+    if (foe) return answer(find("attack", (a) => a.target === foe));
+    const friend = others.find(
+      (id) => conflict.hitBy?.[id] && s.actors[actor].trust?.[id] >= 3,
+    );
+    return answer(friend && find("intercept", (a) => a.target === friend));
+  }
+  const exchange = watchExchange(s, actor, acts, expects, standoffFor);
+  if (exchange) return { action: exchange };
+  const met = (want?.kind === "person" && want.step?.verb !== "attack" && s.actors[want.target]?.place === here && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want.target)) ||
+    (want?.kind === "item" && want.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want)) === actor && s.actors[want.step.to]?.place === here && find("give", (a) => matchesWantedItem(want, a.item) && a.target === want.step.to && expects(s, a)));
+  if (met) return { action: met };
+  const visit = scheduledVisit(s, actor);
+  const levelHome = levelReturnHome(s, actor);
+  if (levelHome) {
+    const step =
+      here === levelHome || (dwelling(s, actor) && (!visit || attending(s, actor)))
+        ? {}
+        : stepToward(s, actor, levelHome);
+    return { ...step, action: step.action || idle().action };
+  }
+  // A resident walking home goes home first, and an anchored one drifts home
+  // when it has nothing to pursue here. Away from players its wants take it
+  // walking by day (residentRound).
+  const home = homeOf(actor, s),
+    ranged = rangeOf(s, actor) === 0;
+  const homeStep = () => {
+    const step = home && here !== home ? stepToward(s, actor, home) : null;
+    return step?.action ? { action: step.action } : idle();
+  };
+  // A resident neither drifts home nor pursues a want during arrival dwell (rules 133).
+  const settled = dwelling(s, actor);
+  const drift = () =>
+    ranged && worldLife.on && !settled ? homeStep() : idle();
+  if (walksHome(s, actor)) return settled ? idle() : homeStep();
+  const mealWant = watchDrink(s, actor) || want;
+  const meal = acts.find((a) =>
+    a.kind === "eat" &&
+    mealWant?.step?.verb === "eat" &&
+    matchesWantedItem(mealWant, a.item) &&
+    (mealWant.step.with ?? null) === (a.target ?? null) &&
+    (!mealWant.step.at || mealWant.step.at === here),
+  );
+  if (meal) return { action: meal };
+  if (visit) {
+    if (here === visit || attending(s, actor)) return idle();
+    const step = stepToward(s, actor, visit);
+    if (step.action?.kind === "move" && !transportPlace(step.action.target)) return step;
+  }
+  if (!want) return drift();
+  if (want.step?.verb === "call") return homeStep();
+  // A meal it can only have somewhere it cannot go is left where it lies.
+  if (
+    want.step?.verb === "eat" &&
+    want.step.at &&
+    want.step.at !== here &&
+    ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
+  )
+    return drift();
+  if (resting(s, actor)) return idle();
+  // A maker leaves what it makes for others to carry.
+  if (want.kind === "item" && makerChoice(actor, want.target)) return idle();
+  const go = (place) => {
+    if (settled || held(s, actor)) return idle();
+    if ((!travels(actor, s) && !wanders(s, actor)) || keepsHome(s, actor))
+      return drift();
+    const step = stepToward(s, actor, place);
+    if (wanders(s, actor) && s.actors[actor].exile !== null && step.action?.kind === "move" && transportPlace(step.action.target))
+      return drift();
+    const open = exits(s, here, actor).length;
+    const key =
+      !step.action &&
+      humanAvatar(actor) &&
+      acts.find(
+        (a) =>
+          a.kind === "take" &&
+          exits(
+            { ...s, items: { ...s.items, [a.item]: { ...s.items[a.item], holder: actor } } },
+            here,
+            actor,
+          ).length > open,
+      );
+    if (key) return { action: key };
+    return step.action
+      ? { action: step.action }
+      : { ...idle(), ...(step.callShip ? { callShip: true } : {}) };
+  };
+  if (want.kind === "place")
+    return here === want.target ? idle() : go(want.target);
+  // A connector Talks once two connected humans share the room, and
+  // otherwise visits one who is elsewhere.
+  if (want.kind === "connect") {
+    const humans = connectedHumans(s);
+    const withMe = humans.filter((id) => s.actors[id].place === here);
+    if (withMe.length >= 2) {
+      const talk = find("talk", (a) => withMe.includes(a.target));
+      return talk && s.turn - s.actors[actor].lastTalk >= 1
+        ? { action: talk }
+        : idle();
+    }
+    const away = humans.find((id) => s.actors[id].place !== here);
+    return away ? go(s.actors[away].place) : idle();
+  }
+  if (want.kind === "person") {
+    const there = s.actors[want.target]?.place;
+    if (there !== here) return go(there);
+    const talk = find(want.step?.verb === "attack" ? "threaten" : "talk", (a) => a.target === want.target);
+    return talk && s.turn - s.actors[actor].lastTalk >= 1
+      ? { action: talk }
+      : idle();
+  }
+  const item = nearbyWantedItem(s, actor, want),
+    owner = rootHolder(s, item);
+  if (owner === actor) {
+    if (want.step?.verb === "give") { const to = s.actors[want.step.to]?.place; return to && to !== here && toward(s, actor, to, planningReadsFor(s)) ? go(to) : idle(); }
+    if (["eat", "bring"].includes(want.step?.verb) && want.step.at && want.step.at !== here) return go(want.step.at);
+    if (want.lit === undefined) return idle();
+    const cover = ids.find((id) => s.items[id].holder === item);
+    const fix = cover ? find("take", (a) => a.item === cover) : null;
+    return fix ? { action: fix } : idle();
+  }
+  if (itemPlace(s, item) !== here) return go(itemPlace(s, item));
+  let top = item;
+  while (s.items[s.items[top].holder]) top = s.items[top].holder;
+  const spares = (kind) =>
+    acts
+      .filter((a) => a.kind === kind && a.item && !needed(s, actor, a.item))
+      .sort(
+        (x, y) =>
+          valueOf(s, actor, x.item) - valueOf(s, actor, y.item) ||
+          x.item.localeCompare(y.item),
+      );
+  if (!actorIds.includes(owner)) {
+    if (s.items[top].yieldedBy === actor) return idle();
+    if (stagedWants(s, actor).some((entry) => entry.want.minTrust)) return idle();
+    const take =
+      find("take", (a) => a.item === top) ||
+      find("take", (a) => a.item === item);
+    if (take) return { action: take };
+    const drop = spares("drop")[0];
+    return drop ? { action: drop } : idle();
+  }
+  if (quietWant(s, actor, item)) return idle();
+  const recent = (verb, test = () => true) =>
+    s.log.some(
+      (e) =>
+        e.kind === "action" &&
+        e.verb === verb &&
+        e.actorId === actor &&
+        e.targetId === owner &&
+        s.turn - e.turn <= 4 &&
+        test(e),
+    );
+  if (!hasSpace(s, actor, top)) {
+    const drop = spares("drop")[0];
+    if (drop) return { action: drop };
+  }
+  const ask = find("ask", (a) => a.item === top && a.target === owner);
+  if (ask && !recent("ask")) return { action: ask };
+  const trades = spares("trade").filter((a) => a.receive === top);
+  const trade =
+    trades.find((a) => expects(s, a)) ||
+    trades.find((a) => !recent("trade", (e) => e.itemId === a.item));
+  if (trade) return { action: trade };
+  const bold =
+    travels(actor, s) &&
+    !avoidsStandoffs(actor) &&
+    !humanAvatar(actor) &&
+    want.refusals >= 1 &&
+    (resentment(s, actor, owner) > 0 ||
+      want.refusals >= 2 ||
+      outranks(s, actor, owner));
+  const threat = bold && find("threaten", (a) => a.target === owner);
+  if (threat) return { action: threat };
+  return idle();
+}

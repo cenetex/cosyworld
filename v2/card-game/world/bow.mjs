@@ -9,10 +9,30 @@ import { leaveStandoff } from "./standoffs.mjs";
 const the = (name) => (/^(the|a|an) /iu.test(name) ? name : `the ${name}`);
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
+export const WEAPON_PROFILES = Object.freeze({
+  spear: Object.freeze({
+    label: "Pierce",
+    damageBonus: 1,
+    bypassesCover: false,
+    bypassesGuard: false,
+    strikeText: (actor, other) => `${actor} pierces ${other} with the spear.`,
+  }),
+  bow: Object.freeze({
+    label: "Shoot",
+    damageBonus: 0,
+    bypassesCover: true,
+    bypassesGuard: true,
+    strikeText: (actor, other) => `${actor} looses an arrow at ${other}.`,
+    onDefeat: arrowDeath,
+  }),
+});
+
+export const weaponProfile = (weapon) => WEAPON_PROFILES[weapon] ?? null;
+
 export function strikeWords(weapon, actor, other) {
-  if (weapon === "spear") return { text: `${actor} pierces ${other} with the spear.`, label: "Pierce" };
-  if (weapon === "bow") return { text: `${actor} looses an arrow at ${other}.`, label: "Shoot" };
-  return { text: `${actor} attacks ${other}.` };
+  const profile = weaponProfile(weapon);
+  if (!profile) return { text: `${actor} attacks ${other}.` };
+  return { text: profile.strikeText(actor, other), label: profile.label };
 }
 
 export function unstring(s, id, to) {

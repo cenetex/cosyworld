@@ -12,6 +12,7 @@ import { nameOf, theName, things } from "./catalog.mjs";
 import { exits } from "./geography.mjs";
 import { homeOf } from "./home.mjs";
 import { carried as carriedItems, rootHolder } from "./items.mjs";
+import { guestHarmed } from "./office.mjs";
 import { routeBetween as routeBetweenDefault } from "./routing.mjs";
 import { humanHeld, needed, safeAtHome } from "./social.mjs";
 import { finishWatchDefeat } from "./watch.mjs";
@@ -136,6 +137,68 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
       ? `${nameOf(loser)} arrives home at ${nameOf(to)} with empty hands after a third defeat by ${nameOf(winner)}.`
       : `${nameOf(loser)} arrives at ${nameOf(to)} after yielding to ${nameOf(winner)}.`,
   };
+}
+export function resolveAttack(
+  s,
+  a,
+  conflict,
+  here,
+  witnesses,
+  { weapon, profile, transfer, remember, routeBetween = routeBetweenDefault },
+) {
+  // A combatant guarding the target takes the hit, with its own brace.
+  const guard = !profile?.bypassesCover && fightersOf(conflict).find(
+    (id) => id !== a.actor && conflict.covering?.[id] === a.target,
+  );
+  const hit = guard || a.target;
+  guestHarmed(s, a.actor, hit, here);
+  const guarded = conflict.guarding[hit] && !profile?.bypassesGuard;
+  const damage = Math.max(
+    1,
+    strikeDamage(s, a.actor, hit) + (profile?.damageBonus ?? 0) - Number(guarded),
+  );
+  const resolveBefore = conflict.resolve[hit];
+  conflict.guarding[hit] = false;
+  conflict.struck[a.actor] = true;
+  (conflict.hitBy ??= {})[hit] = a.actor;
+  conflict.resolve[hit] = Math.max(0, resolveBefore - damage);
+  let text = `${guard ? ` ${nameOf(guard)} steps in front of ${nameOf(a.target)}.` : ""} ${guarded ? "The brace softens the blow. " : ""}${nameOf(hit)} loses ${damage} resolve.`;
+  const combat = {
+    ...(guard ? { targetId: guard, coveredId: a.target } : {}),
+    damage,
+    ...(weapon ? { weapon } : {}),
+    guarded,
+    resolveBefore,
+    resolveAfter: conflict.resolve[hit],
+    outcome: guarded ? "guarded" : "hit",
+    lossCount: s.defeats?.[hit] || 0,
+  };
+  let arrival = null;
+  if (conflict.resolve[hit] === 0) {
+    const defeat =
+      profile?.onDefeat?.(s, conflict, a.actor, hit, nameOf) ||
+      defeatInStandoff(s, conflict, a.actor, hit, here, { transfer, remember, routeBetween });
+    text += defeat.text;
+    Object.assign(combat, {
+      outcome: defeat.outcome,
+      lossCount: defeat.lossCount,
+      droppedItemIds: defeat.droppedItemIds,
+    });
+    if (defeat.to)
+      arrival = {
+        text: defeat.arrivalText,
+        kind: "narration",
+        verb: defeat.outcome === "sent-home" ? "sent-home" : "retreat",
+        actorId: hit,
+        targetId: a.actor,
+        locationId: defeat.to,
+        fromLocationId: here,
+        droppedItemIds: defeat.droppedItemIds,
+        lossCount: defeat.lossCount,
+        witnesses,
+      };
+  }
+  return { text, combat, arrival };
 }
 export function settleStandoffs(s, addLog) {
   for (const c of [...s.standoffs]) {
