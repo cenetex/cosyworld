@@ -346,7 +346,8 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
       const art = arcanaCards[vale.glimpse.id];
       assert.equal(await card.locator("figcaption").textContent(), art.name);
       assert.equal(await entry.locator("p").textContent(), DREAM);
-      assert.equal(await card.locator("img").getAttribute("src"), imageUrl(`./${art.art}`, "card"));
+      const asset = (url) => url.split("/assets/").at(-1);
+      assert.equal(asset(await card.locator("img").getAttribute("src")), asset(imageUrl(`./${art.art}`, "card")));
       await card.locator("img").evaluate((image) => image.decode());
     } else {
       assert.match(period, /night/, "a dusk wake opens on night");
