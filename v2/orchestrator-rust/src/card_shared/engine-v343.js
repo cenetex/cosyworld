@@ -2564,7 +2564,8 @@
   var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
-  var heirloomOk = (a, item) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || Array.isArray(a.heirloom) && a.heirloom.length >= 1 && a.heirloom.length <= 5 && new Set(a.heirloom).size === a.heirloom.length && a.heirloom.every(item));
+  var idListOk = (list, max, ok) => Array.isArray(list) && list.length >= 1 && list.length <= max && new Set(list).size === list.length && list.every(ok);
+  var heirloomOk = (a, item, kin) => [void 0, true].includes(a.exile) && (a.heirloom === void 0 || idListOk(a.heirloom, 5, item)) && (a.heirloomKin === void 0 || a.heirloom && idListOk(a.heirloomKin, 5, kin));
   var isForm = (pose) => FORM_KEYS.some((key2) => pose?.[key2] !== void 0);
   function formConditionOk(c, keysOk2, actorOk) {
     if (c.kind === "fate")
@@ -3856,7 +3857,7 @@
         heirs: packDefinitions.flatMap((pack) => Object.entries(pack.avatars ?? {}).filter(([, a]) => a.heirloom).map(([heir, a]) => ({
           heir,
           pieces: a.heirloom,
-          members: Object.values(pack.factions ?? {}).filter((f) => f.members.includes(heir)).flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard))
+          members: Object.values(pack.factions ?? {}).filter((f) => f.members.includes(heir)).flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard)).concat(a.heirloomKin ?? [])
         }))),
         ships: Object.values(transports).map((t) => t.place),
         scatter: Object.fromEntries(packDefinitions.flatMap((pack) => Object.entries(pack.items ?? {}).filter(([, i]) => i.scattersAboard).map(([id]) => [
@@ -3884,7 +3885,7 @@
       const missing = h.pieces.filter((item) => inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
       if (heir === id) {
         const home = homeOf2(heir, s);
-        if (missing.length) return want(s, missing[0], home && { verb: "bring", at: home });
+        if (missing.length) return { ...want(s, missing[0], home && { verb: "bring", at: home }), ...home && { story: true } };
       } else {
         const piece = missing.find((item) => rootHolder(s, item) !== heir);
         if (piece) return want(s, piece, { verb: "give", to: heir });
@@ -5517,6 +5518,7 @@
           "canonicalPerson",
           "sealed",
           "heirloom",
+          "heirloomKin",
           "exile"
         ]),
         `avatar ${id} has an unknown field`
@@ -5876,7 +5878,7 @@
       );
       for (const [n, p] of (Array.isArray(a.poses) ? a.poses : []).entries())
         requirements(p?.requires, `avatar ${id} pose ${n + 1} requires`);
-      check(heirloomOk(a, (item) => owns6(items2, item)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, and exile may only be true`);
+      check(heirloomOk(a, (item) => owns6(items2, item), (kin) => kin !== id && owns6(avatars, kin)), `avatar ${id} heirloom needs 1 to 5 distinct items of the pack, heirloomKin 1 to 5 other avatars, and exile may only be true`);
       if (a.canonicalPerson !== void 0)
         check(
           idOk4(a.canonicalPerson),
@@ -5939,9 +5941,10 @@
           "legend",
           "refuels",
           "combatProfile",
+          "wielders",
           "office",
           "scattersAboard"
-        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
+        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.wielders === void 0 || i.combatProfile && idListOk(i.wielders, 12, (a) => owns6(avatars, a))) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
         )) && (anyPlace(i.holder) || owns6(avatars, i.holder)),
         `item ${id} is invalid`
@@ -7284,7 +7287,10 @@
     const choices = choicesFor(handSnapshot(world), actor);
     return choices.includes(world.actors[actor]?.heldItem) ? world.actors[actor].heldItem : choices[0] ?? null;
   }
-  var activeWeapon = (world, actor) => packThings[heldItem(world, actor)]?.combatProfile;
+  function activeWeapon(world, actor) {
+    const item = packThings[heldItem(world, actor)];
+    return !item?.wielders || item.wielders.includes(actor) ? item?.combatProfile : void 0;
+  }
   var validHeldItems = (world) => Object.values(world.actors || {}).every(
     (actor) => actor.heldItem === void 0 || actor.heldItem === null || typeof actor.heldItem === "string" && Object.hasOwn(world.items, actor.heldItem)
   );
@@ -7924,7 +7930,6 @@
   var profiles = { ...entity_profiles_default, ...packProfiles };
   var newMemories = () => Object.fromEntries(Object.keys(profiles).map((id) => [id, { text: null, turn: null }]));
   var PLACE_MEMORY_LIMIT = 24;
-  var RECENT_PLACE_DEEDS = 8;
   var RECALL_LIMIT = 6;
   var MENTION_LIMIT = 24;
   var WITNESS_LIMIT = 128;
@@ -7976,9 +7981,8 @@
   var memoryWeight = (r) => r.landmark ? 2 : r.verb === "move" ? 0 : 1;
   function trimPlace(records) {
     while (records.length > PLACE_MEMORY_LIMIT) {
-      const older = records.slice(0, -RECENT_PLACE_DEEDS);
-      const lightest = Math.min(...older.map(memoryWeight));
-      records.splice(older.findIndex((r) => memoryWeight(r) === lightest), 1);
+      const lightest = Math.min(...records.map(memoryWeight));
+      records.splice(records.findIndex((r) => memoryWeight(r) === lightest), 1);
     }
     return records;
   }
