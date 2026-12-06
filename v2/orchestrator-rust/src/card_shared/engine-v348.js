@@ -12605,15 +12605,17 @@
     }
     const seen = new Set(humanAvatarIds.filter((id) => humanPresent(s, id)).map((id) => s.actors[id].place));
     const eligible = (id) => !acted.includes(id) && !controlledByHuman(s, id) && (isPackActor(id) || unplayedAvatar(s, id)) && entityActive(s, id) && !seen.has(s.actors[id].place) && !residentAsleep(s, id) && !standoffFor(s, id);
-    const due = new Set(dueOffstageResidents(s, () => actorIds3.filter(eligible).sort()));
-    const candidates2 = [.../* @__PURE__ */ new Set([...due, ...localWatchExchanges(s)])].sort();
+    const boundary = s.turn % DAYLIGHT_TURNS === 0;
+    const watch = new Set(localWatchExchanges(s));
+    const due = new Set(dueOffstageResidents(s, () => actorIds3.filter((id) => !watch.has(id) && eligible(id)).sort()));
     const played = [];
-    for (const id of candidates2) {
+    for (const id of [.../* @__PURE__ */ new Set([...due, ...watch])].sort()) {
       if (!eligible(id)) continue;
       const seq = s.eventSeq ?? s.log.length;
       offstage = true;
       try {
-        const action = due.has(id) ? plan(s, id).action : watchExchange(s, id, plannedActions(s, id), expects, standoffFor);
+        const exchange = !boundary && watch.has(id) ? watchExchange(s, id, plannedActions(s, id), expects, standoffFor) : null;
+        const action = exchange ?? (boundary || due.has(id) ? plan(s, id).action : null);
         if (!OFFSTAGE_PLAYS.includes(action?.kind)) continue;
         prepareResidentLamp(s, id);
         perform(s, action, round2, [id, action.target].filter(Boolean));

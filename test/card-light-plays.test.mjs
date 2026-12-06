@@ -97,14 +97,29 @@ describe("residents play after dawn and dusk where no player is", () => {
     expect(s.items[JAR].holder).toBe(ELDER);
   });
 
-  it("delivers the Writ to Creon offscreen outside the schedule", () => {
-    const s = lifeWorld({ seed: 13, turn: 8 });
+  it.each([false, true])("delivers the Writ to Creon offscreen with a scheduled slot (%s)", (scheduled) => {
+    const s = lifeWorld({ seed: 13, turn: scheduled ? 24 : 8 });
     s.actors["greek-guard"].place = s.actors["greek-creon"].place = "greek-gate";
     s.items["greek-creon-writ"].holder = "greek-guard";
+    if (scheduled) {
+      s.offstageSchedule = { at: 24, ids: ["greek-creon", "greek-guard"] };
+      s.peaceUntil["greek-guard"] = 26;
+    }
     const after = wait(reload(s));
-    expect(after.offstageSchedule).toBeUndefined();
+    expect(after.turn).toBe(s.turn + 1);
     expect(after.items["greek-creon-writ"].holder).toBe("greek-creon");
     expect(after.log.some((e) => e.seq > s.eventSeq && e.actorId === "greek-guard")).toBe(false);
+  });
+
+  it("keeps the boundary plan for watches, then resumes immediate handoffs", () => {
+    const s = lifeWorld({ seed: 13, turn: 23 });
+    s.actors["greek-guard"].place = s.actors["greek-creon"].place = "greek-gate";
+    s.items["greek-creon-writ"].holder = "greek-guard";
+    s.peaceUntil["greek-guard"] = 26;
+    const boundary = wait(reload(s));
+    expect(boundary.items["greek-creon-writ"].holder).toBe("greek-guard");
+    expect(boundary.offstageSchedule.ids).not.toContain("greek-guard");
+    expect(wait(boundary).items["greek-creon-writ"].holder).toBe("greek-creon");
   });
 
   it("gives the same world from the same seed and plays", () => {
