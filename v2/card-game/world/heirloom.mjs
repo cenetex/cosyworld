@@ -35,6 +35,8 @@ const his = (s, heir, item) => {
   const home = homeOf(heir, s);
   return home ? itemPlace(s, item) === home : rootHolder(s, item) === heir;
 };
+export const claimsHeirloom = (s, id, item) =>
+  heirloomTable().heirs.some((h) => becameOf(s, h.heir) === id && h.pieces.includes(item));
 const want = (s, target, step) => ({ kind: "item", target, since: s.turn, refusals: 0, ...(step && { step }) });
 
 export function heirloomWant(s, id) {

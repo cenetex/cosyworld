@@ -242,15 +242,20 @@ export function creonWrit(t) {
   const still = worldLife.on;
   worldLife.on = true;
   try {
-    for (let i = 0; i < 4 && !holds(t.s, "vale", "greek-creon-writ"); i++) {
+    for (let i = 0; i < 6 && !holds(t.s, "vale", "greek-creon-writ"); i++) {
       t.bring("ismene", "palace");
       if (!awakeAt(t.s, "greek-creon", "greek-palace")) t.bring("creon", "palace");
       if (
         awakeAt(t.s, "greek-ismene", "greek-palace") &&
-        awakeAt(t.s, "greek-creon", "greek-palace")
+        awakeAt(t.s, "greek-creon", "greek-palace") &&
+        holds(t.s, "ismene", "greek-household-token")
       )
         t.talk("creon");
-      else t.atHome("creon");
+      else if (awakeAt(t.s, "greek-creon", "greek-palace") && !awakeAt(t.s, "greek-ismene", "greek-palace"))
+        t.meetAt("ismene", "palace");
+      else if (!awakeAt(t.s, "greek-creon", "greek-palace"))
+        t.atHome("creon");
+      else t.act("wait");
     }
   } finally {
     worldLife.on = still;
