@@ -8938,6 +8938,23 @@
   var authoredHolder = (id) => packThings[id]?.holder;
   var moved = (s, id) => !usedUp(s, id) && !gone(s, id) && (s.items[id].history.length > 0 || Boolean(s.actors?.[rootHolder(s, id)]));
   var untouched = (s, id) => !gone(s, id) && !s.items[id].history.length && (usedUp(s, id) || s.items[id].holder === authoredHolder(id));
+  function upgradeWillowsBank(s) {
+    const bank = "willows-bank", camp = "willows-camp";
+    const paddle = s.items?.["willows-paddle"], rope = s.items?.["willows-rope"];
+    if (!paddle || !rope) return;
+    if (gone(s, "willows-rope")) {
+      s.gone = s.gone.filter((id) => id !== "willows-rope");
+      if (!s.gone.length) delete s.gone;
+    }
+    const laid = rope.holder === bank && !usedUp(s, "willows-rope") && (s.packs.willows.revision >= 9 || rope.history.length > 0);
+    const freed = laid || paddle.holder !== bank || paddle.history.length > 0 || Boolean(s.opened?.["willows-paddle"]?.length);
+    if (!freed) useUp(s, "willows-paddle", bank);
+    else if (usedUp(s, "willows-paddle") && !gone(s, "willows-paddle"))
+      bringBack(s, "willows-paddle", paddle.holder);
+    if (laid) useUp(s, "willows-rope", camp);
+    else if (rope.holder === "willows-swede" && !rope.history.length)
+      rope.holder = camp;
+  }
   function ropePriority(s, id, start) {
     if (gone(s, id) || usedUp(s, id)) return -1;
     const owner2 = rootHolder(s, id);
@@ -14393,8 +14410,7 @@
         if (!item.locked && usedUp(s, id)) bringBack(s, id, item.holder);
       }
     }
-    if (reworked.has("willows") && s.packs.willows.revision < 11)
-      upgradeWillowsBank(s);
+    if (reworked.has("willows") && s.packs.willows.revision < 11) upgradeWillowsBank(s);
     reconcileContent(s);
     if (reworked.has("greek-drama") && greekRevision < 52) returnRawHome(s);
     upgradePlaceMemory(s);
@@ -14464,23 +14480,6 @@
       const choice = packDefinitions.find(({ id }) => id === entry.packId)?.choices?.find(({ id }) => id === entry.choiceId);
       if (choice) entry.targetId = choice.subject;
     }
-  }
-  function upgradeWillowsBank(s) {
-    const bank = "willows-bank", camp = "willows-camp";
-    const paddle = s.items?.["willows-paddle"], rope = s.items?.["willows-rope"];
-    if (!paddle || !rope) return;
-    if (gone(s, "willows-rope")) {
-      s.gone = s.gone.filter((id) => id !== "willows-rope");
-      if (!s.gone.length) delete s.gone;
-    }
-    const laid = rope.holder === bank && !usedUp(s, "willows-rope") && (s.packs.willows.revision >= 9 || rope.history.length > 0);
-    const freed = laid || paddle.holder !== bank || paddle.history.length > 0 || Boolean(s.opened?.["willows-paddle"]?.length);
-    if (!freed) useUp(s, "willows-paddle", bank);
-    else if (usedUp(s, "willows-paddle") && !gone(s, "willows-paddle"))
-      bringBack(s, "willows-paddle", paddle.holder);
-    if (laid) useUp(s, "willows-rope", camp);
-    else if (rope.holder === "willows-swede" && !rope.history.length)
-      rope.holder = camp;
   }
   function retainRopeHistory(s) {
     const old = "greek-story-aristophanes-peace-object", rope = "willows-rope";
