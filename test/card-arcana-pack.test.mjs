@@ -88,7 +88,7 @@ describe("the revealed tarot pack", () => {
     expect(fresh.actors.vale.upgrades).toContain(FOOL);
     expect(recordOf(fresh, "vale").proved).toEqual([]);
     expect(arcanaLevel(fresh, "vale")).toBe(0);
-    fresh.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+    fresh.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
     const offered = act(
       fresh,
       (a) => a.kind === "talk" && a.target === "listener",

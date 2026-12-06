@@ -13,6 +13,7 @@ const ODYSSEUS = "greek-odysseus";
 const LOOM = "greek-loom";
 const BOW = "greek-story-sophocles-philoctetes-object";
 const STRING = "greek-bowstring";
+const STRUNG = "greek-strung-bow";
 const WOOL = "greek-wool-fillets";
 const LINEN = "greek-shelter-blanket";
 const SCYLLA = "greek-scylla";
@@ -75,5 +76,37 @@ describe("the sea scatters his heirloom", () => {
     const t = traveler(reload(s)).act("wait");
     expect(t.s.items[STRING].holder).not.toBe(ODYSSEUS);
     expect(t.s.log.some((e) => e.text === "The sea takes the Bowstring.")).toBe(true);
+  });
+});
+
+describe("the strung bow", () => {
+  it("only Odysseus strings it, and holding it counts as holding both pieces", () => {
+    const s = greekStart();
+    s.usedUp = s.usedUp.filter((id) => id !== STRING);
+    for (const id of [BOW, STRING]) s.items[id].holder = "vale";
+    s.actors.vale.place = "greek-lemnos";
+    let t = traveler(reload(s)).act("wait");
+    expect(t.s.usedUp).toContain("greek-strung-bow");
+    for (const id of [LOOM, BOW, STRING]) t.s.items[id].holder = ODYSSEUS;
+    t.s = reload(t.s);
+    t.act("wait");
+    expect(t.s.items["greek-strung-bow"].holder).toBe(ODYSSEUS);
+    expect(t.s.usedUp).toEqual(expect.arrayContaining([BOW, STRING]));
+    expect(heirloomWant(t.s, ODYSSEUS)).toBeNull();
+  });
+
+  it("splits at sea: the Bow scatters and the Bowstring is lost", () => {
+    const s = greekStart();
+    s.usedUp = [...new Set([...s.usedUp, BOW, STRING])].filter((id) => id !== STRUNG).sort();
+    s.items[STRUNG].holder = SCYLLA;
+    const t = traveler(reload(s)).act("wait");
+    expect(t.s.usedUp).toEqual(expect.arrayContaining([STRUNG, STRING]));
+    expect(t.s.usedUp).not.toContain(BOW);
+    expect(ships).not.toContain(t.s.items[BOW].holder);
+    expect(t.s.log.some((e) => e.text === "The sea takes the Strung Bow. The Bowstring is lost.")).toBe(true);
+  });
+
+  it("only Odysseus and Heracles shoot it", () => {
+    expect(pack.items[STRUNG].wielders).toEqual([ODYSSEUS, "greek-story-euripides-alcestis-second"]);
   });
 });

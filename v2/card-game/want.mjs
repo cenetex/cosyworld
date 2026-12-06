@@ -39,6 +39,7 @@ import { homeOf } from "./resident-home.mjs";
 import {
   arcanaLevel,
   countResidentQuest,
+  levelDue,
   tarotsHeld,
 } from "./world/arcana-record.mjs";
 
@@ -251,13 +252,14 @@ export function wake(s, actor, api) {
     a.level ??= levelFor(a.xp);
     return null;
   }
+  if (api.home(actor) !== a.place) return null;
+  if (levelDue(s, actor)) (a.arcana ??= { proved: [], did: [] }).dreamt = true;
   const w = heldOf(a).find(
     (q) =>
       q.from === DREAM_FROM && q.step?.verb === "rest" && q.target === a.place,
   );
-  if (!w || api.home(actor) !== a.place) return null;
-  commitMet(s, actor, api, [], w);
-  const id = api.dreamCard?.(actor);
+  if (w) commitMet(s, actor, api, [], w);
+  const id = (w || a.arcana?.dreamt) && api.dreamCard?.(actor);
   if (!id) return null;
   a.glimpse = {
     level: Math.min(LEVEL_CAP, arcanaLevel(s, actor) + 2),
