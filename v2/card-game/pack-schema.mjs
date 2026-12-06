@@ -1286,7 +1286,7 @@ export function packProblems(
         "scatterOutside",
         "legend", "refuels", "combatProfile", "wielders", "office", "scattersAboard",
       ]) &&
-        (i.combatProfile === undefined || i.combatProfile === "spear") && (i.wielders === undefined || (i.combatProfile && idListOk(i.wielders, 12, (a) => owns(avatars, a)))) &&
+        [undefined, "spear", "bow"].includes(i.combatProfile) && (i.wielders === undefined || (i.combatProfile && idListOk(i.wielders, 12, (a) => owns(avatars, a)))) &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
         (i.tags === undefined ||
           (Array.isArray(i.tags) &&

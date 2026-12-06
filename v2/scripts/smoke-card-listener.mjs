@@ -16,7 +16,7 @@ function calledWorld() {
   const world = createWorld({ seed: 5 });
   world.actors.vale.place = "pond";
   world.actors.vale.visited.push("pond");
-  world.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+  world.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
   return world;
 }
 const words = {
@@ -184,7 +184,7 @@ async function checkShared(browser, origin) {
 async function checkPaidSpread(browser, origin) {
   const world = calledWorld();
   world.actors.vale.upgrades = ["arcanum-0"];
-  world.actors.vale.arcana = { proved: [], did: [], level: 1, sale: true };
+  world.actors.vale.arcana = { proved: [], did: [], level: 1, sale: true, dreamt: true };
   world.items.bell.holder = "vale";
   const key = "cosyworld.reflected-shore.v1.listener-sale";
   const page = await browser.newPage({

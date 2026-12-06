@@ -732,7 +732,8 @@
     return tier.minRank + Math.ceil((capped - tier.minLevel) * tier.per);
   }
   var levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
-  var levelReady = (a) => Boolean(a) && !a.fate && levelFor(a.xp || 0) > (a.level ?? levelFor(a.xp || 0));
+  var maddened = (a) => Object.hasOwn(a?.curses ?? {}, "mad");
+  var levelReady = (a) => Boolean(a) && !a.fate && !maddened(a) && levelFor(a.xp || 0) > (a.level ?? levelFor(a.xp || 0));
 
   // v2/card-game/shared-cast.json
   var shared_cast_default = {
@@ -1211,26 +1212,33 @@
       spread: record9?.spread || [],
       ...record9?.offer ? { offer: record9.offer } : {},
       sale: record9?.sale === true,
-      paid: record9?.paid === true
+      paid: record9?.paid === true,
+      ...record9?.dreamt ? { dreamt: true } : {}
     };
   }
   var arcanaLevel = (s, id) => {
     const record9 = recordOf(s, id);
     return Math.min(LEVEL_CAP, record9.level ?? record9.proved.length);
   };
-  var tarotsHeld = (actor2) => actor2?.arcana?.spread?.length ?? 0;
+  var choosing = (actor2) => Boolean(actor2?.arcana?.spread?.some((slot) => slot.choice));
+  var tarotsHeld = (actor2) => (actor2?.arcana?.spread || []).filter((slot) => !slot.choice).length + (choosing(actor2) ? 1 : 0);
   var unlockedOf = (s, traveler) => [...new Set((s.actors?.[traveler]?.upgrades || []).filter(isArcanum))].sort();
   var rewardPending = (s, traveler) => recordOf(s, traveler).spread.some((slot) => slot.face === "reward");
   function firstFoolSlot(s, traveler, record9 = recordOf(s, traveler)) {
     if ((record9.level ?? record9.proved.length) > 0 || !record9.need.includes(STARTER)) return null;
     return record9.spread.find((entry) => entry.card === STARTER && ["down", "reward"].includes(entry.face)) ?? null;
   }
+  function pathOwed(s, traveler) {
+    const record9 = s.actors?.[traveler]?.arcana;
+    return Boolean(record9?.foolAt) && !record9.foolPath && arcanaLevel(s, traveler) === 1 && !record9.need?.length && !record9.paid && !record9.offer && !choosing(s.actors[traveler]);
+  }
   function called(s, traveler) {
     if (!humanPresent(s, traveler) || rewardPending(s, traveler)) return false;
     const record9 = recordOf(s, traveler);
     if (record9.offer) return record9.offer === s.actors[traveler].place;
-    return !record9.paid && (record9.sale || record9.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP && !firstFoolSlot(s, traveler, record9));
+    return Boolean(record9.dreamt) && levelDue(s, traveler, record9);
   }
+  var levelDue = (s, traveler, record9 = recordOf(s, traveler)) => !record9.paid && !record9.offer && !rewardPending(s, traveler) && (record9.sale || pathOwed(s, traveler) || record9.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP && !firstFoolSlot(s, traveler, record9));
   var calledTravelers = (s) => Object.keys(s.actors || {}).sort().filter((id) => called(s, id));
   var selling = (s, traveler) => humanPresent(s, traveler) && !rewardPending(s, traveler) && !recordOf(s, traveler).paid && recordOf(s, traveler).sale;
 
@@ -2449,7 +2457,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 100,
+        revision: 102,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -6089,6 +6097,50 @@
               target: "greek-piraeus"
             }
           },
+          "greek-ajax": {
+            name: "Ajax",
+            startLevel: 11,
+            place: "greek-ajax-household",
+            home: "greek-ajax-household",
+            values: {},
+            canonicalPerson: "ajax",
+            seed: "Ajax, son of Telamon, the wall of the Greeks at Troy.",
+            portrait: "assets/greek-drama/ajax-mad.webp",
+            requires: [
+              {
+                kind: "flag",
+                key: "greek-ajax-open",
+                value: true
+              }
+            ],
+            tastes: {
+              likes: "honour paid in front of the army",
+              sore: "a prize given to a smoother talker"
+            },
+            sealed: {
+              at: "greek-ajax-household"
+            },
+            bonds: {
+              "greek-ajax-teucer": 3,
+              "greek-ajax-tecmessa": 2
+            },
+            poses: [
+              {
+                portrait: "assets/greek-drama/ajax-mad.webp",
+                requires: [
+                  {
+                    kind: "level",
+                    actor: "greek-ajax",
+                    tier: "epic"
+                  }
+                ],
+                curses: [
+                  "mad",
+                  "death"
+                ]
+              }
+            ]
+          },
           "greek-ajax-tecmessa": {
             name: "Tecmessa",
             place: "greek-ajax-household",
@@ -8649,6 +8701,26 @@
             },
             scattersAboard: true
           },
+          "greek-strung-bow": {
+            name: "Strung Bow",
+            holder: "greek-lemnos",
+            startsUsed: true,
+            art: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
+            seed: "The Bow of Heracles, strung by the one hand that can bend it. Only Odysseus and Heracles can Shoot it.",
+            combatProfile: "bow",
+            wielders: [
+              "greek-odysseus",
+              "greek-story-euripides-alcestis-second"
+            ],
+            scattersAboard: true,
+            locked: {
+              by: "greek-odysseus",
+              consumes: [
+                "greek-story-sophocles-philoctetes-object",
+                "greek-bowstring"
+              ]
+            }
+          },
           "greek-story-euripides-hecuba-object": {
             name: "Polydorus\u2019s Gold",
             holder: "greek-tauris",
@@ -10666,6 +10738,11 @@
             at: "greek-ajax-grave",
             requires: [
               {
+                kind: "fate",
+                actor: "greek-ajax",
+                state: "shade"
+              },
+              {
                 kind: "flag",
                 key: "greek-ajax-open",
                 value: true
@@ -10702,6 +10779,10 @@
               }
             ],
             effects: [
+              {
+                kind: "bury",
+                actor: "greek-ajax"
+              },
               {
                 kind: "retire_item",
                 item: "greek-shelter-blanket"
@@ -10797,6 +10878,11 @@
             at: "greek-ajax-grave",
             requires: [
               {
+                kind: "fate",
+                actor: "greek-ajax",
+                state: "shade"
+              },
+              {
                 kind: "flag",
                 key: "greek-ajax-open",
                 value: true
@@ -10833,6 +10919,10 @@
               }
             ],
             effects: [
+              {
+                kind: "bury",
+                actor: "greek-ajax"
+              },
               {
                 kind: "retire_item",
                 item: "greek-shelter-blanket"
@@ -10928,6 +11018,11 @@
             at: "greek-ajax-grave",
             requires: [
               {
+                kind: "fate",
+                actor: "greek-ajax",
+                state: "shade"
+              },
+              {
                 kind: "flag",
                 key: "greek-ajax-open",
                 value: true
@@ -10969,6 +11064,10 @@
               }
             ],
             effects: [
+              {
+                kind: "bury",
+                actor: "greek-ajax"
+              },
               {
                 kind: "retire_item",
                 item: "greek-shelter-blanket"
@@ -18884,6 +18983,7 @@
             "greek-story-sophocles-women-of-trachis-object",
             "greek-story-sophocles-philoctetes-object",
             "greek-bowstring",
+            "greek-strung-bow",
             "greek-story-euripides-hecuba-object",
             "greek-story-euripides-ion-object",
             "greek-story-euripides-bacchae-object",
@@ -29413,13 +29513,14 @@
     const home = homeOf2(heir, s);
     return home ? itemPlace(s, item) === home : rootHolder(s, item) === heir;
   };
+  var strung = (s, heir, item) => Object.entries(packThings).some(([id, t]) => t.locked?.consumes?.includes(item) && !t.home && !t.locked.tool && inPlay2(s, id) && rootHolder(s, id) === heir);
   var want = (s, target, step) => ({ kind: "item", target, since: s.turn, refusals: 0, ...step && { step } });
   function heirloomWant(s, id) {
     if (!alive2(s, id)) return null;
     for (const h of heirloomTable().heirs) {
       const heir = becameOf(s, h.heir);
       if (!alive2(s, heir) || heir !== id && !h.members.some((m) => becameOf(s, m) === id)) continue;
-      const missing = h.pieces.filter((item) => inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
+      const missing = h.pieces.filter((item) => strung(s, heir, item) ? false : inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
       if (heir === id) {
         const home = homeOf2(heir, s);
         if (missing.length) return { ...want(s, missing[0], home && { verb: "bring", at: home }), ...home && { story: true } };
@@ -29474,6 +29575,7 @@
   var slotsUsed = (a) => {
     const held3 = heldOf(a);
     const fetches = held3.filter(fetching).length;
+    if (maddened(a)) return MAX_HELD;
     return held3.length - fetches + (fetches ? 1 : 0) + tarotsHeld(a);
   };
   var questsOf = (s, id) => heldOf(s.actors[id]);
@@ -30001,10 +30103,10 @@
         i.refuels === void 0 || i.refuels === "lamp" && i.type === void 0 && owns5(places2, i.home),
         `item ${id} refuels must name the lamp, and needs a home to go back to`
       );
-      const lock = i.locked;
+      const lock = i.locked, inHand = owns5(pack.avatars, lock?.by) && i.home === void 0;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) && (lock.tool !== void 0 ? owns5(pack.avatars, lock.by) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c))),
+          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) && (lock.tool !== void 0 ? owns5(pack.avatars, lock.by) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : inHand ? owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c) || inHand && !lock.tool && owns5(items2, c))),
           `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
@@ -31037,7 +31139,7 @@
           "wielders",
           "office",
           "scattersAboard"
-        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.wielders === void 0 || i.combatProfile && idListOk(i.wielders, 12, (a) => owns6(avatars2, a))) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
+        ]) && [void 0, "spear", "bow"].includes(i.combatProfile) && (i.wielders === void 0 || i.combatProfile && idListOk(i.wielders, 12, (a) => owns6(avatars2, a))) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
         )) && (anyPlace(i.holder) || owns6(avatars2, i.holder)),
         `item ${id} is invalid`
@@ -34142,14 +34244,11 @@
   })();
 
   // v2/card-game/world/fool-journey.mjs
-  var FOOL_PATHS = {
-    "arcanum-1": "The Magician \xB7 Open a locked box",
-    "arcanum-2": "The High Priestess \xB7 Hear three residents\u2019 wants"
-  };
+  var FOOL_PATHS = ["arcanum-1", "arcanum-2"];
   function validJourney(world, record9) {
     const favor = record9.firstFavor;
     if (favor !== void 0 && (!favor || !Object.hasOwn(world.actors, favor.resident) || Object.keys(favor).some((key2) => !["resident", "item"].includes(key2)) || favor.item !== void 0 && !Object.hasOwn(world.items, favor.item))) return false;
-    return (record9.foolAt === void 0 || record9.foolAt === null || Object.hasOwn(places, record9.foolAt)) && (record9.foolPath === void 0 || Boolean(record9.foolAt) && Object.hasOwn(FOOL_PATHS, record9.foolPath));
+    return (record9.foolAt === void 0 || record9.foolAt === null || Object.hasOwn(places, record9.foolAt)) && (record9.foolPath === void 0 || Boolean(record9.foolAt) && FOOL_PATHS.includes(record9.foolPath));
   }
 
   // v2/card-game/world/arcana.mjs
@@ -34444,8 +34543,8 @@
     if (!plainObject(slot)) return false;
     const card = cardOf(slot.card);
     if (!card || !Object.keys(slot).every(
-      (key2) => ["base", "bind", "bonus", "card", "done", "face", "scale"].includes(key2)
-    ) || !["up", "down", "locked", "reward"].includes(slot.face) || slot.bonus !== void 0 && !(slot.bonus === true && ["up", "reward"].includes(slot.face)) || slot.done !== void 0 && !(slot.done === true && ["down", "reward"].includes(slot.face)) || slot.scale !== void 0 && ![2, 3].includes(slot.scale))
+      (key2) => ["base", "bind", "bonus", "card", "choice", "done", "face", "scale"].includes(key2)
+    ) || !["up", "down", "locked", "reward"].includes(slot.face) || slot.bonus !== void 0 && !(slot.bonus === true && ["up", "reward"].includes(slot.face)) || slot.choice !== void 0 && !(slot.choice === true && slot.face === "up" && !slot.bonus && FOOL_PATHS.includes(slot.card)) || slot.done !== void 0 && !(slot.done === true && ["down", "reward"].includes(slot.face)) || slot.scale !== void 0 && ![2, 3].includes(slot.scale))
       return false;
     const roles3 = (card.roles || []).map((role) => role.name).sort();
     if (roles3.length ? !plainObject(slot.bind) || Object.keys(slot.bind).sort().join() !== roles3.join() || !Object.values(slot.bind).every((id) => typeof id === "string" && id) : slot.bind !== void 0)
@@ -34492,12 +34591,12 @@
             record9.done = record9.done.filter((id) => id !== slot.card);
             if (!record9.done.length) delete record9.done;
           }
-        } else if (slot.face === "up" && !needed2.includes(slot.card))
+        } else if (slot.face === "up" && !slot.choice && !needed2.includes(slot.card))
           slot.bonus = true;
       }
       if (record9.spread !== void 0 && !validSpread(record9.spread))
         delete record9.spread;
-      const revealed2 = (record9.spread || []).filter((slot) => slot.face === "up").map((slot) => slot.card);
+      const revealed2 = (record9.spread || []).filter((slot) => slot.face === "up" && !slot.choice).map((slot) => slot.card);
       if (revealed2.length) collect(actor2, revealed2);
       if (record9.need !== void 0 && !validNeed(record9.need))
         delete record9.need;
@@ -34505,6 +34604,7 @@
         delete record9.done;
       if (record9.sale !== void 0 && record9.sale !== true) delete record9.sale;
       if (record9.paid !== void 0 && record9.paid !== true) delete record9.paid;
+      if (record9.dreamt !== void 0 && record9.dreamt !== true) delete record9.dreamt;
       if (!validOffer(record9)) delete record9.offer;
       if (record9.paid && !record9.offer && places[s.actors[LISTENER]?.place])
         record9.offer = s.actors[LISTENER].place;
@@ -34526,6 +34626,7 @@
           "calls",
           "did",
           "done",
+          "dreamt",
           "level",
           "need",
           "offer",
@@ -34534,7 +34635,7 @@
           "sale",
           "spread"
         ].includes(key2)
-      ) && (record9.calls === void 0 || Number.isSafeInteger(record9.calls) && record9.calls >= 1 && record9.calls <= CALLS) && (record9.callers === void 0 || validList(record9.callers) && record9.callers.length >= 1 && record9.callers.length <= (record9.calls ?? 0)) && (record9.sale === void 0 || record9.sale === true) && (record9.paid === void 0 || record9.paid === true) && (record9.level === void 0 || validLevel(record9.level)) && (record9.spread === void 0 || validSpread(record9.spread)) && (record9.need === void 0 || validNeed(record9.need)) && (record9.done === void 0 || validDone(record9.done)) && validJourney(s, record9) && validOffer(record9) && validList(record9.did) && validList(record9.proved);
+      ) && (record9.calls === void 0 || Number.isSafeInteger(record9.calls) && record9.calls >= 1 && record9.calls <= CALLS) && (record9.callers === void 0 || validList(record9.callers) && record9.callers.length >= 1 && record9.callers.length <= (record9.calls ?? 0)) && (record9.sale === void 0 || record9.sale === true) && (record9.paid === void 0 || record9.paid === true) && (record9.dreamt === void 0 || record9.dreamt === true) && (record9.level === void 0 || validLevel(record9.level)) && (record9.spread === void 0 || validSpread(record9.spread)) && (record9.need === void 0 || validNeed(record9.need)) && (record9.done === void 0 || validDone(record9.done)) && validJourney(s, record9) && validOffer(record9) && validList(record9.did) && validList(record9.proved);
     });
   }
   var validOffer = (record9) => record9.offer === void 0 || typeof record9.offer === "string" && Object.hasOwn(places, record9.offer) && (record9.paid === true || (record9.level ?? record9.proved?.length) === 0 && !(Array.isArray(record9.spread) && record9.spread.some((slot) => slot.card === STARTER)));
@@ -39347,6 +39448,7 @@
       ...sleepPortraitAssets.filter((file) => file.includes("/shared/")),
       ...castCombatFacings("right"),
       ...rarityPortraitAssets.filter((file) => file.startsWith("assets/combat/")),
+      "assets/greek-drama/ajax-mad.webp",
       "assets/greek-drama/academy-socrates.webp",
       "assets/greek-drama/academy-plato.webp",
       "assets/greek-drama/academy-aristotle.webp",

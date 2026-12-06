@@ -95,6 +95,7 @@ const RULES = [
   "world/moved-homes.mjs",
   "world/merged-items.mjs",
   "world/merged-avatars.mjs",
+  "world/bow.mjs",
   "world/greek-roads.mjs",
   "world/read-quests.mjs",
   "world/theban-wine.mjs",

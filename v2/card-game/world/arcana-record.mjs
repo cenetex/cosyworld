@@ -35,6 +35,7 @@ export function recordOf(s, traveler) {
     ...(record?.offer ? { offer: record.offer } : {}),
     sale: record?.sale === true,
     paid: record?.paid === true,
+    ...(record?.dreamt ? { dreamt: true } : {}),
   };
 }
 
@@ -43,7 +44,9 @@ export const arcanaLevel = (s, id) => {
   return Math.min(LEVEL_CAP, record.level ?? record.proved.length);
 };
 
-export const tarotsHeld = (actor) => actor?.arcana?.spread?.length ?? 0;
+export const choosing = (actor) => Boolean(actor?.arcana?.spread?.some((slot) => slot.choice));
+export const tarotsHeld = (actor) =>
+  (actor?.arcana?.spread || []).filter((slot) => !slot.choice).length + (choosing(actor) ? 1 : 0);
 
 export const unlockedOf = (s, traveler) =>
   [...new Set((s.actors?.[traveler]?.upgrades || []).filter(isArcanum))].sort();
@@ -77,16 +80,25 @@ export function countResidentQuest(actor, resident) {
   record.calls = (record.calls ?? 0) + 1;
 }
 
+export function pathOwed(s, traveler) {
+  const record = s.actors?.[traveler]?.arcana;
+  return Boolean(record?.foolAt) && !record.foolPath && arcanaLevel(s, traveler) === 1 &&
+    !record.need?.length && !record.paid && !record.offer && !choosing(s.actors[traveler]);
+}
+
 export function called(s, traveler) {
   if (!humanPresent(s, traveler) || rewardPending(s, traveler)) return false;
   const record = recordOf(s, traveler);
   if (record.offer) return record.offer === s.actors[traveler].place;
-  return !record.paid && (
-    record.sale ||
+  return Boolean(record.dreamt) && levelDue(s, traveler, record);
+}
+
+export const levelDue = (s, traveler, record = recordOf(s, traveler)) =>
+  !record.paid && !record.offer && !rewardPending(s, traveler) && (
+    record.sale || pathOwed(s, traveler) ||
     (record.calls >= CALLS && arcanaLevel(s, traveler) < LEVEL_CAP &&
       !firstFoolSlot(s, traveler, record))
   );
-}
 
 export const calledTravelers = (s) =>
   Object.keys(s.actors || {})
@@ -100,5 +112,5 @@ export const selling = (s, traveler) =>
 
 export const owesGiving = (s, traveler) =>
   recordOf(s, traveler).spread.some(
-    (slot) => ["up", "locked"].includes(slot.face) && givingUp.has(slot.card),
+    (slot) => ["up", "locked"].includes(slot.face) && !slot.choice && givingUp.has(slot.card),
   );

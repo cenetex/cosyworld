@@ -396,15 +396,16 @@ export function returnRawHome(s) {
 export function settleItemMakers(s, nameOf, log) {
   for (const id of lockedThings) {
     const { by, consumes } = packThings[id].locked;
-    if (!packThings[by] || !usedUp(s, id) || !entityActive(s, by)) continue;
-    const at = placeOf(s, by);
+    const tool = Boolean(packThings[by]), where = tool ? placeOf : rootOf;
+    if (!(tool || (s.actors[by] && !packThings[id].home && !packThings[id].locked.tool)) || !usedUp(s, id) || !entityActive(s, by)) continue;
+    const at = tool ? placeOf(s, by) : by;
     const inputs = consumes.map((kind) => itemCopies(kind).find((copy) =>
       s.items[copy] && itemTypeMatches(kind, copy) && entityActive(s, copy) &&
-      placeOf(s, copy) === at));
+      where(s, copy) === at));
     if (inputs.some((copy) => !copy) || !tryBack(s, id, at)) continue;
     for (const copy of inputs) consume(s, copy);
     const used = inputs.map((copy) => the(nameOf(copy)));
-    log(`${capital(the(nameOf(by)))} turns ${used.join(" and ")} into ${the(nameOf(id))}.`, at);
+    log(`${tool ? capital(the(nameOf(by))) : nameOf(by)} turns ${used.join(" and ")} into ${the(nameOf(id))}.`, tool ? at : s.actors[by].place);
   }
 }
 

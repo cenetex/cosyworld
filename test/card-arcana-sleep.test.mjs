@@ -71,7 +71,7 @@ function synthetic(far, cards) {
 }
 function visit(s) {
   const record = (s.actors.vale.arcana ??= { proved: [], did: [] });
-  record.calls = 3;
+  Object.assign(record, { calls: 3, dreamt: true });
   s.actors.listener.place = s.actors.vale.place;
   const offered = act(s, (a) => a.kind === "talk" && a.target === "listener");
   return act(offered, (a) => a.label === "Accept card");
