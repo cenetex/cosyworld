@@ -198,7 +198,8 @@ function markedLine(line) {
 
 const MEMORY_BATCH = 8;
 const MEMORY_CACHE = 64;
-const MEMORY_TIMEOUT = 10000;
+// The narrator bounds its own model call (up to ten minutes for a local model).
+const MEMORY_TIMEOUT = 610_000;
 
 function memoryEvidence(lines) {
   const evidence = [];
@@ -258,14 +259,16 @@ export function createMemoryProse(update, request = requestMemoryProse) {
         paused = true;
         return;
       }
-      for (const { id, evidence } of places) {
+      for (const place of places) {
+        const { id } = place;
         const text = summaries.find((summary) => summary?.id === id)?.text;
-        if (memoryProseFits(text)) rememberParagraph(cache, id, { evidence, text: text.trim() });
+        if (memoryProseFits(text)) rememberParagraph(cache, id, { key: JSON.stringify(place), text: text.trim() });
       }
     } catch {
       if (controller === active) paused = true;
     } finally {
       if (controller === active) {
+        for (const place of places) rememberParagraph(attempted, place.id, JSON.stringify(place));
         controller = null;
         update();
       }
@@ -289,18 +292,17 @@ export function createMemoryProse(update, request = requestMemoryProse) {
       let eligible = 0;
       const paragraphs = places.map(({ id, name, lines }) => {
         const evidence = memoryEvidence(lines);
+        const place = { id, evidence };
+        const key = JSON.stringify(place);
         const saved = cache.get(id);
-        const cached = saved?.evidence === evidence;
-        if (evidence && eligible++ < MEMORY_CACHE && !cached &&
-          attempted.get(id) !== evidence && pending.length < MEMORY_BATCH)
-          pending.push({ id, evidence });
-        const fallback = lines.slice(0, 3).reverse().map(({ text }) => text).join(" ");
-        const text = cached ? read(saved.text) : fallback;
         const marks = [...new Set(lines.flatMap((line) => line.marks))];
-        return { id, name, text, marks };
+        if (saved?.key === key) return { id, name, marks, text: read(saved.text), state: "ready" };
+        if (!lines.length) return { id, name, marks, text: "", state: "passed" };
+        const canRequest = evidence && eligible++ < MEMORY_CACHE && !paused && attempted.get(id) !== key;
+        if (canRequest && pending.length < MEMORY_BATCH) pending.push(place);
+        return { id, name, marks, text: "", state: canRequest ? "pending" : "unavailable" };
       });
-      if (!controller && !paused && pending.length) {
-        for (const { id, evidence } of pending) rememberParagraph(attempted, id, evidence);
+      if (!controller && pending.length) {
         controller = new AbortController();
         void fetchBatch(actor, pending, controller);
       }
@@ -312,10 +314,11 @@ export function createMemoryProse(update, request = requestMemoryProse) {
 export function memoriesSection(chain, paragraphs) {
   const { section, add } = lifeSection(chain, "memories");
   add("h3", "Memories");
-  const passed = paragraphs.filter((place) => !place.text).map((place) => place.name);
-  for (const place of paragraphs.filter((place) => place.text)) {
+  const passed = paragraphs.filter((place) => place.state === "passed").map((place) => place.name);
+  for (const place of paragraphs.filter((place) => place.state !== "passed")) {
     add("h4", place.name, "memory-place");
-    section.append(markedLine(place));
+    if (place.text) section.append(markedLine(place));
+    else add("p", place.state === "pending" ? "Remembering…" : "Recollection unavailable.", "sheet-note");
   }
   if (passed.length || !paragraphs.length)
     add("p", passed.length ? `I passed through ${new Intl.ListFormat("en").format(passed)}.` : "None yet.", "sheet-note");
