@@ -1382,7 +1382,7 @@ fn transcript_sections(context: &Context, entity: &Entity, part: Part) -> Vec<(S
             .iter()
             .filter(|f| !restated(f) && !f.starts_with("Holding: "))
             .filter(|f| part != Part::Line || !conversation::strategy(f))
-            .filter_map(|f| person::fact(f, id, outcome.is_some())),
+            .filter_map(|f| custody::prompt_fact(context, entity, f)),
     ));
     // A fact the rules reserved for this Talk, among the things I know.
     let mentions = if part == Part::Line {
