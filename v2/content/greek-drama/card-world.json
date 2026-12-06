@@ -5793,11 +5793,11 @@
       "holder": "greek-piraeus",
       "art": "assets/greek-drama/wool.webp",
       "seed": "Penelope weaves this string from Wool for the Bow of Heracles.",
-      "requires": [{ "kind": "item_used_up", "item": "greek-strung-bow" }],
       "locked": {
         "by": "greek-penelope",
         "tool": "greek-loom",
-        "consumes": ["greek-wool-fillets"]
+        "consumes": ["greek-wool-fillets"],
+        "requires": [{ "kind": "item_used_up", "item": "greek-strung-bow" }]
       }
     },
     "greek-strung-bow": {
