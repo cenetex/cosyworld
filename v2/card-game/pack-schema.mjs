@@ -1130,7 +1130,7 @@ export function packProblems(
             "choice_unset",
             "flag",
             "receipt",
-            "holding", "watch_claim",
+            "holding", "watch_claim", "guard_ready",
             "item_at",
             "item_used_up",
             "item_near",

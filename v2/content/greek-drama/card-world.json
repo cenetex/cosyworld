@@ -5882,37 +5882,37 @@
       "name": "Theban Shield",
       "holder": "greek-theban-guard",
       "art": "assets/greek-drama/shield-theban.webp",
-      "seed": "The theban guard's shield. Laid at The Seventh Gate of Thebes, it restores that guard while a ruler holds the authority."
+      "seed": "Return this shield to The Seventh Gate of Thebes to restore its guard."
     },
     "greek-argive-shield": {
       "name": "Argive Shield",
       "holder": "greek-argive-guard",
       "art": "assets/greek-drama/shield-argive.webp",
-      "seed": "The argive guard's shield. Laid at Argive Shore Altar, it restores that guard while a ruler holds the authority."
+      "seed": "Return this shield to Argive Shore Altar to restore its guard."
     },
     "greek-attic-shield": {
       "name": "Attic Shield",
       "holder": "greek-attic-guard",
       "art": "assets/greek-drama/shield-attic.webp",
-      "seed": "The attic guard's shield. Laid at Plato’s Court, it restores that guard while a ruler holds the authority."
+      "seed": "Return this shield to Plato’s Court to restore its guard."
     },
     "greek-spartan-shield": {
       "name": "Spartan Shield",
       "holder": "greek-spartan-guard",
       "art": "assets/greek-drama/shield-spartan.webp",
-      "seed": "The spartan guard's shield. Laid at The Hillside Sanctuary of Cithaeron, it restores that guard while a ruler holds the authority."
+      "seed": "Return this shield to The Hillside Sanctuary of Cithaeron to restore its guard."
     },
     "greek-royal-shield": {
       "name": "Royal Shield",
       "holder": "greek-guard",
       "art": "assets/greek-drama/shield-royal.webp",
-      "seed": "The royal guard's shield. Laid at Theban Palace Forecourt, it restores that guard while a ruler holds the authority."
+      "seed": "Return this shield to Theban Palace Forecourt to restore its guard."
     },
     "greek-oedipus-shield": {
       "name": "Oedipus Shield",
       "holder": "greek-oedipus-guard",
       "art": "assets/greek-drama/shield-oedipus.webp",
-      "seed": "The oedipus guard's shield. Laid at Oedipus’s Palace Forecourt, it restores that guard while a ruler holds the authority."
+      "seed": "Return this shield to Oedipus’s Palace Forecourt to restore its guard."
     }
   },
   "routes": [
