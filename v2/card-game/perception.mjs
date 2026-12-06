@@ -1,7 +1,4 @@
-// What a speaker notices this moment (P3): this moment's changes ranked by
-// how much they involve it, the difference from its last visit, and a pull
-// toward its want. Ids and indices only; the server words them. Derived from
-// existing state, outside the rules engine.
+// Select what this speaker notices from the committed scene. The server supplies the wording.
 import { exits, itemPlace, entityActive } from "./rules.mjs";
 import { waySaid } from "./branch-ways.mjs";
 
@@ -72,7 +69,9 @@ function arrival(world, id, present, here) {
   const last = world.log.findLast(
     (e) => e.seq < arrived.seq && e.locationId === here && e.cast?.includes(id),
   );
-  if (!last) return world.log[0]?.seq === 1 ? { first: true } : null;
+  if (!last) {
+    return arrived.turn === world.turn && world.log[0]?.seq === 1 ? { first: true } : null;
+  }
   const ground = (items) =>
     items.filter((item) => item.holder === here).map((item) => item.id);
   const then = [...last.cast, ...ground(last.items || [])];

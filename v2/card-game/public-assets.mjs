@@ -113,6 +113,7 @@ const files = [
   "world-names.json",
   "world-history.json",
   "inner-life.mjs",
+  "place-evidence.mjs",
   "character-sheet.mjs",
   "greek-journal.mjs",
   "character-sheet.css",

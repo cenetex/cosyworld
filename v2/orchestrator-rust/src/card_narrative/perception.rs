@@ -46,19 +46,28 @@ pub(super) fn append_blocks(
     p: &Perception,
 ) {
     let id = entity.id.as_str();
-    let custody = custody::carrying(context, entity)
+    let memory: Vec<_> = match &entity.place_evidence {
+        Some(_) => entity
+            .place_memory
+            .iter()
+            .map(|text| (Section::Memories, format!("What I remember here: {text}")))
+            .collect(),
+        None => entity
+            .recall
+            .iter()
+            .flat_map(|r| super::recall::lines(context, entity, r))
+            .map(|text| (Section::Memories, text))
+            .collect(),
+    };
+    let present: Vec<_> = custody::carrying(context, entity)
         .into_iter()
         .chain(custody::hand(context, id))
         .chain(custody::facts(context, id))
-        .map(|l| (Section::Directions, l));
-    view.extend(custody);
-    let memory = entity.recall.as_ref().map_or_else(Vec::new, |r| {
-        super::recall::lines(context, entity, r)
-            .into_iter()
-            .map(|l| (Section::Memories, l))
-            .collect()
-    });
-    for block in [memory, lines(context, entity, p)] {
+        .chain(super::dialogue_memory::observations(context, entity))
+        .map(|line| (Section::Directions, line))
+        .chain(lines(context, entity, p))
+        .collect();
+    for block in [memory, present] {
         if !block.is_empty() {
             view.push((Section::Now, String::new()));
             view.extend(block);

@@ -42,6 +42,21 @@ it("compares an arrival with the visit before it, once", () => {
   expect(seen(scene(cases, "P3 the pond pulls"), "keeper").arrival).toBeNull();
 });
 
+it("notices a first visit on arrival even if the first conversation comes later", () => {
+  let world = createWorld();
+  const act = (kind, target) => {
+    const action = legalActions(world).find((a) => a.kind === kind && (!target || a.target === target));
+    world = play(world, action).state;
+  };
+  const visit = () => perception(world, "vale", {
+    speakers: ["vale"], entries: [], actor: "vale", present: ["vale"], desire: null, location: "pond",
+  }).arrival;
+  act("move", "pond");
+  expect(visit()).toEqual({ first: true });
+  act("wait");
+  expect(visit()).toBeNull();
+});
+
 it("pulls only toward a wanted place one path away", () => {
   const world = createWorld();
   const view = (location) =>

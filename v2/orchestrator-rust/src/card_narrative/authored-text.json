@@ -72,6 +72,7 @@
 "v2/card-game/pack-wars.mjs",
 "v2/card-game/packs.json",
 "v2/card-game/perception.mjs",
+"v2/card-game/place-evidence.mjs",
 "v2/card-game/pond-lamp-loan.mjs",
 "v2/card-game/quest-call.mjs",
 "v2/card-game/quest-deck.mjs",
@@ -811,6 +812,7 @@
 ],
 "literals": [
 ["",31],
+["\n",4],
 [" ",31],
 [" I made it right.",31],
 [" I was braced.",4],
@@ -5296,6 +5298,7 @@
 [[""," takes the "," and lays it down. "," and "," are at peace."],31,"nnan"],
 [[""," takes the ","."],31,"nn"],
 [[""," talks with ","","."],31,"nna"],
+[[""," talks with ","."],4,"nn"],
 [[""," threatened ","."],4,"na"],
 [[""," threatened me over the ",", ","."],31,"naa"],
 [[""," threatened me over the ",", ","."],31,"nna"],
