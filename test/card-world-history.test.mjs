@@ -84,6 +84,18 @@ describe("a new world begins with history", () => {
     ).toBe(`history changed trust in ${CREON}`);
   });
 
+  it("keeps the first Bowstring available for Penelope to weave after a history", () => {
+    const start = startWorld(5), id = "greek-bowstring";
+    const end = lived(start, (s) => {
+      s.usedUp = s.usedUp.filter((item) => item !== id);
+      s.items[id].holder = "greek-pagasae";
+    });
+    expect(refusal(start, end, new Set())).toBeNull();
+    const history = beginHistory(structuredClone(start), changes(start, end, new Set()));
+    expect(history.usedUp).toContain(id);
+    expect(history.items[id]).toEqual(start.items[id]);
+  });
+
   it("refuses a history that touches the player's start", () => {
     const start = startWorld(5);
     const cases = [

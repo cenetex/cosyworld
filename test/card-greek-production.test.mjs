@@ -205,7 +205,11 @@ it("uses the starter Oil and Linen in the rite, then makes replacements from raw
   t.move("attic-farm").take(GRAPES).move(WINE_PRESS).drop(GRAPES);
   back(t, WINE, WINE_PRESS);
   back(t, GRAPES, FARM);
-  t.move(WOOL_HOME).take(WOOL).move(HOUSE).drop(WOOL);
+  // Penelope gathered the first Wool while the rite was underway.
+  expect(at(t, WOOL)).toBe(PENELOPE);
+  t.move(HOUSE).take(LOOM).move(t.s.actors[PENELOPE].place);
+  expect(used(t, STRING)).toBe(false);
+  t.move(at(t, WOOL)).take(WOOL).move(HOUSE).give(WOOL, DEIANEIRA);
   back(t, LINEN, HOUSE);
   back(t, WOOL, WOOL_HOME);
   expect(used(t, LOOM)).toBe(false);
