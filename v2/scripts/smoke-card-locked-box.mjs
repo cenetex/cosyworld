@@ -32,6 +32,8 @@ const world = structuredClone(greekErrands().decree);
 world.actors.vale.place = "greek-gate";
 world.crossings["pond-greek-harbor"].discovered = true;
 for (const id of ["lamp", "cloth"]) world.items[id].holder = "pond";
+world.packs["greek-drama"].receipts["greek-creon-grants-writ"] = world.turn;
+world.guardLoans = { "greek-creon-writ": "vale" };
 world.items["greek-creon-writ"].holder = "vale";
 const save = encodeSave(world);
 const pond = createWorld({ seed: 17 });
@@ -104,9 +106,9 @@ try {
         });
       };
       const boxed = async () => {
-        await selectCard(page, "greek-gate");
         await revealCard(page, FIELD);
-        assert.equal(await field.locator("..").getAttribute("data-holder"), "greek-gate");
+        assert.equal(await field.locator("..").getAttribute("data-holder"), null);
+        assert.equal(await attr("data-gate-lock"), "true");
         assert.ok(await field.evaluate((el) => el.classList.contains("item")));
         assert.equal(await attr("data-locked"), "true");
         const clue = await field.locator(".name").textContent();
@@ -118,7 +120,7 @@ try {
         );
         assert.ok(await field.locator(".card-back").isVisible());
         assert.ok(!(await field.locator(".art img").first().isVisible()));
-        assert.equal(await attr("aria-label"), `Locked box. ${clue}`);
+        assert.equal(await attr("aria-label"), "Defeat the guard");
       };
       const open = async () => {
         await revealCard(page, FIELD);
