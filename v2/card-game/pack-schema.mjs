@@ -3,7 +3,7 @@ import { BOOK_KEYS, bookProblems, knowledgeAuthor } from "./book-schema.mjs";
 import { EXPRESSION_TYPES } from "./expression.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import { RARITY_WEIGHTS } from "./pack-specials.mjs";
-import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect } from "./pack-items-schema.mjs";
+import { ITEM_IDENTITY_FIELDS, forGoodWarnings, itemCycleProblems, itemPlacementEffect, mountedItemCycleProblems } from "./pack-items-schema.mjs";
 import { PACK_CHOICE_LIMIT, choiceCountProblem, choicePresentationProblems, validChoiceReceipt } from "./pack-choice-schema.mjs";
 import { laneProblems } from "./pack-transport-schema.mjs";
 import { academyRoom } from "./world/academy-layout.mjs";
@@ -15,7 +15,7 @@ export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 export const PACK_SCHEMA_VERSION = 1;
 export const AUTHORED_TOPIC_LIMIT = 128;
 export function packCompositionProblems(packs) {
-  const problems = [],
+  const problems = mountedItemCycleProblems(packs),
     seen = new Map(),
     families = new Map();
   let count = 0;

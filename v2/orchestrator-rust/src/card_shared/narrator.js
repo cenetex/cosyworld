@@ -2446,7 +2446,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 97,
+        revision: 98,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -5993,7 +5993,9 @@
                 expression: "emoji",
                 unbelieved: true,
                 exile: true,
-                mad: true,
+                curses: [
+                  "mad"
+                ],
                 lastWalk: true
               },
               {
@@ -28679,7 +28681,7 @@
   // v2/card-game/pack-schema-forms.mjs
   var castIds = [...humanAvatarIds, ...fateAvatars.map((a) => a.id)];
   var castListOk = (ids5, known) => Array.isArray(ids5) && ids5.length >= 1 && ids5.length <= 8 && new Set(ids5).size === ids5.length && ids5.every((id) => known(id) || castIds.includes(id));
-  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "mad", "next", "becomes", "lastWalk", "lays"];
+  var FORM_KEYS = ["home", "seed", "want", "senses", "fate", "expression", "exile", "unbelieved", "curses", "next", "becomes", "lastWalk", "lays"];
   var LAID = ["blind", "death", "mute", "exile", "raving", "mad"];
   var FATES = ["alive", "shade", "grave"];
   var FORM_SENSES = ["blind"];
@@ -28692,7 +28694,7 @@
   }
   function poseFormOk(p, { place, seed, want: want2, avatar }) {
     if (!isForm(p)) return true;
-    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want2(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && ["exile", "unbelieved", "mad"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
+    return p.at === void 0 && Array.isArray(p.requires) && p.requires.length > 0 && (p.home === void 0 || place(p.home)) && (p.seed === void 0 || seed(p.seed)) && (p.want === void 0 || want2(p.want)) && (p.senses === void 0 || Array.isArray(p.senses) && p.senses.length > 0 && new Set(p.senses).size === p.senses.length && p.senses.every((sense) => FORM_SENSES.includes(sense))) && (p.fate === void 0 || p.fate === "shade" && p.home !== void 0) && (p.expression === void 0 || ["emoji", "movement"].includes(p.expression)) && (p.next === void 0 || p.next === true) && (p.becomes === void 0 || avatar(p.becomes)) && (p.lays === void 0 || LAID.includes(p.lays)) && (p.curses === void 0 || Array.isArray(p.curses) && p.curses.length > 0 && new Set(p.curses).size === p.curses.length && p.curses.every((fate) => LAID.includes(fate))) && ["exile", "unbelieved"].every((key2) => p[key2] === void 0 || p[key2] === true) && (p.lastWalk === void 0 || p.lastWalk === true && p.exile === true) && !(p.exile && (p.home !== void 0 || p.fate !== void 0));
   }
   var countsOk = (counts) => counts === void 0 || Array.isArray(counts) && counts.length >= 1 && counts.length <= 5 && counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100);
   var prophesiesOk = (a, id, items2) => countsOk(a.prophesies) && (a.doomCard === void 0 || a.prophesies !== void 0 && items2[a.doomCard]?.holder === id);
@@ -28710,7 +28712,6 @@
     if (form.expression === "movement") fates.push("mute");
     if (form.exile) fates.push("exile");
     if (form.expression === "emoji" || form.unbelieved) fates.push("raving");
-    if (form.mad) fates.push("mad");
     return fates;
   }
   var walked = (actor2) => Boolean(actor2?.lastWalk) && Object.hasOwn(actor2, "exile");
@@ -28776,7 +28777,7 @@
     mute: { expression: "movement" },
     exile: { exile: true },
     raving: { expression: "emoji", unbelieved: true },
-    mad: { mad: true }
+    mad: {}
   };
   var curseForm = (world, id) => {
     const curses = Object.keys(world?.actors?.[id]?.curses ?? {});
@@ -29916,6 +29917,30 @@
       }))
     ];
   }
+  function mountedItemCycleProblems(packs) {
+    const items2 = Object.assign({}, ...packs.map((p) => p?.items));
+    const problems2 = [];
+    for (const pack of packs) {
+      for (const [id, thing] of Object.entries(pack?.items ?? {})) {
+        const inputs = thing.locked?.consumes;
+        if (!thing.locked?.tool || !Array.isArray(inputs)) continue;
+        for (const input of inputs)
+          if (!owns5(pack.items, input) && !items2[input]?.home)
+            problems2.push(`${pack.id}: item ${id} needs a renewable mounted supply ${input} with a home`);
+      }
+      for (const choice of pack?.choices ?? []) {
+        for (const effect of choice?.effects ?? []) {
+          const item = items2[effect.item];
+          if (!item || owns5(pack.items, effect.item)) continue;
+          if (effect.kind === "retire_item" && !item.home && !item.locked?.tool)
+            problems2.push(`${pack.id}: choice ${choice.id} can only use a renewable mounted item`);
+          if (effect.kind === "place_item" && item.lifecycle === "fixed")
+            problems2.push(`${pack.id}: choice ${choice.id} cannot move a fixed mounted item`);
+        }
+      }
+    }
+    return problems2;
+  }
   function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], mountedItems = []) {
     const problems2 = [];
     const check = (ok, message) => {
@@ -29933,7 +29958,7 @@
       if (!thing || seen.has(id)) return false;
       if (thing.home) return true;
       if (thing.locked?.tool || owns5(items2, thing.locked?.by))
-        return thing.locked.consumes.every((c) => owns5(items2, c) ? renews(c, /* @__PURE__ */ new Set([...seen, id])) : mountedItems.includes(c));
+        return Array.isArray(thing.locked.consumes) && thing.locked.consumes.every((c) => owns5(items2, c) ? renews(c, /* @__PURE__ */ new Set([...seen, id])) : mountedItems.includes(c));
       return drops(id).some(
         (c) => c.repeats && c.effects.filter((e) => e.kind === "retire_item").every((e) => renews(e.item, /* @__PURE__ */ new Set([...seen, id])))
       );
@@ -30110,7 +30135,7 @@
   var PACK_SCHEMA_VERSION = 1;
   var AUTHORED_TOPIC_LIMIT = 128;
   function packCompositionProblems(packs) {
-    const problems2 = [], seen = /* @__PURE__ */ new Map(), families2 = /* @__PURE__ */ new Map();
+    const problems2 = mountedItemCycleProblems(packs), seen = /* @__PURE__ */ new Map(), families2 = /* @__PURE__ */ new Map();
     let count = 0;
     for (const pack of packs) {
       const stories = Array.isArray(pack?.storyQuests) ? pack.storyQuests : [];

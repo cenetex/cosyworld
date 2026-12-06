@@ -35,6 +35,8 @@ const BOX_OPENED_SINCE = 326;
 const PLACE_CRAFTING_SINCE = 326;
 const SOLAR_TEMPLE_SINCE = 324;
 const ITEM_MAKERS_SINCE = 329;
+export const FORM_CURSES_SINCE = 339;
+export const WEAVERS_SINCE = 340;
 const HEIRLOOMS_SINCE = 333;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",
@@ -127,7 +129,7 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
   if (version < ANCHORED_SINCE) unanchor(content.files["v2/card-game/forest.json"].people);
   for (const pack of packs.packs) {
     for (const item of Object.values(pack.items || {})) {
-      if (version < 339 && item.locked?.tool) {
+      if (version < WEAVERS_SINCE && item.locked?.tool) {
         if (item.name === "Linen") item.locked = { by: item.locked.tool, consumes: item.locked.consumes };
         else delete item.locked;
       }
@@ -170,6 +172,11 @@ export function contentFor(version, content = JSON.parse(read("content.json"))) 
         a.prophesies = a.prophesies.map((p) => Math.min(5, Math.max(1, Math.round(p / 10))));
       if (version < PROPHECY_SINCE) delete a.prophesies;
       if (version < DOOM_CARD_SINCE) delete a.doomCard;
+      if (version < FORM_CURSES_SINCE)
+        for (const pose of a.poses || []) {
+          if (pose.curses?.includes("mad")) pose.mad = true;
+          delete pose.curses;
+        }
       if (version < HEIRLOOMS_SINCE) for (const key of ["heirloom", "exile"]) delete a[key];
     }
     if (version < WAR_BOUGH_NAME_SINCE) unnameBoughs(pack);

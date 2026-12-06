@@ -345,9 +345,12 @@ function craftedGoal(s, id, actor) {
   const { by, tool } = packThings[id].locked,
     home = craftPlace(s, id);
   if (tool && !toolReady(s, id)) return { kind: "item", target: tool, step: { verb: "bring", at: home } };
-  if (tool) return { kind: "item", target: packThings[id].locked.consumes[0], step: { verb: "give", to: by } };
   const supplies = craftSupplies(s, id);
   const missing = supplies.filter((slot) => !slot.selected);
+  if (tool) {
+    const supply = missing[0] ?? supplies.find((slot) => rootHolder(s, slot.selected) !== by);
+    return supply ? { kind: "item", target: supply.expected, step: { verb: "give", to: by } } : null;
+  }
   if (!missing.length) return null;
   const selected = new Set(supplies.map((slot) => slot.selected));
   const held = missing
