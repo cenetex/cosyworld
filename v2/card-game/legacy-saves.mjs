@@ -211,6 +211,11 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       }
     }
     if (greekRevision < 93) settleWatchWants(s);
+    if (greekRevision < 104) {
+      const heir = s.actors["greek-odysseus"], want = heir?.want;
+      if (want?.kind === "item" && !want.from && want.target === "greek-loom" &&
+          (!want.step || (want.story && want.step.verb === "bring"))) heir.want = null;
+    }
     if (greekRevision < 85) reconcileScyllaLanes(s);
   }
   forgetPlaceCards(s, leftHome);

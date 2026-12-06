@@ -44,3 +44,13 @@ it("preserves an existing spare on upgrade and surfaces the job only after the B
   useUp(restored, STRING, "greek-piraeus");
   expect(table(restored)[0].quest.step.to).toBe(PEN);
 });
+
+it("retires the old heirloom errand while leaving the Loom with its carrier", () => {
+  const s = greekStart();
+  s.packs["greek-drama"].revision = 103;
+  s.items[LOOM].holder = "greek-odysseus";
+  s.actors["greek-odysseus"].want = { kind: "item", target: LOOM, since: s.turn, refusals: 0 };
+  const loaded = decodeSave(JSON.stringify(s));
+  expect(loaded.actors["greek-odysseus"].want?.target).not.toBe(LOOM);
+  expect(loaded.items[LOOM].holder).toBe("greek-odysseus");
+});
