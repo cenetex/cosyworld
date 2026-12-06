@@ -32,7 +32,7 @@ const talk = (world) =>
 
 function states(seed) {
   let world = createPipWorld(seed);
-  world.actors.vale.arcana = { proved: [], did: [], calls: 3 };
+  world.actors.vale.arcana = { proved: [], did: [], calls: 3, dreamt: true };
   world.actors.vale.place = world.actors.listener.place;
   const out = { called: (world = reload(world)) };
   out.offered = world = talk(world);
@@ -49,11 +49,15 @@ function states(seed) {
       a.kind === "accept" && a.tarot !== undefined && a.label === "Collect",
   );
   out.crossed = world = act(world, (a) => a.kind === "move" && a.target === "station");
-  out.chosen = world = act(world, (a) => a.tarot === "arcanum-1");
-  world = act(world, (a) => a.kind === "drop" && a.tarot === 0);
-  out.selling = world = act(world, (a) => a.kind === "move" && a.target === "pond");
+  expect(world.actors.listener.place).toBe("pond");
+  world.actors.vale.arcana.dreamt = true;
+  out.met = world = act(world, (a) => a.kind === "move" && a.target === "pond");
+  out.spread = world = talk(world);
+  out.chosen = world = act(world, (a) => a.take && a.label === "Take The Magician");
+  out.selling = world = act(world, (a) => a.kind === "drop" && a.tarot === 0);
   out.sellingReloaded = reload(world);
   world = structuredClone(world);
+  world.actors.vale.arcana.dreamt = true;
   world.items["willows-pipe"].holder = "vale";
   out.paid = world = act(
     reload(world),
