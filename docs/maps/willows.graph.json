@@ -1,7 +1,7 @@
 {
   "pack": "willows",
   "name": "The Willows",
-  "revision": 10,
+  "revision": 11,
   "entry": "willows-landing",
   "entries": [
     {
@@ -252,6 +252,7 @@
         ],
         "prerequisites": {
           "item": [
+            "greek-wool-fillets",
             "willows-map",
             "willows-paddle",
             "willows-rope"
@@ -314,41 +315,50 @@
       },
       {
         "id": "item:willows-paddle",
-        "kind": "item",
-        "title": "Worn Paddle appears",
+        "kind": "recipe",
+        "title": "Worn Paddle is made",
         "cond": {
           "op": "and",
-          "of": [
-            {
-              "op": "or",
-              "of": [
-                {
-                  "op": "atom",
-                  "atom": "item_at(item=willows-rope,place=willows-bank)"
-                },
-                {
-                  "op": "not",
-                  "of": [
-                    {
-                      "op": "atom",
-                      "atom": "item_at(item=willows-paddle,place=willows-bank)"
-                    }
-                  ]
-                }
-              ]
-            }
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "willows-bank",
+          "consumes": [
+            "willows-rope"
           ]
         },
-        "words": "(Tent Rope lies at Crumbling Bank or not (Worn Paddle lies at Crumbling Bank))",
-        "ids": "(willows-rope lies at willows-bank or not (willows-paddle lies at willows-bank))",
-        "latch": [],
-        "live": [
-          "item_at(item=willows-paddle,place=willows-bank)",
-          "item_at(item=willows-rope,place=willows-bank)"
-        ],
         "prerequisites": {
           "item": [
+            "greek-wool-fillets",
             "willows-rope"
+          ]
+        }
+      },
+      {
+        "id": "item:willows-rope",
+        "kind": "recipe",
+        "title": "Rope is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "willows-swede",
+          "consumes": [
+            "greek-wool-fillets"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-wool-fillets"
           ]
         }
       }
@@ -420,20 +430,18 @@
         "id": "willows-paddle",
         "name": "Worn Paddle",
         "holder": "willows-bank",
+        "home": "willows-bank",
         "consumedBy": [],
         "readBy": [
-          "crossing:willows-landing-pond",
-          "item:willows-paddle"
+          "crossing:willows-landing-pond"
         ]
       },
       {
         "id": "willows-rope",
-        "name": "Tent Rope",
-        "holder": "willows-swede",
+        "name": "Rope",
+        "holder": "willows-camp",
         "consumedBy": [],
-        "readBy": [
-          "item:willows-paddle"
-        ]
+        "readBy": []
       },
       {
         "id": "willows-map",
@@ -473,7 +481,11 @@
       ],
       "item:willows-paddle": [
         "item:willows-rope",
-        "place:willows-bank"
+        "resident:willows-bank"
+      ],
+      "item:willows-rope": [
+        "item:greek-wool-fillets",
+        "resident:willows-swede"
       ],
       "resident:willows-vodnik": [
         "item:willows-pipe",
@@ -517,20 +529,10 @@
       "class": "live",
       "words": "willows-vodnik holds willows-pipe"
     },
-    "item_at(item=willows-paddle,place=willows-bank)": {
-      "kind": "item_at",
-      "class": "live",
-      "words": "willows-paddle lies at willows-bank"
-    },
     "item_at(item=willows-paddle,place=willows-landing)": {
       "kind": "item_at",
       "class": "live",
       "words": "willows-paddle lies at willows-landing"
-    },
-    "item_at(item=willows-rope,place=willows-bank)": {
-      "kind": "item_at",
-      "class": "live",
-      "words": "willows-rope lies at willows-bank"
     },
     "ship_at(dock=@sea,transport=greek-ship)": {
       "kind": "ship_at",

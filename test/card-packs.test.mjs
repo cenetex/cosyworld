@@ -165,7 +165,7 @@ describe("world packs on the card table", () => {
   });
 
   it("validates transport docks, routes, and signal conditions", () => {
-    expect(packProblems(greek(), hub, Object.keys(packPlaces))).toEqual([]);
+    expect(packProblems(greek(), hub, Object.keys(packPlaces), Object.keys(packThings))).toEqual([]);
     for (const mutate of [
       (p) => {
         p.transports["greek-ship"].docks = ["pond", "station"];
@@ -192,7 +192,7 @@ describe("world packs on the card table", () => {
       const p = greek();
       mutate(p);
       expect(
-        packProblems(p, hub, Object.keys(packPlaces)).length,
+        packProblems(p, hub, Object.keys(packPlaces), Object.keys(packThings)).length,
         String(mutate),
       ).toBeGreaterThan(0);
     }
@@ -207,10 +207,10 @@ describe("world packs on the card table", () => {
       from: "greek-pagasae",
       to: "greek-lemnos",
     });
-    expect(packProblems(pack, hub, mounted)).toEqual([]);
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toEqual([]);
 
     delete boarding.transport;
-    expect(packProblems(pack, hub, mounted)).toContain(
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toContain(
       "greek-drama: crossing greek-pagasae-ship must join a hub or mounted place to this pack or board a transport from two of its docks",
     );
   });
@@ -234,10 +234,10 @@ describe("world packs on the card table", () => {
     const guard = { kind: "knows", role: "actor", topic: proof };
     choice.requires.push(guard);
     const mounted = Object.keys(packPlaces);
-    expect(packProblems(pack, hub, mounted)).toEqual([]);
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toEqual([]);
     for (const bogus of [`${proof}:extra`, proof.replace(id, "unknown-result")]) {
       guard.topic = bogus;
-      expect(packProblems(pack, hub, mounted)).toContain(
+      expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toContain(
         `${pack.id}: choice ${id} requires must use the closed condition vocabulary with valid references`,
       );
     }

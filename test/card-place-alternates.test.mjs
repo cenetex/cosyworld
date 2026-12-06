@@ -87,14 +87,16 @@ describe("alternate place paintings", () => {
   });
 
 
-  it("changes the bank and night camp paintings while the tent rope is laid at the bank", () => {
+  it("keeps the freed bank and its night camp painting after the paddle leaves", () => {
     const world = createWorld();
-    const camp = "willows-camp", bank = "willows-bank";
-    world.items["willows-rope"].holder = bank;
-    expect(backdrop(bank, world)).toBe("./assets/willows/bank-roots.webp");
-    expect(backdrop(camp, night(world))).toBe("./assets/willows/camp-tent-pressure.webp");
-    world.items["willows-rope"].holder = "vale";
+    const camp = "willows-camp", bank = "willows-bank", paddle = "willows-paddle";
     expect(backdrop(bank, world)).toBe(before.day[bank]);
     expect(backdrop(camp, night(world))).toBe("./assets/willows/camp-lit-night.webp");
+    world.usedUp = world.usedUp.filter((id) => id !== paddle);
+    for (const holder of [bank, "vale", "willows-landing"]) {
+      world.items[paddle].holder = holder;
+      expect(backdrop(bank, world)).toBe("./assets/willows/bank-roots.webp");
+      expect(backdrop(camp, night(world))).toBe("./assets/willows/camp-tent-pressure.webp");
+    }
   });
 });

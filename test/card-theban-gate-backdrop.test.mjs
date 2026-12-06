@@ -6,6 +6,7 @@ import {
   hub,
   packDefinitions,
   packPlaces,
+  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { greekErrands } from "./helpers/greek-opening.mjs";
 
@@ -45,7 +46,7 @@ describe("the Theban City Gate backdrop", () => {
     const pack = structuredClone(
       packDefinitions.find((p) => p.id === "greek-drama"),
     );
-    expect(packProblems(pack, hub, mounted)).toEqual([]);
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toEqual([]);
     pack.places["greek-gate"].backdrops[0].requires = [
       {
         kind: "any",
@@ -55,9 +56,9 @@ describe("the Theban City Gate backdrop", () => {
         ],
       },
     ];
-    expect(packProblems(pack, hub, mounted)).toEqual([]);
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings))).toEqual([]);
     pack.places["greek-gate"].backdrops = [{ backdrop: "elsewhere.webp" }];
-    expect(packProblems(pack, hub, mounted).join(" ")).toMatch(
+    expect(packProblems(pack, hub, mounted, Object.keys(packThings)).join(" ")).toMatch(
       /greek-gate backdrops need/,
     );
   });

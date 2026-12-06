@@ -199,6 +199,7 @@ describe("permanent pack sections", () => {
         candidate,
         hub,
         packDefinitions.flatMap((p) => Object.keys(p.places)),
+        packDefinitions.flatMap((p) => Object.keys(p.items || {})),
       );
     expect(validate(pack)).toEqual([]);
     const cases = [

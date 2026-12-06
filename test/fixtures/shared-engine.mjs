@@ -116,8 +116,43 @@ const unanchor = (people) => {
       a.stayUntil = anchored.until;
   }
 };
+function separateRopes(content, packs) {
+  const greek = packs.find((pack) => pack.id === "greek-drama");
+  const island = packs.find((pack) => pack.id === "willows");
+  const old = "greek-story-aristophanes-peace-object", rope = "willows-rope", bank = "willows-bank";
+  if (!island?.items[rope]?.locked?.tool || !greek) return;
+  island.revision = 10;
+  greek.revision = Math.min(greek.revision, 98);
+  Object.assign(island.items[rope], { holder: "willows-swede", name: "Tent Rope" });
+  delete island.items[rope].tags;
+  delete island.items[rope].locked;
+  const paddle = island.items["willows-paddle"];
+  delete paddle.home;
+  delete paddle.startsUsed;
+  delete paddle.locked;
+  paddle.sealed = {};
+  paddle.requires = [{ kind: "any", conditions: [
+    { kind: "item_at", item: rope, place: bank },
+    { kind: "not", condition: { kind: "item_at", item: "willows-paddle", place: bank } },
+  ] }];
+  greek.items[old] = { name: "Hauling Rope", holder: "greek-piraeus-pilot",
+    art: "assets/greek-drama/repertoire-greek-story-aristophanes-peace-object.webp",
+    seed: "The object Trygaeus asks you to bring to the dispute." };
+  greek.release.items.push(old);
+  greek.avatars["greek-piraeus-pilot"].values[old] = 5;
+  for (const choice of greek.choices.filter((c) => c.workId === "aristophanes-peace")) {
+    for (const part of [...choice.requires, ...choice.effects]) {
+      if (part.item !== rope) continue;
+      part.item = old;
+      if (part.kind === "retire_item") part.forGood = true;
+    }
+  }
+  delete content.files["v2/card-game/merged-items.json"]?.[old];
+}
+
 export function contentFor(version, content = JSON.parse(read("content.json"))) {
   const packs = content.files["v2/card-game/packs.json"];
+  if (version < 341) separateRopes(content, packs.packs);
   if (version < SOLAR_TEMPLE_SINCE) {
     packs.packs = packs.packs.filter((pack) => pack.id !== "solar-temple");
     content.files["v2/card-game/world-history.json"] = JSON.parse(readFileSync(

@@ -8,6 +8,7 @@
     "This stretch of the Danube has unwritten warnings for trespassers.",
     "A creased Danube map with a pencilled note in the margin.",
     "A spare coil of hemp rope from the Swede's tent.",
+    "A spare coil of hemp rope from the Swede's tent, long enough to reach the water from a high bank.",
     "From the Crumbling Bank, the willows can be heard humming across the river and felt through the sand.",
     "From the island there is no house in sight, only bent willow tops and the hiss of wind over the flooded Danube.",
     "From the tent door, the nearest willow takes fewer paces to reach at night than by daylight.",
@@ -39,6 +40,7 @@
     "The Swede and the traveller compared the canoe damage and the marks beneath the roots."
   ],
   "names": [
+    "Tent Rope",
     "River Map",
     "The River Notebook"
   ]
