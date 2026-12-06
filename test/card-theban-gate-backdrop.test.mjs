@@ -24,6 +24,8 @@ describe("the Theban City Gate backdrop", () => {
     expect(gate(s)).toBe(art("city-gate-closed-day"));
     expect(gate(night(s))).toBe(art("city-gate-closed-night"));
     // Vale carrying the writ to the gate is not enough.
+    s.packs["greek-drama"].receipts["greek-creon-grants-writ"] = 0;
+    s.guardLoans = { "greek-creon-writ": "vale" };
     s.items["greek-creon-writ"].holder = "vale";
     s.actors.vale.place = "greek-gate";
     expect(gate(s)).toBe(art("city-gate-closed-day"));

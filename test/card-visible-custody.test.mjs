@@ -38,7 +38,9 @@ it("keeps chosen hands within the item cap after the committed action item", () 
   const here = world.actors.vale.place;
   world.items["greek-shovel"].holder = here;
   for (const id of actors) world.actors[id].place = here;
-  const items = Object.keys(world.items).filter((id) => id !== "greek-shovel" && entityActive(world, id)).slice(0, 24);
+  const items = Object.keys(world.items)
+    .filter((id) => !["greek-shovel", "greek-creon-writ", "greek-royal-shield"].includes(id) && entityActive(world, id))
+    .slice(0, 24);
   expect(actors).toHaveLength(8);
   expect(items).toHaveLength(24);
   for (const [i, item] of items.entries()) world.items[item].holder = actors[Math.floor(i / 3)];

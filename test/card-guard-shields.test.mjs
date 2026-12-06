@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, exits } from "../v2/card-game/world.mjs";
+import { lockWords } from "../v2/card-game/cards.mjs";
 import { entityActive, packPlaces } from "../v2/card-game/pack-registry.mjs";
 import { worldLife, hops } from "../v2/card-game/resident-home.mjs";
 import { gateGuard } from "../v2/card-game/gate-presence.mjs";
@@ -45,6 +46,8 @@ describe("physical faction shields", () => {
     s = wait(s);
     expect(entityActive(s, royal)).toBe(false);
     expect(entityActive(s, generic)).toBe(true);
+    s.actors.vale.place = f.home;
+    expect(lockWords(s, royal, () => true)).toBe("Lay Royal Shield in Theban Palace Forecourt");
     s.actors[royal].place = "greek-gate";
     expect(gateGuard(s, "greek-gate", "greek-battlefield")).not.toBe(royal);
     s.actors.vale.place = "greek-courtyard";
@@ -68,6 +71,8 @@ describe("physical faction shields", () => {
     expect(s.items[f.shield].holder).toBe(f.home);
     expect(s.items["greek-guards-spear"].holder).toBe(f.home);
     expect(entityActive(s, royal)).toBe(false);
+    s.actors.vale.place = f.home;
+    expect(lockWords(s, royal, () => true)).toBe("Give Creon's Writ to Creon");
     s.items[f.shield].holder = "vale";
     s = wait(s);
     expect(s.items[f.shield].holder).toBe("vale");

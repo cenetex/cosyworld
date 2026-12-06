@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
+import { guardShields } from "../v2/card-game/guard-shields.mjs";
 import { homeLures, keptByOffice, officePrice, sendsOf } from "../v2/card-game/world/watch.mjs";
 import { act, lifeFor } from "./helpers/play.mjs";
 
@@ -38,6 +39,10 @@ const watchers = Object.entries(packPeople)
 
 function atPost(id, kept, carry) {
   const s = createWorld({ seed: 13 });
+  if (id === "greek-argive-guard") s.packs["greek-drama"].met["greek-adrastus"] = 0;
+  if (id === "greek-oedipus-guard") s.items["greek-household-token"].holder = "greek-colonus-keeper";
+  const shield = guardShields().find((f) => f.guard === id);
+  if (shield) s.items[shield.shield].holder = id;
   s.packs[packPeople[id].packId].met[id] = s.turn;
   s.actors.vale.place = s.actors[id].place;
   for (const item of Object.keys(s.items))

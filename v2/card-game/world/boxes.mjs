@@ -210,8 +210,11 @@ const routeHolds = (s, def, actor) =>
 // bar (the Writ in his hands, or a pass he gives this traveller). A guard who
 // has walked off, or been knocked through, is not met by anyone.
 const guardMet = (s, def, actor) =>
-  Object.values(s.actors).some(
-    (a) => a.guarding === def.guard.beyond && a.place === def.guard.post,
+  Object.entries(s.actors).some(
+    ([id, a]) =>
+      a.guarding === def.guard.beyond &&
+      a.place === def.guard.post &&
+      entityActive(s, id),
   ) &&
   (wayLifted(s, def.guard.post, def.guard.beyond) ||
     !guardOf(s, def.at, def.id, actor));

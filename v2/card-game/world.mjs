@@ -768,7 +768,6 @@ export function holdChoice(s, actor, choice) {
   settleSealedItems(s, nameOf, (text, locationId) =>
     addLog(s, "World", text, { kind: "narration", locationId }),
   );
-  settleGuards(s);
   settleStationExits(s);
   settleFateCards(s, before);
   settleGuardService(s, before, actor);
@@ -1407,7 +1406,7 @@ function wantPlace(s, id) {
   if (!entityActive(s, want.target)) return null;
   if (want.kind === "person") return s.actors[want.target]?.place ?? null;
   if (want.kind === "item" && rootHolder(s, want.target) !== id)
-    return itemPlace(s, want.target);
+    return keptByOffice(s, rootHolder(s, want.target), want.target) ? null : itemPlace(s, want.target);
   return null;
 }
 function seeks(s, id) {
@@ -2596,6 +2595,7 @@ export function play(
       !next.log.findLast((e) => e.verb === "accompany")?.accepted)
   )
     startAttend(next, exact.target);
+  settleGuardService(next, s, actor);
   // A box this play opened pays one XP, once per avatar per box (rules 133).
   creditOpened(s, next, actor);
   for (const id of residents) {

@@ -10,7 +10,7 @@ import { curseOf, cursed, deliver, queueOf, setFate } from "./fixtures/fate-stac
 
 const dead = "greek-rhapsode",
   friend = "greek-market-neighbor",
-  other = "greek-oedipus-guard";
+  other = "greek-theban-guard";
 const wait = (s) => {
   const result = play(s, legalActions(s).find((a) => a.kind === "wait"));
   expect(result.ok, result.error).toBe(true);
