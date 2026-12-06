@@ -125,6 +125,9 @@ fn resident_passage_checks_each_traveller_in_the_c_host() {
     for actor in ["vale", "mara", "greek-ismene", guard] {
         world.game["actors"][actor]["place"] = json!("greek-road-sacred-way");
     }
+    world.game["packs"]["greek-drama"]["met"]["greek-adrastus"] = json!(0);
+    world.game["packs"]["greek-drama"]["met"][guard] = json!(0);
+    world.game["items"]["greek-argive-shield"]["holder"] = json!(guard);
     world.game["actors"][guard]["guarding"] = beyond.clone();
     world.game["actors"][guard]["trust"]["vale"] = json!(0);
     world.game["actors"]["greek-story-euripides-medea-first"]["place"] = beyond.clone();

@@ -6,14 +6,18 @@
 // trigger, on its subject or place, and the item given. A condition with no
 // such trace yields no goal; the box then shows only that it is shut.
 import {
+  authorityActive,
+  becameOf,
   conditionsMet,
   isPackPlace,
   packDefinition,
   packOf,
   packPeople,
 } from "../pack-registry.mjs";
+import { guardAuthority, guardShields } from "../guard-shields.mjs";
 import { conditionMet } from "../pack-rules.mjs";
 import { sameWar } from "../pack-wars.mjs";
+import { claimants, king, rivalries } from "./office-authority.mjs";
 
 const DEPTH = 4;
 // A lock shows at most this many wants; the rest appear as these are met.
@@ -147,6 +151,45 @@ export function goalsFrom(world, conditions, depth = 0, seen = []) {
         if (condition.condition.kind === "light")
           push({ kind: "item", target: condition.condition.item, lit: false });
         break;
+      case "guard_ready": {
+        const f = guardShields().find((entry) => entry.guard === condition.actor);
+        if (!f) break;
+        const s = world.state;
+        if (s && !guardAuthority(s, f.guard)) {
+          const office = rivalries().find((r) => r.guard === f.guard);
+          if (office) {
+            const who =
+              claimants(s, office).find((id) => king(s, id)) ??
+              claimants(s, office)[0];
+            if (who)
+              push({
+                kind: "item",
+                target: office.office,
+                step: { verb: "give", to: who },
+              });
+            break;
+          }
+          const leader = becameOf(s, f.leader);
+          if (!authorityActive(s, leader) && packPeople[leader]?.requires?.length) {
+            const goals = goalsFrom(
+              world,
+              packPeople[leader].requires,
+              depth + 1,
+              seen,
+            );
+            if (goals.length) {
+              goals.forEach(push);
+              break;
+            }
+          }
+        }
+        push({
+          kind: "place",
+          target: f.home,
+          step: { verb: "lay", items: [f.shield] },
+        });
+        break;
+      }
       case "flag":
       case "choice": {
         if (depth >= DEPTH) break;
@@ -195,6 +238,7 @@ export const goalsOf = (s, packId, conditions, actor) =>
           ? conditionsMet(s, packId, [condition], actor)
           : conditionMet(s, condition, null),
       choices: packId ? packDefinition(packId)?.choices : [],
+      state: s,
     },
     conditions,
   );

@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 101,
+  "revision": 103,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -2901,6 +2901,132 @@
         "prerequisites": {}
       },
       {
+        "id": "resident:greek-theban-guard",
+        "kind": "resident",
+        "title": "Theban Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-theban-guard)"
+            }
+          ]
+        },
+        "words": "Theban Guard is available for duty",
+        "ids": "greek-theban-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-theban-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:greek-attic-guard",
+        "kind": "resident",
+        "title": "Attic Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-attic-guard)"
+            }
+          ]
+        },
+        "words": "Attic Guard is available for duty",
+        "ids": "greek-attic-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-attic-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:greek-argive-guard",
+        "kind": "resident",
+        "title": "Argive Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-argive-guard)"
+            }
+          ]
+        },
+        "words": "Argive Guard is available for duty",
+        "ids": "greek-argive-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-argive-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:greek-spartan-guard",
+        "kind": "resident",
+        "title": "Spartan Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-spartan-guard)"
+            }
+          ]
+        },
+        "words": "Spartan Guard is available for duty",
+        "ids": "greek-spartan-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-spartan-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:greek-oedipus-guard",
+        "kind": "resident",
+        "title": "House Guard of Oedipus appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-oedipus-guard)"
+            }
+          ]
+        },
+        "words": "House Guard of Oedipus is available for duty",
+        "ids": "greek-oedipus-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-oedipus-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
+        "id": "resident:greek-guard",
+        "kind": "resident",
+        "title": "The Gate Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-guard)"
+            }
+          ]
+        },
+        "words": "The Gate Guard is available for duty",
+        "ids": "greek-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
         "id": "resident:greek-helen-egypt",
         "kind": "resident",
         "title": "Helen appears",
@@ -4626,6 +4752,27 @@
         }
       },
       {
+        "id": "resident:greek-shieldless-guard",
+        "kind": "resident",
+        "title": "Shieldless Guard appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "guard_ready(actor=greek-shieldless-guard)"
+            }
+          ]
+        },
+        "words": "Shieldless Guard is available for duty",
+        "ids": "greek-shieldless-guard is available for duty",
+        "latch": [],
+        "live": [
+          "guard_ready(actor=greek-shieldless-guard)"
+        ],
+        "prerequisites": {}
+      },
+      {
         "id": "item:greek-bread",
         "kind": "recipe",
         "title": "Bread is made",
@@ -5081,6 +5228,33 @@
         },
         "prerequisites": {
           "item": [
+            "greek-wool-fillets"
+          ]
+        }
+      },
+      {
+        "id": "item:greek-strung-bow",
+        "kind": "recipe",
+        "title": "Strung Bow is made",
+        "cond": {
+          "op": "and",
+          "of": []
+        },
+        "words": "",
+        "ids": "",
+        "latch": [],
+        "live": [],
+        "recipe": {
+          "by": "greek-odysseus",
+          "consumes": [
+            "greek-story-sophocles-philoctetes-object",
+            "greek-bowstring"
+          ]
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bowstring",
+            "greek-story-sophocles-philoctetes-object",
             "greek-wool-fillets"
           ]
         }
@@ -5772,7 +5946,11 @@
         "ids": "",
         "latch": [],
         "live": [],
-        "prerequisites": {},
+        "prerequisites": {
+          "resident": [
+            "greek-guard"
+          ]
+        },
         "at": "greek-gate",
         "subject": "greek-guard",
         "on": "meet",
@@ -5815,6 +5993,9 @@
             "greek-creon-writ",
             "greek-guards-spear",
             "greek-household-token"
+          ],
+          "resident": [
+            "greek-guard"
           ]
         },
         "at": "greek-well",
@@ -5869,6 +6050,9 @@
             "greek-creon-writ",
             "greek-guards-spear",
             "greek-household-token"
+          ],
+          "resident": [
+            "greek-guard"
           ]
         },
         "at": "greek-gate",
@@ -5949,6 +6133,9 @@
           "item": [
             "greek-grapes",
             "greek-wine-skin"
+          ],
+          "resident": [
+            "greek-guard"
           ]
         },
         "at": "greek-harbor",
@@ -21350,6 +21537,24 @@
         "kind": "item",
         "target": "greek-agora-cheese",
         "items": []
+      },
+      {
+        "avatar": "greek-shieldless-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-shieldless-guard",
+        "kind": "item",
+        "target": "greek-wine-skin",
+        "items": []
+      },
+      {
+        "avatar": "greek-shieldless-guard",
+        "kind": "item",
+        "target": "greek-guards-spear",
+        "items": []
       }
     ],
     "flags": {
@@ -23932,6 +24137,13 @@
         "readBy": []
       },
       {
+        "id": "greek-strung-bow",
+        "name": "Strung Bow",
+        "holder": "greek-lemnos",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
         "id": "greek-story-euripides-hecuba-object",
         "name": "Polydorus’s Gold",
         "holder": "greek-tauris",
@@ -24028,6 +24240,48 @@
           "act:greek-story-aristophanes-wealth-first-answer",
           "act:greek-story-aristophanes-wealth-second-answer"
         ]
+      },
+      {
+        "id": "greek-theban-shield",
+        "name": "Theban Shield",
+        "holder": "greek-theban-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-argive-shield",
+        "name": "Argive Shield",
+        "holder": "greek-argive-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-attic-shield",
+        "name": "Attic Shield",
+        "holder": "greek-attic-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-spartan-shield",
+        "name": "Spartan Shield",
+        "holder": "greek-spartan-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-royal-shield",
+        "name": "Royal Shield",
+        "holder": "greek-guard",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "greek-oedipus-shield",
+        "name": "Oedipus Shield",
+        "holder": "greek-oedipus-guard",
+        "consumedBy": [],
+        "readBy": []
       },
       {
         "id": "greek-agora-cheese",
@@ -26558,6 +26812,11 @@
         "choice:greek-story-euripides-andromache-outcome=first",
         "choice:greek-story-euripides-andromache-outcome=second"
       ],
+      "item:greek-strung-bow": [
+        "item:greek-bowstring",
+        "item:greek-story-sophocles-philoctetes-object",
+        "resident:greek-odysseus"
+      ],
       "item:greek-war-athens-sparta-bough": [
         "act:greek-war-athens-sparta-offer"
       ],
@@ -26944,6 +27203,9 @@
       ],
       "want:greek-rhapsode": [
         "resident:greek-rhapsode"
+      ],
+      "want:greek-shieldless-guard": [
+        "resident:greek-shieldless-guard"
       ],
       "want:greek-shipmaster": [
         "resident:greek-shipmaster"
@@ -28210,6 +28472,41 @@
       "class": "live",
       "words": "lamp is on the ground"
     },
+    "guard_ready(actor=greek-argive-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-argive-guard is available for duty"
+    },
+    "guard_ready(actor=greek-attic-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-attic-guard is available for duty"
+    },
+    "guard_ready(actor=greek-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-guard is available for duty"
+    },
+    "guard_ready(actor=greek-oedipus-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-oedipus-guard is available for duty"
+    },
+    "guard_ready(actor=greek-shieldless-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-shieldless-guard is available for duty"
+    },
+    "guard_ready(actor=greek-spartan-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-spartan-guard is available for duty"
+    },
+    "guard_ready(actor=greek-theban-guard)": {
+      "kind": "guard_ready",
+      "class": "live",
+      "words": "greek-theban-guard is available for duty"
+    },
     "holding(actor=greek-argive-mother,item=greek-ash-urn)": {
       "kind": "holding",
       "class": "live",
@@ -28740,6 +29037,7 @@
     "flag",
     "gate_open",
     "grounded",
+    "guard_ready",
     "holding",
     "in_hand",
     "item_at",

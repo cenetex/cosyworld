@@ -140,6 +140,9 @@ mod tests {
 
     const PLACE: &str = "greek-polynices-hollow";
     const ISMENE: &str = "greek-ismene";
+    const TOKEN: &str = "greek-household-token";
+    const TOKEN_WISH: &str = "I want the Household Token given to someone I haven't met yet. I would be glad of your help.";
+    const TOKEN_RECEIPT: &str = "I witnessed this long ago at The Hillside Sanctuary: Vale gives the Household Token to Ismene. Things may have changed since.";
     const MEMORY: &str = "I put down the Olive Oil and the Black cloth here.";
     const OPENER: &str = "Will you stay beside me, Ismene?";
 
@@ -151,11 +154,11 @@ mod tests {
             "entities":[
                 {"id":PLACE,"facts":[],"memories":[]},
                 {"id":"vale","facts":[],"memories":[],"desire":{"items":[],"avatars":[]},"perception":{},"placeEvidence":[oil,cloth]},
-                {"id":ISMENE,"facts":[],"memories":[],"desire":{"items":[],"avatars":[]},"perception":{},"placeEvidence":[cloth]}
+                {"id":ISMENE,"facts":[TOKEN_WISH,TOKEN_RECEIPT],"memories":[],"desire":{"items":[TOKEN],"avatars":[]},"perception":{},"placeEvidence":[cloth]}
             ],
             "outcome":{"card":{"kind":"talk","target":ISMENE},"avatars":[
-                {"id":"vale","location":PLACE,"holding":[]},{"id":ISMENE,"location":PLACE,"holding":[]}
-            ],"items":[{"id":"greek-oil-flask","location":PLACE,"holder":PLACE},{"id":"cloth","location":PLACE,"holder":PLACE}]}
+                {"id":"vale","location":PLACE,"holding":[]},{"id":ISMENE,"location":PLACE,"holding":[TOKEN],"heldItem":TOKEN}
+            ],"items":[{"id":TOKEN,"location":PLACE,"holder":ISMENE},{"id":"greek-oil-flask","location":PLACE,"holder":PLACE},{"id":"cloth","location":PLACE,"holder":PLACE}]}
         })).unwrap()
     }
 
@@ -216,11 +219,37 @@ mod tests {
             assert!(vale.find(MEMORY).unwrap() < vale.find("I'm carrying nothing.").unwrap());
             assert!(vale.contains("on the ground here."));
             assert!(ismene.contains("I watched Vale put down the Black cloth."));
+            assert!(ismene
+                .contains("Vale gave me the Household Token long ago at The Hillside Sanctuary."));
+            assert!(ismene.contains("I still have the Household Token to pass on. I want someone I haven't met yet to receive it. I would be glad of your help."));
+            assert!(!ismene.contains("Oedipus"));
             assert!(ismene.contains("Vale has empty hands."));
             assert!(!ismene.contains("Olive Oil"));
             assert!(turn_of(&calls[3], "user").contains(OPENER));
         }
         server.abort();
+    }
+
+    #[test]
+    fn a_wish_only_says_i_have_the_item_when_custody_confirms_it() {
+        let mut scene = hollow();
+        let wish = |scene: &Context| {
+            let ismene = scene.entities.iter().find(|e| e.id == ISMENE).unwrap();
+            super::super::custody::prompt_fact(scene, ismene, TOKEN_WISH).unwrap()
+        };
+        let without_custody = "I want someone I haven't met yet to receive the Household Token. I would be glad of your help.";
+        scene
+            .outcome
+            .as_mut()
+            .unwrap()
+            .items
+            .iter_mut()
+            .find(|item| item.id == TOKEN)
+            .unwrap()
+            .holder = "vale".into();
+        assert_eq!(wish(&scene), without_custody);
+        scene.outcome = None;
+        assert_eq!(wish(&scene), without_custody);
     }
 
     #[tokio::test]

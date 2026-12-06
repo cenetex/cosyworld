@@ -42,7 +42,7 @@ import { boxDefs } from "./boxes.mjs";
 import { homeOf } from "./home.mjs";
 import { rootHolder, shining } from "./items.mjs";
 import { questOwners } from "../quest-learn.mjs";
-import { LEVEL_CAP } from "../level-tiers.mjs";
+import { LEVEL_CAP, maddened } from "../level-tiers.mjs";
 import {
   heldOf,
   MAX_HELD,
@@ -532,7 +532,7 @@ const recordFor = (s, traveler) =>
 
 export function dealSpread(s, traveler) {
   const slots = nextSpread(s, traveler);
-  if (!slots.length) return false;
+  if (!slots.length || maddened(s.actors[traveler])) return false;
   const a = s.actors[traveler];
   while (heldOf(a).length) releaseQuest(a, heldOf(a)[0]);
   const record = recordFor(s, traveler);
@@ -547,7 +547,7 @@ export function dealSpread(s, traveler) {
 
 function giveFool(s, traveler) {
   const slot = firstOfferSlot(s, traveler);
-  if (!slot) return false;
+  if (!slot || maddened(s.actors[traveler])) return false;
   const record = recordFor(s, traveler);
   const a = s.actors[traveler];
   while (slotsUsed(a) >= MAX_HELD && heldOf(a).length)
@@ -676,6 +676,7 @@ function turnOver(s, traveler) {
 }
 
 function rise(s, traveler, tell) {
+  if (maddened(s.actors[traveler])) return;
   const record = s.actors[traveler].arcana;
   const need = record.need || [];
   if (need.length && need.every((id) => (record.done || []).includes(id))) {

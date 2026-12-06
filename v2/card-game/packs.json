@@ -402,7 +402,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 101,
+      "revision": 103,
       "name": "The Wine-Dark Sea",
       "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
       "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -2680,7 +2680,16 @@
                 }
               ]
             }
-          ]
+          ],
+          "requires": [
+            {
+              "kind": "guard_ready",
+              "actor": "greek-theban-guard"
+            }
+          ],
+          "sealed": {
+            "at": "greek-seven-gates"
+          }
         },
         "greek-attic-guard": {
           "name": "Attic Guard",
@@ -2782,7 +2791,16 @@
                 }
               ]
             }
-          ]
+          ],
+          "requires": [
+            {
+              "kind": "guard_ready",
+              "actor": "greek-attic-guard"
+            }
+          ],
+          "sealed": {
+            "at": "greek-academy-court"
+          }
         },
         "greek-argive-guard": {
           "name": "Argive Guard",
@@ -2884,7 +2902,16 @@
                 }
               ]
             }
-          ]
+          ],
+          "requires": [
+            {
+              "kind": "guard_ready",
+              "actor": "greek-argive-guard"
+            }
+          ],
+          "sealed": {
+            "at": "greek-argos-sanctuary"
+          }
         },
         "greek-spartan-guard": {
           "name": "Spartan Guard",
@@ -2986,7 +3013,16 @@
                 }
               ]
             }
-          ]
+          ],
+          "requires": [
+            {
+              "kind": "guard_ready",
+              "actor": "greek-spartan-guard"
+            }
+          ],
+          "sealed": {
+            "at": "greek-cithaeron-shrine"
+          }
         },
         "greek-oedipus-guard": {
           "name": "House Guard of Oedipus",
@@ -3088,7 +3124,16 @@
                 }
               ]
             }
-          ]
+          ],
+          "requires": [
+            {
+              "kind": "guard_ready",
+              "actor": "greek-oedipus-guard"
+            }
+          ],
+          "sealed": {
+            "at": "greek-oedipus-court"
+          }
         },
         "greek-guard": {
           "name": "The Gate Guard",
@@ -3214,7 +3259,16 @@
               ]
             }
           ],
-          "anchored": true
+          "anchored": true,
+          "requires": [
+            {
+              "kind": "guard_ready",
+              "actor": "greek-guard"
+            }
+          ],
+          "sealed": {
+            "at": "greek-palace"
+          }
         },
         "greek-baker": {
           "name": "Dione the Baker",
@@ -3298,7 +3352,8 @@
           },
           "bonds": {
             "greek-guard": 2,
-            "greek-theban-guard": 2
+            "greek-theban-guard": 2,
+            "greek-shieldless-guard": 2
           }
         },
         "greek-rhapsode": {
@@ -6299,6 +6354,116 @@
             "likes": "travelers who ask how to get home",
             "sore": "charts laid down where the tide can reach them"
           }
+        },
+        "greek-shieldless-guard": {
+          "name": "Shieldless Guard",
+          "place": "greek-eleusis-lower-precinct",
+          "home": "greek-eleusis-lower-precinct",
+          "requires": [
+            {
+              "kind": "guard_ready",
+              "actor": "greek-shieldless-guard"
+            }
+          ],
+          "sealed": {
+            "at": "greek-eleusis-lower-precinct"
+          },
+          "portrait": "assets/greek-drama/guard-shieldless.webp",
+          "seed": "A guard without a faction shield, wandering while one or more shieldbearers cannot serve.",
+          "tastes": {
+            "likes": "An ordinary welcome and a safe road",
+            "sore": "Being given orders in a dead ruler’s name"
+          },
+          "watchItem": "greek-guards-spear",
+          "values": {
+            "greek-wine-skin": 4,
+            "greek-guards-spear": 3
+          },
+          "poses": [
+            {
+              "portrait": "assets/greek-drama/guard-shieldless-spear.webp",
+              "requires": [
+                {
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-shieldless-guard"
+                }
+              ]
+            }
+          ],
+          "bonds": {
+            "greek-shipmaster": 2
+          },
+          "homeWhen": {
+            "place": "greek-harbor",
+            "withActor": "greek-shipmaster",
+            "requires": [
+              {
+                "kind": "holding",
+                "item": "greek-wine-skin",
+                "actor": "greek-shieldless-guard"
+              }
+            ]
+          },
+          "wants": [
+            {
+              "id": "wine",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin"
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "greek-guards-spear",
+                  "actor": "greek-shieldless-guard"
+                },
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-wine-skin",
+                    "actor": "greek-shieldless-guard"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "drink",
+              "want": {
+                "kind": "item",
+                "target": "greek-wine-skin",
+                "step": {
+                  "verb": "eat",
+                  "with": "greek-shipmaster"
+                }
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "greek-wine-skin",
+                  "actor": "greek-shieldless-guard"
+                }
+              ]
+            },
+            {
+              "id": "recover",
+              "want": {
+                "kind": "item",
+                "target": "greek-guards-spear"
+              },
+              "when": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "holding",
+                    "item": "greek-guards-spear",
+                    "actor": "greek-shieldless-guard"
+                  }
+                }
+              ]
+            }
+          ]
         }
       },
       "items": {
@@ -6646,6 +6811,26 @@
           },
           "scattersAboard": true
         },
+        "greek-strung-bow": {
+          "name": "Strung Bow",
+          "holder": "greek-lemnos",
+          "startsUsed": true,
+          "art": "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
+          "seed": "The Bow of Heracles, strung by the one hand that can bend it. Only Odysseus and Heracles can Shoot it.",
+          "combatProfile": "bow",
+          "wielders": [
+            "greek-odysseus",
+            "greek-story-euripides-alcestis-second"
+          ],
+          "scattersAboard": true,
+          "locked": {
+            "by": "greek-odysseus",
+            "consumes": [
+              "greek-story-sophocles-philoctetes-object",
+              "greek-bowstring"
+            ]
+          }
+        },
         "greek-story-euripides-hecuba-object": {
           "name": "Polydorus’s Gold",
           "holder": "greek-tauris",
@@ -6783,6 +6968,42 @@
           ],
           "art": "assets/greek-drama/repertoire-greek-story-aristophanes-wealth-object.webp",
           "seed": "The object Chremylus asks you to bring to the dispute."
+        },
+        "greek-theban-shield": {
+          "name": "Theban Shield",
+          "holder": "greek-theban-guard",
+          "art": "assets/greek-drama/shield-theban.webp",
+          "seed": "Return this shield to The Seventh Gate of Thebes to restore its guard."
+        },
+        "greek-argive-shield": {
+          "name": "Argive Shield",
+          "holder": "greek-argive-guard",
+          "art": "assets/greek-drama/shield-argive.webp",
+          "seed": "Return this shield to Argive Shore Altar to restore its guard."
+        },
+        "greek-attic-shield": {
+          "name": "Attic Shield",
+          "holder": "greek-attic-guard",
+          "art": "assets/greek-drama/shield-attic.webp",
+          "seed": "Return this shield to Plato’s Court to restore its guard."
+        },
+        "greek-spartan-shield": {
+          "name": "Spartan Shield",
+          "holder": "greek-spartan-guard",
+          "art": "assets/greek-drama/shield-spartan.webp",
+          "seed": "Return this shield to The Hillside Sanctuary of Cithaeron to restore its guard."
+        },
+        "greek-royal-shield": {
+          "name": "Royal Shield",
+          "holder": "greek-guard",
+          "art": "assets/greek-drama/shield-royal.webp",
+          "seed": "Return this shield to Theban Palace Forecourt to restore its guard."
+        },
+        "greek-oedipus-shield": {
+          "name": "Oedipus Shield",
+          "holder": "greek-oedipus-guard",
+          "art": "assets/greek-drama/shield-oedipus.webp",
+          "seed": "Return this shield to Oedipus’s Palace Forecourt to restore its guard."
         },
         "greek-agora-cheese": {
           "name": "Cheese",
@@ -16882,7 +17103,8 @@
           "greek-colonus-theseus",
           "greek-marathon-alcmene",
           "greek-piraeus-pilot",
-          "greek-pagasae-pilot"
+          "greek-pagasae-pilot",
+          "greek-shieldless-guard"
         ],
         "items": [
           "greek-water-jar",
@@ -16908,6 +17130,7 @@
           "greek-story-sophocles-women-of-trachis-object",
           "greek-story-sophocles-philoctetes-object",
           "greek-bowstring",
+          "greek-strung-bow",
           "greek-story-euripides-hecuba-object",
           "greek-story-euripides-ion-object",
           "greek-story-euripides-bacchae-object",
@@ -16916,6 +17139,12 @@
           "greek-story-aristophanes-lysistrata-object",
           "greek-story-aristophanes-thesmophoria-object",
           "greek-story-aristophanes-wealth-object",
+          "greek-theban-shield",
+          "greek-argive-shield",
+          "greek-attic-shield",
+          "greek-spartan-shield",
+          "greek-royal-shield",
+          "greek-oedipus-shield",
           "greek-agora-cheese",
           "greek-agora-olives",
           "greek-story-aristophanes-wasps-impounded-plate",
@@ -17609,7 +17838,9 @@
           "guard": "greek-theban-guard",
           "posts": [],
           "want": "greek-olive-branch",
-          "forbids": "greek-shovel"
+          "forbids": "greek-shovel",
+          "shield": "greek-theban-shield",
+          "shieldHome": "greek-seven-gates"
         },
         "greek-argives": {
           "name": "the Argives",
@@ -17642,7 +17873,9 @@
             }
           ],
           "want": "greek-shovel",
-          "forbids": "greek-creon-writ"
+          "forbids": "greek-creon-writ",
+          "shield": "greek-argive-shield",
+          "shieldHome": "greek-argos-sanctuary"
         },
         "greek-athenians": {
           "name": "the Athenians",
@@ -17676,7 +17909,9 @@
             }
           ],
           "want": "greek-oil-flask",
-          "forbids": "greek-creon-writ"
+          "forbids": "greek-creon-writ",
+          "shield": "greek-attic-shield",
+          "shieldHome": "greek-academy-court"
         },
         "greek-spartans": {
           "name": "the Spartans",
@@ -17689,7 +17924,9 @@
           "guard": "greek-spartan-guard",
           "posts": [],
           "want": "greek-provisions",
-          "forbids": "greek-oil-flask"
+          "forbids": "greek-oil-flask",
+          "shield": "greek-spartan-shield",
+          "shieldHome": "greek-cithaeron-shrine"
         },
         "greek-creons-thebes": {
           "name": "Creon’s Thebes",
@@ -17723,7 +17960,9 @@
             }
           ],
           "want": "greek-creon-writ",
-          "forbids": "greek-shovel"
+          "forbids": "greek-shovel",
+          "shield": "greek-royal-shield",
+          "shieldHome": "greek-palace"
         },
         "greek-house-of-oedipus": {
           "name": "the House of Oedipus",
@@ -17744,7 +17983,9 @@
           "guard": "greek-oedipus-guard",
           "posts": [],
           "want": "greek-household-token",
-          "forbids": "greek-creon-writ"
+          "forbids": "greek-creon-writ",
+          "shield": "greek-oedipus-shield",
+          "shieldHome": "greek-oedipus-court"
         }
       },
       "wars": [

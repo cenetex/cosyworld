@@ -53,6 +53,7 @@ export const SIGNAL_VERBS = [
 ];
 export const CONDITION_KINDS = [
   "academy_open",
+  "guard_ready",
   "sound",
   "light",
   "not",
@@ -878,6 +879,9 @@ export function packProblems(
         case "academy_open":
           ok = keysOk(c, ["kind", "place"]) && owns(places, c.place) && academyRoom(c.place);
           break;
+        case "guard_ready":
+          ok = keysOk(c, ["kind", "actor"]) && owns(avatars, c.actor);
+          break;
         case "at_war": case "at_peace": ok = warConditionOk(pack, c); break;
         case "held":
           ok =
@@ -1126,7 +1130,7 @@ export function packProblems(
             "choice_unset",
             "flag",
             "receipt",
-            "holding", "watch_claim",
+            "holding", "watch_claim", "guard_ready",
             "item_at",
             "item_used_up",
             "item_near",
@@ -1286,7 +1290,7 @@ export function packProblems(
         "scatterOutside",
         "legend", "refuels", "combatProfile", "wielders", "office", "scattersAboard",
       ]) &&
-        (i.combatProfile === undefined || i.combatProfile === "spear") && (i.wielders === undefined || (i.combatProfile && idListOk(i.wielders, 12, (a) => owns(avatars, a)))) &&
+        [undefined, "spear", "bow"].includes(i.combatProfile) && (i.wielders === undefined || (i.combatProfile && idListOk(i.wielders, 12, (a) => owns(avatars, a)))) &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
         (i.tags === undefined ||
           (Array.isArray(i.tags) &&

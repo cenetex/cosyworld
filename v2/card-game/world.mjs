@@ -319,7 +319,7 @@ export function knownActors(world, place) {
   if (!reads) return readKnownActors(world);
   return (reads.knownActors ??= readKnownActors(world)).slice();
 }
-import { settleFateCards, validFateCards } from "./world/fate-cards.mjs";
+import { madStrikes, settleFateCards, validFateCards } from "./world/fate-cards.mjs";
 import { createWorld, seedRun } from "./world/create.mjs";
 import { settleAcademy, validAcademy } from "./world/academy.mjs";
 import { hostile } from "./world/factions.mjs";
@@ -424,6 +424,7 @@ import {
   itemPlace,
   carried as carriedItems,
   shining,
+  itemCapacity,
   hasSpace as hasItemSpace,
 } from "./world/items.mjs";
 export { rootHolder, itemPlace, shining };
@@ -472,6 +473,8 @@ import { canSacrifice, giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { shadeOnly } from "./world/prophecy.mjs";
 import { buryOffers, buryShade, burialWithheld } from "./world/burial.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
+import { settleGuardShields, validGuardShields } from "./guard-shields.mjs";
+import { arrowDeath, strikeWords } from "./world/bow.mjs";
 import { settleStops, unmetAt } from "./world/stops.mjs";
 const keepsForGood = (id) => forest.people[id]?.keepsForGood === true;
 export { boxOffer, lockedOffer, placeOffer, questOffers, residentOffer, residentOffers };
@@ -768,9 +771,9 @@ export function holdChoice(s, actor, choice) {
   settleSealedItems(s, nameOf, (text, locationId) =>
     addLog(s, "World", text, { kind: "narration", locationId }),
   );
-  settleGuards(s);
   settleStationExits(s);
   settleFateCards(s, before);
+  settleGuardService(s, before, actor);
   validateWorld(s);
 }
 import {
@@ -785,6 +788,15 @@ export {
 const defeatInStandoff = (s, c, winner, loser, here) =>
   defeatInStandoffIn(s, c, winner, loser, here, { transfer, remember, routeBetween });
 const settleStandoffs = (s) => settleStandoffsIn(s, addLog);
+function settleGuardService(s, before, actor) {
+  settleGuardShields(s, before, {
+    actor, exits, closeStandoff,
+    announce: (shield, ruler, home) => addLog(s, "World",
+      `${theName(shield)} scatters as ${nameOf(ruler)} takes office. Return it to ${nameOf(home)} to restore the guard.`,
+      { kind: "narration", actorId: ruler, itemId: shield, locationId: home, witnesses: [actor] }),
+  });
+  settleGuards(s);
+}
 export function legalActions(s, actor = currentActor(s)) {
   if (
     !s.actors[actor] ||
@@ -922,10 +934,9 @@ export function legalActions(s, actor = currentActor(s)) {
       );
       // A sanctuary allows a threat but never an attack.
       if (!sanctuaries.includes(here)) {
-        const armed = activeWeapon(s, actor) === "spear";
-        const text = armed ? `${nameOf(actor)} pierces ${nameOf(other)} with the spear.` : `${nameOf(actor)} attacks ${nameOf(other)}.`;
+        const { text, label } = strikeWords(activeWeapon(s, actor), nameOf(actor), nameOf(other));
         const attack = offer("attack", actor, null, other, text, [other]);
-        if (armed) attack.label = "Pierce";
+        if (label) attack.label = label;
         out.push(attack);
       }
     } else if (
@@ -1397,7 +1408,7 @@ function wantPlace(s, id) {
   if (!entityActive(s, want.target)) return null;
   if (want.kind === "person") return s.actors[want.target]?.place ?? null;
   if (want.kind === "item" && rootHolder(s, want.target) !== id)
-    return itemPlace(s, want.target);
+    return keptByOffice(s, rootHolder(s, want.target), want.target) ? null : itemPlace(s, want.target);
   return null;
 }
 function seeks(s, id) {
@@ -1753,19 +1764,19 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       break;
     case "attack": {
       // A combatant guarding the target takes the hit, with its own brace.
-      const guard = fightersOf(conflict).find(
+      const weapon = activeWeapon(s, a.actor), bow = weapon === "bow";
+      const guard = !bow && fightersOf(conflict).find(
         (id) => id !== a.actor && conflict.covering?.[id] === a.target,
       );
       const hit = guard || a.target;
       guestHarmed(s, a.actor, hit, here);
-      const pierce = activeWeapon(s, a.actor) === "spear";
-      const guarded = conflict.guarding[hit] && !pierce;
+      const pierce = weapon === "spear";
+      const guarded = conflict.guarding[hit] && !bow;
       const damage = Math.max(
         1,
         strikeDamage(s, a.actor, hit) + Number(pierce) - Number(guarded),
       );
       const resolveBefore = conflict.resolve[hit];
-      if (pierce && conflict.guarding[hit]) text += " The spear passes through the brace.";
       conflict.guarding[hit] = false;
       conflict.struck[a.actor] = true;
       (conflict.hitBy ??= {})[hit] = a.actor;
@@ -1774,7 +1785,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       combat = {
         ...(guard ? { targetId: guard, coveredId: a.target } : {}),
         damage,
-        ...(pierce ? { weapon: "spear" } : {}),
+        ...(weapon ? { weapon } : {}),
         guarded,
         resolveBefore,
         resolveAfter: conflict.resolve[hit],
@@ -1782,7 +1793,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         lossCount: s.defeats?.[hit] || 0,
       };
       if (conflict.resolve[hit] === 0) {
-        const defeat = defeatInStandoff(s, conflict, a.actor, hit, here);
+        const defeat = (bow && arrowDeath(s, conflict, a.actor, hit, nameOf)) || defeatInStandoff(s, conflict, a.actor, hit, here);
         text += defeat.text;
         Object.assign(combat, {
           outcome: defeat.outcome,
@@ -2128,13 +2139,14 @@ function readPlan(s, actor) {
     );
   if (landing) return { action: landing };
   if (awayAvatar(s, actor) && !standoffFor(s, actor)) return awayPlan(s, actor);
-  const selected = wantPlan(s, actor);
+  const actions = plannedActions(s, actor);
+  const selected = wantPlan(s, actor, actions);
   if (levelReturnHome(s, actor)) return selected;
   return reconsiderPlan(
     s,
     actor,
     selected,
-    plannedActions(s, actor).filter(
+    actions.filter(
       (a) =>
         a.key === selected.action.key ||
         !["trade", "give"].includes(a.kind) ||
@@ -2251,8 +2263,7 @@ function stepToward(s, actor, target, reads = planningReadsFor(s)) {
   };
 }
 // Pursue the want with the fixed verbs: go there, then ask, trade, threaten.
-function wantPlan(s, actor) {
-  const acts = plannedActions(s, actor);
+function wantPlan(s, actor, acts = plannedActions(s, actor)) {
   const find = (kind, test = () => true) =>
     acts.find((a) => a.kind === kind && test(a));
   const idle = () => ({ action: find("wait") || acts[0] });
@@ -2493,6 +2504,7 @@ export function play(
     settleAcademy(s, next);
     settleQuests(next);
     settleFateCards(next, s);
+    settleGuardService(next, s, actor);
     validateWorld(next);
     return { ok: true, state: next };
   }
@@ -2519,6 +2531,7 @@ export function play(
     }
     next.revision += 1;
     settleFateCards(next, s);
+    settleGuardService(next, s, actor);
     validateWorld(next);
     return { ok: true, state: next };
   }
@@ -2562,10 +2575,9 @@ export function play(
       ),
     ]),
   ];
-  // A save from before arrival scatter can already have a player in a Void.
   scatterElysiumToken(next, actor);
   const respondent = perform(next, exact, round, residents);
-  // An exchange briefly holds the resident in the room.
+  madStrikes(next, actor, exact, (id) => legalActions(next, id), (a) => perform(next, a, round, residents));
   if (
     dwellRule.on &&
     controlledByHuman(next, actor) &&
@@ -2578,6 +2590,7 @@ export function play(
       !next.log.findLast((e) => e.verb === "accompany")?.accepted)
   )
     startAttend(next, exact.target);
+  settleGuardService(next, s, actor);
   // A box this play opened pays one XP, once per avatar per box (rules 133).
   creditOpened(s, next, actor);
   const arrivedToAct = (id) => {
@@ -2707,6 +2720,7 @@ export function play(
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
   settleFateCards(next, s);
+  settleGuardService(next, s, actor);
   validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;
@@ -2745,6 +2759,7 @@ export function validateWorld(s) {
     fail("turn");
   if (!validOffstageSchedule(s)) fail("offstage-schedule");
   if (!validStationExitOrder(s, stationTargets)) fail("station-exits");
+  if (!validGuardShields(s)) fail("guard-shields");
   if (!validPondLampLoan(s)) fail("pond-lamp-loan");
   if (!validAcademy(s)) fail("academy");
   if (
@@ -3041,7 +3056,7 @@ export function validateWorld(s) {
   for (const actor of actorIds) {
     const allowance = s.sharedMigration?.inventoryAllowances?.[actor];
     const count = itemCounts[actor] ?? 0;
-    if (count > (allowance || 3) || (allowance && allowance !== count)) fail(`actor:${actor}:carried`);
+    if (count > (allowance || itemCapacity(s, actor)) || (allowance && allowance !== count)) fail(`actor:${actor}:carried`);
   }
   if (!validRadioItem(s)) fail("radio");
   const lamp = s.items.lamp,
@@ -3319,6 +3334,7 @@ export function decodeSave(text) {
          lamp.fuel !== lamp.fuelRooms * 4))
       throw new Error("Invalid saved lamp room fuel.");
     upgradeLoaded(s, installPacks);
+    settleGuardService(s, null, currentActor(s));
     validateWorld(s);
   } catch (error) {
     // A save that cannot be read starts fresh; it never surfaces a crash.

@@ -12,6 +12,37 @@ fn holder<'a>(outcome: &'a TurnOutcome, item: &str) -> Option<&'a str> {
     None
 }
 
+pub(super) fn prompt_fact(context: &Context, entity: &Entity, fact: &str) -> Option<String> {
+    delivery_wish(context, entity, fact)
+        .or_else(|| person::fact(fact, &entity.id, context.outcome.is_some()))
+}
+
+fn delivery_wish(context: &Context, entity: &Entity, fact: &str) -> Option<String> {
+    let (wish, help) = match fact.strip_suffix(" I would be glad of your help.") {
+        Some(wish) => (wish, " I would be glad of your help."),
+        None => (fact, ""),
+    };
+    let (item, recipient) = wish
+        .strip_prefix("I want ")?
+        .strip_suffix('.')?
+        .split_once(" given to ")?;
+    let carrying = entity.desire.as_ref().is_some_and(|desire| {
+        desire.items.iter().any(|id| {
+            let label = name(id);
+            (item == label || item.strip_prefix("the ") == Some(label.as_str()))
+                && !context.covered.contains(id)
+                && !context.concealed.contains(id)
+                && context.outcome.as_ref().and_then(|o| holder(o, id)) == Some(entity.id.as_str())
+        })
+    });
+    let text = if carrying {
+        format!("I still have {item} to pass on. I want {recipient} to receive it.")
+    } else {
+        format!("I want {recipient} to receive {item}.")
+    };
+    Some(format!("{text}{help}"))
+}
+
 // The committed inventory survives the optional fact list's length limit.
 // Covered objects keep only their existing unnamed sense description.
 pub(super) fn carrying(context: &Context, entity: &Entity) -> Option<String> {

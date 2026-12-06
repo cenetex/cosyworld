@@ -1,0 +1,439 @@
+{
+  "status": "complete: eight accepted sprites generated, wired, published and checked",
+  "tool": "built-in image_gen.imagegen only",
+  "sourceCommit": "cedc853da46603ec9b8045b4971b9ff0a451149b",
+  "records": [
+    {
+      "id": "heracles-bow-held",
+      "hero": "heracles",
+      "actorIds": [
+        "greek-story-euripides-alcestis-second"
+      ],
+      "pose": "held",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-euripides-alcestis-second.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp"
+      ],
+      "prompt": "Use case: identity-preserve. Production transparent full-body character sprite for CosyWorld. Image1 is the exact character identity and clothing reference; image2 is the exact carried Bow of Heracles object reference. Preserve image1's painterly classical realism, adult physical head size, detailed worn materials, face, proportions, colors, jewelry and every permanent costume element. Preserve image2's recognizable warm golden-brown wooden arched bow: thick rounded curved limbs with curled nock tips, pale fiber/leather wrap at central grip and near nocks, simple tan bowstring. The bow may rotate into a usable held angle; keep the same object design, not a crossbow, staff, compound bow or futuristic weapon. ONE character with ONE bow only. Tall 2:3 portrait canvas about1024x1536, full figure from hair near y100 to sandals near y1450, safe transparent margins on all sides. Keep realistic head/body scale and a readable silhouette; do not crop any limb, bow tip or arrow. Native facing and action toward screen LEFT. Genuine transparent alpha around every outside edge and through physical gaps. No floor, scenery, backdrop, cast shadow plate, halo, particles, card frame, writing, symbols, watermark or UI.\nIdentity: Exact adult Heracles from image1: a strong muscular man, dark curly brown hair, full dark brown beard, weathered determined Greek face. Short burgundy tunic with gold Greek-key hem, broad bronze belt with round ornaments, engraved bronze bracers, strapped brown sandals. Preserve the tawny LION PELT across his shoulders, with the lion's head on the viewer-right shoulder and pelt paws hanging at his chest. Preserve body build and face. No club, sword, armor or new clothing.\nRequested pose: Standing calmly with the bow naturally held by its central wrapped grip in one hand, low beside his body, mostly upright with string visible; the other arm relaxed. This is the neutral held-item portrait. Keep his original quiet leftward gaze and natural stance. No arrow in this neutral pose.",
+      "outputDirectory": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows",
+      "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-cb74a047-c1a9-40c6-bb96-c5557317f08b.png",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/heracles-bow-held.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/heracles-bow-held.webp",
+      "runtimePath": "assets/greek-drama/heracles-bow.webp",
+      "nativeFacing": "left",
+      "tool": "image_gen.imagegen",
+      "model": "not exposed by built-in tool",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "pngSha256": "a76f381ec74ae3ccddfac4ca19ea39e2f454a34f4c8fa47af729dc25fa1775d9",
+      "webpSha256": "b2d5055f9cd77d4b1dc25a2bf3d314966e9c67554f4c6ae1ddf8d11685e09b39",
+      "runtimeSha256": "b2d5055f9cd77d4b1dc25a2bf3d314966e9c67554f4c6ae1ddf8d11685e09b39",
+      "referenceSha256": {
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-euripides-alcestis-second.png": "d8ca7d37cb11137453353a2b236a4cc129e32f5c5cbf778a0ff79f58b15a5ca3",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp": "6d31a52e7f9cb650ef661e64a8084b667df5054672c55e8cb473832046f78e37"
+      },
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "visibleAlphaBoxAbove32": [
+        179,
+        66,
+        878,
+        1404
+      ],
+      "encoding": {
+        "quality": 90,
+        "method": 6,
+        "resize": false,
+        "crop": false,
+        "composite": false
+      },
+      "visualReview": "Input references and final full-body figure individually inspected; exact identity/costume and characteristic curled wooden bow retained; complete hands/feet/bow; transparent alpha checked on opaque neutral background."
+    },
+    {
+      "id": "heracles-bow-attack",
+      "hero": "heracles",
+      "actorIds": [
+        "greek-story-euripides-alcestis-second"
+      ],
+      "pose": "attack",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-euripides-alcestis-second.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp"
+      ],
+      "prompt": "Use case: identity-preserve. Production transparent full-body character sprite for CosyWorld. Image1 is the exact character identity and clothing reference; image2 is the exact carried Bow of Heracles object reference. Preserve image1's painterly classical realism, adult physical head size, detailed worn materials, face, proportions, colors, jewelry and every permanent costume element. Preserve image2's recognizable warm golden-brown wooden arched bow: thick rounded curved limbs with curled nock tips, pale fiber/leather wrap at central grip and near nocks, simple tan bowstring. The bow may rotate into a usable held angle; keep the same object design, not a crossbow, staff, compound bow or futuristic weapon. ONE character with ONE bow only. Tall 2:3 portrait canvas about1024x1536, full figure from hair near y100 to sandals near y1450, safe transparent margins on all sides. Keep realistic head/body scale and a readable silhouette; do not crop any limb, bow tip or arrow. Native facing and action toward screen LEFT. Genuine transparent alpha around every outside edge and through physical gaps. No floor, scenery, backdrop, cast shadow plate, halo, particles, card frame, writing, symbols, watermark or UI.\nIdentity: Exact adult Heracles from image1: a strong muscular man, dark curly brown hair, full dark brown beard, weathered determined Greek face. Short burgundy tunic with gold Greek-key hem, broad bronze belt with round ornaments, engraved bronze bracers, strapped brown sandals. Preserve the tawny LION PELT across his shoulders, with the lion's head on the viewer-right shoulder and pelt paws hanging at his chest. Preserve body build and face. No club, sword, armor or new clothing.\nRequested pose: Solo archery practice by this adult Greek hero, aimed toward empty screen LEFT. A clear balanced standing archery stance, left-facing torso, bow arm extending left with one natural five-fingered hand holding the wrapped grip. His other hand draws the tan string back near his cheek. ONE simple wooden practice arrow is nocked and aligns from draw hand to bow. No other figure or target in the image. Focused calm closed-mouth face. Keep the complete bow, arrow tip, hands and sandals inside a safe margin. Preserve the original character and exact wooden bow design.",
+      "outputDirectory": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows",
+      "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-b7e699c2-bf8a-4554-8724-d79e8d98c6fd.png",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/heracles-bow-attack.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/heracles-bow-attack.webp",
+      "runtimePath": "assets/combat/greek-heracles-bow-attack.webp",
+      "nativeFacing": "left",
+      "tool": "image_gen.imagegen",
+      "model": "not exposed by built-in tool",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "pngSha256": "c5ba93466dea4a9f30d31700ddb0e054916f026e4ebb3744695116c93fc5eab2",
+      "webpSha256": "5a7e8fb3a7d338ee73b5fbe55fb930a35f288d98f530fd1f530cc74d45590cf9",
+      "runtimeSha256": "5a7e8fb3a7d338ee73b5fbe55fb930a35f288d98f530fd1f530cc74d45590cf9",
+      "referenceSha256": {
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-euripides-alcestis-second.png": "d8ca7d37cb11137453353a2b236a4cc129e32f5c5cbf778a0ff79f58b15a5ca3",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp": "6d31a52e7f9cb650ef661e64a8084b667df5054672c55e8cb473832046f78e37"
+      },
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "visibleAlphaBoxAbove32": [
+        10,
+        29,
+        977,
+        1487
+      ],
+      "encoding": {
+        "quality": 90,
+        "method": 6,
+        "resize": false,
+        "crop": false,
+        "composite": false
+      },
+      "visualReview": "Input references and final full-body figure individually inspected; exact identity/costume and characteristic curled wooden bow retained; complete hands/feet/bow; transparent alpha checked on opaque neutral background."
+    },
+    {
+      "id": "heracles-bow-guard",
+      "hero": "heracles",
+      "actorIds": [
+        "greek-story-euripides-alcestis-second"
+      ],
+      "pose": "guard",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-euripides-alcestis-second.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp"
+      ],
+      "prompt": "Use case: identity-preserve. Production transparent full-body character sprite for CosyWorld. Image1 is the exact character identity and clothing reference; image2 is the exact carried Bow of Heracles object reference. Preserve image1's painterly classical realism, adult physical head size, detailed worn materials, face, proportions, colors, jewelry and every permanent costume element. Preserve image2's recognizable warm golden-brown wooden arched bow: thick rounded curved limbs with curled nock tips, pale fiber/leather wrap at central grip and near nocks, simple tan bowstring. The bow may rotate into a usable held angle; keep the same object design, not a crossbow, staff, compound bow or futuristic weapon. ONE character with ONE bow only. Tall 2:3 portrait canvas about1024x1536, full figure from hair near y100 to sandals near y1450, safe transparent margins on all sides. Keep realistic head/body scale and a readable silhouette; do not crop any limb, bow tip or arrow. Native facing and action toward screen LEFT. Genuine transparent alpha around every outside edge and through physical gaps. No floor, scenery, backdrop, cast shadow plate, halo, particles, card frame, writing, symbols, watermark or UI.\nIdentity: Exact adult Heracles from image1: a strong muscular man, dark curly brown hair, full dark brown beard, weathered determined Greek face. Short burgundy tunic with gold Greek-key hem, broad bronze belt with round ornaments, engraved bronze bracers, strapped brown sandals. Preserve the tawny LION PELT across his shoulders, with the lion's head on the viewer-right shoulder and pelt paws hanging at his chest. Preserve body build and face. No club, sword, armor or new clothing.\nRequested pose: A distinct cautious defensive brace facing screen LEFT, knees slightly flexed. He retains the same bow, held diagonally in front of his body with both hands, protecting his space while keeping string and central grip readable. No shield, arrow, new weapon or added prop. Focused composed face. All bow tips, hands and sandals entirely visible.",
+      "outputDirectory": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows",
+      "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-b881c53b-a9f8-43ec-9c7a-17d4e13d37aa.png",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/heracles-bow-guard.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/heracles-bow-guard.webp",
+      "runtimePath": "assets/combat/greek-heracles-bow-guard.webp",
+      "nativeFacing": "left",
+      "tool": "image_gen.imagegen",
+      "model": "not exposed by built-in tool",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "pngSha256": "a69b92f04c39140d5df3155e49288e1736bb1e885adc5b72b69151788e4824db",
+      "webpSha256": "6186b2c24d98f0416d2e4df248be03a12ff40d93dc3e130620ff19a8299e758c",
+      "runtimeSha256": "6186b2c24d98f0416d2e4df248be03a12ff40d93dc3e130620ff19a8299e758c",
+      "referenceSha256": {
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-euripides-alcestis-second.png": "d8ca7d37cb11137453353a2b236a4cc129e32f5c5cbf778a0ff79f58b15a5ca3",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp": "6d31a52e7f9cb650ef661e64a8084b667df5054672c55e8cb473832046f78e37"
+      },
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "visibleAlphaBoxAbove32": [
+        83,
+        68,
+        940,
+        1470
+      ],
+      "encoding": {
+        "quality": 90,
+        "method": 6,
+        "resize": false,
+        "crop": false,
+        "composite": false
+      },
+      "visualReview": "Input references and final full-body figure individually inspected; exact identity/costume and characteristic curled wooden bow retained; complete hands/feet/bow; transparent alpha checked on opaque neutral background."
+    },
+    {
+      "id": "heracles-bow-hit",
+      "hero": "heracles",
+      "actorIds": [
+        "greek-story-euripides-alcestis-second"
+      ],
+      "pose": "hit",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-euripides-alcestis-second.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp"
+      ],
+      "prompt": "Use case: identity-preserve. Production transparent full-body character sprite for CosyWorld. Image1 is the exact character identity and clothing reference; image2 is the exact carried Bow of Heracles object reference. Preserve image1's painterly classical realism, adult physical head size, detailed worn materials, face, proportions, colors, jewelry and every permanent costume element. Preserve image2's recognizable warm golden-brown wooden arched bow: thick rounded curved limbs with curled nock tips, pale fiber/leather wrap at central grip and near nocks, simple tan bowstring. The bow may rotate into a usable held angle; keep the same object design, not a crossbow, staff, compound bow or futuristic weapon. ONE character with ONE bow only. Tall 2:3 portrait canvas about1024x1536, full figure from hair near y100 to sandals near y1450, safe transparent margins on all sides. Keep realistic head/body scale and a readable silhouette; do not crop any limb, bow tip or arrow. Native facing and action toward screen LEFT. Genuine transparent alpha around every outside edge and through physical gaps. No floor, scenery, backdrop, cast shadow plate, halo, particles, card frame, writing, symbols, watermark or UI.\nIdentity: Exact adult Heracles from image1: a strong muscular man, dark curly brown hair, full dark brown beard, weathered determined Greek face. Short burgundy tunic with gold Greek-key hem, broad bronze belt with round ornaments, engraved bronze bracers, strapped brown sandals. Preserve the tawny LION PELT across his shoulders, with the lion's head on the viewer-right shoulder and pelt paws hanging at his chest. Preserve body build and face. No club, sword, armor or new clothing.\nRequested pose: A distinct startled recovery posture in a solo theatrical movement exercise: he faces screen LEFT while his upper body leans back slightly toward screen RIGHT, knees softly flexed, feet planted, brows tense and eyes briefly narrowing. He retains a secure natural grip on the same intact bow, held diagonally low beside his body, with the other hand slightly raised for balance. No arrow, other figure, target or effects. All fingers, bow tips and sandals remain visible. Preserve this exact adult character, clothes and bow.",
+      "outputDirectory": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows",
+      "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-f3839c28-3869-4a0a-8f3f-9eaa9435803c.png",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/heracles-bow-hit.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/heracles-bow-hit.webp",
+      "runtimePath": "assets/combat/greek-heracles-bow-hit.webp",
+      "nativeFacing": "left",
+      "tool": "image_gen.imagegen",
+      "model": "not exposed by built-in tool",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "pngSha256": "f502d28d93f130122b1b33365fc33ca8b880e605dd4ee97b0af59ef7a767e7f3",
+      "webpSha256": "d58c7444ad732cb93c9b9ebd82ce15595dc54e8daeffe25b456dd5225f2b7088",
+      "runtimeSha256": "d58c7444ad732cb93c9b9ebd82ce15595dc54e8daeffe25b456dd5225f2b7088",
+      "referenceSha256": {
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-euripides-alcestis-second.png": "d8ca7d37cb11137453353a2b236a4cc129e32f5c5cbf778a0ff79f58b15a5ca3",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp": "6d31a52e7f9cb650ef661e64a8084b667df5054672c55e8cb473832046f78e37"
+      },
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "visibleAlphaBoxAbove32": [
+        35,
+        52,
+        972,
+        1477
+      ],
+      "encoding": {
+        "quality": 90,
+        "method": 6,
+        "resize": false,
+        "crop": false,
+        "composite": false
+      },
+      "visualReview": "Input references and final full-body figure individually inspected; exact identity/costume and characteristic curled wooden bow retained; complete hands/feet/bow; transparent alpha checked on opaque neutral background."
+    },
+    {
+      "id": "odysseus-bow-held",
+      "hero": "odysseus",
+      "actorIds": [
+        "greek-ajax-odysseus",
+        "greek-odysseus"
+      ],
+      "pose": "held",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/ajax-odysseus.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp"
+      ],
+      "prompt": "Use case: identity-preserve. Production transparent full-body character sprite for CosyWorld. Image1 is the exact character identity and clothing reference; image2 is the exact carried Bow of Heracles object reference. Preserve image1's painterly classical realism, adult physical head size, detailed worn materials, face, proportions, colors, jewelry and every permanent costume element. Preserve image2's recognizable warm golden-brown wooden arched bow: thick rounded curved limbs with curled nock tips, pale fiber/leather wrap at central grip and near nocks, simple tan bowstring. The bow may rotate into a usable held angle; keep the same object design, not a crossbow, staff, compound bow or futuristic weapon. ONE character with ONE bow only. Tall 2:3 portrait canvas about1024x1536, full figure from hair near y100 to sandals near y1450, safe transparent margins on all sides. Keep realistic head/body scale and a readable silhouette; do not crop any limb, bow tip or arrow. Native facing and action toward screen LEFT. Genuine transparent alpha around every outside edge and through physical gaps. No floor, scenery, backdrop, cast shadow plate, halo, particles, card frame, writing, symbols, watermark or UI.\nIdentity: Exact adult Odysseus from image1: mature man with short curly salt-and-pepper dark hair, short graying dark beard, angular weathered face, soft close-fitting brown wool cap (NOT a helmet), rough ivory short Greek tunic with slate-blue Greek-key hem, dark studded leather belt and small worn belt pouch, slate-blue wool cloak with woven gold-gray border and fringes, round bronze shoulder clasp, laced brown sandals. Preserve his exact face, clothing cuts, colors and lean sturdy anatomy. No armor, sword or new clothing.\nRequested pose: Standing calmly with the bow naturally held by its central wrapped grip in one hand, low beside his body, mostly upright with string visible; the other arm relaxed. This is the neutral held-item portrait. Keep his original quiet leftward gaze and natural stance. No arrow in this neutral pose.",
+      "outputDirectory": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows",
+      "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-f5e55711-0fd7-47e3-8f56-69615da2a3a2.png",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/odysseus-bow-held.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/odysseus-bow-held.webp",
+      "runtimePath": "assets/greek-drama/odysseus-bow.webp",
+      "nativeFacing": "left",
+      "tool": "image_gen.imagegen",
+      "model": "not exposed by built-in tool",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "pngSha256": "1a3e0af5d5510ffc36673194936c472aad678bfbad4c6f4cad52975bef803058",
+      "webpSha256": "170bf943a4ff51e9b0fbde0299b595b02cc0a00dadcdb8c4df977d29b93ecfd7",
+      "runtimeSha256": "170bf943a4ff51e9b0fbde0299b595b02cc0a00dadcdb8c4df977d29b93ecfd7",
+      "referenceSha256": {
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/ajax-odysseus.png": "1434a77416bccea91a6b81c66eb96e00040f886a49407129c17bd6b5ccc1ab62",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp": "6d31a52e7f9cb650ef661e64a8084b667df5054672c55e8cb473832046f78e37"
+      },
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "visibleAlphaBoxAbove32": [
+        168,
+        17,
+        923,
+        1511
+      ],
+      "encoding": {
+        "quality": 90,
+        "method": 6,
+        "resize": false,
+        "crop": false,
+        "composite": false
+      },
+      "visualReview": "Input references and final full-body figure individually inspected; exact identity/costume and characteristic curled wooden bow retained; complete hands/feet/bow; transparent alpha checked on opaque neutral background."
+    },
+    {
+      "id": "odysseus-bow-attack",
+      "hero": "odysseus",
+      "actorIds": [
+        "greek-ajax-odysseus",
+        "greek-odysseus"
+      ],
+      "pose": "attack",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/ajax-odysseus.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp"
+      ],
+      "prompt": "Use case: identity-preserve. Production transparent full-body character sprite for CosyWorld. Image1 is the exact character identity and clothing reference; image2 is the exact carried Bow of Heracles object reference. Preserve image1's painterly classical realism, adult physical head size, detailed worn materials, face, proportions, colors, jewelry and every permanent costume element. Preserve image2's recognizable warm golden-brown wooden arched bow: thick rounded curved limbs with curled nock tips, pale fiber/leather wrap at central grip and near nocks, simple tan bowstring. The bow may rotate into a usable held angle; keep the same object design, not a crossbow, staff, compound bow or futuristic weapon. ONE character with ONE bow only. Tall 2:3 portrait canvas about1024x1536, full figure from hair near y100 to sandals near y1450, safe transparent margins on all sides. Keep realistic head/body scale and a readable silhouette; do not crop any limb, bow tip or arrow. Native facing and action toward screen LEFT. Genuine transparent alpha around every outside edge and through physical gaps. No floor, scenery, backdrop, cast shadow plate, halo, particles, card frame, writing, symbols, watermark or UI.\nIdentity: Exact adult Odysseus from image1: mature man with short curly salt-and-pepper dark hair, short graying dark beard, angular weathered face, soft close-fitting brown wool cap (NOT a helmet), rough ivory short Greek tunic with slate-blue Greek-key hem, dark studded leather belt and small worn belt pouch, slate-blue wool cloak with woven gold-gray border and fringes, round bronze shoulder clasp, laced brown sandals. Preserve his exact face, clothing cuts, colors and lean sturdy anatomy. No armor, sword or new clothing.\nRequested pose: Solo archery practice by this adult Greek hero, aimed toward empty screen LEFT. A clear balanced standing archery stance, left-facing torso, bow arm extending left with one natural five-fingered hand holding the wrapped grip. His other hand draws the tan string back near his cheek. ONE simple wooden practice arrow is nocked and aligns from draw hand to bow. No other figure or target in the image. Focused calm closed-mouth face. Keep the complete bow, arrow tip, hands and sandals inside a safe margin. Preserve the original character and exact wooden bow design.",
+      "outputDirectory": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows",
+      "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-562e908b-ffb5-448f-85f4-2b103a22c4a7.png",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/odysseus-bow-attack.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/odysseus-bow-attack.webp",
+      "runtimePath": "assets/combat/greek-odysseus-bow-attack.webp",
+      "nativeFacing": "left",
+      "tool": "image_gen.imagegen",
+      "model": "not exposed by built-in tool",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "pngSha256": "17ce064f2a3eae25c5be1827404885ef356e0bbe63e4de297997b757ecd8a13b",
+      "webpSha256": "e745ead9b287468fa9b17a2a7b62b0b571fd90cddf7df912a74fd7183ffa2c3d",
+      "runtimeSha256": "e745ead9b287468fa9b17a2a7b62b0b571fd90cddf7df912a74fd7183ffa2c3d",
+      "referenceSha256": {
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/ajax-odysseus.png": "1434a77416bccea91a6b81c66eb96e00040f886a49407129c17bd6b5ccc1ab62",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp": "6d31a52e7f9cb650ef661e64a8084b667df5054672c55e8cb473832046f78e37"
+      },
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "visibleAlphaBoxAbove32": [
+        8,
+        12,
+        978,
+        1520
+      ],
+      "encoding": {
+        "quality": 90,
+        "method": 6,
+        "resize": false,
+        "crop": false,
+        "composite": false
+      },
+      "visualReview": "Input references and final full-body figure individually inspected; exact identity/costume and characteristic curled wooden bow retained; complete hands/feet/bow; transparent alpha checked on opaque neutral background."
+    },
+    {
+      "id": "odysseus-bow-guard",
+      "hero": "odysseus",
+      "actorIds": [
+        "greek-ajax-odysseus",
+        "greek-odysseus"
+      ],
+      "pose": "guard",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/ajax-odysseus.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp"
+      ],
+      "prompt": "Use case: identity-preserve. Production transparent full-body character sprite for CosyWorld. Image1 is the exact character identity and clothing reference; image2 is the exact carried Bow of Heracles object reference. Preserve image1's painterly classical realism, adult physical head size, detailed worn materials, face, proportions, colors, jewelry and every permanent costume element. Preserve image2's recognizable warm golden-brown wooden arched bow: thick rounded curved limbs with curled nock tips, pale fiber/leather wrap at central grip and near nocks, simple tan bowstring. The bow may rotate into a usable held angle; keep the same object design, not a crossbow, staff, compound bow or futuristic weapon. ONE character with ONE bow only. Tall 2:3 portrait canvas about1024x1536, full figure from hair near y100 to sandals near y1450, safe transparent margins on all sides. Keep realistic head/body scale and a readable silhouette; do not crop any limb, bow tip or arrow. Native facing and action toward screen LEFT. Genuine transparent alpha around every outside edge and through physical gaps. No floor, scenery, backdrop, cast shadow plate, halo, particles, card frame, writing, symbols, watermark or UI.\nIdentity: Exact adult Odysseus from image1: mature man with short curly salt-and-pepper dark hair, short graying dark beard, angular weathered face, soft close-fitting brown wool cap (NOT a helmet), rough ivory short Greek tunic with slate-blue Greek-key hem, dark studded leather belt and small worn belt pouch, slate-blue wool cloak with woven gold-gray border and fringes, round bronze shoulder clasp, laced brown sandals. Preserve his exact face, clothing cuts, colors and lean sturdy anatomy. No armor, sword or new clothing.\nRequested pose: A distinct cautious defensive brace facing screen LEFT, knees slightly flexed. He retains the same bow, held diagonally in front of his body with both hands, protecting his space while keeping string and central grip readable. No shield, arrow, new weapon or added prop. Focused composed face. All bow tips, hands and sandals entirely visible.",
+      "outputDirectory": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows",
+      "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-c32d3baf-604e-42fd-ba0d-6ce31b527980.png",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/odysseus-bow-guard.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/odysseus-bow-guard.webp",
+      "runtimePath": "assets/combat/greek-odysseus-bow-guard.webp",
+      "nativeFacing": "left",
+      "tool": "image_gen.imagegen",
+      "model": "not exposed by built-in tool",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "pngSha256": "9a4116c32c32eef612d0a599c8fb316f397ce771cd41ba85c83575b4018cd8f4",
+      "webpSha256": "cb5bbf29e10f8e62a975f17583048321e49f4bca2628590f579f5115d580a939",
+      "runtimeSha256": "cb5bbf29e10f8e62a975f17583048321e49f4bca2628590f579f5115d580a939",
+      "referenceSha256": {
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/ajax-odysseus.png": "1434a77416bccea91a6b81c66eb96e00040f886a49407129c17bd6b5ccc1ab62",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp": "6d31a52e7f9cb650ef661e64a8084b667df5054672c55e8cb473832046f78e37"
+      },
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "visibleAlphaBoxAbove32": [
+        34,
+        19,
+        990,
+        1527
+      ],
+      "encoding": {
+        "quality": 90,
+        "method": 6,
+        "resize": false,
+        "crop": false,
+        "composite": false
+      },
+      "visualReview": "Input references and final full-body figure individually inspected; exact identity/costume and characteristic curled wooden bow retained; complete hands/feet/bow; transparent alpha checked on opaque neutral background."
+    },
+    {
+      "id": "odysseus-bow-hit",
+      "hero": "odysseus",
+      "actorIds": [
+        "greek-ajax-odysseus",
+        "greek-odysseus"
+      ],
+      "pose": "hit",
+      "references": [
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/ajax-odysseus.png",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp"
+      ],
+      "prompt": "Use case: identity-preserve. Production transparent full-body character sprite for CosyWorld. Image1 is the exact character identity and clothing reference; image2 is the exact carried Bow of Heracles object reference. Preserve image1's painterly classical realism, adult physical head size, detailed worn materials, face, proportions, colors, jewelry and every permanent costume element. Preserve image2's recognizable warm golden-brown wooden arched bow: thick rounded curved limbs with curled nock tips, pale fiber/leather wrap at central grip and near nocks, simple tan bowstring. The bow may rotate into a usable held angle; keep the same object design, not a crossbow, staff, compound bow or futuristic weapon. ONE character with ONE bow only. Tall 2:3 portrait canvas about1024x1536, full figure from hair near y100 to sandals near y1450, safe transparent margins on all sides. Keep realistic head/body scale and a readable silhouette; do not crop any limb, bow tip or arrow. Native facing and action toward screen LEFT. Genuine transparent alpha around every outside edge and through physical gaps. No floor, scenery, backdrop, cast shadow plate, halo, particles, card frame, writing, symbols, watermark or UI.\nIdentity: Exact adult Odysseus from image1: mature man with short curly salt-and-pepper dark hair, short graying dark beard, angular weathered face, soft close-fitting brown wool cap (NOT a helmet), rough ivory short Greek tunic with slate-blue Greek-key hem, dark studded leather belt and small worn belt pouch, slate-blue wool cloak with woven gold-gray border and fringes, round bronze shoulder clasp, laced brown sandals. Preserve his exact face, clothing cuts, colors and lean sturdy anatomy. No armor, sword or new clothing.\nRequested pose: A distinct startled recovery posture in a solo theatrical movement exercise: he faces screen LEFT while his upper body leans back slightly toward screen RIGHT, knees softly flexed, feet planted, brows tense and eyes briefly narrowing. He retains a secure natural grip on the same intact bow, held diagonally low beside his body, with the other hand slightly raised for balance. No arrow, other figure, target or effects. All fingers, bow tips and sandals remain visible. Preserve this exact adult character, clothes and bow.",
+      "outputDirectory": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows",
+      "origin": "/Users/ratimics/.codex/generated_images/01a24697-1121-7391-900f-c2b0d5579cf0/exec-2f9861d4-49e8-49c4-b17f-b7ec4dd2d57e.png",
+      "png": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/odysseus-bow-hit.png",
+      "webp": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/odysseus-bow-hit.webp",
+      "runtimePath": "assets/combat/greek-odysseus-bow-hit.webp",
+      "nativeFacing": "left",
+      "tool": "image_gen.imagegen",
+      "model": "not exposed by built-in tool",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "pngSha256": "36b52df6d39f89bc75b8fe1c84943dcdc4b05c70d7a1852518763fb22793c706",
+      "webpSha256": "fe3cdb500ec2bef4f47c3933b3d97ccb3e4e1a6a6a394746e13e3cf05dfb2d43",
+      "runtimeSha256": "fe3cdb500ec2bef4f47c3933b3d97ccb3e4e1a6a6a394746e13e3cf05dfb2d43",
+      "referenceSha256": {
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/ajax-odysseus.png": "1434a77416bccea91a6b81c66eb96e00040f886a49407129c17bd6b5ccc1ab62",
+        "/Users/ratimics/Documents/Codex/2026-12-04/lets/work/hero-bows/v2/card-game/assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp": "6d31a52e7f9cb650ef661e64a8084b667df5054672c55e8cb473832046f78e37"
+      },
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "visibleAlphaBoxAbove32": [
+        47,
+        27,
+        953,
+        1522
+      ],
+      "encoding": {
+        "quality": 90,
+        "method": 6,
+        "resize": false,
+        "crop": false,
+        "composite": false
+      },
+      "visualReview": "Input references and final full-body figure individually inspected; exact identity/costume and characteristic curled wooden bow retained; complete hands/feet/bow; transparent alpha checked on opaque neutral background."
+    }
+  ],
+  "failedAttemptLog": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/generation-attempts.json",
+  "contactSheet": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/contact-sheet.jpg",
+  "pullRequest": "https://github.com/cenetex/cosyworld/pull/4015",
+  "generationAttempts": [
+    {
+      "id": "heracles-bow-attack",
+      "prompt": "Use case: identity-preserve. Production transparent full-body character sprite for CosyWorld. Image1 is the exact character identity and clothing reference; image2 is the exact carried Bow of Heracles object reference. Preserve image1's painterly classical realism, adult physical head size, detailed worn materials, face, proportions, colors, jewelry and every permanent costume element. Preserve image2's recognizable warm golden-brown wooden arched bow: thick rounded curved limbs with curled nock tips, pale fiber/leather wrap at central grip and near nocks, simple tan bowstring. The bow may rotate into a usable held angle; keep the same object design, not a crossbow, staff, compound bow or futuristic weapon. ONE character with ONE bow only. Tall 2:3 portrait canvas about1024x1536, full figure from hair near y100 to sandals near y1450, safe transparent margins on all sides. Keep realistic head/body scale and a readable silhouette; do not crop any limb, bow tip or arrow. Native facing and action toward screen LEFT. Genuine transparent alpha around every outside edge and through physical gaps. No floor, scenery, backdrop, cast shadow plate, halo, particles, card frame, writing, symbols, watermark or UI.\nIdentity: Exact adult Heracles from image1: a strong muscular man, dark curly brown hair, full dark brown beard, weathered determined Greek face. Short burgundy tunic with gold Greek-key hem, broad bronze belt with round ornaments, engraved bronze bracers, strapped brown sandals. Preserve the tawny LION PELT across his shoulders, with the lion's head on the viewer-right shoulder and pelt paws hanging at his chest. Preserve body build and face. No club, sword, armor or new clothing.\nRequested pose: One clear active archery shot aimed toward screen LEFT: bow arm extended left, other hand draws the bowstring back near his cheek with ONE simple wooden arrow nocked. Both arms have natural adult joint anatomy; arrow shaft aligns from string to bow and points left. Focused closed-mouth expression, balanced planted feet. Non-graphic action with no visible target, projectile effects, blood or injury. Keep the entire bow, arrow tip, fingers and feet inside the canvas.",
+      "status": "tool rejected input; no image generated",
+      "category": "violence",
+      "requestId": "06795c82-144e-4ff7-9677-6bb7dfb8b2bb",
+      "resolution": "Clarified the requested pose as ordinary solo archery practice."
+    }
+  ],
+  "validation": {
+    "targetedTests": {
+      "files": 4,
+      "passed": 59
+    },
+    "eslint": "pass on changed modules and focused test",
+    "uiInventory": "pass",
+    "lineCeilings": "pass",
+    "commentRatchet": "pass",
+    "shippingValidation": "/Users/ratimics/Documents/Codex/2026-12-04/lets/outputs/hero-bows/shipping-validation.json",
+    "imagesBuild": "8 encoded; 1216 reused",
+    "assetsBuild": "4238 public files",
+    "poseFitBuild": "156 paintings fitted",
+    "sharedIntegration": "Root owns combining bowEmbeddedProp with shield suppression in stage-scenery; this branch leaves that shared file unchanged."
+  }
+}

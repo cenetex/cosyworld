@@ -1,57 +1,15 @@
-import { becameOf, dormant, entityActive, packDefinitions, packThings } from "../pack-registry.mjs";
-import { sendHome, usedUp } from "../item-use.mjs";
+import { becameOf, packThings } from "../pack-registry.mjs";
+import { sendHome } from "../item-use.mjs";
 import { homeOf } from "../resident-home.mjs";
 import { seeded } from "./fates.mjs";
 import { layCurse } from "./fate-cards.mjs";
 import { rootHolder } from "./items.mjs";
-
-let offices;
-const OFFICES = () => (offices ??= Object.keys(packThings).filter((id) => packThings[id].office).sort());
-export const officePlace = (item) => packThings[item].office;
-const inPlay = (s, item) => Boolean(s.items[item]) && !usedUp(s, item);
-export const king = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate && entityActive(s, id) && !dormant(s, id);
-const alive = (s, id) => Boolean(s.actors[id]) && !s.actors[id].fate;
-const unburied = (s, id) => Boolean(s.actors[id]) && s.actors[id].fate?.state !== "grave";
-
-export const rivalData = { override: null };
-let rivalSource, rivalTable;
-export function rivalries() {
-  const from = rivalData.override ?? packDefinitions;
-  if (rivalSource !== from)
-    rivalTable = rivalData.override ?? packDefinitions.flatMap((pack) =>
-      Object.entries(pack.factions ?? {})
-        .filter(([, f]) => f.rivals && packThings[f.want]?.office)
-        .map(([id, f]) => ({ id, office: f.want, place: packThings[f.want].office, members: f.members, guard: f.guard, rivals: f.rivals.map((r) => [r].flat()) })));
-  rivalSource = from;
-  return rivalTable;
-}
-const rivalryOf = (item) => rivalries().find((r) => r.office === item);
-
-export function heirOf(s, id) {
-  const ids = Object.keys(s.actors).sort(), seen = new Set([id]);
-  for (let heir = id; ;) {
-    heir = seeded(s, `heir:${heir}`, ids.filter((other) => !seen.has(other)));
-    if (!heir || alive(s, heir)) return heir;
-    seen.add(heir);
-  }
-}
-export function claimant(s, line) {
-  const head = line.find((id) => unburied(s, id));
-  return head ? { id: head, hidden: false } : { id: heirOf(s, line.at(-1)), hidden: true };
-}
-const claimants = (s, r) => r.rivals.map((line) => claimant(s, line).id);
-const crowned = (s, item, id) => !rivalryOf(item) || claimants(s, rivalryOf(item)).includes(id);
-export const claimsOffice = (s, id, item) => Boolean(rivalryOf(item)) && claimants(s, rivalryOf(item)).includes(id);
-export const officesOf = (s, id) =>
-  OFFICES().filter((item) => inPlay(s, item) && rootHolder(s, item) === id && crowned(s, item, id));
-export function kingOf(s, r) {
-  const id = inPlay(s, r.office) ? rootHolder(s, r.office) : null;
-  return id && king(s, id) && claimants(s, r).includes(id) ? id : null;
-}
-export const officeOpen = (s, r) => inPlay(s, r.office) && !kingOf(s, r);
-export const hiddenHeirs = (s) =>
-  [...new Map(rivalries().flatMap((r) => r.rivals).map((line) => [line.at(-1), claimant(s, line)])
-    .filter(([, c]) => c.hidden && c.id).map(([of, c]) => [of, c.id]))];
+import { OFFICES, inPlay, king, alive, rivalries, claimant, claimants, officesOf, officeOpen, hiddenHeirs, officePlace } from "./office-authority.mjs";
+export { officePlace, king, rivalData, rivalries, heirOf, claimant, officesOf, kingOf, officeOpen, hiddenHeirs } from "./office-authority.mjs";
+export const claimsOffice = (s, id, item) => {
+  const r = rivalries().find((entry) => entry.office === item);
+  return Boolean(r) && claimants(s, r).includes(id);
+};
 
 export function learnHeirs(s, id) {
   const known = hiddenHeirs(s).map(([of]) => of);
