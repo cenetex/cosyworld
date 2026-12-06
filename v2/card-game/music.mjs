@@ -58,6 +58,41 @@ export const roomTracks = {
   "greek-eleusis": [
     { file: "empty-seat.mp3", title: "An Empty Seat on the Carriage" },
   ],
+  "greek-acharnae": [
+    {
+      file: "small-change-tall-stories.mp3",
+      title: "Gloamgate — Small Change, Tall Stories",
+    },
+  ],
+  "greek-attic-farm": [
+    { file: "fields-beyond-thornford.mp3", title: "Fields Beyond Thornford" },
+  ],
+  "greek-colonus": [{ file: "pond-1.mp3", title: "Quiet Night" }],
+  "greek-road-sacred-way": [
+    { file: "road-after-sunset.mp3", title: "The Road After Sunset" },
+  ],
+  "greek-ion-court": [{ file: "attic-2.mp3", title: "Music Box Waltz II" }],
+  "greek-argos-palace": [
+    { file: "pond-2.mp3", title: "Something Below the Surface" },
+  ],
+  "greek-pagasae": [
+    {
+      file: "greek-harbor-2.mp3",
+      title: "Wine Dark Sea — Wine-Dark Harbor II",
+    },
+  ],
+  "greek-scylla": [
+    { file: "ship-3.mp3", title: "Wine-Dark-2" },
+    { file: "ship-4.mp3", title: "Wine-Dark-3" },
+  ],
+  "greek-lemnos": [
+    { file: "empty-seat.mp3", title: "An Empty Seat on the Carriage" },
+  ],
+  "greek-ajax-household": [
+    { file: "rain-on-canvas.mp3", title: "Rain on the Canvas" },
+  ],
+  "greek-troy-beach": [{ file: "station-2.mp3", title: "Faint Hope" }],
+  "greek-tauris": [{ file: "pond-3.mp3", title: "Open Intervals" }],
   theatre: [{ file: "attic-1.mp3", title: "Music Box Waltz" }],
   belfry: [{ file: "pond-2.mp3", title: "Something Below the Surface" }],
   glasshouse: [
