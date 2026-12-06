@@ -51,6 +51,8 @@ use entity_profiles::{base_profiles, kind, name, names, own_i_am, profiles, seed
 mod expression;
 #[path = "card_narrative/fallback.rs"]
 mod fallback;
+#[path = "card_narrative/memory_summaries.rs"]
+mod memory_summaries;
 #[path = "card_narrative/model_tiers.rs"]
 mod model_tiers;
 use model_tiers::{tier_config, AION_MINI};
@@ -259,6 +261,7 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
     Router::new()
         .route("/card-game/text", post(generate))
         .merge(reflections::router())
+        .merge(memory_summaries::router())
         .route(
             "/.well-known/cosyworld-signing-keys.json",
             axum::routing::get(crate::routes::signed_envelope::well_known),

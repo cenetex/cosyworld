@@ -45,8 +45,8 @@ impl Drop for CancelWaiter {
 pub(super) struct Queue {
     /// Active per-client cancellation handles for queued reflections.
     active: Arc<Mutex<ActiveCancels>>,
-    capacity: Arc<Semaphore>,
-    in_flight: Arc<InFlight>,
+    pub(super) capacity: Arc<Semaphore>,
+    pub(super) in_flight: Arc<InFlight>,
 }
 
 impl Queue {
