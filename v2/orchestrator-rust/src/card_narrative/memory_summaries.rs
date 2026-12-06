@@ -85,14 +85,15 @@ fn shown_quote(source: &str, shown: &str) -> bool {
         return true;
     }
 
-    masked_quote(source, shown)
+    masked_quote(source, shown, &named_spans(source))
 }
 
-fn masked_quote(source: &str, shown: &str) -> bool {
+type NamedSpan = (std::ops::Range<usize>, &'static String);
+fn masked_quote(source: &str, shown: &str, spans: &[NamedSpan]) -> bool {
     // Only a named card and its optional article can change into a covered label.
     let mut end = 0;
     let mut rest = shown;
-    for (span, id) in named_spans(source) {
+    for (span, id) in spans {
         if let Some(tail) = rest.strip_prefix(&source[end..span.end]) {
             rest = tail;
         } else {
@@ -110,7 +111,7 @@ fn masked_quote(source: &str, shown: &str) -> bool {
             let Some(masked) = rest.strip_prefix(prefix) else {
                 return false;
             };
-            let labels: &[&str] = match profiles()[id]["kind"].as_str() {
+            let labels: &[&str] = match profiles()[*id]["kind"].as_str() {
                 Some("avatar") => &["someone I haven't met yet", "someone"],
                 Some("item") => &[
                     "something shining I can't make out",
@@ -171,8 +172,10 @@ fn conversation(deed: &str) -> Option<(&str, &str)> {
 // Other Talk effects may be narration or contain multiple speakers.
 struct Opening<'a> {
     place: &'a str,
+    subject: &'a str,
     speaker: String,
     text: &'a str,
+    names: Vec<NamedSpan>,
 }
 
 fn openings() -> &'static [Opening<'static>] {
@@ -185,15 +188,38 @@ fn openings() -> &'static [Opening<'static>] {
             .flat_map(|pack| pack["choices"].as_array().into_iter().flatten())
             .filter(|choice| choice["on"] == "talk" && choice["recap"]["answers"].is_array())
             .filter_map(|choice| {
-                let id = choice["subject"].as_str()?;
-                kind(id, "avatar").then_some(Opening {
+                let subject = choice["subject"].as_str()?;
+                let text = choice["text"].as_str()?;
+                kind(subject, "avatar").then_some(Opening {
                     place: choice["at"].as_str()?,
-                    speaker: name(id),
-                    text: choice["text"].as_str()?,
+                    subject,
+                    speaker: name(subject),
+                    text,
+                    names: named_spans(text),
                 })
             })
             .collect()
     })
+}
+
+impl Opening<'_> {
+    fn witnessed_by(&self, records: &Value, actor: &str, listener: &str) -> bool {
+        records[self.place]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|r| {
+                r["verb"] == "talk"
+                    && r["mentions"][1] == self.subject
+                    && r["mentions"][0]
+                        .as_str()
+                        .is_some_and(|id| name(id) == listener)
+                    && r["text"].as_str().and_then(|t| t.strip_prefix("World: ")) == Some(self.text)
+                    && r["witnesses"]
+                        .as_array()
+                        .is_some_and(|w| w.iter().any(|id| id == actor))
+            })
+    }
 }
 
 fn narrator_claims_speech(text: &str) -> bool {
@@ -273,18 +299,16 @@ impl Request {
                     continue;
                 }
                 let preceding = meeting.take();
-                if let Some(opening) = openings().iter().find(|o| {
-                    o.text == deed
-                        || (deed.contains("something")
-                            || deed.contains("someone")
-                            || deed.contains("a place")
-                            || deed.starts_with("Something")
-                            || deed.starts_with("Someone")
-                            || deed.starts_with("A place"))
-                            && masked_quote(o.text, deed)
-                }) {
-                    if let Some((listener, speaker)) = preceding.filter(|(_, speaker)| {
-                        opening.place == place.id && opening.speaker == *speaker
+                if let Some(opening) = openings()
+                    .iter()
+                    .find(|o| o.text == deed || masked_quote(o.text, deed, &o.names))
+                {
+                    if let Some((listener, speaker)) = preceding.filter(|(listener, speaker)| {
+                        opening.place == place.id
+                            && opening.speaker == *speaker
+                            && shared.is_none_or(|saved| {
+                                opening.witnessed_by(&saved["placeMemory"], &self.actor, listener)
+                            })
                     }) {
                         place.heard.push(Heard {
                             speaker: speaker.into(),
@@ -302,7 +326,7 @@ impl Request {
             for line in std::mem::take(&mut place.dialogue) {
                 let source = line.source.as_deref().unwrap_or(&line.text);
                 let verified = if let Some(saved) = shared {
-                    saved[&place.id]
+                    saved["placeDialogue"][&place.id]
                         .as_array()
                         .into_iter()
                         .flatten()
@@ -466,7 +490,7 @@ async fn generate(
             Some(id) => {
                 let app = app.ok_or(StatusCode::FORBIDDEN)?;
                 Some(
-                    crate::card_shared::witnessed_dialogue(&app, &headers, id, &request.actor)
+                    crate::card_shared::memory_evidence(&app, &headers, id, &request.actor)
                         .map_err(|_| StatusCode::FORBIDDEN)?,
                 )
             }
@@ -651,6 +675,35 @@ mod tests {
     }
 
     #[test]
+    fn shared_encounters_require_the_members_actual_witnessed_talk() {
+        let opening = openings().iter().find(|o| o.speaker == "Trygaeus").unwrap();
+        let input = json!({"actor":"vale", "places":[{"id":opening.place,
+            "evidence":format!("Vale talks with Trygaeus.\n{}", opening.text)}]});
+        let record = json!({"verb":"talk","mentions":["vale", opening.subject],
+            "witnesses":["vale"],"text":format!("World: {}", opening.text)});
+        for (key, value, allowed) in [
+            ("witnesses", json!(["vale"]), true),
+            ("witnesses", json!(["moth"]), false),
+            ("mentions", json!(["moth", opening.subject]), false),
+            ("mentions", json!(["vale", "moth"]), false),
+            ("text", json!("World: Vale waits."), false),
+        ] {
+            let mut saved = record.clone();
+            saved[key] = value;
+            let request: Request = serde_json::from_value(input.clone()).unwrap();
+            let shared = json!({"placeMemory":{opening.place:[saved]}});
+            let result = request.screen(Some(&shared)).unwrap().payload();
+            assert_eq!(
+                !result["places"][0]["dialogue"]
+                    .as_array()
+                    .unwrap()
+                    .is_empty(),
+                allowed
+            );
+        }
+    }
+
+    #[test]
     fn only_matching_witnessed_shared_words_reach_each_place() {
         let words = "Bring the Lamp before morning.";
         let line = json!({"actorId":"moth","turn":4,"text":words});
@@ -665,7 +718,9 @@ mod tests {
         ]});
         let request: Request = serde_json::from_value(supplied).unwrap();
         assert!(request.valid());
-        let request = request.screen(Some(&saved)).unwrap();
+        let request = request
+            .screen(Some(&json!({"placeDialogue":saved})))
+            .unwrap();
         let places = request.payload()["places"].as_array().unwrap().to_owned();
         assert_eq!(places.len(), 1);
         assert_eq!(places[0]["id"], "pond");
