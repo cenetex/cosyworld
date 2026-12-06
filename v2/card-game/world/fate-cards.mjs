@@ -1,6 +1,6 @@
 import { dormant, entityActive, packPeople, wasOf } from "../pack-registry.mjs";
 import { controlledByHuman, fateAvatars, humanAvatarIds, humanAvatars } from "../human-cast.mjs";
-import { levelFor, levelTier, maddened } from "../level-tiers.mjs";
+import { cappedRank, levelTier, maddened } from "../level-tiers.mjs";
 import { aimMad, canonicalFate, CURSE_FORMS, CURSES, madWant, seeded, turnForm } from "./fates.mjs";
 import { releaseQuest } from "../want.mjs";
 import { residentForm } from "./forms.mjs";
@@ -172,7 +172,7 @@ export function settleMadness(s) {
     }
     if (!aimed) continue;
     if (!humanAvatarIds.includes(id)) {
-      a.level ??= levelFor(a.xp);
+      a.level ??= cappedRank(a.xp);
       a.xp += 1;
     }
     a.metTurn = s.turn;

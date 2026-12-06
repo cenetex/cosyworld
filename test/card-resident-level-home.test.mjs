@@ -9,7 +9,8 @@ import {
   wantAPI,
 } from "../v2/card-game/world.mjs";
 import { dormant, packPeople, packPlaces } from "../v2/card-game/pack-registry.mjs";
-import { levelOf, levelReturnHome, newWant } from "../v2/card-game/want.mjs";
+import { LEVEL_CAP, rankOf } from "../v2/card-game/level-tiers.mjs";
+import { levelOf, levelReturnHome, newWant, rankXp, settleHomeLevels } from "../v2/card-game/want.mjs";
 
 const resident = "greek-rhapsode",
   home = "greek-sanctuary";
@@ -147,5 +148,25 @@ describe("resident levels earned at a fixed home", () => {
     for (let i = 0; i < 48; i++) s = advance(s);
     expect(levelOf(s, resident)).toBe(1);
     expect(levelOf(s, "vale")).toBe(0);
+  });
+
+  it("caps stored rank at LEVEL_CAP and skips homeward trips on non-leveling rank steps", () => {
+    const s = fixture();
+    s.actors[resident].place = home;
+    s.actors[resident].level = 10;
+    s.actors[resident].xp = rankXp(11);
+    expect(levelReturnHome(s, resident)).toBeNull();
+    s.actors[resident].xp = rankXp(12);
+    expect(levelReturnHome(s, resident)).toBe(home);
+    settleHomeLevels(s);
+    expect(s.actors[resident].level).toBe(12);
+    expect(levelOf(s, resident)).toBe(7);
+
+    const capRank = rankOf(LEVEL_CAP);
+    s.actors[resident].xp = rankXp(capRank + 15);
+    settleHomeLevels(s);
+    expect(s.actors[resident].level).toBe(capRank);
+    expect(levelOf(s, resident)).toBe(LEVEL_CAP);
+    expect(levelReturnHome(s, resident)).toBeNull();
   });
 });

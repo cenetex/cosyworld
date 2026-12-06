@@ -37,5 +37,10 @@ export function rankOf(level) {
   return tier.minRank + Math.ceil((capped - tier.minLevel) * tier.per);
 }
 export const levelFor = (xp) => Math.floor((1 + Math.sqrt(1 + 8 * xp)) / 2);
+export const cappedRank = (xp) => Math.min(rankOf(LEVEL_CAP), levelFor(xp || 0));
 export const maddened = (a) => Object.hasOwn(a?.curses ?? {}, "mad");
-export const levelReady = (a) => Boolean(a) && !a.fate && !maddened(a) && levelFor(a.xp || 0) > (a.level ?? levelFor(a.xp || 0));
+export const levelReady = (a) =>
+  Boolean(a) &&
+  !a.fate &&
+  !maddened(a) &&
+  trackLevel(cappedRank(a.xp)) > trackLevel(a.level ?? cappedRank(a.xp));
