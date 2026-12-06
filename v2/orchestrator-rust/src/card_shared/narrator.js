@@ -2456,7 +2456,7 @@
         schemaVersion: 1,
         id: "greek-drama",
         packId: "cosyworld.greek-drama",
-        revision: 101,
+        revision: 102,
         name: "The Wine-Dark Sea",
         description: "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
         tone: "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",
@@ -8699,6 +8699,26 @@
               ]
             },
             scattersAboard: true
+          },
+          "greek-strung-bow": {
+            name: "Strung Bow",
+            holder: "greek-lemnos",
+            startsUsed: true,
+            art: "assets/greek-drama/repertoire-greek-story-sophocles-philoctetes-object.webp",
+            seed: "The Bow of Heracles, strung by the one hand that can bend it. Only Odysseus and Heracles can Shoot it.",
+            combatProfile: "bow",
+            wielders: [
+              "greek-odysseus",
+              "greek-story-euripides-alcestis-second"
+            ],
+            scattersAboard: true,
+            locked: {
+              by: "greek-odysseus",
+              consumes: [
+                "greek-story-sophocles-philoctetes-object",
+                "greek-bowstring"
+              ]
+            }
           },
           "greek-story-euripides-hecuba-object": {
             name: "Polydorus\u2019s Gold",
@@ -18962,6 +18982,7 @@
             "greek-story-sophocles-women-of-trachis-object",
             "greek-story-sophocles-philoctetes-object",
             "greek-bowstring",
+            "greek-strung-bow",
             "greek-story-euripides-hecuba-object",
             "greek-story-euripides-ion-object",
             "greek-story-euripides-bacchae-object",
@@ -29491,13 +29512,14 @@
     const home = homeOf2(heir, s);
     return home ? itemPlace(s, item) === home : rootHolder(s, item) === heir;
   };
+  var strung = (s, heir, item) => Object.entries(packThings).some(([id, t]) => t.locked?.consumes?.includes(item) && !t.home && !t.locked.tool && inPlay2(s, id) && rootHolder(s, id) === heir);
   var want = (s, target, step) => ({ kind: "item", target, since: s.turn, refusals: 0, ...step && { step } });
   function heirloomWant(s, id) {
     if (!alive2(s, id)) return null;
     for (const h of heirloomTable().heirs) {
       const heir = becameOf(s, h.heir);
       if (!alive2(s, heir) || heir !== id && !h.members.some((m) => becameOf(s, m) === id)) continue;
-      const missing = h.pieces.filter((item) => inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
+      const missing = h.pieces.filter((item) => strung(s, heir, item) ? false : inPlay2(s, item) ? !his(s, heir, item) : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
       if (heir === id) {
         const home = homeOf2(heir, s);
         if (missing.length) return { ...want(s, missing[0], home && { verb: "bring", at: home }), ...home && { story: true } };
@@ -30079,10 +30101,10 @@
         i.refuels === void 0 || i.refuels === "lamp" && i.type === void 0 && owns5(places2, i.home),
         `item ${id} refuels must name the lamp, and needs a home to go back to`
       );
-      const lock = i.locked;
+      const lock = i.locked, inHand = owns5(pack.avatars, lock?.by) && i.home === void 0;
       if (lock !== void 0)
         check(
-          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) && (lock.tool !== void 0 ? owns5(pack.avatars, lock.by) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c))),
+          record5(lock) && Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) && (lock.tool !== void 0 ? owns5(pack.avatars, lock.by) && !i.home && owns5(places2, i.holder) && lock.tool !== id && (owns5(items2, lock.tool) || mountedItems.includes(lock.tool)) && Array.isArray(lock.consumes) && !lock.consumes.includes(lock.tool) : owns5(items2, lock.by) && lock.by !== id && !items2[lock.by].locked ? i.home === void 0 && owns5(places2, i.holder) : inHand ? owns5(places2, i.holder) : (owns5(pack.avatars, lock.by) || owns5(places2, lock.by) && lock.by === i.home) && owns5(places2, i.home)) && Array.isArray(lock.consumes) && lock.consumes.length >= 1 && lock.consumes.length <= 3 && new Set(lock.consumes).size === lock.consumes.length && lock.consumes.every((c) => c !== id && (owns5(places2, items2[c]?.home) || items2[c]?.locked?.tool && renews(c) || lock.tool && !owns5(items2, c) && mountedItems.includes(c) || inHand && !lock.tool && owns5(items2, c))),
           `item ${id} locked needs a maker or its home place, and homed things it consumes`
         );
       if (i.home === void 0 && !i.startsUsed && !i.locked && i.absentReturn === void 0)
@@ -31115,7 +31137,7 @@
           "wielders",
           "office",
           "scattersAboard"
-        ]) && (i.combatProfile === void 0 || i.combatProfile === "spear") && (i.wielders === void 0 || i.combatProfile && idListOk(i.wielders, 12, (a) => owns6(avatars2, a))) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
+        ]) && [void 0, "spear", "bow"].includes(i.combatProfile) && (i.wielders === void 0 || i.combatProfile && idListOk(i.wielders, 12, (a) => owns6(avatars2, a))) && (i.legend === void 0 || textOk2(i.legend, 120)) && (i.tags === void 0 || Array.isArray(i.tags) && i.tags.length >= 1 && i.tags.length <= 4 && i.tags.every(idOk4)) && textOk2(i.name, 120) && proseOk(i.text) && proseOk(i.persona) && proseOk(i.seed, 120) && (i.records === void 0 || Array.isArray(i.records) && i.records.length >= 1 && i.records.length <= 6 && new Set(i.records).size === i.records.length && i.records.every(
           (choice) => Array.isArray(pack.choices) && pack.choices.some((c) => c?.id === choice)
         )) && (anyPlace(i.holder) || owns6(avatars2, i.holder)),
         `item ${id} is invalid`
