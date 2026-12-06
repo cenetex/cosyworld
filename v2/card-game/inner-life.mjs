@@ -112,6 +112,19 @@ export function placeMemories(world, actor = currentActor(world), known = () => 
     .map(({ seq, ...place }) => place);
 }
 
+function visibleUtterance(line, actor, read) {
+  const visible = read(line.text, { ...line, kind: "dialogue", witnesses: [actor] });
+  if (!visible) return [];
+  const { actorId, turn, seq, generated } = line;
+  if (visible === line.text) return [{ actorId, turn, seq, text: visible, generated }];
+  const sentences = line.text.match(/[^.!?…]+(?:[.!?…]+[”"’']*|$)/gu) ?? [];
+  const text = /\b(?:someone|something|a place)\b/iu.test(visible)
+    ? visible
+    : sentences.map((part) => part.trim()).filter((part) => part && visible.includes(part))
+      .sort((a, b) => b.length - a.length)[0];
+  return text ? [{ actorId, turn, seq, text, generated, source: line.text }] : [];
+}
+
 export function innerLifeChain(world, actor = currentActor(world), read = (text) => text, known = () => true) {
   const name = nameOf(actor);
   const avatar = humanAvatar(actor);
@@ -139,9 +152,7 @@ export function innerLifeChain(world, actor = currentActor(world), read = (text)
     memories: placeMemories(world, actor, known).map((place) => ({
       id: place.id,
       name: read(place.name),
-      ...(place.dialogue && { dialogue: place.dialogue
-        .filter((line) => read(blur(line.text), line) === line.text)
-        .map(({ actorId, turn, text, seq }) => ({ actorId, turn, text, seq })) }),
+      ...(place.dialogue && { dialogue: place.dialogue.flatMap((line) => visibleUtterance(line, actor, read)) }),
       lines: place.lines.map((line) => ({
         text: read(blur(line.text)),
         ...(line.encounter && { encounter: read(blur(line.encounter)) }),
@@ -239,8 +250,10 @@ function memoryDialogue(lines, sharedWorld) {
   for (const line of [...lines].sort((a, b) => b.seq - a.seq)) {
     const { actorId, turn, text } = line;
     if (!text || text.length > 600 || length + text.length > 2400) continue;
-    const signed = sharedWorld ? undefined : signedMemoryLine(line);
-    dialogue.push({ actorId, turn, text, ...(signed && { signed }) });
+    const signed = sharedWorld ? undefined : signedMemoryLine({ actorId, turn, text: line.source ?? text });
+    if (line.generated && !sharedWorld && !signed) continue;
+    const source = sharedWorld ? undefined : line.source;
+    dialogue.push({ actorId, turn, text, ...(signed && { signed }), ...(source && { source }) });
     length += text.length;
     if (dialogue.length === 8) break;
   }

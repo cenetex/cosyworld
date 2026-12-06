@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createMemoryProse, innerLifeChain, summarizePlace } from "../v2/card-game/inner-life.mjs";
 import { rememberEvent } from "../v2/card-game/memory.mjs";
+import { forgetSigned, rememberSigned } from "../v2/card-game/signed-words.mjs";
 import { coveredTextReader } from "../v2/card-game/speech-knowledge.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
@@ -180,6 +181,25 @@ describe("memory prose", () => {
     ] }]);
     expect(request.mock.calls[1][3]).toBe("shared-table");
     prose.close();
+  });
+
+  it("sends visible dialogue to the shared narrator and attaches the original only for solo proof", () => {
+    const world = createWorld(), text = "Save the Black cloth for tomorrow.";
+    world.turn = world.eventSeq = 3;
+    rememberEvent(world, { kind: "dialogue", generated: true, actorId: "moth", locationId: "station",
+      cast: ["vale", "moth"], seq: 3, turn: 3, text });
+    const read = coveredTextReader(world, (id) => id === "cloth");
+    const { memories } = innerLifeChain(world, "vale", read);
+    const signed = { claims: { turn: 3 }, sig: "fixture" };
+    rememberSigned({ entries: [{ id: "moth", text, signed }] });
+    const request = vi.fn().mockResolvedValue([]), prose = createMemoryProse(() => {}, request);
+    const visible = { actorId: "moth", turn: 3, text: "Save something for tomorrow." };
+    prose.show("local", "vale", memories, read);
+    expect(request.mock.calls[0][1][0].dialogue).toEqual([{ ...visible, signed, source: text }]);
+    prose.show("other", "vale", memories, read, "shared-table");
+    expect(request.mock.calls[1][1][0].dialogue).toEqual([visible]);
+    prose.close();
+    forgetSigned();
   });
 
   it("ignores an old request when the player changes avatar", async () => {

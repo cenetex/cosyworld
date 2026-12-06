@@ -1,10 +1,5 @@
 import { accountStorage as localStorage } from "./account-reset-storage.mjs";
-// Words the story service wrote come back to it with the signed envelope it
-// issued (docs/design/signed-envelopes.md). The service accepts a remembered
-// line, thought, persona or dream only with its envelope, so the browser
-// keeps them here, keyed by kind, speaker and exact text, and sends only
-// signed words. Words without one (older saves) stay out of the request.
-// One entry per word: the last 800 lines, thoughts, personas and dreams.
+// Keep the original service proof for words that return to the narrator.
 import { profiles } from "./rules.mjs";
 
 const STORE = "cosyworld-card-signed-words";
@@ -50,12 +45,15 @@ function matchingNameEnvelope(envelope, spoken, id) {
     claims.rules === spoken.rules && claims.turn === spoken.turn && claims.seq === spoken.seq;
 }
 
-// Keep the envelopes from a scene or reflection reply.
 export function rememberSigned(response, storage = localStorage) {
   const map = load(storage);
   for (const entry of response?.entries || []) {
     if (!entry?.signed || typeof entry.text !== "string") continue;
-    put(map, key("line", entry.id, entry.text), entry.signed);
+    const latest = key("line", entry.id, entry.text);
+    const old = map.get(latest);
+    if (Number.isSafeInteger(old?.claims?.turn) && old.claims.turn !== entry.signed.claims?.turn)
+      put(map, `${latest}\u0000${old.claims.turn}`, old);
+    put(map, latest, entry.signed);
     if (typeof entry.elysiumName === "string" &&
       matchingNameEnvelope(entry.elysiumNameSigned, entry.signed.claims, entry.id))
       put(map, key(nameKind, entry.id, entry.elysiumName), entry.elysiumNameSigned);
@@ -71,8 +69,9 @@ export function rememberSigned(response, storage = localStorage) {
 }
 
 export function signedMemoryLine({ actorId, text, turn }, storage = localStorage) {
-  const proof = load(storage).get(key("line", actorId, text));
-  return proof?.claims?.turn === turn ? proof : undefined;
+  const map = load(storage), latest = key("line", actorId, text);
+  const proof = map.get(latest);
+  return proof?.claims?.turn === turn ? proof : map.get(`${latest}\u0000${turn}`);
 }
 
 export function hasSignedLocalIntroduction(line, revision, storage = localStorage) {
@@ -91,7 +90,6 @@ export function hasSignedLocalIntroduction(line, revision, storage = localStorag
 export function withSignatures(context, storage = localStorage) {
   const map = load(storage);
   const find = (kind, id, text) => map.get(key(kind, id, text));
-  // A memory of a line reads "Name: line" (memory.mjs).
   const said = (text) => {
     for (const [id, profile] of Object.entries(profiles)) {
       const prefix = `${profile.name}: `;
@@ -151,7 +149,6 @@ export function withSignatures(context, storage = localStorage) {
   return { ...context, conversation, entities };
 }
 
-// Wrap a story request so it sends signed words and keeps new envelopes.
 export const signedRequest =
   (send) =>
   async (context, signal, progress = () => {}) =>
@@ -170,7 +167,6 @@ export function signedEnvelopes(storage = localStorage) {
   return [...new Map(all.map((e) => [e.sig, e])).values()];
 }
 
-// Tests start from an empty store.
 export function forgetSigned() {
   cache = null;
 }
