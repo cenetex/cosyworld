@@ -340,7 +340,8 @@ function reach(
 // still walkable then is walkable always.
 function worstCase(world) {
   const s = structuredClone(world);
-  for (const id of KEYS) if (s.items[id]) s.items[id].holder = "greek-ship";
+  for (const id of KEYS)
+    if (s.items[id] && id !== "greek-creon-writ") s.items[id].holder = "greek-ship";
   return s;
 }
 const guardsAway = (world) => {

@@ -92,7 +92,7 @@ export function warProblems(pack) {
   check(
     record(factions) && sides.length >= 2 && sides.length <= 16 &&
       Object.entries(factions).every(([id, f]) =>
-        idOk(id) && only(f, ["name", "leader", "members", "rivals", ...FACTION_GUARD_KEYS]) && textOk(f.name, 40) &&
+        idOk(id) && only(f, ["name", "leader", "members", "rivals", "shield", "shieldHome", ...FACTION_GUARD_KEYS]) && textOk(f.name, 40) &&
         Array.isArray(f.members) && f.members.length >= 1 && f.members.length <= 24 &&
         f.members.every((m) => owns(pack.avatars, m)) && f.members.includes(f.leader)) &&
       new Set(members).size === members.length,

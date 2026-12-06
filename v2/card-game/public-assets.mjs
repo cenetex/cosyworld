@@ -20,9 +20,15 @@ import { sleepPortraitAssets } from "./sleep-portraits.mjs";
 import { BENCH, SCENE } from "./settings-cards.mjs";
 import { playerFateArtAssets } from "./player-fate-art.mjs";
 import { itemStateAssets } from "./item-art.mjs";
+import { bowPortraitAssets } from "./bow-art.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
 const files = [
+  "bow-art.mjs",
+  ...bowPortraitAssets,
+  "kite-art.mjs",
+  "embedded-props.mjs",
+  "guard-shields.mjs",
   "antigone-art.mjs",
   ...antigoneEpicAssets.filter((file) => !file.includes("/sleep/")),
   "rules.mjs",
@@ -407,6 +413,7 @@ const files = [
   "world/found.mjs",
   "world/history.mjs",
   "world/office.mjs",
+  "world/office-authority.mjs",
   "world/heirloom.mjs",
   "world/items.mjs",
   "world/watch.mjs",

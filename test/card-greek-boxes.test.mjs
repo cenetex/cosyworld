@@ -68,8 +68,13 @@ describe("the Greek pack's locked boxes", () => {
   });
 
   it("seals each resident at the place where it stands", () => {
+    const shieldHome = new Map(
+      Object.values(pack.factions || {})
+        .filter((f) => f.guard && f.shieldHome)
+        .map((f) => [f.guard, f.shieldHome]),
+    );
     for (const [id, a] of gatedPeople)
-      if (a.sealed) expect(a.sealed.at, id).toBe(a.place);
+      if (a.sealed) expect(a.sealed.at, id).toBe(shieldHome.get(id) ?? a.place);
   });
 
   it("gives each sealed way a quest that a tap can take", () => {

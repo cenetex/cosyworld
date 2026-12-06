@@ -6,6 +6,7 @@ import {
   sameImageSource,
 } from "./image-retry.mjs";
 import { imageUrl } from "./images.mjs";
+import { embeddedProp } from "./embedded-props.mjs";
 import { packOf, places, variantOf } from "./rules.mjs";
 import { lampLitHere, portrait, stageOf } from "./scene.mjs";
 import { fadeInRevealed, revealedCover } from "./stage-reveal.mjs";
@@ -86,13 +87,15 @@ export function createStageScenery({
   }
   function renderHeldItem(figure, actor, itemId) {
     let preview = figure.querySelector(".portrait-held-item");
+    const world = getWorld();
+    const source = figure.querySelector(".portrait-body > img")?.dataset.source;
     figure.setAttribute(
       "aria-label",
       itemId
         ? `${knownName(actor.id, "Someone")} holds ${knownName(itemId, "a covered card")}`
         : knownName(actor.id, "Someone"),
     );
-    if (!itemId) {
+    if (!itemId || embeddedProp(world, actor.id, itemId, source)) {
       preview?.remove();
       return;
     }
@@ -101,7 +104,6 @@ export function createStageScenery({
       preview.setAttribute("aria-hidden", "true");
       figure.querySelector(".portrait-body").append(preview);
     }
-    const world = getWorld();
     const item = world.items[itemId];
     const covering = Object.keys(world.items).find(
       (id) => world.items[id].holder === itemId,
