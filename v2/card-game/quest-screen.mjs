@@ -1,13 +1,10 @@
-// The quest card's screen: a small 4:3 picture of the player doing the
-// quest's verb with its target, drawn from the images the stage already
-// uses. Presentation only; the rules own the want (want.mjs).
+// Compose quest cards from the same portraits and scenery as the stage.
 import { questBox, questGround, questVerb, tarotBack } from "./quest-card.mjs";
 import { combatPortrait } from "./combat-portraits.mjs";
 import { flipStagePortrait } from "./portrait-facing.mjs";
 import { people, places, things } from "./rules.mjs";
 
 const BACK = "./assets/card-back.webp";
-// Poses for verbs that have them; others use the speaking portraits.
 const POSES = { Strike: ["attack", "guard"], Threaten: ["attack", null] };
 const ACTION_POSES = { attack: "Strike", threaten: "Threaten" };
 
