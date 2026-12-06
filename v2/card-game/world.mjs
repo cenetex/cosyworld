@@ -185,6 +185,7 @@ const startDwell = (s, id) => dwellRule.on && startDwellNow(s, id);
 import {
   guardOf,
   arriveAt,
+  openGateOnTalk,
   settleGuards,
 } from "./resident-guard.mjs";
 
@@ -1045,17 +1046,10 @@ function residentRound(s, acted) {
   for (const id of moved.sort()) {
     const want = wantOf(s, id),
       other = want?.kind === "person" ? want.target : null;
-    if (
-      other &&
-      s.actors[other]?.place === s.actors[id].place &&
-      !s.actors[other].sleeping &&
-      entityActive(s, other)
-    )
-      settleWants(s, [id, other], api, {
-        kind: "talk",
-        actor: id,
-        target: other,
-      });
+    if (other && s.actors[other]?.place === s.actors[id].place && !s.actors[other].sleeping && entityActive(s, other)) {
+      openGateOnTalk(s, id, other);
+      settleWants(s, [id, other], api, { kind: "talk", actor: id, target: other });
+    }
   }
 }
 // A battle ends after one full round without a Strike: every combatant has
@@ -1418,7 +1412,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     );
   if (repair) closeRepaired(s, repair);
   settleCompany(s, entityActive);
-  if (a.kind === "talk") talkKnowledge(s, a, event, topicChoice, addLog);
+  if (a.kind === "talk") { talkKnowledge(s, a, event, topicChoice, addLog); openGateOnTalk(s, a.actor, a.target); }
   const met = meetHidden(s, a, controlledByHuman(s, a.actor));
   if (met)
     addLog(s, "World", `${nameOf(a.target)} remembers ${who}.`, {

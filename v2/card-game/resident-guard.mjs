@@ -9,8 +9,8 @@ import {
   humanAvatarIds,
 } from "./human-cast.mjs";
 import { life, lifeField, homeOf } from "./resident-home.mjs";
-import { arriveAt, gateGuardIds, gateHeld, isGate } from "./gate-presence.mjs";
-export { arriveAt, isGate };
+import { arriveAt, gateGuardIds, gateHeld, gatePost, isGate, openGateOnTalk, settleGateOpen } from "./gate-presence.mjs";
+export { arriveAt, isGate, openGateOnTalk };
 import {
   factionLets,
   factionPost,
@@ -151,6 +151,7 @@ export function settleGuards(s) {
     else delete a.guarding;
   }
   for (const id of humanAvatarIds) delete s.actors[id]?.guarding;
+  settleGateOpen(s);
   return s;
 }
 
@@ -171,6 +172,10 @@ export function validGuard(s, places) {
     )
       return false;
   }
+  if (s.gateOpen !== undefined && (!s.gateOpen || typeof s.gateOpen !== "object" || Array.isArray(s.gateOpen) ||
+      Object.entries(s.gateOpen).some(([place, openers]) => !gatePost(place) || !Array.isArray(openers) ||
+        !openers.length || openers.some((id) => typeof id !== "string" || !Object.hasOwn(s.actors, id)))))
+    return false;
   return true;
 }
 
