@@ -12,11 +12,12 @@ import {
   hub,
   packDefinition,
   packDefinitions,
+  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 
 const mounted = packDefinitions.flatMap((p) => Object.keys(p.places));
-const problems = (pack) => packProblems(pack, hub, mounted);
+const problems = (pack) => packProblems(pack, hub, mounted, Object.keys(packThings));
 
 describe("transport wait words in the pack schema", () => {
   it("accepts the Greek ship as it is and refuses a renamed Wait", () => {

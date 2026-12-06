@@ -36,6 +36,7 @@ import {
   neverBack,
   packDefinition,
   packDefinitions,
+  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems, packWarnings } from "../v2/card-game/pack-schema.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
@@ -52,6 +53,7 @@ const problems = (change) =>
     edited(change),
     hub,
     packDefinitions.flatMap((d) => Object.keys(d.places)),
+    Object.keys(packThings),
   ).join(" ");
 const effect = (p, id) => p.choices.find((c) => c.id === id).effects;
 function atCourtyard() {

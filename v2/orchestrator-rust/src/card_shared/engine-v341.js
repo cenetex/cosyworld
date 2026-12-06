@@ -8156,7 +8156,8 @@
       if (isWineStock(id) && !wineProductionReady(s)) continue;
       const consumedIds = craftSupplies(s, id).map((slot) => slot.selected);
       if (locked.tool && (!weavers.includes(id) || ambiguousWeave(s, id, weavers) && !consumedIds.every((copy) => copy && rootOf3(s, copy) === locked.by))) continue;
-      if (consumedIds.some((copy) => !copy || rootOf3(s, copy) === packThings[copy].home) || !tryBack(s, id, home)) continue;
+      const untouchedSupply = (copy) => !s.items[copy].history.length && packThings[copy].returnsTo?.includes(s.items[copy].holder);
+      if (consumedIds.some((copy) => !copy || rootOf3(s, copy) === packThings[copy].home || locked.tool && untouchedSupply(copy)) || !tryBack(s, id, home)) continue;
       for (const copy of consumedIds) consume(s, copy);
       const used = consumedIds.map((copy) => the2(nameOf3(copy)));
       log(

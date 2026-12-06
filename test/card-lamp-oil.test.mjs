@@ -39,6 +39,7 @@ import {
   neverBack,
   packDefinition,
   packDefinitions,
+  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { shining } from "../v2/card-game/world/items.mjs";
@@ -285,7 +286,7 @@ describe("a pack item that refuels the lamp", () => {
       const pack = structuredClone(packDefinition("greek-drama"));
       change(pack.items["greek-test-oil"]);
       const places = packDefinitions.flatMap((d) => Object.keys(d.places));
-      return packProblems(pack, hub, places).join(" ");
+      return packProblems(pack, hub, places, Object.keys(packThings)).join(" ");
     };
     expect(problems(() => {})).toBe("");
     expect(problems((i) => (i.refuels = "bell"))).toMatch(/greek-test-oil refuels/);

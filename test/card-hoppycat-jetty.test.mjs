@@ -19,6 +19,7 @@ import {
   hub,
   packDefinition,
   packDefinitions,
+  packThings,
 } from "../v2/card-game/pack-registry.mjs";
 import { packProblems } from "../v2/card-game/pack-schema.mjs";
 import { act as playOne, reload } from "./helpers/play.mjs";
@@ -234,7 +235,7 @@ describe("gate data", () => {
     const hoppy = structuredClone(pack);
     edit(greek, hoppy);
     return [
-      ...packProblems(greek, hub, mounted),
+      ...packProblems(greek, hub, mounted, Object.keys(packThings)),
       ...packProblems(hoppy, hub, mounted),
     ].join(" ");
   };

@@ -186,7 +186,8 @@ describe("The Willows", () => {
     expect(world.usedUp).toContain(ROPE);
     expect(world.gone ?? []).not.toContain(ROPE);
     world = decodeSave(encodeSave(world));
-    world.actors.vale.place = camp;
+    world.actors.vale.place = "willows-thicket";
+    world = move(world, camp);
     world.actors[swede].place = camp;
     world.items["greek-loom"].holder = camp;
     world.items["greek-wool-fillets"].holder = "vale";
