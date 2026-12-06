@@ -19,6 +19,7 @@ import { routeBetween as routeBetweenDefault } from "./routing.mjs";
 import { keptByOffice, officePrice } from "./watch.mjs";
 import { claimsOffice } from "./office.mjs";
 import { claimsHeirloom } from "./heirloom.mjs";
+import { keepsWeavingInput, weavingDelivery } from "./weaving-work.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -48,6 +49,7 @@ export function willingToGive(s, owner, item, recipient = null) {
     !keptByOffice(s, owner, item) &&
     !resentment(s, owner, recipient) && !hostile(s, owner, recipient) &&
     !needed(s, owner, item) &&
+    !keepsWeavingInput(s, owner, item) &&
     giftDecision(s, owner, item, recipient).accepted
   );
 }
@@ -81,7 +83,8 @@ export function tradeWilling(s, actor, give, receive) {
   if (keptByOffice(s, other, receive))
     return !hostile(s, other, actor) && officePrice(other, give);
   return (
-    !needed(s, other, receive) && !hostile(s, other, actor) &&
+    !needed(s, other, receive) && !keepsWeavingInput(s, other, receive) &&
+    !hostile(s, other, actor) &&
     (needed(s, other, give) || tradeDecision(s, actor, give, receive).accepted)
   );
 }
@@ -146,7 +149,9 @@ export function expects(s, a) {
     return keepsElysiumToken(a.target, a.item) && elysiumModelTalked(s, a.target);
   if (a.kind === "give" && keepsForGood(a.target)) return canSacrifice(a.item) && takes(s, a.actor);
   if (a.kind === "give")
-    return !hostile(s, a.actor, a.target) && (residentAsleep(s, a.target) || giftWilling(s, a.item, a.target));
+    return !hostile(s, a.actor, a.target) &&
+      (residentAsleep(s, a.target) || giftWilling(s, a.item, a.target) ||
+        weavingDelivery(s, a.actor, a.target, a.item));
   if (a.kind === "trade") return tradeWilling(s, a.actor, a.item, a.receive);
   return true;
 }

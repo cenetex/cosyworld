@@ -34,6 +34,7 @@ import { settleCurses } from "./world/fate-cards.mjs";
 import { crownWant, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
 import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
+import { weavingActors, weavingGoal, weavingWant } from "./world/weaving-work.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf } from "./resident-home.mjs";
 import {
@@ -196,6 +197,19 @@ export function releaseQuest(a, want) {
   else delete a.under;
 }
 export const MAX_CLOSED = 64;
+export function settleWeavingWants(s) {
+  for (const id of weavingActors()) {
+    const a = s.actors[id];
+    if (!a || controlledByHuman(s, id)) continue;
+    const current = a.want, next = weavingGoal(s, id);
+    if (weavingWant(current)) {
+      if (!next) releaseQuest(a, current);
+      else if (!sameQuest(current, next)) setWant(a, next);
+    } else if (next) {
+      holdQuest(s, id, next);
+    }
+  }
+}
 function closeQuest(a, want, turn) {
   if (!want.from) return;
   const closed = { ...a.closed };
@@ -632,7 +646,8 @@ export const staleWants = (s, ids, actor, api) => [
     : []),
 ];
 function questMet(s, actor, want, talk, action) {
-  if (!want) return false;
+  // Getting to the Loom or picking up Wool advances the job without XP.
+  if (!want || weavingWant(want)) return false;
   const conversation = want.step?.verb === "talk";
   if (want.step && !conversation) return stepMet(s, actor, want, action);
   if (want.kind === "connect") return introduced(s, actor, talk);
@@ -743,7 +758,7 @@ export function settleHeirlooms(s) {
       const a = s.actors[id];
       if (!a || controlledByHuman(s, id)) continue;
       const want = heirloomWant(s, id);
-      for (const held of heldOf(a).filter((w) => w.kind === "item" && h.pieces.includes(w.target)))
+      for (const held of heldOf(a).filter((w) => !weavingWant(w) && w.kind === "item" && h.pieces.includes(w.target)))
         if (!want || !sameQuest(held, want)) releaseQuest(a, held);
     }
 }
@@ -883,6 +898,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
     if (
       !api.player(id) &&
       !accepted(s, id) &&
+      !weavingWant(want) &&
       want?.step?.verb !== "call" &&
       (travels(id, s) || api.wanders?.(id)) &&
       (want?.kind === "place"
@@ -902,6 +918,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
     const want = s.actors[id].want;
     if (
       want &&
+      !weavingWant(want) &&
       want.step?.verb !== "call" &&
       !elysiumResidentAnchored(s, id) &&
       !packPeople[id]?.watchItem &&
