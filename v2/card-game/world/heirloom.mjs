@@ -15,7 +15,7 @@ export function heirloomTable() {
           heir,
           pieces: a.heirloom,
           members: Object.values(pack.factions ?? {}).filter((f) => f.members.includes(heir))
-            .flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard)),
+            .flatMap((f) => f.members.filter((m) => m !== heir && m !== f.guard)).concat(a.heirloomKin ?? []),
         }))),
       ships: Object.values(transports).map((t) => t.place),
       scatter: Object.fromEntries(packDefinitions.flatMap((pack) =>
@@ -49,7 +49,7 @@ export function heirloomWant(s, id) {
       : s.items[item] && packThings[item]?.locked?.tool && !gone(s, item));
     if (heir === id) {
       const home = homeOf(heir, s);
-      if (missing.length) return want(s, missing[0], home && { verb: "bring", at: home });
+      if (missing.length) return { ...want(s, missing[0], home && { verb: "bring", at: home }), ...(home && { story: true }) };
     } else {
       const piece = missing.find((item) => rootHolder(s, item) !== heir);
       if (piece) return want(s, piece, { verb: "give", to: heir });
