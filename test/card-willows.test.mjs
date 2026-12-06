@@ -15,6 +15,7 @@ import {
   canTrade,
   willingToGive,
 } from "../v2/card-game/world.mjs";
+import { bringBack } from "../v2/card-game/item-use.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import {
   packDefinitions,
@@ -468,7 +469,7 @@ describe("The Willows", () => {
     expect(words()).toMatch(/Lay Worn Paddle.*River Landing.*give the Swede's Map to the Swede/i);
     world.items[MAP].holder = "willows-swede";
     expect(words()).toBe("Lay Worn Paddle in River Landing");
-    world.items[PADDLE].holder = "willows-landing";
+    bringBack(world, PADDLE, "willows-landing");
     expect(words()).toBeNull();
     expect(canoe(world)).toBe(true);
     world.items[MAP].holder = VODNIK;
@@ -700,7 +701,7 @@ describe("The Willows", () => {
     expect(sprite(world)).toBe("./assets/willows/swede-worried.webp");
     expect(swedeScale(world)).toBeCloseTo(seated / 0.62);
     const ready = structuredClone(world);
-    ready.items[PADDLE].holder = "willows-landing";
+    bringBack(ready, PADDLE, "willows-landing");
     expect(sprite(ready)).toBe("./assets/willows/swede-seated.webp");
     const shared = dispatchShared({
       op: "view",
@@ -805,7 +806,7 @@ describe("The Willows", () => {
     summonTransport(world, "greek-ship", "pond");
     world = move(sail(mist(move(world, "greek-ship"))), "willows-landing");
     sail(world);
-    world.items[PADDLE].holder = "willows-landing";
+    bringBack(world, PADDLE, "willows-landing");
     world.items[MAP].holder = "willows-swede";
     world.actors["willows-swede"].place = "willows-landing";
     world.actors["willows-swede"].trust.vale = 2;
