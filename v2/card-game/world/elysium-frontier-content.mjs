@@ -1,47 +1,43 @@
+import { companionPrime, voidRoom } from "./elysium-frontier.mjs";
+
 export const MAX_FRONTIER_ROOM = 99;
 const FIRST_FRONTIER_ROOM = 10;
 
-export function nextFrontierPrime(number) {
-  for (let candidate = Math.max(2, number + 1); candidate <= MAX_FRONTIER_ROOM; candidate++) {
-    let divisor = 2;
-    while (divisor * divisor <= candidate && candidate % divisor !== 0) divisor++;
-    if (divisor * divisor > candidate) return candidate;
-  }
-  return null;
-}
-
 function frontierGraph() {
-  const numbers = new Set(), primes = new Set([2, 3, 5, 7]), edges = [];
+  const numbers = new Set(), primes = new Set([2, 3, 5, 7]);
+  const products = [], primeParents = new Map();
   // Every prime factor of a composite is smaller than the composite, so a
   // single ascending pass finds every chamber the stones can open.
   for (let number = FIRST_FRONTIER_ROOM; number <= MAX_FRONTIER_ROOM; number++) {
-    let remainder = number, factors = 0, lastPrime = 0;
+    let remainder = number, factors = 0;
     for (const prime of primes) {
       while (remainder % prime === 0) {
         remainder /= prime;
         factors++;
-        lastPrime = prime;
       }
     }
     if (remainder !== 1 || factors < 2 || factors > 3) continue;
     numbers.add(number);
-    edges.push([Math.max(9, lastPrime), number]);
-    const nextPrime = nextFrontierPrime(number);
+    products.push(number);
+    const nextPrime = companionPrime(number, MAX_FRONTIER_ROOM);
     if (nextPrime !== null) {
       primes.add(nextPrime);
       numbers.add(nextPrime);
-      edges.push([number, nextPrime]);
+      if (!primeParents.has(nextPrime)) primeParents.set(nextPrime, number);
     }
   }
-  return { numbers, edges };
+  return { numbers, products, primeParents };
 }
 
-const { numbers, edges } = frontierGraph();
-const voidId = (number) => `elysium-void-${String(number).padStart(3, "0")}`;
+const { numbers, products, primeParents } = frontierGraph();
+export function previousFrontierProduct(number) {
+  const index = products.indexOf(number);
+  return index === -1 ? null : (products[index - 1] ?? 9);
+}
 
 export function frontierEntityRoom(id) {
   const match = /^elysium-(?:void|frontier-resident|frontier-relic)-(\d{3})$/u.exec(id);
-  return match && numbers.has(Number(match[1])) ? voidId(Number(match[1])) : null;
+  return match && numbers.has(Number(match[1])) ? voidRoom(Number(match[1])) : null;
 }
 
 const templates = [
@@ -97,7 +93,7 @@ const art = (file) => `assets/elysium/${file}`;
 export function frontierPackContent(pack) {
   const places = { ...pack.places }, avatars = { ...pack.avatars }, items = { ...pack.items };
   for (const number of [...numbers].sort((a, b) => a - b)) {
-    const room = voidId(number), suffix = room.slice(-3);
+    const room = voidRoom(number), suffix = room.slice(-3);
     if (Object.hasOwn(places, room)) continue;
     const template = templates[(number + Math.floor(number / 7)) % templates.length];
     places[room] = {
@@ -125,10 +121,20 @@ export function frontierPackContent(pack) {
       art: art(template.token),
     };
   }
-  for (const [from, to] of edges) {
-    const a = voidId(from), b = voidId(to);
+  function link(from, to) {
+    const a = voidRoom(from), b = voidRoom(to);
     places[a] = { ...places[a], exits: [...new Set([...places[a].exits, b])] };
     places[b] = { ...places[b], exits: [...new Set([...places[b].exits, a])] };
   }
+  // A composite can have two neighbors on the main path and one prime spur.
+  // The authored path through the Observatory still leads to 013, 019 and 021.
+  let previous = 9;
+  for (const product of products) {
+    if (Object.hasOwn(pack.places, voidRoom(product))) continue;
+    link(previous, product);
+    previous = product;
+  }
+  for (const [prime, product] of primeParents)
+    if (!Object.hasOwn(pack.places, voidRoom(prime))) link(product, prime);
   return { ...pack, places, avatars, items };
 }
