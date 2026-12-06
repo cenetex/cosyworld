@@ -1321,6 +1321,7 @@ export function packProblems(
     );
     media(i.art, `item ${id} art`);
     requirements(i.requires, `item ${id} requires`);
+    requirements(i.locked?.requires, `item ${id} recipe requires`);
     check(
       i.sealed === undefined ||
         (keysOk(i.sealed, []) &&

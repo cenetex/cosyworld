@@ -217,7 +217,8 @@ export function itemCycleProblems(pack, mountedPlaces = [], hubPlaces = [], moun
     if (lock !== undefined)
       check(
         record(lock) &&
-          Object.keys(lock).every((k) => ["by", "consumes", "tool"].includes(k)) &&
+          Object.keys(lock).every((k) => ["by", "consumes", "tool", "requires"].includes(k)) &&
+          (lock.requires === undefined || lock.tool !== undefined) &&
           (lock.tool !== undefined
             ? (owns(pack.avatars, lock.by) || mountedAvatars.includes(lock.by)) &&
               !i.home && owns(places, i.holder) &&
