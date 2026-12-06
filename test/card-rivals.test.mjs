@@ -41,6 +41,7 @@ describe("two rivals", () => {
       "greek-argives": ["greek-adrastus", "greek-polynices-shade"],
       "greek-creons-thebes": ["greek-creon", "greek-polynices-shade"],
       "greek-house-of-oedipus": [["greek-colonus-keeper", "greek-polynices-shade"], "greek-creon"],
+      "greek-thebans": ["greek-eteocles", "greek-polynices-shade"],
     });
     expect(rivalries().map((r) => r.id).sort()).toEqual(["greek-creons-thebes", "greek-house-of-oedipus"]);
   });
