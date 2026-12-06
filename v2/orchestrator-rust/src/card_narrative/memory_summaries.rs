@@ -174,8 +174,6 @@ fn conversation(deed: &str) -> Option<(&str, &str)> {
     (known_avatar(actor) && known_avatar(other)).then_some((actor, other))
 }
 
-// The replayable opening of a choice scene is the subject's account to the visitor.
-// Other Talk effects may be narration or contain multiple speakers.
 struct Opening<'a> {
     place: &'a str,
     subject: &'a str,
