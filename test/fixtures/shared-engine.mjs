@@ -41,7 +41,7 @@ export const FORM_CURSES_SINCE = 339;
 export const WEAVERS_SINCE = 340;
 const HEIRLOOMS_SINCE = 333;
 const GUARD_SHIELDS_SINCE = 351;
-const PRIME_FRONTIER_SINCE = 352;
+const PRIME_FRONTIER_SINCE = 353;
 const BOW_SINCE = 348;
 const PRESS_MAKERS = {
   "greek-wine-press": "greek-story-aristophanes-acharnians-first",

@@ -1,5 +1,5 @@
 import "./helpers/no-dwell.mjs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createWorld,
   legalActions,
@@ -98,7 +98,13 @@ describe("a resident keeps what it wants", () => {
       s.turn = STALL_TURNS;
       return s;
     };
-    const cut = (s) => ({ ...wantAPI(s), reachable: () => [] });
+    const reachable = vi.fn(() => []);
+    const cut = (s) => ({ ...wantAPI(s), reachable });
+    const early = stalled();
+    early.turn -= 1;
+    reviseStalledWants(early, ["moth"], cut(early));
+    expect(early.actors.moth.want?.target).toBe("pond");
+    expect(reachable).not.toHaveBeenCalled();
     const free = stalled();
     reviseStalledWants(free, ["moth"], cut(free));
     expect(free.actors.moth.gaveUp).toEqual({ target: "pond", turn: STALL_TURNS });
